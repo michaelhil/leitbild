@@ -8,7 +8,6 @@ import { PMTiles, TileType, type Source } from 'pmtiles'
 import { writePmtilesArchive } from '../src/map/pmtiles-writer.ts'
 import { createPmtilesElevationSamplerFactory } from '../src/map/pmtiles-elevation-sampler.ts'
 import { sampleElevationMeters } from '../src/map/elevation-sampler.ts'
-import { sceneryTilePointLonLat, type SceneryTile } from '../src/map/scenery.ts'
 
 const sourceFromBytes = (
   bytes: Uint8Array,
@@ -160,31 +159,7 @@ describe('PMTiles writer', () => {
     expect(await archive.getZxy(13, 4337, 2378)).toBeDefined()
   })
 
-  test('terrain sampler covers buffered scenery geometry outside nominal tile bounds', async () => {
-    const scenery: SceneryTile = {
-      schemaVersion: 1,
-      tileEncoding: 'leitbild-scenery-feature-json-v1',
-      recipeId: 'drone-urban-flight',
-      sourceTilesetId: 'terrain-test',
-      tile: {
-        z: 14,
-        x: 8676,
-        y: 4756,
-        extent: 4096,
-      },
-      features: {
-        polygons: [],
-        lines: [],
-        labels: [{
-          id: 'buffered-poi',
-          sourceLayer: 'place',
-          kind: 'poi',
-          className: 'marker',
-          label: 'Buffered POI',
-          point: [-512, 2048],
-        }],
-      },
-    }
+  test('terrain sampler reads heights within the bounds it was made for and refuses beyond them', async () => {
     const terrainTileBytes = rgbTerrariumPng()
     const terrainTiles = []
     for (let x = 4337; x <= 4338; x += 1) {
@@ -213,17 +188,17 @@ describe('PMTiles writer', () => {
     const filePath = join(tmpdir(), `leitbild-terrain-${randomUUID()}.pmtiles`)
     await writeFile(filePath, archiveBytes)
     try {
-      const reference = sceneryTilePointLonLat([2048, 2048], scenery.tile)
-      const bufferedPoint = sceneryTilePointLonLat([-512, 2048], scenery.tile)
+      const reference = { lon: 10.64, lat: 59.99 }
       const factory = await createPmtilesElevationSamplerFactory({
         filePath,
         demEncoding: 'terrarium',
         reference,
       })
-      const sampler = await factory.samplerForSceneryTile(scenery)
+      const sampler = await factory.samplerForBounds({ minLon: 10.63, minLat: 59.985, maxLon: 10.65, maxLat: 59.995 })
 
-      expect(bufferedPoint.lon).toBeLessThan(sceneryTilePointLonLat([0, 2048], scenery.tile).lon)
-      expect(Number.isFinite(sampleElevationMeters(sampler, bufferedPoint))).toBe(true)
+      expect(sampleElevationMeters(sampler, reference)).toBeCloseTo(0, 6)
+      expect(Number.isFinite(sampleElevationMeters(sampler, { lon: 10.649, lat: 59.986 }))).toBe(true)
+      expect(() => sampleElevationMeters(sampler, { lon: 11.5, lat: 59.99 })).toThrow('DEM terrain coverage is missing')
     } finally {
       await rm(filePath, { force: true })
     }

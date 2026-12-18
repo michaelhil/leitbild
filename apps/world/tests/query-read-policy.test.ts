@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { createWorldApplicationAssembly, worldPacks } from '../src/app-assembly.ts'
 import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
 import type { SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
-import { actorIdSchema, objectIdSchema } from '../src/core/model/index.ts'
+import { actorIdSchema, objectIdSchema, operationalObjectSchema, type OperationalObject } from '../src/core/model/index.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
@@ -18,20 +18,14 @@ import type { PackRuntimeAdapter } from '../src/simulation/protocol.ts'
 import { arrangementOf } from '../src/core/scenes/stored.ts'
 import { builtinScene, worldForm } from '../src/scenarios/definitions.ts'
 import { weatherPack } from '../src/packs/weather/pack.ts'
-import { answerDroneQuery, droneSensorContactsQueryKind } from '../src/packs/drone/query.ts'
 import { createQueryReadPolicy, unrestrictedQueryReadPolicy } from '../src/simulation/query-read-policy.ts'
 import { validateWorldAssembly } from '../src/core/packs/assembly.ts'
-import { asTested } from './fixtures/form-library.ts'
 import { rawObjectReadPolicy } from '../src/core/packs/inspection.ts'
 
 const operator = { id: actorIdSchema.parse('actor:policy-person'), label: 'Policy person', role: 'operator' as const }
 const smallSource = () => scenarioDefinitionSchema.parse({
   id: 'read-policy', title: 'Read policy', world: { startsAt: '2026-01-01T00:00:00.000Z' }, view: { map: { center: [11.4, 59.1], zoom: 12 } },
   packs: [
-    { id: 'drone', config: {}, items: [
-      { type: 'drone', id: 'drone:visible', label: 'Visible', position: [11.4, 59.1] },
-      { type: 'drone', id: 'drone:hidden', label: 'Hidden drone', position: [11.4001, 59.1] },
-    ] },
     { id: 'situation-monitor', config: { areas: [{ id: 'halden', name: 'Halden', bounds: [11.3, 59.0, 11.5, 59.2] }] }, items: [] },
   ],
 })
@@ -43,6 +37,11 @@ const untimed = (id: string, as: string) => {
   return arrangementOf({ arranged: { ...arranged, id: as }, told }, worldForm)
 }
 
+/** The supply run's units: one the AI is denied, one it still reads, both at a depot of the scene. */
+const hiddenUnit = objectIdSchema.parse('unit:truck-4')
+const shownUnit = objectIdSchema.parse('unit:truck-3')
+const situationId = 'world.einsatz.situation'
+
 const withWorld = async (body: (context: {
   registry: SimulationRunRegistry
   invoke: (runId: string, capabilityId: string, input: unknown, actor?: 'ai' | 'human') => Promise<{ status: number; body: any }>
@@ -52,8 +51,8 @@ const withWorld = async (body: (context: {
   const assembly = createWorldApplicationAssembly({ routing })
   const workspaces = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, moduleState: createWorldModuleState({ dataDir }),
     runtimeAdapters: wrap ? assembly.runtimeAdapters.map(wrap) : assembly.runtimeAdapters,
-    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: asTested(assembly.packs) }), preparedScenes: [],
-    compileScene: stored => compileScene(stored, asTested(assembly.packs), { routing }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(worldPacks),
+    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), preparedScenes: [],
+    compileScene: stored => compileScene(stored, assembly.packs, { routing }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(worldPacks),
   })
   try {
     await workspaces.provision(workspaceId)
@@ -71,54 +70,55 @@ const withWorld = async (body: (context: {
   } finally { await workspaces.shutdown(); await rm(dataDir, { recursive: true, force: true }) }
 }
 
-test('published Pack reads filter before relations, contacts and pages; safe source summaries and person reads remain usable', async () => withWorld(async ({ registry, invoke }) => {
-  const source = smallSource()
-  source.packs[0]!.items[0]!.modelId = 'incident-response-quadcopter'
-  const run = await registry.create({ source }); await run.setClock({ paused: true })
-  const observed = await run.invokeCapability(operator, { capabilityId: 'world.drone.observe-target', input: { droneId: 'drone:visible', targetId: 'drone:hidden' } })
-  expect(observed).toMatchObject({ kind: 'command', result: { ok: true } })
-  await run.setAgentRestrictions(operator, { operationIds: [], objects: [{ objectId: objectIdSchema.parse('drone:hidden'), deny: ['inspect'] }] }, 0)
+/** The Einsatz runtime with its first `world.einsatz.situation` read held until the test lets it go. */
+const holdFirstSituation = (held: { delay: boolean; entered: () => void; gate: Promise<void> }) => (adapter: PackRuntimeAdapter): PackRuntimeAdapter =>
+  adapter.packId !== 'einsatz' ? adapter : { ...adapter, connect: async config => {
+    const connection = await adapter.connect(config)
+    return { ...connection, invokeQuery: async query => {
+      if (held.delay && query.capabilityId === situationId) { held.delay = false; held.entered(); await held.gate }
+      return connection.invokeQuery(query)
+    } }
+  } }
+
+test('published Pack reads and the Run\'s own reads leave a restricted object out; safe catalog reads and person reads remain usable, also after a restore', async () => withWorld(async ({ registry, invoke }) => {
+  const run = await registry.create({ source: untimed('supply-run', 'read-policy') }); await run.setClock({ paused: true })
+  // The hidden unit is sent to a call everyone sees, so the call relates to it.
+  const ordered = await run.invokeCapability(operator, { capabilityId: 'world.einsatz.unit.order', input: { units: [hiddenUnit], stops: [{ taskId: 'task:field-kitchen' }] } })
+  expect(ordered).toMatchObject({ kind: 'command', result: { ok: true } })
+  await run.setAgentRestrictions(operator, { operationIds: [], objects: [{ objectId: hiddenUnit, deny: ['inspect'] }] }, 0)
   for (const [id, input] of [
-    ['world.drone.scene', {}], ['world.drone.controller-bindings', {}], ['world.drone.sensor-contacts', { droneId: 'drone:visible' }],
+    [situationId, {}],
     ['world.simulation-run.objects.search', {}], ['world.simulation-run.inspect', {}], ['world.simulation-run.changes', { afterSequence: 0, limit: 500 }],
   ] as const) {
     const answer = await invoke(run.id, id, input)
     expect(answer.status).toBe(200)
-    expect(JSON.stringify(answer.body)).not.toContain('drone:hidden')
+    expect(JSON.stringify(answer.body)).not.toContain(hiddenUnit)
   }
-  expect((await invoke(run.id, 'world.simulation-run.read-object', { objectId: 'drone:hidden' })).status).toBe(403)
-  const person = await invoke(run.id, 'world.drone.scene', {}, 'human')
-  expect(JSON.stringify(person.body)).toContain('drone:hidden')
-  expect((await invoke(run.id, 'world.situation-monitor.status', {})).status).toBe(200)
+  expect((await invoke(run.id, 'world.simulation-run.read-object', { objectId: hiddenUnit })).status).toBe(403)
+  const person = await invoke(run.id, situationId, {}, 'human')
+  expect(JSON.stringify(person.body)).toContain(hiddenUnit)
+  expect((await invoke(run.id, 'world.einsatz.configuration', {})).status).toBe(200)
   await registry.close(run.id)
   const restored = await registry.load(run.id)
-  expect((await invoke(restored.id, 'world.drone.scene', {})).body.result.drones.map((drone: any) => drone.id)).toEqual(['drone:visible'])
+  const after = JSON.stringify((await invoke(restored.id, situationId, {})).body)
+  expect(after).not.toContain(hiddenUnit)
+  expect(after).toContain(shownUnit)
 }))
 
-test('dense Drone contacts expose partial coverage and stable continuation after visibility filtering', async () => withWorld(async ({ registry }) => {
-  const source = smallSource()
-  const run = await registry.create({ source }); await run.setClock({ paused: true })
-  const drone = run.snapshot().objects.find(object => object.id === 'drone:visible')!
-  const targets = Array.from({ length: 501 }, (_, index) => ({ ...drone, id: objectIdSchema.parse(`target:${String(index).padStart(3, '0')}`), label: `Target ${index}` }))
-  const query = (objects: typeof targets, input: unknown, hidden: string[] = []) => answerDroneQuery({ objects: [drone, ...objects], request: { capabilityId: droneSensorContactsQueryKind, input, readPolicy: createQueryReadPolicy(`test:${hidden.join(',')}`, hidden) } }) as any
-  const first = query(targets, { droneId: drone.id })
-  expect(first.contacts).toHaveLength(500)
-  expect(first.hasMore).toBe(true)
-  expect(first.nextAfter).toEqual({ droneId: drone.id, targetId: 'target:499' })
-  const last = query([...targets].reverse(), { droneId: drone.id, after: first.nextAfter })
-  expect(last).toMatchObject({ contacts: [{ targetId: 'target:500' }], hasMore: false, nextAfter: null })
-  const filtered = query(targets, { droneId: drone.id }, ['target:100'])
-  expect(filtered.contacts).toHaveLength(500)
-  expect(filtered.hasMore).toBe(false)
-  expect(JSON.stringify(filtered)).not.toContain('target:100')
-
-  const one = { ...drone, id: objectIdSchema.parse('one'), context: { schemaVersion: 1 as const, facts: [], activity: [], summaries: [], references: [{ kind: 'object' as const, id: 'two' }] } }
-  const two = { ...drone, id: objectIdSchema.parse('two'), context: { ...one.context, references: [{ kind: 'object' as const, id: 'one' }, { kind: 'object' as const, id: 'deleted-secret' }] } }
-  const policy = rawObjectReadPolicy(createQueryReadPolicy('cycle', ['deleted-secret']), [drone, one, two], worldPacks)
+test('a context reference to a denied object hides every object that reaches it, around a cycle too, and nothing else', () => {
+  const at = '2026-01-01T00:00:00.000Z'
+  const gridObject = (id: string, references: ReadonlyArray<string>): OperationalObject => operationalObjectSchema.parse({
+    id, kind: 'facility', packId: 'electric-grid', label: id, lifecycle: 'active', revision: 0,
+    spatial: { frame: { kind: 'wgs84' }, position: { point: { type: 'Point', coordinates: [11.4, 59.1] }, observedAt: at } },
+    operational: { status: 'normal', mode: 'simulated' }, alerts: [], provenance: { source: 'simulator' }, timestamps: { createdAt: at, updatedAt: at },
+    ...(references.length === 0 ? {} : { context: { schemaVersion: 1, facts: [], activity: [], summaries: [], references: references.map(ref => ({ kind: 'object', id: ref })) } }),
+  }) as OperationalObject
+  const free = gridObject('free', []), one = gridObject('one', ['two']), two = gridObject('two', ['one', 'deleted-secret'])
+  const policy = rawObjectReadPolicy(createQueryReadPolicy('cycle', ['deleted-secret']), [free, one, two], worldPacks)
   expect(policy.canInspect('one')).toBe(false)
   expect(policy.canInspect('two')).toBe(false)
-  expect(policy.canInspect(drone.id)).toBe(true)
-}))
+  expect(policy.canInspect('free')).toBe(true)
+})
 
 test('Einsatz recommendations filter candidates before routing; merged Weather refuses only unsupported restricted-derived reads', async () => withWorld(async ({ registry, invoke }) => {
   const source = untimed('supply-run', 'einsatz-policy')
@@ -148,7 +148,7 @@ test('every assembled runtime query explicitly declares read scope; an omitted c
   for (const capability of assembly.runtimeAdapters.flatMap(adapter => adapter.capabilities).filter(capability => capability.kind === 'query')) {
     expect(['catalog', 'object', 'collection']).toContain(capability.readScope!)
   }
-  const adapter = assembly.runtimeAdapters.find(adapter => adapter.packId === 'drone')!
+  const adapter = assembly.runtimeAdapters.find(adapter => adapter.packId === 'einsatz')!
   const query = adapter.capabilities.find(capability => capability.kind === 'query')!
   const { readScope: _readScope, ...unclassified } = query
   expect(() => validateWorldAssembly({ packs: assembly.packs, runtimeAdapters: assembly.runtimeAdapters.map(candidate => candidate === adapter ? { ...adapter, capabilities: adapter.capabilities.map(capability => capability === query ? unclassified : capability) } : candidate) })).toThrow('must declare its read scope')
@@ -158,51 +158,38 @@ test('every assembled runtime query explicitly declares read scope; an omitted c
 test('an asynchronous query cannot return under a superseded AI policy, while human and later reads recover', async () => {
   let entered!: () => void, release!: () => void
   const waiting = new Promise<void>(resolve => { entered = resolve }), gate = new Promise<void>(resolve => { release = resolve })
-  let delay = true
   await withWorld(async ({ registry, invoke }) => {
-    const source = smallSource()
-    const run = await registry.create({ source }); await run.setClock({ paused: true })
-    const pending = invoke(run.id, 'world.drone.scene', {})
+    const run = await registry.create({ source: untimed('supply-run', 'read-superseded') }); await run.setClock({ paused: true })
+    const pending = invoke(run.id, situationId, {})
     await waiting
-    await run.setAgentRestrictions(operator, { operationIds: [], objects: [{ objectId: objectIdSchema.parse('drone:hidden'), deny: ['inspect'] }] }, 0)
+    await run.setAgentRestrictions(operator, { operationIds: [], objects: [{ objectId: hiddenUnit, deny: ['inspect'] }] }, 0)
     release()
     expect(await pending).toMatchObject({ status: 409, body: { error: { code: 'query_policy_superseded' } } })
-    expect((await invoke(run.id, 'world.drone.scene', {})).body.result.drones).toHaveLength(1)
-    expect((await invoke(run.id, 'world.drone.scene', {}, 'human')).body.result.drones).toHaveLength(2)
+    const later = JSON.stringify((await invoke(run.id, situationId, {})).body)
+    expect(later).not.toContain(hiddenUnit)
+    expect(later).toContain(shownUnit)
+    expect(JSON.stringify((await invoke(run.id, situationId, {}, 'human')).body)).toContain(hiddenUnit)
     expect(run.health().every(health => health.state === 'ready')).toBe(true)
-  }, adapter => adapter.packId !== 'drone' ? adapter : { ...adapter, connect: async config => {
-    const connection = await adapter.connect(config)
-    return { ...connection, invokeQuery: async query => {
-      if (delay && query.capabilityId === 'world.drone.scene') { delay = false; entered(); await gate }
-      return connection.invokeQuery(query)
-    } }
-  } })
+  }, holdFirstSituation({ delay: true, entered: () => entered(), gate }))
 })
 
 test('a suspended AI read retains its caller policy while a person reads the same runtime', async () => {
   let entered!: () => void, release!: () => void
   const waiting = new Promise<void>(resolve => { entered = resolve }), gate = new Promise<void>(resolve => { release = resolve })
-  let delay = true
   await withWorld(async ({ registry, invoke }) => {
-    const source = smallSource()
-    const run = await registry.create({ source }); await run.setClock({ paused: true })
-    await run.setAgentRestrictions(operator, { operationIds: [], objects: [{ objectId: objectIdSchema.parse('drone:hidden'), deny: ['inspect'] }] }, 0)
-    const pending = invoke(run.id, 'world.drone.scene', {})
+    const run = await registry.create({ source: untimed('supply-run', 'read-suspended') }); await run.setClock({ paused: true })
+    await run.setAgentRestrictions(operator, { operationIds: [], objects: [{ objectId: hiddenUnit, deny: ['inspect'] }] }, 0)
+    const pending = invoke(run.id, situationId, {})
     await waiting
-    const person = await invoke(run.id, 'world.drone.scene', {}, 'human')
+    const person = await invoke(run.id, situationId, {}, 'human')
     expect(person.status).toBe(200)
-    expect(person.body.result.drones).toHaveLength(2)
+    expect(JSON.stringify(person.body)).toContain(hiddenUnit)
     release()
     const ai = await pending
     expect(ai.status).toBe(200)
-    expect(ai.body.result.drones.map((drone: any) => drone.id)).toEqual(['drone:visible'])
-  }, adapter => adapter.packId !== 'drone' ? adapter : { ...adapter, connect: async config => {
-    const connection = await adapter.connect(config)
-    return { ...connection, invokeQuery: async query => {
-      if (delay && query.capabilityId === 'world.drone.scene') { delay = false; entered(); await gate }
-      return connection.invokeQuery(query)
-    } }
-  } })
+    expect(JSON.stringify(ai.body)).not.toContain(hiddenUnit)
+    expect(JSON.stringify(ai.body)).toContain(shownUnit)
+  }, holdFirstSituation({ delay: true, entered: () => entered(), gate }))
 })
 
 test('Plant, Grid, retained layout and history reads do not rediscover a restricted owner through other projections', async () => withWorld(async ({ registry, invoke }) => {
@@ -229,23 +216,17 @@ test('Plant, Grid, retained layout and history reads do not rediscover a restric
 }))
 
 test('a suspended AI query refuses a changed restriction revision', async () => {
-  let entered!: () => void, release!: () => void, delay = false
+  let entered!: () => void, release!: () => void
   const waiting = new Promise<void>(resolve => { entered = resolve }), gate = new Promise<void>(resolve => { release = resolve })
+  const held = { delay: false, entered: () => entered(), gate }
   await withWorld(async ({ registry }) => {
-    const source = smallSource()
-    const run = await registry.create({ source }); await run.setClock({ paused: true })
+    const run = await registry.create({ source: untimed('supply-run', 'read-revision') }); await run.setClock({ paused: true })
     const actor = { ...operator, id: actorIdSchema.parse('actor:ai:policy-read'), role: 'ai_agent' as const }
-    delay = true
-    const pending = run.invokeCapability(actor, { capabilityId: 'world.drone.scene', input: {} })
+    held.delay = true
+    const pending = run.invokeCapability(actor, { capabilityId: situationId, input: {} })
     await waiting
-    await run.setAgentRestrictions(operator, { operationIds: [], objects: [{ objectId: objectIdSchema.parse('drone:hidden'), deny: ['inspect'] }] }, 0)
+    await run.setAgentRestrictions(operator, { operationIds: [], objects: [{ objectId: hiddenUnit, deny: ['inspect'] }] }, 0)
     release()
     await expect(pending).rejects.toMatchObject({ code: 'query_policy_superseded' })
-  }, adapter => adapter.packId !== 'drone' ? adapter : { ...adapter, connect: async config => {
-    const connection = await adapter.connect(config)
-    return { ...connection, invokeQuery: async query => {
-      if (delay && query.capabilityId === 'world.drone.scene') { delay = false; entered(); await gate }
-      return connection.invokeQuery(query)
-    } }
-  } })
+  }, holdFirstSituation(held))
 })

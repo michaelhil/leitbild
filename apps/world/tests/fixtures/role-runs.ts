@@ -18,7 +18,7 @@ import { createWorldModuleState } from '../../src/core/workspaces/module-state.t
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from '../../src/core/workspaces/runtime-registry.ts'
 import { createDirectRoutingAdapter } from '../../src/routing/direct-adapter.ts'
 import type { PackRuntimeAdapter } from '../../src/simulation/protocol.ts'
-import { fixturePack } from './fixture-pack.ts'
+import { fixturePack, fixtureRuntimeId } from './fixture-pack.ts'
 import { createFixturePackRuntimeAdapter } from './fixture-runtime.ts'
 import { sceneOf, sceneWith } from './scene.ts'
 
@@ -126,7 +126,8 @@ const authoring = (packs: ReadonlyArray<WorldPack>, extraScenes: ReadonlyArray<S
   preparedScenes: [...(packs.some(pack => pack.descriptor.id === fixturePack.descriptor.id) ? [roleScene, openScene] : []), ...extraScenes],
   compileScene: (stored: StoredScene) => compileWithRolePacks(stored, packs),
   scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs),
-  runtimeAdapters: [createFixturePackRuntimeAdapter(), ...runtimeAdapters],
+  // A test's own fixture runtime takes the place of the plain one.
+  runtimeAdapters: [...(runtimeAdapters.some(adapter => adapter.id === fixtureRuntimeId) ? [] : [createFixturePackRuntimeAdapter()]), ...runtimeAdapters],
 })
 
 export const createRoleRunRegistry = async (extraScenes: ReadonlyArray<StoredScene> = []): Promise<SimulationRunRegistry> =>
@@ -136,7 +137,8 @@ export const createRoleRunRegistry = async (extraScenes: ReadonlyArray<StoredSce
     ...authoring(roleRunPacks, extraScenes),
   })
 
-/** Workspaces whose Packs are the role-aware fixture Pack, plus any a test adds to compile against and the runtimes those run on. */
+/** Workspaces whose Packs are the role-aware fixture Pack, plus any a test adds to compile against and the runtimes those run on
+ *  (a fixture runtime among them replaces the plain one). */
 export const createRoleRunWorkspaces = async (
   packs: ReadonlyArray<WorldPack> = roleRunPacks,
   extraScenes: ReadonlyArray<StoredScene> = [],

@@ -1,22 +1,14 @@
-import { lstat, readFile, readlink, realpath, stat } from 'node:fs/promises'
+import { lstat, readlink, realpath, stat } from 'node:fs/promises'
 import { basename, isAbsolute, relative, resolve } from 'node:path'
 import { PMTiles, TileType, type Source } from 'pmtiles'
 import {
   createBaseTileset,
   overviewPmtilesPathForRoot,
-  defaultSceneryRecipes,
   findReferenceTilesets,
   loadMapCapabilityManifest,
   referenceRootFromEnv,
-  sceneryTilesetPathForRoot,
   terrainPmtilesPathForRoot,
 } from './capabilities.ts'
-import {
-  sceneryAssetTilesetSchema,
-  sceneryAssetTileEncoding,
-  sceneryRoadTileSchema,
-  sceneryRoadTileTemplate,
-} from './scenery.ts'
 import { createLeitbildMapStyle, type MapTheme } from './style.ts'
 import { acceptsGzipEncoding, createCompressedTileCache, gzipTile } from './tile-compression.ts'
 
@@ -58,29 +50,19 @@ export interface MapArtifactStatus {
     readonly tileJsonUrl: string
     readonly demEncoding: 'terrarium'
   }
-  readonly scenery: MapArtifactFileStatus & {
-    readonly tilesetUrl: string
-    readonly tileTemplate: string
-    readonly roadTileTemplate: string
-  }
 }
 
 const pmtilesContentType = 'application/vnd.pmtiles'
 const vectorTileContentType = 'application/vnd.mapbox-vector-tile'
 const rasterDemContentType = 'image/png'
 const glyphContentType = 'application/x-protobuf'
-const sceneryTilesetContentType = 'application/json; charset=utf-8'
-const sceneryTileContentType = sceneryAssetTileEncoding
-const sceneryRoadTileContentType = 'application/json; charset=utf-8'
 const glyphProbeFontStack = 'Noto Sans Regular'
 const glyphProbeRange = '0-255'
 const mapFontPathPrefix = '/map/fonts/'
 const mapDatasetPathPrefix = '/map/datasets/'
-const mapSceneryPathPrefix = '/map/scenery/current/'
 const datasetIdPattern = /^[a-z0-9][a-z0-9-]*$/
 const pmtilesFilePattern = /^[a-z0-9][a-z0-9-]*\.pmtiles$/
 const pmtilesBaseNamePattern = /^[a-z0-9][a-z0-9-]*$/
-const sceneryRecipeIdPattern = /^[a-z0-9][a-z0-9-]*$/
 
 interface TileCoordinates {
   readonly z: number
@@ -93,13 +75,6 @@ interface CachedPmtilesArchive {
   readonly mtimeMs: number
   readonly sizeBytes: number
   readonly archive: PMTiles
-}
-
-interface CachedValidatedJsonText {
-  readonly filePath: string
-  readonly mtimeMs: number
-  readonly sizeBytes: number
-  readonly body: string
 }
 
 interface ReferenceDatasetArtifactResolution {
@@ -117,7 +92,6 @@ interface ReferenceDatasetArtifactFailure {
 type ReferenceDatasetArtifactResult = ReferenceDatasetArtifactResolution | ReferenceDatasetArtifactFailure
 
 const pmtilesArchiveCache = new Map<string, CachedPmtilesArchive>()
-const validatedJsonTextCache = new Map<string, CachedValidatedJsonText>()
 const defaultTileCacheControl = 'public, max-age=3600'
 // A reference tile URL names its build, so its bytes never change.
 const buildTileCacheControl = 'public, max-age=31536000, immutable'
@@ -134,35 +108,6 @@ export const currentPmtilesPath = (config: MapArtifactConfig): string =>
 
 export const currentTerrainPmtilesPath = (config: MapArtifactConfig): string =>
   terrainPmtilesPathForRoot(config.rootDir)
-
-export const currentSceneryTilesetPath = (config: MapArtifactConfig): string =>
-  sceneryTilesetPathForRoot(config.rootDir)
-
-const currentSceneryTilePath = (
-  config: MapArtifactConfig,
-  recipeId: string,
-  coordinates: TileCoordinates,
-  extension: 'glb' | 'roads.json',
-): string =>
-  resolve(config.rootDir, 'current', 'scenery', recipeId, String(coordinates.z), String(coordinates.x), `${coordinates.y}.${extension}`)
-
-const cachedValidatedJsonText = async (config: {
-  readonly filePath: string
-  readonly validate: (value: unknown) => void
-}): Promise<string> => {
-  const info = await stat(config.filePath)
-  const cached = validatedJsonTextCache.get(config.filePath)
-  if (cached && cached.mtimeMs === info.mtimeMs && cached.sizeBytes === info.size) return cached.body
-  const body = await readFile(config.filePath, 'utf8')
-  config.validate(JSON.parse(body) as unknown)
-  validatedJsonTextCache.set(config.filePath, {
-    filePath: config.filePath,
-    mtimeMs: info.mtimeMs,
-    sizeBytes: info.size,
-    body,
-  })
-  return body
-}
 
 const glyphProbePath = (config: MapArtifactConfig): string =>
   resolve(config.rootDir, 'fonts', glyphProbeFontStack, `${glyphProbeRange}.pbf`)
@@ -182,12 +127,11 @@ const parseTileCoordinates = (
   zPart: string,
   xPart: string,
   yPart: string,
-  extension: 'mvt' | 'png' | 'glb' | 'roads.json',
+  extension: 'mvt' | 'png',
 ): TileCoordinates | null => {
   const z = parseTileCoordinate(zPart)
   const x = parseTileCoordinate(xPart)
-  const escapedExtension = extension.replaceAll('.', '\\.')
-  const yMatch = yPart.match(new RegExp(`^(\\d+)\\.${escapedExtension}$`))
+  const yMatch = yPart.match(new RegExp(`^(\\d+)\\.${extension}$`))
   const y = yMatch ? parseTileCoordinate(yMatch[1] ?? '') : null
   if (z === null || x === null || y === null) return null
   if (z < 0 || z > 26) return null
@@ -480,7 +424,6 @@ export const createMapArtifactStatus = async (config: MapArtifactConfig): Promis
   const base = createBaseTileset()
   const currentPmtiles = await fileStatus(currentPmtilesPath(config))
   const terrain = await fileStatus(currentTerrainPmtilesPath(config))
-  const sceneryTileset = await fileStatus(currentSceneryTilesetPath(config))
   const glyphProbe = await fileStatus(glyphProbePath(config))
   const active = await activeBuild(config)
   return {
@@ -506,12 +449,6 @@ export const createMapArtifactStatus = async (config: MapArtifactConfig): Promis
       tileTemplate: '/map/terrain/current/{z}/{x}/{y}.png',
       tileJsonUrl: '/map/terrain/current/tiles.json',
       demEncoding: 'terrarium',
-    },
-    scenery: {
-      ...sceneryTileset,
-      tilesetUrl: '/map/scenery/current/tileset.json',
-      tileTemplate: '/map/scenery/current/{recipeId}/{z}/{x}/{y}.glb',
-      roadTileTemplate: sceneryRoadTileTemplate,
     },
   }
 }
@@ -666,105 +603,6 @@ export const currentTerrainRasterTileResponse = async (
     error: 'terrain map artifact unavailable',
     status: 503,
   })
-}
-
-export const currentSceneryTilesetResponse = async (
-  config: MapArtifactConfig,
-): Promise<Response> => {
-  const filePath = currentSceneryTilesetPath(config)
-  const file = Bun.file(filePath)
-  if (!await file.exists()) {
-    return Response.json({
-      ok: false,
-      error: 'precompiled scenery tileset unavailable',
-      expectedPath: filePath,
-    }, { status: 503 })
-  }
-  let body: string
-  try {
-    body = await cachedValidatedJsonText({
-      filePath,
-      validate: value => { sceneryAssetTilesetSchema.parse(value) },
-    })
-  } catch (error) {
-    return Response.json({
-      ok: false,
-      error: 'precompiled scenery tileset is invalid',
-      expectedPath: filePath,
-      detail: error instanceof Error ? error.message : String(error),
-    }, { status: 415 })
-  }
-  return new Response(body, {
-    headers: {
-      'Content-Type': sceneryTilesetContentType,
-      'Cache-Control': 'no-cache',
-    },
-  })
-}
-
-export const currentSceneryTileResponse = async (
-  url: URL,
-  config: MapArtifactConfig,
-): Promise<Response | null> => {
-  if (!url.pathname.startsWith(mapSceneryPathPrefix)) return null
-  const parts = url.pathname.slice(mapSceneryPathPrefix.length).split('/').map(part => decodeURIComponent(part))
-  if (parts.length !== 4) {
-    return Response.json({ ok: false, error: 'invalid scenery tile path' }, { status: 400 })
-  }
-  const [recipeId, zPart, xPart, yPart] = parts
-  if (!recipeId || !sceneryRecipeIdPattern.test(recipeId)) {
-    return Response.json({ ok: false, error: 'invalid scenery recipe id' }, { status: 400 })
-  }
-  const extension = yPart?.endsWith('.roads.json') ? 'roads.json' : yPart?.endsWith('.glb') ? 'glb' : null
-  if (!extension) {
-    return Response.json({ ok: false, error: 'invalid scenery tile extension' }, { status: 400 })
-  }
-  const coordinates = parseTileCoordinates(zPart ?? '', xPart ?? '', yPart ?? '', extension)
-  if (!coordinates) {
-    return Response.json({ ok: false, error: 'invalid scenery tile coordinates' }, { status: 400 })
-  }
-  if (!defaultSceneryRecipes.some(recipe => recipe.id === recipeId)) {
-    return Response.json({ ok: false, error: 'unknown scenery recipe' }, { status: 404 })
-  }
-
-  const precompiledPath = currentSceneryTilePath(config, recipeId, coordinates, extension)
-  const precompiledFile = Bun.file(precompiledPath)
-  if (await precompiledFile.exists()) {
-    if (extension === 'roads.json') {
-      let body: string
-      try {
-        body = await cachedValidatedJsonText({
-          filePath: precompiledPath,
-          validate: value => { sceneryRoadTileSchema.parse(value) },
-        })
-      } catch (error) {
-        return Response.json({
-          ok: false,
-          error: 'precompiled scenery road tile is invalid',
-          expectedPath: precompiledPath,
-          detail: error instanceof Error ? error.message : String(error),
-        }, { status: 415 })
-      }
-      return new Response(body, {
-        headers: {
-          'Content-Type': sceneryRoadTileContentType,
-          'Cache-Control': 'public, max-age=3600',
-        },
-      })
-    }
-    return new Response(precompiledFile, {
-      headers: {
-        'Content-Type': sceneryTileContentType,
-        'Cache-Control': 'public, max-age=3600',
-      },
-    })
-  }
-
-  return Response.json({
-    ok: false,
-    error: 'precompiled scenery tile unavailable',
-    expectedPath: precompiledPath,
-  }, { status: 404 })
 }
 
 export const referenceDatasetPmtilesResponse = async (

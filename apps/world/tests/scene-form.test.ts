@@ -121,8 +121,6 @@ describe('the stored scene', () => {
     // A plant of another model than the form's plant component has no place.
     const otherModel = (s: ScenarioDefinition) => ({ ...s, packs: s.packs.map(p => p.id !== 'process-plant' ? p : { ...p, items: p.items.map(item => ({ ...item, model: { ref: 'process-plant.ld01', parameters: {} } })) }) })
     expect(refused(otherModel)).toContain('another plant')
-    // World's Drone Pack plays the role drone, but World's library has no component of it yet: a drone is refused, naming it.
-    expect(refused(s => ({ ...s, packs: [...s.packs, { id: 'drone', config: {}, items: [{ id: 'drone:1', type: 'drone', label: 'D', position: [11, 59] }] }] }))).toContain('drone:1: no component of the role drone')
     // A field of a unit that its component does not offer: refused at the unit, naming it, with what the component offers.
     const supply = documentOf('supply-run'), einsatz = supply.packs.findIndex(p => p.id === 'einsatz'), unit = supply.packs[einsatz]!.items.findIndex(item => item.type === 'unit')
     const odd = { ...supply, packs: supply.packs.map((p, i) => i !== einsatz ? p : { ...p, items: p.items.map((item, j) => j !== unit ? item : { ...item, crewNote: 'two' }) }) }

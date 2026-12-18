@@ -18,7 +18,6 @@ import { weatherPack } from '../../weather/pack.ts'
 import { createLocalWeatherPackRuntimeAdapter } from '../../weather/sim/adapter.ts'
 import { einsatzDataSchema, type TaskData, type TaskRecord, type UnitData, type UnitRecord } from '../engine/model.ts'
 import { einsatzPackId, einsatzRuntimeId } from '../ids.ts'
-import { einsatzPack } from '../pack.ts'
 import { refusalCode, type EinsatzRefusalCode } from '../refusal.ts'
 import { createEinsatzPackRuntimeAdapter } from '../runtime/adapter.ts'
 import { dispatchPacks, engineScene } from './engine-harness.ts'
@@ -115,16 +114,14 @@ export interface OpenRun {
 
 /**
  * A Run of a scene: running unless `paused`, or restored from a checkpoint.
- * `others` are objects of other Packs the Run holds beside, with no runtime
- * of their own (a Drone Pack observer). The Run has the Einsatz interaction
- * handlers, as a Run of a scene with dispatch things does.
+ * The Run has the Einsatz interaction handlers, as a Run of a scene with
+ * dispatch things does.
  */
 export const openRun = async (options: {
   readonly scene: StoredScene
   readonly paused?: boolean
   readonly routing?: RoutingAdapter
   readonly restore?: RestorePoint
-  readonly others?: ReadonlyArray<OperationalObject>
 }): Promise<OpenRun> => {
   const direct = createDirectRoutingAdapter()
   const compiled = await compileScene(options.scene, dispatchPacks, { routing: direct })
@@ -139,8 +136,7 @@ export const openRun = async (options: {
   )
   let saved: unknown = options.restore === undefined ? null : structuredClone(options.restore.runtimeState)
   const stateStore = createSimulationRunStateStore()
-  const initialObjects = [...compiled.initialObjects, ...options.others ?? []]
-  stateStore.hydrate(options.restore?.snapshot ?? { objects: initialObjects, seq: 0 })
+  stateStore.hydrate(options.restore?.snapshot ?? { objects: compiled.initialObjects, seq: 0 })
   const simulationRunId = 'run-einsatz-open' as SimulationRunId
   const connection = await createRuntimeHub(adapters).connect({
     simulationRunId,
@@ -150,7 +146,7 @@ export const openRun = async (options: {
       scenarioId: compiled.id,
       runtimeIds: adapters.map(runtime => runtime.id),
       world: compiled.world,
-      initialObjects,
+      initialObjects: compiled.initialObjects,
       connections: [],
       runtimeConfigByRuntimeId: {
         [einsatzRuntimeId]: compiled.packConfigs[einsatzPackId],
@@ -179,7 +175,6 @@ export const openRun = async (options: {
       ...(compiled.timeline === undefined ? {} : { timeline: compiled.timeline }),
     },
     roleAwarePackIds: [einsatzPackId],
-    interactionHandlers: einsatzPack.interactions?.handlers ?? [],
     runtimeCapabilities: [
       ...adapter.capabilities.map(capability => ({ packId: einsatzPackId, runtimeId: einsatzRuntimeId, capability })),
       ...(weather === null ? [] : weather.capabilities.map(capability => ({ packId: weatherPack.descriptor.id, runtimeId: weather.id, capability }))),

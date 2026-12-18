@@ -76,7 +76,7 @@ describe('what the window\'s Plant tools read from the unit', () => {
   })
 
   test('an object that is no Plant has no unit to read, and so no engineering views or Instructor', () => {
-    expect(windowUnit({ ...unit, packData: { type: 'drone' } }, controller)).toBeNull()
+    expect(windowUnit({ ...unit, packData: { type: 'weather_probe' } }, controller)).toBeNull()
   })
 })
 

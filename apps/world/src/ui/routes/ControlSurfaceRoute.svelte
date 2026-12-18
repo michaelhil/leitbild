@@ -66,7 +66,6 @@
   import { perspectiveKey, storesForPerspective, type RealtimePerspective } from '../roles/perspective.ts'
   import { configureActiveRoleSet, currentActiveRoleSet, hiddenRolesStorageKey, initialRoleSet, readStoredHiddenRoles, roleSetFromSearch, roleSetStorageKey, sameRoleSet, searchWithRoleSet, writeStoredHiddenRoles, writeStoredRoleSet } from '../roles/role-session.ts'
   import { beginAction, completeAction, commandFeedbackText, emptyCommandFeedback, failAction, noteAction, settleCommand, type CommandFeedback } from '../command-feedback.ts'
-  import { parseDroneMotionFramesRealtimeMessage, type DroneMotionFrame } from '../../packs/drone/realtime.ts'
   import { createMapFeatureLoader } from '../app/map-feature-loader.ts'
   import { installPlacementGlobalEvents } from '../app/placement-global-events.ts'
   import { createRealtimeConnectionController } from '../app/realtime-connection.ts'
@@ -163,18 +162,6 @@
   const emptyLiveMapLayers: ReadonlyArray<PackLiveMapLayerBinding> = []
   const emptyProcedureRunSummaries: ProcedureRunSummaryGroup = { active: [], inactive: [] }
 
-  interface DroneWindowEntry {
-    readonly id: string
-    readonly objectId: ObjectId
-  }
-
-  type DroneMotionFrameConsumer = (frames: ReadonlyArray<DroneMotionFrame>) => void
-
-  interface DroneWindowModel extends DroneWindowEntry {
-    readonly object: OperationalObject
-    readonly index: number
-  }
-
   interface ProcedureSystemWindowModel extends ProcedureSystemWindowEntry {
     readonly object: OperationalObject
     readonly plantId: string
@@ -232,16 +219,12 @@
   type SettingsModalComponent = typeof import('../SettingsModal.svelte').default
   type DisplayWindowComponent = typeof import('../process-display/DisplayWindow.svelte').default
   type ProcedureSystemModalComponent = typeof import('../procedures/ProcedureSystemModal.svelte').default
-  type DroneControlModalComponent = typeof import('../drone/DroneControlModal.svelte').default
-  type DroneProfileEditorModalComponent = typeof import('../drone/DroneProfileEditorModal.svelte').default
   let OperationalMap = $state<OperationalMapComponent | null>(null)
   let CreateObjectModal = $state<CreateObjectModalComponent | null>(null)
   let SettingsModal = $state<SettingsModalComponent | null>(null)
   let DisplayWindow = $state<DisplayWindowComponent | null>(null)
   let surfacePanelComponents = $state<Record<string, Component<SurfacePanelProps>>>({})
   let ProcedureSystemModal = $state<ProcedureSystemModalComponent | null>(null)
-  let DroneControlModal = $state<DroneControlModalComponent | null>(null)
-  let DroneProfileEditorModal = $state<DroneProfileEditorModalComponent | null>(null)
   // The one process display window. The Host relays the conversation's
   // displays and requests to open one; both are kept here from the start, so
   // nothing is lost while the window's code or the Run is still loading. The
@@ -265,8 +248,6 @@
   let conversationDisplays = $state.raw<ReadonlyArray<EmbeddedViewListing>>([])
   let displayWindowRequestSequence = 0
   let displayWindowReturnFocus: HTMLElement | null = null
-  let droneControlWindows = $state<ReadonlyArray<DroneWindowEntry>>([])
-  let droneProfileEditorWindows = $state<ReadonlyArray<DroneWindowEntry>>([])
   let procedureSystemWindows = $state<ReadonlyArray<ProcedureSystemWindowEntry>>([])
   let floatingWindowSequence = 0
   let procedureSession = $state<ProcedureSession | null>(null)
@@ -339,8 +320,6 @@
   let viewPreferencesKey = $state<string | null>(null)
   let appliedSurfacePanelKey = ''
   let procedureSystemModalLoadPromise: Promise<ProcedureSystemModalComponent> | null = null
-  let droneControlModalLoadPromise: Promise<DroneControlModalComponent> | null = null
-  let droneProfileEditorModalLoadPromise: Promise<DroneProfileEditorModalComponent> | null = null
   let postReadyPreloadStarted = false
   let startupDebugGeneration = 0
   let startupDebugReported = false
@@ -350,8 +329,6 @@
   let mapFocusRevision = 0
   let cancelledMapFocusRevision = $state<number | null>(null)
   let longTaskMonitor: LongTaskDiagnosticsMonitor | null = null
-  let latestDroneMotionFrames: ReadonlyArray<DroneMotionFrame> = []
-  const droneMotionFrameConsumers = new Set<DroneMotionFrameConsumer>()
   // The screens of one Run that another site frames share one live connection (app/shared-run-socket.ts); an item that
   // names roles keeps a socket of its own per screen, since a role switch and steering need one.
   const sharesRunConnection = screenView !== null && screenView.item.roles === undefined && browserSharesRunSockets()
@@ -1079,34 +1056,6 @@
     }
   }
 
-  const loadDroneControlModal = async (): Promise<void> => {
-    if (DroneControlModal) return
-    droneControlModalLoadPromise ??= (async (): Promise<DroneControlModalComponent> => {
-      const module = await import('../drone/DroneControlModal.svelte')
-      return module.default
-    })()
-    try {
-      DroneControlModal = await droneControlModalLoadPromise
-    } catch (err) {
-      droneControlModalLoadPromise = null
-      throw err
-    }
-  }
-
-  const loadDroneProfileEditorModal = async (): Promise<void> => {
-    if (DroneProfileEditorModal) return
-    droneProfileEditorModalLoadPromise ??= (async (): Promise<DroneProfileEditorModalComponent> => {
-      const module = await import('../drone/DroneProfileEditorModal.svelte')
-      return module.default
-    })()
-    try {
-      DroneProfileEditorModal = await droneProfileEditorModalLoadPromise
-    } catch (err) {
-      droneProfileEditorModalLoadPromise = null
-      throw err
-    }
-  }
-
   const startStep = (id: StartupStepId): void => {
     markStartup(`${id}:start`)
     startupSteps = startStartupStep(startupSteps, id)
@@ -1288,38 +1237,6 @@
       ? elementId => requestDisplayWindow({ kind: 'asset', objectId, ...(elementId === undefined ? {} : { select: elementId }) }, true)
       : undefined
 
-  const openDroneControl = (object: OperationalObject): void => {
-    if (object.packId !== 'drone') return
-    droneControlWindows = [
-      ...droneControlWindows,
-      {
-        id: nextFloatingWindowId('drone-control', object.id),
-        objectId: object.id,
-      },
-    ]
-    void loadDroneControlModal()
-  }
-
-  const closeDroneControl = (windowId: string): void => {
-    droneControlWindows = droneControlWindows.filter(entry => entry.id !== windowId)
-  }
-
-  const openDroneProfileEditor = (object: OperationalObject): void => {
-    if (object.packId !== 'drone') return
-    droneProfileEditorWindows = [
-      ...droneProfileEditorWindows,
-      {
-        id: nextFloatingWindowId('drone-profile', object.id),
-        objectId: object.id,
-      },
-    ]
-    void loadDroneProfileEditorModal()
-  }
-
-  const closeDroneProfileEditor = (windowId: string): void => {
-    droneProfileEditorWindows = droneProfileEditorWindows.filter(entry => entry.id !== windowId)
-  }
-
   const procedureUnitContexts = $derived(objects.flatMap(object => {
     const provider = activePack?.packForObject(object).procedures
     const plantId = provider?.scopeIdForObject(object) ?? null
@@ -1347,20 +1264,6 @@
     const count = row.objects.filter(object => observedAssetObjects.includes(object)).length
     return count >= 2 ? [{ category: row.category.id, label: row.category.label, count }] : []
   }))
-
-  const droneControlWindowModels = $derived<ReadonlyArray<DroneWindowModel>>(
-    droneControlWindows.flatMap((entry, index) => {
-      const object = objectById.get(entry.objectId)
-      return object === undefined ? [] : [{ ...entry, object, index }]
-    }),
-  )
-
-  const droneProfileEditorWindowModels = $derived<ReadonlyArray<DroneWindowModel>>(
-    droneProfileEditorWindows.flatMap((entry, index) => {
-      const object = objectById.get(entry.objectId)
-      return object === undefined ? [] : [{ ...entry, object, index }]
-    }),
-  )
 
   const procedureSystemWindowModels = $derived<ReadonlyArray<ProcedureSystemWindowModel>>(
     procedureSystemWindows.flatMap((entry, index) => {
@@ -1395,14 +1298,6 @@
   $effect(() => {
     const liveObjectIds = new Set(objects.map(object => object.id))
     untrack(() => {
-      const nextDroneControlWindows = droneControlWindows.filter(entry => liveObjectIds.has(entry.objectId))
-      if (nextDroneControlWindows.length !== droneControlWindows.length) {
-        droneControlWindows = nextDroneControlWindows
-      }
-      const nextDroneProfileEditorWindows = droneProfileEditorWindows.filter(entry => liveObjectIds.has(entry.objectId))
-      if (nextDroneProfileEditorWindows.length !== droneProfileEditorWindows.length) {
-        droneProfileEditorWindows = nextDroneProfileEditorWindows
-      }
       const nextProcedureSystemWindows = procedureSystemWindows.filter(entry => liveObjectIds.has(entry.objectId))
       if (nextProcedureSystemWindows.length !== procedureSystemWindows.length) {
         procedureSystemWindows = nextProcedureSystemWindows
@@ -1586,7 +1481,6 @@
     postReadyPreloadStarted = false
     startupDismissed = false
     latestMapRuntimeDiagnostics = null
-    latestDroneMotionFrames = []
     startupSteps = resetStartupStepsAfter(startupSteps, 'simulation-run')
     snapshotReady = false
     mapReady = false
@@ -1684,25 +1578,6 @@
     }
     commandFeedback = settleCommand(commandFeedback, issued.actionId, body.result)
     if (body.result.ok) await syncSimulationRunSnapshot()
-  }
-
-  const sendRealtimeInput = (input: Parameters<typeof realtimeConnection.sendRuntimeInput>[1]): void => {
-    if (!simulationRunId) throw new Error('simulation run is not ready')
-    realtimeConnection.sendRuntimeInput(simulationRunId, input)
-  }
-
-  const subscribeDroneMotionFrames = (consumer: DroneMotionFrameConsumer): (() => void) => {
-    droneMotionFrameConsumers.add(consumer)
-    if (latestDroneMotionFrames.length > 0) consumer(latestDroneMotionFrames)
-    return () => {
-      droneMotionFrameConsumers.delete(consumer)
-    }
-  }
-
-  const publishDroneMotionFrames = (frames: ReadonlyArray<DroneMotionFrame>): void => {
-    if (frames.length === 0) return
-    latestDroneMotionFrames = frames
-    for (const consumer of droneMotionFrameConsumers) consumer(frames)
   }
 
   const deleteObject = async (object: OperationalObject): Promise<void> => {
@@ -1815,7 +1690,6 @@
     startStep('realtime')
     realtimeAttached = false
     status = 'Connecting realtime updates'
-    latestDroneMotionFrames = []
     realtimeConnection.connect(id, {
       onOpen: () => {
         status = 'Realtime channel open'
@@ -1884,17 +1758,6 @@
           const payload = packDataChangedSchema.safeParse(message.payload)
           if (payload.success) packDataRevisions = { ...packDataRevisions, [payload.data.packId]: payload.data.revision }
         }
-        // Motion frames are for the eye: out of sight they are passed over.
-        if (screenPaused) return
-        const frames = parsed.messages.flatMap(message => {
-          try {
-            return parseDroneMotionFramesRealtimeMessage(message)?.payload.frames ?? []
-          } catch (err) {
-            status = err instanceof Error ? err.message : String(err)
-            return []
-          }
-        })
-        publishDroneMotionFrames(frames)
       },
     }, currentActiveRoleSet())
   }
@@ -1952,8 +1815,6 @@
       displayWindowReturnFocus = null
       closeDisplayWindow()
       conversationDisplays = []
-      droneControlWindows = []
-      droneProfileEditorWindows = []
       procedureSystemWindows = []
       procedureSession?.dispose()
       procedureRuns = []
@@ -1984,7 +1845,6 @@
     packPanelSelections = { ...stores.packPanelSelections }
     commandFeedback = stores.commandFeedback
     placement.cancel()
-    latestDroneMotionFrames = []
     routeRevision += 1
     procedureRevision += 1
     // One switch is outstanding at a time, so a new epoch is its answer.
@@ -2556,8 +2416,6 @@
         {openProcessDisplay}
         {openProcedureSystem}
         {openProcedureSystemAt}
-        {openDroneControl}
-        {openDroneProfileEditor}
         {procedureSummariesForObject}
         beginPlacement={placement.begin}
         cancelPlacement={placement.cancel}
@@ -2712,32 +2570,6 @@
 
 {#if surfaceRefusal !== null}
   <div class="surface-refusal" role="alert"><p>{surfaceRefusal}</p></div>
-{/if}
-
-{#if DroneControlModal && simulationRunId}
-  {#each droneControlWindowModels as windowEntry (windowEntry.id)}
-    <DroneControlModal
-      {simulationRunId}
-      object={windowEntry.object}
-      {objects}
-      steeringConnected={realtimeAttached}
-      {sendRealtimeInput}
-      subscribeMotionFrames={subscribeDroneMotionFrames}
-      windowOffsetIndex={windowEntry.index}
-      close={() => closeDroneControl(windowEntry.id)}
-    />
-  {/each}
-{/if}
-
-{#if DroneProfileEditorModal && simulationRunId}
-  {#each droneProfileEditorWindowModels as windowEntry (windowEntry.id)}
-    <DroneProfileEditorModal
-      {simulationRunId}
-      object={windowEntry.object}
-      windowOffsetIndex={windowEntry.index}
-      close={() => closeDroneProfileEditor(windowEntry.id)}
-    />
-  {/each}
 {/if}
 
 {#if DisplayWindow && displayWindowRunId && displayWindowOpen && displayWindowRequest}

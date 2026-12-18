@@ -3,7 +3,6 @@ import { PMTiles, TileType, type Source } from 'pmtiles'
 import type { ElevationSampler } from './elevation-sampler.ts'
 import type { TerrainDemEncoding } from './dem-encoding.ts'
 import { decodePngRgbImage, samplePngDemElevationM, type DecodedPngRgbImage } from './png-dem.ts'
-import { sceneryTilePointLonLat, type SceneryTile } from './scenery.ts'
 import { readTerrainPmtilesMetadata } from './terrain-artifact.ts'
 
 interface TileCoord {
@@ -35,7 +34,6 @@ export interface PmtilesElevationSamplerFactory {
     readonly absoluteHeightM: number
   }
   readonly samplerForBounds: (bounds: ElevationSamplerBounds) => Promise<ElevationSampler>
-  readonly samplerForSceneryTile: (tile: SceneryTile) => Promise<ElevationSampler>
 }
 
 const createBunFileSource = (filePath: string, key: string): Source => ({
@@ -84,72 +82,17 @@ const tileKey = (
 ): string =>
   `${coord.z}/${coord.x}/${coord.y}`
 
-const sceneryTileBoundsFor = (
-  tile: SceneryTile['tile'],
-): ElevationSamplerBounds => {
-  const northWest = sceneryTilePointLonLat([0, 0], tile)
-  const southEast = sceneryTilePointLonLat([tile.extent, tile.extent], tile)
-  return {
-    minLon: northWest.lon,
-    minLat: southEast.lat,
-    maxLon: southEast.lon,
-    maxLat: northWest.lat,
-  }
-}
-
-const includeLonLat = (
-  bounds: ElevationSamplerBounds,
-  point: ElevationSamplerBounds,
-): ElevationSamplerBounds => ({
-  minLon: Math.min(bounds.minLon, point.minLon),
-  minLat: Math.min(bounds.minLat, point.minLat),
-  maxLon: Math.max(bounds.maxLon, point.maxLon),
-  maxLat: Math.max(bounds.maxLat, point.maxLat),
-})
-
-const boundsForSceneryPoint = (
-  point: SceneryTile['features']['labels'][number]['point'],
-  tile: SceneryTile['tile'],
-): ElevationSamplerBounds => {
-  const lonLat = sceneryTilePointLonLat(point, tile)
-  return {
-    minLon: lonLat.lon,
-    minLat: lonLat.lat,
-    maxLon: lonLat.lon,
-    maxLat: lonLat.lat,
-  }
-}
-
-const sceneryTileContentBoundsFor = (
-  scenery: SceneryTile,
-): ElevationSamplerBounds => {
-  let bounds = sceneryTileBoundsFor(scenery.tile)
-  for (const feature of scenery.features.polygons) {
-    for (const ring of feature.rings) {
-      for (const point of ring) bounds = includeLonLat(bounds, boundsForSceneryPoint(point, scenery.tile))
-    }
-  }
-  for (const feature of scenery.features.lines) {
-    for (const point of feature.path) bounds = includeLonLat(bounds, boundsForSceneryPoint(point, scenery.tile))
-  }
-  for (const feature of scenery.features.labels) {
-    bounds = includeLonLat(bounds, boundsForSceneryPoint(feature.point, scenery.tile))
-  }
-  return bounds
-}
-
 const terrainTileRangeForBounds = (
   bounds: ElevationSamplerBounds,
   zoom: number,
-  marginTiles = 0,
 ): ReadonlyArray<TileCoord> => {
   const northWest = tileForLonLat(bounds.minLon, bounds.maxLat, zoom)
   const southEast = tileForLonLat(bounds.maxLon, bounds.minLat, zoom)
   const maxTile = 2 ** zoom - 1
-  const minX = Math.max(0, Math.min(northWest.x, southEast.x) - marginTiles)
-  const maxX = Math.min(maxTile, Math.max(northWest.x, southEast.x) + marginTiles)
-  const minY = Math.max(0, Math.min(northWest.y, southEast.y) - marginTiles)
-  const maxY = Math.min(maxTile, Math.max(northWest.y, southEast.y) + marginTiles)
+  const minX = Math.max(0, Math.min(northWest.x, southEast.x))
+  const maxX = Math.min(maxTile, Math.max(northWest.x, southEast.x))
+  const minY = Math.max(0, Math.min(northWest.y, southEast.y))
+  const maxY = Math.min(maxTile, Math.max(northWest.y, southEast.y))
   const tiles: TileCoord[] = []
   for (let x = minX; x <= maxX; x += 1) {
     for (let y = minY; y <= maxY; y += 1) {
@@ -230,11 +173,10 @@ export const createPmtilesElevationSamplerFactory = async (config: {
     demEncoding,
   })
 
-  const samplerForBoundsWithMargin = async (
+  const samplerForBounds = async (
     bounds: ElevationSamplerBounds,
-    marginTiles: number,
   ): Promise<ElevationSampler> => {
-    const coords = terrainTileRangeForBounds(bounds, zoom, marginTiles)
+    const coords = terrainTileRangeForBounds(bounds, zoom)
     const tiles = new Map<string, LoadedDemTile>()
     await Promise.all(coords.map(async coord => {
       const loaded = await loadTileCached(coord)
@@ -257,10 +199,6 @@ export const createPmtilesElevationSamplerFactory = async (config: {
       },
     }
   }
-  const samplerForBounds = async (
-    bounds: ElevationSamplerBounds,
-  ): Promise<ElevationSampler> =>
-    samplerForBoundsWithMargin(bounds, 0)
 
   return {
     kind: 'pmtiles-dem',
@@ -272,7 +210,5 @@ export const createPmtilesElevationSamplerFactory = async (config: {
       absoluteHeightM: referenceHeightM,
     },
     samplerForBounds,
-    samplerForSceneryTile: async (tile: SceneryTile): Promise<ElevationSampler> =>
-      samplerForBoundsWithMargin(sceneryTileContentBoundsFor(tile), 1),
   }
 }

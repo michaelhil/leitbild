@@ -16,17 +16,16 @@ import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { currentPhysicalDesignRef } from '../src/packs/physical-layout/design.ts'
 import { deepCopy, setValueAtPath } from '../src/ui/scenario-builder-model.ts'
 import { allPackAuthoringExample } from './fixtures/all-pack-authoring.ts'
-import { asTested } from './fixtures/form-library.ts'
 
-test('all seven owner selections survive discovered schema, preview, making a scene, its source, live changes and restore', async () => {
+test('all six owner selections survive discovered schema, preview, making a scene, its source, live changes and restore', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'world-all-pack-authoring-')), workspaceId = newWorkspaceId(), routing = createDirectRoutingAdapter()
   const assembly = createWorldApplicationAssembly({ routing })
   let connections = 0
   const workspaces = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, moduleState: createWorldModuleState({ dataDir }),
     runtimeAdapters: assembly.runtimeAdapters.map(adapter => ({ ...adapter, connect: async config => { connections++; return adapter.connect(config) } })),
     workspaceCapabilities: assembly.packs.flatMap(pack => pack.workspaceCapabilities ?? []),
-    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: asTested(assembly.packs) }), preparedScenes: [],
-    compileScene: stored => compileScene(stored, asTested(assembly.packs), { routing }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs),
+    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), preparedScenes: [],
+    compileScene: stored => compileScene(stored, assembly.packs, { routing }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs),
   })
   const invoke = async (capabilityId: string, input: unknown, actor: 'ai' | 'human', target?: { definition?: unknown; resource?: unknown }) => {
     const access = accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind: actor, id: `example-${actor}` } })
@@ -38,12 +37,11 @@ test('all seven owner selections survive discovered schema, preview, making a sc
   try {
     await workspaces.provision(workspaceId)
     const registry = (await workspaces.getOrLoad(workspaceId)).simulationRuns, source = deepCopy(allPackAuthoringExample())
-    const droneIndex = source.packs.findIndex(pack => pack.id === 'drone')
-    setValueAtPath(source, ['packs', droneIndex, 'items', 0, 'headingDeg'], 12)
-    expect(source.packs[droneIndex]!.config).toEqual({ stepIntervalMs: 25, projectionIntervalMs: 750, motionFrameIntervalMs: 100 })
+    const weatherIndex = source.packs.findIndex(pack => pack.id === 'weather' && pack.items[0]?.id === 'example:weather')
+    setValueAtPath(source, ['packs', weatherIndex, 'items', 0, 'label'], 'Edited weather area')
     expect(new Set(source.packs.map(pack => pack.id))).toEqual(new Set(assembly.packs.map(pack => pack.descriptor.id)))
     // A plugin's config schema reads its config as the scene compiles it: the library's values in force, as at each beginning.
-    const form = formGiven(asTested(assembly.packs)), stored = storedSceneOf(source, form), { packConfigs } = sceneConfigs(stored.arranged, textsOf(stored), form)
+    const form = formGiven(assembly.packs), stored = storedSceneOf(source, form), { packConfigs } = sceneConfigs(stored.arranged, textsOf(stored), form)
     for (const selection of source.packs) {
       const owner = assembly.packs.find(pack => pack.descriptor.id === selection.id)!
       owner.scenarioConfigSchema.parse(packConfigs[selection.id])
@@ -57,7 +55,6 @@ test('all seven owner selections survive discovered schema, preview, making a sc
     // Each refusal names what it refuses: the plugin's, as it reads its item (400), or the scene's, as it is saved (422),
     // for a thing of a component or model the library has not, or two things of one name.
     for (const [packId, change, status, reason] of [
-      ['drone', (selection: any) => { selection.items[0].modelId = 'unknown-model' }, 400, 'unknown drone vehicle model'],
       ['weather', (selection: any) => { selection.items[0].atmosphere.precipitation = { type: 'none', intensityMmPerHour: 1 } }, 400, 'No precipitation'],
       ['situation-monitor', (selection: any) => { selection.config.sources.push(structuredClone(selection.config.sources[0])) }, 422, 'example-disabled: two things have this name'],
       ['einsatz', (selection: any) => { selection.items.find((item: any) => item.type === 'unit').unitType = 'unknown-type' }, 422, 'parts.site:brekke-depot: no plugin here plays unknown-type'],
@@ -85,7 +82,6 @@ test('all seven owner selections survive discovered schema, preview, making a sc
     // Advanced JSON fields do not pass through specialized forms.
     expect([...read.source.packs].sort((a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id))).toEqual([...source.packs].sort((a, b) => a.id.localeCompare(b.id)))
     const reads = [
-      ['drone', 'world.drone.scene', {}],
       ['weather', 'world.weather.describe', {}], ['situation-monitor', 'world.situation-monitor.status', {}],
       ['einsatz', 'world.einsatz.configuration', {}], ['process-plant', 'world.process-plant.plants.list', {}],
       ['electric-grid', 'world.electric-grid.catalog.list', {}], ['physical-layout', 'world.simulation-run.read-object', { objectId: source.packs.find(pack => pack.id === 'physical-layout')!.items[0]!.id }],
@@ -96,7 +92,6 @@ test('all seven owner selections survive discovered schema, preview, making a sc
     }
     for (const [capabilityId, input] of [
       ['world.weather.set-enabled', { objectId: 'example:weather', enabled: false }],
-      ['world.drone.set-gimbal', { droneId: 'example:drone', yawDeg: 15, pitchDeg: -20 }],
       ['world.situation-monitor.configuration.replace', { expectedRevision: 0, config: { sources: [], areas: [] } }],
       ['world.einsatz.unit.order', { units: ['unit:truck-3'], stops: [{ point: { type: 'Point', coordinates: [11.36, 59.14] } }] }],
       ['world.process-plant.control.write', { plantId: 'plant:halden-1', tagId: 'MOV-8000A', value: 0 }],
@@ -120,7 +115,7 @@ test('all seven owner selections survive discovered schema, preview, making a sc
     } while (performance.now() < deadline)
     await run.setClock({ paused: true })
     expect(plantValue).toBe(0)
-    expect((await registry.compiledScenarioForRun(run.id)).packConfigs.drone).toMatchObject({ stepIntervalMs: 25 })
+    expect((await registry.compiledScenarioForRun(run.id)).packConfigs['situation-monitor']).toMatchObject({ sources: [{ id: 'example-disabled', enabled: false }] })
     expect((await invoke('world.physical-layout.design.describe', { design: currentPhysicalDesignRef((source.packs.find(pack => pack.id === 'physical-layout')!.items[0] as { readonly design?: { readonly id: string } }).design!.id) }, 'ai')).body.result.liveDesignReplacement).toBe(false)
     expect((await invoke('world.process-plant.models.describe', {}, 'ai')).body.result.liveModelReplacement).toBe(false)
     // Restore retains the persisted JSON value. IEEE signed zero in runtime
@@ -133,7 +128,6 @@ test('all seven owner selections survive discovered schema, preview, making a sc
     expect((await invoke('world.situation-monitor.status', {}, 'ai', { resource })).body.result.config.sources).toEqual([])
     expect((await invoke('world.simulation-run.read-object', { objectId: 'example:weather' }, 'ai', { resource })).body.result.packData.definition.enabled).toBe(false)
     expect((await invoke('world.electric-grid.asset.get', { gridId: 'grid:halden-four-unit', assetId: branch.id }, 'ai', { resource })).body.result.asset.state.availability).toBe(0.5)
-    expect((await invoke('world.simulation-run.read-object', { objectId: 'example:drone' }, 'ai', { resource })).body.result.packData.payload).toMatchObject({ gimbalPitchDeg: -20, gimbalYawDeg: 15 })
     expect((await invoke('world.simulation-run.read-object', { objectId: 'unit:truck-3' }, 'ai', { resource })).body.result.packData.orders).toMatchObject([{ kind: 'move', state: 'active' }])
     expect((await invoke('world.process-plant.signals.read', { plantId: 'plant:halden-1', signals: [{ tagId: 'MOV-8000A' }] }, 'ai', { resource })).body.result.signals[0].variable.value).toBe(0)
   } finally { await workspaces.shutdown(); await rm(dataDir, { recursive: true, force: true }) }

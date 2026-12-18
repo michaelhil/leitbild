@@ -3,14 +3,6 @@ import { basename, join, resolve } from 'node:path'
 import { z } from 'zod'
 import { readTerrainPmtilesMetadata, type TerrainDemEncoding } from './terrain-artifact.ts'
 import { readVectorTileArchiveSummary } from './vector-tile-archive.ts'
-import {
-  sceneryAssetFormat,
-  sceneryAssetTilesetSchema,
-  sceneryAssetTileEncoding,
-  sceneryAssetTilesetUrl,
-  sceneryAssetTileTemplate,
-  sceneryRoadTileTemplate,
-} from './scenery.ts'
 
 // Map Capability Manifest v2.
 // Top-level shape:
@@ -21,7 +13,6 @@ import {
 
 export const mapTilesetId = 'leitbild-osm-norway'
 export const terrainTilesetId = 'leitbild-terrain-norway'
-export const sceneryTilesetId = 'leitbild-scenery-norway'
 export const mapManifestSchemaVersion = 2 as const
 export const mapManifestSchemaVersionLiteral = z.literal(2)
 
@@ -116,65 +107,6 @@ export const terrainTilesetSchema = z.object({
 })
 export type TerrainTileset = z.infer<typeof terrainTilesetSchema>
 
-// --- Precompiled scenery tileset entry ------------------------------------
-
-export const sceneryAvailabilitySchema = z.object({
-  status: z.enum(['available', 'unavailable']),
-  path: z.string().min(1),
-  sizeBytes: z.number().int().nonnegative().optional(),
-  modifiedAt: z.string().min(1).optional(),
-  error: z.string().min(1).optional(),
-})
-export type SceneryAvailability = z.infer<typeof sceneryAvailabilitySchema>
-
-export const sceneryFeatureKindSchema = z.enum([
-  'aeroway',
-  'building',
-  'landcover',
-  'landuse',
-  'place',
-  'poi',
-  'transportation',
-  'transportation_name',
-  'water',
-  'waterway',
-])
-export type SceneryFeatureKind = z.infer<typeof sceneryFeatureKindSchema>
-
-export const sceneryRecipeSchema = z.object({
-  id: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
-  label: z.string().min(1),
-  intendedUse: z.string().min(1),
-  sourceTilesetId: z.literal(mapTilesetId),
-  scenarioPackIds: z.array(z.string().min(1)).optional(),
-  featureKinds: z.array(sceneryFeatureKindSchema).min(1),
-  minZoom: z.number().int().min(0).max(24),
-  maxZoom: z.number().int().min(0).max(24),
-  detail: z.enum(['navigation', 'flight-visual', 'analysis']),
-})
-export type SceneryRecipe = z.infer<typeof sceneryRecipeSchema>
-
-export const sceneryTilesetSchema = z.object({
-  kind: z.literal('scenery'),
-  id: z.literal(sceneryTilesetId),
-  schemaVersion: z.literal(1),
-  region: z.object({
-    id: z.literal('norway'),
-    sourceTilesetId: z.literal(mapTilesetId),
-  }),
-  artifact: z.object({
-    format: z.literal(sceneryAssetFormat),
-    tileEncoding: z.literal(sceneryAssetTileEncoding),
-    lodStrategy: z.literal('hierarchical-screen-space-error'),
-    tilesetUrl: z.literal(sceneryAssetTilesetUrl),
-    currentTileTemplate: z.literal(sceneryAssetTileTemplate),
-    roadTileTemplate: z.literal(sceneryRoadTileTemplate),
-  }),
-  recipes: z.array(sceneryRecipeSchema).min(1),
-  availability: sceneryAvailabilitySchema,
-})
-export type SceneryTileset = z.infer<typeof sceneryTilesetSchema>
-
 // --- Reference tileset entry (per-dataset manifest fragments on disk) ------
 
 const tilesetSourceSchema = z.object({
@@ -235,7 +167,6 @@ export type ReferenceTileset = z.infer<typeof referenceTilesetSchema>
 export const tilesetEntrySchema = z.discriminatedUnion('kind', [
   baseTilesetSchema,
   terrainTilesetSchema,
-  sceneryTilesetSchema,
   referenceTilesetSchema,
 ])
 export type TilesetEntry = z.infer<typeof tilesetEntrySchema>
@@ -345,7 +276,7 @@ const baseLayers: ReadonlyArray<MapCapabilityLayer> = [
   {
     id: 'place', sourceLayer: 'place', geometry: ['point'],
     category: 'base_context',
-    intendedUse: 'Named settlement and locality context for map labels, operator orientation, and lightweight Babylon scene beacons.',
+    intendedUse: 'Named settlement and locality context for map labels and operator orientation.',
     fields: [
       { name: 'class', type: 'string', availability: 'optional', description: 'Place class where available.' },
       { name: 'name', type: 'string', availability: 'optional', description: 'Displayed place name.' },
@@ -412,9 +343,6 @@ export const terrainPmtilesPathForRoot = (mapRoot: string): string =>
 const terrainMetadataPathForRoot = (mapRoot: string): string =>
   resolve(mapRoot, 'current', 'terrain.json')
 
-export const sceneryTilesetPathForRoot = (mapRoot: string): string =>
-  resolve(mapRoot, 'current', 'scenery', 'tileset.json')
-
 export const createTerrainTileset = (config: {
   readonly availability: TerrainAvailability
   readonly artifact?: {
@@ -447,52 +375,6 @@ export const createTerrainTileset = (config: {
   verticalDatum: 'orthometric-msl',
   availability: config.availability,
 })
-
-export const defaultSceneryRecipes: ReadonlyArray<SceneryRecipe> = [
-  sceneryRecipeSchema.parse({
-    id: 'drone-urban-flight',
-    label: 'Drone urban flight scenery',
-    intendedUse: 'Low-altitude Babylon.js flight visualization with roads, buildings, water, vegetation, labels, and operational points of interest derived from the canonical vector map.',
-    sourceTilesetId: mapTilesetId,
-    scenarioPackIds: ['drone'],
-    featureKinds: [
-      'aeroway',
-      'building',
-      'landcover',
-      'landuse',
-      'place',
-      'poi',
-      'transportation',
-      'transportation_name',
-      'water',
-      'waterway',
-    ],
-    minZoom: 12,
-    maxZoom: 14,
-    detail: 'flight-visual',
-  }),
-]
-
-export const createSceneryTileset = (availability: SceneryAvailability): SceneryTileset =>
-  sceneryTilesetSchema.parse({
-    kind: 'scenery',
-    id: sceneryTilesetId,
-    schemaVersion: 1,
-    region: {
-      id: 'norway',
-      sourceTilesetId: mapTilesetId,
-    },
-    artifact: {
-      format: sceneryAssetFormat,
-      tileEncoding: sceneryAssetTileEncoding,
-      lodStrategy: 'hierarchical-screen-space-error',
-      tilesetUrl: sceneryAssetTilesetUrl,
-      currentTileTemplate: sceneryAssetTileTemplate,
-      roadTileTemplate: sceneryRoadTileTemplate,
-    },
-    recipes: defaultSceneryRecipes,
-    availability,
-  })
 
 /**
  * Synchronous manifest with the base OSM tileset only. Used by style.ts (which
@@ -643,36 +525,6 @@ const terrainArtifactFor = async (mapRoot: string): Promise<{
   }
 }
 
-const sceneryArtifactFor = async (mapRoot: string): Promise<SceneryAvailability> => {
-  const path = sceneryTilesetPathForRoot(mapRoot)
-  try {
-    const info = await stat(path)
-    if (!info.isFile() || info.size <= 0) {
-      return {
-        status: 'unavailable',
-        path,
-        sizeBytes: info.size,
-        modifiedAt: info.mtime.toISOString(),
-        error: 'scenery tileset is empty or not a file',
-      }
-    }
-    const raw = await readFile(path, 'utf8')
-    sceneryAssetTilesetSchema.parse(JSON.parse(raw) as unknown)
-    return {
-      status: 'available',
-      path,
-      sizeBytes: info.size,
-      modifiedAt: info.mtime.toISOString(),
-    }
-  } catch (error) {
-    return {
-      status: 'unavailable',
-      path,
-      error: error instanceof Error ? error.message : String(error),
-    }
-  }
-}
-
 const terrainStamp = async (mapRoot: string): Promise<{ readonly id: string; readonly mtimeMs: number }> => {
   try {
     const s = await stat(terrainPmtilesPathForRoot(mapRoot))
@@ -688,15 +540,6 @@ const terrainMetadataStamp = async (mapRoot: string): Promise<{ readonly id: str
     return { id: 'terrain-metadata', mtimeMs: s.mtimeMs }
   } catch {
     return { id: 'terrain-metadata', mtimeMs: -1 }
-  }
-}
-
-const sceneryStamp = async (mapRoot: string): Promise<{ readonly id: string; readonly mtimeMs: number }> => {
-  try {
-    const s = await stat(sceneryTilesetPathForRoot(mapRoot))
-    return { id: 'scenery', mtimeMs: s.mtimeMs }
-  } catch {
-    return { id: 'scenery', mtimeMs: -1 }
   }
 }
 
@@ -717,7 +560,6 @@ export const loadMapCapabilityManifest = async (
     ...await buildStamps(config.referenceRoot, datasetIds),
     await terrainStamp(mapRoot),
     await terrainMetadataStamp(mapRoot),
-    await sceneryStamp(mapRoot),
     await overviewStamp(mapRoot),
   ]
   if (cache && stampsMatch(cache.stamps, freshStamps)) return cache.manifest
@@ -729,11 +571,10 @@ export const loadMapCapabilityManifest = async (
   }
   const terrainArtifact = await terrainArtifactFor(mapRoot)
   const terrain = createTerrainTileset(terrainArtifact)
-  const scenery = createSceneryTileset(await sceneryArtifactFor(mapRoot))
   const overview = freshStamps.find(stamp => stamp.id === 'overview' && stamp.mtimeMs >= 0)
   const manifest = mapCapabilityManifestSchema.parse({
     schemaVersion: mapManifestSchemaVersion,
-    tilesets: [createBaseTileset(), ...(overview ? [createOverviewTileset(overview.mtimeMs)] : []), terrain, scenery, ...referenceTilesets],
+    tilesets: [createBaseTileset(), ...(overview ? [createOverviewTileset(overview.mtimeMs)] : []), terrain, ...referenceTilesets],
   })
   cache = { manifest, stamps: freshStamps }
   return manifest
@@ -754,6 +595,3 @@ export const findReferenceTilesets = (manifest: MapCapabilityManifest): Readonly
 
 export const findTerrainTilesets = (manifest: MapCapabilityManifest): ReadonlyArray<TerrainTileset> =>
   manifest.tilesets.filter((t): t is TerrainTileset => t.kind === 'terrain')
-
-export const findSceneryTilesets = (manifest: MapCapabilityManifest): ReadonlyArray<SceneryTileset> =>
-  manifest.tilesets.filter((t): t is SceneryTileset => t.kind === 'scenery')

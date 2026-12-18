@@ -73,19 +73,19 @@ describe('simulation run event helpers', () => {
     const parsed = parseSimulationRunWebSocketMessage(JSON.stringify({
       type: 'runtime.realtime',
       ...messageScope,
-      scenarioId: 'test-drone',
+      scenarioId: 'test-response',
       snapshotSeq: 42,
       messages: [{
-        type: 'drone.motion.frames',
+        type: 'fixture.announcement',
         at: '2026-01-01T10:00:00.000Z',
-        payload: { frames: [] },
+        payload: { text: 'Units stand by' },
       }],
     }))
 
     expect(parsed?.type).toBe('runtime.realtime')
     if (parsed?.type !== 'runtime.realtime') throw new Error('expected runtime realtime message')
     expect(parsed.snapshotSeq).toBe(42)
-    expect(parsed.messages[0]?.type).toBe('drone.motion.frames')
+    expect(parsed.messages[0]?.type).toBe('fixture.announcement')
     expect(parseSimulationRunEventBatchMessage(JSON.stringify({
       type: 'runtime.realtime',
       ...messageScope,
@@ -98,14 +98,14 @@ describe('simulation run event helpers', () => {
     const parsed = parseSimulationRunWebSocketMessage(JSON.stringify({
       type: 'runtime.input.error',
       ...messageScope,
-      inputType: 'drone.manual.intent',
-      message: 'manual flight is not ready',
+      inputType: 'fixture.steer',
+      message: 'steering is not ready',
     }))
 
     expect(parsed?.type).toBe('runtime.input.error')
     if (parsed?.type !== 'runtime.input.error') throw new Error('expected runtime input error')
-    expect(parsed.inputType).toBe('drone.manual.intent')
-    expect(parsed.message).toBe('manual flight is not ready')
+    expect(parsed.inputType).toBe('fixture.steer')
+    expect(parsed.message).toBe('steering is not ready')
   })
 
   test('fails visibly for malformed WebSocket protocol payloads', () => {

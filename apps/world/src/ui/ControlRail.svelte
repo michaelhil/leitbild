@@ -49,8 +49,6 @@
     readonly openProcessDisplay?: (object: OperationalObject) => void
     readonly openProcedureSystem?: (object: OperationalObject) => void
     readonly openProcedureSystemAt?: (object: OperationalObject, summary?: ProcedureRunSummary) => void
-    readonly openDroneControl?: (object: OperationalObject) => void
-    readonly openDroneProfileEditor?: (object: OperationalObject) => void
     readonly procedureSummariesForObject?: (object: OperationalObject) => ProcedureRunSummaryGroup
     readonly beginPlacement: (type: PackCreateObjectType) => void
     readonly cancelPlacement: () => void
@@ -91,8 +89,6 @@
     openProcessDisplay,
     openProcedureSystem,
     openProcedureSystemAt,
-    openDroneControl,
-    openDroneProfileEditor,
     procedureSummariesForObject = () => emptyProcedureRunSummaries,
     beginPlacement,
     cancelPlacement,
@@ -212,8 +208,6 @@
       {openProcessDisplay}
       {openProcedureSystem}
       {openProcedureSystemAt}
-      {openDroneControl}
-      {openDroneProfileEditor}
       {procedureSummariesForObject}
       proceduresVisible={fieldVisible(entry.row.category.id, proceduresFieldKey)}
     />

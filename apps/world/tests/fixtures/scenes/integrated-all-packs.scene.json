@@ -3,12 +3,11 @@
     "format": "scene/1",
     "id": "integrated-all-packs",
     "label": "Halden integrated: all packs (evaluation fixture)",
-    "about": "Evaluation fixture for the display work (plan v3.1 §6, V14), never a product Scenario: the Halden four-unit power complex with its Grid and weather, two Halden drones in flight and the Einsatz supply run in open mode (supply-run), composed into one Run as proto-universal did on 19 Oct 2026, without situation-monitor, whose live external feeds are national, wall-clock and not reproducible. It adds nothing of its own: each evaluation scenario declares its disturbances as setup steps. Weather is observable context; it does not change Plant or Grid physics.",
+    "about": "Evaluation fixture for the display work (plan v3.1 §6, V14), never a product Scenario: the Halden four-unit power complex with its Grid and weather and the Einsatz supply run in open mode (supply-run), composed into one Run as proto-universal did on 19 Oct 2026, without situation-monitor, whose live external feeds are national, wall-clock and not reproducible. It adds nothing of its own: each evaluation scenario declares its disturbances as setup steps. Weather is observable context; it does not change Plant or Grid physics.",
     "conditions": {
       "date": "2026-01-01T10:00:00.000Z",
       "gridResolution": 8,
       "surface": {"groundTemperatureC": 2, "wetness": 0.1, "standingWater": 0, "snow": 0, "ice": 0, "frost": 0},
-      "maxDrones": 8,
       "priorities": [{"id": "P1", "label": "Urgent", "code": "P1"}, {"id": "P2", "label": "Routine", "code": "P2"}]
     },
     "parts": {
@@ -20,8 +19,6 @@
       "weather:halden-complex": {"is": "weather-area", "label": "Halden complex weather", "at": {"lon": 11.48, "lat": 59.084}, "set": {"semiMajorAxisM": 6500, "semiMinorAxisM": 4200, "rotationDeg": 15, "falloff": "uniform", "atmosphere": {"airTemperatureC": 4, "humidity": 0.85, "windSpeedMps": 6, "windDirectionDeg": 250, "visibilityM": 8000, "cloudCover": 0.9, "precipitation": {"type": "rain", "intensityMmPerHour": 12}}, "keyframes": [{"atSeconds": 600, "atmosphere": {"airTemperatureC": -6, "windSpeedMps": 12, "visibilityM": 1500, "precipitation": {"type": "freezing_rain", "intensityMmPerHour": 8}}}, {"atSeconds": 1200, "atmosphere": {"airTemperatureC": 10, "windSpeedMps": 5, "visibilityM": 20000, "cloudCover": 0.2, "precipitation": {"type": "none", "intensityMmPerHour": 0}}}]}},
       "weather-probe:halden-complex": {"is": "weather-probe", "label": "Power complex ground probe", "at": {"lon": 11.48, "lat": 59.084}},
       "weather-probe:halden-north": {"is": "weather-probe", "label": "Northern background probe", "at": {"lon": 11.4, "lat": 59.18}},
-      "drone:halden-search": {"is": "test-drone", "label": "Halden fixed-wing search", "at": {"lon": 11.34, "lat": 59.2}, "set": {"modelId": "incident-response-fixed-wing", "altitudeM": 180, "headingDeg": 210}},
-      "drone:halden-inspection": {"is": "test-drone", "label": "Halden incident quadcopter", "at": {"lon": 11.445, "lat": 59.13}, "set": {"modelId": "incident-response-quadcopter", "altitudeM": 80, "headingDeg": 150}},
       "site:brekke-depot": {"is": "depot", "label": "Brekke depot", "at": {"lon": 11.3944, "lat": 59.1229}},
       "site:tosterod-depot": {"is": "depot", "label": "Tosterød depot", "at": {"lon": 11.3531, "lat": 59.1439}},
       "unit:truck-1": {"is": "supply-truck-here", "label": "Truck 1", "at": {"lon": 11.3944, "lat": 59.1229}, "set": {"values": {"payloadKg": 300}}},
@@ -42,7 +39,6 @@
       "bulk": {"is": "call", "label": "Bulk request", "set": {"icon": "container", "requires": [{"provides": "supply", "count": 1, "label": {"one": "heavy truck", "other": "heavy trucks"}, "where": [{"property": "payloadKg", "atLeast": 1000}]}], "priority": "P1"}}
     },
     "events": {
-      "initial-drone-flights": {"at": 0, "label": "The drones are already flying", "do": [{"tell": "arm", "by": "drone", "with": {"droneId": "drone:halden-search", "armed": true}}, {"tell": "navigate", "by": "drone", "with": {"droneId": "drone:halden-search", "target": {"point": {"type": "Point", "coordinates": [11.48, 59.3]}, "altitudeM": 180, "speedMps": 17}}}, {"tell": "arm", "by": "drone", "with": {"droneId": "drone:halden-inspection", "armed": true}}, {"tell": "navigate", "by": "drone", "with": {"droneId": "drone:halden-inspection", "target": {"point": {"type": "Point", "coordinates": [11.38, 59.16]}, "altitudeM": 80, "speedMps": 24}}}]},
       "second-truck": {"at": 120, "label": "A 1,000 kg truck joins at the depot", "do": [{"add": {"second-truck": {"is": "supply-truck-here", "label": "Truck 2", "at": {"lon": 11.3944, "lat": 59.1229}, "set": {"values": {"payloadKg": 1000}}}}}]},
       "shelter-request": {"at": 150, "label": "The shelter asks for supplies", "do": [{"add": {"shelter-request": {"is": "supply", "label": "R-2 Shelter", "at": {"lon": 11.4169, "lat": 59.1341}}}}]},
       "pumping-station-bulk": {"at": 180, "label": "The pumping station needs a fuel tank at once", "do": [{"add": {"pumping-station-bulk": {"is": "bulk", "label": "U-2 Pumping station fuel", "at": {"lon": 11.4019, "lat": 59.1289}}}}]},

@@ -33,8 +33,6 @@
     readonly openProcessDisplay?: ((object: OperationalObject) => void) | undefined
     readonly openProcedureSystem?: ((object: OperationalObject) => void) | undefined
     readonly openProcedureSystemAt?: ((object: OperationalObject, summary?: ProcedureRunSummary) => void) | undefined
-    readonly openDroneControl?: ((object: OperationalObject) => void) | undefined
-    readonly openDroneProfileEditor?: ((object: OperationalObject) => void) | undefined
     readonly procedureSummariesForObject?: ((object: OperationalObject) => ProcedureRunSummaryGroup) | undefined
     readonly proceduresVisible: boolean
   }
@@ -61,8 +59,6 @@
     openProcessDisplay,
     openProcedureSystem,
     openProcedureSystemAt,
-    openDroneControl,
-    openDroneProfileEditor,
     procedureSummariesForObject,
     proceduresVisible,
   }: Props = $props()
@@ -133,8 +129,6 @@
         {openProcessDisplay}
         {openProcedureSystem}
         {openProcedureSystemAt}
-        {openDroneControl}
-        {openDroneProfileEditor}
         procedureSummaries={procedureSummariesForObject?.(entry.object)}
         {proceduresVisible}
       />

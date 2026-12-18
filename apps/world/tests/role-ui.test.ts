@@ -338,7 +338,7 @@ describe('realtime connection in a role Run', () => {
     await withFakeSocket(async connection => {
       const socket = FakeSocket.last!
       socket.open()
-      const steer = () => connection.sendRuntimeInput(runId, { type: 'drone.manual.intent', payload: {} })
+      const steer = () => connection.sendRuntimeInput(runId, { type: 'fixture.steer', payload: {} })
       expect(steer).toThrow('connected open Run')
       socket.receive(readyMessage(compiled, 1, ['dispatch'], ['a']))
       expect(steer).toThrow('connected open Run')

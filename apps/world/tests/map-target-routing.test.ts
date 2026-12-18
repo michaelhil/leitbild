@@ -2,10 +2,6 @@ import { describe, expect, test } from 'bun:test'
 import { geoPointFromLonLat, type IsoTimestamp, type ObjectId, type OperationalObject, type PackId } from '../src/core/model/index.ts'
 import { createActivePackViews } from '../src/core/packs/active-views.ts'
 import { createWorldPackDescriptor, type PackMapTarget, type PackTargetContext, type PackTargetingContribution, type WorldPackView } from '../src/core/packs/protocol.ts'
-import { defaultDroneVehicleModels, requireDroneVehicleModel } from '../src/packs/drone/model.ts'
-import { navigateDroneCommandKind } from '../src/packs/drone/commands.ts'
-import { createScenarioDroneObject } from '../src/packs/drone/native/object-state.ts'
-import { dronePackView } from '../src/packs/drone/ui-pack.ts'
 import { groundClicksWanted, mapAloneClicks, previewObjectTarget, routeGroundClick, routeObjectClick, targetPickingWanted, targetPreviewsWanted, type ClosedMapTargetPanel, type MapClickContext, type MapClickRoute, type MapTargetPanel } from '../src/ui/map-target-routing.ts'
 
 const at = '2026-10-12T08:00:00.000Z' as IsoTimestamp
@@ -299,17 +295,6 @@ describe('a map shown alone, with no rail or panel to show an order or cancel it
       expect(click.opensDisplay).toBe(page.opensDisplay)
     }
   })
-
-  test('a drone is neither selected nor sent', () => {
-    const drone = createScenarioDroneObject({ id: 'drone:a' as ObjectId, label: 'Drone A', model: requireDroneVehicleModel('native-survey-quad', defaultDroneVehicleModels), point: geoPointFromLonLat(10.75, 59.91), altitudeM: 40, headingDeg: 0, at })
-    const target = objectOf('t1', 'fixture', 'other')
-    const views = createActivePackViews([dronePackView, viewOf('fixture')])
-    const page: MapClickContext = { controller: drone, selectedObjectId: drone.id, targeting: views.targeting, context: { objects: [drone, target] }, panel: null, closedMapTargetPanels: [], opensDisplay: () => false }
-    expect(routeObjectClick(target, page).kind).toBe('send')
-    const click = mapAloneClicks(page)
-    expect(routeObjectClick(drone, click)).toEqual({ kind: 'none' })
-    expect(routeObjectClick(target, click)).toEqual({ kind: 'none' })
-  })
 })
 
 describe('objects the screen may not order', () => {
@@ -356,31 +341,5 @@ describe('map target previews', () => {
     expect(targetPreviewsWanted(clickContext(sendTargeting, { panel: silentPanel }))).toBe(false)
     expect(targetPreviewsWanted(clickContext(sendTargeting))).toBe(false)
     expect(previewObjectTarget(site, clickContext(sendTargeting, { panel: silentPanel }))).toBeNull()
-  })
-})
-
-describe('Drone targeting is unchanged', () => {
-  test('a drone is selected and sent to a clicked object; ground clicks stay unreported', () => {
-    const drone = createScenarioDroneObject({
-      id: 'drone:a' as ObjectId,
-      label: 'Drone A',
-      model: requireDroneVehicleModel('native-survey-quad', defaultDroneVehicleModels),
-      point: geoPointFromLonLat(10.75, 59.91),
-      altitudeM: 40,
-      headingDeg: 0,
-      at,
-    })
-    const target = objectOf('t1', 'fixture', 'other')
-    const views = createActivePackViews([dronePackView, viewOf('fixture')])
-    const droneContext: PackTargetContext = { objects: [drone, target] }
-    const click: MapClickContext = { controller: null, selectedObjectId: null, targeting: views.targeting, context: droneContext, panel: null, closedMapTargetPanels: [], opensDisplay: () => false }
-    expect(routeObjectClick(drone, click)).toEqual({ kind: 'select', objectId: drone.id, note: 'Selected Drone A; click a valid target' })
-    const sent = routeObjectClick(target, { ...click, controller: drone })
-    expect(sent).toEqual({ kind: 'send', command: dronePackView.targeting.buildSetTargetCommand(drone, target), subject: 'Sending Drone A to T1' })
-    expect(sent.kind === 'send' ? sent.command.kind : null).toBe(navigateDroneCommandKind)
-    expect([groundClicksWanted(click), targetPickingWanted(click)]).toEqual([false, false])
-    expect(routeGroundClick(ground, { ...click, controller: drone, selectedObjectId: drone.id })).toEqual({ kind: 'none' })
-    expect(views.targeting?.describeTarget).toBeUndefined()
-    expect(views.targeting?.pointTargets).toBeUndefined()
   })
 })

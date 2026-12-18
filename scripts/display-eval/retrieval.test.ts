@@ -30,23 +30,23 @@ describe('T11 hit rules (architecture A4 matches)', () => {
   })
 
   test('reviewed recall leaves removed pairs out and scores re-keyed ones by their new expectations; raw scores every pair as mined', () => {
-    const base = { pack: 'drone', form: 'id', source: 's', review: 'AI-drafted, pending review' } as const
+    const base = { pack: 'weather', form: 'id', source: 's', review: 'AI-drafted, pending review' } as const
     const pairs: ReadonlyArray<RetrievalPair> = [
-      { ...base, query: { text: 'a' }, expect: [{ kind: 'object', objectId: 'drone:a' }], removed: 'names a condition' },
-      { ...base, query: { text: 'b' }, expect: [{ kind: 'object', objectId: 'drone:b' }], rekeyed: { reason: 'names b', was: [{ kind: 'object', objectId: 'drone:x' }] } },
+      { ...base, query: { text: 'a' }, expect: [{ kind: 'object', objectId: 'weather:a' }], removed: 'names a condition' },
+      { ...base, query: { text: 'b' }, expect: [{ kind: 'object', objectId: 'weather:b' }], rekeyed: { reason: 'names b', was: [{ kind: 'object', objectId: 'weather:x' }] } },
     ]
-    const scored = scoreRecall(pairs, [{ matches: [match({ kind: 'object', objectId: 'drone:a' })] }, { matches: [match({ kind: 'object', objectId: 'drone:b' })] }])
+    const scored = scoreRecall(pairs, [{ matches: [match({ kind: 'object', objectId: 'weather:a' })] }, { matches: [match({ kind: 'object', objectId: 'weather:b' })] }])
     expect([scored.all, scored.raw.all]).toEqual([{ pairs: 1, hits: 1, recall: 1 }, { pairs: 2, hits: 1, recall: 0.5 }])
   })
 
   test('recall counts a hit within the top 8 only, per pack and overall, and lists every miss', () => {
     const pair = (pack: string, objectId: string): RetrievalPair => ({ pack, query: { text: objectId }, expect: [{ kind: 'object', objectId }], form: 'id', source: 's', review: 'AI-drafted, pending review' })
     const filler = Array.from({ length: 8 }, (_, index) => match({ kind: 'object', objectId: `other:${index}` }))
-    const scored = scoreRecall([pair('drone', 'drone:a'), pair('drone', 'drone:b')], [
-      { matches: [match({ kind: 'object', objectId: 'drone:a' })] },
-      { matches: [...filler, match({ kind: 'object', objectId: 'drone:b' })] },
+    const scored = scoreRecall([pair('weather', 'weather:a'), pair('weather', 'weather:b')], [
+      { matches: [match({ kind: 'object', objectId: 'weather:a' })] },
+      { matches: [...filler, match({ kind: 'object', objectId: 'weather:b' })] },
     ])
-    expect(scored.byPack.drone).toEqual({ pairs: 2, hits: 1, recall: 0.5 })
+    expect(scored.byPack.weather).toEqual({ pairs: 2, hits: 1, recall: 0.5 })
     expect(scored.misses).toHaveLength(1)
     expect(scored.pass).toBe(false)
   })

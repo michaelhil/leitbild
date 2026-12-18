@@ -210,7 +210,7 @@ describe('MapFeatureLoader', () => {
       queryCapability: async () => { queries += 1; return { features: [featureFor(`area-${queries}`)] } },
     })
     expect((await loader({ viewport, zoom: 8 })).map(feature => feature.id)).toEqual(['sync-feature', 'area-1'])
-    selected = 'drone-1'
+    selected = 'unit-1'
     expect((await loader({ viewport, zoom: 8 })).map(feature => feature.id)).toEqual(['sync-feature', 'area-1'])
     selected = null
     expect((await loader({ viewport, zoom: 8 })).map(feature => feature.id)).toEqual(['sync-feature', 'area-1'])
@@ -218,7 +218,7 @@ describe('MapFeatureLoader', () => {
     // The same selection again is a refresh for something else, such as the time: it asks.
     await loader({ viewport, zoom: 8 })
     expect(queries).toBe(2)
-    selected = 'drone-1'
+    selected = 'unit-1'
     objects = [...objects]
     await loader({ viewport, zoom: 8 })
     selected = null

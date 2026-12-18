@@ -244,9 +244,9 @@ describe('map feature store', () => {
 
   test('keeps sub-meter display-motion updates visible to Deck layers', () => {
     const store = createMapFeatureStore()
-    const base = makeObject('drone:smooth', {
+    const base = makeObject('unit:smooth', {
       kind: 'mobile_entity',
-      packId: 'drone' as PackId,
+      packId: 'fixture' as PackId,
       spatial: {
         frame: { kind: 'wgs84' },
         position: {

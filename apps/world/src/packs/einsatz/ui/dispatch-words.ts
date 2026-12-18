@@ -45,6 +45,5 @@ export const dispatchWords = {
   planChanged: 'The plan changed. Pick the target again.',
   refreshing: 'Reading the suggestion again…',
   suggestionHolds: 'The suggestion still holds',
-  observedBy: 'Observed by',
   mapPoint: 'the map point',
 } as const

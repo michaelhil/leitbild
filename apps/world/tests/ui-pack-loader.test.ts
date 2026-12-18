@@ -9,7 +9,6 @@ describe('UI scenario pack loading', () => {
     expect(pack.packIds).toEqual(['process-plant'])
     expect(pack.presentation.categories.map(category => category.id)).toEqual(['process-plants'])
     expect(pack.presentation.categories.map(category => category.id)).not.toContain('weather')
-    expect(pack.presentation.categories.map(category => category.id)).not.toContain('drones')
     expect(pack.creation?.createObjectTypes ?? []).toEqual([])
     expect(pack.surfacePanels).toEqual([])
   })
@@ -45,7 +44,7 @@ describe('UI scenario pack loading', () => {
     // A Pack whose server definition is already browser-safe loads as itself.
     const heavyViews = (await Promise.all(worldPacks.map(async pack => ({ pack, view: await loadUiPack(pack.descriptor.id) }))))
       .filter(({ pack, view }) => view !== pack)
-    expect(heavyViews.map(({ pack }) => pack.descriptor.id)).toEqual(expect.arrayContaining(['drone', 'process-plant', 'electric-grid']))
+    expect(heavyViews.map(({ pack }) => pack.descriptor.id)).toEqual(expect.arrayContaining(['process-plant', 'electric-grid']))
     for (const { view } of heavyViews) {
       expect(Object.hasOwn(view, 'scenarioConfigSchema')).toBe(false)
       expect(Object.hasOwn(view, 'scenario')).toBe(false)

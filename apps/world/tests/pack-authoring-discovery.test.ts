@@ -36,8 +36,7 @@ test('selected semantic discovery keeps broad tiers compact and reports owner li
   expect(wind.schema.description).toContain('FROM')
   expect(wind.example).toBe(240)
   expect(wind.fields[0].description).toContain('FROM')
-  const drone = { ...catalog, packs: catalog.packs.filter(pack => pack.id === 'drone'), commands: [] }
-  expect((describeScenarioAuthoring(drone, 'semantic', { itemTypeId: 'drone', path: ['position', 0] }) as any).packs[0].schema.minimum).toBe(-180)
+  expect((describeScenarioAuthoring(weather, 'semantic', { itemTypeId: 'weather_probe', path: ['point', 0] }) as any).packs[0].schema.minimum).toBe(-180)
   expect(() => describeScenarioAuthoring(catalog, 'semantic')).toThrow('exactly one')
   expect(() => describeScenarioAuthoring(plant, 'semantic', { itemTypeId: 'missing' })).toThrow('Unknown authoring item type')
   expect(() => describeScenarioAuthoring(plant, 'semantic', { path: ['missing'] })).toThrow('Unknown authoring schema path')
@@ -78,13 +77,13 @@ test('owned pre-run model and exact Design capabilities work through the publish
       expect(described.body.result.manifest).not.toHaveProperty('source')
       expect((await invoke('world.physical-layout.design.describe', { design: { ...exact, digest: '0'.repeat(64) } }, actor)).status).toBe(400)
       expect((await invoke('world.process-plant.models.describe', { modelRef: 'unknown' }, actor)).status).toBe(400)
-      expect((await invoke('world.scenario-authoring.describe', { detail: 'semantic', packIds: ['drone'], selection: { path: ['stepIntervalMs'] } }, actor)).body.result.packs[0].schema.description).toContain('milliseconds')
+      expect((await invoke('world.scenario-authoring.describe', { detail: 'semantic', packIds: ['weather'], selection: { path: ['gridResolution'] } }, actor)).body.result.packs[0].schema.description).toContain('H3 ground-cell resolution')
       expect((await invoke('world.scenario-authoring.describe', { detail: 'semantic' }, actor)).status).toBe(400)
-      expect((await invoke('world.scenario-authoring.describe', { detail: 'semantic', packIds: ['drone'], selection: { itemTypeId: 'missing' } }, actor)).status).toBe(400)
+      expect((await invoke('world.scenario-authoring.describe', { detail: 'semantic', packIds: ['weather'], selection: { itemTypeId: 'missing' } }, actor)).status).toBe(400)
     }
     expect(connections).toBe(0)
   } finally { await workspaces.shutdown(); await rm(dataDir, { recursive: true, force: true }) }
   const plantCapability = assembly.packs.find(pack => pack.descriptor.id === 'process-plant')!.workspaceCapabilities![0]!
   expect(() => validateWorldAssembly({ ...assembly, packs: assembly.packs.map(pack => pack.descriptor.id === 'physical-layout' ? { ...pack, workspaceCapabilities: [plantCapability] } : pack) })).toThrow('duplicate Workspace Capability')
-  expect(() => validateWorldAssembly({ ...assembly, packs: assembly.packs.map(pack => pack.descriptor.id === 'physical-layout' ? { ...pack, workspaceCapabilities: [{ ...plantCapability, id: 'world.drone.foreign' }] } : pack) })).toThrow('not owned by its Pack')
+  expect(() => validateWorldAssembly({ ...assembly, packs: assembly.packs.map(pack => pack.descriptor.id === 'physical-layout' ? { ...pack, workspaceCapabilities: [{ ...plantCapability, id: 'world.weather.foreign' }] } : pack) })).toThrow('not owned by its Pack')
 })

@@ -33,7 +33,6 @@ try {
 }
 
 const terrainPath = join(config.rootDir, 'current', 'terrain.pmtiles')
-const sceneryTilesetPath = join(config.rootDir, 'current', 'scenery', 'tileset.json')
 let terrain: { readonly status: 'available'; readonly metadata: Awaited<ReturnType<typeof readTerrainPmtilesMetadata>> } | { readonly status: 'unavailable'; readonly error: string }
 try {
   terrain = {
@@ -54,7 +53,6 @@ console.log(JSON.stringify({
   currentTarget,
   currentPmtilesSizeBytes: await sizeOf(join(config.rootDir, 'current', 'norway.pmtiles')),
   currentTerrainPmtilesSizeBytes: await sizeOf(terrainPath),
-  currentSceneryTilesetSizeBytes: await sizeOf(sceneryTilesetPath),
   terrain,
   releaseCount: releases.length,
   releases: releases.sort(),

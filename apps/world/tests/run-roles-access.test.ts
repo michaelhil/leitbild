@@ -15,12 +15,9 @@ import { actorIdSchema, type SimulationRunId } from '../src/core/model/index.ts'
 import type { WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import type { WorldPack } from '../src/core/packs/protocol.ts'
 import { weatherPack } from '../src/packs/weather/pack.ts'
-import { testDronePack } from './fixtures/form-library.ts'
-import { createDroneNativePackRuntimeAdapter } from '../src/packs/drone/native/adapter.ts'
-import { dronePackDataSchema } from '../src/packs/drone/model.ts'
-import { droneManualIntentRealtimeInputType, droneManualIntentTtlMs } from '../src/packs/drone/realtime.ts'
-import { manualControlCommandKind } from '../src/packs/drone/commands.ts'
-import type { PackRuntimeSnapshot } from '../src/simulation/protocol.ts'
+import { rejectCapabilityTarget } from '../src/simulation/capability-rejection.ts'
+import type { PackRuntimeAdapter } from '../src/simulation/protocol.ts'
+import { createFixturePackRuntimeAdapter } from './fixtures/fixture-runtime.ts'
 import { createRoleRunWorkspaces, declaredRoles, openScene, roleAwareFixturePack, roleScene, weatherOverTheRun } from './fixtures/role-runs.ts'
 import { sceneWith, sourceOf } from './fixtures/scene.ts'
 import { waitForCondition } from './helpers.ts'
@@ -183,7 +180,7 @@ describe('Role sets on the WebSocket', () => {
     expect(refusedDelete.status).toBe(403)
     expect(await refusedDelete.json()).toMatchObject({ error: { code: 'role_controller_only' } })
     const steer = (sequence: number) => socket.send(JSON.stringify({ type: 'runtime.input', input: {
-      type: 'drone.manual.intent', session: 'ungranted', sequence, payload: {},
+      type: 'fixture.steer', session: 'ungranted', sequence, payload: {},
     } }))
     let mark = messages.length
     steer(1)
@@ -244,65 +241,51 @@ describe('Role sets on the WebSocket', () => {
   })
 })
 
-test('live drone steering uses server identity, socket order and receipt lifetime across reconnect', async () => {
-  const droneId = 'drone:pilot-test'
-  const scene = sceneWith(openScene, {
-    id: 'pilot-test', conditions: { ...openScene.arranged.conditions, stepIntervalMs: 10, projectionIntervalMs: 20, motionFrameIntervalMs: 10 },
-    parts: { ...openScene.arranged.parts, [droneId]: { is: 'test-drone', label: 'Pilot test drone', at: { lon: 10.75, lat: 59.93 }, set: { altitudeM: 40 } } },
-  })
-  const droneAdapter = createDroneNativePackRuntimeAdapter()
-  const delayedInput = () => ({
-    entered: Promise.withResolvers<() => boolean>(),
-    release: Promise.withResolvers<void>(),
-    processed: Promise.withResolvers<PackRuntimeSnapshot>(),
-  })
-  const expired = delayedInput()
-  const disconnected = delayedInput()
-  const delays = new Map([['queued', expired], ['closed while queued', disconnected]])
-  const packs = [roleAwareFixturePack, testDronePack]
-  const { workspaces, dataDir } = await createRoleRunWorkspaces(packs, [scene], [{
-    ...droneAdapter,
-    connect: async config => {
-      const connection = await droneAdapter.connect(config)
-      return { ...connection, receiveRealtimeInput: async input => {
-        const label = (input.payload as { inputSource?: { label?: string } }).inputSource?.label
-        const delay = label === undefined ? undefined : delays.get(label)
-        if (!delay) {
-          await connection.receiveRealtimeInput!(input)
-          return
-        }
-        delay.entered.resolve(input.isCurrent)
-        await delay.release.promise
-        try { await connection.receiveRealtimeInput!(input) }
-        finally { delay.processed.resolve(await connection.getSnapshot()) }
-      } }
+test('live input reaches its runtime with server identity and receipt time, in socket order, and only from the connection of the active Run', async () => {
+  const steerType = 'fixture.steer'
+  interface Received { readonly label: string; readonly at: string; readonly actorId: string; readonly clientId: string }
+  const received: Received[] = []
+  const delayedInput = () => ({ entered: Promise.withResolvers<() => boolean>(), release: Promise.withResolvers<void>(), processed: Promise.withResolvers<void>() })
+  const queued = delayedInput()
+  const closing = delayedInput()
+  const delays = new Map([['queued', queued], ['closed while queued', closing]])
+  // The fixture runtime with a live input of its own: like any runtime it ignores an input whose connection is no longer
+  // current, keeps what reaches it and refuses a target it does not know.
+  const fixture = createFixturePackRuntimeAdapter()
+  const steered: PackRuntimeAdapter = { ...fixture, realtimeInputTypes: [steerType], connect: async config => ({
+    ...await fixture.connect(config),
+    receiveRealtimeInput: async input => {
+      const { label, target } = input.payload as { label: string; target: string }
+      const delay = delays.get(label)
+      if (delay) { delay.entered.resolve(input.isCurrent); await delay.release.promise }
+      try {
+        if (!input.isCurrent()) return
+        if (target !== 'unit:one') rejectCapabilityTarget(`unknown steering target: ${target}`)
+        received.push({ label, at: input.at, actorId: input.actorId, clientId: input.clientId })
+      } finally { delay?.processed.resolve() }
     },
-  }])
+  }) }
+  const { workspaces, dataDir } = await createRoleRunWorkspaces(undefined, [], [steered])
   cleanups.push(async () => { await workspaces.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
   const workspaceId = newWorkspaceId()
   await workspaces.provision(workspaceId)
   const server = createServer({ workspaces, featuredDefinitions: { definitions: [], listed: [] }, port: 0, bindHost: '127.0.0.1' })
   cleanups.push(async () => { for (const delay of delays.values()) delay.release.resolve(); await server.stop() })
-  const run = await createRun(workspaces, workspaceId, scene.arranged.id)
-  const currentRun = async () => (await workspaces.withRuntime(workspaceId, async workspace => workspace.simulationRuns.get(run)))!
-  let runtime = await currentRun()
+  const run = await createRun(workspaces, workspaceId, openScene.arranged.id)
+  const runtime = (await workspaces.withRuntime(workspaceId, async workspace => workspace.simulationRuns.get(run)))!
   const base = `127.0.0.1:${server.port}/api/workspaces/${workspaceId}/world`
   const url = `ws://${base}/ws?simulationRun=${run}`
-  const controlOf = (snapshot: Pick<PackRuntimeSnapshot, 'objects'>) =>
-    dronePackDataSchema.parse(snapshot.objects.find(object => object.id === droneId)?.packData).control
-  const control = () => controlOf(runtime.snapshot())
-  const waitForSteering = async (description: string, check: () => boolean): Promise<void> => {
+  const waitFor = async (description: string, check: () => boolean): Promise<void> => {
     const deadline = performance.now() + 10_000
     while (!check()) {
       if (performance.now() > deadline) throw new Error(`Timed out waiting for ${description}`)
       await Bun.sleep(10)
     }
   }
-  const axes = (forward = 1) => ({ forward, right: 0, vertical: 0, yaw: 0 })
-  const steer = (socket: WebSocket, session: unknown, sequence: number, label: string, target = droneId, forward = 1) => socket.send(JSON.stringify({
-    type: 'runtime.input', input: { type: droneManualIntentRealtimeInputType, session, sequence, payload: {
-      droneId: target, axes: axes(forward), inputSource: { kind: 'keyboard', label },
-    } },
+  const labels = () => received.map(input => input.label)
+  const last = () => received.at(-1)!
+  const steer = (socket: WebSocket, session: unknown, sequence: number, label: string, target = 'unit:one') => socket.send(JSON.stringify({
+    type: 'runtime.input', input: { type: steerType, session, sequence, payload: { label, target } },
   }))
   const first = await openSocket(url)
   const firstSession = (await nextOf(first.messages, 'realtime.ready', 0)).inputSession
@@ -311,69 +294,61 @@ test('live drone steering uses server identity, socket order and receipt lifetim
   const advanceWall = (elapsedMs: number) => setSystemTime(new Date(wall += elapsedMs))
   advanceWall(0)
   cleanups.push(async () => { setSystemTime() })
-  first.socket.send(JSON.stringify({ type: 'runtime.input', input: { type: droneManualIntentRealtimeInputType,
-    session: firstSession, sequence: 0, actorId: 'actor:system', clientId: 'pretend', payload: {} } }))
+
+  // A client cannot name who it is: the server says that.
+  first.socket.send(JSON.stringify({ type: 'runtime.input', input: { type: steerType,
+    session: firstSession, sequence: 0, actorId: 'actor:system', clientId: 'pretend', payload: { label: 'forged', target: 'unit:one' } } }))
   await nextOf(first.messages, 'runtime.input.error', 0)
   const mark = first.messages.length
   firstSteer(10, 'accepted')
   firstSteer(10, 'duplicate')
   firstSteer(9, 'reordered')
-  firstSteer(11, 'other Pack', 'unit:one')
-  expect(await nextOf(first.messages, 'runtime.input.error', mark)).toMatchObject({ message: 'unknown drone object: unit:one' })
-  await waitForSteering('accepted steering projection', () => control().inputSource?.label === 'accepted')
-  const firstControl = control()
-  expect(firstControl.pilotActorId).toBe(actorIdSchema.parse('actor:operator'))
-  expect(firstControl.inputSource?.clientId).toMatch(/^realtime:/)
-  expect(firstControl.manualAxes).toBeUndefined()
-  expect(Date.parse(firstControl.inputExpiresAt!) - Date.parse(firstControl.lastCommandAt!)).toBe(droneManualIntentTtlMs)
+  firstSteer(11, 'unknown target', 'unit:nowhere')
+  expect(await nextOf(first.messages, 'runtime.input.error', mark)).toMatchObject({ inputType: steerType, message: 'unknown steering target: unit:nowhere' })
+  await waitFor('accepted input', () => labels().includes('accepted'))
+  expect(labels()).toEqual(['accepted'])
+  const firstInput = last()
+  expect(firstInput.actorId).toBe(actorIdSchema.parse('actor:operator'))
+  expect(firstInput.clientId).toMatch(/^realtime:/)
+  expect(firstInput.at).toBe(new Date(wall).toISOString())
 
+  // The time an input carries is when the server received it, however long it waits before its runtime takes it.
+  const sentAt = new Date(wall).toISOString()
   firstSteer(12, 'queued')
-  await expired.entered.promise
-  advanceWall(droneManualIntentTtlMs + 10)
-  expired.release.resolve()
-  expect(controlOf(await expired.processed.promise).inputSource?.label).toBe('accepted')
+  await queued.entered.promise
+  advanceWall(60_000)
+  queued.release.resolve()
+  await queued.processed.promise
+  expect(last()).toMatchObject({ label: 'queued', at: sentAt })
 
-  firstSteer(13, 'before disconnect')
-  await waitForSteering('active before disconnect', () => control().inputSource?.label === 'before disconnect')
-  const expiresAt = control().inputExpiresAt!
-  firstSteer(14, 'closed while queued')
-  const isCurrent = await disconnected.entered.promise
-  advanceWall(1)
+  // The connection an input came on stops being current when its socket closes.
+  firstSteer(13, 'closed while queued')
+  const isCurrent = await closing.entered.promise
+  expect(isCurrent()).toBe(true)
   const closed = new Promise<void>(resolve => { first.socket.onclose = () => resolve() })
   first.socket.close()
   await closed
-  await waitForSteering('server observes socket closure', () => !isCurrent())
-  disconnected.release.resolve()
-  expect(controlOf(await disconnected.processed.promise).inputSource?.label).toBe('before disconnect')
-  await waitForSteering('disconnect revokes applied steering before its TTL', () => control().inputExpiresAt! < expiresAt)
-  expect(control().inputSource?.label).toBe('before disconnect')
+  await waitFor('server observes socket closure', () => !isCurrent())
+  closing.release.resolve()
+  await closing.processed.promise
+
+  // A new connection is a new client with its own sequence.
   const second = await openSocket(url)
   const secondSession = (await nextOf(second.messages, 'realtime.ready', 0)).inputSession
   steer(second.socket, secondSession, 1, 'reconnected')
-  await waitForSteering('fresh connection accepts a fresh sequence', () => control().inputSource?.label === 'reconnected')
-  expect(control().inputSource?.clientId).not.toBe(firstControl.inputSource?.clientId)
-  const reconnectedExpires = control().inputExpiresAt!
-  advanceWall(1)
-  steer(second.socket, secondSession, 2, 'neutral', droneId, 0)
-  await waitForSteering('neutral revokes steering before its TTL', () => control().inputExpiresAt! < reconnectedExpires)
-  expect(runtime.events().some(event => event.type === 'command.issued' && event.command.kind === manualControlCommandKind)).toBe(false)
+  await waitFor('fresh connection accepts a fresh sequence', () => last().label === 'reconnected')
+  expect(last().clientId).not.toBe(firstInput.clientId)
+  expect(runtime.events().filter(event => event.type === 'command.issued')).toEqual([])
 
+  // A reset makes a new Run: the old session is refused, the new one is heard.
   const beforeReset = second.messages.length
   expect((await fetch(`http://${base}/simulation-runs/${run}/reset`, { method: 'POST' })).status).toBe(200)
   const resetSession = (await nextOf(second.messages, 'realtime.ready', beforeReset)).inputSession
   expect(resetSession).not.toBe(secondSession)
-  runtime = await currentRun()
   const afterReset = second.messages.length
   steer(second.socket, secondSession, 3, 'before reset')
   expect(await nextOf(second.messages, 'runtime.input.error', afterReset)).toMatchObject({ message: 'This connection no longer represents the active Run' })
-  expect(control().inputSource).toBeUndefined()
   steer(second.socket, resetSession, 4, 'after reset')
-  await waitForSteering('fresh input on reset Run', () => control().inputSource?.label === 'after reset')
-
-  const command = await fetch(`http://${base}/simulation-runs/${run}/capabilities/${manualControlCommandKind}/invoke`, {
-    method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ input: { droneId, axes: axes(), inputSource: { kind: 'operator' } } }),
-  })
-  expect(command.status).toBe(200)
-  expect(await command.json()).toMatchObject({ kind: 'command', result: { ok: true } })
+  await waitFor('fresh input on reset Run', () => last().label === 'after reset')
+  expect(labels()).not.toContain('before reset')
 })

@@ -25,11 +25,10 @@ import { builtinScenes } from '../src/scenarios/definitions.ts'
 import { testScene } from './fixtures/scene.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 import { fixtureComposeRun } from './fixtures/compose-runs.ts'
-import { asTested } from './fixtures/form-library.ts'
 
 guardPlantTests()
 
-// Architecture A3: the World default of every subject kind, for each of the five Packs of the integrated fixture and the
+// Architecture A3: the World default of every subject kind, for each of the four Packs of the integrated fixture and the
 // fixture Pack, from what they declare: at most four views, each only where its data exists, every number from a read.
 
 const routing = createDirectRoutingAdapter()
@@ -43,9 +42,9 @@ beforeAll(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'leitbild-defaults-'))
   registry = createSimulationRunRegistry({
     dataDir, workspaceId: newWorkspaceId(), preparedScenes: [...builtinScenes, integrated],
-    compileScene: stored => compileScene(stored, asTested(assembly.packs), { routing }),
+    compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,
-    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: asTested(assembly.packs) }),
+    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
     // Runs are read long after their last step while other Runs play: none may close as idle.
     idleRuntimeCloseTimer: () => () => {},
   })
@@ -344,21 +343,19 @@ describe('World defaults of every subject kind', () => {
     expect(drawn?.kind === 'topology' && Math.ceil(drawn.layout.height) + 1).toBe(view!.rows)
   })
 
-  test('entity-floor objects show their core slots and a map focus (drone, Einsatz)', async () => {
-    for (const objectId of ['drone:halden-search', 'unit:truck-1', 'site:brekke-depot']) {
+  test('entity-floor objects show their core slots and a map focus (Einsatz units and sites)', async () => {
+    for (const objectId of ['unit:truck-3', 'unit:truck-1', 'site:brekke-depot']) {
       const { view, card, sample } = await opened(run, objectId)
       expect(kinds(view.sections)).toEqual(['slots', 'alerts', 'map'])
       expect(card.items.length).toBeGreaterThan(0)
       expect(sample.maps[2]?.positioned).toBe(1)
     }
-    const drone = await opened(run, 'drone:halden-search')
-    expect(drone.view.sections[0]?.kind === 'slots' && drone.view.sections[0].slots.some(slot => slot.key.startsWith('telemetry:'))).toBe(true)
   })
 
   test('an answer on three entity objects keeps their map: an alerts view with nothing to list gives way past four views', async () => {
-    const subjects = ['drone:halden-search', 'unit:truck-1', 'site:brekke-depot']
+    const subjects = ['unit:truck-3', 'unit:truck-1', 'site:brekke-depot']
     expect(subjects.flatMap(id => run.objects.find(object => object.id === id)!.alerts)).toEqual([])
-    const outcome = await composeVignette(run, displaySpecSchema.parse({ title: 'Assets', question: 'Where are the drone, the truck and the depot?', subjects, views: [] }))
+    const outcome = await composeVignette(run, displaySpecSchema.parse({ title: 'Assets', question: 'Where are the two trucks and the depot?', subjects, views: [] }))
     if (!outcome.ok) throw new Error(JSON.stringify(outcome.issues))
     expect(outcome.state.views.map(view => view.kind)).toEqual(['slots', 'slots', 'slots', 'map'])
   })

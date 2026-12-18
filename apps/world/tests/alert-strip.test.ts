@@ -34,7 +34,7 @@ describe('alert rows', () => {
       object('plant:b', [alert('b1', 'alarm'), alert('b2', 'caution', { returned: true, acknowledged: true })]),
       object('plant:a', [alert('a1', 'warning'), alert('a2', 'notice', { returned: true })]),
       object('grid:x', [alert('x1', 'alarm')], 'resolved'),
-      object('drone:y', [alert('y1', 'alarm')], 'removed'),
+      object('weather:y', [alert('y1', 'alarm')], 'removed'),
     ], present)
     expect(rows.map(row => [row.key, row.state])).toEqual([
       ['plant:b|b1', 'active-unack'], ['plant:a|a1', 'active-unack'], ['plant:a|a2', 'returned-unack'],
@@ -161,7 +161,7 @@ describe('the strip over 200 random transitions', () => {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
-  const objectIds = ['plant:halden-1', 'plant:halden-2', 'plant:halden-3', 'plant:halden-4', 'grid:halden', 'einsatz:call-7', 'drone:d1'] as const
+  const objectIds = ['plant:halden-1', 'plant:halden-2', 'plant:halden-3', 'plant:halden-4', 'grid:halden', 'einsatz:call-7', 'weather:probe-1'] as const
   const priorities: ReadonlyArray<Priority | null> = [null, 'notice', 'caution', 'warning', 'alarm', 'emergency']
 
   for (const [seed, maxRows] of [[1, 6], [2, 4], [3, 8], [4, 3]] as const) {

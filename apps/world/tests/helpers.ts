@@ -4,7 +4,6 @@ import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import type { StoredScene } from '../src/core/scenes/stored.ts'
 import { createScenarioRuntimeResolver,type ScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
-import { createDroneNativePackRuntimeAdapter } from '../src/packs/drone/native/adapter.ts'
 import { createLocalElectricGridPackRuntimeAdapter } from '../src/packs/electric-grid/sim/adapter.ts'
 import { createLocalProcessPlantPackRuntimeAdapter } from '../src/packs/process-plant/sim/adapter.ts'
 import { createLocalWeatherPackRuntimeAdapter } from '../src/packs/weather/sim/adapter.ts'
@@ -34,7 +33,6 @@ export const createTestPackRuntimeAdapters = (): ReadonlyArray<PackRuntimeAdapte
   return [
     createFixturePackRuntimeAdapter(),
     createLocalWeatherPackRuntimeAdapter(),
-    createDroneNativePackRuntimeAdapter(),
     createLocalProcessPlantPackRuntimeAdapter(),
     createLocalElectricGridPackRuntimeAdapter(),
   ]

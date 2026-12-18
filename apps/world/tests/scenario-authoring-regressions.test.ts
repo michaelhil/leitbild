@@ -31,7 +31,7 @@ const withRegistry = async (testBody: (registry: ReturnType<typeof createSimulat
   finally { for (const run of registry.list()) await registry.close(run.id); await rm(dataDir, { recursive: true, force: true }) }
 }
 
-test('five runtime Packs share one paused startup clock and retain static layouts through controls and restart', async () => {
+test('four runtime Packs share one paused startup clock and retain static layouts through controls and restart', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-shared-clock-'))
   const clocks: SimulationClockReader[] = []
   const adapters = createTestPackRuntimeAdapters().map(adapter => ({
@@ -48,17 +48,16 @@ test('five runtime Packs share one paused startup clock and retain static layout
     const { arranged, told } = builtinScene('halden-normal-operation'), at = { lon: 11.48, lat: 59.08 }
     const source = sourceOf({ told, arranged: { ...arranged, id: 'all-packs-clock', parts: { ...arranged.parts,
       'unit:clock': { is: 'fixture-unit', label: 'Unit', at, set: unitSettings },
-      'drone:clock': { is: 'test-drone', label: 'Drone', at, set: { modelId: 'native-survey-quad', altitudeM: 35, headingDeg: 0 } },
     } } })
     const run = await registry.create({ source })
-    expect(clocks).toHaveLength(5)
+    expect(clocks).toHaveLength(4)
     expect(new Set(clocks).size).toBe(1)
     await Bun.sleep(40)
     await run.setClock({ paused: true })
     const frozen = run.snapshot().clock!.currentTime
     expect(frozen).toBe(isoTimestampSchema.parse(source.world.startsAt)) // The pinned guide starts paused; wall time must not start the exercise.
     expect(clocks.every(clock => clock.read().currentTime === frozen && clock.read().paused)).toBe(true)
-    expect(run.snapshot().objects).toHaveLength(14)
+    expect(run.snapshot().objects).toHaveLength(13)
     const layoutObjects = run.snapshot().objects.filter(object => object.packId === 'physical-layout')
     expect(layoutObjects.map(object => String(object.id)).sort()).toEqual(['layout:halden-1', 'layout:halden-2', 'layout:halden-3', 'layout:halden-4', 'layout:halden-campus'])
     const campus = physicalLayoutDataSchema.parse(layoutObjects.find(object => object.id === 'layout:halden-campus')!.packData)
@@ -78,10 +77,10 @@ test('five runtime Packs share one paused startup clock and retain static layout
     clocks.length = 0
     const restored = await registry.load(run.id)
     expect(restored.snapshot().clock!.currentTime).toBe(frozen)
-    expect(restored.snapshot().objects).toHaveLength(14)
+    expect(restored.snapshot().objects).toHaveLength(13)
     expect(restored.snapshot().objects.filter(object => object.packId === 'physical-layout').map(object => [object.id, canonicalPhysicalJson(object.packData)] as const).sort(([a], [b]) => a.localeCompare(b))).toEqual(retainedLayouts)
     expect(registry.loadedCompiledScenario(restored.id).connections).toEqual(retainedConnections)
-    expect(clocks).toHaveLength(5)
+    expect(clocks).toHaveLength(4)
     expect(new Set(clocks).size).toBe(1)
     expect(clocks.every(clock => clock.read().currentTime === frozen && clock.read().paused)).toBe(true)
   } finally {

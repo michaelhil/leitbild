@@ -116,41 +116,6 @@ const expandedBounds = (
   maxLat: bounds.maxLat + paddingDegrees,
 })
 
-const boundsFromCurrentScenery = async (mapRoot: string): Promise<PmtilesWriterBounds | null> => {
-  const path = join(mapRoot, 'current', 'scenery', 'tileset.json')
-  try {
-    const parsed = JSON.parse(await readFile(path, 'utf8')) as {
-      readonly extras?: {
-        readonly leitbild?: {
-          readonly bounds?: Partial<PmtilesWriterBounds>
-        }
-      }
-    }
-    const bounds = parsed.extras?.leitbild?.bounds
-    if (
-      bounds
-      && Number.isFinite(bounds.minLon)
-      && Number.isFinite(bounds.minLat)
-      && Number.isFinite(bounds.maxLon)
-      && Number.isFinite(bounds.maxLat)
-      && Number(bounds.minLon) < Number(bounds.maxLon)
-      && Number(bounds.minLat) < Number(bounds.maxLat)
-    ) {
-      return {
-        minLon: Number(bounds.minLon),
-        minLat: Number(bounds.minLat),
-        maxLon: Number(bounds.maxLon),
-        maxLat: Number(bounds.maxLat),
-      }
-    }
-  } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error)
-    console.warn(`terrain bootstrap could not derive bounds from current scenery; using fallback bounds if no explicit bounds are set. ${reason}`)
-    return null
-  }
-  return null
-}
-
 const tileUrl = (
   template: string,
   coord: TileCoord,
@@ -235,8 +200,7 @@ const rawPaddingDegrees = Number(process.env.LEITBILD_TERRAIN_BOOTSTRAP_PADDING_
 if (!Number.isFinite(rawPaddingDegrees) || rawPaddingDegrees < 0) {
   throw new Error('LEITBILD_TERRAIN_BOOTSTRAP_PADDING_DEGREES must be a nonnegative number')
 }
-const sceneryBounds = await boundsFromCurrentScenery(config.rootDir)
-const sourceBounds = boundsFromEnv() ?? sceneryBounds ?? defaultOsloBounds
+const sourceBounds = boundsFromEnv() ?? defaultOsloBounds
 const bounds = expandedBounds(sourceBounds, rawPaddingDegrees)
 const tiles = tileRangeForBounds(bounds, zoom, marginTiles)
 if (tiles.length > maxTiles) {

@@ -1,5 +1,4 @@
 import type { WorldPack } from './core/packs/protocol.ts'
-import { dronePack } from './packs/drone/pack.ts'
 import { einsatzPack } from './packs/einsatz/pack.ts'
 import { electricGridPack } from './packs/electric-grid/pack.ts'
 import { electricGridReferenceDatasetBuilders } from './packs/electric-grid/reference-datasets.ts'
@@ -12,7 +11,6 @@ import type { RoutingAdapter } from './routing/protocol.ts'
 import type { PackRuntimeAdapter } from './simulation/protocol.ts'
 import { validateWorldAssembly } from './core/packs/assembly.ts'
 import { createLocalElectricGridPackRuntimeAdapter } from './packs/electric-grid/sim/adapter.ts'
-import { createDroneNativePackRuntimeAdapter } from './packs/drone/native/adapter.ts'
 import { createEinsatzPackRuntimeAdapter } from './packs/einsatz/runtime/adapter.ts'
 import { createLocalProcessPlantPackRuntimeAdapter } from './packs/process-plant/sim/adapter.ts'
 import { createLocalWeatherPackRuntimeAdapter } from './packs/weather/sim/adapter.ts'
@@ -32,7 +30,6 @@ export const worldPacks: ReadonlyArray<WorldPack> = [
   einsatzPack,
   weatherPack,
   situationMonitorPack,
-  dronePack,
   processPlantPack,
   physicalLayoutPack,
   withReferenceDatasetBuilders(electricGridPack, electricGridReferenceDatasetBuilders),
@@ -50,7 +47,6 @@ export const createWorldApplicationAssembly = (config: {
       createEinsatzPackRuntimeAdapter({ routing: config.routing }),
       createLocalWeatherPackRuntimeAdapter(),
       createSituationMonitorRuntimeAdapter(),
-      createDroneNativePackRuntimeAdapter(),
       createLocalProcessPlantPackRuntimeAdapter(),
       createLocalElectricGridPackRuntimeAdapter(),
     ]

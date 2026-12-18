@@ -17,7 +17,6 @@ import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenes } from '../src/scenarios/definitions.ts'
 import { testScene } from './fixtures/scene.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
-import { asTested } from './fixtures/form-library.ts'
 
 guardPlantTests()
 
@@ -38,9 +37,9 @@ const runOf = async (scenarioId: string, seconds = 5): Promise<SimulationRunRunt
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-refs-'))
     registry = createSimulationRunRegistry({
       dataDir, workspaceId: newWorkspaceId(), preparedScenes: [...builtinScenes, integrated],
-      compileScene: stored => compileScene(stored, asTested(assembly.packs), { routing }),
+      compileScene: stored => compileScene(stored, assembly.packs, { routing }),
       scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,
-      scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: asTested(assembly.packs) }),
+      scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
       // An unleased test Run is never closed as idle: under load a read came after the 30 s idle close.
       idleRuntimeCloseTimer: () => () => {},
     })

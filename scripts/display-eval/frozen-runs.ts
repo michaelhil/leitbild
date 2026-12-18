@@ -23,7 +23,6 @@ import { storedDashboards } from '../../apps/world/src/features/displays/dashboa
 import type { SearchRun } from '../../apps/world/src/features/displays/observation/search.ts'
 import { displayRunOf } from '../../apps/world/src/core/api/display-capabilities.ts'
 import type { ViewRun } from '../../apps/world/src/features/displays/compose/view.ts'
-import { asTested } from '../../apps/world/tests/fixtures/form-library.ts'
 import { fixtureScene, type SetupStep } from './scenarios.ts'
 
 /** An open Scenario at its peak: the most the Assistant must take in, after the Scenario's main events. */
@@ -75,7 +74,7 @@ export interface FrozenRun {
 export const freezeRun = async (spec: FrozenSpec, dataRoot: string): Promise<FrozenRun> => {
   const routing = createDirectRoutingAdapter()
   const assembly = createWorldApplicationAssembly({ routing })
-  const fixture = await fixtureScene(spec.scenario), packs = asTested(assembly.packs)
+  const fixture = await fixtureScene(spec.scenario), packs = assembly.packs
   const dataDir = await mkdtemp(join(dataRoot, `${spec.id}-`))
   const registry = createSimulationRunRegistry({
     dataDir, workspaceId: newWorkspaceId(),

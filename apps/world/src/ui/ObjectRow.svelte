@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { ClipboardList, Gamepad2, MonitorCog, Settings2, X } from 'lucide-svelte'
+  import { ClipboardList, MonitorCog, X } from 'lucide-svelte'
   import type { OperationalObject } from '../core/model/index.ts'
   import type { PackObjectField, PackObjectPresentation, PackObjectStatusPresentation } from '../core/packs/protocol.ts'
   import IconButton from './components/IconButton.svelte'
@@ -27,8 +27,6 @@
     readonly openProcessDisplay?: ((object: OperationalObject) => void) | undefined
     readonly openProcedureSystem?: ((object: OperationalObject) => void) | undefined
     readonly openProcedureSystemAt?: ((object: OperationalObject, summary?: ProcedureRunSummary) => void) | undefined
-    readonly openDroneControl?: ((object: OperationalObject) => void) | undefined
-    readonly openDroneProfileEditor?: ((object: OperationalObject) => void) | undefined
     readonly procedureSummaries?: ProcedureRunSummaryGroup | undefined
     readonly proceduresVisible: boolean
   }
@@ -47,8 +45,6 @@
     openProcessDisplay,
     openProcedureSystem,
     openProcedureSystemAt,
-    openDroneControl,
-    openDroneProfileEditor,
     procedureSummaries = emptyProcedureRunSummaries,
     proceduresVisible,
   }: Props = $props()
@@ -132,8 +128,6 @@
       && openProcedureSystem !== undefined
       && processSystemIdAvailable,
   )
-  const droneControlAvailable = $derived(object.packId === 'drone' && openDroneControl !== undefined)
-  const droneProfileEditorAvailable = $derived(object.packId === 'drone' && openDroneProfileEditor !== undefined)
   const confirmDelete = (): void => {
     deleteRequestedFor = null
     if (!deleteObject) throw new Error(`Deleting ${object.label} is not offered on this screen`)
@@ -227,26 +221,6 @@
             size={13}
             variant="bare"
             onClick={() => openProcedureSystem?.(object)}
-          />
-        {/if}
-        {#if droneControlAvailable}
-          <IconButton
-            label="Open drone flight window for {object.label}"
-            title="Drone flight window"
-            icon={Gamepad2}
-            size={13}
-            variant="bare"
-            onClick={() => openDroneControl?.(object)}
-          />
-        {/if}
-        {#if droneProfileEditorAvailable}
-          <IconButton
-            label="Open drone profile editor for {object.label}"
-            title="Drone profile editor"
-            icon={Settings2}
-            size={13}
-            variant="bare"
-            onClick={() => openDroneProfileEditor?.(object)}
           />
         {/if}
       </span>

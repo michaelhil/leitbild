@@ -2,7 +2,7 @@ import { describe,expect,test } from 'bun:test'
 import type { IsoTimestamp } from '../src/core/model/index.ts'
 import { compiledScenarioSchema } from '../src/core/model/index.ts'
 import { dueScenarioTimelineCues } from '../src/core/simulation-runs/timeline-runner.ts'
-import { responseScenario,scenarios } from './fixtures/scenarios.ts'
+import { responseScenario } from './fixtures/scenarios.ts'
 
 describe('scenario timeline model', () => {
   test('validates timed scenario cues and declarative actions', () => {
@@ -17,20 +17,6 @@ describe('scenario timeline model', () => {
       cue.actions.some(action => action.type === 'invoke_capability' && action.capabilityId === 'world.fixture.create-item'))).toBe(true)
     expect(parsed.timeline?.cues.some(cue =>
       cue.actions.some(action => action.type === 'invoke_capability' && action.capabilityId === 'world.object.delete'))).toBe(true)
-  })
-
-  test('drone scenario invokes discoverable startup capabilities through the scenario runner', () => {
-    const droneScenario = scenarios.find(scenario => scenario.id === 'test-drone')
-    if (!droneScenario) throw new Error('missing drone scenario')
-    const parsed = compiledScenarioSchema.parse(droneScenario)
-    const commandActions = parsed.timeline?.cues.flatMap(cue =>
-      cue.actions.filter(action => action.type === 'invoke_capability')) ?? []
-
-    expect(commandActions.map(action => action.capabilityId)).toEqual([
-      'world.drone.arm',
-      'world.drone.takeoff',
-      'world.drone.navigate',
-    ])
   })
 
   test('rejects duplicate scenario timeline cue ids', () => {

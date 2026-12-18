@@ -8,11 +8,6 @@ export interface ElevationSampler {
   readonly heightAtLonLat: (point: ElevationSamplePoint) => number
 }
 
-export const flatElevationSampler: ElevationSampler = {
-  kind: 'flat',
-  heightAtLonLat: (): number => 0,
-}
-
 export const sampleElevationMeters = (
   sampler: ElevationSampler,
   point: ElevationSamplePoint,

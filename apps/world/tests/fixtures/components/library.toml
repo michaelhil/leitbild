@@ -1,6 +1,4 @@
-# The tests' own roles: a thing of one is played by a test plugin (the fixture plugin, the tests' drone plugin), which
-# says so in its `plays`.
+# The tests' own roles: a thing of one is played by a test plugin (the fixture plugin), which says so in its `plays`.
 [roles.fixture-unit]
 [roles.fixture-site]
 [roles.fixture-task]
-[roles.drone]

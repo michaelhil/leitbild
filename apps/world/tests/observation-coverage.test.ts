@@ -16,7 +16,6 @@ import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenes } from '../src/scenarios/definitions.ts'
 import { testScene } from './fixtures/scene.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
-import { asTested } from './fixtures/form-library.ts'
 
 guardPlantTests()
 
@@ -37,9 +36,9 @@ describe('T12: observation coverage on the four-unit Halden', () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-coverage-'))
     const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1,
       dataDir, workspaceId: newWorkspaceId(), preparedScenes: [...builtinScenes, integrated],
-      compileScene: stored => compileScene(stored, asTested(assembly.packs), { routing }),
+      compileScene: stored => compileScene(stored, assembly.packs, { routing }),
       scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,
-      scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: asTested(assembly.packs) }),
+      scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
     })
     cleanups.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
     const run = await registry.create({ scenarioId })
