@@ -22,7 +22,8 @@ import { ofTestComponents, testEinsatzPack } from './fixtures/form-library.ts'
 import { fixtureRuntimeId } from './fixtures/fixture-pack.ts'
 import { fixtureAnnouncementType, fixtureCommandIds, fixtureQueryIds } from './fixtures/fixture-runtime.ts'
 import { preparedOf } from './fixtures/prepared.ts'
-import { roleAwareFixturePack, sidedNames, sidedRoles, sidedRunDefinition, sides } from './fixtures/role-runs.ts'
+import { roleAwareFixturePack, sidedNames, sidedRoles, sidedScene, sides } from './fixtures/role-runs.ts'
+import { sourceOf } from './fixtures/scene.ts'
 import { createWireOracle, sideVisibleEventTypes, type Screen } from './fixtures/wire-oracle.ts'
 import { waitForCondition } from './helpers.ts'
 
@@ -35,12 +36,12 @@ const einsatz = (() => {
   const named = einsatzSidedNames(nonce)
   return { blueCarrier: named.firstCarrier, redCarrier: named.secondCarrier, blueTask: named.firstTask, redTask: named.secondTask, site: named.site }
 })()
-const fixtureDefinition = sidedRunDefinition(nonce)
+const fixtureDefinition = sourceOf(sidedScene(nonce))
 /** The scene names the sided fixture's unit types as test components (fixtures/test-components), like any library type. */
 const definition = {
   ...fixtureDefinition,
   packs: [...fixtureDefinition.packs, ofTestComponents(einsatzSidedSelection(nonce, einsatzCrews.blue, einsatzCrews.red))],
-  timeline: { cues: [...fixtureDefinition.timeline.cues, einsatzCrossSideCue(nonce)] },
+  timeline: { cues: [...fixtureDefinition.timeline!.cues, einsatzCrossSideCue(nonce)] },
 }
 const leakPacks = [roleAwareFixturePack, testEinsatzPack]
 /** The declared roles and, after them, the Einsatz crew groups' roles, as compile merges them. */
@@ -61,7 +62,7 @@ let controller: Screen
 beforeAll(async () => {
   await oracle.open({
     packs: leakPacks,
-    scenes: preparedOf([definition, sidedRunDefinition(nonce, { sided: false })], leakPacks),
+    scenes: [...preparedOf([definition], leakPacks), sidedScene(nonce, { sided: false })],
     runtimeAdapters: [createEinsatzSidedRuntimeAdapter()],
     scenarioId: 'sided-run',
   })

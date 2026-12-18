@@ -6,16 +6,10 @@ import { compileScene } from '../src/core/scenes/compile.ts'
 import { storedSceneSchema, type StoredScene } from '../src/core/scenes/stored.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScene } from '../src/scenarios/definitions.ts'
-import { sceneOf } from './fixtures/scene.ts'
+import { refusalOf, sceneOf } from './fixtures/scene.ts'
 
 type Arranged = StoredScene['arranged']
-/** Why World refuses this scene; undefined when it begins. */
-const refusal = async (scene: unknown): Promise<string | undefined> => {
-  const read = storedSceneSchema.safeParse(scene)
-  if (!read.success) return read.error.issues.map(issue => issue.message).join('; ')
-  try { await compileScene(read.data, worldPacks, { routing: createDirectRoutingAdapter() }); return undefined }
-  catch (error) { return (error as Error).message }
-}
+const refusal = (scene: unknown) => refusalOf(scene, worldPacks)
 
 const monitor = builtinScene('norway-situation-monitor'), border = builtinScene('halden-border'), emergency = builtinScene('halden-emergency')
 const told = (texts: object) => ({ ...monitor, told: { ...monitor.told, ...texts } })

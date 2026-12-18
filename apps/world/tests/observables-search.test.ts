@@ -10,22 +10,18 @@ import type { WorldPack } from '../src/core/packs/protocol.ts'
 import type { ObservationPort } from '../src/features/displays/observation/port.ts'
 import { createFixtureObject } from './fixtures/fixture-pack.ts'
 import type { WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
-import { preparedOf } from './fixtures/prepared.ts'
-import { createRoleRunWorkspaces, openRunDefinition, roleRunPacks } from './fixtures/role-runs.ts'
+import { createRoleRunWorkspaces, openSceneWith, roleRunPacks } from './fixtures/role-runs.ts'
 
 // world.simulation-run.observables.search (architecture A4, R23): every Pack's observables, elements and objects,
 // folded for æ, ø and å both ways, ranked exact → qualified → all words → some words, read as the caller.
 
-const definition = {
-  ...openRunDefinition, id: 'search-run', title: 'Search Run',
-  packs: [{ id: 'fixture', config: {}, items: [
-    { id: 'site:base', label: 'Base', type: 'site', position: [10.7387, 59.9365] },
-    { id: 'unit:kjolberg', label: 'Kjølberg', type: 'unit', atObject: 'site:base', speedMps: 15 },
-    { id: 'unit:asgard', label: 'Åsgård', type: 'unit', position: [10.7707, 59.9146], speedMps: 12 },
-    { id: 'unit:aeroy', label: 'Ærøy', type: 'unit', position: [10.75, 59.92], speedMps: 9 },
-    { id: 'task:north', label: 'North pickup', type: 'task', position: [10.7874, 59.946], priority: 'high' },
-  ] }],
-}
+const scene = openSceneWith({ id: 'search-run', label: 'Search Run', parts: {
+  'site:base': { is: 'fixture-site', label: 'Base', at: { lon: 10.7387, lat: 59.9365 } },
+  'unit:kjolberg': { is: 'fixture-unit', label: 'Kjølberg', set: { atObject: { to: 'site:base' }, speedMps: 15 } },
+  'unit:asgard': { is: 'fixture-unit', label: 'Åsgård', at: { lon: 10.7707, lat: 59.9146 }, set: { speedMps: 12 } },
+  'unit:aeroy': { is: 'fixture-unit', label: 'Ærøy', at: { lon: 10.75, lat: 59.92 }, set: { speedMps: 9 } },
+  'task:north': { is: 'fixture-task', label: 'North pickup', at: { lon: 10.7874, lat: 59.946 }, set: { priority: 'high' } },
+} })
 
 let workspaces: WorldWorkspaceRuntimeRegistry
 let dataDir: string
@@ -44,7 +40,7 @@ const search = async (queries: ReadonlyArray<Record<string, string>>, kind: 'ai'
 const top = async (text: string, extra: Record<string, string> = {}) => (await search([{ text, ...extra }])).result.results[0]
 
 beforeAll(async () => {
-  ({ workspaces, dataDir } = await createRoleRunWorkspaces(roleRunPacks, preparedOf([definition], roleRunPacks)))
+  ({ workspaces, dataDir } = await createRoleRunWorkspaces(roleRunPacks, [scene]))
   await call(`/internal/workspaces/${workspaceId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workspaceId }) })
   run = await workspaces.getLoaded(workspaceId)!.simulationRuns.create({ scenarioId: 'search-run' })
 })

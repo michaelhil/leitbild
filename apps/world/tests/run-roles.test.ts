@@ -17,11 +17,13 @@ import {
   createRoleRunRegistry,
   declaredPresets,
   declaredRoles,
-  openRunDefinition,
+  openScene,
   roleAwareFixturePack,
-  roleRunDefinition,
+  roleRunPacks,
+  roleScene,
   weatherOverTheRun,
 } from './fixtures/role-runs.ts'
+import { refusalOf, sourceOf } from './fixtures/scene.ts'
 
 interface ApiResponse<T> {
   readonly status: number
@@ -65,7 +67,22 @@ const issueOf = (error: unknown): { readonly message: string; readonly params?: 
   return issues[0]
 }
 
+/** The role scene in the old words, whose own refusals are asked until they go. */
+const roleRunDefinition = sourceOf(roleScene), openRunDefinition = sourceOf(openScene)
+
 describe('Scenario roles', () => {
+  test('a scene declares its roles and the presets that play them strictly', async () => {
+    const roles = roleScene.arranged.roles!, dispatch = roles.dispatch!
+    const refused = (changed: object) => refusalOf({ ...roleScene, arranged: { ...roleScene.arranged, roles: { ...roles, ...changed } } }, roleRunPacks)
+    expect(await refused({})).toBeUndefined()
+    expect(await refused({ dispatch: { ...dispatch, loud: true } })).toBe('roles.dispatch: "loud" is not a word here; the words are label, class, sees, plays')
+    expect(await refused({ dispatch: { label: 'Dispatcher' } })).toBe('roles.dispatch: a role says what it sees, or which roles it plays')
+    expect(await refused({ dispatch: { ...dispatch, class: 'observer' } })).toStartWith('roles.dispatch.class: ')
+    for (const plays of [['ghost'], []]) expect(await refused({ p: { label: 'P', plays } })).toBe('roles.p: plays is a list of other roles, or of things a person may play')
+    expect(await refused({ p: { label: 'P', plays: ['dispatch', 'dispatch'] } })).toBe('rolePresets.1.roles.1: role preset names a role twice: dispatch')
+    expect(await refused({ p: { label: 'P', plays: ['solo'] } })).toBe('rolePresets.1.roles.0: role preset names an undeclared role: solo')
+  })
+
   test('a Definition declares roles and presets strictly and the Builder keeps them', () => {
     const parsed = scenarioDefinitionSchema.parse(roleRunDefinition)
     expect(parsed.roles).toEqual([...declaredRoles])
@@ -99,21 +116,21 @@ describe('Scenario roles', () => {
 
   test('compiling a role Run refuses every Pack that is not role-aware', async () => {
     for (const packs of [[fixturePack], [roleAwareFixturePack, weatherPack]]) {
-      const source = packs.length === 1 ? roleRunDefinition : { ...roleRunDefinition, packs: [...roleRunDefinition.packs, weatherOverTheRun()] }
+      const scene = packs.length === 1 ? roleScene : { ...roleScene, arranged: { ...roleScene.arranged, parts: { ...roleScene.arranged.parts, 'weather:role-run': weatherOverTheRun } } }
       let error: unknown
-      try { await compileWithRolePacks(source, packs) } catch (caught) { error = caught }
+      try { await compileWithRolePacks(scene, packs) } catch (caught) { error = caught }
       const issue = issueOf(error)
       expect(issue.params?.code).toBe('role_run_pack_not_role_aware')
       expect(issue.message).toStartWith('role_run_pack_not_role_aware: Pack ')
     }
     // The same Scenario without roles is open mode and needs no opt-in.
-    await expect(compileWithRolePacks(openRunDefinition, [fixturePack])).resolves.toMatchObject({ id: 'open-run' })
+    await expect(compileWithRolePacks(openScene, [fixturePack])).resolves.toMatchObject({ id: 'open-run' })
   })
 
   test('roles compile into durable Run state that Run copies keep', async () => {
     const registry = await createRoleRunRegistry()
     try {
-      const compiled = await compileWithRolePacks(roleRunDefinition)
+      const compiled = await compileWithRolePacks(roleScene)
       expect(compiled.roles).toEqual([...declaredRoles])
       expect(compiled.rolePresets).toEqual([...declaredPresets])
       const declaration = { roles: [...declaredRoles], presets: [...declaredPresets] }

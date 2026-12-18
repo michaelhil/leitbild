@@ -11,7 +11,7 @@ import { CALL, PLANT, sceneFileText, toScenario, toScene } from '../src/core/sce
 import { pwrReferenceParametersSchema } from '../src/packs/process-plant/assembly/pwr-reference-assembly.ts'
 import { builtinScenario, builtinScenarioDefinitions, worldForm } from '../src/scenarios/definitions.ts'
 import { testPacks } from './fixtures/test-packs.ts'
-import { roleRunDefinition } from './fixtures/role-runs.ts'
+import { roleScene } from './fixtures/role-runs.ts'
 import { sourceOf, testScene } from './fixtures/scene.ts'
 import { formGiven } from '../src/core/scenes/components.ts'
 
@@ -145,7 +145,7 @@ describe('what the form holds is what World reads', () => {
     expect(storedSceneOf(emptied, worldForm)).toEqual(storedSceneOf(shipped, worldForm))
   })
   test('without sides a role sees everything: the form says so, and World\'s words say nothing of it', () => {
-    const given = formGiven(testPacks), source = scenarioDefinitionSchema.parse(roleRunDefinition)
+    const given = formGiven(testPacks), source = sourceOf(roleScene)
     const stored = storedSceneOf(source, given)
     expect(Object.values(stored.arranged.roles ?? {}).filter(role => role.plays === undefined).map(role => role.sees)).toEqual(['all', 'all', 'all'])
     expect(arrangementOf(stored, given)).toEqual(source)

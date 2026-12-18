@@ -3,6 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { accessContextSchema, moduleDefinitionCollectionSchema, moduleResourceCollectionSchema, newRequestId, newWorkspaceId, type WorkspaceId } from '@leitbild/contracts'
+import type { Role } from '@shared/components'
 import { handleSimulationRunApi } from '../src/core/api/simulation-run-routes.ts'
 import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
 import {
@@ -22,6 +23,7 @@ import {
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import type { StoredScene } from '../src/core/scenes/stored.ts'
 import type { Actor } from '../src/core/simulation-runs/actors.ts'
 import { eventReach, eventVisibleTo } from '../src/core/simulation-runs/event-audience.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
@@ -29,31 +31,32 @@ import { compiledScenarioSideViewRules, executionStateSideViewRules, snapshotSid
 import { simulationRunStateSnapshotSchema } from '../src/core/simulation-runs/state-store.ts'
 import type { WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { fixturePack, fixtureRuntimeId } from './fixtures/fixture-pack.ts'
-import { preparedOf } from './fixtures/prepared.ts'
+import { refusalOf, sourceOf } from './fixtures/scene.ts'
 import { createFixturePackRuntimeAdapter, fixtureCommandIds, fixtureQueryIds } from './fixtures/fixture-runtime.ts'
 import {
-  compileSceneWithRolePacks,
   compileWithRolePacks,
   createRoleRunRegistry,
   createRoleRunWorkspaces,
   roleRunPacks,
   sidedNames,
+  sidedScene,
   sidedRoles,
-  sidedRunDefinition,
   sides,
 } from './fixtures/role-runs.ts'
 
 const nonce = crypto.randomUUID().slice(0, 8)
 const names = sidedNames(nonce)
-const sided = sidedRunDefinition(nonce)
-const unsided = sidedRunDefinition(nonce, { sided: false })
+const sidedRun = sidedScene(nonce), unsidedRun = sidedScene(nonce, { sided: false })
+/** Both in the old words, whose own refusals are asked until they go. */
+const sided = sourceOf(sidedRun)
+const unsided = sourceOf(unsidedRun)
 const declaration: RunRoles = { roles: [...sidedRoles], presets: [], sides: [...sides] }
 
 const cleanups: Array<() => Promise<void>> = []
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup() })
 
 const registryWithSidedRuns = async (): Promise<SimulationRunRegistry> => {
-  const registry = await createRoleRunRegistry(preparedOf([sided, unsided], roleRunPacks))
+  const registry = await createRoleRunRegistry([sidedRun, unsidedRun])
   cleanups.push(async () => { await registry.shutdown() })
   return registry
 }
@@ -89,8 +92,8 @@ const refusedDefinition = (definition: unknown) => {
   return issues(result.error)
 }
 
-const compileError = async (definition: unknown): Promise<unknown> => {
-  try { await compileWithRolePacks(definition) } catch (error) { return error }
+const compileError = async (arranged: Partial<StoredScene['arranged']>, scene = sidedRun): Promise<unknown> => {
+  try { await compileWithRolePacks({ ...scene, arranged: { ...scene.arranged, ...arranged } }) } catch (error) { return error }
   throw new Error('expected compilation to be refused')
 }
 
@@ -124,6 +127,19 @@ describe('Scenario sides and what each role sees', () => {
     expect(refusedDefinition({ ...sided, agentRestrictions: { operationIds: ['world.fixture.assign'] } })).toContainEqual(expect.objectContaining({ message: 'agentRestrictions: the form has no place for it' }))
   })
 
+  test('a scene declares its sides and what each role sees, and refuses what cannot be played', async () => {
+    const roles = sidedRun.arranged.roles!, { 'red-lead': red, control } = roles as Record<string, Role>
+    const refused = (arranged: object, scene = sidedRun) => refusalOf({ ...scene, arranged: { ...scene.arranged, ...arranged } }, roleRunPacks)
+    expect(await refused({})).toBeUndefined()
+    expect(await refused({ roles: { ...roles, 'red-lead': { label: red!.label, class: 'operator' } } })).toBe('roles.red-lead: a role says what it sees, or which roles it plays')
+    expect(await refused({ roles: { ...roles, 'red-lead': { ...red, sees: ['green'] } } })).toBe('roles.red-lead: sees is "all" or a list of sides of this scene')
+    expect(await refused({ roles: { ...roles, control: { ...control, sees: ['red'] } } })).toBe('roles.3.sees: role_sees_required: controller role control sees everything; declare sees: \'all\'')
+    expect(await refused({ sides: { ...sidedRun.arranged.sides, red: { label: 'Red', colour: 'red' } } })).toBe('sides.red.colour: a side colour is #rrggbb')
+    expect(await refused({ roles }, unsidedRun)).toContain('roles.red-lead: sees is "all" or a list of sides of this scene')
+    const { authority: _authority, ...conditions } = sidedRun.arranged.conditions
+    expect(await refused({ roles: {}, conditions })).toContain('Sides need declared roles: a side is what a role sees')
+  })
+
   test('a screen\'s view is the union of its roles\' sees, and any truth role makes it a truth view', () => {
     expect(seesForRoleSet(declaration, ['red-lead'])).toEqual(['red'])
     expect(seesForRoleSet(declaration, ['blue-lead', 'red-lead'])).toEqual(['red', 'blue'])
@@ -135,38 +151,30 @@ describe('Scenario sides and what each role sees', () => {
   })
 
   test('compiling a sided Run refuses objects without a valid audience, guidance naming sided objects, and Pack configuration its roles cannot honour', async () => {
-    const compiled = await compileWithRolePacks(sided)
+    const compiled = await compileWithRolePacks(sidedRun)
     expect(compiled.sides).toEqual([...sides])
     const audiences: ReadonlyArray<unknown> = compiled.initialObjects.map(object => [object.id, object.audience])
     expect(audiences).toEqual([
       [names.depot.id, 'public'], [names.redUnit.id, ['red']], [names.redTask.id, ['red']],
       [names.blueUnit.id, ['blue']], [names.blueTask.id, ['blue']], [names.hidden.id, []],
     ])
-    const withItems = (mapItem: (item: Record<string, unknown>, index: number) => Record<string, unknown>) =>
-      ({ ...sided, packs: sided.packs.map(selection => ({ ...selection, items: selection.items.map((item, index) => mapItem(item, index)) })) })
-    const missing = await compileError(withItems((item, index) => {
-      if (index !== 1) return item
-      const { audience: _audience, ...rest } = item
-      return rest
-    }))
+    const { parts } = sidedRun.arranged
+    const { audience: _audience, ...unheard } = parts[names.redUnit.id]!.set!
+    const missing = await compileError({ parts: { ...parts, [names.redUnit.id]: { ...parts[names.redUnit.id]!, set: unheard } } })
     expect(issues(missing)).toContainEqual(expect.objectContaining({ path: 'initialObjects.1.audience', code: 'audience_required' }))
-    const undeclared = await compileError(withItems((item, index) => index === 3 ? { ...item, audience: ['green'] } : item))
+    const undeclared = await compileError({ parts: { ...parts, [names.blueUnit.id]: { ...parts[names.blueUnit.id]!, set: { ...parts[names.blueUnit.id]!.set, audience: ['green'] } } } })
     expect(issues(undeclared)).toContainEqual(expect.objectContaining({ path: 'initialObjects.3.audience', code: 'audience_undeclared_side' }))
-    const guidance = await compileError({
-      ...sided,
-      timeline: { cues: [{ id: 'leak', at: { kind: 'after_scenario_start', seconds: 0 }, actions: [{ type: 'show_guidance', guidance: { id: 'g', title: 'G', message: 'M', objectIds: [names.depot.id, names.redUnit.id] } }] }] },
-    })
+    const guidance = await compileError({ events: {} }, { ...sidedRun, told: { ...sidedRun.told, says: [{ event: 'leak', at: 0, place: 0, guidance: { id: 'g', title: 'G', message: 'M', objectIds: [names.depot.id, names.redUnit.id] } }] } })
     expect(issues(guidance)).toEqual([expect.objectContaining({ path: 'timeline.cues.0.actions.0.guidance.objectIds.1', code: 'guidance_references_sided_object' })])
     expect(issues(guidance)[0]!.message).not.toContain(names.redUnit.id)
     // The Pack checks its own configuration against the roles, at its path.
-    const withAuthority = (authority: unknown) => ({ ...sided, packs: sided.packs.map(selection => ({ ...selection, config: { authority } })) })
-    const authority = await compileError(withAuthority([{ roleId: 'ghost', crews: ['alpha'] }, { roleId: 'control', crews: ['alpha'] }]))
+    const authority = await compileError({ conditions: { ...sidedRun.arranged.conditions, authority: [{ roleId: 'ghost', crews: ['alpha'] }, { roleId: 'control', crews: ['alpha'] }] } })
     expect(issues(authority)).toEqual([
       expect.objectContaining({ path: 'packs.fixture.config.authority.0.roleId', code: 'unknown_authority_role' }),
       expect.objectContaining({ path: 'packs.fixture.config.authority.1.roleId', code: 'controller_authority' }),
     ])
-    const { roles: _roles, sides: _sides, ...open } = unsided
-    expect(issues(await compileError({ ...open, id: 'open-authority' }))).toEqual([expect.objectContaining({ path: 'packs.fixture.config.authority', code: 'authority_without_roles' })])
+    const { roles: _roles, ...open } = unsidedRun.arranged
+    expect(issues(await compileError({ id: 'open-authority' }, { ...unsidedRun, arranged: open }))).toEqual([expect.objectContaining({ path: 'packs.fixture.config.authority', code: 'authority_without_roles' })])
   })
 
   test('sides are Run state that snapshots, restores and copies keep', async () => {
@@ -339,9 +347,8 @@ describe('side views on World-direct routes', () => {
       dataDir,
       workspaceId: newWorkspaceId(),
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: [fixturePack] }),
-      preparedScenes: preparedOf([sided], [fixturePack]),
-     
-      compileScene: stored => compileSceneWithRolePacks(stored),
+      preparedScenes: [sidedRun],
+      compileScene: stored => compileWithRolePacks(stored),
       scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(roleRunPacks),
       runtimeAdapters: [createFixturePackRuntimeAdapter()],
     })
@@ -424,12 +431,12 @@ describe('the Host broker on a sided Run', () => {
     }))
 
   test('AI is refused on every Run-scoped Capability and can still read a sided prepared scene and make one; the Run lists no object count', async () => {
-    const { workspaces, dataDir } = await createRoleRunWorkspaces(roleRunPacks, preparedOf([sided, unsided], roleRunPacks))
+    const { workspaces, dataDir } = await createRoleRunWorkspaces(roleRunPacks, [sidedRun, unsidedRun])
     cleanups.push(async () => { await workspaces.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
     const workspaceId = newWorkspaceId()
     await workspaces.provision(workspaceId)
     const run = await workspaces.withRuntime(workspaceId, async runtime => (await runtime.simulationRuns.create({ scenarioId: 'sided-run' })).id)
-    const unsidedRun = await workspaces.withRuntime(workspaceId, async runtime => (await runtime.simulationRuns.create({ scenarioId: 'unsided-run' })).id)
+    const openRun = await workspaces.withRuntime(workspaceId, async runtime => (await runtime.simulationRuns.create({ scenarioId: 'unsided-run' })).id)
     for (const capabilityId of ['world.simulation-run.read', 'world.simulation-run.execution.read', 'world.simulation-run.objects.search', fixtureQueryIds.state, fixtureCommandIds.createItem, 'world.object.delete']) {
       const refused = await invoke(workspaces, workspaceId, capabilityId, { actor: 'ai', run })
       expect({ capabilityId, code: refused.body.error?.code }).toEqual({ capabilityId, code: 'ai_role_run_unsupported' })
@@ -443,6 +450,6 @@ describe('the Host broker on a sided Run', () => {
     const { resources } = moduleResourceCollectionSchema.parse((await call(workspaces, `/internal/workspaces/${workspaceId}/resources`)).body)
     const summaryKeys = (id: SimulationRunId) => resources.find(resource => resource.ref.type === 'world.simulation-run' && String(resource.ref.id) === id)!.summary.map(item => item.key)
     expect(summaryKeys(run)).not.toContain('object-count')
-    expect(summaryKeys(unsidedRun)).toContain('object-count')
+    expect(summaryKeys(openRun)).toContain('object-count')
   })
 })

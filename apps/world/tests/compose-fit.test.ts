@@ -10,20 +10,18 @@ import { displaySpecSchema } from '../src/core/observation/spec.ts'
 import { assembleCard, valueItem } from '../src/features/displays/compose/card.ts'
 import { composeDefault, composeVignette } from '../src/features/displays/compose/compose.ts'
 import type { ViewRun } from '../src/features/displays/compose/view.ts'
-import { openRunDefinition } from './fixtures/role-runs.ts'
+import { openScene, openSceneWith } from './fixtures/role-runs.ts'
 import { fixtureComposeRun } from './fixtures/compose-runs.ts'
 
 // Architecture A4: completion only adds; the fit holds the caps and never drops a subject, a named signal, an anchor or
 // a named medium, else compose refuses.
 
-const fleet = {
-  ...openRunDefinition, id: 'fleet', title: 'Fleet',
-  packs: [{ id: 'fixture', config: {}, recording: { profileId: 'operations' }, items: [
-    { id: 'site:base', label: 'Base', type: 'site', position: [10.7387, 59.9365] },
-    ...Array.from({ length: 10 }, (_, index) => ({ id: `unit:u${index}`, label: `Car ${index}`, type: 'unit', position: [10.74 + index / 1000, 59.93], speedMps: 10 + index })),
-    { id: 'task:one', label: 'Task One', type: 'task', position: [10.7874, 59.946], priority: 'high' },
-  ] }],
-}
+const { 'site:base': base, 'task:one': task } = openScene.arranged.parts
+const fleet = openSceneWith({ id: 'fleet', label: 'Fleet', parts: {
+  'site:base': base!,
+  ...Object.fromEntries(Array.from({ length: 10 }, (_, index) => [`unit:u${index}`, { is: 'fixture-unit', label: `Car ${index}`, at: { lon: 10.74 + index / 1000, lat: 59.93 }, set: { speedMps: 10 + index } }])),
+  'task:one': task!,
+} }, { records: { fixture: { profileId: 'operations' } } })
 let fixture: Awaited<ReturnType<typeof fixtureComposeRun>>
 let run: ViewRun
 beforeAll(async () => { fixture = await fixtureComposeRun(fleet); run = await fixture.runOf() })
@@ -36,10 +34,10 @@ const alert = (id: string, priority: 'caution' | 'alarm' | 'notice'): AlertState
 const withAlerts = (alerts: Record<string, ReadonlyArray<AlertState>>): ReadonlyArray<OperationalObject> => run.objects.map(object => ({ ...object, alerts: alerts[object.id] ?? object.alerts }))
 
 describe('a state names at most 48 objects a view; what that cuts is counted and said (Q15)', () => {
-  const crowded = { ...openRunDefinition, id: 'crowded', title: 'Crowded', packs: [{ id: 'fixture', config: {}, items: [
-    { id: 'site:base', label: 'Base', type: 'site', position: [10.7387, 59.9365] },
-    ...Array.from({ length: 50 }, (_, index) => ({ id: `task:t${index}`, label: `Task ${index}`, type: 'task', position: [10.74 + index / 1000, 59.94], priority: 'high' })),
-  ] }] }
+  const crowded = openSceneWith({ id: 'crowded', label: 'Crowded', parts: {
+    'site:base': base!,
+    ...Object.fromEntries(Array.from({ length: 50 }, (_, index) => [`task:t${index}`, { ...task!, label: `Task ${index}`, at: { lon: 10.74 + index / 1000, lat: 59.94 } }])),
+  } })
   let many: Awaited<ReturnType<typeof fixtureComposeRun>>
   beforeAll(async () => { many = await fixtureComposeRun(crowded) })
   afterAll(async () => { await many.close() })

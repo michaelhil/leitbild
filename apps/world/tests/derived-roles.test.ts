@@ -2,9 +2,11 @@ import { describe, expect, test } from 'bun:test'
 import { z } from 'zod'
 import { runRolesOf, viewerForRoleSet, type ScenarioRole } from '../src/core/model/index.ts'
 import type { PackScenarioConfigContext, WorldPack } from '../src/core/packs/protocol.ts'
+import type { StoredScene } from '../src/core/scenes/stored.ts'
 import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
 import { fixtureConfigSchema } from './fixtures/fixture-pack.ts'
-import { compileWithRolePacks, declaredPresets, declaredRoles, openRunDefinition, roleAwareFixturePack, roleRunDefinition, sidedRunDefinition } from './fixtures/role-runs.ts'
+import { compileWithRolePacks, declaredPresets, declaredRoles, openScene, roleAwareFixturePack, roleScene, sidedScene } from './fixtures/role-runs.ts'
+import { sourceOf } from './fixtures/scene.ts'
 
 /**
  * A role-aware fixture Pack deriving one operator role per crew its authority
@@ -31,10 +33,8 @@ const derivingPack = (extra: ReadonlyArray<ScenarioRole> = [], seen: Array<PackS
   },
 })
 
-const withCrews = (definition: Record<string, unknown>, authority: ReadonlyArray<{ readonly roleId: string; readonly crews: ReadonlyArray<string> }>) => ({
-  ...definition,
-  packs: (definition.packs as ReadonlyArray<Record<string, unknown>>).map(selection => ({ ...selection, config: { authority } })),
-})
+const withCrews = (authority: ReadonlyArray<{ readonly roleId: string; readonly crews: ReadonlyArray<string> }>, roles: NonNullable<StoredScene['arranged']['roles']> = {}): StoredScene =>
+  ({ ...roleScene, arranged: { ...roleScene.arranged, conditions: { ...roleScene.arranged.conditions, authority }, roles: { ...roleScene.arranged.roles, ...roles } } })
 
 const issueOf = async (compiling: Promise<unknown>): Promise<{ readonly path: ReadonlyArray<PropertyKey>; readonly message: string }> => {
   const error = await compiling.then(() => null, (caught: unknown) => caught)
@@ -45,7 +45,7 @@ const issueOf = async (compiling: Promise<unknown>): Promise<{ readonly path: Re
 describe('Roles a Pack derives at compile', () => {
   test('join the declared roles after them, carry their category, and are what the Pack\'s own config check reads', async () => {
     const contexts: PackScenarioConfigContext[] = []
-    const source = withCrews(roleRunDefinition, [{ roleId: 'dispatch', crews: ['alpha', 'bravo'] }, { roleId: 'crew:alpha', crews: ['alpha'] }])
+    const source = withCrews([{ roleId: 'dispatch', crews: ['alpha', 'bravo'] }, { roleId: 'crew:alpha', crews: ['alpha'] }])
     const compiled = await compileWithRolePacks(source, [derivingPack([], contexts)])
     const derived: ReadonlyArray<ScenarioRole> = [
       { id: 'crew:alpha', label: 'Crew alpha', class: 'operator', category: 'Crews' },
@@ -61,7 +61,7 @@ describe('Roles a Pack derives at compile', () => {
 
   test('see what the Pack gives them in a sided Scenario, checked like declared roles', async () => {
     // Its authority names the crews alpha (Red) and bravo (Blue); this Pack lets each crew role see the first side.
-    const sided = sidedRunDefinition('n1')
+    const sided = sidedScene('n1')
     const compiled = await compileWithRolePacks(sided, [derivingPack()])
     expect(compiled.roles?.slice(-2)).toEqual([
       { id: 'crew:alpha', label: 'Crew alpha', class: 'operator', category: 'Crews', sees: ['red'] },
@@ -73,34 +73,32 @@ describe('Roles a Pack derives at compile', () => {
     expect(unseen.message).toBe('derived_role_invalid: Pack fixture derives the role crew:ghost, which breaks a role rule: role_sees_required: role crew:ghost must declare what it sees in a Scenario with sides: \'all\' or the sides whose picture it plays')
     const elsewhere = await issueOf(compileWithRolePacks(sided, [derivingPack([{ id: 'crew:far', label: 'Far', class: 'operator', sees: ['green'] }])]))
     expect([elsewhere.path, elsewhere.message]).toEqual([['packs', 'fixture', 'config'], 'derived_role_invalid: Pack fixture derives the role crew:far, which breaks a role rule: role crew:far sees an undeclared side: green'])
-    const unsided = await issueOf(compileWithRolePacks(withCrews(roleRunDefinition, [{ roleId: 'dispatch', crews: ['alpha'] }]), [derivingPack([{ id: 'crew:red', label: 'Red', class: 'operator', sees: ['red'] }])]))
+    const unsided = await issueOf(compileWithRolePacks(withCrews([{ roleId: 'dispatch', crews: ['alpha'] }]), [derivingPack([{ id: 'crew:red', label: 'Red', class: 'operator', sees: ['red'] }])]))
     expect([unsided.path, unsided.message]).toEqual([['packs', 'fixture', 'config'], 'derived_role_invalid: Pack fixture derives the role crew:red, which breaks a role rule: role crew:red declares sees, but the Scenario declares no sides: without sides every role sees everything'])
   })
 
   test('refuse a role that is no valid role at all, at the Pack\'s configuration and naming it', async () => {
-    const source = withCrews(roleRunDefinition, [{ roleId: 'dispatch', crews: ['alpha'] }])
+    const source = withCrews([{ roleId: 'dispatch', crews: ['alpha'] }])
     const blank = await issueOf(compileWithRolePacks(source, [derivingPack([{ id: 'crew:blank', label: ' ', class: 'operator' }])]))
     expect(blank.path).toEqual(['packs', 'fixture', 'config'])
     expect(blank.message).toStartWith('derived_role_invalid: Pack fixture derives the role crew:blank, which is not a valid role: label ')
   })
 
   test('are bundled by a preset only as things a person may play; a preset id may not repeat one', async () => {
-    const withPresets = (presets: ReadonlyArray<{ readonly id: string; readonly label: string; readonly roles: ReadonlyArray<string> }>) =>
-      ({ ...withCrews(roleRunDefinition, [{ roleId: 'dispatch', crews: ['alpha', 'bravo'] }]), rolePresets: presets })
+    const authority = [{ roleId: 'dispatch', crews: ['alpha', 'bravo'] }]
     // A preset plays roles of the scene, or things a person may play (a dispatch group, groups.test.ts). A role a plugin
     // derives from its configuration alone is neither, so the scene cannot name it, and a preset naming it is refused as
-    // the scene is saved, though the Definition's own words accept it.
-    const crews = withPresets([{ id: 'crews', label: 'All crews', roles: ['dispatch', 'crew:alpha', 'crew:bravo'] }])
-    expect(scenarioDefinitionSchema.safeParse(crews).success).toBe(true)
+    // the scene is saved.
+    const crews = withCrews(authority, { crews: { label: 'All crews', plays: ['dispatch', 'crew:alpha', 'crew:bravo'] } })
     expect(await compileWithRolePacks(crews, [derivingPack()]).then(() => 'compiled', (error: Error) => error.message))
-      .toBe('This scene cannot be saved yet: roles.crews: plays is a list of other roles, or of things a person may play')
+      .toContain('roles.crews: plays is a list of other roles, or of things a person may play')
     // A preset's id may not repeat a derived role's id either.
-    const clash = await issueOf(compileWithRolePacks(withPresets([{ id: 'crew:alpha', label: 'Alpha', roles: ['dispatch'] }]), [derivingPack()]))
-    expect([clash.path, clash.message]).toEqual([['rolePresets', 0, 'id'], 'role preset id is already a role id: crew:alpha'])
+    const clash = await issueOf(compileWithRolePacks(withCrews(authority, { 'crew:alpha': { label: 'Alpha', plays: ['dispatch'] } }), [derivingPack()]))
+    expect([clash.path, clash.message]).toEqual([['rolePresets', 1, 'id'], 'role preset id is already a role id: crew:alpha'])
   })
 
   test('refuse a controller and an id already taken, at the Pack\'s configuration', async () => {
-    const source = withCrews(roleRunDefinition, [{ roleId: 'dispatch', crews: ['alpha'] }])
+    const source = withCrews([{ roleId: 'dispatch', crews: ['alpha'] }])
     const controller = await issueOf(compileWithRolePacks(source, [derivingPack([{ id: 'crew:boss', label: 'Boss', class: 'controller' }])]))
     expect(controller.path).toEqual(['packs', 'fixture', 'config'])
     expect(controller.message).toStartWith('derived_role_not_operator: Pack fixture derives the controller role crew:boss')
@@ -114,11 +112,12 @@ describe('Roles a Pack derives at compile', () => {
   test('are never asked for in open mode, which stays without roles', async () => {
     let asked = 0
     const pack: WorldPack = { ...roleAwareFixturePack, scenarioRoles: () => { asked += 1; return [{ id: 'crew:alpha', label: 'Crew alpha', class: 'operator' }] } }
-    const compiled = await compileWithRolePacks(openRunDefinition, [pack])
+    const compiled = await compileWithRolePacks(openScene, [pack])
     expect([asked, runRolesOf(compiled)]).toEqual([0, null])
   })
 
   test('a declared role may carry a category too, kept strictly', () => {
+    const roleRunDefinition = sourceOf(roleScene)
     const categorised = { ...roleRunDefinition, roles: [{ ...declaredRoles[0]!, category: 'Dispatch' }, ...declaredRoles.slice(1)] }
     expect(scenarioDefinitionSchema.parse(categorised).roles?.[0]).toEqual({ id: 'dispatch', label: 'Dispatcher', class: 'operator', category: 'Dispatch' })
     expect(scenarioDefinitionSchema.safeParse({ ...roleRunDefinition, roles: [{ ...declaredRoles[0]!, category: ' ' }] }).success).toBe(false)

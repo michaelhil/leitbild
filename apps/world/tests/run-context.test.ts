@@ -5,8 +5,7 @@ import type { SimulationRunRegistry } from '../src/core/simulation-runs/registry
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
 import { assembleRunContext } from '../src/features/displays/context/run-context.ts'
 import { createFixtureObject, fixturePack } from './fixtures/fixture-pack.ts'
-import { preparedOf } from './fixtures/prepared.ts'
-import { createRoleRunRegistry, openRunDefinition, roleRunPacks } from './fixtures/role-runs.ts'
+import { createRoleRunRegistry, openSceneWith } from './fixtures/role-runs.ts'
 import { geoPointFromLonLat } from '../src/core/model/index.ts'
 import { weatherAdvisories } from '../src/packs/weather/conditions.ts'
 import { weatherItemSchema, weatherPackConfigSchema, weatherPackDataSchema } from '../src/packs/weather/model.ts'
@@ -16,16 +15,12 @@ import { createWeatherObject } from '../src/packs/weather/scenario.ts'
 // The Run context (plan v3.1 §2.4, architecture A4): its line rules and caps, the count of what AI restrictions hide,
 // and one number, one source: nothing from a presentation summary or field reaches it.
 
-const units = Array.from({ length: 11 }, (_, index) => ({ id: `unit:u${index}`, label: `Unit ${index}`, type: 'unit', position: [10.7 + index / 100, 59.9], speedMps: 13.37 }))
-const definition = {
-  ...openRunDefinition, id: 'context-run', title: 'Context drill',
-  packs: [{ id: 'fixture', config: {}, items: [
-    { id: 'site:base', label: 'Base', type: 'site', position: [10.7387, 59.9365] },
-    { id: 'task:north', label: 'North pickup', type: 'task', position: [10.7874, 59.946], priority: 'high' },
-    { id: 'task:south', label: 'South pickup', type: 'task', position: [10.7874, 59.846], priority: 'low' },
-    ...units,
-  ] }],
-}
+const scene = openSceneWith({ id: 'context-run', label: 'Context drill', parts: {
+  'site:base': { is: 'fixture-site', label: 'Base', at: { lon: 10.7387, lat: 59.9365 } },
+  'task:north': { is: 'fixture-task', label: 'North pickup', at: { lon: 10.7874, lat: 59.946 }, set: { priority: 'high' } },
+  'task:south': { is: 'fixture-task', label: 'South pickup', at: { lon: 10.7874, lat: 59.846 }, set: { priority: 'low' } },
+  ...Object.fromEntries(Array.from({ length: 11 }, (_, index) => [`unit:u${index}`, { is: 'fixture-unit', label: `Unit ${index}`, at: { lon: 10.7 + index / 100, lat: 59.9 }, set: { speedMps: 13.37 } }])),
+} })
 const person = { id: 'actor:human:context' as ActorId, label: 'Context', role: 'operator' as const }
 const at = '2026-01-01T08:00:00.000Z' as IsoTimestamp
 const alert = (id: string, extra: Partial<AlertState> = {}): AlertState => ({ id, kind: 'k', severity: 'warning', message: `Message ${id}`, raisedAt: at, acknowledged: false, ...extra })
@@ -33,7 +28,7 @@ const alert = (id: string, extra: Partial<AlertState> = {}): AlertState => ({ id
 let registry: SimulationRunRegistry
 let run: SimulationRunRuntime
 beforeAll(async () => {
-  registry = await createRoleRunRegistry(preparedOf([definition], roleRunPacks))
+  registry = await createRoleRunRegistry([scene])
   run = await registry.create({ scenarioId: 'context-run' })
   await run.setClock({ paused: true })
 })

@@ -21,8 +21,8 @@ import { dronePackDataSchema } from '../src/packs/drone/model.ts'
 import { droneManualIntentRealtimeInputType, droneManualIntentTtlMs } from '../src/packs/drone/realtime.ts'
 import { manualControlCommandKind } from '../src/packs/drone/commands.ts'
 import type { PackRuntimeSnapshot } from '../src/simulation/protocol.ts'
-import { preparedOf } from './fixtures/prepared.ts'
-import { createRoleRunWorkspaces, declaredRoles, openRunDefinition, roleAwareFixturePack, roleRunDefinition, weatherOverTheRun } from './fixtures/role-runs.ts'
+import { createRoleRunWorkspaces, declaredRoles, openScene, openSceneWith, roleAwareFixturePack, roleScene, weatherOverTheRun } from './fixtures/role-runs.ts'
+import { sourceOf } from './fixtures/scene.ts'
 import { waitForCondition } from './helpers.ts'
 
 const cleanups: Array<() => Promise<void>> = []
@@ -84,7 +84,7 @@ describe('Role Runs through the Host broker', () => {
     const read = await invoke<{ result: { source: { roles: unknown } } }>(workspaces, workspaceId, 'world.scenario.read', { actor: 'ai', definition: { id: 'role-run', revisionId: prepared.currentRevisionId } })
     expect(read.status).toBe(200)
     expect(read.body.result.source.roles).toEqual([...declaredRoles])
-    const made = await invoke(workspaces, workspaceId, 'world.scenario.create', { actor: 'ai', input: { source: { ...roleRunDefinition, id: 'own-role-run', title: 'Role Run, revised' } } })
+    const made = await invoke(workspaces, workspaceId, 'world.scenario.create', { actor: 'ai', input: { source: { ...sourceOf(roleScene), id: 'own-role-run', title: 'Role Run, revised' } } })
     expect(made.status).toBe(201)
   })
 
@@ -124,11 +124,11 @@ describe('Role Runs through the Host broker', () => {
 
   test('saving a role Scenario names the refusal code of a non-role-aware Pack; AI restrictions have no place in a scene', async () => {
     const { workspaces, workspaceId } = await setup([roleAwareFixturePack, weatherPack])
-    const withWeather = { ...roleRunDefinition, id: 'role-weather', packs: [...roleRunDefinition.packs, weatherOverTheRun()] }
+    const withWeather = { ...sourceOf({ ...roleScene, arranged: { ...roleScene.arranged, parts: { ...roleScene.arranged.parts, 'weather:role-run': weatherOverTheRun } } }), id: 'role-weather' }
     const notRoleAware = await invoke(workspaces, workspaceId, 'world.scenario.create', { actor: 'human', input: { source: withWeather } })
     expect(notRoleAware).toMatchObject({ status: 400, body: { error: { code: 'role_run_pack_not_role_aware' } } })
     // A scene sets no AI restrictions, with roles or without: refused, naming them.
-    for (const source of [{ ...roleRunDefinition, id: 'role-restricted' }, { ...openRunDefinition, id: 'open-restricted' }])
+    for (const source of [{ ...sourceOf(roleScene), id: 'role-restricted' }, { ...sourceOf(openScene), id: 'open-restricted' }])
       expect(await invoke(workspaces, workspaceId, 'world.scenario.create', { actor: 'ai', input: { source: { ...source, agentRestrictions: { operationIds: ['world.fixture.assign'] } } } }))
         .toMatchObject({ status: 400, body: { error: { code: 'invalid_request', message: expect.stringContaining('agentRestrictions: the form has no place for it') } } })
   })
@@ -246,10 +246,10 @@ describe('Role sets on the WebSocket', () => {
 
 test('live drone steering uses server identity, socket order and receipt lifetime across reconnect', async () => {
   const droneId = 'drone:pilot-test'
-  const definition = { ...openRunDefinition, id: 'pilot-test', packs: [...openRunDefinition.packs, {
-    id: 'drone', config: { stepIntervalMs: 10, projectionIntervalMs: 20, motionFrameIntervalMs: 10 },
-    items: [{ type: 'drone', id: droneId, label: 'Pilot test drone', position: [10.75, 59.93], altitudeM: 40 }],
-  }] }
+  const scene = openSceneWith({
+    id: 'pilot-test', conditions: { ...openScene.arranged.conditions, stepIntervalMs: 10, projectionIntervalMs: 20, motionFrameIntervalMs: 10 },
+    parts: { ...openScene.arranged.parts, [droneId]: { is: 'test-drone', label: 'Pilot test drone', at: { lon: 10.75, lat: 59.93 }, set: { altitudeM: 40 } } },
+  })
   const droneAdapter = createDroneNativePackRuntimeAdapter()
   const delayedInput = () => ({
     entered: Promise.withResolvers<() => boolean>(),
@@ -260,7 +260,7 @@ test('live drone steering uses server identity, socket order and receipt lifetim
   const disconnected = delayedInput()
   const delays = new Map([['queued', expired], ['closed while queued', disconnected]])
   const packs = [roleAwareFixturePack, testDronePack]
-  const { workspaces, dataDir } = await createRoleRunWorkspaces(packs, preparedOf([definition], packs), [{
+  const { workspaces, dataDir } = await createRoleRunWorkspaces(packs, [scene], [{
     ...droneAdapter,
     connect: async config => {
       const connection = await droneAdapter.connect(config)
@@ -283,7 +283,7 @@ test('live drone steering uses server identity, socket order and receipt lifetim
   await workspaces.provision(workspaceId)
   const server = createServer({ workspaces, featuredDefinitions: { definitions: [], listed: [] }, port: 0, bindHost: '127.0.0.1' })
   cleanups.push(async () => { for (const delay of delays.values()) delay.release.resolve(); await server.stop() })
-  const run = await createRun(workspaces, workspaceId, definition.id)
+  const run = await createRun(workspaces, workspaceId, scene.arranged.id)
   const currentRun = async () => (await workspaces.withRuntime(workspaceId, async workspace => workspace.simulationRuns.get(run)))!
   let runtime = await currentRun()
   const base = `127.0.0.1:${server.port}/api/workspaces/${workspaceId}/world`

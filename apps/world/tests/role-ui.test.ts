@@ -35,7 +35,7 @@ import {
 import { fetchRunPresence, joinSimulationRun, worldApiErrorCode } from '../src/ui/simulation-run-client.ts'
 import { parseSimulationRunWebSocketMessage } from '../src/ui/simulation-run-events.ts'
 import { configureActiveWorkspace } from '../src/ui/workspace-context.ts'
-import { compileWithRolePacks, declaredPresets, declaredRoles, openRunDefinition, roleRunDefinition, sidedRoles, sides } from './fixtures/role-runs.ts'
+import { compileWithRolePacks, declaredPresets, declaredRoles, openScene, roleScene, sidedRoles, sides } from './fixtures/role-runs.ts'
 
 const declaration: RunRoles = { roles: [...declaredRoles], presets: [...declaredPresets] }
 const workspaceId = workspaceIdSchema.parse('11111111-1111-4111-8111-111111111111')
@@ -181,7 +181,7 @@ describe('per-tab role set', () => {
 
 const object = (id: string, revision = 0): OperationalObject => ({ id, revision } as unknown as OperationalObject)
 
-const roleRunScenario = async (): Promise<CompiledScenario> => await compileWithRolePacks(roleRunDefinition)
+const roleRunScenario = async (): Promise<CompiledScenario> => await compileWithRolePacks(roleScene)
 
 /** Everything a store holds, Maps included, as text to search for ids. */
 const storeText = (stores: RunScopedStores): string =>
@@ -362,8 +362,8 @@ describe('realtime connection in a role Run', () => {
 
 describe('inert in a Run without roles', () => {
   test('the role dialog and the role bar mount only for a Run that declares roles', async () => {
-    expect(runRolesOf(await compileWithRolePacks(openRunDefinition))).toBeNull()
-    expect(runRolesOf(await compileWithRolePacks(roleRunDefinition))).toEqual(declaration)
+    expect(runRolesOf(await compileWithRolePacks(openScene))).toBeNull()
+    expect(runRolesOf(await compileWithRolePacks(roleScene))).toEqual(declaration)
     const route = readFileSync(join(import.meta.dir, '..', 'src', 'ui', 'routes', 'ControlSurfaceRoute.svelte'), 'utf8')
     const markup = route.slice(route.indexOf('</script>'))
     expect(markup.match(/<RoleBar\b/g)).toHaveLength(1)
