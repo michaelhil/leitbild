@@ -73,10 +73,62 @@ parent = "C_exterior_fittings"
 label = "Mains inlet"
 pos = ["trim.shore_power[0]", "trim.shore_power[1]", "trim.shore_power[2]"]
 rpy = ["-pi / 2", "0", "0"]
+[nodes.C_lamp_head]
+parent = "C_exterior_fittings"
+group = "trim"
+label = "Headlamps"
+[nodes.C_lamp_brake]
+parent = "C_exterior_fittings"
+group = "trim"
+label = "Brake lamps"
+[nodes.C_lamp_reverse]
+parent = "C_exterior_fittings"
+group = "trim"
+label = "Reversing lamps"
+[nodes.C_lamp_indicator_left]
+parent = "C_exterior_fittings"
+group = "trim"
+label = "Indicators, left"
+[nodes.C_lamp_indicator_right]
+parent = "C_exterior_fittings"
+group = "trim"
+label = "Indicators, right"
 [nodes.C_warning_lights]
 parent = "C_emergency_ambulance"
 group = "trim"
 label = "Blue lights"
+[nodes.C_blue_front_left]
+parent = "C_warning_lights"
+group = "trim"
+label = "Blue lights on the roof in front, left"
+[nodes.C_blue_front_right]
+parent = "C_warning_lights"
+group = "trim"
+label = "Blue lights on the roof in front, right"
+[nodes.C_blue_grille_left]
+parent = "C_warning_lights"
+group = "trim"
+label = "Blue light in the grille, left"
+[nodes.C_blue_grille_right]
+parent = "C_warning_lights"
+group = "trim"
+label = "Blue light in the grille, right"
+[nodes.C_blue_wing_left]
+parent = "C_warning_lights"
+group = "trim"
+label = "Blue light on the wing, left"
+[nodes.C_blue_wing_right]
+parent = "C_warning_lights"
+group = "trim"
+label = "Blue light on the wing, right"
+[nodes.C_blue_rear_left]
+parent = "C_warning_lights"
+group = "trim"
+label = "Blue lights at the rear, left"
+[nodes.C_blue_rear_right]
+parent = "C_warning_lights"
+group = "trim"
+label = "Blue lights at the rear, right"
 [nodes.C_running_gear]
 parent = "C_emergency_ambulance"
 group = "trim"

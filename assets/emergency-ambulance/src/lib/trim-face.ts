@@ -17,7 +17,8 @@ function slatted(at: Surface, line: Vec2[], rim: number, lift: number, out: numb
   return [frame(line, inner, at, lift, out[1]!), ...slats, fill(flat, drawnIn(line, rim / 2), out[0]! / 2, out[0]!, Math.ceil((z1 - z0) / out[2]!), out[3]!)];
 }
 
-export function face(c: Ctx, front: Level): Part[] {
+/** `lit`: the lamps that light by themselves, drawn on the left. */
+export function face(c: Ctx, front: Level): { parts: Part[]; lit: { head: Mesh[]; indicator: Mesh[] } } {
   const k = c.kit, { n, a, l } = of(c, "trim"), at = front.at, fine = n("outline_step"), turn = n("turn_step"), lift = n("lift"), dark: Mesh[] = [], clear: Mesh[] = [], mirrored = (o: number[][]) => [...o, ...o.map(([s, z, r]) => [-s!, z!, r!]).reverse()];
   // the skirt, from wheel arch to wheel arch; in the middle it bulges to a flat field for the number plate
   const section = l("bumper"), [half, p0, p1, px, pt, slope] = a("front_plate") as [number, number, number, number, number, number], pad = half + n("plate_border"), end = archEnd(c, front, 1), half0 = a("bumper_places"), sides = [...half0.map((v) => -v).reverse(), 0, ...half0];
@@ -35,7 +36,8 @@ export function face(c: Ctx, front: Level): Part[] {
   const [floorAt, top, wide, edge, sag] = a("headlamp_pan") as [number, number, number, number, number], lamp = follow(at, dense(soft(l("headlamp"), turn), fine), sag), [ring, inset, lens, foot, dome] = a("projector"), cap = l("lens_dome"), faces = n("lamp_faces"), light = n("lamp_proud"), run = l("running_light") as Vec2[], inner = drawnIn(lamp, wide);
   dark.push(both(k, fill(at, drawnIn(lamp, wide / 2), lift, floorAt, 3, sag), lattice(lamp.length, 1, (i, j, s) => at(...(j ? inner : lamp)[i]!, s ? (j ? top : edge) : lift), { wrap: true }),
     ...l("lamps").map(([s, z, r]) => ringOn(at, s!, z!, [[r!, floorAt], [r! - ring!, top], [r! - ring!, floorAt]], faces, n("lamp_crease")))));
-  clear.push(both(k, ...l("lamps").map(([s, z, r]) => { const ri = r! - ring!, rl = ri * lens!, base = floorAt + foot!; return roundOn(at, s!, z!, [[0, floorAt], [ri, floorAt], [ri, top - inset!], [rl, base], ...cap.map(([u, v]) => [rl * u!, base + dome! * v!]), [0, base + dome!]], faces, n("lamp_crease")); }),
-    ribbon(run.flatMap((q, i): Vec2[] => { const p = run[i - 1]; return p ? places(at, p[0], q[0], (p[1] + q[1]) / 2, sag / 2).slice(1).map((v): Vec2 => [v, p[1] + ((q[1] - p[1]) * (v - p[0])) / (q[0] - p[0])]) : [q]; }), n("running_light_width"), at, floorAt, floorAt + light), ...l("indicator").map(([s0, z0, s1, z1]) => strip(at, places(at, s0!, s1!, z0!, sag / 2), [[z0!, floorAt + light / 2], [(z0! + z1!) / 2, floorAt + light], [z1!, floorAt + light / 2]], floorAt))));
-  return [k.part("trim_dark", ...dark), k.part("lamp_clear", ...clear)];
+  const seat = n("seat"), head = l("lamps").map(([s, z, r]) => { const ri = r! - ring!, rl = ri * lens!, base = floorAt + foot!; return roundOn(at, s!, z!, [[0, floorAt + seat], [ri - seat, floorAt + seat], [ri - seat, top - inset!], [rl, base], ...cap.map(([u, v]) => [rl * u!, base + dome! * v!]), [0, base + dome!]], faces, n("lamp_crease")); });
+  clear.push(both(k, ribbon(run.flatMap((q, i): Vec2[] => { const p = run[i - 1]; return p ? places(at, p[0], q[0], (p[1] + q[1]) / 2, sag / 2).slice(1).map((v): Vec2 => [v, p[1] + ((q[1] - p[1]) * (v - p[0])) / (q[0] - p[0])]) : [q]; }), n("running_light_width"), at, floorAt, floorAt + light)));
+  const indicator = l("indicator").map(([s0, z0, s1, z1]) => strip(at, places(at, s0!, s1!, z0!, sag / 2), [[z0!, floorAt + light / 2], [(z0! + z1!) / 2, floorAt + light], [z1!, floorAt + light / 2]], floorAt + seat));
+  return { parts: [k.part("trim_dark", ...dark), k.part("lamp_clear", ...clear)], lit: { head, indicator } };
 }
