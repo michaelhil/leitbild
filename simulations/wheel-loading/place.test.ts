@@ -1,7 +1,7 @@
 // The loader in other places than the yard it is shown in: the same machine, another layout of heap, lorry and starts.
 import { describe, expect, setDefaultTimeout, test } from "bun:test";
-import { open } from "./model.ts";
-import { bite, drive, ours, out } from "./table.ts";
+import { open, simulation } from "./model.ts";
+import { bite, drive, lib, ours, out, stone } from "./table.ts";
 import { today } from "./today.ts";
 import type { Layout, Made, Stand } from "./yard.ts";
 
@@ -12,7 +12,7 @@ const moved = (X: number, Y: number, floor = (_x: number, _y: number) => 0) => (
   const t = today(made), to = <S extends Stand>(s: S) => ({ ...s, x: s.x + X, y: s.y + Y });
   return { ...t, corner: [t.corner[0] + X, t.corner[1] + Y], floor: (x, y) => floor(x - X, y - Y), loose: (x, y) => t.loose(x - X, y - Y), heaped: (x, y) => t.heaped(x - X, y - Y), lorry: to(t.lorry), things: [], starts: Object.fromEntries(Object.entries(t.starts).map(([id, s]) => [id, to(s)])) };
 };
-const begin = (start: string, lay: (made: Made) => Layout = today) => { const m = open(ours, start, undefined, lay); m.run.set({ "parking-brake": "off" }); return m; };
+const begin = (start: string, lay: (made: Made) => Layout = today, values = ours) => { const m = open(values, start, undefined, lay); m.run.set({ "parking-brake": "off" }); return m; };
 /** Fills the bucket, backs off and stands: what is in it, t. */
 const fill = (m: Rig) => { bite(m, "good"); return out(m) / 1000; };
 /** From before the lorry, full: up with the arms, on until the driver stops by himself, and tip. What lies on the lorry then, t. */
@@ -75,5 +75,19 @@ describe("the weight on a slope", () => {
       const m = slope(start, ahead, 0), s = m.state; s.driver = true; m.run.go(1); const x = s.x; let back = 0; for (let i = 0; i < 50; i++) { m.run.steer!({ go }); m.run.go(.1); back = Math.min(back, (s.x - x) * go); } expect(back).toBeGreaterThan(-.1); expect(read(m).speed).toBeGreaterThan(5);
       m.run.steer!({}); m.run.go(8); const stands = s.x; m.run.go(20); expect(read(m).speed).toBe(0); expect(Math.abs(s.x - stands)).toBeLessThan(.02);
     }
+  });
+});
+
+describe("crushed stone", () => {
+  test("every value it has of its own is one the run reads, and all the others are those of gravel", () => {
+    const said = Object.keys(lib.comps.get("wheel-loading")!.types["crushed-stone"]!.props), reads = Object.entries(simulation.needs).filter(([, n]) => said.includes(n.fact)).map(([k]) => k); expect(reads.length).toBe(said.length);
+    for (const k of Object.keys(ours)) if (!reads.includes(k)) expect([k, stone[k]]).toEqual([k, ours[k]!]); expect([ours.repose, stone.repose, ours.fill, stone.fill]).toEqual([36, 35, 1.05, 1]);
+  });
+  test("beside gravel: the good bucket brings 2 to 4 % less, full pedal drives half a metre less deep into the heap, and the face comes to rest a degree flatter", () => {
+    const [gravel, crushed] = [ours, stone].map((values) => {
+      const t = fill(begin("pile", today, values)), deep = begin("pile", today, values); deep.run.set({ direction: "forward" }); deep.run.steer!({ throttle: 1 }); deep.run.go(8);
+      const d = begin("pile", today, values), all: number[] = []; for (const y of [-2.5, 0, 2.5]) { Object.assign(d.state, { x: 6, y, yaw: 0, bend: 0, v: 0, tyres: 0 }); drive(d, (q) => q.height! < .42 && Math.abs(q.angle!) < 1 ? undefined : { tilt: Math.max(-1, Math.min(1, -q.angle! / 10)), lift: q.height! > .42 ? -.5 : 0 }, 12); bite(d, "good"); out(d); d.state.bucket = 0; } d.run.steer!({}); d.run.go(10);
+      for (let y = -4; y <= 4; y += .5) for (let x = 13; x < 18; x += .5) if (d.yard.high(x, y) > .4) all.push(Math.atan(d.yard.high(x + 1, y) - d.yard.high(x, y)) * 180 / Math.PI); return { t, x: deep.state.x, face: all.sort((a, b) => a - b)[all.length >> 1]! };
+    }); expect(crushed!.t / gravel!.t).toBeWithin(.96, .98); expect(gravel!.x - crushed!.x).toBeWithin(.3, .8); expect(gravel!.face - crushed!.face).toBeWithin(.6, 1.4);
   });
 });

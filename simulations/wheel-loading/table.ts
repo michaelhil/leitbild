@@ -5,6 +5,7 @@ import { simulationValues, traced } from "../../generator/simulations.ts";
 import { buildEdition, editions } from "../../server/room-library.ts";
 import { COMMON, read } from "../../shared/components/src/index.ts";
 import { nodesFromGlb } from "../../shared/kinematics.ts";
+import type { Fact } from "../../shared/component-card.ts";
 import type { Values } from "../../shared/simulation.ts";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -12,10 +13,12 @@ import { join } from "node:path";
 import { first, open, simulation } from "./model.ts";
 import { LORRY } from "./today.ts";
 
-const lib = read([import.meta.dir + "/..", COMMON]), loader = card(lib, "wheel-loader", "");
+export const lib = read([import.meta.dir + "/..", COMMON]); const loader = card(lib, "wheel-loader", "");
 /** The model as it is built now: the run reads its linkage. */
 export const nodes = await (async () => { const dir = mkdtempSync(join(tmpdir(), "wheel-loading-")), e = editions.find((e) => e.asset === loader.id)!; try { await buildEdition(e, dir); return nodesFromGlb(readFileSync(join(dir, e.asset + ".glb"))); } finally { rmSync(dir, { recursive: true, force: true }); } })();
-export const ours: Values = { ...simulationValues(simulation, loader, facts(lib, lib.comps.get("wheel-loading")!), lib.words), ...traced(simulation, nodes) };
+const own = lib.comps.get("wheel-loading")!, given = (more: Fact[]): Values => ({ ...simulationValues(simulation, { ...loader, facts: [...more, ...loader.facts] }, [...more, ...facts(lib, own)], lib.words), ...traced(simulation, nodes) });
+/** In gravel, and in crushed stone: what component.toml says of the stuff, laid over the loader's own values. */
+export const ours = given([]), stone = given(facts(lib, own.types["crushed-stone"]!));
 const fact = (name: string) => loader.facts.find((f) => f.name === name)!.value as number, T = 1.6e-7, DEG = 180 / Math.PI, RATED = 10425;
 
 type Rig = ReturnType<typeof open>; type Hands = Record<string, number>;

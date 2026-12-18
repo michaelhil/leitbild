@@ -63,3 +63,15 @@ body-length = { value = "5.8 m", range = 0.5, label = "Lorry's body, inside: lon
 body-width = { value = "2.6 m", range = 0.3, label = "Lorry's body, inside: wide", class = "decided", evidence = "Our lorry." }
 body-floor = { value = "1.45 m", range = 0.1, label = "Lorry's body: floor above the ground", class = "decided", evidence = "Our lorry." }
 body-side = { value = "2.95 m", range = 0.05, label = "Lorry's body: top of its sides above the ground", class = "decided", evidence = "Our lorry: a usual height, which the raised edge clears by about 0.3 m." }
+
+# Other stuff to dig in: what is said here goes before the same word above, or among the loader's own facts; what is not said stays as it is for gravel. (table.ts lays it over.)
+[types.crushed-stone]
+label = "Crushed stone, in place of gravel"
+[types.crushed-stone.properties]
+repose = { value = "35 deg", allowed = [33, 37], label = "Slope at which crushed stone comes to rest", class = "measured", evidence = "Read off the open laser heights of the Halden quarry (hoydedata.no, © Kartverket, CC BY 4.0): most of its free cones stand at 33 to 35 degrees, one at 37." }
+repose-more = { value = "5 deg", allowed = [4, 6], label = "How much steeper crushed stone stands before it lets go", evidence = "Guess: sharp edges catch more than round gravel." }
+cutting-work = { value = "45 J/kg", allowed = [40, 50], label = "Work to drive the edge through a kilogram of crushed stone", evidence = "Guess: more than the 35 worked out for gravel." }
+gravel-density = { value = "1600 kg/m3", allowed = [1500, 1700], label = "A cubic metre of crushed stone, loose", evidence = "Guess: the same as gravel, give or take 100." }
+bucket-fill = { value = "100 %", unit = "%", label = "How full crushed stone makes the bucket", class = "document", evidence = "The maker's data sheet, source [1] of the loader's facts, p. 11: broken stone 100. How full it really gets comes out of slope and resistance." }
+grip = { value = 0.575, allowed = [0.5, 0.65], label = "Grip of the tyres on crushed stone, as a share of the weight on them", evidence = "Guess: the middle of what we take for possible." }
+rolling = { value = 0.025, allowed = [0.02, 0.03], label = "Rolling resistance on crushed stone, as a share of the weight", evidence = "Guess: the middle of what we take for possible." }
