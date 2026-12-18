@@ -1,7 +1,7 @@
 // Roads that come by parcels (the squares of a map), and what a vehicle does where the next road has not come yet.
 import { expect, test } from "bun:test";
 import { project } from "../src/roads.ts";
-import { addRoads, lanesOf, network, onPiece, roadsOf, settled, traffic, zonesOf, type Car, type Parcel, type RoadLine, type Roads, type Sign, type Stretch, type XY } from "../src/index.ts";
+import { addRoads, lanesOf, network, onPiece, roadsOf, routerOf, settled, traffic, zonesOf, type Car, type Parcel, type RoadLine, type Roads, type Sign, type Stretch, type XY } from "../src/index.ts";
 
 const fixture = async (name: string) => {
   const d = await Bun.file(new URL(`../fixtures/${name}-roads.json`, import.meta.url)).json() as { roads: RoadLine[]; signs?: Sign[] };
@@ -158,3 +158,51 @@ test("a unit sent where the roads have not come: refused without a way; with one
   expect(Math.abs(u.x - 500)).toBeLessThan(10); expect(u.arrived).toBeDefined();
   expect(T.facts.filter((f) => f.car === "u").map((f) => f.what)).toEqual(["route", "blocked", "route", "arrived"]);
 });
+
+test("a unit stopped by a closed road with no way round on the roads known stands and says so; the square that brings a way round lets it go on at once, and it arrives", () => {
+  // west of x = 0: A - B - C along y = 0, a side road C - D, and B north to H; the way round, H - K - M - C, has its junctions K and M east of
+  // x = 0 (a side road at each), so it comes with the square there
+  const R0 = settled([[[-900, 0], [-500, 0]], [[-500, 0], [-200, 0]], [[-200, 0], [-200, 300]], [[-500, 0], [-500, 400]], [[-500, 400], [200, 400]], [[200, 400], [600, 400]], [[200, 400], [200, 0]], [[200, 0], [600, 0]], [[200, 0], [-200, 0]]]
+    .map((line) => ({ line: line.map(([x, y]) => [x, -y]) as XY[], kind: "residential" }))).parcel.roads as Stretch[]; // (a road line runs south, the scene north)
+  const parcels = squares(R0, 1000), west = parcels.find((p) => p.nodes.length && p.nodes.every((k) => Number(k.split(",")[0]) < 0))!, east = parcels.find((p) => p !== west && p.nodes.length)!;
+  const R = network(); addRoads(R, west);
+  const T = traffic({ roads: R, seed: "c", cars: 0 }), put = T.unit("u", [-850, -1.7], { len: 6 }, 0); expect(typeof put === "string" ? put : "placed").toBe("placed");
+  expect(T.send("u", [-200, 150])).toBeUndefined();
+  for (let i = 0; i < 20; i++) T.step(); expect(T.close(T.roadAt([-350, 0])!)).toBeUndefined();
+  const u = T.car("u")!; for (let i = 0; i < 600; i++) T.step();
+  expect(u.v).toBe(0); expect(u.blocked).toBe("road closed ahead, and no way round on the roads known so far"); expect(u.x).toBeLessThan(-500);
+  T.fill(east); let went = -1; for (let i = 0; i < 6000 && u.arrived === undefined; i++) { T.step(); if (went < 0 && u.v > 1) went = i; }
+  expect(went).toBeGreaterThanOrEqual(0); expect(went).toBeLessThan(20); expect({ arrived: u.arrived !== undefined, x: Math.round(u.x), y: Math.round(u.y), blocked: u.blocked }).toMatchObject({ arrived: true }); expect(Math.hypot(u.x + 200, u.y - 150)).toBeLessThan(10);
+});
+
+test("half an hour of a unit sent to and fro across Halden, its roads coming in 500 m squares as it nears them (one in ten 5 s late, one 60 s), the traffic awake round it: no touch the squares make (any touch is between two pieces whose meeting places are those of Halden whole), nobody stands a minute but for the road ahead, it arrives every time", async () => {
+  const roads = await fixture("halden"), all = squares(roads, 500);
+  const RW = network(); addRoads(RW, { roads, nodes: [...new Set(roads.flatMap((r) => [r.a, r.b]))] });
+  const LW = lanesOf(RW), WW = routerOf(RW, LW), PW = LW.pieces, main = PW.filter((p) => p.kind === "lane" && !RW.edges[p.edge]!.minor && p.len > 100);
+  const mid = (p: (typeof PW)[number]) => { const q = onPiece(p, p.len / 2); return [q.x, q.y] as XY; };
+  const ends = [main.reduce((a, b) => mid(b)[0] < mid(a)[0] ? b : a), main.reduce((a, b) => mid(b)[0] > mid(a)[0] ? b : a)].map(mid);
+  const way = (from: XY, to: XY) => { const r = WW.route({ from: WW.near(from, 50)[0]!, to, closed: new Set(), blue: false, turn: false })!; const out: XY[] = []; for (const id of r.pieces) { const p = PW[id]!; for (let i = 0; i < p.pts.length; i += 8) out.push([p.pts[i]!, p.pts[i + 1]!]); } return out; };
+  const middle: XY = [(ends[0]![0] + ends[1]![0]) / 2, (ends[0]![1] + ends[1]![1]) / 2];
+  const sq = all.filter((p) => p.nodes.length).map((p, i) => { const xy = p.nodes.map((k) => k.split(",").map(Number)); return { p, i, x: xy.reduce((a, q) => a + q[0]!, 0) / xy.length, y: xy.reduce((a, q) => a + q[1]!, 0) / xy.length, late: i % 10 === 3 ? 50 : 0, asked: -1, given: false }; });
+  sq.reduce((a, b) => Math.hypot(b.x - middle[0], b.y - middle[1]) < Math.hypot(a.x - middle[0], a.y - middle[1]) ? b : a).late = 600;
+  const R = network(), near = (x: number, y: number, s: (typeof sq)[number]) => Math.hypot(s.x - x, s.y - y) < 700;
+  for (const s of sq) if (near(ends[0]![0], ends[0]![1], s)) { addRoads(R, s.p); s.asked = 0; s.given = true; }
+  const T = traffic({ roads: R, seed: "half", cars: 0, perKm: 2 }); T.unit("u", ends[0]!, { len: 6 }); const u = T.car("u")!;
+  let to = 1, trips = 0, longest = 0, waited = 0, refused = 0; const still = new Map<string, number>(), touched: [number, number][] = [];
+  if (T.send("u", ends[1]!, { way: way(ends[0]!, ends[1]!) })) refused++;
+  for (let i = 0; i < 18000; i++) {
+    if (i % 10 === 0) for (const s of sq) if (s.asked < 0 && near(u.x, u.y, s)) s.asked = i;
+    for (const s of sq) if (s.asked >= 0 && !s.given && i >= s.asked + s.late) { T.fill(s.p); s.given = true; }
+    T.wake([{ x: u.x, y: u.y, r: 450 }]); const t0 = T.stats.touches; T.step();
+    if (T.stats.touches > t0) for (const a of T.cars) for (const b of T.cars) if (a.id < b.id && !a.free && !b.free && Math.hypot(a.x - b.x, a.y - b.y) < 2) touched.push([a.path[0]!, b.path[0]!]);
+    if (u.arrived !== undefined) { trips++; to = 1 - to; if (T.send("u", ends[to]!, { way: way([u.x, u.y], ends[to]!) })) refused++; }
+    for (const c of T.cars) { const s = c.v < 0.1 ? (still.get(c.id) ?? 0) + 0.1 : 0; still.set(c.id, s); if (c.blocked === "waiting for the road ahead") waited = Math.max(waited, s); else longest = Math.max(longest, s); }
+  }
+  console.log(`half an hour: ${trips} trips, ${sq.filter((s) => s.given).length} of ${sq.length} squares came; the longest stand ${longest.toFixed(1)} s, for the road ahead ${waited.toFixed(1)} s; ${T.stats.km.toFixed(0)} km, ${T.cars.length} at the end`);
+  // a touch the whole place would have too: the two pieces meet (or do not) as they do in Halden read whole
+  const P = T.lanes.pieces, nm = (R0: Roads, p: (typeof P)[number]) => p.kind === "lane" ? R0.edges[p.edge]!.order.join(".") : `${R0.edges[p.edge]!.order.join(".")}>${R0.edges[p.to]!.order.join(".")}`;
+  const ZW = zonesOf(RW, LW), meet = (Z: { zones: readonly { side: readonly { piece: number }[] }[] }, x: number, y: number) => Z.zones.filter((z) => (z.side[0]!.piece === x && z.side[1]!.piece === y) || (z.side[0]!.piece === y && z.side[1]!.piece === x)).length;
+  const made = touched.filter(([x, y]) => { const wx = PW.findIndex((p) => nm(RW, p) === nm(R, P[x]!)), wy = PW.findIndex((p) => nm(RW, p) === nm(R, P[y]!)); return meet(T.zones, x, y) !== meet(ZW, wx, wy); });
+  console.log(`  ${T.stats.touches} touches, on ${touched.map(([x, y]) => `${nm(R, P[x]!)}|${nm(R, P[y]!)}`).join(" ")}`);
+  expect({ made, refused, stands: longest < 60, touches: touched.length >= T.stats.touches }).toEqual({ made: [], refused: 0, stands: true, touches: true }); expect(trips).toBeGreaterThanOrEqual(3);
+}, 300_000);

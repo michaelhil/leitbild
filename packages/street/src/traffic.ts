@@ -657,7 +657,7 @@ export function traffic(setup: TrafficSetup): Traffic {
       if (a.goal && !a.route.length && !a.blocked && a.path.at(-1) === a.goal.piece && a.arrived === undefined && a.v < 0.3 && a.stop - a.s < 3) { if (a.beyond) { a.blocked = WAITING; say(a, "blocked", WAITING); } else { a.arrived = t; a.blue = false; if (a.aim) say(a, "arrived"); } }
       if (a.blocked && a.still > GIVE_BACK && a.retry <= t) {
         a.retry = t + 10;
-        if (a.blocked === WAITING) { /* it waits for the road ahead to come */ } else if (a.goal && a.arrived === undefined) reroute(a, a.aim ?? a.goal, "a way round"); else if (a.driven) { a.blocked = undefined; a.stop = Infinity; extend(a, AHEAD); if (!a.next) setNext(a); } else if (!a.unit) turnRound(a);
+        if (a.blocked === WAITING) { /* it waits for the road ahead to come */ } else if (a.goal && a.arrived === undefined) again(a, "a way round"); else if (a.driven) { a.blocked = undefined; a.stop = Infinity; extend(a, AHEAD); if (!a.next) setNext(a); } else if (!a.unit) turnRound(a);
       }
     }
     // two vehicles closer than 2 m on the same level touch (counted once until they part)
@@ -707,6 +707,8 @@ export function traffic(setup: TrafficSetup): Traffic {
       else if (c.unit && c.goal && c.arrived === undefined && c.blocked && c.blocked !== WAITING) c.retry = 0;
     }
   };
+  /** A unit on its way, again from the piece at index j: to where it was sent, or as far as the roads known reach towards it. */
+  const again = (c: Car, because: string, j = keep(c)) => c.beyond ? sendTo(c, c.beyond.to, c.beyond.way, because, j) : reroute(c, c.aim ?? c.goal!, because, j);
   /** How far the nearest end of the roads known is (a node not every road of which has come yet). */
   const openEnd = (p: XY) => { let d = Infinity; for (const n of R.nodes) if (!R.complete.has(n.key)) d = Math.min(d, Math.hypot(n.at[0] - p[0], n.at[1] - p[1])); return d; };
   /** The roads known do not reach a point yet: an end of them still to come is nearer to it than any known road. */
@@ -717,9 +719,9 @@ export function traffic(setup: TrafficSetup): Traffic {
     for (let i = (way?.length ?? 0) - 1; i >= 0; i--) if (!unknown(way![i]!)) return way![i]!;
     return undefined;
   };
-  const sendTo = (c: Car, to: XY, way: readonly XY[] | undefined, because: string): string | undefined => {
+  const sendTo = (c: Car, to: XY, way: readonly XY[] | undefined, because: string, j = keep(c)): string | undefined => {
     const there = reachOf(to, way); if (!there) return "the roads there have not come yet";
-    const why = reroute(c, there, because); if (why) return why;
+    const why = reroute(c, there, because, j); if (why) return why;
     c.aim = to; c.beyond = there === to ? undefined : { to, way, at: there }; return undefined;
   };
   fillAll(); // parcels that came after the drive was kept, in as they came then
@@ -780,7 +782,7 @@ export function traffic(setup: TrafficSetup): Traffic {
         if (k < 0 && !c.route.some((x) => W.shut(x, closed, here))) continue;
         const j = Math.min(keep(c), k >= 1 ? k - 1 : Infinity);
         if (c.goal && c.arrived === undefined) {
-          if (reroute(c, c.aim ?? c.goal, why, j)) { cut(c, j); c.blocked = `${why} ahead, and no way round`; c.retry = 0; say(c, "blocked", c.blocked); }
+          if (again(c, why, j)) { cut(c, j); c.blocked = `${why} ahead, and no way round${R.complete.size < R.nodes.length ? " on the roads known so far" : ""}`; c.retry = 0; say(c, "blocked", c.blocked); }
         } else if (!c.unit || c.driven) { cut(c, j); extend(c, AHEAD); setNext(c); }
       }
     },
