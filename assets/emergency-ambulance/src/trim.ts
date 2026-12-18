@@ -21,7 +21,7 @@ const rolling = (c: Ctx) => c.kit.mapParts(wheel(c), (m) => c.kit.place(m, [0, 0
 
 export const components: GroupModule["components"] = {
   C_exterior_fittings: (c) => c.kit.mergeParts([...front(c).parts, ...rear(c).parts, ...flanks(c, bodySkin(c))]),
-  C_lamp_head: (c) => pair(c, "lamp_clear", front(c).lit.head), C_lamp_brake: (c) => pair(c, "lamp_red", rear(c).lit.brake), C_lamp_reverse: (c) => pair(c, "lamp_clear", rear(c).lit.reverse),
+  C_lamp_head: (c) => pair(c, "lamp_clear", front(c).lit.head), C_lamp_brake: (c) => [c.kit.part("lamp_red", both(c.kit, ...rear(c).lit.brake), ...rear(c).lit.high)], C_lamp_tail: (c) => pair(c, "lamp_red", rear(c).lit.tail), C_lamp_reverse: (c) => pair(c, "lamp_clear", rear(c).lit.reverse),
   C_lamp_indicator_left: indicator, C_lamp_indicator_right: right(indicator),
   C_warning_lights: (c) => warning(c).housings,
   C_blue_front_left: blue("front"), C_blue_front_right: right(blue("front")), C_blue_grille_left: blue("grille"), C_blue_grille_right: right(blue("grille")),

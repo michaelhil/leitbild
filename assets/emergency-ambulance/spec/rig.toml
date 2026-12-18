@@ -10,7 +10,7 @@ asset = "emergency-ambulance"
 title = "Emergency ambulance"
 frame = "Metres, right-handed, Z up. The origin is on the ground under the middle of the rear axle; X points forward, Y to the driver's left."
 groups = ["layout", "body", "trim", "doors", "cab", "saloon", "stretcher", "devices", "carried"]
-budget = { equal_once = true, primitives = 102 }   # 22 more than an asset's 80: the wheels, the steering wheel and each group of lamps are parts of their own, so that they turn and light by themselves (the coordinator, 2026-12-17); equal_once: the wheels, two alike on each side
+budget = { equal_once = true, primitives = 103 }   # 23 more than an asset's 80: the wheels, the steering wheel and each group of lamps are parts of their own, so that they turn and light by themselves (the coordinator, 2026-12-17; the tail lamps 2026-12-18); equal_once: the wheels, two alike on each side
 stage = { min = [-2.6, -2.2, -0.1], max = [5.0, 2.2, 3.2] }
 
 # The light version for traffic seen from a distance (generator/light.ts): the same generators with params/light.toml, outside only. Body,
@@ -23,7 +23,7 @@ stage = { min = [-2.6, -2.2, -0.1], max = [5.0, 2.2, 3.2] }
 [light]
 groups = ["layout", "body", "trim", "doors"]
 materials = { glass_clear = "glass_dark" }
-triangles = 18860                    # accepted by the coordinator on 2026-12-18 for an ambulance (few in a scene, doors that open); about 6,000 stays the aim for background traffic
+triangles = 18972                    # accepted by the coordinator on 2026-12-18 for an ambulance (few in a scene, doors that open); about 6,000 stays the aim for background traffic
 
 [materials]
 # outside
@@ -38,7 +38,7 @@ alloy          = { color = "#aab0b5", metallic = 0.8, roughness = 0.40 }   # rim
 under_dark     = { color = "#3a3f43", metallic = 0.1, roughness = 0.80 }   # underbody, axles, wheel houses
 lamp_clear     = { color = "#e6ebee", metallic = 0.2, roughness = 0.15 }
 lamp_red       = { color = "#b3191d", metallic = 0.0, roughness = 0.25 }
-lamp_blue      = { color = "#1546c8", metallic = 0.0, roughness = 0.20, emissive = "#0a2a80" }   # blue lights
+lamp_blue      = { color = "#0e2f8a", metallic = 0.0, roughness = 0.20 }   # blue lights: a dark blue lens that does not glow until it is switched on (lit)
 # inside
 lining_white   = { color = "#e4e7e6", metallic = 0.0, roughness = 0.50 }   # walls, ceiling, cabinet carcasses
 front_grey     = { color = "#b4bcc0", metallic = 0.0, roughness = 0.45 }   # cabinet fronts, shutters
@@ -87,7 +87,8 @@ pos = ["trim.shore_power[0]", "trim.shore_power[1]", "trim.shore_power[2]"]
 rpy = ["-pi / 2", "0", "0"]
 # lit: the colour a lamp glows in when it is switched on, lamp: the word of the signal that switches it on (generator/assemble.ts); off, it is as built. The colours of the light each must
 # show by the vehicle lighting rules: white headlamps and reversing lamps, red brake lamps, amber indicators (behind clear lenses here),
-# blue warning lights. Their shades are invented and cosmetic.
+# blue warning lights. Their shades are invented and cosmetic. The tail lamps light with the headlamps, in a darker red, as they are
+# dimmer than the brake lamps; the third brake lamp, above the rear doors, is one of the brake lamps.
 [nodes.C_lamp_head]
 parent = "C_exterior_fittings"
 group = "trim"
@@ -100,6 +101,12 @@ group = "trim"
 label = "Brake lamps"
 lit = "#ff2010"
 lamp = "brake"
+[nodes.C_lamp_tail]
+parent = "C_exterior_fittings"
+group = "trim"
+label = "Tail lamps"
+lit = "#a01208"
+lamp = "head"
 [nodes.C_lamp_reverse]
 parent = "C_exterior_fittings"
 group = "trim"
@@ -423,14 +430,16 @@ stand = ["trim.rear_step[0] - 0.04", "layout.oxygen_supply[1] - oxygen.apart - 0
 on = "ground"
 
 [joints]
-# the doors: 0 is shut. The side door goes out as fast as it goes back until it is clear of the side, then back along it
+# the doors: 0 is shut. The side door goes out as fast as it goes back until it is clear of the side, then back along it. They are stored shut,
+# so that a scene that does not move them has them shut, and the component's own page shows them open (shown; the coordinator, 2026-12-18)
 [joints.J_rear_door_left]
 type = "revolute"
 axis = [0, 0, -1]
 pos = ["body.rear_end + rear_door.hinge[0]", "rear_door.hinge[1]", "0"]
 lower = "0"
 upper = "rear_door.open[1]"
-neutral = "rear_door.open[0]"
+neutral = "0"
+shown = "rear_door.open[0]"
 kind = "adjustment"
 evidence = "inferred"
 locked = false
@@ -441,7 +450,8 @@ axis = [0, 0, 1]
 pos = ["body.rear_end + rear_door.hinge[0]", "-rear_door.hinge[1]", "0"]
 lower = "0"
 upper = "rear_door.open[1]"
-neutral = "rear_door.open[0]"
+neutral = "0"
+shown = "rear_door.open[0]"
 kind = "adjustment"
 evidence = "inferred"
 locked = false
@@ -451,7 +461,7 @@ type = "prismatic"
 axis = [0, -1, 0]
 lower = "0"
 upper = "side_door.travel[0]"
-neutral = "side_door.travel[0]"
+neutral = "0"
 kind = "adjustment"
 evidence = "inferred"
 locked = true
@@ -461,7 +471,8 @@ type = "prismatic"
 axis = [-1, 0, 0]
 lower = "0"
 upper = "side_door.travel[1]"
-neutral = "side_door.travel[1]"
+neutral = "0"
+shown = "side_door.travel[1]"
 kind = "adjustment"
 evidence = "inferred"
 locked = false
