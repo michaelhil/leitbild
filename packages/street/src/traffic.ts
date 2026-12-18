@@ -23,9 +23,13 @@ export const TICK = 0.1;
 export const HALF = 2.25;
 /** s: whoever has the right of way still lets in somebody who has stood this long at the line. */
 const PATIENCE = 5;
-/** s: blue lights that have stood this long are an ordinary vehicle until they move again: nobody makes way for them or gives way to
- *  them as blue lights (whoever waits for blue lights that cannot come could otherwise hold what they need, and both wait for ever). */
+/** s: blue lights that have stood this long are an ordinary vehicle until they have driven BLUE_CALM m: nobody makes way for them or
+ *  gives way to them as blue lights (whoever waits for blue lights that cannot come could otherwise hold what they need, and both wait for
+ *  ever). */
 const BLUE_STANDS = 5;
+/** m: about five car lengths, so that the one they stood behind is clear of the stretch where they could not pass it (a guess, watched in
+ *  the bar). Ended at the first move, the one that made way drove on, they followed a few centimetres, and it made way again. */
+const BLUE_CALM = 30;
 /** s: a vehicle standing this long short of places it holds gives them back. */
 const GIVE_BACK = 5;
 /** s: one that has waited this long stops waiting for places held only by its own queue, and for longer waiters that cannot go. */
@@ -64,6 +68,7 @@ export interface Car {
   /** The meeting places on its way not yet asked for, in order. */ entries: Part[]; zi: number;
   /** The next places it must ask for before it may pass `base`. */ next: Chain | undefined; base: number;
   held: Held[]; wait: number; still: number; stuck: boolean;
+  /** m: blue lights that stood BLUE_STANDS are an ordinary vehicle until they have driven this much further. */ calm: number;
   x: number; y: number; h: number; gap: number; lv: number; ld: Car | undefined;
   /** Everybody it found on its way this step, and whether only by where their bodies are (not on its own pieces). */ seen: { b: Car; gap: number; lv: number; side: boolean }[];
   /** How many ways it has chosen: the key of its next choice. */ chose: number;
@@ -183,7 +188,7 @@ export function traffic(setup: TrafficSetup): Traffic {
 
   const newCar = (id: string, unit: boolean, half: number, top: number, piece: number, m: number): Car => {
     const q = onPiece(P[piece]!, m);
-    return { n: cars.length, id, unit, half, top, path: [piece], off: [0], s: m, v: 0, entries: [], zi: 0, next: undefined, base: Infinity, held: [], wait: 0, still: 0, stuck: false,
+    return { n: cars.length, id, unit, half, top, path: [piece], off: [0], s: m, v: 0, entries: [], zi: 0, next: undefined, base: Infinity, held: [], wait: 0, still: 0, stuck: false, calm: 0,
       x: q.x, y: q.y, h: q.h, gap: 1e9, lv: 0, ld: undefined, seen: [], chose: 0, enter: undefined, route: [], goal: undefined, stop: Infinity, aim: undefined, hold: undefined, wanders: !unit,
       blue: false, arrived: undefined, blocked: undefined, retry: 0, side: 0, lat: 0, making: false, turning: 0, free: undefined, levers: { steer: 0, go: 0 } };
   };
@@ -281,8 +286,8 @@ export function traffic(setup: TrafficSetup): Traffic {
   /** Of two waiters, who goes first: whoever has waited longer, on equal waits the lower number. */
   const before = (b: Car, a: Car) => b.wait > a.wait || (b.wait === a.wait && b.n < a.n);
   /** `a` drives past `b`, which stands at the road's edge (only blue lights past one that stands there for them), pulling left as it passes. */
-  /** Blue lights that others make way and give way for: on, and not standing longer than BLUE_STANDS. */
-  const calling = (c: Car) => c.blue && c.still <= BLUE_STANDS;
+  /** Blue lights that others make way and give way for: on, not standing longer than BLUE_STANDS, and not within BLUE_CALM of where they stood. */
+  const calling = (c: Car) => c.blue && c.still <= BLUE_STANDS && c.calm <= 0;
   const passes = (a: Car, b: Car) => b.lat > 1.2 && a.lat < 0.6 && !a.making && b.v < 0.5 && (a.blue || !b.making);
   /** Nobody comes the other way (on its left, not pulled over) before `a` is past `b`, `ahead` m ahead, and there is room for it beyond `b`
    *  (nobody slow on its way within its length and 4 m); once it has pulled out it goes on. */
@@ -394,7 +399,7 @@ export function traffic(setup: TrafficSetup): Traffic {
         const D = p.at + p.long + a.half - a.s, top = 7, up = Math.max(0, top - a.v) / L.ease, run = a.v * up + L.ease / 2 * up * up;
         const out = D < run ? (-a.v + Math.sqrt(a.v * a.v + 2 * L.ease * D)) / L.ease : up + (D - run) / Math.max(top, a.v);
         // blue lights go first wherever they meet others (unless they wait in the queue behind: then they come only once it moves on; and
-        // not once they have stood BLUE_STANDS);
+        // not once they have stood BLUE_STANDS, until they have driven BLUE_CALM);
         // between two with blue lights the ordinary rules decide
         if (!calling(a) && blues.some(({ b, d }) => d >= -1 && d < 75 && d / Math.max(b.v, 4) < out + 2 && !queues(b, a))) { free = false; break; }
         const others = calling(a) ? blues : rivals;
@@ -440,6 +445,7 @@ export function traffic(setup: TrafficSetup): Traffic {
       acc = Math.max(-7 * L.grip, acc); if (acc < -4 && a.v > 1) stats.hard++;
       const v = Math.max(0, a.v + acc * TICK), ds = (a.v + v) / 2 * TICK; a.s += ds; a.v = v; stats.km += ds / 1000;
       a.still = v < 0.05 ? a.still + TICK : 0;
+      a.calm = a.blue && a.still > BLUE_STANDS ? BLUE_CALM : Math.max(0, a.calm - v * TICK);
     }
     // places left behind are given back; one that has stood long short of places it holds gives them back and asks again
     for (const a of cars) {

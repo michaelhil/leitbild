@@ -163,3 +163,13 @@ test("blue lights that stand at a crossroads are an ordinary vehicle after 5 s: 
   T.send("u", [1.7, 110], { blue: true }); T.hold("u"); T.send("c", [110, -1.7]); run(T, 60);
   expect(c.arrived).toBeDefined(); expect(u.v).toBe(0); expect(T.stats.touches).toBe(0);
 });
+
+test("blue lights that cannot pass the car that made way for them (a one-way lane beside, full of cars that stand) follow it until they can", () => {
+  // two one-way roads 4 m apart, joined at both ends: as a narrow loop at Halden
+  const R = roadsOf([{ line: [[-300, 0], [300, 0]], kind: "residential", oneway: 1 }, { line: [[300, 0], [300, -4]], kind: "residential", oneway: 1 },
+    { line: [[300, -4], [-300, -4]], kind: "residential", oneway: 1 }, { line: [[-300, -4], [-300, 0]], kind: "residential", oneway: 1 }]);
+  const T = traffic({ roads: R, seed: "x", cars: 0 }), u = unit(T, "u", [-250, 0]), c = unit(T, "c", [-200, 0], POLICE);
+  for (const [k, e] of [-185, -175, -165].entries()) { const o = T.unit(`o${k}`, [e, 4], POLICE, Math.PI); if (typeof o === "string") throw new Error(o); T.send(`o${k}`, [-290, 4]); T.hold(`o${k}`); }
+  T.send("c", [150, 0]); T.send("u", [250, 0], { blue: true }); let worst = 0, still = 0; run(T, 90, () => { still = u.v < 0.05 && u.arrived === undefined ? still + 0.1 : 0; worst = Math.max(worst, still); });
+  expect(u.arrived).toBeDefined(); expect(worst).toBeLessThan(15); expect(T.stats.touches).toBe(0);
+});
