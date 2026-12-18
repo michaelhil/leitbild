@@ -267,7 +267,7 @@ function applyMaterials() {
     else if (S.mode === 'class') { const c = it?.class ?? S.byId.get(it?.parent ?? '')?.class ?? 'none'; mat = flat('class', c, CLASS_COLORS[c]); }
     // a lamp switched on: its own meshes glow in its lit colour (the part's `lit`); a material other parts share is never changed
     const glow = S.mode === 'normal' || S.mode === 'plain' ? S.lit.has(id) && it?.lit : undefined;
-    if (glow) { const o = mat as THREE.MeshStandardMaterial; mat = variant(o, 'lit' + glow, () => { const c = o.clone(); c.emissive = new THREE.Color(glow); c.emissiveIntensity = LAMP_ON; return c; }); }
+    if (glow) { const o = mat as THREE.MeshStandardMaterial; mat = variant(o, 'lit' + glow, () => { const c = o.clone(); c.color.setRGB(0, 0, 0); c.emissive = new THREE.Color(glow); c.emissiveIntensity = LAMP_ON; return c; }); }
     const lit = mat as THREE.MeshStandardMaterial;
     if (S.wire) mat = variant(lit, 'wire', () => { const c = lit.clone(); c.wireframe = true; return c; });
     m.material = S.hidden.has(id) ? HIDDEN : mat;
@@ -275,8 +275,9 @@ function applyMaterials() {
   S.shadowDirty = true; S.outlineDirty = true;
   refreshLegend(); invalidate();
 }
-/** How strongly a lamp that is on glows: its lit colour times this, so that it reads as lit by day and under the tone mapping. */
-const LAMP_ON = 2.5;
+/** How strongly a lamp that is on glows: its lit colour times this. Its lens's own colour goes dark, or the daylight on it would pale the colour (amber
+ *  to peach), and more than this would bleach it under the tone mapping (blue to lavender); enough that it is plainly on by day. */
+const LAMP_ON = 1.6;
 function hide(list: string[]) { for (const id of expand(list)) S.hidden.add(id); applyMaterials(); }
 function showOnly(list: string[]) { const keep = new Set(expand(list)); S.hidden = new Set(S.items.filter((i) => i.triangles > 0 && !keep.has(i.id)).map((i) => i.id)); applyMaterials(); }
 
