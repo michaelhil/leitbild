@@ -99,15 +99,13 @@ on_wing = { value = [3.93, 1.110], unit = "m", class = "assumed", basis = "by_ey
 on_rear = { value = [0.782, 2.33], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Two behind, high up: the same specification, p. 89. On the posts beside the rear doors: own." }
 
 [wheel]
-hub_height = { value = 0.360, unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the tyre's radius of 372 mm, pressed 12 mm flat by the load." }
+hub_height = { value = 0.360, unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the tyre's radius of 372 mm, less the 12 mm that the load presses it flat. It is drawn round, so that it can turn, and those 12 mm of it lie in the ground." }
 track = { value = [1.713, 1.732], unit = "m", class = "document", tier = "critical", evidence = "The sheet, p. 5: track 1,713 mm in front and 1,732 mm behind." }
 tyre = { value = [0.372, 0.1125], unit = "m", class = "assumed", basis = "convention", tier = "critical", evidence = "Half of 744 and of 225 mm: what the tyre size 225/75 R 16 C means, which a magazine's test of the four-wheel-drive van gives." }
 tyre_faces = { value = 40, unit = "count", class = "invented", tier = "cosmetic", evidence = "Fineness of the tyre." }
 tyre_crease = { value = 38, unit = "deg", class = "invented", tier = "cosmetic", evidence = "Angle above which an edge is drawn sharp." }
 tyre_wall = { value = [[0.560, 0.74], [0.620, 0.94], [0.740, 1.0], [0.880, 0.94], [0.958, 0.80], [1.0, 0.60]], unit = "ratio", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: section from the rim to the tread, as shares of radius and half width." }
 tyre_back = { value = [5, 0], unit = "count", class = "invented", tier = "cosmetic", evidence = "Which points of the section are kept on the inner side, which few will see." }
-bulge = { value = 0.05, unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how much the wall bulges above the ground." }
-bulge_from = { value = 0.75, unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: share of the radius from which the load is seen." }
 dish = { value = [[0.214, 0.088, 1], [0.201, 0.084, 1], [0.172, 0.049, 0], [0.132, 0.062, 0], [0.104, 0.067, 0], [0.092, 0.054, 0], [0.034, 0.052, 0]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: outer face of a 16 inch steel rim, radius, out from the wheel's middle plane, and where its inner face lies inward instead of behind." }
 rim_thickness = { value = 0.006, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
 rim_inside = { value = 2, unit = "count", class = "invented", tier = "cosmetic", evidence = "Facets of the outside for one of the inside." }
@@ -117,6 +115,11 @@ cap = { value = [0.045, 0.026, 0.007, 0.044], unit = "m", class = "assumed", bas
 cap_faces = { value = 12, unit = "count", class = "invented", tier = "cosmetic", evidence = "Fineness of the hub cap." }
 brake = { value = [0.155, 0.050, -0.040], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: brake drum, radius, depth, inner face." }
 
+turn = { value = 180, unit = "deg", class = "invented", tier = "cosmetic", evidence = "A wheel turns on and on; the joint takes half a turn each way." }
+
+[steer]
+angle = { value = 38.4, unit = "deg", fact = "steering-angle", range = 2, class = "assumed", basis = "convention", tier = "critical", evidence = "How far the front wheels turn to each side at most, a single wheel in the middle of the axle: what a turning circle of 13.4 m from kerb to kerb needs with this wheelbase and track, every wheel rolling without rubbing. The wheel inside the bend then stands at 44 degrees, the outer one at 34." }
+
 [under]
 sheet = { value = 0.005, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness drawn for pressed sheet." }
 gap = { value = 0.004, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: room to the inner face of the body." }
@@ -124,7 +127,7 @@ frame_gap = { value = 0.032, unit = "m", class = "assumed", basis = "by_eye", ti
 bevel = { value = 0.006, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: broken edges." }
 turn_step = { value = 0.32, unit = "rad", class = "invented", tier = "cosmetic", evidence = "Fineness of rounded corners." }
 house = { value = [0.420, 0.200], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: foot of the rear wheel house above ground, radius of its upper corners. Length, height and inner side: layout.wheel_housing." }
-front_house = { value = [0.020, 0.600, 0.420], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: front wheel house, how much larger than the arch, its inner side, its foot; clear of the footwell." }
+front_house = { value = [0.020, 0.600, 0.420, 0.645], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: front wheel house, how much larger than the arch, its inner side, its foot; clear of the footwell. Last the foot of its inner wall, inside the edge of the floor pan: below it the wheel needs the room when it is steered, and arm and drive shaft pass, up to the frame." }
 house_steps = { value = 12, unit = "count", class = "invented", tier = "cosmetic", evidence = "Fineness of the front wheel house." }
 pan = { value = [-1.146, 3.490, 0.655, 0.012], unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The van's floor of sheet, from, to, top, thickness: under the load floor of 673 mm printed in the sheet, p. 5, and under the frame of the side door." }
 pan_steps = { value = 5, unit = "count", class = "invented", tier = "cosmetic", evidence = "Fineness along the side." }
@@ -148,8 +151,8 @@ shackle = { value = [0.022, 0.010], unit = "m", class = "assumed", basis = "by_e
 damper = { value = [[0.04, 0.36, 0.37], [0.42, 0.36, 0.60], [0.024, 0.43]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: lower and upper end of a rear damper, its radius and length." }
 subframe = { value = [3.665, 0.300, 0.370, 0.420, 0.070], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: cross member under the engine: place, underside, top, half length, half width." }
 arm = { value = [[-0.120, 0.400], [0.120, 0.400], [0.030, 0.740], [-0.030, 0.740]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: lower arm of a front wheel seen from above, from the axle and from the middle." }
-strut = { value = [0.030, 0.360, 0.885, 0.690], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: spring strut, radius, foot, top, from the middle." }
-drive_shaft = { value = [0.018, 0.760], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius and length of a front drive shaft." }
+strut = { value = [0.030, 0.360, 0.885, 0.645], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: spring strut, radius, foot, top, from the middle: clear of the wheel steered as far as it goes." }
+drive_shaft = { value = [0.018, 0.735], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius and length of a front drive shaft. It ends 25 mm short of the hub: its outer joint turns with the wheel when it is steered and is not drawn, so that the steered wheel never meets the part that stands still." }
 engine = { value = [[0.375, 3.84, 4.10, 0.10], [0.440, 3.80, 4.14, 0.12], [0.455, 3.64, 4.17, 0.13], [0.490, 3.62, 4.20, 0.15], [0.500, 3.61, 4.215, 0.18], [0.620, 3.61, 4.215, 0.19], [0.785, 3.61, 4.215, 0.165], [0.793, 3.625, 4.20, 0.15], [0.915, 3.625, 4.20, 0.15]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own outline of a four-cylinder diesel standing along the vehicle: sump, deep in front of the subframe and shallow behind it, crankcase, block and the narrower head, as heights with from, to and half width; the crankshaft at the gearbox's axis." }
 engine_cover = { value = [[0.910, 3.64, 4.185, 0.135], [1.030, 3.66, 4.17, 0.13], [1.090, 3.70, 4.13, 0.09]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the cam cover on the head, as the engine." }
 engine_corner = { value = 0.025, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the engine's corners are cut." }

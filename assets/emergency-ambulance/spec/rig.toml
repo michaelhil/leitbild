@@ -10,6 +10,7 @@ asset = "emergency-ambulance"
 title = "Emergency ambulance"
 frame = "Metres, right-handed, Z up. The origin is on the ground under the middle of the rear axle; X points forward, Y to the driver's left."
 groups = ["layout", "body", "trim", "doors", "cab", "saloon", "stretcher", "devices", "carried"]
+budget = { equal_once = true, primitives = 102 }   # 22 more than an asset's 80: the wheels, the steering wheel and each group of lamps are parts of their own, so that they turn and light by themselves (the coordinator, 2026-12-17); equal_once: the wheels, two alike on each side
 stage = { min = [-2.6, -2.2, -0.1], max = [5.0, 2.2, 3.2] }
 
 [materials]
@@ -80,6 +81,26 @@ label = "Blue lights"
 parent = "C_emergency_ambulance"
 group = "trim"
 label = "Wheels and underbody"
+[nodes.C_wheel_front_left]
+parent = "C_running_gear"
+group = "trim"
+label = "Front wheel, left"
+joints = ["J_steer_left", "J_wheel_front_left"]
+[nodes.C_wheel_front_right]
+parent = "C_running_gear"
+group = "trim"
+label = "Front wheel, right"
+joints = ["J_steer_right", "J_wheel_front_right"]
+[nodes.C_wheel_rear_left]
+parent = "C_running_gear"
+group = "trim"
+label = "Rear wheel, left"
+joints = ["J_wheel_rear_left"]
+[nodes.C_wheel_rear_right]
+parent = "C_running_gear"
+group = "trim"
+label = "Rear wheel, right"
+joints = ["J_wheel_rear_right"]
 
 # ---- doors
 [nodes.C_rear_door_left]
@@ -336,8 +357,75 @@ kind = "adjustment"
 evidence = "inferred"
 locked = false
 says = ["Shut", "Open"]
+# the wheels: forward is the positive way round, and to the left. Steered, every wheel rolls about one point on the line of the rear axle: the one inside the bend turns further
+[joints.J_steer_left]
+type = "revolute"
+axis = [0, 0, 1]
+pos = ["body.wheelbase", "wheel.track[0] / 2", "wheel.hub_height"]
+lower = "atan(body.wheelbase / (body.wheelbase / tan(-steer.angle) - wheel.track[0] / 2))"
+upper = "atan(body.wheelbase / (body.wheelbase / tan(steer.angle) - wheel.track[0] / 2))"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = false
+says = ["Right", "Left"]
+[joints.J_steer_right]
+type = "revolute"
+axis = [0, 0, 1]
+pos = ["body.wheelbase", "-wheel.track[0] / 2", "wheel.hub_height"]
+lower = "atan(body.wheelbase / (body.wheelbase / tan(-steer.angle) + wheel.track[0] / 2))"
+upper = "atan(body.wheelbase / (body.wheelbase / tan(steer.angle) + wheel.track[0] / 2))"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_steer_left", points = [["atan(body.wheelbase / (body.wheelbase / tan(-steer.angle) - wheel.track[0] / 2))", "atan(body.wheelbase / (body.wheelbase / tan(-steer.angle) + wheel.track[0] / 2))"], ["atan(body.wheelbase / (body.wheelbase / tan(-steer.angle / 2) - wheel.track[0] / 2))", "atan(body.wheelbase / (body.wheelbase / tan(-steer.angle / 2) + wheel.track[0] / 2))"], ["0", "0"], ["atan(body.wheelbase / (body.wheelbase / tan(steer.angle / 2) - wheel.track[0] / 2))", "atan(body.wheelbase / (body.wheelbase / tan(steer.angle / 2) + wheel.track[0] / 2))"], ["atan(body.wheelbase / (body.wheelbase / tan(steer.angle) - wheel.track[0] / 2))", "atan(body.wheelbase / (body.wheelbase / tan(steer.angle) + wheel.track[0] / 2))"]] }
+[joints.J_wheel_front_left]
+type = "revolute"
+axis = [0, 1, 0]
+lower = "-wheel.turn"
+upper = "wheel.turn"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+[joints.J_wheel_front_right]
+type = "revolute"
+axis = [0, 1, 0]
+lower = "-wheel.turn"
+upper = "wheel.turn"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+[joints.J_wheel_rear_left]
+type = "revolute"
+axis = [0, 1, 0]
+pos = ["0", "wheel.track[1] / 2", "wheel.hub_height"]
+lower = "-wheel.turn"
+upper = "wheel.turn"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+[joints.J_wheel_rear_right]
+type = "revolute"
+axis = [0, 1, 0]
+pos = ["0", "-wheel.track[1] / 2", "wheel.hub_height"]
+lower = "-wheel.turn"
+upper = "wheel.turn"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
 
 [motion]
+J_steer_left = ["C_wheel_front_left"]
+J_steer_right = ["C_wheel_front_right"]
+J_wheel_front_left = ["C_wheel_front_left"]
+J_wheel_front_right = ["C_wheel_front_right"]
+J_wheel_rear_left = ["C_wheel_rear_left"]
+J_wheel_rear_right = ["C_wheel_rear_right"]
 J_rear_door_left = ["C_rear_door_left"]
 J_rear_door_right = ["C_rear_door_right"]
 J_side_door_out = ["C_side_door"]
