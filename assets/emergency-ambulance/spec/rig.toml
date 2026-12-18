@@ -125,6 +125,12 @@ from = [-155, 40]
 parent = "C_emergency_ambulance"
 group = "cab"
 label = "Driver's cab"
+[nodes.C_steering_wheel]
+from = [-155, 40]
+parent = "C_cab"
+group = "cab"
+label = "Steering wheel"
+joints = ["J_steering_wheel"]
 [nodes.C_cab_lining]
 parent = "C_emergency_ambulance"
 group = "cab"
@@ -357,7 +363,21 @@ kind = "adjustment"
 evidence = "inferred"
 locked = false
 says = ["Shut", "Open"]
-# the wheels: forward is the positive way round, and to the left. Steered, every wheel rolls about one point on the line of the rear axle: the one inside the bend turns further
+# the steering wheel turns in the plane in which it leans and takes the front wheels along. To the left is the positive way round, for the wheels on their axles forward.
+# Steered, every wheel rolls about one point on the line of the rear axle, so the one inside the bend turns further
+[joints.J_steering_wheel]
+type = "revolute"
+axis = [0, 0, 1]
+pos = ["layout.steering_wheel[0]", "layout.steering_wheel[1]", "layout.steering_wheel[2]"]
+rpy = ["0", "-cab.wheel_lean", "0"]
+lower = "-steer.ratio * steer.angle"
+upper = "steer.ratio * steer.angle"
+neutral = "0"
+kind = "control"
+evidence = "seen"
+locked = false
+signal = "steer"
+says = ["Right", "Left"]
 [joints.J_steer_left]
 type = "revolute"
 axis = [0, 0, 1]
@@ -367,8 +387,14 @@ upper = "atan(body.wheelbase / (body.wheelbase / tan(steer.angle) - wheel.track[
 neutral = "0"
 kind = "adjustment"
 evidence = "seen"
-locked = false
-says = ["Right", "Left"]
+locked = true
+follows = { joint = "J_steering_wheel", points = [
+  ["-steer.ratio * steer.angle", "atan(body.wheelbase / (body.wheelbase / tan(-steer.angle) - wheel.track[0] / 2))"],
+  ["-steer.ratio * steer.angle / 2", "atan(body.wheelbase / (body.wheelbase / tan(-steer.angle / 2) - wheel.track[0] / 2))"],
+  ["0", "0"],
+  ["steer.ratio * steer.angle / 2", "atan(body.wheelbase / (body.wheelbase / tan(steer.angle / 2) - wheel.track[0] / 2))"],
+  ["steer.ratio * steer.angle", "atan(body.wheelbase / (body.wheelbase / tan(steer.angle) - wheel.track[0] / 2))"],
+] }
 [joints.J_steer_right]
 type = "revolute"
 axis = [0, 0, 1]
@@ -379,7 +405,13 @@ neutral = "0"
 kind = "adjustment"
 evidence = "seen"
 locked = true
-follows = { joint = "J_steer_left", points = [["atan(body.wheelbase / (body.wheelbase / tan(-steer.angle) - wheel.track[0] / 2))", "atan(body.wheelbase / (body.wheelbase / tan(-steer.angle) + wheel.track[0] / 2))"], ["atan(body.wheelbase / (body.wheelbase / tan(-steer.angle / 2) - wheel.track[0] / 2))", "atan(body.wheelbase / (body.wheelbase / tan(-steer.angle / 2) + wheel.track[0] / 2))"], ["0", "0"], ["atan(body.wheelbase / (body.wheelbase / tan(steer.angle / 2) - wheel.track[0] / 2))", "atan(body.wheelbase / (body.wheelbase / tan(steer.angle / 2) + wheel.track[0] / 2))"], ["atan(body.wheelbase / (body.wheelbase / tan(steer.angle) - wheel.track[0] / 2))", "atan(body.wheelbase / (body.wheelbase / tan(steer.angle) + wheel.track[0] / 2))"]] }
+follows = { joint = "J_steering_wheel", points = [
+  ["-steer.ratio * steer.angle", "atan(body.wheelbase / (body.wheelbase / tan(-steer.angle) + wheel.track[0] / 2))"],
+  ["-steer.ratio * steer.angle / 2", "atan(body.wheelbase / (body.wheelbase / tan(-steer.angle / 2) + wheel.track[0] / 2))"],
+  ["0", "0"],
+  ["steer.ratio * steer.angle / 2", "atan(body.wheelbase / (body.wheelbase / tan(steer.angle / 2) + wheel.track[0] / 2))"],
+  ["steer.ratio * steer.angle", "atan(body.wheelbase / (body.wheelbase / tan(steer.angle) + wheel.track[0] / 2))"],
+] }
 [joints.J_wheel_front_left]
 type = "revolute"
 axis = [0, 1, 0]
@@ -420,6 +452,7 @@ evidence = "seen"
 locked = true
 
 [motion]
+J_steering_wheel = ["C_steering_wheel"]
 J_steer_left = ["C_wheel_front_left"]
 J_steer_right = ["C_wheel_front_right"]
 J_wheel_front_left = ["C_wheel_front_left"]

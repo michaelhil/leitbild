@@ -6,7 +6,7 @@ import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { lattice } from "../../../generator/lattice.ts";
 import { dense, frame, panel, ribbon, softRect, type Surface } from "../../../generator/panels.ts";
 import { across, cabRoom, matched, plane, rect, soften, type CabRoom } from "./lib/cab-room.ts";
-import { dashboard } from "./lib/cab-dash.ts";
+import { dashboard, steeringWheel } from "./lib/cab-dash.ts";
 import { cabSeat } from "./lib/cab-seat.ts";
 import { terminal } from "./lib/cab-terminal.ts";
 
@@ -67,6 +67,7 @@ export const components: GroupModule["components"] = {
     const k = c.kit, r = cabRoom(c), [sx, sy] = c.arr("layout.cab_seat") as Vec2, F = c.p("layout.cab_floor"), seat = cabSeat(c), right = k.mapParts(seat, (m) => k.translate(m, [sx, -sy, F]));
     return [...footwell(c, r), ...doors(c, r), ...shelves(c), ...dashboard(c, r), ...k.mapParts(right, k.mirrorY), ...right];
   },
+  C_steering_wheel: steeringWheel,
   C_cab_lining: (c) => lining(c, cabRoom(c)),
   C_radio_terminal: (c) => { const [x, y, z] = c.arr("layout.radio_terminal") as number[]; return c.kit.mapParts(terminal(c, cabRoom(c)), (m) => c.kit.translate(m, [-x, -y, -z])); },
 };

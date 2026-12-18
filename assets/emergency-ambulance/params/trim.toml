@@ -119,6 +119,7 @@ turn = { value = 180, unit = "deg", class = "invented", tier = "cosmetic", evide
 
 [steer]
 angle = { value = 38.4, unit = "deg", fact = "steering-angle", range = 2, class = "assumed", basis = "convention", tier = "critical", evidence = "How far the front wheels turn to each side at most, a single wheel in the middle of the axle: what a turning circle of 13.4 m from kerb to kerb needs with this wheelbase and track, every wheel rolling without rubbing. The wheel inside the bend then stands at 44 degrees, the outer one at 34." }
+ratio = { value = 16, unit = "count", fact = "steering-ratio", range = 2, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: how many times as far the steering wheel turns as the front wheels; vans have about 14 to 18, none is published for this one. From end to end it is then 3.4 turns." }
 
 [under]
 sheet = { value = 0.005, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness drawn for pressed sheet." }
