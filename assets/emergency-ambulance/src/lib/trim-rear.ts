@@ -17,7 +17,8 @@ export function stern(c: Ctx, back: Level): { parts: Part[]; lit: { brake: Mesh[
   const [ph, p0, p1, pt] = a("rear_plate") as [number, number, number, number], px = at(0, p0, out)[0]; clear.push(block(k, [px - pt, px + pt], [-ph, ph], [p0, p1]));
   red.push(both(k, ...l("reflectors").map(([s0, q0, s1, q1]) => tile(at, [s0!, s1!], [q0!, q1!], out / 2, out + pt / 2))));
   // tail lamps: a dark housing round the corner; on it three chambers, red above and below, clear between, their lenses 5 mm proud;
-  // dark ribs between them and down the clear one, which hides the joint between the indicator, outside, and the reversing lamp. Along the side all of it
+  // dark ribs between them and down the clear one, which hides the joint between the indicator, inside, and the reversing lamp, outside: the photographs do
+  // not tell which is which, both lenses being clear, and an indicator must be seen from straight behind, which the outer piece on the side wrap is not. Along the side all of it
   // stands out less, as the bumper does. The upper red one is the brake lamp, the lower one the tail lamp.
   const [s0, q0, s1, q1] = a("tail_lamp") as [number, number, number, number], [foot, from, lens, line, bevel, rib, ribOut] = a("tail_lamp_out") as [number, number, number, number, number, number, number], split = a("tail_lamp_at"), bend = a("tail_lamp_bends");
   const on: Surface = (p, q, d) => at(p, q, lift + (d - lift) * (1 - (1 - n("side_share")) * smooth(c0, c1, Math.abs(p)))), round = [...steps(s0, c1, pieces), s1], inner = round.map((s, i) => i ? (i < round.length - 1 ? s : s - line) : s + line), mid = (s0 + s1) / 2;
@@ -25,5 +26,5 @@ export function stern(c: Ctx, back: Level): { parts: Part[]; lit: { brake: Mesh[
   // the lenses on the housing, a seat's width off it, and up to the ribs, not under them
   const field = (s: number[], z: number[]) => [tile(on, s, z, foot + n("seat"), lens, bevel)], [lo, hi] = split.map((z) => [z - rib / 2, z + rib / 2]) as [[number, number], [number, number]], row = [lo[1], hi[0]];
   red.push(both(k, ...field(inner, [q0 + line, lo[0]])));
-  return { parts: [k.part("trim_dark", ...dark), k.part("lamp_clear", ...clear), k.part("lamp_red", ...red)], lit: { brake: field(inner, [hi[1], ...bend, q1 - line]), reverse: field([...inner.filter((s) => s < mid - rib / 2), mid - rib / 2], row), indicator: field([mid + rib / 2, ...inner.filter((s) => s > mid + rib / 2)], row) } };
+  return { parts: [k.part("trim_dark", ...dark), k.part("lamp_clear", ...clear), k.part("lamp_red", ...red)], lit: { brake: field(inner, [hi[1], ...bend, q1 - line]), indicator: field([...inner.filter((s) => s < mid - rib / 2), mid - rib / 2], row), reverse: field([mid + rib / 2, ...inner.filter((s) => s > mid + rib / 2)], row) } };
 }

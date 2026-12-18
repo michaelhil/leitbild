@@ -85,26 +85,39 @@ parent = "C_exterior_fittings"
 label = "Mains inlet"
 pos = ["trim.shore_power[0]", "trim.shore_power[1]", "trim.shore_power[2]"]
 rpy = ["-pi / 2", "0", "0"]
+# lit: the colour a lamp glows in when it is switched on, lamp: the word of the signal that switches it on (generator/assemble.ts); off, it is as built. The colours of the light each must
+# show by the vehicle lighting rules: white headlamps and reversing lamps, red brake lamps, amber indicators (behind clear lenses here),
+# blue warning lights. Their shades are invented and cosmetic.
 [nodes.C_lamp_head]
 parent = "C_exterior_fittings"
 group = "trim"
 label = "Headlamps"
+lit = "#ffffff"
+lamp = "head"
 [nodes.C_lamp_brake]
 parent = "C_exterior_fittings"
 group = "trim"
 label = "Brake lamps"
+lit = "#ff2010"
+lamp = "brake"
 [nodes.C_lamp_reverse]
 parent = "C_exterior_fittings"
 group = "trim"
 label = "Reversing lamps"
+lit = "#ffffff"
+lamp = "reverse"
 [nodes.C_lamp_indicator_left]
 parent = "C_exterior_fittings"
 group = "trim"
 label = "Indicators, left"
+lit = "#ff9400"
+lamp = "left"
 [nodes.C_lamp_indicator_right]
 parent = "C_exterior_fittings"
 group = "trim"
 label = "Indicators, right"
+lit = "#ff9400"
+lamp = "right"
 [nodes.C_warning_lights]
 parent = "C_emergency_ambulance"
 group = "trim"
@@ -113,34 +126,50 @@ label = "Blue lights"
 parent = "C_warning_lights"
 group = "trim"
 label = "Blue lights on the roof in front, left"
+lit = "#1a3cff"
+lamp = "blue"
 [nodes.C_blue_front_right]
 parent = "C_warning_lights"
 group = "trim"
 label = "Blue lights on the roof in front, right"
+lit = "#1a3cff"
+lamp = "blue"
 [nodes.C_blue_grille_left]
 parent = "C_warning_lights"
 group = "trim"
 label = "Blue light in the grille, left"
+lit = "#1a3cff"
+lamp = "blue"
 [nodes.C_blue_grille_right]
 parent = "C_warning_lights"
 group = "trim"
 label = "Blue light in the grille, right"
+lit = "#1a3cff"
+lamp = "blue"
 [nodes.C_blue_wing_left]
 parent = "C_warning_lights"
 group = "trim"
 label = "Blue light on the wing, left"
+lit = "#1a3cff"
+lamp = "blue"
 [nodes.C_blue_wing_right]
 parent = "C_warning_lights"
 group = "trim"
 label = "Blue light on the wing, right"
+lit = "#1a3cff"
+lamp = "blue"
 [nodes.C_blue_rear_left]
 parent = "C_warning_lights"
 group = "trim"
 label = "Blue lights at the rear, left"
+lit = "#1a3cff"
+lamp = "blue"
 [nodes.C_blue_rear_right]
 parent = "C_warning_lights"
 group = "trim"
 label = "Blue lights at the rear, right"
+lit = "#1a3cff"
+lamp = "blue"
 [nodes.C_running_gear]
 parent = "C_emergency_ambulance"
 group = "trim"
