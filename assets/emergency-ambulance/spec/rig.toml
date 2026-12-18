@@ -131,6 +131,16 @@ parent = "C_cab"
 group = "cab"
 label = "Steering wheel"
 joints = ["J_steering_wheel"]
+[nodes.D_eye_driver]
+parent = "C_cab"
+label = "Eye of the driver, seated; x the way they look, z up"
+pos = ["layout.cab_seat[0] + eye.at[0]", "layout.cab_seat[1]", "layout.cab_floor + eye.at[1] + eye.at[2]"]
+view = { label = "Driver", across = "eye.across", high = ["eye.high[0]", "eye.high[1]"], head = true }
+[nodes.D_eye_passenger]
+parent = "C_cab"
+label = "Eye of the front passenger, seated; x the way they look, z up"
+pos = ["layout.cab_seat[0] + eye.at[0]", "-layout.cab_seat[1]", "layout.cab_floor + eye.at[1] + eye.at[2]"]
+view = { label = "Front passenger", across = "eye.across", high = ["eye.high[0]", "eye.high[1]"], head = true }
 [nodes.C_cab_lining]
 parent = "C_emergency_ambulance"
 group = "cab"
