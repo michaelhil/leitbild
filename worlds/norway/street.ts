@@ -38,4 +38,6 @@ export const along = (line: P[]) => { const at = [0]; for (const [a, b] of segs(
 export const COVER = { garden: 0, wood: 1, rock: 2, pitch: 3, meadow: 4, water: 5, built: 6 } as const;
 export const WIRE = .011;
 /** Metres above the sea at which a bridge's deck lies, `t` metres from its beginning of `long`: a slight rise between its banks. */
+/** How far past its own ends a deck is still found, metres: a point that lies on a deck's end, rounded, still finds it (N10). */
+export const DECK_END = .05;
 export const deckAt = (d: { y0: number; y1: number; kind: string }, t: number, long: number) => d.y0 + (d.y1 - d.y0) * t / long + 4 * Math.min(.9, long * .009) * t / long * (1 - t / long) + (WIDE[d.kind] ? .06 : .1);

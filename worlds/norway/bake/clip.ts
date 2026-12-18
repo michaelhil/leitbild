@@ -25,6 +25,8 @@ export function cut(r: Ring, b: Box, step = 1): Ring | undefined {
     const dx = x1 - x0, dy = y1 - y0, ts: number[] = []; for (const [p, d, q] of [[x0, dx, b.w], [x0, dx, b.e], [y0, dy, b.s], [y0, dy, b.n]] as const) if (d) { const u = (q - p) / d; if (u > 0 && u < 1) ts.push(u); } ts.sort((p, q) => p - q);
     add(cx(x0), cy(y0), true); for (const u of ts) add(Math.round(cx(x0 + dx * u) / step) * step, Math.round(cy(y0 + dy * u) / step) * step, true); add(cx(x1), cy(y1), true); }
   if (!hard) { let a = 0; for (let i = 0, j = out.length - 2; i < out.length; j = i, i += 2) a += out[j]! * out[i + 1]! - out[i]! * out[j + 1]!; if (Math.abs(a) < (b.e - b.w) * (b.n - b.s)) return undefined; return [b.w, b.s, b.e, b.s, b.e, b.n, b.w, b.n]; }
+  // a ring that comes back along the box to where it began does not say its first point twice (the shut ring's last side would be nothing)
+  if (out.length > 4 && out[0] === out[out.length - 2] && out[1] === out[out.length - 1]) out.length -= 2;
   return out.length > 4 ? out : undefined;
 }
 /** Hands every square of a grid (its box widened by `halo`) the part of these rings that reaches it. Halves the field again and again, so that a ring of a hundred thousand points is not read once for every square. */

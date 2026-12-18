@@ -63,6 +63,9 @@ Mapterhorn's ground compared with Kartverket's 1 m ground, on land under 30° sl
 | **M** | Is Mapterhorn the ground? | see the table above (re-set once) | see above | pass against 2025; fail against 2026 |
 | **E** | Is the ground equal to the bit? | every value equal in Bun, Chrome, WebKit | 0 of 10,000 heights differ after the fix (the first run with degrees differed by 17 nm); 0 of 5.24 million decoded values. The server, Firefox, Safari itself and phones not checked | pass |
 | **N3** | Does the ground module for the real page hold both lines above, and in more browsers? | the same accuracy in every square; 0 differ in Bun, Chrome, WebKit, Firefox and one phone | land under 30°: median 1.3–2.5 cm, p99 10–41 cm in the five squares (pooled 1.5 and 18.3 cm); 0 of 100,000 position numbers and 12,000 heights differ in the four engines; 634 tiles (166 million points) decode as a second decoder has them. No real phone has run it | passed, except on a phone |
+| **N4** | Do outlines rounded to steps (roads 10 cm, areas 25 cm) keep their shape? | no road end moves over 7.07 cm; every band within its bar; no new crossing inside a square's own kilometre plus 50 m | 0 ends over the bound (7.07 cm at most); 0 bands over the bar; 0 new crossings at all five places (three in the far halo, not drawn, not counted, by the coordinator's rule) | pass |
+| **N5** | Do squares built alone join? | 0 houses lost or doubled; 0.000 cm along every line; a fresh reviewer cannot tell a joined view from a whole one | the counts all 0; the reviewer, second round, told 3 of 9 pairs apart by the far edge of built land (not by a line), 0 wrongly, 6 "cannot tell" | pass |
+| **N10, bridges** | Do wheels stay on bridge decks, and step on and off them? | wheels on the deck within 5 cm; no step over 2 cm; what passes beneath stays beneath | every deck end meets its road exactly (19 ends); largest step 0.9 cm at Trondheim and 0.6 cm at Henningsvær; Halden 36 cm and Aurland 21 cm at four spots, frozen as known limits; roads beneath that took a deck: 66 points in the nine places before the fix, 0 after | pass at 2 of 4, frozen |
 | **P2** | Do 1 km tiles join? | no step, gap, doubled or missing thing; a blind reviewer cannot tell | 0 of 2,867 houses lost or doubled; 0.000 cm step; the reviewer "cannot tell" | pass |
 | **P7** | Do arriving tiles keep pictures smooth, in time and within memory? | no picture over 20 ms from a build; every tile ready before its edge; the tab within the device's budget | 1 of 17,453 pictures over 20 ms (33 ms); every tile 46 s or more early at 80 km/h, 16.7 s at 200 km/h; **the ring of tiles 1.5–1.7 GB**. Tiles were served from this Mac; 60 of 64 stood on z12 ground with no plants, traffic or people; memory was unlimited. Held to a laptop's budget, 16–18 tiles a run arrived 1.3–1.7 s late | frames pass but for one picture; time pass within those limits; **memory fail** |
 | **P6** | Mountains to the horizon, cheaply | truer than today's in 5 of 6 blind pairs and worse in none | truer in 6 of 6; real land to 31–66 km; 0.4–1.0 MB a square (lean mesh 0.2–0.26 MB); 3.5–5 ms a frame in flight with the lean mesh | pass |
@@ -104,6 +107,16 @@ Mapterhorn's ground compared with Kartverket's 1 m ground, on land under 30° sl
   on Halden's square 293/6559, `sandbox/n6/cars-same.ts`).
   - This assumes the builders' 190–325 MB of spare memory is reclaimed, which is not confirmed.
   - 300 MB is enough for laptops and recent phones, not for a mid-range phone. Whether to shrink the page further or name that phone unmet waits for the owner.
+
+## Known limits of the drive (N10, 18 December)
+
+Bridges, frozen as they are on the coordinator's decision after the last run; each place where wheels still step more than 2 cm:
+- Halden, mid-bridge: two decks of one crossing meet at different heights, and one point reads the other deck (up to 36 cm).
+- Halden, a bridge's end: the wheels drop about 21 cm leaving the deck; most likely the road on does not begin at the deck's end, so it gets no slide.
+- Halden, 10 m on along the same road: the road as drawn falls half a metre over 2 m down a bank (3 cm).
+- Aurland, just before a bridge: the road dips about 20 cm and rises onto the deck (21 cm); not traced.
+- Two short pieces of road over 12 % made steeper by the slide onto a deck than the road as drawn (Halden 13.2 % where the road is 3.4 %, Henningsvær 12.5 % where it is 11 %).
+- Tunnels: a car park in Tromsø that a tunnel stretch joins to more than 12 % apart stays closed.
 
 ## Not measured yet
 

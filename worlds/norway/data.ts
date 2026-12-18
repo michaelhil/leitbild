@@ -8,7 +8,9 @@ export interface Place { base: number; frame: { e: number; n: number }; region: 
 /** A square's ground: steps of 2 cm from `base`, a point a metre, over the square and its 100 m. */
 export interface Bed { steps: Int16Array; base: number }
 /** Metres above the sea at a place in the square's own frame. */
-export const heightOn = ({ steps: H, base }: Bed, x: number, z: number) => { const u = Math.max(0, Math.min(S - 1.001, x + S / 2 - .5)), v = Math.max(0, Math.min(S - 1.001, z + S / 2 - .5)), i = u | 0, j = v | 0, p = u - i, q = v - j, k = j * S + i, h = ((H[k]! * (1 - p) + H[k + 1]! * p) * (1 - q) + (H[k + S]! * (1 - p) + H[k + S + 1]! * p) * q) / 50 + base; return h < .6 ? h - (.6 - h) * 4 : h; };   // the survey saw the sea's surface, not its bed: below it the ground falls away
+/** The sea's edge, metres: below it the survey saw the sea's surface, and the ground falls away under it (`heightOn`). A road is held at it (./make.ts). */
+export const SHORE = .6;
+export const heightOn = ({ steps: H, base }: Bed, x: number, z: number) => { const u = Math.max(0, Math.min(S - 1.001, x + S / 2 - .5)), v = Math.max(0, Math.min(S - 1.001, z + S / 2 - .5)), i = u | 0, j = v | 0, p = u - i, q = v - j, k = j * S + i, h = ((H[k]! * (1 - p) + H[k + 1]! * p) * (1 - q) + (H[k + S]! * (1 - p) + H[k + S + 1]! * p) * q) / 50 + base; return h < SHORE ? h - (SHORE - h) * 4 : h; };   // the survey saw the sea's surface, not its bed: below it the ground falls away
 let bed: Bed = { steps: new Int16Array(S * S), base: 0 };
 export const setGround = (b: Bed) => { bed = b; };
 /** Where this frame's middle lies on the national grid (UTM 33), so that chance drawn from a thing's place is the same in every square that sees it. */

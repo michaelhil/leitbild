@@ -34,15 +34,26 @@ export function bodies(shapes: [CarShape, CarShape]): { b: Batch; painted: Uint8
 }
 /** Numbers a car takes in a piece's list: body, place (x, y, z), turn (cos, sin), the ground's slope under it along x and z of its own frame, its paint (square roots). */
 export const CAR = 11;
-/** Where a square's cars stand, as `bodies` names them; each follows the ground beneath it as a plane fitted under its length and width. `frame`: the square being built. */
+/** Where each body's wheels touch the ground, m from its middle: half the track (at the middle of the tread, 0.12 m in from the tyre's outside)
+ * and half the wheelbase, as the car generator builds them (off-roader, saloon, hatchback = the off-roader times .93 across and .91 along). */
+const WHEELS: readonly (readonly [number, number])[] = [[.867, 1.40], [.815, 1.38], [.867 * .93, 1.40 * .91]];
+/** m: no car is parked where the ground under its four wheels twists so that a wheel would stand further than this off it (a rigid body
+ * touches four points only on ground that does not twist); the spot stays empty (coordinator, 18 December). */
+export const TWIST = .03;
+/** Where a square's cars stand, as `bodies` names them; each is set on its four wheels, tilted as the plane that fits the ground under them best
+ * (coordinator, 18 December: a rigid body, never bent). `frame`: the square being built. */
 export class Parking {
   readonly list: number[] = [];
+  /** Spots left empty: the ground under the wheels twists more than TWIST. */
+  empty = 0;
   constructor(private readonly frame: { e: number; n: number }) {}
   /** A car at a place; `up`: how far above the ground (less than nothing: standing a kerb lower). */
   park(at: At, suv: boolean, colour: string, up = 0) {
     const saloon = !suv && hash(Math.round((at.x + this.frame.e) * 100), Math.round((this.frame.n - at.z) * 100), 41) < .34, paint = rgb(colour), lie = (x: number, z: number) => ground(at.x + x * at.C - z * at.S, at.z + x * at.S + z * at.C);
-    let sum = 0, sx = 0, sz = 0, xx = 0, zz = 0, n = 0; for (const x of [-.9, 0, .9]) for (const z of [-2.2, -1.1, 0, 1.1, 2.2]) { const h = lie(x, z); sum += h; sx += x * h; sz += z * h; xx += x * x; zz += z * z; n++; }
-    this.list.push(suv ? 0 : saloon ? 1 : 2, at.x, sum / n + up, at.z, at.C, at.S, sx / xx, sz / zz, ...paint.map((c) => Math.sqrt(Math.max(0, c))));
+    const body = suv ? 0 : saloon ? 1 : 2, [w, l] = WHEELS[body]!;
+    let sum = 0, sx = 0, sz = 0, xx = 0, zz = 0, n = 0, twist = 0; for (const x of [-w, w]) for (const z of [-l, l]) { const h = lie(x, z); sum += h; sx += x * h; sz += z * h; xx += x * x; zz += z * z; twist += x * z > 0 ? h : -h; n++; }
+    if (Math.abs(twist) / 4 > TWIST) { this.empty++; return; }   // each wheel would stand a quarter of the twist off the best plane
+    this.list.push(body, at.x, sum / n + up, at.z, at.C, at.S, sx / xx, sz / zz, ...paint.map((c) => Math.sqrt(Math.max(0, c))));
   }
 }
 /** The look of `solid` (./look.ts) for copies of a body: each copy turned, set on its ground and given its paint, which only the painted points take. Its normals are only turned, as if the body were bent onto the ground point by point. */

@@ -1,12 +1,12 @@
 // One square kilometre of Norway, ready to be built: what the maps know (./facts.ts) and the heights become houses, roads, trees, water and
 // the one ground that everything stands on. The same code for every place; what a place is like follows from its class (./character.ts).
-import { region, type Cls } from "./character.ts"; import { heightOn as bedHeight, type House, type P, type Place, type Road } from "./data.ts"; import { ACROSS, CELL, SIDE, townAt, type Facts, type Line } from "./facts.ts"; import { regionOf as landOf } from "./house-types.ts"; import { growth, type Home } from "./growth.ts"; import { house, type Built } from "./house.ts"; import { at, far, fill, frameOf, HALF, inn, runs, S, sheet, stroke, toLine, type Frame } from "./region.ts"; import { seat } from "./seats.ts"; import { shores, walls } from "./shore.ts"; import { deckAt, WIDE } from "./street.ts"; import { water } from "./water.ts";
-import { heightOn as wayHeight, isDrive, wayOf } from "./ways.ts"; import { REGION } from "./rules.ts"; import { tubes as tubesOf, zone } from "./tunnel.ts"; import type { RoadFact } from "./facts.ts"; import { lonLat, mercator } from "../../packages/ground/frame.ts"; import type { Area, Height } from "../../packages/ground/heights.ts";
+import { region, type Cls } from "./character.ts"; import { heightOn as bedHeight, SHORE, type House, type P, type Place, type Road } from "./data.ts"; import { ACROSS, CELL, SIDE, townAt, type Facts, type Line } from "./facts.ts"; import { regionOf as landOf } from "./house-types.ts"; import { growth, type Home } from "./growth.ts"; import { house, type Built } from "./house.ts"; import { at, far, fill, frameOf, HALF, inn, runs, S, sheet, stroke, toLine, type Frame } from "./region.ts"; import { seat } from "./seats.ts"; import { shores, walls } from "./shore.ts"; import { deckAt, WIDE } from "./street.ts"; import { water } from "./water.ts";
+import { heightOn as wayHeight, isDrive, wayKey, wayOf, type DeckEnd } from "./ways.ts"; import { REGION } from "./rules.ts"; import { tubes as tubesOf, zone } from "./tunnel.ts"; import type { RoadFact } from "./facts.ts"; import { lonLat, mercator } from "../../packages/ground/frame.ts"; import type { Area, Height } from "../../packages/ground/heights.ts";
 /** Heights for a piece of the country, at the finest level the builder reads. */
 export type Survey = (area: Area) => Promise<Height>;
 /** A bridge or pier: its line run on until it meets the banks, and how high each end lies. */
 export interface Deck { line: P[]; kind: string; width: number; y0: number; y1: number }
-export interface Made { place: Place; bed: Int16Array }
+export interface Made { place: Place; bed: Int16Array; /** For each road stretch (./ways.ts wayKey) that leads on from a road deck's end: where, and how it slides onto the road. */ onto: Map<string, DeckEnd[]> }
 const WALK: Record<string, number> = { footway: 1.05, cycleway: 1.4, pedestrian: 2.2, path: .7, track: 1.2, rail: 1.9 };
 export async function make(facts: Facts, survey: Survey): Promise<Made> {
   const f = frameOf(facts.i, facts.j), E0 = facts.i * SIDE, N0 = facts.j * SIDE, to = (l: Line): P[] => { const o: P[] = []; for (let k = 0; k < l.length; k += 2) o.push([l[k]! / 100 - SIDE / 2, SIDE / 2 - l[k + 1]! / 100]); return o; };
@@ -29,38 +29,73 @@ export async function make(facts: Facts, survey: Survey): Promise<Made> {
   const grown = growth({ f, cls, lat: (p) => where(p).lat, ground, forest: facts.forest, cover, wet, shut, houseNear, roadNear }, homes, streets, facts.things.filter((t) => t.kind === "tree").map((t) => to(t.at)[0]!));
   for (const l of facts.lines) if (l.kind === "hedge") { const p = to(l.line); for (let i = 1; i < p.length; i++) { const a = p[i - 1]!, b = p[i]!, m = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / .9)); for (let k = 0; k < m; k++) { const q: P = [a[0] + (b[0] - a[0]) * (k + .5) / m, a[1] + (b[1] - a[1]) * (k + .5) / m]; if (inn(q, 3) && !shut[at(...q)]) grown.low.push([+q[0].toFixed(2), +q[1].toFixed(2), 1.3, 5]); } } }
   const coast = { f, cls, bed, ground, wet, houseNear, roadNear }, shore = shores(coast, houses, facts.decks.filter((d) => d.kind === "pier").map((d) => to(d.line))), lines = [...facts.lines.map((l) => ({ line: to(l.line), kind: l.kind as string })), ...shore.lines, ...walls(coast, areas.filter((a) => a.kind === "farmland" || a.kind === "meadow"), (p) => where(p).region === "west")];
-  const decks = await Promise.all([...facts.decks.map((d) => ({ line: to(d.line), kind: d.kind as string, width: d.width })), ...shore.piers.map((p) => ({ ...p, kind: "pier" }))].filter((d) => WIDE[d.kind] || WALK[d.kind] || d.kind === "pier").map((d) => deck(d, f, survey)));
-  meet(decks, bed, road, open); seat(houses, bed, S); let hi = -1e9, lo = 1e9; for (const v of bed) { hi = Math.max(hi, v); lo = Math.min(lo, v); } const base = hi < 640 && lo > -640 ? 0 : Math.round((hi + lo) / 2); if (hi - base > 655 || lo - base < -655) throw new Error("more than 1,310 m of height in one square"); const steps = new Int16Array(S * S); for (let c = 0; c < S * S; c++) steps[c] = Math.round(bed[c]! * 50) - base * 50;   // steps of 2 cm, the same steps in every square
+  const decks = await Promise.all([...joined(facts.decks.map((d) => ({ line: to(d.line), kind: d.kind as string, width: d.width }))), ...shore.piers.map((p) => ({ ...p, kind: "pier" }))].filter((d) => WIDE[d.kind] || WALK[d.kind] || d.kind === "pier").map((d) => deck(d, f, survey)));
+  for (let c = 0; c < S * S; c++) if (road[c] && bed[c]! < SHORE) bed[c] = SHORE;   // a road is never under the sea (N10): its ground stays at the sea's edge
+  const { onto, reach } = deckEnds(decks, facts.roads, to, bed); meet(decks, bed, road, open, reach); seat(houses, bed, S); let hi = -1e9, lo = 1e9; for (const v of bed) { hi = Math.max(hi, v); lo = Math.min(lo, v); } const base = hi < 640 && lo > -640 ? 0 : Math.round((hi + lo) / 2); if (hi - base > 655 || lo - base < -655) throw new Error("more than 1,310 m of height in one square"); const steps = new Int16Array(S * S); for (let c = 0; c < S * S; c++) steps[c] = Math.round(bed[c]! * 50) - base * 50;   // steps of 2 cm, the same steps in every square
   // a tunnel's floor under each point, by the page's one height function on this ground: the same in every square that reads the mouth
-  const on = { steps, base }, under = { ground: (e: number, n: number) => { const x = e - E0 - SIDE / 2, z = N0 + SIDE / 2 - n; return Math.abs(x) <= HALF && Math.abs(z) <= HALF ? bedHeight(on, x, z) : undefined; }, deck: () => undefined, stand: () => undefined, kerb: REGION.kerb.high };
+  const on = { steps, base }, under = { ground: (e: number, n: number) => { const x = e - E0 - SIDE / 2, z = N0 + SIDE / 2 - n; return Math.abs(x) <= HALF && Math.abs(z) <= HALF ? bedHeight(on, x, z) : undefined; }, deck: () => undefined, kerb: REGION.kerb.high };
   for (const { road, r, at: first } of tubes) { const w = wayOf(r, facts.i, facts.j), n = r.line.length / 2; let s = 0; road.heights = []; for (let k = 0; k < first + road.line.length; k++) { if (k) s += Math.hypot(r.line[k * 2]! - r.line[k * 2 - 2]!, r.line[k * 2 + 1]! - r.line[k * 2 - 1]!) / 100; if (k >= first) road.heights.push(wayHeight(w, s, undefined, under) ?? NaN); } road.mouth = [!!(r.mouths! & 1) && first === 0, !!(r.mouths! & 2) && first + road.line.length === n]; }
   const drawn = tubesOf(roads), clear = <T extends number[]>(l: T[]) => drawn.length ? l.filter((q) => !zone(drawn, q[0]!, q[1]!, bedHeight(on, q[0]!, q[1]!))) : l;   // nothing grows inside a tube
   const N = 30, rev: Cls[] = Array.from({ length: N * N }, (_, k) => cls([(k % N) * 100 - 1450, Math.floor(k / N) * 100 - 1450]));
-  return { bed: steps, place: { base, frame: f, region: where([0, 0]).region, land: here, cls: { N, rev }, houses: houses as House[], roads, areas, lines, things: facts.things.filter((t) => t.kind !== "tree").map((t) => ({ p: to(t.at)[0]!, kind: t.kind })), trees: clear(grown.trees), low: clear(grown.low), decks, water: surface, count: grown.count } };
+  return { bed: steps, onto, place: { base, frame: f, region: where([0, 0]).region, land: here, cls: { N, rev }, houses: houses as House[], roads, areas, lines, things: facts.things.filter((t) => t.kind !== "tree").map((t) => ({ p: to(t.at)[0]!, kind: t.kind })), trees: clear(grown.trees), low: clear(grown.low), decks, water: surface, count: grown.count } };
+}
+/** Where a road stretch leads on from a road deck's end (its first or last point within a metre of the end): the deck's height and climb there,
+ * and over how far the wheels slide from it onto the road as drawn (./ways.ts heightOn): 25 m for each metre of the largest gap between the
+ * deck's line (its end height, going on at its climb) and the road as drawn over the first 40 m, 6 m at least, 40 at most. A road that falls
+ * away down a bank just past a deck's end is so eased into from further off, not followed down. Every road at one end slides over the longest
+ * of their reaches, and `meet` eases the ground over the same, so that the wheels and the ground agree. `bed` before `meet`. */
+function deckEnds(decks: Deck[], roads: RoadFact[], to: (l: Line) => P[], bed: Float32Array): { onto: Map<string, DeckEnd[]>; reach: Map<P, number> } {
+  const onto = new Map<string, DeckEnd[]>(), reach = new Map<P, number>(), ends: { E: P; h: number; slope: number }[] = [], long = (l: P[]) => { let L = 0; for (let k = 1; k < l.length; k++) L += Math.hypot(l[k]![0] - l[k - 1]![0], l[k]![1] - l[k - 1]![1]); return L; };
+  for (const d of decks) { if (!WIDE[d.kind] || d.line.length < 2) continue; const L = long(d.line); for (const end of [0, 1]) { const h = deckAt(d, end ? L : 0, L), inn_ = deckAt(d, end ? Math.max(0, L - .5) : Math.min(L, .5), L); ends.push({ E: end ? d.line.at(-1)! : d.line[0]!, h, slope: (h - inn_) / Math.min(.5, L || .5) }); } }
+  if (!ends.length) return { onto, reach };
+  const point = (l: P[], s: number): P => { for (let k = 1; k < l.length; k++) { const a = l[k - 1]!, b = l[k]!, n = Math.hypot(b[0] - a[0], b[1] - a[1]); if (s <= n || k === l.length - 1) { const t = n ? Math.max(0, Math.min(1, s / n)) : 0; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; } s -= n; } return l[0]!; };
+  const found: { r: RoadFact; e: (typeof ends)[number]; along: number }[] = [];
+  for (const r of roads) { if (r.bridge || r.tunnel || !WIDE[r.kind]) continue; const line = to(r.line), L = long(line), lift = isDrive(r.kind, r.service) ? 0 : REGION.kerb.high;
+    for (const [along, p] of [[0, line[0]!], [L, line.at(-1)!]] as const) { const e = ends.find((q) => Math.hypot(q.E[0] - p[0], q.E[1] - p[1]) < 1); if (!e || !inn(p)) continue;
+      let gap = 0; for (let d = 0; d <= Math.min(40, L); d++) { const q = point(line, along ? L - d : d); if (!inn(q)) break; gap = Math.max(gap, Math.abs(e.h + e.slope * d - (bed[at(...q)]! - lift))); }
+      reach.set(e.E, Math.max(reach.get(e.E) ?? 6, Math.min(40, gap * 25))); found.push({ r, e, along }); } }
+  for (const { r, e, along } of found) { const k = wayKey(r), list = onto.get(k) ?? onto.set(k, []).get(k)!; list.push({ at: along, h: e.h, slope: e.slope, reach: reach.get(e.E)! }); }
+  return { onto, reach };
+}
+/** Pieces of one bridge drawn end to end as several ways are laid as one deck: where exactly two pieces of the same kind meet at an end, they
+ * are joined, the wider width kept. A joint is no bank: a piece run on there stood as a stub of up to 24 m over the water (N10, job 6962). */
+export function joined<T extends { line: P[]; kind: string; width: number }>(list: T[]): T[] {
+  const out = list.map((d) => ({ ...d, line: [...d.line] })), key = (p: P) => `${Math.round(p[0] * 10)},${Math.round(p[1] * 10)}`;
+  for (let again = true; again;) { again = false; const ends = new Map<string, number[]>();
+    out.forEach((d, i) => { if (d.kind === "pier" || d.line.length < 2) return; for (const p of [d.line[0]!, d.line.at(-1)!]) { const k = d.kind + " " + key(p); (ends.get(k) ?? ends.set(k, []).get(k)!).push(i); } });
+    for (const l of ends.values()) { if (l.length !== 2 || l[0] === l[1]) continue; const one = out[l[0]!]!, two = out[l[1]!]!; let A = one.line, B = two.line;
+      if (key(A[0]!) === key(B[0]!)) A = [...A].reverse(); else if (key(A[0]!) === key(B.at(-1)!)) [A, B] = [B, A]; else if (key(A.at(-1)!) === key(B.at(-1)!)) B = [...B].reverse();
+      one.line = [...A, ...B.slice(1)]; one.width = Math.max(one.width, two.width); two.line = []; again = true; break; } }
+  return out.filter((d) => d.line.length >= 2);
 }
 /** Where a road runs onto a bridge, its ground is brought to the deck's end, so that nothing steps where the two meet. The road that leads onto
  * the bridge (one whose end lies on the bridge's end; else the deck's own line run on) takes the deck's height at its end, a kerb higher where
- * the road is drawn a kerb lower than its ground (./ways.ts, `low`), and from there the
- * ground under it and a metre beside it eases to where it lay, by distance from the deck's end: over 25 m for each metre between them (6 m at
- * least, 40 at most). Ground under the deck itself and other roads are left. Every square works out the same decks and roads from the same
- * heights, so the ground stays the same on both sides of a line between squares. */
-function meet(decks: Deck[], bed: Float32Array, road: Uint8Array, roads: Road[]) {
+ * the road is drawn a kerb lower than its ground (./ways.ts, `low`), and from there the ground under it and a metre beside it eases to where it
+ * lay, by distance from the deck's end: over 25 m for each metre between them (6 m at least, 40 at most). Under the deck's last two metres the
+ * ground follows the deck itself (a kerb higher likewise), because a height read just past the end mixes cells up to one and a half metres
+ * back (a road at a slant): ground left low there made a dip, ground left flat a step, of up to 19 cm (N10, jobs 6956 and 6962). Where the
+ * ends of two decks reach the same ground (a carriageway each way), each place follows the nearer end. Ground further under the deck and other
+ * roads are left. Every square works out the same decks and roads from the same heights, so the ground stays the same on both sides of a line
+ * between squares. */
+function meet(decks: Deck[], bed: Float32Array, road: Uint8Array, roads: Road[], reach: Map<P, number>) {
   const off = (p: P, l: P[]) => { let best = Infinity; for (let k = 1; k < l.length; k++) { const a = l[k - 1]!, b = l[k]!, dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (dx * dx + dz * dz || 1))); best = Math.min(best, Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dz)); } return best; };
+  const was = bed.slice(), nearest = new Float32Array(S * S).fill(Infinity);
   for (const d of decks) { if (!WIDE[d.kind] || d.line.length < 4) continue; let L = 0; for (let k = 1; k < d.line.length; k++) L += Math.hypot(d.line[k]![0] - d.line[k - 1]![0], d.line[k]![1] - d.line[k - 1]![1]);
-    for (const end of [0, 1]) { const E = end ? d.line.at(-1)! : d.line[0]!, A = end ? d.line.at(-2)! : d.line[1]!, l = Math.hypot(E[0] - A[0], E[1] - A[1]) || 1, u: P = [(E[0] - A[0]) / l, (E[1] - A[1]) / l], on = (q: P) => Math.hypot(q[0] - A[0], q[1] - A[1]) < 1, by = roads.filter((r) => WIDE[r.kind] && (on(r.line[0]!) || on(r.line.at(-1)!))), T = deckAt(d, end ? L : 0, L) + (!by.length || by.some((r) => !isDrive(r.kind, r.service)) ? REGION.kerb.high : 0), side = d.width / 2 + 1, D = Math.max(6, Math.min(40, Math.abs(T - bed[at(...E)]!) * 25)), R = D + side;
+    for (const end of [0, 1]) { const E = end ? d.line.at(-1)! : d.line[0]!, A = end ? d.line.at(-2)! : d.line[1]!, l = Math.hypot(E[0] - A[0], E[1] - A[1]) || 1, u: P = [(E[0] - A[0]) / l, (E[1] - A[1]) / l], on = (q: P) => Math.hypot(q[0] - E[0], q[1] - E[1]) < 1, by = roads.filter((r) => WIDE[r.kind] && (on(r.line[0]!) || on(r.line.at(-1)!))), lift = !by.length || by.some((r) => !isDrive(r.kind, r.service)) ? REGION.kerb.high : 0, T = deckAt(d, end ? L : 0, L) + lift, side = d.width / 2 + 1, D = reach.get(E) ?? Math.max(6, Math.min(40, Math.abs(T - was[at(...E)]!) * 25)), R = D + side;
       if (Math.abs(E[0]) > HALF + R || Math.abs(E[1]) > HALF + R) continue;
       const ways = by.length ? by.map((r) => r.line) : [[E, [E[0] + u[0] * R, E[1] + u[1] * R] as P]];
       for (let j = Math.max(0, Math.floor(E[1] - R + HALF)); j < Math.min(S, Math.ceil(E[1] + R + HALF)); j++) for (let i = Math.max(0, Math.floor(E[0] - R + HALF)); i < Math.min(S, Math.ceil(E[0] + R + HALF)); i++) {
-        const c = j * S + i, p: P = [i - HALF + .5, j - HALF + .5], x = p[0] - E[0], z = p[1] - E[1], r = Math.hypot(x, z); if (!road[c] || r > D || x * u[0] + z * u[1] < -1 || !ways.some((w) => off(p, w) <= side)) continue;
-        const t = r <= 1 ? 1 : 1 - (r - 1) / (D - 1), w = t * t * (3 - 2 * t); bed[c] = bed[c]! + (T - bed[c]!) * w; } } }
+        const c = j * S + i, p: P = [i - HALF + .5, j - HALF + .5], x = p[0] - E[0], z = p[1] - E[1], r = Math.hypot(x, z), back = -(x * u[0] + z * u[1]); if (!road[c] || r > D || back > 2 || r >= nearest[c]! || !ways.some((w) => off(p, w) <= side)) continue;
+        nearest[c] = r; if (back > 0) { bed[c] = deckAt(d, end ? L - back : back, L) + lift; continue; }
+        const t = r <= 1 ? 1 : 1 - (r - 1) / (D - 1), w = t * t * (3 - 2 * t); bed[c] = was[c]! + (T - was[c]!) * w; } } }
 }
 /** The parts of a road that come near the square, each with where on its way it begins: a road may run on for many kilometres. */
 function trim(line: P[], from: number): { line: P[]; from: number; at: number }[] { const out: { line: P[]; from: number; at: number }[] = [], R = HALF + 40; let run = from, last: { line: P[]; from: number; at: number } | undefined; for (let i = 1; i < line.length; i++) { const a = line[i - 1]!, b = line[i]!; if (Math.max(a[0], b[0]) > -R && Math.min(a[0], b[0]) < R && Math.max(a[1], b[1]) > -R && Math.min(a[1], b[1]) < R) { if (!last) out.push(last = { line: [a], from: run, at: i - 1 }); last.line.push(b); } else last = undefined; run += Math.hypot(b[0] - a[0], b[1] - a[1]); } return out; }
-/** How a bridge lies: its ends on the banks, each run on as far as it takes to meet the ground. The banks may lie in another square; they are read there. */
+/** How a bridge lies: its ends where the map ends it, each at the height of its bank there. It is not run on onto the bank: a road that leads on
+ * slides onto the deck's end instead (./ways.ts heightOn, N10). The banks may lie in another square; they are read there. */
 async function deck(r: { line: P[]; kind: string; width: number }, f: Frame, survey: Survey): Promise<Deck> {
   const wide = WIDE[r.kind], kind = r.kind, a = r.line[0]!, b = r.line.at(-1)!; if (kind === "pier") return { line: r.line, kind, width: r.width || 2.4, y0: .7, y1: .7 };
   const read = async (p: P) => { const h = await survey([p[0] + f.e - 32, f.n - p[1] - 32, p[0] + f.e + 32, f.n - p[1] + 32]); return (x: number, z: number) => h(Math.max(p[0] - 32, Math.min(p[0] + 32, x)) + f.e, f.n - Math.max(p[1] - 32, Math.min(p[1] + 32, z))); }, [ga, gb] = await Promise.all([read(a), read(b)]) as [typeof Math.atan2, typeof Math.atan2];
   const bank = (g: typeof ga, p: P) => Math.max(...[[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3]].map(([x, z]) => g(p[0] + x!, p[1] + z!))); let y0 = bank(ga, a), y1 = bank(gb, b); if (y0 < 1.4) y0 = Math.max(y1, 2); if (y1 < 1.4) y1 = y0;
-  const on = (g: typeof ga, end: P, from: P, y: number): P => { const l = Math.hypot(end[0] - from[0], end[1] - from[1]) || 1, u: P = [(end[0] - from[0]) / l, (end[1] - from[1]) / l], m = wide! / 2; let d = 2; while (d < 24 && Math.min(...[0, m, -m].map((k) => g(end[0] + u[0] * d - u[1] * k, end[1] + u[1] * d + u[0] * k))) < y - .35) d += 1.5; return [end[0] + u[0] * d, end[1] + u[1] * d]; };
-  return { line: wide ? [on(ga, a, r.line[1]!, y0), ...r.line, on(gb, b, r.line.at(-2)!, y1)] : r.line, kind, width: wide ? wide + .8 : 2 * WALK[kind]! + (kind === "rail" ? 1 : .5), y0, y1 };
+  return { line: r.line, kind, width: wide ? wide + .8 : 2 * WALK[kind]! + (kind === "rail" ? 1 : .5), y0, y1 };
 }

@@ -1,6 +1,6 @@
 // The builder, beside the page: fetches a square's facts and heights, makes the square, and draws whatever piece of it is asked for.
 // It holds everything the pieces are drawn from; the page gets plain arrays and gives nothing back.
-import { DataUtils } from "three"; import { setFrame, setGround, type Bed, type P } from "./data.ts"; import { nothing } from "./facts.ts"; import { make, type Survey } from "./make.ts"; import { overNet, Packs } from "./packs.ts"; import { mine, prepare, square, type Level, type Plan, type Square } from "./squares.ts"; import type { Water } from "./water.ts"; import { wayOf, type Way } from "./ways.ts";
+import { DataUtils } from "three"; import { setFrame, setGround, type Bed, type P } from "./data.ts"; import { nothing } from "./facts.ts"; import { make, type Survey } from "./make.ts"; import { overNet, Packs } from "./packs.ts"; import { mine, prepare, square, type Level, type Plan, type Square } from "./squares.ts"; import type { Water } from "./water.ts"; import { wayKey, wayOf, type Way } from "./ways.ts";
 import { Heights, tilesAt } from "../../packages/ground/heights.ts";
 /** Where the country's files lie, and the finest level of heights there is. */
 export interface Start { facts: string; heights: string; level: number }
@@ -13,10 +13,10 @@ export type Told = { opened: Opened } | { piece: Square; i: number; j: number } 
 const open = new Map<string, { plan: Plan; bed: Bed }>(), tell = (m: Told) => (postMessage as (m: unknown, t: Transferable[]) => void)(m, buffers(m)); let packs: Packs, survey: Survey;
 const buffers = (o: unknown, out = new Set<Transferable>()): Transferable[] => { if (ArrayBuffer.isView(o)) out.add(o.buffer as ArrayBuffer); else if (o && typeof o === "object") for (const v of Object.values(o)) buffers(v, out); return [...out]; };   // a buffer two shapes share goes once
 async function build(i: number, j: number) {
-  const t0 = performance.now(), facts = await packs.get(i, j) ?? nothing(i, j); let waited = performance.now() - t0; const { place, bed: steps } = await make(facts, async (area) => { const t = performance.now(), h = await survey(area); waited += performance.now() - t; return h; });
+  const t0 = performance.now(), facts = await packs.get(i, j) ?? nothing(i, j); let waited = performance.now() - t0; const { place, bed: steps, onto } = await make(facts, async (area) => { const t = performance.now(), h = await survey(area); waited += performance.now() - t; return h; });
   const t1 = performance.now(), bed = { steps, base: place.base }; setGround(bed); setFrame(place.frame); const plan = prepare(place); open.set(i + "/" + j, { plan, bed });
   const w = plan.wide, data = new Uint16Array(w.data.length); for (let k = 0; k < data.length; k++) data[k] = DataUtils.toHalfFloat(Math.max(-9, Math.min(9, w.data[k]!)));
-  tell({ opened: { i, j, bed: { steps: steps.slice(), base: place.base }, ...mine(plan), relief: plan.relief, wide: { data, n: w.n, step: w.step, x: w.x, z: w.z }, water: plan.water, streets: plan.laid.map((r) => ({ line: r.line, kind: r.kind })), decks: plan.bridges.map(({ line, run, half, kind, y0, y1 }) => ({ line, run, half, kind, y0, y1 })), ways: facts.roads.map((r) => wayOf(r, i, j)), count: place.count, ms: { fetched: waited, made: t1 - t0 - waited, planned: performance.now() - t1 } } });
+  tell({ opened: { i, j, bed: { steps: steps.slice(), base: place.base }, ...mine(plan), relief: plan.relief, wide: { data, n: w.n, step: w.step, x: w.x, z: w.z }, water: plan.water, streets: plan.laid.map((r) => ({ line: r.line, kind: r.kind })), decks: plan.bridges.map(({ line, run, half, kind, y0, y1 }) => ({ line, run, half, kind, y0, y1 })), ways: facts.roads.map((r) => { const w = wayOf(r, i, j), k = onto.get(wayKey(r)); return k ? { ...w, decks: k } : w; }), count: place.count, ms: { fetched: waited, made: t1 - t0 - waited, planned: performance.now() - t1 } } });
 }
 onmessage = async ({ data }: MessageEvent<Ask>) => {
   try {

@@ -3552,3 +3552,17 @@ longer has goes from the scene, that alone, and is said.
 - Norway page: a street tree that fell exactly on a corner of its road stood 0.7 m apart in two neighbouring squares (found by the seam
   check in Halden). A place on a corner now takes the segment before it in every square.
 - Norway page: a square's relief map covers its own kilometre (1000 by 1000 instead of 1200 by 1200), about 2.4 MB less a square.
+
+## 2026-12-18 · Anywhere in Norway, the build: bridges carry the car; a road under a bridge stays under it
+
+- Norway page: where a road leads on from a bridge, it begins at the deck's own height and climb and slides onto the road as drawn, over 6 to 40 m,
+  in the one height function the wheels read (the tunnel mouths' slide, one rule for both). A bridge drawn as several pieces is laid as one deck, a
+  deck is no longer stretched onto its bank, and no road lies below the sea's edge (it lay on the sea bed, 2.4 m down, at the Halden bridge cars
+  fell through). A deck counts its own ends, so no car dips through at a deck's last point.
+- Norway page: a road passing under a bridge took the deck's height where the deck was low; a road now takes a deck's height only as the deck's
+  own way or where it leads on from its end. Before the fix 66 points of roads in the nine test places took a deck; after it 0.
+- The bridge check, run on the page's own height function: every bridge end meets its road; Trondheim and Henningsvær pass; four places in Halden
+  and Aurland are frozen as known limits (in the geo data measurements). The check first counted a steep road as steps where its samples fell
+  close together; it now samples evenly.
+- Map data: the rounding check (N4) and the joined-squares check (N5) pass. The tunnel step can now read the page's own fine ground at the mouths;
+  the tiles it needs (about 0.2 GB) wait for the owner's yes.

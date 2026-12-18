@@ -3,6 +3,8 @@
 // that share a thing share its numbers. `pack` runs at the bake, `unpack` wherever a square is built.
 import { CLASSES, type Cls } from "./character.ts";
 export const SIDE = 1000, HALO = 100, CELL = 100, FOREST = 16;
+/** Texels a side of a square's light-and-shade map: its own kilometre and one metre round it, so that the shade is blended across a line as within a square. */
+export const RELIEF = SIDE + 2;
 export const ROADS = ["motorway", "motorway_link", "trunk", "trunk_link", "primary", "primary_link", "secondary", "secondary_link", "tertiary", "tertiary_link", "residential", "unclassified", "living_street", "pedestrian", "service", "track", "path", "footway", "cycleway", "steps", "rail", "pier"] as const;
 export const BUILDINGS = ["yes", "house", "detached", "semidetached_house", "terrace", "bungalow", "residential", "apartments", "dormitory", "farm", "barn", "farm_auxiliary", "cowshed", "stable", "sty", "silo", "greenhouse", "cabin", "static_caravan", "boathouse", "shed", "garage", "garages", "carport", "hut", "roof", "kiosk", "toilets", "bunker", "industrial", "warehouse", "manufacture", "factory", "hangar", "service", "transportation", "sports_hall", "storage_tank", "transformer_tower", "commercial", "retail", "office", "hotel", "civic", "public", "school", "hospital", "kindergarten", "university", "college", "government", "train_station", "fire_station", "church", "chapel", "cathedral", "religious"] as const;
 export const AREAS = ["wood", "forest", "scrub", "bare_rock", "pitch", "stadium", "golf_course", "grassland", "grass", "park", "cemetery", "water", "basin", "swimming_pool", "industrial", "retail", "commercial", "railway", "farmland", "meadow", "heath", "wetland", "parking", "glacier", "quarry"] as const;
