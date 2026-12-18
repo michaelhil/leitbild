@@ -9,22 +9,27 @@ import { driveTrain } from "./trim-engine.ts";
 import { block, both, of, steps } from "./trim-fit.ts";
 
 type V = [number, number];
-/** What of a line lies above a height, cut where it crosses it. */
-const above = (line: Vec2[], low: number): Vec2[] => line.flatMap((p, i) => { const q = line[i + 1]; return [...(p[1] >= low ? [p] : []), ...(q && p[1] < low !== q[1] < low ? [[p[0] + ((q[0] - p[0]) * (low - p[1])) / (q[1] - p[1]), low] as Vec2] : [])]; });
-/** The left wheel house: sheet bent round the wheel from the body's side in to `inner`, closed there by a wall from the height `low` up; `gap` is its room to the body's inside. Its line is x and z, from the rear foot over the top. */
-function wheelHouse(c: Ctx, skin: BodySkin, line: Vec2[], inner: number, low: number, gap: (x: number) => number): Mesh {
-  const k = c.kit, { n } = of(c, "under"), t = n("sheet"), sheet = c.p("body.sheet"), last = line.length - 1;
-  const inside = line.map((p, i): Vec2 => { const a = line[Math.max(0, i - 1)]!, b = line[Math.min(last, i + 1)]!, l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [p[0] + (t * (b[1] - a[1])) / l, p[1] - (t * (b[0] - a[0])) / l]; });
-  const band = lattice(last, 1, (i, j, s) => { const [x, z] = (s ? line : inside)[i]!; return [x, j ? skin.half(x, z) - sheet - gap(x) : inner, z]; });
-  return k.merge(band, k.translate(web(above(line, low).reverse(), t), [0, inner + t / 2, 0]));
+/** What of a line lies above a height (`up`) or below it, cut where it crosses it. */
+const cut = (line: Vec2[], low: number, up: boolean): Vec2[] => line.flatMap((p, i) => { const q = line[i + 1]; return [...(p[1] >= low === up ? [p] : []), ...(q && p[1] < low !== q[1] < low ? [[p[0] + ((q[0] - p[0]) * (low - p[1])) / (q[1] - p[1]), low] as Vec2] : [])]; });
+/** The left wheel house: sheet bent round the wheel from the body's side in to `inner`, closed there by a wall from the height `low` up; `gap` is its room to the body's inside.
+ *  Below `low` the wall stands further in, at `deep`, joined to the rest by a ledge and by the sheet, so that the house stays closed where a steered wheel needs room.
+ *  Its line is x and z, from the rear foot over the top. */
+function wheelHouse(c: Ctx, skin: BodySkin, line: Vec2[], inner: number, low: number, gap: (x: number) => number, deep = inner): Mesh {
+  const k = c.kit, { n } = of(c, "under"), t = n("sheet"), sheet = c.p("body.sheet");
+  const along = (pts: Vec2[], near: number, far: (x: number, z: number) => number) => { const last = pts.length - 1, inside = pts.map((p, i): Vec2 => { const a = pts[Math.max(0, i - 1)]!, b = pts[Math.min(last, i + 1)]!, l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [p[0] + (t * (b[1] - a[1])) / l, p[1] - (t * (b[0] - a[0])) / l]; });
+    return lattice(last, 1, (i, j, s) => { const [x, z] = (s ? pts : inside)[i]!; return [x, j ? far(x, z) : near, z]; }); };
+  const house = k.merge(along(line, inner, (x, z) => skin.half(x, z) - sheet - gap(x)), k.translate(web(cut(line, low, true).reverse(), t), [0, inner + t / 2, 0]));
+  if (deep >= inner) return house;
+  const under = cut(line, low, false), at = under.findIndex((p) => p[1] === low), [a, b] = [under[at]!, under[at + 1]!];
+  return k.merge(house, along(under.slice(0, at + 1), deep, () => inner), along(under.slice(at + 1), deep, () => inner), k.translate(web(under.slice().reverse(), t), [0, deep + t / 2, 0]), block(k, [a[0], b[0]], [deep, inner + t], [low - t, low]));
 }
 
 export function underside(c: Ctx, skin: BodySkin): Part[] {
   const k = c.kit, { n, a, l } = of(c, "under"), axle = skin.axle, sheet = n("sheet"), gap = c.p("body.sheet") + n("gap"), b = n("bevel"), step = n("turn_step"), dark: Mesh[] = [], bright: Mesh[] = [];
-  const [hx, hy, hz] = c.arr("layout.wheel_housing") as [number, number, number], [foot, round] = a("house") as V, [[fr, fz]] = c.arr("body.arch") as [V, V], [fGrow, fy, fFoot, fWall] = a("front_house") as [number, number, number, number], tube = (p: Vec3[], r: number, r0 = n("bend"), seg = n("tube_faces")) => k.tubePath(bends(p, r0, n("bend_steps")), r, { segments: seg });
+  const [hx, hy, hz] = c.arr("layout.wheel_housing") as [number, number, number], [foot, round] = a("house") as V, [[fr, fz]] = c.arr("body.arch") as [V, V], [fGrow, fy, fFoot, fWall, fDeep] = a("front_house") as [number, number, number, number, number], tube = (p: Vec3[], r: number, r0 = n("bend"), seg = n("tube_faces")) => k.tubePath(bends(p, r0, n("bend_steps")), r, { segments: seg });
   // wheel houses
   const rearLine = rounded([[-hx, foot], [-hx, hz, round], [hx, hz, round], [hx, foot]] as Corner[], false, 0, step), R = fr + fGrow, from = Math.asin((fFoot - fz) / R), frontLine = steps(Math.PI - from, from, n("house_steps")).map((q): Vec2 => [axle + R * Math.cos(q), fz + R * Math.sin(q)]);
-  dark.push(both(k, wheelHouse(c, skin, rearLine, hy, foot, () => n("gap")), wheelHouse(c, skin, frontLine, fy, fWall, (x) => n(x < a("bulkhead")[0]! ? "frame_gap" : "gap"))));
+  dark.push(both(k, wheelHouse(c, skin, rearLine, hy, foot, () => n("gap")), wheelHouse(c, skin, frontLine, fy, fWall, (x) => n(x < a("bulkhead")[0]! ? "frame_gap" : "gap"), fDeep)));
   // the pan: along the sides it meets the body, at the wheels the houses, behind the frame of the rear doors
   const [x0, x1, top, thick] = a("pan") as [number, number, number, number], side = (x: number) => skin.half(x, top) - c.p("body.sheet") - n("frame_gap"), xa = axle + R * Math.cos(Math.PI - from);
   const corner = skin.rear + c.p("body.rear_corner") + b, edge: Vec2[] = [[x0, (c.arr("body.rear_clear") as number[])[0]! - b], ...steps(corner, -hx, 2).map((x): Vec2 => [x, side(x)]), [-hx, hy], [hx, hy], ...steps(hx, xa, n("pan_steps")).map((x): Vec2 => [x, side(x)]), [xa, fy], [x1, fy]];

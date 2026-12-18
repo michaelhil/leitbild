@@ -23,7 +23,7 @@ stage = { min = [-2.6, -2.2, -0.1], max = [5.0, 2.2, 3.2] }
 [light]
 groups = ["layout", "body", "trim", "doors"]
 materials = { glass_clear = "glass_dark" }
-triangles = 18204
+triangles = 18300
 
 [materials]
 # outside
