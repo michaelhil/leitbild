@@ -23,7 +23,7 @@ stage = { min = [-2.6, -2.2, -0.1], max = [5.0, 2.2, 3.2] }
 [light]
 groups = ["layout", "body", "trim", "doors"]
 materials = { glass_clear = "glass_dark" }
-triangles = 18804                    # accepted by the coordinator on 2026-12-18 for an ambulance (few in a scene, doors that open); about 6,000 stays the aim for background traffic
+triangles = 18860                    # accepted by the coordinator on 2026-12-18 for an ambulance (few in a scene, doors that open); about 6,000 stays the aim for background traffic
 
 [materials]
 # outside
