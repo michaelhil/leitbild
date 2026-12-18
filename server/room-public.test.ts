@@ -2,7 +2,7 @@
 // library's files, the live channel's budget and the place it frees, damaged files, the port and the data folder.
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
-import { cpSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, truncateSync, writeFileSync } from "node:fs";
+import { cpSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, truncateSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { DEMO_WORKSPACE } from "./project-store.ts";
@@ -11,8 +11,7 @@ import { releaseInventory } from "./room-installed.ts";
 import { assetRoles, loadRoomLibrary } from "./room-library.ts";
 import { releaseLibrary } from "./room-public-library.ts";
 import { placeCommon } from "./scene-answers.ts";
-import { PREVIOUS, STORE } from "./store-facts.ts";
-import { openFile } from "./test-stored.ts";
+import { STORE } from "./project-store.ts";
 
 const root = mkdtempSync(join(tmpdir(), "synergon-public-")), release = join(root, "release"), running: Bun.Subprocess[] = [];
 type Pin = { id: string; digest: string };
@@ -316,23 +315,5 @@ describe("one server", () => {
     const next = await start(dir);
     expect((await next.get("health")).body.ok).toBe(true);
     await next.stop();
-  }, 60_000);
-  test.concurrent("the store of the releases before is made into this release's at the first start, and never written", async () => {
-    const dir = data("before"); let s = await start(dir);
-    const made = (await project(s, "workspace.create", { template: "demo" })).body; await s.stop();
-    // as the releases before kept it: in scene-1, the scene as its room document, with a lock of builds
-    renameSync(join(dir, STORE), join(dir, PREVIOUS));
-    const under = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? under(join(d, e.name)) : [join(d, e.name)]);
-    const file = (store: string) => under(join(dir, store, "projects")).find(f => f.endsWith("/scenes/" + made.scene + ".json"))!;
-    const d = openFile(file(PREVIOUS)); d.record.scene.lock = [{ id: "desk@1", digest: "0".repeat(64) }]; writeFileSync(file(PREVIOUS), JSON.stringify(d));
-    const was = readFileSync(file(PREVIOUS), "utf8");
-    s = await start(dir);
-    let health: any; for (const t = Date.now(); Date.now() - t < 5000; await Bun.sleep(20)) { health = (await s.get("health")).body; if (health.store.selfCheck?.done) break; }
-    expect([health.data, health.store.selfCheck.unreadable, health.store.selfCheck.loses, (await s.get("scenes/" + made.scene + "/state")).status]).toEqual([STORE, false, false, 200]);
-    // the release that made it, and yes or no of what it lost (the deploy goes back on yes: tools/deploy.ts storedData)
-    expect(health.store.converted).toEqual({ release: health.revision, lost: false });
-    const now = JSON.parse(readFileSync(file(STORE), "utf8"));
-    expect([Object.keys(now.record).includes("scene"), JSON.stringify(now).includes("\"lock\""), readFileSync(file(PREVIOUS), "utf8")]).toEqual([false, false, was]);
-    await s.stop();
   }, 60_000);
 });

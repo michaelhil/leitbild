@@ -2,7 +2,7 @@
 title: Project log
 tldr: The dated, append-only record of the project - from the owner's first request through planning, plan approval, implementation, the owner's mid-run requests, the model reviews, the viewer redesign, the usage-limit interruption and recovery, to the final fixes. Newest entries at the bottom; append, never rewrite.
 status: living
-updated: 2026-12-15
+updated: 2026-12-18
 tags: [meta, log, history]
 ---
 
@@ -3421,6 +3421,32 @@ longer has goes from the scene, that alone, and is said.
 - Planned with a challenger; where the search runs (the release build instead of the place build) was approved as a deviation from
   the plan. Released on the owner's word ("release the faster loading when the check passes"), after a full check with no failures (35 min); live as d82fb6b at 23:10, seen on the public site: ready in 8.5 s over the line, 45 cars, people, credits, no errors.
 
+## 2026-12-16 · Several rooms in one scene
+
+On the branch `rooms-work`, not released. Step 6 of the plan for scenes made of parts, on top of part 1 (the scene in
+one shape, live as e9b5b0b).
+
+- **A room next door.** The room's card has **Add a room next door**: the new room stands beyond the chosen wall and
+  shares it, as long as that wall, 4 m deep, as high as its neighbour, with a door in the shared wall. It is picked at
+  once and the view fits both rooms. Agents use `room.add`. Undo takes a room away again; nothing else removes one.
+- **Each room keeps to itself what it should.** A room that shares a wall keeps its size, and the shared wall keeps its
+  thickness; its doors are changed from the room that draws it. Each wall is shared with one room, the one added beyond
+  it: rooms that come to stand side by side otherwise keep a wall each, back to back. Doors and windows are numbered over
+  the whole scene, so a door between two rooms has one name. The ceiling lights, the raised floor and design mode's
+  "Room" stay the first room's, and the page and the commands say so.
+- **Everything else works in every room.** Things stand in any room; door clearance measures every room's doors; the
+  viewing check takes each seat with the displays of the room it stands in; the screening binds every room's doors.
+  `state` and `discover` list the rooms and what is wrong between them.
+- **Nothing old changes.** A scene with one room is stored, drawn and measured as before; a scene of part 1 opens
+  unchanged, its walls keeping their names (tested on a file part 1's converter wrote). Going back: a release before
+  this one refuses to open a scene with several rooms and writes nothing to it; one-room scenes open there as before. Its own deploy then fails on the skipped scenes, so going back is by hand: the copy of `scene-2`
+  taken right before the switch is put back first ([deployment](50-implementation/deployment.md)).
+- **The store before goes.** `scene-1` was deleted on the server on the owner's yes ("ok to delete old data on server") the
+  evening part 1 went live; the code that made `scene-2` from it, `server/convert-store.ts`, and every reading of it go
+  ([the data folders](50-implementation/deployment.md#the-data-folders)).
+- The agents' guide, both skills, [the scene editor](50-implementation/room-layout.md#several-rooms),
+  [remote commands](80-reference/remote-commands.md#several-rooms) and the [viewing check](50-implementation/assessment.md) say so.
+
 ## 2026-12-17 · Halden: the same picture after a lost graphics context
 
 - If the graphics card loses the page's state (a phone's tab in the background, a driver reset), three.js puts every shape and
@@ -3497,6 +3523,36 @@ longer has goes from the scene, that alone, and is said.
 - Seen from outside as a first-time guest at `synergon.mightwork.ai/components/#wheel-loader?tab=run`: the line stays simple through
   W, W+A, I and 1 (9.8 km/h with W+A), the two round sticks, the brake, the four pictures and the camera button show.
 - Not yet tried by a person on a phone or a tablet with touch.
+
+## 2026-12-17 · Plan 2b: Synergon keeps its scenes, components and assessments in the shared form
+
+On the branch `form-native-2`, not released: the owner's yes is asked for, with the counts in front. Plan 2b of the
+architecture study, in one release ([D-61](20-decisions/decision-log.md#d-61)'s note of 17 December).
+
+- **One form, one reader.** A scene is stored and changed as the shared package holds it (`arranged` and `told`), with no
+  second shape beside it. Synergon reads every component, its own releases included, through the package Leitbild reads
+  them with; its plugin adds only a lamp and what screens show. A library the package cannot read stops the check by name
+  (C-133).
+- **A thing names the release it is.** A desk in its second edition is `desk@2`; the first edition is unsaid (`desk`).
+  `desk@1` is refused. A locked joint whose range is only assumed is marked so in its release, and can still be set, as before.
+- **What a screen shows comes from a part of the scene**, by its own id. The content commands are names for what is done to
+  it; `parts.remove` of a source takes its shows and its run along. Another scene and a web page say in their component that
+  any view of them may be shown (`views = "open"`, a word of the shared package), so no program names them for it.
+- **Saved assessments are `synergon-assessment/2`.** One of /1 is refused with a sentence that says why.
+- **The store gets a new name, `scene-3`,** made at the first start from `scene-2`, which it never writes. On the way the
+  saved assessments of /1, what waited or was unread beside a scene, the old undo steps and the copy of a scene's id go, as
+  the owner decided; every scene and named version is rewritten in the form above
+  ([the data folders](50-implementation/deployment.md#the-data-folders)). Going back is the release before on `scene-2` as
+  it stands. **The loss window:** what is saved while this release is live stays in `scene-3` only, and the release before
+  does not see it. The counts come from a copy of the live store, read only, before the yes; the first start logs them again.
+- **Several rooms and the undo fix go out with it.** The release of several rooms (16 December, above) never went out
+  alone; this one carries it, and the fix of undoing an object's first design decisions (here 9cb0ecc, the same change as
+  the rooms release's 51b010d). A scene with several rooms is then only ever stored in `scene-3`, so going back needs no
+  copy put back. `scene-2` is still copied beside itself right before the switch, as a second copy.
+- A slip in the branch's history: assessment-golden fails at 7a29c29 alone; the fixture went a commit early. Every later
+  commit passes.
+- The agents' guide, the operating and assessing skills, [remote commands](80-reference/remote-commands.md),
+  [the checks](40-method/checks.md), [the tools](80-reference/tools.md) and the pages on the store say so.
 
 ## 2026-12-17 · A geo data section for scenery anywhere in Norway
 
@@ -3588,3 +3644,126 @@ longer has goes from the scene, that alone, and is said.
 - The library: a role `road-vehicle`, what a world's street engine drives; the ambulance states it.
 - Measured on this Mac: through Halden at 15 km/h and at Aurland at 52 km/h, one picture in twenty within 17.5 and 20.7 ms, no jumps, no
   errors. The first picture comes 17–19 s after "go"; the target is about 10 s.
+## 2026-12-18 · Scenes and components in a VR headset (Quest 3)
+
+- **Asked for by the owner on 17 December:** "can we show 3d content like in synergon in the quest web browser in fully immersive 3D?",
+  then "Build it", and the component viewer too, with a way to move about and to turn the component. Built with WebXR, the browsers'
+  standard for headsets; begun by an earlier session, finished, checked and released by this one.
+- **What it does.** In a headset's own browser a scene's view tools and the component page's bar get **Virtual reality** and **Mixed
+  reality**. In a scene the wearer stands on free floor where the 3D view looks, or sits exactly in the operator's eye; on a component
+  page they stand beside it (a small one on a plinth at worktop height) and take hold of it with a grip button to move and turn it. The
+  left stick walks, the right stick turns 30° a step, A or X goes back to the start. Mixed reality leaves out the scene's floor, walls
+  and ceiling. Live web pages show as plates; nothing is edited in the headset
+  ([scene editor](50-implementation/room-layout.md#headset), [component page](50-implementation/component-page.md#in-a-headset)).
+- **Nothing changes without a headset.** `viewer/src/headset-offer.ts` asks the browser whether it has one, and only on a yes is the
+  headset's code loaded (a plain import had pulled three.js into a scene page's first load). Against the live version (a49bb48), every
+  scene page (3D, operator's eye, floor plan) and every component page with a model came out the same to the last pixel; a page loads
+  about 3 kB more script (`work/quest-3d/compare.ts`, outside the repository).
+- **One drawing a headset frame**, as a headset may forget depth between two: the controllers' marks are in the view's own scene, and
+  what is faded on a component has a depth twin, so the component page too draws its picture once where it drew it three times.
+- **Free floor** is one rule now, `freeFloor` in `shared/room-geometry.ts`: where the wearer starts and where a new standing person goes.
+- **The check, C-134** (`tools/headset-check.ts`), runs the real pages against a headset made up in the page. Before anybody put one on
+  it found a crash at the first grip (a headset's list of controllers is no array), a wearer starting inside a seated operator, and a
+  small component out of sight at the wearer's feet. A fresh reviewer's seven findings (people frozen, the start ignoring where the
+  wearer stands, a loop after leaving, Android phones offered the buttons among them) were fixed before it ran.
+- **Not known until the owner tries it:** frame rate, comfort and the controllers on a real Quest. The headset is offered only on a
+  secure page, so it can be tried only on the public site.
+
+## 2026-12-17 · Plan 2b released (a49bb48), seen on the public site
+
+- Released on the owner's "Yes, release it", after a full check without a failure (97 checks, 44 min) and its dry run. Every check
+  that passed for several rooms passes again, "edit and drag path" included. Live at 21:55 UTC as a49bb48; main went from
+  cfdb4f7 to a49bb48 by fast-forward.
+- **The way back, tried before the yes**, on a copy of the live store: plan 2b's start made `scene-3` and left `scene-2` the same in
+  all 40 files; the release before (3663ce9) then read all 13 scenes there, nothing skipped, unreadable or lost. The trial's
+  comparison had first read only 7 of the 40 files (it split folder names with spaces); it was corrected before that run.
+- **The switch.** The release waited until nothing had been saved for 10 minutes (a visitor had changed a scene at 21:39 UTC), then
+  copied `scene-2` beside itself as `scene-2.before-2b` with the service stopped (2 s), and deployed. The site was away twice for a
+  few seconds.
+- **What the first start converted** (its journal line and `scene-3/converted.json`): 13 scenes, 0 named versions, 0 unread,
+  3 things named by their release, 1 source of screen content made a part, 13 copies of a scene's id gone, 20 undo steps gone
+  (19 counted before the yes; the visitor's change added one), 0 assessments of /1, 0 leftovers. Every scene in the live store
+  holds the same things, version and texts as in the trial, but for that visitor's scene, two versions further.
+- Seen from outside, headless and muted: the homepage, the Control room, the rig lab (revision 61, its wall screen showing the
+  quarry) and the visitor's scene open, live, without an error; health says `data: "scene-3"`, nothing unreadable, nothing lost;
+  `version.json` has empty `reads` and `writes`.
+- Not yet tried by a person: several rooms and the undo fix on the public site.
+- **Cleaned up on the owner's yes (18 December, 00:15 CET).** On the server `scene-2` and its safety copy `scene-2.before-2b`
+  were deleted, each first moved aside whole (204 MB; `/var/lib/synergon` holds `scene-3` alone; the site stayed up). With them
+  went the conversion (`server/convert-store.ts`, its test and its fixture of part 1's demo; the demo as the store holds it now is
+  `server/fixtures/scene-demo.json`) and the text that described it ([deployment](50-implementation/deployment.md#the-data-folders),
+  [tools](80-reference/tools.md)). Going back before a49bb48 is no longer possible.
+
+## 2026-12-18 · Headset, Norway's wiki section and the converter's removal released (d61b40d1), seen on the public site
+
+- Released by the coordinator at 00:59 UTC on the owner's "release and deploy any work that is finished", typed to it at bedtime.
+  Main went from a49bb48 to d61b40d1 by fast-forward (3d06a69, a52910b, 461cacf, d61b40d). It stands on a full check without a
+  failure (one old warning: 13 parameter records read by nothing; 40 min, the Mac to itself) and its dry run; the deploy put the
+  release up in 17 s, and every one of its own checks passed, every stored scene opening and every release verifying among them.
+- Seen from outside, headless and muted: health says revision d61b40d1, `data: "scene-3"`; the Control room opens live with all ten
+  of its objects (0.8 s to the first picture), and the ambulance's component page draws its model. Neither loads any headset code
+  (30 and 25 scripts, none with it), as C-134 asks. Opening times with the Mac to itself, the middle of 12: a scene's first
+  picture 217 → 233 ms and full look 1691 → 1674 ms, the component page 168 → 172 ms, all within the spread.
+- Not yet tried by a person: the headset, on a real Quest 3.
+
+## 2026-12-18 · The ambulance ready to be driven and ridden in (branch, not released)
+
+- On the owner's yes of 17 December: the shared emergency ambulance has four wheels on joints of their own, the front pair
+  steered with exact inner and outer angles; a steering wheel on a joint that takes them along at a ratio of 16; an eye point
+  at each front seat with a view from it; its lamps in thirteen groups, each a part of its own. Steering angle, ratio and the
+  driver's eye went into Leitbild's library first (`aa8c83149`, the eye corrected in `c716194ac`, the running gear called the
+  underbody in `56c9b55e7`) and were copied from there. See
+  [the ambulance](74-ambulance/overview.md).
+- **The look is unchanged:** thirty parts byte for byte as before, and under 0.4 % of the pixels differ from fifteen cameras.
+  Where one part became several, parts must not run into one another, so the column cover, the lenses and the roof bars' dark
+  core moved by a few millimetres. The eye points sit 0.225 m in front of the headrests (1.12 m behind the front axle), and the
+  front wheelhouses are closed below the room the turned tyre sweeps.
+- **A light version for traffic**, made by the build from the same generators with coarser numbers and the inside left out:
+  18,860 triangles, not the 6,000 first aimed at, which the coordinator accepted for an ambulance (about 6,000 stays the aim
+  for background traffic); from 40 m only its dark cab windows tell it from the full model. It is built from fewer groups,
+  so every frame and joint stays and its front wheels steer with the same signal. The
+  mechanism is general (`generator/light.ts`): an asset says in its spec what a light version leaves out, and `params/light.toml`
+  may only give coarser numbers. The viewer now puts a render's explicit camera where it is told at any distance.
+- **Lamps that are switched** (asset contract): a part carries `lit`, its colour when on, and `lamp`, the word of the signal
+  that switches it on (blue, head, brake, reverse, left, right), agreed with the ride-along step. The viewer and the render tool
+  light them (`--lit`, night with `--look`). In the tail lamps the indicator and the reversing lamp share the back-facing lens.
+- **The coordinator's decisions of 18 December:** a lamp that is off does not glow, so the blue lenses are darker and glow only
+  when lit; the tail lamps light with the headlamps (a 103rd draw); a third brake lamp above the rear doors; one signal for the
+  eight blue lamps; the steering wheel's lean and size accepted; the light version shown from about 40 m on. The doors are
+  stored shut, so that a scene that does not move them has them shut; a joint may now say `shown`, where the component's own
+  page, its gallery picture, the checks of the ways out and of jobs, and what a person at work sees and reaches first put it (asset contract), and the ambulance's doors are shown open. The full check before release found what see and reach still read from the stored pose: a shut rear door hid the oxygen cylinder; it reads the shown pose now.
+- **Not built:** how a blue lamp flashes; it belongs to the ride-along step.
+- **Review:** five rounds by a fresh independent reviewer; round 5 accepted it with minor fixes (51 of 53 parts as they are,
+  none rejected). What is left is looks, listed on the page for later.
+- **Simpler:** an agent asked whether this could be simpler found the light-version mechanism minimal; two duplications it named
+  were removed (the page's model is posed in one place; the light file's name is one constant).
+
+## 2026-12-18 · The ambulance released (Synergon b62aa6ed, Leitbild b4c3fce95), seen on both public sites
+
+- Released by the coordinator on the owner's "yes, release the ambulance when it's ready". Leitbild first, as the master.
+- **Leitbild:** main went from 2a14d6e49 to b4c3fce95, the three ambulance fact commits alone (steering angle and ratio, the
+  driver's eye, the underbody). Deployed at 12:58 CET (release 20261218T115723Z-b4c3fce952-f728a6697a). Live: the deployment is
+  clean on b4c3fce95, the live library file holds the five new keys, and on leitbild.app the dispatch exercise's ambulance card
+  links to Synergon's ambulance page.
+- **Synergon:** main went from 30c788e0 to b62aa6ed by fast-forward (24 commits). It stands on a full check without a failure
+  (99 results; the old warning of 13 parameter records read by nothing; the Mac to itself) and its dry run; deployed at 18:31 CET
+  (release 20261218T165155Z-b62aa6ed), every one of the deploy's own checks passed. Live: the gallery lists the ambulance with
+  its picture of build f7529e3923f3; the catalogue's description carries that build, 11 joints (the doors with `shown`) and
+  the 14 lamp groups; its component page opens with the doors open and without a page error, and at full lock
+  the front wheels turn with the steering wheel; [the wiki page](74-ambulance/overview.md) and its pictures answer.
+- The first full check failed once: see and reach still read the stored pose, so the rear door, now stored shut, hid the oxygen
+  cylinder. Fixed before the release (b62aa6ed): they read the pose the page shows.
+- **Not served:** the light version's file, since a release of the library carries only the model and its description. It
+  waits for its first user, traffic in the world (the coordinator's decision).
+
+## 2026-12-18 · Wheel loader: the simulation is ready for slopes, ramps and crushed stone; the demo is unchanged
+
+On the branch `claude/halden-quarry-fc5d3f`, not released. Asked for so that the loader can later work in the Halden quarry.
+
+- **First, today's behaviour was held fast:** `simulations/wheel-loading/same.test.ts` plays the yardstick's round and a minute of random hands and compares position, bucket, lorry and all the gravel with
+  numbers written by the untouched code, to the last digit on the kind of computer that wrote them, to 3 mm and 3 kg elsewhere. It stayed green and its numbers untouched through every step.
+- **Then five abilities, one commit each:** the yard comes from a layout; the floor has a height; ramps are firm; the weight leans downhill; crushed stone beside gravel.
+- **Honest to 15 % along and 10 % across,** with the checks in `place.test.ts` and the reasons on the page:
+  [other ground than the flat yard](77-wheel-loader/driving-and-lessons.md#other-ground-than-the-flat-yard).
+- **Found on the way:** the careful driver of the simple way could not start up a 10 % slope, and let the loader roll away when told nothing more. Flat ground had hidden both. He holds it now; on the flat nothing changes.
+- No page offers another yard or crushed stone yet. The loader's own page, its values and its lessons are as they were.

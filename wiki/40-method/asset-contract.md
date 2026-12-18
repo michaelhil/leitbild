@@ -2,7 +2,7 @@
 title: The asset contract
 tldr: What an asset must satisfy - units, axes, names, parameter records, spec, component modules, materials, GLB, description file, posing and budgets for the rig; and, in section 14, for a character asset (the manikin) - axes, joint names, skins, shape files, compression, budgets and credits.
 status: living
-updated: 2026-12-15
+updated: 2026-12-18
 tags: [contract, format, glb, manifest, parameters]
 ---
 
@@ -73,7 +73,9 @@ holds every node as a frame with its position and turn as built, each joint's po
 value, the limits as `allowed`; a ball joint's roll, pitch and yaw as three properties `<joint>.roll`, `.pitch`, `.yaw`,
 each allowed neutral + lower to neutral + upper), the ports (`values` names the parameter records of load and rating;
 wiring carried) and the GLB's file name with its checksum. A joint property's class is the weakest class of the parameter
-records its neutral and limits read, or `assumed` when it reads none; never `computed`. **Frames are stored at the
+records its neutral and limits read, or `assumed` when it reads none; never `computed`. A joint whose evidence is
+`assumed` (no photo shows the movement) says `assumed = true` on its frame's joint: locked as well, the package still offers
+it, so a scene may set it on purpose (a command with `allowAssumed`); every other locked joint is not offered. **Frames are stored at the
 neutral pose**: a joint moved to a value v sets its frame to stored · motion(neutral)⁻¹ · motion(v), as `poseFromRest`
 does (`shared/pose.ts`). For a prismatic joint (a slide along its axis) and a revolute one (a turn about its axis) that
 is motion(v − neutral). For a ball joint, v = [roll, pitch, yaw] and motion(v) = Rz(yaw) · Ry(pitch) · Rx(roll): roll
@@ -141,6 +143,7 @@ basis = "by_eye"             # optional; user | by_eye | cross_instance | symmet
 tier = "critical"            # critical | layout | cosmetic
 evidence = "One photo ray on the symmetry plane …"   # or "[2] page 41: …"
 fact = "height"              # optional; the fact of the component (component.toml) that states the same size
+fine = true                  # optional; the number says only how finely something is drawn (facets, steps), never a size or a place
 ```
 
 | Rule | Effect |
@@ -154,6 +157,7 @@ fact = "height"              # optional; the fact of the component (component.to
 | a group file missing | build stops |
 | **Load order** | `devices.toml`, the group files in the order of the spec's `groups`, `measured.toml`. A later record with the same key replaces the earlier one; the manifest notes `replaces` |
 | `fact` | a size that the component states and the model is drawn with stands in both files; a kit test (`generator/component-cards.test.ts`) fails when the numbers or their units differ. Class and evidence may differ |
+| `fine = true` | the light version (section 12) may give this record another number in `params/light.toml`; a record without it is a size or a place, and the build refuses it there. A record that says both how big and how fine is split in two |
 | Key prefixes | free: a group file may define keys under any table name (`touchscreen.*` in `pods.toml`) |
 | Lists | a list is converted element by element; shape lists should be proportions or coordinates in a stated frame |
 
@@ -211,6 +215,8 @@ locked = false
 signal = "joy_L.x"                       # required when kind = "control"
 # optional: another joint moves this one, by [that joint's value, its own] pairs, the first rising, with straight lines between them
 # follows = { joint = "J_truck", points = [["0", "shutter.travel"], ["truck.travel - 0.02", "shutter.travel"], ["truck.travel", "0"]] }
+# optional: where the component's own page first shows it, and takes the component apart, when that is not where it is stored
+# shown = "rear_door.open[0]"
 
 [motion]
 J_mon_tilt = ["C_stand_monitor", "S_mon_screen"]     # * is a wildcard
@@ -231,6 +237,7 @@ C_rotor = { moves = "ways.rotor", with = "C_cover" }   # hangs on the cover, whi
 | `[materials]` | this asset's own materials: `name = { color = "#rrggbb", metallic, roughness, note, emissive, texture, tile, gain, screen, opacity }`, all but the colour optional; `opacity`, above 0 and below 1, makes it clear; a name of the shared palette is refused (section 7) |
 | `[stage]` | `min` and `max`, the fixed frame of the orthographic pictures, so that pictures of two builds can be laid over one another |
 | `[budget]` | `triangles`, `primitives`, `bytes`, where the limits differ from section 12; a new asset keeps the defaults. `equal_once = true` stores equal meshes once (section 8): for a new asset, or with the next change of shape of a released one, whose file it changes, so that saved scenes follow to the new build and lose their undo history |
+| `[light]` | a light version for far away (section 12): `groups`, the groups it builds; `materials`, materials put in place of others (`{ glass_clear = "glass_dark" }`); `triangles`, the most it may have, kept at its real count |
 | `[clearance]` | `min`, the smallest gap in metres where a joint stops, and `watch`, pairs of parts; between its limits a joint must not touch anything, and what comes nearer than `min` there is told. The check sweeps each joint from limit to limit in steps, joints at their limits together, and two joints that lead a linkage at every combination of their steps (`tools/clearance.ts`). A screen, not a proof: its report says what it cannot see |
 
 **Joints.** `evidence` says whether the motion exists at all, apart from its range: `seen` (a fastener, an axle, two positions; for a published
@@ -240,6 +247,9 @@ motion it makes: drive the visible links from the same joint, or lock it; no chi
 mechanism (a shutter that a truck pushes up, a shaft that turns twice as far as its blades) has a joint of its own with `follows`: it is locked, takes no
 value of its own, and stands wherever the joint it names takes it, in every picture and every distance (`shared/pose.ts` `withFollowers`).
 A follower may lead another; a circle is refused.
+The stored pose is what a scene gets when it moves nothing, so a door is stored shut. Where the component's own page should first show it
+otherwise (doors open, to show what is behind them), the joint says `shown`, within its limits and not on a ball joint or a follower: the
+page, its gallery picture and the checks of the ways out (`[ways]`) and of its jobs, and what a person at work sees and reaches (`[work]`), use it; scenes and everything else use the stored pose.
 
 `says = ["Shut", "Open"]`: what a joint's lower and upper end are called on the page; without it a few words are guessed from the joint's name.
 
@@ -367,6 +377,14 @@ with a colour (`c.kit.cctColour(kelvin)`) and a relative visual brightness (1 = 
 are parameter records like any other (beam, colour temperature: usually assumed; brightness: invented, cosmetic). The
 viewer turns them into real lights; they show the character of the light, not lux.
 
+**Lamps that are switched.** A part that is a lamp of the thing itself, such as a vehicle's indicators, carries `lit = "#rrggbb"` on
+its node in the spec: the colour it glows in when it is switched on. Off, it is as built. Beside it, `lamp = "<word>"` names the
+signal that switches it on (for a vehicle: `blue`, `head`, `brake`, `reverse`, `left`, `right`); whoever drives the thing finds the
+lamps to light by that word, never by part names. The build refuses one without the other. Each lamp that is switched on its own is a
+part of its own, and whoever lights it lights that part's own meshes, never a material that other parts share (one lens material may
+serve lamps of several colours). How a lamp flashes, and which lamps are on when, belong to whoever drives the thing, not to the
+asset. The render tool shows lamps on with `--lit <parts>`.
+
 ## 7. Materials palette
 
 Defined in `generator/materials.ts`; colours are written in sRGB and converted to linear values in
@@ -427,7 +445,7 @@ Two more, for vehicles (2026-12-14): `screen_vitals` (512 × 384 px, a patient m
 
 | Node kind | `extras` |
 |---|---|
-| component, assembly, surface | `{ id, kind: "component" \| "surface", group, class, label, assembly?: true }` |
+| component, assembly, surface | `{ id, kind: "component" \| "surface", group, class, label, assembly?: true, lit?: "#rrggbb", lamp?: word }` |
 | joint | `{ id, kind: "joint", joint: { type, axis, lower, upper, neutral, unit, kind, evidence, locked, signal, follows } }`, `follows` only where another joint moves it |
 | reference frame | `{ id, kind: "datum", label }` |
 | a component with lamps | the component's extras plus `lamps: [{ kind: "spot" \| "strip", at, dir, colour, intensity, angle?, penumbra?, length?, width? }]` in the node's frame (metres, Z up) |
@@ -474,6 +492,7 @@ Component and surface record:
 | `label` | plain label from the spec |
 | `tags` | tags from the spec (**provisional** vocabulary; see [Decomposition](decomposition.md)) |
 | `assembly` | true if the node has no mesh by design |
+| `lit`, `lamp` | a switched lamp: the colour it glows in when on (`#rrggbb`) and the word of the signal that switches it on; only on such parts |
 | `class` | least certain class among the non-cosmetic parameters the node reads; `null` if it reads none |
 | `class_counts` | number of parameters read, per class |
 | `params` | sorted keys of the parameters read |
@@ -554,6 +573,15 @@ Enforced by `bun run check` (C-14, C-18, C-19) for every asset. One node with tw
 | Draw calls of a still default view in the viewer | ≤ limit + 2 | 68 |
 | Frame rate at 1600 × 1000, headless | ≥ 55 fps (warning below) | 60 fps (the display rate caps it) |
 | Build time | "well under 5 s" (brief) | 0.13–0.2 s |
+
+**A light version for far away** (`[light]`, `generator/light.ts`). An asset that is seen from a distance (traffic in a driving simulation) may
+have a light version beside it, `<asset>.light.glb`, which the build makes from the same parameters, spec and generators: never a second model. It builds
+only the spec's `[light] groups`; the other groups' parts stay as empty frames with their joints, so that it moves by the same signals and what follows a
+joint still follows it. Reference frames are left out. `params/light.toml` gives other numbers, in each record's own unit, only for records marked
+`fine = true`; what the light version draws no finer or leaves out of the parts it builds (inner faces, small trim) is said by switches of the asset's own,
+records that are 1 in the full model and 0 in `light.toml`. The description file names it under `light`; the check holds it to its `triangles` and every part
+it builds to the full model's place and box within 20 mm. Judge it by pictures beside the full model from the distances it is meant for. The first one is the
+[emergency ambulance](../74-ambulance/overview.md)'s.
 
 ## 13. What is provisional
 

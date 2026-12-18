@@ -8,9 +8,9 @@ import type { Manifest } from "../shared/manifest.ts";
 import { servedAt } from "./room-installed.ts";
 import type { Release } from "../shared/components/src/index.ts";
 import { assetRoles, editions, loadRoomLibrary, peopleFiles } from "./room-library.ts";
-import { releaseOffer } from "./scene-answers.ts";
+import { answers } from "./scene-answers.ts";
 import { newRoom, roomCommand } from "./room-model.ts";
-import { viewOf } from "./test-stored.ts";
+import { unwritten, viewOf } from "./test-stored.ts";
 import { doorOf } from "../shared/scene-view.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "synergon-installed-room-"));
@@ -111,7 +111,7 @@ test("scoped discovery reports the posed direction and footprint of just the cho
   for(let k=0;k<3;k++) expect((after[k]-before[k])/.02).toBeCloseTo(joint.axisRoom[k],6);
   const edited=call("discover",query);
   expect(edited.parts[0].joints[0].value).toBe(.02);
-  expect(edited.version).toBe(record.doc.version);
+  expect(edited.version).toBe(record.told.version);
   expect(call("discover",{part:"station-b",query:"C_seat_pan"}).parts[0].joints.map((j:any)=>j.id)).toContain("J_seat_slide");
   expect(call("discover",{part:"station-a",query:"J_seat_slide"}).parts[0].joints[0].value).toBe(0);
 });
@@ -134,7 +134,7 @@ test("the operator desk is a desk in the library and the demo room: placed clear
   const {footprint}=await import("../shared/room-geometry.ts");
   const boxes=v.assets.map(i=>{ const v=footprint(i,catalog.releases.find(r=>r.id===i.release)!).vertices;
     return {id:i.id,min:[Math.min(...v.map(p=>p[0])),Math.min(...v.map(p=>p[1]))],max:[Math.max(...v.map(p=>p[0])),Math.max(...v.map(p=>p[1]))]}; });
-  const own=boxes.find(b=>b.id==="desk-a")!, {width,depth}=v.room;
+  const own=boxes.find(b=>b.id==="desk-a")!, {width,depth}=v.room!;
   expect(own.min[0]).toBeGreaterThan(0); expect(own.min[1]).toBeGreaterThan(0); expect(own.max[0]).toBeLessThan(width); expect(own.max[1]).toBeLessThan(depth);
   // flush floor boxes lie in the floor (floor box 4 under the desk's equipment base)
   for (const other of boxes.filter(b=>b.id!=="desk-a" && !b.id.startsWith("floor-box-"))) {
@@ -156,7 +156,7 @@ test("the operator desk is a desk in the library and the demo room: placed clear
   expect(()=>call("person.set",{person:"operator-a",seat:"desk-a"})).toThrow("has no seat for a person");
   expect(()=>call("pose.set",{part:"desk-a",member:"J_desk_height",value:.01})).toThrow("allowAssumed");
   const {assessmentCommand}=await import("./assessment.ts");
-  const run=assessmentCommand(record.doc,catalog,{id:"assessment.run"},{read:()=>null,write(){}}) as any;
+  const run=assessmentCommand(record,catalog,{id:"assessment.run"},{read:()=>null,write(){}}) as any;
   expect(run.report.findings.some((f:any)=>f.binding.includes("desk-a"))).toBe(false);
   expect(run.report.unassessed.some((u:string)=>u.startsWith("Operator desk"))).toBe(true);
 });
@@ -405,8 +405,9 @@ function rotationOf(all: Record<string, { parent?: string; rot?: number[] }>, na
 }
 test("every shipped release has D_floor, with the identity rotation and no joint that moves it", () => {
   expect(library.shipped.length).toBe(editions.length);
+  const offer = answers(library.catalog).offer!;
   for (const r of library.shipped) {
-    const o = releaseOffer(r), all = frames(r);
+    const o = offer(r.id)!, all = frames(r);
     expect([r.id, !!o.frames.D_floor]).toEqual([r.id, true]);
     expect([r.id, o.frames.D_floor!.moves]).toEqual([r.id, false]);
     const q = rotationOf(all, "D_floor");
@@ -414,7 +415,7 @@ test("every shipped release has D_floor, with the identity rotation and no joint
   }
 });
 test("a release offers its own frames and ports, each port with its count", () => {
-  const desk = library.shipped.find(r => r.id === "operator-desk@1")!, o = releaseOffer(desk);
+  const desk = library.shipped.find(r => r.id === "operator-desk")!, o = answers(library.catalog).offer!(desk.id)!;
   const build = library.catalog.releases.find(b => b.id === desk.build)!;
   expect(Object.keys(o.ports).sort()).toEqual((build.ports ?? []).map(p => p.id).sort());
   for (const p of build.ports ?? []) expect(o.ports[p.id]!.count).toBe(p.count);

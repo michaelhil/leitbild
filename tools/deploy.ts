@@ -62,7 +62,7 @@ import { ROOT, timeline } from "./timeline.ts";
 import { sourceRevision } from "./version.ts";
 import { lintWiki, formatFinding } from "./wiki.ts";
 import { distDigest, failedChecks, receiptRefusal, receiptsFor, workingTree } from "./gate.ts";
-import { SCENE_FORMAT } from "../shared/scene.ts";
+import { SCENE } from "../shared/components/src/scene.ts";
 import { frameSrcMeta } from "../server/live-apps.ts";
 
 interface Config { host: string; remoteRoot: string; publicUrl: string }
@@ -260,7 +260,7 @@ async function serverHealth(u: string, revision: string, healthMs: number): Prom
   }
 }
 /** The format of the scene API whose routes sceneChecks reads. */
-export const ROOM_FORMAT = SCENE_FORMAT;
+export const ROOM_FORMAT = SCENE;
 /** How long the stored data's check may take: it is asked every second until the server says it is done. The server opens every
  *  stored scene and named version once, 20 ms apart (LIMITS.selfCheckPauseMs): 112 scenes take about 3 s, so this ceiling is
  *  for some 20 000 of them. */
@@ -286,11 +286,6 @@ export function storedData(h: any, all = false): { done: boolean; wrong: string[
   // the public site gives the store's counts as yes or no (store.skipped.*, selfCheck.*): false is as good as 0; a release before
   // that (e8c2690, switched back to) gives numbers
   for (const [what, n] of counts) if (n === undefined) (all ? wrong : unreported).push(all ? `${what} not reported` : what); else if (n !== 0 && n !== false) wrong.push(`${what} ${JSON.stringify(n)}`);
-  // the store this release made from the one before at its start (server/convert-store.ts): a scene that lost something there
-  // fails it as `loses` does; the store before is as it was, so going back leaves every scene as it was. A store made by
-  // another release (or none: a new site) is not this release's to answer for.
-  const made = h?.store?.converted;
-  if (made?.release === h?.revision && made.lost !== 0 && made.lost !== false) wrong.push(`store.converted.lost ${JSON.stringify(made.lost)}`);
   return { done: c === undefined || c.done === true, wrong, unreported };
 }
 /** Asks for the health every second until `ready` says it is the one to judge, then judges it. */

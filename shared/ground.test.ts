@@ -28,6 +28,12 @@ test("gravel that rests holds a little more until it lets go, and one touch brin
   const lay = (deg: number, x = 3.35) => { const g = field(); g.lay((x) => Math.max(0, (x - 4) * Math.tan(deg / DEG))); g.add(g.at(x, 4.05), 30); const was = g.heights.slice(); rest(g, 600); return g.heights.reduce((n, h, i) => n + (Math.abs(h - was[i]!) > 100 ? 1 : 0), 0); };
   expect(lay(REPOSE + MORE - 2)).toBeLessThan(5); expect(lay(REPOSE + MORE + 3)).toBeGreaterThan(200); expect(lay(REPOSE + MORE - 2, 8.05)).toBeGreaterThan(200); expect(lay(REPOSE - 2, 8.05)).toBeLessThan(5);
 });
+test("on a hard floor that falls gravel slides by floor and layer together: at 10 % a heap rests where it lies, at 45 degrees all of it runs down, and the floor stays", () => {
+  for (const [fall, from, to] of [[0, 7.9, 8.1], [.1, 7.9, 8.2], [1, 14, 16]] as const) {
+    const g = new Ground(160, 80, CELL, REPOSE, MORE, undefined, (x) => 5 - fall * x); expect(g.total()).toBe(0); g.lay((x, y) => 2 - Math.hypot(x - 8, y - 4) * 1.2); g.heights.forEach((h, i) => { if (h > g.floor[i]!) g.add(i, 1); }); const all = g.total(); rest(g);
+    let middle = 0; g.heights.forEach((h, i) => { expect(h).toBeGreaterThanOrEqual(g.floor[i]!); middle += (h - g.floor[i]!) / all * (i % g.long + .5) * CELL; }); expect(middle).toBeWithin(from, to); expect(g.total()).toBe(all); expect(g.take(0, -99)).toBe(0);
+  }
+});
 test("however much moves, a step takes no longer than its share: the rest waits", () => {
   const g = new Ground(512, 512, CELL, REPOSE, MORE); g.lay((x, y) => (Math.floor(x) + Math.floor(y)) % 2 ? 2 : 0); g.heights.forEach((_, i) => { if (i % 8 === 0) g.add(i, 1); }); const all = g.total(); g.slide();
   // 100 tiles of 16 by 16 a pass, two passes

@@ -7,15 +7,16 @@ import { runScript, ScriptRefusal, type Script } from "../tools/scene-script.ts"
 import { createRoomApi } from "./room-api.ts";
 import { loadRoomLibrary } from "./room-library.ts";
 import { unpack } from "./test-stored.ts";
-import type { Written } from "../shared/scene-form.ts";
+import type { Written } from "../shared/scene-reader.ts";
+import { releaseId } from "../shared/room.ts";
 
-let dir: string, api: ReturnType<typeof createRoomApi>, edition: string;
+let dir: string, api: ReturnType<typeof createRoomApi>, release: string;
 beforeAll(async () => {
   dir = mkdtempSync(join(tmpdir(), "synergon-scripts-"));
   const { catalog } = await loadRoomLibrary(join(dir, "build"));
-  // any installed station, found by its role
+  // any installed station, found by its role, by its release id
   const station = catalog.releases.find(r => r.roles?.includes("station"));
-  edition = station!.asset + "@" + station!.version;
+  release = releaseId(station!.asset, station!.version);
   api = createRoomApi({ dataDir: join(dir, "data"), catalog });
 }, 120_000);
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -28,8 +29,8 @@ const post = async (path: string, body: object) => {
 };
 const runAndCheck = async (script: Script) => {
   const done = await runScript(script, post);
-  const doc = unpack(await (await api.fetch(new Request("http://localhost/api/scenes/" + done.scene + "/state"))).json() as Written) as any;
-  expect(formProblems(doc)).toEqual([]);
+  const state = await (await api.fetch(new Request("http://localhost/api/scenes/" + done.scene + "/state"))).json() as Written, doc = unpack(state) as any;
+  expect(formProblems(state.arranged)).toEqual([]);
   return { done, doc };
 };
 
@@ -37,7 +38,7 @@ describe("scene scripts", () => {
   test("a tiny inline script makes a scene", async () => {
     const { done, doc } = await runAndCheck({ name: "Tiny", step: [
       { id: "room.set", args: { outline: [[0, 0], [6, 0], [6, 8], [0, 8]] } },
-      { id: "parts.add", args: { release: edition, part: "first", x: 3, y: 4 } },
+      { id: "parts.add", args: { release, part: "first", x: 3, y: 4 } },
     ] });
     expect(done.steps).toBe(2);
     expect(JSON.stringify(doc.parts)).toContain("first");

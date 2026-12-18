@@ -18,6 +18,7 @@ import { roomToolList } from "../shared/room-commands.ts";
 import { describeChange, refreshed } from "../tools/live-apps.ts";
 import type { AssetPlace } from "../shared/room.ts";
 import { Refusal } from "../shared/schema.ts";
+import { unwritten, written } from "./test-stored.ts";
 import {
   appPage, appRunId, distribute, embeddable, frameAddress, LIVE, orderScreens, screenWhy, validateContent,
   type AddressPolicy, type ContentContext, type LiveApp, type LiveApps, type SurfaceInfo,
@@ -407,7 +408,7 @@ function demo(context = ctxOf()) {
     try { run(id, args, expectedVersion, c); } catch (e) { if (e instanceof RoomError) return { code: e.code, message: e.message }; throw e; }
     throw new Error(id + " was accepted");
   };
-  return { run, refused, get record() { return record; }, set record(r: RoomRecord) { record = r; }, get content() { return record.doc.content; } };
+  return { run, refused, get record() { return record; }, set record(r: RoomRecord) { record = r; }, get content() { return unwritten(record).content; } };
 }
 const at = (r: { assigned: { screen: string; view?: string }[] }) => r.assigned.map(a => [a.screen, a.view]);
 const keyOf = (d: ReturnType<typeof demo>, source: string) => (d.content!.sources[source] as { run: { key: string } }).run.key;
@@ -449,7 +450,7 @@ describe("content.show", () => {
     expect(r.skipped).toEqual([{ part: "desk-a", screen: "S_keyboard_touch", why: "faces up" }]);
     expect(r.unplaced).toEqual(["map"]);
     expect(r.run).toBe("run-ext-" + runName(SCENE, keyOf(d, "process-one")));
-    expect(d.record.doc.version).toBe(1);
+    expect(d.record.told.version).toBe(1);
     expect(d.record.history.at(-1)!.key).toBe("content");
     // A page on the left big screen: the reply names what it showed before.
     const page = d.run("content.show", { part: "desk-a", screen: "S_big_screen_L", url: "https://example.org/board" });
@@ -543,7 +544,7 @@ describe("content.move, content.clear, content.restart", () => {
     const all = d.run("content.clear", { part: "desk-a" });
     expect(all.cleared.length).toBe(4);
     expect(all.removedSources).toEqual(["process-one"]);
-    expect(d.record.doc.content).toBeUndefined();
+    expect(unwritten(d.record).content).toBeUndefined();
     expect(d.refused("content.clear", {}).code).toBe("invalid_args");
     expect(d.refused("content.clear", { screen: "S_screen" }).code).toBe("invalid_args");
   });
@@ -568,14 +569,16 @@ describe("content.move, content.clear, content.restart", () => {
 describe("content.set", () => {
   const block = (key = "k3m7q2w7x5") => ({
     sources: { "process-one": { kind: "app", app: "fixture-app", item: "process-one", label: "Process one", run: { key } } },
-    shows: { "desk-a": { S_big_screen_L: { source: "process-one", view: "map" } }, "gone-desk": { S_screen: { source: "process-one", view: "grid" } } },
+    shows: { "desk-a": { S_big_screen_L: { source: "process-one", view: "map" } } },
   });
-  test("needs expectedVersion; a stale version is refused; keys are kept; missing parts wait", () => {
+  test("needs expectedVersion; a stale version is refused; keys are kept; a show on a part the scene lacks is refused", () => {
     const d = demo();
     expect(d.refused("content.set", { content: block() })).toMatchObject({ code: "invalid_args", message: "content.set needs expectedVersion" });
+    const gone = { ...block(), shows: { ...block().shows, "gone-desk": { S_screen: { source: "process-one", view: "grid" } } } };
+    expect(d.refused("content.set", { content: gone }, 0)).toMatchObject({ code: "unknown_part", message: expect.stringContaining("gone-desk") });
     const r = d.run("content.set", { content: block() }, 0);
     expect(keyOf(d, "process-one")).toBe("k3m7q2w7x5");
-    expect(r.waiting).toEqual([{ part: "gone-desk", screen: "S_screen", source: "process-one" }]);
+    expect(r.waiting).toEqual([]);
     d.run("content.clear", { part: "desk-a", screen: "S_big_screen_L" });
     expect(d.refused("content.set", { content: block() }, 1).code).toBe("stale");
   });
@@ -588,11 +591,37 @@ describe("content.set", () => {
     expect(bad({ sources: block().sources, shows: { "desk-a": { S_keyboard_touch: { source: "process-one", view: "map" } } } }).code).toBe("not_offered");
     expect(bad({ sources: { x: { kind: "app", app: "fixture-app", item: "process-one", label: "x", run: { key: "k3m9q2w7x5" } } }, shows: {} }).code).toBe("invalid_content");
   });
+  test("a source is a part of the scene: its id is a part id that no other part has", () => {
+    const d = demo(), page = { kind: "page", url: "https://example.org/", label: "x" }, block = (id: string) => ({ content: { sources: { [id]: page }, shows: {} } });
+    expect(d.refused("content.set", block("desk-a"), 0)).toMatchObject({ code: "duplicate_part", message: expect.stringContaining("the scene already has a part desk-a") });
+    expect(d.refused("content.set", block("room"), 0).code).toBe("duplicate_part");
+    expect(d.refused("content.set", block("9page"), 0)).toMatchObject({ code: "invalid_content", message: expect.stringContaining("starting with a letter") });
+    // a source made by a command takes the next free id
+    const chair = lib.catalog.releases.find(r => r.roles?.includes("seat") && !r.roles.includes("station"))!;
+    d.run("parts.add", { release: chair.id, part: "page", x: 1, y: 1 });
+    d.run("content.show", { part: "wall-display", url: "https://example.org/" });
+    expect(Object.keys(d.content!.sources)).toEqual(["page-2"]);
+    expect(d.record.arranged.parts["page-2"]).toMatchObject({ is: "web-page" });
+  });
+  test("the parts commands take a source as any part: it has no place to move and is no asset to swap; removed, its pictures and its run go", () => {
+    const d = demo();
+    d.run("content.show", { part: "desk-a", item: "process-one" });
+    d.run("content.show", { part: "wall-display", url: "https://example.org/" });
+    expect(d.refused("parts.move", { part: "process-one", x: 1 }).code).toBe("no_place");
+    expect(d.refused("parts.swap", { part: "page", release: lib.catalog.releases[0]!.id }).code).toBe("not_asset");
+    const r = d.run("parts.remove", { part: "process-one" });
+    expect(r.removed).toEqual(["process-one"]);
+    expect(r.content.removed.map((s: { part: string }) => s.part)).toEqual(["desk-a", "desk-a", "desk-a", "desk-a", "desk-a"]);
+    expect([Object.keys(d.content!.sources), d.record.told.runs]).toEqual([["page"], undefined]);
+    // undone, it is back with its pictures and its run
+    d.run("undo");
+    expect([Object.keys(d.content!.sources).sort(), Object.keys(d.record.told.runs ?? {})]).toEqual([["page", "process-one"], ["process-one"]]);
+  });
   test("an empty block removes content, and undo restores the previous one", () => {
     const d = demo();
     d.run("content.set", { content: block() }, 0);
     d.run("content.set", { content: { sources: {}, shows: {} } }, 1);
-    expect(d.record.doc.content).toBeUndefined();
+    expect(unwritten(d.record).content).toBeUndefined();
     d.run("undo");
     expect(keyOf(d, "process-one")).toBe("k3m7q2w7x5");
   });
@@ -653,7 +682,7 @@ describe("content.list", () => {
   });
   test("a malformed stored block reads as empty and edits start afresh", () => {
     const d = demo();
-    d.record = { ...d.record, doc: { ...d.record.doc, content: { sources: [], shows: 3 } as never } };
+    d.record = { ...d.record, ...written({ ...unwritten(d.record), content: { sources: [], shows: 3 } as never }) };
     expect(d.run("content.list").sources).toEqual([]);
     expect(at(d.run("content.show", { part: "wall-display", url: "https://example.org/" }))).toEqual([["S_screen", undefined]]);
   });
@@ -819,7 +848,7 @@ describe("routes, viewer reports and MCP", () => {
       const call = await rpc("tools/call", { name: "content_show", arguments: { part: "wall-display", url: "https://example.org/", expectedVersion: 0 } });
       expect(call.result.structuredContent.ok).toBe(true);
       const snap = await reader.waitFor(e => e.event === "snapshot" && e.data.told.version === 1);
-      expect(snap.data.arranged.parts["wall-display"].set.shows.S_screen).toEqual({ to: "shown.page" });
+      expect(snap.data.arranged.parts["wall-display"].set.shows.S_screen).toEqual({ to: "page" });
       const list = await rpc("tools/call", { name: "content_list", arguments: {} });
       expect(list.result.structuredContent.result.viewers).toBe(1);
     } finally { reader.close(); }
@@ -894,7 +923,7 @@ describe("simulation.start and simulation.stop", () => {
   const shows = (d: ReturnType<typeof demo>) => Object.fromEntries(Object.entries(d.content?.shows ?? {}).flatMap(([i, s]) => Object.entries(s).map(([k, v]) => [i + "/" + k, v.source + ":" + (v.view ?? "")])));
 
   test("a furnished scene starts with built-in pictures", () => {
-    for (const t of ["small", "demo", "empty"] as const) expect(newRoom(SCENE, "Demo", lib.catalog, t).doc.content).toBeUndefined();
+    for (const t of ["small", "demo", "empty"] as const) expect(unwritten(newRoom(SCENE, "Demo", lib.catalog, t)).content).toBeUndefined();
   });
   test("start: the layout's views where the item has them, the rest distributed, screens the layout gives another app left alone; one undoable edit", () => {
     const d = demo(ctx());

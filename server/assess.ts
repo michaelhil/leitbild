@@ -3,7 +3,8 @@
 // Without arguments: every occupied seat (a seat is its station's part id) against its main display, the largest
 // by area of its own station's S_ screens that live screen content offers ("own display"; the same rule,
 // shared/room-content.ts screenWhy, which leaves out screens facing up; ties go by member id), and every S_ screen of
-// every placed release of kind display ("group-view display"), for every built-in check whose target kind matches.
+// every placed release of kind display ("group-view display") in the room the seat stands in, for every built-in check
+// whose target kind matches.
 // The station's other screens are checked only when named as target; the reply says which were left out. Checks are the pages of wiki/85-standards/checks (drafts, accepted
 // by nobody); eyes are shared/assess/people.ts; measures and words are shared/assess/measures.ts and checks.ts; every
 // number of the method is a record of assets/manikin/params/runtime-assess.toml.
@@ -31,6 +32,7 @@ import type { PersonState } from "../shared/person-state.ts";
 import { screenWhy, type SurfaceInfo } from "../shared/room-content.ts";
 import { roomPoint, roomVector, seatedAt, type RoomCatalog, type AssetPlace, type RoomPerson, type RoomRelease } from "../shared/room.ts";
 import type { SceneView } from "../shared/scene-view.ts";
+import { roomHolding } from "../shared/scene-reader.ts";
 import { assessmentPin } from "./assessment.ts";
 import { RoomError, type RoomWire } from "./room-model.ts";
 import { deskOf, sitAround, type SitSource } from "../shared/room-sit.ts";
@@ -109,6 +111,7 @@ const WHY = {
   panels: "not displays read from the seat by default (name one as target to check it as a display)",
   others: "name one as target to check it as a display",
   solve: "the seated eye could not be solved",
+  alone: "a placed display is viewed from the seats of the room it stands in",
 };
 const R = ASSESS.rounding;
 const mm = (metres: number) => roundTo(metres * 1000, R.length);
@@ -162,6 +165,10 @@ function named<T extends { id: string; label: string }>(items: T[], name: string
   return items.filter(i => fold(i.label) === q || fold(i.id) === q);
 }
 const releaseOf = (catalog: RoomCatalog, i: AssetPlace) => catalog.releases.find(r => r.id === i.release);
+/** Do two places stand in the same room? Each is read from where it stands (shared/scene-reader.ts roomHolding); with
+ *  one room every place does, as before rooms. */
+const sameRoom = (scene: SceneView, p: AssetPlace, q: AssetPlace) =>
+  scene.rooms.length < 2 || roomHolding(scene.rooms, p.x, p.y)?.id === roomHolding(scene.rooms, q.x, q.y)?.id;
 const refuse = (code: string, message: string, hint: string, candidates?: unknown[]) => new RoomError(code, message, hint, candidates);
 
 function seatsOf(scene: SceneView, catalog: RoomCatalog): Seat[] {
@@ -207,7 +214,8 @@ function pairsOf(scene: SceneView, catalog: RoomCatalog, h: Handles, seat: Seat,
     return list.map(s => ({ key: asset.id + "/" + s.screen, kind, asset, release, member: s.screen, target: screenTarget(catalog, asset, s),
       choice: kind !== "own display" || s === main ? "main" : screenWhy(s) === null ? "other" : "panel" }));
   };
-  const displays = scene.assets.flatMap(i => { const r = releaseOf(catalog, i); return r?.kind === "display" ? screens(i, r, "group-view display") : []; });
+  // the placed displays of the room the seat stands in: a display beyond a wall is not viewed from here
+  const displays = scene.assets.flatMap(i => { const r = releaseOf(catalog, i); return r?.kind === "display" && sameRoom(scene, i, seat.asset) ? screens(i, r, "group-view display") : []; });
   // a station's own screens; a chair's: the screens of the desk it stands at
   const deskRelease = seat.desk && releaseOf(catalog, seat.desk);
   const own = seat.release.people ? screens(seat.asset, seat.release, "own display") : seat.desk && deskRelease ? screens(seat.desk, deskRelease, "own display") : [];
@@ -231,7 +239,7 @@ function chosenPairs(scene: SceneView, catalog: RoomCatalog, perSeat: Pair[][], 
   }
   // a screen named itself is checked whatever it is; a part named alone keeps the default choice of its screens
   const kept = perSeat.map(pairs => pairs.filter(p => p.asset.id === asset.id && (member === undefined ? p.choice === "main" : p.member === member)));
-  if (!kept.some(p => p.length)) throw refuse("not_applicable", "No built-in check applies to that target from the chosen seats.", "Targets are the screens of a seat's own station and the screens of placed displays.");
+  if (!kept.some(p => p.length)) throw refuse("not_applicable", "No built-in check applies to that target from the chosen seats.", "Targets are the screens of a seat's own station and the screens of placed displays in the seat's room.");
   return kept;
 }
 
@@ -459,14 +467,17 @@ function compute(scene: SceneView, catalog: RoomCatalog, plan: Plan, fingerprint
     + plural(counts.draftChecks, "draft check", "draft checks") + ", none accepted by a person.");
   // what this release does not look at, and what it could not
   // a desk has a seated viewer when an occupied chair stands at it
-  const viewed = new Set(seatsOf(scene, catalog).flatMap(s => s.person && s.desk ? [s.desk.id] : []));
+  const occupied = seatsOf(scene, catalog).filter(s => s.person), viewed = new Set(occupied.flatMap(s => s.desk ? [s.desk.id] : []));
+  // with several rooms, a placed display no one is seated in its room to view (one room: "no seated person" says it)
+  const alone = scene.rooms.length < 2 ? [] : scene.assets.filter(i => releaseOf(catalog, i)?.kind === "display" && !occupied.some(s => sameRoom(scene, s.asset, i))).map(i => h.display(i.id));
   const standing = scene.people.filter(p => p.stand !== undefined).length, desks = scene.assets.filter(i => releaseOf(catalog, i)?.kind === "desk" && !viewed.has(i.id)).map(i => h.desk(i.id));
   const notAssessed: NotAssessed[] = [
     { what: "Standing viewers" + (standing ? " (" + standing + " in this scene)" : ""), why: WHY.standing },
     { what: "Which way the seat faces", why: WHY.facing },
     { what: "See-over", why: WHY.seeOver }, { what: "Reach to controls", why: WHY.reach }, { what: "Legibility", why: WHY.legibility },
     { what: "Forward lean", why: WHY.lean }, { what: "Seat and monitor moved through their ranges", why: WHY.adjust },
-    ...(desks.length ? [{ what: "Desks without a seat: " + desks.join(", "), why: WHY.desk }] : []), ...missing,
+    ...(desks.length ? [{ what: "Desks without a seat: " + desks.join(", "), why: WHY.desk }] : []),
+    ...(alone.length ? [{ what: "Displays with no seated person in their room: " + alone.join(", "), why: WHY.alone }] : []), ...missing,
   ];
   const text = method();
   lines.push(text, "Not assessed: " + notAssessed.map(n => n.what + " (" + n.why + ")").join("; ") + ".");
@@ -479,9 +490,10 @@ function compute(scene: SceneView, catalog: RoomCatalog, plan: Plan, fingerprint
   return { schema: SCHEMA, findings, checks: Object.fromEntries(used.map(c => [c.id, checkInfo(c)])), releases, counts, notAssessed, method: text, seats, fingerprint, handles, lines };
 }
 
-/** The scene as far as a result depends on it: no names, no version, nothing of the other layers. */
+/** The scene as far as a result depends on it: no names, no version, nothing of the other layers. With several rooms,
+ *  where each of the others stands and its size too (which displays a seat views depends on them); one room as before. */
 const content = (scene: SceneView) => ({
-  room: scene.room, assets: scene.assets.map(({ id, release, x, y, yaw, pose }) => ({ id, release, x, y, yaw, pose })),
+  room: scene.room, ...(scene.rooms.length > 1 && { rooms: scene.rooms.slice(1).map(({ id, pose, room }) => ({ id, pose, room })) }), assets: scene.assets.map(({ id, release, x, y, yaw, pose }) => ({ id, release, x, y, yaw, pose })),
   people: scene.people.map(({ id, seat, sit, stand, state }) => ({ id, seat, ...(sit ? { sit } : {}), stand, state })),
 });
 /** A name written by a person, as data: control characters, line separators and invisible direction marks removed

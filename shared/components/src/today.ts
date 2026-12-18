@@ -2,7 +2,7 @@
 // copy of any of it. So when a component has new names for these, the scene gets them here, and a number beyond a new limit is
 // set to the limit. What a component no longer has goes out of the scene, that one thing and nothing beside it, and is said.
 import { has, isObj, num } from './model.ts'
-import type { Names } from './names.ts'
+import { successor, type Names } from './names.ts'
 import type { Offered } from './offers.ts'
 import { socket } from './place.ts'
 import { behind, isRef, misfit, things, type Act, type Answers, type Scene, type Settings, type Thing, type Things, type Value } from './scene.ts'
@@ -11,12 +11,8 @@ import { behind, isRef, misfit, things, type Act, type Answers, type Scene, type
  *  "desk-a: wheels 4 has gone". */
 export interface Today { readonly scene: Scene; readonly renamed: readonly string[]; readonly limited: readonly string[]; readonly lost: readonly string[] }
 
-/** The name of today for an earlier one; itself when there is none, or when two names claim it. */
-const now = (table: Names[keyof Names] | undefined, n: string): string => {
-  if (!table || has(table, n)) return n
-  const next = Object.keys(table).filter(m => table[m]!.includes(n))
-  return next.length === 1 ? next[0]! : n
-}
+/** The name of today for an earlier one (names.ts, successor); itself when there is none, or when two names claim it. */
+const now = (table: Names[keyof Names] | undefined, n: string): string => table ? successor(table, n) ?? n : n
 /** A number within its limits; a list of them, each within its own. */
 const within = (o: Offered, v: Value): Value => {
   const fit = (x: Value, lim?: readonly [number, number]) => lim && num(x) ? Math.min(lim[1], Math.max(lim[0], x)) : x
@@ -93,7 +89,6 @@ export function today(scene: Scene, app: Answers): Today {
     ...(scene.types && { types: each(scene.types, (t, id) => none(t.is) ? void gone(`${id}: ${t.is}`) : own(t, id)) }),
     ...(scene.connections && { connections: each(scene.connections, (k, id) => held(k.a) && held(k.b) ? { ...k, a: end(k.a, id), b: end(k.b, id), ...(k.via && { via: k.via.filter(v => !away.has(v)) }) } : void gone(`connection ${id}`)) }),
     ...(scene.events && { events: each(scene.events, (e, id) => ({ ...e, do: e.do.map(a => act(a, id)) })) }),
-    ...(scene.rules && { rules: each(scene.rules, (r, id) => value(r as Settings, id)) as unknown as NonNullable<Scene['rules']> }),
   }
   return { scene: renamed.length + limited.length + lost.length ? next : scene, renamed, limited, lost }
 }

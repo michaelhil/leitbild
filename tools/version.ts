@@ -44,10 +44,12 @@ export interface Version {
  *  with them: a package it exports of such a project carries its named versions' `pins`, which its own import refuses (step 4's
  *  release imports it). Export is local only, and the public site has no named version (deployment.md, going back).
  *
- *  One exception without a name (step 5, rooms made of parts; decision D-61's note): a release may keep its store in a folder the
- *  release before never opens, named for what it holds (server/store-facts.ts). This release keeps it in <data>/scene-2, made at
- *  its first start from <data>/scene-1, which it never writes (server/convert-store.ts); the release before reads and writes only
- *  <data>/scene-1. So a failed deploy can always go back to a store as it was, and READS and WRITES stay empty. */
+ *  One exception without a name (step 5, rooms made of parts; decision D-61's notes): a release may keep its store in a folder the
+ *  release before never opens, named for what it holds (server/project-store.ts), made at its first start from the store before,
+ *  which it never writes; the release before then finds its own store as it left it. <data>/scene-3 was made so on 17 December
+ *  2026 by release a49bb48 from <data>/scene-2, as that was from scene-1 the day before; both are gone since, with the code that
+ *  read them. So the saved assessments of synergon-assessment/2, a thing named by its release, sources by their own id and
+ *  several rooms need no name. */
 export const READS: string[] = [];
 /** The names of READS that this release may write. */
 export const WRITES: string[] = [];

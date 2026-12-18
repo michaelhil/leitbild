@@ -1,7 +1,8 @@
 import { doorClearance, doorJambs } from "./room-geometry.ts";
 import { firstSeated, roomPoint, type RoomCatalog, type RoomPoint, type RoomRef, type RoomRelease } from "./room.ts";
-import type { SceneDoc } from "./scene.ts";
-import { catalogBuilds, view, type SceneView } from "./scene-view.ts";
+import type { Written } from "./scene-reader.ts";
+import { catalogBuilds, type SceneView } from "./scene-view.ts";
+import { roomHolding, viewScene } from "./scene-reader.ts";
 
 export const EVALUATOR = "synergon-screening/1";
 export const WIKI = "/wiki/85-standards/workstation-screening.html";
@@ -30,17 +31,20 @@ export interface Finding {
   nominal:number|null; interval:[number,number]|null; limits:{minimum?:number;maximum?:number};
   points:[RoomPoint,RoomPoint]|null; edges:string[]; uncertainty:string; observation?:string;
 }
-/** What a run is evaluated on. `scene` is the scene of parts as it was (synergon-scene/1, its id the portable one): a saved
- *  run stores it, its pins cover its form, and a replay reads it as a scene is read, with the library of today (runView). */
+/** What a run is evaluated on. `scene` is the scene as it was stored (its arrangement's id the portable one): a saved run
+ *  stores it, its pins cover it, and a replay reads it as a scene is read, with the library of today (runView). */
 export interface RunInputs {
-  scene:SceneDoc; settings:Settings; rules:Rule[];bindings:Binding[];evidence:Evidence[];observation:string;
+  scene:Written; settings:Settings; rules:Rule[];bindings:Binding[];evidence:Evidence[];observation:string;
 }
 export interface AssessmentReport {
   evaluator:string;sceneId:string;revision:number;profile:string;population:string|null;posture:string|null;
   geometryPins:string[];rulePin:string;bindingPin:string;inputsPin:string;findings:Finding[];unassessed:string[];
 }
 export interface SavedRun {id:string;name:string;savedAt:string;inputs:RunInputs;report:AssessmentReport;digest:string}
-export interface AssessmentAttachment {schema:"synergon-assessment/1";settings:Settings;runs:SavedRun[]}
+/** A project's saved assessments (assessment.json, and a package's `assessment`). Its runs' scenes are stored scenes; an
+ *  attachment of an earlier format is not read. */
+export const ASSESSMENT_FORMAT = "synergon-assessment/2" as const;
+export interface AssessmentAttachment {schema:typeof ASSESSMENT_FORMAT;settings:Settings;runs:SavedRun[]}
 export interface ProfileInfo {
   profiles:ReadonlyArray<{id:string;title:string;purpose:string;citation:string}>;
   settings:Settings;settingsPin:string;rules:Rule[];saved:Array<{id:string;name:string;revision:number}>;
@@ -51,12 +55,18 @@ export interface ProfileInfo {
 const displayCentre = (release:RoomRelease) => release.carried?.["display-centre"];
 /** A run's scene as the evaluator reads it: its view on the builds of today (a saved run's scene follows the library first:
  *  server/assessment.ts). */
-export const runView = (scene:SceneDoc,catalog:Pick<RoomCatalog,"releases">):SceneView => view(scene,catalogBuilds(catalog.releases));
+export const runView = ({arranged,told}:Written,catalog:Pick<RoomCatalog,"releases">):SceneView => viewScene(arranged,told,catalogBuilds(catalog.releases));
 export function bindScene(scene:SceneView,catalog:RoomCatalog):Binding[] {
   // a station's own display is read from its own seated person; any other display from the scene's first seated person
   // (firstSeated: the first seat in the room's order; a person in a task chair is not such a reader: this measurement solves the operating
   // posture of a station's seat)
   const first = firstSeated(scene.people,p=>!p.sit), eye = first ? {part:first.seat!,member:"eye"} : null;
+  // with several rooms, the first such person seated in the display's room (each read from where it stands); one room as before
+  const roomOf = (i:{x:number;y:number}|undefined) => i && roomHolding(scene.rooms,i.x,i.y)?.id;
+  const readerOf = (asset:{x:number;y:number}) => {
+    const r = scene.rooms.length<2 ? first : firstSeated(scene.people,p=>!p.sit && roomOf(scene.byId.get(p.seat!))===roomOf(asset));
+    return r ? {part:r.seat!,member:"eye"} : null;
+  };
   const bindings:Binding[] = [];
   for (const asset of scene.assets) {
     const release = catalog.releases.find(r=>r.id===asset.release);
@@ -64,12 +74,13 @@ export function bindScene(scene:SceneView,catalog:RoomCatalog):Binding[] {
     if (!member) continue;
     const roles:Record<string,RoomRef> = {displayCentre:{part:asset.id,member}};
     const own = scene.people.find(p=>p.seat===asset.id);
-    if (own) roles.eye={part:asset.id,member:"eye"}; else if (eye) roles.eye=eye;
+    const reader = own ? null : readerOf(asset);
+    if (own) roles.eye={part:asset.id,member:"eye"}; else if (reader) roles.eye=reader;
     bindings.push({id:"reading/"+asset.id,measure:"eye-display",roles});
   }
   if (!bindings.length) bindings.push({id:"reading/unbound",measure:"eye-display",roles:eye?{eye}:{}});
-  // one binding per door, in walk order: its threshold (DESIGN-v6 section 5)
-  for (const door of scene.openings) if (door.kind==="door") bindings.push({id:"door/"+door.id,measure:"door-opening",roles:{threshold:{part:door.id,member:"threshold"}}});
+  // one binding per door of every room, in walk order: its threshold (DESIGN-v6 section 5)
+  for (const door of doorsOf(scene)) bindings.push({id:"door/"+door.id,measure:"door-opening",roles:{threshold:{part:door.id,member:"threshold"}}});
   bindings.push({id:"observation/glare",measure:"observation",roles:{}});
   return bindings;
 }
@@ -93,8 +104,10 @@ function applicability(rule:Rule,settings:Settings):[Status,string]|null {
   return unknown.length ? ["open","Confirm "+unknown.join(" and ")+"."] : null;
 }
 
-/** The door a binding's threshold names, if the room has it. */
-const doorNamed = (scene:SceneView,ref:RoomRef|undefined) => ref?.member==="threshold" ? scene.openings.find(o=>o.kind==="door" && o.id===ref.part) : undefined;
+/** Every room's doors, each once (as the room that draws its wall holds it), in the scene's metres; one room: its doors. */
+const doorsOf = (scene:SceneView) => scene.rooms.flatMap(r=>r.floor.openings.filter(o=>o.kind==="door" && r.own.includes(o.wall.id)));
+/** The door a binding's threshold names, if a room has it. */
+const doorNamed = (scene:SceneView,ref:RoomRef|undefined) => ref?.member==="threshold" ? doorsOf(scene).find(o=>o.id===ref.part) : undefined;
 function measureDoor(scene:SceneView,catalog:RoomCatalog,roles:Binding["roles"]) {
   const first = scene.assets[0], span = doorNamed(scene,roles.threshold);
   if (!span) return "The room has no door "+roles.threshold?.part+" to measure.";

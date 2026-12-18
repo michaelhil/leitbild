@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { floorBox } from "./room-floor.ts";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { PERSON_SELECTION, effectiveLighting, mergeLights } from "../../shared/room.ts";
@@ -16,7 +17,9 @@ const DAY = LIGHTING.daylight, LIT = LIGHTING.lighting_view;
 const MAX_CEILING_LIGHTS = 12;
 import { insideRoom, outlineOutside, roomChords, ROOM_RULES, shapeRuns, wallRunOn, type RoomWall } from "../../shared/room-shape.ts";
 import type { SceneView } from "../../shared/scene-view.ts";
+import { inRoomFrame, type RoomView } from "../../shared/scene-reader.ts";
 import { roomPoint, type RoomPoint, type RoomRelease } from "../../shared/room.ts";
+import { freeFloor } from "../../shared/room-geometry.ts";
 import type { CameraPreset, OrbitCamera, RoomViewLink } from "./room-camera-state.ts";
 import type { Drawing, RoomViewCallbacks } from "./room-plan-renderer.ts";
 import { roomDirectGrab } from "./room-direct-grab.ts";
@@ -28,6 +31,7 @@ import { wear } from "./room-assets-renderer.ts";
 import { ROOM_OBJECT, roomMarkAt } from "../../shared/room-design-names.ts";
 import type { DesignLook } from "../../shared/room-design.ts";
 import type { DesignMaterials, Silhouettes } from "./room-design-look.ts";
+import type { HeadsetMode, HeadsetStart } from "./headset.ts";
 
 const world = ([x,y,z]: RoomPoint) => new THREE.Vector3(x,z,-y);
 
@@ -85,7 +89,7 @@ export const passes = (root: THREE.Object3D): Pass[] => { const out: Pass[] = []
 
 export class RoomOrbit {
   readonly renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true, preserveDrawingBuffer:true });
-  private readonly scene = new THREE.Scene();
+  readonly scene = new THREE.Scene();
   private readonly room = new THREE.Group();
   /** One group per wall of the room's outline, cut away while the camera is on its outer side. */
   private readonly wallGroups: { wall: RoomWall; group: THREE.Group }[] = [];
@@ -433,7 +437,7 @@ export class RoomOrbit {
   private static readonly FRAME = { side: [[24, 16], [24, 28], [42, 22], [8, 20], [30, 40]], behind: [[50, 24], [38, 34], [62, 30], [50, 44]], above: [[26, 52], [12, 62], [40, 60], [0, 78]],
     about: .07, margin: 62 } as const;
   /** The camera of the current view (the room's orbit camera, or the operator's eye). */
-  currentCamera(): THREE.Camera { return this.eyeActive ? this.eyeCamera : this.camera; }
+  currentCamera(): THREE.Camera { return this.headset && this.wearer ? this.wearer : this.eyeActive ? this.eyeCamera : this.camera; }
   inEye() { return this.eyeActive; }
   /** Whether a room point lies in the view now. */
   sees(p: RoomPoint) { const v = world(p).project(this.currentCamera()); return Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1 && v.z >= -1 && v.z <= 1; }
@@ -510,9 +514,10 @@ export class RoomOrbit {
       const metres = (cam.top - cam.bottom) / cam.zoom * dt * fast;
       const step = right.multiplyScalar(s.move[0] * P.move * metres).addScaledVector(ahead, -s.move[1] * P.move * metres);
       step.y = s.rise * P.rise * metres;
-      const { width: w, depth: d, height: h } = this.drawing.scene.room, m = P.margin, t = c.target;
+      // within the box round every room's floor, up to the highest ceiling
+      const [x0, y0, x1, y1] = floorBox(this.drawing.scene.rooms), h = Math.max(1, ...this.drawing.scene.rooms.map(r => r.room.height)), m = P.margin, t = c.target;
       const goal = t.clone().add(step);
-      goal.set(THREE.MathUtils.clamp(goal.x, -m, w + m), THREE.MathUtils.clamp(goal.y, 0, h), THREE.MathUtils.clamp(goal.z, -d - m, m));
+      goal.set(THREE.MathUtils.clamp(goal.x, x0 - m, x1 + m), THREE.MathUtils.clamp(goal.y, 0, h), THREE.MathUtils.clamp(goal.z, -y1 - m, -y0 + m));
       const moved = goal.sub(t);
       cam.position.add(moved); t.add(moved);
     }
@@ -612,7 +617,7 @@ export class RoomOrbit {
       this.host.closest(".rm-drawing")?.classList.toggle("rm-drawing-dim", dim);
     }
     if(scopeChanged)this.finishGrab(false);
-    const key = JSON.stringify(d.scene.room), first = !this.lastRoom;
+    const key = JSON.stringify(d.scene.rooms.map(r => [r.id, r.pose, r.room, r.walls.map(w => w.id)])), first = !this.lastRoom;
     if (this.lastRoom !== key) { this.lastRoom = key; this.buildRoom(d.scene); cast = true; }
     this.buildCeiling(d);
     // the cabling layer: its equipment and drawing are shown once their shaders are built (prepareCabling)
@@ -714,7 +719,9 @@ export class RoomOrbit {
       if (!model || !model.holder.visible) continue;
       at(i.id, i.label, [i.x, i.y, model.asset.manifest.totals.bbox.max[2] - model.release.anchor[2] + .09]);
     }
-    { const [rx, ry] = roomMarkAt(d.scene.room); at(ROOM_OBJECT, "Room", [rx, ry, d.scene.room.height]); }
+    // the first room's (design mode's room object)
+    const first = d.scene.rooms[0];
+    if (first) { const [rx, ry] = roomMarkAt(first.room); at(ROOM_OBJECT, "Room", [rx, ry, first.room.height]); }
     // one that covers one already placed (nearer the top first) moves aside, right or left, by a badge's width
     const placed: Mark[] = [], size = 22;
     for (const m of [...marks].sort((a, b) => a.y - b.y || a.x - b.x)) {
@@ -777,6 +784,79 @@ export class RoomOrbit {
     this.eyeCamera.position.copy(p);this.eyeDirection.copy(target).sub(p).normalize();this.applyEyeLook();
     this.host.dataset.camera="operator";this.invalidate();
   }
+  // ---- the headset (headset.ts) -------------------------------------------------------------------------------------
+  /** Shown in a headset: the view draws only the headset's frames meanwhile. */
+  private headset: HeadsetMode | null = null;
+  /** The headset's camera: whose view decides which people move, and how fine they are. */
+  private wearer?: THREE.PerspectiveCamera;
+  /** Where the wearer of a headset starts: in the operator's eye while that is the view (exactly there, seated), else
+   *  standing on the floor back from where the view looks toward the camera, facing the way the view looks: at the spot
+   *  nearest to `HEADSET.back` metres back that has `HEADSET.wall` metres to the walls and `HEADSET.gap` to every object and
+   *  every standing person. Viewing choices. */
+  static HEADSET = { back: 2, reach: 12, wall: .3, gap: .5 };
+  headsetStart(): HeadsetStart {
+    if (this.eyeActive) return { at: this.eyeCamera.position.clone(), look: this.eyeCamera.getWorldDirection(new THREE.Vector3()), seated: true };
+    const target = this.controls.target, ahead = target.clone().sub(this.camera.position).setY(0);
+    // looking straight down: ahead is up the picture
+    if (ahead.lengthSq() < 1e-6) ahead.set(0, 1, 0).applyQuaternion(this.camera.quaternion).setY(0);
+    if (ahead.lengthSq() < 1e-12) ahead.set(0, 0, -1);
+    ahead.normalize();
+    const { back, reach, wall: m, gap } = RoomOrbit.HEADSET, { scene, releases } = this.drawing!, free = freeFloor(scene, releases, gap), middle = new THREE.Vector3(target.x, 0, target.z);
+    const inside = (p: THREE.Vector3) => !scene.rooms.length || scene.rooms.some(r => { const at = inRoomFrame(r, p.x, -p.z); return [[0, 0], [m, 0], [-m, 0], [0, m], [0, -m]].every(([x, y]) => insideRoom(r.room, at.x + x!, at.y + y!)); });
+    const spots = Array.from({ length: reach * 10 + 1 }, (_, i) => i / 10).sort((a, b) => Math.abs(a - back) - Math.abs(b - back)).map(d => middle.clone().addScaledVector(ahead, -d)).filter(inside);
+    return { at: spots.find(p => free(p.x, -p.z)) ?? spots[0] ?? middle, look: ahead, seated: false };
+  }
+  /** The headset shows the view (names and badges hidden, the light table written for each eye; `ar`: see headsetFrame),
+   *  or no longer does (null): then the view is drawn as it was. */
+  headsetShown(mode: HeadsetMode | null) {
+    this.finishGrab(false); this.eyeDrag = undefined;
+    this.headset = mode; this.wearer = undefined;
+    this.tags.hidden = this.badges.hidden = !!mode;
+    if (mode) { this.scene.add(this.eyeTable); return; }
+    this.scene.remove(this.eyeTable);
+    this.room.visible = !this.drawing?.focused;
+    this.resize(this.width, this.height);
+  }
+  /** Drawn first for each eye, it writes the light table as that eye sees it: the table holds the lights in the view's own
+   *  frame, and the two eyes' frames differ (the scene's own call writes it once, for both). It draws nothing itself. */
+  private readonly eyeTable = (() => {
+    const m = new THREE.Mesh(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(9), 3)), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, depthTest: false }));
+    m.frustumCulled = false; m.renderOrder = Number.MIN_SAFE_INTEGER;
+    m.onBeforeRender = (_r, _s, camera) => this.table.write(camera);
+    return m;
+  })();
+  /** One headset frame: as a whole drawing (the walls by where the head is, the shadow maps when something moved), without
+   *  what is laid over the picture (names, badges, outlines, live pages). */
+  headsetFrame(camera: THREE.PerspectiveCamera) {
+    if (!this.drawing || this.lost || !this.headset) return;
+    this.wearer = camera;
+    // mixed reality: the room is not drawn; set every frame, as a change of the scene sets it back (the ceiling group holds
+    // lights only, which go with the light table)
+    if (this.headset === "ar") this.room.visible = false;
+    this.prepare(camera, false);
+    const undo = this.looks.swap();
+    try { this.renderer.render(this.scene, camera); } finally { undo(); }
+    if (this.timing === "asked") this.timeRender();
+  }
+  /** What every drawing does first, from where its camera is: the walls on the camera's inner side, the layers' and the
+   *  page's own preparation, and whether the shadow maps are drawn anew (only when the scene changed, never for a camera move
+   *  or people moving; not for a drawing of the live content alone). */
+  private prepare(camera: THREE.Camera, contentOnly: boolean) {
+    const at = camera.getWorldPosition(new THREE.Vector3());
+    for (const { wall, group: g } of this.wallGroups) {
+      // a wall shows while the camera is on its inner side; walls cast no shadow, so cutting one away leaves the maps as they are
+      const visible = (at.x - wall.a[0]) * wall.inward[0] + (-at.z - wall.a[1]) * wall.inward[1] > 0;
+      if (g.visible !== visible) g.visible = visible;
+    }
+    this.onDraw?.();
+    for (const layer of this.layers) layer.beforeRender(camera, this.width, this.height);
+    this.renders++;
+    this.renderer.shadowMap.autoUpdate = false;
+    const shadows = this.renderer.shadowMap.needsUpdate = this.peopleShadows || (this.shadowsDirty && !contentOnly);
+    this.peopleShadows = false; if (!contentOnly) this.shadowsDirty = false;
+    if (shadows) this.shadowRenders++;
+    return shadows;
+  }
   leaveEye() { this.eyeActive=false;this.eyeDrag=undefined;this.controls.enabled=!this.using;delete this.host.dataset.camera;this.invalidate(); }
   fit(preset:CameraPreset="overview") {
     this.finishGrab(false);
@@ -784,7 +864,7 @@ export class RoomOrbit {
     this.stopGlide();
     this.leaveEye();
     this.furniture.updateMatrixWorld(true);
-    const { width:w, depth:d, height:h } = this.drawing.scene.room;
+    const [x0, y0, x1, y1] = floorBox(this.drawing.scene.rooms), h = Math.max(1, ...this.drawing.scene.rooms.map(r => r.room.height));
     const focus=this.drawing.scene.assets.find(i=>i.id===this.drawing!.focused);
     let bounds:THREE.Box3,waitForOperator=false;
     if (focus) {
@@ -803,7 +883,7 @@ export class RoomOrbit {
         bounds.set(world([focus.x-radius,focus.y+radius,0]),world([focus.x+radius,focus.y-radius,radius*2]));
       }
     } else {
-      bounds=new THREE.Box3(new THREE.Vector3(0,0,-d),new THREE.Vector3(w,h,0));
+      bounds=new THREE.Box3(new THREE.Vector3(x0,0,-y1),new THREE.Vector3(x1,h,-y0));
       for (const model of this.drawing.models.values()) bounds.expandByObject(model.model);
     }
     const center = bounds.getCenter(new THREE.Vector3()), longest = bounds.getSize(new THREE.Vector3()).length();
@@ -848,8 +928,10 @@ export class RoomOrbit {
     if (shadow.autoUpdate !== on) { shadow.autoUpdate = on; if (on) this.shadowsDirty = true; }
   }
   private buildCeiling(d: Drawing) {
-    const c = effectiveLighting(d.scene).ceiling, r = d.scene.room;
-    this.ceiling.visible = this.litShown && c.on && c.intensity > 0 && !d.focused;
+    // the ceiling lights are the first room's; a scene without a room has none
+    const c = effectiveLighting(d.scene).ceiling, r = d.scene.rooms[0]?.room;
+    this.ceiling.visible = !!r && this.litShown && c.on && c.intensity > 0 && !d.focused;
+    if (!r) return;
     const key = JSON.stringify([c, r.width, r.depth, r.height, r.outline ?? null]);
     if (key === this.ceilingKey) return;
     this.ceilingKey = key;
@@ -992,9 +1074,17 @@ export class RoomOrbit {
   get look() { return { full: this.looks.full && !this.preparingCabling && !this.fullPending, missing: this.lost || this.looks.missing || this.preparingCabling, first: this.looks.early }; }
   /** The full look is there: what may be needed next is built. */
   settled() { this.warmCabling(); }
-  private buildRoom(v: Pick<SceneView, "room" | "walls" | "openings">) {
-    const r = v.room;
+  private buildRoom(v: Pick<SceneView, "rooms">) {
     clearObjects(this.room); this.wallGroups.length = 0; this.roomBuilt = true; this.roomKey = {};
+    // every room in its own frame, where it stands; each wall built once, by the room that draws it (RoomView.own)
+    v.rooms.forEach((f, k) => { const g = new THREE.Group(); g.position.copy(world([f.pose.pos[0], f.pose.pos[1], 0])); g.rotation.y = (f.pose.turn ?? 0) * Math.PI / 180; this.room.add(g); this.buildOne(g, f, k === 0); });
+    const [x0, y0, x1, y1] = floorBox(v.rooms), top = Math.max(1, ...v.rooms.map(f => f.room.height)), far = Math.max(x1 - x0, y1 - y0, top);
+    this.shadow.target.position.set((x0+x1)/2,0,-(y0+y1)/2);
+    this.shadow.position.copy(this.shadow.target.position).add(new THREE.Vector3(-far,far*1.8,far*.6));
+    this.fitKeyShadow(x0,y0,x1,y1,top);
+  }
+  private buildOne(into: THREE.Group, v: RoomView, first: boolean) {
+    const r = v.room;
     const {width:w, depth:d, height:h} = r;
     const longest = Math.max(w,d,h);
     // Each wall's thickness, and each opening's sill and head, are the scene's or by the rule (roomShape, runtime-scene.toml [room]).
@@ -1002,12 +1092,12 @@ export class RoomOrbit {
     const base = 0xd5d6ce, plaster=0xb8c1bd, trim=0x899b96;
     // the floor slab under the room and its walls: the outline grown by each wall's thickness, the corners mitred
     const shape = new THREE.Shape(outlineOutside(r, walls.map(w => w.thickness)).map(([x,y]) => new THREE.Vector2(x,y)));
-    const slab = this.floorSlab = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: .075, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: base, roughness: .91 }));
-    slab.rotation.x = -Math.PI / 2; slab.position.y = -.075; slab.receiveShadow = true; this.room.add(slab);
-    {
+    const slab = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: .075, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: base, roughness: .91 }));
+    slab.rotation.x = -Math.PI / 2; slab.position.y = -.075; slab.receiveShadow = true; into.add(slab);
+    if (first) { this.floorSlab = slab;
       const glass = this.glassFloor = slab.clone();
       glass.material = new THREE.MeshStandardMaterial({ color: base, roughness: .91, transparent: true, opacity: LIGHTING.cabling.floor_opacity });
-      glass.visible = false; this.room.add(glass);
+      glass.visible = false; into.add(glass);
     }
     // Each wall is built in its own frame: x along the wall from its first corner, y up, z outward through its thickness.
     const part = (g: THREE.Group, x0: number, x1: number, y0: number, y1: number, color: number, z0: number, z1: number) => {
@@ -1016,9 +1106,12 @@ export class RoomOrbit {
       mesh.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); mesh.receiveShadow = true; g.add(mesh);
     };
     for (const wall of walls) {
+      if (!v.own.includes(wall.id)) continue;
       const g = new THREE.Group();
       g.position.copy(world([wall.a[0], wall.a[1], 0])); g.rotation.y = Math.atan2(wall.along[1], wall.along[0]);
-      this.wallGroups.push({ wall, group: g }); this.room.add(g);
+      // a wall between two rooms always shows; an outer one while the camera is on its inner side (in scene metres)
+      const outer = v.shares.some(x => x.wall === wall.id) ? undefined : v.floor.walls.find(x => x.id === wall.id);
+      if (outer) this.wallGroups.push({ wall: outer, group: g }); into.add(g);
       // the outer corners are closed by running each wall on to where its outer face meets its neighbour's (wallRunOn)
       const t = wall.thickness, [before, after] = wallRunOn(walls, wall.index);
       for (const [from, to] of shapeRuns(v, wall)) part(g, from < R.fit_tolerance ? -before : from, to > wall.length - R.fit_tolerance ? wall.length + after : to, 0, h, plaster, 0, t);
@@ -1038,31 +1131,28 @@ export class RoomOrbit {
     // the floor's edge, open at each doorway, and each door's swing (two leaves for a door as wide as double_door)
     const edge = (wall: RoomWall, s: number, z: number, inwardBy = 0) => world([wall.a[0] + wall.along[0] * s + wall.inward[0] * inwardBy, wall.a[1] + wall.along[1] * s + wall.inward[1] * inwardBy, z]);
     const doors = v.openings.filter(o => o.kind === "door");
-    for (const wall of walls) for (const [from, to] of shapeRuns({ openings: doors }, wall)) this.room.add(line([edge(wall, from, .006), edge(wall, to, .006)], 0x728176));
-    for (const door of doors) {
+    for (const wall of walls) for (const [from, to] of shapeRuns({ openings: doors }, wall)) into.add(line([edge(wall, from, .006), edge(wall, to, .006)], 0x728176));
+    for (const door of doors.filter(o => v.own.includes(o.wall.id))) {
       const swing = (hinge: number, radius: number, sense: 1 | -1) => {
         const arc: THREE.Vector3[] = [];
         for (let i=0;i<=32;i++) { const angle=i*Math.PI/64; arc.push(edge(door.wall, hinge + sense * radius * Math.cos(angle), .007, radius * Math.sin(angle))); }
-        this.room.add(line(arc,0x9aaa99),line([edge(door.wall, hinge, .008),arc[arc.length-1]],0x627965));
+        into.add(line(arc,0x9aaa99),line([edge(door.wall, hinge, .008),arc[arc.length-1]],0x627965));
       };
       const clear = door.to - door.from;
       if (door.leaves === 2) { swing(door.from, clear / 2, 1); swing(door.to, clear / 2, -1); } else swing(door.from, clear, 1);
     }
     const step = Math.max(1,Math.ceil(longest/30));
-    const grid=new THREE.Group();grid.name="room-grid";grid.visible=this.gridVisible;this.room.add(grid);
+    const grid=new THREE.Group();grid.name="room-grid";grid.visible=this.gridVisible;into.add(grid);
     for (let x=step;x<w;x+=step) for (const [a,b] of roomChords(r, x)) grid.add(line([world([x,a,.002]),world([x,b,.002])],0xbec7bc));
     for (let y=step;y<d;y+=step) for (const [a,b] of roomChords(r, y, true)) grid.add(line([world([a,y,.002]),world([b,y,.002])],0xbec7bc));
-    this.shadow.target.position.set(w/2,0,-d/2);
-    this.shadow.position.copy(this.shadow.target.position).add(new THREE.Vector3(-longest,longest*1.8,longest*.6));
-    this.fitKeyShadow(w,d,h);
   }
   /** The room key's shadow frustum fitted to the room's box as the light sees it (square, so the person's filter, which works in
    *  metres per texel, holds along both axes), grown by [key] fit_margin; its depth bias given in metres. */
-  private fitKeyShadow(w: number, d: number, h: number) {
+  private fitKeyShadow(x0: number, y0: number, w: number, d: number, h: number) {
     const m = LIGHTING.key.fit_margin, view = new THREE.OrthographicCamera();
     view.position.copy(this.shadow.position); view.lookAt(this.shadow.target.position); view.updateMatrixWorld();
     const box = new THREE.Box3();
-    for (const x of [-m, w + m]) for (const y of [-m, h + m]) for (const z of [m, -d - m]) box.expandByPoint(new THREE.Vector3(x, y, z).applyMatrix4(view.matrixWorldInverse));
+    for (const x of [x0 - m, w + m]) for (const y of [-m, h + m]) for (const z of [-y0 + m, -d - m]) box.expandByPoint(new THREE.Vector3(x, y, z).applyMatrix4(view.matrixWorldInverse));
     const cx = (box.min.x + box.max.x) / 2, cy = (box.min.y + box.max.y) / 2, half = Math.max(box.max.x - box.min.x, box.max.y - box.min.y) / 2;
     // the frustum is centred on the light's axis: shift the light and its target sideways onto the box's centre
     const shift = new THREE.Vector3(cx, cy, 0).transformDirection(view.matrixWorld).multiplyScalar(Math.hypot(cx, cy));
@@ -1181,25 +1271,10 @@ export class RoomOrbit {
   }
   private draw(contentOnly = false, rect: [number, number, number, number] | null = null) {
     {
-      if (!this.drawing) return;
+      if (!this.drawing || this.headset) return;
       const camera=this.eyeActive?this.eyeCamera:this.camera;
-      const cam=camera.position;
-      for (const { wall, group: g } of this.wallGroups) {
-        // a wall shows while the camera is on its inner side
-        const visible = (cam.x - wall.a[0]) * wall.inward[0] + (-cam.z - wall.a[1]) * wall.inward[1] > 0;
-        // walls cast no shadow: cutting one away leaves the shadow maps as they are
-        if (g.visible !== visible) g.visible = visible;
-      }
       this.applyRatio(this.moving);
-      this.onDraw?.();
-      for (const layer of this.layers) layer.beforeRender(camera, this.width, this.height);
-      this.renders++;
-      const t0 = performance.now();
-      // the shadow maps are redrawn only when the scene changed (invalidate), never for a camera move or people moving
-      this.renderer.shadowMap.autoUpdate = false;
-      const shadows = this.renderer.shadowMap.needsUpdate = this.peopleShadows || (this.shadowsDirty && !contentOnly);
-      this.peopleShadows = false; if (!contentOnly) this.shadowsDirty = false;
-      if (shadows) this.shadowRenders++;
+      const shadows = this.prepare(camera, contentOnly), t0 = performance.now();
       if (contentOnly) {
         this.contentRenders++;
         const m = 2, x0 = Math.max(0, Math.floor(rect?.[0] ?? 0) - m), y0 = Math.max(0, Math.floor(rect?.[1] ?? 0) - m);

@@ -8,11 +8,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Manifest } from "../shared/manifest.ts";
 import type { RoomCatalog } from "../shared/room.ts";
-import type { AssetPart, OpeningPart, PersonPart, RoomPart, SceneDoc } from "../shared/scene.ts";
+import type { OpeningPart, RoomPart } from "../shared/scene.ts";
 import { createViewingCheck } from "./assess.ts";
 import { releaseInventory, servedAt } from "./room-installed.ts";
 import { loadRoomLibrary } from "./room-library.ts";
-import { newRoom, sceneView } from "./room-model.ts";
+import { draftView, newRoom } from "./room-model.ts";
+import { unwritten, written, type AssetPart, type PersonPart, type SceneDoc } from "./test-stored.ts";
 
 const root = mkdtempSync(join(tmpdir(), "synergon-fingerprint-"));
 let library: Awaited<ReturnType<typeof loadRoomLibrary>>;
@@ -33,9 +34,10 @@ function otherBuild(asset: string, change: (m: Manifest) => void) {
 
 test("the viewing check's fingerprint changes with the room, places, pose, people, openings and the build drawn", () => {
   const check = createViewingCheck();
-  const reply = (doc: SceneDoc, catalog = library.catalog) => check(sceneView(doc, catalog), catalog, { id: "assessment.check", args: { viewer: "operator-a" } });
+  // the cases change room documents by hand until those go (plan 2b, step 3)
+  const reply = (doc: SceneDoc, catalog = library.catalog) => check(draftView(written(doc), catalog), catalog, { id: "assessment.check", args: { viewer: "operator-a" } });
   const fingerprint = (doc: SceneDoc) => reply(doc).fingerprint;
-  const base = newRoom("5c1e0a11-0d00-4000-8000-0000000000f1", "Small", library.catalog, "small").doc;
+  const base = unwritten(newRoom("5c1e0a11-0d00-4000-8000-0000000000f1", "Small", library.catalog, "small"));
   // a check that finds something: operator A's screens are checked
   expect(reply(base).findings.length).toBeGreaterThan(0);
   const was = fingerprint(base);
@@ -66,6 +68,6 @@ test("the viewing check's fingerprint changes with the room, places, pose, peopl
   }
   // the same scene, with a library that draws the station's edition with another build: read through the view
   const rig = otherBuild("rig-b", m => { m.title += " (another build)"; });
-  expect(sceneView(base, rig.catalog).byId.get("station-a")!.release).toBe(rig.pin);
+  expect(draftView(written(base), rig.catalog).byId.get("station-a")!.release).toBe(rig.pin);
   expect(seen.get(reply(base, rig.catalog).fingerprint)).toBeUndefined();
 }, 120_000);

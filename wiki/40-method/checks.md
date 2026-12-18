@@ -1,8 +1,8 @@
 ---
 title: Checks
-tldr: Every automatic check of the asset and the platform, C-01 to C-129, with what each verifies, the real failure it exists to catch and its result. 
+tldr: Every automatic check of the asset and the platform, C-01 to C-134, with what each verifies, the real failure it exists to catch and its result. 
 status: living
-updated: 2026-12-15
+updated: 2026-12-18
 tags: [checks, quality, method, viewer]
 ---
 
@@ -256,6 +256,7 @@ both run in the default run, after the unit tests. C-122 came with step 2 and ru
 |---|---|---|---|
 | C-120 | library copy | `shared/components/` and `shared/plant-types/` have the digest recorded in their `copied-from.json` with the Leitbild commit they were copied from (dot-files not counted). The masters are Leitbild's `packages/components` and its plant simulation's library at that commit; `tools/copy-library.ts` copies both | an accidental edit of the copy, which would make the two apps answer differently; it does not compare with Leitbild |
 | C-121 | components | Every `assets/<asset>/component.toml` and `assets/library.toml` checks without an error; every asset of the editions table has a `component.toml`; its first role is one of `KINDS` (`shared/room.ts`); at most one of `wall-mounted` and `freestanding`; never both `station` and `seat`; no `is` | an edition that would be refused when the server starts, or placed as the wrong kind; a base whose roles the package shows but Synergon does not read |
+| C-133 | releases | The shipped library as the server reads it (`server/room-library.ts` loadRoomLibrary): every build's release and the common components read as one library with Synergon's plugin (`server/scene-answers.ts` answers), without an error from the package; the line names the first error | a release the package does not read, or a word two say: the server would refuse to read any scene with that library (2026-12-17, plan 2b) |
 | C-122 | lifted view | The build's lifted view (`build/lifted/<asset>/`, [asset contract](asset-contract.md#1-files-of-an-asset)) read with the asset's `component.toml`: no error from the package; every node of the manifest is a frame; an edition in `server/room-library.ts` is built from the asset's own params and spec. Runs in every asset's part of the gate, after the build. The field-by-field comparison is a kit test, `generator/lift.test.ts`, over every edition: each statement of every parameter file (value, unit, range, class, evidence, `replaces`, carried tier and basis) and the statement in force; each joint (type, axis, use, locked, neutral, limits, class as the weakest of the records it reads); each port (kind, direction, count, frame, load and rating, carried wiring); the shape (the GLB's name and checksum); each frame (parent, label, position and turn against the GLB's node; placed from the root, within a micrometre of the manifest); every ball joint posed off neutral by the written convention and by `poseFromRest` | an adapter that drops, misplaces or misnames what the build made. The kit test fails under each of 14 alterations (2026-12-09): a reversed `replaces`, a wrong frame turn, a flipped axis, widened limits, a changed port kind, degrees written as radians, every joint's class set to measured, a zeroed checksum, a wrong GLB name, roll, pitch and yaw reordered, tier dropped, wiring dropped, evidence replaced, labels dropped; a parameter file the library cannot read; an asset nothing shows |
 | C-123 | ways, jobs | Every part of a product with `[ways]` comes out in the stated order with nothing in its way (`tools/ways.ts`), and the parts of each of its jobs move in the job's own order, out and back (`tools/jobs.ts`); each job is allowed by the component's facts (`shared/job.ts`). Runs in the asset's part | a seal that hit the shaft and could not come out; a job that took the coupling off with the guard still on |
 | C-128 | solids | In a product with `[ways]`: every mesh of one material is closed, and no part reaches more than 0.5 mm into another, turned parts where they stand (`tools/solids.ts`: every edge of one part followed through the other). Runs in the asset's part; `bun tools/solids.ts --asset <id>` asks it of any asset. The kit test `generator/solids.test.ts` holds it to five small models | the cut fills what it opens only in closed solids; its first run found two overlaps of 1 mm that stood in the pump (2026-12-14) |
@@ -302,6 +303,18 @@ byte budget and the lower stream limits ([D-46](../20-decisions/decision-log.md#
 150 streams ended by the server, largest 527,904 bytes, server peak 66 MB, health 0–1 ms, TCP memory peak 28,698 pages
 (49 % of the threshold). Detail: [the server and its host setup](../50-implementation/server-and-host-setup.md#host-check-h14-live-streams-that-do-not-read).
 
+### The headset (2026-12-17)
+
+The [headset](../50-implementation/room-layout.md#headset) added one line to the full run, `headset` (`tools/headset-check.ts`,
+headless Chromium). No headset is attached to this Mac and Chrome has no headset of its own to offer, so the check makes one up: a
+small WebXR runtime put into the page before it loads, which hands out pictures with both eyes side by side (a projection layer, as a
+Quest's browser does), stops the page's own animation frames meanwhile, and has a head and two controllers the check moves.
+`SYNERGON_KEEP=1 bun tools/headset-check.ts` keeps what both eyes saw: a scene and a component, in virtual and in mixed reality.
+
+| Id | Where | Verifies, and how | The failure it exists to catch |
+|---|---|---|---|
+| C-134 | `headset` | Without a headset no headset button, and none of the headset's code is loaded. The wearer starts off the middle of their own space and turned in it. In a scene: standing where the view says, in no object and no person, and facing as it does, the eyes 1.6 m above the floor and the picture filled; the left stick walks at a calm pace, the right turns one step of 30° on the spot, A goes back to the start also after a real step and turn; people breathe; a grip holds nothing; afterwards the canvas has its size back and the page draws again. In the operator's eye, seated: the wearer's eyes exactly there, facing as it does. Mixed reality leaves the wearer's room showing. On a component: standing at the wearer's height, floor and sky fill the picture, a small one on a plinth with its top at 0.9 m; a grip moves the model's middle as far as the hand moved (0.3 m) and turns it a quarter turn with the hand; it stays where it is let go; A puts it back; the page has its clear picture back and is at rest; mixed reality leaves the room showing. No page errors | A headset that shows nothing, or the wrong place; a wearer who cannot move; a component that cannot be taken hold of; a page broken after the headset |
+
 ## Not checked by any script
 
 Knowing the holes matters as much as knowing the checks.
@@ -316,6 +329,7 @@ Knowing the holes matters as much as knowing the checks.
 | A `photo` value changed without a new measurement | — | the evidence text, read by a person |
 | `evidence: assumed` implies `locked: true` | true in the data | the spec loader does not enforce it |
 | Pivots inside the geometry of their hub | — | the reviewer |
+| A real headset: its browser, frame rate, comfort and controllers (C-134 draws to a made-up one on this Mac) | — | the owner's Quest 3, once the change is on the public site |
 
 The plan called for the first two as scripted checks (solid and collision tests in Python). They
 were not built in this run and are the most valuable next addition.
@@ -334,6 +348,6 @@ To `bun run check` (`tools/check.ts`):
    (a time limit and a message) and Chrome with `Browser.launch` or `launchChrome`, never by yourself.
 5. **Prove it can fail.** Break the model on purpose once and see the check go red with a useful
    message (the infrastructure agent did this with a zero-height cylinder and a misspelt key).
-6. Add a row here with the next free id (`C-130`), and say what it exists to catch.
+6. Add a row here with the next free id (`C-135`), and say what it exists to catch.
 
 To the scene page: a script `tools/room-*-check.ts` like the others, added to the list in the last block of `tools/check.ts`.

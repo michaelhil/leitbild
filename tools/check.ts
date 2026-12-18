@@ -18,6 +18,7 @@ import { createRequire } from "node:module";
 import { COPIES, digested } from "./copy-library.ts";
 import { ROOT, timeline } from "./timeline.ts";
 import { build } from "../generator/build.ts";
+import { leftOut } from "../generator/light.ts";
 import { loadSpec, NAME_PATTERN } from "../generator/assemble.ts";
 import { nodesFromGlb, worldFrames } from "../shared/kinematics.ts";
 import { leaders, poseFromRest, withFollowers, type JointValue, type Trs } from "../shared/pose.ts";
@@ -194,6 +195,15 @@ if (!own) {
   }
   for (const id of ids) if (lib.comps.get(id)?.is) problems.push(`assets/${id}/component.toml: no "is" yet; Synergon reads only an asset's own roles, while the package would show inherited ones`);
   report(!problems.length, "components", problems.length ? `${problems.length} problem(s)` : `${ids.length} assets' component.toml without an error, every edition's asset with a kind`, problems);
+  // the releases as the server reads them: the shipped library with Synergon's plugin (server/scene-answers.ts), which refuses a
+  // library the package finds an error in (a release it does not read, a word two say), so that no scene loses a thing to it
+  const { loadRoomLibrary } = await import("../server/room-library.ts"), { answers } = await import("../server/scene-answers.ts");
+  const shipped = mkdtempSync(join(tmpdir(), "synergon-releases-"));
+  let builds = 0, wrong = "";
+  try { const { catalog } = await loadRoomLibrary(join(shipped, "build")); answers(catalog); builds = catalog.releases.length; }
+  catch (e) { wrong = e instanceof Error ? e.message : String(e); }
+  finally { rmSync(shipped, { recursive: true, force: true }); }
+  report(!wrong, "releases", wrong ? wrong.split("; ")[0]! : `${builds} installed builds read as one library, with Synergon's plugin`, wrong ? wrong.split("; ").slice(1) : []);
 }
 
 // ---- 3. determinism: a second build in a separate process must give the same bytes -------------------
@@ -381,6 +391,23 @@ if (manifest.work?.length) {
   report(!problems.length, "budget", `${t.triangles} / ${BUDGET.triangles} triangles, ${t.primitives} / ${BUDGET.primitives} draw primitives, ${(manifest.glb.bytes / 1e6).toFixed(2)} / ${BUDGET.bytes / 1e6} MB; heaviest: ${top}`, problems);
 }
 
+// ---- 12a. the light version (generator/light.ts): the same thing, drawn less finely. light.toml may change nothing else (the build stops by name at a size or
+// a place); here every part that stays is held against the full model, where it is and how far it reaches.
+if (manifest.light && spec.light) {
+  const near = 0.02, py = spawnSync("python3", ["-I", join(ROOT, "tools", "glb_inspect.py"), join(glbPath, "..", manifest.light.file)], { encoding: "utf8", maxBuffer: 1 << 28 }), problems: string[] = [];
+  const small = new Map((py.status === 0 ? (JSON.parse(py.stdout) as typeof glb).nodes : []).map((n) => [n.name, n])), out = leftOut(spec); let parts = 0;
+  if (py.status !== 0) problems.push(py.stderr.trim());
+  else for (const n of glb.nodes) {
+    const s = small.get(n.name), gone = out.has(n.name); if (!n.mesh) continue;
+    if (!s?.mesh) { if (!gone) problems.push(`${n.name}: in the full model, not in the light one, and [light] does not leave it out`); continue; }
+    parts++; if (gone) problems.push(`${n.name}: left out, yet in the light model`);
+    const moved = Math.max(...n.origin.map((v, k) => Math.abs(v - s.origin[k]!))), off = Math.max(...[0, 1, 2].flatMap((k) => [Math.abs(n.mesh.model_min[k] - s.mesh.model_min[k]), Math.abs(n.mesh.model_max[k] - s.mesh.model_max[k])]));
+    if (moved > 1e-5 || off > near) problems.push(`${n.name}: its size or its place differs from the full model's by ${(Math.max(moved, off) * 1000).toFixed(0)} mm (at most ${near * 1000})`);
+  }
+  if (manifest.light.triangles > spec.light.triangles) problems.push(`${manifest.light.triangles} triangles > ${spec.light.triangles}`);
+  report(!problems.length, "light version", `${manifest.light.triangles} / ${spec.light.triangles} triangles, ${manifest.light.primitives} draw primitives, ${(manifest.light.bytes / 1e3).toFixed(0)} kB; ${parts} parts ${problems.length ? "held against" : `within ${near * 1000} mm of`} the full model's, ${manifest.light.fine.length} records of fineness replaced`, problems);
+}
+
 // ---- 12b. wiki lint: broken links, missing images, pages outside the index (GitHub's workflow says the check runs it) ----------------
 if (!own) {
   const lint = (await import("./wiki.ts")).lintWiki(), { formatFinding } = await import("./wiki.ts");
@@ -527,6 +554,7 @@ if (!fast) {
     ["component links", "component-links-check.ts"],
     ["component move", "component-move-check.ts"],
     ["component drive", "component-drive-check.ts"],
+    ["headset", "headset-check.ts"],
     ["generated worlds' page", "../worlds/src/check-page.ts"],
   ]) {
     // each takes 10 to 90 s alone on an M2; on a CI runner the live content check spends minutes waiting out shader builds in

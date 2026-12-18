@@ -1,6 +1,6 @@
 // The lifted view against its own build, field by field, for every edition the room library serves (in a part check, its asset's):
 //   each statement of every parameter file (value, unit, range, class, evidence, replaces, carried tier and basis), and the
-//   statement in force (the build's record, from the same file); each joint (type, axis, use, locked, neutral, limits, class
+//   statement in force (the build's record, from the same file); each joint (type, axis, use, locked, assumed, neutral, limits, class
 //   as the weakest of the records it reads); each port (kind, direction, count, frame, load and rating, carried wiring); the
 //   shape (the GLB's name and checksum); each frame against the GLB's node (parent, label, position and turn, to the GLB's own
 //   rounding: 1e-6 m and 1e-7) and, placed from the root down, against the manifest's position within a micrometre.
@@ -81,8 +81,8 @@ test("every lifted view says what its build says", () => {
     for (const j of m.joints) {
       const f = b.frames[j.id], jt = f?.joint, sj = spec.joints[j.id]!, reads = new Set<string>();
       if (!jt) { bad(`${j.id}: no joint frame`); continue; }
-      if (jt.type !== j.type || JSON.stringify(jt.axis ?? null) !== JSON.stringify(j.type === "ball" ? null : j.axis) || jt.use !== j.kind || jt.locked !== j.locked)
-        bad(`${j.id}: ${JSON.stringify(jt)}, the build ${JSON.stringify({ type: j.type, axis: j.axis, kind: j.kind, locked: j.locked })}`);
+      if (jt.type !== j.type || JSON.stringify(jt.axis ?? null) !== JSON.stringify(j.type === "ball" ? null : j.axis) || jt.use !== j.kind || jt.locked !== j.locked || (jt.assumed === true) !== (j.evidence === "assumed"))
+        bad(`${j.id}: ${JSON.stringify(jt)}, the build ${JSON.stringify({ type: j.type, axis: j.axis, kind: j.kind, locked: j.locked, evidence: j.evidence })}`);
       for (const e of [sj.lower, sj.upper, sj.neutral].flat()) if (e !== undefined) evalExpr(e, (k) => (reads.add(k), params.get(k).value));
       const worst = Math.max(-1, ...[...reads].map((k) => CLASSES.indexOf(params.get(k).class))), cls = worst < 0 ? "assumed" : CLASSES[worst];
       const n = [j.neutral].flat(), names = j.type === "ball" ? BALL.map((x) => `${j.id}.${x}`) : [j.id];

@@ -1,5 +1,5 @@
 // A dimensioned, north-up floor drawing in CSS pixels. Its geometry is in room metres.
-import { openingLabel, roomArea, roomOutline, shapeRuns, wallRunOn, type OpeningSpan } from "../../shared/room-shape.ts";
+import { openingLabel, roomArea, shapeRuns, wallRunOn, type OpeningSpan } from "../../shared/room-shape.ts";
 import { PERSON_SELECTION, roomPoint, seatedAt, type AssetPlace, type RoomPerson, type RoomPoint, type RoomRelease } from "../../shared/room.ts";
 import type { SceneView, ViewAsset } from "../../shared/scene-view.ts";
 import type { PlanCamera } from "./room-camera-state.ts";
@@ -10,6 +10,8 @@ import type { PadInput } from "./room-view.ts";
 import { ROOM_OBJECT, roomMarkAt } from "../../shared/room-design-names.ts";
 import { ALT_KEY, metresText } from "./room-controls.ts";
 import type { DesignLook, DesignStatus, WallGap } from "../../shared/room-design.ts";
+import { floorBox, roomName } from "./room-floor.ts";
+import { roomHolding } from "../../shared/scene-reader.ts";
 
 type Point = [number, number];
 const NS = "http://www.w3.org/2000/svg";
@@ -35,6 +37,8 @@ export type RoomPlacement = Pick<AssetPlace, "x" | "y" | "yaw">;
 export interface RoomViewCallbacks {
   onFocusChange?(part:string|null, mode:"plan"|"3d", selected:string|null, member?:string):void;
   onSelect(partId: string | null, memberId?: string, additional?: boolean): void;
+  /** A click on a room's floor (outside every room: undefined) picks that room. */
+  onRoom?(room: string | undefined): void;
   /** An asset dragged to a new place or turned. Without it (a page for viewing only) a drag on an asset pans the plan.
    *  `alone`: a part of a workstation moved without the rest of its workstation (the selected part with the panel's switch
    *  on, else with Alt held; Alt reverses the switch for one drag). */
@@ -68,6 +72,8 @@ export interface Drawing {
   /** The selected part of a workstation moves alone (the panel's switch "The chair alone"): a drag moves it alone, an
    *  Alt-drag its whole workstation; else the other way round. */
   placeAlone?: boolean;
+  /** The room picked (its card in the panel): with several, outlined while nothing else is. */
+  room?: string;
 }
 type Gesture = { pointer: number; start: Point; local: Point; pan: Point; moved: boolean; rotate: boolean; object?: ViewAsset; member?: string; person?: RoomPerson; alone?: boolean };
 
@@ -220,7 +226,7 @@ export class RoomPlan {
       this.callbacks.onPlace?.(preview.id, { x: preview.x, y: preview.y, yaw: preview.yaw }, g.alone);
     }
     else if (g.object && !g.moved && !g.rotate) this.callbacks.onSelect(g.object.id, g.member, e.shiftKey);
-    else if (!g.object && !g.moved && e.button === 0) this.callbacks.onSelect(null);
+    else if (!g.object && !g.moved && e.button === 0) { if (this.drawing) this.callbacks.onRoom?.(roomHolding(this.drawing.scene.rooms, ...this.local(g.start))?.id); this.callbacks.onSelect(null); }
   };
   private wheel = (e: WheelEvent) => {
     e.preventDefault();
@@ -240,8 +246,8 @@ export class RoomPlan {
 
   private layout() {
     if (!this.drawing) return;
-    const { room, assets } = this.drawing.scene;
-    let x0 = 0, y0 = 0, x1 = room.width, y1 = room.depth;
+    const { assets } = this.drawing.scene;
+    let [x0, y0, x1, y1] = floorBox(this.drawing.scene.rooms);
     for (const i of assets) {
       // every asset, shown or not, so that switching a layer does not move the drawing
       const box = this.drawing.releases.find(r => r.id === i.release)?.footprint;
@@ -262,9 +268,10 @@ export class RoomPlan {
     if (!this.drawing || this.width <= 1 || this.height <= 1) return;
     const { scene, releases, models, selected, member } = this.drawing;
     this.layout();
-    const { room } = scene, { width: w, depth: d } = room, s = this.scale, P = this.pixel;
-    const [left, bottom] = P(0, 0), [right, top] = P(w, d);
-    const outline = roomOutline(room), walls = scene.walls;
+    const s = this.scale, P = this.pixel;
+    const [left, bottom] = P(0, 0);
+    // every room in the scene's metres; a wall and its doors and windows are drawn by the room that draws it (RoomView.own)
+    const { rooms } = scene, openings = rooms.flatMap(r => r.floor.openings.filter(o => r.own.includes(o.wall.id)));
     const content = document.createDocumentFragment();
     this.svg.setAttribute("viewBox", `0 0 ${this.width} ${this.height}`);
     this.svg.setAttribute("data-scale", String(s));
@@ -282,26 +289,30 @@ export class RoomPlan {
       p.append(element("rect", { width: size, height: size, class: "rv-dm-base rv-dm-" + look }), element("rect", { width: size / 2, height: size, class: "rv-dm-stripe rv-dm-" + look }));
       defs.append(p);
     }
-    const floor = "M" + outline.map(p => P(p[0], p[1]).join(" ")).join("L") + "Z";
-    content.append(element("path", { d: floor, class: "rv-floor" }));
-    content.append(element("path", { d: floor, fill: `url(#${this.uid}-grid)` }));
+    const floorOf = (r: (typeof rooms)[number]) => "M" + r.floor.outline.map(p => P(p[0], p[1]).join(" ")).join("L") + "Z";
+    for (const r of rooms) { const d = floorOf(r); content.append(element("path", { d, class: "rv-floor" }), element("path", { d, fill: `url(#${this.uid}-grid)` })); }
+    // the room picked, while nothing else is
+    const chosen = rooms.length > 1 && selected === null ? rooms.find(r => r.id === this.drawing!.room) : undefined;
+
     // the room's look (only something deficient, changed or waiting) on its walls, never over the floor
     const room_ = design?.statuses.get(ROOM_OBJECT), wallClass = "rv-wall" + (room_?.look ? " rv-dm-wall-" + room_.look : "");
     // each wall at its own thickness, outward from its inner face (as in 3D): a stretch that reaches a corner runs on to
     // meet its neighbour's outer face (wallRunOn), a stretch beside an opening ends square; never thinner than 3 px
     const tol = 1e-6;
-    for (const wall of walls) {
-      const t = Math.max(wall.thickness, 3 / s), [on0, on1] = wallRunOn(walls, wall.index);
+    for (const r of rooms) for (const wall of r.floor.walls) {
+      if (!r.own.includes(wall.id)) continue;
+      const walls = r.floor.walls, t = Math.max(wall.thickness, 3 / s), [on0, on1] = wallRunOn(walls, wall.index);
       const at = (d: number, out = 0) => P(wall.a[0] + wall.along[0] * d - wall.inward[0] * out, wall.a[1] + wall.along[1] * d - wall.inward[1] * out).join(" ");
-      for (const [from, to] of shapeRuns(scene, wall)) {
+      for (const [from, to] of shapeRuns(r.floor, wall)) {
         const f0 = from <= tol ? from - on0 * t / wall.thickness : from, t1 = to >= wall.length - tol ? to + on1 * t / wall.thickness : to;
         content.append(element("path", { d: `M${at(from)}L${at(to)}L${at(t1, t)}L${at(f0, t)}Z`, class: wallClass }));
       }
     }
+    if (chosen) content.append(element("path", { d: floorOf(chosen), class: "rv-room-chosen" }));
     // the room's badge (a click on it picks nothing: the room), named
-    if (room_) { const [rx, ry] = P(...roomMarkAt(room)); badges.append(this.badge([rx, ry], room_.status, room_.left, false, room_.late, "Room"), label([rx + 13, ry + 4], "Room", "rv-dm-room-label")); }
-    // the room outlined: along its walls, over them
-    if (design?.outlined.has(ROOM_OBJECT)) content.append(element("path", { d: floor, class: "rv-dm-outline" }));
+    if (room_ && rooms[0]) { const [rx, ry] = P(...roomMarkAt(rooms[0].room)); badges.append(this.badge([rx, ry], room_.status, room_.left, false, room_.late, "Room"), label([rx + 13, ry + 4], "Room", "rv-dm-room-label")); }
+    // the room outlined: along its walls, over them (design mode knows the first room)
+    if (design?.outlined.has(ROOM_OBJECT) && rooms[0]) content.append(element("path", { d: floorOf(rooms[0]), class: "rv-dm-outline" }));
     // An opening is drawn in its wall's own frame: x along the wall from the opening's first end, -y into the room.
     const onWall = (span: OpeningSpan) => {
       const [x, y] = P(span.a[0], span.a[1]);
@@ -314,8 +325,8 @@ export class RoomPlan {
       return [x - span.wall.inward[0] * past, y + span.wall.inward[1] * past];
     };
     // each window, then each door; the name is "Window" and "Door" while the room has one of a kind, else the opening's own
-    const single = (kind: string) => scene.openings.filter(o => o.kind === kind).length === 1;
-    for (const win of scene.openings) {
+    const single = (kind: string) => openings.filter(o => o.kind === kind).length === 1;
+    for (const win of openings) {
       if (win.kind !== "window") continue;
       // across its wall's thickness (outward is +y here), the glass along the middle
       const ww = (win.to - win.from) * s, g = onWall(win), T = Math.max(win.wall.thickness * s, 3);
@@ -324,7 +335,7 @@ export class RoomPlan {
       content.append(g);
       if (ww > 60) content.append(label(outside(win, -15), single("window") ? "Window" : openingLabel(win), "rv-feature"));
     }
-    for (const door of scene.openings) {
+    for (const door of openings) {
       if (door.kind !== "door") continue;
       const dw = (door.to - door.from) * s, g = onWall(door), double = door.leaves === 2, r = double ? dw / 2 : dw;
       // one leaf hinged at the first end; a wide doorway (double_door) has two leaves meeting in the middle
@@ -336,14 +347,21 @@ export class RoomPlan {
         entry.append(element("title", {}, door.wall.name.replace(/^./, c => c.toUpperCase()) + " doorway · " + format(door.to - door.from))); content.append(entry);
       }
     }
-    // the dimensions outside the walls, however thick they are
-    const clear = -29 - Math.max(0, ...walls.map(x => x.thickness)) * s;
-    content.append(this.dimension([left, top], [right, top], clear, format(w)),
-      this.dimension([left, top], [left, bottom], clear, format(d), true));
-    if (!scene.assets.length) {
-      const mid = P(w/2, d/2);
+    // the floor's width and depth outside the walls, however thick they are (one room: the room's); with several rooms,
+    // each one's name just inside the west end of its north edge (an outline's box corner may lie outside its floor)
+    {
+      const clear = -29 - Math.max(0, ...rooms.flatMap(r => r.floor.walls.map(x => x.thickness))) * s, [x0, y0, x1, y1] = floorBox(rooms), [l, b] = P(x0, y0), [rt, tp] = P(x1, y1);
+      if (rooms.length) content.append(this.dimension([l, tp], [rt, tp], clear, format(x1 - x0)), this.dimension([l, tp], [l, b], clear, format(y1 - y0), true));
+      if (rooms.length > 1) rooms.forEach((r, k) => {
+        const top = r.floor.box[3], north = r.floor.outline.filter(p => Math.abs(p[1] - top) < tol), [x, y] = P(Math.min(...north.map(p => p[0])), top);
+        content.append(element("text", { x: x + 12, y: y + 17, class: "rv-room-name" }, roomName(r, k).toUpperCase()));
+      });
+    }
+    // an empty scene of one room: its floor area in the middle
+    if (!scene.assets.length && rooms.length === 1) {
+      const [x0, y0, x1, y1] = rooms[0]!.floor.box, mid = P((x0 + x1) / 2, (y0 + y1) / 2);
       content.append(label([mid[0],mid[1]-9], "FLOOR AREA", "rv-area-title"),
-        label([mid[0],mid[1]+12], Math.round(roomArea(room)*100)/100 + " m²", "rv-area"));
+        label([mid[0],mid[1]+12], Math.round(roomArea(rooms[0]!.room)*100)/100 + " m²", "rv-area"));
     }
     const labels = element("g"), handles = element("g");
     const assets = scene.assets.map(i => this.moving.get(i.id) ?? i);
@@ -530,7 +548,8 @@ export class RoomPlan {
     g.append(line(start,end,"rv-dim-line"));
     for (const p of [a,b]) {
       const [x,y] = move(p,offset);
-      g.append(line(move(p,-8),move(p,offset-5),"rv-extension"),line([x-3,y+4],[x+3,y-4],"rv-dim-line"));
+      const sense = offset > 0 ? 1 : -1;
+      g.append(line(move(p,sense*8),move(p,offset+sense*5),"rv-extension"),line([x-3,y+4],[x+3,y-4],"rv-dim-line"));
     }
     const t = label(mid, text, "rv-dim-label");
     if (vertical) t.setAttribute("transform", `rotate(-90 ${mid[0]} ${mid[1]})`);

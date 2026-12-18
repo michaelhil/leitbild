@@ -26,7 +26,7 @@ import { assessmentCommand } from "./assessment.ts";
 import { createRoomApi } from "./room-api.ts";
 import { loadRoomLibrary } from "./room-library.ts";
 import { newRoom, roomCommand, RoomError } from "./room-model.ts";
-import { viewOf } from "./test-stored.ts";
+import { unwritten, viewOf } from "./test-stored.ts";
 
 const GOLDEN = join(import.meta.dir, "fixtures", "viewing-check-demo.txt");
 const VERT = "nureg0700r4.11.3.1.2-1", HORIZ = "nureg0700r4.11.3.1.2-2", DIST = "nureg0700r4.11.3.1.2-3", WALL_DIST = "nureg0700r4.12.1.1.3.1-2", WALL_ANGLE = "nureg0700r4.12.1.1.3.1-3";
@@ -651,6 +651,6 @@ test("through the scene API: answered on both installations, never an edit, noth
       api.close();
     }
     const store = { read: () => undefined, write: () => { throw new Error("nothing is stored"); } };
-    expect(() => assessmentCommand(newRoom("5c1e0a11-0d00-4000-8000-000000000002", "Control room", catalog, "small").doc, catalog, { id: "assessment.check" }, store)).toThrow("Unknown assessment command.");
+    expect(() => assessmentCommand(newRoom("5c1e0a11-0d00-4000-8000-000000000002", "Control room", catalog, "small"), catalog, { id: "assessment.check" }, store)).toThrow("Unknown assessment command.");
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

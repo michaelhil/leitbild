@@ -2,18 +2,18 @@
 // exports, imports, compares and replays its assessments, although no command of this release writes `content`.
 // Records with `content` are made by hand here, as a later release would write them.
 import { testEditions } from "./test-editions.ts";
-import { inForm, openFile, repack, unpack, viewOf } from "./test-stored.ts";
-import type { Written } from "../shared/scene-form.ts";
+import { inForm, openFile, repack, unpack, unwritten, viewOf, written, type SceneDoc } from "./test-stored.ts";
+import type { Written } from "../shared/scene-reader.ts";
 import { afterAll, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { NO_EDITIONS, type RoomCatalog, type RoomRelease } from "../shared/room.ts";
 import { contentShapeOk, LIVE, type SceneContent } from "../shared/room-content.ts";
-import { FLOOR, type SceneDoc } from "../shared/scene.ts";
+import { FLOOR } from "../shared/scene.ts";
 import { createRoomApi } from "./room-api.ts";
 import { newRoom, parseRoom, recordOf, storedRecord, roomCommand, type RoomRecord } from "./room-model.ts";
-import { packageScene } from "./project-package.ts";
+import { unpacked } from "./project-package.ts";
 import { wayBack } from "./scene-back.ts";
 
 function release(asset: string, member: string, station: boolean): RoomRelease {
@@ -66,7 +66,7 @@ function installation() {
       const file = sceneFile(ws), doc = openFile(file), record: { scene: SceneDoc; history: RoomRecord["history"] } = doc.record;
       const version = record.scene.version + 1;
       const next = { ...record.scene, version, content: content as SceneContent };
-      record.history.push({ version, command: "content.set", key: "content", back: wayBack(next, record.scene) });
+      record.history.push({ version, command: "content.set", key: "content", back: wayBack(written(next), written(record.scene)) });
       record.scene = next;
       writeFileSync(file, JSON.stringify({ ...doc, sourceRevision: version, record: inForm(record) }));
     },
@@ -86,40 +86,40 @@ async function litScene(at: ReturnType<typeof installation>) {
 
 test("a record with a content entry and an entry of a newer release: content undoes, the other is never offered", () => {
   // an empty room with one display and content block B, at revision 3
-  const scene: SceneDoc = { ...newRoom("7a2d3b4f-6c8e-4dab-9f10-2b3c4d5e6f70", "Reader", catalog).doc, version: 3, content: blockB }, r = catalog.editions.of(display.id)!;
+  const scene: SceneDoc = { ...unwritten(newRoom("7a2d3b4f-6c8e-4dab-9f10-2b3c4d5e6f70", "Reader", catalog)), version: 3, content: blockB }, r = catalog.editions.of(display.id)!;
   scene.parts.display = { is: r.id, label: "Display", at: { pos: [1, 1, 0], turn: 0, frame: FLOOR }, pose: {} };
   const assets = [{ id: "display", label: "Display", release: display.id, x: 1, y: 1, yaw: 0, pose: {} }];
   const ghost = { id: "ghost", label: "Ghost", release: display.id, x: 0, y: 0, yaw: 0, pose: {} };
-  const { content: _, ...bare } = scene, shown = (content: SceneContent) => ({ ...scene, content }), first_ = { version: 1, command: "content.set", key: "content", back: wayBack(shown(blockA), bare as SceneDoc) };
-  const record = parseRoom(storedRecord(recordOf(scene, [
-    first_, { version: 2, command: "content.set", key: "content", back: wayBack(scene, shown(blockA)) },
+  const { content: _, ...bare } = scene, shown = (content: SceneContent) => ({ ...scene, content }), first_ = { version: 1, command: "content.set", key: "content", back: wayBack(written(shown(blockA)), written(bare as SceneDoc)) };
+  const record = parseRoom(storedRecord(recordOf(written(scene), [
+    first_, { version: 2, command: "content.set", key: "content", back: wayBack(written(scene), written(shown(blockA))) },
     { version: 3, command: "future.set", key: "future", before: ghost, index: 0 },
-  ] as RoomRecord["history"])).text, catalog.editions);
-  expect(record.doc.content).toEqual(blockB);
+  ] as RoomRecord["history"])).text);
+  expect(unwritten(record).content).toEqual(blockB);
   const state = roomCommand(record, catalog, { id: "state" }).result as { undoable: number[] };
   expect(state.undoable).toEqual([2]);
   // the newer release's entry is refused, by version and never by default; nothing is spliced into the assets
   expect(() => roomCommand(record, catalog, { id: "undo", args: { version: 3 } })).toThrow(expect.objectContaining({ code: "undo_unavailable" }));
   const undone = roomCommand(record, catalog, { id: "undo" });
   expect(undone.result).toEqual({ undone: 2 });
-  expect(undone.record.doc.content).toEqual(blockA);
+  expect(unwritten(undone.record).content).toEqual(blockA);
   expect(placed(undone.record)).toEqual(assets);
   expect(undone.record.history.at(-1)).toMatchObject({ key: "content", undoes: 2 });
   // the next undo is the earlier content edit, as for lighting; the newer release's entry is still not offered
   expect((roomCommand(undone.record, catalog, { id: "state" }).result as { undoable: number[] }).undoable).toEqual([1]);
-  expect("content" in roomCommand(undone.record, catalog, { id: "undo" }).record.doc).toBe(false);
+  expect("content" in unwritten(roomCommand(undone.record, catalog, { id: "undo" }).record)).toBe(false);
   // undoing the first entry removes the block
-  const first = parseRoom(storedRecord(recordOf({ ...shown(blockA), version: 1 }, [first_])).text, catalog.editions);
+  const first = parseRoom(storedRecord(recordOf(written({ ...shown(blockA), version: 1 }), [first_])).text);
   const cleared = roomCommand(first, catalog, { id: "undo" }).record;
-  expect("content" in cleared.doc).toBe(false);
+  expect("content" in unwritten(cleared)).toBe(false);
   expect(placed(cleared)).toEqual(assets);
   // the stored record survives another parse, unknown entry included
-  expect(parseRoom(storedRecord(undone.record).text, catalog.editions).history.map(e => e.key)).toEqual(["content", "content", "future", "content"]);
+  expect(parseRoom(storedRecord(undone.record).text).history.map(e => e.key)).toEqual(["content", "content", "future", "content"]);
   // an entry of an earlier release, or a damaged way back, is kept and never offered
-  for (const more of [{ before: blockA }, { back: { edits: "x" } }]) expect((roomCommand(parseRoom(storedRecord(recordOf({ ...scene, version: 1 }, [{ version: 1, command: "x", key: "content", ...more }] as unknown as RoomRecord["history"])).text, catalog.editions), catalog, { id: "state" }).result as { undoable: number[] }).undoable).toEqual([]);
+  for (const more of [{ before: blockA }, { back: { edits: "x" } }]) expect((roomCommand(parseRoom(storedRecord(recordOf(written({ ...scene, version: 1 }), [{ version: 1, command: "x", key: "content", ...more }] as unknown as RoomRecord["history"])).text), catalog, { id: "state" }).result as { undoable: number[] }).undoable).toEqual([]);
 });
 
-test("a scene with a malformed content block opens, edits and keeps the block; a strict reader refuses it", async () => {
+test("a malformed content block is no content; a project file's scene that keeps one unread is refused", async () => {
   expect(contentShapeOk(blockA)).toBe(true);
   expect(contentShapeOk(blockB)).toBe(true);
   for (const bad of [null, [], "x", { sources: {} }, { sources: [], shows: {} }, { sources: {}, shows: "all" }]) expect(contentShapeOk(bad)).toBe(false);
@@ -129,20 +129,11 @@ test("a scene with a malformed content block opens, edits and keeps the block; a
   expect(contentShapeOk(cyclic)).toBe(false);
   // unknown keys and kinds are kept
   expect(contentShapeOk({ sources: { s: { kind: "model", what: 1 } }, shows: {}, share: "later" })).toBe(true);
-
-  const at = installation(), { ws } = await litScene(at);
+  // a scene says what its screens show in things and their settings, so a block it has no word for is kept nowhere; a
+  // project file's scene holds nothing an earlier release left beside it: content kept unread is refused
   const malformed = { sources: "not a map", shows: 3 };
-  at.writeContent(ws, malformed);
-  const opened = await at.state(ws);
-  expect(opened.content as unknown).toEqual(malformed);
-  expect(opened.lighting?.ceiling.countX).toBe(4);
-  await at.room(ws, "parts.move", { part: "display", x: 3 });
-  expect((await at.state(ws)).content as unknown).toEqual(malformed);
-  expect((await at.room(ws, "undo")).undone).toBe(opened.version + 1);
-  expect((await at.room(ws, "undo")).undone).toBe(opened.version);
-  expect("content" in (await at.state(ws))).toBe(false);
-  // the project file's strict reader takes the scene of parts as a package carries it
-  expect(() => packageScene({ ...structuredClone(opened), content: malformed })).toThrow("Invalid live screen content");
+  const { arranged, told } = newRoom("7a2d3b4f-6c8e-4dab-9f10-2b3c4d5e6f71", "Reader", catalog);
+  expect(() => unpacked(arranged, { ...told, unread: { content: malformed } })).toThrow('("unread")');
 });
 
 test("export, import, named version, assessment save and replay of a scene with lighting and content", async () => {
@@ -157,7 +148,7 @@ test("export, import, named version, assessment save and replay of a scene with 
   expect(exported.lighting.ceiling.countX).toBe(4);
   expect(exported.content).toEqual(blockB);
   expect(unpack(pkg.project.versions[0]).content as unknown).toEqual(blockB);
-  expect(pkg.project.assessment.runs[0].inputs.scene.lighting.lamps.colour).toBe("#ffcc88");
+  expect(unpack(pkg.project.assessment.runs[0].inputs.scene).lighting!.lamps.colour).toBe("#ffcc88");
 
   const receiver = installation();
   const imported = await receiver.run("project.import", { package: pkg });
@@ -195,13 +186,15 @@ test("project.compare reports lighting and content differences", async () => {
   await at.room(ws, "lighting.set", { ceiling: { countX: 2 } });
   at.writeContent(ws, blockB);
   const second = (await at.run("project.save", { project, scene: ws, name: "After" })).versions.find((v: { id: string }) => v.id !== first).id;
+  // in the form: the ceiling lights are the first room's setting, a picture its screen's, a source a thing, a run told
   const { changes } = await at.run("project.compare", { project, version: first, other: second });
-  expect(changes).toContainEqual({ path: "lighting/ceiling/countX", before: 4, after: 2 });
-  expect(changes).toContainEqual({ path: "content/shows/display/S_screen/source", before: "page", after: "process-one" });
-  expect(changes).toContainEqual({ path: "content/sources/page", before: blockA.sources.page, after: null });
-  expect(changes.every((c: { path: string }) => /^(lighting|content)\//.test(c.path))).toBe(true);
-  // against the current scene, with the block gone: one change at content
+  expect(changes).toContainEqual({ path: expect.stringMatching(/^parts\/[^/]+\/set\/ceiling\/countX$/), before: 4, after: 2 });
+  expect(changes).toContainEqual({ path: "parts/display/set/shows/S_screen/to", before: "page", after: "process-one" });
+  expect(changes).toContainEqual({ path: "parts/page", before: { is: "web-page", label: "Page A", set: { url: "https://example.org/a" } }, after: null });
+  expect(changes).toContainEqual({ path: "runs", before: null, after: { "process-one": (blockB.sources["process-one"] as { run?: unknown }).run } });
+  expect(changes.every((c: { path: string }) => /^(parts\/|runs$)/.test(c.path))).toBe(true);
+  // against the current scene, with the block gone: the screen's picture, the source and its run
   at.writeContent(ws, undefined);
   const now = await at.run("project.compare", { project, version: second });
-  expect(now.changes).toEqual([{ path: "content", before: blockB, after: null }]);
+  expect(now.changes.map((c: { path: string }) => c.path)).toEqual(["parts/display/set", "parts/process-one", "runs"]);
 });

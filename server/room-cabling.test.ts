@@ -6,11 +6,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadRoomLibrary } from "./room-library.ts";
 import { cablingView, newRoom, parseRoom, storedRecord, RoomError, roomCommand, type RoomRecord } from "./room-model.ts";
-import { byHand, inForm, viewOf } from "./test-stored.ts";
-import { packageScene } from "./project-package.ts";
+import { byHand, inForm, unwritten, viewOf } from "./test-stored.ts";
+import { unpacked } from "./project-package.ts";
+import { draftOf } from "./scene-edit.ts";
 import { roomToolList } from "../shared/room-commands.ts";
 import type { RoomCatalog } from "../shared/room.ts";
 import type { TrayPart } from "../shared/scene.ts";
+import type { Written } from "../shared/scene-reader.ts";
 
 // a build folder inside a folder of the test's own: the library keeps earlier editions in library-archive/ beside the build folder,
 // which was the Mac's temp folder itself here, shared by every checkout (56 editions, 845 MB on 2026-12-02; T-01)
@@ -53,7 +55,7 @@ describe("editing", () => {
   test("layer.set fixes the too-long cord with HDBaseT in one undoable edit; undo brings it back", () => {
     const start = demo();
     const fixed = run(start, "layer.set", { connections: { W011: { ...W011, carrier: "video-hdbaset" } } });
-    expect(fixed.recorded).toBe(start.doc.version + 1);
+    expect(fixed.recorded).toBe(start.told.version + 1);
     expect(fixed.result.cabling.problems).toEqual([]);
     const row = run(fixed.record, "layer.list").result.connections.find((c: any) => c.id === "W011");
     expect(row).toMatchObject({ carrier: "video-hdbaset", install: "fixed", via: ["T1"], under: true });
@@ -80,22 +82,22 @@ describe("editing", () => {
     expect(one.result.connected[0].a.port).toMatch(/^D_port_video#[1-4]$/);
   });
   test("layer.set writes the tree: a tray kept in its place, a new one at the end of the root, the raised floor on the room; undo puts back all three", () => {
-    const start = demo(), ids = Object.keys(start.doc.parts), at = (r: RoomRecord, id: string) => Object.keys(r.doc.parts).indexOf(id);
-    const { kind: _, ...t1 } = start.doc.parts.T1 as TrayPart;
+    const start = demo(), ids = Object.keys(unwritten(start).parts), at = (r: RoomRecord, id: string) => Object.keys(unwritten(r).parts).indexOf(id);
+    const { kind: _, ...t1 } = unwritten(start).parts.T1 as TrayPart;
     const t3 = { way: "trunking", points: [[1, 1, 0.8], [3, 1, 0.8]], section: [0.1, 0.06], carries: ["data"], label: "Desk\ntrunking" };
     const edited = run(start, "layer.set", { raised_floor: null, trays: { T1: { ...t1, section: [0.3, 0.054] }, T3: t3 } }).record;
     expect(at(edited, "T1")).toBe(ids.indexOf("T1"));
     expect(at(edited, "T3")).toBe(ids.length);
-    expect(edited.doc.parts.T3).toEqual({ kind: "tray", way: "trunking", label: "Desk trunking", points: t3.points, section: t3.section, carries: t3.carries } as never);
-    expect((edited.doc.parts.T1 as { section: number[] }).section).toEqual([0.3, 0.054]);
-    expect((edited.doc.parts.room as { raised_floor?: unknown }).raised_floor).toBeUndefined();
+    expect(unwritten(edited).parts.T3).toEqual({ kind: "tray", way: "trunking", label: "Desk trunking", points: t3.points, section: t3.section, carries: t3.carries } as never);
+    expect((unwritten(edited).parts.T1 as { section: number[] }).section).toEqual([0.3, 0.054]);
+    expect((unwritten(edited).parts.room as { raised_floor?: unknown }).raised_floor).toBeUndefined();
     const list = run(edited, "layer.list").result;
     expect([list.raised_floor, list.trays.find((t: any) => t.id === "T3").way]).toEqual([null, "trunking"]);
     const gone = run(edited, "layer.set", { trays: { T3: null }, connections: { W011: null } }).record;
-    expect([Object.hasOwn(gone.doc.parts, "T3"), Object.hasOwn(gone.doc.connections!, "W011")]).toEqual([false, false]);
+    expect([Object.hasOwn(unwritten(gone).parts, "T3"), Object.hasOwn(unwritten(gone).connections!, "W011")]).toEqual([false, false]);
     // undo, newest first: back to what it was
     const back = run(run(gone, "undo", {}).record, "undo", {}).record;
-    expect([back.doc.parts, back.doc.connections]).toEqual([start.doc.parts, start.doc.connections]);
+    expect([unwritten(back).parts, unwritten(back).connections]).toEqual([unwritten(start).parts, unwritten(start).connections]);
   });
   test("refusals: a used port, ports that do not join, a cable of another system, unknown names, a malformed block", () => {
     const r = demo();
@@ -120,9 +122,9 @@ describe("editing", () => {
     const r = demo();
     const gone = run(r, "parts.remove", { part: "display-a" });
     expect(gone.result.layer.cabling.removed).toEqual(["W010", "W011"]);
-    const left = run(gone.record, "layer.list").result; expect([left.waiting, left.problems.filter((p: any) => p.code === "dangling"), Object.keys(gone.record.doc.connections!).includes("W010")]).toEqual([[], [], false]);
+    const left = run(gone.record, "layer.list").result; expect([left.waiting, left.problems.filter((p: any) => p.code === "dangling"), Object.keys(unwritten(gone.record).connections!).includes("W010")]).toEqual([[], [], false]);
     const back = run(gone.record, "undo", {});
-    expect(back.record.doc.connections).toEqual(r.doc.connections);
+    expect(unwritten(back.record).connections).toEqual(unwritten(r).connections);
   });
   test("a cable whose part is still there but whose port its new build lacks waits with the package's finding; a removed part's cable does not", () => {
     const build = (asset: string) => catalog.releases.find(x => x.id.startsWith(asset + "@"))!;
@@ -160,17 +162,16 @@ describe("storage, transfer and agents", () => {
   test("a stored scene with a malformed tray is refused with the reason: in the scene of parts a tray is a part, checked as any", () => {
     const stored = byHand(JSON.parse(storedRecord(demo()).text)), tray = Object.keys(stored.scene.parts).find(id => stored.scene.parts[id].kind === "tray")!;
     stored.scene.parts[tray].points = "broken";
-    expect(() => parseRoom(JSON.stringify(inForm(stored)), catalog.editions)).toThrow(expect.objectContaining({ code: "invalid_scene", message: expect.stringContaining(tray + ": points are 2 to") }));
+    expect(() => parseRoom(JSON.stringify(inForm(stored)))).toThrow(expect.objectContaining({ code: "invalid_scene", message: expect.stringContaining(tray + ".set.points: ") }));
   });
   test("a project transfer keeps the cabling (raised floor, trays, connections) and refuses a malformed tray", () => {
-    const doc = demo().doc, carried = packageScene(structuredClone(doc));   // a project's scene travels as its scene of parts
-    const trays = (d: typeof doc) => Object.entries(d.parts).filter(([, p]) => (p as TrayPart).kind === "tray");
-    expect(trays(doc).length).toBeGreaterThan(0);
-    expect(Object.keys(doc.connections ?? {}).length).toBeGreaterThan(0);
-    expect([(carried.parts.room as { raised_floor?: unknown }).raised_floor, trays(carried), carried.connections]).toEqual([(doc.parts.room as { raised_floor?: unknown }).raised_floor, trays(doc), doc.connections]);
-    const bad = structuredClone(doc), [tray] = trays(bad)[0]!;
-    (bad.parts[tray] as TrayPart).points = "broken" as unknown as TrayPart["points"];
-    expect(() => packageScene(bad)).toThrow(tray + ": points are 2 to");
+    const r = demo(), carried = unpacked(structuredClone(r.arranged), structuredClone(r.told));   // a project's scene travels as it is stored
+    const trays = (d: Written) => Object.entries(d.arranged.parts).filter(([, t]) => t.is === "cable-way");
+    expect([trays(r).length > 0, Object.keys(r.arranged.connections ?? {}).length > 0, r.arranged.parts.room?.set?.raised_floor !== undefined]).toEqual([true, true, true]);
+    expect(carried).toEqual({ arranged: r.arranged, told: r.told });
+    const bad = draftOf(r), [tray, way] = Object.entries(bad.arranged.parts).find(([, t]) => t.is === "cable-way")!;
+    way.set = { ...way.set, points: "broken" };
+    expect(() => unpacked(bad.arranged, bad.told)).toThrow(tray + ".set.points: ");
   });
   test("the MCP tool list has the layer commands, edits with expectedVersion", () => {
     const tools = roomToolList();

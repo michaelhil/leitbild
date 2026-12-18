@@ -1,7 +1,7 @@
 // A check's read of a scene, as the page reads it (viewer/src/room-app.ts): the scene as `…/state` gives it (arranged and
 // told) and its view (shared/scene-reader.ts), each edition drawn by the build the served catalogue (`/api/catalog`) has of it.
 import type { RoomRelease } from "../shared/room.ts";
-import type { Written } from "../shared/scene-form.ts";
+import type { Written } from "../shared/scene-reader.ts";
 import { viewScene } from "../shared/scene-reader.ts";
 import { catalogBuilds, type SceneView } from "../shared/scene-view.ts";
 

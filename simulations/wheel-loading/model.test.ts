@@ -10,7 +10,7 @@ import { worldFrames } from "../../shared/kinematics.ts";
 import { HAND, STANDS, standing } from "../../shared/simulation.ts";
 import { controls, given, linkage, open, simulation } from "./model.ts";
 import { bite, cycle, drive, lines, nodes, ours, out, ready } from "./table.ts";
-import { LORRY } from "./yard.ts";
+import { LORRY } from "./today.ts";
 
 setDefaultTimeout(60_000);   // a busy machine takes ten times as long
 const DEG = 180 / Math.PI; type Rig = ReturnType<typeof open>; const read = (m: Rig) => m.run.read() as Record<string, number>, said = (m: Rig) => m.run.notes().map((n) => n.text).join(" "), /** What stands in the line now; all notes that say this. */ line = (m: Rig) => standing(m.run.notes(), m.run.time)?.text ?? "", told = (m: Rig, like: string) => m.run.notes().filter((n) => n.text.includes(like));
@@ -268,7 +268,7 @@ describe("with the model", async () => {
 
 describe("what it is made of", () => {
   test("machine, yard and ground know nothing but each other and the form of a simulation", () => {
-    const may: Record<string, string[]> = { "shared/ground.ts": ["./simulation.ts"], "simulations/wheel-loading/yard.ts": ["../../shared/ground.ts", "../../shared/simulation.ts"], "simulations/wheel-loading/model.ts": ["../../shared/ground.ts", "../../shared/simulation.ts", "./yard.ts"] };
+    const may: Record<string, string[]> = { "shared/ground.ts": ["./simulation.ts"], "simulations/wheel-loading/yard.ts": ["../../shared/ground.ts", "../../shared/simulation.ts"], "simulations/wheel-loading/today.ts": ["./yard.ts"], "simulations/wheel-loading/model.ts": ["../../shared/ground.ts", "../../shared/simulation.ts", "./today.ts", "./yard.ts"] };
     for (const [file, known] of Object.entries(may)) for (const [, from] of readFileSync(join(import.meta.dir, "../..", file), "utf8").matchAll(/(?:from|import)\s*\(?\s*"([^"]+)"/g)) expect([file, known.includes(from!) ? "known" : from!]).toEqual([file, "known"]);
   });
   test("a value that is missing or cannot be is refused, all at once and by name", () => {

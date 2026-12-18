@@ -17,6 +17,7 @@ export interface ParamRecord {
   tier: string;
   evidence: string;
   fact?: string | string[]; // the component's fact that states the same size; for a list one name a number, "" for none
+  fine?: true;             // says only how finely something is drawn; a light version may replace it
   source: string;         // file name
   replaces?: string;      // file whose record this one replaced
 }
@@ -27,6 +28,11 @@ export interface ManifestComponent {
   id: string; kind: "component" | "surface"; group: string | null; parent: string | null; label: string; tags: string[]; assembly: boolean;
   /** Where the component page looks at it from at first, if not from the front right: degrees round the model and up. */
   from?: [number, number];
+  /** A lamp: the colour it glows in when switched on (sRGB, #rrggbb). Off, it is as built. Whoever lights it lights this part's own meshes and
+   *  never a material another part shares. */
+  lit?: string;
+  /** A lamp: the word of the signal that switches it on (blue, head, brake, reverse, left, right); whoever drives the thing finds its lamps by it. */
+  lamp?: string;
   class: ParamClass | null; class_counts: Record<string, number>; params: string[];
   triangles: number; primitives: number; materials: string[]; bbox: Box | null; origin: number[];
 }
@@ -37,6 +43,9 @@ export interface ManifestJoint extends JointKinematics {
   follows?: Follows;
   /** what people call its lower and its upper end ("Shut", "Open"), where the spec says so */
   says?: [string, string];
+  /** where the component's own page first shows it and takes the component apart, when that is not where it is stored (neutral): a door
+   *  stored shut, shown open */
+  shown?: number;
   /** stored node transform (at neutral): translation and quaternion x, y, z, w in the parent frame */
   rest: { t: number[]; q: number[] };
   origin: number[];
@@ -129,6 +138,8 @@ export interface Manifest {
   layer?: string;
   totals: { triangles: number; vertices: number; primitives: number; nodes: number; meshes: number; materials: number; textures: number; bbox: Box };
   glb: { file: string; bytes: number; sha256: string };
+  /** The lighter version for far away (the spec's [light]), from the same build. */
+  light?: { file: string; bytes: number; sha256: string; triangles: number; primitives: number; fine: string[] };
 }
 
 /** Photo-matched camera (private/evidence/cameras.json): x_cam = R · X_model + t, OpenCV axes, pixels of the upright image. */

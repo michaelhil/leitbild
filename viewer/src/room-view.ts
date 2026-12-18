@@ -4,6 +4,7 @@ import { lastRefill, pictureCounts } from "./lean-pictures.ts";
 import { RoomPlan, type Drawing, type Lighting, type RoomMeasurement, type RoomViewCallbacks } from "./room-plan-renderer.ts";
 import type { Change, RoomOrbit } from "./room-orbit-renderer.ts";
 import { mountLiveContent } from "./room-frames.ts";
+import type { HeadsetHost } from "./headset.ts";
 import { LOCAL } from "./local.ts";
 import type { RoomAvatar } from "./room-person-renderer.ts";
 import type { PeopleMotion } from "./room-people-motion.ts";
@@ -91,6 +92,8 @@ export function mountRoomView(host: HTMLElement, callbacks: RoomViewCallbacks, o
     /** the view's camera as a view link carries it, and how often the 3D view has drawn (game controller check) */
     link:()=>cameraState(),
     counts:()=>orbit?.counts() ?? null,
+    /** where a headset's wearer starts and which way they look (headset check) */
+    headsetStart:()=>{ const s=orbit?.headsetStart(); return s ? {at:s.at.toArray(),look:s.look.toArray()} : null; },
     /** who moves now and the renders asked for it (room-people-motion.ts); per person the eyes, lids and a chest point as posed */
     motion:()=>motion?.state() ?? null,
     bodies:()=>[...figures].flatMap(([id,f])=>up(f) && f.avatar ? [{id,...f.avatar.pose()}] : []),
@@ -301,7 +304,7 @@ export function mountRoomView(host: HTMLElement, callbacks: RoomViewCallbacks, o
   let focused:string|null=null, paintedScope:string|null=null, focusEpoch=0;
   let roomReturn:RoomViewLink|undefined;
   const shownInstances=()=>focused ? scene?.assets.filter(i=>i.id===focused)??[] : scene?.assets??[];
-  let selected:string|null=null, member:string|null=null, measurement:RoomMeasurement|null=null, placeAlone=false;
+  let selected:string|null=null, member:string|null=null, measurement:RoomMeasurement|null=null, placeAlone=false, chosenRoom:string|undefined;
   let mode:RoomViewMode="plan", orbit:RoomOrbit|undefined, disposed=false;
   let orbitLoading:Promise<void>|undefined;
   // One figure per person of the scene (by id): its avatar, the key of what it shows, the key it should show. People are
@@ -353,7 +356,7 @@ export function mountRoomView(host: HTMLElement, callbacks: RoomViewCallbacks, o
     const scene=shown;
     if (!scene || disposed) return;
     const showMeasurement=!focused || measurement?.parts?.every(id=>id===focused);
-    const data:Drawing={scene,releases,models,focused,selected,member,placeAlone,measurement:showMeasurement?measurement:null,hiddenParts,colours,lighting,layers,cabling,
+    const data:Drawing={scene,releases,models,focused,selected,member,placeAlone,room:chosenRoom,measurement:showMeasurement?measurement:null,hiddenParts,colours,lighting,layers,cabling,
       overlay:assess && !focused ? assess.plan : null, design:layers.has(DESIGN) && designCode ? designCode.designShown(scene,releases,designOutline,selected,designShaded) : null};
     showLegend();
     for(const model of models.values())if(!focused || model.id===focused)model.applyDisplay(hiddenParts,colours);
@@ -694,6 +697,8 @@ export function mountRoomView(host: HTMLElement, callbacks: RoomViewCallbacks, o
     },
     /** The selected part of a workstation moves alone in the plan (the panel's switch), outlined alone; Alt reverses it. */
     setPlaceAlone(on:boolean) { if (on!==placeAlone) { placeAlone=on; paint("look"); } },
+    /** The room whose card the panel shows (the plan outlines it while nothing else is picked). */
+    setRoom(id:string|undefined) { if (id!==chosenRoom) { chosenRoom=id; paint("look"); } },
     setView, focusAsset, focusedAsset:()=>focused,
     getView():RoomViewMode { return mode; },
     setMeasurement(value:RoomMeasurement|null) { measurement=value; paint("look"); },
@@ -711,6 +716,16 @@ export function mountRoomView(host: HTMLElement, callbacks: RoomViewCallbacks, o
       cameraChanged();
     },
     leaveEye,
+    /** The scene as a headset shows it (headset.ts): seated in the operator's eye while that is the view, else standing in the
+     *  room where the 3D view looks. */
+    async headsetHost():Promise<HeadsetHost> {
+      if (mode!=="3d") await switchView("3d");
+      const o=orbit;
+      if (!o || disposed) throw new Error("The 3D view could not open.");
+      flush();
+      return { renderer:o.renderer, scene:o.scene, start:()=>o.headsetStart(), frame:(camera)=>o.headsetFrame(camera),
+        shown:(on)=>{ o.headsetShown(on); live.inHeadset(!!on); } };
+    },
     cameraState,
     restoreLook(state:NonNullable<RoomViewLink["look"]>) {orbit?.restoreLook(state);},
     restoreCamera(state:RoomViewLink){size();flush();if(state.plan)plan.restoreCamera(state.plan);if(state.orbit)orbit?.restoreCamera(state.orbit);},

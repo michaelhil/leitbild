@@ -1,6 +1,6 @@
 // A scene follows the library: new names are carried over, a number beyond a new limit is set to it, and what has gone is taken out and named.
 import { expect, test } from 'bun:test'
-import { faults, today, type Answers, type Names, type Offer, type Offered, type Scene } from '../src/index.ts'
+import { faults, successor, today, type Answers, type Names, type Offer, type Offered, type Scene } from '../src/index.ts'
 
 const desk: Names = { type: { desk: ['table'] }, property: { lift: ['height'], tilt: [] }, frame: { left: ['S_left'], right: [], J_arm: ['J_head'] }, port: { power: ['mains'] } }
 const offered: Record<string, Offered> = { lift: { allowed: [0, 0.6], unit: 'm' }, tilt: { allowed: [0, 1] }, J_arm: { count: 2, each: [[-1, 1], [0, 2]] }, shows: { holds: 'table', by: 'view' }, look: { holds: 'table' }, like: { holds: 'component' } }
@@ -47,4 +47,12 @@ test('what a component no longer has goes, that alone, and each is said', () => 
 test('two names that claim the same earlier one settle nothing', () => {
   const two: Answers = { ...app, names: x => is(x) ? { ...desk, frame: { left: ['S'], right: ['S'] } } : undefined }, s: Scene = { ...old, types: {}, events: {}, connections: {}, parts: { a: { is: 'desk', at, set: { look: { to: 'a', view: 'S' } } } } }
   expect([today(s, two).renamed, today(s, two).lost.length]).toEqual([[], 1])
+})
+
+test('the name of today for an earlier one is the one name that lists it, and none when two do', () => {
+  const table = { desk: ['table', 'bench'], board: ['bench'], lamp: [] }
+  expect(successor(table, 'table')).toBe('desk')
+  expect(successor(table, 'bench')).toBeUndefined()
+  expect(successor(table, 'desk')).toBeUndefined()
+  expect(successor(table, 'chair')).toBeUndefined()
 })

@@ -20,7 +20,8 @@ export const LIVE = {
 
 /** The identifier patterns of §3.1, shared so that server, viewer and checks agree. */
 export const LIVE_PATTERNS = {
-  source: /^[a-z0-9][a-z0-9-]{0,31}$/,          // source id; also app ids in the settings
+  app: /^[a-z0-9][a-z0-9-]{0,31}$/,             // app and item ids in the settings
+  source: /^[a-z][a-z0-9-]{0,31}$/,             // source id: a source is a part of the scene, so its id is a part id
   key: /^[a-z2-7]{10}$/,                         // run key (base32)
   name: /^[a-z2-7]{26}$/,                        // run name (base32)
   view: /^[A-Za-z0-9._:-]{1,64}$/,               // view id
@@ -30,7 +31,7 @@ export const LIVE_PATTERNS = {
 } as const;
 
 export interface SceneContent {
-  sources: Record<string, ContentSource>;                 // id ^[a-z0-9][a-z0-9-]{0,31}$
+  sources: Record<string, ContentSource>;                 // id ^[a-z][a-z0-9-]{0,31}$, a part id of the scene
   shows: Record<string, Record<string, Show>>;            // part id → S_ member id → show
 }
 export type ContentSource = AppSource | PageSource;
@@ -226,7 +227,7 @@ function label(x: unknown, where: string): string {
  * Strict (commands, content.set): the block as it will be stored, or a `Refusal` (`{ code: "invalid_content",
  * message, hint }`, which the server turns into a RoomError). Keys are kept as given; page addresses are stored as
  * `embeddable` + `frameAddress` made them; part maps without shows are dropped. Whether the parts and
- * screens exist is the caller's business (shows of missing parts wait).
+ * screens exist is the caller's business (the server refuses a show on a part the scene lacks).
  */
 export function validateContent(c: unknown, ctx: ContentContext): SceneContent {
   if (!plain(c)) throw refuse("content", "must be an object with sources and shows");
@@ -235,7 +236,7 @@ export function validateContent(c: unknown, ctx: ContentContext): SceneContent {
   const sources: Record<string, ContentSource> = {}, inSources = c.sources as Record<string, unknown>;
   for (const id of Object.keys(inSources)) {
     const where = "content.sources." + id, s = inSources[id];
-    if (!LIVE_PATTERNS.source.test(id)) throw refuse(where, "a source id is 1–32 lower-case letters, digits or '-', starting with a letter or digit");
+    if (!LIVE_PATTERNS.source.test(id)) throw refuse(where, "a source id is 1–32 lower-case letters, digits or '-', starting with a letter (a source is a part of the scene)");
     if (!plain(s)) throw refuse(where, "must be an object");
     if (s.kind === "app") {
       onlyKeys(s, where, ["kind", "app", "item", "label", "run"]);

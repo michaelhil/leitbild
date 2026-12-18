@@ -77,7 +77,8 @@ export function lift(x: LiftInput): void {
     const rot = parent ? n.rotation : quatMul(unturn, n.rotation), j = joints.get(n.name);
     out.push("", ...table(`frames.${key(n.name)}`, {
       parent, pos: n.translation.map(r9), rot: rot.every((v, i) => r10(v) === (i === 3 ? 1 : 0)) ? undefined : rot.map(r10), label: labels.get(n.name),
-      joint: j && { type: j.type, axis: j.axis ?? undefined, use: j.kind, locked: j.locked, position: j.type === "ball" ? BALL.map((b) => `${j.id}.${b}`) : j.id },
+      // a joint whose range is only assumed says so: offered while locked, set on purpose (the package's offers.ts)
+      joint: j && { type: j.type, axis: j.axis ?? undefined, use: j.kind, locked: j.locked, assumed: j.evidence === "assumed" ? true : undefined, position: j.type === "ball" ? BALL.map((b) => `${j.id}.${b}`) : j.id },
     }));
     for (const c of n.children) walk(c, n.name);
   };

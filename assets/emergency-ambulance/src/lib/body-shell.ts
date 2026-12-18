@@ -11,6 +11,9 @@ import { eased, holeCorners, type BodySkin } from "./body-skin.ts";
 
 type Has = Pick<Ctx, "p" | "arr">;
 
+/** Without what is hidden (body.hidden), a solid laid on the body is only its outer face. */
+export const outerFace = (c: Has): { face?: 1 } => (c.p("body.hidden") ? {} : { face: 1 });
+
 interface Station { u: number; b: Vec2; /** How much of the rear face's lean it follows. */ w: number }
 /** The shell; its rear edge from the left sill over the roof to the right one; how many rows of that go up the side and round the corner. */
 export interface Shell { mesh: Mesh; rim: Facing[]; up: number; round: number }
@@ -61,7 +64,7 @@ export function bodyShell(c: Has, skin: BodySkin, screen: Vec2, hole: Hole): She
   // the inside has half the rows up the sides and round the corners too: the others lie on the line between their neighbours, and the lattice leaves them out
   const within = (i: number, j: number): Vec3 => { const [at, a, b] = place(i, j, c.p("body.hole_spare")); return at(a, b, -sheet); }, b0 = zs.indexOf(belt0), b1 = zs.indexOf(belt1), held = Array.from({ length: half + 1 }, (_, k) => k).filter((k) => [0, j0, b0, b1, hb, ht, j1, nUp, half].includes(k) || (k > b1 && (k - (k > nUp ? nUp : b1)) % 2 === 0));
   const inner = (i: number, j: number): Vec3 => { const over = j > half + nAcross, k = over ? rows - j : j, n = held.findIndex((q) => q >= k); if (n < 0 || held[n] === k) return within(i, j); const [p, q] = [held[n - 1]!, held[n]!], [f, g] = [p, q].map((r) => within(i, over ? rows - r : r)); return f!.map((v, m) => lerp(v, g![m]!, (k - p) / (q - p))) as Vec3; };
-  return { mesh: polished(lattice(stations.length - 1, rows, (i, j, s) => s ? net[i]![j]!.p : inner(i, j), { open, coarse: 2 }), net.flat()), rim: net[0]!, up: nUp, round: nRound };
+  return { mesh: polished(lattice(stations.length - 1, rows, (i, j, s) => s ? net[i]![j]!.p : inner(i, j), { open, coarse: 2, ...outerFace(c) }), net.flat()), rim: net[0]!, up: nUp, round: nRound };
 }
 
 /** The rear frame: from the shell's edge round the corner to the hole of the rear doors, down its wall and in to the clear opening. */
@@ -84,7 +87,7 @@ export function rearFrame(c: Has, skin: BodySkin, shell: Shell): Mesh {
     return [q, ...round, facing(skin.back, to[0], to[1], 0, e), wall(hole[i]!, b), wall(hole[i]!, deep), wall(clear[i]!, deep)];
   }), m = outer[0]!.length;
   const inner = (i: number, j: number): Vec3 => { const { p, n: to } = rim[i]!, y = p[1] - to[1] * sheet, z = p[2] - to[2] * sheet, t = j / (m - 1), [cy, cz] = clear[i]!, at: Vec2 = [lerp(y, cy, t), lerp(z, cz, t)]; return j ? [skin.tail(at[1]) + deep + thick, ...at] : [p[0], y, z]; };
-  return polished(lattice(n, m - 1, (i, j, s) => s ? outer[i]![j]!.p : inner(i, j), { wrap: true }), outer.flatMap((q) => q.slice(0, turn + 2)));
+  return polished(lattice(n, m - 1, (i, j, s) => s ? outer[i]![j]!.p : inner(i, j), { wrap: true, ...outerFace(c) }), outer.flatMap((q) => q.slice(0, turn + 2)));
 }
 
 /** The frame of the side door: a stop round the hole behind the shut door, then in as far as the lining. */

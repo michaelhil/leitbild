@@ -2,8 +2,9 @@
 // tables in, answers out. A component states them on itself; a type based on another does not inherit them yet.
 import { check as checkValues, declOf, earlier, find, isObj, MORE, NAME, num, str, type Comp, type Finding, type Library } from './model.ts'
 
-/** position names the property that holds the joint's position; a ball joint names three, roll, pitch and yaw, each with its own limits. */
-export type Joint = { type: string; axis?: number[]; use?: string; locked?: boolean; position: string | string[] }
+/** position names the property that holds the joint's position; a ball joint names three, roll, pitch and yaw, each with its own limits.
+ *  assumed: the joint is an assumption, not seen on the thing; locked as well, it is still offered (its lock is assumed too). */
+export type Joint = { type: string; axis?: number[]; use?: string; locked?: boolean; assumed?: true; position: string | string[] }
 /** Where a frame sits in its parent, stored with every joint at its neutral (the value its position property states). A joint
  *  moved to v sets its frame to stored · motion(neutral)⁻¹ · motion(v): a slide along axis (prismatic) or a turn about axis
  *  (revolute) by v, which for these two is motion(v − neutral); for a ball, v = [roll, pitch, yaw], the turn Rz(yaw)·Ry(pitch)·
@@ -55,13 +56,14 @@ export function body(lib: Library, ref: string | Comp): Body {
       if (t.label !== undefined) str(t.label) ? f.label = t.label : fault('bad-shape', `${at}label is a text`)
       const j = t.joint
       if (j !== undefined) {
-        if (!isObj(j)) fault('bad-shape', `${at}joint is a table { type, axis, use, locked, position }`)
+        if (!isObj(j)) fault('bad-shape', `${at}joint is a table { type, axis, use, locked, assumed, position }`)
         else {
-          keys(j, ['type', 'axis', 'use', 'locked', 'position'], `${at}joint `)
+          keys(j, ['type', 'axis', 'use', 'locked', 'assumed', 'position'], `${at}joint `)
           if (!JOINTS.includes(j.type)) fault('bad-joint', `${at}joint type is one of ${JOINTS.join(', ')}`)
           else if (j.type !== 'ball' && !(nums(3)(j.axis) && Math.hypot(...j.axis) > 0)) fault('bad-joint', `${at}a ${j.type} joint needs axis = [x, y, z]`)
           if (j.use !== undefined && !['adjustment', 'control'].includes(j.use)) fault('bad-joint', `${at}joint use is adjustment or control`)
           if (j.locked !== undefined && typeof j.locked !== 'boolean') fault('bad-joint', `${at}joint locked is true or false`)
+          if (j.assumed !== undefined && j.assumed !== true) fault('bad-joint', `${at}joint assumed is true, or left out`)
           if (j.type === 'ball' ? !(Array.isArray(j.position) && j.position.length === 3 && new Set(j.position).size === 3 && j.position.every(str)) : !str(j.position))
             fault('bad-joint', `${at}joint position names the property that holds its position: position = "<property>"; a ball joint names three different ones, roll, pitch and yaw`)
           else if (JOINTS.includes(j.type)) f.joint = j as Joint
@@ -92,15 +94,17 @@ export function body(lib: Library, ref: string | Comp): Body {
 }
 
 /** The model's check, and the sections' faults: frames that hang on nothing or go round in a circle, a joint whose position
- *  is no property of the right sort, a port at a missing frame or naming no property, sections on a type that has a base. */
+ *  is no property of the right sort, a port at a missing frame or naming no property, sections on a type that has a base,
+ *  views that are not "open". */
 export function check(lib: Library, ref: string, complete = false): Finding[] {
   const out = checkValues(lib, ref, complete), c = find(lib, ref)
   if (!c) return out
   for (const t of [c, ...Object.values(c.types)]) {
     if (!t.more.length) continue
     const b = body(lib, t), where = t.more[0]!.file, add = (code: string, text: string) => b.findings.push({ level: 'error', code, where, text })
-    const own = MORE.filter(k => k !== 'offers')
+    const own = MORE.filter(k => k !== 'offers' && k !== 'views')
     if (t.is && t.more.some(m => own.some(k => m[k] !== undefined))) add('not-inherited', `${own.join(', ')} belong to a type with no base for now; ${t.id} is based on "${t.is}"`)
+    if (t.more.some(m => m.views !== undefined && m.views !== 'open')) add('bad-shape', 'views is "open", or left out: its frames are its views')
     for (const [n, f] of Object.entries(b.frames)) {
       const up = new Set([n])
       for (let p = f.parent; p !== 'origin'; p = b.frames[p]!.parent) {

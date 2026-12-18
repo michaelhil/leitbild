@@ -1,0 +1,29 @@
+# The Norwegian transmission grid with a fictional station of four pressurised water reactor units at Halden added: its
+# 420 kV switchyard and the lines that join it to the grid, a bay for each unit. The station is designed, not real.
+label = "Norway transmission grid with a four-unit station at Halden"
+roles = ["power-grid"]
+
+[origin]
+made = "agent"
+class = "decided"
+evidence = "The Norway transmission grid model with a designed addition: the station's switchyard and its lines, whose routes are drawn, not mapped."
+
+[properties]
+nominal-frequency = { value = "50 Hz", label = "Nominal frequency" }
+units = { value = "4 count", label = "Units the station's switchyard takes" }
+bay-voltage = { value = "420 kV", label = "Voltage of each unit's bay" }
+bay-export = { value = "100 MW", label = "Most a bay takes from the grid to its unit" }
+bay-import = { value = "1100 MW", label = "Most a bay takes from its unit into the grid" }
+
+[ports.unit-1-420kv]
+kind = "electricalAc"
+dir = "both"
+[ports.unit-2-420kv]
+kind = "electricalAc"
+dir = "both"
+[ports.unit-3-420kv]
+kind = "electricalAc"
+dir = "both"
+[ports.unit-4-420kv]
+kind = "electricalAc"
+dir = "both"

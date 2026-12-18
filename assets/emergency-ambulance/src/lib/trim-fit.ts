@@ -81,8 +81,10 @@ export function fill(at: Surface, line: Vec2[], from: number, d: number, pieces:
   return lattice(last, rows, (i, j, s) => at(all[kept[i]!]!, up(i, j), s ? (edge(j) || (b && (i === 0 || i === last)) ? d - b : d) : from));
 }
 /** A field from place to place and height to height, from `from` to `d` metres out, its long edges broken by `b`. */
-export function tile(at: Surface, a: number[], z: number[], from: number, d: number, b = 0): Mesh {
-  const last = z.length - 1, rows = b ? [[z[0]!, d - b], [z[0]! + b, d], ...z.slice(1, -1).map((v) => [v, d]), [z[last]! - b, d], [z[last]!, d - b]] : z.map((v) => [v, d]);
+export function tile(at: Surface, a: number[], z: number[], from: number, d: number, b: number | [number, number] = 0): Mesh {
+  // b: the bevel along both z ends, or [below, above], 0 where the tile meets another flush
+  const last = z.length - 1, [b0, b1] = typeof b === "number" ? [b, b] : b;
+  const rows = [...(b0 ? [[z[0]!, d - b0], [z[0]! + b0, d]] : [[z[0]!, d]]), ...z.slice(1, -1).map((v) => [v, d]), ...(b1 ? [[z[last]! - b1, d], [z[last]!, d - b1]] : [[z[last]!, d]])];
   return lattice(a.length - 1, rows.length - 1, (i, j, s) => at(a[i]!, rows[j]![0]!, s ? rows[j]![1]! : from));
 }
 /** A ring on a surface: its section as loops of [radius, metres out], each joined to the next and the last to the first. */

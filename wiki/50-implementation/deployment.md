@@ -2,15 +2,16 @@
 title: Deployment
 tldr: A release is made by hand with bun run deploy, from a clean checkout of main; a push to GitHub runs the quick checks and deploys nothing. It checks everything, builds the viewer, model, wiki and server into one release, uploads it through a restricted account, switches the site atomically, checks it over HTTPS at synergon.mightwork.ai and switches back on failure. The host's one-time setup, its service and the cutover from the earlier address are on a page of their own.
 status: living
-updated: 2026-12-16
+updated: 2026-12-17
 tags: [deployment, implementation, wiki, viewer, server]
 ---
 
 # Deployment
 
-This release keeps the saved scenes in a new folder, made from the old one when it first starts; the old folder is never
-changed. So going back to the release before still works, and it finds the scenes as they were. A release that would take
-something from a saved scene does not stay live: the deploy goes back by itself and says so.
+The saved scenes are in one folder on the server, `scene-3`, in the one form of every program. A release that would take
+something from a saved scene does not stay live: the deploy goes back by itself and says so. A release that changes what a
+saved file holds keeps its store in a folder of a new name, made at its first start from the one before, which it never
+writes: going back finds the store before as it was.
 
 ## TL;DR
 
@@ -46,7 +47,7 @@ the single-station server.
 | `/standards/workstation-screening.md` | Public criteria read by the assessment engine, also rendered in the [standards wiki](../85-standards/workstation-screening.md) |
 | `/wiki/` | Public project documentation |
 
-The public store lives under `/var/lib/synergon/scene-2` (since 16 December 2026: [the data folders](#the-data-folders)).
+The public store lives under `/var/lib/synergon/scene-3` ([the data folders](#the-data-folders)).
 It holds the workspaces, projects and scenes, and its `public-library-v1` archive holds
 the editions this release ships, and nothing else. A new edition is verified and installed atomically. A scene names only
 the components and editions of its things and is seen with the library of today; the builds this release does not ship are
@@ -220,17 +221,16 @@ folder when it starts.
 minutes with the check). `bun run deploy --rollback` and the older release folders are gone since 2026-12-02. The stored scenes
 are then seen with the older commit's library, as with any: what it does not have would go from them, so the look at the start
 finds it (`store.selfCheck.loses`) and the deploy goes back.
-**Going back across the store of 16 December** works: this release keeps its store in a new folder, `scene-2`, made from
-`scene-1`, which it never writes, so the release before reads `scene-1` as it left it. What visitors changed in `scene-2`
-meanwhile is not there. What the next start does with `scene-2` is under [the data folders](#the-data-folders).
+**Going back before a49bb48** (17 December 2026) is not possible: the stores those releases read, `scene-1` and `scene-2`, were
+deleted on the owner's yes, each after the next was made from it.
 
 **When it does not go back by itself.** The failed release's `version.json` `writes` names something that the previous one's
 `reads` does not: a scene saved in between could not be opened there. The deploy says so before the switch, and the failed
 release stays live; deploy a fixed one. `reads` lists what a release can open in stored data that the one before could not (a
-scene field, a file format, a kind of history entry or of library edition), `writes` what it may put there. Both are empty
-since 2026-12-02 (`content` and `layers` went: every release that can still be live reads them). A new name goes out in two
-releases, the reader first
-([D-61](../20-decisions/decision-log.md#d-61); `tools/version.ts`). `tools/deploy-tests/deploy-checks.ts` tests the rule, and
+scene field, a file format, a kind of history entry or of library edition), `writes` what it may put there. A new name goes
+out in two releases, the reader first ([D-61](../20-decisions/decision-log.md#d-61); `tools/version.ts`). A release that
+keeps its store in a new folder needs no name: the release before never opens that folder (plan 2b's `scene-3`, with several
+rooms in it). `tools/deploy-tests/deploy-checks.ts` tests the rule, and
 `tools/deploy-tests/switch-back.test.sh` publishes good and failing releases to a stand-in server.
 
 After any switch the service exits by itself (it watches where `current` points, every 2 s) and systemd starts it again from the
@@ -245,50 +245,26 @@ reports a skipped edition, put the release folder right (deploy again) before an
 
 ## The data folders
 
-**Folders named for what they hold** (`server/store-facts.ts`). This release keeps its store in `<data>/scene-2`
-(`/var/lib/synergon/scene-2`; locally `work/synergon-data/scene-2`): scenes in the one form of every program, `arranged` (what
-is arranged) and `told` (what is said beside it), read with the library of today. The releases before kept theirs in
-`<data>/scene-1`. A store whose files change their kind gets a new name, and the release that brings it makes it once from the
-one before; so `READS` and `WRITES` stay empty (the note in `tools/version.ts`).
+**One store, named for what it holds** (`server/project-store.ts`): `<data>/scene-3` (`/var/lib/synergon/scene-3`; locally
+`work/synergon-data/scene-3`), scenes in the one form of every program, `arranged` (what is arranged) and `told` (what is said
+beside it), read with the library of today. A store whose files change their kind gets a new name, so `READS` and `WRITES`
+stay empty (the note in `tools/version.ts`). `scene-3` was made on 17 December 2026 by release a49bb48 from `scene-2`, and
+that the day before by e9b5b0b from `scene-1`, with nothing lost. Both older stores were deleted on the owner's yes, and the code
+that read them went with the commit after ([the log](../log.md)).
 
-**`scene-2` is made from `scene-1` at the first start** (`server/convert-store.ts`), before the server listens:
+**A release that needs a new store** does what these two did: the first start makes the new folder from the one before, which it
+never writes, so the release before can start again on its own store; a file it cannot read is left, counted, and the deploy goes
+back. Before the yes, the owner sees the counts of what goes, read from a copy of the live store, and the way back is tried on that
+copy, every file compared (names with spaces too). Right before the switch the old store is copied beside itself with the
+administrator's login, at a quiet moment.
 
-1. `scene-1`'s lock is taken, so that the release before has stopped.
-2. Its `projects` are copied into a stage, `<data>/.convert-<process>`, and the library of this release is opened there.
-3. Every scene, named version and saved run's scene is read as the release before read it, then with the library of today:
-   what a component no longer has goes, a line each ([housekeeping](workspaces-projects-scenes.md#housekeeping)). A scene
-   that changed gets one new revision whose undo history says when and what went, and its page says it once. A saved run
-   keeps its report; its scene is today's. A file that the release before could not read either is left as it was, for the
-   store to count.
-4. `converted.json` is written into the stage: `{release, from, files, lost, unread}`: the release that made it, the newest
-   change time under `scene-1/projects` when it was made, and how many files were read, lost something, or could not be read.
-   The server's log says the same (`{"converted": …}`).
-5. The stage is renamed `scene-2`. A start stopped half way leaves a stage, which the next start removes.
-
-**Made again** at a start when `scene-1`'s projects have changed since `from` (a deploy went back to the release before and
-visitors changed scenes there), or when another release starts after a conversion that lost something (the deploy went back on
-it, and the library may have been put right since while `scene-1` stayed the same). The `scene-2` there is first moved aside,
-as `scene-2.replaced-<time>` (its lock taken first, so a running server refuses it), never deleted. The same release starting
-again keeps its `scene-2`.
-
-**The deploy reads it.** The health says `data: "scene-2"` and, under `store.converted`, `{release, lost}`: the release that
-made the store and what the conversion lost (on the public site yes or no). The deploy fails, and the link goes back, when
-`store.converted.release` is the release it deploys and `lost` is not 0 (no). A store made by another release, or none on a
-new site, is not the new release's to answer for. Neither this nor `store.selfCheck.loses` has a way past: put the library
-right, and deploy again. `store.house` says what the start deleted, `{deleted, stopped?}`.
-
-**Locally** `bun run serve` converts the same way at its start (its release is "working copy"), but not with
-`--empty-library`: an empty library would take every part. The next start without the flag converts.
+**The deploy reads it.** The health says `data: "scene-3"`; `store.selfCheck.loses` (a saved scene that this release would
+take something from) fails the deploy and the link goes back, with no way past: put the library right, and deploy again.
+`store.house` says what the start deleted, `{deleted, stopped?}`.
 
 ### Left on purpose
 
-Decided on 16 December:
-
-- **Removed by hand, on the owner's yes:** `<data>/rooms` where one is left, `<data>/store-facts.json`, every
-  `scene-2.replaced-<time>`, and `<data>/scene-1` with the converter (`server/convert-store.ts`), in the release after this one.
-- **Anything further on going back waits.** For example: what visitors changed in `scene-2` before a deploy went back stays
-  in `scene-2` only, or in `scene-2.replaced-<time>` once it is made again; and a scene changed in the minute a losing release
-  is live is written as that release reads it.
+Nothing. On the server `/var/lib/synergon` holds `scene-3` alone (looked at on 18 December 2026, after `scene-2` and its copy were deleted).
 
 ## Live screen content in a release
 

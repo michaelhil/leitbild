@@ -19,7 +19,7 @@ corner_full = { value = 0.58, unit = "ratio", class = "assumed", basis = "conven
 rear_corner = { value = 0.12, unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Radius of the rear corners in the top view of the same sheet, p. 5." }
 rear_lean = { value = [[0.95, 0.0], [1.34, 0.011], [1.60, 0.030], [2.17, 0.083], [2.50, 0.116], [2.70, 0.136]], unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Height, and how far the rear face leans forward there: side view of the same sheet, p. 5, rounded." }
 rear_opening = { value = [0.836, 0.70, 0.64, 2.60, 0.12], unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Outline of the closed rear doors: half width at the foot and at the top, lower and upper edge, corner radius. Rear view of the same sheet, p. 5, rounded." }
-hole_steps = { value = [6, 7], unit = "count", class = "invented", tier = "cosmetic", evidence = "Facets of the rear hole's round corners, below and above." }
+hole_steps = { value = [6, 7], unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Facets of the rear hole's round corners, below and above." }
 
 sheet = { value = 0.028, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: sheet with its ribs, drawn as one thickness." }
 sill = { value = 0.40, unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Lower edge between the wheels 376 mm in the same side view; the step below it is a part of its own." }
@@ -27,13 +27,13 @@ sill = { value = 0.40, unit = "m", class = "assumed", basis = "cross_instance", 
 arch = { value = [[0.43, 0.44], [0.43, 0.43]], unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The same side view shows 445 mm round 470 (front) and 440 (rear) on a laden van; drawn a little smaller, so that the gap over the tyre looks right." }
 side_door = { value = [0.88, 2.16, 0.66, 2.50, 0.11], unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Hole in the side wall, from, to, lower and upper edge, corner radius: 10 mm more on each side than the published clear opening of 1,260 x 1,818 mm (same sheet, p. 5)." }
 # spacing of the shell's grid: along the straight part, along the bends; rows up the side, round the corner, across half the top
-grid = { value = [0.3, 0.075, 8, 7, 8], unit = "m", class = "invented", tier = "cosmetic", evidence = "Fineness of the drawing." }
-belt_cells = { value = 3, unit = "count", class = "invented", tier = "cosmetic", evidence = "Rows of the grid across the shoulder." }
+grid = { value = [0.3, 0.075, 8, 7, 8], unit = "m", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of the drawing." }
+belt_cells = { value = 3, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Rows of the grid across the shoulder." }
 foot_bend = { value = 0.015, unit = "m", class = "invented", tier = "cosmetic", evidence = "The grid has a line this far before and behind the windscreen's foot, where the profile bends." }
 belt_rows = { value = [0.75, 0.85], unit = "ratio", class = "invented", tier = "cosmetic", evidence = "Keeps the rows along the shoulder under the bonnet's edge at the nose." }
-arch_steps = { value = [0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165, 180], unit = "deg", class = "invented", tier = "cosmetic", evidence = "Fineness of the drawing." }
+arch_steps = { value = [0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165, 180], unit = "deg", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of the drawing." }
 hole_spare = { value = 0.012, unit = "m", class = "invented", tier = "cosmetic", evidence = "The coarser inside of the sheet keeps this much clear of the side door's hole all round, so that its facets do not cut the round corners." }
-corner_steps = { value = [0.076, 0.293, 0.617, 1.0], unit = "ratio", class = "invented", tier = "cosmetic", evidence = "Fineness of the drawing." }
+corner_steps = { value = [0.076, 0.293, 0.617, 1.0], unit = "ratio", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of the drawing." }
 dome_from = { value = 1.55, unit = "m", class = "invented", tier = "cosmetic", evidence = "Distance behind the front axle from which the roof bends and the grid is fine." }
 # which point of the front arch a line across the body starts from: [corner of the profile, degrees]
 arch_fan = { value = [[4, 112], [5, 70], [6, 45], [7, 20]], unit = "1", class = "invented", tier = "cosmetic", evidence = "Keeps the grid even between wheel arch and nose." }
@@ -44,10 +44,10 @@ corner_round = { value = 0.5523, unit = "ratio", class = "document", tier = "cos
 rear_clear = { value = [0.7775, 0.66, 0.673, 2.519, 0.10], unit = "m", class = "document", tier = "layout", evidence = "Clear opening of the rear doors 1,555 x 1,846 mm over a floor at 673 mm (same sheet, p. 5); the half width at the top is scaled from the rear view there, the corner is ours." }
 frame = { value = 0.025, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: depth of the frame that the rear doors close against." }
 frame_edge = { value = 0.004, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: broken edge round the hole of the rear doors." }
-frame_grid = { value = [10, 5], unit = "count", class = "invented", tier = "cosmetic", evidence = "Fineness of the drawing: along the sill, round the corner." }
+frame_grid = { value = [10, 5], unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of the drawing: along the sill, round the corner." }
 # side door: how far the stop stands into the hole, its depth under the skin, how far the frame reaches behind the sheet, how far it stays short of the lining's inner face
 side_frame = { value = [0.01, 0.055, 0.003, 0.002, 0.01, 0.005], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the stop reaches into the hole, how deep it lies, wall of the frame, gap to the lining, depth of the frame's front edge in the sheet and its width; the stop leaves the published clear opening of 1,260 x 1,818 mm." }
-side_frame_steps = { value = [4, 0.2], unit = "1", class = "invented", tier = "cosmetic", evidence = "Fineness of the drawing: facets of a corner, metres between points up the sides." }
+side_frame_steps = { value = [4, 0.2], unit = "1", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of the drawing: facets of a corner, metres between points up the sides." }
 
 # ---- glass. Outlines on the side in x and height, with a corner radius each; the cab windows' corners top rear, bottom rear, bottom front, top front
 windscreen = { value = [2.19, 0.03, 0.79, 0.87, 0.06], unit = "m", class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Height of its upper edge in the middle, distance of the lower edge from the bonnet's corner, half widths there, corner: front and side view of the same sheet, p. 5." }
@@ -57,7 +57,9 @@ cab_glass = { value = [[[2.411, 2.163, 0.07], [2.469, 1.581, 0.07], [2.984, 1.45
 cab_seal = { value = [0.028, 0.014, 0.041, 0.02], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: rubber seal round the cab windows: how wide outside the glass, how far out from the glass the sheet's hole ends under it, how deep it reaches in from the skin (2 mm short of the cab's lining, 43 mm in), radius of its outer corners." }
 glass_depth = { value = [-0.004, 0.0012, 0.0032], unit = "m", class = "invented", tier = "cosmetic", evidence = "How deep glass and rim start under the skin, how far the rim and the glass stand out." }
 window_rows = { value = [1, 3], unit = "count", class = "invented", tier = "cosmetic", evidence = "Rows of the shell's grid above the shoulder at which the hole behind the cab windows begins and ends." }
-glass_grid = { value = [12, 0.09, 3, 0.12, 0.015], unit = "1", class = "invented", tier = "cosmetic", evidence = "Fineness of the drawing: cells across and metres between rows, windscreen and side windows; metres between rows of the strip under the windscreen." }
+# what cannot be seen from outside with the doors shut; 1 drawn, 0 left out (spec/rig.toml [light])
+hidden = { value = 1, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Whether what is seen only from inside or under the bonnet is drawn: the inner faces of the shell and the doors, the backs and edges of the stripe's squares, of the glass and its rims and of the wheels' rims, the door linings, the side door's frame, the engine's bores, belt side and manifold, the brake servo. 1 in the full model; 0 in the light version, whose windows are dark and which is never cut." }
+glass_grid = { value = [12, 0.09, 3, 0.12, 0.015], unit = "1", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of the drawing: cells across and metres between rows, windscreen and side windows; metres between rows of the strip under the windscreen." }
 
 # ---- shut lines
 seam = { value = [0.003, -0.004, 0.002, 0.15, 0.05], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width (a gap of a few millimetres), depth from and to (a millimetre over the stripe's foil), and how close the points lie, on the side and on the bonnet." }

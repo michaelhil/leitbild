@@ -4,11 +4,10 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { NO_EDITIONS, type RoomCatalog, type RoomRelease } from "../shared/room.ts";
-import type { SceneDoc } from "../shared/scene.ts";
 import { createRoomApi } from "./room-api.ts";
-import { ROOM_HISTORY, sceneView } from "./room-model.ts";
-import type { Written } from "../shared/scene-form.ts";
-import { unpack } from "./test-stored.ts";
+import { draftView, ROOM_HISTORY } from "./room-model.ts";
+import type { Written } from "../shared/scene-reader.ts";
+import { unpack, written, type SceneDoc } from "./test-stored.ts";
 
 const station: RoomRelease = {
   id: "desk@1#aaa", label: "Fixture station", asset: "desk", version: "1", digest: "aaa",
@@ -29,7 +28,7 @@ const catalog: RoomCatalog = { editions: NO_EDITIONS,
 };
 catalog.editions = testEditions(catalog);   // one release per build: what each component offers
 /** The view of a scene as this installation reads it (its assets and people in room coordinates). */
-const viewOf = (doc: SceneDoc) => sceneView(doc, catalog);
+const viewOf = (doc: SceneDoc) => draftView(written(doc), catalog);
 const dirs: string[] = [], servers: ReturnType<typeof createRoomApi>[] = [];
 function setup() {
   const dir = mkdtempSync(join(tmpdir(), "synergon-room-test-")); dirs.push(dir);
@@ -72,7 +71,8 @@ describe("room workspace", () => {
     expect(demo.assets.map(i => i.release)).toEqual([station.id, station.id, display.id, wall.id]);
     expect(demo.people[0]?.seat).toBe("station-a");
     expect((await ws.view()).assets).toEqual([]);
-    expect((await ws.command("parts.add", { release: station.asset })).error.code).toBe("missing_release");
+    // an edition this installation has none of; the first edition is unsaid, so "@1" is no release id either
+    for (const release of [station.asset + "@9", station.asset + "@1"]) expect((await ws.command("parts.add", { release })).error.code).toBe("missing_release");
     expect((await ws.command("parts.add", { part: "left", release: station.id, pose: { J_missing: .3 } })).error.code).toBe("unknown_member");
     for (const part of ["left", "right"]) expect((await ws.command("parts.add", { part, release: station.id })).ok).toBe(true);
     const ambiguous = await ws.command("parts.move", { part: "station", x: 99 });
@@ -204,7 +204,7 @@ describe("room workspace", () => {
     // one shape everywhere: GET state, every snapshot and the state command carry the scene as stored, arranged and told
     const raw = await (await app.get(ws.path + "/state")).json() as Written;
     expect(await scene(again)).toEqual({ ...raw, undoable: true });   // the scene, and whether Undo has something to take back
-    expect([Object.keys(raw), Object.keys((await ws.command("state")).result)]).toEqual([["arranged", "told"], ["arranged", "told", "placed", "undoable"]]);
+    expect([Object.keys(raw), Object.keys((await ws.command("state")).result)]).toEqual([["arranged", "told"], ["arranged", "told", "rooms", "problems", "placed", "undoable"]]);
     await again.cancel();
   });
 

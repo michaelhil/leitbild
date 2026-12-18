@@ -2,8 +2,8 @@
 title: The component page
 tldr: The page /components/ is a gallery with a picture of every component that has a 3-D model, and shows each on its own - its facts with how each is known, its parts, its connections and its 3-D model, which can be turned, cut open and taken apart - plays the jobs done on it step by step, with a briefing view, says who can see and reach the work, and runs its simulation. Its address says all that is shown, so any view can be sent as a link.
 status: living
-updated: 2026-12-15
-tags: [components, viewer, links, jobs, briefing, reach, simulation]
+updated: 2026-12-18
+tags: [components, viewer, links, jobs, briefing, reach, simulation, headset]
 ---
 
 # The component page
@@ -34,6 +34,8 @@ tags: [components, viewer, links, jobs, briefing, reach, simulation]
   in the picture, and shown as a briefing.
 - **See and reach** says, for work done through an opening, how far below it a platform has to be for a small woman and a tall man to see
   it, and whether they can reach it by hand. For work in the open, where the floor is given, it says the same of the place they stand.
+- **In a headset** (a Meta Quest 3's browser, or any with WebXR) the bar has **Virtual reality** and **Mixed reality**: the wearer
+  stands beside the component, walks round it, and takes hold of it with a grip button to move and turn it ([below](#in-a-headset)).
 - **Run** starts the component's simulation, where there is one: a few things to set, curves of what follows, and a list of what
   happened, when and why. The list stays, so nobody has to catch a warning before it goes; what is past a limit is coloured on the model.
 
@@ -163,6 +165,31 @@ and of who reaches them is held to what see and reach works out (the same test f
 The same steps, only those with a hold or a critical point. The question stands there first ("Who has to say go, and what do they
 check?"), and the answer is uncovered once the crew has said it: understanding is checked by saying it back, not by reading along. Until
 the last answer is uncovered the picture shows the component as it is before the step, so that it gives nothing away.
+
+## In a headset
+
+Asked for by the owner on 2026-12-17: the component in a Quest 3, with a way to move about and to turn the component. In a VR
+headset's own browser the bar under the model has two more buttons, **Virtual reality** and **Mixed reality** (as in a scene:
+[the scene editor](room-layout.md#headset)); on a job's bar and beside **Drive it** too, not while driving. A browser without a headset
+shows neither and loads none of the headset's code.
+
+- **Where the wearer starts.** On the floor beside the component, on the side it is seen from now, far enough back to see all of it
+  (half its size plus 0.8 m, and at least 1.6 times half its size), at their own height, facing it. A component lower than a worktop
+  stands on a plain plinth that brings its top to 0.9 m, so that it is seen as on a worktop and not at the wearer's feet; not while a
+  person is shown with it, as people stand on the floor.
+- **Around it.** In virtual reality a plain light floor turns into a pale sky far away, so that the model stands somewhere; in
+  mixed reality it stands on the wearer's own floor, with its shadow.
+- **Moving.** The left stick walks where the head looks, the right stick turns 30° a step, as in a scene.
+- **Taking hold.** A grip button (under the middle finger) takes hold of the component: it moves as far as the hand moves and turns as
+  the hand turns, about its own middle, and stays where it is let go (off its plinth too). Take hold again to turn it further. A or X puts
+  it back, and the wearer too. Its light goes with it, so that it keeps its shadows.
+- **What is shown.** The page's picture as it is: a part chosen and the rest faded, a cut, taken apart, a job's step and its people.
+  Moving the component in the headset changes nothing on the page or in its address. The headset's own menu button leaves, and the
+  page is as it was.
+
+The model is moved only while the headset's picture is drawn, and put back at once (`carried` in `viewer/src/component-view.ts`), so
+nothing else on the page ever sees it moved. Viewing choices are `HEADSET_VIEW` there; the check is
+[C-134](../40-method/checks.md#the-headset-2026-12-17).
 
 ## See and reach
 

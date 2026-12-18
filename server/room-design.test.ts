@@ -3,13 +3,13 @@
 // assigning and reopening, the note and owner kept through every state, a confirmation that no longer matches, undo per object, edits of different objects at
 // the same version, history entry sizes, transfer and the MCP tools.
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { viewOf } from "./test-stored.ts";
+import { unwritten, viewOf } from "./test-stored.ts";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadRoomLibrary } from "./room-library.ts";
 import { newRoom, parseRoom, storedRecord, RoomError, roomCommand, type RoomRecord } from "./room-model.ts";
-import { packageScene } from "./project-package.ts";
+import { unpacked } from "./project-package.ts";
 import { roomToolList } from "../shared/room-commands.ts";
 import { wallGaps } from "../shared/room-design.ts";
 import { roomWalls } from "../shared/room-shape.ts";
@@ -21,7 +21,7 @@ beforeAll(async () => { catalog = (await loadRoomLibrary(join(dir, "build"))).ca
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 const view = (r: RoomRecord) => viewOf(r, catalog);
 /** the design decisions a record stores (its scene of parts' design block) */
-const stored = (r: RoomRecord) => r.doc.design as any;
+const stored = (r: RoomRecord) => r.told.design as any;
 const demo = () => newRoom("00000000-0000-4000-8000-0000000000d1", "Demo", catalog, "small");
 function run(record: RoomRecord, id: string, args: object = {}, expectedVersion?: number) {
   const r = roomCommand(record, catalog, { id, args, ...(expectedVersion !== undefined ? { expectedVersion } : {}) });
@@ -49,7 +49,7 @@ describe("which decisions", () => {
     expect(first.decisions[1].value).toMatch(/^\d+\.\d\d m to the [a-z-]+ wall · (\d+\.\d\d m to the [a-z-]+ wall · )?turned \d+°$/);
     const room = list.objects.at(-1);
     expect(room.decisions.map((d: any) => d.id)).toEqual(expect.arrayContaining(["floor", "ceiling", "door-1"]));
-    expect(room.decisions.find((d: any) => d.id === "ceiling").value).toBe(view(r).room.height.toFixed(2) + " m");
+    expect(room.decisions.find((d: any) => d.id === "ceiling").value).toBe(view(r).room!.height.toFixed(2) + " m");
   });
   test("adjustments set up before use are decisions, by section; controls (joysticks, pedals) and locked joints are not", () => {
     const r = demo(), all = run(r, "design.list").result.objects;
@@ -201,12 +201,12 @@ describe("design.set", () => {
     expect(run(r, "design.list").result.removed).toBeUndefined();
     // its cables went with it, so nothing names it any more and its name is free; taking the removal back then waits for the new one
     const again = run(r, "parts.add", { release: item.release, part: item.id }).record;
-    expect(run(again, "state").result.undoable).not.toContain(gone.record.doc.version);
+    expect(run(again, "state").result.undoable).not.toContain(gone.record.told.version);
   });
   test("a room change reopens the room's confirmed ceiling and leaves its floor", () => {
     let r = demo();
     r = run(r, "design.set", { object: "room", decisions: ["ceiling", "floor"], to: "confirmed" }).record;
-    r = run(r, "room.set", { height: view(r).room.height + 0.2 }).record;
+    r = run(r, "room.set", { height: view(r).room!.height + 0.2 }).record;
     expect(decision(r, "room", "ceiling")).toMatchObject({ s: "open", had: "confirmed" });
     expect(decision(r, "room", "floor").s).toBe("confirmed");
   });
@@ -225,13 +225,24 @@ describe("history and concurrency", () => {
     expect(Object.keys(design[a!.id]).length).toBe(one(r, a!.id).counts.total);
     expect(Object.keys(design[b!.id])).toEqual(["model"]);
   });
+  test("undoing an object's first decisions takes them out once: the undo is recorded, the record undone from stays, the edit before comes next", () => {
+    let r = demo();
+    const [a, b] = view(r).assets;
+    r = run(r, "design.set", { object: a!.id, to: "confirmed" }).record;
+    r = run(r, "design.set", { object: b!.id, to: "confirmed" }).record;
+    const was = structuredClone(r.told), first = r.told.version - 1, undone = run(r, "undo");
+    expect(r.told).toEqual(was);
+    expect([undone.recorded, Object.keys(stored(undone.record))]).toEqual([r.told.version + 1, [a!.id]]);
+    expect(run(undone.record, "state").result.undoable).toEqual([first]);
+    expect(stored(run(undone.record, "undo").record)).toBeUndefined();
+  });
   test("edits of different objects made at the same version both go through; a moved object refuses an old confirmation", () => {
-    const start = demo(), v = start.doc.version, [a, b] = view(start).assets;
+    const start = demo(), v = start.told.version, [a, b] = view(start).assets;
     let r = run(start, "design.set", { object: a!.id, to: "confirmed" }, v).record;
     r = run(r, "design.set", { object: b!.id, to: "confirmed" }, v).record;
     r = run(r, "design.set", { object: "room", to: "confirmed" }, v).record;
     expect(run(r, "design.list").result.statuses.done).toBe(3);
-    const w = r.doc.version;
+    const w = r.told.version;
     r = run(r, "parts.move", { part: a!.id, x: a!.x + 0.1 }, w).record;
     expect(refused(r, "design.set", { object: a!.id, decisions: ["placement"], to: "confirmed" }, w)).toBe("stale");
     expect(refused(r, "design.set", { object: b!.id, decisions: ["placement"], to: "open" }, w)).toBe("accepted");
@@ -253,19 +264,19 @@ describe("storage, transfer and agents", () => {
     let r = demo();
     const item = view(r).assets[0]!;
     r = run(r, "design.set", { object: item.id, to: "confirmed" }).record;
-    const back = parseRoom(storedRecord(r).text, catalog.editions);
-    expect(back.doc.design).toEqual(r.doc.design);
-    const broken = parseRoom(storedRecord({ ...r, doc: { ...r.doc, design: { [item.id]: { placement: { s: "confirmed" } }, room: 3 } } }).text, catalog.editions);
+    const back = parseRoom(storedRecord(r).text);
+    expect(back.told.design).toEqual(r.told.design);
+    const broken = parseRoom(storedRecord({ ...r, told: { ...r.told, design: { [item.id]: { placement: { s: "confirmed" } }, room: 3 } } }).text);
     expect(run(broken, "design.list").result.statuses.open).toBe(view(r).assets.length + 1);
   });
   test("a project transfer keeps the design layer", () => {
     let r = demo();
     r = run(r, "design.set", { object: "room", decisions: ["door-1"], to: "delegated", owner: "Architect" }).record;
     // a project carries its scenes of parts, the design decisions in them
-    expect(r.doc.design).toBeDefined();
-    const carried = packageScene(structuredClone(r.doc));
-    expect(carried.design).toEqual(r.doc.design);
-    expect(carried).toEqual(r.doc);
+    expect(r.told.design).toBeDefined();
+    const carried = unpacked(structuredClone(r.arranged), structuredClone(r.told));
+    expect(carried.told.design).toEqual(r.told.design);
+    expect(carried).toEqual({ arranged: r.arranged, told: r.told });
   });
   test("the MCP tool list has design_list (a read) and design_set (an edit with expectedVersion)", () => {
     const tools = roomToolList();

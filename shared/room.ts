@@ -132,8 +132,9 @@ export interface RoomJoint {
   control?: boolean;
   /** Signed unit axis in the joint mount frame. Ball joints use three angles. */
   axis?: number[] | null;
-  /** As in the description file (shared/manifest.ts): what moves it, and the words for its two ends. */
-  follows?: Follows; says?: [string, string];
+  /** As in the description file (shared/manifest.ts): what moves it, the words for its two ends, and where the component's own page
+   *  first shows it when that is not where it is stored. */
+  follows?: Follows; says?: [string, string]; shown?: number;
 }
 /** A connection point of a release (a D_ datum with a port, shared/manifest.ts ManifestPort); its position is the datum's. */
 export interface RoomPort { id: string; label: string; class: string; dir: "in" | "out" | "both"; wiring: "cord" | "fixed" | "both";
@@ -170,15 +171,24 @@ export interface RoomRelease {
   /** Its S_ screens: id, label and the sheet's width × height in metres (design mode lists them). */
   screens?: { id: string; label: string; size: [number, number] }[];
 }
-/** The edition of an exact release pin: "desk@1" of "desk@1#<digest>" ("" when the text is no pin). */
-export const editionOf = (pin: string) => pin.slice(0, Math.max(0, pin.lastIndexOf("#")));
+/** A release's id, which a scene's thing names as what it is: its component, and from the second edition on the edition after
+ *  "@" ("desk", "wall-display@3"; the package's RELEASE_ID). */
+export const releaseId = (asset: string, version: string) => version === "1" ? asset : asset + "@" + version;
+/** The release a build pin is of: "desk" of "desk@1#<digest>", "wall-display@3" of "wall-display@3#<digest>" ("" when the
+ *  text is no pin). */
+export function releaseOf(pin: string) {
+  const edition = pin.slice(0, Math.max(0, pin.lastIndexOf("#"))), at = edition.lastIndexOf("@");
+  return at > 0 ? releaseId(edition.slice(0, at), edition.slice(at + 1)) : edition;
+}
 /** The releases of an installation's editions (server/room-releases.ts): each build of an edition frozen with what its
- *  component offers; the build's own pin is its second key (`build`). A scene names editions only ("desk@1"). */
+ *  component offers, under its release id; the build's own pin is its second key (`build`). A scene names releases only
+ *  ("desk", "desk@2"). */
 export interface RoomEditions {
   /** The release a build pin stands for (its second key). */
   of(build: string): Release | undefined;
-  /** The release of an edition this installation ships, or of the edition that names it as an earlier name (was). */
-  current(edition: string): Release | undefined;
+  /** The release of this id that this installation ships, or the one of the same edition whose component names the asked
+   *  one as an earlier name (was). */
+  current(release: string): Release | undefined;
 }
 /** The releases of an installation that has none: a catalogue made for a test or a package. */
 export const NO_EDITIONS: RoomEditions = { of: () => undefined, current: () => undefined };

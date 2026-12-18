@@ -12,6 +12,14 @@ export type Kind = typeof KINDS[number]
  *  the types above it, its own frames and ports. */
 export type Names = Record<Kind, Record<string, string[]>>
 
+/** The name of today for an earlier one, among names each listed with their earlier names: the one name that lists it.
+ *  None when it is a name of today, or when two list it. The one way an earlier name is read, in the library and in a scene. */
+export function successor(table: Readonly<Record<string, readonly string[]>>, old: string): string | undefined {
+  if (has(table, old)) return undefined
+  const next = Object.keys(table).filter(n => table[n]!.includes(old))
+  return next.length === 1 ? next[0] : undefined
+}
+
 export function names(lib: Library, c: Comp): Names {
   const b = body(lib, c), map = () => Object.create(null) as Record<string, string[]>
   const out: Names = { type: Object.assign(map(), { [c.id]: c.was ?? [] }), property: map(), frame: map(), port: map() }
@@ -29,12 +37,13 @@ export function renamed(lib: Library): Library {
   const say = (c: Comp, code: string, text: string, level: Finding['level'] = 'error') =>
     findings.push({ level, code, where: c.id.includes('/') ? `${c.files[0]} [types.${c.id.split('/')[1]}]` : c.files[0]!, text })
   // a type's old names, each to its one successor; a name claimed twice has none, whatever the order of the files
-  const claims = new Map<string, Comp[]>(), to = new Map<string, string>()
+  const claims = new Map<string, Comp[]>(), to = new Map<string, string>(), types = Object.fromEntries([...comps.values()].map(c => [c.id, c.was ?? []]))
   for (const c of comps.values()) for (const old of c.was ?? []) claims.set(old, [...claims.get(old) ?? [], c])
   for (const [old, by] of claims) {
-    if (comps.has(old)) for (const c of by) say(c, 'was-in-use', `was: "${old}" is still the name of a component; an earlier name is never used again`)
-    else if (by.length > 1) for (const c of by) say(c, 'was-twice', `was: "${old}" is an earlier name of ${by.map(x => x.id).join(' and ')}; an earlier name has one successor`)
-    else to.set(old, by[0]!.id)
+    const n = successor(types, old)
+    if (n) to.set(old, n)
+    else if (comps.has(old)) for (const c of by) say(c, 'was-in-use', `was: "${old}" is still the name of a component; an earlier name is never used again`)
+    else for (const c of by) say(c, 'was-twice', `was: "${old}" is an earlier name of ${by.map(x => x.id).join(' and ')}; an earlier name has one successor`)
   }
   const type = (c: Comp, at: string, x: unknown, put: (n: string) => void) => {
     const n = str(x) && !comps.has(x) ? to.get(x) : undefined

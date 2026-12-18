@@ -23,23 +23,23 @@ export const levelled = (o: Vec2[], levels: number[]): Vec2[] => o.flatMap((p, i
 });
 
 /** An outline without hollows as a solid sheet on a surface, from depth d0 to d1 (the side that is seen), that side's edge broken by `bevel`.
- *  It is a grid with a row at each level and columns at most `step` apart. */
-export function plate(o: Vec2[], at: Surface, d0: number, d1: number, levels: number[], step: number, bevel: number): Mesh {
+ *  It is a grid with a row at each level and columns at most `step` apart. `only` may keep only the seen side (lattice's face). */
+export function plate(o: Vec2[], at: Surface, d0: number, d1: number, levels: number[], step: number, bevel: number, only: { face?: 1 } = {}): Mesh {
   const heights = o.map((p) => p[1]), low = Math.min(...heights), high = Math.max(...heights), inner = [...heights, ...levels].filter((b) => b > low + bevel * 2 && b < high - bevel * 2);
   const rows = [low, low + bevel, ...inner, high - bevel, high].sort((x, y) => x - y).filter((b, i, all) => !i || b - all[i - 1]! > bevel / 2), last = rows.length - 1;
   const n = Math.ceil(Math.max(...rows.map((b) => { const [p, q] = reach(o, b); return q - p; })) / step);
   return lattice(n + 2, last, (i, j, s) => {
     const [p, q] = reach(o, rows[j]!), rim = i === 0 || j === 0 || i === n + 2 || j === last, t = (i - 1) / n;
     return at(i === 0 ? p : i === n + 2 ? q : p + bevel + (q - p - 2 * bevel) * t, rows[j]!, s ? (rim ? d1 + Math.sign(d0 - d1) * bevel : d1) : d0);
-  });
+  }, only);
 }
 
 /** The stripe's squares between two places along: every second one green, counted from a = 0 so that they run on from part to part. */
-export function squares(at: Surface, from: number, to: number, [low, high, long]: number[], thick: number): { green: Mesh[]; white: Mesh[] } {
+export function squares(at: Surface, from: number, to: number, [low, high, long]: number[], thick: number, only: { face?: 1 } = {}): { green: Mesh[]; white: Mesh[] } {
   const out = { green: [] as Mesh[], white: [] as Mesh[] };
   for (let n = Math.floor(from / long!); n * long! < to; n++) {
     const a = Math.max(from, n * long!), b = Math.min(to, (n + 1) * long!); if (b - a < thick) continue;
-    (n % 2 ? out.white : out.green).push(lattice(1, 1, (i, j, s) => at(a + (b - a) * i, low! + high! * j, s ? thick : -thick)));
+    (n % 2 ? out.white : out.green).push(lattice(1, 1, (i, j, s) => at(a + (b - a) * i, low! + high! * j, s ? thick : -thick), only));
   }
   return out;
 }

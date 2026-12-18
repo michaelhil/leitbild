@@ -5,9 +5,12 @@
 // assessment differ, and no other test would notice: the replay test in assessment.test.ts saves and replays with the
 // same code. Rule for the builder of anything near the evaluator: this test stays green without touching the fixture.
 //
-// The fixture (server/fixtures/assessment-v1-demo.json) is the attachment `assessment.run {saveName}` wrote on the
-// furnished demo scene with the settings and evidence below. Its run stores the scene of parts (synergon-scene/1); the
-// report names the builds it was drawn with. Written again by step 5 (rooms made of
+// The fixture (server/fixtures/assessment-v2-demo.json) is the attachment `assessment.run {saveName}` wrote on the
+// furnished demo scene with the settings and evidence below. Its run stores the scene as it is stored ({arranged, told});
+// the report names the builds it was drawn with. Written again by plan 2b's step 4 (2026-12-17: synergon-assessment/2,
+// whose runs store the scene in the one form) after a probe showed that the evaluator gives the earlier fixture's report on
+// the same scene in the form: every finding, the pins of the rules and bindings and the rest bit-equal, only the inputs pin
+// different. Written again by step 5 (rooms made of
 // parts, 2026-12-10) when the saved run's stored shape changed, after a probe showed that the new evaluator gives the
 // earlier fixture's (2026-12-01) report on the same scene: every finding, the binding pin and the rest bit-equal, only
 // the builds and the inputs pin different. Written again by piece E4b (2026-12-10: a stored target and a binding's role
@@ -27,12 +30,12 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import type { AssessmentAttachment, Evidence, Settings } from "../shared/assessment.ts";
 import type { RoomCatalog } from "../shared/room.ts";
-import type { AssetPart, SceneDoc } from "../shared/scene.ts";
+import type { Written } from "../shared/scene-reader.ts";
 import { assessmentCommand, evaluate, validateAssessmentAttachment } from "./assessment.ts";
 import { loadRoomLibrary } from "./room-library.ts";
 import { newRoom } from "./room-model.ts";
 
-const FIXTURE = join(import.meta.dir, "fixtures", "assessment-v1-demo.json");
+const FIXTURE = join(import.meta.dir, "fixtures", "assessment-v2-demo.json");
 const SCENE = "5c1e0a11-0d00-4000-8000-000000000001";
 const SETTINGS: Settings = { profile: "us-workstation", jurisdiction: "us-general-industry", task: "seated-display-reading", exitAccess: "yes", customer: null };
 const EVIDENCE: Evidence[] = [
@@ -50,7 +53,7 @@ beforeAll(async () => {
   dir = mkdtempSync(join(tmpdir(), "synergon-golden-"));
   catalog = (await loadRoomLibrary(join(dir, "build"))).catalog;
   if (process.env.SYNERGON_WRITE_FIXTURE === "1") {
-    const { doc: scene } = newRoom(SCENE, "Control room", catalog, "small");
+    const { arranged, told } = newRoom(SCENE, "Control room", catalog, "small"), scene: Written = { arranged, told };
     let attachment: unknown;
     const store = { read: () => attachment, write: (a: AssessmentAttachment) => { attachment = a; } };
     assessmentCommand(scene, catalog, { id: "assessment.configure", args: SETTINGS }, store);
@@ -63,13 +66,13 @@ beforeAll(async () => {
 
 const read = () => JSON.parse(readFileSync(FIXTURE, "utf8")) as AssessmentAttachment;
 const edition = (pin: string) => pin.slice(0, pin.indexOf("#"));
-/** A placed asset of a run's scene of parts (the small room's are all at the root). */
-const part = (scene: SceneDoc, id: string) => scene.parts[id] as AssetPart;
+/** A placed asset of a run's scene, as a test changes it by hand (the small room's are all at the root). */
+const part = (scene: Written, id: string) => (scene.arranged.parts as Record<string, { at: { pos: number[] } }>)[id]!;
 
 test("the stored format and its pins are unchanged: the fixture validates as it is", () => {
   expect(existsSync(FIXTURE)).toBe(true);
   const fixture = read();
-  expect(fixture.schema).toBe("synergon-assessment/1");
+  expect(fixture.schema).toBe("synergon-assessment/2");
   expect(fixture.runs.length).toBe(1);
   const pins = validateAssessmentAttachment(fixture, [SCENE]);
   expect(pins.map(edition)).toEqual(["distribution-board@1", "equipment-rack@1", "floor-box@1", "floor-display@1", "operator-desk@1", "rig-b@1", "wall-display@2"]);
@@ -93,7 +96,8 @@ test("today's evaluator replays the fixture to an equal report (the same builds:
   }
   // exactly what assessment.replay does
   const store = { read: () => fixture, write: () => { throw new Error("a replay stores nothing"); } };
-  const replay = assessmentCommand({ ...run.inputs.scene, version: 99, parts: { room: run.inputs.scene.parts.room! } }, catalog, { id: "assessment.replay", args: { id: run.id } }, store) as { report: unknown; same: boolean };
+  const { arranged, told } = run.inputs.scene;
+  const replay = assessmentCommand({ arranged: { ...arranged, parts: {} }, told: { ...told, version: 99 } }, catalog, { id: "assessment.replay", args: { id: run.id } }, store) as { report: unknown; same: boolean };
   expect([replay.report, replay.same]).toEqual([run.report, true]);
 });
 

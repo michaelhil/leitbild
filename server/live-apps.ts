@@ -43,8 +43,8 @@ export function checkItems(items: unknown, app: Pick<LiveApp, "id" | "label" | "
     const at = where + "[" + n + "]";
     if (!plain(it)) throw new Error(at + ": an object");
     need(it, at, ["id", "label", "page", "views"]);
-    // An item id becomes the scene's source id, so it follows the source pattern.
-    if (typeof it.id !== "string" || !LIVE_PATTERNS.source.test(it.id)) throw new Error(at + ".id: 1–32 lower-case letters, digits or '-'");
+    // An item id names the source made of it (a part of the scene: server/room-model.ts newSourceId).
+    if (typeof it.id !== "string" || !LIVE_PATTERNS.app.test(it.id)) throw new Error(at + ".id: 1–32 lower-case letters, digits or '-'");
     if (seen.has(it.id)) throw new Error(at + ".id: " + it.id + " twice");
     seen.add(it.id);
     if (typeof it.page !== "string" || !templateOk(it.page)) throw new Error(at + ".page: a template relative to the app's origin, without a leading //, \\ or @");
@@ -70,7 +70,7 @@ export function checkItems(items: unknown, app: Pick<LiveApp, "id" | "label" | "
 export function checkApp(a: unknown, where: string, isPublic: boolean): LiveApp {
   if (!plain(a)) throw new Error(where + ": an object");
   only(a, where, ["id", "label", "origin", "items"], ["list"]);
-  if (typeof a.id !== "string" || !LIVE_PATTERNS.source.test(a.id)) throw new Error(where + ".id: 1–32 lower-case letters, digits or '-'");
+  if (typeof a.id !== "string" || !LIVE_PATTERNS.app.test(a.id)) throw new Error(where + ".id: 1–32 lower-case letters, digits or '-'");
   const head = { id: a.id, label: label(a.label, where + ".label"), origin: origin(a.origin, where + ".origin", isPublic) };
   if (a.list !== undefined && !pathOk(a.list))
     throw new Error(where + ".list: a path on the app's origin");

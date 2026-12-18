@@ -283,7 +283,7 @@ function drawPlate(canvas: HTMLCanvasElement, t: PlateText) {
 export const SENTENCES = {
   starting: "Starting…", startingApp: "Starting… (up to 30 s)", notAnswering: "Not answering", notAllowed: "Not allowed here",
   refused: "This view could not start.", ended: "The scenario has ended.", awaiting: "Select it, then press Show",
-  reconnecting: "Reconnecting…",
+  reconnecting: "Reconnecting…", headset: "Live page: shown outside the headset",
 } as const;
 
 // ---- the layer -----------------------------------------------------------------------------------------------------
@@ -366,6 +366,9 @@ export function mountLiveContent(o: LiveContentOptions) {
   const entries = new Map<string, Entry>(), listeners = new Set<() => void>();
   let scene: SceneView | undefined, list: ContentListResult | null = null, orbit: RoomOrbit | undefined;
   let enabled = liveStartsOn(), disposed = false, offWhy: "closed" | null = null;
+  /** A headset shows the view (headset.ts): it shows the 3D picture alone, never the page under it, so a page's sheet
+   *  shows a plate there. */
+  let headset = false;
   // The crash guard: the previous page in this tab ended while showing live frames (a phone's browser ends a page that
   // uses too much memory and loads it again); this browser's switch goes off, and the status lines say why.
   if (liveGuard.tripped() && enabled) { enabled = false; liveStorage.setEnabled(false); offWhy = "closed"; }
@@ -475,6 +478,7 @@ export function mountLiveContent(o: LiveContentOptions) {
     if (state === "ended") return { title: s.label, line: SENTENCES.ended, detail: readableDetail(entry.status?.text) };
     if (state === "waiting") return { title: s.label + (s.viewLabel ? " · " + s.viewLabel : ""), line: SENTENCES.reconnecting };
     if (entry.oversize) return { title: s.label, line: s.viewLabel ?? "" };
+    if (headset && entry.status?.hole) return { title: s.label + (s.viewLabel ? " · " + s.viewLabel : ""), line: SENTENCES.headset };
     return { title: s.label, line: s.kind === "app" ? SENTENCES.startingApp : SENTENCES.starting };
   }
   function plateFor(entry: Entry, t: PlateText): ScreenLook {
@@ -493,7 +497,7 @@ export function mountLiveContent(o: LiveContentOptions) {
   /** What the entry's sheet draws now: a hole (its page shows through), or a plate. */
   function look(entry: Entry): ScreenLook {
     if (!enabled || entry.idle === "off") return "builtin";
-    if (entry.el && entry.status?.hole && !entry.oversize) return "hole";
+    if (entry.el && entry.status?.hole && !entry.oversize && !headset) return "hole";
     return plateFor(entry, plateText(entry));
   }
   const lookKey = (entry: Entry, l: ScreenLook) => typeof l === "string" ? l : "plate:" + entry.plate?.key;
@@ -941,6 +945,8 @@ export function mountLiveContent(o: LiveContentOptions) {
     },
     /** A placed asset loaded or changed its display: draw holes and plates on it again. */
     paint() { applyLooks(); },
+    /** A headset shows the view, or no longer does: the pages' sheets show plates meanwhile. */
+    inHeadset(on: boolean) { if (headset !== on) { headset = on; applyLooks(); } },
     setViewer(token: string) { viewer = token; schedule.resend(); report(); },
     /** Any frame on screen now? (Save picture asks for the tab then.) */
     liveVisible: () => [...entries.values()].some(e => e.place === "over" && e.status?.hole),

@@ -10,6 +10,7 @@ import { loadRoomLibrary } from "./room-library.ts";
 import { newRoom, parseRoom, restoredRecord, RoomError, roomCommand, storedRecord, type RoomRecord } from "./room-model.ts";
 import { ROOM_RULES } from "../shared/room-shape.ts";
 import type { OpeningPart, RoomPart } from "../shared/scene.ts";
+import { unwritten } from "./test-stored.ts";
 
 type Library = Awaited<ReturnType<typeof loadRoomLibrary>>;
 const root = mkdtempSync(join(tmpdir(), "step5-polish-"));
@@ -21,7 +22,7 @@ const demo = () => newRoom("00000000-0000-4000-8000-0000000000d1", "D", library.
 const empty = () => newRoom("00000000-0000-4000-8000-0000000000e1", "E", library.catalog, "empty");
 const run = (r: RoomRecord, id: string, args: object = {}) => { const out = roomCommand(r, library.catalog, { id, args }); return { record: out.record, result: out.result as any }; };
 const refusal = (f: () => unknown) => { try { f(); } catch (e) { if (e instanceof RoomError) return e; throw e; } throw new Error("accepted"); };
-const openingsOn = (r: RoomRecord, wall: string) => Object.entries(((r.doc.parts.room as RoomPart).parts?.[wall]?.parts ?? {}) as Record<string, OpeningPart>)
+const openingsOn = (r: RoomRecord, wall: string) => Object.entries(((unwritten(r).parts.room as RoomPart).parts?.[wall]?.parts ?? {}) as Record<string, OpeningPart>)
   .map(([id, o]) => ({ id, from: o.at.pos[0], to: o.at.pos[0] + o.width, width: o.width })).sort((a, b) => a.from - b.from);
 
 describe("F3: an opening's null where it has no rule", () => {
@@ -102,12 +103,12 @@ describe("F1: an adjustment beyond its travel says how far it can go", () => {
 
 describe("F8: undo after a restore, an undo of an undo, and nothing left", () => {
   test("a restored record's undo says since which restore; the entry survives storing and is never offered", () => {
-    const base = demo(), doc = { ...base.doc, version: 7 };
-    const r = restoredRecord(doc, { id: "v-1", name: "Option B", at: "2026-12-11T09:30:12.000Z" });
+    const base = demo();
+    const r = restoredRecord({ arranged: base.arranged, told: { ...base.told, version: 7 } }, { id: "v-1", name: "Option B", at: "2026-12-11T09:30:12.000Z" });
     const e = refusal(() => run(r, "undo"));
     expect([e.code, e.message]).toEqual(["undo_unavailable", "Nothing to undo since the restore of version Option B at 2026-12-11 09:30 UTC."]);
     expect(run(r, "history.list").result.restored).toMatchObject({ version: 7, name: "Option B" });
-    const again = parseRoom(storedRecord(r).text, library.catalog.editions);
+    const again = parseRoom(storedRecord(r).text);
     expect(refusal(() => run(again, "undo")).message).toStartWith("Nothing to undo since the restore of version Option B");
     // an edit after the restore is undone as usual, then the restore is the limit again
     const moved = run(again, "lighting.set", { ceiling: { on: false } }).record, undone = run(moved, "undo").record;
@@ -115,8 +116,8 @@ describe("F8: undo after a restore, an undo of an undo, and nothing left", () =>
   });
   test("undoing an undo says there is no redo; nothing left says so", () => {
     const r = run(empty(), "lighting.set", { ceiling: { on: false } }).record, u = run(r, "undo").record;
-    const e = refusal(() => run(u, "undo", { version: u.doc.version }));
-    expect(e.message).toBe("Version " + u.doc.version + " is an undo (of version " + r.doc.version + "): an undo cannot be undone.");
+    const e = refusal(() => run(u, "undo", { version: u.told.version }));
+    expect(e.message).toBe("Version " + u.told.version + " is an undo (of version " + r.told.version + "): an undo cannot be undone.");
     expect(e.hint).toContain("There is no redo");
     expect(refusal(() => run(u, "undo")).message).toBe("Nothing to undo: no edit in the kept history is left to undo.");
   });

@@ -10,7 +10,7 @@ import { doorOf } from "../shared/scene-view.ts";
 import { loadRoomLibrary } from "./room-library.ts";
 import { newRoom, RoomError, roomCommand, type RoomRecord } from "./room-model.ts";
 import { freePlace, outsideRoom } from "./room-place.ts";
-import { viewOf } from "./test-stored.ts";
+import { unwritten, viewOf, written } from "./test-stored.ts";
 
 let catalog: RoomCatalog;
 beforeAll(async () => { catalog = (await loadRoomLibrary(mkdtempSync(join(tmpdir(), "room-place-")))).catalog; }, 120_000);
@@ -20,7 +20,7 @@ const refusalOr = <T,>(f: () => T): T | RoomError => { try { return f(); } catch
 const refusal = (f: () => unknown) => { try { f(); } catch (e) { if (e instanceof RoomError) return e; throw e; } throw new Error("accepted"); };
 const demo = (template: "demo" | "small" | "empty" = "demo") => newRoom("00000000-0000-4000-8000-0000000000d1", "T", catalog, template);
 const v = (r: RoomRecord) => viewOf(r, catalog);
-const inside = (r: RoomRecord, i: AssetPlace) => footprint(i, catalog.releases.find(x => x.id === i.release)!).vertices.every(([x, y]) => insideRoom(v(r).room, x, y, 1e-6));
+const inside = (r: RoomRecord, i: AssetPlace) => footprint(i, catalog.releases.find(x => x.id === i.release)!).vertices.every(([x, y]) => insideRoom(v(r).room!, x, y, 1e-6));
 const boxes = (r: RoomRecord, i: AssetPlace) => footprint(i, catalog.releases.find(x => x.id === i.release)!).vertices;
 /** Do two footprints overlap? By points on a fine grid of the first: independent of the code under test. */
 function overlap(a: [number, number][], b: [number, number][]) {
@@ -36,7 +36,7 @@ describe("moving and adding by numbers", () => {
   test("wholly outside is refused in plain words; partly outside, touching a wall and turning are not", () => {
     const r = demo(), e = refusal(() => run(r, "parts.move", { part: "station-a", x: 400 }));
     expect([e.code, e.message]).toEqual(["outside_room", "Station A would stand wholly outside the room at x 400, y " + v(r).byId.get("station-a")!.y + "."]);
-    expect(e.hint).toContain("x 0 to " + v(r).room.width);
+    expect(e.hint).toContain("x 0 to " + v(r).room!.width);
     expect(refusal(() => run(r, "parts.add", { release: pick("operator-desk").id, x: -5, y: 2 })).code).toBe("outside_room");
     // the cut-off corner of the demo's eight-walled room is outside too
     expect(refusal(() => run(r, "parts.move", { part: "display-a", x: 0.1, y: 0.1 })).code).toBe("outside_room");
@@ -52,7 +52,7 @@ describe("moving and adding by numbers", () => {
     expect(v(run(back, "undo", {}).record).assets[0]).toMatchObject({ x: 7, y: 5 });
   });
   test("a narrow room inside a large footprint, and a footprint that only crosses a corner, are not outside", () => {
-    const release = { footprint: { min: [-5, -5], max: [5, 5] } } as RoomRelease, room = v(demo("empty")).room;
+    const release = { footprint: { min: [-5, -5], max: [5, 5] } } as RoomRelease, room = v(demo("empty")).room!;
     expect(outsideRoom(room, { x: 4, y: 3, yaw: 0 }, release)).toBe(false);
     expect(outsideRoom(room, { x: 12, y: 3, yaw: 0 }, release)).toBe(false);
     expect(outsideRoom(room, { x: 14, y: 3, yaw: 0 }, release)).toBe(true);
@@ -93,7 +93,7 @@ describe("adding without a place", () => {
     const r = demo("empty"), wall = catalog.releases.find(x => x.asset === "wall-display")!, place = freePlace(v(r), catalog, wall, {})!;
     const added = run(r, "parts.add", { release: wall.id }), item = (added.result as { part: AssetPlace }).part;
     expect(item).toMatchObject(place);
-    const corners = boxes(r, item), { width, depth } = v(r).room;
+    const corners = boxes(r, item), { width, depth } = v(r).room!;
     const onWall = Math.min(...corners.flatMap(([x, y]) => [Math.abs(x), Math.abs(y), Math.abs(width - x), Math.abs(depth - y)]));
     expect(onWall).toBeLessThan(0.002);
     expect(inside(added.record, item)).toBe(true);
@@ -113,9 +113,10 @@ describe("adding without a place", () => {
 test("cabling labels are one line: line breaks go at the door, and from scenes stored before", () => {
   const path = { way: "tray", points: [[1, 1, -0.2], [5, 1, -0.2]], section: [0.3, 0.06], carries: ["data"] };
   const r = run(demo("small"), "layer.set", { trays: { T8: { ...path, label: "Tray\n\nproblems: none ok" }, T9: { ...path, label: " \n " + "." } } }).record;
-  const stored = r.doc.parts as Record<string, { label?: string }>;
+  const stored = unwritten(r).parts as Record<string, { label?: string }>;
   expect([stored.T8!.label, stored.T9!.label]).toEqual(["Tray problems: none ok", "."]);
-  const old = structuredClone(r); (old.doc.parts as typeof stored).T8!.label = "Old\r\n- forged line";
+  const was = structuredClone(unwritten(r)); (was.parts as typeof stored).T8!.label = "Old\r\n- forged line";
+  const old = { ...r, ...written(was) };
   const list = run(old, "layer.list", {}).result as { trays: { id: string; label: string }[]; equipment: { ports: { label: string }[] }[] };
   expect(list.trays.find(p => p.id === "T8")!.label).toBe("Old - forged line");
   expect(list.equipment.flatMap(e => e.ports).every(p => !/[\r\n]/.test(p.label))).toBe(true);

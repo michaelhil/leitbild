@@ -5,14 +5,12 @@
 // the file takes it at its next change. A release that would take something from a saved scene goes back before anyone opens
 // one (ProjectStore.loses). Pure.
 import { isDeepStrictEqual } from "node:util";
-import { today, type Scene, type Thing, type Things } from "../shared/components/src/index.ts";
+import { today } from "../shared/components/src/index.ts";
 import { SEATED, STANDING, type RoomCatalog, type RoomPerson, type RoomRelease } from "../shared/room.ts";
-import { toDoc, toScene } from "../shared/scene-form.ts";
-import { catalogBuilds } from "../shared/scene-view.ts";
-import { isPerson, type SceneDoc } from "../shared/scene.ts";
+import type { Written } from "../shared/scene-reader.ts";
 import { draftView, HISTORY_CLEARED, recordOf, type RoomRecord } from "./room-model.ts";
 import { answers } from "./scene-answers.ts";
-import { spotOf } from "./scene-edit.ts";
+import { draftOf, writePerson, writtenOf, type Draft } from "./scene-edit.ts";
 
 /** A person's state on the person packages of the build that draws them now, their body within its limits. */
 function movePerson(p: RoomPerson, now: RoomRelease | undefined, catalog: RoomCatalog, lost: string[]): RoomPerson["state"] {
@@ -28,47 +26,32 @@ function movePerson(p: RoomPerson, now: RoomRelease | undefined, catalog: RoomCa
   return isDeepStrictEqual(state, p.state) ? p.state : state;
 }
 
-/** The scene with each thing of an edition this installation has no build of named by that edition ("desk@3"), a component
- *  the library has not, so that today takes it out with all that stands in it and says so: an edition is a thing of its own,
- *  and another edition of the same component never stands in for it. The same scene when every edition has its build. */
-function unbuilt(scene: Scene, releases: readonly RoomRelease[]): Scene {
-  const builds = catalogBuilds(releases), modelled = new Set(releases.map(r => r.asset));
-  let changed = false;
-  const walk = (parts: Things): Things => Object.fromEntries(Object.entries(parts).map(([id, t]) => {
-    const edition = t.is + "@" + String(t.set?.edition ?? "1"), gone = modelled.has(t.is) && !builds(edition);
-    changed ||= gone;
-    const next: Thing = gone ? { ...t, is: edition } : t;
-    return [id, next.parts ? { ...next, parts: walk(next.parts) } : next];
-  }));
-  const parts = walk(scene.parts);
-  return changed ? { ...scene, parts } : scene;
-}
-
-/** A scene of parts read with the library of today (the same object when nothing of it changes), and what went, a line each. */
-export function followDoc(doc: SceneDoc, catalog: RoomCatalog): { doc: SceneDoc; lost: string[] } {
-  const { scene: was, beside } = toScene(doc), scene = unbuilt(was, catalog.releases), read = today(scene, answers(catalog)), lost = [...read.lost];
-  let d = read.scene === was ? doc : structuredClone(toDoc(read.scene, beside));
-  const v = draftView(d, catalog), release = (pin: string | undefined) => catalog.releases.find(r => r.id === pin);
+/** A scene read with the library of today, and what went, a line each. `written` is `w` itself when nothing of it changes;
+ *  else a copy as it is stored (writtenOf). */
+export function followed(w: Written, catalog: RoomCatalog): { written: Written; lost: string[] } {
+  const read = today(w.arranged, answers(catalog)), lost = [...read.lost];
+  const now: Written = read.scene === w.arranged ? w : { arranged: read.scene, told: w.told };
+  const v = draftView(now, catalog), release = (pin: string | undefined) => catalog.releases.find(r => r.id === pin);
+  let d: Draft | undefined = now === w ? undefined : draftOf(now);
   for (const p of v.people) {
     const state = movePerson(p, release(p.stand?.release ?? p.sit?.release ?? v.byId.get(p.seat ?? "")?.release), catalog, lost);
     if (state === p.state) continue;
-    if (d === doc) d = structuredClone(doc);
-    const part = spotOf(d, p.id)!.part;
-    if (isPerson(part)) part.state = structuredClone(state);
+    d ??= draftOf(now);
+    writePerson(d.arranged, { ...p, state: structuredClone(state) });
   }
-  return { doc: d, lost };
+  return { written: d ? writtenOf(d) : w, lost };
 }
 
 /** A stored record read with the library of today: the same record when nothing of its scene changes; else the scene as one
  *  new revision whose history begins there (owner, 2026-12-10: no edit before it can be undone, its names may have gone), with
  *  one entry that says when, and what went. `at`: when this release began. */
 export function follow(record: RoomRecord, catalog: RoomCatalog, at: string): RoomRecord {
-  const { doc, lost } = followDoc(record.doc, catalog);
-  return doc === record.doc ? record : cleared(doc, lost, at);
+  const { written: now, lost } = followed(record, catalog);
+  return now === record ? record : cleared(now, lost, at);
 }
-/** A scene of parts that the library of today changed, as a record: one revision on from `doc`'s, whose history is the one entry
- *  that says when, and what went. */
-export function cleared(doc: SceneDoc, lost: readonly string[], at: string): RoomRecord {
-  const version = doc.version + 1;
-  return recordOf({ ...doc, version }, [{ version, command: "builds.current", key: "builds", cleared: { at, ...(lost.length && { lost: [...lost] }), note: HISTORY_CLEARED } }], undefined, version - 1);
+/** A scene that the library of today changed, as a record: one revision on from its own, whose history is the one entry that
+ *  says when, and what went. */
+export function cleared({ arranged, told }: Written, lost: readonly string[], at: string): RoomRecord {
+  const version = told.version + 1;
+  return recordOf({ arranged, told: { ...told, version } }, [{ version, command: "builds.current", key: "builds", cleared: { at, ...(lost.length && { lost: [...lost] }), note: HISTORY_CLEARED } }], version - 1);
 }

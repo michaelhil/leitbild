@@ -18,7 +18,7 @@ export interface Stand { readonly arranged: Scene; readonly begins?: Played; rea
 export interface Difference { readonly came: readonly string[]; readonly gone: readonly string[]; readonly other: readonly string[] }
 
 type Lookup = Answers['scene']
-const SECTIONS: readonly Section[] = ['conditions', 'connections', 'types', 'roles', 'sides', 'events', 'rules']
+const SECTIONS: readonly Section[] = ['conditions', 'connections', 'types', 'roles', 'sides', 'events']
 const table = (s: Scene, k: Section) => (s[k] ?? {}) as Readonly<Record<string, unknown>>
 const keep = <T>(x: Readonly<Record<string, T>>, f: (id: string, v: T) => T | undefined): Record<string, T> => Object.fromEntries(Object.entries(x).flatMap(([id, v]) => { const y = f(id, v); return y === undefined ? [] : [[id, y]] }))
 /** Every thing, wherever it stands in the document, through f; undefined takes it out with all that stands in it. */

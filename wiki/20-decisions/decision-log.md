@@ -2,7 +2,7 @@
 title: Decision log
 tldr: 84 decisions, D-01 to D-84, each with context, alternatives, reason, who decided, status and consequences, from the approved plan (D-01 to D-20) to the component library shared with Leitbild (D-79 and D-80, 2026-12-09) and the things both apps describe once (D-84, 2026-12-12).
 status: living
-updated: 2026-12-12
+updated: 2026-12-17
 tags: [decisions, log, platform]
 ---
 
@@ -521,6 +521,23 @@ project's working files.
   `store-facts.json` are folders the release before never opens, and step 5 never writes into `rooms`. So a failed step
   5 deploy can always switch back. The old `rooms` folder is removed only after the owner has accepted the release, by
   `bun run deploy --wipe-old-data` ([D-81](#d-81)).
+- **Note (several rooms, 2026-12-16).** The release of several rooms reads and writes the name `rooms` in one release, not
+  two: a release before it refuses to open a scene with several rooms and writes nothing to it (tested on e9b5b0b's code),
+  so going back loses no data, and a failed deploy of it stays live and says so instead of going back. Its `scene-2` is
+  copied on the server right before the switch. Decided by the coordinator on 16 December (work/DEVIATIONS.md, case 3).
+  It never went out alone: on 17 December the coordinator put several rooms into plan 2b's release (the next note), whose
+  store the release before never opens, so `rooms` is in neither list.
+- **Note (plan 2b, 2026-12-17).** Plan 2b changes what a saved file holds (saved assessments `synergon-assessment/2`, a thing
+  named by its release, sources by their own id) in one release, not two, with `reads` and `writes` empty: the store gets a
+  new name. Its first start makes `scene-3` from `scene-2`, dropping what the owner had ordered deleted (the assessments of
+  /1, what waited or was unread beside a scene, the old undo steps, the copy of a scene's id) and rewriting the rest; it never
+  writes `scene-2`, so going back is the release before on `scene-2` as it stands, with no copy to put back and no exception to
+  the switch-back rule. The loss window: what is saved while plan 2b is live stays in `scene-3` only. The counts are read from
+  a copy of the live store and shown to the owner before the yes; the way back is tried on that copy first
+  ([deployment](../50-implementation/deployment.md#the-data-folders)). Decided by the coordinator on 17 December
+  (work/DEVIATIONS.md, rule (b)). Several rooms and the fix of undoing a design decision go out with it; a scene with several
+  rooms is then only ever stored in `scene-3`. `scene-2` is still copied beside itself right before the switch, as a second
+  copy that the way back does not need.
 
 ### D-62 — Releases are made locally; GitHub runs quick checks only (2026-11-28)
 

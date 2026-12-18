@@ -9,6 +9,7 @@ import { rounded, type Corner } from "../../../../generator/skin.ts";
 import { pane } from "./body-laid.ts";
 import type { BodySkin } from "./body-skin.ts";
 import { level } from "./body-glass.ts";
+import { outerFace } from "./body-shell.ts";
 
 type Has = Pick<Ctx, "p" | "arr">; type Four = [number, number, number, number]; type Five = [number, number, number, number, number];
 const SIDES = [1, -1] as const;
@@ -26,12 +27,12 @@ export function seams(c: Has, skin: BodySkin): Mesh[] {
   return [...SIDES.map((s) => line(door, skin.side(s))), line(rounded([[u0, h0], [u1, h1, r], [u1, -h1, r], [u0, -h0]], false, 0), skin.wrap, false), ...SIDES.map((s) => ribbon(dense([[s * beside, high], [s * end, high]], near, true), width, nose, d0, d1)), line(softRect(fx - fa, fz - fb, fx + fa, fz + fb, fr, 3), skin.side(1))];
 }
 
-/** Handles of the cab doors, in a dark hollow each, and the rail of the side door. */
+/** Handles of the cab doors, in a dark hollow each (small trim, trim.small_trim), and the rail of the side door. */
 export function fittings(c: Has, skin: BodySkin): Mesh[] {
   const [x, z, a, b] = c.arr("body.cab_handle") as Four, [ga, gb, g0, g1, gr] = c.arr("body.cab_grip") as Five, [under, rim] = c.arr("body.glass_depth") as Vec2;
   const [d0, d1, edge] = c.arr("body.rail_depth") as [number, number, number], [r0, r1, low, high] = c.arr("body.rail") as Four;
   return [
-    ...SIDES.flatMap((s) => [panel(dense(softRect(x - a, z - b, x + a, z + b, b, 4), a), skin.side(s), under, rim), panel(dense(softRect(x - ga, z - gb, x + ga, z + gb, gb, 3), ga), skin.side(s), g0 - g1, g1, { bevel: gr })]),
+    ...(c.p("trim.small_trim") ? SIDES : []).flatMap((s) => [panel(dense(softRect(x - a, z - b, x + a, z + b, b, 4), a), skin.side(s), under, rim), panel(dense(softRect(x - ga, z - gb, x + ga, z + gb, gb, 3), ga), skin.side(s), g0 - g1, g1, { bevel: gr })]),
     panel(softRect(r0, low, r1, high, edge, 1), skin.side(-1), d0, d1, { bevel: edge }),
   ];
 }
@@ -52,7 +53,7 @@ export function ribs(c: Has, skin: BodySkin): Mesh[] {
 export function stripe(c: Has, skin: BodySkin): { green: Mesh[]; white: Mesh[] } {
   const [low, tall, size] = c.arr("layout.stripe") as [number, number, number], [d0, d1] = c.arr("body.stripe_depth") as Vec2, out = { green: [] as Mesh[], white: [] as Mesh[] };
   SIDES.forEach((sign) => (c.arr(sign > 0 ? "body.stripe_left" : "body.stripe_right") as unknown as Vec2[]).forEach(([from, to]) => {
-    for (let n = Math.floor(from / size); n * size < to; n++) { const a = Math.max(from, n * size), b = Math.min(to, (n + 1) * size), at = skin.side(sign), m = a > skin.axle - 2 * size ? 2 : 1; (n % 2 ? out.white : out.green).push(lattice(m, 1, (i, j, s) => at(a + ((b - a) * i) / m, low + tall * j, s ? d1 : d0))); }
+    for (let n = Math.floor(from / size); n * size < to; n++) { const a = Math.max(from, n * size), b = Math.min(to, (n + 1) * size), at = skin.side(sign), m = a > skin.axle - 2 * size ? 2 : 1; (n % 2 ? out.white : out.green).push(lattice(m, 1, (i, j, s) => at(a + ((b - a) * i) / m, low + tall * j, s ? d1 : d0), outerFace(c))); }
   }));
   return out;
 }

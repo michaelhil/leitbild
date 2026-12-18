@@ -1,0 +1,1150 @@
+{
+ "schema": "synergon-assessment/2",
+ "settings": {
+  "profile": "us-workstation",
+  "jurisdiction": "us-general-industry",
+  "task": "seated-display-reading",
+  "exitAccess": "yes",
+  "customer": null
+ },
+ "runs": [
+  {
+   "id": "4ed7aeab-ca8a-4a22-b2c3-7ed44d029832",
+   "name": "Golden fixture",
+   "savedAt": "2026-12-17T09:37:31.603Z",
+   "inputs": {
+    "scene": {
+     "arranged": {
+      "format": "scene/1",
+      "id": "5c1e0a11-0d00-4000-8000-000000000001",
+      "label": "Control room",
+      "conditions": {},
+      "parts": {
+       "room": {
+        "is": "room",
+        "at": {
+         "pos": [
+          0,
+          0,
+          0
+         ]
+        },
+        "set": {
+         "width": 8,
+         "depth": 6,
+         "height": 2.8,
+         "raised_floor": {
+          "void": 0.3
+         },
+         "walls": [
+          {
+           "to": "wall-0"
+          },
+          {
+           "to": "wall-1"
+          },
+          {
+           "to": "wall-2"
+          },
+          {
+           "to": "wall-3"
+          }
+         ]
+        }
+       },
+       "wall-0": {
+        "is": "wall",
+        "parts": {
+         "door-1": {
+          "is": "door",
+          "at": {
+           "pos": [
+            1,
+            0,
+            0
+           ]
+          },
+          "set": {
+           "width": 1.2
+          }
+         }
+        }
+       },
+       "wall-1": {
+        "is": "wall"
+       },
+       "wall-2": {
+        "is": "wall",
+        "parts": {
+         "window-1": {
+          "is": "window",
+          "at": {
+           "pos": [
+            5.35,
+            0,
+            0
+           ]
+          },
+          "set": {
+           "width": 2
+          }
+         }
+        }
+       },
+       "wall-3": {
+        "is": "wall"
+       },
+       "station-a": {
+        "is": "rig-b",
+        "label": "Station A",
+        "at": {
+         "pos": [
+          2.65,
+          3.6,
+          0
+         ],
+         "turn": 90,
+         "frame": "D_floor"
+        },
+        "set": {
+         "J_mon_height": -0.075
+        },
+        "parts": {
+         "operator-a": {
+          "is": "person",
+          "label": "Operator A",
+          "set": {
+           "style": "dressed",
+           "sex": "male",
+           "tone": "light",
+           "glasses": true,
+           "headset": true,
+           "body": {
+            "stature": 1756.2,
+            "mass": 85.5
+           },
+           "posture": "operating",
+           "preset": "P50 man"
+          }
+         }
+        }
+       },
+       "station-b": {
+        "is": "rig-b",
+        "label": "Station B",
+        "at": {
+         "pos": [
+          5.35,
+          3.6,
+          0
+         ],
+         "turn": 90,
+         "frame": "D_floor"
+        },
+        "set": {
+         "J_mon_height": -0.075
+        },
+        "parts": {
+         "operator-b": {
+          "is": "person",
+          "label": "Operator B",
+          "set": {
+           "style": "dressed",
+           "sex": "female",
+           "tone": "light",
+           "glasses": false,
+           "headset": true,
+           "body": {
+            "stature": 1525,
+            "mass": 58.3
+           },
+           "posture": "operating",
+           "preset": "P5 woman"
+          }
+         }
+        }
+       },
+       "display-a": {
+        "is": "floor-display",
+        "label": "Freestanding display",
+        "at": {
+         "pos": [
+          7.25,
+          4.2,
+          0
+         ],
+         "turn": 23,
+         "frame": "D_floor"
+        }
+       },
+       "wall-display": {
+        "is": "wall-display@2",
+        "label": "Wall display",
+        "at": {
+         "pos": [
+          4,
+          6,
+          0
+         ],
+         "turn": 90,
+         "frame": "D_floor"
+        },
+        "set": {
+         "J_mount_height": 0.54
+        }
+       },
+       "desk-a": {
+        "is": "operator-desk",
+        "label": "Operator desk",
+        "at": {
+         "pos": [
+          6.9,
+          1.4,
+          0
+         ],
+         "turn": 0,
+         "frame": "D_floor"
+        }
+       },
+       "equipment-rack": {
+        "is": "equipment-rack",
+        "label": "Equipment rack",
+        "at": {
+         "pos": [
+          0.02,
+          3,
+          0
+         ],
+         "turn": 180,
+         "frame": "D_floor"
+        }
+       },
+       "distribution-board": {
+        "is": "distribution-board",
+        "label": "Distribution board",
+        "at": {
+         "pos": [
+          0.02,
+          4.6,
+          0
+         ],
+         "turn": 180,
+         "frame": "D_floor"
+        }
+       },
+       "floor-box-1": {
+        "is": "floor-box",
+        "label": "Floor box 1",
+        "at": {
+         "pos": [
+          1.1,
+          3,
+          0
+         ],
+         "turn": 0,
+         "frame": "D_floor"
+        }
+       },
+       "floor-box-2": {
+        "is": "floor-box",
+        "label": "Floor box 2",
+        "at": {
+         "pos": [
+          2.65,
+          2.35,
+          0
+         ],
+         "turn": 0,
+         "frame": "D_floor"
+        }
+       },
+       "floor-box-3": {
+        "is": "floor-box",
+        "label": "Floor box 3",
+        "at": {
+         "pos": [
+          5.35,
+          2.35,
+          0
+         ],
+         "turn": 0,
+         "frame": "D_floor"
+        }
+       },
+       "floor-box-4": {
+        "is": "floor-box",
+        "label": "Floor box 4",
+        "at": {
+         "pos": [
+          7.6,
+          1.9,
+          0
+         ],
+         "turn": 0,
+         "frame": "D_floor"
+        }
+       },
+       "floor-box-5": {
+        "is": "floor-box",
+        "label": "Floor box 5",
+        "at": {
+         "pos": [
+          7.1,
+          3.7,
+          0
+         ],
+         "turn": 0,
+         "frame": "D_floor"
+        }
+       },
+       "floor-box-6": {
+        "is": "floor-box",
+        "label": "Floor box 6",
+        "at": {
+         "pos": [
+          4,
+          5.55,
+          0
+         ],
+         "turn": 0,
+         "frame": "D_floor"
+        }
+       },
+       "T1": {
+        "is": "cable-way",
+        "label": "Data tray",
+        "set": {
+         "way": "tray",
+         "points": [
+          [
+           0.6,
+           3,
+           -0.15
+          ],
+          [
+           0.6,
+           2.5,
+           -0.15
+          ],
+          [
+           7.55,
+           2.5,
+           -0.15
+          ]
+         ],
+         "section": [
+          0.2,
+          0.054
+         ],
+         "carries": [
+          "data",
+          "video"
+         ]
+        }
+       },
+       "T2": {
+        "is": "cable-way",
+        "label": "Power tray",
+        "set": {
+         "way": "tray",
+         "points": [
+          [
+           0.3,
+           4.6,
+           -0.15
+          ],
+          [
+           0.3,
+           2.2,
+           -0.15
+          ],
+          [
+           7.55,
+           2.2,
+           -0.15
+          ]
+         ],
+         "section": [
+          0.2,
+          0.054
+         ],
+         "carries": [
+          "power"
+         ]
+        }
+       },
+       "standing-1": {
+        "is": "person",
+        "label": "Standing person 1",
+        "at": {
+         "pos": [
+          6.22,
+          1.88,
+          0
+         ],
+         "turn": -15
+        },
+        "set": {
+         "style": "dressed",
+         "sex": "male",
+         "tone": "light",
+         "glasses": false,
+         "headset": false,
+         "body": {
+          "stature": 1756.2,
+          "mass": 85.5
+         },
+         "posture": "standing",
+         "preset": "P50 man",
+         "drawn_by": "rig-b",
+         "reaches": {
+          "look": {
+           "to": "desk-a",
+           "view": "S_big_screen_L"
+          },
+          "right_hand": {
+           "point": {
+            "to": "desk-a",
+            "view": "S_big_screen_L"
+           }
+          }
+         }
+        }
+       },
+       "standing-2": {
+        "is": "person",
+        "label": "Standing person 2",
+        "at": {
+         "pos": [
+          6.3,
+          0.98,
+          0
+         ],
+         "turn": 50
+        },
+        "set": {
+         "style": "dressed",
+         "sex": "female",
+         "tone": "light",
+         "glasses": false,
+         "headset": false,
+         "body": {
+          "stature": 1628.5,
+          "mass": 67.8
+         },
+         "posture": "standing",
+         "preset": "Median woman",
+         "drawn_by": "rig-b",
+         "reaches": {
+          "look": {
+           "to": "desk-a",
+           "view": "S_big_screen_L"
+          }
+         }
+        }
+       }
+      },
+      "connections": {
+       "W001": {
+        "a": {
+         "part": "floor-box-1",
+         "port": "D_port_socket#1"
+        },
+        "b": {
+         "part": "equipment-rack",
+         "port": "D_port_power"
+        },
+        "by": "power-cord"
+       },
+       "W002": {
+        "a": {
+         "part": "floor-box-2",
+         "port": "D_port_socket#1"
+        },
+        "b": {
+         "part": "station-a",
+         "port": "D_port_power"
+        },
+        "by": "power-cord"
+       },
+       "W003": {
+        "a": {
+         "part": "floor-box-2",
+         "port": "D_port_data#1"
+        },
+        "b": {
+         "part": "station-a",
+         "port": "D_port_data"
+        },
+        "by": "data-cord"
+       },
+       "W004": {
+        "a": {
+         "part": "floor-box-3",
+         "port": "D_port_socket#1"
+        },
+        "b": {
+         "part": "station-b",
+         "port": "D_port_power"
+        },
+        "by": "power-cord"
+       },
+       "W005": {
+        "a": {
+         "part": "floor-box-3",
+         "port": "D_port_data#1"
+        },
+        "b": {
+         "part": "station-b",
+         "port": "D_port_data"
+        },
+        "by": "data-cord"
+       },
+       "W006": {
+        "a": {
+         "part": "floor-box-4",
+         "port": "D_port_socket#1"
+        },
+        "b": {
+         "part": "desk-a",
+         "port": "D_port_power"
+        },
+        "by": "power-cord"
+       },
+       "W007": {
+        "a": {
+         "part": "floor-box-4",
+         "port": "D_port_data#1"
+        },
+        "b": {
+         "part": "desk-a",
+         "port": "D_port_data#1"
+        },
+        "by": "data-cord"
+       },
+       "W008": {
+        "a": {
+         "part": "floor-box-4",
+         "port": "D_port_data#2"
+        },
+        "b": {
+         "part": "desk-a",
+         "port": "D_port_data#2"
+        },
+        "by": "data-cord"
+       },
+       "W009": {
+        "a": {
+         "part": "floor-box-4",
+         "port": "D_port_data#3"
+        },
+        "b": {
+         "part": "desk-a",
+         "port": "D_port_data#3"
+        },
+        "by": "data-cord"
+       },
+       "W010": {
+        "a": {
+         "part": "floor-box-5",
+         "port": "D_port_socket#1"
+        },
+        "b": {
+         "part": "display-a",
+         "port": "D_port_power"
+        },
+        "by": "power-cord"
+       },
+       "W011": {
+        "a": {
+         "part": "equipment-rack",
+         "port": "D_port_video#1"
+        },
+        "b": {
+         "part": "display-a",
+         "port": "D_port_video"
+        },
+        "by": "video-hdmi"
+       },
+       "W012": {
+        "a": {
+         "part": "floor-box-6",
+         "port": "D_port_socket#1"
+        },
+        "b": {
+         "part": "wall-display",
+         "port": "D_port_power"
+        },
+        "by": "power-cord"
+       },
+       "W013": {
+        "a": {
+         "part": "equipment-rack",
+         "port": "D_port_video#2"
+        },
+        "b": {
+         "part": "wall-display",
+         "port": "D_port_video"
+        },
+        "by": "video-hdbaset"
+       },
+       "W014": {
+        "a": {
+         "part": "distribution-board",
+         "port": "D_port_way#1"
+        },
+        "b": {
+         "part": "floor-box-1",
+         "port": "D_port_feed"
+        },
+        "by": "power-fixed"
+       },
+       "W015": {
+        "a": {
+         "part": "distribution-board",
+         "port": "D_port_way#2"
+        },
+        "b": {
+         "part": "floor-box-2",
+         "port": "D_port_feed"
+        },
+        "by": "power-fixed"
+       },
+       "W016": {
+        "a": {
+         "part": "equipment-rack",
+         "port": "D_port_patch#1"
+        },
+        "b": {
+         "part": "floor-box-2",
+         "port": "D_port_data#1"
+        },
+        "by": "data-fixed"
+       },
+       "W017": {
+        "a": {
+         "part": "distribution-board",
+         "port": "D_port_way#3"
+        },
+        "b": {
+         "part": "floor-box-3",
+         "port": "D_port_feed"
+        },
+        "by": "power-fixed"
+       },
+       "W018": {
+        "a": {
+         "part": "equipment-rack",
+         "port": "D_port_patch#2"
+        },
+        "b": {
+         "part": "floor-box-3",
+         "port": "D_port_data#1"
+        },
+        "by": "data-fixed"
+       },
+       "W019": {
+        "a": {
+         "part": "distribution-board",
+         "port": "D_port_way#4"
+        },
+        "b": {
+         "part": "floor-box-4",
+         "port": "D_port_feed"
+        },
+        "by": "power-fixed"
+       },
+       "W020": {
+        "a": {
+         "part": "equipment-rack",
+         "port": "D_port_patch#3"
+        },
+        "b": {
+         "part": "floor-box-4",
+         "port": "D_port_data#1"
+        },
+        "by": "data-fixed"
+       },
+       "W021": {
+        "a": {
+         "part": "equipment-rack",
+         "port": "D_port_patch#4"
+        },
+        "b": {
+         "part": "floor-box-4",
+         "port": "D_port_data#2"
+        },
+        "by": "data-fixed"
+       },
+       "W022": {
+        "a": {
+         "part": "equipment-rack",
+         "port": "D_port_patch#5"
+        },
+        "b": {
+         "part": "floor-box-4",
+         "port": "D_port_data#3"
+        },
+        "by": "data-fixed"
+       },
+       "W023": {
+        "a": {
+         "part": "distribution-board",
+         "port": "D_port_way#5"
+        },
+        "b": {
+         "part": "floor-box-5",
+         "port": "D_port_feed"
+        },
+        "by": "power-fixed"
+       },
+       "W024": {
+        "a": {
+         "part": "distribution-board",
+         "port": "D_port_way#6"
+        },
+        "b": {
+         "part": "floor-box-6",
+         "port": "D_port_feed"
+        },
+        "by": "power-fixed"
+       }
+      }
+     },
+     "told": {
+      "version": 0
+     }
+    },
+    "settings": {
+     "profile": "us-workstation",
+     "jurisdiction": "us-general-industry",
+     "task": "seated-display-reading",
+     "exitAccess": "yes",
+     "customer": null
+    },
+    "rules": [
+     {
+      "id": "osha.display-distance",
+      "title": "Display viewing distance",
+      "edition": "OSHA Computer Workstations eTool, web edition checked 2026-11-26",
+      "source": "https://www.osha.gov/etools/computer-workstations/components/monitors",
+      "clause": "Viewing distance, Figure 1 and Possible Solutions",
+      "anchor": "display-viewing-distance",
+      "applies": "us-seated-reading",
+      "measure": "eye-display",
+      "roles": [
+       "eye",
+       "displayCentre"
+      ],
+      "units": "m",
+      "minimum": 0.5,
+      "maximum": 1,
+      "interpretation": "Preferred metric range for eye to front of screen, sampled at the active centre."
+     },
+     {
+      "id": "osha.exit-access-width",
+      "title": "Exit access at the threshold",
+      "edition": "29 CFR 1910.36, OSHA text checked 2026-11-26",
+      "source": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.36",
+      "clause": "1910.36(g)(2), first sentence",
+      "anchor": "exit-access-at-the-threshold",
+      "applies": "us-exit-access",
+      "measure": "door-opening",
+      "roles": [
+       "threshold"
+      ],
+      "units": "m",
+      "minimum": 0.7112,
+      "interpretation": "One cross-section of exit access. Confirm effective clearance and measurement uncertainty on site."
+     },
+     {
+      "id": "osha.glare-observation",
+      "title": "Reflected glare",
+      "edition": "OSHA Computer Workstations eTool, web edition checked 2026-11-26",
+      "source": "https://www.osha.gov/etools/computer-workstations/workstation-environment",
+      "clause": "Glare, Potential Hazard and Possible Solutions",
+      "anchor": "reflected-glare",
+      "applies": "us-seated-reading",
+      "measure": "observation",
+      "roles": [],
+      "units": "observation",
+      "interpretation": "Observe reflections from the operating position with representative lighting and screen content."
+     }
+    ],
+    "bindings": [
+     {
+      "id": "reading/station-a",
+      "measure": "eye-display",
+      "roles": {
+       "displayCentre": {
+        "part": "station-a",
+        "member": "S_mon_screen"
+       },
+       "eye": {
+        "part": "station-a",
+        "member": "eye"
+       }
+      }
+     },
+     {
+      "id": "reading/station-b",
+      "measure": "eye-display",
+      "roles": {
+       "displayCentre": {
+        "part": "station-b",
+        "member": "S_mon_screen"
+       },
+       "eye": {
+        "part": "station-b",
+        "member": "eye"
+       }
+      }
+     },
+     {
+      "id": "reading/display-a",
+      "measure": "eye-display",
+      "roles": {
+       "displayCentre": {
+        "part": "display-a",
+        "member": "D_screen_center"
+       },
+       "eye": {
+        "part": "station-a",
+        "member": "eye"
+       }
+      }
+     },
+     {
+      "id": "reading/wall-display",
+      "measure": "eye-display",
+      "roles": {
+       "displayCentre": {
+        "part": "wall-display",
+        "member": "D_screen_center"
+       },
+       "eye": {
+        "part": "station-a",
+        "member": "eye"
+       }
+      }
+     },
+     {
+      "id": "door/door-1",
+      "measure": "door-opening",
+      "roles": {
+       "threshold": {
+        "part": "door-1",
+        "member": "threshold"
+       }
+      }
+     },
+     {
+      "id": "observation/glare",
+      "measure": "observation",
+      "roles": {}
+     }
+    ],
+    "evidence": [
+     {
+      "binding": "reading/station-a",
+      "basis": "independent",
+      "radius": 0.03,
+      "source": "Fixture: tape survey A"
+     },
+     {
+      "binding": "reading/station-b",
+      "basis": "standard-default",
+      "radius": null,
+      "source": "Fixture: taken from the criterion"
+     },
+     {
+      "binding": "reading/display-a",
+      "basis": "unbounded",
+      "radius": null,
+      "source": "Fixture: not surveyed"
+     },
+     {
+      "binding": "reading/wall-display",
+      "basis": "independent",
+      "radius": 0.05,
+      "source": "Fixture: tape survey B"
+     },
+     {
+      "binding": "door/door-1",
+      "basis": "independent",
+      "radius": 0.01,
+      "source": "Fixture: door survey"
+     }
+    ],
+    "observation": "Fixture: north window reflected in the wall display at noon."
+   },
+   "report": {
+    "evaluator": "synergon-screening/1",
+    "sceneId": "5c1e0a11-0d00-4000-8000-000000000001",
+    "revision": 0,
+    "profile": "us-workstation",
+    "population": "P50 man",
+    "posture": "operating",
+    "geometryPins": [
+     "distribution-board@1#953b3690681968cfae38e055b0c36f2ac75026bd66a6aa62acc89b19f1b83af9",
+     "equipment-rack@1#36a15d4e0d407acfecddd5c1f1c66f9d91d806739a0c9b9bb8303ec1feab1dfa",
+     "floor-box@1#c0cfe68ff83ac9b746dadffcd549e8370c6cd9d66392f08702ceb3a784526ddb",
+     "floor-display@1#1b2c39437f9d34ce254380a01dcb23b2fec058d4884c378c58dd64a9fb8dc2e3",
+     "operator-desk@1#9d0a2ffa9d165292211b200df0d4bfdc6cd7468d38a013848256629bf2993039",
+     "rig-b@1#1193a354509a113a42d6f526d7b3c1975bc17905e845872abbe102a7412f100b",
+     "wall-display@2#3ad212215d7fd384b3a6b393d820eb3bedb427d0a87f2f225ce9c6f3550dff04"
+    ],
+    "rulePin": "8660d5cc6a23bf43a171e53edee88002adf357f0a85726339a3718093a6f9757",
+    "bindingPin": "75ca1fbd26747a576122ba3f08f517709cfe590c119f844e5caa35503fe0a673",
+    "inputsPin": "c8de411ea99a1c452faefed1bbad861ec8f69f274814cbe31d17f625beac44b0",
+    "findings": [
+     {
+      "criterion": "osha.display-distance",
+      "title": "Display viewing distance",
+      "binding": "reading/station-a",
+      "status": "within limit",
+      "reason": "The entire interval is inside the criterion limits.",
+      "citation": "/wiki/85-standards/workstation-screening.html#display-viewing-distance",
+      "source": "https://www.osha.gov/etools/computer-workstations/components/monitors",
+      "clause": "Viewing distance, Figure 1 and Possible Solutions",
+      "edition": "OSHA Computer Workstations eTool, web edition checked 2026-11-26",
+      "interpretation": "Preferred metric range for eye to front of screen, sampled at the active centre.",
+      "roles": {
+       "displayCentre": {
+        "part": "station-a",
+        "member": "S_mon_screen"
+       },
+       "eye": {
+        "part": "station-a",
+        "member": "eye"
+       }
+      },
+      "nominal": 0.8517457732572179,
+      "interval": [
+       0.8217457732572179,
+       0.8817457732572179
+      ],
+      "limits": {
+       "minimum": 0.5,
+       "maximum": 1
+      },
+      "points": [
+       [
+        2.6497967458965226,
+        3.0817338639195624,
+        1.3718874984498906
+       ],
+       [
+        2.65,
+        3.9275453590256992,
+        1.2715194970967352
+       ]
+      ],
+      "edges": [],
+      "uncertainty": "Fixture: tape survey A (independent)"
+     },
+     {
+      "criterion": "osha.display-distance",
+      "title": "Display viewing distance",
+      "binding": "reading/station-b",
+      "status": "open",
+      "reason": "A standard-derived default cannot independently verify the criterion.",
+      "citation": "/wiki/85-standards/workstation-screening.html#display-viewing-distance",
+      "source": "https://www.osha.gov/etools/computer-workstations/components/monitors",
+      "clause": "Viewing distance, Figure 1 and Possible Solutions",
+      "edition": "OSHA Computer Workstations eTool, web edition checked 2026-11-26",
+      "interpretation": "Preferred metric range for eye to front of screen, sampled at the active centre.",
+      "roles": {
+       "displayCentre": {
+        "part": "station-b",
+        "member": "S_mon_screen"
+       },
+       "eye": {
+        "part": "station-b",
+        "member": "eye"
+       }
+      },
+      "nominal": 0.8681135339623504,
+      "interval": null,
+      "limits": {
+       "minimum": 0.5,
+       "maximum": 1
+      },
+      "points": [
+       [
+        5.349709189347591,
+        3.0594690626367145,
+        1.2795548518088082
+       ],
+       [
+        5.35,
+        3.9275453590256992,
+        1.2715194970967352
+       ]
+      ],
+      "edges": [],
+      "uncertainty": "Fixture: taken from the criterion (standard-default)"
+     },
+     {
+      "criterion": "osha.display-distance",
+      "title": "Display viewing distance",
+      "binding": "reading/display-a",
+      "status": "open",
+      "reason": "Supply an independent bound covering the geometry, pose and site conditions used by this measurement.",
+      "citation": "/wiki/85-standards/workstation-screening.html#display-viewing-distance",
+      "source": "https://www.osha.gov/etools/computer-workstations/components/monitors",
+      "clause": "Viewing distance, Figure 1 and Possible Solutions",
+      "edition": "OSHA Computer Workstations eTool, web edition checked 2026-11-26",
+      "interpretation": "Preferred metric range for eye to front of screen, sampled at the active centre.",
+      "roles": {
+       "displayCentre": {
+        "part": "display-a",
+        "member": "D_screen_center"
+       },
+       "eye": {
+        "part": "station-a",
+        "member": "eye"
+       }
+      },
+      "nominal": 4.618474770851692,
+      "interval": null,
+      "limits": {
+       "minimum": 0.5,
+       "maximum": 1
+      },
+      "points": [
+       [
+        2.6497967458965226,
+        3.0817338639195624,
+        1.3718874984498906
+       ],
+       [
+        7.139815569041743,
+        4.1532294839198345,
+        1.52
+       ]
+      ],
+      "edges": [],
+      "uncertainty": "Fixture: not surveyed (unbounded)"
+     },
+     {
+      "criterion": "osha.display-distance",
+      "title": "Display viewing distance",
+      "binding": "reading/wall-display",
+      "status": "outside limit",
+      "reason": "The entire interval lies outside the criterion limits.",
+      "citation": "/wiki/85-standards/workstation-screening.html#display-viewing-distance",
+      "source": "https://www.osha.gov/etools/computer-workstations/components/monitors",
+      "clause": "Viewing distance, Figure 1 and Possible Solutions",
+      "edition": "OSHA Computer Workstations eTool, web edition checked 2026-11-26",
+      "interpretation": "Preferred metric range for eye to front of screen, sampled at the active centre.",
+      "roles": {
+       "displayCentre": {
+        "part": "wall-display",
+        "member": "D_screen_center"
+       },
+       "eye": {
+        "part": "station-a",
+        "member": "eye"
+       }
+      },
+      "nominal": 3.2209185119610515,
+      "interval": [
+       3.1709185119610517,
+       3.2709185119610513
+      ],
+      "limits": {
+       "minimum": 0.5,
+       "maximum": 1
+      },
+      "points": [
+       [
+        2.6497967458965226,
+        3.0817338639195624,
+        1.3718874984498906
+       ],
+       [
+        4,
+        5.8803,
+        2.2199999999999998
+       ]
+      ],
+      "edges": [],
+      "uncertainty": "Fixture: tape survey B (independent)"
+     },
+     {
+      "criterion": "osha.exit-access-width",
+      "title": "Exit access at the threshold",
+      "binding": "door/door-1",
+      "status": "within limit",
+      "reason": "The entire interval is inside the criterion limits.",
+      "citation": "/wiki/85-standards/workstation-screening.html#exit-access-at-the-threshold",
+      "source": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.36",
+      "clause": "1910.36(g)(2), first sentence",
+      "edition": "29 CFR 1910.36, OSHA text checked 2026-11-26",
+      "interpretation": "One cross-section of exit access. Confirm effective clearance and measurement uncertainty on site.",
+      "roles": {
+       "threshold": {
+        "part": "door-1",
+        "member": "threshold"
+       }
+      },
+      "nominal": 1.2000000000000002,
+      "interval": [
+       1.1900000000000002,
+       1.2100000000000002
+      ],
+      "limits": {
+       "minimum": 0.7112
+      },
+      "points": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        2.2,
+        0,
+        0
+       ]
+      ],
+      "edges": [
+       "door-1/west-jamb",
+       "door-1/east-jamb"
+      ],
+      "uncertainty": "Fixture: door survey (independent)"
+     },
+     {
+      "criterion": "osha.glare-observation",
+      "title": "Reflected glare",
+      "binding": "observation/glare",
+      "status": "manual",
+      "reason": "Observe reflections from the operating position with representative lighting and screen content.",
+      "citation": "/wiki/85-standards/workstation-screening.html#reflected-glare",
+      "source": "https://www.osha.gov/etools/computer-workstations/workstation-environment",
+      "clause": "Glare, Potential Hazard and Possible Solutions",
+      "edition": "OSHA Computer Workstations eTool, web edition checked 2026-11-26",
+      "interpretation": "Observe reflections from the operating position with representative lighting and screen content.",
+      "roles": {},
+      "nominal": null,
+      "interval": null,
+      "limits": {},
+      "points": null,
+      "edges": [],
+      "uncertainty": "",
+      "observation": "Fixture: north window reflected in the wall display at noon."
+     }
+    ],
+    "unassessed": [
+     "Control reach",
+     "Seat adjustment",
+     "Other operators and postures",
+     "Full exit route, occupancy and door operation",
+     "Operator desk: viewing distances and reach at the desk (no operator at the desk)"
+    ]
+   },
+   "digest": "2bb9bed9328dfccef575b80bdfe288247bd9972c72f8386b3c067ac33b75d493"
+  }
+ ]
+}

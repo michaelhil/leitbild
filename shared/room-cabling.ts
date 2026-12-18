@@ -206,8 +206,9 @@ export interface CablingView {
   totals: { carrier: string; label: string; count: number; metres: number }[];
 }
 
-/** What the cabling reads of a scene (its view): the placed assets, the room's raised floor, the trays and the connections. */
-export interface CablingScene { assets: readonly AssetPlace[]; room: Pick<RoomPart, "raised_floor">; trays: Record<string, TrayPart>; connections: Record<string, SceneConnection> }
+/** What the cabling reads of a scene (its view): the placed assets, the raised floor (the first room's only: a scene's other
+ *  rooms have none, and a scene without a room none at all), the trays and the connections. */
+export interface CablingScene { assets: readonly AssetPlace[]; room?: Pick<RoomPart, "raised_floor">; trays: Record<string, TrayPart>; connections: Record<string, SceneConnection> }
 /** Why a connection waits, from the package's check of its ends against the parts' locked releases (ends()): the end that
  *  fails, the finding's code and its words. */
 export type CablingWait = { side: "a" | "b"; code: string; text: string };
@@ -217,7 +218,7 @@ export type CablingWait = { side: "a" | "b"; code: string; text: string };
  *  port: the build has the port but no frame that can be placed; DESIGN-v6 section 3). */
 export function resolveCabling(scene: CablingScene, world: CablingWorld, waits: ReadonlyMap<string, CablingWait> = new Map()): CablingView {
   const problems: CablingProblem[] = [];
-  const voidDepth = scene.room.raised_floor && fin(scene.room.raised_floor.void) ? scene.room.raised_floor.void : 0;
+  const voidDepth = scene.room?.raised_floor && fin(scene.room.raised_floor.void) ? scene.room.raised_floor.void : 0;
   const trayEntries = Object.entries(scene.trays).filter(([, p]) => Array.isArray(p.points) && p.points.length >= 2 && p.points.every(point));
   const byId = new Map(scene.assets.map(i => [i.id, i])), label = (id: string) => byId.get(id)?.label ?? id;
   const links = scene.connections;

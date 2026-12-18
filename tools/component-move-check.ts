@@ -51,7 +51,7 @@ async function check(id: string, card: ComponentCard, release: RoomRelease, join
       for (const [n, word] of row.ends.entries()) {
         const was = s; await p.evaluate(`document.querySelectorAll('.cp-move .cp-row')[${r}].querySelectorAll('.cp-end')[${n}].click()`); s = await look(p, word); count.ends++;
         // one that cannot go that far as the others stand now stops where it must, and its word is not shown as reached
-        const set = Object.fromEntries(joints.map((x) => [x.id, s.at["set." + x.id] ? Number(s.at["set." + x.id]) : x.neutral])), to = set[j.id] as number, stop = withFollowers(joints, set)[j.id] as number, end = [j.lower, j.upper].find((x) => Math.abs(x - to) < 1e-4);
+        const set = Object.fromEntries(joints.map((x) => [x.id, s.at["set." + x.id] ? Number(s.at["set." + x.id]) : x.shown ?? x.neutral])), to = set[j.id] as number, stop = withFollowers(joints, set)[j.id] as number, end = [j.lower, j.upper].find((x) => Math.abs(x - to) < 1e-4);
         if (end === undefined) say(`${what}, "${word}": ${j.id} is at ${to}, which is no end of ${j.lower} to ${j.upper}`); else if (!together(s.stand[j.id]!, poseFromRest(s.rest[j.id]!, j, stop))) say(`${what}, "${word}": the model does not stand at ${stop}`);
         if (!same(s, was)) say(`${what}, "${word}": the camera moved`);
         if (await p.evaluate(`document.querySelectorAll('.cp-move .cp-row')[${r}].querySelectorAll('.cp-end')[${n}].getAttribute('aria-pressed')`) !== String(stop === to)) say(`${what}: "${word}" does not say whether it stands there`);
@@ -61,7 +61,7 @@ async function check(id: string, card: ComponentCard, release: RoomRelease, join
     for (const [r, row] of s.rows.entries()) {
       const j = jointOf(row.joint), at = await p.evaluate(`(() => { const r = document.querySelectorAll('.cp-move .cp-row')[${r}], e = r.querySelector('.rm-number'); e.focus(); return { unit: r.querySelector('.rm-adjust-value span').textContent, min: Number(e.min), max: Number(e.max) }; })()`) as { unit: string; min: number; max: number };
       const typed = (at.min + (at.max - at.min) / 3).toPrecision(4); await p.call("Input.insertText", { text: typed }); await key(p, "Enter"); s = await look(p, "a typed value"); count.typed++;
-      const of = { "°": Math.PI / 180, mm: .001, cm: .01 }[at.unit]!, to = Number(s.at["set." + j.id] ?? j.neutral); if (!(Math.abs(to - Number(typed) * of) < 2e-4)) say(`${what}: ${typed} ${at.unit} typed, ${j.id} stands at ${to}`);
+      const of = { "°": Math.PI / 180, mm: .001, cm: .01 }[at.unit]!, to = Number(s.at["set." + j.id] ?? j.shown ?? j.neutral); if (!(Math.abs(to - Number(typed) * of) < 2e-4)) say(`${what}: ${typed} ${at.unit} typed, ${j.id} stands at ${to}`);
     }
     if (!s.built && Object.keys(s.at).some((k) => k.startsWith("set.") && s.at[k])) say(`${what}: moved, and no "As built"`);
     const { seen, on, off, wrong: loose } = await p.evaluate(POINTS) as { seen: number; on: number[][]; off: number[][]; wrong: number }; if (loose) say(`${what}: ${loose} points beside it can be held`);

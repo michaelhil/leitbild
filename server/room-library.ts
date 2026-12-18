@@ -8,6 +8,7 @@ import { addSimulations } from "../generator/simulations.ts";
 import { ROOT } from "../tools/timeline.ts";
 import { writeFolder } from "./durable.ts";
 import { body, read, release, type Release } from "../shared/components/src/index.ts";
+import { releaseId } from "../shared/room.ts";
 import { createRoomLibrary, releaseInventory, type Roles } from "./room-installed.ts";
 import { openEditions, releasesFolder } from "./room-releases.ts";
 
@@ -78,12 +79,13 @@ export function assetRoles(): Roles {
 }
 
 /** An edition's build frozen as a release (component library step 4): the asset's component.toml and the build's lifted view
- *  (`lifted`, generator/lift.ts), read as one library; its id is the edition, its second key the build's own pin. A build the
- *  package finds an error in is not released, and not installed either. */
+ *  (`lifted`, generator/lift.ts), read as one library; its id is the release id ("desk", "wall-display@3", shared/room.ts
+ *  releaseId), its second key the build's own pin ("desk@1#<digest>"). A build the package finds an error in is not released,
+ *  and not installed either. */
 export function editionRelease(o: { asset: string; version: string; lifted: string; build: string; assets?: string }): Release {
-  const edition = o.asset + "@" + o.version, lib = read([o.assets ?? join(ROOT, "assets"), o.lifted]);
-  const r = release(lib, o.asset, { id: edition, build: edition + "#" + o.build });
-  if (Array.isArray(r)) throw new Error(edition + " cannot be released: " + r.map(f => f.where + " " + f.text).join("; "));
+  const id = releaseId(o.asset, o.version), lib = read([o.assets ?? join(ROOT, "assets"), o.lifted]);
+  const r = release(lib, o.asset, { id, build: o.asset + "@" + o.version + "#" + o.build });
+  if (Array.isArray(r)) throw new Error(id + " cannot be released: " + r.map(f => f.where + " " + f.text).join("; "));
   return r;
 }
 

@@ -16,7 +16,8 @@ const SHORT = 0.012;
 const OFF = 0.015;
 
 const load = (buildDir: string, asset: string) => {
-  const { manifest, rest } = scene(buildDir, asset) as unknown as { manifest: Manifest; rest: Map<string, { part: Solid }> }, above = new Map(manifest.components.map((c) => [c.id, c.parent]));
+  // as the component's own page shows it, where the work is done: a door stored shut stands open (`shown`), as for the ways out
+  const { manifest, shown } = scene(buildDir, asset) as unknown as { manifest: Manifest; shown: () => Map<string, { part: Solid }> }, rest = shown(), above = new Map(manifest.components.map((c) => [c.id, c.parent]));
   const under = (id: string | null | undefined, node: string): boolean => !!id && (id === node || under(above.get(id), node));
   return { manifest, parts: [...rest].map(([id, { part }]) => ({ part, of: (node: string) => under(id, node) })) };
 };

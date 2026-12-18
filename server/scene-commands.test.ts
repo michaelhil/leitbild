@@ -5,20 +5,17 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { uses } from "./scene-edit.ts";
 import { loadRoomLibrary } from "./room-library.ts";
-import { newRoom, parseRoom, recordOf, RoomError, roomCommand, storedRecord, type RoomRecord } from "./room-model.ts";
+import { newRoom, parseRoom, RoomError, roomCommand, storedRecord, type RoomRecord } from "./room-model.ts";
 import { canonical, things } from "../shared/components/src/index.ts";
-import { editionOf, type AssetPlace } from "../shared/room.ts";
+import { releaseOf, type AssetPlace } from "../shared/room.ts";
 import { aimModes } from "../shared/person-aims.ts";
-import type { AssetPart, WorkstationPart } from "../shared/scene.ts";
 import runtimeScene from "../assets/manikin/params/runtime-scene.toml";
 import { windowOf } from "../shared/scene-view.ts";
-import { byHand, inForm, viewOf } from "./test-stored.ts";
+import { byHand, inForm, unwritten, uses, viewOf, written, type AssetPart, type WorkstationPart } from "./test-stored.ts";
 import { footprint } from "../shared/room-geometry.ts";
 import { insideRoom } from "../shared/room-shape.ts";
 import { kindName, sceneWords } from "../shared/scene-words.ts";
-import { unwritten, written } from "../shared/scene-form.ts";
 
 type Library = Awaited<ReturnType<typeof loadRoomLibrary>>;
 const root = mkdtempSync(join(tmpdir(), "scene-commands-"));
@@ -29,7 +26,7 @@ afterAll(() => rmSync(root, { recursive: true, force: true }));
 const SETBACK = (runtimeScene as { workstation: { seat_setback: { value: number } } }).workstation.seat_setback.value;
 const empty = () => newRoom("00000000-0000-4000-8000-0000000000f1", "T", library.catalog, "empty");
 const pick = (asset: string) => library.catalog.releases.find(r => r.asset === asset)!;
-const edition = (asset: string) => editionOf(pick(asset).id);
+const edition = (asset: string) => releaseOf(pick(asset).id);
 const run = (r: RoomRecord, id: string, args: object = {}) => { const out = roomCommand(r, library.catalog, { id, args }); return { record: out.record, result: out.result as any }; };
 const refusal = (f: () => unknown) => { try { f(); } catch (e) { if (e instanceof RoomError) return e; throw e; } throw new Error("accepted"); };
 const v = (r: RoomRecord) => viewOf(r, library.catalog);
@@ -40,10 +37,10 @@ describe("a workstation: a desk and its seat as one part", () => {
     const r0 = empty(), made = run(r0, "workstation.add", { x: 4, y: 3, yaw: 90 }), r = made.record;
     const { id } = made.result.workstation, [desk, seat] = made.result.parts as AssetPlace[];
     expect(id).toBe("workstation-1");
-    const ws = r.doc.parts[id] as WorkstationPart;
+    const ws = unwritten(r).parts[id] as WorkstationPart;
     expect([ws.kind, Object.keys(ws.parts)]).toEqual(["workstation", [desk.id, seat.id]]);
     expect(r.history.at(-1)).toMatchObject({ command: "workstation.add", key: "part/" + id, keys: ["part/" + id, "part/" + desk.id, "part/" + seat.id] });
-    expect(uses(r.doc).sort()).toEqual([editionOf(desk.release), editionOf(seat.release)].sort());
+    expect(uses(unwritten(r)).sort()).toEqual([releaseOf(desk.release), releaseOf(seat.release)].sort());
     // the swivel axis: the setback behind the front edge along the desk's facing, on the edge's line across it, facing the desk
     const local = library.catalog.point(desk, "D_desk_front_edge"), yaw = desk.yaw * Math.PI / 180;
     const edge = [desk.x + local[0] * Math.cos(yaw) - local[1] * Math.sin(yaw), desk.y + local[0] * Math.sin(yaw) + local[1] * Math.cos(yaw)];
@@ -53,7 +50,7 @@ describe("a workstation: a desk and its seat as one part", () => {
     // its parts named by their kind and the workstation (second design look S-d): the library's default pair here
     expect([ws.label, desk.label, seat.label]).toEqual(["Workstation 1", "Desk, Workstation 1", "Task chair, Workstation 1"]);
     const undone = run(r, "undo").record;
-    expect([id in undone.doc.parts, v(undone).assets, uses(undone.doc)]).toEqual([false, [], []]);
+    expect([id in unwritten(undone).parts, v(undone).assets, uses(unwritten(undone))]).toEqual([false, [], []]);
   });
   test("every desk and seat the library offers: the parts named by their kind and the workstation's label, the parting told by their names", () => {
     const desks = library.catalog.releases.filter(x => x.kind === "desk" && x.members.some(m => m.id === "D_desk_front_edge"));
@@ -82,7 +79,7 @@ describe("a workstation: a desk and its seat as one part", () => {
     for (let k = 2; k <= 3; k++) r = run(r, "workstation.add", { part: "w" + k }).record;
     const placed = v(r).assets, plan = (a: AssetPlace) => footprint(a, library.catalog.releases.find(x => x.id === a.release)!).vertices;
     expect(placed.length).toBe(6);
-    for (const a of placed) for (const [x, y] of plan(a)) expect(insideRoom(v(r).room, x, y, 1e-6)).toBe(true);
+    for (const a of placed) for (const [x, y] of plan(a)) expect(insideRoom(v(r).room!, x, y, 1e-6)).toBe(true);
     // no two workstations' desks and seats overlap: their boxes are apart along some axis of one of them
     const ws = (k: number) => placed.filter(a => a.path[0] === "w" + k).flatMap(plan);
     for (const [p, q] of [[1, 2], [1, 3], [2, 3]] as const) expect(Math.max(...ws(p).map(c => c[0])) <= Math.min(...ws(q).map(c => c[0])) + 1e-9 || Math.max(...ws(q).map(c => c[0])) <= Math.min(...ws(p).map(c => c[0])) + 1e-9
@@ -98,16 +95,16 @@ describe("a workstation: a desk and its seat as one part", () => {
     // an asset of the workstation, in the room's coordinates; stored relative to the workstation
     r = run(r, "parts.move", { part: seat, x: 4.5, y: 3.2 }).record;
     expect([at(r, seat).x, at(r, seat).y]).toEqual([4.5, 3.2]);
-    expect((r.doc.parts.ws as WorkstationPart).parts[seat]!.at.pos.slice(0, 2).map(n => +n.toFixed(9))).toEqual([-0.5, 0.2]);
+    expect((unwritten(r).parts.ws as WorkstationPart).parts[seat]!.at.pos.slice(0, 2).map(n => +n.toFixed(9))).toEqual([-0.5, 0.2]);
     // a workstation cannot be swapped or adjusted: one of its assets is named
     expect(refusal(() => run(r, "parts.swap", { part: "ws", release: pick("task-chair").id })).message).toContain("ws-desk, ws-seat");
     r = run(r, "parts.remove", { part: seat }).record;
     const gone = run(r, "parts.remove", { part: desk });
     expect(gone.result).toMatchObject({ part: { id: desk, removed: true }, removed: ["ws", desk] });
     expect(gone.record.history.at(-1)).toMatchObject({ command: "parts.remove", key: "part/ws", keys: ["part/ws", "part/" + desk] });
-    expect(gone.record.doc.parts.ws).toBeUndefined();
+    expect(unwritten(gone.record).parts.ws).toBeUndefined();
     const back = run(gone.record, "undo").record;
-    expect(Object.keys((back.doc.parts.ws as WorkstationPart).parts)).toEqual([desk]);
+    expect(Object.keys((unwritten(back).parts.ws as WorkstationPart).parts)).toEqual([desk]);
     expect(at(back, desk)).toEqual(at(r, desk));
   });
 });
@@ -116,18 +113,18 @@ describe("a scene names editions, and is drawn with the library of today", () =>
   test("a part names its edition, never a build; undo of a removed part draws it with the edition's build of today", () => {
     const chair = pick("task-chair");
     let r = run(empty(), "parts.add", { release: chair.id, part: "c1", x: 2, y: 2 }).record;
-    expect([uses(r.doc), JSON.stringify(r.doc).includes(chair.digest)]).toEqual([[edition("task-chair")], false]);
+    expect([uses(unwritten(r)), JSON.stringify(r.arranged).includes(chair.digest)]).toEqual([[edition("task-chair")], false]);
     r = run(run(r, "parts.add", { release: chair.id, part: "c2", x: 3, y: 2 }).record, "parts.remove", { part: "c1" }).record;
     r = run(r, "parts.remove", { part: "c2" }).record;
-    expect([uses(r.doc), JSON.stringify(r.history).includes(chair.digest)]).toEqual([[], false]);
+    expect([uses(unwritten(r)), JSON.stringify(r.history).includes(chair.digest)]).toEqual([[], false]);
     const back = run(parseRoom(storedRecord(r).text), "undo");
-    expect(uses(back.record.doc)).toEqual([edition("task-chair")]);
-    expect(back.result).toEqual({ undone: r.doc.version, placed: [{ part: "c2", build: chair.id }] });
+    expect(uses(unwritten(back.record))).toEqual([edition("task-chair")]);
+    expect(back.result).toEqual({ undone: r.told.version, placed: [{ part: "c2", build: chair.id }] });
   });
-  test("a part added by an earlier build's pin or by its edition takes the edition's build of today", () => {
-    const desk = pick("operator-desk"), old = editionOf(desk.id) + "#" + "0".repeat(64);
+  test("a part added by an earlier build's pin or by its release id takes the release's build of today", () => {
+    const desk = pick("operator-desk"), old = desk.id.slice(0, desk.id.lastIndexOf("#")) + "#" + "0".repeat(64);
     let r = run(empty(), "parts.add", { release: desk.id, part: "d1", x: 3, y: 3 }).record;
-    for (const release of [old, editionOf(desk.id)]) {
+    for (const release of [old, releaseOf(desk.id)]) {
       const added = run(r, "parts.add", { release, part: "d2", x: 6, y: 3 });
       expect([added.result.build, at(added.record, "d2").release, at(added.record, "d1").release]).toEqual([desk.id, desk.id, desk.id]);
     }
@@ -145,30 +142,30 @@ describe("a part goes with what it holds; undo is refused with the reason", () =
   test("undo of an added seat that now holds a person is refused, naming the person (B1)", () => {
     const chair = pick("task-chair");
     let r = run(empty(), "parts.add", { release: chair.id, part: "c", x: 2, y: 2 }).record;
-    const added = r.doc.version;
+    const added = r.told.version;
     r = run(r, "person.add", { person: "p", seat: "c", label: "Pat" }).record;
-    expect((r.doc.parts.c as AssetPart & { parts: Record<string, unknown> }).parts.p).toMatchObject({ kind: "person", label: "Pat" });
+    expect((unwritten(r).parts.c as AssetPart & { parts: Record<string, unknown> }).parts.p).toMatchObject({ kind: "person", label: "Pat" });
     const e = refusal(() => run(r, "undo", { version: added }));
     expect([e.code, e.message]).toEqual(["undo_unavailable", expect.stringMatching(/^Undo version 2 \(person\.add p\) first/)]);
     // once the person is gone, a later edit still puts it back into the seat (REVIEW-D m1): that undo first, or it could never
     // be undone; then the person's add, then the seat's
     r = run(r, "person.remove", { person: "p" }).record;
-    const left = r.doc.version, m1 = refusal(() => run(r, "undo", { version: added }));
+    const left = r.told.version, m1 = refusal(() => run(r, "undo", { version: added }));
     expect([m1.code, m1.message]).toEqual(["undo_unavailable", expect.stringContaining("Undo version " + left + " (person.remove p) first")]);
     r = run(run(r, "undo", { version: left }).record, "undo").record;
     expect(v(r).people).toEqual([]);
-    expect(run(r, "undo", { version: added }).record.doc.parts.c).toBeUndefined();
+    expect(unwritten(run(r, "undo", { version: added }).record).parts.c).toBeUndefined();
   });
   test("undo of a person whose seat has gone names the entry to undo first (I2)", () => {
     const chair = pick("task-chair");
     let r = run(empty(), "parts.add", { release: chair.id, part: "c", x: 2, y: 2 }).record;
     r = run(r, "person.add", { person: "p", seat: "c" }).record;
     r = run(r, "person.remove", { person: "p" }).record;
-    const left = r.doc.version;
+    const left = r.told.version;
     r = run(r, "parts.remove", { part: "c" }).record;
     const e = refusal(() => run(r, "undo", { version: left }));
-    expect([e.code, e.message]).toEqual(["undo_unavailable", expect.stringContaining("Undo version " + r.doc.version + " (parts.remove c) first")]);
-    r = run(r, "undo", { version: r.doc.version }).record;
+    expect([e.code, e.message]).toEqual(["undo_unavailable", expect.stringContaining("Undo version " + r.told.version + " (parts.remove c) first")]);
+    r = run(r, "undo", { version: r.told.version }).record;
     expect(v(run(r, "undo", { version: left }).record).people.map(p => p.seat)).toEqual(["c"]);
   });
   test("a person is not removed by parts.remove, nor a tray or a wall", () => {
@@ -189,8 +186,8 @@ describe("room.set on the room's parts", () => {
   test("a finding of a connection is listed once (m-f); an end whose part has gone waits and is none", () => {
     const r = empty(), raw = byHand(JSON.parse(storedRecord(r).text));
     raw.scene.connections = { W001: { a: { part: "nowhere", port: "D_port" }, b: { part: "room", port: "D_port" }, carrier: "cable-a" } };
-    const e = refusal(() => parseRoom(JSON.stringify(inForm(raw)), library.catalog.editions));
-    expect([e.message.split("untyped part").length - 1, e.message.includes("nowhere")]).toEqual([1, false]);
+    const e = refusal(() => parseRoom(JSON.stringify(inForm(raw))));
+    expect([e.message.split("which has no ports").length - 1, e.message.includes("nowhere")]).toEqual([1, false]);
   });
 });
 
@@ -207,9 +204,9 @@ describe("undo never replaces a part that has since taken the same id (REVIEW-D 
     const real = (x: object) => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, typeof v === "function" ? v() : v]));
     let r = run(empty(), "parts.add", { release: chair(), part: "c1", x: 2, y: 2 }).record;
     r = run(run(r, made, real(args)).record, left, real(gone)).record;
-    const removed = r.doc.version; r = parseRoom(storedRecord(run(r, again, real(next)).record).text, library.catalog.editions);
+    const removed = r.told.version; r = parseRoom(storedRecord(run(r, again, real(next)).record).text);
     const e = refusal(() => run(r, "undo", { version: removed })), now = storedRecord(r).text;
-    expect([e.code, e.message]).toEqual(["undo_unavailable", "Undo version " + r.doc.version + " (" + again + " x1) first: it came later, and version " + removed + " (" + left + ") cannot be taken back from under it."]);
+    expect([e.code, e.message]).toEqual(["undo_unavailable", "Undo version " + r.told.version + " (" + again + " x1) first: it came later, and version " + removed + " (" + left + ") cannot be taken back from under it."]);
     expect(storedRecord(r).text).toBe(now);
     // in that order both come back
     expect(run(run(r, "undo").record, "undo").result.undone).toBe(removed);
@@ -218,23 +215,23 @@ describe("undo never replaces a part that has since taken the same id (REVIEW-D 
     let r = run(empty(), "workstation.add", { x: 2, y: 2, yaw: 0 }).record;
     r = run(r, "person.add", { person: "p", seat: "workstation-1-seat" }).record;
     r = run(r, "person.set", { person: "p", stand: { x: 5, y: 4, heading: 0 } }).record;
-    const stood = r.doc.version;
+    const stood = r.told.version;
     r = run(r, "parts.remove", { part: "workstation-1" }).record;
-    const removed = r.doc.version, again = run(r, "workstation.add", { x: 6, y: 1, yaw: 180 });
+    const removed = r.told.version, again = run(r, "workstation.add", { x: 6, y: 1, yaw: 180 });
     expect([again.result.workstation.id, again.result.parts.map((p: AssetPlace) => p.id)]).toEqual(["workstation-2", ["workstation-2-desk", "workstation-2-seat"]]);
     const e = refusal(() => run(again.record, "undo", { version: stood }));
     expect([e.code, e.message]).toEqual(["undo_unavailable", expect.stringContaining("Undo version " + removed + " (parts.remove workstation-1) first")]);
   });
   test("an empty seat's add is not undone while a later edit would put its person back into it (m1)", () => {
     let r = run(empty(), "workstation.add", { x: 2, y: 2, yaw: 0 }).record;
-    const add = r.doc.version;
+    const add = r.told.version;
     r = run(r, "person.add", { person: "p", seat: "workstation-1-seat" }).record;
     r = run(r, "person.set", { person: "p", stand: { x: 5, y: 4, heading: 0 } }).record;
-    const stood = r.doc.version, e = refusal(() => run(r, "undo", { version: add }));
+    const stood = r.told.version, e = refusal(() => run(r, "undo", { version: add }));
     expect([e.code, e.message]).toEqual(["undo_unavailable", expect.stringContaining("Undo version " + stood + " (person.set p) first")]);
     // in that order every step can be undone, back to the empty room
     for (let n = 0; n < 3; n++) r = run(r, "undo").record;
-    expect([Object.keys(r.doc.parts), uses(r.doc)]).toEqual([["room"], []]);
+    expect([Object.keys(unwritten(r).parts), uses(unwritten(r))]).toEqual([["room"], []]);
   });
 });
 
@@ -250,7 +247,8 @@ describe("the REVIEW-D-2 fixes", () => {
       for (const form of [...bare.map(mode => ({ mode })), ...aimed.map(mode => ({ mode, target }))]) {
         try {
           const out = run(r, "person.set", { person, aims: { [limb]: form } });
-          expect(parseRoom(storedRecord(out.record).text, library.catalog.editions).doc).toEqual(out.record.doc);
+          const back = parseRoom(storedRecord(out.record).text);
+          expect([back.arranged, back.told]).toEqual([out.record.arranged, out.record.told]);
           accepted.push(person + " " + limb + " " + form.mode + ("target" in form ? " on" : ""));
         } catch (e) { expect([person, limb, form.mode, (e as RoomError).code]).toEqual([person, limb, form.mode, "invalid_args"]); }
       }
@@ -266,7 +264,7 @@ describe("the REVIEW-D-2 fixes", () => {
   });
   test("a generated id is never one that came or went in the history; a given one may be, and the undo then waits for it", () => {
     let r = run(empty(), "parts.add", { release: chair(), x: 2, y: 2 }).record;
-    const first = Object.keys(r.doc.parts).find(id => id !== "room")!;
+    const first = Object.keys(unwritten(r).parts).find(id => id !== "room")!;
     r = run(r, "parts.remove", { part: first }).record;
     expect((run(r, "parts.add", { release: chair(), x: 3, y: 3 }).result as { part: { id: string } }).part.id).not.toBe(first);
     const again = run(r, "parts.add", { release: chair(), part: first, x: 3, y: 3 }).record;
@@ -284,20 +282,20 @@ describe("the REVIEW-D-2 fixes", () => {
   });
   test("a refusal that a later edit would be stranded names the newest edit to undo first, also for a swap (m-b, m-c)", () => {
     let r = run(empty(), "workstation.add", { x: 2, y: 2, yaw: 0 }).record;
-    const add = r.doc.version, stand = { x: 5, y: 4, heading: 0 };
+    const add = r.told.version, stand = { x: 5, y: 4, heading: 0 };
     r = run(r, "person.add", { person: "p", seat: "workstation-1-seat" }).record;
     r = run(r, "person.set", { person: "p", stand }).record;
     r = run(r, "person.set", { person: "p", stand: { x: 6 } }).record;
-    expect(refusal(() => run(r, "undo", { version: add })).message).toContain("Undo version " + r.doc.version + " (person.set p) first");
+    expect(refusal(() => run(r, "undo", { version: add })).message).toContain("Undo version " + r.told.version + " (person.set p) first");
     // a desk swapped into a chair, a person seated in it and removed: the swap's undo would leave no seat to put them back in
     let q = run(empty(), "parts.add", { release: pick("operator-desk").id, part: "d1", x: 3, y: 3 }).record;
     q = run(q, "parts.swap", { part: "d1", release: chair() }).record;
-    const swap = q.doc.version;
+    const swap = q.told.version;
     q = run(run(q, "person.add", { person: "p", seat: "d1" }).record, "person.remove", { person: "p" }).record;
     const e = refusal(() => run(q, "undo", { version: swap }));
-    expect([e.code, e.message]).toEqual(["undo_unavailable", expect.stringContaining("Undo version " + q.doc.version + " (person.remove p) first")]);
+    expect([e.code, e.message]).toEqual(["undo_unavailable", expect.stringContaining("Undo version " + q.told.version + " (person.remove p) first")]);
     for (let n = 0; n < 4; n++) q = run(q, "undo").record;
-    expect(Object.keys(q.doc.parts)).toEqual(["room"]);
+    expect(Object.keys(unwritten(q).parts)).toEqual(["room"]);
   });
   test("a workstation's id may use the id rule's whole length: its assets' ids keep their suffix (m-f)", () => {
     const id = "w" + "x".repeat(79), out = run(empty(), "workstation.add", { part: id, x: 3, y: 3 });
@@ -309,12 +307,12 @@ describe("what somebody looks at or reaches for", () => {
   const demo = () => newRoom("00000000-0000-4000-8000-0000000000f3", "T", library.catalog, "demo");
   test("is a pointer in the scene, at a station as anywhere else", () => {
     const own = library.catalog.releases.find(x => x.id === at(demo(), "station-a").release)!.members.find(m => m.id.startsWith("S_"))!.id;
-    const { record } = run(demo(), "person.set", { person: "operator-a", aims: { look: own, right_hand: { mode: "point", target: own } } }), w = written(record.doc);
-    expect(things(w.arranged).parts.get("operator-a")!.part.set).toMatchObject({ reaches: { look: { to: "station-a", view: own }, right_hand: { point: { to: "station-a", view: own } } } });
-    expect(unwritten(w)).toEqual(record.doc);
+    const { record } = run(demo(), "person.set", { person: "operator-a", aims: { look: own, right_hand: { mode: "point", target: own } } });
+    expect(things(record.arranged).parts.get("operator-a")!.part.set).toMatchObject({ reaches: { look: { to: "station-a", view: own }, right_hand: { point: { to: "station-a", view: own } } } });
+    expect(written(unwritten(record))).toEqual({ arranged: record.arranged, told: record.told });
   });
   test("goes with the thing or the person it is at, named in the reply, and comes back with undo; the name is free again", () => {
-    const stand = { x: 5, y: 4, heading: 0 }, aims = (r: RoomRecord, p: string) => (r.doc.parts[p] as { aims?: object }).aims, wall = pick("video-wall"), screen = wall.members.find(m => m.id.startsWith("S_"))!.id;
+    const stand = { x: 5, y: 4, heading: 0 }, aims = (r: RoomRecord, p: string) => (unwritten(r).parts[p] as { aims?: object }).aims, wall = pick("video-wall"), screen = wall.members.find(m => m.id.startsWith("S_"))!.id;
     let r = run(empty(), "parts.add", { release: wall.id, part: "wide", x: 3, y: 1 }).record;
     for (const [person, x] of [["watcher", 5], ["visitor", 6], ["guest", 7]] as const) r = run(r, "person.add", { person, stand: { ...stand, x } }).record;
     r = run(r, "person.set", { person: "watcher", aims: { look: { part: "wide", member: screen }, right_hand: { mode: "point", target: { part: "wide", member: screen } } } }).record;
@@ -332,15 +330,15 @@ describe("undo in any order gives one result", () => {
   test("two chairs removed one by one, undone in either order: both on the library's build, at their places", () => {
     const chair = pick("task-chair");
     let r = run(empty(), "parts.add", { release: chair.id, part: "c1", x: 2, y: 2 }).record;
-    r = run(r, "parts.add", { release: chair.id, part: "c2", x: 4, y: 2 }).record; const used = uses(r.doc), places = [at(r, "c1"), at(r, "c2")];
+    r = run(r, "parts.add", { release: chair.id, part: "c2", x: 4, y: 2 }).record; const used = uses(unwritten(r)), places = [at(r, "c1"), at(r, "c2")];
     r = parseRoom(storedRecord(r).text);
-    r = run(r, "parts.remove", { part: "c1" }).record; const v1 = r.doc.version;
-    r = run(r, "parts.remove", { part: "c2" }).record; const v2 = r.doc.version;
+    r = run(r, "parts.remove", { part: "c1" }).record; const v1 = r.told.version;
+    r = run(r, "parts.remove", { part: "c2" }).record; const v2 = r.told.version;
     for (const order of [[v2, v1], [v1, v2]]) {
       let q = r;
       const placed = order.map(v => { const u = run(q, "undo", { version: v }); q = u.record; return u.result.placed; });
       expect(placed.flat().map((p: { build: string }) => p.build)).toEqual([chair.id, chair.id]);
-      expect([uses(q.doc), [at(q, "c1"), at(q, "c2")]]).toEqual([used, places]);
+      expect([uses(unwritten(q)), [at(q, "c1"), at(q, "c2")]]).toEqual([used, places]);
     }
   });
 });
@@ -354,12 +352,12 @@ describe("a stored scene that is malformed is reported, never thrown on (REVIEW-
     for (const bad of [true, { look: true }, { look: { part: "x" } }, { left_hand: { point: true } }, { feet: {} }]) {
       const d = inForm(structuredClone(base));
       d.arranged.parts[standing].set.reaches = bad;
-      const e = refusal(() => parseRoom(JSON.stringify(d), library.catalog.editions));
-      expect([e.code, e.message]).toEqual(["invalid_scene", expect.stringContaining(standing + ": aims is")]);
+      const e = refusal(() => parseRoom(JSON.stringify(d)));
+      expect([e.code, e.message]).toEqual(["invalid_scene", expect.stringMatching(new RegExp(standing + "(\\.set\\.reaches: |: reaches is )"))]);
     }
   });
   test("no record, or no JSON", () => {
-    for (const text of ["undefined", "", "{\"record\":1}", "null"]) expect(refusal(() => parseRoom(text, library.catalog.editions)).code).toBe("unsupported_format");
+    for (const text of ["undefined", "", "{\"record\":1}", "null"]) expect(refusal(() => parseRoom(text)).code).toBe("unsupported_format");
   });
 });
 
@@ -367,9 +365,9 @@ describe("a stored scene that is malformed is reported, never thrown on (REVIEW-
 describe("history on the tree: DESIGN-v6 section 7's gate scenes (D2)", () => {
   const demo = () => newRoom("00000000-0000-4000-8000-0000000000f4", "T", library.catalog, "demo");
   /** The stored scene without its revision (every undo writes a new one); the order of things says nothing. */
-  const text = (r: RoomRecord) => { const { version: _, ...doc } = r.doc; return canonical(doc); };
+  const text = (r: RoomRecord) => { const { version: _, ...told } = r.told; return canonical({ arranged: r.arranged, told }); };
   const seated = (r: RoomRecord) => {
-    const ws = r.doc.parts["workstation-a"] as WorkstationPart, [chair, seat] = Object.entries(ws.parts).find(([, p]) => p.parts)!;
+    const ws = unwritten(r).parts["workstation-a"] as WorkstationPart, [chair, seat] = Object.entries(ws.parts).find(([, p]) => p.parts)!;
     return { chair, person: Object.keys(seat.parts!)[0]! };
   };
   test("a workstation moved after an edit to its person, then undo of each in turn, in both orders", () => {
@@ -377,14 +375,14 @@ describe("history on the tree: DESIGN-v6 section 7's gate scenes (D2)", () => {
       let r = demo();
       const start = text(r), { person } = seated(r);
       r = run(r, "person.set", { person, label: "Operator, renamed" }).record;
-      const edited = text(r), v1 = r.doc.version;
-      r = run(r, "parts.move", { part: "workstation-a", x: (r.doc.parts["workstation-a"] as WorkstationPart).at.pos[0] + 0.5 }).record;
-      const v2 = r.doc.version, moved = (r.doc.parts["workstation-a"] as WorkstationPart).at.pos[0];
+      const edited = text(r), v1 = r.told.version;
+      r = run(r, "parts.move", { part: "workstation-a", x: (unwritten(r).parts["workstation-a"] as WorkstationPart).at.pos[0] + 0.5 }).record;
+      const v2 = r.told.version, moved = (unwritten(r).parts["workstation-a"] as WorkstationPart).at.pos[0];
       if (personFirst) {
         r = run(r, "undo", { version: v1 }).record;
         // the person's label is back, and it is still in its chair of the moved workstation
-        expect([seated(r).person, (r.doc.parts["workstation-a"] as WorkstationPart).at.pos[0]]).toEqual([person, moved]);
-        expect(JSON.stringify(r.doc).includes("Operator, renamed")).toBe(false);
+        expect([seated(r).person, (unwritten(r).parts["workstation-a"] as WorkstationPart).at.pos[0]]).toEqual([person, moved]);
+        expect(JSON.stringify(r.arranged).includes("Operator, renamed")).toBe(false);
         r = run(r, "undo", { version: v2 }).record;
       } else {
         r = run(r, "undo", { version: v2 }).record;
@@ -404,7 +402,7 @@ describe("history on the tree: DESIGN-v6 section 7's gate scenes (D2)", () => {
       ["person.set", { person: "guest", stand: { x: 7, y: 7, heading: 90 } }], ["parts.remove", { part: "spare" }], ["parts.remove", { part: "workstation-a" }], ["person.set", { person: "standing-1", stand: { heading: 45 } }], ["room.set", { height: 3.4 }], ["parts.remove", { part: "extra" }],
     ];
     const start = demo(), end = steps.reduce((r, [id, args]) => run(r, id, args).record, start), all = run(end, "state").result.undoable.length;
-    expect(end.doc.version).toBeGreaterThan(steps.length - 2);
+    expect(end.told.version).toBeGreaterThan(steps.length - 2);
     let seed = 7; const pickOf = <T,>(xs: T[]) => xs[(seed = seed * 48271 % 2147483647) % xs.length]!;
     for (let round = 0; round < 12; round++) {
       let r = end, undone = 0;

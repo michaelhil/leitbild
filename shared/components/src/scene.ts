@@ -24,13 +24,15 @@ export type Things = Readonly<Record<string, Thing>>
 export interface Link { readonly a: End; readonly b: End; readonly by?: string; readonly via?: readonly string[] }
 /** A component with settings under a name: a blue ambulance. Here it is this scene's own; kept in a project it reads the same. */
 export interface Kept { readonly is: string; readonly label?: string; readonly set?: Settings }
-/** "sees": everything, or the sides it names. "plays": it is several roles under one name, for one person who plays them all. */
+/** "sees": everything, or the sides it names. "plays": it is several roles, or things a person may play (a crew), under one
+ *  name, for one person who plays them all. */
 export interface Role { readonly label: string; readonly class?: string; readonly sees?: 'all' | readonly string[]; readonly plays?: readonly string[] }
-export interface Side { readonly label: string; readonly colour: string }
+/** "hostile": the other sides it fights. */
+export interface Side { readonly label: string; readonly colour: string; readonly hostile?: readonly string[] }
 /** What changes of a thing; a setting that becomes null is the component's own again. */
 export interface Alteration { readonly label?: string; readonly at?: At | Earth; readonly set?: Settings }
 /** The named tables of a scene beside its things. */
-export type Section = 'conditions' | 'connections' | 'types' | 'roles' | 'sides' | 'events' | 'rules'
+export type Section = 'conditions' | 'connections' | 'types' | 'roles' | 'sides' | 'events'
 /** A change of a scene, the same whether a person makes it or an event. In "write", null takes a name out. */
 export type Edit =
   | { readonly add: Things; readonly in?: string }
@@ -59,8 +61,6 @@ export interface Scene {
   readonly roles?: Readonly<Record<string, Role>>
   readonly sides?: Readonly<Record<string, Side>>
   readonly events?: Readonly<Record<string, Happening>>
-  /** A plugin's own rules for this scene. A plugin named here is in the scene, with or without a thing of its own. */
-  readonly rules?: Readonly<Record<string, Settings>>
   /** The first look at the map. */
   readonly opens?: { readonly lon: number; readonly lat: number; readonly zoom: number }
 }
@@ -69,7 +69,8 @@ export interface Scene {
 export interface Answers {
   /** What a component offers in places and sockets; undefined when there is none of that name. */
   readonly offer?: OfferOf
-  /** Where a component can be looked at or touched, the names a pointer's "view" takes; undefined when nobody knows. */
+  /** Where a component can be looked at or touched, the names a pointer's "view" takes; undefined when nobody knows, and for
+   *  a component whose views are open (`views = "open"`: another program's, as another scene's or a page's are). */
   readonly views?: (is: string) => readonly string[] | undefined
   /** What a component is called today, and all it offers, each with its earlier names; asked by any name it ever had. */
   readonly names?: (is: string) => Names | undefined
@@ -78,17 +79,23 @@ export interface Answers {
   readonly once?: (is: string, port: string) => boolean
   /** The settings of a component: its own and those its plugin adds (offers.ts, joined). */
   readonly settings?: (is: string) => Readonly<Record<string, Offered>> | undefined
-  /** What a component's plugin finds wrong with all the settings of a thing taken together, once each is right by itself. */
+  /** What a thing of a component holds where neither it nor a kept setting sets a word (`set`: for each setting that
+   *  names a property, the value the library gives it, in the unit it is declared in), and a sentence for each value the
+   *  library cannot give: contested, out of its limits, or in another unit. Read through inForce. */
+  readonly values?: (is: string) => Values
+  /** What a component's plugin finds wrong with all the settings of a thing taken together, once each is right by itself;
+   *  `set` holds them all, as inForce gives them. */
   readonly whole?: (is: string, set: Settings) => string | undefined
   /** The scene of that name, as it stands at the address: in a played scene the one that plays there. */
   readonly scene?: (is: string, address: string) => Scene | undefined
-  /** What a component, or a plugin, can be told. */
-  readonly tells?: (who: string) => readonly string[] | undefined
-  /** What is wrong with a condition, or with a plugin's rules; undefined when nothing is. */
+  /** What a thing of a component can be told. */
+  readonly tells?: (is: string) => readonly string[] | undefined
+  /** What a plugin itself can be told: an event's "tell" that names it by "by". */
+  readonly pluginTells?: (id: string) => readonly string[] | undefined
+  /** What is wrong with a condition; undefined when nothing is. */
   readonly condition?: (name: string, value: Value) => string | undefined
-  readonly rules?: (plugin: string, value: Settings) => string | undefined
-  /** Whether a plugin brings a role of this name (a group's own). */
-  readonly role?: (id: string) => boolean
+  /** Whether a person may play a thing of this component, as a role plays another: a crew that commands units, say. */
+  readonly role?: (is: string) => boolean
 }
 
 export const isRef = (x: unknown): x is Ref => isObj(x) && str(x.to) && Object.keys(x).every(k => k === 'to' || (k === 'view' && str(x.view)))
@@ -108,6 +115,9 @@ export function misfit(o: Offered, v: unknown): string | undefined {
   return o.holds === 'table' && !isObj(v) ? 'is a table' : undefined
 }
 
+/** What a component's library gives a thing that sets nothing, and why it gives no more (Answers.values). */
+export type Values = { readonly set: Settings; readonly faults: readonly string[] }
+
 type Kinds = Pick<Scene, 'types'>
 /** The component behind a thing: its kept setting followed, and everything set on the way, the nearest last. */
 export function behind(scene: Kinds, thing: Pick<Thing, 'is' | 'set'>): { is: string; set: Settings } {
@@ -115,6 +125,15 @@ export function behind(scene: Kinds, thing: Pick<Thing, 'is' | 'set'>): { is: st
   let is = thing.is
   while (has(types, is) && !seen.has(is) && isObj(types[is]) && str(types[is]!.is)) { seen.add(is); sets.push(types[is]!.set ?? {}); is = types[is]!.is }
   return { is, set: Object.assign({}, ...sets.reverse()) }
+}
+
+/** The settings in force of a thing, or of a kept setting: its own and its kept settings' (behind) over what its
+ *  component's library gives (Answers.values), and a sentence for each value the library cannot give. The one way to
+ *  have them: the check hands them to the plugins' whole, and a program makes its things from them. A thing whose
+ *  library has faults is refused (faults), so nothing is made from values that are not all there. */
+export function inForce(scene: Kinds, thing: Pick<Thing, 'is' | 'set'>, app: Pick<Answers, 'values'>): { is: string; set: Settings; faults: readonly string[] } {
+  const all = behind(scene, thing), given = app.values?.(all.is)
+  return { is: all.is, set: { ...given?.set, ...all.set }, faults: given?.faults ?? [] }
 }
 
 /** The things of a scene by address, those of its inner scenes among them, with paths, parents and places (place.ts).
@@ -140,7 +159,7 @@ export function things(scene: Pick<Scene, 'parts' | 'types'> & { id?: string }, 
   return enter(scene, '', scene.id === undefined ? [] : [scene.id])
 }
 
-const WORDS = ['format', 'id', 'label', 'about', 'from', 'place', 'conditions', 'parts', 'connections', 'types', 'roles', 'sides', 'events', 'rules', 'opens']
+const WORDS = ['format', 'id', 'label', 'about', 'from', 'place', 'conditions', 'parts', 'connections', 'types', 'roles', 'sides', 'events', 'opens']
 const THING = ['is', 'label', 'at', 'set', 'parts'], DATE = /^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:\d\d)$/
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
@@ -177,6 +196,12 @@ export function faults(raw: unknown, app: Answers = {}, done: readonly string[] 
   const scene = raw as unknown as Scene, component = (is: string) => behind(scene, { is }).is, offer: OfferOf | undefined = app.offer && (is => app.offer!(component(is)))
   const t = things(scene, app), there = new Map<string, string | undefined>([...t.parts].map(([id, p]) => [id, p.is]))
   const exists = (is: string, where: string, address = '') => { const c = component(is); if (app.offer && !app.offer(c) && !app.scene?.(c, address)) add('no-such-component', where, '"' + is + '" is neither a component, nor a scene, nor a kept setting of this scene') }
+  // A value the library cannot give is said once for its component, where the scene first uses it.
+  const blamed = new Set<string>(), blame = (held: { is: string; faults: readonly string[] }, where: string) => {
+    if (held.faults.length === 0) return
+    if (!blamed.has(held.is)) for (const fault of held.faults) add('library-fault', where, held.is + "'s " + fault)
+    blamed.add(held.is)
+  }
   const seen = (is: string | undefined, view: string, where: string) => { const views = is === undefined ? undefined : app.views?.(component(is)); if (views && !views.includes(view)) add('no-view', where, '"' + view + '" is nothing that ' + component(is!) + ' has') }
   const points = (v: unknown, where: string) => { for (const r of refs(v)) if (!there.has(r.to)) add('no-part', where, 'points at "' + r.to + '", which is not a thing of the scene'); else if (r.view !== undefined) seen(there.get(r.to), r.view, where) }
   const settings = (is: string, set: unknown, where: string, altered = false) => {
@@ -198,7 +223,9 @@ export function faults(raw: unknown, app: Answers = {}, done: readonly string[] 
       words(x, THING, where + '.' + id)
       if (str(x.is)) {
         const before = out.length; exists(x.is, where + '.' + id, id); settings(x.is, x.set, where + '.' + id)
-        const all = behind(scene, x as unknown as Thing), why = out.length === before ? app.whole?.(all.is, all.set) : undefined; if (why) add('not-allowed', where + '.' + id, why)
+        const held = inForce(scene, x as unknown as Thing, app); blame(held, where + '.' + id)
+        // Judged whole only when each setting is right and the library gave every value.
+        const why = out.length === before && held.faults.length === 0 ? app.whole?.(held.is, held.set) : undefined; if (why) add('not-allowed', where + '.' + id, why)
       }
       stand(x.parts, where + '.' + id + '.parts')
     }
@@ -221,18 +248,23 @@ export function faults(raw: unknown, app: Answers = {}, done: readonly string[] 
     if (!str(k.is) || !k.is) return add('bad-shape', where, 'is names a component')
     if (has(scene.types!, component(id))) return add('in-a-circle', where, 'a kept setting ends at a component, not at itself')
     if (app.offer?.(id)) add('same-name', where, 'there is a component of this name; a kept setting has its own')
-    exists(k.is, where); settings(k.is, k.set, where)
+    exists(k.is, where); settings(k.is, k.set, where); blame(inForce(scene, { is: id }, app), where)
   })
-  named('sides', (_, x, where) => { words(x, ['label', 'colour'], where); if (!str(x.label) || !str(x.colour)) add('bad-shape', where, 'a side has a label and a colour') })
+  named('sides', (id, x, where) => {
+    words(x, ['label', 'colour', 'hostile'], where)
+    if (!str(x.label) || !str(x.colour)) add('bad-shape', where, 'a side has a label and a colour')
+    if (x.hostile !== undefined && !(Array.isArray(x.hostile) && x.hostile.every((s: unknown) => str(s) && s !== id && isObj(raw.sides) && has(raw.sides, s)))) add('no-side', where, 'hostile is a list of other sides of this scene')
+  })
   const sides = isObj(raw.sides) ? raw.sides : {}, roles = isObj(raw.roles) ? raw.roles : {}
+  // A role plays other roles of the scene, or things a person may play.
+  const played = (r: string) => { const is = there.get(r); return is !== undefined && (!app.role || app.role(component(is))) }
   named('roles', (id, x, where) => {
     words(x, ['label', 'class', 'sees', 'plays'], where)
     if (!str(x.label)) add('bad-shape', where, 'a role has a label')
     if ((x.sees === undefined) === (x.plays === undefined)) add('bad-shape', where, 'a role says what it sees, or which roles it plays')
     if (x.sees !== undefined && x.sees !== 'all' && !(Array.isArray(x.sees) && x.sees.every((s: unknown) => str(s) && has(sides, s)))) add('no-side', where, 'sees is "all" or a list of sides of this scene')
-    if (x.plays !== undefined && !(Array.isArray(x.plays) && x.plays.length && x.plays.every((r: unknown) => str(r) && r !== id && (has(roles, r) || !app.role || app.role(r))))) add('no-role', where, 'plays is a list of other roles')
+    if (x.plays !== undefined && !(Array.isArray(x.plays) && x.plays.length && x.plays.every((r: unknown) => str(r) && r !== id && (has(roles, r) || played(r))))) add('no-role', where, 'plays is a list of other roles, or of things a person may play')
   })
-  named('rules', (id, x, where) => { points(x, where); const wrong = app.rules?.(id, x as Settings); if (wrong) add('bad-rules', where, wrong) })
   // A thing an event brings may be told something by a later one, so events are read in the order they happen.
   const events: [string, Record<string, any>][] = []
   named('events', (id, e, where) => {
@@ -262,7 +294,7 @@ export function faults(raw: unknown, app: Answers = {}, done: readonly string[] 
       words(a, ['tell', 'to', 'by', 'with'], where)
       if ((a.to === undefined) === (a.by === undefined)) { add('bad-event', where, 'tell says whom: to = "<thing>", or by = "<plugin>"'); continue }
       if (a.to !== undefined && !at(a.to)) continue
-      const who = a.by ?? there.get(a.to), can = str(who) ? app.tells?.(component(who)) : undefined
+      const who = a.by ?? there.get(a.to), can = !str(who) ? undefined : a.by !== undefined ? app.pluginTells?.(who) : app.tells?.(component(who))
       if (!str(a.tell) || (can && !can.includes(a.tell))) add('cannot-be-told', where, who + ' can be told ' + (can?.join(', ') || 'nothing'))
       points(a.with, where)
     }
