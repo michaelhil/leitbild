@@ -7,10 +7,10 @@ import type { Layout, Made, Stand } from "./yard.ts";
 
 setDefaultTimeout(60_000);   // a busy machine takes ten times as long
 type Rig = ReturnType<typeof open>; const read = (m: Rig) => m.run.read() as Record<string, number>;
-/** Today's yard taken somewhere else, without its wall: so far on and so far to the left. */
-const moved = (X: number, Y: number) => (made: Made): Layout => {
+/** Today's yard taken somewhere else, without its wall: so far on and so far to the left, on a floor so high at each point of the yard as it was. */
+const moved = (X: number, Y: number, floor = (_x: number, _y: number) => 0) => (made: Made): Layout => {
   const t = today(made), to = <S extends Stand>(s: S) => ({ ...s, x: s.x + X, y: s.y + Y });
-  return { ...t, corner: [t.corner[0] + X, t.corner[1] + Y], loose: (x, y) => t.loose(x - X, y - Y), heaped: (x, y) => t.heaped(x - X, y - Y), lorry: to(t.lorry), things: [], starts: Object.fromEntries(Object.entries(t.starts).map(([id, s]) => [id, to(s)])) };
+  return { ...t, corner: [t.corner[0] + X, t.corner[1] + Y], floor: (x, y) => floor(x - X, y - Y), loose: (x, y) => t.loose(x - X, y - Y), heaped: (x, y) => t.heaped(x - X, y - Y), lorry: to(t.lorry), things: [], starts: Object.fromEntries(Object.entries(t.starts).map(([id, s]) => [id, to(s)])) };
 };
 const begin = (start: string, lay: (made: Made) => Layout = today) => { const m = open(ours, start, undefined, lay); m.run.set({ "parking-brake": "off" }); return m; };
 /** Fills the bucket, backs off and stands: what is in it, t. */
@@ -24,5 +24,20 @@ describe("another yard", () => {
     const [c, d] = [begin("lorry"), begin("lorry", there)].map((m) => ({ t: load(m), touches: read(m).touches })); expect(d!.t).toBeGreaterThan(8); expect(Math.abs(d!.t - c!.t)).toBeLessThan(.05); expect(d!.touches).toBe(0);
     // where the wall stands at home, 8 m beside the heap's end
     const [e, f] = [begin("yard"), begin("yard", there)].map((m) => { m.state.x += 14; m.state.y -= 22; m.run.set({ direction: "forward" }); drive(m, (_, t) => t > 8 ? undefined : { throttle: 1 }); return read(m).touches; }); expect([e, f]).toEqual([1, 0]);
+  });
+});
+
+describe("a floor that is not at height 0", () => {
+  test("12 m up or 3 m down: it stands there, its edge rests on the floor, and the good bucket and the load on the lorry are what they are at home", () => {
+    const home = [fill(begin("pile")), load(begin("lorry"))]; for (const z of [12, -3]) {
+      const there = moved(0, 0, () => z), m = begin("pile", there), l = begin("lorry", there); m.run.steer!({ lift: -1 }); m.run.go(2); expect(read(m).edge).toBe(0); expect(m.state.z).toBeWithin(z - .05, z + .25); m.run.steer!({});
+      const n = begin("pile", there); expect(fill(n)).toBeCloseTo(home[0]!, 2); expect(load(l)).toBeCloseTo(home[1]!, 2); expect(read(l).touches).toBe(0); expect(l.yard.body.z).toBeCloseTo(z + (ours.bodyFloor as number), 9);
+    }
+  });
+  test("up to the heap, down to it and across, 10 % each: it stands as the floor does, fills 8 t and more, takes nothing of the floor and loses nothing", () => {
+    const home = fill(begin("pile")); for (const [ahead, left] of [[.1, 0], [-.1, 0], [0, .1], [0, -.1]] as const) {
+      const m = begin("pile", moved(0, 0, (x, y) => ahead * x + left * y)), all = m.yard.total(); m.run.go(1); expect(m.state.pitch).toBeCloseTo(-ahead, 1); expect(m.state.roll).toBeCloseTo(left, 1); expect(read(m).edge).toBeLessThan(.02);
+      const t = fill(m); expect(t).toBeWithin(8, home + .1); if (left) expect(Math.abs(t - home)).toBeLessThan(.05); const g = m.yard.ground; expect(g.heights.every((h, i) => h >= g.floor[i]!)).toBe(true); expect(m.yard.total() + m.state.bucket).toBe(all);
+    }
   });
 });

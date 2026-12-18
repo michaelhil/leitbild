@@ -18,27 +18,29 @@ export class Ground implements Field {
   readonly step = UNIT; readonly state: GroundState; get heights() { return this.state.heights; } get changed() { return this.state.changed; }
   /** Cubic metres in one unit on one square. */
   readonly volume: number;
+  /** How high the hard floor lies under each square, in units: below it nothing can be taken. */ readonly floor: Int32Array;
   private readonly tiles: number; private readonly rests: readonly [number, number]; private readonly holds: readonly [number, number];
-  /** `repose`: the slope at which it comes to rest, degrees; what rests already holds `more` before it lets go. */
-  constructor(readonly long: number, readonly wide: number, readonly cell: number, repose: number, more: number, state?: GroundState) {
+  /** `repose`: the slope at which it comes to rest, degrees; what rests already holds `more` before it lets go. `floor`: metres at a point, from the field's corner; 0 where none is given. */
+  constructor(readonly long: number, readonly wide: number, readonly cell: number, repose: number, more: number, state?: GroundState, floor?: (x: number, y: number) => number) {
     this.volume = cell * cell * UNIT; this.tiles = Math.ceil(long / TILE); const all = long * wide, tiles = this.tiles * Math.ceil(wide / TILE);
-    this.state = state ?? { heights: new Int32Array(all), moving: new Uint8Array(all), awake: new Uint8Array(tiles), next: new Uint8Array(tiles), turn: false, from: 0, changed: 0 };
+    this.floor = new Int32Array(all); if (floor) for (let i = 0; i < all; i++) this.floor[i] = Math.round(floor((i % long + .5) * cell, (Math.floor(i / long) + .5) * cell) / UNIT);
+    this.state = state ?? { heights: this.floor.slice(), moving: new Uint8Array(all), awake: new Uint8Array(tiles), next: new Uint8Array(tiles), turn: false, from: 0, changed: 0 };
     const step = (deg: number, way: number) => Math.round(Math.tan(deg * RAD) * cell * way / UNIT); this.rests = [step(repose, 1), step(repose, Math.SQRT2)]; this.holds = [step(repose + more, 1), step(repose + more, Math.SQRT2)];
   }
-  /** Lays it out before anything moves. `high`: metres at a point, from the field's corner. */
-  lay(high: (x: number, y: number) => number) { for (let i = 0; i < this.heights.length; i++) this.heights[i] = Math.round(Math.max(0, high((i % this.long + .5) * this.cell, (Math.floor(i / this.long) + .5) * this.cell)) / UNIT); this.state.changed++; return this; }
-  /** The square at a point, or -1 beside the field; its height, m (0 beside it); all there is, in units. */
+  /** Lays it out before anything moves. `high`: metres on the floor at a point, from the field's corner. */
+  lay(high: (x: number, y: number) => number) { for (let i = 0; i < this.heights.length; i++) this.heights[i] = this.floor[i]! + Math.round(Math.max(0, high((i % this.long + .5) * this.cell, (Math.floor(i / this.long) + .5) * this.cell)) / UNIT); this.state.changed++; return this; }
+  /** The square at a point, or -1 beside the field; how high it lies on the floor there, m (0 beside it); all there is, in units. */
   at(x: number, y: number) { const a = Math.floor(x / this.cell), b = Math.floor(y / this.cell); return a < 0 || b < 0 || a >= this.long || b >= this.wide ? -1 : b * this.long + a; }
-  high(x: number, y: number) { const i = this.at(x, y); return i < 0 ? 0 : this.heights[i]! * UNIT; }
-  total() { let s = 0; for (const h of this.heights) s += h; return s; }
+  high(x: number, y: number) { const i = this.at(x, y); return i < 0 ? 0 : (this.heights[i]! - this.floor[i]!) * UNIT; }
+  total() { let s = 0; for (let i = 0; i < this.heights.length; i++) s += this.heights[i]! - this.floor[i]!; return s; }
   private wake(i: number) {
     const x = i % this.long, y = Math.floor(i / this.long), w = this.tiles, next = this.state.next, last = next.length / w - 1;
     for (let b = Math.max(0, (y - 1) >> 4); b <= Math.min(last, (y + 1) >> 4); b++) for (let a = Math.max(0, (x - 1) >> 4); a <= Math.min(w - 1, (x + 1) >> 4); a++) next[b * w + a] = 1;
   }
   add(i: number, units: number) { if (units <= 0) return; this.heights[i]! += units; this.touched(i); }
   private touched(i: number) { this.state.moving[i] = LOOSE; this.state.changed++; this.wake(i); }
-  /** Takes a square down to a height in metres, at most so many units; what was taken. */
-  take(i: number, to: number, most = Infinity) { const v = Math.min(this.heights[i]! - Math.max(0, Math.round(to / UNIT)), most); if (v <= 0) return 0; this.heights[i]! -= v; this.touched(i); return v; }
+  /** Takes a square down to a height in metres, or to the floor, at most so many units; what was taken. */
+  take(i: number, to: number, most = Infinity) { const v = Math.min(this.heights[i]! - Math.max(this.floor[i]!, Math.round(to / UNIT)), most); if (v <= 0) return 0; this.heights[i]! -= v; this.touched(i); return v; }
   /** The squares whose middles lie between two lines across, both `width` wide: their middles are `a` and `b`. Told of each: how far it is from `a` (0) to
    *  `b` (1), and how far to the left of the middle, m. */
   strip(a: readonly [number, number], b: readonly [number, number], width: number, visit: (i: number, along: number, across: number) => void) {
@@ -67,7 +69,7 @@ export class Ground implements Field {
         for (let n = 0; n < 4; n++) {   // the next one along x, along y, and the two across: so every pair is seen once
           if ((n === 0 || n === 2) && x + 1 >= w || n > 0 && y + 1 >= d || n === 3 && x === 0) continue;
           const j = n === 0 ? i + 1 : n === 1 ? i + w : n === 2 ? i + w + 1 : i + w - 1, slant = n > 1 ? 1 : 0, e = h[i]! - h[j]!, up = e > 0 ? i : j, down = e > 0 ? j : i, steep = Math.abs(e);
-          if (steep <= (moving[up] ? this.rests : this.holds)[slant]!) continue; const m = Math.min(h[up]!, (steep - this.rests[slant]!) >> 1); if (m <= LITTLE) continue;
+          if (steep <= (moving[up] ? this.rests : this.holds)[slant]!) continue; const m = Math.min(h[up]! - this.floor[up]!, (steep - this.rests[slant]!) >> 1); if (m <= LITTLE) continue;
           h[up]! -= m; h[down]! += m; moving[up] = moving[down] = LOOSE; busy = true; this.wake(j);
         }
         if (busy) { loose = any = true; this.wake(i); } else if (moving[i]) { moving[i]!--; loose = true; }

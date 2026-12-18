@@ -35,23 +35,29 @@ export function overlap(p: Box, q: Box) {
   return Math.max(0, least);
 }
 
+/** How much a floor rises under something that reaches so far each way from a point and looks that way: in a metre ahead, and in a metre to its left. */
+export function rises(floor: Layout["floor"], { x, y, yaw }: Stand, far: number): [ahead: number, left: number] {
+  const east = (floor(x + far, y) - floor(x - far, y)) / (2 * far), north = (floor(x, y + far) - floor(x, y - far)) / (2 * far), c = Math.cos(yaw), s = Math.sin(yaw); return [east * c + north * s, north * c - east * s];
+}
+
 export class Yard {
   /** The lorry and the other things: what steel and tyres cannot go into. */ readonly solid: readonly Box[];
   readonly ground: Ground; readonly load: Ground; readonly state: YardState; /** Where the ground's corner is, the lorry's middle, and the corner of its body. */ readonly at: Place; readonly lorry: Place; readonly body: Place;
   constructor(readonly made: Made, readonly layout: Layout, state?: YardState) {
-    const level = { z: 0, pitch: 0, roll: 0 }, [X, Y] = layout.corner, o = layout.lorry; this.at = { x: X, y: Y, yaw: 0, ...level }; this.lorry = { ...level, ...o };
-    this.ground = new Ground(SIDE, SIDE, CELL, made.repose, made.more, state?.ground); this.load = new Ground(Math.round(made.bodyLong / CELL), Math.round(made.bodyWide / CELL), CELL, made.repose, made.more, state?.load);
-    const c = Math.cos(o.yaw), s = Math.sin(o.yaw), a = -made.bodyLong / 2, b = -made.bodyWide / 2; this.body = { ...this.lorry, x: o.x + a * c - b * s, y: o.y + a * s + b * c, z: made.bodyFloor }; if (!state) this.ground.lay((x, y) => layout.loose(X + x, Y + y));
-    this.solid = this.things().flatMap(({ at: o, boxes }) => boxes.map(({ at: [x, y, z], size: [l, w, h] }) => ({ x: o.x + x * Math.cos(o.yaw) - y * Math.sin(o.yaw), y: o.y + x * Math.sin(o.yaw) + y * Math.cos(o.yaw), yaw: o.yaw, a: l / 2, b: w / 2, lo: z - h / 2, hi: z + h / 2 }))); this.state = state ?? { slides: 0, ground: this.ground.state, load: this.load.state, air: [] };
+    const level = { z: 0, pitch: 0, roll: 0 }, [X, Y] = layout.corner, o = layout.lorry; this.at = { x: X, y: Y, yaw: 0, ...level }; this.lorry = { ...level, ...o, z: layout.floor(o.x, o.y) };
+    this.ground = new Ground(SIDE, SIDE, CELL, made.repose, made.more, state?.ground, (x, y) => layout.floor(X + x, Y + y)); this.load = new Ground(Math.round(made.bodyLong / CELL), Math.round(made.bodyWide / CELL), CELL, made.repose, made.more, state?.load);
+    const c = Math.cos(o.yaw), s = Math.sin(o.yaw), a = -made.bodyLong / 2, b = -made.bodyWide / 2; this.body = { ...this.lorry, x: o.x + a * c - b * s, y: o.y + a * s + b * c, z: this.lorry.z + made.bodyFloor }; if (!state) this.ground.lay((x, y) => layout.loose(X + x, Y + y));
+    this.solid = this.things().flatMap(({ at: o, boxes }) => boxes.map(({ at: [x, y, z], size: [l, w, h] }) => ({ x: o.x + x * Math.cos(o.yaw) - y * Math.sin(o.yaw), y: o.y + x * Math.sin(o.yaw) + y * Math.cos(o.yaw), yaw: o.yaw, a: l / 2, b: w / 2, lo: o.z + z - h / 2, hi: o.z + z + h / 2 }))); this.state = state ?? { slides: 0, ground: this.ground.state, load: this.load.state, air: [] };
   }
-  /** How high the ground lies at a point of the yard, m. */
-  high(x: number, y: number) { return this.ground.high(x - this.at.x, y - this.at.y); }
+  /** How much lies loose at a point of the yard, m; and how high the ground is there, the floor and what lies on it. */
+  loose(x: number, y: number) { return this.ground.high(x - this.at.x, y - this.at.y); }
+  high(x: number, y: number) { return this.layout.floor(x, y) + this.loose(x, y); }
   /** Pours along a line between two points; it lands after the time it takes to fall. Units of the ground; gives back how many fall on neither lorry nor heap. */
   pour(a: Point, b: Point, units: number) {
     const n = 16; let beside = 0; for (let k = 0; k < n; k++) { const f = (k + .5) / n, part = Math.floor(units / n) + (k < units % n ? 1 : 0), x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f, z = a[2] + (b[2] - a[2]) * f, fall = Math.max(0, z - this.under(x, y)); this.state.air.push({ due: this.state.slides + Math.ceil(Math.sqrt(2 * fall / 9.81) * SLIDES), x, y, units: part }); const [u, w] = inside(this.body, x, y), out = Math.max(-u, u - this.made.bodyLong, -w, w - this.made.bodyWide); if (out > 0 && (out < NEAR || !this.layout.heaped(x, y))) beside += part; } return beside;
   }
   /** What lies under a point: the lorry's load, or the ground. */
-  under(x: number, y: number) { const [u, w] = inside(this.body, x, y), i = this.load.at(u, w); return i < 0 ? this.high(x, y) : this.made.bodyFloor + this.load.high(u, w); }
+  under(x: number, y: number) { const [u, w] = inside(this.body, x, y), i = this.load.at(u, w); return i < 0 ? this.high(x, y) : this.body.z + this.load.high(u, w); }
   private land(x: number, y: number, units: number) { const i = this.load.at(...inside(this.body, x, y)); if (i >= 0) this.load.add(i, units); else { const most = SIDE * CELL - .01, on = (v: number) => Math.max(0, Math.min(most, v)); this.ground.add(this.ground.at(on(x - this.at.x), on(y - this.at.y)), units); } }
   /** On by a sixtieth of a second. */
   step() {
