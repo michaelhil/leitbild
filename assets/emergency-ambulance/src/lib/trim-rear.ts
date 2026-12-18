@@ -9,11 +9,11 @@ import { archEnd, block, both, of, range, skirt, steps, tile, type Level } from 
 export function stern(c: Ctx, back: Level): { parts: Part[]; lit: { brake: Mesh[]; indicator: Mesh[]; reverse: Mesh[] } } {
   const k = c.kit, { n, a, l } = of(c, "trim"), at = back.at, lift = n("lift"), dark: Mesh[] = [], clear: Mesh[] = [], red: Mesh[] = [], b = n("edge");
   // the bumper, from arch to arch round the corners; along the sides it stands out less
-  const section = l("rear_bumper"), [c0, c1, pieces] = a("rear_corner") as [number, number, number], out = section[2]![1]!, places = [...steps(c0, c1, pieces), back.over(n("rear_bumper_end"), section[2]![0]!)];
+  const section = l("rear_bumper"), [c0, c1] = a("rear_corner") as [number, number], pieces = n("rear_corner_pieces"), out = section[2]![1]!, places = [...steps(c0, c1, pieces), back.over(n("rear_bumper_end"), section[2]![0]!)];
   dark.push(skirt(at, [...places.map((v) => -v).reverse(), ...places], c1, archEnd(c, back, -1), section, lift, n("bumper_crease"), (p, s, d) => at(s, p[2], Math.max(lift * 2, d * (1 - (1 - n("side_share")) * smooth(c0, c1, Math.abs(s)))))));
   // the step, with ribs on its tread, on two arms that hang from the frame
   const [x0, x1, half, z0, z1, r] = a("rear_step") as [number, number, number, number, number, number], [ribs, rw, rh] = a("tread") as [number, number, number], [by, bw, bx, bz, top] = a("step_arms") as [number, number, number, number, number];
-  dark.push(k.place(k.roundedBox(x1 - x0, 2 * half, z1 - z0, r, { bevel: b, segments: 3 }), [(x0 + x1) / 2, 0, z0]), ...range(ribs).map((i) => { const x = x0 + ((x1 - x0) * (i + 1)) / (ribs + 1); return block(k, [x - rw / 2, x + rw / 2], [-half + r, half - r], [z1 - rh, z1 + rh]); }), both(k, block(k, [x0 + r, bx], [by - bw, by + bw], [bz, z0 + b / 2]), block(k, [bx - 2 * bw, bx], [by - bw, by + bw], [bz, top])));
+  dark.push(k.place(k.roundedBox(x1 - x0, 2 * half, z1 - z0, r, { bevel: b, segments: 3 }), [(x0 + x1) / 2, 0, z0]), ...range(n("small_trim") ? ribs : 0).map((i) => { const x = x0 + ((x1 - x0) * (i + 1)) / (ribs + 1); return block(k, [x - rw / 2, x + rw / 2], [-half + r, half - r], [z1 - rh, z1 + rh]); }), both(k, block(k, [x0 + r, bx], [by - bw, by + bw], [bz, z0 + b / 2]), block(k, [bx - 2 * bw, bx], [by - bw, by + bw], [bz, top])));
   const [ph, p0, p1, pt] = a("rear_plate") as [number, number, number, number], px = at(0, p0, out)[0]; clear.push(block(k, [px - pt, px + pt], [-ph, ph], [p0, p1]));
   red.push(both(k, ...l("reflectors").map(([s0, q0, s1, q1]) => tile(at, [s0!, s1!], [q0!, q1!], out / 2, out + pt / 2))));
   // tail lamps: a dark housing round the corner; on it three chambers, red above and below, clear between, their lenses 5 mm proud;

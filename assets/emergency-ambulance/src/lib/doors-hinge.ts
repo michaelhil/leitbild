@@ -18,7 +18,7 @@ export function straps(c: Has, skin: BodySkin): { strap: Mesh[]; knuckle: Mesh[]
   for (const z of c.arr("rear_door.hinge_z") as number[]) {
     const on = skin.back(reach(rearHole(c), z)[1] - into, z, -thick);
     strap.push(ribbon([[on[0], on[1]], [px, py]], thick, plan, z - tall / 2, z + tall / 2));
-    knuckle.push(k.translate(k.cylinder(r, tall, { segments: 12 }), [px, py, z - tall / 2]));
+    knuckle.push(k.translate(k.cylinder(r, tall, { segments: c.p("rear_door.knuckle_faces") }), [px, py, z - tall / 2]));
   }
   return { strap, knuckle };
 }
@@ -33,7 +33,7 @@ export function fixedHinges(c: Has, skin: BodySkin): Mesh[] {
       const t = off / Math.hypot(far[0] - px, far[1] - py), tip: Vec2[] = off ? [[px - r! + (far[0] - px + r!) * t, py + (far[1] - py) * t]] : [[px, py - r!], [px - r!, py]];
       return k.translate(k.extrude([...tip, far, ...Array.from({ length: n + 1 }, (_, i) => at(end + ((start - end) * i) / n, -thin!))], z1 - z0, broken), [0, 0, z0]);
     };
-    const low = z - tall! / 2 - gap!, high = z + tall! / 2 + gap!, b = thin! / 2, knuckle = (from: number) => k.translate(k.cylinder(r!, lug!, { segments: 12 }), [px, py, from]);
+    const low = z - tall! / 2 - gap!, high = z + tall! / 2 + gap!, b = thin! / 2, knuckle = (from: number) => k.translate(k.cylinder(r!, lug!, { segments: c.p("rear_door.knuckle_faces") }), [px, py, from]);
     return [knuckle(low - lug!), arm(low - lug!, low, 0, { bevelBottom: b }), arm(low, high, free!), arm(high, high + lug!, 0, { bevelTop: b }), knuckle(high)];
   });
   return [...left, ...left.map(k.mirrorY)];

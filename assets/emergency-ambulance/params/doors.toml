@@ -6,10 +6,10 @@
 layers = { value = [0.020, 0.008, 0.030, 0.012, 0.047], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: with the raised panel a door is 55 mm thick; the sheet of sizes does not give it." }
 edges = { value = [0.002, 0.018], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the seal stands out past the painted sheet, and how far the inner frame stays inside it." }
 bevel = { value = 0.003, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: folded sheet has a small round edge." }
-step = { value = 0.15, unit = "m", class = "invented", tier = "cosmetic", evidence = "Fineness of the drawing: how far apart up the door its pieces bend." }
-columns = { value = 0.7, unit = "m", class = "invented", tier = "cosmetic", evidence = "Fineness of the drawing: how far apart along the door, where the skin is nearly straight." }
+step = { value = 0.15, unit = "m", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of the drawing: how far apart up the door its pieces bend." }
+columns = { value = 0.7, unit = "m", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of the drawing: how far apart along the door, where the skin is nearly straight." }
 turn = { value = [2.53, 2.555, 2.58], unit = "m", class = "invented", tier = "cosmetic", evidence = "Fineness of the drawing: heights at which the rear doors turn towards the roof." }
-facets = { value = 4, unit = "count", class = "invented", tier = "cosmetic", evidence = "Fineness of the drawing: facets to a quarter turn." }
+facets = { value = 4, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of the drawing: facets to a quarter turn." }
 glass = { value = 0.002, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: bonded glass lies almost level with the sheet." }
 gasket = { value = [0.012, 0.005], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width of the rubber edge round a window, and how far it stands out." }
 panel = { value = 0.008, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the two lining panels stand out of the painted inner frame." }
@@ -38,7 +38,8 @@ knuckle = { value = [0.011, 0.030, 0.017, 0.001], unit = "m", class = "assumed",
 strap = { value = [0.005, 0.016], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: as the knuckle." }
 # the body's arm: how far it reaches round the corner, how thin it ends, what it leaves free round the pin for the strap
 arm = { value = [0.085, 0.004, 0.032], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: as the knuckle." }
-arm_steps = { value = 4, unit = "count", class = "invented", tier = "cosmetic", evidence = "Fineness of the arm's bend along the corner." }
+knuckle_faces = { value = 12, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of the hinges' knuckles." }
+arm_steps = { value = 4, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of the arm's bend along the corner." }
 
 [side_door]
 gap = { value = 0.005, unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: gap to the body all round; usual on vans." }

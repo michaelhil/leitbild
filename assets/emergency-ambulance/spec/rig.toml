@@ -13,6 +13,19 @@ groups = ["layout", "body", "trim", "doors", "cab", "saloon", "stretcher", "devi
 budget = { equal_once = true, primitives = 102 }   # 22 more than an asset's 80: the wheels, the steering wheel and each group of lamps are parts of their own, so that they turn and light by themselves (the coordinator, 2026-12-17); equal_once: the wheels, two alike on each side
 stage = { min = [-2.6, -2.2, -0.1], max = [5.0, 2.2, 3.2] }
 
+# The light version for traffic seen from a distance (generator/light.ts): the same generators with params/light.toml, outside only. Body,
+# doors, what is fitted outside, the blue lights and every group of lamps, the running gear and the four wheels stay, with their joints, so
+# that it steers and its lamps light by group. Nothing inside: the cab's windows are dark, so that nobody sees into an empty cab.
+# Judged by pictures beside the full model in daylight, eye 1.7 m high, front quarter, side and rear quarter (2026-12-18): from 40 m the two
+# cannot be told apart but for the cab's dark windows; from 20 m the shut lines, handles and pressed fields it leaves out are seen. 6,000
+# triangles were the first aim; what follows the nose's bend to 3 mm and what sets a part's box keep it at the number below.
+[light]
+left_out = ["C_cab", "C_cab_lining", "C_radio_terminal", "C_lining", "C_floor", "C_partition", "C_cabinets", "C_attendant_seat_head", "C_attendant_seat_side",
+  "C_loading_platform", "C_stretcher", "C_patient_monitor", "C_suction_unit", "C_chest_compressor", "C_oxygen_supply", "C_oxygen_panel", "C_portable_oxygen",
+  "C_emergency_backpack", "C_medicine_bag", "C_carrying_chair", "C_scoop_stretcher", "C_vacuum_mattress", "C_splint_bag", "C_fire_extinguisher", "C_waste_and_sharps"]
+materials = { glass_clear = "glass_dark" }
+triangles = 18204
+
 [materials]
 # outside
 paint_yellow   = { color = "#f1dd38", metallic = 0.0, roughness = 0.38 }   # body and doors: RAL 1016, the colour the Norwegian circular asks for

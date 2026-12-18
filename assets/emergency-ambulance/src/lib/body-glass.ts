@@ -3,9 +3,10 @@
 import type { Ctx } from "../../../../generator/assemble.ts";
 import type { Mesh } from "../../../../generator/kit.ts";
 import type { Vec2 } from "../../../../generator/math.ts";
-import { drawnIn, frame, type Surface } from "../../../../generator/panels.ts";
+import { drawnIn, type Surface } from "../../../../generator/panels.ts";
 import { rounded, type Corner } from "../../../../generator/skin.ts";
-import { pane } from "./body-laid.ts";
+import { band as edged, pane } from "./body-laid.ts";
+import { outerFace } from "./body-shell.ts";
 import type { BodySkin } from "./body-skin.ts";
 
 type Has = Pick<Ctx, "p" | "arr">;
@@ -25,19 +26,19 @@ export function cabHole(c: Has): { low: Vec2[]; high: Vec2[] } {
 }
 
 /** A ring between two outlines of as many points, one round the other, with points at most `step` apart along both. */
-function ring(inner: Vec2[], outer: Vec2[], step: number, at: Surface, d0: number, d1: number): Mesh {
+function ring(inner: Vec2[], outer: Vec2[], step: number, at: Surface, d0: number, d1: number, only: { face?: 1 }): Mesh {
   const lines: Vec2[][] = [[], []];
   inner.forEach((p, i) => { const q = inner[(i + 1) % inner.length]!, n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / step)); [inner, outer].forEach((line, m) => { const s = line[i]!, e = line[(i + 1) % line.length]!; for (let k = 0; k < n; k++) lines[m]!.push([s[0] + ((e[0] - s[0]) * k) / n, s[1] + ((e[1] - s[1]) * k) / n]); }); });
-  return frame(lines[1]!, lines[0]!, at, d0, d1);
+  return edged(lines[1]!, lines[0]!, at, d0, d1, only);
 }
 
 export function glass(c: Has, skin: BodySkin): { clear: Mesh[]; rim: Mesh[] } {
   const e = c.p("body.profile_ease"), [under, rim, out] = c.arr("body.glass_depth") as [number, number, number], [across, along, few, apart, close] = c.arr("body.glass_grid") as [number, number, number, number, number], front: Surface = (q, u, d) => skin.wrap(u, q, d);
   // [half width, along the profile] above and below, with round corners: seen from the front
   const [, , h0, h1, r] = c.arr("body.windscreen") as [number, number, number, number, number], [top, foot] = screen(c, skin), shield = (u0: number, w0: number, u1: number, w1: number, q: number): Corner[] => [[-w0, u0, q], [w0, u0, q], [w1, u1, q], [-w1, u1, q]];
-  const [c0, c1, w0, w1, cr] = c.arr("body.cowl") as [number, number, number, number, number], whole = shield(top, h0, foot, h1, r), cowl = pane(rounded(shield(foot + c0, w0, skin.mark(4) + c1, w1, cr), true, 0), front, under, out, across, close, e);
+  const [c0, c1, w0, w1, cr] = c.arr("body.cowl") as [number, number, number, number, number], whole = shield(top, h0, foot, h1, r), cowl = pane(rounded(shield(foot + c0, w0, skin.mark(4) + c1, w1, cr), true, 0), front, under, out, across, close, e, undefined, outerFace(c));
   // black printed on the windscreen's edge, down through the sheet; round the cab windows a seal of rubber, down to the cab's lining
-  const [outside, inside] = c.arr("body.screen_rim") as Vec2, band = ring(around(whole, -inside), around(whole, outside, r + outside), along, front, under - c.p("body.sheet"), rim), [wide, , deep, corner] = c.arr("body.cab_seal") as [number, number, number, number];
-  const sides = ([1, -1] as const).flatMap((sign) => cabWindows(c).map((o) => ({ clear: pane(rounded(o, true, 0), skin.side(sign), under, out, few, apart, e), rim: ring(rounded(o, true, 0), around(o, wide, corner), apart, skin.side(sign), -deep, rim) })));
-  return { clear: [pane(rounded(whole, true, 0), front, under, out, across, along, e), ...sides.map((s) => s.clear)], rim: [band, cowl, ...sides.map((s) => s.rim)] };
+  const [outside, inside] = c.arr("body.screen_rim") as Vec2, band = ring(around(whole, -inside), around(whole, outside, r + outside), along, front, under - c.p("body.sheet"), rim, outerFace(c)), [wide, , deep, corner] = c.arr("body.cab_seal") as [number, number, number, number];
+  const sides = ([1, -1] as const).flatMap((sign) => cabWindows(c).map((o) => ({ clear: pane(rounded(o, true, 0), skin.side(sign), under, out, few, apart, e, undefined, outerFace(c)), rim: ring(rounded(o, true, 0), around(o, wide, corner), apart, skin.side(sign), -deep, rim, outerFace(c)) })));
+  return { clear: [pane(rounded(whole, true, 0), front, under, out, across, along, e, undefined, outerFace(c)), ...sides.map((s) => s.clear)], rim: [band, cowl, ...sides.map((s) => s.rim)] };
 }

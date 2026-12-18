@@ -1,0 +1,55 @@
+# The light version for traffic seen from a distance (spec/rig.toml [light], generator/light.ts): other numbers, in each record's own unit,
+# only for records that say how finely something is drawn (`fine = true` there). A size or a place cannot be given here; the build refuses it.
+
+[body]
+grid = [1.5, 0.15, 8, 4, 6]          # along the straight part and the bends; rows up the side (as many: the cab windows need them), round the corner, across
+belt_cells = 1
+arch_steps = [0, 30, 60, 90, 120, 150, 180]
+corner_steps = [0.293, 1.0]          # the side door's hole: as its corners with doors.facets 2
+hole_steps = [4, 4]                  # the rear doors' hole: the upper corner as grid's rows round the corner
+frame_grid = [2, 2]
+glass_grid = [4, 0.4, 1, 0.6, 0.1]
+hidden = 0
+
+[doors]                                # step as in the full model: with rows further apart the side door's window reflects the sky lower, seen from 40 m
+columns = 2.0
+facets = 2
+
+[rear_door]
+arm_steps = 1
+knuckle_faces = 4
+
+[trim]
+outline_step = 0.5
+turn_step = 1.2
+lens_faces = 6
+lamp_faces = 6
+arch_steps = 8
+mirror_round = 1
+small_trim = 0
+sag = 0.003                          # less than the bars stand in front of the dark field (3.5 mm), or the slots between them close
+field_piece = 0.12
+bumper_places = [0.1425, 0.285, 0.38, 0.54, 0.70, 0.86, 0.98, 1.09, 1.14, 1.20]   # the number plate's field and the last two, which meet the wheel arch, kept
+rear_corner_pieces = 2
+aerial_faces = [4, 3, 6]
+
+[blue]
+round_steps = 1
+
+[wheel]
+tyre_faces = 12                      # a multiple of four: a corner at the top, the bottom, the front and the back, so the wheel keeps its size
+rim_faces = 16                       # eight openings of one facet each
+rim_inside = 1                       # then the inside cannot be coarser
+cap_faces = 6
+
+[under]
+turn_step = 0.8
+house_steps = 4
+pan_steps = 2
+bulkhead_steps = 1
+tube_faces = 4
+bend_steps = 1
+drive_faces = [4, 8, 4]
+leaf_steps = 2
+tank_steps = 1
+silencer_faces = 4

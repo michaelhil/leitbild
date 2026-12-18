@@ -7,31 +7,35 @@
 # ---- the drawing itself
 nose_grid = { value = [24, 44, 0.75, 0.05, 0.02], unit = "m", class = "invented", tier = "cosmetic", evidence = "Fineness of the level curves round the nose: columns, rows, how far behind the front axle they end, spacing along the side, distance over which a direction is taken." }
 tail_grid = { value = [14, 0.90, 0.10, 0.01], unit = "m", class = "invented", tier = "cosmetic", evidence = "The same round the tail: pieces of the corner, how far forward, spacing, distance for a direction." }
-outline_step = { value = 0.11, unit = "m", class = "invented", tier = "cosmetic", evidence = "Longest straight piece of an outline that follows the body." }
-turn_step = { value = 0.40, unit = "rad", class = "invented", tier = "cosmetic", evidence = "Fineness of rounded corners." }
-lens_faces = { value = 16, unit = "count", class = "invented", tier = "cosmetic", evidence = "Fineness of round lamps." }
+outline_step = { value = 0.11, unit = "m", class = "invented", tier = "cosmetic", fine = true, evidence = "Longest straight piece of an outline that follows the body." }
+turn_step = { value = 0.40, unit = "rad", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of rounded corners." }
+sag = { value = 0.002, unit = "m", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of what is laid round the nose: how far a straight piece of a bar, a dark field, a headlamp's outline or a lamp may leave the body's bend." }
+lens_faces = { value = 16, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of round lamps." }
 edge = { value = 0.006, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far edges are broken." }
 lift = { value = 0.0035, unit = "m", class = "invented", tier = "cosmetic", evidence = "Joint between the body and what goes round its corners, so that the straight pieces of the drawing stay outside it." }
+# small trim: 1 drawn, 0 left out (spec/rig.toml [light])
+small_trim = { value = 1, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Whether trim too small to be seen from a distance is drawn: shut lines, handles outside, beads in the roof, pressed fields, wipers, the rubber round the door windows, the mains inlet, the treads of the steps, the wheel nuts. 1 in the full model; 0 in the light version. Mirrors, bumpers, lamps, blue lights, markings and wheels are drawn in both; so are the aerials, the rear hinges and the handles inside the doors, which are where their parts end." }
 seat = { value = 0.001, unit = "m", class = "invented", tier = "cosmetic", evidence = "Air between a lamp that lights by itself and the housing or pan it sits on: each is a part of its own and a closed solid, which the cut needs, and faceted surfaces must not cross. Too little to be seen." }
 
 # ---- face
 bumper = { value = [[0.385, 0.005], [0.402, 0.012], [0.500, 0.012], [0.590, 0.012], [0.592, 0.0045]], unit = "m", range = 0.02, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The dark skirt, height and how far it stands out: lower edge 389 to 470 mm in the side view of the sheet; the rest own. Its upper edge is a small ledge." }
-bumper_places = { value = [0.1425, 0.285, 0.33, 0.38, 0.46, 0.54, 0.62, 0.70, 0.78, 0.86, 0.92, 0.98, 1.04, 1.09, 1.14, 1.20], unit = "m", class = "invented", tier = "cosmetic", evidence = "Where along the body it has its corners; the last one is drawn to the lip of the wheel arch." }
+bumper_places = { value = [0.1425, 0.285, 0.33, 0.38, 0.46, 0.54, 0.62, 0.70, 0.78, 0.86, 0.92, 0.98, 1.04, 1.09, 1.14, 1.20], unit = "m", class = "invented", tier = "cosmetic", fine = true, evidence = "Where along the body it has its corners; the last one is drawn to the lip of the wheel arch." }
 bumper_crease = { value = 50, unit = "1", class = "invented", tier = "cosmetic", evidence = "Degrees above which an edge of a bumper is drawn sharp." }
 grille = { value = [[0.500, 0.750, 0.10], [0.545, 1.130, 0.04]], unit = "m", range = 0.02, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Half outline along the body, height, corner radius: grille 1.09 wide from 740 to 1,150 mm in the front view of the sheet; a little lower here for the bonnet's edge." }
 grille_rim = { value = 0.026, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width of the frames round grille, intake and fog lamps." }
-grille_out = { value = [0.006, 0.020, 0.08, 0.002], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the dark field and the frame stand out (the frame deeper than the bars in it, grille_bars); then the fineness of the field: height of a piece, how far a straight piece may leave the body's bend." }
-grille_bars = { value = [5, 0.026, 0.018, 0.0125, 0.002, 0.0095], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: number of plain bars, their height, how far out their lower and upper edge lie (tilted to catch the light: bars and field are the same dark), how far a straight piece may leave the body's bend, how far out their back lies: 3.5 mm in front of the field (grille_out), more than a straight piece leaves the bend, so that a dark slot stays between the bars." }
+grille_out = { value = [0.006, 0.020], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the dark field and the frame stand out (the frame deeper than the bars in it, grille_bars)." }
+field_piece = { value = 0.08, unit = "m", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of the dark fields behind the grille and the intake: height of a piece." }
+grille_bars = { value = [5, 0.026, 0.018, 0.0125, 0.0095], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: number of plain bars, their height, how far out their lower and upper edge lie (tilted to catch the light: bars and field are the same dark), how far out their back lies: 3.5 mm in front of the field (grille_out), more than a straight piece leaves the bend (sag), so that a dark slot stays between the bars." }
 intake = { value = [[0.510, 0.610, 0.03], [0.540, 0.722, 0.03]], unit = "m", range = 0.02, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Lower intake between 590 and 740 mm in the front view of the sheet; width own." }
-intake_bars = { value = [1, 0.022, 0.017, 0.0125, 0.002, 0.0095], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own, as grille_bars." }
+intake_bars = { value = [1, 0.022, 0.017, 0.0125, 0.0095], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own, as grille_bars." }
 fog_field = { value = [[0.600, 0.610, 0.03], [0.880, 0.625, 0.04], [0.930, 0.705, 0.02], [0.620, 0.722, 0.03]], unit = "m", range = 0.02, class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Field with the fog lamp, out to 900 mm from the middle in the front view of the sheet; shape own." }
 fog = { value = [0.710, 0.666, 0.034, 0.010, 0.012], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: place along the body, height, radius of the lens, width and depth of its ring." }
 headlamp = { value = [[0.580, 0.975, 0.03], [1.030, 1.020, 0.08], [1.330, 1.140, 0.02], [1.270, 1.195, 0.03], [0.600, 1.150, 0.04]], unit = "m", range = 0.02, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Outline along the body: 547 to 928 mm from the middle, 970 to 1,200 mm high, back to x 4,021 in the views of the sheet; corners own." }
-headlamp_pan = { value = [0.005, 0.021, 0.014, 0.007, 0.002], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the headlamp drawn without its clear cover: how far the floor of its dark pan stands out, the top of the bezel round it, the bezel width, its outer edge, how far a straight piece may leave outline and bend. Reflectors so lie 16 mm deep." }
+headlamp_pan = { value = [0.005, 0.021, 0.014, 0.007], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the headlamp drawn without its clear cover: how far the floor of its dark pan stands out, the top of the bezel round it, the bezel width, its outer edge. Reflectors so lie 16 mm deep." }
 lamps = { value = [[0.700, 1.065, 0.060], [0.865, 1.085, 0.052]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: dipped and main beam, place along the body, height, radius." }
 projector = { value = [0.008, 0.002, 0.60, 0.0008, 0.010], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a projector headlamp seen through its cover: the dark ring's width at its foot (it slopes up to the bowl's edge); how far below the ring's face its bowl starts; the lens's radius as a share of the bowl's (a share, not metres); how high above the pan's floor the lens sits; how high it domes." }
 lens_dome = { value = [[0.62, 0.62]], unit = "ratio", class = "invented", tier = "cosmetic", evidence = "A spherical cap drawn with one ring between edge and top: its radius and height as shares of the lens's." }
-lamp_faces = { value = 22, unit = "count", class = "invented", tier = "cosmetic", evidence = "Fineness of the projectors." }
+lamp_faces = { value = 22, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of the projectors." }
 lamp_crease = { value = 40, unit = "1", class = "invented", tier = "cosmetic", evidence = "Degrees above which an edge of a projector is drawn sharp." }
 lamp_proud = { value = 0.006, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far running light and indicator stand above the floor of the headlamp's pan." }
 running_light = { value = [[0.630, 1.000], [1.015, 1.043], [1.260, 1.140]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: daytime running light along the lower edge, along the body and height." }
@@ -43,13 +47,13 @@ tray = { value = 0.006, unit = "m", class = "assumed", basis = "by_eye", tier = 
 
 # ---- sides
 arch_lip = { value = [[-0.018, -0.026], [-0.012, 0.006], [0.038, 0.0032], [-0.005, 0.0008]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: section of the dark lip round the wheel arches, beyond their radius and out from the body's skin; about 40 mm of it are seen." }
-arch_steps = { value = 16, unit = "count", class = "invented", tier = "cosmetic", evidence = "Fineness of the lip." }
+arch_steps = { value = 16, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of the lip." }
 side_step = { value = [0.56, 3.13, 0.900, 1.170, 0.320, 0.365], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "One step, on the right (the side door's side, -y) only: the driver's side has no door for it to serve; values as on the left, mirrored. Step along the whole sill, as an ambulance builder's data sheet for a 4.25 t panel van lists it (pp. 2-3); drawn out, 0.17 deep to tread on, as these steps come out when the side door opens and fold in for driving. From, to, inner and outer side, lower and upper face own." }
 side_tread = { value = [0.90, 2.14, 4, 0.006, 0.003, 1.015, 1.155], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: ribs under the door, from, to, number, width, height; across, the first and last rib from the middle, on the tread that stands clear of the sill." }
 side_step_brackets = { value = [0.860, 0.040, 0.5598], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: inner side, width and top of the hangers." }
 side_step_brackets_at = { value = [0.62, 1.95, 2.90], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: under the frame's outriggers." }
 mirror = { value = [0.985, 1.1725, 1.407, 1.713, 0.045], unit = "m", range = 0.01, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Inner and outer side, lower and upper edge in the front view of the sheet; the outer side is half the published width over the mirrors, 2,345 mm. Corner radius own." }
-mirror_round = { value = 3, unit = "count", class = "invented", tier = "cosmetic", evidence = "Fineness of the corners." }
+mirror_round = { value = 3, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of the corners." }
 mirror_crease = { value = 60, unit = "1", class = "invented", tier = "cosmetic", evidence = "Degrees above which an edge is drawn sharp." }
 mirror_shell = { value = [[3.236, 0.94, 0.0], [3.244, 1.0, 0.0], [3.310, 1.0, 0.0], [3.365, 0.92, 0.004], [3.395, 0.74, 0.010], [3.404, 0.50, 0.012]], unit = "m", class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "From the panes to the front, 3,234 to 3,400 mm in the side view of the sheet: place, share of the full size, shift to the vehicle. Rounding own." }
 mirror_panes = { value = [0.014, 0.090, 0.003], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: border, height of the wide-angle pane, thickness." }
@@ -66,12 +70,14 @@ wiper = { value = [0.014, 0.018, 0.016, 0.024], unit = "m", class = "assumed", b
 wipers = { value = [[[3.815, 0.56], [3.748, 0.06], [3.742, 0.42], [3.748, -0.28]], [[3.815, -0.10], [3.742, -0.52], [3.746, -0.20], [3.728, -0.80]]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: for each wiper where it turns, the end of the arm, the two ends of the blade; x on the windscreen in the middle, and metres from the middle." }
 aerial_foot = { value = [2.90, 0.0, 0.024, 0.022], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: place, radius and height of the foot of the rod aerial." }
 aerial = { value = [[0.0, 0.015, 0.004], [-0.06, 0.140, 0.003], [-0.12, 0.270, 0.002]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the rod, back from the foot, up from the roof, radius." }
+aerial_faces = { value = [10, 6, 16], unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of the aerials: facets round the rod's foot, the rod and the flat aerial." }
 aerial_flat = { value = [1.55, 0.36, 0.045, 0.030], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a flat aerial for radio and position: place (between two beads of the roof), radius, height." }
 
 # ---- rear
 rear_bumper = { value = [[0.385, 0.005], [0.402, 0.012], [0.500, 0.012], [0.560, 0.012], [0.618, 0.012], [0.630, 0.010], [0.632, 0.005]], unit = "m", range = 0.02, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Height and how far it stands out: 398 to 640 mm in the side view of the sheet." }
 rear_bumper_end = { value = -0.475, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: it ends at the lip of the rear wheel arch." }
-rear_corner = { value = [0.876, 1.074, 5], unit = "m", class = "invented", tier = "cosmetic", evidence = "Where along the body the rear corner starts and ends, and in how many pieces bumper and lamps are drawn there." }
+rear_corner = { value = [0.876, 1.074], unit = "m", class = "invented", tier = "cosmetic", evidence = "Where along the body the rear corner starts and ends." }
+rear_corner_pieces = { value = 5, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of the rear corner: in how many pieces bumper and lamps are drawn there." }
 side_share = { value = 0.5, unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: along the sides the rear bumper stands out half as far, inside the published width." }
 rear_step = { value = [-1.402, -1.236, 0.688, 0.395, 0.460, 0.030], unit = "m", range = 0.01, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Ends 1,402 mm behind the rear axle, as printed in the sheet, p. 5; half width and height scaled from its views; corner own." }
 tread = { value = [6, 0.008, 0.003], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: ribs on the rear step, number, width, height." }
@@ -93,7 +99,7 @@ bar_split = { value = [0.22, 0.415, 0.61, 0.805, 1.0], unit = "ratio", class = "
 gap = { value = 0.005, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: between two light modules." }
 edge = { value = 0.007, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: broken edge of a hood." }
 hood_crease = { value = 50, unit = "1", class = "invented", tier = "cosmetic", evidence = "Degrees above which an edge is drawn sharp." }
-round_steps = { value = 4, unit = "count", class = "invented", tier = "cosmetic", evidence = "Fineness of rounded corners." }
+round_steps = { value = 4, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of rounded corners." }
 small = { value = [0.130, 0.040, 0.012, 0.008, 0.016, 3], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: lamps of 130 x 40 mm, corner, depth of housing and lens, number of modules." }
 in_grille = { value = [0.300, 0.875, 0.0195], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Two in the grille: English national ambulance specification, p. 89. From the middle, height, and in front of the bars: own." }
 on_wing = { value = [3.93, 1.110], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "One on each front wing: the same specification, p. 89. Place own." }
@@ -103,17 +109,18 @@ on_rear = { value = [0.782, 2.33], unit = "m", class = "assumed", basis = "by_ey
 hub_height = { value = 0.360, unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the tyre's radius of 372 mm, less the 12 mm that the load presses it flat. It is drawn round, so that it can turn, and those 12 mm of it lie in the ground." }
 track = { value = [1.713, 1.732], unit = "m", class = "document", tier = "critical", evidence = "The sheet, p. 5: track 1,713 mm in front and 1,732 mm behind." }
 tyre = { value = [0.372, 0.1125], unit = "m", class = "assumed", basis = "convention", tier = "critical", evidence = "Half of 744 and of 225 mm: what the tyre size 225/75 R 16 C means, which a magazine's test of the four-wheel-drive van gives." }
-tyre_faces = { value = 40, unit = "count", class = "invented", tier = "cosmetic", evidence = "Fineness of the tyre." }
+tyre_faces = { value = 40, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of the tyre." }
 tyre_crease = { value = 38, unit = "deg", class = "invented", tier = "cosmetic", evidence = "Angle above which an edge is drawn sharp." }
 tyre_wall = { value = [[0.560, 0.74], [0.620, 0.94], [0.740, 1.0], [0.880, 0.94], [0.958, 0.80], [1.0, 0.60]], unit = "ratio", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: section from the rim to the tread, as shares of radius and half width." }
-tyre_back = { value = [5, 0], unit = "count", class = "invented", tier = "cosmetic", evidence = "Which points of the section are kept on the inner side, which few will see." }
+tyre_back = { value = [5, 0], unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Which points of the section are kept on the inner side, which few will see." }
 dish = { value = [[0.214, 0.088, 1], [0.201, 0.084, 1], [0.172, 0.049, 0], [0.132, 0.062, 0], [0.104, 0.067, 0], [0.092, 0.054, 0], [0.034, 0.052, 0]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: outer face of a 16 inch steel rim, radius, out from the wheel's middle plane, and where its inner face lies inward instead of behind." }
 rim_thickness = { value = 0.006, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
-rim_inside = { value = 2, unit = "count", class = "invented", tier = "cosmetic", evidence = "Facets of the outside for one of the inside." }
-windows = { value = [32, 8, 2, 3], unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: facets round the rim, openings in it, and between which rows of the face they lie." }
+rim_inside = { value = 2, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Facets of the outside for one of the inside." }
+windows = { value = [8, 2, 3], unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: openings in the rim, and between which rows of its face they lie." }
+rim_faces = { value = 32, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of the rim: facets round it, a multiple of twice the openings; the brake drum has a quarter of them." }
 nuts = { value = [6, 0.078, 0.022, 0.018, 0.050], unit = "m", class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Six, as in the side view of the sheet; circle, width across flats, height and where they stand own." }
 cap = { value = [0.045, 0.026, 0.007, 0.044], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: hub cap, radius, height, how much narrower its face is, where it stands." }
-cap_faces = { value = 12, unit = "count", class = "invented", tier = "cosmetic", evidence = "Fineness of the hub cap." }
+cap_faces = { value = 12, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of the hub cap." }
 brake = { value = [0.155, 0.050, -0.040], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: brake drum, radius, depth, inner face." }
 
 turn = { value = 180, unit = "deg", class = "invented", tier = "cosmetic", evidence = "A wheel turns on and on; the joint takes half a turn each way." }
@@ -127,28 +134,28 @@ sheet = { value = 0.005, unit = "m", class = "assumed", basis = "by_eye", tier =
 gap = { value = 0.004, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: room to the inner face of the body." }
 frame_gap = { value = 0.032, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the same where the frame of a door stands between: the floor pan, and the front wheel house beside the cab." }
 bevel = { value = 0.006, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: broken edges." }
-turn_step = { value = 0.32, unit = "rad", class = "invented", tier = "cosmetic", evidence = "Fineness of rounded corners." }
+turn_step = { value = 0.32, unit = "rad", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of rounded corners." }
 house = { value = [0.420, 0.200], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: foot of the rear wheel house above ground, radius of its upper corners. Length, height and inner side: layout.wheel_housing." }
 front_house = { value = [0.020, 0.600, 0.420, 0.645], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: front wheel house, how much larger than the arch, its inner side, its foot; clear of the footwell. Last the foot of its inner wall, inside the edge of the floor pan: below it the wheel needs the room when it is steered, and arm and drive shaft pass, up to the frame." }
-house_steps = { value = 12, unit = "count", class = "invented", tier = "cosmetic", evidence = "Fineness of the front wheel house." }
+house_steps = { value = 12, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of the front wheel house." }
 pan = { value = [-1.146, 3.490, 0.655, 0.012], unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The van's floor of sheet, from, to, top, thickness: under the load floor of 673 mm printed in the sheet, p. 5, and under the frame of the side door." }
-pan_steps = { value = 5, unit = "count", class = "invented", tier = "cosmetic", evidence = "Fineness along the side." }
+pan_steps = { value = 5, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness along the side." }
 rails = { value = [0.470, 0.080, 0.540, 0.645], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the two long members, from the middle, width, underside, top." }
 rails_from_to = { value = [-1.145, 4.360], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
 cross = { value = [0.070, 0.560], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: width and underside of the cross members." }
 cross_at = { value = [-1.00, -0.62, 0.44, 0.95, 1.95, 2.60, 3.20], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
 outriggers = { value = [-1.00, 0.62, 1.95, 2.90], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: cross members from the frame out to the sills, which carry the side step on the right." }
 bulkhead = { value = [3.502, 0.008, 0.664, 1.371], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: wall between engine and cab: rear face, thickness, foot, top; the dashboard stands behind and over it." }
-bulkhead_steps = { value = 4, unit = "count", class = "invented", tier = "cosmetic", evidence = "Fineness of its edge along the body." }
-tube_faces = { value = 6, unit = "count", class = "invented", tier = "cosmetic", evidence = "Fineness of tubes." }
+bulkhead_steps = { value = 4, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of its edge along the body." }
+tube_faces = { value = 6, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of tubes." }
 bend = { value = 0.12, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the exhaust's bends." }
-bend_steps = { value = 2, unit = "count", class = "invented", tier = "cosmetic", evidence = "Fineness of a bend." }
+bend_steps = { value = 2, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of a bend." }
 rear_axle = { value = [0.360, 0.045, 0.130, 0.295, 0.740], unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Own: height, radius of the tube, radius and height of the gear housing, half length. The housing's underside is the lowest point of the vehicle, 165 mm in the sheet, p. 5; that it is this part is ours." }
 axle_drive = { value = [[-0.11, 0.45], [-0.095, 0.88], [-0.05, 1.0], [0.03, 0.93], [0.09, 0.58], [0.21, 0.35]], unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the axle drive's housing from its cover at the rear to the pinion's neck in front: x from the axle, and radius as a share of rear_axle's." }
-drive_faces = { value = [14, 24, 12], unit = "count", class = "invented", tier = "cosmetic", evidence = "Fineness of gearbox, axle drive and of round things on the engine." }
+drive_faces = { value = [14, 24, 12], unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of gearbox, axle drive and of round things on the engine." }
 spring = { value = [0.545, 0.070, 0.016, 0.430, 0.105], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: leaf springs, from the middle, width, thickness of a leaf, height over the axle, rise to the ends." }
 leaves = { value = [0.640, 0.360], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half lengths of the leaves." }
-leaf_steps = { value = 4, unit = "count", class = "invented", tier = "cosmetic", evidence = "Fineness of a leaf." }
+leaf_steps = { value = 4, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of a leaf." }
 shackle = { value = [0.022, 0.010], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half length of what holds the ends of a spring, and how far it reaches round." }
 damper = { value = [[0.04, 0.36, 0.37], [0.42, 0.36, 0.60], [0.024, 0.43]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: lower and upper end of a rear damper, its radius and length." }
 subframe = { value = [3.665, 0.300, 0.370, 0.420, 0.070], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: cross member under the engine: place, underside, top, half length, half width." }
@@ -170,11 +177,11 @@ radiator = { value = [4.440, 0.032, 0.400, 0.480, 1.060, 0.045, 0.040], unit = "
 propeller_shaft = { value = [[2.92, 0.0, 0.500], [0.20, 0.0, 0.295]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from the gearbox to the neck of the axle drive." }
 propeller_radius = { value = 0.035, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
 tank = { value = [0.980, 1.860, 0.540, 0.840, 0.330, 0.600, 0.050], unit = "m", class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Own box of about the 71 litres that the sheet gives, p. 2: from, to, inner and outer side, underside, top, corner." }
-tank_steps = { value = 2, unit = "count", class = "invented", tier = "cosmetic", evidence = "Fineness of its corners." }
+tank_steps = { value = 2, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of its corners." }
 straps = { value = [1.20, 1.64], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where the tank's straps are." }
 exhaust = { value = [[3.72, -0.17, 0.85], [3.62, -0.19, 0.52], [3.25, -0.29, 0.43], [1.00, -0.29, 0.43], [0.30, -0.29, 0.53], [-0.30, -0.29, 0.53], [-0.72, -0.31, 0.42], [-1.12, -0.58, 0.40]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from the manifold down past the engine, over the rear axle to the right rear corner." }
 exhaust_radius = { value = 0.026, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
 silencer = { value = [1.25, 1.95, -0.29, 0.43, 0.090, 0.070], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from, to, from the middle, height, half width, half height." }
-silencer_faces = { value = 10, unit = "count", class = "invented", tier = "cosmetic", evidence = "Fineness." }
+silencer_faces = { value = 10, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness." }
 flap = { value = [0.220, 0.190, 0.008, 0.030], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: mud flap, width, lower edge above ground, thickness, how far it reaches up." }
 flap_at = { value = [0.740, 0.735], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: inner side from the middle, behind and in front." }

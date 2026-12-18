@@ -8,6 +8,7 @@ import type { Vec2 } from "../../../generator/math.ts";
 import { bodySkin, rearHole } from "./lib/body-skin.ts";
 import { beyond, handle, levelled, plate, reach, squares } from "./lib/doors-sheet.ts";
 import { axis, straps } from "./lib/doors-hinge.ts";
+import { outerFace } from "./lib/body-shell.ts";
 
 type Rect = [number, number, number, number, number];
 type Line = [Vec2, Vec2];
@@ -15,23 +16,25 @@ interface Layers { yellow: Mesh[]; dark: Mesh[]; white: Mesh[]; green: Mesh[] }
 /** The heights at which every piece of a door bends with the skin: even steps, the line along the body's side, the stripe's edges, the turn to the roof. */
 const levels = (c: Ctx): number[] => { const step = c.p("doors.step"), [low, high] = c.arr("layout.stripe") as Vec2, [belt0, belt1] = c.arr("body.shoulder") as Vec2; return [...Array.from({ length: Math.ceil((c.arr("body.rear_opening") as Rect)[3] / step) }, (_, i) => i * step).filter((b) => [low, low + high, belt0, belt1].every((q) => Math.abs(b - q) > step / 4)), low, low + high, belt0, belt1, ...(c.arr("doors.turn") as number[])]; };
 
-/** What all three have: `o` the outline of the painted sheet, `glass` the window's, `panels` those of the lining inside. */
+/** What all three have: `o` the outline of the painted sheet, `glass` the window's, `panels` those of the lining inside. Without what is
+ *  hidden (body.hidden) a door is the outer faces of its sheet, its window and its squares, with the seals: no inner frame, no lining. */
 function door(c: Ctx, o: Vec2[], glass: Vec2[], panels: Vec2[][], at: Surface): Layers {
   const at0 = levels(c), step = c.p("doors.columns"), bevel = c.p("doors.bevel"), [sheet, seal0, seal1, in0, in1] = c.arr("doors.layers") as Rect, [seal, pan] = c.arr("doors.edges") as Vec2, stripe = c.arr("layout.stripe") as number[];
-  const [gasket, proud] = c.arr("doors.gasket") as Vec2, lie = c.p("doors.glass"), raised = c.p("doors.panel"), [a, b] = reach(o, stripe[0]! + stripe[1]! / 2), checks = squares(at, a + bevel, b - bevel, stripe, c.p("doors.film")), rim = levelled(o, at0);
-  const lay = (line: Vec2[], d0: number, d1: number, edge = bevel) => plate(line, at, d0, d1, at0, step, edge);
+  const [gasket, proud] = c.arr("doors.gasket") as Vec2, lie = c.p("doors.glass"), raised = c.p("doors.panel"), [a, b] = reach(o, stripe[0]! + stripe[1]! / 2), only = outerFace(c), checks = squares(at, a + bevel, b - bevel, stripe, c.p("doors.film"), only), rim = levelled(o, at0);
+  const lay = (line: Vec2[], d0: number, d1: number, edge = bevel, face = {}) => plate(line, at, d0, d1, at0, step, edge, face), inside = !only.face;
   return {
-    yellow: [lay(o, -sheet, 0), lay(drawnIn(o, pan), -in0, -in1)], green: checks.green,
-    white: [...panels.map((p) => lay(p, -in1 + bevel, -in1 - raised)), ...checks.white],
+    yellow: [lay(o, -sheet, 0, bevel, only), ...(inside ? [lay(drawnIn(o, pan), -in0, -in1)] : [])], green: checks.green,
+    white: [...(inside ? panels : []).map((p) => lay(p, -in1 + bevel, -in1 - raised)), ...checks.white],
     // the pane goes through the whole door, so that it is glass from both sides
-    dark: [frame(drawnIn(rim, -seal), drawnIn(rim, pan + seal), at, -seal1, -seal0), lay(glass, -in1 - lie, lie, lie), ribbon(levelled(glass, at0), gasket, at, 0, proud, { closed: true })],
+    dark: [frame(drawnIn(rim, -seal), drawnIn(rim, pan + seal), at, -seal1, -seal0), lay(glass, -in1 - lie, lie, lie, only), ...(c.p("trim.small_trim") ? [ribbon(levelled(glass, at0), gasket, at, 0, proud, { closed: true })] : [])],
   };
 }
 const parts = (c: Ctx, d: Layers): Part[] => [c.kit.part("paint_yellow", d.yellow), c.kit.part("glass_dark", d.dark), c.kit.part("lining_white", d.white), c.kit.part("marking_green", d.green)];
 
-/** A handle along the line from one place to another: inside on the lining, outside before a dish. */
+/** A handle along the line from one place to another: inside on the lining, outside before a dish (small trim, trim.small_trim). */
 function pull(c: Ctx, at: Surface, [from, to]: Line, inside: boolean): Mesh[] {
   const n = c.p("doors.facets"), deep = (c.arr("doors.layers") as Rect)[4] + c.p("doors.panel"); if (inside) return [handle((a, b, h) => at(a, b, h - deep), from, to, c.arr("doors.grip"), n)];
+  if (!c.p("trim.small_trim")) return [];
   const [thick, w] = c.arr("doors.dish") as Vec2;
   return [handle(at, from, to, c.arr("doors.handle"), n), plate(softRect(from[0] - w, from[1] - w, to[0] + w, to[1] + w, w, n), at, -thick, thick, levels(c), to[0] - from[0] + w * n, thick / 2)];
 }
