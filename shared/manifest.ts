@@ -17,6 +17,7 @@ export interface ParamRecord {
   tier: string;
   evidence: string;
   fact?: string | string[]; // the component's fact that states the same size; for a list one name a number, "" for none
+  fine?: true;             // says only how finely something is drawn; a light version may replace it
   source: string;         // file name
   replaces?: string;      // file whose record this one replaced
 }
@@ -129,6 +130,8 @@ export interface Manifest {
   layer?: string;
   totals: { triangles: number; vertices: number; primitives: number; nodes: number; meshes: number; materials: number; textures: number; bbox: Box };
   glb: { file: string; bytes: number; sha256: string };
+  /** The lighter version for far away (the spec's [light]), from the same build. */
+  light?: { file: string; bytes: number; sha256: string; triangles: number; primitives: number; fine: string[] };
 }
 
 /** Photo-matched camera (private/evidence/cameras.json): x_cam = R · X_model + t, OpenCV axes, pixels of the upright image. */

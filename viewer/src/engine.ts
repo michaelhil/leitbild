@@ -353,6 +353,7 @@ function leavePhoto() { if (S.photo) { S.photo = null; S.aspect = null; setOverl
 function operatorDirection() { return S.eyeHeight === null && hooks.operatorEye.some((f) => f()) ? hooks.operatorGaze.map((f) => f()).find((x) => x) ?? null : null; }
 
 function setView(name: string, opts: { ortho?: boolean; fit?: string[] | null; eye?: number | null } = {}) {
+  reach();
   const v = VIEWS[name];
   if (!v) throw new Error(`unknown view '${name}' (${Object.keys(VIEWS).join(', ')})`);
   leavePhoto(); S.view = name;
@@ -392,10 +393,18 @@ function setView(name: string, opts: { ortho?: boolean; fit?: string[] | null; e
   }
   controls.target.copy(target); controls.update(); invalidate(); emit('view');
 }
+/** The orbit's reach and the perspective camera's depth range: as always, or for a camera `d` metres from what it looks at when that is farther
+ *  than the orbit reaches (an explicit camera far away: the controls used to pull it in to LIMITS.maxDistance, and the far plane cut it off).
+ *  Then the near plane moves out with it, so that depth keeps its precision there. */
+function reach(d = 0) {
+  const far = d > LIMITS.maxDistance;
+  controls.maxDistance = far ? d : LIMITS.maxDistance; persp.near = far ? d / 8 : 0.05; persp.far = far ? d + 60 : 60; persp.updateProjectionMatrix();
+}
+/** A camera exactly where it is told to be, at any distance. */
 function setExplicitCamera(a: number[]) {
   leavePhoto(); useCamera(persp);
   persp.fov = a[6] ?? 35; persp.up.set(0, 1, 0); persp.position.copy(m2w(a.slice(0, 3))); controls.target.copy(m2w(a.slice(3, 6)));
-  persp.updateProjectionMatrix(); controls.update(); S.view = null; invalidate(); emit('view');
+  reach(persp.position.distanceTo(controls.target)); controls.update(); S.view = null; invalidate(); emit('view');
 }
 /** Projection and pose from OpenCV-style intrinsics/extrinsics: x_cam = R · X_model + t, pixels of the upright image. */
 function configurePhotoCamera(cam: THREE.PerspectiveCamera, c: PhotoCamera, near = 0.05, far = 60) {

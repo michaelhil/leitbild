@@ -10,8 +10,10 @@ export const polar = (r: number, a: number, z: number): Vec3 => [r * Math.cos(a)
 /** A solid of `nu` by `nv` cells between two surfaces (side 0 and side 1). Cells that `open` names are left out: they become openings
  *  with walls of their own. With `wrap` the first and last column are the same. With `coarse` m, side 0 has one facet for every m of
  *  side 1: for an inside that few will see. Openings must then start and end on every m-th column, and must never meet at a corner only.
- *  Points that lie on a straight line between their neighbours, away from every opening, are left out. */
-export function lattice(nu: number, nv: number, at: (i: number, j: number, side: 0 | 1) => Vec3, o: { wrap?: boolean; open?: (i: number, j: number) => boolean; crease?: number; coarse?: number } = {}): Mesh {
+ *  Points that lie on a straight line between their neighbours, away from every opening, are left out. With `face` only that side's face is
+ *  kept, looking away from the other side: an open sheet, for a version that is only seen from outside and never cut. */
+export function lattice(nu: number, nv: number, at: (i: number, j: number, side: 0 | 1) => Vec3, o: { wrap?: boolean; open?: (i: number, j: number) => boolean; crease?: number; coarse?: number; face?: 0 | 1 } = {}): Mesh {
+  if (o.face !== undefined) return faceOf(nu, nv, at, { ...o, face: undefined }, o.face);
   const pts: Vec3[] = [], tris: number[] = [], ids = new Map<number, number>(), m = o.coarse ?? 1, col = (i: number) => (o.wrap ? (i + nu) % nu : i);
   const id = (i: number, j: number, s: 0 | 1) => { const key = (col(i) * (nv + 1) + j) * 2 + s; let n = ids.get(key); if (n === undefined) { ids.set(key, (n = pts.length)); pts.push(at(col(i), j, s)); } return n; };
   const full = (i: number, j: number) => col(i) >= 0 && col(i) < nu && j >= 0 && j < nv && !o.open?.(col(i), j);
@@ -37,6 +39,18 @@ export function lattice(nu: number, nv: number, at: (i: number, j: number, side:
   return shade(pts, tris, { orient: true, crease: o.crease });
 }
 const norm2 = (v: Vec3) => dot(v, v);
+/** One side's face of the lattice (its `face`): the solid is made whole and turned outward as always, then only the triangles whose three
+ *  points all lie on that side are kept, with the directions they had in the solid. */
+function faceOf(nu: number, nv: number, at: (i: number, j: number, side: 0 | 1) => Vec3, o: Parameters<typeof lattice>[3], face: 0 | 1): Mesh {
+  const key = (p: ArrayLike<number>, i = 0) => `${Math.round(p[i]! * 1e6)},${Math.round(p[i + 1]! * 1e6)},${Math.round(p[i + 2]! * 1e6)}`, sides = new Map<string, number>();
+  const whole = lattice(nu, nv, (i, j, s) => { const p = at(i, j, s), k = key(p); sides.set(k, (sides.get(k) ?? 0) | (1 << s)); return p; }, o);
+  const mine = (v: number) => (((sides.get(key(whole.positions, 3 * v)) ?? 0) >> face) & 1) === 1, out: Mesh = { positions: [], normals: [], indices: [] }, kept = new Map<number, number>();
+  for (let t = 0; t < whole.indices.length; t += 3) {
+    const tri = whole.indices.slice(t, t + 3); if (!tri.every(mine)) continue;
+    for (const v of tri) { let n = kept.get(v); if (n === undefined) { kept.set(v, (n = out.positions.length / 3)); out.positions.push(...whole.positions.slice(3 * v, 3 * v + 3)); out.normals.push(...whole.normals.slice(3 * v, 3 * v + 3)); } out.indices.push(n); }
+  }
+  return out;
+}
 
 /** A body of revolution that does not reach the axis: the outline [radius, z] is closed here. */
 export const turned = (outline: Vec2[], seg: number, crease?: number): Mesh => revolve([...outline, outline[0]], { segments: seg, crease });

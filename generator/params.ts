@@ -22,6 +22,11 @@ const UNITS: Record<string, { si: string; k: number }> = {
 
 const isNumeric = (v: unknown): v is ParamValue => typeof v === "number" ? Number.isFinite(v) : Array.isArray(v) && v.length > 0 && v.every(isNumeric);
 const convert = (v: ParamValue, k: number): ParamValue => (typeof v === "number" ? v * k : v.map((x) => convert(x, k)));
+/** A record with another value, given in the record's own unit by another file. */
+export function withValue(r: ParamRecord, given: ParamValue, source: string): ParamRecord {
+  if (!isNumeric(given)) throw new Error(`${source}: '${r.key}' must be a finite number or a (nested) list of numbers`);
+  return { ...r, value: convert(given, UNITS[r.given_unit]!.k), given, source, replaces: r.source };
+}
 
 export class ParamTable {
   records = new Map<string, ParamRecord>();
@@ -52,6 +57,8 @@ export class ParamTable {
     return r.value;
   }
   has(key: string) { return this.records.has(key); }
+  /** The same records, which can be replaced without touching these. */
+  copy(): ParamTable { const t = new ParamTable(); t.records = new Map(this.records); return t; }
 
   classCounts(keys?: Iterable<string>): Record<string, number> {
     const c: Record<string, number> = {};
@@ -92,14 +99,15 @@ function readFile(table: ParamTable, path: string, name: string, errors: string[
       if (t.basis !== undefined && !BASES.includes(t.basis)) table.warnings.push(`${name}: [${key}] basis '${t.basis}' is not one of ${BASES.join(" | ")}`);
       if (t.class === "assumed" && t.basis === undefined) table.warnings.push(`${name}: [${key}] class "assumed" without a basis`);
       const names = [t.fact ?? []].flat(); if (t.fact !== undefined && !(Array.isArray(t.fact) === Array.isArray(t.value) && names.length === [t.value].flat().length && names.every((n) => typeof n === "string") && names.some((n) => n))) { errors.push(`${name}: [${key}] fact must name a fact of the component; for a list, one name for each number ("" for none)`); continue; }
-      const unknown = Object.keys(t).filter((f) => !["value", "unit", "range", "class", "basis", "tier", "evidence", "fact", "label"].includes(f));
+      const unknown = Object.keys(t).filter((f) => !["value", "unit", "range", "class", "basis", "tier", "evidence", "fact", "label", "fine"].includes(f));
       if (unknown.length) table.warnings.push(`${name}: [${key}] unknown field(s) ${unknown.join(", ")}`);
+      if (t.fine !== undefined && t.fine !== true) errors.push(`${name}: [${key}] fine is true, or left out`);
       const prev = table.records.get(key);
       table.statements.push({ source: name, key, given: t, ...(prev ? { replaces: prev.source } : {}) });
       table.records.set(key, {
         key, value: convert(t.value, u.k), unit: u.si, given: t.value, given_unit: String(t.unit),
         ...(t.range !== undefined ? { range: t.range * u.k } : {}),
-        class: t.class, ...(t.basis !== undefined ? { basis: t.basis } : {}), tier: t.tier, evidence: String(t.evidence), ...(t.fact !== undefined ? { fact: t.fact } : {}), source: name,
+        class: t.class, ...(t.basis !== undefined ? { basis: t.basis } : {}), tier: t.tier, evidence: String(t.evidence), ...(t.fact !== undefined ? { fact: t.fact } : {}), ...(t.fine ? { fine: true as const } : {}), source: name,
         ...(prev ? { replaces: prev.source } : {}),
       });
     }
@@ -116,7 +124,7 @@ export function loadParams(dir: string, groups: string[]): ParamTable {
     if (existsSync(p)) readFile(table, p, g + ".toml", errors);
     else if (g !== "measured" && g !== "devices") errors.push(`${g}.toml: file not found in ${dir}`);
   }
-  for (const f of readdirSync(dir)) if (f.endsWith(".toml") && !order.includes(f.slice(0, -5))) table.warnings.push(`${f}: not a known group file, ignored`);
+  for (const f of readdirSync(dir)) if (f.endsWith(".toml") && f !== "light.toml" && !order.includes(f.slice(0, -5))) table.warnings.push(`${f}: not a known group file, ignored`);
   if (errors.length) throw new Error(`parameter files invalid (${errors.length}):\n  ` + errors.join("\n  "));
   return table;
 }

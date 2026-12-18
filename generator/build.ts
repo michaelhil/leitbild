@@ -8,8 +8,10 @@ import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { loadParams, CLASSES } from "./params.ts";
 import { loadSpec, assemble, paletteOf, NAME_PATTERN } from "./assemble.ts";
-import { writeGlb } from "./glb.ts";
+import { writeGlb, type OutNode } from "./glb.ts";
+import { mergeParts } from "./kit.ts";
 import { lift } from "./lift.ts";
+import { LIGHT_FILE, lightParams, lightSpec } from "./light.ts";
 import { sighted } from "./sight.ts";
 import { screenTextures } from "./textures.ts";
 import { ROOT, timeline } from "../tools/timeline.ts";
@@ -74,6 +76,14 @@ export async function build(opts: { asset?: string; paramsDir?: string; specDir?
     glb: { file: `${asset}.glb`, bytes: stats.bytes, sha256 },
   };
   mkdirSync(outDir, { recursive: true });
+  if (spec.light && !partial) {
+    const table = lightParams(params, paramsDir), small = await assemble(lightSpec(spec), table, { srcDir: join(dir, "src"), palette: PALETTE });
+    if (small.errors.length) throw new Error("light version:\n  " + small.errors.join("\n  "));
+    const swap = (n: OutNode): void => { for (const p of n.parts ?? []) p.material = spec.light!.materials?.[p.material] ?? p.material; if (n.parts) n.parts = mergeParts(n.parts); n.children.forEach(swap); }; swap(small.root);
+    const made = writeGlb(small.root, PALETTE, screenTextures(), { asset, schema: "synergon-glb/1" }, swatches, true), file = `${asset}.light.glb`;
+    writeFileSync(join(outDir, file), made.bytes);
+    (manifest as Record<string, unknown>).light = { file, bytes: made.stats.bytes, sha256: createHash("sha256").update(made.bytes).digest("hex"), triangles: made.stats.triangles, primitives: made.stats.primitives, fine: [...table.records.values()].filter((r) => r.source === LIGHT_FILE).map((r) => r.key) };
+  }
   const glbPath = join(outDir, `${asset}.glb`), manifestPath = join(outDir, `${asset}.manifest.json`);
   writeFileSync(glbPath, bytes);
   writeFileSync(manifestPath, JSON.stringify(manifest, null, 1) + "\n");
@@ -89,6 +99,8 @@ export async function build(opts: { asset?: string; paramsDir?: string; specDir?
   say(`built ${asset}${partial ? ` (PARTIAL: only ${opts.only!.join(", ")}; ${asm.notBuilt.length} component(s) not built)` : ""} in ${seconds.toFixed(2)} s: ` +
     `${stats.triangles} triangles, ${stats.primitives} draw primitives, ${stats.nodes} nodes, ${stats.bytes} bytes (${(stats.bytes / 1e6).toFixed(2)} MB)`);
   say(`parameters: ${params.records.size} (${CLASSES.filter((c) => cc[c]).map((c) => `${c} ${cc[c]}`).join(", ")}); omitted ${asm.omitted.length}; sha256 ${sha256.slice(0, 16)}…`);
+  const light = (manifest as { light?: { file: string; triangles: number; primitives: number; bytes: number; fine: string[] } }).light;
+  if (light) say(`light version ${light.file}: ${light.triangles} triangles, ${light.primitives} draw primitives, ${(light.bytes / 1e6).toFixed(2)} MB; ${light.fine.length} records of fineness replaced`);
   return { ok: true, glbPath, manifestPath, sha256, seconds, manifest, messages };
 }
 
