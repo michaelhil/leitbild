@@ -8,8 +8,9 @@ import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { guideReadingSchema } from '../src/core/guides/wire.ts'
 import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring } from './helpers.ts'
-import { sceneWith, sourceOf, testScene } from './fixtures/scene.ts'
+import { sceneWith, testScene } from './fixtures/scene.ts'
 import type { GuidePromptEvidenceReader } from '../src/core/guides/prompt-evidence.ts'
+import { givenSceneOf } from '../src/core/scenes/stored.ts'
 
 const cleanup: Array<() => Promise<void>> = []
 afterEach(async () => { for (const close of cleanup.splice(0).reverse()) await close() })
@@ -32,7 +33,7 @@ const setup = async (readGuidePromptEvidence?: GuidePromptEvidenceReader) => {
           completion: { kind: 'condition', condition: { kind: 'clock', afterSeconds: 1 } } },
       ] },
   })
-  const runtime = await registry.create({ source: sourceOf(scene) })
+  const runtime = await registry.create({ scene: givenSceneOf(scene) })
   return { workspaces, workspaceId, registry, runtime, scene }
 }
 
@@ -108,7 +109,7 @@ test('a draft receipt cannot stand in for owner-verified submission and complete
     responses: [{ messageId: 'actual-ai-answer', senderId: 'analyst', at: Date.now(), kind: mode === 'chat' ? 'chat' : 'error', turnId: 'actual-turn', executionStatus: 'completed', finishedAt: Date.now() }],
   }))
   const prompted = sceneWith(scene, { id: 'prompt-guide' }, { guide: { id: 'ask', title: 'Ask for a report', steps: [{ id: 'ask', title: 'Ask', instruction: 'Edit and send this prompt yourself. Skip if no provider is available.', effects: [{ id: 'prompt', target: { kind: 'composer' }, action: { kind: 'draft', text: 'Report on the current unit' } }], completion: { kind: 'prompt-response', effectId: 'prompt' } }] } })
-  const runtime = await registry.create({ source: sourceOf(prompted) })
+  const runtime = await registry.create({ scene: givenSceneOf(prompted) })
   const resource = { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: runtime.id }
   const call = (operation: string, input: unknown) => invoke(workspaces, workspaceId, `world.simulation-run.${operation}`, input, { resource })
   let recipient = presentationRecipientSchema.parse((await call('presentation.register', { clientId: 'screen', documentId: 'doc' })).body.result)
@@ -144,7 +145,7 @@ test('AI reads of a scene omit its future guide source', async () => {
   const inspected = await invoke(workspaces, workspaceId, 'world.simulation-run.inspect', {}, { resource }, 'ai')
   expect(inspected.status).toBe(200)
   expect(JSON.stringify(inspected.body)).not.toContain('future-instructor-secret')
-  expect(JSON.stringify(await (await workspaces.getOrLoad(workspaceId)).simulationRuns.arrangement(runtime.id))).toContain('future-instructor-secret')
+  expect(JSON.stringify(await (await workspaces.getOrLoad(workspaceId)).simulationRuns.storedScene(runtime.id))).toContain('future-instructor-secret')
   // AI cannot register a receiver in order to impersonate a learner or choose another browser.
   const forbidden = await invoke(workspaces, workspaceId, 'world.simulation-run.presentation.register', { clientId: 'ai', documentId: 'fake' }, { resource }, 'ai')
   expect(forbidden.body.error.code).toBe('presentation_receiver_for_people')

@@ -1,5 +1,6 @@
 // The stored scene as the registry keeps it (core/scenes/stored.ts): made from each prepared scene, another as it
-// stands, arranged anew over what was read, a now that no longer fits begun again with its reason, deleted.
+// stands, arranged anew over what was read, World's own words refused at a door and kept by an arrange, a now that no
+// longer fits begun again with its reason, deleted.
 import { newWorkspaceId, type WorkspaceId } from '@leitbild/contracts'
 import { writtenFaults } from '@shared/components'
 import { afterEach, expect, test } from 'bun:test'
@@ -7,12 +8,12 @@ import { access, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { SimulationRunId } from '../src/core/model/index.ts'
-import { sceneDigest, arrangementOf, scenePaths, storedSceneOf } from '../src/core/scenes/stored.ts'
+import { sceneDigest, arrangementOf, givenSceneOf, isSceneFormRefusal, scenePaths, storedSceneOf } from '../src/core/scenes/stored.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import type { PackRuntimeAdapter } from '../src/simulation/protocol.ts'
 import { builtinScenes, worldForm } from '../src/scenarios/definitions.ts'
 import { fixturePackId } from './fixtures/fixture-pack.ts'
-import { sourceOf, testScene } from './fixtures/scene.ts'
+import { testScene } from './fixtures/scene.ts'
 import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring } from './helpers.ts'
 
 const folders: string[] = []
@@ -30,8 +31,8 @@ const pathsIn = (dataDir: string, workspaceId: WorkspaceId, id: SimulationRunId)
 /** The response fixture as a scene of one's own in this Workspace, and the same with one unit renamed. */
 const { arranged: response, told } = testScene('test-response')
 const [unitId, unit] = Object.entries(response.parts).find(([, thing]) => thing.is === 'fixture-unit')!
-const own = sourceOf({ told, arranged: { ...response, id: 'own-response' } })
-const renamed = sourceOf({ told, arranged: { ...response, id: 'own-response', parts: { ...response.parts, [unitId]: { ...unit, label: 'Renamed unit' } } } })
+const own = givenSceneOf({ told, arranged: { ...response, id: 'own-response' } })
+const renamed = givenSceneOf({ told, arranged: { ...response, id: 'own-response', parts: { ...response.parts, [unitId]: { ...unit, label: 'Renamed unit' } } } })
 /** Advances scene `id` and waits until the advance has finished, paused. */
 const advanced = async (registry: ReturnType<typeof registryIn>, id: SimulationRunId, minutes: number) => {
   await registry.advanceExecution(id, { minutes, onComplete: 'pause' })
@@ -60,7 +61,7 @@ test('another as it stands begins at that moment, and Reset brings it back there
     const from = (await registry.storedScene(other.id))?.arranged.from
     expect([from?.scene, (from?.at ?? 0) >= 60]).toEqual([first.id, true])
     // Saving it unchanged writes nothing: it still begins at that moment.
-    const unchanged = await registry.arrange(other.id, (await registry.arrangement(other.id))!, sceneDigest((await registry.storedScene(other.id))!))
+    const unchanged = await registry.arrange(other.id, givenSceneOf((await registry.storedScene(other.id))!), sceneDigest((await registry.storedScene(other.id))!))
     expect([unchanged.began, (await registry.storedScene(other.id))?.told.version]).toEqual([false, 0])
     await advanced(registry, other.id, 1)
     expect((await registry.reset(other.id)).snapshot().clock?.currentTime).toBe(moment)
@@ -70,7 +71,7 @@ test('another as it stands begins at that moment, and Reset brings it back there
 test('arranging a scene that has not started begins it again from the new arrangement at once', async () => {
   const { registry } = await setup()
   try {
-    const made = await registry.create({ source: own, paused: true })
+    const made = await registry.create({ scene: own, paused: true })
     const read = sceneDigest((await registry.storedScene(made.id))!)
     const arranged = await registry.arrange(made.id, renamed, read)
     expect(arranged).toMatchObject({ began: true })
@@ -83,7 +84,7 @@ test('arranging a scene that has not started begins it again from the new arrang
 test('arranging a scene that has started keeps its now; Reset begins it from the new arrangement', async () => {
   const { registry } = await setup()
   try {
-    const made = await registry.create({ source: own, paused: true })
+    const made = await registry.create({ scene: own, paused: true })
     await advanced(registry, made.id, 1)
     const moved = made.snapshot().clock!.currentTime
     const arranged = await registry.arrange(made.id, renamed, sceneDigest((await registry.storedScene(made.id))!))
@@ -97,19 +98,38 @@ test('arranging a scene that has started keeps its now; Reset begins it from the
 test('arranging over a record written since it was read is refused, and so is another id', async () => {
   const { registry } = await setup()
   try {
-    const made = await registry.create({ source: own, paused: true })
+    const made = await registry.create({ scene: own, paused: true })
     const read = sceneDigest((await registry.storedScene(made.id))!)
     await registry.rename(made.id, 'Mine', response.label)
     await expect(registry.arrange(made.id, renamed, read)).rejects.toMatchObject({ code: 'scene_changed' })
     const now = sceneDigest((await registry.storedScene(made.id))!)
-    await expect(registry.arrange(made.id, { ...renamed, id: 'another' }, now)).rejects.toThrow('id: a scene keeps its id, own-response')
+    await expect(registry.arrange(made.id, { ...renamed, arranged: { ...renamed.arranged, id: 'another' } }, now)).rejects.toThrow('id: a scene keeps its id, own-response')
     expect((await registry.storedScene(made.id))?.arranged.label).toBe('Mine')
+  } finally { await registry.shutdown() }
+})
+
+test('a door refuses World\'s own words, a scene\'s version and which scene a copy was made from; an arrange keeps the stored ones', async () => {
+  const { registry } = await setup()
+  try {
+    const refusal = async (made: Promise<unknown>) => await made.then(() => undefined, (error: unknown) => isSceneFormRefusal(error) ? error.message : error)
+    const counted = { ...own, told: { ...own.told, version: 0 } }, copied = { ...own, arranged: { ...own.arranged, from: { scene: 'another', at: 0 } } }
+    expect(await refusal(registry.create({ scene: counted }))).toBe('told.version: World counts the versions of a scene itself; leave it out')
+    expect(await refusal(registry.preview(copied))).toBe('from: World says which scene a copy was made from; leave it out')
+    expect(await registry.listKnown()).toEqual([])
+    const made = await registry.create({ scene: own, paused: true })
+    const other = await registry.copy(made.id, {}), stored = (await registry.storedScene(other.id))!, given = givenSceneOf(stored)
+    expect([stored.arranged.from?.scene, given.arranged.from]).toEqual([made.id, undefined])
+    const seen = sceneDigest(stored)
+    expect(await refusal(registry.arrange(other.id, { ...given, arranged: { ...given.arranged, from: stored.arranged.from } }, seen))).toBe('from: World says which scene a copy was made from; leave it out')
+    await registry.arrange(other.id, { ...given, arranged: { ...given.arranged, label: 'Another, arranged' } }, seen)
+    // Arranged anew, it no longer begins at that moment: it was made from that scene.
+    expect((await registry.storedScene(other.id))!.arranged).toEqual({ ...stored.arranged, label: 'Another, arranged', from: { scene: made.id } })
   } finally { await registry.shutdown() }
 })
 
 test('a now saved by an engine of another version begins again from its beginning, and its first event says why', async () => {
   const { dataDir, workspaceId, registry } = await setup()
-  const made = await registry.create({ source: own, paused: true })
+  const made = await registry.create({ scene: own, paused: true })
   await advanced(registry, made.id, 1)
   await registry.shutdown()
   // The next release ships the fixture's engine at another version.
@@ -145,7 +165,7 @@ test('a plant saved with an earlier plant model begins again from its beginning,
 test('delete removes the scene whole', async () => {
   const { dataDir, workspaceId, registry } = await setup()
   try {
-    const made = await registry.create({ source: own })
+    const made = await registry.create({ scene: own })
     expect(await registry.delete(made.id)).toBe(true)
     await expect(access(pathsIn(dataDir, workspaceId, made.id).folder)).rejects.toThrow()
     expect(await registry.listKnown()).toEqual([])

@@ -50,31 +50,28 @@ const ai = async (capabilityId: string, input: unknown, target: Record<string, u
   return { status: response.status, body: await response.json() }
 }
 
-/** What an agent writes from the authoring description: one new type, one new template, one call. */
+/** What an agent writes from the authoring description: a scene with one new type, one new template, one call. */
+const boat = { is: 'dispatch-unit', label: 'Rescue boat', set: {
+  icon: 'life-buoy', tags: ['boat'], public: false, 'mobility-mode': 'direct', speed: 12, 'mobilize-time': 30, provides: ['water-rescue'],
+  'on-scene-time': 120, 'carry-capacity': 2, 'carry-classes': ['swimmer'], 'deliver-rule': 'nearest-accepting', 'return-after-idle': 60 } }
 const harbourRescue = {
-  id: 'harbour-rescue',
-  title: 'Harbour rescue',
-  world: { startsAt: '2026-09-03T12:00:00.000Z' },
-  view: { map: { center: [11.38, 59.12], zoom: 13 } },
-  packs: [{
-    id: 'einsatz',
-    config: {
-      priorities: [{ id: 'urgent', label: 'Urgent', code: 'U1', responseTargetS: 600 }, { id: 'routine', label: 'Routine', code: 'U2' }],
-      loadClasses: [{ id: 'swimmer', label: 'Swimmer', code: 'S', noun: { one: 'swimmer', other: 'swimmers' } }],
-      unitTypes: [
-        { id: 'rescue-boat', is: 'dispatch-unit', label: 'Rescue boat', set: {
-          icon: 'life-buoy', tags: ['boat'], public: false, 'mobility-mode': 'direct', speed: 12, 'mobilize-time': 30, provides: ['water-rescue'],
-          'on-scene-time': 120, 'carry-capacity': 2, 'carry-classes': ['swimmer'], 'deliver-rule': 'nearest-accepting', 'return-after-idle': 60 } },
-        { id: 'quay', is: 'dispatch-unit', label: 'Quay', set: { icon: 'anchor', tags: [], public: true, accepts: ['swimmer'], slots: 1, 'handover-time': 60, accepting: true } },
-      ],
-      taskTemplates: [{ id: 'person-in-water', label: 'Person in water', icon: 'waves', priority: 'urgent', requires: [{ provides: 'water-rescue', count: 1, label: { one: 'boat', other: 'boats' } }] }],
-    },
-    items: [
-      { type: 'unit', id: 'unit:boat-1', label: 'Boat 1', unitType: 'rescue-boat', position: [11.37, 59.115] },
-      { type: 'unit', id: 'site:quay', label: 'Guest quay', unitType: 'quay', position: [11.385, 59.12] },
-      { type: 'task', id: 'task:piw-1', label: 'W-1 Person in water', template: 'person-in-water', position: [11.38, 59.11], loads: { swimmer: 1 } },
-    ],
-  }],
+  arranged: {
+    format: 'scene/1', id: 'harbour-rescue', label: 'Harbour rescue',
+    conditions: { date: '2026-09-03T12:00:00.000Z', priorities: [{ id: 'urgent', label: 'Urgent', code: 'U1', responseTargetS: 600 }, { id: 'routine', label: 'Routine', code: 'U2' }] },
+    parts: {
+      'unit:boat-1': { is: 'rescue-boat', label: 'Boat 1', at: { lon: 11.37, lat: 59.115 } },
+      'site:quay': { is: 'quay', label: 'Guest quay', at: { lon: 11.385, lat: 59.12 } },
+      'task:piw-1': { is: 'person-in-water', label: 'W-1 Person in water', at: { lon: 11.38, lat: 59.11 }, set: { loads: { swimmer: 1 } } },
+    } as Record<string, object>,
+    types: {
+      'rescue-boat': boat,
+      quay: { is: 'dispatch-unit', label: 'Quay', set: { icon: 'anchor', tags: [], public: true, accepts: ['swimmer'], slots: 1, 'handover-time': 60, accepting: true } },
+      'person-in-water': { is: 'call', label: 'Person in water', set: { icon: 'waves', priority: 'urgent', requires: [{ provides: 'water-rescue', count: 1, label: { one: 'boat', other: 'boats' } }] } },
+      swimmer: { is: 'load-class', label: 'Swimmer', set: { code: 'S', noun: { one: 'swimmer', other: 'swimmers' } } },
+    } as Record<string, object>,
+    opens: { lon: 11.38, lat: 59.12, zoom: 13 },
+  },
+  told: {},
 }
 
 describe('an AI agent adds an asset type by configuration and dispatches it', () => {
@@ -90,7 +87,7 @@ describe('an AI agent adds an asset type by configuration and dispatches it', ()
     // The guide says to choose a library type and set what differs, tags and public among them.
     const guide = (await ai('world.scenario-authoring.describe', { detail: 'semantic', packIds: ['einsatz'] })).body.result.packs[0].configuration.beforeStart as string
     for (const words of ['"dispatch-unit"', 'in the library\'s words', 'Set icon, tags and public', 'speed (m/s)', 'lexicon (a table)']) expect(guide).toContain(words)
-    const created = await ai('world.scenario.create', { source: harbourRescue })
+    const created = await ai('world.scenario.create', { scene: harbourRescue })
     expect(created.status).toBe(201)
     const resource = { resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: created.body.result.scene.id } }
     const situation = (await ai('world.einsatz.situation', {}, resource)).body.result as Situation
@@ -107,29 +104,27 @@ describe('an AI agent adds an asset type by configuration and dispatches it', ()
   }, 120_000)
 
   test('a preset that names a group in a scene without sides is refused as the scene is saved: without sides a group makes no role', async () => {
-    const [selection] = harbourRescue.packs
-    const unsided = {
-      ...harbourRescue, id: 'harbour-rescue-group-preset',
-      roles: [{ id: 'desk', label: 'Desk', class: 'operator' }, { id: 'control', label: 'Control', class: 'controller' }],
-      rolePresets: [{ id: 'all-boats', label: 'All boats', roles: ['desk', 'group:boats'] }],
-      packs: [{ ...selection!, config: { ...selection!.config, groups: [{ id: 'boats', label: 'Boats', category: 'Crews' }] },
-        items: selection!.items.map(item => item.id === 'unit:boat-1' ? { ...item, group: 'boats' } : item) }],
-    }
+    const { arranged } = harbourRescue
+    const unsided = { ...harbourRescue, arranged: {
+      ...arranged, id: 'harbour-rescue-group-preset',
+      roles: { desk: { label: 'Desk', class: 'operator', sees: 'all' }, control: { label: 'Control', class: 'controller', sees: 'all' }, 'all-boats': { label: 'All boats', plays: ['desk', 'boats'] } },
+      parts: { ...arranged.parts, boats: { is: 'group', label: 'Boats', set: { category: 'Crews' } }, 'unit:boat-1': { ...arranged.parts['unit:boat-1'], set: { group: { to: 'boats' } } } },
+    } }
     // The form holds it, as a group is a thing a person may play; compile, which every save runs, refuses it.
-    const refused = await ai('world.scenario.create', { source: unsided })
+    const refused = await ai('world.scenario.create', { scene: unsided })
     expect(refused.status).toBe(400)
     expect(JSON.stringify(refused.body)).toContain('role preset names an undeclared role: group:boats')
   }, 120_000)
 
   test('a type that leaves tags and public to a default, or speaks the plugin\'s own keys, is refused by name', async () => {
-    const config = harbourRescue.packs[0]!.config, [boat, quay] = config.unitTypes
-    const { tags: _, public: __, ...unsaid } = boat!.set
-    const withBoat = (type: object) => ({ ...harbourRescue, id: 'harbour-rescue-refused', packs: [{ ...harbourRescue.packs[0]!, config: { ...config, unitTypes: [type, quay] } }] })
-    const left = await ai('world.scenario.create', { source: withBoat({ ...boat, set: unsaid }) })
+    const { tags: _, public: __, ...unsaid } = boat.set
+    const withBoat = (type: object) => ({ ...harbourRescue, arranged: { ...harbourRescue.arranged, id: 'harbour-rescue-refused', types: { ...harbourRescue.arranged.types, 'rescue-boat': type } } })
+    const left = await ai('world.scenario.create', { scene: withBoat({ ...boat, set: unsaid }) })
     // Refused as the scene is saved: the form asks the dispatch plugin whether each type is whole (faults).
     expect(left.status).toBe(422)
     expect(JSON.stringify(left.body)).toContain('neither it nor dispatch-unit states tags, which every unit type states; neither it nor dispatch-unit states public, which every unit type states')
-    const engine = await ai('world.scenario.create', { source: withBoat({ ...boat, set: { ...boat!.set, speed: undefined, mobility: { speed: 12 } } }) })
+    const { speed: ___, ...unsped } = boat.set
+    const engine = await ai('world.scenario.create', { scene: withBoat({ ...boat, set: { ...unsped, mobility: { speed: 12 } } }) })
     expect(engine.status).toBe(422)
     expect(JSON.stringify(engine.body)).toContain('types.rescue-boat.set.mobility: dispatch-unit offers icon, tags, public, ')
   }, 120_000)

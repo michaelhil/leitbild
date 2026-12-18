@@ -10,7 +10,8 @@ import { createSimulationRunRegistry } from '../src/core/simulation-runs/registr
 import { createManualIdleTimer, createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring, waitForCondition } from './helpers.ts'
 import { createRuntimeHub } from '../src/simulation/runtime-hub.ts'
 import { electricalPortsFromObject } from '../src/core/model/electrical.ts'
-import { sourceOf, testScene } from './fixtures/scene.ts'
+import { testScene } from './fixtures/scene.ts'
+import { givenSceneOf } from '../src/core/scenes/stored.ts'
 
 const workspaceId = 'bc98c19c-af60-442b-b65a-6d0a1975cba3' as never
 const deferred = () => { let resolve!: () => void; const promise = new Promise<void>(r => { resolve = r }); return { promise, resolve } }
@@ -207,15 +208,15 @@ test('regression: unrelated observation does not clear health during a persisten
   } finally {await hub.close()}
 })
 
-test('boundary: Save still rejects a separate unfinished cue after another cue is fixed',async()=>{
+test('boundary: Save still rejects a separate unfinished event after another event is fixed',async()=>{
   const dataDir=await mkdtemp(join(tmpdir(),'audit-editor-'))
   const registry=createSimulationRunRegistry({dataDir,workspaceId,...testScenarioAuthoring(),runtimeAdapters:createTestPackRuntimeAdapters(),scenarioRuntimeResolver:createTestScenarioRuntimeResolver()})
   try {
-    const source=sourceOf(testScene('test-response'))
-    const validCue={id:'fixed-cue',at:{kind:'after_scenario_start',seconds:60},actions:[{type:'show_guidance',guidance:{id:'fixed',title:'Fixed',message:'Fixed'}}]}
-    const unfinishedCue={id:'unfinished-cue',at:{kind:'after_scenario_start',seconds:120},actions:[]}
-    await expect(registry.previewScenario({...source,timeline:{cues:[validCue,unfinishedCue]}} as never)).rejects.toThrow()
-    await expect(registry.previewScenario({...source,timeline:{cues:[validCue]}} as never)).resolves.toBeDefined()
+    const {arranged,told}=givenSceneOf(testScene('test-response'))
+    const fixed={at:60,do:[{tell:'set-priority',by:'fixture',with:{taskId:'task:bravo',priority:'high'}}]}
+    const unfinished={at:120,do:[]}
+    await expect(registry.preview({arranged:{...arranged,events:{...arranged.events,'fixed-event':fixed,'unfinished-event':unfinished}},told})).rejects.toThrow('events.unfinished-event: an event is')
+    await expect(registry.preview({arranged:{...arranged,events:{...arranged.events,'fixed-event':fixed}},told})).resolves.toBeDefined()
   } finally {await rm(dataDir,{recursive:true,force:true})}
 })
 

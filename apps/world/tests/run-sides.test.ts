@@ -23,7 +23,7 @@ import {
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
-import type { StoredScene } from '../src/core/scenes/stored.ts'
+import { type GivenScene, givenSceneOf, type StoredScene } from '../src/core/scenes/stored.ts'
 import type { Actor } from '../src/core/simulation-runs/actors.ts'
 import { eventReach, eventVisibleTo } from '../src/core/simulation-runs/event-audience.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
@@ -443,9 +443,9 @@ describe('the Host broker on a sided Run', () => {
     }
     const prepared = moduleDefinitionCollectionSchema.parse((await call(workspaces, `/internal/workspaces/${workspaceId}/definitions`)).body)
       .definitions.find(definition => definition.ref.id === 'sided-run')!
-    const read = await invoke<{ result: { source: { sides: unknown } } }>(workspaces, workspaceId, 'world.scenario.read', { actor: 'ai', definition: { id: 'sided-run', revisionId: prepared.currentRevisionId } })
-    expect(read.body.result.source.sides).toEqual([...sides])
-    const made = await invoke(workspaces, workspaceId, 'world.scenario.create', { actor: 'ai', input: { source: sourceOf(sceneWith(sidedRun, { id: 'own-sided-run', label: 'Sided Run, revised' })) } })
+    const read = await invoke<{ result: { scene: GivenScene } }>(workspaces, workspaceId, 'world.scenario.read', { actor: 'ai', definition: { id: 'sided-run', revisionId: prepared.currentRevisionId } })
+    expect(read.body.result.scene.arranged.sides).toEqual(sidedRun.arranged.sides)
+    const made = await invoke(workspaces, workspaceId, 'world.scenario.create', { actor: 'ai', input: { scene: givenSceneOf(sceneWith(sidedRun, { id: 'own-sided-run', label: 'Sided Run, revised' })) } })
     expect(made.status).toBe(201)
     const { resources } = moduleResourceCollectionSchema.parse((await call(workspaces, `/internal/workspaces/${workspaceId}/resources`)).body)
     const summaryKeys = (id: SimulationRunId) => resources.find(resource => resource.ref.type === 'world.simulation-run' && String(resource.ref.id) === id)!.summary.map(item => item.key)

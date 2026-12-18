@@ -6,8 +6,8 @@
 //   begins/          only for a scene made from another as it stood: that moment (snapshot.json, runtimes/)
 //   now/             where it stands: began.json (what this now began from) and the engine's own files (snapshot.json,
 //                    events.jsonl, runtimes/, history.sqlite, execution.json, guides/). Reset removes it and begins again.
-// World compiles the stored scene itself (compile.ts); `arrangementOf` gives it in the words the scene builder and the
-// API read until they edit scenes. The form is the only shape stored.
+// World compiles the stored scene itself (compile.ts). Its doors give and take the scene in the form too (GivenScene):
+// without World's own words, read by the one reader. The form is the only shape stored.
 import { createHash } from 'node:crypto'
 import { mkdir, readdir, readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -128,6 +128,36 @@ export const arrangementOf = (stored: StoredScene, given: FormGiven): ScenarioDe
 
 /** The texts told about a scene, without the record's version. */
 export const textsOf = (stored: StoredScene): Texts => { const { version: _, ...texts } = stored.told; return texts }
+
+/**
+ * A scene as World's doors give and take it: the arrangement and the texts told about it, without World's own words,
+ * the record's version (told.version) and the scene a copy was made from (`from`). A read leaves them out, every door
+ * refuses them, and an arrange keeps the stored ones.
+ */
+export interface GivenScene { readonly arranged: Scene; readonly told: Texts }
+
+/** A stored scene as a read gives it: without World's own words. */
+export const givenSceneOf = (stored: StoredScene): GivenScene => {
+  const { from: _, ...arranged } = stored.arranged
+  return { arranged, told: textsOf(stored) }
+}
+
+/**
+ * The one reading of a scene given at a door, `{ arranged, told }`, `told` left out when nothing is told: World's own
+ * words are refused, then it is read as a stored record is (storedSceneSchema). Every fault is a sentence at its place,
+ * all refused together (sceneFormRefusal), as compile refuses a scene's faults.
+ */
+export const readGivenScene = (given: unknown): GivenScene => {
+  const told = isTable(given) ? given.told ?? {} : undefined
+  const own = [
+    ...isTable(told) && told.version !== undefined ? ['told.version: World counts the versions of a scene itself; leave it out'] : [],
+    ...isTable(given) && isTable(given.arranged) && given.arranged.from !== undefined ? ['from: World says which scene a copy was made from; leave it out'] : [],
+  ]
+  if (own.length > 0) throw sceneFormRefusal(own.join('; '))
+  const read = storedSceneSchema.safeParse(isTable(given) && isTable(told) ? { ...given, told: { ...told, version: 0 } } : given)
+  if (!read.success) throw sceneFormRefusal(read.error.issues.map(issue => issue.message).join('; '))
+  return givenSceneOf(read.data)
+}
 
 /** The stored record's digest: changes when, and only when, what is stored of the scene changes. */
 export const sceneDigest = (stored: StoredScene): string => createHash('sha256').update(stableJson(stored)).digest('hex')

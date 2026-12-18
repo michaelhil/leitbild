@@ -6,7 +6,8 @@ import { join } from 'node:path'
 import { createWorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring } from './helpers.ts'
-import { sceneWith, sourceOf, testScene } from './fixtures/scene.ts'
+import { sceneWith, testScene } from './fixtures/scene.ts'
+import { givenSceneOf } from '../src/core/scenes/stored.ts'
 
 const deferred = () => { let resolve!: () => void; const promise = new Promise<void>(r => { resolve = r }); return { promise, resolve } }
 
@@ -23,7 +24,7 @@ test('Workspace deletion drains a scene being made and refuses to make one after
   try {
     const { runtime } = await registry.provision(workspaceId)
     const scene = sceneWith(testScene('test-response'), { id: 'race-save', label: 'Pending save' })
-    const saving = runtime.simulationRuns.create({ source: sourceOf(scene) })
+    const saving = runtime.simulationRuns.create({ scene: givenSceneOf(scene) })
     saving.catch(() => undefined)
     await entered.promise
     let deleted = false
@@ -34,7 +35,7 @@ test('Workspace deletion drains a scene being made and refuses to make one after
     // The scene being made finishes its compiling; the closing Workspace begins nothing more.
     await expect(saving).rejects.toThrow('closing')
     await deleting
-    await expect(runtime.simulationRuns.create({ source: sourceOf(scene) })).rejects.toThrow('closing')
+    await expect(runtime.simulationRuns.create({ scene: givenSceneOf(scene) })).rejects.toThrow('closing')
     expect(await moduleState.get(workspaceId)).toBeNull()
     await expect(access(join(dataDir, 'workspaces', workspaceId, 'world'))).rejects.toThrow()
   } finally { gate.resolve(); await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) }

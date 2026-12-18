@@ -8,7 +8,6 @@
 // issued. The screens and the oracle live in fixtures/wire-oracle.ts.
 import { afterAll, beforeAll, describe, expect, spyOn, test } from 'bun:test'
 import type { OperationalObject, RunRoles } from '../src/core/model/index.ts'
-import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
 import { querySimulationRunCapability, resetSimulationRun } from '../src/ui/simulation-run-client.ts'
 import { einsatzCommandIds } from '../src/packs/einsatz/capabilities.ts'
 import { roeWords } from '../src/packs/einsatz/lexicon.ts'
@@ -19,11 +18,10 @@ import { groupRoleId } from '../src/packs/einsatz/ids.ts'
 import { einsatzPack } from '../src/packs/einsatz/pack.ts'
 import { sceneConfigs } from '../src/core/scenes/compile.ts'
 import { formGiven } from '../src/core/scenes/components.ts'
-import { textsOf } from '../src/core/scenes/stored.ts'
+import { storedSceneSchema, textsOf } from '../src/core/scenes/stored.ts'
 import { fixtureRuntimeId } from './fixtures/fixture-pack.ts'
 import { fixtureAnnouncementType, fixtureCommandIds, fixtureQueryIds } from './fixtures/fixture-runtime.ts'
 import { roleAwareFixturePack, sidedNames, sidedRoles, sidedScene, sides } from './fixtures/role-runs.ts'
-import { sourceOf } from './fixtures/scene.ts'
 import { createWireOracle, sideVisibleEventTypes, type Screen } from './fixtures/wire-oracle.ts'
 import { waitForCondition } from './helpers.ts'
 
@@ -364,9 +362,9 @@ describe('the wire oracle on a sided fixture Run', () => {
     expect(sinceReady.length).toBeGreaterThan(1)
     expect(sinceReady.map(entry => entry.epoch)).toEqual(sinceReady.map(() => 2))
     await expectNoLeak(controller, 'blue', { http: marks.http, ws: readyIndex })
-    // A Definition sets no AI restrictions.
-    const restricted = scenarioDefinitionSchema.safeParse({ ...sourceOf(scene, leakPacks), agentRestrictions: { operationIds: [fixtureCommandIds.assign] } })
-    expect(restricted.success ? null : restricted.error.issues.map(issue => issue.message)).toContain('agentRestrictions: the form has no place for it')
+    // A scene sets no AI restrictions.
+    const restricted = storedSceneSchema.safeParse({ ...scene, arranged: { ...scene.arranged, agentRestrictions: { operationIds: [fixtureCommandIds.assign] } } })
+    expect(restricted.success ? null : restricted.error.issues.map(issue => issue.message)).toContainEqual(expect.stringContaining('"agentRestrictions" is not a word here'))
   })
 
   test('case 9: every request this script\'s side screens made reached an allow-listed route with their role set, other routes refuse a side view, and after a reset a side screen re-joins through the Run read', async () => {

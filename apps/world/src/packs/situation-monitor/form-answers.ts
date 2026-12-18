@@ -3,9 +3,7 @@
 import type { Offered, Plugin } from '@shared/components'
 import { wordsOf } from '../../core/scenes/words.ts'
 import { situationSourceSchema, watchedAreaSchema } from './model.ts'
-
-/** The roles of its things. */
-export const FEED = 'feed', WATCHED = 'watched-area'
+import { FEED, WATCHED } from './scene-share.ts'
 
 /** A thing's name and label are the form's own. */
 const FORM = ['id', 'name']

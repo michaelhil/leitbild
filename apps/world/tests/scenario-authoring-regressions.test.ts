@@ -4,14 +4,16 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { actorIdSchema, geoPointFromLonLat } from '../src/core/model/index.ts'
-import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { isoTimestampSchema, type SimulationClockReader } from '../src/core/model/time.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testPacks, testScenarioAuthoring } from './helpers.ts'
 import { builtinScene } from '../src/scenarios/definitions.ts'
-import { sceneOf, sceneWith, sourceOf } from './fixtures/scene.ts'
+import { sceneOf, sceneWith } from './fixtures/scene.ts'
+import { givenSceneOf } from '../src/core/scenes/stored.ts'
+import type { Texts } from '../src/core/scenes/form.ts'
+import type { Scene } from '@shared/components'
 import { fixtureDataOf, fixturePackId } from './fixtures/fixture-pack.ts'
 import { physicalLayoutDataSchema, canonicalPhysicalJson } from '../src/packs/physical-layout/model.ts'
 import { pwrShutdownCoolingCampusPhysicalDesignRef, pwrShutdownCoolingUnitPhysicalDesignRef } from '../src/packs/physical-layout/design.ts'
@@ -23,7 +25,8 @@ const taskDataOf = (object: Parameters<typeof fixtureDataOf>[0]) => {
   return data
 }
 
-const definition = () => scenarioDefinitionSchema.parse({ id: 'authoring-test', title: 'Authoring test', packs: [{ id: fixturePackId, config: {}, items: [] }], world: { startsAt: '2000-01-01T00:00:00.000Z' }, view: { map: { center: [11.4, 59.1], zoom: 12 } } })
+/** A scene of its own, as a door takes it. */
+const authoring = (arranged: Partial<Scene> = {}, texts: Texts = {}) => givenSceneOf(sceneOf({ id: 'authoring-test', parts: {}, conditions: { date: '2000-01-01T00:00:00.000Z' }, ...arranged }, texts))
 const withRegistry = async (testBody: (registry: ReturnType<typeof createSimulationRunRegistry>) => Promise<void>) => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-authoring-regressions-'))
   const registry = createSimulationRunRegistry({ dataDir, workspaceId: newWorkspaceId(), ...testScenarioAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(), scenarioRuntimeResolver: createTestScenarioRuntimeResolver() })
@@ -46,16 +49,16 @@ test('four runtime Packs share one paused startup clock and retain static layout
   const registry = createSimulationRunRegistry({ dataDir, workspaceId: newWorkspaceId(), ...testScenarioAuthoring(), runtimeAdapters: adapters, scenarioRuntimeResolver: createTestScenarioRuntimeResolver() })
   try {
     const { arranged, told } = builtinScene('halden-normal-operation'), at = { lon: 11.48, lat: 59.08 }
-    const source = sourceOf({ told, arranged: { ...arranged, id: 'all-packs-clock', parts: { ...arranged.parts,
+    const scene = givenSceneOf({ told, arranged: { ...arranged, id: 'all-packs-clock', parts: { ...arranged.parts,
       'unit:clock': { is: 'fixture-unit', label: 'Unit', at, set: unitSettings },
     } } })
-    const run = await registry.create({ source })
+    const run = await registry.create({ scene })
     expect(clocks).toHaveLength(4)
     expect(new Set(clocks).size).toBe(1)
     await Bun.sleep(40)
     await run.setClock({ paused: true })
     const frozen = run.snapshot().clock!.currentTime
-    expect(frozen).toBe(isoTimestampSchema.parse(source.world.startsAt)) // The pinned guide starts paused; wall time must not start the exercise.
+    expect(frozen).toBe(isoTimestampSchema.parse(scene.arranged.conditions.date)) // The pinned guide starts paused; wall time must not start the exercise.
     expect(clocks.every(clock => clock.read().currentTime === frozen && clock.read().paused)).toBe(true)
     expect(run.snapshot().objects).toHaveLength(13)
     const layoutObjects = run.snapshot().objects.filter(object => object.packId === 'physical-layout')
@@ -89,20 +92,18 @@ test('four runtime Packs share one paused startup clock and retain static layout
   }
 })
 
-test('save/preview reject unknown runtime, profile, command and missing conditional provider', async () => withRegistry(async registry => {
-  const source = definition()
+test('save/preview reject unknown profile, command and missing conditional provider', async () => withRegistry(async registry => {
   const invalid = [
-    { ...source, packs: [{ ...source.packs[0]!, runtime: 'missing-runtime' }] },
-    { ...source, packs: [{ ...source.packs[0]!, recording: { profileId: 'missing-profile' } }] },
-    { ...source, timeline: { cues: [{ id: 'invalid', at: { kind: 'after_scenario_start' as const, seconds: 1 }, actions: [{ type: 'invoke_capability' as const, capabilityId: 'world.weather.update', input: {} }] }] } },
+    authoring({}, { records: { [fixturePackId]: { profileId: 'missing-profile' } } }),
+    authoring({ events: { invalid: { at: 1, do: [{ tell: 'update', by: 'weather', with: {} }] } } }),
   ]
-  for (const document of invalid) {
-    await expect(registry.previewScenario(document)).rejects.toThrow()
-    await expect(registry.create({ source: document })).rejects.toThrow()
+  for (const scene of invalid) {
+    await expect(registry.preview(scene)).rejects.toThrow()
+    await expect(registry.create({ scene })).rejects.toThrow()
   }
-  const missingProvider = { ...source, packs: [{ ...source.packs[0]!, config: { requiredQueries: ['world.weather.sample-at-point'] } }] }
-  await expect(registry.previewScenario(missingProvider)).rejects.toThrow('fixture requires an active query provider: world.weather.sample-at-point')
-  await expect(registry.create({ source: missingProvider })).rejects.toThrow('fixture requires an active query provider: world.weather.sample-at-point')
+  const missingProvider = authoring({ conditions: { date: '2000-01-01T00:00:00.000Z', requiredQueries: ['world.weather.sample-at-point'] } })
+  await expect(registry.preview(missingProvider)).rejects.toThrow('fixture requires an active query provider: world.weather.sample-at-point')
+  await expect(registry.create({ scene: missingProvider })).rejects.toThrow('fixture requires an active query provider: world.weather.sample-at-point')
   // A scene that cannot begin is not stored.
   expect(await registry.listKnown()).toEqual([])
 }))
@@ -122,23 +123,21 @@ test('forward asset references are independent of item order', async () => {
 })
 
 test('same-time cues follow authored order, modify task priority and do not replay after restore', async () => withRegistry(async registry => {
-  const source = definition()
-  source.packs[0]!.items = [{ type: 'unit', id: 'unit:one' as never, label: 'Unit', position: [11.4, 59.1], ...unitSettings }]
-  source.timeline = { cues: [
-    { id: 'z-create-first', at: { kind: 'after_scenario_start', seconds: 0 }, actions: [
-      { type: 'invoke_capability', capabilityId: 'world.fixture.create-item', input: { item: { type: 'task', id: 'task:live', label: 'Live task', position: [11.41, 59.1], priority: 'low' } } },
-      { type: 'invoke_capability', capabilityId: 'world.fixture.create-item', input: { item: { type: 'site', id: 'site:live', label: 'Live site', atObject: 'task:live' } } },
+  const scene = authoring({ parts: { 'unit:one': { is: 'fixture-unit', label: 'Unit', at: { lon: 11.4, lat: 59.1 }, set: unitSettings } }, events: {
+    'z-create-first': { at: 0, do: [
+      { tell: 'create-item', by: fixturePackId, with: { item: { type: 'task', id: 'task:live', label: 'Live task', position: [11.41, 59.1], priority: 'low' } } },
+      { tell: 'create-item', by: fixturePackId, with: { item: { type: 'site', id: 'site:live', label: 'Live site', atObject: 'task:live' } } },
     ] },
-    { id: 'a-update-second', at: { kind: 'after_scenario_start', seconds: 0 }, actions: [{ type: 'invoke_capability', capabilityId: 'world.fixture.set-priority', input: { taskId: 'task:live', priority: 'normal' } }] },
-  ] }
-  const preview = await registry.previewScenario(source)
+    'a-update-second': { at: 0, do: [{ tell: 'set-priority', by: fixturePackId, with: { taskId: 'task:live', priority: 'normal' } }] },
+  } })
+  const preview = await registry.preview(scene)
   expect(preview.initialInventory).toContainEqual({ packId: fixturePackId, kind: 'mobile_entity', count: 1 })
   expect(preview.timeline.cues[0]?.actions[0]).toMatchObject({
     capabilityId: 'world.fixture.create-item',
     inputKeys: ['item'],
     identifiers: { 'item.id': 'task:live' },
   })
-  const run = await registry.create({ source })
+  const run = await registry.create({ scene })
   await run.setClock({ paused: true })
   expect(run.snapshot().scenario!.timeline!.firedCueIds).toEqual(['z-create-first', 'a-update-second'])
   const actor = { id: actorIdSchema.parse('test:operator'), label: 'Operator', role: 'system' as const }
@@ -168,16 +167,12 @@ test('same-time cues follow authored order, modify task priority and do not repl
 }))
 
 test('compound cue retains accepted, rejected and unattempted outcomes without replay after restore', async () => withRegistry(async registry => {
-  const source = definition()
-  source.packs[0]!.items = [{ type: 'task', id: 'task:once' as never, label: 'Once', position: [11.4, 59.1], priority: 'low' }]
   // The form refuses removing a thing twice when the scene is saved, so the act refused here is one only the playing
-  // engine can refuse: setting the priority of the task the first act removed.
-  source.timeline = { cues: [{ id: 'partial', at: { kind: 'after_scenario_start', seconds: 0 }, actions: [
-    { type: 'invoke_capability', capabilityId: 'world.object.delete', input: { objectId: 'task:once' } },
-    { type: 'invoke_capability', capabilityId: 'world.fixture.set-priority', input: { taskId: 'task:once', priority: 'high' } },
-    { type: 'show_guidance', guidance: { id: 'never', title: 'Never', message: 'Must not run after refusal', objectIds: [], dismissible: true, tone: 'default' } },
-  ] }] }
-  const run = await registry.create({ source })
+  // engine can refuse: setting the priority of the task the first act removed. What is said comes after both.
+  const scene = authoring({ parts: { 'task:once': { is: 'fixture-task', label: 'Once', at: { lon: 11.4, lat: 59.1 }, set: { priority: 'low' } } },
+    events: { partial: { at: 0, do: [{ remove: ['task:once'] }, { tell: 'set-priority', by: fixturePackId, with: { taskId: 'task:once', priority: 'high' } }] } },
+  }, { says: [{ event: 'partial', at: 0, place: 2, guidance: { id: 'never', title: 'Never', message: 'Must not run after refusal', objectIds: [], dismissible: true, tone: 'default' } }] })
+  const run = await registry.create({ scene })
   await run.setClock({ paused: true })
   expect(run.snapshot().scenario?.timeline?.executions).toEqual([{ cueId: 'partial', status: 'failed', actions: ['accepted', 'failed', 'not_attempted'] }])
   expect(run.snapshot().scenario?.guidance).toBeUndefined()

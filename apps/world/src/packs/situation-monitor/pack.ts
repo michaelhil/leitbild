@@ -2,6 +2,7 @@ import { join } from 'node:path'
 import type { WorldPack } from '../../core/packs/protocol.ts'
 import { situationMonitorAnswers } from './form-answers.ts'
 import { situationConfigSchema } from './model.ts'
+import { configOfThings, FEED, WATCHED } from './scene-share.ts'
 import { situationMonitorPackView } from './ui-pack.ts'
 
 export const situationMonitorPack: WorldPack = {
@@ -13,15 +14,12 @@ export const situationMonitorPack: WorldPack = {
   scenarioConfigSchema: situationConfigSchema,
   // Its feeds and watched areas are things of a scene, of the components it brings.
   components: [join(import.meta.dir, 'monitor-library')],
-  plays: { feed: { as: 'feed' }, 'watched-area': { as: 'watched-area' } },
+  plays: { [FEED]: { as: FEED }, [WATCHED]: { as: WATCHED } },
   answers: situationMonitorAnswers,
-  // Its feeds and watched areas are its configuration, each by its label: it makes no object of them.
+  // Its feeds and watched areas are its configuration, each by its label (scene-share.ts): it makes no object of them.
   scenario: {
     make: () => ({ objects: [] }),
-    config: share => {
-      const listed = (as: string) => share.things.filter(thing => thing.as === as).map(thing => ({ id: thing.id, name: thing.label, ...thing.inForce }))
-      return { ...(listed('feed').length > 0 && { sources: listed('feed') }), ...(listed('watched-area').length > 0 && { areas: listed('watched-area') }) }
-    },
+    config: share => configOfThings(share.things),
   },
   authoring: {
     configuration: {

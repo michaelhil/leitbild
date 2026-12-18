@@ -18,8 +18,7 @@
 import { mkdir } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
 import { referencePlantCatalog } from './plant-catalog.ts'
-import { arrangementOf } from '../../apps/world/src/core/scenes/stored.ts'
-import { worldForm } from '../../apps/world/src/scenarios/definitions.ts'
+import { givenSceneOf } from '../../apps/world/src/core/scenes/stored.ts'
 import { fixtureScene } from './scenarios.ts'
 
 /** One search query as A4 takes it. */
@@ -188,10 +187,10 @@ if (import.meta.main) {
   const invoke = (workspaceId: string, operationId: string, input: unknown, target: Record<string, unknown> = {}) =>
     request(`/api/workspaces/${workspaceId}/capabilities/${operationId}/invoke`, { ...target, input, actor })
   await mkdir(directory, { recursive: true })
-  const source = arrangementOf((await fixtureScene('fixture:integrated-all-packs'))!, worldForm)
+  const scene = givenSceneOf((await fixtureScene('fixture:integrated-all-packs'))!)
   const { workspace } = await request('/api/workspaces', { name: 'Retrieval evaluation (local)' })
   // Making the fixture a scene is its launch: it waits at its beginning.
-  const resource = (await invoke(workspace.id, 'world.scenario.create', { source })).result.scene
+  const resource = (await invoke(workspace.id, 'world.scenario.create', { scene })).result.scene
   await invoke(workspace.id, 'world.simulation-run.execution.set', { playback: 'paused' }, { resource })
   const presence = async () => (await request(`/api/workspaces/${workspace.id}/world/simulation-runs/${encodeURIComponent(resource.id)}/presence`)).execution
   const target = Date.parse((await presence()).currentSimulationTime) + seconds * 1_000

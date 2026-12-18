@@ -151,15 +151,15 @@ export const runProcedureProbe = async (options: ProcedureProbeOptions): Promise
       if (!descriptor) throw Error(`Scenario missing: ${scenarios[kind]}`)
       const definition = { ...descriptor.ref, revisionId: descriptor.currentRevisionId }
       // Human-only setup discovers the scenario fault time; none of this script/timeline enters the AI request.
-      record.scenarioSource = (await invoke('world.scenario.read', {}, { definition })).result
+      record.scenarioScene = (await invoke('world.scenario.read', {}, { definition })).result.scene
       record.resource = resourceOf(await invoke('world.scenario.start', {}, { definition }))
       if (!record.resource) throw Error('Scenario launch returned no Run Resource')
       await invoke('world.simulation-run.execution.set', { playback: 'paused' })
       if (kind === 'loop') {
-        const cues = record.scenarioSource.source.timeline?.cues ?? []
-        const faultCues = cues.filter((cue: any) => cue.at?.kind === 'after_scenario_start' && cue.actions?.some((action: any) => action.type === 'invoke_capability' && action.capabilityId === 'world.electric-grid.open-branch'))
-        if (!faultCues.length) throw Error('LOOP setup has no declared grid fault cue')
-        const faultAt = Math.max(...faultCues.map((cue: any) => cue.at.seconds))
+        const events: any[] = Object.values(record.scenarioScene.arranged.events ?? {})
+        const faultEvents = events.filter(event => event.do.some((act: any) => act.tell === 'open-branch'))
+        if (!faultEvents.length) throw Error('LOOP setup has no declared grid fault event')
+        const faultAt = Math.max(...faultEvents.map(event => event.at))
         record.preparationAdvance = (await invoke('world.simulation-run.execution.advance', { minutes: (faultAt + settleSeconds) / 60, onComplete: 'pause' })).result
         const target = record.preparationAdvance.acceleration.targetSimulationTime
         await waitForPreparation('LOOP', target)

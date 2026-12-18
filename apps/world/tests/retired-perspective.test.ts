@@ -8,17 +8,15 @@ import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
 import { actorIdSchema, objectIdSchema } from '../src/core/model/ids.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { worldWorkspacePaths } from '../src/core/workspaces/paths.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { arrangementOf } from '../src/core/scenes/stored.ts'
-import { builtinScene, worldForm } from '../src/scenarios/definitions.ts'
+import { givenSceneOf, storedSceneSchema } from '../src/core/scenes/stored.ts'
+import { builtinScene } from '../src/scenarios/definitions.ts'
 
-// The run is made through a door that still takes the old words, as is the document's refusal below.
-const border = arrangementOf(builtinScene('halden-border'), worldForm)
+const border = givenSceneOf(builtinScene('halden-border'))
 
 const fixture = async () => {
   const directory = await mkdtemp(join(tmpdir(), 'world-retired-perspective-')), workspaceId = newWorkspaceId()
@@ -32,8 +30,7 @@ const fixture = async () => {
   })
   await workspaces.provision(workspaceId)
   const registry = (await workspaces.getOrLoad(workspaceId)).simulationRuns
-  const source = scenarioDefinitionSchema.parse(border)
-  const run = await registry.create({ source }); await run.setClock({ paused: true })
+  const run = await registry.create({ scene: border }); await run.setClock({ paused: true })
   const ref = (type: string, id: string) => workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type, id })
   const invoke = async (capabilityId: string, resource: WorkspaceResourceReference, input: unknown, actor: 'human' | 'ai' = 'human') => {
     const access = accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind: actor, id: `test-${actor}` } })
@@ -71,7 +68,7 @@ test('retired Perspective operations are absent and guessed private references n
     expect(await f.invoke('world.simulation-run.inspect', runRef, {}, 'ai')).toMatchObject({ status: 403, body: { error: { code: 'ai_role_run_unsupported' } } })
 
     const restrictions = { operationIds: [], objects: [{ objectId: objectIdSchema.parse('unit:blue-recce-1'), deny: ['inspect' as const] }] }
-    expect(scenarioDefinitionSchema.safeParse({ ...border, agentRestrictions: restrictions }).success).toBe(false)
+    expect(storedSceneSchema.safeParse({ ...border, arranged: { ...border.arranged, agentRestrictions: restrictions }, told: { ...border.told, version: 0 } }).success).toBe(false)
     await expect(f.run.setAgentRestrictions({ id: actorIdSchema.parse('actor:controller'), label: 'Controller', role: 'controller', roleIds: ['controller'] }, restrictions, 0)).rejects.toMatchObject({ code: 'agent_restrictions_in_role_run' })
   } finally { await f.close() }
 })

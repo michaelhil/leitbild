@@ -12,7 +12,7 @@ import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.t
 import type { SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { guideReadingSchema } from '../src/core/guides/wire.ts'
 import { builtinScene, builtinScenes } from '../src/scenarios/definitions.ts'
-import { sceneWith, sourceOf } from './fixtures/scene.ts'
+import { sceneWith } from './fixtures/scene.ts'
 import { createWorldApplicationAssembly, worldPacks } from '../src/app-assembly.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
@@ -20,6 +20,7 @@ import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-res
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { createManualIdleTimer } from './helpers.ts'
 import type { Actor } from '../src/core/simulation-runs/actors.ts'
+import { givenSceneOf } from '../src/core/scenes/stored.ts'
 
 const cleanup: Array<() => Promise<void>> = []
 afterEach(async () => { for (const close of cleanup.splice(0).reverse()) await close() })
@@ -30,12 +31,12 @@ const setup = async () => {
     compileScene: stored => compileScene(stored, worldPacks, { routing }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(worldPacks),
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: worldPacks }), idleRuntimeCloseTimer: createManualIdleTimer().arm })
   cleanup.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
-  const source = sourceOf(sceneWith(builtinScene('supply-run'), { id: 'guide-authority',
+  const scene = givenSceneOf(sceneWith(builtinScene('supply-run'), { id: 'guide-authority',
     roles: { blue: { label: 'Blue learner', class: 'operator', sees: 'all' }, red: { label: 'Red learner', class: 'operator', sees: 'all' } },
   }, { guide: { id: 'orientation', title: 'Orientation', steps: [{ id: 'locate', title: 'Locate', instruction: 'Locate the unit in your current picture',
       effects: [{ id: 'unit', target: { kind: 'object', objectId: 'unit:truck-1' }, action: { kind: 'highlight' } }], completion: { kind: 'acknowledge' } }] },
-  }), worldPacks)
-  const runtime = await registry.create({ source })
+  }))
+  const runtime = await registry.create({ scene })
   const actor = (role: string): Actor => ({ id: `actor:${role}` as never, label: role, role: 'operator', roleIds: [role] })
   const blueCall = { registry, runId: runtime.id, actor: actor('blue') }, redCall = { registry, runId: runtime.id, actor: actor('red') }
   const blue = presentationRecipientSchema.parse(await runPresentationOperation('register', { clientId: 'blue-client', documentId: 'blue-doc' }, blueCall))

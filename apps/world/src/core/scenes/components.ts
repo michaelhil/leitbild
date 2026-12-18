@@ -1,7 +1,7 @@
 // The program's component library: the shared components (packages/components, common) and the folders of components its
 // Packs bring (WorldPack.components), read with packages/components. A scene is read with it: a component's roles say which
 // plugin plays a thing of it, and its values are a thing's settings in force (compile.ts).
-import { answers, check, COMMON, read, type Library } from '@shared/components'
+import { answers, behind, check, COMMON, player, read, type Library, type Scene } from '@shared/components'
 import type { WorldPack } from '../packs/protocol.ts'
 import type { FormGiven } from './form.ts'
 
@@ -34,4 +34,20 @@ export const formGiven = (packs: ReadonlyArray<WorldPack>): FormGiven => {
   const form = { library, plugins, answers: answered, packs }
   forms.set(packs, form)
   return form
+}
+
+/** Who plays a thing of a component or kept setting: the plugin, and its word for the thing (Plugin.plays). */
+export type Players = Readonly<Record<string, { readonly plugin: string; readonly as: string }>>
+
+/** Who plays a thing of each component a plugin plays and of each kept setting of this scene, the kept setting through
+ *  what it is made from (behind). A page has no library: it reads which plugin plays each thing of a scene with this. */
+export const playersOf = (scene: Scene, form: FormGiven): Players => {
+  const of = (is: string, component: string) => {
+    const found = player(form.library, component, form.plugins)
+    return found === undefined || 'finding' in found ? [] : [[is, { plugin: found.player.id, as: found.as }] as const]
+  }
+  return Object.fromEntries([
+    ...[...form.library.comps.keys()].flatMap(id => of(id, id)),
+    ...Object.keys(scene.types ?? {}).flatMap(id => of(id, behind(scene, { is: id }).is)),
+  ])
 }

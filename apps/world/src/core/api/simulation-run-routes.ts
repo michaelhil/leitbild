@@ -1,6 +1,6 @@
 import { isQueryReadRefusal } from '../../simulation/query-read-policy.ts'
 import { sharedScreensStatus } from '../simulation-runs/shared-screens.ts'
-import { sceneDigest } from '../scenes/stored.ts'
+import { givenSceneOf, sceneDigest } from '../scenes/stored.ts'
 import { sourceDocumentPathSchema,sourceRevisionSchema,type AccessContext } from '@leitbild/contracts'
 import { z } from 'zod'
 import { actorIdSchema,clientIdSchema,interactionEndpointSchema,interactionSignalSchema,isSideView,nowIso,objectIdSchema,procedureIdSchema,procedureSourceIdSchema,runRolesOf,simulationRunIdSchema,type CompiledScenario,type InteractionSignal,type RoleSees,type SimulationRunId } from '../model/index.ts'
@@ -235,12 +235,12 @@ const handleSimulationRunApiInner = async (
   const scenarioMatch = pathname.match(/^\/scenarios\/([^/]+)$/)
   if (scenarioMatch && req.method === 'GET') {
     const scenarioId = decodeURIComponent(scenarioMatch[1] ?? '')
-    // A prepared scene, read only: an editor makes a scene of one's own from it.
+    // A prepared scene, read only, in the form: an editor makes a scene of one's own from it.
     const prepared = config.registry.prepared.current(scenarioId)
     const scenario = await config.registry.compilePrepared(scenarioId)
     if (!prepared || !scenario) return apiError(404, 'scenario_not_found', 'scenario not found')
     assertScenarioFetchView(url, scenario)
-    return json({ source: config.registry.preparedArrangement(prepared), scenario, revisionId: prepared.id })
+    return json({ scene: givenSceneOf(prepared.scene), scenario, revisionId: prepared.id })
   }
 
   // Presence never loads a Run or extends its lease. Embedded views poll it to
@@ -272,15 +272,14 @@ const handleSimulationRunApiInner = async (
     })
   }
 
-  // The scene's arrangement in a Scenario source's words, with the digest an arrange names: the Builder's. Read from
-  // the stored scene; never loads it.
+  // The scene as stored, in the form, with the digest an arrange names, and who plays its things (playersOf): for a page
+  // that changes it, which has no library. Read from the stored scene; never loads it.
   const arrangementMatch = pathname.match(/^\/simulation-runs\/([^/]+)\/arrangement$/)
   if (arrangementMatch && req.method === 'GET') {
     const simulationRunId = simulationRunIdSchema.parse(decodeURIComponent(arrangementMatch[1] ?? ''))
     const stored = await config.registry.storedScene(simulationRunId)
-    const source = await config.registry.arrangement(simulationRunId)
-    if (stored === null || source === undefined) return apiError(404, 'simulation_run_not_found', 'simulation run not found')
-    return json({ source, digest: sceneDigest(stored) })
+    if (stored === null) return apiError(404, 'simulation_run_not_found', 'simulation run not found')
+    return json({ scene: givenSceneOf(stored), digest: sceneDigest(stored), players: config.registry.players(stored.arranged) })
   }
 
   const simulationRunMatch = pathname.match(/^\/simulation-runs\/([^/]+)$/)

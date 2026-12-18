@@ -21,7 +21,7 @@ import {
   type WorldWorkspaceRuntimeRegistry,
 } from '../src/core/workspaces/runtime-registry.ts'
 import { builtinScene } from '../src/scenarios/definitions.ts'
-import { sceneWith, sourceOf, testScene } from './fixtures/scene.ts'
+import { sceneWith, testScene } from './fixtures/scene.ts'
 import { createTestPackRuntimeAdapters,createTestScenarioRuntimeResolver,testScenarioAuthoring } from './helpers.ts'
 import { actorIdSchema, objectIdSchema, simulationRunIdSchema } from '../src/core/model/ids.ts'
 import { procedureTestDocument } from './procedure-fixtures.ts'
@@ -29,6 +29,7 @@ import type { ProcedureDocument } from '../src/core/model/procedures.ts'
 import { parseProcedureMarkdown } from '../src/features/procedures/procmd.ts'
 import { createProcedureSourceService, type ProcedureSourceService } from '../src/features/procedures/source.ts'
 import { createKnowledge } from '@leitbild/knowledge'
+import { givenSceneOf } from '../src/core/scenes/stored.ts'
 
 const registries: WorldWorkspaceRuntimeRegistry[] = []
 const temporaryDirectories: string[] = []
@@ -464,7 +465,7 @@ Action: Inspect «OTHER-STEP».
     await provision(registry, workspaceId)
     const runs = registry.getLoaded(workspaceId)!.simulationRuns
     const halden = builtinScene('halden-normal-operation')
-    const run = await runs.create({ source: sourceOf(sceneWith(halden, { id: 'history-api', conditions: { ...halden.arranged.conditions, date: '2026-01-01T00:00:00.000Z' } })) })
+    const run = await runs.create({ scene: givenSceneOf(sceneWith(halden, { id: 'history-api', conditions: { ...halden.arranged.conditions, date: '2026-01-01T00:00:00.000Z' } })) })
     for (let attempt = 0; attempt < 30 && (run.recordingStatus()?.sampleCount ?? 0) < 100; attempt++) await Bun.sleep(100)
     expect(run.recordingStatus()!.sampleCount).toBeGreaterThan(0)
     await run.setClock({ paused: true })
@@ -645,7 +646,7 @@ Action: Inspect «OTHER-STEP».
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ workspaceId, capabilityId: previewId, input: { source: sourceOf(halden) }, access }),
+        body: JSON.stringify({ workspaceId, capabilityId: previewId, input: { scene: givenSceneOf(halden) }, access }),
       },
     )
     expect(previewed.status).toBe(200)
@@ -665,7 +666,7 @@ Action: Inspect «OTHER-STEP».
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ workspaceId, capabilityId: createId, input: { source: sourceOf(authored) }, access }),
+        body: JSON.stringify({ workspaceId, capabilityId: createId, input: { scene: givenSceneOf(authored) }, access }),
       },
     )
     expect(created.status).toBe(201)
@@ -680,18 +681,18 @@ Action: Inspect «OTHER-STEP».
     const scene = await runs.load(simulationRunIdSchema.parse(made.scene.id))
     expect(scene.snapshot().clock?.paused).toBe(true)
     expect(scene.snapshot().objects.length).toBeGreaterThan(0)
-    // What the form has no place for yet is refused with a sentence naming it.
-    const refused = await call<{ error: { code: string; message: string } }>(
+    // What the form has no place for is refused as the form's refusals are, with a sentence naming it; a door's input
+    // without a scene is refused as a request is.
+    const create = async (input: unknown) => await call<{ error: { code: string; message: string } }>(
       registry,
       `/internal/workspaces/${workspaceId}/capabilities/${createId}/invoke`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ workspaceId, capabilityId: createId, input: { source: { ...sourceOf(sceneWith(halden, { id: 'restricted' })), agentRestrictions: { operationIds: ['world.simulation-run.inspect'], objects: [] } } }, access }),
-      },
+      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workspaceId, capabilityId: createId, input, access }) },
     )
-    expect([refused.status, refused.body?.error.code]).toEqual([400, 'invalid_request'])
-    expect(refused.body?.error.message).toContain('agentRestrictions: the form has no place for it')
+    const { arranged, told } = givenSceneOf(sceneWith(halden, { id: 'restricted' }))
+    const refused = await create({ scene: { arranged: { ...arranged, agentRestrictions: { operationIds: ['world.simulation-run.inspect'], objects: [] } }, told } })
+    expect([refused.status, refused.body?.error.code]).toEqual([422, 'scene_form_refused'])
+    expect(refused.body?.error.message).toStartWith('scene: "agentRestrictions" is not a word here')
+    expect((await create({ source: { arranged, told } })).status).toBe(400)
   })
 
   test('discovers Scenario Definitions, starts an exact revision, and exposes agent-safe Run context', async () => {

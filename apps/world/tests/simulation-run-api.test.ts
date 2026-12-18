@@ -16,7 +16,7 @@ import type {
   SimulationRunEvent,
   SimulationRunId,
 } from '../src/core/model/index.ts'
-import { deleteObjectCommandKind, geoPointFromLonLat, objectIdSchema } from '../src/core/model/index.ts'
+import { deleteObjectCommandKind, geoPointFromLonLat } from '../src/core/model/index.ts'
 import { handleSimulationRunApi } from '../src/core/api/simulation-run-routes.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import type { ProcedureSourceService } from '../src/features/procedures/source.ts'
@@ -25,8 +25,10 @@ import { fixturePackId, fixtureRuntimeId } from './fixtures/fixture-pack.ts'
 import { fixtureCommandIds, fixtureQueryIds } from './fixtures/fixture-runtime.ts'
 import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testPacks, testScenarioAuthoring, waitForCondition } from './helpers.ts'
 import { responseScenario } from './fixtures/scenarios.ts'
+import { drawingsOf } from './fixtures/scene.ts'
+import { givenSceneOf, sceneDigest, type GivenScene } from '../src/core/scenes/stored.ts'
+import type { Players } from '../src/core/scenes/components.ts'
 import { physicalLayoutDataSchema } from '../src/packs/physical-layout/model.ts'
-import { physicalLayoutScenarioItemSchema } from '../src/packs/physical-layout/pack.ts'
 import { pwrShutdownCoolingCampusPhysicalDesignRef, pwrShutdownCoolingUnitPhysicalDesignRef } from '../src/packs/physical-layout/design.ts'
 
 interface ApiResponse<T> {
@@ -320,7 +322,7 @@ describe('Simulation Run API', () => {
       expect((await registry.summary(created.body.id)).title).toBe('API copy')
     } finally { await registry.shutdown() }
   })
-  test('fetches the complete Scenario Definition needed by an active Run UI', async () => {
+  test('fetches the prepared scene and the compiled Scenario needed by an active Run UI', async () => {
     const registry = await createTestRegistry()
     try {
       const fetched = await callRoute<{
@@ -329,7 +331,7 @@ describe('Simulation Run API', () => {
           readonly packs: readonly string[]
           readonly initialObjects: ReadonlyArray<OperationalObject>
         }
-        readonly source: { readonly packs: ReadonlyArray<{ readonly id: string; readonly config: unknown; readonly items: readonly unknown[] }> }
+        readonly scene: GivenScene
       }>(registry, '/scenarios/halden-normal-operation')
       expect(fetched.status).toBe(200)
       // A prepared scene keeps no order of its plugins: they are a set.
@@ -344,17 +346,27 @@ describe('Simulation Run API', () => {
       expect(campus.owner).toMatchObject({ objectId: 'grid:halden-four-unit', packId: 'electric-grid' })
       expect(campus.coverage.representedSubjectIds).toHaveLength(11)
       expect(campus.relatedMembers).toHaveLength(4)
-      const physicalSource = fetched.body.source.packs.find(pack => pack.id === 'physical-layout')!
-      const items = physicalSource.items.map(item => physicalLayoutScenarioItemSchema.parse({ ...(item as Record<string, unknown>), pack: 'physical-layout' }))
-      expect(items).toHaveLength(5)
-      const sharedItem = items.find(item => item.id === 'layout:halden-campus')!
-      // The source names each drawing; the Run holds the release it began with.
-      expect(sharedItem.design).toEqual({ id: campus.design.id })
-      expect(sharedItem.members).toEqual({ [campus.requirements.ownerRole]: objectIdSchema.parse(campus.owner.objectId), ...Object.fromEntries(campus.relatedMembers.map(member => [member.role, objectIdSchema.parse(member.objectId)])) })
-      expect(items.filter(item => item.id !== sharedItem.id).every(item => item.design.id === pwrShutdownCoolingUnitPhysicalDesignRef.id)).toBe(true)
-      const processPlant = fetched.body.source.packs.find(pack => pack.id === 'process-plant')
-      expect(processPlant?.config).toEqual({})
-      expect(processPlant?.items).toHaveLength(4)
+      // The scene names each drawing and what the shared one joins; the Run holds the release it began with.
+      const { arranged } = fetched.body.scene
+      expect(drawingsOf({ arranged, told: { version: 0 } }).map(drawing => drawing.id).sort()).toEqual(layouts.map(object => String(object.id)).sort())
+      expect(arranged.parts['layout:halden-campus']!.set!.joins).toEqual({ [campus.requirements.ownerRole]: { to: campus.owner.objectId }, ...Object.fromEntries(campus.relatedMembers.map(member => [member.role, { to: member.objectId }])) })
+      expect(layouts.filter(object => object.id !== 'layout:halden-campus').every(object => physicalLayoutDataSchema.parse(object.packData).design.id === pwrShutdownCoolingUnitPhysicalDesignRef.id)).toBe(true)
+    } finally { await registry.shutdown() }
+  })
+
+  test('gives a scene as stored, in the form, with the digest an arrange names and who plays its things', async () => {
+    const registry = await createTestRegistry()
+    try {
+      const created = await createRun(registry)
+      const other = await registry.copy(created.id, {}), stored = (await registry.storedScene(other.id))!
+      const read = await callRoute<{ readonly scene: GivenScene; readonly digest: string; readonly players: Players }>(registry, `/simulation-runs/${encodeURIComponent(other.id)}/arrangement`)
+      expect(read.status).toBe(200)
+      // World's own words are left out: the version and which scene it was made from.
+      expect(read.body.scene).toEqual(givenSceneOf(stored))
+      expect([read.body.scene.arranged.from, (read.body.scene.told as { version?: number }).version]).toEqual([undefined, undefined])
+      expect(read.body.digest).toBe(sceneDigest(stored))
+      expect(read.body.players).toEqual(registry.players(stored.arranged))
+      expect(Object.values(stored.arranged.parts).every(thing => read.body.players[thing.is] !== undefined)).toBe(true)
     } finally { await registry.shutdown() }
   })
 

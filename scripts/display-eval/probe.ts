@@ -29,8 +29,7 @@
  */
 import { mkdir } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
-import { arrangementOf } from '../../apps/world/src/core/scenes/stored.ts'
-import { worldForm } from '../../apps/world/src/scenarios/definitions.ts'
+import { givenSceneOf } from '../../apps/world/src/core/scenes/stored.ts'
 import { allScenarios, devScenarios, fixtureScene, loadScenarioModule, runRequests, smokeScenarios, type EvalScenario, type ScenarioRun } from './scenarios.ts'
 import { vignetteEvidenceOf, scoreKey, addedEvidenceUse, answerProse, type ComposeRecord, type KeyResult } from './decisive.ts'
 import { correctionsIn, type Correction } from './corrections.ts'
@@ -98,7 +97,7 @@ const { workspaceId } = seeds
 const seedOf = async (scenario: string): Promise<Record<string, string>> => {
   if (seeds.runs[scenario] !== undefined) return seeds.runs[scenario]!
   // A repository fixture is saved in this Workspace only: it is never a product Scenario.
-  const fixture = await fixtureScene(scenario), source = fixture === null ? null : arrangementOf(fixture, worldForm)
+  const fixture = await fixtureScene(scenario), scene = fixture === null ? null : givenSceneOf(fixture)
   // A fixture is made a scene of its own; a prepared scene is started.
   const start = async () => {
     const { definitions } = await request(`/api/workspaces/${workspaceId}/definitions`)
@@ -106,7 +105,7 @@ const seedOf = async (scenario: string): Promise<Record<string, string>> => {
     if (!definition) throw new Error(`Scenario ${scenario} is absent`)
     return await invoke(workspaceId, 'world.scenario.start', {}, { definition: { ...definition.ref, revisionId: definition.currentRevisionId } })
   }
-  const launched = source === null ? await start() : await invoke(workspaceId, 'world.scenario.create', { source })
+  const launched = scene === null ? await start() : await invoke(workspaceId, 'world.scenario.create', { scene })
   const resource = launched.createdResources?.find((entry: { type: string }) => entry.type === 'world.simulation-run') ?? launched.result?.resource
   if (!resource) throw new Error('Launch did not return a Simulation Run reference')
   await invoke(workspaceId, 'world.simulation-run.execution.set', { playback: 'paused' }, { resource })

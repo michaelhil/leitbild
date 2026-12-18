@@ -19,8 +19,9 @@ import { rejectCapabilityTarget } from '../src/simulation/capability-rejection.t
 import type { PackRuntimeAdapter } from '../src/simulation/protocol.ts'
 import { createFixturePackRuntimeAdapter } from './fixtures/fixture-runtime.ts'
 import { createRoleRunWorkspaces, declaredRoles, openScene, roleAwareFixturePack, roleScene, weatherOverTheRun } from './fixtures/role-runs.ts'
-import { sceneWith, sourceOf } from './fixtures/scene.ts'
+import { sceneWith } from './fixtures/scene.ts'
 import { waitForCondition } from './helpers.ts'
+import { givenSceneOf, type GivenScene } from '../src/core/scenes/stored.ts'
 
 const cleanups: Array<() => Promise<void>> = []
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup() })
@@ -78,10 +79,10 @@ describe('Role Runs through the Host broker', () => {
     // Prepared scenes are authoring material outside play: AI reads them and makes a scene of one.
     const prepared = moduleDefinitionCollectionSchema.parse((await call(workspaces, `/internal/workspaces/${workspaceId}/definitions`)).body)
       .definitions.find(definition => definition.ref.id === 'role-run')!
-    const read = await invoke<{ result: { source: { roles: unknown } } }>(workspaces, workspaceId, 'world.scenario.read', { actor: 'ai', definition: { id: 'role-run', revisionId: prepared.currentRevisionId } })
+    const read = await invoke<{ result: { scene: GivenScene } }>(workspaces, workspaceId, 'world.scenario.read', { actor: 'ai', definition: { id: 'role-run', revisionId: prepared.currentRevisionId } })
     expect(read.status).toBe(200)
-    expect(read.body.result.source.roles).toEqual([...declaredRoles])
-    const made = await invoke(workspaces, workspaceId, 'world.scenario.create', { actor: 'ai', input: { source: sourceOf(sceneWith(roleScene, { id: 'own-role-run', label: 'Role Run, revised' })) } })
+    expect(read.body.result.scene.arranged.roles).toEqual(roleScene.arranged.roles)
+    const made = await invoke(workspaces, workspaceId, 'world.scenario.create', { actor: 'ai', input: { scene: givenSceneOf(sceneWith(roleScene, { id: 'own-role-run', label: 'Role Run, revised' })) } })
     expect(made.status).toBe(201)
   })
 
@@ -96,7 +97,8 @@ describe('Role Runs through the Host broker', () => {
     expect((await invoke(workspaces, workspaceId, 'world.simulation-run.execution.set', { actor: 'human', run, input: { playback: 'paused' } })).status).toBe(200)
     const scenes = (await workspaces.getOrLoad(workspaceId)).simulationRuns
     const seen = (await scenes.summary(run)).digest!
-    expect((await invoke(workspaces, workspaceId, 'world.simulation-run.arrange', { actor: 'human', run, input: { source: { ...(await scenes.arrangement(run))!, title: 'Role Run, arranged' }, seen } })).status).toBe(200)
+    const given = givenSceneOf((await scenes.storedScene(run))!)
+    expect((await invoke(workspaces, workspaceId, 'world.simulation-run.arrange', { actor: 'human', run, input: { scene: { ...given, arranged: { ...given.arranged, label: 'Role Run, arranged' } }, seen } })).status).toBe(200)
     expect((await invoke(workspaces, workspaceId, 'world.simulation-run.rename', { actor: 'human', run, input: { name: 'Exercise one', expectedTitle: 'Role Run, arranged' } })).status).toBe(200)
     const copied = await invoke<{ result: { id: SimulationRunId } }>(workspaces, workspaceId, 'world.simulation-run.copy', { actor: 'human', run })
     expect(copied.status).toBe(201)
@@ -121,13 +123,13 @@ describe('Role Runs through the Host broker', () => {
 
   test('saving a role Scenario names the refusal code of a non-role-aware Pack; AI restrictions have no place in a scene', async () => {
     const { workspaces, workspaceId } = await setup([roleAwareFixturePack, weatherPack])
-    const withWeather = sourceOf(sceneWith(roleScene, { id: 'role-weather', parts: { ...roleScene.arranged.parts, 'weather:role-run': weatherOverTheRun } }))
-    const notRoleAware = await invoke(workspaces, workspaceId, 'world.scenario.create', { actor: 'human', input: { source: withWeather } })
+    const withWeather = givenSceneOf(sceneWith(roleScene, { id: 'role-weather', parts: { ...roleScene.arranged.parts, 'weather:role-run': weatherOverTheRun } }))
+    const notRoleAware = await invoke(workspaces, workspaceId, 'world.scenario.create', { actor: 'human', input: { scene: withWeather } })
     expect(notRoleAware).toMatchObject({ status: 400, body: { error: { code: 'role_run_pack_not_role_aware' } } })
     // A scene sets no AI restrictions, with roles or without: refused, naming them.
-    for (const source of [sourceOf(sceneWith(roleScene, { id: 'role-restricted' })), sourceOf(sceneWith(openScene, { id: 'open-restricted' }))])
-      expect(await invoke(workspaces, workspaceId, 'world.scenario.create', { actor: 'ai', input: { source: { ...source, agentRestrictions: { operationIds: ['world.fixture.assign'] } } } }))
-        .toMatchObject({ status: 400, body: { error: { code: 'invalid_request', message: expect.stringContaining('agentRestrictions: the form has no place for it') } } })
+    for (const { arranged, told } of [sceneWith(roleScene, { id: 'role-restricted' }), sceneWith(openScene, { id: 'open-restricted' })].map(givenSceneOf))
+      expect(await invoke(workspaces, workspaceId, 'world.scenario.create', { actor: 'ai', input: { scene: { arranged: { ...arranged, agentRestrictions: { operationIds: ['world.fixture.assign'] } }, told } } }))
+        .toMatchObject({ status: 422, body: { error: { code: 'scene_form_refused', message: expect.stringContaining('"agentRestrictions" is not a word here') } } })
   })
 })
 

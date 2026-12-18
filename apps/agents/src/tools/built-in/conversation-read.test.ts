@@ -9,9 +9,9 @@ test('exact prior arguments survive prose summaries and room restore, without cr
   const room=createRoom({id:'room',name:'Room',createdBy:'human',createdAt:1,scope:{kind:'workspace'},scopeRevision:0})
   room.addMember('agent')
   const message=room.post({senderId:'agent',type:'chat',content:'Draft is valid.',toolTrace:[{tool:'workspace_call',success:true,argumentKeys:[],argumentBytes:0,resultPreview:'valid'}]})
-  const source={id:'draft',timing:120,unchanged:{mobilizationSeconds:60,visibilityM:2500}}
+  const scene={arranged:{format:'scene/1',id:'draft',label:'Draft',parts:{boat:{is:'dispatch-unit',set:{speed:12}}}},told:{objectives:['Reach the swimmer']}}
   room.injectGenerationQueries([{messageId:message.id,traceId:'trace',query:{model:'test',messages:[
-    {role:'assistant',content:'',toolCalls:[{id:'call',function:{name:'workspace_call',arguments:{calls:[{operationId:'world.scenario.preview',input:{source}}]}}}]},
+    {role:'assistant',content:'',toolCalls:[{id:'call',function:{name:'workspace_call',arguments:{calls:[{operationId:'world.scenario.preview',input:{scene}}]}}}]},
     {role:'tool',toolCallId:'call',name:'workspace_call',content:'{"valid":true}'},
   ]}}])
   const tool=createConversationReadTool({getRoom:(id:string)=>id==='room'?room:undefined} as RoomDirectory)
@@ -19,7 +19,7 @@ test('exact prior arguments survive prose summaries and room restore, without cr
   expect(formatMessage(message,'','agent',()=> 'Agent')!.content).toContain(message.id)
   expect(await tool.execute({messageId:message.id},context)).toMatchObject({success:true,data:{modelRequest:{calls:[{providerCallId:'call',read:{messageId:message.id,callIndex:0}}]}}})
   expect(await tool.execute({messageId:message.id,toolCallId:'call'},context)).toMatchObject({
-    success:true,data:{arguments:{calls:[{input:{source}}]}},
+    success:true,data:{arguments:{calls:[{input:{scene}}]}},
   })
   expect(await tool.execute({messageId:message.id,toolCallId:'call',part:'result'},context))
     .toMatchObject({success:true,data:{result:'{"valid":true}'}})
@@ -27,7 +27,7 @@ test('exact prior arguments survive prose summaries and room restore, without cr
   expect(await tool.execute({messageId:message.id},{...context,roomId:'other'})).toMatchObject({success:false})
   room.replaceCompression([message.id], 'A draft was validated.')
   expect(await tool.execute({messageId:message.id,toolCallId:'call'},context)).toMatchObject({
-    success:true,data:{arguments:{calls:[{input:{source}}]}},
+    success:true,data:{arguments:{calls:[{input:{scene}}]}},
   })
 })
 

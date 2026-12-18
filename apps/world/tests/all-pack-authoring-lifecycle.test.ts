@@ -8,7 +8,7 @@ import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { compileScene, sceneConfigs } from '../src/core/scenes/compile.ts'
 import { formGiven } from '../src/core/scenes/components.ts'
-import { storedSceneOf, textsOf } from '../src/core/scenes/stored.ts'
+import { givenSceneOf, storedSceneOf, textsOf } from '../src/core/scenes/stored.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
@@ -17,7 +17,7 @@ import { currentPhysicalDesignRef } from '../src/packs/physical-layout/design.ts
 import { deepCopy, setValueAtPath } from '../src/ui/scenario-builder-model.ts'
 import { allPackAuthoringExample } from './fixtures/all-pack-authoring.ts'
 
-test('all six owner selections survive discovered schema, preview, making a scene, its source, live changes and restore', async () => {
+test('all six owner selections survive discovered schema, preview, making a scene, the scene it stores, live changes and restore', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'world-all-pack-authoring-')), workspaceId = newWorkspaceId(), routing = createDirectRoutingAdapter()
   const assembly = createWorldApplicationAssembly({ routing })
   let connections = 0
@@ -52,35 +52,37 @@ test('all six owner selections survive discovered schema, preview, making a scen
         expect(discovered.body.result.packs[0].configSchema).toHaveProperty('type', 'object')
       }
     }
-    // Each refusal names what it refuses: the plugin's, as it reads its item (400), or the scene's, as it is saved (422),
-    // for a thing of a component or model the library has not, or two things of one name.
-    for (const [packId, change, status, reason] of [
-      ['weather', (selection: any) => { selection.items[0].atmosphere.precipitation = { type: 'none', intensityMmPerHour: 1 } }, 400, 'No precipitation'],
-      ['situation-monitor', (selection: any) => { selection.config.sources.push(structuredClone(selection.config.sources[0])) }, 422, 'example-disabled: two things have this name'],
-      ['einsatz', (selection: any) => { selection.items.find((item: any) => item.type === 'unit').unitType = 'unknown-type' }, 422, 'parts.site:brekke-depot: no plugin here plays unknown-type'],
-      ['process-plant', (selection: any) => { selection.items[0].model.ref = 'unknown-model' }, 422, 'plant:halden-1: another plant'],
-      ['electric-grid', (selection: any) => { selection.items[0].model.ref = 'unknown-model' }, 422, 'grid:halden-four-unit: another grid'],
-      ['physical-layout', (selection: any) => { selection.items[0].design.id = 'unknown-drawing' }, 422, 'parts.layout:halden-1: no plugin here plays unknown-drawing'],
+    // The doors take the scene in the form.
+    const scene = givenSceneOf(stored), players = registry.players(scene.arranged)
+    // Each refusal names what it refuses: the plugin's, as it reads its thing (400), or the scene's, as it is saved (422),
+    // for a thing of a component the library has not.
+    const thingOf = (plugin: string) => Object.entries(scene.arranged.parts).find(([, thing]) => players[thing.is]?.plugin === plugin)!
+    const [weatherId, weather] = thingOf('weather')
+    const unknownTo = (plugin: string) => {
+      const [id, thing] = thingOf(plugin)
+      return [plugin, { ...scene.arranged.parts, [id]: { ...thing, is: 'unknown-component' } }, 422, `parts.${id}: "unknown-component" is neither a component, nor a scene, nor a kept setting of this scene`] as const
+    }
+    for (const [packId, parts, status, reason] of [
+      ['weather', { ...scene.arranged.parts, [weatherId]: { ...weather, set: { ...weather.set, atmosphere: { ...(weather.set?.atmosphere as object), precipitation: { type: 'none', intensityMmPerHour: 1 } } } } }, 400, 'No precipitation'],
+      ...['einsatz', 'process-plant', 'electric-grid', 'physical-layout'].map(unknownTo),
     ] as const) {
-      const invalid = structuredClone(source)
-      change(invalid.packs.find(selection => selection.id === packId))
-      const rejected = await invoke('world.scenario.preview', { source: invalid }, 'ai')
+      const rejected = await invoke('world.scenario.preview', { scene: { ...scene, arranged: { ...scene.arranged, parts } } }, 'ai')
       expect([packId, rejected.status]).toEqual([packId, status])
-      expect(JSON.stringify(rejected.body)).toContain(reason)
+      // As the body's JSON says it.
+      expect(JSON.stringify(rejected.body)).toContain(JSON.stringify(reason).slice(1, -1))
     }
     for (const actor of ['human', 'ai'] as const) {
-      const preview = await invoke('world.scenario.preview', { source }, actor)
+      const preview = await invoke('world.scenario.preview', { scene }, actor)
       expect(preview.status).toBe(200)
       expect(preview.body.result.initialInventory.length).toBeGreaterThan(0)
     }
     expect(connections).toBe(0)
-    const made = await invoke('world.scenario.create', { source }, 'ai')
+    const made = await invoke('world.scenario.create', { scene }, 'ai')
     expect(made).toMatchObject({ status: 201 })
     const run = await registry.load(made.body.result.scene.id); await run.setClock({ paused: true })
     const resource = { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: run.id }
-    const read = { source: (await registry.arrangement(run.id))! }
-    // Advanced JSON fields do not pass through specialized forms.
-    expect([...read.source.packs].sort((a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id))).toEqual([...source.packs].sort((a, b) => a.id.localeCompare(b.id)))
+    // The scene is stored as it was given.
+    expect(givenSceneOf((await registry.storedScene(run.id))!)).toEqual(scene)
     const reads = [
       ['weather', 'world.weather.describe', {}], ['situation-monitor', 'world.situation-monitor.status', {}],
       ['einsatz', 'world.einsatz.configuration', {}], ['process-plant', 'world.process-plant.plants.list', {}],

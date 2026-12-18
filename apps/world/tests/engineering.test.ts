@@ -6,14 +6,14 @@ import { engineeringContinuationReceiptSchema, newWorkspaceId, type EngineeringI
 import { createWorldApplicationAssembly, worldPacks } from '../src/app-assembly.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScene, builtinScenes } from '../src/scenarios/definitions.ts'
-import { plantAt, sceneWith, sourceOf } from './fixtures/scene.ts'
+import { plantAt, sceneWith } from './fixtures/scene.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { actorIdSchema, objectIdSchema } from '../src/core/model/ids.ts'
 import { worldWorkspacePaths } from '../src/core/workspaces/paths.ts'
-import { compiledScenarioDigest, type StoredScene } from '../src/core/scenes/stored.ts'
+import { givenSceneOf, compiledScenarioDigest, type StoredScene } from '../src/core/scenes/stored.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()
@@ -115,7 +115,7 @@ test('maintenance capture admits the current Plant configuration independently o
   expect(retained.frame.simulationAt).toBe(original.frame.simulationAt)
   expect(retained.frame.scenarioDigest).toBe(original.frame.scenarioDigest)
   expect(retained.frame.epoch).toBe(original.frame.epoch)
-  expect(await restored.arrangement(run.id)).toEqual(sourceOf(presentation))
+  expect(givenSceneOf((await restored.storedScene(run.id))!)).toEqual(givenSceneOf(presentation))
   expect(await restored.engineering.qualify(run.id, qualify(original))).toEqual({ allowed: true })
   await restored.shutdown()
   // With today's prepared scene, a new Run is another source.

@@ -35,11 +35,10 @@ export const smokeLocalStack = async (origin: string, knowledgeRevision: string)
     if (!catalog.capabilities.some((capability: { id: string }) => capability.id === 'planning.plan.create')) throw new Error('Planning discovery unavailable')
     const planningUi = await fetch(`${origin}/workspaces/${workspace.id}/planning`)
     if (!planningUi.ok || !(await planningUi.text()).includes('/assets/planning/')) throw new Error('Built Planning UI unavailable through the public proxy')
-    const authored = await invoke('world.scenario.create', { input: { source: {
-      id: 'local-stack-weather', title: 'Local stack weather',
-      packs: [{ id: 'weather', items: [{ type: 'weather_probe', id: 'weather:local', label: 'Local weather', point: [10.75, 59.91] }] }],
-      world: { startsAt: '2026-01-01T12:00:00Z' }, view: { map: { center: [10.75, 59.91], zoom: 8 } },
-    } } })
+    const authored = await invoke('world.scenario.create', { input: { scene: { arranged: {
+      format: 'scene/1', id: 'local-stack-weather', label: 'Local stack weather', conditions: { date: '2026-01-01T12:00:00Z' },
+      parts: { 'weather:local': { is: 'weather-probe', label: 'Local weather', at: { lon: 10.75, lat: 59.91 } } }, opens: { lon: 10.75, lat: 59.91, zoom: 8 },
+    } } } })
     const resource = authored.result.scene
     await invoke('world.simulation-run.execution.set', { resource, input: { playback: 'paused' } })
     const before = (await invoke('world.simulation-run.execution.read', { resource, input: {} })).result
