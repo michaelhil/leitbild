@@ -1,10 +1,9 @@
 import { describe, expect, test } from 'bun:test'
-import type { ScenarioRole, ScenarioSide } from '../../../core/model/index.ts'
+import type { Role, Side } from '@shared/components'
 import { einsatzCommandIds as ids } from '../capabilities.ts'
-import { einsatzConfigSchema } from '../config-validation.ts'
-import { low, templates, types } from '../fixtures/engine-harness.ts'
-import { lonLat, openRun, screenOf, taskItem, unitItem, type OpenRun, type RoleRunDeclaration, type TaskItem, type UnitItem } from '../fixtures/run-harness.ts'
-import { crewRoleId, einsatzSidedSelection } from '../fixtures/sided-run.ts'
+import { configOf, low, templates, types } from '../fixtures/engine-harness.ts'
+import { engineSceneWith, lonLat, openRun, screenOf, taskItem, unitItem, type OpenRun } from '../fixtures/run-harness.ts'
+import { crewRoleId, einsatzSided } from '../fixtures/sided-run.ts'
 import { einsatzPackId } from '../ids.ts'
 import { hasCapability } from '../unit-capabilities.ts'
 
@@ -15,54 +14,50 @@ import { hasCapability } from '../unit-capabilities.ts'
  * Capability path as a screen holding roles.
  */
 
-const sides: ReadonlyArray<ScenarioSide> = [
-  { id: 'north', label: 'North', colour: '#1565c0' },
-  { id: 'south', label: 'South', colour: '#c62828' },
-]
-const roles: ReadonlyArray<ScenarioRole> = [
-  { id: 'north-watch', label: 'North watch', class: 'operator', sees: ['north'] },
-  { id: 'control', label: 'Control', class: 'controller', sees: 'all' },
-]
+const sides: Readonly<Record<string, Side>> = {
+  north: { label: 'North', colour: '#1565c0' },
+  south: { label: 'South', colour: '#c62828' },
+}
+const roles: Readonly<Record<string, Role>> = {
+  'north-watch': { label: 'North watch', class: 'operator', sees: ['north'] },
+  control: { label: 'Control', class: 'controller', sees: 'all' },
+}
 /** Each side's crew group's role commands its units; North watch sees North's picture and commands nothing. */
 const northCrew = { side: 'north', crew: 'north-crew' }
 const southCrew = { side: 'south', crew: 'south-crew' }
-const selection = einsatzSidedSelection('chains', northCrew, southCrew)
-const declared: RoleRunDeclaration = { roles, sides, config: selection.config }
-const unitTypes = einsatzConfigSchema.parse(selection.config).unitTypes
+/** The sided field before its things: the fixture's kinds, the crew groups, each side hostile to the other. */
+const field = einsatzSided(engineSceneWith({}, { roles, sides }), northCrew, southCrew)
+const unitTypes = configOf(field).unitTypes
 const gun = unitTypes.find(type => hasCapability(type, 'effector'))!.id
 const scout = unitTypes.find(type => hasCapability(type, 'sensor') && !hasCapability(type, 'effector'))!.id
-
-const crewRoles: ReadonlyArray<ScenarioRole> = [
-  { id: crewRoleId(northCrew), label: 'Crew north', class: 'operator', category: 'Crews', sees: ['north'] },
-  { id: crewRoleId(southCrew), label: 'Crew south', class: 'operator', category: 'Crews', sees: ['south'] },
-]
-const everyRole: RoleRunDeclaration = { ...declared, roles: [...roles, ...crewRoles] }
-const screens = {
-  lead: screenOf(everyRole, crewRoleId(northCrew)),
-  watch: screenOf(everyRole, 'north-watch'),
-  south: screenOf(everyRole, crewRoleId(southCrew)),
-  control: screenOf(everyRole, 'control'),
-}
 
 /** A point this many metres north of the field's origin. */
 const north = (metres: number): [number, number] => lonLat(0.2, metres / 110_540)
 const point = (metres: number) => ({ type: 'Point', coordinates: north(metres) })
-const sided = <T extends UnitItem | TaskItem>(item: T, side: string): T => ({ ...item, side, ...(item.type === 'unit' ? { group: `${side}-crew` } : {}) })
+/** A unit's side and its side's crew group. */
+const crewOf = (side: string) => ({ side, group: { to: `${side}-crew` } })
 /**
  * North's scout, and South's 500 m north of it, which North identifies at
  * the first 2 s boundary; North's shooter 3 km south, out of its weapon's
  * reach; North's carrier and a North task.
  */
-const items = [
-  sided(unitItem('ns', scout, north(0)), 'north'),
-  sided(unitItem('ss', scout, north(500)), 'south'),
-  sided(unitItem('ng', gun, north(-3_000)), 'north'),
-  sided(unitItem('nc', types.roadCarrier, north(-3_000)), 'north'),
-  sided(taskItem('tn', templates.load, north(-2_000), { [low]: 1 }), 'north'),
-]
+const scene = { ...field, arranged: { ...field.arranged, parts: {
+  ...field.arranged.parts,
+  ...unitItem('ns', scout, north(0), crewOf('north')),
+  ...unitItem('ss', scout, north(500), crewOf('south')),
+  ...unitItem('ng', gun, north(-3_000), crewOf('north')),
+  ...unitItem('nc', types.roadCarrier, north(-3_000), crewOf('north')),
+  ...taskItem('tn', templates.load, north(-2_000), { [low]: 1 }, { side: 'north' }),
+} } }
+const screens = {
+  lead: screenOf(scene, crewRoleId(northCrew)),
+  watch: screenOf(scene, 'north-watch'),
+  south: screenOf(scene, crewRoleId(southCrew)),
+  control: screenOf(scene, 'control'),
+}
 
 const withRun = async (body: (run: OpenRun) => Promise<void>): Promise<void> => {
-  const run = await openRun({ items, declared })
+  const run = await openRun({ scene })
   try { await body(run) } finally { await run.close() }
 }
 

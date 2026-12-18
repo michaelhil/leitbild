@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test'
 import { validateWorldAssembly } from '../../core/packs/assembly.ts'
 import { scenarioAuthoringCatalogFor } from '../../core/scenarios/authoring.ts'
-import { compileScenarioDefinition } from '../../core/scenarios/compiler.ts'
+import type { Thing } from '@shared/components'
 import { createDirectRoutingAdapter } from '../../routing/direct-adapter.ts'
 import { einsatzAuthoring } from './authoring.ts'
 import { low, templates, types } from './fixtures/engine-harness.ts'
-import { groupDeclaration, groupItems, placed } from './fixtures/groups-run.ts'
-import { definitionOf, lonLat, taskItem, unitItem, type TaskItem, type UnitItem } from './fixtures/run-harness.ts'
+import { groupScene } from './fixtures/groups-run.ts'
+import { compiledScene, lonLat, taskItem, unitItem } from './fixtures/run-harness.ts'
 import { einsatzPack } from './pack.ts'
 import { createEinsatzPackRuntimeAdapter } from './runtime/adapter.ts'
 
@@ -55,13 +55,16 @@ describe('Einsatz Pack', () => {
       .toThrow('offers no options and takes none from the configuration')
   })
 
-  /** Compiles the sided group Definition with one more item the Builder placed, saying whether it compiled or how it was refused. */
-  const placedOutcome = async (item: UnitItem | TaskItem): Promise<string> =>
-    await compileScenarioDefinition(definitionOf([...groupItems, item], undefined, groupDeclaration), [einsatzPack], { routing: createDirectRoutingAdapter() })
-      .then(compiled => compiled.initialObjects.some(object => object.id === item.id) ? 'compiled' : 'missing', (error: Error) => error.message)
+  /** The Builder's fields in the scene's words: the thing's side, and the group it answers to. */
+  const placed = (fields: { readonly side?: string; readonly group?: string }) =>
+    ({ ...(fields.side === undefined ? {} : { side: fields.side }), ...(fields.group === undefined ? {} : { group: { to: fields.group } }) })
+  /** Compiles the sided group scene with one more thing the Builder placed, saying whether it compiled or how it was refused. */
+  const placedOutcome = async (thing: Readonly<Record<string, Thing>>): Promise<string> =>
+    await compiledScene({ ...groupScene, arranged: { ...groupScene.arranged, parts: { ...groupScene.arranged.parts, ...thing } } })
+      .then(compiled => Object.keys(thing).every(id => compiled.initialObjects.some(object => object.id === id)) ? 'compiled' : 'missing', (error: Error) => error.message)
 
   test('a unit the Builder places in a sided configuration with groups compiles with a declared group of its side, and is refused in the Pack\'s words otherwise', async () => {
-    const outcome = (fields: Record<string, unknown>) => placedOutcome(placed(unitItem('x', types.roadCarrier, lonLat(0.005)), fields))
+    const outcome = (fields: { readonly side?: string; readonly group?: string }) => placedOutcome(unitItem('x', types.roadCarrier, lonLat(0.005), placed(fields)))
     expect(await outcome({ side: 'north', group: 'haul-b' })).toBe('compiled')
     expect(await outcome({ side: 'north' })).toBe('Einsatz item x: group_required: Name a group: haul-a, haul-b, guards, raid')
     expect(await outcome({ side: 'south', group: 'haul-b' })).toBe('Einsatz item x: group_side_mismatch: Group "haul-b" is on side "north", not "south"')
@@ -69,15 +72,15 @@ describe('Einsatz Pack', () => {
   })
 
   test('a task the Builder places in a sided Definition compiles with a declared side, and is refused in the Pack\'s words without one', async () => {
-    const outcome = (fields: Record<string, unknown>) => placedOutcome(placed(taskItem('y', templates.load, lonLat(0.012), { [low]: 1 }), fields))
+    const outcome = (fields: { readonly side?: string }) => placedOutcome(taskItem('y', templates.load, lonLat(0.012), { [low]: 1 }, placed(fields)))
     expect(await outcome({ side: 'north' })).toBe('compiled')
     expect(await outcome({})).toBe('Einsatz item y: side_required: Name a side: north, south')
   })
 
   test('a placed unit type or task template the configuration no longer declares, as the Builder shows "Unavailable", is refused as the scene is saved, naming the thing and its type', async () => {
-    expect(await placedOutcome(placed(unitItem('x', 'withdrawn-type', lonLat(0.005)), { side: 'north', group: 'haul-b' })))
-      .toBe('This scene cannot be saved yet: parts.x: no plugin here plays withdrawn-type')
-    expect(await placedOutcome(placed(taskItem('y', 'withdrawn-template', lonLat(0.012)), { side: 'north' })))
-      .toBe('This scene cannot be saved yet: parts.y: no plugin here plays withdrawn-template')
+    expect(await placedOutcome(unitItem('x', 'withdrawn-type', lonLat(0.005), placed({ side: 'north', group: 'haul-b' }))))
+      .toBe('This scene cannot be saved yet: parts.x: "withdrawn-type" is neither a component, nor a scene, nor a kept setting of this scene')
+    expect(await placedOutcome(taskItem('y', 'withdrawn-template', lonLat(0.012), undefined, placed({ side: 'north' }))))
+      .toBe('This scene cannot be saved yet: parts.y: "withdrawn-template" is neither a component, nor a scene, nor a kept setting of this scene')
   })
 })

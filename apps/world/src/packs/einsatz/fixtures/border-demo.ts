@@ -1,5 +1,5 @@
-import { roleClassForRoleSet, routeDistanceMeters, type CommandResult, type GeoJsonPoint, type OperationalObject } from '../../../core/model/index.ts'
-import type { ScenarioDefinition } from '../../../core/scenarios/definition.ts'
+import { roleClassForRoleSet, routeDistanceMeters, type CommandResult, type CompiledScenario, type GeoJsonPoint, type OperationalObject } from '../../../core/model/index.ts'
+import type { StoredScene } from '../../../core/scenes/stored.ts'
 import type { Actor } from '../../../core/simulation-runs/actors.ts'
 import { createDirectRoutingAdapter } from '../../../routing/direct-adapter.ts'
 import type { RoutingAdapter } from '../../../routing/protocol.ts'
@@ -14,7 +14,7 @@ import { openRun, type OpenRun } from './run-harness.ts'
 import { capabilityOf, hasCapability } from '../unit-capabilities.ts'
 
 /**
- * Test-only demo plays of the halden-border Definitions on a real Run, every
+ * Test-only demo plays of the halden-border scene on a real Run, every
  * Blue order given through the dispatch Capabilities by a desk holding a
  * preset's roles. The good dispatcher reads world.einsatz.situation, takes
  * each unserved call in list order and sends its recommendation's ready
@@ -102,7 +102,8 @@ export interface DemoContext {
   readonly screen: Screen
   /** The watching preset screens, by preset id. */
   readonly watchers: ReadonlyMap<string, Screen>
-  readonly definition: ScenarioDefinition
+  /** The scene as it compiled for the Run. */
+  readonly compiled: CompiledScenario
   readonly units: () => ReadonlyArray<UnitData & { readonly id: string; readonly label: string }>
   readonly tasks: () => ReadonlyArray<TaskData & { readonly id: string; readonly label: string }>
   /** The task a timeline cue created, by the label its input gives. */
@@ -180,15 +181,15 @@ export const tapRecommendations = async (screen: Screen): Promise<void> => {
   }
 }
 
-/** The shooter types of a side, from the groups the Definition gives it. */
-export const shooterLabels = (definition: ScenarioDefinition, side: string): ReadonlySet<string> => {
-  const held = sideTypes(definition, side)
-  return new Set(borderConfig(definition).unitTypes.filter((type: UnitType) => held.has(type.id) && hasCapability(type, 'effector')).map(type => type.label))
+/** The shooter types of a side, from the groups the compiled scene gives it. */
+export const shooterLabels = (compiled: CompiledScenario, side: string): ReadonlySet<string> => {
+  const held = sideTypes(compiled, side)
+  return new Set(borderConfig(compiled).unitTypes.filter((type: UnitType) => held.has(type.id) && hasCapability(type, 'effector')).map(type => type.label))
 }
 
 /** What serves a task: a unit type providing one of its requirements or carrying one of its load classes. */
-const servesTask = (definition: ScenarioDefinition, typeId: string, task: TaskData): boolean => {
-  const config = borderConfig(definition)
+const servesTask = (compiled: CompiledScenario, typeId: string, task: TaskData): boolean => {
+  const config = borderConfig(compiled)
   const type = config.unitTypes.find(entry => entry.id === typeId)
   const template = config.taskTemplates.find(entry => entry.id === task.template)
   if (type === undefined || template === undefined) throw new Error(`Unknown unit type ${typeId} or task template ${task.template}`)
@@ -198,7 +199,7 @@ const servesTask = (definition: ScenarioDefinition, typeId: string, task: TaskDa
 }
 
 export const playDemo = async (options: {
-  readonly definition: ScenarioDefinition
+  readonly scene: StoredScene
   readonly untilS: number
   /** Whether Blue's screen dispatches by recommendation; a Blue that does nothing taps nothing. */
   readonly dispatch: boolean
@@ -212,12 +213,12 @@ export const playDemo = async (options: {
   readonly routing?: RoutingAdapter
   readonly inspect?: (context: DemoContext, atS: number) => void
 }): Promise<DemoOutcome> => {
-  const { definition } = options
   const routing = options.routing ?? createDirectRoutingAdapter()
-  const [blue, red] = (definition.sides ?? []).map(side => side.id) as [string, string]
-  const presets = definition.rolePresets ?? []
+  const run = await openRun({ scene: options.scene, routing })
+  const { compiled } = run
+  const [blue, red] = (compiled.sides ?? []).map(side => side.id) as [string, string]
+  const presets = compiled.rolePresets ?? []
   const presetRoles = (id: string) => presets.find(preset => preset.id === id)!.roles
-  const run = await openRun({ definition, routing })
   try {
     const actor = roleScreen(run, ...presets[0]!.roles)
     const screen = openScreen(run, actor)
@@ -231,11 +232,11 @@ export const playDemo = async (options: {
     const nowS = () => (run.nowMs() - startMs) / 1_000
     const objects = () => run.run.snapshot().objects
     const context: DemoContext = {
-      run, screen, watchers, definition,
+      run, screen, watchers, compiled,
       units: () => records(objects()).filter((record): record is UnitData & { id: string; label: string } => record.type === 'unit'),
       tasks: () => records(objects()).filter((record): record is TaskData & { id: string; label: string } => record.type === 'task'),
       cueTask: cueId => {
-        const cue = definition.timeline?.cues.find(entry => entry.id === cueId)
+        const cue = compiled.timeline?.cues.find(entry => entry.id === cueId)
         const label = (cue?.actions[0] as { readonly input?: { readonly label?: string } } | undefined)?.input?.label
         const task = context.tasks().find(entry => entry.label === label)
         if (task === undefined) throw new Error(`The Run holds no task from cue ${cueId}`)
@@ -252,7 +253,7 @@ export const playDemo = async (options: {
     const watched = new Map<string, Screen>([[presets[0]!.id, screen], ...watchers])
     const decisions: Record<string, number[]> = Object.fromEntries([...watched.keys()].map(id => [id, []]))
     const unservedBefore = new Map<string, ReadonlySet<string>>()
-    const shooters = shooterLabels(definition, red)
+    const shooters = shooterLabels(compiled, red)
     let firstShooterIdentifiedS: number | undefined
     let firstTrackS: number | undefined
     const beats = [...options.beats ?? []]
@@ -273,8 +274,8 @@ export const playDemo = async (options: {
         const data = einsatzDataSchema.safeParse(object.packData)
         const from = object.spatial.position?.point
         if (!data.success || data.data.type !== 'unit' || data.data.side !== task.side || data.data.integrity === 'destroyed' || from === undefined) return []
-        if (!servesTask(definition, data.data.unitType, task)) return []
-        const mobility = capabilityOf(borderConfig(definition).unitTypes.find(type => type.id === (data.data as UnitData).unitType)!, 'mobility')
+        if (!servesTask(compiled, data.data.unitType, task)) return []
+        const mobility = capabilityOf(borderConfig(compiled).unitTypes.find(type => type.id === (data.data as UnitData).unitType)!, 'mobility')
         if (mobility === undefined) return []
         return [(async () => mobility['mobility-mode'] === 'direct'
           ? mobility['mobilize-time'] + routeDistanceMeters(from, to) / mobility.speed
@@ -332,7 +333,7 @@ export const playDemo = async (options: {
     const openAtEnd = context.tasks().filter(task => task.closedAtMs === undefined).map(task => ({
       label: task.label,
       side: task.side,
-      servers: living.filter(unit => unit.side === task.side && servesTask(definition, unit.unitType, task)).length,
+      servers: living.filter(unit => unit.side === task.side && servesTask(compiled, unit.unitType, task)).length,
     }))
     const digest = JSON.stringify({ closed: [...closedAtS], calls: [...calls, ...redCalls].map(call => [call.atS, call.capabilityId, call.input, call.result.ok]), stepsLost, firstShooterIdentifiedS, redRefusals })
     return { closedAtS, createdAtS, sides, taskIds, unitIds, firstShooterIdentifiedS, firstTrackS, stepsLost, calls, redCalls, redRefusals, decisions, reachS, openAtEnd, digest }

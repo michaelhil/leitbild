@@ -1,25 +1,46 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { geoPointFromLonLat, type CommandId, type GeoJsonPoint } from '../../../core/model/index.ts'
+import type { WorldPack } from '../../../core/packs/protocol.ts'
+import { sceneConfigs } from '../../../core/scenes/compile.ts'
+import { formGiven } from '../../../core/scenes/components.ts'
+import { storedSceneSchema, textsOf, type StoredScene } from '../../../core/scenes/stored.ts'
+import { weatherPack } from '../../weather/pack.ts'
 import type { StepTarget } from '../steps.ts'
 import { createDirectRoutingAdapter } from '../../../routing/direct-adapter.ts'
-import type { TaskTemplate, UnitType } from '../config-schema.ts'
+import type { EinsatzConfig, TaskTemplate, UnitType } from '../config-schema.ts'
 import { einsatzConfigSchema } from '../config-validation.ts'
 import { taskIn, unitIn } from '../engine/draft.ts'
 import { advanceEngine, executeIntent, type EnginePorts } from '../engine/engine.ts'
 import { commandsEveryUnit, type EngineActor, type Intent, type IntentOf } from '../engine/intents.ts'
 import { emptyEngineState, motionOf, type EngineState, type TaskRecord, type UnitRecord } from '../engine/model.ts'
+import { einsatzPackId } from '../ids.ts'
+import { einsatzPack } from '../pack.ts'
 import { refusalCode, type EinsatzRefusalCode } from '../refusal.ts'
 import { capabilities, capabilityOf, hasCapability } from '../unit-capabilities.ts'
-import fixture from './engine.config.json'
 
 /**
  * Test-only harness for the Einsatz engine tests: the neutral engine fixture
- * configuration, the direct router, and helpers that run intents and read
- * refusal codes. Types and templates are found by their components and
- * requirements, never by name. Production code never imports this file.
+ * scene (engine.scene.json) and the configuration World reads from it, the
+ * direct router, and helpers that run intents and read refusal codes. Types
+ * and templates are found by their components and requirements, never by
+ * name. Production code never imports this file.
  */
 
-export const start = Date.parse('2026-01-01T09:00:00Z')
-export const config = einsatzConfigSchema.parse(fixture)
+/** The plugins a dispatch test reads and plays its scenes with: the dispatch plugin and the weather beside it. One list,
+ *  so that a scene's form is read once for it (formGiven). */
+export const dispatchPacks: ReadonlyArray<WorldPack> = [einsatzPack, weatherPack]
+
+/** The neutral engine fixture as a scene: its unit types, calls, load classes, priorities and words, and no things. Read by
+ *  the one reader, as a shipped scene is. */
+export const engineScene: StoredScene = storedSceneSchema.parse(JSON.parse(readFileSync(join(import.meta.dir, 'engine.scene.json'), 'utf8')))
+
+/** A scene's dispatch configuration, as World reads it from the scene (sceneConfigs). */
+export const configOf = (scene: StoredScene): EinsatzConfig =>
+  einsatzConfigSchema.parse(sceneConfigs(scene.arranged, textsOf(scene), formGiven(dispatchPacks)).packConfigs[einsatzPackId])
+
+export const start = Date.parse(engineScene.arranged.conditions.date as string)
+export const config = configOf(engineScene)
 export const ports: EnginePorts = { routing: createDirectRoutingAdapter() }
 export const controller: EngineActor = { by: 'Controller', commandable: commandsEveryUnit }
 

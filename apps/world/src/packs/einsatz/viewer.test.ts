@@ -3,24 +3,21 @@ import type { ScenarioRole } from '../../core/model/index.ts'
 import { createDirectRoutingAdapter } from '../../routing/direct-adapter.ts'
 import { einsatzCommandIds as ids } from './capabilities.ts'
 import { prepareCommand, type CommandContext } from './commands.ts'
-import { einsatzConfigSchema } from './config-validation.ts'
 import { executeIntent } from './engine/engine.ts'
 import { emptyEngineState, type EngineState } from './engine/model.ts'
-import { at, commanding, controller, emptyState, low, newTask, newUnit, ports, runAll, start, templates, types } from './fixtures/engine-harness.ts'
-import fixture from './fixtures/engine.config.json'
+import { at, commanding, configOf, controller, emptyState, low, newTask, newUnit, ports, runAll, start, templates, types } from './fixtures/engine-harness.ts'
+import { groupThing } from './fixtures/groups-run.ts'
+import { engineSceneWith } from './fixtures/run-harness.ts'
 import { recommend } from './recommend.ts'
 import { readSituation } from './situation/situation.ts'
 import { refusalCode } from './refusal.ts'
 import { attributionOf, commandsUnit, inPicture, listText, openViewer, queuesTask, resolveViewer, type EinsatzViewer } from './viewer.ts'
 
-/** The fixture configuration on two sides with groups: North's ground and air crews; their roles command their units. */
-const groupConfig = einsatzConfigSchema.parse({
-  ...fixture,
-  groups: [
-    { id: 'ground', label: 'Ground lead', category: 'Crews', side: 'north' },
-    { id: 'air', label: 'Air lead', category: 'Crews', side: 'north' },
-  ],
-})
+/** The fixture configuration on North's side with groups: North's ground and air crews; their roles command their units. */
+const groupConfig = configOf(engineSceneWith(
+  { ...groupThing('ground', 'Ground lead', 'Crews', 'north'), ...groupThing('air', 'Air lead', 'Crews', 'north') },
+  { sides: { north: { label: 'North', colour: '#1565c0' } } },
+))
 
 /** The roles of a sided Run: the groups' roles, an operator role that is no group's, and a controller. */
 const declared: ReadonlyArray<ScenarioRole> = [

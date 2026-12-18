@@ -1,10 +1,11 @@
+import type { Scene } from '@shared/components'
 import { nowIso, operationalObjectSchema, type ObjectAudience, type OperationalObject } from '../../../core/model/index.ts'
 import { lonLat } from './run-harness.ts'
 
 /**
  * Test-only fixtures for the Einsatz links to other Packs
  * (`interactions/`): an object of another Pack that observes, and the
- * Weather Pack Selection of a Run whose ground and air slow road units.
+ * weather of a scene whose ground and air slow road units.
  * Production code never imports this file.
  */
 
@@ -28,15 +29,17 @@ export const observerObject = (id: string, label: string, options: { readonly pa
 }
 
 /**
- * A Weather Pack Selection: dry, unfrozen ground under one area of 700 m
- * visibility, uniform over the fixture origin and far beyond it, so every
- * Einsatz unit near the origin stands in fog.
+ * The weather of a scene, in its words: dry, unfrozen ground (the weather's
+ * conditions) under one area of 700 m visibility, uniform over the fixture
+ * origin and far beyond it, so every Einsatz unit near the origin stands in
+ * fog.
  */
 export const foggyWeather = {
-  id: 'weather',
-  config: { gridResolution: 8, surface: { groundTemperatureC: 4, wetness: 0, standingWater: 0, snow: 0, ice: 0, frost: 0 } },
-  items: [{
-    type: 'weather_area', id: 'weather:fog', label: 'Fog bank', center: lonLat(0), semiMajorAxisM: 20_000, semiMinorAxisM: 20_000, falloff: 'uniform',
-    atmosphere: { visibilityM: 700 },
-  }],
-} as const
+  conditions: { gridResolution: 8, surface: { groundTemperatureC: 4, wetness: 0, standingWater: 0, snow: 0, ice: 0, frost: 0 } },
+  parts: {
+    'weather:fog': {
+      is: 'weather-area', label: 'Fog bank', at: { lon: lonLat(0)[0], lat: lonLat(0)[1] },
+      set: { semiMajorAxisM: 20_000, semiMinorAxisM: 20_000, falloff: 'uniform', atmosphere: { visibilityM: 700 } },
+    },
+  },
+} satisfies Pick<Scene, 'conditions' | 'parts'>

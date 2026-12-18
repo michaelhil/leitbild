@@ -1,13 +1,14 @@
 import { describe, expect, test } from 'bun:test'
+import type { Kept, Thing } from '@shared/components'
 import { geoPointFromLonLat, type ObjectAudience, type OperationalObject, type SimulationRunEvent } from '../../../core/model/index.ts'
+import type { StoredScene } from '../../../core/scenes/stored.ts'
 import type { PackRuntimeEvent } from '../../../simulation/protocol.ts'
 import { einsatzCommandIds as ids } from '../capabilities.ts'
-import { borderConfig, borderDefinitions, borderRoles, groupOf, isScout, roleCommanding, sideTypes } from '../fixtures/border-harness.ts'
+import { borderConfig, borderDefinitions, groupOf, isScout, roleCommanding, sideTypes } from '../fixtures/border-harness.ts'
 import { blue, red } from '../fixtures/combat-harness.ts'
-import { builtinScenario } from '../../../scenarios/definitions.ts'
-import { openRun, screenOf, type OpenRun, type RoleRunDeclaration } from '../fixtures/run-harness.ts'
+import { builtinScene } from '../../../scenarios/definitions.ts'
+import { keptName, openRun, screenOf, type OpenRun } from '../fixtures/run-harness.ts'
 import { einsatzPackId } from '../ids.ts'
-import { withoutScenarioGuide } from '../../../../tests/fixtures/scenario-domain.ts'
 
 /**
  * Tracks as the Einsatz runtime publishes them in a sided Run (§7.1, §7.2),
@@ -18,29 +19,29 @@ import { withoutScenarioGuide } from '../../../../tests/fixtures/scenario-domain
  * alone, whichever commit carries it.
  */
 
-const scripted = builtinScenario('halden-border')
-const config = borderDefinitions.scripted.packs[0]!.config as Readonly<Record<string, unknown>> & { readonly unitTypes: ReadonlyArray<unknown> }
+const scripted = builtinScene('halden-border')
+const compiled = borderDefinitions.scripted
 const kmEast = (lonLat: readonly [number, number], km: number): [number, number] => [lonLat[0] + km / 57.12, lonLat[1]]
 const origin: [number, number] = [11.45649, 59.12924]
-const roles = borderRoles(borderDefinitions.scripted)
 /** A side's scout type, which sees far and carries no weapon, its group and the group's role: found by component and group. */
 const scoutOf = (side: string): { readonly typeId: string; readonly group: string; readonly roleId: string } => {
-  const type = borderConfig().unitTypes.find(entry => isScout(entry) && sideTypes(borderDefinitions.scripted, side).has(entry.id))
+  const type = borderConfig().unitTypes.find(entry => isScout(entry) && sideTypes(compiled, side).has(entry.id))
   if (type === undefined) throw new Error(`No group of side ${side} holds a scout`)
-  return { typeId: type.id, group: groupOf(borderDefinitions.scripted, side, type.id), roleId: roleCommanding(borderDefinitions.scripted, side, type.id).roles[0]!.id }
+  return { typeId: type.id, group: groupOf(compiled, side, type.id), roleId: roleCommanding(compiled, side, type.id).roles[0]!.id }
 }
-const scout = (id: string, side: string, position: readonly [number, number]) =>
-  ({ type: 'unit', id, label: id.toUpperCase(), unitType: scoutOf(side).typeId, side, group: scoutOf(side).group, position })
+/** A side's scout, in its group, as a thing of halden-border's kinds. */
+const scout = (id: string, side: string, position: readonly [number, number]): Record<string, Thing> =>
+  ({ [id]: { is: keptName(scoutOf(side).typeId, scripted), label: id.toUpperCase(), at: { lon: position[0], lat: position[1] }, set: { side, group: { to: scoutOf(side).group } } } })
 
-/** halden-border's roles, sides and configuration over a scene, without its timeline or guide. */
-const definitionWith = (items: ReadonlyArray<Record<string, unknown>>, configuration: unknown = config) => ({
-  ...withoutScenarioGuide(scripted),
-  packs: [{ ...scripted.packs[0]!, config: configuration, items }],
-  timeline: undefined,
-})
-const declared: RoleRunDeclaration = { roles, config }
-const blueCommander = screenOf(declared, scoutOf(blue).roleId)
-const controller = screenOf(declared, roles.find(role => role.class === 'controller')!.id)
+/** halden-border's kinds, groups, roles and sides over these things, without its other things, its events or its guide. */
+const sceneWith = (things: Readonly<Record<string, Thing>>, kinds: Readonly<Record<string, Kept>> = {}): StoredScene => {
+  const { events: _events, ...arranged } = scripted.arranged
+  const { guide: _guide, ...told } = scripted.told
+  const groups = Object.fromEntries(Object.entries(arranged.parts).filter(([, thing]) => thing.is === 'group'))
+  return { arranged: { ...arranged, parts: { ...groups, ...things }, types: { ...arranged.types, ...kinds } }, told }
+}
+const blueCommander = screenOf(scripted, scoutOf(blue).roleId)
+const controller = screenOf(scripted, (compiled.roles ?? []).find(role => role.class === 'controller')!.id)
 
 type Upserted = Extract<PackRuntimeEvent, { readonly type: 'object.upserted' }>
 const isTrackData = (object: OperationalObject): boolean => {
@@ -73,7 +74,7 @@ const journalUpserts = (journal: ReadonlyArray<SimulationRunEvent>) =>
 describe('Einsatz track publication in a sided Run', () => {
   test('records only at transitions, sightings snapshot-only, a deletion for the observing side on drop, and only the source named, a side command among them', async () => {
     // Two scouts 500 m apart: each identifies the other, halted or not, and neither carries a weapon.
-    const run = await openRun({ definition: definitionWith([scout('unit:b1', blue, origin), scout('unit:r1', red, kmEast(origin, 0.5))]) })
+    const run = await openRun({ scene: sceneWith({ ...scout('unit:b1', blue, origin), ...scout('unit:r1', red, kmEast(origin, 0.5)) }) })
     const emitted = emissionsOf(run)
     try {
       await runFor(run, 60_000)
@@ -115,11 +116,8 @@ describe('Einsatz track publication in a sided Run', () => {
 
   test('a command that brings the first sensor into the Run at a 2 s boundary commits the tracks it opens there, naming no command', async () => {
     // A test-only type that can be seen but sees nothing, so no engagement runs until a sensor arrives.
-    const beaconConfig = {
-      ...config,
-      unitTypes: [...config.unitTypes, { id: 'beacon', label: 'Beacon', icon: 'radio-tower', tags: [], public: false, 'mobility-mode': 'road', 'speed-factor': 1, 'mobilize-time': 30, 'signature-factor': 1, 'halted-factor': 0.5, 'conceal-after': 30, 'fired-factor': 2 }],
-    }
-    const run = await openRun({ definition: definitionWith([{ type: 'unit', id: 'unit:beacon', label: 'BEACON', unitType: 'beacon', side: blue, group: scoutOf(blue).group, position: origin }], beaconConfig) })
+    const beacon = { is: 'dispatch-unit', label: 'Beacon', set: { icon: 'radio-tower', tags: [], public: false, 'mobility-mode': 'road', 'speed-factor': 1, 'mobilize-time': 30, 'signature-factor': 1, 'halted-factor': 0.5, 'conceal-after': 30, 'fired-factor': 2 } }
+    const run = await openRun({ scene: sceneWith({ 'unit:beacon': { is: 'beacon', label: 'BEACON', at: { lon: origin[0], lat: origin[1] }, set: { side: blue, group: { to: scoutOf(blue).group } } } }, { beacon }) })
     const emitted = emissionsOf(run)
     try {
       await runFor(run, 10_000)

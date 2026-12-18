@@ -1,11 +1,12 @@
 import { describe, expect, test } from 'bun:test'
 import { join } from 'node:path'
+import type { StoredScene } from '../src/core/scenes/stored.ts'
 import { einsatzQueryIds } from '../src/packs/einsatz/capabilities.ts'
-import { compiledDefinition } from '../src/packs/einsatz/fixtures/published.ts'
-import { renameDefinition } from '../src/packs/einsatz/fixtures/renaming.ts'
+import { configOf } from '../src/packs/einsatz/fixtures/engine-harness.ts'
+import { renameScene } from '../src/packs/einsatz/fixtures/renaming.ts'
 import { openRun } from '../src/packs/einsatz/fixtures/run-harness.ts'
 import type { Situation } from '../src/packs/einsatz/situation/schema.ts'
-import { builtinScenario } from '../src/scenarios/definitions.ts'
+import { builtinScene } from '../src/scenarios/definitions.ts'
 
 // No asset type is built into Einsatz: its code, tests included, never names a
 // demo asset, role, place or casualty concept of a shipped Definition
@@ -98,19 +99,19 @@ const shownWords = (situation: Situation) => ({
   columns: situation.features.propertyColumns.map(column => column.label),
 })
 
-const emergency = compiledDefinition(builtinScenario('halden-emergency'))
+const emergency = builtinScene('halden-emergency')
 
 describe('Einsatz generality', () => {
   test('a renamed copy of the dispatch demo shows exactly the renamed words in its situation, so every word comes from configuration', async () => {
-    const renaming = renameDefinition(emergency)
-    const read = async (definition: unknown): Promise<Situation> => {
-      const run = await openRun({ definition, paused: true })
+    const renaming = renameScene(emergency)
+    const read = async (scene: StoredScene): Promise<Situation> => {
+      const run = await openRun({ scene, paused: true })
       try { return await run.query<Situation>(einsatzQueryIds.situation, {}) } finally { await run.close() }
     }
-    const [original, renamed] = [await read(emergency), await read(renaming.definition)]
+    const [original, renamed] = [await read(emergency), await read(renaming.scene)]
     const { words, ...rest } = shownWords(original)
     // The configured words are renamed; a word the configuration leaves out stays the neutral one in both.
-    const configured = (emergency.packs[0]!.config as { readonly lexicon: Readonly<Record<string, string>> }).lexicon
+    const configured = configOf(emergency).lexicon
     const translated = {
       words: Object.fromEntries(Object.entries(words).map(([key, value]) => [key, key in configured ? renaming.text(value) : value])),
       ...JSON.parse(JSON.stringify(rest, (_key, value) => typeof value === 'string' ? renaming.text(value) : value)),

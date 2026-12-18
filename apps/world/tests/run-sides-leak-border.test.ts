@@ -8,58 +8,64 @@
 // overwatch calls included. After every minute the oracle deep-scans what
 // each side screen received and built, its Board included, for anything
 // outside its side: the other side's objects, labels and command ids. The
-// shipped scenes play as shipped; their roles are read through the border
-// harness.
+// shipped scenes play as shipped; their roles are read from the scene as
+// it compiles.
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import type { Thing } from '@shared/components'
 import type { OperationalObject, RunRoles } from '../src/core/model/index.ts'
-import type { ScenarioDefinition } from '../src/core/scenarios/definition.ts'
+import { compileScene } from '../src/core/scenes/compile.ts'
+import type { StoredScene } from '../src/core/scenes/stored.ts'
 import { einsatzCommandIds } from '../src/packs/einsatz/capabilities.ts'
-import { borderRoles } from '../src/packs/einsatz/fixtures/border-harness.ts'
-import { compiledDefinition } from '../src/packs/einsatz/fixtures/published.ts'
 import { createEinsatzSidedRuntimeAdapter } from '../src/packs/einsatz/fixtures/sided-run.ts'
 import { einsatzPack } from '../src/packs/einsatz/pack.ts'
-import { builtinScenario } from '../src/scenarios/definitions.ts'
-import { preparedOf } from './fixtures/prepared.ts'
+import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
+import { builtinScene } from '../src/scenarios/definitions.ts'
 import { createWireOracle, sideVisibleEventTypes, type Screen } from './fixtures/wire-oracle.ts'
 import { waitForCondition } from './helpers.ts'
-import { withoutScenarioGuide } from './fixtures/scenario-domain.ts'
 
 const borderPacks = [einsatzPack]
 
+/** A group is configuration in the engine's words: it keeps its id. */
+const isGroup = (thing: Thing): boolean => thing.is === 'group'
+
 /**
- * The Definition with every item id suffixed by the nonce, every reference
- * to an item rewritten to match, and every item and cue-created label given
- * a suffix of its own, so no label is another's prefix. Groups, types and
- * templates are configuration and keep their ids. This domain wire oracle
- * omits the authored tutorial, whose targets use the original identities.
+ * The scene with every placed thing's id suffixed by the nonce, every
+ * reference to one rewritten to match, and every placed and event-added
+ * thing's label given a suffix of its own, so no label is another's prefix.
+ * Groups, types and templates are configuration and keep their ids. This
+ * domain wire oracle omits the authored tutorial, whose targets use the
+ * original identities.
  */
-const withNonce = (source: ScenarioDefinition, nonce: string) => {
-  const [selection] = source.packs
-  const ids = new Map<string, string>(selection!.items.map(item => [item.id, `${item.id}-${nonce}`]))
-  const rewrite = (value: unknown): unknown => {
-    if (typeof value === 'string') return ids.get(value) ?? value
-    if (Array.isArray(value)) return value.map(rewrite)
-    if (value !== null && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, rewrite(entry)]))
+const withNonce = (source: StoredScene, nonce: string): StoredScene => {
+  const { arranged } = source
+  const placed = Object.entries(arranged.parts).filter(([, thing]) => !isGroup(thing))
+  const ids = new Map<string, string>(placed.map(([id]) => [id, `${id}-${nonce}`]))
+  const rewrite = <T>(value: T): T => {
+    if (typeof value === 'string') return (ids.get(value) ?? value) as T
+    if (Array.isArray(value)) return value.map(rewrite) as T
+    if (value !== null && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, entry]) => [ids.get(key) ?? key, rewrite(entry)])) as T
     return value
   }
   const suffix = (label: string, tag: string) => `${label} ${nonce}-${tag}`
+  const { guide: _guide, ...told } = source.told
   return {
-    ...withoutScenarioGuide(source),
-    packs: [{
-      ...selection!,
-      items: selection!.items.map((item, index) => ({ ...item, id: ids.get(item.id)! as typeof item.id, label: suffix(item.label, `i${String(index).padStart(2, '0')}`) })),
-    }],
-    timeline: {
-      ...source.timeline!,
-      cues: source.timeline!.cues.map((cue, cueIndex) => ({
-        ...cue,
-        actions: cue.actions.map(action => {
-          if (action.type !== 'invoke_capability') return action
-          const input = rewrite(action.input) as Record<string, unknown>
-          return { ...action, input: typeof input.label === 'string' ? { ...input, label: suffix(input.label, `c${String(cueIndex).padStart(2, '0')}`) } : input }
+    arranged: {
+      ...arranged,
+      parts: {
+        ...Object.fromEntries(Object.entries(arranged.parts).filter(([, thing]) => isGroup(thing))),
+        ...Object.fromEntries(placed.map(([id, thing], index) => [ids.get(id)!, { ...thing, label: suffix(thing.label ?? id, `i${String(index).padStart(2, '0')}`) }])),
+      },
+      events: Object.fromEntries(Object.entries(arranged.events ?? {}).map(([eventId, happening], eventIndex) => [eventId, {
+        ...happening,
+        do: happening.do.map(act => {
+          const rewritten = rewrite(act)
+          if (!('add' in rewritten)) return rewritten
+          const added = Object.entries(rewritten.add).map(([id, thing]) => [id, thing.label === undefined ? thing : { ...thing, label: suffix(thing.label, `c${String(eventIndex).padStart(2, '0')}`) }])
+          return { ...rewritten, add: Object.fromEntries(added) }
         }),
-      })),
+      }])),
     },
+    told,
   }
 }
 
@@ -67,17 +73,22 @@ const withNonce = (source: ScenarioDefinition, nonce: string) => {
  * One oracle run: a shipped scene, as shipped (its unit types name library types; each beginning publishes them), how
  * many minutes it plays, and whether Red's screen gives orders.
  */
-const oracleRun = (source: ScenarioDefinition, minutes: number, redOrders: boolean) => {
+const oracleRun = async (source: StoredScene, minutes: number, redOrders: boolean) => {
   const nonce = crypto.randomUUID().slice(0, 8)
-  const definition = withNonce(source, nonce)
-  /** The Run's roles: the declared Controller and the role each group derives, as compile merges them from the published scene. */
-  const roles = borderRoles(compiledDefinition(definition))
-  const declaration: RunRoles = { roles, presets: definition.rolePresets ?? [], sides: definition.sides ?? [] }
-  const [blueSide, redSide] = (definition.sides ?? []).map(side => side.id) as [string, string]
+  const scene = withNonce(source, nonce)
+  /** The Run's roles: the declared Controller and the role each group derives, as compile merges them. */
+  const compiled = await compileScene(scene, borderPacks, { routing: createDirectRoutingAdapter() })
+  const roles = compiled.roles ?? []
+  const declaration: RunRoles = { roles, presets: compiled.rolePresets ?? [], sides: compiled.sides ?? [] }
+  const [blueSide, redSide] = (compiled.sides ?? []).map(side => side.id) as [string, string]
   const sideRoles = (side: string) => roles.filter(role => role.class === 'operator' && role.sees !== 'all' && role.sees?.includes(side) === true).map(role => role.id)
   const controllerRole = roles.find(role => role.class === 'controller')!.id
   const originalId = (id: string) => `${id}-${nonce}`
-  const item = (id: string) => definition.packs[0]!.items.find(entry => entry.id === originalId(id))!
+  const item = (id: string) => {
+    const thing = scene.arranged.parts[originalId(id)]!
+    if (thing.at === undefined || !('lon' in thing.at)) throw new Error(`${id} stands nowhere on the map`)
+    return { id: originalId(id), label: thing.label!, position: [thing.at.lon, thing.at.lat] as const }
+  }
 
   const oracle = createWireOracle(declaration)
   const { registry, createScreen, join, einsatzIds, einsatzType, sideCommands, takeInventory, forbiddenFor, expectNoLeak, barrier, eventsReceived, command, recommendAs, surfaceText, screens } = oracle
@@ -113,42 +124,42 @@ const oracleRun = (source: ScenarioDefinition, minutes: number, redOrders: boole
     }))
     const shooter = (red.stores?.objects ?? []).find(object => einsatzType(object) === 'unit' && !busy.has(object.id) && object.id.startsWith('unit:red-tank'))
     expect(shooter).toBeDefined()
-    const knut = (item('site:knut') as unknown as { readonly position: readonly [number, number] }).position
+    const knut = item('site:knut').position
     const moved = await command(red, einsatzCommandIds.order, { units: [shooter!.id], stops: [{ point: { type: 'Point', coordinates: [knut[0] + 0.01, knut[1] + 0.01] } }] })
     expect(moved).toMatchObject({ kind: 'command', result: { ok: true } })
     return sent + 1
   }
 
-  describe(`the wire oracle on ${source.id}`, () => {
+  describe(`the wire oracle on ${source.arranged.id}`, () => {
     beforeAll(async () => {
-      await oracle.open({ packs: borderPacks, scenes: preparedOf([definition], borderPacks), runtimeAdapters: [createEinsatzSidedRuntimeAdapter()], scenarioId: definition.id })
+      await oracle.open({ packs: borderPacks, scenes: [scene], runtimeAdapters: [createEinsatzSidedRuntimeAdapter()], scenarioId: scene.arranged.id })
     })
 
     afterAll(async () => { await oracle.close() })
 
     test('the copy carries the nonce on every item, and no label is another\'s prefix', () => {
-      const items = definition.packs[0]!.items
+      const items = Object.entries(scene.arranged.parts).filter(([, thing]) => !isGroup(thing)).map(([id, thing]) => ({ id, label: thing.label ?? '' }))
       expect(items.every(entry => entry.id.endsWith(`-${nonce}`) && entry.label.includes(nonce))).toBe(true)
       const labels = items.map(entry => entry.label)
       expect(labels.filter(label => labels.some(other => other !== label && other.startsWith(label)))).toEqual([])
-      // Every reference the timeline makes to an item names the copy's id.
+      // Every reference the events make to a thing, as a value or as the thing an alteration names, names the copy's id.
       const references: string[] = []
       const collect = (value: unknown): void => {
         if (typeof value === 'string' && /^(unit|task|site):/.test(value)) references.push(value)
         else if (Array.isArray(value)) value.forEach(collect)
-        else if (value !== null && typeof value === 'object') Object.values(value).forEach(collect)
+        else if (value !== null && typeof value === 'object') Object.entries(value).forEach(([key, entry]) => { collect(key); collect(entry) })
       }
-      collect(definition.timeline)
+      collect(scene.arranged.events)
       expect(references.length).toBeGreaterThan(0)
       expect(references.filter(reference => !reference.endsWith(`-${nonce}`))).toEqual([])
     })
 
     test(`Red's groups, the one-person Blue preset and the Controller play ${minutes} minutes, and nothing reaches a side screen outside its side, its Board included`, async () => {
       red = createScreen('red', sideRoles(redSide))
-      blue = createScreen('blue', definition.rolePresets![0]!.roles)
+      blue = createScreen('blue', compiled.rolePresets![0]!.roles)
       controller = createScreen('controller', [controllerRole])
       expect(blue.roleIds).toEqual(sideRoles(blueSide))
-      if (redOrders) expect(definition.rolePresets!.some(preset => [...preset.roles].sort().join() === [...red.roleIds].sort().join())).toBe(true)
+      if (redOrders) expect(compiled.rolePresets!.some(preset => [...preset.roles].sort().join() === [...red.roleIds].sort().join())).toBe(true)
       for (const screen of [red, blue, controller]) await join(screen)
       expect(einsatzIds(controller).length).toBeGreaterThan(einsatzIds(blue).length)
       // The oracle watches each side's units and tasks by id and by label, and a public site by neither.
@@ -234,4 +245,4 @@ const oracleRun = (source: ScenarioDefinition, minutes: number, redOrders: boole
   })
 }
 
-oracleRun(builtinScenario('halden-border'), 30, false)
+await oracleRun(builtinScene('halden-border'), 30, false)

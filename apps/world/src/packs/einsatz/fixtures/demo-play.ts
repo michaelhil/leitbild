@@ -1,4 +1,5 @@
-import type { OperationalObject } from '../../../core/model/index.ts'
+import type { CompiledScenario, OperationalObject } from '../../../core/model/index.ts'
+import type { StoredScene } from '../../../core/scenes/stored.ts'
 import type { RoutingAdapter } from '../../../routing/protocol.ts'
 import type { EinsatzConfig } from '../config-schema.ts'
 import { einsatzConfigSchema } from '../config-validation.ts'
@@ -10,7 +11,7 @@ import { openCardScreen, type CardScreen } from './card-harness.ts'
 import { openRun, type OpenRun } from './run-harness.ts'
 
 /**
- * Test-only: plays a demo Scenario Definition headless on a real Run, in
+ * Test-only: plays a demo scene headless on a real Run, in
  * fixed steps of Run time, by a dispatcher at a Dispatch panel screen
  * (`card-harness.ts`): every order is given by the panel's own clicks and
  * counted. The good dispatcher takes each call it should in the list's
@@ -91,9 +92,8 @@ export interface PlayLog {
 const isTask = (data: unknown): data is TaskData => (data as { readonly type?: unknown }).type === 'task'
 const isUnit = (data: unknown): data is UnitData => (data as { readonly type?: unknown }).type === 'unit'
 
-/** The Einsatz configuration of a Definition. */
-export const configOf = (definition: unknown): EinsatzConfig =>
-  einsatzConfigSchema.parse((definition as { readonly packs: ReadonlyArray<{ readonly id: string; readonly config: unknown }> }).packs.find(pack => pack.id === einsatzPackId)!.config)
+/** The Einsatz configuration of a compiled scene. */
+export const configOf = (compiled: CompiledScenario): EinsatzConfig => einsatzConfigSchema.parse(compiled.packConfigs[einsatzPackId])
 
 /** Metres between two points, flat at their mean latitude: enough to compare short distances in a town. */
 export const metresBetween = (a: readonly [number, number], b: readonly [number, number]): number => {
@@ -111,14 +111,14 @@ const queuedCalls = (screen: CardScreen): ReadonlySet<string> =>
   new Set(screen.situation().units.flatMap(unit => unit.plan.flatMap(stop => stop.state === 'queued' && 'taskId' in stop.target ? [stop.target.taskId] : [])))
 
 /**
- * Plays the Definition until `untilS` in `stepS` steps by one dispatcher at
+ * Plays the scene until `untilS` in `stepS` steps by one dispatcher at
  * a Dispatch panel screen, with its policy. The dispatcher reacts `reactS`
  * after each call arrives, as a person at an iPad does: it acts on a call,
  * and makes a beat's taps, only once that long has passed since the call
  * or the beat.
  */
 export const playDemo = async (options: {
-  readonly definition: unknown
+  readonly scene: StoredScene
   readonly policy: Policy
   readonly untilS: number
   readonly stepS?: number
@@ -127,7 +127,7 @@ export const playDemo = async (options: {
 }): Promise<PlayLog> => {
   const stepS = options.stepS ?? 5
   const reactS = options.reactS ?? 0
-  const run = await openRun({ definition: options.definition, ...(options.routing === undefined ? {} : { routing: options.routing }) })
+  const run = await openRun({ scene: options.scene, ...(options.routing === undefined ? {} : { routing: options.routing }) })
   const startMs = run.nowMs()
   const screen = await openCardScreen(run)
   const calls = new Map<string, CallLog>()

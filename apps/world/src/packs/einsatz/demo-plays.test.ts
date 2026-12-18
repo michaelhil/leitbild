@@ -1,19 +1,15 @@
 import { describe, expect, test } from 'bun:test'
 import { isMapSymbol } from '../../core/map-symbols/catalog.ts'
-import { geoPointFromLonLat } from '../../core/model/index.ts'
+import { geoPointFromLonLat, type CompiledScenario } from '../../core/model/index.ts'
 import atlas from '../../core/map-symbols/common.json'
-import { compileScenarioDefinition } from '../../core/scenarios/compiler.ts'
-import type { ScenarioDefinition } from '../../core/scenarios/definition.ts'
-import { createDirectRoutingAdapter } from '../../routing/direct-adapter.ts'
-import { builtinScenario } from '../../scenarios/definitions.ts'
+import { builtinScene } from '../../scenarios/definitions.ts'
 import { startingZoomFor } from '../../ui/map/map-camera.ts'
-import { weatherPack } from '../weather/pack.ts'
 import { einsatzCommandIds as ids, einsatzQueryIds } from './capabilities.ts'
+import type { TaskData, UnitData } from './engine/model.ts'
 import { openCardScreen, type CardScreen } from './fixtures/card-harness.ts'
-import { compiledDefinition } from './fixtures/published.ts'
 import { afterNearestBusy, bothToOne, configOf, lonLatOf, metresBetween, playDemo, slowedRouting, type Beat, type CallLog, type PlayLog, type Policy } from './fixtures/demo-play.ts'
-import { openRun, type OpenRun } from './fixtures/run-harness.ts'
-import { einsatzPack } from './pack.ts'
+import { compiledScene, openRun, type OpenRun } from './fixtures/run-harness.ts'
+import { einsatzPackId } from './ids.ts'
 import type { RecommendAnswer } from './recommendation-schema.ts'
 import type { Situation, UnitOptions } from './situation/schema.ts'
 import { einsatzPackView } from './ui-pack.ts'
@@ -39,10 +35,11 @@ import { capabilityOf, hasCapability } from './unit-capabilities.ts'
  * and places by their records.
  */
 
-type Definition = ScenarioDefinition & { readonly timeline: NonNullable<ScenarioDefinition['timeline']> }
-const parse = (raw: unknown): Definition => compiledDefinition(raw) as Definition
-const emergency = parse(builtinScenario('halden-emergency'))
-const supply = parse(builtinScenario('supply-run'))
+/** A shipped scene as it compiles: a demo has objectives and a timeline. */
+type Definition = CompiledScenario & { readonly objectives: ReadonlyArray<string>; readonly timeline: NonNullable<CompiledScenario['timeline']> }
+const compiled = async (id: string): Promise<Definition> => await compiledScene(builtinScene(id)) as Definition
+const emergency = await compiled('halden-emergency')
+const supply = await compiled('supply-run')
 
 const cueAt = (definition: Definition, cueId: string): number => {
   const cue = definition.timeline.cues.find(entry => entry.id === cueId)
@@ -131,7 +128,7 @@ interface Pace {
 }
 // A Run opens the scene as shipped, its unit types chosen from the library; the test reads what it compiles to.
 const play = async (demo: Demo, policy: Policy, pace: Pace = { factor: 1, reactS: 0 }, untilS = endOf(demo.definition)): Promise<PlayLog> => await playDemo({
-  definition: builtinScenario(demo.definition.id),
+  scene: builtinScene(demo.definition.id),
   policy,
   untilS,
   reactS: pace.reactS,
@@ -161,7 +158,13 @@ const describeLog = (log: PlayLog): string => JSON.stringify({
 for (const demo of Object.values(demos)) {
   const { definition } = demo
   const config = configOf(definition)
-  const items = definition.packs[0]!.items as unknown as ReadonlyArray<{ readonly type: string; readonly id: string; readonly label: string; readonly position: readonly [number, number]; readonly unitType?: string; readonly template?: string; readonly loads?: Record<string, number> }>
+  /** The scene's units, sites and calls as it starts, each where it stands. */
+  const items = definition.initialObjects.flatMap(object => {
+    const data = object.packData as UnitData | TaskData | undefined
+    if (object.packId !== einsatzPackId || data === undefined) return []
+    const position = (data.type === 'task' ? data.point : object.spatial.position!.point).coordinates as readonly [number, number]
+    return [{ type: data.type, id: String(object.id), label: object.label, position, ...(data.type === 'unit' ? { unitType: data.unitType } : { template: data.template, loads: data.loads }) }]
+  }) as ReadonlyArray<{ readonly type: string; readonly id: string; readonly label: string; readonly position: readonly [number, number]; readonly unitType?: string; readonly template?: string; readonly loads?: Record<string, number> }>
   const created = definition.timeline.cues.flatMap(cue => cue.actions.flatMap(action =>
     action.type === 'invoke_capability' && (action.capabilityId === ids.taskCreate || action.capabilityId === ids.unitCreate)
       ? [{ atS: cue.at.seconds, capabilityId: action.capabilityId, input: action.input as { readonly template?: string; readonly type?: string; readonly at: { readonly coordinates: readonly [number, number] }; readonly loads?: Record<string, number> } }]
@@ -207,7 +210,7 @@ for (const demo of Object.values(demos)) {
         (1 - Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) / Math.PI) / 2 * worldPx,
       ]
       const clearWidth = surface.width - cover.right
-      const [centreX, centreY] = project(definition.view.map.center)
+      const [centreX, centreY] = project(definition.view.map.center.coordinates as readonly [number, number])
       const positions = [...items.map(item => item.position), ...created.map(entry => entry.input.at.coordinates)]
       for (const position of positions) {
         const [x, y] = project(position)
@@ -225,11 +228,8 @@ for (const demo of Object.values(demos)) {
 
     test('it is an open Run, its icons are catalogue symbols, and no call is one that only the Controller could close', async () => {
       for (const entry of [...config.unitTypes, ...config.taskTemplates]) expect(isMapSymbol(entry.icon)).toBe(true)
-      // The prepared scene itself compiles: its unit types are chosen from the library, as its file holds them.
-      const compiled = await compileScenarioDefinition(builtinScenario(definition.id), [einsatzPack, weatherPack], { routing: createDirectRoutingAdapter() })
-      expect(compiled.id).toBe(definition.id)
       // Open mode (plan C.5, decision 2): no role gate, so groups create no roles.
-      expect([compiled.roles ?? [], compiled.rolePresets ?? []]).toEqual([[], []])
+      expect([definition.roles ?? [], definition.rolePresets ?? []]).toEqual([[], []])
       // Every call needs a service, or holds load, or both: never a report, which only the Controller could close; and some unit serves each part.
       const tasks = [...items.filter(item => item.type === 'task').map(item => ({ template: item.template!, loads: item.loads })), ...created.filter(entry => entry.capabilityId === ids.taskCreate).map(entry => ({ template: entry.input.template!, loads: entry.input.loads }))]
       const typeOf = (id: string) => config.unitTypes.find(type => type.id === id)!
@@ -430,7 +430,7 @@ describe('supply-run pressure moments', () => {
 
 describe('when the Dispatch panel reads the situation again', () => {
   test('on halden-emergency the screen\'s Einsatz records change with an order, a phase and a new call, never with movement alone', async () => {
-    const run = await openRun({ definition: builtinScenario(emergency.id) })
+    const run = await openRun({ scene: builtinScene(emergency.id) })
     try {
       const key = () => einsatzRecordsKey(run.run.snapshot().objects)
       const answer = await run.query<RecommendAnswer>(einsatzQueryIds.recommend, { taskId: run.run.snapshot().objects.find(object => object.kind === 'incident')!.id })
@@ -477,7 +477,7 @@ describe('Dispatch panel click counts', () => {
     readonly answer: RecommendAnswer
   }
   const scene = async (body: (scene: Scene) => Promise<void>): Promise<void> => {
-    const run = await openRun({ definition: builtinScenario(emergency.id), paused: true })
+    const run = await openRun({ scene: builtinScene(emergency.id), paused: true })
     try {
       const screen = await openCardScreen(run)
       const situation = screen.situation()

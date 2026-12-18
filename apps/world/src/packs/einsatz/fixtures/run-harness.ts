@@ -1,7 +1,10 @@
-import type { CommandResult, IsoTimestamp, OperationalObject, ScenarioRole, ScenarioSide, ScenarioTimeline, SimulationRunEvent, SimulationRunId } from '../../../core/model/index.ts'
+import type { Scene, Settings, Thing } from '@shared/components'
+import type { CommandResult, CompiledScenario, IsoTimestamp, OperationalObject, ScenarioRole, SimulationRunEvent, SimulationRunId } from '../../../core/model/index.ts'
 import { nowIso, roleClassForRoleSet, runRolesOf } from '../../../core/model/index.ts'
 import { createSimulationClock } from '../../../core/model/time.ts'
-import { compileScenarioDefinition } from '../../../core/scenarios/compiler.ts'
+import { compileScene } from '../../../core/scenes/compile.ts'
+import { worldName } from '../../../core/scenes/form.ts'
+import type { StoredScene } from '../../../core/scenes/stored.ts'
 import type { Actor } from '../../../core/simulation-runs/actors.ts'
 import type { EventLog } from '../../../core/simulation-runs/event-log.ts'
 import { createSimulationRunRuntime, type SimulationRunRuntime } from '../../../core/simulation-runs/runtime.ts'
@@ -18,65 +21,49 @@ import { einsatzPackId, einsatzRuntimeId } from '../ids.ts'
 import { einsatzPack } from '../pack.ts'
 import { refusalCode, type EinsatzRefusalCode } from '../refusal.ts'
 import { createEinsatzPackRuntimeAdapter } from '../runtime/adapter.ts'
-import fixture from './engine.config.json'
-import { start } from './engine-harness.ts'
+import { dispatchPacks, engineScene } from './engine-harness.ts'
 
 /**
- * Test-only harness for Einsatz on a real Simulation Run: a Scenario
- * Definition with an Einsatz Pack Selection is compiled, its runtime runs
- * behind the Runtime Hub, and calls go through the Run's Capability path.
- * Only persistence is in memory, and the Run clock reads a monotonic source
- * the test moves, so a running clock is deterministic. A role Run declares
- * roles, and sides when given, and its calls are made by screens holding
- * roles. Production code never imports this file.
+ * Test-only harness for Einsatz on a real Simulation Run: a scene with
+ * dispatch things is compiled, its runtime runs behind the Runtime Hub, and
+ * calls go through the Run's Capability path. Only persistence is in memory,
+ * and the Run clock reads a monotonic source the test moves, so a running
+ * clock is deterministic. A scene with roles makes a role Run, and its calls
+ * are made by screens holding roles. Production code never imports this
+ * file.
  */
 
-export interface UnitItem { readonly type: 'unit'; readonly id: string; readonly label: string; readonly unitType: string; readonly position: readonly [number, number]; readonly [key: string]: unknown }
-export interface TaskItem { readonly type: 'task'; readonly id: string; readonly label: string; readonly template: string; readonly position: readonly [number, number]; readonly [key: string]: unknown }
-
 export const lonLat = (east: number, north = 0): [number, number] => [11 + east, 59 + north]
-export const unitItem = (id: string, unitType: string, position: readonly [number, number], extra: Record<string, unknown> = {}): UnitItem =>
-  ({ type: 'unit', id, label: id.toUpperCase(), unitType, position, ...extra })
-export const taskItem = (id: string, template: string, position: readonly [number, number], loads?: Readonly<Record<string, number>>): TaskItem =>
-  ({ type: 'task', id, label: id.toUpperCase(), template, position, ...(loads === undefined ? {} : { loads }) })
 
-/** What a role Run declares beside its items: its roles, its sides when it has them, and the Einsatz configuration that names them. */
-export interface RoleRunDeclaration {
-  readonly roles: ReadonlyArray<ScenarioRole>
-  readonly sides?: ReadonlyArray<ScenarioSide>
-  readonly config: unknown
+/** The name a scene (the engine scene unless named) keeps one of the engine's kinds by: its own, or the scene's own where
+ *  a library component has that name (worldName). A kind the scene does not keep is named as it is. */
+export const keptName = (name: string, scene: StoredScene = engineScene): string => Object.keys(scene.arranged.types ?? {}).find(kept => worldName(kept) === name) ?? name
+const placed = (position: readonly [number, number]) => ({ lon: position[0], lat: position[1] })
+/** A unit of a scene, by its name: of the unit type the engine calls `unitType`, at `position`, with these settings in the
+ *  scene's words (its side, the group it answers to as `{ to }`, its values, its base). */
+export const unitItem = (id: string, unitType: string, position: readonly [number, number], set: Settings = {}): Record<string, Thing> =>
+  ({ [id]: { is: keptName(unitType), label: id.toUpperCase(), at: placed(position), ...(Object.keys(set).length > 0 && { set }) } })
+/** A call of a scene, by its name: of the template the engine calls `template`, at `position`, with its loads and settings. */
+export const taskItem = (id: string, template: string, position: readonly [number, number], loads?: Readonly<Record<string, number>>, set: Settings = {}): Record<string, Thing> => {
+  const words = { ...(loads === undefined ? {} : { loads }), ...set }
+  return { [id]: { is: keptName(template), label: id.toUpperCase(), at: placed(position), ...(Object.keys(words).length > 0 && { set: words }) } }
 }
 
-/** A configuration as a scene keeps it: a unit type declared in full is chosen from the dispatch library's base and set
- *  in its words, for a scene keeps no components of its own; one chosen from a library type stays as it is. */
-export const chosenFromBase = (config: unknown): unknown => {
-  const { unitTypes, ...rest } = config as { readonly unitTypes?: ReadonlyArray<Readonly<Record<string, unknown>>> }
-  if (unitTypes === undefined) return config
-  return { ...rest, unitTypes: unitTypes.map(({ id, label, ...words }) => words.is !== undefined ? { id, ...(label !== undefined && { label }), ...words } : { id, is: 'dispatch-unit', label, set: words }) }
-}
-/** A Definition whose dispatch configuration is kept as a scene keeps it (chosenFromBase). */
-const keptAsScene = (definition: unknown): unknown => {
-  const d = definition as { readonly packs: ReadonlyArray<{ readonly id: string; readonly config?: unknown }> }
-  return { ...d, packs: d.packs.map(p => p.id === einsatzPackId && p.config !== undefined ? { ...p, config: chosenFromBase(p.config) } : p) }
-}
+/** The engine scene with these things, and whatever else the scene says: its roles, sides, events. */
+export const engineSceneWith = (parts: Readonly<Record<string, Thing>>, arranged: Partial<Scene> = {}): StoredScene =>
+  ({ arranged: { ...engineScene.arranged, parts: { ...parts }, ...arranged }, told: engineScene.told })
 
-export const definitionOf = (items: ReadonlyArray<UnitItem | TaskItem>, timeline?: ScenarioTimeline, declared?: RoleRunDeclaration) => ({
-  id: declared === undefined ? 'einsatz-open-run' : 'einsatz-role-run',
-  title: declared === undefined ? 'Einsatz open run' : 'Einsatz role run',
-  ...(declared === undefined ? {} : { roles: declared.roles, ...(declared.sides === undefined ? {} : { sides: declared.sides }) }),
-  packs: [{ id: einsatzPackId, config: chosenFromBase(declared === undefined ? fixture : declared.config), items }],
-  world: { startsAt: new Date(start).toISOString() },
-  view: { map: { center: lonLat(0), zoom: 12 } },
-  ...(timeline === undefined ? {} : { timeline }),
-})
+/** A scene compiled as a dispatch test plays it: with the dispatch plugin and the weather beside it, on the direct router. */
+export const compiledScene = (scene: StoredScene): Promise<CompiledScenario> => compileScene(scene, dispatchPacks, { routing: createDirectRoutingAdapter() })
 
 export const operator: Actor = { id: 'actor:operator' as Actor['id'], label: 'actor:operator', role: 'operator' }
 
-/** A screen of a role Run holding these roles, as core resolves its connection. */
-export const screenOf = (declared: RoleRunDeclaration, ...roleIds: ReadonlyArray<string>): Actor => ({
+/** A screen of a scene's role Run holding these roles, as core resolves its connection: a controller when it holds one of
+ *  the scene's controller roles. */
+export const screenOf = (scene: StoredScene, ...roleIds: ReadonlyArray<string>): Actor => ({
   id: `actor:screen-${roleIds.join('-')}` as Actor['id'],
   label: `Screen ${roleIds.join(', ')}`,
-  role: roleClassForRoleSet({ roles: declared.roles, presets: [] }, roleIds),
+  role: roleClassForRoleSet({ roles: Object.entries(scene.arranged.roles ?? {}).map(([id, role]) => ({ id, ...role }) as ScenarioRole), presets: [] }, roleIds),
   roleIds,
 })
 
@@ -95,6 +82,8 @@ export interface RestorePoint {
 }
 
 export interface OpenRun {
+  /** The scene as it compiled. */
+  readonly compiled: CompiledScenario
   readonly run: SimulationRunRuntime
   readonly connection: PackRuntimeConnection
   readonly journal: ReadonlyArray<SimulationRunEvent>
@@ -114,26 +103,20 @@ export interface OpenRun {
 }
 
 /**
- * A Run of the Einsatz engine fixture configuration with these items, or a
- * role Run as declared, or of a whole Scenario Definition: running unless
- * `paused`, or restored from a checkpoint. `others` are objects of other
- * Packs the Run holds beside, with no runtime of their own (a Drone Pack
- * observer). The Run has the Einsatz interaction handlers, as a Run of a
- * Scenario with the Einsatz Pack does.
+ * A Run of a scene: running unless `paused`, or restored from a checkpoint.
+ * `others` are objects of other Packs the Run holds beside, with no runtime
+ * of their own (a Drone Pack observer). The Run has the Einsatz interaction
+ * handlers, as a Run of a scene with dispatch things does.
  */
-export const openRun = async (options: ({
-  readonly items: ReadonlyArray<UnitItem | TaskItem>
-  readonly timeline?: ScenarioTimeline
-  readonly declared?: RoleRunDeclaration
-} | { readonly definition: unknown }) & {
+export const openRun = async (options: {
+  readonly scene: StoredScene
   readonly paused?: boolean
   readonly routing?: RoutingAdapter
   readonly restore?: RestorePoint
   readonly others?: ReadonlyArray<OperationalObject>
 }): Promise<OpenRun> => {
   const direct = createDirectRoutingAdapter()
-  const definition = 'definition' in options ? keptAsScene(options.definition) : definitionOf(options.items, options.timeline, options.declared)
-  const compiled = await compileScenarioDefinition(definition, [einsatzPack, weatherPack], { routing: direct })
+  const compiled = await compileScene(options.scene, dispatchPacks, { routing: direct })
   const runRoles = runRolesOf(compiled)
   const adapter = createEinsatzPackRuntimeAdapter({ routing: options.routing ?? direct })
   const weather = compiled.packConfigs.weather === undefined ? null : createLocalWeatherPackRuntimeAdapter()
@@ -208,6 +191,7 @@ export const openRun = async (options: ({
     return outcome.result
   }
   return {
+    compiled,
     run,
     connection,
     journal,

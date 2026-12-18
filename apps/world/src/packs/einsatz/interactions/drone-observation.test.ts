@@ -4,7 +4,7 @@ import { droneObservationSignal } from '../../drone/interactions.ts'
 import { einsatzQueryIds } from '../capabilities.ts'
 import { low, templates, types } from '../fixtures/engine-harness.ts'
 import { observerObject } from '../fixtures/cross-pack.ts'
-import { lonLat, openRun, taskItem, unitItem, type OpenRun } from '../fixtures/run-harness.ts'
+import { engineSceneWith, lonLat, openRun, taskItem, unitItem, type OpenRun } from '../fixtures/run-harness.ts'
 import type { Situation } from '../situation/schema.ts'
 import { judgeObservation } from './drone-observation.ts'
 
@@ -19,7 +19,7 @@ const observer = observerObject('drone:d1', 'D-1')
 
 const withRun = async (others: ReadonlyArray<OperationalObject>, body: (run: OpenRun) => Promise<void>): Promise<void> => {
   const run = await openRun({
-    items: [unitItem('c1', types.roadCarrier, lonLat(0)), taskItem('t1', templates.load, lonLat(0.01), { [low]: 1 })],
+    scene: engineSceneWith({ ...unitItem('c1', types.roadCarrier, lonLat(0)), ...taskItem('t1', templates.load, lonLat(0.01), { [low]: 1 }) }),
     paused: true,
     others,
   })

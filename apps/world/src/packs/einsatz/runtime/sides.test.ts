@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test'
+import type { Role, Side, Thing } from '@shared/components'
 import { ZodError } from 'zod'
-import type { CommandId, ObjectAudience, ScenarioRole, ScenarioSide } from '../../../core/model/index.ts'
-import { compileScenarioDefinition } from '../../../core/scenarios/compiler.ts'
-import { createDirectRoutingAdapter } from '../../../routing/direct-adapter.ts'
+import type { CommandId, ObjectAudience } from '../../../core/model/index.ts'
+import { formGiven } from '../../../core/scenes/components.ts'
+import { arrangementOf, storedSceneOf, type StoredScene } from '../../../core/scenes/stored.ts'
 import { einsatzCommandIds as ids, einsatzQueryIds } from '../capabilities.ts'
 import type { RecommendAnswer as Recommendation } from '../recommendation-schema.ts'
-import { low, start, templates, types } from '../fixtures/engine-harness.ts'
-import fixture from '../fixtures/engine.config.json'
-import { chosenFromBase, definitionOf, isoAt, lonLat, openRun, screenOf, taskItem, unitItem, type OpenRun, type RoleRunDeclaration, type TaskItem, type UnitItem } from '../fixtures/run-harness.ts'
+import { dispatchPacks, low, start, templates, types } from '../fixtures/engine-harness.ts'
+import { groupThing } from '../fixtures/groups-run.ts'
+import { compiledScene, engineSceneWith, isoAt, lonLat, openRun, screenOf, taskItem, unitItem, type OpenRun } from '../fixtures/run-harness.ts'
 import { einsatzAdapterId, einsatzPackId, groupRoleId, standingOrderBy } from '../ids.ts'
-import { einsatzPack } from '../pack.ts'
 import { refusalCode } from '../refusal.ts'
 import { causedBy, type Commander } from './adapter.ts'
 
@@ -21,55 +21,59 @@ import { causedBy, type Commander } from './adapter.ts'
  * Scenario's roles and sides.
  */
 
-const sides: ReadonlyArray<ScenarioSide> = [
-  { id: 'north', label: 'North', colour: '#1565c0' },
-  { id: 'south', label: 'South', colour: '#c62828' },
-]
-const roles: ReadonlyArray<ScenarioRole> = [
-  { id: 'umpire', label: 'Umpire', class: 'operator', sees: 'all' },
-  { id: 'control', label: 'Control', class: 'controller', sees: 'all' },
-]
+/** The two sides, without hostility. */
+const sides: Readonly<Record<string, Side>> = {
+  north: { label: 'North', colour: '#1565c0' },
+  south: { label: 'South', colour: '#c62828' },
+}
+const roles: Readonly<Record<string, Role>> = {
+  umpire: { label: 'Umpire', class: 'operator', sees: 'all' },
+  control: { label: 'Control', class: 'controller', sees: 'all' },
+}
 /** Each group becomes the operator role commanding its units: North's ground and air crews, South's ground crew. */
-const groups = [
-  { id: 'north-ground', label: 'North ground', category: 'Ground', side: 'north' },
-  { id: 'north-air', label: 'North air', category: 'Air', side: 'north' },
-  { id: 'south-ground', label: 'South ground', category: 'Ground', side: 'south' },
-]
-const groupRoles: ReadonlyArray<ScenarioRole> = groups.map(group => ({ id: groupRoleId(group.id), label: group.label, class: 'operator', category: group.category, sees: [group.side] }))
-const declared: RoleRunDeclaration = { roles, sides, config: { ...fixture, hostility: { north: ['south'], south: ['north'] }, groups } }
-const everyRole: RoleRunDeclaration = { ...declared, roles: [...roles, ...groupRoles] }
+const groups = {
+  ...groupThing('north-ground', 'North ground', 'Ground', 'north'),
+  ...groupThing('north-air', 'North air', 'Air', 'north'),
+  ...groupThing('south-ground', 'South ground', 'Ground', 'south'),
+}
 
-const sided = <T extends UnitItem | TaskItem>(item: T, side: string, group?: string): T => ({ ...item, side, ...(group === undefined ? {} : { group }) })
+/** A thing's side, and the group it answers to when it has one. */
+const sided = (side: string, group?: string) => ({ side, ...(group === undefined ? {} : { group: { to: group } }) })
 /**
  * A North and a South carrier of the same type, the South one nearer the
  * North task; a North flyer; a public and a North site; tasks of both sides.
  * North ground's selector names the public site's type, which a side role
  * still never commands.
  */
-const items = [
-  sided(unitItem('n1', types.roadCarrier, lonLat(0)), 'north', 'north-ground'),
-  sided(unitItem('n2', types.directCarrier, lonLat(0)), 'north', 'north-air'),
-  sided(unitItem('s1', types.roadCarrier, lonLat(0.009)), 'south', 'south-ground'),
-  unitItem('clinic', types.publicSite, lonLat(0.02)),
-  sided(unitItem('ncamp', types.sidedSite, lonLat(0.02, 0.001)), 'north', 'north-ground'),
-  sided(taskItem('tn', templates.load, lonLat(0.01), { [low]: 1 }), 'north'),
-  sided(taskItem('ts', templates.load, lonLat(0.011), { [low]: 1 }), 'south'),
-  sided(taskItem('rn', templates.report, lonLat(0.005)), 'north'),
-]
+const items: Readonly<Record<string, Thing>> = {
+  ...unitItem('n1', types.roadCarrier, lonLat(0), sided('north', 'north-ground')),
+  ...unitItem('n2', types.directCarrier, lonLat(0), sided('north', 'north-air')),
+  ...unitItem('s1', types.roadCarrier, lonLat(0.009), sided('south', 'south-ground')),
+  ...unitItem('clinic', types.publicSite, lonLat(0.02)),
+  ...unitItem('ncamp', types.sidedSite, lonLat(0.02, 0.001), sided('north', 'north-ground')),
+  ...taskItem('tn', templates.load, lonLat(0.01), { [low]: 1 }, sided('north')),
+  ...taskItem('ts', templates.load, lonLat(0.011), { [low]: 1 }, sided('south')),
+  ...taskItem('rn', templates.report, lonLat(0.005), undefined, sided('north')),
+}
+/** The sided scene: its groups and things, its roles, and its sides, each hostile to the other. */
+const sidedScene = (more: Readonly<Record<string, Thing>> = {}, events?: StoredScene['arranged']['events']): StoredScene => engineSceneWith({ ...groups, ...items, ...more }, {
+  roles, sides: { north: { ...sides.north!, hostile: ['south'] }, south: { ...sides.south!, hostile: ['north'] } }, ...(events === undefined ? {} : { events }),
+})
+const scene = sidedScene()
 
 const screens = {
-  northGround: screenOf(everyRole, groupRoleId('north-ground')),
-  northAir: screenOf(everyRole, groupRoleId('north-air')),
-  crossed: screenOf(everyRole, groupRoleId('north-air'), groupRoleId('south-ground')),
-  umpire: screenOf(everyRole, 'umpire'),
-  control: screenOf(everyRole, 'control'),
+  northGround: screenOf(scene, groupRoleId('north-ground')),
+  northAir: screenOf(scene, groupRoleId('north-air')),
+  crossed: screenOf(scene, groupRoleId('north-air'), groupRoleId('south-ground')),
+  umpire: screenOf(scene, 'umpire'),
+  control: screenOf(scene, 'control'),
 }
 
 const withRun = async (options: Parameters<typeof openRun>[0], body: (run: OpenRun) => Promise<void>): Promise<void> => {
   const run = await openRun(options)
   try { await body(run) } finally { await run.close() }
 }
-const withSidedRun = (body: (run: OpenRun) => Promise<void>) => withRun({ items, declared, paused: true }, body)
+const withSidedRun = (body: (run: OpenRun) => Promise<void>) => withRun({ scene, paused: true }, body)
 
 const send = (units: ReadonlyArray<string>, to: unknown) => ({ units, stops: [to] })
 const recommendFor = (run: OpenRun, taskId: string, actor = screens.control) => run.query<Recommendation>(einsatzQueryIds.recommend, { taskId }, actor)
@@ -87,24 +91,23 @@ const listed = (recommendation: Recommendation): string[] => [...new Set([
   ...recommendation.whyNot.map(entry => entry.unitId),
 ])].sort()
 
-const compileIssues = async (definition: unknown): Promise<Array<{ readonly path: string; readonly code: unknown }>> => {
+const compileIssues = async (refused: StoredScene): Promise<Array<{ readonly path: string; readonly code: unknown }>> => {
   try {
-    await compileScenarioDefinition(definition, [einsatzPack], { routing: createDirectRoutingAdapter() })
+    await compiledScene(refused)
   } catch (error) {
     if (!(error instanceof ZodError)) throw error
     return error.issues.map(issue => ({ path: issue.path.join('.'), code: (issue as { readonly params?: { readonly code?: unknown } }).params?.code }))
   }
-  throw new Error('Expected the Definition to be refused')
+  throw new Error('Expected the scene to be refused')
 }
 
 describe('Einsatz sides', () => {
   test('an item names its side exactly when the Scenario declares sides, and a public type names none', async () => {
-    const compile = (extra: ReadonlyArray<UnitItem | TaskItem>) =>
-      compileScenarioDefinition(definitionOf([...items, ...extra], undefined, declared), [einsatzPack], { routing: createDirectRoutingAdapter() })
-    await expect(compile([unitItem('x', types.roadCarrier, lonLat(0))])).rejects.toThrow('side_required: Name a side: north, south')
-    await expect(compile([sided(unitItem('x', types.roadCarrier, lonLat(0)), 'east')])).rejects.toThrow('side_not_declared: Side "east" is not declared')
-    await expect(compile([sided(taskItem('x', templates.load, lonLat(0), { [low]: 1 }), 'east')])).rejects.toThrow('side_not_declared')
-    await expect(compile([sided(unitItem('x', types.publicSite, lonLat(0)), 'north')])).rejects.toThrow('public_takes_no_side')
+    const compile = (extra: Readonly<Record<string, Thing>>) => compiledScene(sidedScene(extra))
+    await expect(compile(unitItem('x', types.roadCarrier, lonLat(0)))).rejects.toThrow('side_required: Name a side: north, south')
+    await expect(compile(unitItem('x', types.roadCarrier, lonLat(0), sided('east')))).rejects.toThrow('side_not_declared: Side "east" is not declared')
+    await expect(compile(taskItem('x', templates.load, lonLat(0), { [low]: 1 }, sided('east')))).rejects.toThrow('side_not_declared')
+    await expect(compile(unitItem('x', types.publicSite, lonLat(0), sided('north')))).rejects.toThrow('public_takes_no_side')
   })
 
   test('every object carries its side as its audience, a public type\'s every side\'s, and a create names its side exactly when the Run declares sides', async () => {
@@ -121,8 +124,8 @@ describe('Einsatz sides', () => {
   })
 
   test('a Run without sides writes no audience; there only a controller commands, since groups make no roles', async () => {
-    const unsided: RoleRunDeclaration = { roles: roles.map(({ sees: _sees, ...role }) => role), config: fixture }
-    await withRun({ items: [unitItem('n1', types.roadCarrier, lonLat(0)), unitItem('n2', types.directCarrier, lonLat(0)), taskItem('tn', templates.load, lonLat(0.01), { [low]: 1 })], declared: unsided, paused: true }, async run => {
+    const unsided = engineSceneWith({ ...unitItem('n1', types.roadCarrier, lonLat(0)), ...unitItem('n2', types.directCarrier, lonLat(0)), ...taskItem('tn', templates.load, lonLat(0.01), { [low]: 1 }) }, { roles })
+    await withRun({ scene: unsided, paused: true }, async run => {
       expect(run.object('n1')?.audience).toBeUndefined()
       expect((await run.refusal(ids.order, send(['n2'], { taskId: 'tn' }), screenOf(unsided, 'umpire'))).reason).toBe('unit_not_authorized: Umpire does not command N2, and no operator role does')
       expect(await run.invoke(ids.order, send(['n1'], { taskId: 'tn' }), screenOf(unsided, 'control'))).toMatchObject({ ok: true })
@@ -165,8 +168,8 @@ describe('Einsatz group roles in a sided Run', () => {
   })
 
   test('the same-side invariant holds for the Controller and the timeline: a cross-side order is refused', async () => {
-    const cue = { id: 'cross', at: { kind: 'after_scenario_start' as const, seconds: 5 }, actions: [{ type: 'invoke_capability' as const, capabilityId: ids.order, input: send(['s1'], { taskId: 'tn' }) }] }
-    await withRun({ items, declared, paused: true, timeline: { cues: [cue] } }, async run => {
+    const cross = { at: 5, do: [{ tell: 'unit.order', by: 'einsatz', with: { units: ['s1'], stops: [{ taskId: 'tn' }] } }] }
+    await withRun({ scene: sidedScene({}, { cross }), paused: true }, async run => {
       expect((await run.refusal(ids.order, send(['s1'], { taskId: 'tn' }), screens.control)).reason).toBe('cross_side_reference: S1 cannot serve another side\'s TN')
       expect((await run.refusal(ids.order, send(['s1'], { siteId: 'ncamp' }), screens.control)).reason).toBe('cross_side_reference: S1 cannot use another side\'s NCAMP')
       await run.run.runMaximumPace(isoAt(start + 10_000), { shouldStop: () => false })
@@ -233,35 +236,48 @@ describe('Einsatz group roles in a sided Run', () => {
 })
 
 describe('Einsatz configuration against the Scenario', () => {
-  /** The scene without groups, so only the roles the Scenario declares are held at once. */
-  const ungrouped = items.map(({ group: _group, ...item }) => item as UnitItem | TaskItem)
-  const withConfig = (config: Record<string, unknown>, scenario: { readonly roles?: ReadonlyArray<ScenarioRole>; readonly sides?: ReadonlyArray<ScenarioSide> } = { roles, sides }) => ({
-    ...definitionOf(scenario.sides === undefined ? [] : ungrouped, undefined, scenario.roles === undefined ? undefined : { roles: scenario.roles, ...(scenario.sides === undefined ? {} : { sides: scenario.sides }), config: {} }),
-    packs: [{ id: einsatzPackId, config: chosenFromBase({ ...fixture, ...config }), items: scenario.sides === undefined ? [] : ungrouped }],
-  })
+  /** The scene without groups, so only the roles the scene declares are held at once. */
+  const ungrouped = Object.fromEntries(Object.entries(items).map(([id, { set, ...thing }]) => {
+    const { group: _group, ...words } = set ?? {}
+    return [id, { ...thing, set: words }]
+  }))
+  /** The engine scene with these roles and sides: with sides, its ungrouped things; without, none. */
+  const withRoles = (scenario: { readonly roles: Readonly<Record<string, Role>>; readonly sides?: Readonly<Record<string, Side>> } = { roles, sides }) =>
+    engineSceneWith(scenario.sides === undefined ? {} : ungrouped, { roles: scenario.roles, ...(scenario.sides === undefined ? {} : { sides: scenario.sides }) })
   const config = 'packs.einsatz.config'
 
   test('the labels of every declared role, held at once, fit lastAction.by, so a Run never writes an order it cannot read back', async () => {
-    const labelled = (count: number): ReadonlyArray<ScenarioRole> => Array.from({ length: count }, (_, index) =>
-      ({ id: `role-${index}`, label: `${String(index).padStart(2, '0')} ${'w'.repeat(77)}`, class: 'operator', sees: ['north'] }))
-    await expect(compileScenarioDefinition(withConfig({}, { roles: labelled(12), sides }), [einsatzPack], { routing: createDirectRoutingAdapter() })).resolves.toBeDefined()
-    expect(await compileIssues(withConfig({}, { roles: labelled(13), sides }))).toEqual([{ path: config, code: 'role_labels_too_long' }])
+    const labelled = (count: number): Readonly<Record<string, Role>> => Object.fromEntries(Array.from({ length: count }, (_, index) =>
+      [`role-${index}`, { label: `${String(index).padStart(2, '0')} ${'w'.repeat(77)}`, class: 'operator', sees: ['north'] }]))
+    await expect(compiledScene(withRoles({ roles: labelled(12), sides }))).resolves.toBeDefined()
+    expect(await compileIssues(withRoles({ roles: labelled(13), sides }))).toEqual([{ path: config, code: 'role_labels_too_long' }])
   })
 
   test('no role is labelled as lastAction.by names a standing order, so a person\'s order never reads as a reflex\'s', async () => {
-    const reserved = roles.map((role, index) => index === 0 ? { ...role, label: standingOrderBy('withdraw') } : role)
-    expect(await compileIssues(withConfig({}, { roles: reserved, sides }))).toEqual([{ path: config, code: 'role_label_reserved' }])
+    const reserved = { ...roles, umpire: { ...roles.umpire!, label: standingOrderBy('withdraw') } }
+    expect(await compileIssues(withRoles({ roles: reserved, sides }))).toEqual([{ path: config, code: 'role_label_reserved' }])
     // The words alone, not at the start, are a label like any other.
-    const quoted = roles.map((role, index) => index === 0 ? { ...role, label: `North ${standingOrderBy('withdraw')}` } : role)
-    await expect(compileScenarioDefinition(withConfig({}, { roles: quoted, sides }), [einsatzPack], { routing: createDirectRoutingAdapter() })).resolves.toBeDefined()
+    const quoted = { ...roles, umpire: { ...roles.umpire!, label: `North ${standingOrderBy('withdraw')}` } }
+    await expect(compiledScene(withRoles({ roles: quoted, sides }))).resolves.toBeDefined()
   })
 
   test('hostility is between declared sides: the scene refuses a side it does not have, as it is saved, naming it', async () => {
-    const refusal = async (definition: unknown): Promise<string> =>
-      await compileScenarioDefinition(definition, [einsatzPack], { routing: createDirectRoutingAdapter() }).then(() => 'compiled', (error: Error) => error.message)
+    const refusal = async (refused: StoredScene): Promise<string> => await compiledScene(refused).then(() => 'compiled', (error: Error) => error.message)
     // Hostility is said of each side (its hostile sides), so a hostile side that is no side is refused at that side.
-    expect(await refusal(withConfig({ hostility: { north: ['south', 'east'], west: ['north'] } }))).toBe('This scene cannot be saved yet: hostility.west: not a side of this scene')
-    expect(await refusal(withConfig({ hostility: { north: ['east'] } }))).toBe('This scene cannot be saved yet: sides.north: hostile is a list of other sides of this scene')
-    expect(await refusal(withConfig({ hostility: { north: ['south'] } }, { roles: roles.map(({ sees: _sees, ...role }) => role) }))).toBe('This scene cannot be saved yet: hostility.north: not a side of this scene')
+    expect(await refusal(withRoles({ roles, sides: { ...sides, north: { ...sides.north!, hostile: ['south', 'east'] } } }))).toBe('This scene cannot be saved yet: sides.north: hostile is a list of other sides of this scene')
+    expect(await refusal(withRoles({ roles, sides: { ...sides, north: { ...sides.north!, hostile: ['east'] } } }))).toBe('This scene cannot be saved yet: sides.north: hostile is a list of other sides of this scene')
+    // In the document's words hostility is a table of its own: there it can name a side the scenario does not have, or be
+    // said without sides. A scene cannot say either; the document is refused as it is made a scene, naming the side.
+    const form = formGiven(dispatchPacks)
+    const documentRefusal = (scene: StoredScene, hostility: Readonly<Record<string, ReadonlyArray<string>>>): string => {
+      const document = arrangementOf(scene, form)
+      try {
+        storedSceneOf({ ...document, packs: document.packs.map(pack => pack.id === einsatzPackId ? { ...pack, config: { ...pack.config as object, hostility } } : pack) }, form)
+        return 'made'
+      } catch (error) { return (error as Error).message }
+    }
+    expect(documentRefusal(withRoles({ roles, sides }), { north: ['south'], west: ['north'] })).toBe('This scene cannot be saved yet: hostility.west: not a side of this scene')
+    const unseeing = Object.fromEntries(Object.entries(roles).map(([id, { sees: _sees, ...role }]) => [id, role]))
+    expect(documentRefusal(withRoles({ roles: unseeing }), { north: ['south'] })).toBe('This scene cannot be saved yet: hostility.north: not a side of this scene')
   })
 })

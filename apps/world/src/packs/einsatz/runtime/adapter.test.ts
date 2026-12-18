@@ -1,15 +1,12 @@
 import { describe, expect, test } from 'bun:test'
 import { actorIdSchema, commandIdSchema, nowIso, type CommandEnvelope, type SimulationRunId } from '../../../core/model/index.ts'
-import { compileScenarioDefinition } from '../../../core/scenarios/compiler.ts'
+import type { Kept, Thing } from '@shared/components'
 import { createDirectRoutingAdapter } from '../../../routing/direct-adapter.ts'
 import type { RoutingAdapter } from '../../../routing/protocol.ts'
 import { einsatzCommandIds as ids, einsatzQueryIds } from '../capabilities.ts'
-import { einsatzConfigSchema } from '../config-validation.ts'
-import { config, low, middle, start, templates, top, types } from '../fixtures/engine-harness.ts'
-import fixture from '../fixtures/engine.config.json'
-import { chosenFromBase, definitionOf, isoAt, lonLat, openRun, taskItem, unitItem, type OpenRun } from '../fixtures/run-harness.ts'
+import { config, engineScene, low, middle, start, templates, top, types } from '../fixtures/engine-harness.ts'
+import { compiledScene, engineSceneWith, isoAt, lonLat, openRun, taskItem, unitItem, type OpenRun } from '../fixtures/run-harness.ts'
 import { einsatzPackId, einsatzRuntimeId } from '../ids.ts'
-import { einsatzPack } from '../pack.ts'
 import type { RecommendAnswer as Recommendation } from '../recommendation-schema.ts'
 import { refusalCode } from '../refusal.ts'
 
@@ -19,23 +16,23 @@ const send = (units: ReadonlyArray<string>, to: unknown, drops?: string) =>
   ({ units, stops: [to], ...(drops === undefined ? {} : { when: 'now', drops }) })
 
 /** A fleet on the engine fixture configuration: three carriers, a hauler, a flyer, an immobile store, a public site and tasks of every template, one of them needing two carriers. */
-const fleet = [
-  unitItem('c1', types.roadCarrier, lonLat(0)),
-  unitItem('c2', types.roadCarrier, lonLat(0, 0.001)),
-  unitItem('c3', types.roadCarrier, lonLat(0, 0.002)),
-  unitItem('h1', types.payloadServer, lonLat(0)),
-  unitItem('d1', types.directCarrier, lonLat(0)),
-  unitItem('k1', types.inert, lonLat(0.005)),
-  unitItem('s1', types.publicSite, lonLat(0.02)),
-  taskItem('low1', templates.load, lonLat(0.01), { [low]: 1 }),
-  taskItem('low2', templates.load, lonLat(0.012), { [low]: 1 }),
-  taskItem('mid1', templates.load, lonLat(0.03), { [middle]: 1 }),
-  taskItem('top1', templates.load, lonLat(0.015), { [top]: 1 }),
-  taskItem('lift1', templates.lift, lonLat(0.01, 0.01)),
-  taskItem('haul1', templates.payload, lonLat(0.01, 0.01)),
-  taskItem('note1', templates.report, lonLat(0.005, 0.005)),
-  taskItem('two1', templates.load, lonLat(0.008), { [low]: 2 }),
-]
+const fleet = engineSceneWith({
+  ...unitItem('c1', types.roadCarrier, lonLat(0)),
+  ...unitItem('c2', types.roadCarrier, lonLat(0, 0.001)),
+  ...unitItem('c3', types.roadCarrier, lonLat(0, 0.002)),
+  ...unitItem('h1', types.payloadServer, lonLat(0)),
+  ...unitItem('d1', types.directCarrier, lonLat(0)),
+  ...unitItem('k1', types.inert, lonLat(0.005)),
+  ...unitItem('s1', types.publicSite, lonLat(0.02)),
+  ...taskItem('low1', templates.load, lonLat(0.01), { [low]: 1 }),
+  ...taskItem('low2', templates.load, lonLat(0.012), { [low]: 1 }),
+  ...taskItem('mid1', templates.load, lonLat(0.03), { [middle]: 1 }),
+  ...taskItem('top1', templates.load, lonLat(0.015), { [top]: 1 }),
+  ...taskItem('lift1', templates.lift, lonLat(0.01, 0.01)),
+  ...taskItem('haul1', templates.payload, lonLat(0.01, 0.01)),
+  ...taskItem('note1', templates.report, lonLat(0.005, 0.005)),
+  ...taskItem('two1', templates.load, lonLat(0.008), { [low]: 2 }),
+})
 
 const withRun = async (options: Parameters<typeof openRun>[0], body: (run: OpenRun) => Promise<void>): Promise<void> => {
   const run = await openRun(options)
@@ -53,19 +50,31 @@ const durableUpserts = (run: OpenRun, id: string): number =>
 const healthy = (run: OpenRun) => expect(run.connection.health?.().map(entry => entry.state)).toEqual(['ready'])
 
 describe('Einsatz scenario codec', () => {
-  const routing = createDirectRoutingAdapter()
-  const compile = (items: Parameters<typeof definitionOf>[0], packConfig: unknown = fixture) =>
-    compileScenarioDefinition({ ...definitionOf(items), packs: [{ id: einsatzPackId, config: chosenFromBase(packConfig), items }] }, [einsatzPack], { routing })
+  const compile = (things: Readonly<Record<string, Thing>>, kinds: Readonly<Record<string, Kept>> = engineScene.arranged.types ?? {}) =>
+    compiledScene(engineSceneWith(things, { types: kinds }))
 
   test('a Definition with an Einsatz Pack Selection compiles its items into units, sites and tasks of declared types, the same way every time', async () => {
-    const items = [
-      unitItem('c1', types.roadCarrier, lonLat(0), { values: { liftKg: 600 }, base: lonLat(0.001) }),
-      unitItem('s1', types.publicSite, lonLat(0.02)),
-      taskItem('t1', templates.load, lonLat(0.01), { [top]: 1, [low]: 2 }),
-    ]
-    const compiled = await compile(items)
-    expect((await compile(items)).initialObjects).toEqual(compiled.initialObjects)
-    expect(compiled.packConfigs[einsatzPackId]).toEqual(einsatzConfigSchema.parse(fixture))
+    const things = {
+      ...unitItem('c1', types.roadCarrier, lonLat(0), { values: { liftKg: 600 }, base: lonLat(0.001) }),
+      ...unitItem('s1', types.publicSite, lonLat(0.02)),
+      ...taskItem('t1', templates.load, lonLat(0.01), { [top]: 1, [low]: 2 }),
+    }
+    const compiled = await compile(things)
+    expect((await compile(things)).initialObjects).toEqual(compiled.initialObjects)
+    // The configuration a scene compiles to is its kinds in the engine's words: a unit type and a call, written out by hand.
+    const kinds = await compiledScene({ arranged: { ...engineScene.arranged, types: {
+      crane: { is: 'dispatch-unit', label: 'Crane', set: { icon: 'forklift', tags: ['lift'], public: false, 'mobility-mode': 'road', 'speed-factor': 0.5, 'mobilize-time': 0, provides: ['lift'], 'on-scene-time': 5, 'return-after-idle': 30 } },
+      hoist: { is: 'call', label: 'Hoist', set: { icon: 'package', requires: [{ provides: 'lift', count: 1, label: { one: 'crane', other: 'cranes' } }] } },
+    } }, told: { version: 0 } })
+    expect(kinds.packConfigs[einsatzPackId]).toEqual({
+      hostility: {}, lexicon: {}, loadClasses: [], groups: [],
+      priorities: [{ id: 'Q1', label: 'First', code: 'Q1' }, { id: 'Q2', label: 'Second', code: 'Q2' }, { id: 'Q3', label: 'Third', code: 'Q3' }],
+      unitTypes: [{
+        id: 'crane', label: 'Crane', icon: 'forklift', tags: ['lift'], public: false, properties: [],
+        'mobility-mode': 'road', 'speed-factor': 0.5, 'mobilize-time': 0, provides: ['lift'], 'on-scene-time': 5, 'return-after-idle': 30,
+      }],
+      taskTemplates: [{ id: 'hoist', label: 'Hoist', icon: 'package', requires: [{ provides: 'lift', count: 1, label: { one: 'crane', other: 'cranes' }, where: [] }] }],
+    })
     const [unit, site, task] = compiled.initialObjects
     const carrier = config.unitTypes.find(type => type.id === types.roadCarrier)!
     expect(unit).toMatchObject({ id: 'c1', kind: 'mobile_entity', packId: einsatzPackId, packData: {
@@ -78,17 +87,17 @@ describe('Einsatz scenario codec', () => {
 
   test('an item is refused for the reason the matching create command would give, and so is a configuration that cannot run', async () => {
     // A type nobody declares is refused as the scene is saved, before its plugin is asked.
-    await expect(compile([unitItem('x', 'nope', lonLat(0))])).rejects.toThrow('parts.x: no plugin here plays nope')
-    await expect(compile([unitItem('x', types.roadCarrier, lonLat(0), { side: 'north' })])).rejects.toThrow('side_not_declared')
-    await expect(compile([unitItem('x', types.roadCarrier, lonLat(0), { values: { liftKg: 5_000 } })])).rejects.toThrow('property_out_of_range')
-    await expect(compile([{ ...taskItem('x', templates.load, lonLat(0)), priority: 'nope' }])).rejects.toThrow('unknown_priority')
-    await expect(compile([], { ...fixture, taskTemplates: [{ id: 'job', label: 'Job', icon: 'not-a-symbol' }] })).rejects.toThrow('unknown_icon')
+    await expect(compile(unitItem('x', 'nope', lonLat(0)))).rejects.toThrow('parts.x: "nope" is neither a component, nor a scene, nor a kept setting of this scene')
+    await expect(compile(unitItem('x', types.roadCarrier, lonLat(0), { side: 'north' }))).rejects.toThrow('side_not_declared')
+    await expect(compile(unitItem('x', types.roadCarrier, lonLat(0), { values: { liftKg: 5_000 } }))).rejects.toThrow('property_out_of_range')
+    await expect(compile(taskItem('x', templates.load, lonLat(0), undefined, { priority: 'nope' }))).rejects.toThrow('unknown_priority')
+    await expect(compile({}, { ...engineScene.arranged.types, job: { is: 'call', label: 'Job', set: { icon: 'not-a-symbol' } } })).rejects.toThrow('unknown_icon')
   })
 })
 
 describe('Einsatz commands on a running clock', () => {
   test('commit checks read the current state: busy, covered, idempotent re-send, priority and stale diverts', async () => {
-    await withRun({ items: fleet }, async run => {
+    await withRun({ scene: fleet }, async run => {
       await accepted(run, ids.order, send(['c1'], { taskId: 'low1' }))
       run.forward(1_000)
       expect(await run.refusal(ids.order, send(['c1'], { taskId: 'top1' }))).toMatchObject({ code: 'when_required' })
@@ -114,7 +123,7 @@ describe('Einsatz commands on a running clock', () => {
   })
 
   test('a re-send to the task a unit serves changes nothing, even while work returned to that task waits', async () => {
-    await withRun({ items: fleet }, async run => {
+    await withRun({ scene: fleet }, async run => {
       await accepted(run, ids.order, send(['c1', 'c2'], { taskId: 'two1' }))
       run.forward(1_000)
       await accepted(run, ids.recall, { unitId: 'c2' })
@@ -132,7 +141,7 @@ describe('Einsatz commands on a running clock', () => {
   })
 
   test('release and move: a busy unit sent to a point now leaves its task, which reopens, and is then free', async () => {
-    await withRun({ items: fleet }, async run => {
+    await withRun({ scene: fleet }, async run => {
       await accepted(run, ids.order, send(['c2'], { taskId: 'mid1' }))
       run.forward(5_000)
       expect(run.task('mid1').coverage.loads).toEqual([{ classId: middle, waiting: 1, covered: 1 }])
@@ -147,7 +156,7 @@ describe('Einsatz commands on a running clock', () => {
   })
 
   test('arrival, load and site checks follow the unit as the clock runs on', async () => {
-    await withRun({ items: fleet }, async run => {
+    await withRun({ scene: fleet }, async run => {
       await accepted(run, ids.order, send(['c1'], { taskId: 'low1' }))
       const legS = run.unit('c1').leg!.durationMs / 1_000
       run.forward(2_000 + Math.ceil(legS * 1_000) + 500)
@@ -171,7 +180,7 @@ describe('Einsatz commands on a running clock', () => {
   })
 
   test('unavailable, unmet, closed and unknown records, and create and adjust refusals, each name their code', async () => {
-    await withRun({ items: fleet }, async run => {
+    await withRun({ scene: fleet }, async run => {
       run.forward(10_000)
       expect(await run.refusal(ids.order, send(['k1'], { point: point(0.006) }))).toEqual({ code: 'unit_unavailable', reason: 'unit_unavailable: K1 cannot move' })
       expect(await run.refusal(ids.order, send(['h1'], { taskId: 'haul1' }))).toEqual({ code: 'requirement_unmet', reason: 'requirement_unmet: H1 · Payload 300 kg · needs ≥ 500 kg' })
@@ -201,7 +210,7 @@ describe('Einsatz commands on a running clock', () => {
   test('a road send the router cannot serve is refused routing_unavailable and leaves the runtime healthy', async () => {
     const direct = createDirectRoutingAdapter()
     const offline: RoutingAdapter = { ...direct, id: 'offline', route: async () => { throw new Error('Router offline') } }
-    await withRun({ items: fleet, routing: offline }, async run => {
+    await withRun({ scene: fleet, routing: offline }, async run => {
       expect(await run.refusal(ids.order, send(['c1'], { taskId: 'low1' }))).toEqual({ code: 'routing_unavailable', reason: 'routing_unavailable: No route for C1: Router offline' })
       expect(run.unit('c1').phase).toBe('available')
       await accepted(run, ids.order, send(['d1'], { taskId: 'low1' }))
@@ -210,7 +219,7 @@ describe('Einsatz commands on a running clock', () => {
   })
 
   test('deleting a committed unit releases its share of the task; a unit carrying load cannot be deleted', async () => {
-    await withRun({ items: fleet }, async run => {
+    await withRun({ scene: fleet }, async run => {
       await accepted(run, ids.order, send(['d1'], { taskId: 'top1' }))
       expect(run.task('top1').coverage.loads).toEqual([{ classId: top, waiting: 1, covered: 1 }])
       await accepted(run, 'world.object.delete', { objectId: 'd1' })
@@ -232,7 +241,7 @@ describe('Einsatz recommendations through the Run', () => {
   const recommendFor = (run: OpenRun, taskId: string) => run.query<Recommendation>(einsatzQueryIds.recommend, { taskId })
 
   test('units not proposed carry their reasons in property words, and once the free units are busy or deleted nothing is proposed', async () => {
-    await withRun({ items: fleet }, async run => {
+    await withRun({ scene: fleet }, async run => {
       expect(await recommendFor(run, 'haul1')).toMatchObject({
         proposal: null,
         whyNot: [{ unitId: 'h1', label: 'H1', reasons: ['H1 · Payload 300 kg · needs ≥ 500 kg'] }],
@@ -251,7 +260,7 @@ describe('Einsatz recommendations through the Run', () => {
   test('while the router cannot answer a table, recommend still proposes units with unavailable ETAs and the runtime stays healthy', async () => {
     const direct = createDirectRoutingAdapter()
     const tableDown: RoutingAdapter = { ...direct, id: 'table-down', table: async () => { throw new Error('Router offline') } }
-    await withRun({ items: fleet, routing: tableDown }, async run => {
+    await withRun({ scene: fleet, routing: tableDown }, async run => {
       const top = await recommendFor(run, 'top1')
       expect(top.proposal).toMatchObject({ covers: { covered: 1, needed: 1 }, units: [{ unitId: 'd1', eta: { kind: 'straight-line' } }] })
       const alternatives = top.alternatives.flatMap(entry => entry.units)
@@ -283,7 +292,7 @@ describe('Einsatz runtime refusals and faults', () => {
   }
 
   test('input that does not parse is the caller\'s mistake; a fault while running a command fails the runtime, which then refuses every command', async () => {
-    await withRun({ items: fleet }, async run => {
+    await withRun({ scene: fleet }, async run => {
       expect(reasonOf(await run.connection.sendCommand(envelope('bad-input', ids.recall, { unitId: 'c1', extra: true }), {}))).toStartWith('invalid_input: ')
       healthy(run)
 
@@ -309,8 +318,8 @@ describe('Einsatz standing orders in a Run', () => {
         return await direct.route(request)
       },
     }
-    const items = [unitItem('g1', types.pairServer, lonLat(0)), unitItem('g2', types.pairServer, lonLat(0, 0.001)), taskItem('w1', templates.pair, lonLat(0.005))]
-    await withRun({ items, routing: switchable }, async run => {
+    const scene = engineSceneWith({ ...unitItem('g1', types.pairServer, lonLat(0)), ...unitItem('g2', types.pairServer, lonLat(0, 0.001)), ...taskItem('w1', templates.pair, lonLat(0.005)) })
+    await withRun({ scene, routing: switchable }, async run => {
       await accepted(run, ids.order, send(['g1', 'g2'], { taskId: 'w1' }))
       run.forward(30_000)
       await run.settle()
@@ -336,14 +345,15 @@ describe('Einsatz standing orders in a Run', () => {
 
 describe('Einsatz on the Scenario timeline', () => {
   test('unit.create and task.create are cue targets, and a later cue commands what they created', async () => {
-    const at = (seconds: number) => ({ kind: 'after_scenario_start' as const, seconds })
-    const cue = (id: string, seconds: number, capabilityId: string, input: unknown) => ({ id, at: at(seconds), actions: [{ type: 'invoke_capability' as const, capabilityId, input }] })
-    const timeline = { cues: [
-      cue('reinforce', 5, ids.unitCreate, { type: types.roadCarrier, at: point(0.001) }),
-      cue('call', 10, ids.taskCreate, { template: templates.load, at: point(0.01), loads: { [middle]: 1 }, label: 'Cue task' }),
-      cue('dispatch', 15, ids.order, { units: ['unit:1'], stops: [{ taskId: 'task:1' }] }),
-    ] }
-    await withRun({ items: [unitItem('c1', types.roadCarrier, lonLat(0))], timeline, paused: true }, async run => {
+    const [unit, call] = [unitItem('reinforce', types.roadCarrier, lonLat(0.001)).reinforce!, taskItem('call', templates.load, lonLat(0.01), { [middle]: 1 }).call!]
+    const events = {
+      // A unit an event adds without a label is named by its type, as unit.create names it.
+      reinforce: { at: 5, do: [{ add: { reinforce: { is: unit.is, at: unit.at! } } }] },
+      call: { at: 10, do: [{ add: { call: { ...call, label: 'Cue task' } } }] },
+      dispatch: { at: 15, do: [{ tell: 'unit.order', by: 'einsatz', with: { units: ['unit:1'], stops: [{ taskId: 'task:1' }] } }] },
+    }
+    await withRun({ scene: engineSceneWith(unitItem('c1', types.roadCarrier, lonLat(0)), { events }), paused: true }, async run => {
+      expect(run.compiled.timeline?.cues.flatMap(cue => cue.actions.map(action => action.type === 'invoke_capability' ? action.capabilityId : action.type))).toEqual([ids.unitCreate, ids.taskCreate, ids.order])
       await run.run.runMaximumPace(isoAt(start + 20_000), { shouldStop: () => false })
       expect(run.journal.filter(event => event.type === 'notification.emitted').map(event => JSON.stringify(event))).toEqual([])
       const carrier = config.unitTypes.find(type => type.id === types.roadCarrier)!
@@ -358,16 +368,16 @@ describe('Einsatz on the Scenario timeline', () => {
 
 describe('Einsatz checkpoint and restore', () => {
   test('a Run restored from a checkpoint continues exactly as the original does', async () => {
-    const items = [unitItem('c1', types.roadCarrier, lonLat(0)), unitItem('s1', types.publicSite, lonLat(0.02)), taskItem('t1', templates.load, lonLat(0.03), { [top]: 1 })]
-    await withRun({ items, paused: true }, async original => {
+    const scene = engineSceneWith({ ...unitItem('c1', types.roadCarrier, lonLat(0)), ...unitItem('s1', types.publicSite, lonLat(0.02)), ...taskItem('t1', templates.load, lonLat(0.03), { [top]: 1 }) })
+    await withRun({ scene, paused: true }, async original => {
       await accepted(original, ids.order, send(['c1'], { taskId: 't1' }))
       await original.run.runMaximumPace(isoAt(start + 20_000), { shouldStop: () => false })
       const checkpoint = await original.run.checkpointForCopy()
       const runtimeState = checkpoint.runtimeStates[einsatzRuntimeId]
       expect(runtimeState).toMatchObject({ revision: 0, serials: { unit: 1, task: 1 }, engine: { timeMs: start + 20_000, units: { c1: { progressMs: 18_000 } } } })
-      await expect(openRun({ items, restore: { snapshot: checkpoint.snapshot, runtimeState: null } })).rejects.toThrow('Einsatz runtime state is missing on a restored Run')
+      await expect(openRun({ scene, restore: { snapshot: checkpoint.snapshot, runtimeState: null } })).rejects.toThrow('Einsatz runtime state is missing on a restored Run')
 
-      await withRun({ items, restore: { snapshot: checkpoint.snapshot, runtimeState } }, async restored => {
+      await withRun({ scene, restore: { snapshot: checkpoint.snapshot, runtimeState } }, async restored => {
         for (const run of [original, restored]) await run.run.runMaximumPace(isoAt(start + 140_000), { shouldStop: () => false })
         for (const id of ['c1', 's1', 't1']) {
           expect(restored.object(id)?.packData).toEqual(original.object(id)?.packData)
@@ -381,15 +391,15 @@ describe('Einsatz checkpoint and restore', () => {
   })
 
   test('a restore whose saved progress belongs to a leg the unit has since left is refused, never applied to its new leg', async () => {
-    const items = [unitItem('c1', types.roadCarrier, lonLat(0)), taskItem('t1', templates.load, lonLat(0.03), { [top]: 1 })]
-    await withRun({ items, paused: true }, async original => {
+    const scene = engineSceneWith({ ...unitItem('c1', types.roadCarrier, lonLat(0)), ...taskItem('t1', templates.load, lonLat(0.03), { [top]: 1 }) })
+    await withRun({ scene, paused: true }, async original => {
       await accepted(original, ids.order, send(['c1'], { taskId: 't1' }))
       await original.run.runMaximumPace(isoAt(start + 20_000), { shouldStop: () => false })
       const beforeRecall = await original.run.checkpointForCopy()
       await accepted(original, ids.recall, { unitId: 'c1' })
       const afterRecall = await original.run.checkpointForCopy()
       expect(original.unit('c1')).toMatchObject({ phase: 'returning', lastAction: { verb: 'recall' } })
-      await expect(openRun({ items, restore: { snapshot: afterRecall.snapshot, runtimeState: beforeRecall.runtimeStates[einsatzRuntimeId] } }))
+      await expect(openRun({ scene, restore: { snapshot: afterRecall.snapshot, runtimeState: beforeRecall.runtimeStates[einsatzRuntimeId] } }))
         .rejects.toThrow('c1: the saved leg progress measures another leg than the unit\'s canonical one')
     })
   })

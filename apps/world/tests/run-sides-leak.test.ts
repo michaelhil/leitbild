@@ -12,16 +12,16 @@ import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
 import { querySimulationRunCapability, resetSimulationRun } from '../src/ui/simulation-run-client.ts'
 import { einsatzCommandIds } from '../src/packs/einsatz/capabilities.ts'
 import { roeWords } from '../src/packs/einsatz/lexicon.ts'
-import { createEinsatzSidedRuntimeAdapter, einsatzCrossSideCue, einsatzSidedCombat, einsatzSidedNames, einsatzSidedSelection } from '../src/packs/einsatz/fixtures/sided-run.ts'
-import { unitTypeSchema } from '../src/packs/einsatz/config-schema.ts'
+import { createEinsatzSidedRuntimeAdapter, einsatzCrossSideEvent, einsatzSided, einsatzSidedCombat, einsatzSidedNames, einsatzSidedThings } from '../src/packs/einsatz/fixtures/sided-run.ts'
+import { einsatzConfigSchema } from '../src/packs/einsatz/config-validation.ts'
+import { config as engineConfig, types as engineTypes } from '../src/packs/einsatz/fixtures/engine-harness.ts'
 import { groupRoleId } from '../src/packs/einsatz/ids.ts'
+import { einsatzPack } from '../src/packs/einsatz/pack.ts'
 import { sceneConfigs } from '../src/core/scenes/compile.ts'
 import { formGiven } from '../src/core/scenes/components.ts'
-import { storedSceneOf, textsOf } from '../src/core/scenes/stored.ts'
-import { ofTestComponents, testEinsatzPack } from './fixtures/form-library.ts'
+import { textsOf } from '../src/core/scenes/stored.ts'
 import { fixtureRuntimeId } from './fixtures/fixture-pack.ts'
 import { fixtureAnnouncementType, fixtureCommandIds, fixtureQueryIds } from './fixtures/fixture-runtime.ts'
-import { preparedOf } from './fixtures/prepared.ts'
 import { roleAwareFixturePack, sidedNames, sidedRoles, sidedScene, sides } from './fixtures/role-runs.ts'
 import { sourceOf } from './fixtures/scene.ts'
 import { createWireOracle, sideVisibleEventTypes, type Screen } from './fixtures/wire-oracle.ts'
@@ -36,14 +36,19 @@ const einsatz = (() => {
   const named = einsatzSidedNames(nonce)
   return { blueCarrier: named.firstCarrier, redCarrier: named.secondCarrier, blueTask: named.firstTask, redTask: named.secondTask, site: named.site }
 })()
-const fixtureDefinition = sourceOf(sidedScene(nonce))
-/** The scene names the sided fixture's unit types as test components (fixtures/test-components), like any library type. */
-const definition = {
-  ...fixtureDefinition,
-  packs: [...fixtureDefinition.packs, ofTestComponents(einsatzSidedSelection(nonce, einsatzCrews.blue, einsatzCrews.red))],
-  timeline: { cues: [...fixtureDefinition.timeline!.cues, einsatzCrossSideCue(nonce)] },
-}
-const leakPacks = [roleAwareFixturePack, testEinsatzPack]
+/** The fixture's sided scene made sided for dispatch too: its kinds kept as the scene's own, its crews, things and cross-side event. */
+const scene = (() => {
+  const sided = einsatzSided(sidedScene(nonce), einsatzCrews.blue, einsatzCrews.red)
+  return {
+    ...sided,
+    arranged: {
+      ...sided.arranged,
+      parts: { ...sided.arranged.parts, ...einsatzSidedThings(nonce, einsatzCrews.blue, einsatzCrews.red) },
+      events: { ...sided.arranged.events, ...einsatzCrossSideEvent(nonce) },
+    },
+  }
+})()
+const leakPacks = [roleAwareFixturePack, einsatzPack]
 /** The declared roles and, after them, the Einsatz crew groups' roles, as compile merges them. */
 const crewRoles = (['blue', 'red'] as const).map(side => ({ id: groupRoleId(einsatzCrews[side].crew), label: `Crew ${side}`, class: 'operator' as const, category: 'Crews', sees: [side] }))
 const declaration: RunRoles = { roles: [...sidedRoles, ...crewRoles], presets: [], sides: [...sides] }
@@ -62,7 +67,7 @@ let controller: Screen
 beforeAll(async () => {
   await oracle.open({
     packs: leakPacks,
-    scenes: [...preparedOf([definition], leakPacks), sidedScene(nonce, { sided: false })],
+    scenes: [scene, sidedScene(nonce, { sided: false })],
     runtimeAdapters: [createEinsatzSidedRuntimeAdapter()],
     scenarioId: 'sided-run',
   })
@@ -360,7 +365,7 @@ describe('the wire oracle on a sided fixture Run', () => {
     expect(sinceReady.map(entry => entry.epoch)).toEqual(sinceReady.map(() => 2))
     await expectNoLeak(controller, 'blue', { http: marks.http, ws: readyIndex })
     // A Definition sets no AI restrictions.
-    const restricted = scenarioDefinitionSchema.safeParse({ ...definition, agentRestrictions: { operationIds: [fixtureCommandIds.assign] } })
+    const restricted = scenarioDefinitionSchema.safeParse({ ...sourceOf(scene, leakPacks), agentRestrictions: { operationIds: [fixtureCommandIds.assign] } })
     expect(restricted.success ? null : restricted.error.issues.map(issue => issue.message)).toContain('agentRestrictions: the form has no place for it')
   })
 
@@ -444,12 +449,11 @@ describe('the wire oracle itself', () => {
     expect(leaks).toEqual([names.redTask.id])
   })
 
-  test('its scene\'s test components give exactly the sided fixture\'s unit types', () => {
-    const plain = einsatzSidedSelection(nonce, einsatzCrews.blue, einsatzCrews.red)
-    const form = formGiven(leakPacks), stored = storedSceneOf(scenarioDefinitionSchema.parse(definition), form)
-    const { unitTypes } = sceneConfigs(stored.arranged, textsOf(stored), form).packConfigs.einsatz as { readonly unitTypes: ReadonlyArray<unknown> }
-    const parsed = (type: unknown) => unitTypeSchema.parse(type)
-    expect(unitTypes.map(parsed)).toEqual(plain.config.unitTypes.map(parsed))
+  test('its scene keeps the engine scene\'s unit types as the fixture plugin\'s scene reads them, the road carrier tagged as a crew\'s, and the scout and shooter a fight creates', () => {
+    const { unitTypes } = einsatzConfigSchema.parse(sceneConfigs(scene.arranged, textsOf(scene), formGiven(leakPacks)).packConfigs.einsatz)
+    const { scout, nearGun } = einsatzSidedCombat(nonce, einsatzCrews.blue, einsatzCrews.red)
+    expect(unitTypes.slice(0, engineConfig.unitTypes.length)).toEqual(engineConfig.unitTypes.map(type => type.id === engineTypes.roadCarrier ? { ...type, tags: ['crew'] } : type))
+    expect(unitTypes.slice(engineConfig.unitTypes.length).map(type => [type.id, type.tags])).toEqual([[scout.type, ['crew', 'scout']], [nearGun.type, ['crew']]])
   })
 
   test('finds a token only as a whole id or label, never as the start of a longer id', () => {

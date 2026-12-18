@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'bun:test'
+import { builtinScene } from '../../scenarios/definitions.ts'
 import { einsatzCommandIds as ids } from './capabilities.ts'
 import {
-  borderConfig, borderDefinitions, borderRoles, borderStart, isScout, isShooter, overwatchGround, playBorder, pointAt, sensingCommandOf, stepsLost, timelineOf, unitsWhere,
+  borderConfig, borderDefinitions, borderStart, isScout, isShooter, overwatchGround, playBorder, pointAt, sensingCommandOf, stepsLost, timelineOf, unitsWhere,
   type Play, type PlayContext, type PlayLog, type TimedOrder,
 } from './fixtures/border-harness.ts'
 import { unitTypeOf } from './engine/model.ts'
@@ -14,10 +15,10 @@ import { capabilityOf, hasCapability } from './unit-capabilities.ts'
  * ground, as a commander would click them.
  */
 
-const definition = borderDefinitions.scripted
-const [blue, red] = (definition.sides ?? []).map(side => side.id) as [string, string]
-const start = borderStart(definition)
-const commander = sensingCommandOf(definition, blue)
+const scene = borderDefinitions.scripted
+const [blue, red] = (scene.sides ?? []).map(side => side.id) as [string, string]
+const start = borderStart(scene)
+const commander = sensingCommandOf(scene, blue)
 const scouts = unitsWhere(start, blue, isScout).map(unit => unit.id)
 const guns = unitsWhere(start, blue, isShooter).map(unit => unit.id)
 const scoutTypes = new Set(start.catalog.config.unitTypes.filter(isScout).map(type => type.label))
@@ -67,7 +68,7 @@ const outcomes = new Map<string, Outcome>()
 const outcomeOf = async (name: keyof typeof plays): Promise<Outcome> => {
   const known = outcomes.get(name)
   if (known !== undefined) return known
-  const log = await playBorder({ definition, plays: plays[name], untilS: 1_800, start })
+  const log = await playBorder({ scene, plays: plays[name], untilS: 1_800, start })
   const outcome = { red: stepsLost(log.state, red), blue: stepsLost(log.state, blue), ratio: stepsLost(log.state, red) / (stepsLost(log.state, blue) + 1), log }
   outcomes.set(name, outcome)
   return outcome
@@ -76,18 +77,20 @@ const minutes = (ms: number): number => (ms - start.timeMs) / 60_000
 
 describe('halden-border plays', () => {
   test('the Definitions declare only a Controller; every unit is in exactly one sided group, whose roles the presets bundle', () => {
-    const roles = borderRoles(definition)
-    expect((definition.roles ?? []).map(role => [role.class, role.sees])).toEqual([['controller', 'all']])
-    const groups = borderConfig(definition).groups
+    // The scene's own roles are a Controller and the presets that bundle group roles; the compiled scene adds a role per group.
+    const declared = Object.values(builtinScene('halden-border').arranged.roles ?? {}).filter(role => role.plays === undefined)
+    expect(declared.map(role => [role.class, role.sees])).toEqual([['controller', 'all']])
+    const roles = scene.roles ?? []
+    const groups = borderConfig(scene).groups
     expect(groups.every(group => group.side === blue || group.side === red)).toBe(true)
     // Every unit placed or created names one group of its own side.
-    const created = timelineOf(definition).filter(order => order.capabilityId === ids.unitCreate).map(order => order.input as { readonly side: string; readonly group: string })
+    const created = timelineOf(scene).filter(order => order.capabilityId === ids.unitCreate).map(order => order.input as { readonly side: string; readonly group: string })
     const units = [...unitsWhere(start, blue, () => true), ...unitsWhere(start, red, () => true)]
     for (const unit of [...units, ...created]) expect(groups.find(group => group.id === unit.group)?.side).toBe(unit.side)
     const sideGroups = (side: string) => roles.filter(role => role.class === 'operator' && role.sees !== 'all' && role.sees?.includes(side) === true).map(role => role.id)
     expect(sideGroups(blue).length + sideGroups(red).length).toBe(groups.length)
     // The first preset is the one-person bundle of every Blue group, and the next two split it.
-    const [solo, first, second, ...rest] = definition.rolePresets ?? []
+    const [solo, first, second, ...rest] = scene.rolePresets ?? []
     expect(solo!.roles).toEqual(sideGroups(blue))
     expect([...first!.roles, ...second!.roles].sort()).toEqual([...solo!.roles].sort())
     expect(first!.roles.some(role => second!.roles.includes(role))).toBe(false)
@@ -96,13 +99,13 @@ describe('halden-border plays', () => {
     const redUnits = new Set(unitsWhere(start, red, () => true).map(unit => unit.id))
     const movesRed = (order: TimedOrder): boolean => order.capabilityId === ids.order && (order.input as { readonly units: ReadonlyArray<string> }).units.every(unitId => redUnits.has(unitId))
     const redOwn = (order: TimedOrder): boolean => (order.input as { readonly side?: string }).side === red
-    expect(timelineOf(definition).filter(redOwn)).toEqual([])
-    expect(new Set(timelineOf(definition).filter(movesRed).flatMap(order => (order.input as { readonly units: ReadonlyArray<string> }).units))).toEqual(redUnits)
+    expect(timelineOf(scene).filter(redOwn)).toEqual([])
+    expect(new Set(timelineOf(scene).filter(movesRed).flatMap(order => (order.input as { readonly units: ReadonlyArray<string> }).units))).toEqual(redUnits)
     expect([...start.tasks.values()].every(task => task.side === blue)).toBe(true)
   })
 
   test('only Blue\'s types report step losses as tasks, and every military type withdraws when damaged', () => {
-    const config = borderConfig(definition)
+    const config = borderConfig(scene)
     for (const type of config.unitTypes.filter(entry => hasCapability(entry, 'durability'))) {
       expect(type['withdraw-when-damaged']).toBe(true)
     }
@@ -135,7 +138,7 @@ describe('halden-border plays', () => {
     }
     expect(firstLoss!.side).toBe(blue)
     // A step loss is acute: its template ranks it first, so a unit may be diverted to it from any lesser call.
-    const config = borderConfig(definition)
+    const config = borderConfig(scene)
     const lossTemplate = config.unitTypes.find(type => type['on-step-lost'] !== undefined)!['on-step-lost']!.createTask
     expect(firstLoss).toMatchObject({ template: lossTemplate, priority: config.priorities[0]!.id })
   }, 120_000)

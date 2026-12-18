@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { geoPointFromLonLat } from '../../../core/model/index.ts'
 import { einsatzCommandIds as ids, einsatzQueryIds } from '../capabilities.ts'
 import { low, middle, templates, top, types } from '../fixtures/engine-harness.ts'
-import { isoAt, lonLat, openRun, taskItem, unitItem, type OpenRun } from '../fixtures/run-harness.ts'
+import { engineSceneWith, isoAt, lonLat, openRun, taskItem, unitItem, type OpenRun } from '../fixtures/run-harness.ts'
 import { einsatzRuntimeId } from '../ids.ts'
 import type { RecommendAnswer as Recommendation } from '../recommendation-schema.ts'
 import type { UnitOptions } from '../situation/schema.ts'
@@ -15,20 +15,20 @@ import type { UnitOptions } from '../situation/schema.ts'
 
 const point = (east: number, north = 0) => ({ type: 'Point', coordinates: lonLat(east, north) })
 
-const fleet = [
-  unitItem('c1', types.roadCarrier, lonLat(0)),
-  unitItem('c2', types.roadCarrier, lonLat(0, 0.001)),
-  unitItem('d1', types.directCarrier, lonLat(0)),
-  unitItem('s1', types.publicSite, lonLat(0.02)),
-  unitItem('s2', types.publicSite, lonLat(-0.02)),
-  taskItem('low1', templates.load, lonLat(0.01), { [low]: 1 }),
-  taskItem('mid1', templates.load, lonLat(0.015), { [middle]: 1 }),
-  taskItem('top1', templates.load, lonLat(0.03), { [top]: 1 }),
-  taskItem('far1', templates.load, lonLat(-0.015), { [low]: 1 }),
-]
+const fleet = engineSceneWith({
+  ...unitItem('c1', types.roadCarrier, lonLat(0)),
+  ...unitItem('c2', types.roadCarrier, lonLat(0, 0.001)),
+  ...unitItem('d1', types.directCarrier, lonLat(0)),
+  ...unitItem('s1', types.publicSite, lonLat(0.02)),
+  ...unitItem('s2', types.publicSite, lonLat(-0.02)),
+  ...taskItem('low1', templates.load, lonLat(0.01), { [low]: 1 }),
+  ...taskItem('mid1', templates.load, lonLat(0.015), { [middle]: 1 }),
+  ...taskItem('top1', templates.load, lonLat(0.03), { [top]: 1 }),
+  ...taskItem('far1', templates.load, lonLat(-0.015), { [low]: 1 }),
+})
 
 const withRun = async (body: (run: OpenRun) => Promise<void>): Promise<void> => {
-  const run = await openRun({ items: fleet })
+  const run = await openRun({ scene: fleet })
   try { await body(run) } finally { await run.close() }
 }
 
@@ -169,8 +169,8 @@ describe('Einsatz job chains on a running clock', () => {
   })
 
   test('a plan stays within its limit, and a Run restored with a delivery in front of a full plan carries on', async () => {
-    const items = [unitItem('c1', types.roadCarrier, lonLat(0)), unitItem('g1', types.pairServer, lonLat(0)), unitItem('s1', types.publicSite, lonLat(0.02)), taskItem('here', templates.load, lonLat(0), { [low]: 1 })]
-    const run = await openRun({ items })
+    const scene = engineSceneWith({ ...unitItem('c1', types.roadCarrier, lonLat(0)), ...unitItem('g1', types.pairServer, lonLat(0)), ...unitItem('s1', types.publicSite, lonLat(0.02)), ...taskItem('here', templates.load, lonLat(0), { [low]: 1 }) })
+    const run = await openRun({ scene })
     try {
       await accepted(run, ids.order, { units: ['g1'], stops: [{ point: point(0.5) }] })
       for (let index = 1; index < 20; index++) await accepted(run, ids.order, { units: ['g1'], stops: [{ point: point(0.5, 0.001 * index) }], when: 'after' })
@@ -187,7 +187,7 @@ describe('Einsatz job chains on a running clock', () => {
       healthy(run)
 
       const checkpoint = await run.run.checkpointForCopy()
-      const restored = await openRun({ items, restore: { snapshot: checkpoint.snapshot, runtimeState: checkpoint.runtimeStates[einsatzRuntimeId] } })
+      const restored = await openRun({ scene, restore: { snapshot: checkpoint.snapshot, runtimeState: checkpoint.runtimeStates[einsatzRuntimeId] } })
       try {
         expect(restored.unit('c1')).toEqual(run.unit('c1'))
         const targetMs = run.nowMs() + 120_000

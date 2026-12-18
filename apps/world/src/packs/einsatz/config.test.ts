@@ -2,11 +2,13 @@ import { describe, expect, test } from 'bun:test'
 import { z } from 'zod'
 import atlas from '../../core/map-symbols/common.json'
 import { isMapSymbol } from '../../core/map-symbols/catalog.ts'
+import { builtinScene } from '../../scenarios/definitions.ts'
 import { einsatzConfigShapeSchema } from './config-schema.ts'
 import { einsatzConfigSchema, validateEinsatzConfig } from './config-validation.ts'
 import combinations from './fixtures/combinations.config.json'
 import refused from './fixtures/refused-configs.json'
-import supplyRun from './fixtures/supply-run.config.json'
+import { compiledScene } from './fixtures/run-harness.ts'
+import { einsatzPackId } from './ids.ts'
 import { neutralLexicon, wordFor } from './lexicon.ts'
 import { configurationRefusalCodes, refusal, refusalCode } from './refusal.ts'
 import { capabilities, capabilityOf, hasCapability } from './unit-capabilities.ts'
@@ -23,6 +25,8 @@ const issuesOf = (raw: unknown): ExpectedIssue[] => {
   return result.error.issues.map(issue => ({ code: issue.code === 'custom' ? refusalCode(issue.message) : issue.code, path: issue.path.map(key => typeof key === 'symbol' ? String(key) : key) }))
 }
 const sorted = (issues: ReadonlyArray<ExpectedIssue>): string[] => issues.map(issue => JSON.stringify([issue.code, issue.path])).sort()
+/** The configuration the shipped supply-run scene compiles to. */
+const supplyRun = (await compiledScene(builtinScene('supply-run'))).packConfigs[einsatzPackId]
 
 describe('Einsatz configuration', () => {
   test('an empty configuration declares nothing and has a JSON Schema for authoring', () => {

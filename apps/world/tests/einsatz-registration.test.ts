@@ -4,15 +4,14 @@ import { accessContextSchema, moduleResourceCollectionSchema, newRequestId, newW
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
 import type { SimulationRunId } from '../src/core/model/index.ts'
+import type { StoredScene } from '../src/core/scenes/stored.ts'
 import type { WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { einsatzCommandIds, einsatzQueryIds } from '../src/packs/einsatz/capabilities.ts'
 import { low, templates, types } from '../src/packs/einsatz/fixtures/engine-harness.ts'
-import { groupConfig, groupItems, groupSides, groups } from '../src/packs/einsatz/fixtures/groups-run.ts'
-import { definitionOf, lonLat, taskItem, unitItem } from '../src/packs/einsatz/fixtures/run-harness.ts'
+import { groupScene, groups } from '../src/packs/einsatz/fixtures/groups-run.ts'
+import { engineSceneWith, lonLat, taskItem, unitItem } from '../src/packs/einsatz/fixtures/run-harness.ts'
 import { einsatzPackId, einsatzRuntimeId } from '../src/packs/einsatz/ids.ts'
 import type { RoutingAdapter } from '../src/routing/protocol.ts'
-import { asTested, withTestComponents } from './fixtures/form-library.ts'
-import { preparedOf } from './fixtures/prepared.ts'
 import { createRoleRunWorkspaces, roleRunPacks } from './fixtures/role-runs.ts'
 
 /**
@@ -38,29 +37,21 @@ const offlineRouting = () => {
   return { routing, calls }
 }
 
-// Its unit types are named as test components, as a scene names the types of a library.
-const openDefinition = withTestComponents({
-  ...definitionOf([unitItem('c1', types.roadCarrier, lonLat(0)), taskItem('low1', templates.load, lonLat(0.01), { [low]: 1 })]),
-  id: 'einsatz-registered-open',
-})
+/** A scene under its own name, as a registry holds it. */
+const named = (scene: StoredScene, id: string): StoredScene => ({ ...scene, arranged: { ...scene.arranged, id } })
+
+// Its unit types and templates are the engine scene's, kept as the scene's own settings.
+const openScene = named(engineSceneWith({ ...unitItem('c1', types.roadCarrier, lonLat(0)), ...taskItem('low1', templates.load, lonLat(0.01), { [low]: 1 }) }), 'einsatz-registered-open')
 
 /** Groups and a Controller, and no other declared role: every operator role is derived from a group. */
-const groupsOnlyDefinition = withTestComponents({
-  ...definitionOf(groupItems, undefined, {
-    roles: [{ id: 'control', label: 'Control', class: 'controller', sees: 'all' }],
-    sides: groupSides,
-    config: groupConfig,
-  }),
-  id: 'einsatz-groups-only',
-})
+const groupsOnlyScene = named({ ...groupScene, arranged: { ...groupScene.arranged, roles: { control: { label: 'Control', class: 'controller', sees: 'all' } } } }, 'einsatz-groups-only')
 
 const setup = async (routing: RoutingAdapter): Promise<{ readonly workspaces: WorldWorkspaceRuntimeRegistry; readonly workspaceId: WorkspaceId }> => {
   const assembly = createWorldApplicationAssembly({ routing })
   const einsatz = assembly.packs.find(pack => pack.descriptor.id === einsatzPackId)
   const adapter = assembly.runtimeAdapters.find(candidate => candidate.id === einsatzRuntimeId)
   if (einsatz === undefined || adapter === undefined) throw new Error('The World application assembly does not register Einsatz')
-  const packs = asTested([...roleRunPacks, einsatz])
-  const { workspaces, dataDir } = await createRoleRunWorkspaces(packs, preparedOf([openDefinition, groupsOnlyDefinition], packs), [adapter])
+  const { workspaces, dataDir } = await createRoleRunWorkspaces([...roleRunPacks, einsatz], [openScene, groupsOnlyScene], [adapter])
   cleanups.push(async () => { await workspaces.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
   const workspaceId = newWorkspaceId()
   await workspaces.provision(workspaceId)
@@ -100,7 +91,7 @@ describe('Einsatz registered in the World application assembly', () => {
   test('a road send goes to the assembly\'s router, and an outage is refused routing_unavailable, never sent in a straight line', async () => {
     const { routing, calls } = offlineRouting()
     const { workspaces, workspaceId } = await setup(routing)
-    const run = await createRun(workspaces, workspaceId, openDefinition.id)
+    const run = await createRun(workspaces, workspaceId, openScene.arranged.id)
     const sent = await invoke<unknown>(workspaces, workspaceId, run, einsatzCommandIds.order, { units: ['c1'], stops: [{ taskId: 'low1' }] })
     expect(sent).toEqual({ status: 409, body: { error: { code: 'routing_unavailable', message: 'routing_unavailable: No route for C1: Router offline' } } })
     expect(calls.route).toBe(1)
@@ -112,11 +103,11 @@ describe('Einsatz registered in the World application assembly', () => {
 
   test('a Run whose Definition declares only a Controller and groups publishes its derived roles in its summary', async () => {
     const { workspaces, workspaceId } = await setup(offlineRouting().routing)
-    const grouped = await createRun(workspaces, workspaceId, groupsOnlyDefinition.id)
-    const open = await createRun(workspaces, workspaceId, openDefinition.id)
+    const grouped = await createRun(workspaces, workspaceId, groupsOnlyScene.arranged.id)
+    const open = await createRun(workspaces, workspaceId, openScene.arranged.id)
     const { resources } = moduleResourceCollectionSchema.parse((await call(workspaces, `/internal/workspaces/${workspaceId}/resources`)).body)
     const summaryOf = (run: SimulationRunId) => resources.find(resource => resource.ref.type === 'world.simulation-run' && String(resource.ref.id) === run)!.summary
-    expect(summaryOf(grouped)).toContainEqual({ key: 'roles', label: 'Roles', kind: 'count', value: 1 + groups.length })
+    expect(summaryOf(grouped)).toContainEqual({ key: 'roles', label: 'Roles', kind: 'count', value: 1 + Object.keys(groups).length })
     expect(summaryOf(open).some(item => item.key === 'roles')).toBe(false)
   })
 })

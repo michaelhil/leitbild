@@ -2,8 +2,9 @@ import { describe, expect, test } from 'bun:test'
 import { geoPointFromLonLat, type GeoJsonPoint, type IsoTimestamp } from '../../../core/model/index.ts'
 import { createDirectRoutingAdapter } from '../../../routing/direct-adapter.ts'
 import { einsatzConfigSchema } from '../config-validation.ts'
-import { advance, arrivalAt, at, config, controller, emptyState, low, middle, newTask, newUnit, pointOf, ports, refusalOf, run, runAll, send, start, taskOf, templates, top, types, unitOf } from '../fixtures/engine-harness.ts'
-import { einsatzSidedSelection } from '../fixtures/sided-run.ts'
+import { advance, arrivalAt, at, config, configOf, controller, emptyState, low, middle, newTask, newUnit, pointOf, ports, refusalOf, run, runAll, send, start, taskOf, templates, top, types, unitOf } from '../fixtures/engine-harness.ts'
+import { engineSceneWith } from '../fixtures/run-harness.ts'
+import { einsatzSided } from '../fixtures/sided-run.ts'
 import { plannedPaths } from '../chain-path.ts'
 import { recommend } from '../recommend.ts'
 import type { StepTarget } from '../steps.ts'
@@ -23,8 +24,9 @@ const unitTransitions = (transitions: ReadonlyArray<Transition>, id: string): Un
 const stepsOf = (unit: UnitRecord) => unit.orders.map(step => [step.id, step.kind, step.state] as const)
 const objectsOf = (state: EngineState) => engineObjects(state, () => ({ at: new Date(state.timeMs).toISOString() as IsoTimestamp, provenance: { source: 'simulator' } }))
 
-const sidedSelection = einsatzSidedSelection('chain', { side: 'north', crew: 'north-crew' }, { side: 'south', crew: 'south-crew' })
-const sidedTypes = einsatzConfigSchema.parse(sidedSelection.config).unitTypes
+/** The sided fixture's configuration: its kinds, each side's crew group, each side hostile to the other. */
+const sidedFixture = configOf(einsatzSided(engineSceneWith({}, { sides: { north: { label: 'North', colour: '#1565c0' }, south: { label: 'South', colour: '#c62828' } } }), { side: 'north', crew: 'north-crew' }, { side: 'south', crew: 'south-crew' }))
+const sidedTypes = sidedFixture.unitTypes
 const gunType = sidedTypes.find(type => hasCapability(type, 'effector'))!
 const scoutType = sidedTypes.find(type => hasCapability(type, 'sensor') && !hasCapability(type, 'effector') && hasCapability(type, 'durability'))!
 /** A shooter that cannot move. */
@@ -32,7 +34,7 @@ const fixedGun = (() => {
   const { 'mobility-mode': _mode, 'speed-factor': _factor, speed: _speed, 'mobilize-time': _mobilize, ...rest } = gunType
   return { ...rest, id: 'fixed-gun', label: 'Fixed gun' }
 })()
-const sidedConfig = einsatzConfigSchema.parse({ ...sidedSelection.config, unitTypes: [...sidedTypes, fixedGun] })
+const sidedConfig = einsatzConfigSchema.parse({ ...sidedFixture, unitTypes: [...sidedTypes, fixedGun] })
 const north = (metres: number): GeoJsonPoint => geoPointFromLonLat(11.2, 59 + metres / 110_540)
 const place = (id: string, type: string, side: string, point: GeoJsonPoint): Intent => ({ kind: 'unit.create', id, type, side, group: `${side}-crew`, at: point, label: id.toUpperCase() })
 const outcome = async (state: EngineState, intent: Intent): Promise<EngineState> => {

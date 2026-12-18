@@ -1,78 +1,43 @@
-import { geoPointFromLonLat, type GeoJsonPoint, type ScenarioRole } from '../../../core/model/index.ts'
-import type { ScenarioDefinition } from '../../../core/scenarios/definition.ts'
+import { geoPointFromLonLat, type CompiledScenario, type GeoJsonPoint, type ScenarioRole } from '../../../core/model/index.ts'
 import { createDirectRoutingAdapter } from '../../../routing/direct-adapter.ts'
+import { builtinScene } from '../../../scenarios/definitions.ts'
 import { einsatzCommandIds, isEinsatzCommand } from '../capabilities.ts'
 import { prepareCommand } from '../commands.ts'
 import type { UnitType } from '../config-schema.ts'
 import { einsatzConfigSchema } from '../config-validation.ts'
-import { advanceEngine, commitIntent, executeIntent, type EnginePorts } from '../engine/engine.ts'
-import { commandsEveryUnit, type EngineActor, type Intent } from '../engine/intents.ts'
-import { emptyEngineState, unitTypeOf, type EngineState, type Transition, type UnitRecord } from '../engine/model.ts'
-import { einsatzScenarioRoles } from '../groups.ts'
+import { advanceEngine, executeIntent, type EnginePorts } from '../engine/engine.ts'
+import { unitTypeOf, type EngineState, type Transition, type UnitData, type UnitRecord } from '../engine/model.ts'
+import { readEngineState } from '../engine/objects.ts'
 import { einsatzPackId, groupRoleId } from '../ids.ts'
-import { taskItemSchema, unitItemSchema } from '../scenario.ts'
 import { openViewer, type EinsatzViewer } from '../viewer.ts'
 import { capabilityOf, hasCapability } from '../unit-capabilities.ts'
-import { compiledDefinition } from './published.ts'
-import { builtinScenario } from '../../../scenarios/definitions.ts'
+import { compiledScene } from './run-harness.ts'
 
 /**
- * Test-only harness that plays the built-in halden-border Definitions
- * headless on the Einsatz engine with the direct router: items expand
- * through the same intents as the scenario codec, timeline cues run as the
- * timeline actor, and a play issues a side's orders through the command
- * path with that side's commanding group role. Units, roles and tasks are
- * found by side, component and group, never by name. Production code never
- * imports this file.
+ * Test-only harness that plays the shipped halden-border scene headless on
+ * the Einsatz engine with the direct router: it starts from what the
+ * compiled scene made, its timeline's cues run as the timeline actor, and a
+ * play issues a side's orders through the command path with that side's
+ * commanding group role. Units, roles and tasks are found by side, component
+ * and group, never by name. Production code never imports this file.
  */
 
 export const borderDefinitions = {
-  scripted: compiledDefinition(builtinScenario('halden-border')),
+  scripted: await compiledScene(builtinScene('halden-border')),
 } as const
 
 export const ports: EnginePorts = { routing: createDirectRoutingAdapter() }
 
-const selectionOf = (definition: ScenarioDefinition) => {
-  const selection = definition.packs.find(pack => pack.id === einsatzPackId)
-  if (selection === undefined) throw new Error(`${definition.id} has no Einsatz Pack Selection`)
-  return selection
-}
+/** A compiled scene's dispatch configuration. */
+export const borderConfig = (scene: CompiledScenario = borderDefinitions.scripted) => einsatzConfigSchema.parse(scene.packConfigs[einsatzPackId])
 
-export const borderConfig = (definition: ScenarioDefinition = borderDefinitions.scripted) => einsatzConfigSchema.parse(selectionOf(definition).config)
-
-const authored: EngineActor = { by: 'scenario', commandable: commandsEveryUnit }
-
-const itemIntent = (raw: unknown): Intent => {
-  const item = raw as { readonly type?: unknown }
-  if (item.type === 'unit') {
-    const unit = unitItemSchema.parse({ ...item, pack: einsatzPackId })
-    return {
-      kind: 'unit.create', id: unit.id, label: unit.label, type: unit.unitType, at: geoPointFromLonLat(...unit.position),
-      ...(unit.side === undefined ? {} : { side: unit.side }),
-      ...(unit.group === undefined ? {} : { group: unit.group }),
-      ...(unit.base === undefined ? {} : { base: geoPointFromLonLat(...unit.base) }),
-      ...(unit.values === undefined ? {} : { values: unit.values }),
-    }
-  }
-  const task = taskItemSchema.parse({ ...item, pack: einsatzPackId })
-  return {
-    kind: 'task.create', id: task.id, label: task.label, template: task.template, at: geoPointFromLonLat(...task.position),
-    ...(task.side === undefined ? {} : { side: task.side }),
-    ...(task.loads === undefined ? {} : { loads: task.loads }),
-  }
-}
-
-/** The engine state a Definition starts from: its items, in order, at its start time. */
-export const borderStart = (definition: ScenarioDefinition = borderDefinitions.scripted): EngineState => {
-  const sides = (definition.sides ?? []).map(side => side.id)
-  let state = emptyEngineState({ config: borderConfig(definition), sides, timeMs: Date.parse(definition.world.startsAt) })
-  for (const item of selectionOf(definition).items) {
-    const outcome = commitIntent(state, itemIntent(item), authored, [])
-    if (!outcome.ok) throw new Error(`Item ${item.id}: ${outcome.reason}`)
-    state = outcome.state
-  }
-  return state
-}
+/** The engine state a compiled scene starts from: the units and tasks it made, at its start time, as a Run reads them. */
+export const borderStart = (scene: CompiledScenario = borderDefinitions.scripted): EngineState => readEngineState({
+  config: borderConfig(scene),
+  sides: (scene.sides ?? []).map(side => side.id),
+  objects: scene.initialObjects,
+  runtime: { timeMs: Date.parse(scene.world.startsAt), units: {}, combat: { units: {}, tracks: {} } },
+})
 
 /** An order at a Run second: a Capability and its input, as a cue or a screen sends it. */
 export interface TimedOrder {
@@ -81,18 +46,20 @@ export interface TimedOrder {
   readonly input: unknown
 }
 
-export const timelineOf = (definition: ScenarioDefinition): TimedOrder[] => (definition.timeline?.cues ?? []).flatMap(cue => cue.actions.flatMap(action =>
+export const timelineOf = (scene: CompiledScenario): TimedOrder[] => (scene.timeline?.cues ?? []).flatMap(cue => cue.actions.flatMap(action =>
   action.type === 'invoke_capability' ? [{ atS: cue.at.seconds, capabilityId: action.capabilityId, input: action.input }] : []))
 
-/** Every role of a Definition's Runs: the roles it declares, then the role each Einsatz group derives, as compile merges them. */
-export const borderRoles = (definition: ScenarioDefinition): ReadonlyArray<ScenarioRole> =>
-  [...(definition.roles ?? []), ...einsatzScenarioRoles(selectionOf(definition).config, { sides: definition.sides ?? [] })]
+/** The dispatch units a compiled scene made, as the engine records them. */
+const unitsMade = (scene: CompiledScenario): ReadonlyArray<UnitData & { readonly id: string; readonly label: string }> => scene.initialObjects.flatMap(object => {
+  const data = object.packData as UnitData | undefined
+  return object.packId === einsatzPackId && data?.type === 'unit' ? [{ ...data, id: object.id, label: object.label }] : []
+})
 
-/** The unit types of each group, from the Definition's items and the units its cues create. */
-const groupTypes = (definition: ScenarioDefinition): ReadonlyMap<string, ReadonlySet<string>> => {
-  const created = timelineOf(definition).flatMap(order => order.capabilityId === einsatzCommandIds.unitCreate ? [order.input as { readonly type: string; readonly group?: string }] : [])
+/** The unit types of each group, from the units the scene made and those its cues create. */
+const groupTypes = (scene: CompiledScenario): ReadonlyMap<string, ReadonlySet<string>> => {
+  const created = timelineOf(scene).flatMap(order => order.capabilityId === einsatzCommandIds.unitCreate ? [order.input as { readonly type: string; readonly group?: string }] : [])
   const members = [
-    ...selectionOf(definition).items.flatMap(item => (item as { readonly type?: unknown }).type === 'unit' ? [unitItemSchema.parse({ ...item, pack: einsatzPackId })] : []).map(unit => ({ type: unit.unitType, group: unit.group })),
+    ...unitsMade(scene).map(unit => ({ type: unit.unitType, group: unit.group })),
     ...created.map(input => ({ type: input.type, group: input.group })),
   ]
   const byGroup = new Map<string, Set<string>>()
@@ -100,40 +67,40 @@ const groupTypes = (definition: ScenarioDefinition): ReadonlyMap<string, Readonl
   return byGroup
 }
 
-/** The unit types a side's groups hold in the Definition. */
-export const sideTypes = (definition: ScenarioDefinition, side: string): ReadonlySet<string> =>
-  new Set(borderConfig(definition).groups.filter(group => group.side === side).flatMap(group => [...groupTypes(definition).get(group.id) ?? []]))
+/** The unit types a side's groups hold in the scene. */
+export const sideTypes = (scene: CompiledScenario, side: string): ReadonlySet<string> =>
+  new Set(borderConfig(scene).groups.filter(group => group.side === side).flatMap(group => [...groupTypes(scene).get(group.id) ?? []]))
 
-/** The group a side's units of a type belong to in the Definition, so a test scene places its units where the Definition does. */
-export const groupOf = (definition: ScenarioDefinition, side: string, typeId: string): string => {
-  const group = borderConfig(definition).groups.find(entry => entry.side === side && groupTypes(definition).get(entry.id)?.has(typeId) === true)
+/** The group a side's units of a type belong to in the scene, so a test scene places its units where this one does. */
+export const groupOf = (scene: CompiledScenario, side: string, typeId: string): string => {
+  const group = borderConfig(scene).groups.find(entry => entry.side === side && groupTypes(scene).get(entry.id)?.has(typeId) === true)
   if (group === undefined) throw new Error(`No group of side ${side} holds units of type ${typeId}`)
   return group.id
 }
 
 /** A screen holding one group's role: the group of a side whose unit types pass a predicate. */
-const groupViewer = (definition: ScenarioDefinition, side: string, holds: (typeId: string) => boolean, what: string): EinsatzViewer => {
-  const types = groupTypes(definition)
-  const group = borderConfig(definition).groups.find(entry => entry.side === side && [...types.get(entry.id) ?? []].some(holds))
-  const role = group === undefined ? undefined : borderRoles(definition).find(entry => entry.id === groupRoleId(group.id))
+const groupViewer = (scene: CompiledScenario, side: string, holds: (typeId: string) => boolean, what: string): EinsatzViewer => {
+  const types = groupTypes(scene)
+  const group = borderConfig(scene).groups.find(entry => entry.side === side && [...types.get(entry.id) ?? []].some(holds))
+  const role = group === undefined ? undefined : (scene.roles ?? []).find(entry => entry.id === groupRoleId(group.id))
   if (role === undefined) throw new Error(`No group of side ${side} holds ${what}`)
   return { class: 'operator', sees: role.sees ?? 'all', roles: [role] }
 }
 
-/** The group role that commands a side's units of a type, from the Definition's groups and units. */
-export const roleCommanding = (definition: ScenarioDefinition, side: string, typeId: string): EinsatzViewer => {
-  const type = borderConfig(definition).unitTypes.find(entry => entry.id === typeId)
+/** The group role that commands a side's units of a type, from the scene's groups and units. */
+export const roleCommanding = (scene: CompiledScenario, side: string, typeId: string): EinsatzViewer => {
+  const type = borderConfig(scene).unitTypes.find(entry => entry.id === typeId)
   if (type === undefined) throw new Error(`No unit type ${typeId}`)
-  return groupViewer(definition, side, held => held === typeId, type.label)
+  return groupViewer(scene, side, held => held === typeId, type.label)
 }
 
 /** The group roles commanding a side's units that fire or identify: the screen of the side's military command. */
-export const sensingCommandOf = (definition: ScenarioDefinition, side: string): EinsatzViewer => {
-  const config = borderConfig(definition)
+export const sensingCommandOf = (scene: CompiledScenario, side: string): EinsatzViewer => {
+  const config = borderConfig(scene)
   const sensing = config.unitTypes.filter(type => hasCapability(type, 'effector') || (capabilityOf(type, 'sensor')?.['identify-range'] ?? 0) > 0).map(type => type.id)
-  const roles = borderRoles(definition)
+  const roles = scene.roles ?? []
   const held = config.groups
-    .filter(group => group.side === side && [...groupTypes(definition).get(group.id) ?? []].some(typeId => sensing.includes(typeId)))
+    .filter(group => group.side === side && [...groupTypes(scene).get(group.id) ?? []].some(typeId => sensing.includes(typeId)))
     .map(group => roles.find(role => role.id === groupRoleId(group.id))!)
   if (held.length === 0) throw new Error(`No group of side ${side} fires or identifies`)
   return { class: 'operator', sees: [side], roles: held }
@@ -191,7 +158,7 @@ const freshId = (state: EngineState, kind: 'unit' | 'task'): string => {
   }
 }
 
-/** Runs one order as its caller, against the roles the Definition declares: refused orders are logged, never thrown. */
+/** Runs one order as its caller, against the roles of the scene: refused orders are logged, never thrown. */
 export const runOrder = async (state: EngineState, order: Omit<TimedOrder, 'atS'>, viewer: EinsatzViewer, by: string, declared: ReadonlyArray<ScenarioRole>): Promise<{ readonly state: EngineState; readonly transitions: ReadonlyArray<Transition>; readonly reason?: string }> => {
   if (!isEinsatzCommand(order.capabilityId)) throw new Error(`Not an Einsatz command: ${order.capabilityId}`)
   const prepared = prepareCommand({ state, viewer, roles: declared, by, newId: kind => freshId(state, kind) }, order.capabilityId, order.input)
@@ -201,19 +168,19 @@ export const runOrder = async (state: EngineState, order: Omit<TimedOrder, 'atS'
 }
 
 /**
- * Plays a Definition for `untilS` Run seconds in 2 s steps: at each step the
- * engine advances (running the engagement step), then the timeline's cues
- * due, then the play's orders due, then what the play decides.
+ * Plays a compiled scene for `untilS` Run seconds in 2 s steps: at each step
+ * the engine advances (running the engagement step), then the timeline's
+ * cues due, then the play's orders due, then what the play decides.
  */
-export const playBorder = async (input: { readonly definition?: ScenarioDefinition; readonly plays?: ReadonlyArray<Play>; readonly untilS: number; readonly start?: EngineState }): Promise<PlayLog> => {
-  const definition = input.definition ?? borderDefinitions.scripted
-  let state = input.start ?? borderStart(definition)
+export const playBorder = async (input: { readonly scene?: CompiledScenario; readonly plays?: ReadonlyArray<Play>; readonly untilS: number; readonly start?: EngineState }): Promise<PlayLog> => {
+  const scene = input.scene ?? borderDefinitions.scripted
+  let state = input.start ?? borderStart(scene)
   const startMs = state.timeMs
   const transitions: Transition[] = []
   const refusals: Array<PlayLog['refusals'][number]> = []
-  const cues = timelineOf(definition)
+  const cues = timelineOf(scene)
   const plays = input.plays ?? []
-  const roles = borderRoles(definition)
+  const roles = scene.roles ?? []
   const apply = async (atS: number, order: Omit<TimedOrder, 'atS'>, viewer: EinsatzViewer, by: string): Promise<void> => {
     const result = await runOrder(state, order, viewer, by, roles)
     state = result.state

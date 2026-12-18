@@ -2,13 +2,11 @@ import { describe, expect, test } from 'bun:test'
 import type { IsoTimestamp, OperationalObject } from '../../core/model/index.ts'
 import { createActivePackViews } from '../../core/packs/active-views.ts'
 import { assertContributionDescriptor } from '../../core/packs/assembly.ts'
-import { scenarioDefinitionSchema } from '../../core/scenarios/definition.ts'
-import { compileScenarioDefinition } from '../../core/scenarios/compiler.ts'
-import { createDirectRoutingAdapter } from '../../routing/direct-adapter.ts'
+import { builtinScene } from '../../scenarios/definitions.ts'
 import { mapCameraInteractionFor, openPanelDeclaring, railStartsCollapsed, surfacePanelPackId } from '../../ui/surface-panel-interaction.ts'
 import { borderDefinitions } from './fixtures/border-harness.ts'
 import { at, blue, config, cycles, place, red, stateWith, types } from './fixtures/combat-harness.ts'
-import { definitionOf, lonLat, openRun, taskItem, unitItem } from './fixtures/run-harness.ts'
+import { compiledScene, engineSceneWith, lonLat, openRun, taskItem, unitItem } from './fixtures/run-harness.ts'
 import { trackDataSchema } from './engine/combat-model.ts'
 import { engineObjects } from './engine/objects.ts'
 import { config as engineConfig, low, templates, types as engineTypes } from './fixtures/engine-harness.ts'
@@ -123,8 +121,7 @@ describe('Einsatz UI declarations', () => {
 
   test('no Einsatz category takes a rail section: the Dispatch panel is the only list', async () => {
     expect(categories.map(category => category.rail)).toEqual(categories.map(() => false))
-    const definition = scenarioDefinitionSchema.parse(definitionOf([unitItem('u1', engineTypes.roadCarrier, lonLat(0)), taskItem('t1', templates.load, lonLat(0.01), { [low]: 1 })]))
-    const compiled = await compileScenarioDefinition(definition, [einsatzPack], { routing: createDirectRoutingAdapter() })
+    const compiled = await compiledScene(engineSceneWith({ ...unitItem('u1', engineTypes.roadCarrier, lonLat(0)), ...taskItem('t1', templates.load, lonLat(0.01), { [low]: 1 }) }))
     expect(compiled.view.rail.sections).toEqual([])
   })
 
@@ -139,7 +136,7 @@ describe('Einsatz UI declarations', () => {
     for (const object of objects) expect(targeting.isController(object)).toBe(recordType(object) === 'unit' && object.kind === 'mobile_entity')
     expect(objects.some(object => targeting.isController(object))).toBe(true)
 
-    const run = await openRun({ items: [unitItem('u1', engineTypes.roadCarrier, lonLat(0)), unitItem('u2', engineTypes.roadCarrier, lonLat(0.001)), unitItem('h1', engineTypes.publicSite, lonLat(0.02)), taskItem('t1', templates.load, lonLat(0.01), { [low]: 2 })], paused: true })
+    const run = await openRun({ scene: engineSceneWith({ ...unitItem('u1', engineTypes.roadCarrier, lonLat(0)), ...unitItem('u2', engineTypes.roadCarrier, lonLat(0.001)), ...unitItem('h1', engineTypes.publicSite, lonLat(0.02)), ...taskItem('t1', templates.load, lonLat(0.01), { [low]: 2 }) }), paused: true })
     try {
       const listed = run.run.snapshot().objects
       expect(['u1', 'h1', 't1'].map(id => targeting.isController(listed.find(object => object.id === id)!))).toEqual([true, false, false])
@@ -149,7 +146,7 @@ describe('Einsatz UI declarations', () => {
   })
 
   test('the map fades committed units and fully covered calls and keeps completed calls as history dots', async () => {
-    const run = await openRun({ items: [unitItem('u1', engineTypes.roadCarrier, lonLat(0)), unitItem('u2', engineTypes.roadCarrier, lonLat(0.001)), unitItem('h1', engineTypes.publicSite, lonLat(0.02)), taskItem('t1', templates.load, lonLat(0.01), { [low]: 2 })], paused: true })
+    const run = await openRun({ scene: engineSceneWith({ ...unitItem('u1', engineTypes.roadCarrier, lonLat(0)), ...unitItem('u2', engineTypes.roadCarrier, lonLat(0.001)), ...unitItem('h1', engineTypes.publicSite, lonLat(0.02)), ...taskItem('t1', templates.load, lonLat(0.01), { [low]: 2 }) }), paused: true })
     try {
       const objects = run.run.snapshot().objects
       const objectOf = (id: string) => objects.find(object => object.id === id)!
@@ -198,7 +195,7 @@ describe('Einsatz UI declarations', () => {
   })
 
   test('a place that never moves is labelled with its name alone: no phase such as "AV", and no free or committed dot', async () => {
-    const run = await openRun({ definition: borderDefinitions.scripted, paused: true })
+    const run = await openRun({ scene: builtinScene('halden-border'), paused: true })
     try {
       const objects = run.run.snapshot().objects
       const places = objects.filter(object => recordType(object) === 'unit' && object.kind === 'facility')
