@@ -1,45 +1,42 @@
 // The proof of the one form of a scene (packages/components/src/scene.ts): every prepared scene of Leitbild is a scene
-// without faults, the form keeps it as it is, and World reads it only through the form. That the 19 scenarios became
-// these scenes without loss, and compile to the same beginning, was proved when they were written (place 3, step 2).
+// without faults, World reads it only through the form, and the one writer writes it as its file holds it. That the 19
+// scenarios became these scenes without loss, and compile to the same beginning, was proved when they were written
+// (place 3, step 2).
 import { faults, things, writtenFaults, type Scene } from '@shared/components'
 import { describe, expect, test } from 'bun:test'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { scenarioDefinitionSchema, type ScenarioDefinition } from '../src/core/scenarios/definition.ts'
-import { arrangementOf, isSceneFormRefusal, sceneDigest, storedSceneOf, storedSceneSchema, textsOf, type StoredScene } from '../src/core/scenes/stored.ts'
-import { CALL, PLANT, sceneFileText, toScenario, toScene } from '../src/core/scenes/form.ts'
+import { sceneCast } from '../src/core/scenes/compile.ts'
+import { formGiven } from '../src/core/scenes/components.ts'
+import { sceneFileText } from '../src/core/scenes/form.ts'
+import { sceneDigest, storedSceneSchema, type StoredScene } from '../src/core/scenes/stored.ts'
 import { pwrReferenceParametersSchema } from '../src/packs/process-plant/assembly/pwr-reference-assembly.ts'
 import { builtinScene, builtinScenes, worldForm } from '../src/scenarios/definitions.ts'
 import { testPacks } from './fixtures/test-packs.ts'
-import { roleScene } from './fixtures/role-runs.ts'
-import { sourceOf, testScene } from './fixtures/scene.ts'
-import { formGiven } from '../src/core/scenes/components.ts'
+import { sceneOf } from './fixtures/scene.ts'
 
 const folder = join(import.meta.dir, '../src/scenes')
 const files = readdirSync(folder).filter(f => f.endsWith('.scene.json')).sort()
 const text = (f: string): string => readFileSync(join(folder, f), 'utf8')
 /** A scene file as World reads it: through the one reader (storedSceneSchema). */
 const read = (f: string): StoredScene => storedSceneSchema.parse(JSON.parse(text(f)))
-/** As JSON holds it: what is undefined is not there. */
-const plain = (x: unknown) => JSON.parse(JSON.stringify(x))
 
-/** World's answers about a scene, as a save is checked with them (stored.ts, formOf): its library's and its plugins'. */
+/** World's answers about a scene, as compile checks a scene with them (compile.ts): its library's and its plugins'. */
 const app = worldForm.answers
-/** A prepared scene in the words the scene builder and the API read, made from the scene (until those words go, step 5). */
-const documentOf = (id: string): ScenarioDefinition => arrangementOf(builtinScene(id), worldForm)
+/** The library's plant component, which the plant plugin plays. */
+const PLANT = 'pwr'
 
 describe('every prepared scene', () => {
   test('there are twelve', () => expect(files).toHaveLength(12))
   for (const f of files) {
-    test(`${f}: a scene without faults, and the form keeps it as it is`, () => {
-      const file = read(f), { arranged: scene } = file, texts = textsOf(file)
+    test(`${f}: a scene without faults`, () => {
+      const file = read(f), { arranged: scene } = file
       expect(f).toBe(`${scene.id}.scene.json`)
       expect(writtenFaults(file)).toEqual([])
       expect(file.told.version).toBe(0)
       expect(faults(scene, app)).toEqual([])
       // Everything placed in it is placed on the earth.
       for (const p of things(scene as Scene).parts.values()) if (p.at !== undefined) expect(p.ground).toBeDefined()
-      expect(plain(toScene(scenarioDefinitionSchema.parse(toScenario(scene, texts, worldForm)), worldForm))).toEqual({ arranged: scene, texts })
     })
   }
   test('World reads its prepared scenes through the one reader, and only so', () => {
@@ -50,13 +47,13 @@ describe('every prepared scene', () => {
 
 test("a plant's loops are the library's: the reference model builds exactly the loop counts the plant component allows", () => {
   // The library states the range (pwr's loops, allowed); the model's own schema is held to it, so the two never disagree.
-  const allowed = worldForm.library.comps.get(PLANT.is)?.props.loops?.decl.allowed, { minValue, maxValue } = pwrReferenceParametersSchema.shape.loopCount
+  const allowed = worldForm.library.comps.get(PLANT)?.props.loops?.decl.allowed, { minValue, maxValue } = pwrReferenceParametersSchema.shape.loopCount
   expect(allowed).toBeDefined()
   expect([minValue, maxValue]).toEqual([...allowed!])
 })
 
 test('the check is awake: an unknown thing, port, setting, order or weather is a fault, and so is a plant\'s word its loops do not have', () => {
-  const { arranged: scene } = read('halden-normal-operation.scene.json'), codes = (x: object) => [...new Set(faults({ ...scene, ...x }, app).map(f => f.code))], [id, plant] = Object.entries(scene.parts!).find(([, p]) => p.is === PLANT.is)!
+  const { arranged: scene } = read('halden-normal-operation.scene.json'), codes = (x: object) => [...new Set(faults({ ...scene, ...x }, app).map(f => f.code))], [id, plant] = Object.entries(scene.parts!).find(([, p]) => p.is === PLANT)!
   const other = (t: object) => codes({ parts: { ...scene.parts, [id]: { ...plant, ...t } } })
   expect(other({ is: 'flying-carpet' })).toContain('no-such-component'); expect(other({ set: { start: 'pwr.full-power', wings: 2 } })).toEqual(['not-offered']); expect(other({ set: { start: 'asleep' } })).toEqual(['not-allowed'])
   expect(other({ set: { loops: 7 } })).toEqual(['not-allowed']); expect(other({ set: { loops: 3, 'rcp-c-to-core.leak.areaFraction': 0.1 } })).toEqual([])
@@ -76,15 +73,6 @@ test('the check is awake: an unknown thing, port, setting, order or weather is a
 // The stored scene is the form and nothing else (core/scenes/stored.ts): what a Workspace keeps of a scene is the record
 // { arranged, told }, and World compiles it (compile.ts). Every prepared scene is read back without a fault.
 describe('the stored scene', () => {
-  for (const f of files) {
-    test(`${f}: stored as its file holds it, and read back through toScenario as it was`, () => {
-      const prepared = documentOf(read(f).arranged.id)
-      const stored = storedSceneOf(prepared, worldForm)
-      expect(plain(stored)).toEqual(read(f))
-      expect(faults(stored.arranged, app)).toEqual([])
-      expect(arrangementOf(stored, worldForm)).toEqual(prepared)
-    })
-  }
   test('one writer and one reader: each file is as sceneFileText writes its record, and written and read again it has the same digest', () => {
     for (const f of files) {
       const record = read(f)
@@ -92,96 +80,14 @@ describe('the stored scene', () => {
       expect(sceneDigest(storedSceneSchema.parse(JSON.parse(sceneFileText(record))))).toBe(sceneDigest(record))
     }
   })
-  test('a word the form has no place for is refused by the schema, naming it: never dropped, never a bare "unrecognized key"', () => {
-    const prepared = documentOf('halden-normal-operation')
-    const said = (change: (s: ScenarioDefinition) => unknown) => {
-      const parsed = scenarioDefinitionSchema.safeParse(change(structuredClone(prepared)))
-      return parsed.success ? undefined : parsed.error.issues.map(issue => issue.message).join('; ')
-    }
-    expect(said(s => ({ ...s, view: { ...s.view, rail: { sections: [] } } }))).toBe('view.rail: the form has no place for it')
-    expect(said(s => ({ ...s, view: { ...s.view, map: { ...s.view.map, hiddenLayers: ['weather'] } } }))).toBe('view.map.hiddenLayers: the form has no place for it')
-    expect(said(s => ({ ...s, agentRestrictions: { operationIds: [], objects: [] } }))).toBe('agentRestrictions: the form has no place for it')
-    expect(said(s => ({ ...s, world: { ...s.world, environment: { note: 'a remark' } } }))).toBe('world.environment: the form has no place for it')
-    const cue = (action: object) => (s: ScenarioDefinition) => ({ ...s, timeline: { cues: [{ id: 'cue', at: { kind: 'after_scenario_start', seconds: 0 }, actions: [action] }] } })
-    for (const type of ['highlight_objects', 'clear_highlights', 'hide_guidance', 'emit_signal'])
-      expect(said(cue({ type }))).toBe(`timeline.cues.0.actions.0.type "${type}": the form has no place for it`)
-  })
-  test('an item field its plugin does not know is refused, naming it: an item\'s context too', () => {
-    const prepared = documentOf('halden-normal-operation'), at = prepared.packs.findIndex(p => p.id === 'process-plant')
-    const withContext = { ...prepared, packs: prepared.packs.map((p, i) => i !== at ? p : { ...p, items: p.items.map((item, j) => j !== 0 ? item : { ...item, context: { schemaVersion: 1 } }) }) }
-    expect(() => storedSceneOf(withContext as ScenarioDefinition, worldForm)).toThrow(new RegExp(`parts\\.${prepared.packs[at]!.items[0]!.id}\\.set\\.context: \\S+ offers `))
-  })
-  test('what the form would change or lose is refused, naming it, never dropped', () => {
-    const prepared = documentOf('halden-normal-operation')
-    const refused = (change: (s: ScenarioDefinition) => unknown) => {
-      try { storedSceneOf(change(structuredClone(prepared)) as ScenarioDefinition, worldForm); return undefined }
-      catch (error) { expect(isSceneFormRefusal(error)).toBe(true); return (error as Error).message }
-    }
-    expect(refused(s => s)).toBeUndefined()
-    // A plant of another model than the form's plant component has no place.
-    const otherModel = (s: ScenarioDefinition) => ({ ...s, packs: s.packs.map(p => p.id !== 'process-plant' ? p : { ...p, items: p.items.map(item => ({ ...item, model: { ref: 'process-plant.ld01', parameters: {} } })) }) })
-    expect(refused(otherModel)).toContain('another plant')
-    // A field of a unit that its component does not offer: refused at the unit, naming it, with what the component offers.
-    const supply = documentOf('supply-run'), einsatz = supply.packs.findIndex(p => p.id === 'einsatz'), unit = supply.packs[einsatz]!.items.findIndex(item => item.type === 'unit')
-    const odd = { ...supply, packs: supply.packs.map((p, i) => i !== einsatz ? p : { ...p, items: p.items.map((item, j) => j !== unit ? item : { ...item, crewNote: 'two' }) }) }
-    expect(() => storedSceneOf(odd as ScenarioDefinition, worldForm)).toThrow(new RegExp(`parts\\.${supply.packs[einsatz]!.items[unit]!.id}\\.set\\.crewNote: \\S+ offers `))
-  })
-})
-
-describe('what the form holds is what World reads', () => {
-  test('the order of plugins and an empty timeline are not held: such a save comes back as World reads it', () => {
-    const complex = documentOf('halden-normal-operation')
-    expect(complex.packs.length).toBeGreaterThan(2)
-    const turned = storedSceneOf({ ...complex, packs: [...complex.packs].reverse() }, worldForm)
-    expect(arrangementOf(turned, worldForm).packs.map(p => p.id).sort()).toEqual(complex.packs.map(p => p.id).sort())
-    const { timeline: _, ...untimed } = documentOf('engineering-grid')
-    expect(() => storedSceneOf({ ...untimed, timeline: { cues: [] } }, worldForm)).not.toThrow()
-  })
-  test('a plugin\'s configuration word left empty is unsaid, as a Builder save leaves one after a dispatch group is added and removed again', () => {
-    // A dispatch scene with no groups and no sides that fight.
-    const shipped = documentOf('supply-run'), at = shipped.packs.findIndex(p => p.id === 'einsatz')
-    expect([at >= 0, 'groups' in (shipped.packs[at]!.config as object), 'hostility' in (shipped.packs[at]!.config as object)]).toEqual([true, false, false])
-    const emptied = { ...shipped, packs: shipped.packs.map((p, i) => i === at ? { ...p, config: { ...(p.config as object), groups: [], hostility: {} } } : p) }
-    expect(storedSceneOf(emptied, worldForm)).toEqual(storedSceneOf(shipped, worldForm))
-  })
-  test('without sides a role sees everything: the form says so, and World\'s words say nothing of it', () => {
-    const given = formGiven(testPacks), source = sourceOf(roleScene)
-    const stored = storedSceneOf(source, given)
-    expect(Object.values(stored.arranged.roles ?? {}).filter(role => role.plays === undefined).map(role => role.sees)).toEqual(['all', 'all', 'all'])
-    expect(arrangementOf(stored, given)).toEqual(source)
-  })
-  test('a plant\'s or grid\'s start keeps the overrides of its operating point', () => {
-    const plant = sourceOf(testScene('test-plant'))
-    // A timeline with no cues is none.
-    const stored = storedSceneOf({ ...plant, timeline: { cues: [] } }, worldForm)
-    expect(stored.arranged.parts['plant:halden-a1']?.set).toMatchObject({ start: 'pwr.full-power', 'start-overrides': { parameterOverrides: { core: { initialPowerFraction: 0.992 } } } })
-    expect(arrangementOf(stored, worldForm)).toEqual(plant)
-  })
-  test('a template named as the call component is a kept setting of its own, and keeps its name', () => {
-    const supply = documentOf('supply-run'), einsatz = supply.packs.find(p => p.id === 'einsatz')!
-    const config = einsatz.config as { readonly taskTemplates: ReadonlyArray<{ readonly id: string }> }, named = config.taskTemplates[0]!.id
-    const renamed = JSON.parse(JSON.stringify(supply).replaceAll(`"template":"${named}"`, `"template":"${CALL}"`).replace(`{"id":"${named}",`, `{"id":"${CALL}",`)) as ScenarioDefinition
-    expect((renamed.packs.find(p => p.id === 'einsatz')!.config as typeof config).taskTemplates[0]!.id).toBe(CALL)
-    const stored = storedSceneOf(renamed, worldForm)
-    expect(stored.arranged.types?.[`${CALL}-here`]).toMatchObject({ is: CALL })
-    expect(arrangementOf(stored, worldForm)).toEqual(scenarioDefinitionSchema.parse(renamed))
-  })
 })
 
 describe('a thing has one player', () => {
-  const unitScene = scenarioDefinitionSchema.parse({
-    id: 'players', title: 'Players', world: { startsAt: '2026-01-01T00:00:00.000Z' }, view: { map: { center: [11, 59], zoom: 10 } },
-    packs: [{ id: 'fixture', config: {}, items: [{ type: 'unit', id: 'unit:a', label: 'A', position: [11, 59], speedMps: 5 }] }],
-  })
-  test('the plugin that plays a part\'s role holds it, as the component of that role, and gives it back as it was', () => {
-    const given = formGiven(testPacks)
-    const stored = storedSceneOf(unitScene, given)
-    expect(stored.arranged.parts['unit:a']).toMatchObject({ is: 'fixture-unit', at: { lon: 11, lat: 59 }, set: { speedMps: 5 } })
-    expect(arrangementOf(stored, given)).toEqual(unitScene)
-  })
   test('two plugins that would play one thing are refused with a sentence naming both', () => {
     const fixture = formGiven(testPacks), other = { id: 'other', plays: { 'fixture-unit': { as: 'unit' } } }
     const given = { ...fixture, plugins: [...fixture.plugins, other] }
-    expect(() => storedSceneOf(unitScene, given)).toThrow('fixture-unit: fixture plays fixture-unit, other plays fixture-unit; a thing has one player')
+    const { arranged } = sceneOf({ id: 'players', parts: { 'unit:a': { is: 'fixture-unit', label: 'A', at: { lon: 11, lat: 59 }, set: { speedMps: 5 } } } })
+    // The package's sentence (player), said where the scene names the thing.
+    expect(() => sceneCast(arranged, given)).toThrow('parts.unit:a: fixture-unit: fixture plays fixture-unit, other plays fixture-unit; a thing has one player')
   })
 })

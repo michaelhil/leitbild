@@ -526,12 +526,6 @@ export interface PackSceneAction {
 }
 
 export interface PackScenarioSupport {
-  /**
-   * A thing of this plugin in the plugin's own item words: what `make` makes it from, and what the scene builder reads
-   * until it edits scenes (core/scenes/form.ts, toScenario). Undefined for a thing that is part of its configuration (a
-   * group of units, a feed). A plugin without it is read in the general words: { type, id, label, position, ...set }.
-   */
-  readonly item?: (thing: PackSceneThing) => Readonly<Record<string, unknown>> | undefined
   /** Its items' words by item type, each checked strictly, which the scene builder's guide describes until it describes
    *  a scene's offers (core/scenarios/authoring.ts). */
   readonly itemSchemas?: Readonly<Record<string, z.ZodType>>

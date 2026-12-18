@@ -5,9 +5,7 @@ import type { Actor } from '../src/core/simulation-runs/actors.ts'
 import { createSimulationRunRealtimeManager } from '../src/core/api/realtime.ts'
 import { handleSimulationRunApi } from '../src/core/api/simulation-run-routes.ts'
 import { displayRuntimeIdentity } from '../src/core/api/display-provenance.ts'
-import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
 import type { SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
-import { deepCopy } from '../src/ui/scenario-builder-model.ts'
 import { weatherPack } from '../src/packs/weather/pack.ts'
 import { fixturePack } from './fixtures/fixture-pack.ts'
 import { fixtureCommandIds } from './fixtures/fixture-runtime.ts'
@@ -23,7 +21,7 @@ import {
   roleScene,
   weatherOverTheRun,
 } from './fixtures/role-runs.ts'
-import { refusalOf, sourceOf } from './fixtures/scene.ts'
+import { refusalOf } from './fixtures/scene.ts'
 
 interface ApiResponse<T> {
   readonly status: number
@@ -67,9 +65,6 @@ const issueOf = (error: unknown): { readonly message: string; readonly params?: 
   return issues[0]
 }
 
-/** The role scene in the old words, whose own refusals are asked until they go. */
-const roleRunDefinition = sourceOf(roleScene), openRunDefinition = sourceOf(openScene)
-
 describe('Scenario roles', () => {
   test('a scene declares its roles and the presets that play them strictly', async () => {
     const roles = roleScene.arranged.roles!, dispatch = roles.dispatch!
@@ -81,37 +76,6 @@ describe('Scenario roles', () => {
     for (const plays of [['ghost'], []]) expect(await refused({ p: { label: 'P', plays } })).toBe('roles.p: plays is a list of other roles, or of things a person may play')
     expect(await refused({ p: { label: 'P', plays: ['dispatch', 'dispatch'] } })).toBe('rolePresets.1.roles.1: role preset names a role twice: dispatch')
     expect(await refused({ p: { label: 'P', plays: ['solo'] } })).toBe('rolePresets.1.roles.0: role preset names an undeclared role: solo')
-  })
-
-  test('a Definition declares roles and presets strictly and the Builder keeps them', () => {
-    const parsed = scenarioDefinitionSchema.parse(roleRunDefinition)
-    expect(parsed.roles).toEqual([...declaredRoles])
-    expect(parsed.rolePresets).toEqual([...declaredPresets])
-    // The Builder edits a JSON copy of the parsed Definition and saves it whole.
-    expect(scenarioDefinitionSchema.parse(deepCopy(parsed))).toEqual(parsed)
-
-    const refused = (definition: unknown): string => {
-      const result = scenarioDefinitionSchema.safeParse(definition)
-      if (result.success) throw new Error('expected a refused Definition')
-      return result.error.issues.map(issue => `${issue.path.join('.')}: ${issue.message}`).join('\n')
-    }
-    expect(refused({ ...roleRunDefinition, roles: [{ ...declaredRoles[0], sees: 'all' }] })).toContain('roles.0')
-    expect(refused({ ...roleRunDefinition, roles: [declaredRoles[0], declaredRoles[0]] })).toContain('duplicate role: dispatch')
-    expect(refused({ ...roleRunDefinition, roles: [] })).toContain('roles')
-    expect(refused({ ...roleRunDefinition, roles: [{ id: 'x', label: 'X', class: 'observer' }] })).toContain('roles.0.class')
-    // A preset may bundle a role a Pack derives, so compile checks its members against the merged roles (derived-roles.test.ts).
-    expect(scenarioDefinitionSchema.safeParse({ ...roleRunDefinition, rolePresets: [{ id: 'p', label: 'P', roles: ['ghost'] }] }).success).toBe(true)
-    expect(refused({ ...roleRunDefinition, rolePresets: [{ id: 'p', label: 'P', roles: ['dispatch', 'dispatch'] }] })).toContain('rolePresets.0.roles.1: role preset names a role twice: dispatch')
-    expect(refused({ ...roleRunDefinition, rolePresets: [{ id: 'control', label: 'P', roles: ['dispatch'] }] })).toContain('already a role id')
-    expect(refused({ ...openRunDefinition, rolePresets: declaredPresets })).toContain('Role presets need declared roles')
-  })
-
-  test('a Definition has no place for AI restrictions, empty or not', () => {
-    for (const agentRestrictions of [{ operationIds: ['world.fixture.assign'] }, { operationIds: [], objects: [] }]) {
-      const result = scenarioDefinitionSchema.safeParse({ ...roleRunDefinition, agentRestrictions })
-      expect(result.success).toBe(false)
-      expect(issueOf(result.error).message).toBe('agentRestrictions: the form has no place for it')
-    }
   })
 
   test('compiling a role Run refuses every Pack that is not role-aware', async () => {

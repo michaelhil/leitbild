@@ -96,7 +96,6 @@ export const expandGridItem = async (spec: unknown, context: Pick<PackScenarioEx
 
 export const electricGridScenarioSupport: PackScenarioSupport = {
   itemSchemas: { grid: electricGridScenarioItemSchema },
-  item: gridItem,
   make: (thing, context) => expandGridItem({ ...gridItem(thing), pack: electricGridPackId }, context),
   // A grid is told by its id.
   act: (act, thing) => 'tell' in act && thing !== undefined ? { capabilityId: `world.${electricGridPackId}.${act.tell}`, input: { ...act.with, gridId: thing.id } } : undefined,

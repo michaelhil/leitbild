@@ -46,7 +46,6 @@ export const weatherScenarioSupport: PackScenarioSupport = {
   validateInitialObjects: (objects, config, at) =>
     setWeatherObjects(createWeatherField(weatherPackConfigSchema.parse(config), at), objects),
   itemSchemas: { weather_area: weatherAreaSchema, weather_probe: weatherProbeSchema },
-  item: weatherItem,
   make: (thing, context) => ({
     objects: [
       createWeatherObject(

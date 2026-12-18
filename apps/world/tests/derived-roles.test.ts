@@ -3,10 +3,8 @@ import { z } from 'zod'
 import { runRolesOf, viewerForRoleSet, type ScenarioRole } from '../src/core/model/index.ts'
 import type { PackScenarioConfigContext, WorldPack } from '../src/core/packs/protocol.ts'
 import type { StoredScene } from '../src/core/scenes/stored.ts'
-import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
 import { fixtureConfigSchema } from './fixtures/fixture-pack.ts'
 import { compileWithRolePacks, declaredPresets, declaredRoles, openScene, roleAwareFixturePack, roleScene, sidedScene } from './fixtures/role-runs.ts'
-import { sourceOf } from './fixtures/scene.ts'
 
 /**
  * A role-aware fixture Pack deriving one operator role per crew its authority
@@ -114,12 +112,5 @@ describe('Roles a Pack derives at compile', () => {
     const pack: WorldPack = { ...roleAwareFixturePack, scenarioRoles: () => { asked += 1; return [{ id: 'crew:alpha', label: 'Crew alpha', class: 'operator' }] } }
     const compiled = await compileWithRolePacks(openScene, [pack])
     expect([asked, runRolesOf(compiled)]).toEqual([0, null])
-  })
-
-  test('a declared role may carry a category too, kept strictly', () => {
-    const roleRunDefinition = sourceOf(roleScene)
-    const categorised = { ...roleRunDefinition, roles: [{ ...declaredRoles[0]!, category: 'Dispatch' }, ...declaredRoles.slice(1)] }
-    expect(scenarioDefinitionSchema.parse(categorised).roles?.[0]).toEqual({ id: 'dispatch', label: 'Dispatcher', class: 'operator', category: 'Dispatch' })
-    expect(scenarioDefinitionSchema.safeParse({ ...roleRunDefinition, roles: [{ ...declaredRoles[0]!, category: ' ' }] }).success).toBe(false)
   })
 })

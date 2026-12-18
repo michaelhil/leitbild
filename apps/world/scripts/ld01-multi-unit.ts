@@ -63,9 +63,9 @@ import type { ActorId, CommandEnvelope, CommandId, EventId, IsoTimestamp, Simula
 import { createSimulationClock, type SimulationClock, type SimulationClockState } from '../src/core/model/time.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { PLANT } from '../src/core/scenes/form.ts'
+import { playersOf } from '../src/core/scenes/components.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScene } from '../src/scenarios/definitions.ts'
+import { builtinScene, worldForm } from '../src/scenarios/definitions.ts'
 import type { PackRuntimeConnection } from '../src/simulation/protocol.ts'
 import type { WorldPack } from '../src/core/packs/protocol.ts'
 import { unrestrictedQueryReadPolicy } from '../src/simulation/query-read-policy.ts'
@@ -907,8 +907,9 @@ const ld01PlantPack: WorldPack = {
  */
 const ld01Halden = async (units: number, grid: boolean) => {
   const { arranged } = builtinScene(haldenScenarioId), date = arranged.conditions?.date
-  const all = arranged.parts ?? {}
-  const bays = Object.keys(all).filter(id => all[id]!.is === PLANT.is)
+  // Its bays are the things the plant plugin plays.
+  const all = arranged.parts ?? {}, players = playersOf(arranged, worldForm)
+  const bays = Object.keys(all).filter(id => players[all[id]!.is]?.plugin === processPlantPack.descriptor.id)
   if (units > bays.length) throw new Error(`--units: ${haldenScenarioId} has ${bays.length} bays, not ${units}`)
   const kept = new Set(bays.slice(0, units))
   const wires = grid ? Object.entries(arranged.connections ?? {}).filter(([, link]) => link.by === 'electrical' && (kept.has(link.a.part) || kept.has(link.b.part))) : []

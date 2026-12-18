@@ -4,6 +4,7 @@
 // that declares sides it keeps the role-aware obligations: each item writes
 // the audience it declares, and the runtime answers within the stamped viewer.
 // role-runs.ts opts it into role Runs.
+import { refs } from '@shared/components'
 import { z } from 'zod'
 import {
   geoPointFromLonLat,
@@ -26,9 +27,9 @@ import {
   type PackScenarioAuthoringField,
   type PackScenarioConfigContext,
   type PackScenarioConfigIssue,
+  type PackSceneThing,
   type WorldPack,
 } from '../../src/core/packs/protocol.ts'
-import { generalItem } from '../../src/core/scenes/compile.ts'
 import { thingSchema } from '../../src/core/scenes/words.ts'
 import { testLibrary } from './form-library.ts'
 
@@ -77,6 +78,13 @@ export const fixtureItemSchema = z.discriminatedUnion('type', [unitItemSchema, s
     }
   })
 export type FixtureItem = z.infer<typeof fixtureItemSchema>
+
+/** A thing of a scene as the fixture's item: its type what the plugin calls it, its position where it stands, and its own
+ *  settings beside them, a thing it points at by its id. */
+const itemOf = (thing: PackSceneThing): Record<string, unknown> => ({
+  type: thing.as, id: thing.id, label: thing.label, ...(thing.at !== undefined && { position: thing.at }),
+  ...Object.fromEntries(Object.entries(thing.set).map(([word, value]) => [word, refs(value)[0] === value ? (value as { readonly to: string }).to : value])),
+})
 
 /** Pack-owned truth. A unit's motion is fully described by its canonical
  * position, its speed and the task it is heading to. */
@@ -222,7 +230,7 @@ export const fixturePack: WorldPack = { inspectionReferences: () => [],
   recording: { profiles: fixtureRecordingProfiles },
   scenario: {
     itemSchemas: { unit: unitItemSchema.extend(ownedByFixture), site: siteItemSchema.extend(ownedByFixture), task: taskItemSchema.extend(ownedByFixture) },
-    make: (thing, context) => ({ objects: [createFixtureObject(fixtureItemSchema.parse(generalItem(thing)), { at: context.at, objectById: context.objectById })] }),
+    make: (thing, context) => ({ objects: [createFixtureObject(fixtureItemSchema.parse(itemOf(thing)), { at: context.at, objectById: context.objectById })] }),
   },
   authoring: {
     itemTypes: [{

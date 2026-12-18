@@ -2,14 +2,13 @@ import { describe, expect, test } from 'bun:test'
 import type { Role, Side, Thing } from '@shared/components'
 import { ZodError } from 'zod'
 import type { CommandId, ObjectAudience } from '../../../core/model/index.ts'
-import { formGiven } from '../../../core/scenes/components.ts'
-import { arrangementOf, storedSceneOf, type StoredScene } from '../../../core/scenes/stored.ts'
+import type { StoredScene } from '../../../core/scenes/stored.ts'
 import { einsatzCommandIds as ids, einsatzQueryIds } from '../capabilities.ts'
 import type { RecommendAnswer as Recommendation } from '../recommendation-schema.ts'
-import { dispatchPacks, low, start, templates, types } from '../fixtures/engine-harness.ts'
+import { low, start, templates, types } from '../fixtures/engine-harness.ts'
 import { groupThing } from '../fixtures/groups-run.ts'
 import { compiledScene, engineSceneWith, isoAt, lonLat, openRun, screenOf, taskItem, unitItem, type OpenRun } from '../fixtures/run-harness.ts'
-import { einsatzAdapterId, einsatzPackId, groupRoleId, standingOrderBy } from '../ids.ts'
+import { einsatzAdapterId, groupRoleId, standingOrderBy } from '../ids.ts'
 import { refusalCode } from '../refusal.ts'
 import { causedBy, type Commander } from './adapter.ts'
 
@@ -266,18 +265,5 @@ describe('Einsatz configuration against the Scenario', () => {
     // Hostility is said of each side (its hostile sides), so a hostile side that is no side is refused at that side.
     expect(await refusal(withRoles({ roles, sides: { ...sides, north: { ...sides.north!, hostile: ['south', 'east'] } } }))).toBe('sides.north: hostile is a list of other sides of this scene')
     expect(await refusal(withRoles({ roles, sides: { ...sides, north: { ...sides.north!, hostile: ['east'] } } }))).toBe('sides.north: hostile is a list of other sides of this scene')
-    // In the document's words hostility is a table of its own: there it can name a side the scenario does not have, or be
-    // said without sides. A scene cannot say either; the document is refused as it is made a scene, naming the side.
-    const form = formGiven(dispatchPacks)
-    const documentRefusal = (scene: StoredScene, hostility: Readonly<Record<string, ReadonlyArray<string>>>): string => {
-      const document = arrangementOf(scene, form)
-      try {
-        storedSceneOf({ ...document, packs: document.packs.map(pack => pack.id === einsatzPackId ? { ...pack, config: { ...pack.config as object, hostility } } : pack) }, form)
-        return 'made'
-      } catch (error) { return (error as Error).message }
-    }
-    expect(documentRefusal(withRoles({ roles, sides }), { north: ['south'], west: ['north'] })).toBe('hostility.west: not a side of this scene')
-    const unseeing = Object.fromEntries(Object.entries(roles).map(([id, { sees: _sees, ...role }]) => [id, role]))
-    expect(documentRefusal(withRoles({ roles: unseeing }), { north: ['south'] })).toBe('hostility.north: not a side of this scene')
   })
 })

@@ -148,7 +148,6 @@ export const physicalLayoutPack: WorldPack = {
       }
     },
     itemSchemas: { 'site-layout': physicalLayoutScenarioItemSchema },
-    item: layoutItem,
     make: (thing, context) => expandPhysicalLayout({ ...layoutItem(thing), pack: physicalLayoutPackId }, context),
   },
 }

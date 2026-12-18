@@ -114,7 +114,6 @@ export const einsatzScenarioSupport: PackScenarioSupport = {
     if ('tell' in act) return { capabilityId: `world.einsatz.${act.tell}`, input: { ...act.with, unitId: thing.id } }
     return undefined
   },
-  item: itemOf,
   make: (thing, context) => {
     const raw = itemOf(thing)
     if (raw === undefined) return { objects: [] }

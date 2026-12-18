@@ -1,17 +1,15 @@
-// The stored scene as the registry keeps it (core/scenes/stored.ts): made from each prepared scene, another as it
-// stands, arranged anew over what was read, World's own words refused at a door and kept by an arrange, a now that no
-// longer fits begun again with its reason, deleted.
+// The stored scene as the registry keeps it (core/scenes/stored.ts): another as it stands, arranged anew over what was
+// read, World's own words refused at a door and kept by an arrange, a now that no longer fits begun again with its
+// reason, deleted.
 import { newWorkspaceId, type WorkspaceId } from '@leitbild/contracts'
-import { writtenFaults } from '@shared/components'
 import { afterEach, expect, test } from 'bun:test'
 import { access, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { SimulationRunId } from '../src/core/model/index.ts'
-import { sceneDigest, arrangementOf, givenSceneOf, isSceneFormRefusal, scenePaths, storedSceneOf } from '../src/core/scenes/stored.ts'
+import { sceneDigest, givenSceneOf, isSceneFormRefusal, scenePaths } from '../src/core/scenes/stored.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import type { PackRuntimeAdapter } from '../src/simulation/protocol.ts'
-import { builtinScenes, worldForm } from '../src/scenarios/definitions.ts'
 import { fixturePackId } from './fixtures/fixture-pack.ts'
 import { testScene } from './fixtures/scene.ts'
 import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring } from './helpers.ts'
@@ -40,15 +38,6 @@ const advanced = async (registry: ReturnType<typeof registryIn>, id: SimulationR
 }
 const labelIn = (runtime: { readonly snapshot: () => { readonly objects: ReadonlyArray<{ readonly id: string; readonly label?: string }> } }) =>
   runtime.snapshot().objects.find(object => object.id === unitId)?.label
-
-test('each of the 12 prepared scenes is made a record without faults, at version 0, and read back as it was', () => {
-  expect(builtinScenes).toHaveLength(12)
-  for (const scene of builtinScenes) {
-    const document = arrangementOf(scene, worldForm), stored = storedSceneOf(document, worldForm)
-    expect({ id: document.id, faults: writtenFaults(stored), version: stored.told.version }).toEqual({ id: document.id, faults: [], version: 0 })
-    expect(arrangementOf(stored, worldForm)).toEqual(document)
-  }
-})
 
 test('another as it stands begins at that moment, and Reset brings it back there, not to the beginning of the first', async () => {
   const { registry } = await setup()

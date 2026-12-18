@@ -148,13 +148,6 @@ const startingView = (center: readonly [number, number], zoom: number, packs: Re
 const lonLatOf = (at: Thing['at']): readonly [number, number] | undefined =>
   at !== undefined && 'lon' in at && typeof at.lon === 'number' && typeof at.lat === 'number' ? [at.lon, at.lat] : undefined
 
-/** A thing in the general item words, for a plugin without words of its own (PackScenarioSupport.item): its type is what
- *  the plugin calls it, its position where it stands, and its own settings beside them, a thing it points at by its id. */
-export const generalItem = (thing: PackSceneThing): Record<string, unknown> => ({
-  type: thing.as, id: thing.id, label: thing.label, ...(thing.at !== undefined && { position: thing.at }),
-  ...Object.fromEntries(Object.entries(thing.set).map(([word, value]) => [word, refs(value)[0] === value ? (value as { readonly to: string }).to : value])),
-})
-
 /** A thing of a scene with the plugin that plays it. */
 export interface Played { readonly pack: WorldPack; readonly thing: PackSceneThing }
 /** A kind of thing of a scene with the plugin that plays it. */

@@ -1,16 +1,13 @@
 import { SCENE, written, type Scene, type Thing } from '@shared/components'
 import { join } from 'node:path'
 import { z } from 'zod'
-import type { ScenarioDefinition } from '../../src/core/scenarios/definition.ts'
-import { formGiven } from '../../src/core/scenes/components.ts'
 import type { Texts } from '../../src/core/scenes/form.ts'
 import { compileScene, sceneCast } from '../../src/core/scenes/compile.ts'
-import { arrangementOf, storedSceneSchema, type StoredScene } from '../../src/core/scenes/stored.ts'
+import { storedSceneSchema, type StoredScene } from '../../src/core/scenes/stored.ts'
 import type { WorldPack } from '../../src/core/packs/protocol.ts'
 import { physicalLayoutPackId } from '../../src/packs/physical-layout/model.ts'
 import { createDirectRoutingAdapter } from '../../src/routing/direct-adapter.ts'
 import { discoverScenes, worldForm } from '../../src/scenarios/definitions.ts'
-import { testPacks } from './test-packs.ts'
 
 const own = discoverScenes(join(import.meta.dir, 'scenes'))
 /** One of the tests' own scenes (scenes/*.scene.json) by its id, a copy of its own, read and written as the shipped ones
@@ -45,10 +42,6 @@ export const refusalOf = async (scene: unknown, packs: ReadonlyArray<WorldPack>)
   try { await compileScene(read.data, packs, { routing: createDirectRoutingAdapter() }); return undefined }
   catch (error) { return error instanceof z.ZodError ? said(error.issues) : (error as Error).message }
 }
-
-/** A scene in the words the doors that do not take a scene yet read (a registry's create, arrange and preview, the API): goes
- *  with them (FORM-NATIVE plan 1, step 5). In the words of the given Packs: the test Packs unless another is named. */
-export const sourceOf = (scene: StoredScene, packs: ReadonlyArray<WorldPack> = testPacks): ScenarioDefinition => arrangementOf(scene, formGiven(packs))
 
 /**
  * A scene as a test writes it, as a Workspace stores it: what the test says of it, and, where it does not care, a label,

@@ -7,7 +7,6 @@ import { createSimulationRunRegistry } from '../../core/simulation-runs/registry
 import { createScenarioRuntimeResolver } from '../../core/scenarios/runtime-resolver.ts'
 import { compileScene } from '../../core/scenes/compile.ts'
 import { formGiven } from '../../core/scenes/components.ts'
-import { storedSceneOf } from '../../core/scenes/stored.ts'
 import { scenarioAuthoringCatalogFor } from '../../core/scenarios/authoring.ts'
 import { sceneOf } from '../../../tests/fixtures/scene.ts'
 import { createDirectRoutingAdapter } from '../../routing/direct-adapter.ts'

@@ -21,7 +21,6 @@ import {
   type SimulationRunId,
 } from '../src/core/model/index.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
-import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { type GivenScene, givenSceneOf, type StoredScene } from '../src/core/scenes/stored.ts'
 import type { Actor } from '../src/core/simulation-runs/actors.ts'
@@ -31,7 +30,7 @@ import { compiledScenarioSideViewRules, executionStateSideViewRules, snapshotSid
 import { simulationRunStateSnapshotSchema } from '../src/core/simulation-runs/state-store.ts'
 import type { WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { fixturePack, fixtureRuntimeId } from './fixtures/fixture-pack.ts'
-import { refusalOf, sceneWith, sourceOf } from './fixtures/scene.ts'
+import { refusalOf, sceneWith } from './fixtures/scene.ts'
 import { createFixturePackRuntimeAdapter, fixtureCommandIds, fixtureQueryIds } from './fixtures/fixture-runtime.ts'
 import {
   compileWithRolePacks,
@@ -47,9 +46,6 @@ import {
 const nonce = crypto.randomUUID().slice(0, 8)
 const names = sidedNames(nonce)
 const sidedRun = sidedScene(nonce), unsidedRun = sidedScene(nonce, { sided: false })
-/** Both in the old words, whose own refusals are asked until they go. */
-const sided = sourceOf(sidedRun)
-const unsided = sourceOf(unsidedRun)
 const declaration: RunRoles = { roles: [...sidedRoles], presets: [], sides: [...sides] }
 
 const cleanups: Array<() => Promise<void>> = []
@@ -86,12 +82,6 @@ const issues = (error: unknown): ReadonlyArray<{ readonly path: string; readonly
   return list.map(issue => ({ path: issue.path.map(String).join('.'), ...(issue.params?.code === undefined ? {} : { code: issue.params.code }), message: issue.message }))
 }
 
-const refusedDefinition = (definition: unknown) => {
-  const result = scenarioDefinitionSchema.safeParse(definition)
-  if (result.success) throw new Error('expected a refused Definition')
-  return issues(result.error)
-}
-
 const compileError = async (arranged: Partial<StoredScene['arranged']>, scene = sidedRun): Promise<unknown> => {
   try { await compileWithRolePacks({ ...scene, arranged: { ...scene.arranged, ...arranged } }) } catch (error) { return error }
   throw new Error('expected compilation to be refused')
@@ -109,24 +99,6 @@ const unit = (id: string, label: string, audience?: ObjectAudience) =>
   ({ item: { type: 'unit', id, label, position: [10.74, 59.92], speedMps: 10, ...(audience === undefined ? {} : { audience }) } })
 
 describe('Scenario sides and what each role sees', () => {
-  test('a Definition declares sides and each role\'s sees, and refuses what cannot be played', () => {
-    expect(scenarioDefinitionSchema.parse(sided).sides).toEqual([...sides])
-    const roles = sidedRoles.map(role => ({ ...role }))
-    const withRoles = (next: ReadonlyArray<Record<string, unknown>>) => ({ ...sided, roles: next })
-    const { sees: _sees, ...redWithout } = roles[0]!
-    expect(refusedDefinition(withRoles([redWithout, ...roles.slice(1)]))).toContainEqual(expect.objectContaining({ path: 'roles.0.sees', code: 'role_sees_required' }))
-    expect(refusedDefinition(withRoles([...roles.slice(0, 3), { ...roles[3]!, sees: ['red'] }]))).toContainEqual(expect.objectContaining({ path: 'roles.3.sees', code: 'role_sees_required' }))
-    expect(refusedDefinition(withRoles([{ ...roles[0]!, sees: ['green'] }, ...roles.slice(1)]))[0]!.message).toContain('undeclared side: green')
-    expect(refusedDefinition({ ...sided, sides: [...sides, sides[0]] })[0]!.message).toContain('duplicate side: red')
-    expect(refusedDefinition({ ...sided, sides: [{ id: 'red', label: 'Red', colour: 'red' }] })[0]!.path).toBe('sides.0.colour')
-    const { roles: _roles, ...withoutRoles } = sided
-    expect(refusedDefinition(withoutRoles).map(issue => issue.message)).toContain('Sides need declared roles: a side is what a role sees')
-    // Without sides every role sees everything, so sees has nothing to say.
-    expect(refusedDefinition({ ...unsided, roles: sidedRoles })[0]!.message).toContain('declares no sides')
-    // A scene sets no AI restrictions, sided or not.
-    expect(refusedDefinition({ ...sided, agentRestrictions: { operationIds: ['world.fixture.assign'] } })).toContainEqual(expect.objectContaining({ message: 'agentRestrictions: the form has no place for it' }))
-  })
-
   test('a scene declares its sides and what each role sees, and refuses what cannot be played', async () => {
     const roles = sidedRun.arranged.roles!, { 'red-lead': red, control } = roles as Record<string, Role>
     const refused = (arranged: object, scene = sidedRun) => refusalOf({ ...scene, arranged: { ...scene.arranged, ...arranged } }, roleRunPacks)

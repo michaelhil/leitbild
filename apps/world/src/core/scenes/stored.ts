@@ -13,12 +13,11 @@ import { mkdir, readdir, readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { semanticVersionSchema } from '@leitbild/contracts'
 import { stableJson } from '@leitbild/module-runtime'
-import { faults, written, writtenFaults, type Scene, type Written } from '@shared/components'
+import { writtenFaults, type Scene, type Written } from '@shared/components'
 import { z } from 'zod'
 import { compiledScenarioSchema, simulationRunIdSchema, type CompiledScenario, type SimulationRunId } from '../model/index.ts'
-import { scenarioDefinitionSchema, type ScenarioDefinition } from '../scenarios/definition.ts'
 import { writeAtomic } from '../storage/atomic-write.ts'
-import { sceneFileText, textsSchema, toScenario, toScene, type FormGiven, type Texts } from './form.ts'
+import { sceneFileText, textsSchema, type Texts } from './form.ts'
 
 /** The one stored record of a scene. */
 export type StoredScene = Written<Texts>
@@ -61,70 +60,6 @@ export const isSceneFormRefusal = (error: unknown): error is Error =>
   error instanceof Error && (error as Error & { code?: unknown }).code === 'scene_form_refused'
 
 const isTable = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)
-/**
- * A document as World reads it, for comparing two: a timeline with no cues is none, and a list of named things (each
- * entry with an id) is read by name, not by its place, but for the timeline's cues, which fire in their order. The form
- * holds things by name, so the order of plugins, of a plugin's items and of its kept types is not held.
- */
-const asRead = (value: unknown, path = ''): unknown => {
-  if (Array.isArray(value)) {
-    const each = value.map(x => asRead(x, `${path}[]`))
-    const named = path !== 'timeline.cues' && each.length > 0 && each.every(x => isTable(x) && typeof x.id === 'string')
-    return named ? Object.fromEntries(each.map(x => [(x as { id: string }).id, x])) : each
-  }
-  if (!isTable(value)) return value
-  return Object.fromEntries(Object.entries(value).flatMap(([key, x]) => {
-    const at = path === '' ? key : `${path}.${key}`
-    if (at === 'timeline' && isTable(x) && Array.isArray(x.cues) && x.cues.length === 0) return []
-    return [[key, asRead(x, at)]]
-  }))
-}
-
-/** The first place where two documents differ, as a dotted path; undefined when they are the same. */
-const differs = (a: unknown, b: unknown, path: ReadonlyArray<string> = []): string | undefined => {
-  if (Bun.deepEquals(a, b)) return undefined
-  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null || Array.isArray(a) !== Array.isArray(b)) return path.join('.') || 'the scene'
-  // What is gone is named before what it turned into.
-  const keys = Object.keys(a), gone = keys.filter(key => (a as Record<string, unknown>)[key] !== undefined && (b as Record<string, unknown>)[key] === undefined)
-  if (gone.length > 0) return [...path, gone[0]!].join('.')
-  for (const key of new Set([...keys, ...Object.keys(b)])) {
-    const found = differs((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key], [...path, key])
-    if (found !== undefined) return found
-  }
-  return path.join('.') || 'the scene'
-}
-
-/**
- * A scene written in today's words (the Builder, the API) as the form holds it. It must come back from the form as it
- * was written: what the form would change or lose is refused, naming it, never dropped. And it must be a scene without
- * faults, as the library and the plugins answer (faults): each fault is said at its place.
- */
-export const formOf = (source: ScenarioDefinition, given: FormGiven): { readonly arranged: Scene; readonly texts: Texts } => {
-  // In today's words a plugin's configuration word left empty is unsaid: the Builder leaves groups: [] when the last group
-  // goes. The form keeps no such word, so the scene is read, and compared, without it. A setting's empty value is said.
-  const written = scenarioDefinitionSchema.parse(source), parsed = { ...written, packs: written.packs.map(p => isTable(p.config) ? { ...p, config: Object.fromEntries(Object.entries(p.config).filter(([, v]) => !(Array.isArray(v) ? v.length === 0 : isTable(v) && Object.keys(v).length === 0))) } : p) }
-  try {
-    const held = toScene(parsed, given)
-    const lost = differs(asRead(parsed), asRead(scenarioDefinitionSchema.parse(toScenario(held.arranged, held.texts, given))))
-    if (lost !== undefined) throw new Error(`${lost}: the form has no place for it`)
-    const found = faults(held.arranged, given.answers).filter(finding => finding.level === 'error')
-    if (found.length > 0) throw new Error(found.map(finding => finding.text).join('; '))
-    return held
-  } catch (error) {
-    if (isSceneFormRefusal(error)) throw error
-    throw sceneFormRefusal(error instanceof Error ? error.message : String(error))
-  }
-}
-
-/** A new scene's record, from today's words: version 0. */
-export const storedSceneOf = (source: ScenarioDefinition, given: FormGiven): StoredScene => {
-  const { arranged, texts } = formOf(source, given)
-  return written(arranged, texts)
-}
-
-/** The stored scene in the words World's compiler reads, made from the form. */
-export const arrangementOf = (stored: StoredScene, given: FormGiven): ScenarioDefinition =>
-  scenarioDefinitionSchema.parse(toScenario(stored.arranged, textsOf(stored), given))
 
 /** The texts told about a scene, without the record's version. */
 export const textsOf = (stored: StoredScene): Texts => { const { version: _, ...texts } = stored.told; return texts }

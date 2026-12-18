@@ -2,11 +2,11 @@ import { expect,test } from 'bun:test'
 import { worldPacks } from '../src/app-assembly.ts'
 import { compiledScenarioSchema } from '../src/core/model/index.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { responseScenario } from './fixtures/scenarios.ts'
 import { builtinScene } from '../src/scenarios/definitions.ts'
-import { sourceOf, testScene } from './fixtures/scene.ts'
+import { refusalOf, testScene } from './fixtures/scene.ts'
+import { testPacks } from './fixtures/test-packs.ts'
 
 test('compiled Starting View contains no persisted screen composition', () => {
   const parsed = compiledScenarioSchema.parse(responseScenario)
@@ -26,9 +26,10 @@ test('adding Weather discovers its layers and categories: every layer shows and 
   expect(compiled.view.rail.sections.length).toBeGreaterThan(1)
 })
 
-test('a scene has no place for hidden layers or a list layout at the start: refused, naming them', () => {
-  const source = sourceOf(testScene('test-response'))
-  const said = (view: unknown) => scenarioDefinitionSchema.safeParse({ ...source, view }).error?.issues.map(issue => issue.message)
-  expect(said({ ...source.view, rail: { sections: [{ categoryId: 'weather' }] } })).toEqual(['view.rail: the form has no place for it'])
-  expect(said({ ...source.view, map: { ...source.view.map, hiddenLayers: ['routes'] } })).toEqual(['view.map.hiddenLayers: the form has no place for it'])
+test('a scene has no place for hidden layers or a list layout at the start: refused, naming them', async () => {
+  const scene = testScene('test-response'), opens = scene.arranged.opens!
+  const said = (arranged: object) => refusalOf({ ...scene, arranged: { ...scene.arranged, ...arranged } }, testPacks)
+  // Where the map opens is a place and a zoom, and nothing else; a list layout is no word of a scene.
+  expect(await said({ opens: { ...opens, hiddenLayers: ['routes'] } })).toBe('opens: is { lon, lat, zoom }')
+  expect(await said({ rail: { sections: [{ categoryId: 'weather' }] } })).toStartWith('scene: "rail" is not a word here; the words are ')
 })

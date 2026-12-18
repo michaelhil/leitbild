@@ -1,20 +1,27 @@
-import { scenarioDefinitionSchema } from '../../src/core/scenarios/definition.ts'
+import { givenSceneOf, type GivenScene } from '../../src/core/scenes/stored.ts'
 import { areaDefault } from '../../src/packs/weather/ui-pack.ts'
-import { arrangementOf } from '../../src/core/scenes/stored.ts'
-import { builtinScene, worldForm } from '../../src/scenarios/definitions.ts'
+import { builtinScene } from '../../src/scenarios/definitions.ts'
 
-// About the old words themselves: it goes with them.
-const offsite = arrangementOf(builtinScene('halden-offsite-power-restoration'), worldForm)
-const supply = arrangementOf(builtinScene('supply-run'), worldForm)
-
-/** Authored test example, not an alternate production startup or default catalog. */
-export const allPackAuthoringExample = () => scenarioDefinitionSchema.parse({
-  ...structuredClone(offsite), id: 'all-pack-authoring-example', title: 'All Pack authoring example', timeline: undefined,
-  packs: [...structuredClone(offsite.packs), ...structuredClone(supply.packs),
-    { id: 'weather', config: {}, items: [
-      { ...structuredClone(areaDefault), type: 'weather_area', id: 'example:weather', label: 'Example weather area', center: [11.4, 59.1], keyframes: [{ atSeconds: 120 }, { atSeconds: 300, atmosphere: { windSpeedMps: 8 } }] },
-      { type: 'weather_probe', id: 'example:probe', label: 'Example weather probe', point: [11.4, 59.1] },
-    ] },
-    { id: 'situation-monitor', config: { sources: [{ id: 'example-disabled', name: 'Explicitly disabled source', adapter: 'rss', url: 'https://example.com/feed', enabled: false, intervalSeconds: 600, retentionHours: 12 }] }, items: [] },
-  ],
-})
+/**
+ * Authored test example, not an alternate production startup or default catalog: a scene of every plugin. The
+ * offsite-power scene's plants, drawings and grid without its events, the supply run's depots, trucks, calls and their
+ * kinds with its desk's words, a weather area and probe, and a feed the monitor does not read.
+ */
+export const allPackAuthoringExample = (): GivenScene => {
+  const { arranged: { events: _events, ...power }, told: { says: _says, ...told } } = givenSceneOf(builtinScene('halden-offsite-power-restoration'))
+  const { arranged: supply, told: { wording } } = givenSceneOf(builtinScene('supply-run'))
+  return structuredClone({
+    arranged: {
+      ...power, id: 'all-pack-authoring-example', label: 'All Pack authoring example',
+      conditions: { ...supply.conditions, ...power.conditions },
+      parts: {
+        ...power.parts, ...supply.parts,
+        'example:weather': { is: 'weather-area', label: 'Example weather area', at: { lon: 11.4, lat: 59.1 }, set: { ...areaDefault, keyframes: [{ atSeconds: 120 }, { atSeconds: 300, atmosphere: { windSpeedMps: 8 } }] } },
+        'example:probe': { is: 'weather-probe', label: 'Example weather probe', at: { lon: 11.4, lat: 59.1 } },
+        'example-disabled': { is: 'feed', label: 'Explicitly disabled source', set: { adapter: 'rss', url: 'https://example.com/feed', enabled: false, intervalSeconds: 600, retentionHours: 12 } },
+      },
+      types: { ...power.types, ...supply.types },
+    },
+    told: { ...told, ...(wording !== undefined && { wording }) },
+  })
+}

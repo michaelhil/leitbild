@@ -198,7 +198,6 @@ export const processPlantPack: WorldPack = {
   },
   scenario: {
     itemSchemas: { plant: processPlantScenarioItemSchema },
-    item: plantItem,
     make: (thing, context) => expandPlantItem(processPlantScenarioItemSchema.parse({ ...plantItem(thing), pack: processPlantPackId }), context),
     // A plant's variable is written, and an action of its own invoked.
     act: (act, thing) => {
