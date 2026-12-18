@@ -54,9 +54,9 @@ export type Began = Omit<z.infer<typeof beganShape>, 'compiled'> & { readonly co
 // The compiled scenario is checked by its schema and typed as World types it (as the compiler gives it).
 export const beganSchema = beganShape as unknown as z.ZodType<Began>
 
-/** A save the form cannot hold: refused with a plain sentence naming the thing, never dropped. */
+/** A scene the form cannot hold: refused with one plain sentence naming the thing, the same wherever it is found, never dropped. */
 export const sceneFormRefusal = (reason: string): Error =>
-  Object.assign(new Error(`This scene cannot be saved yet: ${reason}`), { code: 'scene_form_refused' })
+  Object.assign(new Error(reason), { code: 'scene_form_refused' })
 export const isSceneFormRefusal = (error: unknown): error is Error =>
   error instanceof Error && (error as Error & { code?: unknown }).code === 'scene_form_refused'
 

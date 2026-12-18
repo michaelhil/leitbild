@@ -78,7 +78,7 @@ describe('Einsatz group declarations', () => {
     const open = await compile(engineSceneWith(unitItem('a1', types.roadCarrier, lonLat(0), { group: { to: 'all' } })))
       .then(() => 'compiled', (error: Error) => error.message)
     // A unit's group is a thing of the scene, so one no scene declares is refused as it is saved.
-    expect(open).toBe('This scene cannot be saved yet: parts.a1.set: points at "all", which is not a thing of the scene')
+    expect(open).toBe('parts.a1.set: points at "all", which is not a thing of the scene')
     const plain = await compile(engineSceneWith({ ...groupThing('all', 'Everyone', 'Crews'), ...unitItem('a1', types.roadCarrier, lonLat(0), { group: { to: 'all' } }) }))
     expect(plain.roles).toBeUndefined()
     expect(plain.initialObjects.find(object => object.id === 'a1')?.packData).toMatchObject({ group: 'all' })
@@ -110,7 +110,7 @@ describe('Einsatz group declarations', () => {
     expect(compiled.rolePresets).toEqual([{ id: 'north-haul', label: 'North hauling', roles: ['north-desk', 'group:haul-a', 'group:haul-b'] }])
     // A preset plays roles of the scene, or things a person may play (its groups); one that names neither is refused as the scene is saved.
     expect(await compile(preset(['haul-a', 'ghost'])).then(() => 'compiled', (error: Error) => error.message))
-      .toBe('This scene cannot be saved yet: roles.north-haul: plays is a list of other roles, or of things a person may play')
+      .toBe('roles.north-haul: plays is a list of other roles, or of things a person may play')
   })
 
   test('a group labelled as a standing order is refused at its label', async () => {
@@ -125,12 +125,12 @@ describe('Einsatz group declarations', () => {
     const refusedItem = async (extra: Readonly<Record<string, Thing>>): Promise<string> =>
       await compile(sceneWith(scene, { parts: { ...scene.arranged.parts, ...extra } })).then(() => 'compiled', (error: Error) => error.message)
     expect(await refusedItem(unitItem('x', types.roadCarrier, lonLat(0), { side: 'north' }))).toBe('Einsatz item x: group_required: Name a group: haul-a, haul-b, guards, raid')
-    expect(await refusedItem(unitItem('x', types.roadCarrier, lonLat(0), inGroup('north', 'ghost')))).toBe('This scene cannot be saved yet: parts.x.set: points at "ghost", which is not a thing of the scene')
+    expect(await refusedItem(unitItem('x', types.roadCarrier, lonLat(0), inGroup('north', 'ghost')))).toBe('parts.x.set: points at "ghost", which is not a thing of the scene')
     expect(await refusedItem(unitItem('x', types.roadCarrier, lonLat(0), inGroup('south', 'guards')))).toBe('Einsatz item x: group_side_mismatch: Group "guards" is on side "north", not "south"')
     expect(await refusedItem(unitItem('x', types.publicSite, lonLat(0), { group: { to: 'guards' } }))).toBe('Einsatz item x: public_takes_no_group: Clinic is public and belongs to no group')
     const ungrouped = await compile(engineSceneWith(unitItem('x', types.roadCarrier, lonLat(0), { group: { to: 'guards' } })))
       .then(() => 'compiled', (error: Error) => error.message)
-    expect(ungrouped).toBe('This scene cannot be saved yet: parts.x.set: points at "guards", which is not a thing of the scene')
+    expect(ungrouped).toBe('parts.x.set: points at "guards", which is not a thing of the scene')
   })
 })
 

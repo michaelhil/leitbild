@@ -79,8 +79,8 @@ describe('Einsatz Pack', () => {
 
   test('a placed unit type or task template the configuration no longer declares, as the Builder shows "Unavailable", is refused as the scene is saved, naming the thing and its type', async () => {
     expect(await placedOutcome(unitItem('x', 'withdrawn-type', lonLat(0.005), placed({ side: 'north', group: 'haul-b' }))))
-      .toBe('This scene cannot be saved yet: parts.x: "withdrawn-type" is neither a component, nor a scene, nor a kept setting of this scene')
+      .toBe('parts.x: "withdrawn-type" is neither a component, nor a scene, nor a kept setting of this scene')
     expect(await placedOutcome(taskItem('y', 'withdrawn-template', lonLat(0.012), undefined, placed({ side: 'north' }))))
-      .toBe('This scene cannot be saved yet: parts.y: "withdrawn-template" is neither a component, nor a scene, nor a kept setting of this scene')
+      .toBe('parts.y: "withdrawn-template" is neither a component, nor a scene, nor a kept setting of this scene')
   })
 })

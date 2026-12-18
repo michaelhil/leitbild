@@ -264,8 +264,8 @@ describe('Einsatz configuration against the Scenario', () => {
   test('hostility is between declared sides: the scene refuses a side it does not have, as it is saved, naming it', async () => {
     const refusal = async (refused: StoredScene): Promise<string> => await compiledScene(refused).then(() => 'compiled', (error: Error) => error.message)
     // Hostility is said of each side (its hostile sides), so a hostile side that is no side is refused at that side.
-    expect(await refusal(withRoles({ roles, sides: { ...sides, north: { ...sides.north!, hostile: ['south', 'east'] } } }))).toBe('This scene cannot be saved yet: sides.north: hostile is a list of other sides of this scene')
-    expect(await refusal(withRoles({ roles, sides: { ...sides, north: { ...sides.north!, hostile: ['east'] } } }))).toBe('This scene cannot be saved yet: sides.north: hostile is a list of other sides of this scene')
+    expect(await refusal(withRoles({ roles, sides: { ...sides, north: { ...sides.north!, hostile: ['south', 'east'] } } }))).toBe('sides.north: hostile is a list of other sides of this scene')
+    expect(await refusal(withRoles({ roles, sides: { ...sides, north: { ...sides.north!, hostile: ['east'] } } }))).toBe('sides.north: hostile is a list of other sides of this scene')
     // In the document's words hostility is a table of its own: there it can name a side the scenario does not have, or be
     // said without sides. A scene cannot say either; the document is refused as it is made a scene, naming the side.
     const form = formGiven(dispatchPacks)
@@ -276,8 +276,8 @@ describe('Einsatz configuration against the Scenario', () => {
         return 'made'
       } catch (error) { return (error as Error).message }
     }
-    expect(documentRefusal(withRoles({ roles, sides }), { north: ['south'], west: ['north'] })).toBe('This scene cannot be saved yet: hostility.west: not a side of this scene')
+    expect(documentRefusal(withRoles({ roles, sides }), { north: ['south'], west: ['north'] })).toBe('hostility.west: not a side of this scene')
     const unseeing = Object.fromEntries(Object.entries(roles).map(([id, { sees: _sees, ...role }]) => [id, role]))
-    expect(documentRefusal(withRoles({ roles: unseeing }), { north: ['south'] })).toBe('This scene cannot be saved yet: hostility.north: not a side of this scene')
+    expect(documentRefusal(withRoles({ roles: unseeing }), { north: ['south'] })).toBe('hostility.north: not a side of this scene')
   })
 })
