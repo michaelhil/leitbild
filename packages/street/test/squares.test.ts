@@ -1,0 +1,121 @@
+// Roads that come by parcels (the squares of a map), and what a vehicle does where the next road has not come yet.
+import { expect, test } from "bun:test";
+import { addRoads, lanesOf, network, onPiece, roadsOf, settled, traffic, zonesOf, type Car, type Parcel, type RoadLine, type Roads, type Sign, type Stretch, type XY } from "../src/index.ts";
+
+const fixture = async (name: string) => {
+  const d = await Bun.file(new URL(`../fixtures/${name}-roads.json`, import.meta.url)).json() as { roads: RoadLine[]; signs?: Sign[] };
+  const real = ((await Bun.file(new URL("../fixtures/give-way-signs.json", import.meta.url)).json()) as Record<string, Sign[]>)[name] ?? [];
+  return settled(d.roads, [...(d.signs ?? []), ...real]).parcel.roads as Stretch[];
+};
+/** Roads handed out in squares of `side` m (south-west edges in, north-east out), moved by `by`: each square with every road that touches
+ *  it, whole, in the order of their ids, and the nodes that lie in it. The squares in a scattered order. */
+function squares(roads: readonly Stretch[], side: number, by: XY = [0, 0]): Parcel[] {
+  const out = new Map<string, { roads: Stretch[]; nodes: Set<string> }>(), sq = (p: XY) => `${Math.floor(p[0] / side)},${Math.floor(p[1] / side)}`;
+  const get = (k: string) => out.get(k) ?? out.set(k, { roads: [], nodes: new Set() }).get(k)!;
+  for (const r of roads) {
+    const line = r.line.map(([x, y]) => [x + by[0], y + by[1]] as XY), s: Stretch = { ...r, line }, touched = new Set<string>();
+    for (let k = 1; k < line.length; k++) { const a = line[k - 1]!, b = line[k]!, n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]))); for (let i = 0; i <= n; i++) touched.add(sq([a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n])); }
+    for (const k of touched) get(k).roads.push(s);
+    get(sq(line[0]!)).nodes.add(r.a); get(sq(line.at(-1)!)).nodes.add(r.b);
+  }
+  const mixed = (k: string) => { let h = 7; for (const c of k) h = (h * 31 + c.charCodeAt(0)) % 1_000_003; return h; };
+  return [...out.entries()].sort((a, b) => mixed(a[0]) - mixed(b[0])).map(([, v]) => ({ roads: v.roads, nodes: [...v.nodes] }));
+}
+/** Every lane and curve by the names of its roads, and every meeting place by the names of its two pieces: nothing that depends on the order
+ *  in which they were made. */
+function shape(R: Roads, by: XY = [0, 0]) {
+  const L = lanesOf(R), Z = zonesOf(R, L), P = L.pieces, ord = (e: number) => R.edges[e]!.order.join(".");
+  const name = (i: number) => { const p = P[i]!; return p.kind === "lane" ? ord(p.edge) : `${ord(p.edge)}>${ord(p.to)}`; };
+  const pieces = new Map(P.map((p, i) => [name(i), { p, next: p.next.map(name).sort().join(" ") }]));
+  const zones = new Map(Z.zones.map((z) => [`${name(z.side[0].piece)}|${name(z.side[1].piece)}|${z.side[0].a.toFixed(1)}`, z]));
+  const pairs = new Set(Z.zones.map((z) => `${name(z.side[0].piece)}|${name(z.side[1].piece)}`));
+  return { pieces, zones, pairs, by };
+}
+type Shape = ReturnType<typeof shape>;
+/** How far two shapes are apart: names that are in one only, and the largest difference of any number of a piece, and of a meeting place, m or m/s. */
+function apart(a: Shape, b: Shape) {
+  const only = [...a.pieces.keys()].filter((k) => !b.pieces.has(k)).concat([...b.pieces.keys()].filter((k) => !a.pieces.has(k)));
+  const zonesOnly = [...a.zones.keys()].filter((k) => !b.zones.has(k)).concat([...b.zones.keys()].filter((k) => !a.zones.has(k)));
+  let most = 0, zoneMost = 0; const d = (x: number, y: number) => { most = Math.max(most, Math.abs(x - y)); };
+  for (const [k, { p, next }] of a.pieces) {
+    const o = b.pieces.get(k); if (!o) continue; const q = o.p;
+    if (p.rank !== q.rank || p.yields !== q.yields || p.level !== q.level || next !== o.next || p.pts.length !== q.pts.length) only.push(`${k} (rank, sign, level, next or points)`);
+    else { d(p.bend, q.bend); d(p.len, q.len); for (let i = 0; i < p.pts.length; i++) d(p.pts[i]! - a.by[i % 2]!, q.pts[i]! - b.by[i % 2]!); for (let i = 0; i < p.v.length; i++) d(p.v[i]!, q.v[i]!); }
+  }
+  for (const [k, z] of a.zones) { const o = b.zones.get(k); if (!o) continue; if (z.first !== o.first) only.push(`${k} first`); for (const s of [0, 1] as const) zoneMost = Math.max(zoneMost, Math.abs(z.side[s].a - o.side[s].a), Math.abs(z.side[s].long - o.side[s].long)); }
+  return { only, zonesOnly, most, zoneMost };
+}
+
+test("Halden handed out in 1 km squares and in 500 m squares, in a scattered order, has the lanes, curves, speeds, signs and meeting places of Halden read whole; so has Halden 600 km east and 6,600 km north", async () => {
+  const roads = await fixture("halden"), whole = network(); addRoads(whole, { roads, nodes: [...new Set(roads.flatMap((r) => [r.a, r.b]))] });
+  const W = shape(whole); expect(W.zones.size).toBeGreaterThan(1000);
+  for (const [side, by] of [[1000, [0, 0]], [500, [0, 0]], [1000, [600_000, 6_600_000]]] as const) {
+    const R = network(), parcels = squares(roads, side, by as unknown as XY); for (const p of parcels) addRoads(R, p);
+    expect(R.fills.length).toBe(parcels.length); expect(parcels.length).toBeGreaterThan(side === 500 ? 12 : 4);
+    const S = shape(R, by as unknown as XY), x = apart(W, S);
+    expect(x.only).toEqual([]); expect(x.most).toBeLessThan(1e-5); expect([...S.pairs].filter((p) => !W.pairs.has(p))).toEqual([]); expect(S.pairs.size).toBe(W.pairs.size);
+    // the same map gives the same places however it is cut; moved, the grid that finds them falls differently, and a place may reach a
+    // point or two further: the pairs that meet are the same
+    if (by[0] === 0) { expect(x.zonesOnly).toEqual([]); expect(x.zoneMost).toBeLessThan(1e-6); expect(S.zones.size).toBe(W.zones.size); }
+  }
+});
+
+test("Halden read whole is one parcel: the same network as before squares came", async () => {
+  const d = await Bun.file(new URL("../fixtures/halden-roads.json", import.meta.url)).json() as { roads: RoadLine[] }, R = roadsOf(d.roads);
+  expect(R.fills.length).toBe(1); expect(R.fills[0]!.edges).toBe(R.edges.length); expect(R.nodes.every((n) => R.complete.has(n.key))).toBe(true);
+  expect(() => addRoads(R, { roads: [{ ...settled(d.roads).parcel.roads[0]!, id: [99999] }], nodes: [] })).toThrow(/complete/);
+});
+
+/** Three roads east along y = 0, from -900 to 900, nodes at -900, -100, 100 and 900: two squares of 1 km, split at x = 0. */
+const row = () => { const roads = settled([{ line: [[-900, 0], [-100, 0]], kind: "residential" }, { line: [[-100, 0], [100, 0]], kind: "residential" }, { line: [[100, 0], [900, 0]], kind: "residential" }]).parcel.roads; return { roads, parcels: squares(roads, 1000, [0, 0]).sort((a, b) => a.nodes.some((n) => n.startsWith("-")) ? -1 : b.nodes.some((n) => n.startsWith("-")) ? 1 : 0) }; };
+
+test("a road whose other end has not come: a person's car drives to the end of what is known and waits there, saying so, never turning round; the square comes and it goes on", () => {
+  const { parcels } = row(), R = network(); addRoads(R, parcels[0]!); expect(parcels[0]!.nodes.map((k) => Number(k.split(",")[0])).sort((a, b) => a - b)).toEqual([-900, -100]);
+  const T = traffic({ roads: R, seed: "w", cars: 4 }), me = T.unit("me", [-800, -1.7], { len: 4.5 }, 0) as Car; T.speed("me", "road");
+  let worst = -Infinity; for (let i = 0; i < 1800; i++) { T.step(); worst = Math.max(worst, ...T.cars.map((c) => c.x)); }
+  expect(worst).toBeLessThan(-100); expect(me.v).toBe(0); expect(Math.max(...T.cars.map((c) => c.x))).toBeGreaterThan(-110); expect(me.x).toBeGreaterThan(-140); expect(me.blocked).toBe("waiting for the road ahead");
+  expect(T.facts.filter((f) => f.car === "me").map((f) => f.what)).toEqual(["blocked"]); expect(T.cars.some((c) => !c.unit && c.blocked === "waiting for the road ahead")).toBe(true);
+  T.fill(parcels[1]!); for (let i = 0; i < 600; i++) T.step();
+  expect(me.x).toBeGreaterThan(300); expect(me.blocked).toBeUndefined(); expect(T.cars.filter((c) => c.x > 100).length).toBeGreaterThan(2); expect(T.stats.touches).toBe(0);
+});
+
+test("the road a vehicle is on, as the map names it, and how far along its line: the point there is the vehicle's, through Halden, lanes and curves, both ways", async () => {
+  const R = roadsOf((await Bun.file(new URL("../fixtures/halden-roads.json", import.meta.url)).json() as { roads: RoadLine[] }).roads), lines = new Map<string, XY[]>();
+  for (const e of R.edges) if (!e.back) lines.set(e.road, e.line);
+  const at = (line: XY[], along: number): XY => { let left = along; for (let k = 1; k < line.length; k++) { const a = line[k - 1]!, b = line[k]!, l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (left <= l || k === line.length - 1) { const u = l ? Math.min(1, left / l) : 0; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; } left -= l; } return line[0]!; };
+  const T = traffic({ roads: R, seed: "r", cars: 0 }), P = T.lanes.pieces, main = P.filter((p) => p.kind === "lane" && !R.edges[p.edge]!.minor && p.len > 100);
+  const off: number[] = [], roads = new Set<string>();
+  for (const [k, from, to] of [[0, 3, 40], [1, 17, 9], [2, 25, 60]] as const) {
+    const a = onPiece(main[from * 7 % main.length]!, 50), b = onPiece(main[to * 5 % main.length]!, 50); T.unit(`u${k}`, [a.x, a.y], { len: 6 }, a.h); T.send(`u${k}`, [b.x, b.y]);
+  }
+  for (let i = 0; i < 3000; i++) { T.step(); if (i % 5) continue; for (const c of T.cars) { const w = T.where(c.id); if (!w || c.v < 1) continue; const p = at(lines.get(w.road)!, w.along); off.push(Math.hypot(p[0] - c.x, p[1] - c.y)); roads.add(w.road); } }
+  // driving, on a lane it is beside its road's middle; through a junction the curve cuts the corner the roads' lines make
+  off.sort((a, b) => a - b); expect(off.length).toBeGreaterThan(1000); expect(roads.size).toBeGreaterThan(20); expect(off[Math.floor(off.length * 0.95)]!).toBeLessThan(2.5); expect(off.at(-1)!).toBeLessThan(6);
+});
+
+test("Halden, 45 cars, a square of 500 m coming every 5 s: nobody touches, and once all have come nobody stands a minute; at the end the same network as Halden whole", async () => {
+  const roads = await fixture("halden"), parcels = squares(roads, 500), R = network(), mid = (p: Parcel) => p.roads.some((r) => r.line.some(([x, y]) => Math.hypot(x, y) < 300));
+  const first = parcels.filter(mid), later = parcels.filter((p) => !mid(p)); for (const p of first) addRoads(R, p);
+  const T = traffic({ roads: R, seed: "s", cars: 45 }), still = new Map<Car, number>(); let worst = 0, waited = 0;
+  for (let i = 0; i < 6000; i++) {
+    if (i % 50 === 0 && later.length) { T.fill(later.shift()!); if (!later.length) still.clear(); }
+    T.step(); for (const c of T.cars) { const s = c.v < 0.05 ? (still.get(c) ?? 0) + 0.1 : 0; still.set(c, s); if (later.length) waited = Math.max(waited, s); else worst = Math.max(worst, s); }
+    if (!later.length && i % 50 === 0) for (const c of T.cars) if (c.blocked === "waiting for the road ahead") worst = 99;
+  }
+  expect(T.stats.touches).toBe(0); expect(worst).toBeLessThan(60);
+  const whole = network(); addRoads(whole, { roads, nodes: [...new Set(roads.flatMap((r) => [r.a, r.b]))] }); const x = apart(shape(whole), shape(R));
+  expect(x.only).toEqual([]); expect(x.zonesOnly).toEqual([]); expect(x.zoneMost).toBeLessThan(1e-6);
+  console.log(`squares: ${first.length} at first, ${parcels.length - first.length} later; the longest wait while they came ${waited.toFixed(1)} s, after ${worst.toFixed(1)} s`);
+}, 60_000);
+
+test("kept while squares are coming and begun again on the same squares, a drive goes on to the last digit", async () => {
+  const roads = await fixture("halden"), parcels = squares(roads, 500), mid = (p: Parcel) => p.roads.some((r) => r.line.some(([x, y]) => Math.hypot(x, y) < 300));
+  const first = parcels.filter(mid), later = parcels.filter((p) => !mid(p)), net = () => { const R = network(); for (const p of first) addRoads(R, p); return R; };
+  const A = traffic({ roads: net(), seed: "k", cars: 40 }); let B: ReturnType<typeof traffic> | undefined, R2: Roads | undefined;
+  for (let i = 0; i < 1500; i++) {
+    if (i % 100 === 50 && later[(i - 50) / 100]) { A.fill(later[(i - 50) / 100]!); B?.fill(later[(i - 50) / 100]!); }
+    if (i === 620) { R2 = net(); for (let k = 0; k <= 5; k++) addRoads(R2, later[k]!); B = traffic({ roads: R2, seed: "k", cars: 0, kept: A.kept() }); }
+    A.step(); B?.step();
+  }
+  expect(B!.kept()).toBe(A.kept()); expect(A.lanes.fills).toBeGreaterThan(first.length + 10);
+}, 60_000);

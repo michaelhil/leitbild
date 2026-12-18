@@ -3,7 +3,7 @@
 // things of one role, vehicles on roads, and its own background cars; what else moves in the scene it is told as boxes. It knows no
 // scene, no page and no vehicle by name, and takes nothing from them: the contract's types are written out here.
 import type { XY } from "./geo.ts";
-import type { Roads } from "./roads.ts";
+import type { Parcel, Roads } from "./roads.ts";
 import { TICK, traffic, type Ahead, type Conditions, type Fact, type Traffic } from "./traffic.ts";
 
 /** Metres east and north of the scene's anchor; heading in radians, 0 east, to the left. */
@@ -28,6 +28,9 @@ export interface Stepper {
   /** A thing it plays was put somewhere (there it stands until it is told to go), or taken away; why it cannot be, if so. */ edited(thing: Played | { id: string; removed: true }): string | undefined;
   kept(): Uint8Array;
   /** What a vehicle's driver sees ahead: its way, what the road allows, its set speed, the side chosen. */ ahead(id: string): Ahead | undefined;
+  /** A parcel of a map: more roads (`Traffic.fill`). */ fill(parcel: Parcel): void;
+  /** The road a vehicle is on, as the map names it, and how far along its line, m: what the scene reads the height of the road from. */
+  where(id: string): { road: string; along: number } | undefined;
 }
 
 const point = (v: unknown): XY | undefined => Array.isArray(v) && v.length === 2 && v.every((n) => Number.isFinite(n)) ? [v[0] as number, v[1] as number] : undefined;
@@ -74,6 +77,8 @@ export const street = {
       edited: (p) => "removed" in p ? T.remove(p.id) : put(p),
       kept: () => new TextEncoder().encode(T.kept()),
       ahead: (id) => T.ahead(id),
+      fill: (parcel) => T.fill(parcel),
+      where: (id) => T.where(id),
     };
   },
 };

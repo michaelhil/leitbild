@@ -25,8 +25,10 @@ export interface Piece {
   level: number;
   /** How much it turns from start to end, radians, left positive. */ bend: number;
   /** The pieces that may follow it. */ next: number[];
+  /** A lane: where along its edge it begins and ends, m (a curve: 0). */ s0: number; s1: number;
 }
-export interface Lanes { pieces: Piece[]; laneOf: Int32Array; turnOf: Map<string, number>; grip: number; ease: number }
+/** `laneOf`: an edge's lane, -1 while one of its nodes is not complete. `fills`: how many of the network's parcels are in. */
+export interface Lanes { pieces: Piece[]; laneOf: number[]; turnOf: Map<string, number>; grip: number; ease: number; fills: number; done: Set<number>; trims: Map<number, number> }
 
 /** How far short of a node a lane ends: at a junction, room for the curves; at a bend of one road, a rounded corner. */
 function trimAt(R: Roads, n: number): number {
@@ -64,36 +66,47 @@ function cubic(p0: XY, c0: XY, c1: XY, p1: XY): XY[] {
   return out;
 }
 
-/** `grip`: 1 on a dry road, less on a wet, snowy or icy one. */
-export function lanesOf(R: Roads, grip = 1): Lanes {
-  const pieces: Piece[] = [], laneOf = new Int32Array(R.edges.length).fill(-1), turnOf = new Map<string, number>(), trims = R.nodes.map((_, n) => trimAt(R, n));
+/** No lanes yet. `grip`: 1 on a dry road, less on a wet, snowy or icy one. */
+export const lanesIn = (grip = 1): Lanes => ({ pieces: [], laneOf: [], turnOf: new Map(), grip, ease: EASE * grip, fills: 0, done: new Set(), trims: new Map() });
+/** The lanes of every parcel of the network. */
+export function lanesOf(R: Roads, grip = 1): Lanes { const L = lanesIn(grip); while (L.fills < R.fills.length) addLanes(R, L); return L; }
+/** The network's next parcel in: a lane for every road whose two nodes are now complete, then a curve from every lane to every lane on
+ *  that has none yet, in the order of their edges. A whole place, one parcel, gets all its lanes and then all its curves. */
+export function addLanes(R: Roads, L: Lanes): void {
+  const { pieces, laneOf, turnOf, grip, done } = L, fill = R.fills[L.fills++]!, first = L.fills > 1 ? R.fills[L.fills - 2]!.edges : 0;
+  while (laneOf.length < fill.edges) laneOf.push(-1);
+  for (const n of fill.nodes) done.add(n);
+  const trim = (n: number) => { let v = L.trims.get(n); if (v === undefined) { v = trimAt(R, n); L.trims.set(n, v); } return v; };
   const add = (p: Omit<Piece, "id" | "len" | "v" | "vb" | "next" | "pts" | "step">, line: XY[], limit: number) => {
     const { pts, step } = even(line), f = new Float64Array(pts.length * 2); pts.forEach((q, i) => { f[i * 2] = q[0]; f[i * 2 + 1] = q[1]; });
     const piece: Piece = { ...p, id: pieces.length, pts: f, len: (pts.length - 1) * step, step, v: speeds(pts, step, limit, grip), vb: speeds(pts, step, limit * BLUE, grip, BLUE_SIDEWAYS), next: [] }; pieces.push(piece); return piece;
   };
-  // the lanes
-  for (const e of R.edges) {
-    let t0 = trims[e.from]!, t1 = trims[e.to]!; if (t0 + t1 > 0.8 * e.len) { const k = 0.8 * e.len / (t0 + t1); t0 *= k; t1 *= k; }
+  // the lanes: of the edges that came, and of those at the nodes made complete
+  const maybe = new Set<number>(); for (let e = first; e < fill.edges; e++) maybe.add(e); for (const n of fill.nodes) for (const e of [...R.nodes[n]!.out, ...R.nodes[n]!.in]) maybe.add(e);
+  const fresh = [...maybe].filter((e) => laneOf[e] === -1 && done.has(R.edges[e]!.from) && done.has(R.edges[e]!.to)).sort((a, b) => a - b);
+  for (const id of fresh) {
+    const e = R.edges[id]!; let t0 = trim(e.from), t1 = trim(e.to); if (t0 + t1 > 0.8 * e.len) { const k = 0.8 * e.len / (t0 + t1); t0 *= k; t1 *= k; }
     const line: XY[] = [], beside = (q: XY, h: number, s: number): XY => { const d = rightAt(e, s); return [q[0] + Math.sin(h) * d, q[1] - Math.cos(h) * d]; };
     for (let s = t0; s < e.len - t1 + 1e-6; s += 1) { const a = at(e, Math.max(0, s - 1.5)).p, b = at(e, Math.min(e.len, s + 1.5)).p, h = heading(a, b); line.push(beside(at(e, s).p, h, s)); }
     const end = at(e, e.len - t1).p, h1 = heading(at(e, Math.max(0, e.len - t1 - 1.5)).p, at(e, Math.min(e.len, e.len - t1 + 1.5)).p); line.push(beside(end, h1, e.len - t1));
     const rank = e.round ? RING : rankOf(e);
-    laneOf[e.id] = add({ kind: "lane", edge: e.id, to: e.id, node: e.to, rank, yields: false, level: e.level, bend: 0 }, line.length > 1 ? line : [line[0]!, line[0]!], e.limit).id;
+    laneOf[e.id] = add({ kind: "lane", edge: e.id, to: e.id, node: e.to, rank, yields: false, level: e.level, bend: 0, s0: t0, s1: e.len - t1 }, line.length > 1 ? line : [line[0]!, line[0]!], e.limit).id;
   }
-  // the curves through every node, one for each way on (at a dead end, the turn round)
-  for (const e of R.edges) {
-    const a = pieces[laneOf[e.id]!]!, sign = !!e.sign && /give_way|yield|stop/.test(e.sign);
+  // the curves through every node, one for each way on (at a dead end, the turn round): from the new lanes, and into them
+  const from = new Set<number>(); for (const id of fresh) { from.add(id); for (const i of R.nodes[R.edges[id]!.from]!.in) from.add(i); }
+  for (const id of [...from].filter((e) => laneOf[e]! >= 0).sort((a, b) => a - b)) {
+    const e = R.edges[id]!, a = pieces[laneOf[e.id]!]!, sign = !!e.sign && /give_way|yield|stop/.test(e.sign);
     for (const w of ways(R, e.id)) {
+      if (laneOf[w.edge]! < 0 || turnOf.has(`${e.id}:${w.edge}`)) continue;
       const b = pieces[laneOf[w.edge]!]!, n0 = a.pts.length / 2, p0: XY = [a.pts[(n0 - 1) * 2]!, a.pts[(n0 - 1) * 2 + 1]!], p1: XY = [b.pts[0]!, b.pts[1]!];
       const h0 = heading([a.pts[Math.max(0, n0 - 3) * 2]!, a.pts[Math.max(0, n0 - 3) * 2 + 1]!], p0), m = b.pts.length / 2, h1 = heading(p1, [b.pts[Math.min(m - 1, 2) * 2]!, b.pts[Math.min(m - 1, 2) * 2 + 1]!]);
       const d = dist(p0, p1), k = w.back ? Math.max(3, d) : Math.max(0.5, d * 0.45);
       const line = cubic(p0, [p0[0] + Math.cos(h0) * k, p0[1] + Math.sin(h0) * k], [p1[0] - Math.cos(h1) * k, p1[1] - Math.sin(h1) * k], p1);
       const into = R.edges[w.edge]!, rank = sign ? 0 : e.round ? RING : rankOf(e);
-      const t = add({ kind: "turn", edge: e.id, to: w.edge, node: e.to, rank, yields: sign, level: e.level === into.level ? e.level : 0, bend: w.back ? Math.PI : turn(h0, h1) }, line, Math.min(e.limit, into.limit));
+      const t = add({ kind: "turn", edge: e.id, to: w.edge, node: e.to, rank, yields: sign, level: e.level === into.level ? e.level : 0, bend: w.back ? Math.PI : turn(h0, h1), s0: 0, s1: 0 }, line, Math.min(e.limit, into.limit));
       turnOf.set(`${e.id}:${w.edge}`, t.id); a.next.push(t.id); t.next.push(b.id);
     }
   }
-  return { pieces, laneOf, turnOf, grip, ease: EASE * grip };
 }
 
 /** Where a piece is at m metres along it: east, north and heading. */

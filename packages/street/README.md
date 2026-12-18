@@ -7,6 +7,10 @@ needs traffic: Leitbild's dispatch demo, and the generated world's driving page.
   road they stand beside (the nearest, on its last 30 m before a node, within half its width and 5 m: measured on the give-way signs
   of the national road database at Halden and Aurland). Roads that only end are marked (from them the only way on is to turn round).
   Told what stands beside the roads (`near`: walls, parked cars), it notes where a lane must go round it.
+  A map too big to read at once hands its roads out by parcels (`Parcel`: the roads that touch a square, whole, and the nodes that lie in
+  it), settled over the whole map first; the network grows by them (`addRoads`, `Traffic.fill`). A whole place is one parcel. A lane is
+  made once both its nodes are complete, a curve once both its lanes are; a vehicle at the end of the roads known waits for the road
+  ahead. `Traffic.where` says which road a vehicle is on and how far along its line, for the height of what the wheels touch.
 - `lanes.ts`: the pieces a car drives: a lane on every road (the right-hand half of a two-way road), and at every node one smooth curve
   for each way through it. Every piece carries the speed a careful driver takes along it, which follows the road's grip.
 - `zones.ts`: every place where two pieces cross, merge or run within 2.5 m of each other on the same level (the two lanes of a road too,

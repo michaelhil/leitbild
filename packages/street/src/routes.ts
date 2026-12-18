@@ -34,14 +34,12 @@ export interface Router {
   shut(piece: number, closed: ReadonlySet<number>, here?: number): boolean;
   /** The road (`Edge.piece`) a piece is on, or leads onto. */
   road(piece: number): number;
+  /** The pieces that came since it was made or last grew taken in. */
+  grow(): void;
 }
 
 export function routerOf(R: Roads, L: Lanes): Router {
-  const P = L.pieces, cells = new Map<number, number[]>(), key = (i: number, j: number) => (i + 32768) * 65536 + (j + 32768);
-  for (const p of P) {
-    if (p.kind !== "lane") continue;
-    for (let k = 0; k < p.pts.length; k += 2) { const c = key(Math.floor(p.pts[k]! / CELL), Math.floor(p.pts[k + 1]! / CELL)), l = cells.get(c); if (!l) cells.set(c, [p.id]); else if (l.at(-1) !== p.id) l.push(p.id); }
-  }
+  const P = L.pieces, cells = new Map<number, number[]>(), key = (i: number, j: number) => (i + 2 ** 21) * 2 ** 22 + (j + 2 ** 21);
   const road = (id: number) => { const p = P[id]!; return R.edges[p.kind === "lane" ? p.edge : p.to]!.piece; };
   const shut = (id: number, closed: ReadonlySet<number>, here = -1) => closed.size > 0 && closed.has(road(id)) && road(id) !== here;
   const secondsOn = (p: Piece, m0: number, m1: number, blue = false) => {
@@ -49,9 +47,15 @@ export function routerOf(R: Roads, L: Lanes): Router {
     for (let k = a; k < b; k++) t += p.step / Math.max(1, v[k]!);
     return t;
   };
-  const whole = P.map((p) => secondsOn(p, 0, p.len));
-  const back = (p: Piece) => p.kind === "turn" && R.edges[p.edge]!.rev === p.to;
-  const price = P.map((p, i) => p.kind === "lane" ? whole[i]! * (R.edges[p.edge]!.minor ? MINOR : 1) : whole[i]! + (back(p) ? BACK_S : Math.abs(p.bend) > 0.5 ? TURN_S + (p.bend > 0 ? LEFT_S : 0) : 0));
+  const back = (p: Piece) => p.kind === "turn" && R.edges[p.edge]!.rev === p.to, whole: number[] = [], price: number[] = [];
+  const grow = () => {
+    for (let i = whole.length; i < P.length; i++) {
+      const p = P[i]!; whole.push(secondsOn(p, 0, p.len));
+      price.push(p.kind === "lane" ? whole[i]! * (R.edges[p.edge]!.minor ? MINOR : 1) : whole[i]! + (back(p) ? BACK_S : Math.abs(p.bend) > 0.5 ? TURN_S + (p.bend > 0 ? LEFT_S : 0) : 0));
+      if (p.kind === "lane") for (let k = 0; k < p.pts.length; k += 2) { const c = key(Math.floor(p.pts[k]! / CELL), Math.floor(p.pts[k + 1]! / CELL)), l = cells.get(c); if (!l) cells.set(c, [p.id]); else if (l.at(-1) !== p.id) l.push(p.id); }
+    }
+  };
+  grow();
   const part = (id: number, m0: number, m1: number) => price[id]! * Math.max(0, m1 - m0) / Math.max(1e-6, P[id]!.len);
 
   const near = (p: XY, within = 60, h?: number, closed: ReadonlySet<number> = new Set()): Spot[] => {
@@ -107,5 +111,5 @@ export function routerOf(R: Roads, L: Lanes): Router {
     ps.forEach((id, i) => { const a = i === 0 ? m0 : 0, b = i === ps.length - 1 ? m1 : P[id]!.len; length += b - a; seconds += secondsOn(P[id]!, a, b, blue); });
     return { pieces: ps, m0, m1, length, seconds: seconds + (found.start.turn ? TURN_TIME : 0), turn: found.start.turn };
   };
-  return { near, route, seconds: (id, m0, m1, blue) => secondsOn(P[id]!, m0, m1, blue), shut, road };
+  return { near, route, seconds: (id, m0, m1, blue) => secondsOn(P[id]!, m0, m1, blue), shut, road, grow };
 }

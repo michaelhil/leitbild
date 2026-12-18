@@ -1,6 +1,7 @@
 // The road network of a place, built from its road lines alone (any place: nothing here knows a town): nodes where lines share a point
-// or end, directed edges between them, and the biggest piece in which every edge can reach every other. Read from the world's road list
-// today; from the national archive later, behind the same reader.
+// or end, directed edges between them, and the biggest piece in which every edge can reach every other. A whole place is read at once
+// (`roadsOf`); a map too big for that hands out its roads by parcels (a square of it: every road that touches the square, whole, and the
+// nodes that lie in it), settled over the whole map first, and the network grows by them (`addRoads`). A whole place is one parcel.
 import { dist, heading, turn, fromWorld, type XY } from "./geo.ts";
 
 /** One line of the world's road list, as the world stores it (x east, z south of the place's middle). */
@@ -8,7 +9,8 @@ export interface RoadLine {
   line: number[][]; kind: string; oneway?: number; round?: 1 | true; speed?: number | string; bridge?: unknown; tunnel?: unknown;
 }
 export interface Sign { p: number[]; kind: string }
-export interface Node { id: number; at: XY; out: number[]; in: number[] }
+/** `key`: its name on the map. */
+export interface Node { id: number; key: string; at: XY; out: number[]; in: number[] }
 export interface Edge {
   id: number; from: number; to: number; line: XY[]; cum: number[]; len: number; kind: string;
   /** Speed limit, m/s. */ limit: number; oneway: boolean; round: boolean;
@@ -19,14 +21,30 @@ export interface Edge {
   /** A sign that stands on its last 30 m, for whoever drives in (give_way, stop, ...). */ sign?: string;
   /** From it the only way on is, sooner or later, to turn round: nobody drives there who is only passing through. */ ends: boolean;
   /** How far its lane moves to the right (left: negative) of its own place, a number every metre: something stands beside the road. */ aside?: number[];
+  /** The road as the map names it (`Stretch.id`, joined by ":"), and whether this edge runs against its line (from b to a). */ road: string; back: boolean;
+  /** Its place in the order of roads: the road's numbers, then 0 for the way along its line, 1 for the way back. */ order: readonly number[];
 }
-export interface Roads { nodes: Node[]; edges: Edge[]; pieces: number; dropped: number }
+/** `fills`: the parcels in the order they came: how many edges were known after each, and the nodes it made complete. A node is complete
+ *  when every road at it is known: the curves through it are made then, and never before. */
+export interface Roads { nodes: Node[]; edges: Edge[]; pieces: number; dropped: number; byKey: Map<string, number>; known: Set<string>; complete: Set<string>; fills: { edges: number; nodes: number[] }[] }
+/** A road whole from one node to the next, as a map hands it out once it is settled over the whole map: its signs, roads that only end, and
+ *  islands left out. `id`: numbers that name it and give the order of roads (a way of the map, and where on it this road begins); `a`, `b`:
+ *  its nodes, by their names on the map; `line`: east, north, m, from a to b. */
+export interface Stretch {
+  id: readonly number[]; a: string; b: string; line: readonly XY[]; kind: string; /** km/h; left out: what its class allows. */ speed?: number;
+  /** 1: only from a to b; -1: only from b to a. */ oneway: -1 | 0 | 1; round: boolean; /** 0 on the ground, above it on a bridge, below it in a tunnel. */ level: number;
+  /** For whoever drives towards b, and towards a: a sign on its last 30 m (give_way, stop, ...). */ signs?: readonly [string | undefined, string | undefined];
+  /** Towards b, and towards a: from there the only way on is, sooner or later, to turn round. */ ends?: readonly [boolean, boolean];
+}
+/** What a square of a map brings: every road that touches it, whole, in the order of their ids, and the nodes that lie in it (south-west
+ *  edges in, north-east edges out): each comes with every road at it. */
+export interface Parcel { roads: readonly Stretch[]; nodes: readonly string[] }
 
-const LIMIT: Record<string, number> = { trunk: 70, primary: 50, secondary: 50, tertiary: 50, unclassified: 40, residential: 30, living_street: 10, service: 15 };
-const RANK: Record<string, number> = { trunk: 6, primary: 5, secondary: 4, tertiary: 3, unclassified: 2, residential: 1, living_street: 0, service: 0 };
+const LIMIT: Record<string, number> = { motorway: 110, trunk: 70, primary: 50, secondary: 50, tertiary: 50, unclassified: 40, residential: 30, living_street: 10, service: 15 };
+const RANK: Record<string, number> = { motorway: 7, trunk: 6, primary: 5, secondary: 4, tertiary: 3, unclassified: 2, residential: 1, living_street: 0, service: 0 };
 /** The road's width as the world draws it, m. */
-export const WIDE: Record<string, number> = { trunk: 9, primary: 8, secondary: 7, tertiary: 6.5, unclassified: 5.5, residential: 5.5, living_street: 5, service: 3.6 };
-const DRIVEN = /^(trunk|primary|secondary|tertiary|unclassified|residential|living_street|service)(_link)?$/;
+export const WIDE: Record<string, number> = { motorway: 11, trunk: 9, primary: 8, secondary: 7, tertiary: 6.5, unclassified: 5.5, residential: 5.5, living_street: 5, service: 3.6 };
+const DRIVEN = /^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|service)(_link)?$/;
 const base = (kind: string) => kind.replace("_link", "");
 export const rankOf = (e: Edge) => RANK[base(e.kind)] ?? 0;
 export const wideOf = (e: Edge) => WIDE[base(e.kind)] ?? 5.5;
@@ -35,13 +53,21 @@ export const offsetOf = (e: Edge) => e.oneway ? 0 : Math.max(1.3, Math.min(2, wi
 /** m: the middle of a car keeps this far from whatever stands beside the road, and this far from the road's edge. */
 const ROOM = 1.1, KERB = 0.7;
 
-/** `near`: how far a place (east, north) is from whatever stands there (a wall, a parked car), m; left out: nothing stands beside the roads. */
+/** An empty network: roads come by `addRoads`. */
+export const network = (): Roads => ({ nodes: [], edges: [], pieces: 0, dropped: 0, byKey: new Map(), known: new Set(), complete: new Set(), fills: [] });
+/** A whole place: its roads settled and handed out as one parcel. `near`: how far a place (east, north) is from whatever stands there (a
+ *  wall, a parked car), m; left out: nothing stands beside the roads. */
 export function roadsOf(lines: readonly RoadLine[], signs: readonly Sign[] = [], near?: (east: number, north: number) => number): Roads {
+  const { parcel, dropped } = settled(lines, signs), R = network(); addRoads(R, parcel, near); R.dropped = dropped; return R;
+}
+/** The roads of a place settled as a map settles them before it hands them out: split where lines meet, the biggest piece in which every
+ *  road reaches every other, the signs, and the roads that only end. Their ids are their order. */
+export function settled(lines: readonly RoadLine[], signs: readonly Sign[] = []): { parcel: Parcel; dropped: number } {
   const nodes: Node[] = [], key = (p: XY) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`, uses = new Map<string, number>(), ids = new Map<string, number>();
-  const node = (p: XY) => { const k = key(p); let i = ids.get(k); if (i === undefined) { i = nodes.length; ids.set(k, i); nodes.push({ id: i, at: p, out: [], in: [] }); } return i; };
+  const node = (p: XY) => { const k = key(p); let i = ids.get(k); if (i === undefined) { i = nodes.length; ids.set(k, i); nodes.push({ id: i, key: k, at: p, out: [], in: [] }); } return i; };
   const L = lines.filter((r) => DRIVEN.test(r.kind)).map((r) => ({ ...r, pts: r.line.map(fromWorld) }));
   for (const r of L) r.pts.forEach((p, i) => uses.set(key(p), (uses.get(key(p)) ?? 0) + (i === 0 || i === r.pts.length - 1 ? 2 : 1)));
-  const raw: Omit<Edge, "id" | "rev" | "ends">[] = []; let pieces = 0;
+  const raw: (Omit<Edge, "id" | "rev" | "ends" | "road" | "back" | "order"> & { kmh?: number | undefined })[] = []; let pieces = 0;
   for (const r of L) {
     const kind = r.kind, limit = (Number(r.speed) || LIMIT[base(kind)] || 30) / 3.6, round = !!r.round, oneway = r.oneway === 1 || r.oneway === -1 || round;
     let start = 0;
@@ -50,7 +76,7 @@ export function roadsOf(lines: readonly RoadLine[], signs: readonly Sign[] = [],
       let line = r.pts.slice(start, i + 1); if (r.oneway === -1) line = [...line].reverse();
       const piece = pieces++, mk = (ln: XY[]) => {
         const cum = [0]; for (let k = 1; k < ln.length; k++) cum.push(cum[k - 1]! + dist(ln[k - 1]!, ln[k]!));
-        return { from: node(ln[0]!), to: node(ln.at(-1)!), line: ln, cum, len: cum.at(-1)!, kind, limit, oneway, round, minor: base(kind) === "service", piece, level: r.bridge ? 1 : r.tunnel ? -1 : 0 };
+        return { from: node(ln[0]!), to: node(ln.at(-1)!), line: ln, cum, len: cum.at(-1)!, kind, limit, oneway, round, minor: base(kind) === "service", piece, level: r.bridge ? 1 : r.tunnel ? -1 : 0, kmh: Number(r.speed) || undefined };
       };
       const a = mk(line); if (a.len > 0.5 && a.from !== a.to) { raw.push(a); if (!oneway) raw.push(mk([...line].reverse())); }
       start = i;
@@ -70,10 +96,9 @@ export function roadsOf(lines: readonly RoadLine[], signs: readonly Sign[] = [],
     while (st.length) { const v = st.pop()!; n++; for (const u of inn.get(v) ?? []) if (comp[u]! < 0) { comp[u] = c; st.push(u); } }
     if (n > bestN) { bestN = n; best = c; } c++;
   }
-  const edges: Edge[] = raw.filter((e) => comp[e.from] === best && comp[e.to] === best).map((e, id) => ({ ...e, id, ends: false }));
+  const edges: (Edge & { kmh?: number | undefined })[] = raw.filter((e) => comp[e.from] === best && comp[e.to] === best).map((e, id) => ({ ...e, id, ends: false, road: "", back: false, order: [] }));
   const byEnds = new Map<string, number>(); for (const e of edges) byEnds.set(`${e.piece}:${e.from}`, e.id);
   for (const e of edges) { if (!e.oneway) { const r = byEnds.get(`${e.piece}:${e.to}`); if (r !== undefined) e.rev = r; } nodes[e.from]!.out.push(e.id); nodes[e.to]!.in.push(e.id); }
-  const R: Roads = { nodes, edges, pieces, dropped: raw.length - edges.length };
   // a sign belongs to the road it stands nearest, on that road's last 30 m before a node and within half its width and 5 m of its
   // middle line (posts stand beside the road, either side: measured on the national road database's give-way signs at Halden and
   // Aurland); of a two-way road's two directions, the one whose end it is nearer
@@ -90,8 +115,34 @@ export function roadsOf(lines: readonly RoadLine[], signs: readonly Sign[] = [],
   const beyond = (e: Edge) => rankOf(e) >= RANK.tertiary! && nodes[e.to]!.in.length === 1;
   for (let again = true; again;) { again = false; for (const e of edges) if (!e.ends && !beyond(e) && nodes[e.to]!.out.every((o) => o === e.rev || edges[o]!.ends)) again = e.ends = true; }
   if (edges.every((e) => e.ends || e.minor)) for (const e of edges) e.ends = false;
-  if (near) for (const e of edges) if (!e.level) { const a = asideOf(e, near); if (a) e.aside = a; }
-  return R;
+  // handed out: one road for each piece, along its first edge (a one-way road along the way it is driven), its id its order
+  const roads: Stretch[] = [];
+  for (const e of edges) {
+    if (e.rev !== undefined && e.rev < e.id) continue; const r = e.rev === undefined ? undefined : edges[e.rev]!;
+    roads.push({ id: [roads.length], a: nodes[e.from]!.key, b: nodes[e.to]!.key, line: e.line, kind: e.kind, ...(e.kmh ? { speed: e.kmh } : {}), oneway: e.oneway ? 1 : 0, round: e.round, level: e.level, signs: [e.sign, r?.sign], ends: [e.ends, r?.ends ?? false] });
+  }
+  return { parcel: { roads, nodes: nodes.filter((n) => n.out.length || n.in.length).map((n) => n.key) }, dropped: raw.length - edges.length };
+}
+/** A parcel's roads into the network, in the order given, those already known left out, and its nodes complete. A road at a node that is
+ *  already complete is a fault of the map: refused. */
+export function addRoads(R: Roads, parcel: Parcel, near?: (east: number, north: number) => number): void {
+  const node = (k: string, p: XY) => { let i = R.byKey.get(k); if (i === undefined) { i = R.nodes.length; R.byKey.set(k, i); R.nodes.push({ id: i, key: k, at: p, out: [], in: [] }); } return i; };
+  for (const s of parcel.roads) {
+    const name = s.id.join(":"); if (R.known.has(name) || !DRIVEN.test(s.kind)) continue;
+    for (const k of [s.a, s.b]) if (R.complete.has(k)) throw new Error(`road ${name} came after its node ${k} was complete`);
+    const kind = s.kind, limit = (s.speed || LIMIT[base(kind)] || 30) / 3.6, round = s.round, oneway = s.oneway !== 0 || round, against = s.oneway === -1, piece = R.pieces;
+    const mk = (ln: XY[], a: string, b: string, back: boolean, dir: number, sign: string | undefined, ends: boolean | undefined): Edge => {
+      const cum = [0]; for (let k = 1; k < ln.length; k++) cum.push(cum[k - 1]! + dist(ln[k - 1]!, ln[k]!));
+      return { id: R.edges.length, from: node(a, ln[0]!), to: node(b, ln.at(-1)!), line: ln, cum, len: cum.at(-1)!, kind, limit, oneway, round, minor: base(kind) === "service", piece, level: s.level, ...(sign ? { sign } : {}), ends: !!ends, road: name, back, order: [...s.id, dir] };
+    };
+    const line = against ? [...s.line].reverse() : [...s.line], f = mk(line, against ? s.b : s.a, against ? s.a : s.b, against, 0, s.signs?.[against ? 1 : 0], s.ends?.[against ? 1 : 0]);
+    if (f.len <= 0.5 || f.from === f.to) continue;
+    R.known.add(name); R.pieces++; const all = [f];
+    if (!oneway) { const r = mk([...s.line].reverse(), s.b, s.a, true, 1, s.signs?.[1], s.ends?.[1]); f.rev = r.id + 1; r.id++; r.rev = f.id; all.push(r); }
+    for (const e of all) { R.edges.push(e); R.nodes[e.from]!.out.push(e.id); R.nodes[e.to]!.in.push(e.id); if (near && !e.level) { const a = asideOf(e, near); if (a) e.aside = a; } }
+  }
+  const done: number[] = []; for (const k of parcel.nodes) { if (R.complete.has(k)) continue; R.complete.add(k); const i = R.byKey.get(k); if (i !== undefined) done.push(i); }
+  R.fills.push({ edges: R.edges.length, nodes: done });
 }
 /** Where something stands closer than ROOM to a lane's middle, the lane goes to the nearest place on its road that has room (or the most
  *  there is), and eases there and back. */
