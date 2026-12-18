@@ -3667,3 +3667,21 @@ architecture study, in one release ([D-61](20-decisions/decision-log.md#d-61)'s 
   none rejected). What is left is looks, listed on the page for later.
 - **Simpler:** an agent asked whether this could be simpler found the light-version mechanism minimal; two duplications it named
   were removed (the page's model is posed in one place; the light file's name is one constant).
+
+## 2026-12-18 · The ambulance released (Synergon b62aa6ed, Leitbild b4c3fce95), seen on both public sites
+
+- Released by the coordinator on the owner's "yes, release the ambulance when it's ready". Leitbild first, as the master.
+- **Leitbild:** main went from 2a14d6e49 to b4c3fce95, the three ambulance fact commits alone (steering angle and ratio, the
+  driver's eye, the underbody). Deployed at 12:58 CET (release 20261218T115723Z-b4c3fce952-f728a6697a). Live: the deployment is
+  clean on b4c3fce95, the live library file holds the five new keys, and on leitbild.app the dispatch exercise's ambulance card
+  links to Synergon's ambulance page.
+- **Synergon:** main went from 30c788e0 to b62aa6ed by fast-forward (24 commits). It stands on a full check without a failure
+  (99 results; the old warning of 13 parameter records read by nothing; the Mac to itself) and its dry run; deployed at 18:31 CET
+  (release 20261218T165155Z-b62aa6ed), every one of the deploy's own checks passed. Live: the gallery lists the ambulance with
+  its picture of build f7529e3923f3; the catalogue's description carries that build, 11 joints (the doors with `shown`) and
+  the 14 lamp groups; its component page opens with the doors open and without a page error, and at full lock
+  the front wheels turn with the steering wheel; [the wiki page](74-ambulance/overview.md) and its pictures answer.
+- The first full check failed once: see and reach still read the stored pose, so the rear door, now stored shut, hid the oxygen
+  cylinder. Fixed before the release (b62aa6ed): they read the pose the page shows.
+- **Not served:** the light version's file, since a release of the library carries only the model and its description. It
+  waits for its first user, traffic in the world (the coordinator's decision).

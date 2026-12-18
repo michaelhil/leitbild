@@ -123,7 +123,8 @@ apart (*tested* by eye on pairs from the front quarter, side and rear quarter at
 handles and pressed fields it leaves out are seen).*
 
 No page uses the light version yet. It should be shown from about 40 m or further, where the two were measured to look the
-same (the coordinator, 2026-12-18).
+same (the coordinator, 2026-12-18). Its file is built and checked, but not yet served: a release of the library carries only
+the model and its description. Its first user, traffic in the world, settles how it is fetched (the coordinator, 2026-12-18).
 
 ## Sizes and limits
 
@@ -158,6 +159,7 @@ the owner's rule of 2026-12-18 is to stop polishing the look once it is good eno
   - pale streaks cross the light version's shadow at 10 m.
 - The front seats have no frames for the hip and heel points; they come with the ride-along step, which seats people from the
   eye points.
+- The light version's file is not served yet; the ride-along step, whose traffic is its first user, decides how it is fetched.
 - Nobody who drives an ambulance has sat in it yet.
 
 Related: [the asset contract](../40-method/asset-contract.md), [the wheel loader, the first machine that is
