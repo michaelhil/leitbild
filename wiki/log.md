@@ -3623,3 +3623,15 @@ architecture study, in one release ([D-61](20-decisions/decision-log.md#d-61)'s 
   went the conversion (`server/convert-store.ts`, its test and its fixture of part 1's demo; the demo as the store holds it now is
   `server/fixtures/scene-demo.json`) and the text that described it ([deployment](50-implementation/deployment.md#the-data-folders),
   [tools](80-reference/tools.md)). Going back before a49bb48 is no longer possible.
+
+## 2026-12-18 · Headset, Norway's wiki section and the converter's removal released (d61b40d1), seen on the public site
+
+- Released by the coordinator at 00:59 UTC on the owner's "release and deploy any work that is finished", typed to it at bedtime.
+  Main went from a49bb48 to d61b40d1 by fast-forward (3d06a69, a52910b, 461cacf, d61b40d). It stands on a full check without a
+  failure (one old warning: 13 parameter records read by nothing; 40 min, the Mac to itself) and its dry run; the deploy put the
+  release up in 17 s, and every one of its own checks passed, every stored scene opening and every release verifying among them.
+- Seen from outside, headless and muted: health says revision d61b40d1, `data: "scene-3"`; the Control room opens live with all ten
+  of its objects (0.8 s to the first picture), and the ambulance's component page draws its model. Neither loads any headset code
+  (30 and 25 scripts, none with it), as C-134 asks. Opening times with the Mac to itself, the middle of 12: a scene's first
+  picture 217 → 233 ms and full look 1691 → 1674 ms, the component page 168 → 172 ms, all within the spread.
+- Not yet tried by a person: the headset, on a real Quest 3.
