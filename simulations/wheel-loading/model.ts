@@ -3,7 +3,8 @@
 // x forward, y left, z up from the joint in the middle, on the ground; the cab and the rear half are the body, the front half hangs on the joint.
 import { Heap, inside } from "../../shared/ground.ts";
 import { HAND, refused, STANDS, type Control, type Need, type Note, type Place, type Run, type Settings, type Simulation, type Values } from "../../shared/simulation.ts";
-import { GROUND, LORRY, overlap, Yard, type Box, type Point, type YardState } from "./yard.ts";
+import { today } from "./today.ts";
+import { overlap, Yard, type Box, type Layout, type Made, type Point, type YardState } from "./yard.ts";
 
 const n = (fact: string, unit: string, least: number, most: number, more: Pick<Need, "own" | "as"> = {}): Need => ({ fact, unit, least, most, ...more });
 const list = { as: "list" } as const, own = { own: true } as const;
@@ -127,12 +128,12 @@ export function given(values: Values): V {
   return v;
 }
 
-const WAY: Record<string, number> = { forward: 1, neutral: 0, reverse: -1 }, PLACES: Record<string, { x: number; y: number; yaw: number }> = { yard: { x: -6, y: 0, yaw: 0 }, pile: { x: 6, y: 0, yaw: 0 }, lorry: { x: LORRY.x - 9.1 * Math.sin(LORRY.yaw), y: LORRY.y + 9.1 * Math.cos(LORRY.yaw), yaw: LORRY.yaw - Math.PI / 2 } };
-export function first(v: V, start: string): State {
-  const p = PLACES[start] ?? PLACES.yard!, q = plan(v), { arms } = q, loaded = start === "lorry", low = start === "pile", lift = low ? q.dig : q.carry, a = arms(lift, 9);
+const WAY: Record<string, number> = { forward: 1, neutral: 0, reverse: -1 };
+export function first(v: V, start: string, { starts }: Layout = today(v)): State {
+  const { as, ...p } = starts[start] ?? Object.values(starts)[0]!, q = plan(v), { arms } = q, parked = as === "parked", loaded = as === "loaded", low = as === "low", lift = low ? q.dig : q.carry, a = arms(lift, 9);
   let tilt = a.most; if (low) { tilt = a.least; while (arms(lift, tilt).tilt < 0) tilt += 2e-4; }
   return {
-    steps: 0, due: 0, set: { engine: "on", direction: "neutral", "parking-brake": start === "yard" ? "on" : "off", "lever-lock": "off", "kick-down": "off", ...STILL, delay: "0" }, asks: [], driver: true, foot: 1, levers: [...REST], past: [], notes: [{ t: 0, over: 0, text: start === "yard" ? "The engine runs; the bucket is rolled back and low." : low ? "Before the heap, the bucket flat on the ground." : "Before the lorry with a full bucket." }], told: {},
+    steps: 0, due: 0, set: { engine: "on", direction: "neutral", "parking-brake": parked ? "on" : "off", "lever-lock": "off", "kick-down": "off", ...STILL, delay: "0" }, asks: [], driver: true, foot: 1, levers: [...REST], past: [], notes: [{ t: 0, over: 0, text: parked ? "The engine runs; the bucket is rolled back and low." : low ? "Before the heap, the bucket flat on the ground." : "Before the lorry with a full bucket." }], told: {},
     ...p, bend: 0, turned: [0, 0, 0, 0], v: 0, tyres: 0, engine: v.idle, gear: 1, way: 0, shift: 0, locked: false, first: false, lift, tilt, steers: 0, lifts: 0, tilts: 0, oil: 0, effort: 0, presses: 0,
     z: 0, pitch: 0, roll: 0, dz: 0, dpitch: 0, droll: 0, load: 0, bucket: loaded ? Math.round(q.full * .98 / UNIT) : 0, holds: 0, shoves: 0, before: null, lip: [0, 0], free: 0, pours: 0, stirs: 0, pull: 0, push: 0, spins: 0, spilt: 0, touches: 0, touching: false, asked: false, high: 0, surge: 0, bounce: 0, rear: 0, grip: v.mass * G * v.grip, over: 0,
   };
@@ -153,7 +154,7 @@ export function machine(v: V, yard: Yard, s: State): Run {
   /** The way to the middle of the lorry's body, from the side it is loaded from, for whoever holds a load above that side near enough before it: how far the edge still has to go, two fifths of the way over, and the bend that takes it there. */
   function onto() {
     const [x, z] = edge(arms(s.lift, s.tilt), lipX, lipZ), lip = at3(x, z); if (s.bucket * UNIT * v.density < LOADED || lip[2] < v.bodySide) return;
-    const to = (x: number, y: number) => { const [along, across] = inside(yard.body, x, y); return [across - v.bodyWide * .6, along - v.bodyLong / 2] as const; }, [left, aside] = to(lip[0], lip[1]), [far, beside] = to(s.x, s.y), off = wrap(s.yaw + s.bend / 2 - LORRY.yaw + TURN / 4); if (left < -v.bodyWide / 2 || Math.hypot(left, aside) > v.helps || Math.abs(wrap(Math.atan2(beside, far) + off)) > TURN / 5) return;
+    const to = (x: number, y: number) => { const [along, across] = inside(yard.body, x, y); return [across - v.bodyWide * .6, along - v.bodyLong / 2] as const; }, [left, aside] = to(lip[0], lip[1]), [far, beside] = to(s.x, s.y), off = wrap(s.yaw + s.bend / 2 - yard.lorry.yaw + TURN / 4); if (left < -v.bodyWide / 2 || Math.hypot(left, aside) > v.helps || Math.abs(wrap(Math.atan2(beside, far) + off)) > TURN / 5) return;
     return { left, bend: clamp(2.5 * (-Math.atan2(aside, Math.max(1.5, left * .6)) - off), -v.bend, v.bend) };
   }
 
@@ -231,7 +232,7 @@ export function machine(v: V, yard: Yard, s: State): Run {
 
   /** The edge in the gravel: takes what stands above the bucket's floor, pushes on what does not fit, pours what the bucket no longer holds. */
   function dig(a: Arms) {
-    const [lx, lz] = edge(a, lipX, lipZ), [hx, hz] = edge(a, heelX, heelZ), lip = at3(lx, lz), heel = at3(hx, hz), g = yard.ground, in2 = (q: Point) => [q[0] - GROUND.x, q[1] - GROUND.y] as [number, number], L = in2(lip), H = in2(heel);
+    const [lx, lz] = edge(a, lipX, lipZ), [hx, hz] = edge(a, heelX, heelZ), lip = at3(lx, lz), heel = at3(hx, hz), g = yard.ground, in2 = (q: Point) => [q[0] - yard.at.x, q[1] - yard.at.y] as [number, number], L = in2(lip), H = in2(heel);
     const ux = Math.cos(s.yaw + s.bend), uy = Math.sin(s.yaw + s.bend), next: [number, number] = [L[0] + ux * .3, L[1] + uy * .3], half = v.wide / 2; const low = Math.max(0, lip[2]); let ahead = 0, old = 0, seen = 0;
     g.strip(L, next, v.wide, (i) => { seen++; ahead += Math.max(0, g.heights[i]! * g.step - low); });
     if (!seen || ahead / seen < .02) { if (s.before && s.v <= 0) s.before = null; } else if (!s.before) s.before = g.heights.slice();
@@ -365,8 +366,8 @@ export function machine(v: V, yard: Yard, s: State): Run {
     },
   };
 }
-/** A machine and its yard from values and a start, or going on from what was kept of both. */
-export function open(values: Values, start: string, kept?: { machine: State; yard: YardState }) { const v = given(values), yard = new Yard(v, kept?.yard), state = kept?.machine ?? first(v, start); return { run: machine(v, yard, state), yard, state, v, kept: { machine: state, yard: yard.state } }; }
+/** A machine and its yard from values and a start, or going on from what was kept of both; in today's yard, or in another. */
+export function open(values: Values, start: string, kept?: { machine: State; yard: YardState }, lay: (made: Made) => Layout = today) { const v = given(values), layout = lay(v), yard = new Yard(v, layout, kept?.yard), state = kept?.machine ?? first(v, start, layout); return { run: machine(v, yard, state), yard, state, v, kept: { machine: state, yard: yard.state } }; }
 
 const choice = (id: string, label: string, ...options: [string, string, string[]?][]) => ({ id, label, options: options.map(([id, label, by]) => ({ id, label, ...(by ? { by } : {}) })) });
 const sees = (id: string, label: string, unit: string, from: number, to: number, digits: number, more: object = {}) => ({ id, label, unit, from, to, digits, ...more }), moves = (id: string, label: string, unit: string, from: number, to: number, joint?: string) => sees(id, label, unit, from, to, 2, { unseen: true, ...(joint ? { joint } : {}) });
