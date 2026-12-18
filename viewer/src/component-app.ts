@@ -119,13 +119,14 @@ export async function startComponentApp() {
   const cutOf = (): Look["cut"] => { const m = CUT.exec(at.cut ?? ""); if (!m) return undefined; const c = view!.cutAt(m[2] as Axis, part?.node); return { axis: c.axis, away: m[1] ? -1 : 1, at: m[3] ? Number(m[3]) : c.at }; };
   /** What a person moves here; a lever that a run reads is moved in the run. */
   const joints = () => card?.root ? [] : release()?.joints.filter((j) => !j.locked && typeof j.neutral === "number" && !(j.control && card!.simulation)) ?? [];
-  const poseOf = () => Object.fromEntries(joints().flatMap((j) => at["set." + j.id] ? [[j.id, Number(at["set." + j.id]) as JointValue]] : []));
+  /** Where the address puts each joint, or else where the page first shows it (`shown`), when that is not where it is stored. */
+  const poseOf = () => Object.fromEntries(joints().flatMap((j) => at["set." + j.id] ? [[j.id, Number(at["set." + j.id]) as JointValue]] : j.shown !== undefined ? [[j.id, j.shown as JointValue]] : []));
   const standing = (): Values => { const now = withFollowers(view?.placed?.asset.manifest.joints ?? [], look.pose ?? {}); return Object.fromEntries(joints().map((j) => [j.id, Number(now[j.id] ?? j.neutral)])); };
   /** Joints moved: shown while a hand is on them; in the address when it lets go, or at once, and then the picture goes there. The camera stays. */
   const moveTo: Change = (values, how) => {
     if (how === "live") { draw({ pose: { ...look.pose, ...values } }); return; }
     const from = standing(), all = new Map(joints().map((j) => [j.id, j])), ids = Object.keys(values), far = Math.max(...ids.map((id) => Math.abs(values[id]! - from[id]!) / (all.get(id)!.upper - all.get(id)!.lower)));
-    say({ ...Object.fromEntries(ids.map((id) => ["set." + id, Math.abs(values[id]! - Number(all.get(id)!.neutral)) < 1e-4 ? undefined : String(clamp(Number(values[id]!.toFixed(4)), all.get(id)!.lower, all.get(id)!.upper))])), view: here() }); drawMove();
+    say({ ...Object.fromEntries(ids.map((id) => ["set." + id, Math.abs(values[id]! - Number(all.get(id)!.shown ?? all.get(id)!.neutral)) < 1e-4 ? undefined : String(clamp(Number(values[id]!.toFixed(4)), all.get(id)!.lower, all.get(id)!.upper))])), view: here() }); drawMove();
     const there = standing(); if (how === "go") view?.play(GO_MS * far, (t) => draw({ pose: t === 1 ? poseOf() : { ...look.pose, ...Object.fromEntries(ids.map((id) => [id, from[id]! + (there[id]! - from[id]!) * t * t * (3 - 2 * t)])) } }));
   };
   /** The card over the picture: the joints that move the chosen part, its own or those of what leads them; with none chosen, or one that stands still, the parts that move. */

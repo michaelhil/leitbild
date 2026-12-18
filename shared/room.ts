@@ -132,8 +132,9 @@ export interface RoomJoint {
   control?: boolean;
   /** Signed unit axis in the joint mount frame. Ball joints use three angles. */
   axis?: number[] | null;
-  /** As in the description file (shared/manifest.ts): what moves it, and the words for its two ends. */
-  follows?: Follows; says?: [string, string];
+  /** As in the description file (shared/manifest.ts): what moves it, the words for its two ends, and where the component's own page
+   *  first shows it when that is not where it is stored. */
+  follows?: Follows; says?: [string, string]; shown?: number;
 }
 /** A connection point of a release (a D_ datum with a port, shared/manifest.ts ManifestPort); its position is the datum's. */
 export interface RoomPort { id: string; label: string; class: string; dir: "in" | "out" | "both"; wiring: "cord" | "fixed" | "both";

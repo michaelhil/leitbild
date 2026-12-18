@@ -159,6 +159,8 @@ export class ComponentView {
   private readonly stood = new Map<THREE.Mesh, THREE.Matrix4>();
   private shaded?: { at: string; colours: Map<THREE.Mesh, THREE.Color> };   // the cut faces' colours, for one place of the plane
   private readonly box = new THREE.Box3(); private room?: THREE.Box3;        // as it was built; and with the room its joints can need, if it has any
+  /** Where a joint stands that a picture does not name: where the page shows it (`shown`), when that is not where it is stored. */
+  private shown: Record<string, JointValue> = {};
   private look: Look = PLAIN; private over?: string;
   /** How the model is taken apart, and where each of its moving parts is drawn at rest. */
   private ways: readonly ManifestWay[] = []; private readonly rest = new Map<string, { o: THREE.Object3D; at: THREE.Vector3; turn: THREE.Quaternion }>();
@@ -270,8 +272,9 @@ export class ComponentView {
     this.box.makeEmpty(); for (const m of this.own.keys()) { const b = new THREE.Box3().expandByObject(m); this.built.set(m, b); this.stood.set(m, m.matrixWorld.clone()); this.box.union(b); }
     // each joint from end to end (and on its way as often as it turns by an eighth, once round at most) with the others as drawn, then all at either end together, then as drawn again
     const joints = root ? [] : release.joints.filter((j) => !j.locked && typeof j.neutral === "number"); this.room = joints.length ? this.box.clone() : undefined;
+    this.shown = Object.fromEntries(joints.flatMap((j) => j.shown !== undefined ? [[j.id, j.shown]] : []));
     const poses = joints.flatMap((j) => { const way = j.type === "revolute" ? Math.min(j.upper - j.lower, 2 * Math.PI) : j.upper - j.lower, n = j.type === "revolute" ? Math.ceil(way / (Math.PI / 4)) : 1; return Array.from({ length: n + 1 }, (_, i) => ({ [j.id]: j.lower + way * i / n })); });
-    if (this.room) for (const pose of [...poses, ...(["lower", "upper"] as const).map((end) => Object.fromEntries(joints.map((j) => [j.id, j[end]]))), {}]) { p.apply({ x: 0, y: 0, yaw: 0, pose } as Parameters<PlacedAsset["apply"]>[0], false); p.holder.updateMatrixWorld(true); for (const m of this.own.keys()) this.room.expandByObject(m); }
+    if (this.room) for (const pose of [...poses, ...(["lower", "upper"] as const).map((end) => Object.fromEntries(joints.map((j) => [j.id, j[end]]))), this.shown]) { p.apply({ x: 0, y: 0, yaw: 0, pose } as Parameters<PlacedAsset["apply"]>[0], false); p.holder.updateMatrixWorld(true); for (const m of this.own.keys()) this.room.expandByObject(m); }
     const s = this.box.getBoundingSphere(new THREE.Sphere()), k = this.key, cam = k.shadow.camera;
     this.camera.near = s.radius / 60; this.camera.far = Math.max(1, s.radius) * 40; this.camera.updateProjectionMatrix();
     this.radius = s.radius; this.limits();
@@ -482,7 +485,7 @@ export class ComponentView {
     const [lo, hi] = this.ends(a), [first, last] = this.ends(a, b.isEmpty() ? this.box : b), zero = -first / (last - first), at = a !== "z" && zero > .2 && zero < .8 ? 0 : (first + last) / 2; return { axis: a, away, at: (at - lo) / (hi - lo) };
   }
   /** Its joints somewhere else at once; nothing is drawn. */
-  posed(pose: Look["pose"]) { this.placed!.apply({ x: 0, y: 0, yaw: 0, pose } as Parameters<PlacedAsset["apply"]>[0], false); this.placed!.holder.updateMatrixWorld(true); }
+  posed(pose: Look["pose"]) { this.placed!.apply({ x: 0, y: 0, yaw: 0, pose: { ...this.shown, ...pose } } as Parameters<PlacedAsset["apply"]>[0], false); this.placed!.holder.updateMatrixWorld(true); }
   /** The camera square to a cut; a level one from steeply above (or below), on the side of `from` or of where it stands now. */
   face(cut: NonNullable<Look["cut"]>, node?: string, from?: Side, poses?: readonly Look["pose"][]) {
     const [east, , south] = from ?? this.side(), flat = .45 / (Math.hypot(east, south) || 1), k = cut.away;
@@ -493,7 +496,7 @@ export class ComponentView {
 
   set(look: Look) {
     if (!this.placed) return;
-    const recut = JSON.stringify(look.cut) !== JSON.stringify(this.look.cut); if (JSON.stringify(look.pose) !== JSON.stringify(this.look.pose)) this.placed.apply({ x: 0, y: 0, yaw: 0, pose: look.pose } as Parameters<PlacedAsset["apply"]>[0], false);
+    const recut = JSON.stringify(look.cut) !== JSON.stringify(this.look.cut); if (JSON.stringify(look.pose) !== JSON.stringify(this.look.pose)) this.placed.apply({ x: 0, y: 0, yaw: 0, pose: { ...this.shown, ...look.pose } } as Parameters<PlacedAsset["apply"]>[0], false);
     const moved = look.out !== this.look.out, lids = JSON.stringify(look.covers) !== JSON.stringify(this.look.covers);
     if (moved) this.part(look.out);
     this.look = look; if (lids) this.cover(); this.placed.holder.updateMatrixWorld(true);

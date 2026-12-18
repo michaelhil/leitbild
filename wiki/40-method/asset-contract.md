@@ -215,6 +215,8 @@ locked = false
 signal = "joy_L.x"                       # required when kind = "control"
 # optional: another joint moves this one, by [that joint's value, its own] pairs, the first rising, with straight lines between them
 # follows = { joint = "J_truck", points = [["0", "shutter.travel"], ["truck.travel - 0.02", "shutter.travel"], ["truck.travel", "0"]] }
+# optional: where the component's own page first shows it, and takes the component apart, when that is not where it is stored
+# shown = "rear_door.open[0]"
 
 [motion]
 J_mon_tilt = ["C_stand_monitor", "S_mon_screen"]     # * is a wildcard
@@ -245,6 +247,9 @@ motion it makes: drive the visible links from the same joint, or lock it; no chi
 mechanism (a shutter that a truck pushes up, a shaft that turns twice as far as its blades) has a joint of its own with `follows`: it is locked, takes no
 value of its own, and stands wherever the joint it names takes it, in every picture and every distance (`shared/pose.ts` `withFollowers`).
 A follower may lead another; a circle is refused.
+The stored pose is what a scene gets when it moves nothing, so a door is stored shut. Where the component's own page should first show it
+otherwise (doors open, to show what is behind them), the joint says `shown`, within its limits and not on a ball joint or a follower: the
+page, its gallery picture and the checks of the ways out (`[ways]`) and of its jobs use it; scenes and everything else use the stored pose.
 
 `says = ["Shut", "Open"]`: what a joint's lower and upper end are called on the page; without it a few words are guessed from the joint's name.
 

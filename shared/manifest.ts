@@ -43,6 +43,9 @@ export interface ManifestJoint extends JointKinematics {
   follows?: Follows;
   /** what people call its lower and its upper end ("Shut", "Open"), where the spec says so */
   says?: [string, string];
+  /** where the component's own page first shows it and takes the component apart, when that is not where it is stored (neutral): a door
+   *  stored shut, shown open */
+  shown?: number;
   /** stored node transform (at neutral): translation and quaternion x, y, z, w in the parent frame */
   rest: { t: number[]; q: number[] };
   origin: number[];
