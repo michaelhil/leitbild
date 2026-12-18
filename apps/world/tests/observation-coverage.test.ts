@@ -9,13 +9,12 @@ import type { ObservationDeclaration } from '../src/core/observation/capabilitie
 import { observableSchema, quantityUnits } from '../src/core/observation/model.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { observationProviderFor } from '../src/features/displays/observation/port.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenes } from '../src/scenarios/definitions.ts'
-import { preparedOf } from './fixtures/prepared.ts'
+import { testScene } from './fixtures/scene.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 import { asTested } from './fixtures/form-library.ts'
 
@@ -29,15 +28,15 @@ guardPlantTests()
 
 const routing = createDirectRoutingAdapter()
 const assembly = createWorldApplicationAssembly({ routing })
-const integrated = scenarioDefinitionSchema.parse(await Bun.file(new URL('./fixtures/scenarios/integrated-all-packs.scenario.json', import.meta.url)).json())
+const integrated = testScene('integrated-all-packs')
 const cleanups: Array<() => Promise<void>> = []
 afterAll(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup() })
 
 describe('T12: observation coverage on the four-unit Halden', () => {
-  for (const [scenarioId, packs] of [['halden-normal-operation', ['process-plant', 'electric-grid', 'weather']], ['halden-offsite-power-restoration', ['process-plant', 'electric-grid']], [integrated.id, ['process-plant', 'electric-grid', 'weather']]] as const) test(`${scenarioId}: core quantities and codes, unique labels, one electric power`, async () => {
+  for (const [scenarioId, packs] of [['halden-normal-operation', ['process-plant', 'electric-grid', 'weather']], ['halden-offsite-power-restoration', ['process-plant', 'electric-grid']], [integrated.arranged.id, ['process-plant', 'electric-grid', 'weather']]] as const) test(`${scenarioId}: core quantities and codes, unique labels, one electric power`, async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-coverage-'))
     const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1,
-      dataDir, workspaceId: newWorkspaceId(), preparedScenes: [...builtinScenes, ...preparedOf([integrated], asTested(assembly.packs))],
+      dataDir, workspaceId: newWorkspaceId(), preparedScenes: [...builtinScenes, integrated],
       compileScene: stored => compileScene(stored, asTested(assembly.packs), { routing }),
       scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: asTested(assembly.packs) }),

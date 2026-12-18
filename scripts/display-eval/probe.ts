@@ -29,7 +29,9 @@
  */
 import { mkdir } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
-import { allScenarios, devScenarios, fixturePath, loadScenarioModule, runRequests, smokeScenarios, type EvalScenario, type ScenarioRun } from './scenarios.ts'
+import { arrangementOf } from '../../apps/world/src/core/scenes/stored.ts'
+import { worldForm } from '../../apps/world/src/scenarios/definitions.ts'
+import { allScenarios, devScenarios, fixtureScene, loadScenarioModule, runRequests, smokeScenarios, type EvalScenario, type ScenarioRun } from './scenarios.ts'
 import { vignetteEvidenceOf, scoreKey, addedEvidenceUse, answerProse, type ComposeRecord, type KeyResult } from './decisive.ts'
 import { correctionsIn, type Correction } from './corrections.ts'
 import { callsBetween, logOffset, summariseCalls, type ModelCall } from './billing.ts'
@@ -96,9 +98,7 @@ const { workspaceId } = seeds
 const seedOf = async (scenario: string): Promise<Record<string, string>> => {
   if (seeds.runs[scenario] !== undefined) return seeds.runs[scenario]!
   // A repository fixture is saved in this Workspace only: it is never a product Scenario.
-  const fixture = fixturePath(scenario)
-  const source = fixture === null ? null : await Bun.file(fixture).json()
-  if (source !== null && `fixture:${source.id}` !== scenario) throw new Error(`${fixture} holds Scenario ${source.id}, not ${scenario}`)
+  const fixture = await fixtureScene(scenario), source = fixture === null ? null : arrangementOf(fixture, worldForm)
   // A fixture is made a scene of its own; a prepared scene is started.
   const start = async () => {
     const { definitions } = await request(`/api/workspaces/${workspaceId}/definitions`)

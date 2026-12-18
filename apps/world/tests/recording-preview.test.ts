@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring } from './helpers.ts'
-import { testScenarioDefinitions } from './fixtures/scenarios.ts'
+import { sourceOf, testScene } from './fixtures/scene.ts'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -14,8 +14,8 @@ test('Halden recording preview uses Pack-owned series selection and sampling cad
   const dataDir = await mkdtemp(join(tmpdir(), 'recording-preview-'))
   const registry = createSimulationRunRegistry({ dataDir, workspaceId: 'a0b0402e-d94c-4d70-92d5-258c2cf9d202' as never, ...testScenarioAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(), scenarioRuntimeResolver: createTestScenarioRuntimeResolver() })
   try {
-    const definition = testScenarioDefinitions.find(source => source.id === 'halden-normal-operation')!
-    const preview = await registry.previewScenario(definition)
+    const scene = testScene('halden-normal-operation')
+    const preview = await registry.previewScenario(sourceOf(scene))
     const plants = preview.recording.selections.find(selection => selection.packId === 'process-plant')!
     // Four current Plants, each with 955 operations series including the
     // source-transfer, closed RHR, finite DC and SG energy readouts.
@@ -27,7 +27,7 @@ test('Halden recording preview uses Pack-owned series selection and sampling cad
     const rate = preview.recording.selections.reduce((sum, selection) => sum + selection.samplesPerSimulationSecond!, 0)
     expect(preview.recording.sampleWindowSimulationSeconds).toBe(preview.recording.sampleBudget / rate)
     expect(preview.recording.sampleWindowSimulationSeconds).toBeLessThan(240)
-    const slower = await registry.previewScenario({ ...definition, packs: definition.packs.map(pack => pack.id === 'process-plant' ? { ...pack, recording: { profileId: 'operations', intervalMs: 5000 } } : pack) })
+    const slower = await registry.previewScenario(sourceOf({ ...scene, told: { ...scene.told, records: { ...scene.told.records, 'process-plant': { profileId: 'operations', intervalMs: 5000 } } } }))
     expect(slower.recording.sampleWindowSimulationSeconds!).toBeGreaterThan(preview.recording.sampleWindowSimulationSeconds! * 4)
   } finally { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) }
 })

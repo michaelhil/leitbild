@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { weatherQuantities } from '../../apps/world/src/packs/weather/quantities.ts'
-import { fixturePath } from './scenarios.ts'
+import { fixtureScene } from './scenarios.ts'
 import { hits, keyerHit, loadPairs, PACKS, scoreRecall, signalCatalog, stalePairs, type RetrievalPair, type SearchMatch } from './retrieval.ts'
 
 const match = (fields: Partial<SearchMatch> & Pick<SearchMatch, 'kind' | 'objectId'>): SearchMatch => ({ label: 'x', pack: 'p', score: 1, ...fields })
@@ -76,10 +76,10 @@ describe('the T11 corpus', () => {
   })
 
   test('every plant ref names a variable path and every tag an I&C tag, every weather ref a quantity id, and every object is one of the fixture\'s or one its cues create by 240 s', async () => {
-    const fixture = await Bun.file(fixturePath('fixture:integrated-all-packs')!).json() as { packs: ReadonlyArray<{ items?: ReadonlyArray<{ id: string }> }> }
+    const fixture = (await fixtureScene('fixture:integrated-all-packs'))!
     // The Einsatz cues create Truck 2 (120 s), R-2 Shelter (150 s) and U-2 Pumping station fuel (180 s) with these ids;
     // retrieval.ts checks them, and the grid elements, in the Run it asks.
-    const objects = new Set([...fixture.packs.flatMap(pack => (pack.items ?? []).map(item => item.id)), 'unit:1', 'task:1', 'task:2'])
+    const objects = new Set([...Object.keys(fixture.arranged.parts), 'unit:1', 'task:1', 'task:2'])
     const catalog = signalCatalog(weatherQuantities.map(quantity => quantity.id))
     expect(stalePairs(await loadPairs(), { objects, ...catalog, elementExists: () => true })).toEqual([])
     // A plant ref names a variable path, never a tag (R23).

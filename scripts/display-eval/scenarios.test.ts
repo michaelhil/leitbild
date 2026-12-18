@@ -2,7 +2,7 @@ import { afterAll, describe, expect, test } from 'bun:test'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { allScenarios, devScenarios, FLAKY_SCENARIO_IDS, fixturePath, KEY_STATUS, loadScenarioModule, NEAR_DUPLICATES, reviewScenarios, runRequests, smokeScenarios } from './scenarios.ts'
+import { allScenarios, devScenarios, FLAKY_SCENARIO_IDS, fixtureScene, KEY_STATUS, loadScenarioModule, NEAR_DUPLICATES, reviewScenarios, runRequests, smokeScenarios } from './scenarios.ts'
 import { keyNames } from './decisive.ts'
 import { referencePlantCatalog } from './plant-catalog.ts'
 import p0 from './p0-requests.json'
@@ -73,9 +73,10 @@ describe('the parametric probe (plan §6, AG S1-4)', () => {
     expect(runRequests({ scenario: 'halden-normal-operation', setup: [], advanceMinutes: 2 })).toEqual([{ operationId: 'world.simulation-run.execution.advance', input: { minutes: 2, onComplete: 'pause' } }])
   })
 
-  test('a fixture Scenario resolves beside the World tests; a bundled id is not a fixture', () => {
-    expect(fixturePath('fixture:integrated-all-packs')).toEndWith('/apps/world/tests/fixtures/scenarios/integrated-all-packs.scenario.json')
-    expect(fixturePath('halden-normal-operation')).toBeNull()
+  test('a fixture scene is read beside the World tests; a bundled id is not a fixture, and an unknown one is refused', async () => {
+    expect((await fixtureScene('fixture:integrated-all-packs'))?.arranged.id).toBe('integrated-all-packs')
+    expect(await fixtureScene('halden-normal-operation')).toBeNull()
+    await expect(fixtureScene('fixture:no-such-scene')).rejects.toThrow('there is no such scene beside the World tests')
   })
 
   const directories: string[] = []

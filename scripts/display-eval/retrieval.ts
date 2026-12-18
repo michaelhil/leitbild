@@ -18,7 +18,9 @@
 import { mkdir } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
 import { referencePlantCatalog } from './plant-catalog.ts'
-import { fixturePath } from './scenarios.ts'
+import { arrangementOf } from '../../apps/world/src/core/scenes/stored.ts'
+import { worldForm } from '../../apps/world/src/scenarios/definitions.ts'
+import { fixtureScene } from './scenarios.ts'
 
 /** One search query as A4 takes it. */
 export interface SearchQuery { readonly text: string; readonly pack?: string; readonly category?: string; readonly objectId?: string }
@@ -186,7 +188,7 @@ if (import.meta.main) {
   const invoke = (workspaceId: string, operationId: string, input: unknown, target: Record<string, unknown> = {}) =>
     request(`/api/workspaces/${workspaceId}/capabilities/${operationId}/invoke`, { ...target, input, actor })
   await mkdir(directory, { recursive: true })
-  const source = await Bun.file(fixturePath('fixture:integrated-all-packs')!).json()
+  const source = arrangementOf((await fixtureScene('fixture:integrated-all-packs'))!, worldForm)
   const { workspace } = await request('/api/workspaces', { name: 'Retrieval evaluation (local)' })
   // Making the fixture a scene is its launch: it waits at its beginning.
   const resource = (await invoke(workspace.id, 'world.scenario.create', { source })).result.scene

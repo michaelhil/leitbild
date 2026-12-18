@@ -9,7 +9,7 @@ import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry
 import { guideDefinitionSchema } from '../src/core/guides/model.ts'
 import { guideReadingSchema } from '../src/core/guides/wire.ts'
 import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring } from './helpers.ts'
-import { testScenarioDefinitions } from './fixtures/scenarios.ts'
+import { sourceOf, testScene } from './fixtures/scene.ts'
 import type { GuidePromptEvidenceReader } from '../src/core/guides/prompt-evidence.ts'
 
 const cleanup: Array<() => Promise<void>> = []
@@ -25,7 +25,7 @@ const setup = async (readGuidePromptEvidence?: GuidePromptEvidenceReader) => {
   expect((await handleWorldModuleApi(request, new URL(request.url), workspaces))?.status).toBe(201)
   const registry = workspaces.getLoaded(workspaceId)!.simulationRuns
   const source = {
-    ...testScenarioDefinitions.find(source => source.id === 'test-response')!, id: 'guided-test',
+    ...sourceOf(testScene('test-response')), id: 'guided-test',
     guide: guideDefinitionSchema.parse({ id: 'orientation', title: 'Learn the Run', startPaused: true,
       entry: { kind: 'clock', beforeSeconds: 1 }, steps: [
         { id: 'locate', title: 'Locate a unit', instruction: 'Observe the unit. Continue records acknowledgement, not understanding.',

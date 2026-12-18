@@ -1,4 +1,5 @@
 import { newWorkspaceId } from '@leitbild/contracts'
+import type { Settings, Thing } from '@shared/components'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -6,9 +7,9 @@ import type { ActorId, IsoTimestamp, ObjectId, OperationalObject } from '../src/
 import type { Actor } from '../src/core/simulation-runs/actors.ts'
 import { createSimulationRunRegistry, type IdleRuntimeCloseTimer } from '../src/core/simulation-runs/registry.ts'
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
-import { testScenarioDefinitions } from './fixtures/scenarios.ts'
-import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testPacks, testScenarioAuthoring } from './helpers.ts'
-import { preparedOf } from './fixtures/prepared.ts'
+import type { StoredScene } from '../src/core/scenes/stored.ts'
+import { testScene } from './fixtures/scene.ts'
+import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring } from './helpers.ts'
 
 // One four-loop Plant at full power that holds there: the persistence
 // fixture (test-plant) without its operating-point overrides, which trip it
@@ -20,13 +21,13 @@ export const plantAgent: Actor = { id: 'actor:ai:plant-agent' as ActorId, label:
 /** The Run itself, as its Scenario writes a boundary condition or a fault. */
 export const plantScenario: Actor = { id: 'actor:plant-scenario' as ActorId, label: 'Plant scenario', role: 'system' }
 
-const fixture = testScenarioDefinitions.find(definition => definition.id === 'test-plant')!
-export const steadyPlantScenario = {
-  ...fixture,
-  id: 'test-plant-steady',
-  title: 'Steady Plant at full power',
-  packs: fixture.packs.map(pack => ({ ...pack, items: pack.items.map(item => ({ ...item, operatingPoint: { ref: 'process-plant.pwr.full-power' } })) })),
+/** The scene of it, with any more the plant sets. */
+export const steadyPlantScene = (id = 'test-plant-steady', set: Settings = {}): StoredScene => {
+  const { arranged, told } = testScene('test-plant'), [[plantId, plant]] = Object.entries(arranged.parts) as [[string, Thing]]
+  const { 'start-overrides': _, ...steady } = plant.set!
+  return { told, arranged: { ...arranged, id, label: 'Steady Plant at full power', parts: { [plantId]: { ...plant, set: { ...steady, ...set } } } } }
 }
+const steady = steadyPlantScene()
 
 export interface SteadyPlantRun {
   readonly run: SimulationRunRuntime
@@ -45,7 +46,7 @@ export const createSteadyPlantRun = async (options: { readonly idleRuntimeCloseT
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-steady-plant-'))
   const authoring = testScenarioAuthoring()
   const registry = createSimulationRunRegistry({
-    dataDir, workspaceId: newWorkspaceId(), ...authoring, preparedScenes: [...authoring.preparedScenes, ...preparedOf([steadyPlantScenario], testPacks)],
+    dataDir, workspaceId: newWorkspaceId(), ...authoring, preparedScenes: [...authoring.preparedScenes, steady],
     runtimeAdapters: createTestPackRuntimeAdapters(), scenarioRuntimeResolver: createTestScenarioRuntimeResolver(),
     ...(options.idleRuntimeCloseTimer === undefined ? {} : { idleRuntimeCloseTimer: options.idleRuntimeCloseTimer, idleRuntimeCloseDelayMs: 30_000 }),
   })
@@ -61,12 +62,12 @@ export const createSteadyPlantRun = async (options: { readonly idleRuntimeCloseT
     finally { releaseLease?.() } // Setup can fail before any lease is acquired.
   }
   try {
-    const run = await registry.create({ scenarioId: steadyPlantScenario.id })
+    const run = await registry.create({ scenarioId: steady.arranged.id })
     releaseLease = registry.acquireLease(run.id, 'api')
     await run.setClock({ paused: true })
     const plantId = run.snapshot().objects.find(object => object.packId === 'process-plant')!.id
     // Times count from the Scenario's start, so a reach is exact however long construction took.
-    const start = Date.parse(steadyPlantScenario.world.startsAt)
+    const start = Date.parse(steady.arranged.conditions.date!)
     return {
       run,
       plantId,

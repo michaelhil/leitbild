@@ -1,0 +1,18 @@
+{
+  "arranged": {
+    "format": "scene/1",
+    "id": "test-grid",
+    "label": "Grid fixture",
+    "conditions": {"date": "2026-01-01T10:00:00.000Z"},
+    "parts": {
+      "grid:norway": {"is": "norway-transmission-grid", "label": "Norway transmission grid", "at": {"lon": 15.5, "lat": 64.7}, "set": {"start": "norway.summer-night-low", "automation": "frequency.nordic-2025"}}
+    },
+    "opens": {"lon": 10.5, "lat": 62.4, "zoom": 5}
+  },
+  "told": {
+    "says": [
+      {"event": "grid-intro-guidance", "at": 1, "label": "Grid operations intro", "guidance": {"id": "grid-intro", "title": "Norway electric-grid operations", "message": "Fixture guidance", "objectIds": ["grid:norway"]}}
+    ],
+    "version": 0
+  }
+}

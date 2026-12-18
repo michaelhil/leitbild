@@ -12,7 +12,7 @@ import { pwrReferenceParametersSchema } from '../src/packs/process-plant/assembl
 import { builtinScenario, builtinScenarioDefinitions, worldForm } from '../src/scenarios/definitions.ts'
 import { testPacks } from './fixtures/test-packs.ts'
 import { roleRunDefinition } from './fixtures/role-runs.ts'
-import { testScenarioDefinitions } from './fixtures/scenarios.ts'
+import { sourceOf, testScene } from './fixtures/scene.ts'
 import { formGiven } from '../src/core/scenes/components.ts'
 
 const folder = join(import.meta.dir, '../src/scenes')
@@ -151,13 +151,11 @@ describe('what the form holds is what World reads', () => {
     expect(arrangementOf(stored, given)).toEqual(source)
   })
   test('a plant\'s or grid\'s start keeps the overrides of its operating point', () => {
-    const plant = scenarioDefinitionSchema.parse(testScenarioDefinitions.find(definition => definition.id === 'test-plant'))
-    const stored = storedSceneOf(plant, worldForm)
+    const plant = sourceOf(testScene('test-plant'))
+    // A timeline with no cues is none.
+    const stored = storedSceneOf({ ...plant, timeline: { cues: [] } }, worldForm)
     expect(stored.arranged.parts['plant:halden-a1']?.set).toMatchObject({ start: 'pwr.full-power', 'start-overrides': { parameterOverrides: { core: { initialPowerFraction: 0.992 } } } })
-    // The fixture's timeline has no cues, which World reads as none.
-    const { timeline, ...placed } = plant
-    expect(timeline?.cues).toEqual([])
-    expect(arrangementOf(stored, worldForm)).toEqual(placed)
+    expect(arrangementOf(stored, worldForm)).toEqual(plant)
   })
   test('a template named as the call component is a kept setting of its own, and keeps its name', () => {
     const supply = builtinScenario('supply-run'), einsatz = supply.packs.find(p => p.id === 'einsatz')!

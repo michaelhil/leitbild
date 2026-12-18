@@ -20,7 +20,7 @@ import {
   createWorldWorkspaceRuntimeRegistry,
   type WorldWorkspaceRuntimeRegistry,
 } from '../src/core/workspaces/runtime-registry.ts'
-import { testScenarioDefinitions } from './fixtures/scenarios.ts'
+import { sourceOf, testScene } from './fixtures/scene.ts'
 import { createTestPackRuntimeAdapters,createTestScenarioRuntimeResolver,testScenarioAuthoring } from './helpers.ts'
 import { actorIdSchema, objectIdSchema, simulationRunIdSchema } from '../src/core/model/ids.ts'
 import { procedureTestDocument } from './procedure-fixtures.ts'
@@ -462,7 +462,7 @@ Action: Inspect «OTHER-STEP».
     const workspaceId = newWorkspaceId()
     await provision(registry, workspaceId)
     const runs = registry.getLoaded(workspaceId)!.simulationRuns
-    const source = structuredClone(testScenarioDefinitions.find(item => item.id === 'halden-normal-operation')!)
+    const source = sourceOf(testScene('halden-normal-operation'))
     const run = await runs.create({ source: { ...source, id: 'history-api', world: { ...source.world, startsAt: '2026-01-01T00:00:00.000Z' } } })
     for (let attempt = 0; attempt < 30 && (run.recordingStatus()?.sampleCount ?? 0) < 100; attempt++) await Bun.sleep(100)
     expect(run.recordingStatus()!.sampleCount).toBeGreaterThan(0)
@@ -636,7 +636,7 @@ Action: Inspect «OTHER-STEP».
     expect(unknownPack.status).toBe(400)
     expect(unknownPack.body?.error.code).toBe('scenario_authoring_pack_not_found')
 
-    const previewSource = testScenarioDefinitions.find(source => source.id === 'halden-normal-operation')!
+    const previewSource = sourceOf(testScene('halden-normal-operation'))
     const previewId = capabilityIdSchema.parse('world.scenario.preview')
     const previewed = await call<{ result: { objectives: string[]; view: { center: [number, number]; zoom: number; layers: string[] }; assets: Array<{ id: string; electricalPorts: Array<{ role: string }> }>; connections: unknown[]; timeline: { cueCount: number; lastCueAtSeconds: number | null; cues: unknown[] } } }>(
       registry,
@@ -656,8 +656,7 @@ Action: Inspect «OTHER-STEP».
     expect(previewed.body?.result.view.center).toHaveLength(2)
     expect(previewed.body?.result.timeline).toEqual({ cueCount: 0, lastCueAtSeconds: null, cues: [] })
 
-    const source = testScenarioDefinitions.find(source => source.id === 'test-response')!
-    const definition = { ...source, id: 'custom-authoring-test', title: 'Custom authoring test' }
+    const definition = { ...sourceOf(testScene('test-response')), id: 'custom-authoring-test', title: 'Custom authoring test' }
     const createId = capabilityIdSchema.parse('world.scenario.create')
     const created = await call<{ result: { scene: { type: string; id: string }; title: string; uiPath: string } }>(
       registry,

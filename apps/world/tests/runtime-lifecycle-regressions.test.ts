@@ -10,7 +10,7 @@ import { createSimulationRunRegistry } from '../src/core/simulation-runs/registr
 import { createManualIdleTimer, createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring, waitForCondition } from './helpers.ts'
 import { createRuntimeHub } from '../src/simulation/runtime-hub.ts'
 import { electricalPortsFromObject } from '../src/core/model/electrical.ts'
-import { testScenarioDefinitions } from './fixtures/scenarios.ts'
+import { sourceOf, testScene } from './fixtures/scene.ts'
 
 const workspaceId = 'bc98c19c-af60-442b-b65a-6d0a1975cba3' as never
 const deferred = () => { let resolve!: () => void; const promise = new Promise<void>(r => { resolve = r }); return { promise, resolve } }
@@ -211,7 +211,7 @@ test('boundary: Save still rejects a separate unfinished cue after another cue i
   const dataDir=await mkdtemp(join(tmpdir(),'audit-editor-'))
   const registry=createSimulationRunRegistry({dataDir,workspaceId,...testScenarioAuthoring(),runtimeAdapters:createTestPackRuntimeAdapters(),scenarioRuntimeResolver:createTestScenarioRuntimeResolver()})
   try {
-    const source=structuredClone(testScenarioDefinitions.find(source=>source.id==='test-response')!)
+    const source=sourceOf(testScene('test-response'))
     const validCue={id:'fixed-cue',at:{kind:'after_scenario_start',seconds:60},actions:[{type:'show_guidance',guidance:{id:'fixed',title:'Fixed',message:'Fixed'}}]}
     const unfinishedCue={id:'unfinished-cue',at:{kind:'after_scenario_start',seconds:120},actions:[]}
     await expect(registry.previewScenario({...source,timeline:{cues:[validCue,unfinishedCue]}} as never)).rejects.toThrow()

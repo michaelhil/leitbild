@@ -1,10 +1,11 @@
 import { expect,test } from 'bun:test'
 import { worldPacks } from '../src/app-assembly.ts'
 import { compiledScenarioSchema } from '../src/core/model/index.ts'
-import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
+import { compileScene } from '../src/core/scenes/compile.ts'
 import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { responseScenario,testScenarioDefinitions } from './fixtures/scenarios.ts'
+import { responseScenario } from './fixtures/scenarios.ts'
+import { sourceOf, testScene } from './fixtures/scene.ts'
 
 test('compiled Starting View contains no persisted screen composition', () => {
   const parsed = compiledScenarioSchema.parse(responseScenario)
@@ -17,8 +18,7 @@ test('compiled Starting View contains no persisted screen composition', () => {
 })
 
 test('adding Weather discovers its layers and categories: every layer shows and every list section opens at the start', async () => {
-  const source = testScenarioDefinitions.find(source => source.id === 'halden-normal-operation')!
-  const compiled = await compileScenarioDefinition(source, worldPacks, { routing: createDirectRoutingAdapter() })
+  const compiled = await compileScene(testScene('halden-normal-operation'), worldPacks, { routing: createDirectRoutingAdapter() })
   expect(compiled.view.map.layers).toContain('weather')
   expect(compiled.view.map.layers).toContain('routes')
   expect(compiled.view.rail.sections.find(section => section.categoryId === 'weather')?.visible).toBe(true)
@@ -26,7 +26,7 @@ test('adding Weather discovers its layers and categories: every layer shows and 
 })
 
 test('a scene has no place for hidden layers or a list layout at the start: refused, naming them', () => {
-  const source = testScenarioDefinitions[0]!
+  const source = sourceOf(testScene('test-response'))
   const said = (view: unknown) => scenarioDefinitionSchema.safeParse({ ...source, view }).error?.issues.map(issue => issue.message)
   expect(said({ ...source.view, rail: { sections: [{ categoryId: 'weather' }] } })).toEqual(['view.rail: the form has no place for it'])
   expect(said({ ...source.view, map: { ...source.view.map, hiddenLayers: ['routes'] } })).toEqual(['view.map.hiddenLayers: the form has no place for it'])

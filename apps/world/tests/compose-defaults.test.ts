@@ -9,7 +9,6 @@ import type { ActorId, IsoTimestamp, ObjectId } from '../src/core/model/index.ts
 import { displaySpecSchema } from '../src/core/observation/spec.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { alertCensus, alertTiles } from '../src/features/displays/alerts/census.ts'
@@ -23,7 +22,7 @@ import type { VignetteSection, VignetteState } from '../src/features/displays/co
 import { compileVignette, sampleVignette, type ViewRun } from '../src/features/displays/compose/view.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenes } from '../src/scenarios/definitions.ts'
-import { preparedOf } from './fixtures/prepared.ts'
+import { testScene } from './fixtures/scene.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 import { fixtureComposeRun } from './fixtures/compose-runs.ts'
 import { asTested } from './fixtures/form-library.ts'
@@ -35,7 +34,7 @@ guardPlantTests()
 
 const routing = createDirectRoutingAdapter()
 const assembly = createWorldApplicationAssembly({ routing })
-const integrated = scenarioDefinitionSchema.parse(await Bun.file(new URL('./fixtures/scenarios/integrated-all-packs.scenario.json', import.meta.url)).json())
+const integrated = testScene('integrated-all-packs')
 const person = { id: 'actor:human:defaults' as ActorId, label: 'Defaults', role: 'operator' as const }
 let registry: SimulationRunRegistry
 let dataDir: string
@@ -43,14 +42,14 @@ let run: ViewRun
 beforeAll(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'leitbild-defaults-'))
   registry = createSimulationRunRegistry({
-    dataDir, workspaceId: newWorkspaceId(), preparedScenes: [...builtinScenes, ...preparedOf([integrated], asTested(assembly.packs))],
+    dataDir, workspaceId: newWorkspaceId(), preparedScenes: [...builtinScenes, integrated],
     compileScene: stored => compileScene(stored, asTested(assembly.packs), { routing }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: asTested(assembly.packs) }),
     // Runs are read long after their last step while other Runs play: none may close as idle.
     idleRuntimeCloseTimer: () => () => {},
   })
-  const runtime = await registry.create({ scenarioId: integrated.id })
+  const runtime = await registry.create({ scenarioId: integrated.arranged.id })
   await runtime.setClock({ paused: true })
   await runtime.runMaximumPace(new Date(Date.parse(runtime.snapshot().clock!.currentTime) + 60_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
   run = await displayRunOf(registry, runtime, person, new Set())
@@ -288,7 +287,7 @@ describe('no card drops a row silently (Q15)', () => {
 
   test('a run-wide alerts card leads with every object\'s worst alert, the reactor trip first out, and counts the rest', async () => {
     // E1 gate-b at 4 min: two Tegneby circuits open, ice on the ground, Unit 2's turbine tripped at 1 min.
-    const runtime = await registry.create({ scenarioId: integrated.id })
+    const runtime = await registry.create({ scenarioId: integrated.arranged.id })
     await runtime.setClock({ paused: true })
     const start = Date.parse(runtime.snapshot().clock!.currentTime)
     const play = (seconds: number) => runtime.runMaximumPace(new Date(start + seconds * 1_000).toISOString() as IsoTimestamp, { shouldStop: () => false })

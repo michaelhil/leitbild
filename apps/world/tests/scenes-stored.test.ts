@@ -8,12 +8,11 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { SimulationRunId } from '../src/core/model/index.ts'
 import { sceneDigest, arrangementOf, scenePaths, storedSceneOf } from '../src/core/scenes/stored.ts'
-import type { ScenarioDefinition } from '../src/core/scenarios/definition.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import type { PackRuntimeAdapter } from '../src/simulation/protocol.ts'
 import { builtinScenarioDefinitions, worldForm } from '../src/scenarios/definitions.ts'
 import { fixturePackId } from './fixtures/fixture-pack.ts'
-import { testScenarioDefinitions } from './fixtures/scenarios.ts'
+import { sourceOf, testScene } from './fixtures/scene.ts'
 import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring } from './helpers.ts'
 
 const folders: string[] = []
@@ -28,10 +27,11 @@ const setup = async () => {
   return { dataDir, workspaceId, registry: registryIn(dataDir, workspaceId) }
 }
 const pathsIn = (dataDir: string, workspaceId: WorkspaceId, id: SimulationRunId) => scenePaths(join(dataDir, 'workspaces', workspaceId, 'world', 'scenes'), id)
-/** The response fixture as a scene's source written in this Workspace, and the same with one unit renamed. */
-const own = { ...testScenarioDefinitions.find(source => source.id === 'test-response')!, id: 'own-response' } as ScenarioDefinition
-const unitId = own.packs.flatMap(pack => pack.items).find(item => item.type === 'unit')!.id
-const renamed: ScenarioDefinition = { ...own, packs: own.packs.map(pack => ({ ...pack, items: pack.items.map(item => item.id === unitId ? { ...item, label: 'Renamed unit' } : item) })) }
+/** The response fixture as a scene of one's own in this Workspace, and the same with one unit renamed. */
+const { arranged: response, told } = testScene('test-response')
+const [unitId, unit] = Object.entries(response.parts).find(([, thing]) => thing.is === 'fixture-unit')!
+const own = sourceOf({ told, arranged: { ...response, id: 'own-response' } })
+const renamed = sourceOf({ told, arranged: { ...response, id: 'own-response', parts: { ...response.parts, [unitId]: { ...unit, label: 'Renamed unit' } } } })
 /** Advances scene `id` and waits until the advance has finished, paused. */
 const advanced = async (registry: ReturnType<typeof registryIn>, id: SimulationRunId, minutes: number) => {
   await registry.advanceExecution(id, { minutes, onComplete: 'pause' })
@@ -89,7 +89,7 @@ test('arranging a scene that has started keeps its now; Reset begins it from the
     const arranged = await registry.arrange(made.id, renamed, sceneDigest((await registry.storedScene(made.id))!))
     expect(arranged.began).toBe(false)
     const still = await registry.load(made.id)
-    expect([still.snapshot().clock?.currentTime, labelIn(still)]).toEqual([moved, own.packs.flatMap(pack => pack.items).find(item => item.id === unitId)!.label])
+    expect([still.snapshot().clock?.currentTime, labelIn(still)]).toEqual([moved, unit.label])
     expect(labelIn(await registry.reset(made.id))).toBe('Renamed unit')
   } finally { await registry.shutdown() }
 })
@@ -99,7 +99,7 @@ test('arranging over a record written since it was read is refused, and so is an
   try {
     const made = await registry.create({ source: own, paused: true })
     const read = sceneDigest((await registry.storedScene(made.id))!)
-    await registry.rename(made.id, 'Mine', own.title)
+    await registry.rename(made.id, 'Mine', response.label)
     await expect(registry.arrange(made.id, renamed, read)).rejects.toMatchObject({ code: 'scene_changed' })
     const now = sceneDigest((await registry.storedScene(made.id))!)
     await expect(registry.arrange(made.id, { ...renamed, id: 'another' }, now)).rejects.toThrow('id: a scene keeps its id, own-response')
@@ -116,7 +116,7 @@ test('a now saved by an engine of another version begins again from its beginnin
   const later = registryIn(dataDir, workspaceId, createTestPackRuntimeAdapters().map(adapter => adapter.packId === fixturePackId ? { ...adapter, version: '9.9.9' } : adapter))
   try {
     const now = await later.load(made.id)
-    expect(Date.parse(now.snapshot().clock!.currentTime) - Date.parse(own.world.startsAt)).toBeLessThan(1_000)
+    expect(Date.parse(now.snapshot().clock!.currentTime) - Date.parse(response.conditions.date!)).toBeLessThan(1_000)
     expect(now.events()[0]).toMatchObject({ type: 'simulationRun.reset', reason: 'Begun again: what was saved no longer fits this release' })
   } finally { await later.shutdown() }
 })

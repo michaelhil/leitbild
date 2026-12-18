@@ -11,8 +11,7 @@ import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry
 import { createProcedureSourceService } from '../src/features/procedures/source.ts'
 import { compileProcessPlant, createPwrReferencePlantDefinition } from '../src/packs/process-plant/index.ts'
 import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testPacks, testScenarioAuthoring } from './helpers.ts'
-import { preparedOf } from './fixtures/prepared.ts'
-import { testScenarioDefinitions } from './fixtures/scenarios.ts'
+import { steadyPlantScene } from './steady-plant-run.ts'
 
 const cleanup: Array<() => Promise<void>> = []
 afterEach(async () => { for (const close of cleanup.splice(0).reverse()) await close() })
@@ -25,11 +24,9 @@ const model = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'fixed
 const basis = { modelRef: model.modelRef, modelDigest: model.modelDigest, source: basisSource,
   description: 'Test-only admission protocol. Positive pressure and four N16 readings are not reactor operating qualification.' }
 const loops = ['A', 'B', 'C', 'D']
-const fixture = testScenarioDefinitions.find(definition => definition.id === 'test-plant')!
-const definition = { ...fixture, id: 'fixed-observation-plant',
-  // Remove the persistence fixture's intentional off-design overrides. This
-  // protocol needs the same reference model identity as its native basis.
-  packs: fixture.packs.map(pack => ({ ...pack, items: pack.items.map(item => ({ ...item, operatingPoint: { ref: 'process-plant.pwr.full-power' } })) })) }
+// The persistence fixture without its intentional off-design overrides: this
+// protocol needs the same reference model identity as its native basis.
+const scene = steadyPlantScene('fixed-observation-plant')
 const pressure = { type: 'comparison', signal: { tagId: 'PT-455' }, operator: '>', value: 0, unit: 'MPa' }
 const guard = { type: 'all', conditions: [pressure, ...loops.map(loop => ({ type: 'comparison', signal: { tagId: `SG-${loop}-N16` }, operator: '<=', value: .03, unit: 'mSv/h' }))] }
 const responseQuery = { basis, condition: guard, startingCondition: guard, windowSeconds: 5,
@@ -69,14 +66,14 @@ const setup = async () => {
     { path: 'basis.md', content: '# Basis\n## Protocol\nTest-only fixed observation, native acquisition and serialized admission.' },
   ] })
   registry = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState: createWorldModuleState({ dataDir }),
-    scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), ...testScenarioAuthoring(), preparedScenes: preparedOf([definition], testPacks), runtimeAdapters: createTestPackRuntimeAdapters(),
+    scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), ...testScenarioAuthoring(), preparedScenes: [scene], runtimeAdapters: createTestPackRuntimeAdapters(),
     procedureSourceService: createProcedureSourceService({ sources: [{ sourceId, label: 'Fixed observation fixture', repository: 'test', ref: 'publication', procedurePath: 'procedures' }],
       retentionDirectory: join(dataDir, 'publications'), loadKnowledge: async () => knowledge }) })
   const workspaceId = newWorkspaceId()
   const provision = new Request(`http://world.test/internal/workspaces/${workspaceId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workspaceId }) })
   expect((await handleWorldModuleApi(provision, new URL(provision.url), registry))!.status).toBe(201)
   const runs = registry.getLoaded(workspaceId)!.simulationRuns
-  const run = await runs.create({ scenarioId: definition.id }); await run.setClock({ paused: true })
+  const run = await runs.create({ scenarioId: scene.arranged.id }); await run.setClock({ paused: true })
   const plantId = run.snapshot().objects.find(object => object.packId === 'process-plant')!.id
   const actor = { kind: 'ai', id: 'fixed-observation-agent' }
   const invoke = async (capabilityId: string, input: unknown, human = false): Promise<{ status: number; body: Wire }> => {

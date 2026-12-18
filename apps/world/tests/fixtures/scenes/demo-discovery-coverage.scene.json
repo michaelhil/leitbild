@@ -1,0 +1,60 @@
+{
+  "arranged": {
+    "format": "scene/1",
+    "id": "demo-discovery-coverage",
+    "label": "Discovery coverage fixture",
+    "about": "Test-only many-owner coverage. Plant and grid sources are retained from the four-unit reference scenario; weather probes sample adverse visibility. Weather does not drive plant or grid physics.",
+    "conditions": {
+      "date": "2026-07-12T04:00:00.000Z",
+      "gridResolution": 7,
+      "atmosphere": {
+        "airTemperatureC": 15,
+        "humidity": 0.75,
+        "windSpeedMps": 5,
+        "windDirectionDeg": 240,
+        "visibilityM": 50,
+        "cloudCover": 0.4,
+        "precipitation": {"type": "none", "intensityMmPerHour": 0}
+      },
+      "surface": {"groundTemperatureC": 14, "wetness": 0, "standingWater": 0, "snow": 0, "ice": 0, "frost": 0}
+    },
+    "parts": {
+      "plant:halden-1": {"is": "pwr", "label": "Halden Unit 1", "at": {"lon": 11.47, "lat": 59.087}, "set": {"start": "pwr.full-power", "cooling-water": "Iddefjorden"}, "parts": {"layout:halden-1": {"is": "pwr-full-unit", "label": "Halden Unit 1 full plant"}}},
+      "plant:halden-2": {"is": "pwr", "label": "Halden Unit 2", "at": {"lon": 11.477, "lat": 59.085}, "set": {"start": "pwr.full-power", "cooling-water": "Iddefjorden"}, "parts": {"layout:halden-2": {"is": "pwr-full-unit", "label": "Halden Unit 2 full plant"}}},
+      "plant:halden-3": {"is": "pwr", "label": "Halden Unit 3", "at": {"lon": 11.484, "lat": 59.083}, "set": {"start": "pwr.full-power", "cooling-water": "Iddefjorden"}, "parts": {"layout:halden-3": {"is": "pwr-full-unit", "label": "Halden Unit 3 full plant"}}},
+      "plant:halden-4": {"is": "pwr", "label": "Halden Unit 4", "at": {"lon": 11.491, "lat": 59.081}, "set": {"start": "pwr.full-power", "cooling-water": "Iddefjorden"}, "parts": {"layout:halden-4": {"is": "pwr-full-unit", "label": "Halden Unit 4 full plant"}}},
+      "grid:halden-four-unit": {"is": "halden-four-unit-grid", "label": "Norway grid · Halden connection", "at": {"lon": 11.48, "lat": 59.08}, "set": {"start": "norway.summer-night-low", "automation": "frequency.nordic-2025"}},
+      "weather:halden-shower": {"is": "weather-area", "label": "Rain shower", "at": {"lon": 11.3715, "lat": 59.0517}, "set": {"semiMajorAxisM": 8000, "semiMinorAxisM": 4000, "rotationDeg": 120, "falloff": "linear", "atmosphere": {"humidity": 0.95, "windSpeedMps": 9, "windDirectionDeg": 240, "visibilityM": 4000, "cloudCover": 1, "precipitation": {"type": "rain", "intensityMmPerHour": 8}}, "keyframes": [{"atSeconds": 2700, "center": [11.6985, 59.1487]}, {"atSeconds": 3600, "center": [11.8076, 59.181], "semiMajorAxisM": 3000, "semiMinorAxisM": 1500, "atmosphere": {"humidity": 0.8, "windSpeedMps": 5, "visibilityM": 20000, "cloudCover": 0.5, "precipitation": {"type": "none", "intensityMmPerHour": 0}}}]}},
+      "weather-probe:halden-complex": {"is": "weather-probe", "label": "Halden complex ground probe", "at": {"lon": 11.4805, "lat": 59.084}},
+      "weather-probe:coverage-1": {"is": "weather-probe", "label": "Coverage probe 1", "at": {"lon": 11.4805, "lat": 59.084}},
+      "weather-probe:coverage-2": {"is": "weather-probe", "label": "Coverage probe 2", "at": {"lon": 11.4805, "lat": 59.084}},
+      "weather-probe:coverage-3": {"is": "weather-probe", "label": "Coverage probe 3", "at": {"lon": 11.4805, "lat": 59.084}},
+      "weather-probe:coverage-4": {"is": "weather-probe", "label": "Coverage probe 4", "at": {"lon": 11.4805, "lat": 59.084}},
+      "weather-probe:coverage-5": {"is": "weather-probe", "label": "Coverage probe 5", "at": {"lon": 11.4805, "lat": 59.084}},
+      "weather-probe:coverage-6": {"is": "weather-probe", "label": "Coverage probe 6", "at": {"lon": 11.4805, "lat": 59.084}},
+      "weather-probe:coverage-7": {"is": "weather-probe", "label": "Coverage probe 7", "at": {"lon": 11.4805, "lat": 59.084}},
+      "layout:halden-campus": {"is": "pwr-campus", "label": "Halden shared campus and switchyard", "set": {"joins": {"grid": {"to": "grid:halden-four-unit"}, "unit-1": {"to": "plant:halden-1"}, "unit-2": {"to": "plant:halden-2"}, "unit-3": {"to": "plant:halden-3"}, "unit-4": {"to": "plant:halden-4"}}}}
+    },
+    "connections": {
+      "halden-unit-1-grid": {"a": {"part": "plant:halden-1", "port": "grid-420kv"}, "b": {"part": "grid:halden-four-unit", "port": "unit-1-420kv"}, "by": "electrical"},
+      "halden-unit-2-grid": {"a": {"part": "plant:halden-2", "port": "grid-420kv"}, "b": {"part": "grid:halden-four-unit", "port": "unit-2-420kv"}, "by": "electrical"},
+      "halden-unit-3-grid": {"a": {"part": "plant:halden-3", "port": "grid-420kv"}, "b": {"part": "grid:halden-four-unit", "port": "unit-3-420kv"}, "by": "electrical"},
+      "halden-unit-4-grid": {"a": {"part": "plant:halden-4", "port": "grid-420kv"}, "b": {"part": "grid:halden-four-unit", "port": "unit-4-420kv"}, "by": "electrical"}
+    },
+    "opens": {"lon": 11.53, "lat": 59.18, "zoom": 9.5}
+  },
+  "told": {
+    "objectives": [
+      "Walk through steady full-power operation: each unit's live display, the export of the four unit bays, the switchyard voltage and the loading of the Hasle and Tegneby circuits and the NO1 corridors (connection-points.list, power-flow.snapshot).",
+      "Follow the grid frequency and the reserves in steady state; nothing in this Scenario is scheduled to disturb them.",
+      "Watch the rain shower cross the complex and read the local weather at a unit or at the ground probe. Weather does not change Plant or Grid physics.",
+      "Optionally inject a fault yourself, from a unit's Instructor actions or by opening a circuit in the grid panel, and follow the response."
+    ],
+    "records": {
+      "process-plant": {"profileId": "operations"},
+      "electric-grid": {"profileId": "operations"},
+      "weather": {"profileId": "probes", "intervalMs": 5000}
+    },
+    "version": 0
+  }
+}

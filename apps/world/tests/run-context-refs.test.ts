@@ -7,7 +7,6 @@ import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import type { ActorId, IsoTimestamp, ObjectId } from '../src/core/model/index.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
@@ -16,7 +15,7 @@ import { observationProviderFor } from '../src/features/displays/observation/por
 import { resolveName, searchObservables, type SearchRun } from '../src/features/displays/observation/search.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenes } from '../src/scenarios/definitions.ts'
-import { preparedOf } from './fixtures/prepared.ts'
+import { testScene } from './fixtures/scene.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 import { asTested } from './fixtures/form-library.ts'
 
@@ -28,7 +27,7 @@ guardPlantTests()
 
 const routing = createDirectRoutingAdapter()
 const assembly = createWorldApplicationAssembly({ routing })
-const integrated = scenarioDefinitionSchema.parse(await Bun.file(new URL('./fixtures/scenarios/integrated-all-packs.scenario.json', import.meta.url)).json())
+const integrated = testScene('integrated-all-packs')
 const person = { id: 'actor:human:refs' as ActorId, label: 'Refs', role: 'operator' as const }
 let registry: SimulationRunRegistry
 const cleanups: Array<() => Promise<void>> = []
@@ -38,7 +37,7 @@ const runOf = async (scenarioId: string, seconds = 5): Promise<SimulationRunRunt
   if (registry === undefined) {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-refs-'))
     registry = createSimulationRunRegistry({
-      dataDir, workspaceId: newWorkspaceId(), preparedScenes: [...builtinScenes, ...preparedOf([integrated], asTested(assembly.packs))],
+      dataDir, workspaceId: newWorkspaceId(), preparedScenes: [...builtinScenes, integrated],
       compileScene: stored => compileScene(stored, asTested(assembly.packs), { routing }),
       scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: asTested(assembly.packs) }),
@@ -56,7 +55,7 @@ const searchRunOf = (run: SimulationRunRuntime): SearchRun => ({ objects: run.sn
 
 describe('T08: the Run context never cuts a ref', () => {
   // The loss of offsite power after its switchyard fault (2 min), when trips and long lead refs fill the asset lines.
-  for (const [scenarioId, seconds] of [['halden-offsite-power-restoration', 180], [integrated.id, 60], ['halden-normal-operation', 30]] as const) {
+  for (const [scenarioId, seconds] of [['halden-offsite-power-restoration', 180], [integrated.arranged.id, 60], ['halden-normal-operation', 30]] as const) {
     test(`${scenarioId}: every ref in the context is whole, and dropped refs are counted`, async () => {
       const run = await runOf(scenarioId, seconds)
       const snapshot = run.snapshot()
@@ -75,7 +74,7 @@ describe('T08: the Run context never cuts a ref', () => {
 
 describe('every ref search returns resolves exactly', () => {
   test('plant, grid (element-scoped values included) and weather refs from the integrated fixture', async () => {
-    const run = await runOf(integrated.id)
+    const run = await runOf(integrated.arranged.id)
     const searchRun = searchRunOf(run)
     const observed = run.snapshot().objects.filter(object => observationProviderFor(run.packs())(object) !== undefined)
     // A grid generator by its label brings the values its Pack declares only for that element.

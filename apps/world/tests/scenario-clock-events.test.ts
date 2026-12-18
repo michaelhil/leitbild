@@ -4,17 +4,17 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { newWorkspaceId } from '@leitbild/contracts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
-import { testScenarioDefinitions } from './fixtures/scenarios.ts'
+import { sourceOf, testScene } from './fixtures/scene.ts'
 import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring, waitForCondition } from './helpers.ts'
 
 test('playing timeline cues and command issues use simulation time, including a failed action', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'scenario-clock-domain-'))
   const registry = createSimulationRunRegistry({ dataDir, workspaceId: newWorkspaceId(), ...testScenarioAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(), scenarioRuntimeResolver: createTestScenarioRuntimeResolver() })
   try {
-    const source = { ...testScenarioDefinitions.find(source => source.id === 'test-response')!, id: 'cue-clock-domain', world: { startsAt: '2000-01-01T00:00:00.000Z' as never }, timeline: { cues: [
-      { id: 'clock-success', at: { kind: 'after_scenario_start' as const, seconds: 0.02 }, actions: [{ type: 'invoke_capability' as const, capabilityId: 'world.fixture.set-priority', input: { taskId: 'task:alpha', priority: 'normal' } }] },
-      { id: 'clock-failure', at: { kind: 'after_scenario_start' as const, seconds: 0.04 }, actions: [{ type: 'invoke_capability' as const, capabilityId: 'world.fixture.set-priority', input: { taskId: 'missing:target', priority: 'normal' } }] },
-    ] } }
+    const { arranged, told: { says: _says, ...told } } = testScene('test-response')
+    const prioritised = (at: number, taskId: string) => ({ at, do: [{ tell: 'set-priority', by: 'fixture', with: { taskId, priority: 'normal' } }] })
+    const source = sourceOf({ told, arranged: { ...arranged, id: 'cue-clock-domain', conditions: { ...arranged.conditions, date: '2000-01-01T00:00:00.000Z' },
+      events: { 'clock-success': prioritised(0.02, 'task:alpha'), 'clock-failure': prioritised(0.04, 'missing:target') } } })
     const run = await registry.create({ source })
     await waitForCondition('the playing cue and its failure notification finish', () => run.events().some(event => event.type === 'notification.emitted' && event.notification.title === 'Scenario cue failed'), { timeoutMs: 10_000 })
     await run.setClock({ paused: true })

@@ -15,10 +15,11 @@ import { createSimulationRunRegistry } from '../src/core/simulation-runs/registr
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
 import { fixtureDataOf, fixturePackId } from './fixtures/fixture-pack.ts'
 import { fixtureCommandIds, fixtureQueryIds } from './fixtures/fixture-runtime.ts'
-import { responseScenario, testScenarioDefinitions } from './fixtures/scenarios.ts'
+import { responseScenario } from './fixtures/scenarios.ts'
+import { sourceOf, testScene } from './fixtures/scene.ts'
 
 /** The response fixture as a scene's source written in this Workspace (the Builder's), not a prepared scene. */
-const ownResponse = { ...testScenarioDefinitions.find(source => source.id === 'test-response')!, id: 'own-response' }
+const ownResponse = { ...sourceOf(testScene('test-response')), id: 'own-response' }
 import { createTestPackRuntimeAdapters,createTestScenarioRuntimeResolver,testScenarioAuthoring } from './helpers.ts'
 
 const createRegistry = (dataDir: string, workspaceId: WorkspaceId = newWorkspaceId()) =>

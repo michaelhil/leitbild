@@ -10,7 +10,7 @@ import { createSimulationRunRegistry } from '../src/core/simulation-runs/registr
 import { isoTimestampSchema, type SimulationClockReader } from '../src/core/model/time.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testPacks, testScenarioAuthoring } from './helpers.ts'
-import { testScenarioDefinitions } from './fixtures/scenarios.ts'
+import { sourceOf, testScene } from './fixtures/scene.ts'
 import { fixtureDataOf, fixturePackId } from './fixtures/fixture-pack.ts'
 import { physicalLayoutDataSchema, canonicalPhysicalJson } from '../src/packs/physical-layout/model.ts'
 import { pwrShutdownCoolingCampusPhysicalDesignRef, pwrShutdownCoolingUnitPhysicalDesignRef } from '../src/packs/physical-layout/design.ts'
@@ -44,12 +44,11 @@ test('five runtime Packs share one paused startup clock and retain static layout
   }))
   const registry = createSimulationRunRegistry({ dataDir, workspaceId: newWorkspaceId(), ...testScenarioAuthoring(), runtimeAdapters: adapters, scenarioRuntimeResolver: createTestScenarioRuntimeResolver() })
   try {
-    const source = structuredClone(testScenarioDefinitions.find(source => source.id === 'halden-normal-operation')!)
-    source.id = 'all-packs-clock'
-    source.packs.push(
-      { id: fixturePackId, config: {}, items: [{ id: 'unit:clock' as never, type: 'unit', label: 'Unit', position: [11.48, 59.08], ...unitSettings }] },
-      { id: 'drone', config: {}, items: [{ id: 'drone:clock' as never, type: 'drone', label: 'Drone', position: [11.48, 59.08], modelId: 'native-survey-quad', altitudeM: 35, headingDeg: 0 }] },
-    )
+    const { arranged, told } = testScene('halden-normal-operation'), at = { lon: 11.48, lat: 59.08 }
+    const source = sourceOf({ told, arranged: { ...arranged, id: 'all-packs-clock', parts: { ...arranged.parts,
+      'unit:clock': { is: 'fixture-unit', label: 'Unit', at, set: unitSettings },
+      'drone:clock': { is: 'test-drone', label: 'Drone', at, set: { modelId: 'native-survey-quad', altitudeM: 35, headingDeg: 0 } },
+    } } })
     const run = await registry.create({ source })
     expect(clocks).toHaveLength(5)
     expect(new Set(clocks).size).toBe(1)

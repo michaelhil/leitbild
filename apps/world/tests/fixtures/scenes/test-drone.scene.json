@@ -1,0 +1,121 @@
+{
+  "arranged": {
+    "format": "scene/1",
+    "id": "test-drone",
+    "label": "Drone fixture",
+    "conditions": {
+      "date": "2026-01-01T10:00:00.000Z",
+      "maxDrones": 10,
+      "stepIntervalMs": 20,
+      "projectionIntervalMs": 33,
+      "models": [
+        {
+          "id": "native-vision-micro",
+          "label": "Vision Micro",
+          "description": "Compact native Leitbild vision quad for quiet observation tasks.",
+          "nominalEnduranceMinutes": 35,
+          "airframe": {"kind": "quadrotor", "rotorCount": 4, "massKg": 0.78, "diagonalSizeM": 0.24},
+          "flightEnvelope": {
+            "cruiseSpeedMps": 14,
+            "maxHorizontalSpeedMps": 26,
+            "maxVerticalSpeedMps": 5,
+            "maxAccelerationMps2": 8,
+            "maxYawRateDegPerSec": 130,
+            "arrivalRadiusM": 3
+          },
+          "capabilities": [
+            {"id": "manual-control", "kind": "manual_control", "label": "Manual control", "source": "runtime"},
+            {"id": "guided-navigation", "kind": "guided_navigation", "label": "Guided navigation", "source": "runtime"},
+            {"id": "mission", "kind": "mission", "label": "Mission execution", "source": "runtime"},
+            {"id": "surveillance", "kind": "surveillance", "label": "Surveillance", "source": "payload"}
+          ],
+          "sensors": [
+            {
+              "id": "wide-camera",
+              "kind": "electro_optical",
+              "label": "Wide camera",
+              "rangeM": 450,
+              "fovDeg": 100,
+              "updateIntervalMs": 500,
+              "source": "payload"
+            }
+          ],
+          "payloads": [],
+          "visual": {"color": "#2563eb", "accentColor": "#f5f3ff", "scale": 0.78}
+        },
+        {
+          "id": "native-effect-quad",
+          "label": "Effect Quad",
+          "description": "Native Leitbild quad with an operator-declared training effect payload.",
+          "nominalEnduranceMinutes": 25,
+          "airframe": {"kind": "quadrotor", "rotorCount": 4, "massKg": 3.2, "diagonalSizeM": 0.52},
+          "flightEnvelope": {
+            "cruiseSpeedMps": 24,
+            "maxHorizontalSpeedMps": 48,
+            "maxVerticalSpeedMps": 11,
+            "maxAccelerationMps2": 16,
+            "maxYawRateDegPerSec": 170,
+            "arrivalRadiusM": 5
+          },
+          "capabilities": [
+            {"id": "manual-control", "kind": "manual_control", "label": "Manual control", "source": "runtime"},
+            {"id": "guided-navigation", "kind": "guided_navigation", "label": "Guided navigation", "source": "runtime"},
+            {"id": "mission", "kind": "mission", "label": "Mission execution", "source": "runtime"},
+            {
+              "id": "effect-delivery",
+              "kind": "effect_delivery",
+              "label": "Effect delivery",
+              "source": "operator_declared"
+            }
+          ],
+          "sensors": [
+            {
+              "id": "tracking-camera",
+              "kind": "tracking_camera",
+              "label": "Tracking camera",
+              "rangeM": 900,
+              "fovDeg": 50,
+              "updateIntervalMs": 300,
+              "source": "payload"
+            }
+          ],
+          "payloads": [
+            {
+              "id": "kinetic-effect",
+              "kind": "kinetic",
+              "label": "Training effect",
+              "massKg": 0.7,
+              "quantity": 1,
+              "rangeM": 75,
+              "effect": {"kind": "training-effect", "damage": 0.65, "radiusM": 3, "cooldownSeconds": 8},
+              "source": "operator_declared"
+            }
+          ],
+          "visual": {"color": "#b91c1c", "accentColor": "#fee2e2", "scale": 1.08}
+        }
+      ]
+    },
+    "parts": {
+      "site:drone-base": {"is": "fixture-site", "label": "Drone base", "at": {"lon": 10.7387, "lat": 59.9365}},
+      "unit:drone-target-a12": {"is": "fixture-unit", "label": "Unit A-12", "set": {"atObject": {"to": "site:drone-base"}, "speedMps": 15}},
+      "unit:drone-target-a21": {"is": "fixture-unit", "label": "Unit A-21", "at": {"lon": 10.7605, "lat": 59.9144}, "set": {"speedMps": 15}},
+      "task:drone-search": {"is": "fixture-task", "label": "Riverside search", "at": {"lon": 10.7442, "lat": 59.9068}, "set": {"priority": "normal"}},
+      "drone:oslo-survey-1": {"is": "test-drone", "label": "Survey 1", "at": {"lon": 10.7488, "lat": 59.9141}, "set": {"modelId": "native-survey-quad", "altitudeM": 55, "headingDeg": 35, "swarm": {"swarmId": "swarm:oslo-blue", "role": "leader", "slot": [0, 0, 0], "separationRadiusM": 10}}},
+      "drone:oslo-survey-2": {"is": "test-drone", "label": "Survey 2", "at": {"lon": 10.7479, "lat": 59.9137}, "set": {"modelId": "native-vision-micro", "altitudeM": 48, "headingDeg": 35, "swarm": {"swarmId": "swarm:oslo-blue", "role": "member", "slot": [18, -18, 0], "separationRadiusM": 8}}},
+      "drone:oslo-supply-1": {"is": "test-drone", "label": "Supply 1", "at": {"lon": 10.7429, "lat": 59.916}, "set": {"modelId": "native-gimbal-quad", "altitudeM": 38, "headingDeg": 92}},
+      "drone:oslo-interceptor-1": {"is": "test-drone", "label": "Interceptor 1", "at": {"lon": 10.757, "lat": 59.9138}, "set": {"modelId": "native-effect-quad", "altitudeM": 42, "headingDeg": 260}}
+    },
+    "events": {
+      "drone-ops-auto-arm-survey": {"at": 0.5, "do": [{"tell": "arm", "by": "drone", "with": {"droneId": "drone:oslo-survey-1", "armed": true}}]},
+      "drone-ops-auto-takeoff-survey": {"at": 1, "do": [{"tell": "takeoff", "by": "drone", "with": {"droneId": "drone:oslo-survey-1", "altitudeM": 55}}]},
+      "drone-ops-auto-survey-leg": {"at": 4, "do": [{"tell": "navigate", "by": "drone", "with": {"droneId": "drone:oslo-survey-1", "target": {"point": {"type": "Point", "coordinates": [10.7442, 59.9068]}, "altitudeM": 55, "speedMps": 18}}}]}
+    },
+    "opens": {"lon": 10.7522, "lat": 59.9139, "zoom": 13.5}
+  },
+  "told": {
+    "says": [
+      {"event": "drone-ops-briefing", "at": 2, "guidance": {"id": "drone-ops-briefing", "title": "Drone operations", "message": "Fixture guidance", "objectIds": ["drone:oslo-survey-1", "drone:oslo-survey-2", "drone:oslo-interceptor-1"]}}
+    ],
+    "version": 0
+  }
+}

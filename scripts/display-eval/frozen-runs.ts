@@ -14,16 +14,16 @@ import type { Actor } from '../../apps/world/src/core/simulation-runs/actors.ts'
 import { createSimulationRunRegistry } from '../../apps/world/src/core/simulation-runs/registry.ts'
 import { createWorldApplicationAssembly } from '../../apps/world/src/app-assembly.ts'
 import { scenarioAuthoringCatalogFor } from '../../apps/world/src/core/scenarios/authoring.ts'
-import { compileScenarioDefinition } from '../../apps/world/src/core/scenarios/compiler.ts'
-import { scenarioDefinitionSchema } from '../../apps/world/src/core/scenarios/definition.ts'
+import { compileScene } from '../../apps/world/src/core/scenes/compile.ts'
 import { createScenarioRuntimeResolver } from '../../apps/world/src/core/scenarios/runtime-resolver.ts'
-import { builtinScenarioDefinitions } from '../../apps/world/src/scenarios/definitions.ts'
+import { builtinScenes } from '../../apps/world/src/scenarios/definitions.ts'
 import { createDirectRoutingAdapter } from '../../apps/world/src/routing/direct-adapter.ts'
 import { assembleRunContext } from '../../apps/world/src/features/displays/context/run-context.ts'
 import type { SearchRun } from '../../apps/world/src/features/displays/observation/search.ts'
 import { displayRunOf } from '../../apps/world/src/core/api/display-capabilities.ts'
 import type { ViewRun } from '../../apps/world/src/features/displays/compose/view.ts'
-import { fixturePath, type SetupStep } from './scenarios.ts'
+import { asTested } from '../../apps/world/tests/fixtures/form-library.ts'
+import { fixtureScene, type SetupStep } from './scenarios.ts'
 
 /** An open Scenario at its peak: the most the Assistant must take in, after the Scenario's main events. */
 export interface FrozenSpec {
@@ -74,21 +74,19 @@ export interface FrozenRun {
 export const freezeRun = async (spec: FrozenSpec, dataRoot: string): Promise<FrozenRun> => {
   const routing = createDirectRoutingAdapter()
   const assembly = createWorldApplicationAssembly({ routing })
-  const fixture = fixturePath(spec.scenario)
-  const source = fixture === null ? null : scenarioDefinitionSchema.parse(await Bun.file(fixture).json())
+  const fixture = await fixtureScene(spec.scenario), packs = asTested(assembly.packs)
   const dataDir = await mkdtemp(join(dataRoot, `${spec.id}-`))
   const registry = createSimulationRunRegistry({
     dataDir, workspaceId: newWorkspaceId(),
-    scenarioDefinitions: builtinScenarioDefinitions,
-    compileScenarioDefinition: input => compileScenarioDefinition(input, assembly.packs, { routing }),
-    scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs),
+    preparedScenes: [...builtinScenes, ...(fixture === null ? [] : [fixture])],
+    compileScene: stored => compileScene(stored, packs, { routing }),
+    scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs),
     runtimeAdapters: assembly.runtimeAdapters,
-    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
+    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }),
     // A frozen Run is asked for minutes after its last step: it must not close as idle.
     idleRuntimeCloseTimer: () => () => {},
   })
-  // A fixture is made a scene of its own; a prepared scene is started.
-  const run = await registry.create(source === null ? { scenarioId: spec.scenario } : { source })
+  const run = await registry.create({ scenarioId: fixture?.arranged.id ?? spec.scenario })
   await run.setClock({ paused: true })
   const startedAt = Date.parse(run.snapshot().clock!.currentTime)
   const playTo = async (seconds: number) => {

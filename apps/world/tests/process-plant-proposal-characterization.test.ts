@@ -9,9 +9,8 @@ import { createSimulationRunRegistry } from '../src/core/simulation-runs/registr
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
 import { citedMargin } from '../src/packs/process-plant/ui/displays/operation/cited-reading.ts'
 import { operationNow, proposalCard, type ProposalCard } from '../src/packs/process-plant/ui/displays/operation/operation-presenter.ts'
-import { testScenarioDefinitions } from './fixtures/scenarios.ts'
+import { steadyPlantScene } from './steady-plant-run.ts'
 import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testPacks, testScenarioAuthoring } from './helpers.ts'
-import { preparedOf } from './fixtures/prepared.ts'
 import { processPlantUnitPackDataSchema } from '../src/packs/process-plant/model.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
@@ -35,13 +34,7 @@ const agent: Actor = { id: 'actor:ai:proposal-agent' as ActorId, label: 'Proposa
 
 // The persistence fixture's operating-point overrides trip its Plant within two plant seconds; without them the
 // reference full-power point holds, so the only mode change is the one the test makes.
-const fixture = testScenarioDefinitions.find(definition => definition.id === 'test-plant')!
-const steady = {
-  ...fixture,
-  id: 'test-plant-steady',
-  title: 'Steady Plant at full power',
-  packs: fixture.packs.map(pack => ({ ...pack, items: pack.items.map(item => ({ ...item, aiOperation: 'propose', operatingPoint: { ref: 'process-plant.pwr.full-power' } })) })),
-}
+const steady = steadyPlantScene('test-plant-steady', { aiOperation: 'propose' })
 
 const WALL_START = Date.parse('2026-10-20T12:00:00.000Z')
 const MINUTE = 60_000
@@ -77,13 +70,13 @@ const observe = async (): Promise<Facts> => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-proposal-characterization-'))
   const authoring = testScenarioAuthoring()
   const registry = createSimulationRunRegistry({
-    dataDir, workspaceId: newWorkspaceId(), ...authoring, preparedScenes: [...authoring.preparedScenes, ...preparedOf([steady], testPacks)],
+    dataDir, workspaceId: newWorkspaceId(), ...authoring, preparedScenes: [...authoring.preparedScenes, steady],
     runtimeAdapters: createTestPackRuntimeAdapters(), scenarioRuntimeResolver: createTestScenarioRuntimeResolver(),
   })
   const wallAt = (offsetMs: number): void => { setSystemTime(new Date(WALL_START + offsetMs)) }
   wallAt(0)
   try {
-    const run: SimulationRunRuntime = await registry.create({ scenarioId: steady.id })
+    const run: SimulationRunRuntime = await registry.create({ scenarioId: steady.arranged.id })
     await run.setClock({ paused: true })
     const plantId = run.snapshot().objects.find(object => object.packId === 'process-plant')!.id
     const start = Date.parse(run.snapshot().clock!.currentTime)

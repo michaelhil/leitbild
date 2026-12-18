@@ -11,8 +11,9 @@ import {
   type SimulationRunEvent,
   type SimulationRunId,
 } from '../src/core/model/index.ts'
-import { z } from 'zod'
-import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
+import type { Link } from '@shared/components'
+import { compileScene } from '../src/core/scenes/compile.ts'
+import type { StoredScene } from '../src/core/scenes/stored.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { compileGridDefinition } from '../src/packs/electric-grid/definitions.ts'
 import { electricGridPackDataSchema } from '../src/packs/electric-grid/model.ts'
@@ -29,10 +30,12 @@ import { weatherPack } from '../src/packs/weather/pack.ts'
 import { createLocalWeatherPackRuntimeAdapter } from '../src/packs/weather/sim/adapter.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { createRuntimeHub } from '../src/simulation/runtime-hub.ts'
-import { scenarios,testScenarioDefinitions } from './fixtures/scenarios.ts'
+import { scenarios } from './fixtures/scenarios.ts'
+import { testScene } from './fixtures/scene.ts'
 
 const simulationRunId = 'run:halden-four-unit-integration' as SimulationRunId
 const packs = [processPlantPack, physicalLayoutPack, electricGridPack, weatherPack]
+const compile = (scene: StoredScene) => compileScene(scene, packs, { routing: createDirectRoutingAdapter() })
 const connectScenario = (scenario: CompiledScenario) => {
   const resolved = createScenarioRuntimeResolver({ packs }).resolve(scenario)
   return createRuntimeHub([
@@ -55,14 +58,14 @@ const connectScenario = (scenario: CompiledScenario) => {
 
 describe('electrical Pack connection', () => {
   test('Weather composes without modifying Plant/Grid definitions or their electrical connections', async () => {
-    const source = testScenarioDefinitions.find(candidate => candidate.id === 'halden-normal-operation')!
-    const { guide: _guide, ...domainSource } = source // The connection comparison intentionally removes Weather and its tutorial targets.
-    const withoutWeather = {
-      ...domainSource,
-      packs: source.packs.filter(pack => pack.id !== 'weather'),
-    }
-    const standalone = await compileScenarioDefinition(withoutWeather, packs, { routing: createDirectRoutingAdapter() })
-    const combined = scenarios.find(candidate => candidate.id === source.id)!
+    // The connection comparison intentionally removes Weather, all a scene says of it, and the tutorial that points at it.
+    const { arranged, told: { guide: _guide, records: { weather: _records, ...records } = {}, ...told } } = testScene('halden-normal-operation')
+    const standalone = await compile({
+      arranged: { ...arranged, conditions: { date: arranged.conditions.date! }, parts: Object.fromEntries(Object.entries(arranged.parts).filter(([, thing]) => !thing.is.startsWith('weather-'))) },
+      told: { ...told, records },
+    })
+    expect(standalone.packs).not.toContain('weather')
+    const combined = scenarios.find(candidate => candidate.id === arranged.id)!
     expect(combined.initialObjects.filter(object => object.packId !== 'weather')).toEqual([...standalone.initialObjects])
     expect(combined.connections).toEqual(standalone.connections)
     expect(combined.initialObjects.filter(object => object.packId === 'weather')).toHaveLength(2)
@@ -74,36 +77,26 @@ describe('electrical Pack connection', () => {
     } finally { await connection.close() }
   })
   test('rejects unresolved and multiply connected electrical ports at Scenario compilation', async () => {
-    const source = testScenarioDefinitions.find(candidate => candidate.id === 'halden-normal-operation')
-    if (!source) throw new Error('missing Halden four-unit Scenario source')
+    const source = testScene('halden-normal-operation'), [[first, one], [, two]] = Object.entries(source.arranged.connections!) as [[string, Link], [string, Link]]
+    const joined = (connections: Readonly<Record<string, Link>>) => compile({ ...source, arranged: { ...source.arranged, connections: { ...source.arranged.connections, ...connections } } })
     // A port its thing does not have is a fault of the scene (packages/components, faults), refused before anything is
     // compiled and naming the ports the thing has.
-    const badPort = structuredClone(source)
-    badPort.connections[0]!.network.portId = 'missing-port'
-    await expect(compileScenarioDefinition(badPort, packs, { routing: createDirectRoutingAdapter() }))
+    await expect(joined({ [first]: { ...one, b: { ...one.b, port: 'missing-port' } } }))
       .rejects.toThrow('has no port "missing-port"; its ports are unit-1-420kv, unit-2-420kv, unit-3-420kv, unit-4-420kv')
 
-    const reversedRoles = structuredClone(source)
-    const original = reversedRoles.connections[0]!
-    reversedRoles.connections[0] = { ...original, system: original.network, network: original.system }
-    await expect(compileScenarioDefinition(reversedRoles, packs, { routing: createDirectRoutingAdapter() }))
+    await expect(joined({ [first]: { ...one, a: one.b, b: one.a } }))
       .rejects.toThrow('system endpoint is not a system port')
 
-    const duplicated = structuredClone(source)
-    duplicated.connections[1]!.system = { ...duplicated.connections[0]!.system }
-    await expect(compileScenarioDefinition(duplicated, packs, { routing: createDirectRoutingAdapter() }))
-      .rejects.toThrow('electrical port is connected more than once')
+    // A socket joined twice is refused, naming it. The second link is added, not put in another's place: a drawn cable
+    // with no connection of its own is the layout's refusal, before this one.
+    await expect(joined({ extra: { ...two, a: one.a } }))
+      .rejects.toThrow(`electrical port is connected more than once: ${one.a.part}:grid-420kv`)
 
-    // Two Plants on one Grid connection point fail at the second connection's network endpoint.
-    const sharedPoint = structuredClone(source)
-    sharedPoint.connections[1]!.network = { ...sharedPoint.connections[0]!.network }
-    const rejection = await compileScenarioDefinition(sharedPoint, packs, { routing: createDirectRoutingAdapter() }).then(() => null, (error: unknown) => error)
-    expect(rejection).toBeInstanceOf(z.ZodError)
-    expect((rejection as z.ZodError).issues.map(issue => [issue.path, issue.message])).toEqual([
-      [['connections', 1, 'network'], 'electrical port is connected more than once: grid:halden-four-unit:unit-1-420kv'],
-    ])
+    // Two Plants on one Grid connection point: refused at the point.
+    await expect(joined({ extra: { ...two, b: one.b } }))
+      .rejects.toThrow('electrical port is connected more than once: grid:halden-four-unit:unit-1-420kv')
     // The Grid runtime refuses the same pair if it is ever handed one, instead of keeping the last.
-    const halden = scenarios.find(candidate => candidate.id === source.id)!
+    const halden = scenarios.find(candidate => candidate.id === source.arranged.id)!
     const gridObject = halden.initialObjects.find(object => object.id === 'grid:halden-four-unit' as ObjectId)!
     const gridData = electricGridPackDataSchema.parse(gridObject.packData)
     const gridDefinition = compileGridDefinition({ id: gridObject.id, model: gridData.model, operatingPoint: gridData.operatingPoint, automation: gridData.automation })
@@ -111,13 +104,7 @@ describe('electrical Pack connection', () => {
     expect(() => createGridRuntimeInstance({ definition: gridDefinition, at: halden.world.startsAt, connections: pair }))
       .toThrow('Grid connection point grid:halden-four-unit:unit-1-420kv is connected by both halden-unit-1-grid and halden-unit-2-grid')
 
-    const laterDeletion = structuredClone(source)
-    laterDeletion.timeline = { cues: [{
-      id: 'remove-connected-plant',
-      at: { kind: 'after_scenario_start', seconds: 60 },
-      actions: [{ type: 'invoke_capability', capabilityId: 'world.object.delete', input: { objectId: 'plant:halden-1' } }],
-    }] }
-    const compiled = await compileScenarioDefinition(laterDeletion, packs, { routing: createDirectRoutingAdapter() })
+    const compiled = await compile({ ...source, arranged: { ...source.arranged, events: { 'remove-connected-plant': { at: 60, do: [{ remove: ['plant:halden-1'] }] } } } })
     expect(compiled.connections.map(connection => connection.id)).toContain('halden-unit-1-grid')
   })
 

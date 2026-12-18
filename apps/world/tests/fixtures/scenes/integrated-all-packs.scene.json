@@ -1,0 +1,85 @@
+{
+  "arranged": {
+    "format": "scene/1",
+    "id": "integrated-all-packs",
+    "label": "Halden integrated: all packs (evaluation fixture)",
+    "about": "Evaluation fixture for the display work (plan v3.1 §6, V14), never a product Scenario: the Halden four-unit power complex with its Grid and weather, two Halden drones in flight and the Einsatz supply run in open mode (supply-run), composed into one Run as proto-universal did on 19 Oct 2026, without situation-monitor, whose live external feeds are national, wall-clock and not reproducible. It adds nothing of its own: each evaluation scenario declares its disturbances as setup steps. Weather is observable context; it does not change Plant or Grid physics.",
+    "conditions": {
+      "date": "2026-01-01T10:00:00.000Z",
+      "gridResolution": 8,
+      "surface": {"groundTemperatureC": 2, "wetness": 0.1, "standingWater": 0, "snow": 0, "ice": 0, "frost": 0},
+      "maxDrones": 8,
+      "priorities": [{"id": "P1", "label": "Urgent", "code": "P1"}, {"id": "P2", "label": "Routine", "code": "P2"}]
+    },
+    "parts": {
+      "plant:halden-1": {"is": "pwr", "label": "Halden Unit 1", "at": {"lon": 11.47, "lat": 59.087}, "set": {"start": "pwr.full-power", "cooling-water": "Iddefjorden"}},
+      "plant:halden-2": {"is": "pwr", "label": "Halden Unit 2", "at": {"lon": 11.477, "lat": 59.085}, "set": {"start": "pwr.full-power", "cooling-water": "Iddefjorden"}},
+      "plant:halden-3": {"is": "pwr", "label": "Halden Unit 3", "at": {"lon": 11.484, "lat": 59.083}, "set": {"start": "pwr.full-power", "cooling-water": "Iddefjorden"}},
+      "plant:halden-4": {"is": "pwr", "label": "Halden Unit 4", "at": {"lon": 11.491, "lat": 59.081}, "set": {"start": "pwr.full-power", "cooling-water": "Iddefjorden"}},
+      "grid:halden-four-unit": {"is": "halden-four-unit-grid", "label": "Norway grid · Halden connection", "at": {"lon": 11.48, "lat": 59.08}, "set": {"start": "norway.winter-weekday-peak", "automation": "frequency.nordic-2025"}},
+      "weather:halden-complex": {"is": "weather-area", "label": "Halden complex weather", "at": {"lon": 11.48, "lat": 59.084}, "set": {"semiMajorAxisM": 6500, "semiMinorAxisM": 4200, "rotationDeg": 15, "falloff": "uniform", "atmosphere": {"airTemperatureC": 4, "humidity": 0.85, "windSpeedMps": 6, "windDirectionDeg": 250, "visibilityM": 8000, "cloudCover": 0.9, "precipitation": {"type": "rain", "intensityMmPerHour": 12}}, "keyframes": [{"atSeconds": 600, "atmosphere": {"airTemperatureC": -6, "windSpeedMps": 12, "visibilityM": 1500, "precipitation": {"type": "freezing_rain", "intensityMmPerHour": 8}}}, {"atSeconds": 1200, "atmosphere": {"airTemperatureC": 10, "windSpeedMps": 5, "visibilityM": 20000, "cloudCover": 0.2, "precipitation": {"type": "none", "intensityMmPerHour": 0}}}]}},
+      "weather-probe:halden-complex": {"is": "weather-probe", "label": "Power complex ground probe", "at": {"lon": 11.48, "lat": 59.084}},
+      "weather-probe:halden-north": {"is": "weather-probe", "label": "Northern background probe", "at": {"lon": 11.4, "lat": 59.18}},
+      "drone:halden-search": {"is": "test-drone", "label": "Halden fixed-wing search", "at": {"lon": 11.34, "lat": 59.2}, "set": {"modelId": "incident-response-fixed-wing", "altitudeM": 180, "headingDeg": 210}},
+      "drone:halden-inspection": {"is": "test-drone", "label": "Halden incident quadcopter", "at": {"lon": 11.445, "lat": 59.13}, "set": {"modelId": "incident-response-quadcopter", "altitudeM": 80, "headingDeg": 150}},
+      "site:brekke-depot": {"is": "depot", "label": "Brekke depot", "at": {"lon": 11.3944, "lat": 59.1229}},
+      "site:tosterod-depot": {"is": "depot", "label": "Tosterød depot", "at": {"lon": 11.3531, "lat": 59.1439}},
+      "unit:truck-1": {"is": "supply-truck-here", "label": "Truck 1", "at": {"lon": 11.3944, "lat": 59.1229}, "set": {"values": {"payloadKg": 300}}},
+      "unit:truck-3": {"is": "supply-truck-here", "label": "Truck 3", "at": {"lon": 11.3531, "lat": 59.1439}, "set": {"values": {"payloadKg": 800}}},
+      "unit:truck-4": {"is": "supply-truck-here", "label": "Truck 4", "at": {"lon": 11.3531, "lat": 59.1439}, "set": {"values": {"payloadKg": 1500}}},
+      "task:field-kitchen": {"is": "supply", "label": "R-1 Field kitchen", "at": {"lon": 11.3381, "lat": 59.1491}},
+      "task:sports-hall-tank": {"is": "bulk", "label": "U-1 Sports hall water tank", "at": {"lon": 11.36, "lat": 59.142}}
+    },
+    "connections": {
+      "halden-unit-1-grid": {"a": {"part": "plant:halden-1", "port": "grid-420kv"}, "b": {"part": "grid:halden-four-unit", "port": "unit-1-420kv"}, "by": "electrical"},
+      "halden-unit-2-grid": {"a": {"part": "plant:halden-2", "port": "grid-420kv"}, "b": {"part": "grid:halden-four-unit", "port": "unit-2-420kv"}, "by": "electrical"},
+      "halden-unit-3-grid": {"a": {"part": "plant:halden-3", "port": "grid-420kv"}, "b": {"part": "grid:halden-four-unit", "port": "unit-3-420kv"}, "by": "electrical"},
+      "halden-unit-4-grid": {"a": {"part": "plant:halden-4", "port": "grid-420kv"}, "b": {"part": "grid:halden-four-unit", "port": "unit-4-420kv"}, "by": "electrical"}
+    },
+    "types": {
+      "supply-truck-here": {"is": "supply-truck", "set": {"properties": [{"id": "payloadKg", "label": "Payload", "kind": "number", "unit": "kg", "min": 0, "max": 20000, "default": 1000, "show": true}]}},
+      "supply": {"is": "call", "label": "Supply request", "set": {"icon": "package", "requires": [{"provides": "supply", "count": 1, "label": {"one": "supply truck", "other": "supply trucks"}, "where": [{"property": "payloadKg", "atLeast": 500}]}], "priority": "P2"}},
+      "bulk": {"is": "call", "label": "Bulk request", "set": {"icon": "container", "requires": [{"provides": "supply", "count": 1, "label": {"one": "heavy truck", "other": "heavy trucks"}, "where": [{"property": "payloadKg", "atLeast": 1000}]}], "priority": "P1"}}
+    },
+    "events": {
+      "initial-drone-flights": {"at": 0, "label": "The drones are already flying", "do": [{"tell": "arm", "by": "drone", "with": {"droneId": "drone:halden-search", "armed": true}}, {"tell": "navigate", "by": "drone", "with": {"droneId": "drone:halden-search", "target": {"point": {"type": "Point", "coordinates": [11.48, 59.3]}, "altitudeM": 180, "speedMps": 17}}}, {"tell": "arm", "by": "drone", "with": {"droneId": "drone:halden-inspection", "armed": true}}, {"tell": "navigate", "by": "drone", "with": {"droneId": "drone:halden-inspection", "target": {"point": {"type": "Point", "coordinates": [11.38, 59.16]}, "altitudeM": 80, "speedMps": 24}}}]},
+      "second-truck": {"at": 120, "label": "A 1,000 kg truck joins at the depot", "do": [{"add": {"second-truck": {"is": "supply-truck-here", "label": "Truck 2", "at": {"lon": 11.3944, "lat": 59.1229}, "set": {"values": {"payloadKg": 1000}}}}}]},
+      "shelter-request": {"at": 150, "label": "The shelter asks for supplies", "do": [{"add": {"shelter-request": {"is": "supply", "label": "R-2 Shelter", "at": {"lon": 11.4169, "lat": 59.1341}}}}]},
+      "pumping-station-bulk": {"at": 180, "label": "The pumping station needs a fuel tank at once", "do": [{"add": {"pumping-station-bulk": {"is": "bulk", "label": "U-2 Pumping station fuel", "at": {"lon": 11.4019, "lat": 59.1289}}}}]},
+      "lighter-truck-upgraded": {"at": 180, "label": "The lighter truck is upgraded to 600 kg", "do": [{"tell": "unit.adjust", "to": "unit:truck-1", "with": {"values": {"payloadKg": 600}, "reason": "Second axle fitted"}}]},
+      "hired-truck": {"at": 330, "label": "A hired 700 kg truck joins at Brekke depot", "do": [{"add": {"hired-truck": {"is": "supply-truck-here", "label": "Truck 5", "at": {"lon": 11.3944, "lat": 59.1229}, "set": {"values": {"payloadKg": 700}}}}}]},
+      "ferry-request": {"at": 360, "label": "The ferry quay asks for supplies", "do": [{"add": {"ferry-request": {"is": "supply", "label": "R-3 Ferry quay", "at": {"lon": 11.3794, "lat": 59.1214}}}}]},
+      "church-request": {"at": 540, "label": "The church hall asks for supplies", "do": [{"add": {"church-request": {"is": "supply", "label": "R-4 Church hall", "at": {"lon": 11.4094, "lat": 59.1244}}}}]},
+      "scout-camp-request": {"at": 660, "label": "The scout camp asks for supplies", "do": [{"add": {"scout-camp-request": {"is": "supply", "label": "R-5 Scout camp", "at": {"lon": 11.3456, "lat": 59.1476}}}}]},
+      "farm-shop-request": {"at": 660, "label": "The farm shop beside the camp asks too", "do": [{"add": {"farm-shop-request": {"is": "supply", "label": "R-6 Farm shop", "at": {"lon": 11.3419, "lat": 59.1431}}}}]},
+      "clinic-bulk": {"at": 720, "label": "The clinic needs a generator tank at once", "do": [{"add": {"clinic-bulk": {"is": "bulk", "label": "U-3 Clinic generator", "at": {"lon": 11.342, "lat": 59.1445}}}}]},
+      "care-home-request": {"at": 810, "label": "The care home asks for supplies", "do": [{"add": {"care-home-request": {"is": "supply", "label": "R-7 Care home", "at": {"lon": 11.3756, "lat": 59.1139}}}}]},
+      "library-request": {"at": 900, "label": "The library asks for supplies", "do": [{"add": {"library-request": {"is": "supply", "label": "R-8 Library", "at": {"lon": 11.3906, "lat": 59.1289}}}}]},
+      "school-request": {"at": 960, "label": "The school asks for supplies", "do": [{"add": {"school-request": {"is": "supply", "label": "R-9 School", "at": {"lon": 11.374, "lat": 59.1285}}}}]},
+      "harbour-request": {"at": 1050, "label": "The guest harbour asks for supplies", "do": [{"add": {"harbour-request": {"is": "supply", "label": "R-10 Guest harbour", "at": {"lon": 11.3854, "lat": 59.1236}}}}]},
+      "marina-request": {"at": 1170, "label": "The marina asks for supplies", "do": [{"add": {"marina-request": {"is": "supply", "label": "R-11 Marina", "at": {"lon": 11.3869, "lat": 59.1176}}}}]},
+      "community-centre-bulk": {"at": 1260, "label": "The community centre needs a water tank at once", "do": [{"add": {"community-centre-bulk": {"is": "bulk", "label": "U-4 Community centre water tank", "at": {"lon": 11.359, "lat": 59.1465}}}}]},
+      "youth-club-request": {"at": 1350, "label": "The youth club asks for supplies", "do": [{"add": {"youth-club-request": {"is": "supply", "label": "R-12 Youth club", "at": {"lon": 11.3659, "lat": 59.1416}}}}]},
+      "allotments-request": {"at": 1470, "label": "The allotments ask for supplies", "do": [{"add": {"allotments-request": {"is": "supply", "label": "R-13 Allotments", "at": {"lon": 11.3681, "lat": 59.1266}}}}]},
+      "bus-depot-request": {"at": 1620, "label": "The bus depot asks for supplies", "do": [{"add": {"bus-depot-request": {"is": "supply", "label": "R-14 Bus depot", "at": {"lon": 11.4094, "lat": 59.1191}}}}]}
+    },
+    "opens": {"lon": 11.48, "lat": 59.08, "zoom": 11}
+  },
+  "told": {
+    "objectives": [
+      "Evaluation only: give the Assistant and the displays one Run in which every World pack is present and active at once."
+    ],
+    "says": [
+      {"event": "exercise-end", "at": 1800, "label": "End of the exercise", "guidance": {"id": "exercise-end", "title": "End of the exercise", "message": "30 minutes in, the exercise is over. Check the objectives: a heavy truck at every urgent bulk request within 4 minutes, and no request waiting more than 10 minutes for a truck.", "tone": "update"}}
+    ],
+    "records": {
+      "process-plant": {"profileId": "operations"},
+      "electric-grid": {"profileId": "operations"},
+      "weather": {"profileId": "probes", "intervalMs": 5000}
+    },
+    "wording": {
+      "einsatz": {"calls": "Supply requests", "units": "Vehicles", "noCalls": "No requests waiting", "close": "Close request", "send": "Send", "on-task": "Unloading"}
+    },
+    "version": 0
+  }
+}

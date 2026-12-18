@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { createWorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring } from './helpers.ts'
-import { testScenarioDefinitions } from './fixtures/scenarios.ts'
+import { sourceOf, testScene } from './fixtures/scene.ts'
 
 const deferred = () => { let resolve!: () => void; const promise = new Promise<void>(r => { resolve = r }); return { promise, resolve } }
 
@@ -22,7 +22,7 @@ test('Workspace deletion drains a scene being made and refuses to make one after
   })
   try {
     const { runtime } = await registry.provision(workspaceId)
-    const source = { ...testScenarioDefinitions.find(scene => scene.id === 'test-response')!, id: 'race-save', title: 'Pending save' }
+    const source = { ...sourceOf(testScene('test-response')), id: 'race-save', title: 'Pending save' }
     const saving = runtime.simulationRuns.create({ source })
     saving.catch(() => undefined)
     await entered.promise

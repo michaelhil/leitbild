@@ -14,6 +14,7 @@
  *
  * The hold-out set is private and lives outside this repository; probe.ts
  * loads it from a path at run time (loadScenarioModule). */
+import { readStoredScene, type StoredScene } from '../../apps/world/src/core/scenes/stored.ts'
 import type { DashboardExpectation } from './dashboard-checks.ts'
 
 /** A pack-qualified invocation on the scenario's Run copy: a Capability of the Run and its input. */
@@ -29,7 +30,7 @@ export interface SetupStep {
  * scenario's defect, not the answer's: it is recorded and not scored.
  */
 export interface ScenarioRun {
-  /** A bundled Scenario Definition id, or `fixture:<name>`: a repository Scenario fixture the probe saves in its own Workspace (fixturePath). */
+  /** A bundled Scenario Definition id, or `fixture:<name>`: a repository fixture scene the probe saves in its own Workspace (fixtureScene). */
   readonly scenario: string
   readonly setup: ReadonlyArray<SetupStep>
   /** Simulated minutes played after the setup, so the situation has developed. */
@@ -38,10 +39,13 @@ export interface ScenarioRun {
   readonly pace?: 'maximum' | 'realtime'
 }
 
-/** Where a `fixture:<name>` Scenario's source lives: beside the World tests, never in the product catalog. */
-export const fixturePath = (scenario: string): string | null => {
+/** The scene a `fixture:<name>` names: beside the World tests, never in the product catalog. None for a bundled id. */
+export const fixtureScene = async (scenario: string): Promise<StoredScene | null> => {
   const name = /^fixture:([a-z0-9-]+)$/.exec(scenario)?.[1]
-  return name === undefined ? null : new URL(`../../apps/world/tests/fixtures/scenarios/${name}.scenario.json`, import.meta.url).pathname
+  if (name === undefined) return null
+  const scene = await readStoredScene(new URL(`../../apps/world/tests/fixtures/scenes/${name}.scene.json`, import.meta.url).pathname)
+  if (scene?.arranged.id !== name) throw new Error(`${scenario}: there is no such scene beside the World tests`)
+  return scene
 }
 
 export const plantAction = (plantId: string, actionId: string, parameters: Record<string, unknown> = {}): SetupStep =>
