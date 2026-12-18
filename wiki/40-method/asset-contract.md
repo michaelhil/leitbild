@@ -372,6 +372,14 @@ with a colour (`c.kit.cctColour(kelvin)`) and a relative visual brightness (1 = 
 are parameter records like any other (beam, colour temperature: usually assumed; brightness: invented, cosmetic). The
 viewer turns them into real lights; they show the character of the light, not lux.
 
+**Lamps that are switched.** A part that is a lamp of the thing itself, such as a vehicle's indicators, carries `lit = "#rrggbb"` on
+its node in the spec: the colour it glows in when it is switched on. Off, it is as built. Beside it, `lamp = "<word>"` names the
+signal that switches it on (for a vehicle: `blue`, `head`, `brake`, `reverse`, `left`, `right`); whoever drives the thing finds the
+lamps to light by that word, never by part names. The build refuses one without the other. Each lamp that is switched on its own is a
+part of its own, and whoever lights it lights that part's own meshes, never a material that other parts share (one lens material may
+serve lamps of several colours). How a lamp flashes, and which lamps are on when, belong to whoever drives the thing, not to the
+asset. The render tool shows lamps on with `--lit <parts>`.
+
 ## 7. Materials palette
 
 Defined in `generator/materials.ts`; colours are written in sRGB and converted to linear values in
@@ -432,7 +440,7 @@ Two more, for vehicles (2026-12-14): `screen_vitals` (512 × 384 px, a patient m
 
 | Node kind | `extras` |
 |---|---|
-| component, assembly, surface | `{ id, kind: "component" \| "surface", group, class, label, assembly?: true }` |
+| component, assembly, surface | `{ id, kind: "component" \| "surface", group, class, label, assembly?: true, lit?: "#rrggbb", lamp?: word }` |
 | joint | `{ id, kind: "joint", joint: { type, axis, lower, upper, neutral, unit, kind, evidence, locked, signal, follows } }`, `follows` only where another joint moves it |
 | reference frame | `{ id, kind: "datum", label }` |
 | a component with lamps | the component's extras plus `lamps: [{ kind: "spot" \| "strip", at, dir, colour, intensity, angle?, penumbra?, length?, width? }]` in the node's frame (metres, Z up) |
@@ -479,6 +487,7 @@ Component and surface record:
 | `label` | plain label from the spec |
 | `tags` | tags from the spec (**provisional** vocabulary; see [Decomposition](decomposition.md)) |
 | `assembly` | true if the node has no mesh by design |
+| `lit`, `lamp` | a switched lamp: the colour it glows in when on (`#rrggbb`) and the word of the signal that switches it on; only on such parts |
 | `class` | least certain class among the non-cosmetic parameters the node reads; `null` if it reads none |
 | `class_counts` | number of parameters read, per class |
 | `params` | sorted keys of the parameters read |

@@ -28,6 +28,11 @@ export interface ManifestComponent {
   id: string; kind: "component" | "surface"; group: string | null; parent: string | null; label: string; tags: string[]; assembly: boolean;
   /** Where the component page looks at it from at first, if not from the front right: degrees round the model and up. */
   from?: [number, number];
+  /** A lamp: the colour it glows in when switched on (sRGB, #rrggbb). Off, it is as built. Whoever lights it lights this part's own meshes and
+   *  never a material another part shares. */
+  lit?: string;
+  /** A lamp: the word of the signal that switches it on (blue, head, brake, reverse, left, right); whoever drives the thing finds its lamps by it. */
+  lamp?: string;
   class: ParamClass | null; class_counts: Record<string, number>; params: string[];
   triangles: number; primitives: number; materials: string[]; bbox: Box | null; origin: number[];
 }

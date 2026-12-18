@@ -21,7 +21,7 @@ export const NAME_PATTERN = /^(C|J|D|S)_[a-z0-9]+(_([a-z0-9]+|[LR]))*$/;
 
 /** `from`: where the component page looks at a part from at first, where that is not the front right: degrees round the model and up, as `view`
  *  in the page's address. */
-export interface NodeSpec { from?: [number, number]; parent?: string; group?: string; label?: string; pos?: (string | number)[]; rpy?: (string | number)[]; joints?: string[]; assembly?: boolean; tags?: string[]; profile?: ProfileSpec; surface?: SurfaceSpec; port?: PortSpec; view?: ViewSpec }
+export interface NodeSpec { from?: [number, number]; parent?: string; group?: string; label?: string; pos?: (string | number)[]; rpy?: (string | number)[]; joints?: string[]; assembly?: boolean; tags?: string[]; profile?: ProfileSpec; surface?: SurfaceSpec; port?: PortSpec; view?: ViewSpec; lit?: string; lamp?: string }
 /** On a D_ node: a connection point of the product (layer data). `class` is <system>.<connector> (power.c14, data.rj45),
  *  `dir` in | out | both, `wiring` the cables it takes (cord, the default; fixed; both), `count` identical sockets on the datum
  *  (a positive integer, default 1). `load` (W) and `rating` (A) name parameter keys, so their values carry class and evidence. */
@@ -333,6 +333,8 @@ export async function assemble(spec: Spec, params: ParamTable, opts: { srcDir: s
         continue;
       }
       const isSurface = id.startsWith("S_");
+      if (n.lit !== undefined && (isSurface || !/^#[0-9a-f]{6}$/i.test(String(n.lit)))) throw new Error("lit is the colour a lamp glows in when it is switched on, '#rrggbb', on a part (not a surface)");
+      if ((n.lit === undefined) !== (n.lamp === undefined) || (n.lamp !== undefined && !/^[a-z][a-z0-9-]*$/.test(String(n.lamp)))) throw new Error("a lamp needs both lit, its colour when on, and lamp, the word of the signal that switches it on (blue, brake, left …)");
       const group = n.group ?? (isSurface ? spec.nodes[n.parent!].group : undefined) ?? null;
       let parts: Part[] = [];
       if (!n.assembly && group) {
@@ -372,7 +374,7 @@ export async function assemble(spec: Spec, params: ParamTable, opts: { srcDir: s
         bbox = { min: min.map(r6), max: max.map(r6) };
       }
       const rec: BuiltComponent = {
-        id, kind: isSurface ? "surface" : "component", group, parent: n.parent ?? null, label: n.label ?? id, tags: n.tags ?? [], assembly: !!n.assembly, ...(n.from ? { from: n.from } : {}),
+        id, kind: isSurface ? "surface" : "component", group, parent: n.parent ?? null, label: n.label ?? id, tags: n.tags ?? [], assembly: !!n.assembly, ...(n.from ? { from: n.from } : {}), ...(n.lit ? { lit: n.lit.toLowerCase(), lamp: n.lamp } : {}),
         class: null, class_counts: {}, params: [], triangles: tris, primitives: parts.length, materials: parts.map((p) => p.material), bbox, origin: originOf(W),
       };
       (isSurface ? surfaces : components).push(rec);
@@ -466,7 +468,7 @@ export async function assemble(spec: Spec, params: ParamTable, opts: { srcDir: s
     const keys = [...(params.usage.get(ownerOf(rec.id)) ?? [])].sort();
     rec.params = keys; rec.class_counts = params.classCounts(keys); rec.class = params.weakestClass(keys) as ParamClass | null;
     const node = out.get(rec.id);
-    if (node) node.extras = { id: rec.id, kind: rec.kind, group: rec.group, class: rec.class, label: rec.label, ...(rec.assembly ? { assembly: true } : {}), ...(node.lamps ? { lamps: node.lamps } : {}) };
+    if (node) node.extras = { id: rec.id, kind: rec.kind, group: rec.group, class: rec.class, label: rec.label, ...(rec.assembly ? { assembly: true } : {}), ...(rec.lit ? { lit: rec.lit, lamp: rec.lamp } : {}), ...(node.lamps ? { lamps: node.lamps } : {}) };
   }
   const rootId = Object.keys(spec.nodes).find((id) => !spec.nodes[id].parent)!;
   const root = out.get(rootId)!;

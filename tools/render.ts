@@ -1,6 +1,7 @@
 // bun run render [--set ortho|sheet|ids|groups|matched|focus|view|selftest|wiki|all] [--only <group or id>[,…]] [--out <dir>]
 //                [--build <name>] [--pose J_x:val,...] [--cam <name>] [--fit <group or id>[,…]] [--mode ids|class] [--viewer <dir>]
-//                [--photos <dir>] [--asset <id>] [--frames] [--plain]
+//                [--photos <dir>] [--asset <id>] [--frames] [--plain] [--lit <part or group>[,…]] [--look <name or key:value,…>]
+//   --lit: those lamps switched on (their spec `lit`); --look: the viewer's light (engine.ts LOOKS), key:0,fill:0,env:0.02 for night
 //   --set view --camera x,y,z,tx,ty,tz,fov [--name <file>] [--size w,h]   one free perspective view (model frame)
 // --asset <id> renders a further asset (assets/<id>/build/): output under work/<id>/renders/<set>/, images with photo pixels
 // under private/renders/<id>/, photo cameras from private/evidence/<id>/cameras.json. The set wiki is the first asset's.
@@ -158,11 +159,12 @@ export class Browser {
 }
 
 /** One session of the asset renderer: server, headless Chromium, and the page with the built asset loaded (viewer/src/app.ts). */
-export async function openViewer(opts: { buildFolder?: string; photos?: string; requests?: string[]; asset?: string } = {}) {
+export async function openViewer(opts: { buildFolder?: string; photos?: string; requests?: string[]; asset?: string; look?: string } = {}) {
   const server = await startServer({ port: 0, buildFolder: opts.buildFolder, asset: opts.asset, photos: opts.photos, requests: opts.requests });
   const origin = server.url;
   const browser = await Browser.launch();
-  const page = await browser.page(`${origin}/${opts.asset && opts.asset !== "rig-b" ? `?name=${encodeURIComponent(opts.asset)}` : ""}`);
+  const query = new URLSearchParams({ ...(opts.asset && opts.asset !== "rig-b" ? { name: opts.asset } : {}), ...(opts.look ? { look: opts.look } : {}) }).toString();
+  const page = await browser.page(`${origin}/${query ? "?" + query : ""}`);
   await page.viewport(1200, 900);
   await page.waitFor("window.viewerReady || window.viewerError", "the viewer to load");
   const err = await page.evaluate("window.viewerError || null");
@@ -239,7 +241,7 @@ if (import.meta.main) {
   if (!existsSync(manifestPath)) { console.error(`error: no build found at ${manifestPath}. Run "bun run build" first.`); process.exit(1); }
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
   // --frames draws the reference frames; --plain shows the model without its optional texture layer (viewer mode 'plain')
-  const common: Record<string, unknown> = { ...(only ? { only } : {}), ...(pose ? { pose } : {}), ...(args.includes("--frames") ? { frames: "1" } : {}), ...(args.includes("--plain") ? { mode: "plain" } : {}) };
+  const common: Record<string, unknown> = { ...(only ? { only } : {}), ...(pose ? { pose } : {}), ...(args.includes("--frames") ? { frames: "1" } : {}), ...(args.includes("--plain") ? { mode: "plain" } : {}), ...(opt("--lit") ? { lit: opt("--lit") } : {}) };
   const footer = [
     `${manifest.totals.triangles.toLocaleString("en")} triangles · ${manifest.totals.primitives} draw primitives · ${(manifest.glb.bytes / 1e6).toFixed(2)} MB · GLB ${manifest.glb.sha256.slice(0, 12)}${only ? ` · showing only: ${only}` : ""}${pose ? ` · pose: ${pose}` : ""}`,
     manifest.omitted.length ? "!Omitted: " + manifest.omitted.map((o: any) => `${o.id} (${o.reason})`).join("; ") : "Omitted: none",
@@ -248,7 +250,7 @@ if (import.meta.main) {
   ];
   const tStart = performance.now();
   let v: Awaited<ReturnType<typeof openViewer>>;
-  try { v = await openViewer({ buildFolder, photos, requests: served, asset }); } catch (e: any) { console.error("error: " + e.message); process.exit(1); }
+  try { v = await openViewer({ buildFolder, photos, requests: served, asset, look: opt("--look") }); } catch (e: any) { console.error("error: " + e.message); process.exit(1); }
   const launch = (performance.now() - tStart) / 1000;
   let failed = false;
   /** Photo comparisons that may be published: the photo layer is the masked copy, never the original. */
