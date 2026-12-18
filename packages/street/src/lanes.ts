@@ -3,7 +3,7 @@
 // start). A car's path is a list of pieces: lane, curve, lane, curve. Every piece is a line of points every half metre with the speed a
 // careful driver takes there and how much it counts where it meets another. Nothing here knows a town.
 import { dist, heading, turn, type XY } from "./geo.ts";
-import { at, headIn, headOut, offsetOf, piecesAt, rankOf, wideOf, ways, type Edge, type Roads } from "./roads.ts";
+import { at, earlier, headIn, headOut, offsetOf, piecesAt, rankOf, wideOf, ways, type Edge, type Roads } from "./roads.ts";
 
 export const STEP = 0.5;
 /** m/s² on a dry road: the sideways pull a careful driver accepts in a bend, and how hard they slow for what is ahead. Both scale with
@@ -106,6 +106,8 @@ export function addLanes(R: Roads, L: Lanes): void {
       const t = add({ kind: "turn", edge: e.id, to: w.edge, node: e.to, rank, yields: sign, level: e.level === into.level ? e.level : 0, bend: w.back ? Math.PI : turn(h0, h1), s0: 0, s1: 0 }, line, Math.min(e.limit, into.limit));
       turnOf.set(`${e.id}:${w.edge}`, t.id); a.next.push(t.id); t.next.push(b.id);
     }
+    // the ways on in the map's order of the roads they go into, however the map came: a choice among them is then the same
+    a.next.sort((x, y) => earlier(R.edges[pieces[x]!.to]!.order, R.edges[pieces[y]!.to]!.order));
   }
 }
 

@@ -29,6 +29,8 @@ export interface Stepper {
   kept(): Uint8Array;
   /** What a vehicle's driver sees ahead: its way, what the road allows, its set speed, the side chosen. */ ahead(id: string): Ahead | undefined;
   /** A parcel of a map: more roads (`Traffic.fill`). */ fill(parcel: Parcel): void;
+  /** Only the roads within these rings (and 50 m more) keep background traffic (`Traffic.wake`); its cars are born and end with them. */
+  wake(rings: readonly { east: number; north: number; radius: number }[]): void;
   /** The road a vehicle is on, as the map names it, and how far along its line, m: what the scene reads the height of the road from. */
   where(id: string): { road: string; along: number } | undefined;
 }
@@ -38,7 +40,9 @@ const atRoad = (T: Traffic, v: unknown, then: (road: number) => void) => { const
 type Said = Readonly<Record<string, unknown>>;
 /** Every word, what it needs, and what it does: undefined, or why not. */
 const WORDS: Record<string, Word & { does(T: Traffic, thing: string, say: Said): string | undefined }> = {
-  send: { label: "Drive to a place", with: { to: "east and north, m", blue: "with blue lights, true or false" }, does: (T, id, w) => { const to = point(w.to); return to ? T.send(id, to, { blue: w.blue === true }) : "where to? `to` is a point"; } },
+  send: { label: "Drive to a place", with: { to: "east and north, m", blue: "with blue lights, true or false", way: "where the roads have not all come yet: the way there, points of east and north, m" }, does: (T, id, w) => {
+    const to = point(w.to), way = Array.isArray(w.way) ? w.way.map(point) : undefined; if (!to) return "where to? `to` is a point"; if (way?.some((p) => !p)) return "`way` is a list of points";
+    return T.send(id, to, { blue: w.blue === true, ...(way ? { way: way as XY[] } : {}) }); } },
   stop: { label: "Stop and stand", with: { ahead: "so many metres on; left out: as soon as it can" }, does: (T, id, w) => T.hold(id, Number.isFinite(w.ahead) ? w.ahead as number : 0) },
   go: { label: "Go on", with: {}, does: (T, id) => T.go(id) },
   "turn-round": { label: "Turn round on the spot", with: {}, does: (T, id) => T.turnRound(id) },
@@ -70,7 +74,10 @@ export const street = {
     return {
       step(inputs, others) {
         T.others(others.map((o) => ({ x: o.at.east, y: o.at.north, h: o.at.yaw, half: o.long / 2, v: o.speed })));
-        const answers = inputs.map(answer); T.step();
+        const answers = inputs.map(answer), had = new Set(T.cars.flatMap((c) => c.unit ? [] : [c.id])); T.step();
+        // the background traffic born and ended with the roads that wake and sleep
+        const has = new Set<string>(); for (const c of T.cars) if (!c.unit) { has.add(c.id); if (!had.has(c.id)) born.push(c.id); }
+        for (const id of had) if (!has.has(id)) ended.push(id);
         const rows = T.cars.map((c): Row => [c.id, { east: c.x, north: c.y, yaw: c.h }, [c.v, c.blue ? 1 : 0, c.free ? 0 : T.lanes.pieces[c.path[0]!]!.level]]);
         const out: Out = { rows, born, ended, facts: T.facts.splice(0), answers }; born = []; ended = []; return out;
       },
@@ -78,6 +85,7 @@ export const street = {
       kept: () => new TextEncoder().encode(T.kept()),
       ahead: (id) => T.ahead(id),
       fill: (parcel) => T.fill(parcel),
+      wake: (rings) => T.wake(rings.map((g) => ({ x: g.east, y: g.north, r: g.radius }))),
       where: (id) => T.where(id),
     };
   },

@@ -53,6 +53,8 @@ export const offsetOf = (e: Edge) => e.oneway ? 0 : Math.max(1.3, Math.min(2, wi
 /** m: the middle of a car keeps this far from whatever stands beside the road, and this far from the road's edge. */
 const ROOM = 1.1, KERB = 0.7;
 
+/** Which of two places in the map's order of roads (`Edge.order`) comes first: below nought the first. */
+export const earlier = (a: readonly number[], b: readonly number[]) => { for (let i = 0; i < Math.min(a.length, b.length); i++) if (a[i] !== b[i]) return a[i]! - b[i]!; return a.length - b.length; };
 /** An empty network: roads come by `addRoads`. */
 export const network = (): Roads => ({ nodes: [], edges: [], pieces: 0, dropped: 0, byKey: new Map(), known: new Set(), complete: new Set(), fills: [] });
 /** A whole place: its roads settled and handed out as one parcel. `near`: how far a place (east, north) is from whatever stands there (a

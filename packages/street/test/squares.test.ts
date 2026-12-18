@@ -1,5 +1,6 @@
 // Roads that come by parcels (the squares of a map), and what a vehicle does where the next road has not come yet.
 import { expect, test } from "bun:test";
+import { project } from "../src/roads.ts";
 import { addRoads, lanesOf, network, onPiece, roadsOf, settled, traffic, zonesOf, type Car, type Parcel, type RoadLine, type Roads, type Sign, type Stretch, type XY } from "../src/index.ts";
 
 const fixture = async (name: string) => {
@@ -119,3 +120,41 @@ test("kept while squares are coming and begun again on the same squares, a drive
   }
   expect(B!.kept()).toBe(A.kept()); expect(A.lanes.fills).toBeGreaterThan(first.length + 10);
 }, 60_000);
+
+test("roads that wake and sleep round a ring crossing Halden: background traffic only on roads near it, born and gone with them, no touch, nobody standing a minute; the same ten minutes whole and in 1 km squares; kept and begun again, the same", async () => {
+  const roads = await fixture("halden"), whole = () => { const R = network(); addRoads(R, { roads, nodes: [...new Set(roads.flatMap((r) => [r.a, r.b]))] }); return R; };
+  const cut = () => { const R = network(); for (const p of squares(roads, 1000)) addRoads(R, p); return R; };
+  const ring = (i: number) => ({ x: -900 + i / 3, y: 100, r: 450 });
+  const run = (R: Roads, from = 0, to = 6000, kept?: string) => {
+    const T = traffic({ roads: R, seed: "wake", cars: 0, perKm: 2, ...(kept ? { kept } : {}) }), P = T.lanes.pieces, still = new Map<string, number>();
+    let ids = new Set<string>(), born = 0, gone = 0, far = 0, most = 0, longest = 0, keptAt: string | undefined;
+    for (let i = from; i < to; i++) {
+      if (i === 3000) keptAt = T.kept();
+      T.wake([ring(i)]); T.step(); const g = ring(i), now = new Set(T.cars.map((c) => c.id));
+      for (const id of now) if (!ids.has(id)) born++; for (const id of ids) if (!now.has(id)) gone++; ids = now; most = Math.max(most, now.size);
+      for (const c of T.cars) {
+        const p = P[c.path[0]!]!; if (p.kind === "lane" && project(R.edges[p.edge]!, [g.x, g.y]).d > g.r + 50 + 10) far++;
+        const s = c.v < 0.1 ? (still.get(c.id) ?? 0) + 0.1 : 0; still.set(c.id, s); longest = Math.max(longest, s);
+      }
+    }
+    return { T, born, gone, far, most, longest, keptAt };
+  };
+  const rows = (T: ReturnType<typeof traffic>) => T.cars.map((c) => `${c.id} ${c.x.toFixed(4)} ${c.y.toFixed(4)} ${c.v.toFixed(4)}`).join("\n");
+  const a = run(whole()), b = run(cut());
+  console.log(`wake: ${a.born} born, ${a.gone} gone, at most ${a.most} at once, ${a.T.cars.length} at the end; the longest stand ${a.longest.toFixed(1)} s; ${a.T.stats.km.toFixed(0)} km`);
+  const c = run(whole(), 3000, 6000, a.keptAt);
+  expect({ touches: a.T.stats.touches, far: a.far, cut: rows(b.T) === rows(a.T), kept: rows(c.T) === rows(a.T), stands: a.longest < 60 }).toEqual({ touches: 0, far: 0, cut: true, kept: true, stands: true });
+  expect(a.born).toBeGreaterThan(60); expect(a.gone).toBeGreaterThan(30);
+}, 120_000);
+
+test("a unit sent where the roads have not come: refused without a way; with one, it drives as far as the roads known reach along it, waits there for the road ahead, and goes on when the square comes; arrived only at the place", () => {
+  const { parcels } = row(), R = network(); addRoads(R, parcels[0]!);
+  const T = traffic({ roads: R, seed: "b", cars: 0 }); T.unit("u", [-800, -1.7], { len: 6 }, 0);
+  expect(T.send("u", [500, 0])).toBe("the roads there have not come yet");
+  expect(T.send("u", [500, 0], { way: [[-800, 0], [-300, 0], [0, 0], [500, 0]] })).toBeUndefined();
+  const u = T.cars.find((c) => c.id === "u")!; for (let i = 0; i < 1500; i++) T.step();
+  expect(u.v).toBe(0); expect(Math.abs(u.x + 300)).toBeLessThan(10); expect(u.blocked).toBe("waiting for the road ahead"); expect(u.arrived).toBeUndefined();
+  T.fill(parcels[1]!); for (let i = 0; i < 1500; i++) T.step();
+  expect(Math.abs(u.x - 500)).toBeLessThan(10); expect(u.arrived).toBeDefined();
+  expect(T.facts.filter((f) => f.car === "u").map((f) => f.what)).toEqual(["route", "blocked", "route", "arrived"]);
+});

@@ -11,6 +11,9 @@ needs traffic: Leitbild's dispatch demo, and the generated world's driving page.
   it), settled over the whole map first; the network grows by them (`addRoads`, `Traffic.fill`). A whole place is one parcel. A lane is
   made once both its nodes are complete, a curve once both its lanes are; a vehicle at the end of the roads known waits for the road
   ahead. `Traffic.where` says which road a vehicle is on and how far along its line, for the height of what the wheels touch.
+  Told what is watched (`wake`: rings), only the roads near it keep background traffic: a road that wakes gets cars, on one that sleeps
+  they are gone, and one that drives out of what is awake is gone and comes back where it left. A unit sent where the roads have not come
+  yet drives along the way it was given as far as they reach, and waits there for the road ahead.
 - `lanes.ts`: the pieces a car drives: a lane on every road (the right-hand half of a two-way road), and at every node one smooth curve
   for each way through it. Every piece carries the speed a careful driver takes along it, which follows the road's grip.
 - `zones.ts`: every place where two pieces cross, merge or run within 2.5 m of each other on the same level (the two lanes of a road too,

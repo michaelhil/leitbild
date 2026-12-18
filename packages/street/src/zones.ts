@@ -5,7 +5,7 @@
 // instead of whole rounds so that a car's path may change at any time. Pieces that come later (a parcel of a map) are met against all;
 // each pair is taken from the piece that comes first in the map's order of roads, so the places do not depend on how the map was cut.
 import type { Lanes, Piece } from "./lanes.ts";
-import type { Roads } from "./roads.ts";
+import { earlier, type Roads } from "./roads.ts";
 
 /** m: two pieces closer than this at the same level share a zone. */
 export const APART = 2.5;
@@ -25,7 +25,6 @@ const CELL = 3.4, key = (x: number, y: number) => (Math.floor(x / CELL) + 2 ** 2
 const PIECES = 2 ** 26, POINTS = 2 ** 21;
 /** A piece's place in the map's order: lanes before curves, by their roads (`Edge.order`). */
 const orderOf = (R: Roads, p: Piece) => p.kind === "lane" ? [0, ...R.edges[p.edge]!.order] : [1, ...R.edges[p.edge]!.order, ...R.edges[p.to]!.order];
-const earlier = (a: readonly number[], b: readonly number[]) => { for (let i = 0; i < Math.min(a.length, b.length); i++) if (a[i] !== b[i]) return a[i]! - b[i]!; return a.length - b.length; };
 
 /** The meeting places of every piece. */
 /** No meeting places yet. */
