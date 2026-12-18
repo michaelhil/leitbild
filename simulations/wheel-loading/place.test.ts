@@ -41,3 +41,12 @@ describe("a floor that is not at height 0", () => {
     }
   });
 });
+
+describe("ramps", () => {
+  /** Level ground, and from 420 m behind the yard a ramp so many metres up in each; the loader stands 10 m before it. */
+  const foot = (steep: number) => { const m = begin("yard", moved(0, 0, (x) => Math.max(0, x + 420) * steep)); Object.assign(m.state, { x: -430, z: 0, pitch: 0, roll: 0 }); m.run.set({ direction: "forward" }); return m; };
+  test("full pedal at a firm ramp of 30 % (17 degrees): up it goes, at a walk and with no wheel spinning; as loose ground it stopped it dead", () => { const m = foot(.3); m.run.steer!({ throttle: 1 }); m.run.go(15); expect(read(m).speed).toBeWithin(4, 9); expect(m.state.z).toBeGreaterThan(4); expect(read(m).spin).toBe(0); });
+  test("loose gravel as steep still stops a tyre, on the level as on a ramp", () => {
+    for (const steep of [0, .1]) { const m = foot(steep), g = m.yard, high = g.loose.bind(g); g.loose = (x, y) => high(x, y) + Math.max(0, Math.min(2, (x + 410) * .5)); m.run.steer!({ throttle: 1 }); m.run.go(15); expect(read(m).speed).toBe(0); expect(m.state.x).toBeLessThan(-405); }
+  });
+});
