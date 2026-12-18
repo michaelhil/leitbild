@@ -1,5 +1,5 @@
-// A lighter version of an asset for far away, from the same parameters, spec and generators: never a second model. The spec's [light] names the parts it
-// leaves out, the materials it puts in place of others and its limit of triangles; params/light.toml gives other numbers for records that say only how
+// A lighter version of an asset for far away, from the same parameters, spec and generators: never a second model. The spec's [light] names the groups it
+// builds (the others' parts stay as empty frames, with their joints), the materials it puts in place of others and its limit of triangles; params/light.toml gives other numbers for records that say only how
 // finely something is drawn (`fine = true` on the record), each written alone, in the record's own unit. What it changes nothing about, sizes and places,
 // tools/check.ts holds against the full model part by part.
 import { existsSync, readFileSync } from "node:fs";
@@ -9,19 +9,17 @@ import { withValue, type ParamTable, type ParamValue } from "./params.ts";
 
 export const LIGHT_FILE = "light.toml";
 
-/** The parts left out, with everything that hangs on them. */
+/** The parts left out: those of the groups the light version does not build. */
 export function leftOut(spec: Spec): Set<string> {
-  const out = new Set(spec.light?.left_out ?? []);
-  for (let more = true; more; ) { more = false; for (const [id, n] of Object.entries(spec.nodes)) if (n.parent && out.has(n.parent) && !out.has(id)) { out.add(id); more = true; } }
-  return out;
+  const builds = new Set(spec.light?.groups ?? spec.groups), groupOf = (id: string) => spec.nodes[id]!.group ?? (id.startsWith("S_") ? spec.nodes[spec.nodes[id]!.parent!]?.group : undefined);
+  return new Set(Object.keys(spec.nodes).filter((id) => { const g = groupOf(id); return g !== undefined && !builds.has(g); }));
 }
 
-/** The spec of the light version: the parts that stay, and the joints of those; nothing that is only measured on the full model. A joint
- *  that follows one left out loses that and is set by itself; one that follows a joint that stays keeps it. */
+/** The spec of the light version, built with assemble's `only` = [light] groups: every frame and joint as in the full model, so that it moves by the same
+ *  signals and what follows a joint whose part is left out still follows it; no reference frames, and nothing that is only measured on the full model. */
 export function lightSpec(spec: Spec): Spec {
-  const out = leftOut(spec), nodes = Object.fromEntries(Object.entries(spec.nodes).filter(([id]) => !out.has(id) && !id.startsWith("D_"))), kept = new Set(Object.values(nodes).flatMap((n) => n.joints ?? []));
-  const { loops: _l, whole: _w, ways: _y, openings: _o, work: _k, light: _t, ...rest } = spec;
-  return { ...rest, nodes, joints: Object.fromEntries(Object.entries(spec.joints).filter(([id]) => kept.has(id)).map(([id, { follows, ...j }]) => [id, follows && kept.has(follows.joint) ? { ...j, follows } : j])), motion: {} };
+  const { whole: _w, ways: _y, openings: _o, work: _k, light: _t, ...rest } = spec;
+  return { ...rest, nodes: Object.fromEntries(Object.entries(spec.nodes).filter(([id]) => !id.startsWith("D_"))) };
 }
 
 /** The parameters of the light version. Throws one error with everything that light.toml may not say. */

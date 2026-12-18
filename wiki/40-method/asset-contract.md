@@ -2,7 +2,7 @@
 title: The asset contract
 tldr: What an asset must satisfy - units, axes, names, parameter records, spec, component modules, materials, GLB, description file, posing and budgets for the rig; and, in section 14, for a character asset (the manikin) - axes, joint names, skins, shape files, compression, budgets and credits.
 status: living
-updated: 2026-12-15
+updated: 2026-12-18
 tags: [contract, format, glb, manifest, parameters]
 ---
 
@@ -143,6 +143,7 @@ basis = "by_eye"             # optional; user | by_eye | cross_instance | symmet
 tier = "critical"            # critical | layout | cosmetic
 evidence = "One photo ray on the symmetry plane …"   # or "[2] page 41: …"
 fact = "height"              # optional; the fact of the component (component.toml) that states the same size
+fine = true                  # optional; the number says only how finely something is drawn (facets, steps), never a size or a place
 ```
 
 | Rule | Effect |
@@ -156,6 +157,7 @@ fact = "height"              # optional; the fact of the component (component.to
 | a group file missing | build stops |
 | **Load order** | `devices.toml`, the group files in the order of the spec's `groups`, `measured.toml`. A later record with the same key replaces the earlier one; the manifest notes `replaces` |
 | `fact` | a size that the component states and the model is drawn with stands in both files; a kit test (`generator/component-cards.test.ts`) fails when the numbers or their units differ. Class and evidence may differ |
+| `fine = true` | the light version (section 12) may give this record another number in `params/light.toml`; a record without it is a size or a place, and the build refuses it there. A record that says both how big and how fine is split in two |
 | Key prefixes | free: a group file may define keys under any table name (`touchscreen.*` in `pods.toml`) |
 | Lists | a list is converted element by element; shape lists should be proportions or coordinates in a stated frame |
 
@@ -233,6 +235,7 @@ C_rotor = { moves = "ways.rotor", with = "C_cover" }   # hangs on the cover, whi
 | `[materials]` | this asset's own materials: `name = { color = "#rrggbb", metallic, roughness, note, emissive, texture, tile, gain, screen, opacity }`, all but the colour optional; `opacity`, above 0 and below 1, makes it clear; a name of the shared palette is refused (section 7) |
 | `[stage]` | `min` and `max`, the fixed frame of the orthographic pictures, so that pictures of two builds can be laid over one another |
 | `[budget]` | `triangles`, `primitives`, `bytes`, where the limits differ from section 12; a new asset keeps the defaults. `equal_once = true` stores equal meshes once (section 8): for a new asset, or with the next change of shape of a released one, whose file it changes, so that saved scenes follow to the new build and lose their undo history |
+| `[light]` | a light version for far away (section 12): `groups`, the groups it builds; `materials`, materials put in place of others (`{ glass_clear = "glass_dark" }`); `triangles`, the most it may have, kept at its real count |
 | `[clearance]` | `min`, the smallest gap in metres where a joint stops, and `watch`, pairs of parts; between its limits a joint must not touch anything, and what comes nearer than `min` there is told. The check sweeps each joint from limit to limit in steps, joints at their limits together, and two joints that lead a linkage at every combination of their steps (`tools/clearance.ts`). A screen, not a proof: its report says what it cannot see |
 
 **Joints.** `evidence` says whether the motion exists at all, apart from its range: `seen` (a fastener, an axle, two positions; for a published
@@ -556,6 +559,15 @@ Enforced by `bun run check` (C-14, C-18, C-19) for every asset. One node with tw
 | Draw calls of a still default view in the viewer | ≤ limit + 2 | 68 |
 | Frame rate at 1600 × 1000, headless | ≥ 55 fps (warning below) | 60 fps (the display rate caps it) |
 | Build time | "well under 5 s" (brief) | 0.13–0.2 s |
+
+**A light version for far away** (`[light]`, `generator/light.ts`). An asset that is seen from a distance (traffic in a driving simulation) may
+have a light version beside it, `<asset>.light.glb`, which the build makes from the same parameters, spec and generators: never a second model. It builds
+only the spec's `[light] groups`; the other groups' parts stay as empty frames with their joints, so that it moves by the same signals and what follows a
+joint still follows it. Reference frames are left out. `params/light.toml` gives other numbers, in each record's own unit, only for records marked
+`fine = true`; what the light version draws no finer or leaves out of the parts it builds (inner faces, small trim) is said by switches of the asset's own,
+records that are 1 in the full model and 0 in `light.toml`. The description file names it under `light`; the check holds it to its `triangles` and every part
+it builds to the full model's place and box within 20 mm. Judge it by pictures beside the full model from the distances it is meant for. The first one is the
+[emergency ambulance](../79-ambulance/overview.md)'s.
 
 ## 13. What is provisional
 

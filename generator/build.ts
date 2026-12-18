@@ -77,7 +77,7 @@ export async function build(opts: { asset?: string; paramsDir?: string; specDir?
   };
   mkdirSync(outDir, { recursive: true });
   if (spec.light && !partial) {
-    const table = lightParams(params, paramsDir), small = await assemble(lightSpec(spec), table, { srcDir: join(dir, "src"), palette: PALETTE });
+    const table = lightParams(params, paramsDir), small = await assemble(lightSpec(spec), table, { srcDir: join(dir, "src"), palette: PALETTE, only: spec.light.groups });
     if (small.errors.length) throw new Error("light version:\n  " + small.errors.join("\n  "));
     const swap = (n: OutNode): void => { for (const p of n.parts ?? []) p.material = spec.light!.materials?.[p.material] ?? p.material; if (n.parts) n.parts = mergeParts(n.parts); n.children.forEach(swap); }; swap(small.root);
     const made = writeGlb(small.root, PALETTE, screenTextures(), { asset, schema: "synergon-glb/1" }, swatches, true), file = `${asset}.light.glb`;

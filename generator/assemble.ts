@@ -92,9 +92,9 @@ export interface JointSpec {
 export interface OpeningSpec { node: string; label: string; count: string; outer: string; inner: string; width: string; low: string; high: string }
 type Place = (string | number)[];
 export interface WorkSpec { node: string; label: string; things: string; through?: string; stand?: Place; on?: string; over?: string; points?: Place[]; count?: string; radius?: string; height?: string }
-/** `light`: a lighter version for far away: the parts it leaves out, materials put in place of others, its limit of triangles (generator/light.ts). */
+/** `light`: a lighter version for far away: the groups it builds, materials put in place of others, its limit of triangles (generator/light.ts). */
 /** `loops`: linkages, pins that stay together while one or two joints lead (generator/loops.ts). */
-export interface Spec { light?: { left_out?: string[]; materials?: Record<string, string>; triangles: number }; loops?: Record<string, LoopSpec>; whole?: string[]; ways?: Record<string, { moves: string; with?: string }>; openings?: Record<string, OpeningSpec>; work?: Record<string, WorkSpec>; asset: string; title: string; frame?: string; layer?: string; groups: string[]; nodes: Record<string, NodeSpec>; joints: Record<string, JointSpec>; motion: Record<string, string[]>; symmetry?: { single?: string[]; free?: string[] };
+export interface Spec { light?: { groups: string[]; materials?: Record<string, string>; triangles: number }; loops?: Record<string, LoopSpec>; whole?: string[]; ways?: Record<string, { moves: string; with?: string }>; openings?: Record<string, OpeningSpec>; work?: Record<string, WorkSpec>; asset: string; title: string; frame?: string; layer?: string; groups: string[]; nodes: Record<string, NodeSpec>; joints: Record<string, JointSpec>; motion: Record<string, string[]>; symmetry?: { single?: string[]; free?: string[] };
   materials?: Record<string, { color: string; metallic?: number; roughness?: number; note?: string; texture?: string; tile?: number; gain?: number; emissive?: string; screen?: string; opacity?: number }>; stage?: Box; budget?: { triangles?: number; primitives?: number; bytes?: number; equal_once?: boolean }; clearance?: { min: number; watch?: [string, string][] } }
 
 /** The shared palette plus the spec's own materials (a spec may not redefine a shared one). */
@@ -206,7 +206,8 @@ export function loadSpec(dir: string): Spec {
     if (w.over !== undefined && (!w.over.startsWith("C_") || !spec.nodes[w.over])) say(`'${w.over}' is not a component`);
   }
   if (spec.light) {
-    for (const id of spec.light.left_out ?? []) if (!spec.nodes[id]) errs.push(`[light] leaves out '${id}', which is not a node`);
+    if (!Array.isArray(spec.light.groups) || !spec.light.groups.length) errs.push("[light] needs groups, the ones it builds");
+    else for (const g of spec.light.groups) if (!spec.groups.includes(g)) errs.push(`[light] builds '${g}', which is not a group (${spec.groups.join(", ")})`);
     if (!(spec.light.triangles > 0)) errs.push("[light] needs triangles, the most it may have");
   }
   for (const id of Object.keys(spec.motion)) if (!spec.joints[id]) errs.push(`[motion] lists '${id}', which is not a joint`);
