@@ -144,7 +144,7 @@ label = "Blue lights at the rear, right"
 [nodes.C_running_gear]
 parent = "C_emergency_ambulance"
 group = "trim"
-label = "Wheels and underbody"
+label = "Underbody"
 [nodes.C_wheel_front_left]
 parent = "C_running_gear"
 group = "trim"
