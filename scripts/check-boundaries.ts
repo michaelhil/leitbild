@@ -20,6 +20,7 @@ const boundaries: ReadonlyArray<Boundary> = [
   { owner: 'Contracts', root: resolve(repositoryRoot, 'packages/contracts'), forbidden: [appImport('world|agents|leitbild|planning'), packageImport('world|agents|host|planning')] },
   { owner: 'Components', root: resolve(repositoryRoot, 'packages/components'), forbidden: [appImport('world|agents|leitbild|planning'), packageImport('world|agents|host|planning|contracts|module-runtime|procmd|knowledge')] },
   { owner: 'Procmd', root: resolve(repositoryRoot, 'packages/procmd'), forbidden: [appImport('world|agents|leitbild|planning'), packageImport('world|agents|host|planning|contracts|module-runtime')] },
+  { owner: 'Street', root: resolve(repositoryRoot, 'packages/street'), forbidden: [appImport('world|agents|leitbild|planning'), packageImport('world|agents|host|planning|contracts|module-runtime|procmd|components|knowledge')] },
 ]
 
 const sourceGlob = new Bun.Glob('**/*.{ts,tsx,svelte}')

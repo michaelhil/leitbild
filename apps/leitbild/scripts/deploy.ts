@@ -19,8 +19,11 @@ export const PRODUCTION_DEPENDENCY_WORKSPACE_PATHS = [
   'packages/knowledge',
   'packages/components',
 ] as const
+/** Workspaces in the lockfile that no production app uses: only their manifests go along, so the install matches the lockfile. The street
+ *  engine joins the production dependencies when World steps the street. */
 export const INSTALL_MANIFEST_ONLY_WORKSPACE_PATHS = [
   'packages/integration-tests',
+  'packages/street',
 ] as const
 const DEPLOY_ROOT = '/opt/leitbild'
 const CURRENT_LINK = `${DEPLOY_ROOT}/current`

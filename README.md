@@ -10,7 +10,7 @@ Use Bun 1.4.0. From clean code and wiki checkouts, run `bun run verify /path/to/
 
 Deployment runs `bun run deploy -- --dry-run` or `bun run deploy -- --yes`. It uses the same preparation path with full validation and packages the exact checked code, UI builds and publication. Both commands default to the wiki checkout at `../Leitbild-wiki` or `LEITBILD_KNOWLEDGE_REPOSITORY`.
 
-Source owners are `apps/leitbild`, `apps/world`, and `apps/agents`. Shared contracts are in `packages/contracts`; `packages/procmd` parses procedure documents; `packages/knowledge` provides immutable reference reads without owning simulation or conversation state.
+Source owners are `apps/leitbild`, `apps/world`, and `apps/agents`. Shared contracts are in `packages/contracts`; `packages/procmd` parses procedure documents; `packages/street` drives cars on the roads of any place; `packages/knowledge` provides immutable reference reads without owning simulation or conversation state.
 
 ## License and releases
 
