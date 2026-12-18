@@ -40,9 +40,11 @@ export function addZones(R: Roads, L: Lanes, Z: Zones): Set<number> {
   const rank = new Int32Array(P.length).fill(-1); look.forEach((k, r) => { rank[k] = r; });
   // pairs that never meet: pieces on different levels, a piece and what follows it within two pieces (one car drives them in turn), and two
   // curves from one lane (they part: the car ahead is the rule there). The two lanes of one road meet where they come too close (something
-  // stands beside the road), also at a dead end, where one leads into the other
+  // stands beside the road), also at a dead end, where one leads into the other; so do two lanes where one leads through a curve into the
+  // other and they run against each other (headings more than about 127 degrees apart, as oncoming ways): the narrow V of a sharp junction
   const soon = (a: Piece, b: Piece) => a.next.includes(b.id) || a.next.some((t) => P[t]!.next.includes(b.id));
-  const both = (a: Piece, b: Piece) => a.kind === "lane" && b.kind === "lane" && R.edges[a.edge]!.rev === b.edge;
+  const through = (a: Piece, b: Piece) => a.next.some((t) => P[t]!.next.includes(b.id)) || b.next.some((t) => P[t]!.next.includes(a.id));
+  const both = (a: Piece, b: Piece) => a.kind === "lane" && b.kind === "lane" && (R.edges[a.edge]!.rev === b.edge || through(a, b));
   const apart = (a: Piece, b: Piece) => a.level !== b.level || !both(a, b) && (soon(a, b) || soon(b, a) || (a.kind === "turn" && b.kind === "turn" && a.edge === b.edge));
   const cross = new Map<number, [number, number][]>(), same = new Map<number, [number, number][]>(), beside = new Map<number, Set<number>>();
   for (const k of look) {
@@ -53,6 +55,7 @@ export function addZones(R: Roads, L: Lanes, Z: Zones): Set<number> {
         const m = Math.floor(e / POINTS), j = e % POINTS; if (rank[m]! <= rank[k]! || (m < first && k < first)) continue; const b = P[m]!; if (apart(a, b)) continue;
         const d = Math.hypot(x - b.pts[j * 2]!, y - b.pts[j * 2 + 1]!); if (d > 3.3) continue;
         const da = dirAt(a, i), db = dirAt(b, j), dot = da[0] * db[0] + da[1] * db[1], q = k * PIECES + m, into = dot > 0.5 ? same : cross;
+        if (dot >= -0.6 && a.kind === "lane" && b.kind === "lane" && R.edges[a.edge]!.rev !== b.edge && through(a, b)) continue;
         if (into === same) (beside.get(q) ?? beside.set(q, new Set()).get(q)!).add(i * POINTS + j);
         if (d <= APART) (into.get(q) ?? into.set(q, []).get(q)!).push([i, j]);
       }

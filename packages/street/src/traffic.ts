@@ -444,6 +444,13 @@ export function traffic(setup: TrafficSetup): Traffic {
 
   // a place held only by those queuing behind this one: they cannot leave it before this one goes
   /** `b` waits in the queue behind `a` (a is its vehicle before, or the one before that, ...). */
+  /** It gives back the places it holds and has not entered yet, and asks for them again in its turn. */
+  const giveBack = (a: Car) => {
+    const ahead = a.held.filter((q) => a.s + a.half + SHORT < q.start + 0.3); if (!ahead.length) return;
+    const first = Math.min(...ahead.map((q) => q.start));
+    for (const q of ahead) { drop(holders[q.p.z.id]![q.p.k], a); a.held.splice(a.held.indexOf(q), 1); }
+    a.zi = a.entries.findIndex((e) => e.at >= first); a.enter = undefined; setNext(a);
+  };
   const queues = (b: Car, a: Car) => { for (let c = b.ld, i = 0; c && i < 12; c = c.ld, i++) if (c === a) return true; return false; };
   const behind = (a: Car, z: Zone, o: 0 | 1) => holders[z.id]![o].every((b) => b === a || queues(b, a));
   const touching = new Set<number>();
@@ -587,6 +594,9 @@ export function traffic(setup: TrafficSetup): Traffic {
       }
       a.stuck = queued || held;
       if (free) {
+        // one that goes before those queuing behind it (it has waited long) takes the place from them: they ask again in their turn (not
+        // from one it queues behind itself: a ring of queues would take it round and round)
+        for (const p of h.parts) for (const b of [...holders[p.z.id]![(1 - p.k) as 0 | 1]]) if (b !== a && !queues(a, b)) giveBack(b);
         for (const p of h.parts) { holders[p.z.id]![p.k].push(a); a.held.push(given(a, p, h.start)); }
         if (a.wait > 0.5) { stats.gave++; stats.longestWait = Math.max(stats.longestWait, a.wait); }
         a.enter = h.start; setNext(a);
@@ -640,12 +650,7 @@ export function traffic(setup: TrafficSetup): Traffic {
       if (a.enter !== undefined && a.s + a.half >= a.enter) { a.wait = 0; a.enter = undefined; }
       for (let i = a.held.length - 1; i >= 0; i--) if (a.s > a.held[i]!.end) { const p = a.held[i]!.p; drop(holders[p.z.id]![p.k], a); a.held.splice(i, 1); }
       if (a.still > GIVE_BACK) {
-        const ahead = a.held.filter((q) => a.s + a.half + SHORT < q.start + 0.3);
-        if (ahead.length) {
-          const first = Math.min(...ahead.map((q) => q.start));
-          for (const q of ahead) { drop(holders[q.p.z.id]![q.p.k], a); a.held.splice(a.held.indexOf(q), 1); }
-          a.zi = a.entries.findIndex((e) => e.at >= first); a.enter = undefined; setNext(a);
-        }
+        giveBack(a);
       }
       // forget what is behind
       while (a.path.length > 1 && a.off[1]! <= a.s) { a.path.shift(); a.off.shift(); }
