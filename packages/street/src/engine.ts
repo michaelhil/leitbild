@@ -12,7 +12,7 @@ export interface At { east: number; north: number; yaw: number }
  *  whose bit k (1, 2, 4, ...) lights the k-th group. */
 export interface Reading { id: string; label: string; unit: string; from: number; to: number; lamps?: string | readonly string[] }
 /** A thing the scene gives it to play, with the facts of its component it needs. */
-export interface Played { id: string; at: At; /** m */ length: number; /** m/s */ top?: number }
+export interface Played { id: string; at: At; /** m */ length: number; /** m/s */ top?: number; /** m, the body's without mirrors (they pass above a kerb): its sides keep inside the road */ width?: number }
 /** Anything else in the scene, as last written. */
 export interface Box { at: At; /** m */ long: number; /** m/s */ speed: number }
 /** What is said at a step: a word with its values, or levers (`null`: nobody holds them any more). `key` comes back with the answer. */
@@ -66,7 +66,7 @@ export const street = {
   begin({ kept, things, ...setup }: Begin): Stepper {
     const T = traffic({ ...setup, ...(kept ? { kept: new TextDecoder().decode(kept) } : {}) });
     let born = kept ? [] : T.cars.map((c) => c.id), ended: string[] = [];
-    const put = (p: Played) => { const c = T.unit(p.id, [p.at.east, p.at.north], { len: p.length, ...(p.top === undefined ? {} : { top: p.top }) }, p.at.yaw); return typeof c === "string" ? c : undefined; };
+    const put = (p: Played) => { const c = T.unit(p.id, [p.at.east, p.at.north], { len: p.length, ...(p.top === undefined ? {} : { top: p.top }), ...(p.width === undefined ? {} : { width: p.width }) }, p.at.yaw); return typeof c === "string" ? c : undefined; };
     if (!kept) for (const p of things) { const no = put(p); if (no) throw new Error(`${p.id}: ${no}`); }
     const answer = ({ thing, word, levers, key, ...i }: Input): Answer => {
       const w = word !== undefined && Object.hasOwn(WORDS, word) ? WORDS[word] : undefined;

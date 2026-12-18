@@ -51,6 +51,9 @@ needs traffic: Leitbild's dispatch demo, and the generated world's driving page.
   Left or right: the turn it takes at a junction, from 4 s or 30 m before it until it is made; turning round; pulling out or over.
   Head: whenever it is in use. A unit put somewhere and not sent, or arrived, is parked and lights only its blue lights. A page lights
   every lamp group whose bit is on, one mapping for every vehicle.
+  A thing it plays may come with its `width` (its body's without mirrors, from its component's facts): its sides then keep 0.2 m inside the road's edge, so
+  on a narrow two-way road a wide vehicle keeps towards the middle, never past it. Background cars have no width yet: they keep
+  their lane (their widths come with traffic, under the bar).
 - `chance.ts`: every draw is a hash of the seed and the draw's own keys, so the same setup always gives the same drive, and the order
   cars are kept in changes nothing.
 

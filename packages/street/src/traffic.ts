@@ -13,7 +13,7 @@
 // moments always give the same drive.
 import { draw, pick, seedOf } from "./chance.ts";
 import { turn, type XY } from "./geo.ts";
-import { addLanes, lanesIn, onPiece, type Lanes, type Piece } from "./lanes.ts";
+import { addLanes, inside, lanesIn, onPiece, type Lanes, type Piece } from "./lanes.ts";
 import { addRoads, earlier, project, rankOf, type Edge, type Parcel, type Roads } from "./roads.ts";
 import { routerOf, TURN_TIME, type Router, type Spot } from "./routes.ts";
 import { junctionsOf, ownWay, sideWay } from "./turns.ts";
@@ -69,7 +69,7 @@ export type Conditions = "dry" | "wet" | "snow" | "ice";
 const GRIP: Record<Conditions, number> = { dry: 1, wet: 0.8, snow: 0.5, ice: 0.3 };
 
 /** What the engine needs to know of a vehicle: facts of its component, never of code. */
-export interface Vehicle { /** m */ len: number; /** m/s */ top?: number }
+export interface Vehicle { /** m */ len: number; /** m/s */ top?: number; /** m, when known */ width?: number }
 export interface Part { z: Zone; k: 0 | 1; at: number; long: number }
 export interface Chain { start: number; long: number; parts: Part[] }
 /** A place it holds, to where (its tail past it), and where the places it was given together with it begin. */
@@ -78,6 +78,7 @@ export interface Car {
   n: number;
   /** Given for a unit, made for a car of the background traffic. */ id: string; unit: boolean;
   /** Half its length, m, and its top speed, m/s. */ half: number; top: number;
+  /** m, when known: its sides keep inside the road (`roomOf`). */ width?: number | undefined;
   /** The pieces of its way from the one it is on, and where each begins in its own metres. */ path: number[]; off: number[];
   /** Metres driven, and speed, m/s. */ s: number; v: number;
   /** s: how much longer its brake lamps stay lit (BRAKE_HOLD). */ braking: number;
@@ -184,7 +185,7 @@ export function traffic(setup: TrafficSetup): Traffic {
   let steps = 0, births = 0, bodies: Car[] = [];
   const now = () => steps * TICK;
   /** Which way a vehicle indicates (1 left, -1 right, 0 neither): turning round (to the left), the next turn at a junction on its way
-   *  from INDICATE s or INDICATE_M m before it until it is made, else pulling out to pass (left) or over to the road's edge (right). By hand,
+   *  from INDICATE s or INDICATE_M m before it until it is made, else pulling out to pass (left) or over to the road's edge or back (right). By hand,
    *  off its lane, neither. */
   const indicates = (c: Car): 1 | -1 | 0 => {
     if (c.free) return 0; if (c.turning > 0 || c.round) return 1;
@@ -196,10 +197,18 @@ export function traffic(setup: TrafficSetup): Traffic {
       const n = R.nodes[p.node]!, roads = new Set([...n.in, ...n.out].map((e) => R.edges[e]!.piece)); if (roads.size < 3) continue;
       return p.bend > 0 ? 1 : -1;
     }
-    return c.side < c.lat - 0.3 ? 1 : c.side > c.lat + 0.3 ? -1 : 0;
+    // a move it decided that it is making (not one its width alone makes on a narrow road)
+    const to = Math.min(c.side, roomOf(c)); return c.side < c.lat - 0.3 && to < c.lat - 0.3 ? 1 : c.side > c.lat + 0.3 && to > c.lat + 0.3 ? -1 : 0;
   };
   /** The brake lamps after a step in which the size of its speed changed by `acc`, m/s². */
   const brakes = (c: Car, acc: number) => { c.braking = acc < -BRAKES ? BRAKE_HOLD : Math.max(0, c.braking - TICK); };
+  /** How far right of its lane a vehicle may be where it is, so that its sides keep inside the road; no limit while its width is not
+   *  known. On a curve, between what the road it comes from allows at its end and what the road it goes to allows at its start. */
+  const roomOf = (c: Car) => {
+    if (c.width === undefined) return Infinity; const p = P[c.path[0]!]!, m = c.s - c.off[0]!, half = c.width / 2;
+    if (p.kind === "lane") return inside(R.edges[p.edge]!, p.s0 + m * (p.s1 - p.s0) / Math.max(p.len, 1e-9), half);
+    const f = Math.max(0, Math.min(1, m / Math.max(p.len, 1e-9))), a = R.edges[p.edge]!, b = R.edges[p.to]!; return (1 - f) * inside(a, a.len, half) + f * inside(b, 0, half);
+  };
   const say = (c: Car, what: Fact["what"], because?: string, left?: { metres: number; seconds: number }) => {
     if (c.unit) facts.push({ t: +now().toFixed(1), car: c.id, what, ...(because ? { because } : {}), ...(left ? { metres: Math.round(left.metres), seconds: Math.round(left.seconds) } : {}) });
   };
@@ -676,7 +685,7 @@ export function traffic(setup: TrafficSetup): Traffic {
     for (const a of cars) {
       if (a.free) continue;
       if (a.round && a.v < 0.3 && !a.turning && P[a.path[0]!]!.kind === "lane" && room(a)) { a.round = false; a.hold = undefined; const no = turnRound(a); if (no) { a.blocked = no; say(a, "blocked", no); } }
-      a.lat += Math.sign(a.side - a.lat) * Math.min(Math.abs(a.side - a.lat), 1.2 * TICK);
+      const to = Math.min(a.side, roomOf(a)); a.lat += Math.sign(to - a.lat) * Math.min(Math.abs(to - a.lat), 1.2 * TICK);
       if (a.turning > 0) { spot(a); continue; }
       if (a.enter !== undefined && a.s + a.half >= a.enter) { a.wait = 0; a.enter = undefined; }
       for (let i = a.held.length - 1; i >= 0; i--) if (a.s > a.held[i]!.end) { const p = a.held[i]!.p; drop(holders[p.z.id]![p.k], a); a.held.splice(i, 1); }
@@ -770,7 +779,8 @@ export function traffic(setup: TrafficSetup): Traffic {
       const was = byId.get(id); if (was && !was.unit) return `${id} is not a unit`;
       const half = (vehicle?.len ?? 2 * HALF) / 2, s = W.near(at, 60, h, closed).find((x) => !R.edges[P[x.piece]!.edge]!.minor) ?? W.near(at, 500, h, closed)[0];
       if (!s) return "no open road within 500 m"; if (was) remove(was);
-      const g = settle(s.piece, s.m, half), c = newCar(births++, id, true, half, vehicle?.top ?? Infinity, g.piece, g.m); entriesFrom(c, g.piece, g.m); c.stop = g.m; spot(c);
+      const g = settle(s.piece, s.m, half), c = newCar(births++, id, true, half, vehicle?.top ?? Infinity, g.piece, g.m); entriesFrom(c, g.piece, g.m); c.stop = g.m;
+      if (vehicle?.width !== undefined) { c.width = vehicle.width; c.lat = Math.min(0, roomOf(c)); } spot(c);
       cars.push(c); byId.set(id, c); return c;
     },
     send(id, to, how) {
