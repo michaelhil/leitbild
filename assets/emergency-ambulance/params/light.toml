@@ -30,14 +30,14 @@ small_trim = 0
 sag = 0.003                          # less than the bars stand in front of the dark field (3.5 mm), or the slots between them close
 field_piece = 0.12
 bumper_places = [0.1425, 0.285, 0.38, 0.54, 0.70, 0.86, 0.98, 1.09, 1.14, 1.20]   # the number plate's field and the last two, which meet the wheel arch, kept
-rear_corner_pieces = 2
+rear_corner_pieces = 3                # with 2 the tail lamps' lenses bend so sharply that their light smears
 aerial_faces = [4, 3, 6]
 
 [blue]
 round_steps = 1
 
 [wheel]
-tyre_faces = 12                      # a multiple of four: a corner at the top, the bottom, the front and the back, so the wheel keeps its size
+tyre_faces = 16                      # a multiple of four: a corner at the top, the bottom, the front and the back, so the wheel keeps its size
 rim_faces = 16                       # eight openings of one facet each
 rim_inside = 1                       # then the inside cannot be coarser
 cap_faces = 6
