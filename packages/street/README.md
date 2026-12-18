@@ -4,25 +4,47 @@ Drives cars on the roads of any place, from its road lines and signs alone: noth
 needs traffic: Leitbild's dispatch demo, and the generated world's driving page.
 
 - `roads.ts`: nodes where road lines meet, directed edges, the biggest piece in which every road reaches every other, signs tied to the
-  one road they stand on.
+  road they stand beside (the nearest, on its last 30 m before a node, within half its width and 5 m: measured on the give-way signs
+  of the national road database at Halden and Aurland).
 - `lanes.ts`: the pieces a car drives: a lane on every road (the right-hand half of a two-way road), and at every node one smooth curve
   for each way through it. Every piece carries the speed a careful driver takes along it, which follows the road's grip.
 - `zones.ts`: every place where two pieces cross, merge or run within 2.5 m of each other on the same level, and who goes first
-  there: oncoming traffic before a left turn, then the bigger road (a give-way sign counts nothing, a roundabout's ring most), then
-  whoever comes from the right.
-- `traffic.ts`: the cars. A car's way is a list of pieces it extends as it goes; it enters a meeting place only when that place is its
+  there: a way under a give-way or stop sign gives way to every way from another road; then oncoming traffic before a left turn; then
+  the bigger road (a roundabout's ring most); then whoever comes from the right.
+- `routes.ts`: the quickest way between two places over the pieces, at the speeds cars drive them. Service roads, turns and turning
+  round are priced so that a way uses them only when it must; the time a way is said to take is its driving time. Closed roads are
+  never used, except to drive off the one it is on; a point off the roads is reached on the nearest open road.
+- `traffic.ts`: every vehicle. Its way is a list of pieces it extends as it goes; it enters a meeting place only when that place is its
   own for as long as it needs it and there is room beyond. The rules that keep traffic from locking are the live world page's give-way
-  rules, carried over unchanged, with one added: when two cars each find the other in their way only by where their bodies are, the one
-  inside the places it holds goes.
+  rules, carried over unchanged, with one added: when two vehicles each find the other in their way only by where their bodies are, the
+  one inside the places it holds goes. Every road user keeps the same rules; only the chooser of its way differs:
+  - a car of the background traffic wanders, choosing each way by chance (more likely onto bigger roads);
+  - a unit (`unit`, `send`) follows a route to the place it was sent to and stands there at the road's edge (never in a meeting place,
+    in the 10 m before a junction, or where another unit stands or is to stand). Others pass a vehicle standing at the edge when
+    nobody comes the other way and there is room beyond it; while alongside, the one passing stays out and the one at the edge stays
+    there. Standing, a unit may turn round on the spot first, when nobody is within 15 m. Its length and top speed are facts of its
+    component. Nobody drives past the end of the way it knows;
+  - with blue lights it goes first wherever it meets others (except one waiting in the queue behind them), and whoever is ahead of it,
+    or coming the other way on the same road, makes way: on a road it pulls over and stops, in a junction it drives on slowly;
+  - `hold` and `go`; `wander`; `turnRound`; `close` and `open` a road (everybody who would drive into it gets a way round, and
+    whoever is on it drives off it; with no way round, a unit stands before it and says why, and goes on to the place it was sent to
+    when the road opens; a car turns round); `release`, `levers` and `capture` for a vehicle held by hand. Commands are for units
+    only;
+  - what happens to a unit (a route and why, arrived, blocked, turned) is a fact in `facts`, and `left` says what is left of its way.
+  A refused command returns its reason.
 - `chance.ts`: every draw is a hash of the seed and the draw's own keys, so the same setup always gives the same drive, and the order
   cars are kept in changes nothing.
 
-Not here yet: units with a goal (routes, closures, blue lights, making way, hands on the levers), and the engine surface a scene steps.
+Not here yet: the engine surface a scene steps (tiles that fill and drop, the record), traffic lights, walkers, stop signs as a full
+stop (they count as give way). Known: where two roads meet at a very narrow angle their lanes can lie side by side before the node
+with no meeting place between them (one leads into the other), and cars there can touch (seen at one place in Aurland).
 
 ## The bar
 
 `bun tools/bar.ts <place> <seed> <cars...>` drives a test place for half an hour (`SECS` to change it) and prints one line of JSON per
 run. The bar: seeds 17, 23 and 29; Halden 45, 90 and 120 cars and Aurland 14, 28 and 60; no car standing still for a minute at any
-time; touches (two cars closer than 2 m) per 1,000 km no worse than the engine before.
+time; touches (two cars closer than 2 m) per 1,000 km no worse than the engine before. `UNITS=n` adds units on planned trips (every
+other with blue lights) and reports their trips, how late they came against the time they were told, and how long they stood.
+`SIGNS=real` adds the give-way and stop signs of the national road database (`fixtures/give-way-signs.json`).
 
 The test places in `fixtures/` are OpenStreetMap data under the ODbL ([licence](fixtures/LICENSE.md)).

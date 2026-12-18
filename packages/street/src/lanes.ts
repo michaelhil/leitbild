@@ -9,6 +9,8 @@ export const STEP = 0.5;
 /** m/s² on a dry road: the sideways pull a careful driver accepts in a bend, and how hard they slow for what is ahead. Both scale with
  *  the road's grip (1 dry). */
 const SIDEWAYS = 2.5, EASE = 1.5;
+/** Blue lights: how far over the limit, and the sideways pull accepted in a bend, m/s² on a dry road. */
+export const BLUE = 1.5; const BLUE_SIDEWAYS = 3.5;
 /** The rank of a roundabout's ring: whoever is on it goes first. */
 const RING = 9;
 
@@ -17,8 +19,9 @@ export interface Piece {
   /** A lane: its road edge. A turn: the edge it comes from and the edge it goes to, at node `node`. */
   edge: number; to: number; node: number;
   /** East, north at even steps of `step` m (about STEP), from the exact start to the exact end. */ pts: Float64Array; len: number; step: number;
-  /** The speed wanted at each point, m/s, already eased for the bends after it within this piece. */ v: Float32Array;
+  /** The speed wanted at each point, m/s, already eased for the bends after it within this piece; and with blue lights. */ v: Float32Array; vb: Float32Array;
   /** Who goes first where it meets another: higher first; 0 a give-way sign. */ rank: number;
+  /** A way from a road with a give-way or stop sign: it gives way to every way from another road, a left turn coming the other way too. */ yields: boolean;
   level: number;
   /** How much it turns from start to end, radians, left positive. */ bend: number;
   /** The pieces that may follow it. */ next: number[];
@@ -45,12 +48,12 @@ function even(line: XY[]): { pts: XY[]; step: number } {
   pts.push(line.at(-1)!); return { pts, step };
 }
 /** The speeds a careful driver takes along points: the limit, slower in bends, eased so that every bend is reached slowly enough. */
-function speeds(pts: XY[], step: number, limit: number, grip: number): Float32Array {
+function speeds(pts: XY[], step: number, limit: number, grip: number, sideways = SIDEWAYS): Float32Array {
   const n = pts.length, v = new Float32Array(n);
   for (let i = 0; i < n; i++) {
     const a = pts[Math.max(0, i - 4)]!, b = pts[i]!, c = pts[Math.min(n - 1, i + 4)]!, la = dist(a, b), lc = dist(b, c);
     const bend = la > 0.2 && lc > 0.2 ? Math.abs(turn(heading(a, b), heading(b, c))) / ((la + lc) / 2) : 0;
-    v[i] = Math.min(limit, bend > 1e-4 ? Math.sqrt(SIDEWAYS * grip / bend) : limit);
+    v[i] = Math.min(limit, bend > 1e-4 ? Math.sqrt(sideways * grip / bend) : limit);
   }
   for (let i = n - 2; i >= 0; i--) v[i] = Math.min(v[i]!, Math.sqrt(v[i + 1]! ** 2 + 2 * EASE * grip * step));
   return v;
@@ -63,9 +66,9 @@ function cubic(p0: XY, c0: XY, c1: XY, p1: XY): XY[] {
 /** `grip`: 1 on a dry road, less on a wet, snowy or icy one. */
 export function lanesOf(R: Roads, grip = 1): Lanes {
   const pieces: Piece[] = [], laneOf = new Int32Array(R.edges.length).fill(-1), turnOf = new Map<string, number>(), trims = R.nodes.map((_, n) => trimAt(R, n));
-  const add = (p: Omit<Piece, "id" | "len" | "v" | "next" | "pts" | "step">, line: XY[], limit: number) => {
+  const add = (p: Omit<Piece, "id" | "len" | "v" | "vb" | "next" | "pts" | "step">, line: XY[], limit: number) => {
     const { pts, step } = even(line), f = new Float64Array(pts.length * 2); pts.forEach((q, i) => { f[i * 2] = q[0]; f[i * 2 + 1] = q[1]; });
-    const piece: Piece = { ...p, id: pieces.length, pts: f, len: (pts.length - 1) * step, step, v: speeds(pts, step, limit, grip), next: [] }; pieces.push(piece); return piece;
+    const piece: Piece = { ...p, id: pieces.length, pts: f, len: (pts.length - 1) * step, step, v: speeds(pts, step, limit, grip), vb: speeds(pts, step, limit * BLUE, grip, BLUE_SIDEWAYS), next: [] }; pieces.push(piece); return piece;
   };
   // the lanes
   for (const e of R.edges) {
@@ -74,7 +77,7 @@ export function lanesOf(R: Roads, grip = 1): Lanes {
     for (let s = t0; s < e.len - t1 + 1e-6; s += 1) { const a = at(e, Math.max(0, s - 1.5)).p, b = at(e, Math.min(e.len, s + 1.5)).p, h = heading(a, b), q = at(e, s).p; line.push([q[0] + Math.sin(h) * off, q[1] - Math.cos(h) * off]); }
     const end = at(e, e.len - t1).p, h1 = heading(at(e, Math.max(0, e.len - t1 - 1.5)).p, at(e, Math.min(e.len, e.len - t1 + 1.5)).p); line.push([end[0] + Math.sin(h1) * off, end[1] - Math.cos(h1) * off]);
     const rank = e.round ? RING : rankOf(e);
-    laneOf[e.id] = add({ kind: "lane", edge: e.id, to: e.id, node: e.to, rank, level: e.level, bend: 0 }, line.length > 1 ? line : [line[0]!, line[0]!], e.limit).id;
+    laneOf[e.id] = add({ kind: "lane", edge: e.id, to: e.id, node: e.to, rank, yields: false, level: e.level, bend: 0 }, line.length > 1 ? line : [line[0]!, line[0]!], e.limit).id;
   }
   // the curves through every node, one for each way on (at a dead end, the turn round)
   for (const e of R.edges) {
@@ -85,7 +88,7 @@ export function lanesOf(R: Roads, grip = 1): Lanes {
       const d = dist(p0, p1), k = w.back ? Math.max(3, d) : Math.max(0.5, d * 0.45);
       const line = cubic(p0, [p0[0] + Math.cos(h0) * k, p0[1] + Math.sin(h0) * k], [p1[0] - Math.cos(h1) * k, p1[1] - Math.sin(h1) * k], p1);
       const into = R.edges[w.edge]!, rank = sign ? 0 : e.round ? RING : rankOf(e);
-      const t = add({ kind: "turn", edge: e.id, to: w.edge, node: e.to, rank, level: e.level === into.level ? e.level : 0, bend: w.back ? Math.PI : turn(h0, h1) }, line, Math.min(e.limit, into.limit));
+      const t = add({ kind: "turn", edge: e.id, to: w.edge, node: e.to, rank, yields: sign, level: e.level === into.level ? e.level : 0, bend: w.back ? Math.PI : turn(h0, h1) }, line, Math.min(e.limit, into.limit));
       turnOf.set(`${e.id}:${w.edge}`, t.id); a.next.push(t.id); t.next.push(b.id);
     }
   }

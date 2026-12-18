@@ -1,7 +1,8 @@
 // Every place where two pieces cross, merge or run too close to each other, found from the drawn lanes (any shape of junction, no
-// junction map), and who goes first there: oncoming traffic before a left turn, then the piece that counts more (a give-way sign counts
-// nothing, a roundabout's ring most), then whoever comes from the right. Taken from the live world page's rules (`giveway.ts`, zones),
-// keyed by pieces instead of whole rounds so that a car's path may change at any time.
+// junction map), and who goes first there: a way under a give-way or stop sign gives way to every way from another road; then oncoming
+// traffic before a left turn; then the piece that counts more (a roundabout's ring most); then whoever comes from the right. Taken from
+// the live world page's rules (`giveway.ts`, zones), the sign first added on the national road database's signs; keyed by pieces
+// instead of whole rounds so that a car's path may change at any time.
 import type { Lanes, Piece } from "./lanes.ts";
 import type { Roads } from "./roads.ts";
 
@@ -44,17 +45,19 @@ export function zonesOf(R: Roads, L: Lanes): Zones {
     const from = hb[0] * ha[1] - hb[1] * ha[0];   // b's way along a's right hand: below nought, b comes from a's right
     const left = (p: Piece) => p.kind === "turn" && p.bend > 0.4;
     let first: 0 | 1 | -1 = -1;
-    if (dot < -0.6) { const la = left(a), lb = left(b); first = la === lb ? -1 : la ? 1 : 0; }
+    if (a.yields !== b.yields && a.edge !== b.edge) first = a.yields ? 1 : 0;
+    else if (dot < -0.6) { const la = left(a), lb = left(b); first = la === lb ? -1 : la ? 1 : 0; }
     else if (a.rank !== b.rank) first = a.rank > b.rank ? 0 : 1;
     else if (Math.abs(from) > 0.2) first = from < 0 ? 1 : 0;
     const la = Math.min(a.len, i1 * a.step) - i0 * a.step, lb = Math.min(b.len, j1 * b.step) - j0 * b.step, z: Zone = { id: zones.length, side: [{ piece: k, a: i0 * a.step, long: Math.max(0.5, la) }, { piece: m, a: j0 * b.step, long: Math.max(0.5, lb) }], first };
     zones.push(z); onPiece[k]!.push({ zone: z.id, k: 0, a: z.side[0].a, long: z.side[0].long }); onPiece[m]!.push({ zone: z.id, k: 1, a: z.side[1].a, long: z.side[1].long });
   };
   for (const [q, l] of cross) for (const c of lumps(l)) add(Math.floor(q / 65536), q % 65536, c.i0, c.i1, c.j0, c.j1);
-  // two ways side by side meet only where they come together, not where they part
+  // two ways side by side meet only where they come together, not where they part (two that begin side by side part, at a narrow fork,
+  // unless they lead into the same piece: then it is a narrow merge)
   for (const [q, l] of same) {
-    const k = Math.floor(q / 65536), m = q % 65536, has = beside.get(q)!;
-    for (const c of lumps(l)) { let before = false; for (let u = 8; u <= 9; u++) for (let v = 5; v <= 12; v++) if (has.has(((c.i0 - u * 2) & ~1) * 65536 + ((c.j0 - v * 2) & ~1))) before = true; if (!before && !(c.i0 < 4 && c.j0 < 4)) add(k, m, c.i0, c.i0 + 20, c.j0, c.j0 + 20); }
+    const k = Math.floor(q / 65536), m = q % 65536, has = beside.get(q)!, merge = P[k]!.next.some((x) => P[m]!.next.includes(x));
+    for (const c of lumps(l)) { let before = false; for (let u = 8; u <= 9; u++) for (let v = 5; v <= 12; v++) if (has.has(((c.i0 - u * 2) & ~1) * 65536 + ((c.j0 - v * 2) & ~1))) before = true; if (!before && (merge || !(c.i0 < 4 && c.j0 < 4))) add(k, m, c.i0, c.i0 + 20, c.j0, c.j0 + 20); }
   }
   for (const l of onPiece) l.sort((x, y) => x.a - y.a);
   return { zones, onPiece };

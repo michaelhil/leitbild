@@ -67,15 +67,16 @@ export function roadsOf(lines: readonly RoadLine[], signs: readonly Sign[] = [])
   const byEnds = new Map<string, number>(); for (const e of edges) byEnds.set(`${e.piece}:${e.from}`, e.id);
   for (const e of edges) { if (!e.oneway) { const r = byEnds.get(`${e.piece}:${e.to}`); if (r !== undefined) e.rev = r; } nodes[e.from]!.out.push(e.id); nodes[e.to]!.in.push(e.id); }
   const R: Roads = { nodes, edges, pieces, dropped: raw.length - edges.length };
-  // a sign belongs to the one road into a node on whose last 30 m it stands (within 4 m of its middle line): of a two-way road's two
-  // directions, the one whose end it is nearer
+  // a sign belongs to the road it stands nearest, on that road's last 30 m before a node and within half its width and 5 m of its
+  // middle line (posts stand beside the road, either side: measured on the national road database's give-way signs at Halden and
+  // Aurland); of a two-way road's two directions, the one whose end it is nearer
   for (const s of signs) {
     const p = fromWorld(s.p); let best: Edge | undefined, key = Infinity;
     for (const e of edges) {
       if (dist(nodes[e.to]!.at, p) > 35) continue; const q = project(e, p), toEnd = e.len - q.s;
-      if (q.d <= 4 && toEnd <= 30 && toEnd + q.d / 100 < key) { key = toEnd + q.d / 100; best = e; }
+      if (q.d <= wideOf(e) / 2 + 5 && toEnd <= 30 && q.d + toEnd / 100 < key) { key = q.d + toEnd / 100; best = e; }
     }
-    if (best) best.sign = s.kind;
+    if (best && !/give_way|yield|stop/.test(best.sign ?? "")) best.sign = s.kind; // a sign that says who goes first is never replaced by one that does not
   }
   return R;
 }

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { createHash } from "node:crypto";
-import { roadsOf, lanesOf, zonesOf, traffic, onPiece, km, HALF, type RoadLine, type Roads, type Sign } from "../src/index.ts";
+import { roadsOf, lanesOf, zonesOf, traffic, onPiece, km, rankOf, HALF, type RoadLine, type Roads, type Sign } from "../src/index.ts";
 
 const place = async (name: string) => { const d = await Bun.file(new URL(`../fixtures/${name}-roads.json`, import.meta.url)).json() as { roads: RoadLine[]; signs: Sign[] }; return roadsOf(d.roads, d.signs); };
 /** Four arms of 120 m meeting at one node, as the world stores lines (x east, z south). */
@@ -118,4 +118,26 @@ test("on ice cars drive slower and touch nobody (Halden, 45 cars, 10 minutes)", 
   const R = await place("halden"), dry = traffic({ roads: R, seed: "17", cars: 45 }), ice = traffic({ roads: R, seed: "17", cars: 45, conditions: "ice" });
   for (let i = 0; i < 6000; i++) { dry.step(); ice.step(); }
   expect(ice.stats.km).toBeLessThan(dry.stats.km * 0.8); expect(ice.stats.touches).toBe(0);
+});
+
+test("real give-way and stop signs (the national road database, Halden and Aurland): nearly all belong to a road into a junction, the smaller road there or a way onto a roundabout, and that road's ways give way", async () => {
+  const real = await Bun.file(new URL("../fixtures/give-way-signs.json", import.meta.url)).json() as Record<string, Sign[]>;
+  for (const name of ["halden", "aurland"]) {
+    const d = await Bun.file(new URL(`../fixtures/${name}-roads.json`, import.meta.url)).json() as { roads: RoadLine[] }, R = roadsOf(d.roads, real[name]!);
+    const signed = R.edges.filter((e) => e.sign), L = lanesOf(R), Z = zonesOf(R, L), P = L.pieces; let atJunction = 0, wrong = 0, yielded = 0, firstWhere = 0;
+    for (const e of signed) {
+      const node = R.nodes[e.to]!, ends = [...node.in, ...node.out].map((i) => R.edges[i]!), others = node.in.filter((i) => i !== e.id && i !== e.rev).map((i) => R.edges[i]!);
+      if (new Set(ends.map((x) => x.piece)).size < 3) continue; atJunction++;
+      if (!ends.some((x) => x.round) && rankOf(e) > Math.max(...others.map(rankOf)) && !e.kind.endsWith("_link")) wrong++;
+      // wherever a way from the signed road meets a way from a bigger road (not oncoming), the bigger road's goes first
+      for (const z of Z.zones) for (const k of [0, 1] as const) {
+        const a = P[z.side[k].piece]!, b = P[z.side[1 - k].piece]!; if (a.kind !== "turn" || a.edge !== e.id || b.kind !== "turn" || b.node !== a.node || rankOf(R.edges[b.edge]!) === 0 || R.edges[b.edge]!.sign) continue;
+        if (Math.abs(Math.abs(a.bend) - Math.PI) < 0.3 || Math.abs(Math.abs(b.bend) - Math.PI) < 0.3) continue;
+        if (z.first === 1 - k) yielded++; else if (z.first === k) firstWhere++;
+      }
+    }
+    // several plates can stand on one road (both sides, or two on a post): three signed roads for every four plates
+    const n = real[name]!.length; expect(signed.length).toBeGreaterThanOrEqual(0.75 * n); expect(atJunction).toBeGreaterThanOrEqual(0.7 * n); expect(wrong).toBeLessThanOrEqual(1);
+    expect(yielded).toBeGreaterThan(0); expect(firstWhere).toBe(0);
+  }
 });

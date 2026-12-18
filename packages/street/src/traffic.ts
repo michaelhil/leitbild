@@ -1,42 +1,62 @@
-// How every car drives: it keeps its distance (the car ahead is anybody whose body lies on its way ahead), slows for bends, and enters a
-// place where two ways meet only when that place is its own for as long as it needs it, and only if there is room beyond. Who goes first
-// at each place is settled once (zones.ts); so that traffic never locks for good, a car that stands short of places it holds gives them
-// back, a car that has waited long neither waits for a place held only by cars queuing behind it nor for a longer waiter that cannot go
-// itself, and whoever has the right of way still lets in somebody who has waited long. These rules are the live world page's
-// (`giveway.ts`), kept as they are; what is new is that a car's way is a list of pieces it may extend or change at any time.
-// Any place, any roads: nothing here knows a town. The same setup always gives the same drive.
+// How every vehicle drives: it keeps its distance (the vehicle ahead is anybody whose body lies on its way ahead), slows for bends, and
+// enters a place where two ways meet only when that place is its own for as long as it needs it, and only if there is room beyond. Who
+// goes first at each place is settled once (zones.ts); so that traffic never locks for good, a vehicle that stands short of places it
+// holds gives them back, one that has waited long neither waits for a place held only by those queuing behind it nor for a longer
+// waiter that cannot go itself, and whoever has the right of way still lets in somebody who has waited long. These rules are the live
+// world page's (`giveway.ts`), kept as they are.
+//
+// Every road user follows the same rules; only the chooser of its way differs. A car of the background traffic wanders, choosing each
+// way by a keyed chance. A unit follows a route to a place it was sent to, and stands there at the road's edge; with blue lights it
+// goes first wherever it meets others, and whoever is ahead of it on its way makes way. Closing a road gives everybody who would drive
+// into it a way round; opening it again gives every unit its quickest way again. A vehicle held by hand leaves the road and drives on
+// levers until it is put back. Any place, any roads: nothing here knows a town. The same setup and the same commands at the same
+// moments always give the same drive.
 import { draw, pick, seedOf } from "./chance.ts";
+import type { XY } from "./geo.ts";
 import { lanesOf, onPiece, type Lanes, type Piece } from "./lanes.ts";
 import { rankOf, type Roads } from "./roads.ts";
+import { routerOf, TURN_TIME, type Router, type Spot } from "./routes.ts";
 import { zonesOf, type Zone, type Zones } from "./zones.ts";
 
 export const TICK = 0.1;
-/** m: half a car's length. */
+/** m: half the length of a car of the background traffic. */
 export const HALF = 2.25;
 /** s: whoever has the right of way still lets in somebody who has stood this long at the line. */
 const PATIENCE = 5;
-/** s: a car standing this long short of places it holds gives them back. */
+/** s: a vehicle standing this long short of places it holds gives them back. */
 const GIVE_BACK = 5;
-/** s: a car that has waited this long stops waiting for places held only by its own queue, and for longer waiters that cannot go. */
+/** s: one that has waited this long stops waiting for places held only by its own queue, and for longer waiters that cannot go. */
 const LOCKED = 8;
-/** m: how far ahead a car's way is always known. */
+/** m: how far ahead a vehicle's way is always known. */
 const AHEAD = 150;
-/** m: a car stops with its nose this far short of the places it waits for, and gives a place back once its tail is this far past it. */
+/** m: a vehicle stops with its nose this far short of the places it waits for, and gives a place back once its tail is this far past. */
 const SHORT = 1, PAST = 0.5;
-/** m: places closer together than this along a car's way are asked for as one: derived so that a car standing at the line of the next
- *  places has always given back the last ones (its centre then lies HALF + PAST + 0.5 past them). */
-const LINK = 2 * HALF + SHORT + PAST + 0.5;
+/** m: the room a queue that stands needs for each vehicle in it, nose to nose. */
+const ROOM = 6.5;
+/** m: how far a vehicle standing at the road's edge or making way pulls over to the right, and how far one passing it pulls left. */
+const ASIDE = 1.6, PASS = 1;
+/** Blue lights ahead within this many metres on its way: a vehicle makes way, on a road pulling over and stopping, in a junction driving
+ *  on at MAKE_WAY m/s to clear it. */
+const BLUE_REACH = 90, MAKE_WAY = 4;
+/** m before a junction where no unit stands (others could not pass it there). */
+const MOUTH = 10;
+/** m/s² on a dry road: braking that still lets a driver take another way at the next junction. */
+const FIRM = 3;
 
 /** How the roads are today. */
 export type Conditions = "dry" | "wet" | "snow" | "ice";
 const GRIP: Record<Conditions, number> = { dry: 1, wet: 0.8, snow: 0.5, ice: 0.3 };
 
+/** What the engine needs to know of a vehicle: facts of its component, never of code. */
+export interface Vehicle { /** m */ len: number; /** m/s */ top?: number }
 export interface Part { z: Zone; k: 0 | 1; at: number; long: number }
 export interface Chain { start: number; long: number; parts: Part[] }
 interface Held { p: Part; end: number; chain: Chain }
 export interface Car {
   n: number;
-  /** The pieces of its way from the one it is on, and where each begins in the car's own metres. */ path: number[]; off: number[];
+  /** Given for a unit, made for a car of the background traffic. */ id: string; unit: boolean;
+  /** Half its length, m, and its top speed, m/s. */ half: number; top: number;
+  /** The pieces of its way from the one it is on, and where each begins in its own metres. */ path: number[]; off: number[];
   /** Metres driven, and speed, m/s. */ s: number; v: number;
   /** The meeting places on its way not yet asked for, in order. */ entries: Part[]; zi: number;
   /** The next places it must ask for before it may pass `base`. */ next: Chain | undefined; base: number;
@@ -45,63 +65,124 @@ export interface Car {
   /** Everybody it found on its way this step, and whether only by where their bodies are (not on its own pieces). */ seen: { b: Car; gap: number; lv: number; side: boolean }[];
   /** How many ways it has chosen: the key of its next choice. */ chose: number;
   /** Where the places it was last given begin: its wait ends when it drives in there, not when it is given them. */ enter: number | undefined;
+  /** A unit's: the pieces of its route still to come after its path, the place it is to end at, and where on its way it stands (its own
+   *  metres; Infinity: it drives on); and the place it was sent to, as asked (the spot is found again each time it routes). */
+  route: number[]; goal: Spot | undefined; stop: number; aim: XY | Spot | undefined;
+  /** Told to stand at a place on the road until told to go on. */ hold: { piece: number; m: number } | undefined;
+  /** It chooses its ways by chance (the background traffic, or a unit told to drive about). */ wanders: boolean;
+  blue: boolean; arrived: number | undefined;
+  /** Why it cannot go on, while it cannot: whoever holds it reads this. */ blocked: string | undefined; retry: number;
+  /** Sideways from its lane, m, right positive: wanted, and as it is; and whether it makes way for blue lights. */ side: number; lat: number; making: boolean;
+  /** Seconds left of a turn round on the spot; it stands while it turns. */ turning: number;
+  /** Held by hand: off the road, driven by levers (each -1 to 1). */ free: { v: number; steer: number } | undefined; levers: { steer: number; go: number };
 }
 export interface Stats { zones: number; gave: number; longestWait: number; hard: number; touches: number; km: number }
+/** What happened to a unit, for whoever holds it and for the record. */
+export interface Fact { t: number; car: string; what: "route" | "arrived" | "blocked" | "turned"; because?: string; metres?: number; seconds?: number }
 
 export interface TrafficSetup {
   roads: Roads;
   /** Any text; the same seed gives the same traffic. */ seed: string;
-  cars: number;
+  /** How many cars of the background traffic. */ cars: number;
   conditions?: Conditions;
 }
 export interface Traffic {
-  roads: Roads; lanes: Lanes; zones: Zones; cars: Car[]; stats: Stats;
+  roads: Roads; lanes: Lanes; zones: Zones; router: Router; cars: Car[]; stats: Stats; facts: Fact[];
   /** Seconds since the start. */ readonly t: number;
+  /** The roads closed (`Edge.piece`, both ways). */ readonly closed: ReadonlySet<number>;
   step(): void;
+  car(id: string): Car | undefined;
+  /** A unit on the nearest road to a point (a main road within 60 m if there is one), standing until sent. */
+  unit(id: string, at: XY, vehicle?: Vehicle): Car | string;
+  /** Sent to a point (reached at the nearest open road), from where it is, the way it faces; a standing unit may turn round first. */
+  send(id: string, to: XY, how?: { blue?: boolean }): string | undefined;
+  /** Stand at a place on its way (metres ahead, never short of its braking distance), or go on. */
+  hold(id: string, ahead?: number): string | undefined;
+  go(id: string): string | undefined;
+  /** Drive about like the background traffic. */ wander(id: string): string | undefined;
+  /** A three-point turn, standing, on a two-way road. */ turnRound(id: string): string | undefined;
+  close(road: number, why?: string): void;
+  open(road: number): void;
+  /** Off the road, into the hands of whoever holds it; levers then drive it; captured, it is put back on the nearest road going its way. */
+  release(id: string): string | undefined;
+  levers(id: string, steer: number, go: number): string | undefined;
+  capture(id: string): string | undefined;
+  /** What is left of a unit's way: metres, and its driving time. */
+  left(id: string): { metres: number; seconds: number } | undefined;
 }
 
 export function traffic(setup: TrafficSetup): Traffic {
-  const R = setup.roads, grip = GRIP[setup.conditions ?? "dry"], L = lanesOf(R, grip), Z = zonesOf(R, L), P = L.pieces, seed = seedOf(setup.seed);
-  const cars: Car[] = [], stats: Stats = { zones: Z.zones.length, gave: 0, longestWait: 0, hard: 0, touches: 0, km: 0 };
+  const R = setup.roads, grip = GRIP[setup.conditions ?? "dry"], L = lanesOf(R, grip), Z = zonesOf(R, L), P = L.pieces, seed = seedOf(setup.seed), W = routerOf(R, L);
+  const cars: Car[] = [], byId = new Map<string, Car>(), facts: Fact[] = [], closed = new Set<number>();
+  const stats: Stats = { zones: Z.zones.length, gave: 0, longestWait: 0, hard: 0, touches: 0, km: 0 };
   const holders: [Car[], Car[]][] = Z.zones.map(() => [[], []]);
   let steps = 0;
+  const now = () => steps * TICK;
+  const say = (c: Car, what: Fact["what"], because?: string, left?: { metres: number; seconds: number }) => {
+    if (c.unit) facts.push({ t: +now().toFixed(1), car: c.id, what, ...(because ? { because } : {}), ...(left ? { metres: Math.round(left.metres), seconds: Math.round(left.seconds) } : {}) });
+  };
 
-  // ---- a car's way: pieces chosen as it goes, more likely onto bigger roads, a service road only when there is nothing else
-  const choose = (c: Car, from: Piece): number => {
+  // ---- a vehicle's way: pieces added as it goes, from its route, or chosen by chance (more likely onto bigger roads, a service road
+  // only when there is nothing else, never onto a closed road)
+  const choose = (c: Car, from: Piece): number | undefined => {
+    if (c.route.length) { const nx = c.route[0]!; if (!from.next.includes(nx)) { c.route = []; return undefined; } c.route.shift(); return nx; }
+    if (!c.wanders) return undefined;
     if (from.kind === "turn") return from.next[0]!;
-    const ways = from.next, w = ways.map((t) => { const into = R.edges[P[t]!.to]!; return into.minor ? 0.02 : (1 + rankOf(into)) ** 2; });
+    const ways = closed.size ? from.next.filter((t) => !W.shut(t, closed, W.road(c.path[0]!))) : from.next; if (!ways.length) return undefined;
+    const w = ways.map((t) => { const into = R.edges[P[t]!.to]!; return into.minor ? 0.02 : (1 + rankOf(into)) ** 2; });
     return ways[pick(w, draw(seed, 1, c.n, c.chose++))]!;
   };
-  const extend = (c: Car, to: number) => {
+  /** Known at least `to` metres ahead, or to its goal; false where it cannot go on (then it stands short of the end and says why). */
+  const extend = (c: Car, to: number): boolean => {
     for (;;) {
-      const last = P[c.path.at(-1)!]!, end = c.off.at(-1)! + last.len; if (end - c.s >= to) return;
-      if (!last.next.length) return;
-      const nx = choose(c, last); c.path.push(nx); c.off.push(end);
+      const last = P[c.path.at(-1)!]!, end = c.off.at(-1)! + last.len; if (end - c.s >= to) return true;
+      if (!c.route.length && (c.goal ? last.id === c.goal.piece : !c.wanders)) return true;
+      const nx = choose(c, last);
+      if (nx === undefined) {
+        if (!c.blocked) { c.blocked = c.wanders ? "the roads on are closed" : "no way on"; say(c, "blocked", c.blocked); }
+        return false;
+      }
+      c.path.push(nx); c.off.push(end);
       for (const e of Z.onPiece[nx]!) c.entries.push({ z: Z.zones[e.zone]!, k: e.k, at: end + e.a, long: e.long });
+      if (c.goal && !c.route.length && nx === c.goal.piece) c.stop = end + c.goal.m;
     }
   };
-  /** The next places to ask for: the first one not yet asked for, with every other that begins within LINK of the last one's end. */
+  /** The next places to ask for: the first one not yet asked for, with every other that begins within `link` of the last one's end
+   *  (derived so that a vehicle standing at the line of the next places has always given back the last ones). */
   const nextChain = (c: Car): Chain | undefined => {
     if (c.zi >= c.entries.length) { extend(c, AHEAD); if (c.zi >= c.entries.length) return undefined; }
-    const e0 = c.entries[c.zi]!, ch: Chain = { start: e0.at, long: e0.long, parts: [e0] }; let j = c.zi + 1;
+    const link = 2 * c.half + SHORT + PAST + 0.5, e0 = c.entries[c.zi]!, ch: Chain = { start: e0.at, long: e0.long, parts: [e0] }; let j = c.zi + 1;
     for (;;) {
-      if (j >= c.entries.length) { const before = c.entries.length; extend(c, ch.start + ch.long + LINK - c.s + 1); if (c.entries.length === before) break; continue; }
-      const e = c.entries[j]!; if (e.at >= ch.start + ch.long + LINK) break;
+      if (j >= c.entries.length) { const before = c.entries.length; extend(c, ch.start + ch.long + link - c.s + 1); if (c.entries.length === before) break; continue; }
+      const e = c.entries[j]!; if (e.at >= ch.start + ch.long + link) break;
       ch.long = Math.max(ch.long, e.at + e.long - ch.start); ch.parts.push(e); j++;
     }
     c.zi = j; return ch;
   };
   const setNext = (c: Car) => { c.next = nextChain(c); c.base = c.next ? c.next.start : Infinity; };
-  const spot = (c: Car) => { const q = onPiece(P[c.path[0]!]!, c.s - c.off[0]!); c.x = q.x; c.y = q.y; c.h = q.h; };
-  /** Where the car's way is at s (its own metres), and the index of the piece there. */
+  const spot = (c: Car) => {
+    const q = onPiece(P[c.path[0]!]!, c.s - c.off[0]!); c.x = q.x + Math.sin(q.h) * c.lat; c.y = q.y - Math.cos(q.h) * c.lat;
+    c.h = c.turning > 0 ? q.h + Math.PI * c.turning / TURN_TIME : q.h;
+  };
+  /** Where its way is at s (its own metres). */
   const pointAt = (c: Car, s: number) => { let i = 0; while (i < c.path.length - 1 && c.off[i + 1]! <= s) i++; return onPiece(P[c.path[i]!]!, s - c.off[i]!); };
   /** The speed a careful driver wants at s: the piece's own, and slow enough for every piece ahead within braking distance. */
   const want = (c: Car, s: number) => {
     let i = 0; while (i < c.path.length - 1 && c.off[i + 1]! <= s) i++;
-    const p = P[c.path[i]!]!; let v = p.v[Math.max(0, Math.min(p.v.length - 1, Math.round((s - c.off[i]!) / p.step)))]!;
+    const p = P[c.path[i]!]!, at = (q: Piece, k: number) => (c.blue ? q.vb : q.v)[k]!; let v = at(p, Math.max(0, Math.min(p.v.length - 1, Math.round((s - c.off[i]!) / p.step))));
     const far = Math.max(80, c.v * c.v / (2 * L.ease) + 30);
-    for (let j = i + 1; j < c.path.length; j++) { const d = c.off[j]! - s; if (d > far) break; v = Math.min(v, Math.sqrt(P[c.path[j]!]!.v[0]! ** 2 + 2 * L.ease * d)); }
-    return v;
+    for (let j = i + 1; j < c.path.length; j++) { const d = c.off[j]! - s; if (d > far) break; v = Math.min(v, Math.sqrt(at(P[c.path[j]!]!, 0) ** 2 + 2 * L.ease * d)); }
+    return Math.min(v, c.top);
+  };
+  const holdAt = (c: Car) => { if (!c.hold) return Infinity; const i = c.path.indexOf(c.hold.piece); return i >= 0 ? c.off[i]! + c.hold.m : Infinity; };
+  const dropAll = (c: Car) => { for (const h of c.held) drop(holders[h.p.z.id]![h.p.k], c); c.held = []; };
+  const entriesFrom = (c: Car, piece: number, m: number) => { c.entries = []; c.zi = 0; for (const e of Z.onPiece[piece]!) if (e.a + e.long > m - c.half) c.entries.push({ z: Z.zones[e.zone]!, k: e.k, at: e.a, long: e.long }); };
+
+  const newCar = (id: string, unit: boolean, half: number, top: number, piece: number, m: number): Car => {
+    const q = onPiece(P[piece]!, m);
+    return { n: cars.length, id, unit, half, top, path: [piece], off: [0], s: m, v: 0, entries: [], zi: 0, next: undefined, base: Infinity, held: [], wait: 0, still: 0, stuck: false,
+      x: q.x, y: q.y, h: q.h, gap: 1e9, lv: 0, ld: undefined, seen: [], chose: 0, enter: undefined, route: [], goal: undefined, stop: Infinity, aim: undefined, hold: undefined, wanders: !unit,
+      blue: false, arrived: undefined, blocked: undefined, retry: 0, side: 0, lat: 0, making: false, turning: 0, free: undefined, levers: { steer: 0, go: 0 } };
   };
 
   // ---- the cars at the start: spread over the lanes by length, more on bigger roads, never inside a meeting place or within 11 m of another
@@ -111,35 +192,142 @@ export function traffic(setup: TrafficSetup): Traffic {
       const p = lanes[pick(weights, draw(seed, 0, n, tryN, 0))]!, m = HALF + 1 + draw(seed, 0, n, tryN, 1) * (p.len - 2 * HALF - 2), q = onPiece(p, m);
       if (cars.some((b) => Math.hypot(b.x - q.x, b.y - q.y) < 11)) continue;
       if (Z.onPiece[p.id]!.some((e) => m + HALF + 1 > e.a && m - HALF - 1 < e.a + e.long)) continue;
-      const c: Car = { n: cars.length, path: [p.id], off: [0], s: m, v: 0, entries: [], zi: 0, next: undefined, base: Infinity, held: [], wait: 0, still: 0, stuck: false, x: q.x, y: q.y, h: q.h, gap: 1e9, lv: 0, ld: undefined, seen: [], chose: 0, enter: undefined };
+      const c = newCar(`car${cars.length}`, false, HALF, Infinity, p.id, m);
       for (const e of Z.onPiece[p.id]!) if (e.a > m) c.entries.push({ z: Z.zones[e.zone]!, k: e.k, at: e.a, long: e.long });
       extend(c, AHEAD); setNext(c);
       c.v = Math.min(want(c, m), Math.sqrt(2 * L.ease * Math.max(0, c.base - SHORT - HALF - m)));
-      cars.push(c); break;
+      cars.push(c); byId.set(c.id, c); break;
     }
   }
 
-  // a place held only by cars that queue behind this one: they cannot leave it before this one goes
-  const behind = (a: Car, z: Zone, o: 0 | 1) => holders[z.id]![o].every((b) => { if (b === a) return true; for (let c = b.ld, i = 0; c && i < 12; c = c.ld, i++) if (c === a) return true; return false; });
+  // ---- commands: a unit's way, closures, hands
+  /** A place to stand on a lane: never inside a meeting place, within MOUTH m of the junction ahead, or where another unit stands or is
+   *  to stand (moved back before them, or on past them where there is no room before). */
+  const settle = (piece: number, m: number, half: number, me?: Car): Spot => {
+    const p = P[piece]!, taken: [number, number][] = Z.onPiece[piece]!.map((e) => [e.a, e.a + e.long]); taken.push([p.len - MOUTH, Infinity]);
+    for (const o of cars) {
+      if (o === me || !o.unit || o.free) continue;
+      if (o.goal && !o.wanders) { if (o.goal.piece === piece) taken.push([o.goal.m - o.half, o.goal.m + o.half]); }
+      else if (o.path[0] === piece) taken.push([o.s - o.off[0]! - o.half, o.s - o.off[0]! + o.half]);
+    }
+    taken.sort((a, b) => b[0] - a[0]); let x = m;
+    for (const [a, b] of taken) if (x + half + 1 > a && x - half - 1 < b) x = a - half - 1.5;
+    if (x < half) { x = m; for (const [a, b] of [...taken].reverse()) if (x + half + 1 > a && x - half - 1 < b) x = b + half + 1.5; }
+    return { piece, m: Math.max(0, Math.min(p.len, x)), d: 0 };
+  };
+  const firm = (c: Car) => c.v < 1 ? 0 : c.v * c.v / (2 * FIRM * L.grip) + 2 * c.half;
+  /** The index of the first lane on its way that it can still leave by another way (it ends beyond its firm braking distance). */
+  const keep = (c: Car) => { const b = firm(c); for (let j = 0; j < c.path.length; j++) { const p = P[c.path[j]!]!; if (p.kind === "lane" && c.off[j]! + p.len - c.s > b) return j; } return c.path.length - 1; };
+  /** Its way ends with the piece at index j: what lay beyond is given back and forgotten. */
+  const cut = (c: Car, j: number) => {
+    const end = c.off[j]! + P[c.path[j]!]!.len; c.path.length = j + 1; c.off.length = j + 1; c.route = [];
+    for (let i = c.held.length - 1; i >= 0; i--) if (c.held[i]!.p.at >= end) { const p = c.held[i]!.p; drop(holders[p.z.id]![p.k], c); c.held.splice(i, 1); }
+    const first = c.next ? c.entries.indexOf(c.next.parts[0]!) : -1; let k = c.entries.findIndex((e) => e.at >= end); if (k < 0) k = c.entries.length;
+    c.entries.length = k; c.zi = first >= 0 && first < k ? first : Math.min(c.zi, k);
+    if (c.enter !== undefined && c.enter >= end) c.enter = undefined;
+    c.next = undefined; c.base = Infinity; c.stop = Infinity; c.blocked = undefined;
+  };
+  /** On the other lane of its road, turning round where it stands. */
+  const turnOn = (c: Car, piece: number, m: number) => {
+    const was: XY = [c.x, c.y]; dropAll(c);
+    c.path = [piece]; c.off = [0]; c.s = m; c.v = 0; entriesFrom(c, piece, m); c.next = undefined; c.base = Infinity; c.stop = Infinity; c.enter = undefined; c.route = []; c.blocked = undefined;
+    if (c.hold) c.hold = { piece, m };
+    const q = onPiece(P[piece]!, m); c.turning = TURN_TIME; c.lat = -Math.hypot(q.x - was[0], q.y - was[1]); c.side = 0; say(c, "turned");
+  };
+  const left = (c: Car) => {
+    if (!c.goal || c.arrived !== undefined) return undefined; let metres = 0, seconds = c.turning;
+    for (let i = 0; i < c.path.length; i++) { const p = P[c.path[i]!]!, a = Math.max(c.s, c.off[i]!), b = Math.min(c.off[i]! + p.len, c.stop); if (b > a) { metres += b - a; seconds += W.seconds(p.id, a - c.off[i]!, b - c.off[i]!, c.blue); } }
+    c.route.forEach((id, k) => { const b = k === c.route.length - 1 ? c.goal!.m : P[id]!.len; metres += b; seconds += W.seconds(id, 0, b, c.blue); });
+    return { metres, seconds };
+  };
+  /** A new way to `to` from the first place it can still leave its way (standing on a lane: from where it stands, turning round first
+   *  if that is quicker by two minutes); undefined if there is one, else why not. */
+  /** Room to turn round on the spot: nobody within 15 m. */
+  const room = (c: Car) => cars.every((o) => o === c || o.free || Math.hypot(o.x - c.x, o.y - c.y) >= 15);
+  const reroute = (c: Car, to: XY | Spot, because: string, j = keep(c), turn = c.v < 1 && j === 0 && !c.turning && room(c)): string | undefined => {
+    const lane = P[c.path[j]!]!, from = { piece: lane.id, m: Math.max(0, Math.min(lane.len, c.s + firm(c) - c.off[j]!)) };
+    // a place on a road now closed is reached at the nearest open road
+    const there = "piece" in to ? (W.shut(to.piece, closed) ? ((q) => [q.x, q.y] as XY)(onPiece(P[to.piece]!, to.m)) : { piece: to.piece, m: to.m }) : to;
+    const r = W.route({ from, to: there, closed, blue: c.blue, turn: turn && lane.kind === "lane" });
+    if (!r) return "no way there";
+    if (r.turn) turnOn(c, r.pieces[0]!, r.m0); else cut(c, j);
+    c.route = r.pieces.slice(1); c.goal = settle(r.pieces.at(-1)!, r.m1, c.half, c); c.arrived = undefined; c.blocked = undefined; c.wanders = false;
+    if (!c.route.length) c.stop = c.off.at(-1)! + c.goal.m;
+    extend(c, AHEAD); setNext(c); say(c, "route", because, left(c)); return undefined;
+  };
+  const get = (id: string) => byId.get(id);
+  /** Commands are for units only (the background traffic drives itself). */
+  const need = (id: string): Car | string => { const c = byId.get(id); return !c ? `there is no vehicle ${id}` : c.unit ? c : `${id} is not a unit`; };
+  const turnRound = (c: Car): string | undefined => {
+    if (c.free) return "held by hand"; if (c.turning) return "turning already"; if (c.v > 1) return "still moving";
+    const p = P[c.path[0]!]!; if (p.kind !== "lane") return "in a junction";
+    const rev = R.edges[p.edge]!.rev; if (rev === undefined) return "a one-way road";
+    const other = L.laneOf[rev]!;
+    const s = W.near([c.x, c.y], 15).find((x) => x.piece === other); if (!s) return "no lane the other way";
+    turnOn(c, other, s.m);
+    if (c.goal && c.arrived === undefined) { if (reroute(c, c.aim ?? c.goal, "turned round", 0, false)) { c.blocked = "no way there"; say(c, "blocked", c.blocked); } }
+    else { extend(c, AHEAD); setNext(c); }
+    return undefined;
+  };
+
+  // a place held only by those queuing behind this one: they cannot leave it before this one goes
+  /** `b` waits in the queue behind `a` (a is its vehicle before, or the one before that, ...). */
+  const queues = (b: Car, a: Car) => { for (let c = b.ld, i = 0; c && i < 12; c = c.ld, i++) if (c === a) return true; return false; };
+  const behind = (a: Car, z: Zone, o: 0 | 1) => holders[z.id]![o].every((b) => b === a || queues(b, a));
   const touching = new Set<number>();
   /** Of two waiters, who goes first: whoever has waited longer, on equal waits the lower number. */
   const before = (b: Car, a: Car) => b.wait > a.wait || (b.wait === a.wait && b.n < a.n);
+  /** `a` drives past `b`, which stands at the road's edge (only blue lights past one that stands there for them), pulling left as it passes. */
+  const passes = (a: Car, b: Car) => b.lat > 1.2 && a.lat < 0.6 && !a.making && b.v < 0.5 && (a.blue || !b.making);
+  /** Nobody comes the other way (on its left, not pulled over) before `a` is past `b`, `ahead` m ahead, and there is room for it beyond `b`
+   *  (nobody slow on its way within its length and 4 m); once it has pulled out it goes on. */
+  const clear = (a: Car, b: Car, ahead: number) => {
+    if (a.lat < -0.5) return true;
+    const L = ahead + b.half + a.half + 3, T = L / Math.max(a.v, 4), dx = Math.cos(a.h), dy = Math.sin(a.h);
+    for (const c of cars) {
+      if (c === a || c === b || c.lat > 1.2) continue;
+      const u = c.x - a.x, v = c.y - a.y, along = u * dx + v * dy, left = v * dx - u * dy;
+      const dot = dx * Math.cos(c.h) + dy * Math.sin(c.h);
+      if (left > 0.5 && left < 4.5 && along > -5 && along < L + c.v * T + 10 && dot < -0.5) return false;
+      if (Math.abs(left) < 2 && dot > 0.5 && c.v < 3 && along > ahead + b.half && along < ahead + b.half + 2 * a.half + 4 + c.half) return false;
+    }
+    return true;
+  };
 
   const step = () => {
-    // where everybody's way runs over the next 80 m: who comes to which piece, and how far from its start
-    const coming = new Map<number, { c: Car; off: number }[]>();
-    for (const c of cars) for (let i = 0; i < c.path.length; i++) { const d = c.off[i]! - c.s; if (d > 80) break; const l = coming.get(c.path[i]!); if (l) l.push({ c, off: d }); else coming.set(c.path[i]!, [{ c, off: d }]); }
-    const toward = (z: Zone, o: 0 | 1) => { const e = z.side[o], out: { b: Car; d: number }[] = []; for (const q of coming.get(e.piece) ?? []) out.push({ b: q.c, d: q.off + e.a - HALF }); return out; };
+    const t = now();
+    // where everybody's way runs over the next 80 m: who comes to which piece, and how far from its start; who is on which piece now
+    const coming = new Map<number, { c: Car; off: number }[]>(), onIt = new Map<number, Car[]>();
+    for (const c of cars) {
+      if (c.free) continue; const l0 = onIt.get(c.path[0]!); if (l0) l0.push(c); else onIt.set(c.path[0]!, [c]);
+      for (let i = 0; i < c.path.length; i++) { const d = c.off[i]! - c.s; if (d > 80) break; const l = coming.get(c.path[i]!); if (l) l.push({ c, off: d }); else coming.set(c.path[i]!, [{ c, off: d }]); }
+    }
+    const toward = (z: Zone, o: 0 | 1) => { const e = z.side[o], out: { b: Car; d: number }[] = []; for (const q of coming.get(e.piece) ?? []) out.push({ b: q.c, d: q.off + e.a - q.c.half }); return out; };
 
-    // the car before: anybody whose body lies on the way ahead
+    // who makes way: whoever is ahead of blue lights on their way; a unit standing with nowhere to go (arrived, never sent, or with no
+    // way on) stands at the road's edge
+    for (const c of cars) { c.making = false; c.side = c.unit && !c.wanders && !c.free && c.v < 0.5 && (c.arrived !== undefined || !c.goal || !!c.blocked) ? ASIDE : 0; }
+    for (const b of cars) {
+      if (!b.blue || b.free || b.turning) continue;
+      for (let i = 0; i < b.path.length; i++) { const d0 = b.off[i]! - b.s; if (d0 > BLUE_REACH) break; for (const o of onIt.get(b.path[i]!) ?? []) { if (o === b || o.blue) continue; const d = d0 + o.s - o.off[0]!; if (d > 0 && d < BLUE_REACH) { o.making = true; o.side = ASIDE; } }
+        // and whoever comes the other way on the same road
+        const p = P[b.path[i]!]!, rev = p.kind === "lane" ? R.edges[p.edge]!.rev : undefined; if (rev === undefined) continue;
+        const q = P[L.laneOf[rev]!]!; for (const o of onIt.get(q.id) ?? []) { if (o.blue) continue; const d = d0 + q.len - (o.s - o.off[0]!); if (d > 0 && d < BLUE_REACH) { o.making = true; o.side = ASIDE; } } }
+    }
+
+    // the vehicle before: anybody whose body lies on the way ahead, except one it drives past at the road's edge
     for (const a of cars) {
-      a.seen.length = 0;
+      a.seen.length = 0; if (a.free || a.turning) continue;
       const far = 8 + a.v * 4, dx = Math.cos(a.h), dy = Math.sin(a.h); let near: Car[] | undefined;
       for (const b of cars) {
         if (b === a) continue; const u = b.x - a.x, v = b.y - a.y; if (Math.abs(u) > far + 5 || Math.abs(v) > far + 5) continue;
-        const i = a.path.indexOf(b.path[0]!);
-        if (i >= 0) { const d = a.off[i]! + (b.s - b.off[0]!) - a.s; if (d > 0 && d < far + 5) { a.seen.push({ b, gap: d - 2 * HALF, lv: b.v, side: false }); continue; } }
-        const dot = dx * Math.cos(b.h) + dy * Math.sin(b.h); if (dot < -0.5 || u * dx + v * dy < 0.5) continue;
+        const i = b.free ? -1 : a.path.indexOf(b.path[0]!);
+        if (i >= 0) {
+          const d = a.off[i]! + (b.s - b.off[0]!) - a.s;
+          if (d > 0 && d < far + 5) { if (passes(a, b) && clear(a, b, d)) { if (d < 25) a.side = -PASS; continue; } a.seen.push({ b, gap: d - a.half - b.half, lv: b.v, side: false }); continue; }
+        }
+        const dot = dx * Math.cos(b.h) + dy * Math.sin(b.h); if ((dot < -0.5 && b.lat > -0.5) || u * dx + v * dy < 0.5) continue;
+        if (passes(a, b) && clear(a, b, u * dx + v * dy)) { if (u * dx + v * dy < 25) a.side = -PASS; continue; }
         (near ??= []).push(b);
       }
       if (near) {
@@ -147,22 +335,32 @@ export function traffic(setup: TrafficSetup): Traffic {
       for (let k = 1; k < k1; k++) { const q = pointAt(a, a.s + k); ahead[k * 2] = q.x; ahead[k * 2 + 1] = q.y; }
       for (const b of near) {
         const bx = Math.cos(b.h), by = Math.sin(b.h), dot = dx * bx + dy * by;
-        for (const o of [-HALF, 0, HALF]) {
+        for (const o of [-b.half, 0, b.half]) {
           const px = b.x + bx * o, py = b.y + by * o; let best = 4, arc = 0;
           for (let k = 1; k < k1; k++) { const q = (ahead[k * 2]! - px) ** 2 + (ahead[k * 2 + 1]! - py) ** 2; if (q < best) { best = q; arc = k; } }
           if (!arc) continue;
           const j = Math.min(k1 - 1, arc + 1), ux = ahead[j * 2]! - ahead[arc * 2]!, uy = ahead[j * 2 + 1]! - ahead[arc * 2 + 1]!, l = Math.hypot(ux, uy) || 1;
           const at = arc + Math.max(-1, Math.min(1, ((px - ahead[arc * 2]!) * ux + (py - ahead[arc * 2 + 1]!) * uy) / l));
-          const gap = at - (dot > 0.3 ? o + HALF : 1) - HALF; if (dot <= 0.3 && gap > a.v * a.v / 6 + 4) continue;
+          const gap = at - (dot > 0.3 ? o + b.half : 1) - a.half; if (dot <= 0.3 && gap > a.v * a.v / 6 + 4) continue;
           a.seen.push({ b, gap, lv: Math.max(0, b.v * dot), side: true });
         }
       }
       }
     }
-    // the nearest is the car before; but two that each find the other only by where their bodies are cannot both wait: the one in the
-    // places it holds goes (if both or neither are, the lower number), and waits only for whoever else is on its way
+    // one that has pulled out to pass and one at the road's edge keep apart while alongside each other (also where their ways part): the one
+    // out stays out, the one at the edge stays there, until they are clear of each other
+    for (const a of cars) {
+      if (a.free || a.lat > -0.3) continue; const dx = Math.cos(a.h), dy = Math.sin(a.h);
+      for (const b of cars) {
+        if (b === a || b.free || b.lat < 0.5) continue; const u = b.x - a.x, v = b.y - a.y; if (Math.abs(u) > 15 || Math.abs(v) > 15) continue;
+        const along = u * dx + v * dy, right = u * dy - v * dx; if (dx * Math.cos(b.h) + dy * Math.sin(b.h) < 0.5 || right < 0 || right > 5) continue;
+        if (Math.abs(along) < a.half + b.half + 1) { a.side = Math.min(a.side, -PASS); b.side = Math.max(b.side, ASIDE); }
+      }
+    }
+    // the nearest is the vehicle before; but two that each find the other only by where their bodies are cannot both wait: the one in
+    // the places it holds goes (if both or neither are, the lower number), and waits only for whoever else is on its way
     const nearest = (a: Car, not?: Car) => { let best: Car["seen"][number] | undefined; for (const q of a.seen) if (q.b !== not && (!best || q.gap < best.gap)) best = q; return best; };
-    const mine = (c: Car) => c.held.some((h) => c.s + HALF + SHORT >= h.chain.start);
+    const mine = (c: Car) => c.held.some((h) => c.s + c.half + SHORT >= h.chain.start);
     const side = new Map<Car, boolean>();
     for (const a of cars) { const q = nearest(a); a.gap = q ? q.gap : 1e9; a.lv = q ? q.lv : 0; a.ld = q?.b; side.set(a, !!q?.side); }
     for (const a of cars) {
@@ -171,30 +369,36 @@ export function traffic(setup: TrafficSetup): Traffic {
       go.gap = q ? q.gap : 1e9; go.lv = q ? q.lv : 0; go.ld = q?.b;
     }
 
-    // who asks for the next meeting places: the ones with the right of way first, then whoever has waited longest
-    const ask = cars.filter((a) => a.next).map((a) => { const h = a.next!, d = a.base - SHORT - HALF - a.s, low = h.parts.some((p) => p.z.first === 1 - p.k); return { a, h, d, low }; })
+    // who asks for the next meeting places: the ones with the right of way (or blue lights) first, then whoever has waited longest
+    const ask = cars.filter((a) => a.next && !a.free && !a.turning && a.base < Math.min(a.stop, holdAt(a))).map((a) => { const h = a.next!, d = a.base - SHORT - a.half - a.s, low = !a.blue && h.parts.some((p) => p.z.first === 1 - p.k); return { a, h, d, low }; })
       .filter((q) => q.d < (q.low ? Math.min(13, q.a.v * q.a.v / (2 * L.ease) + q.a.v + 4) : q.a.v * q.a.v / (2 * L.ease) + q.a.v * 1.2 + 5))
       .sort((p, q) => Number(p.low) - Number(q.low) || q.a.wait - p.a.wait || p.a.n - q.a.n);
     for (const { a, h } of ask) {
       let free = true, held = false;
       // room beyond: never into a place the queue ahead will not leave room past
       if (a.ld) {
-        const rear = a.s + HALF + a.gap; if (rear < a.base - SHORT && !a.ld.held.length) free = false;
+        const rear = a.s + a.half + a.gap; if (rear < a.base - SHORT && !a.ld.held.length) free = false;
         let b: Car | undefined = a.ld, at = rear, between = 0;
-        for (let i = 0; b && i < 8; i++) { if (b.v < 1) { if (at - between * 6.5 < a.base + h.long + 5.5) free = false; break; } if (at > a.base + h.long + 40) break; at += 2 * HALF + b.gap; between++; b = b.ld; }
+        for (let i = 0; b && i < 8; i++) { if (b.v < 1) { if (at - between * ROOM < a.base + h.long + 2 * a.half + 1) free = false; break; } if (at > a.base + h.long + 40) break; at += 2 * b.half + b.gap; between++; b = b.ld; }
       }
       const queued = !free;
       for (const p of h.parts) {
         if (!free) break; const z = p.z, o = (1 - p.k) as 0 | 1;
         if (holders[z.id]![o].some((b) => b !== a) && !(a.wait > LOCKED && behind(a, z, o))) { free = false; held = true; break; }
+        const rivals = toward(z, o), blues = rivals.filter((r) => r.b.blue && r.b !== a);
+        const D = p.at + p.long + a.half - a.s, top = 7, up = Math.max(0, top - a.v) / L.ease, run = a.v * up + L.ease / 2 * up * up;
+        const out = D < run ? (-a.v + Math.sqrt(a.v * a.v + 2 * L.ease * D)) / L.ease : up + (D - run) / Math.max(top, a.v);
+        // blue lights go first wherever they meet others (unless they wait in the queue behind: then they come only once it moves on);
+        // between two with blue lights the ordinary rules decide
+        if (!a.blue && blues.some(({ b, d }) => d >= -1 && d < 75 && d / Math.max(b.v, 4) < out + 2 && !queues(b, a))) { free = false; break; }
+        const others = a.blue ? blues : rivals;
+        if (a.blue && !blues.length) continue;
         if (z.first === p.k) {
           // whoever has the right of way still lets somebody in who has stood there for long
-          if (toward(z, o).some(({ b, d }) => b !== a && b.wait >= PATIENCE && before(b, a) && !(a.wait > LOCKED && b.stuck) && d < 8 && d >= -1)) { free = false; break; }
+          if (!a.blue && others.some(({ b, d }) => b !== a && b.wait >= PATIENCE && before(b, a) && !(a.wait > LOCKED && b.stuck) && d < 8 && d >= -1)) { free = false; break; }
           continue;
         }
-        const D = p.at + p.long + HALF - a.s, top = 7, up = Math.max(0, top - a.v) / L.ease, run = a.v * up + L.ease / 2 * up * up;
-        const out = D < run ? (-a.v + Math.sqrt(a.v * a.v + 2 * L.ease * D)) / L.ease : up + (D - run) / Math.max(top, a.v);
-        for (const { b, d } of toward(z, o)) {
+        for (const { b, d } of others) {
           if (b === a || d < -1 || d > 75) continue;
           if (z.first === -1) { if (b.wait > a.wait + 0.5 && d < 8 && !(a.wait > LOCKED && b.stuck)) { free = false; break; } continue; }
           // one that stands counts only at its line, and only if it has stood there longer: it may be waiting for somebody else
@@ -204,18 +408,28 @@ export function traffic(setup: TrafficSetup): Traffic {
       }
       a.stuck = queued || held;
       if (free) {
-        for (const p of h.parts) { holders[p.z.id]![p.k].push(a); a.held.push({ p, end: p.at + p.long + HALF + PAST, chain: h }); }
+        for (const p of h.parts) { holders[p.z.id]![p.k].push(a); a.held.push({ p, end: p.at + p.long + a.half + PAST, chain: h }); }
         if (a.wait > 0.5) { stats.gave++; stats.longestWait = Math.max(stats.longestWait, a.wait); }
         a.enter = h.start; setNext(a);
       } else if (a.v < 0.6) a.wait += TICK;
     }
 
-    // everybody moves: keeping its distance, slowing for bends, stopping at the line of places not yet its own
+    // everybody moves: keeping its distance, slowing for bends, stopping at the line of places not yet its own and where it is to stand
     for (const a of cars) {
+      if (a.free) {
+        const f = a.free, l = a.levers, aim = l.steer * 0.55; f.steer += Math.sign(aim - f.steer) * Math.min(Math.abs(aim - f.steer), 0.8 * TICK);
+        const acc = l.go > 0 ? l.go * 1.5 * L.ease : l.go < 0 ? (f.v > 0.2 ? l.go * 6 * L.grip : l.go) : -0.3 * Math.sign(f.v);
+        f.v = Math.max(-4, Math.min(Math.min(a.top, 40), f.v + acc * TICK)); if (l.go === 0 && Math.abs(f.v) < 0.1) f.v = 0;
+        a.h += f.v * Math.tan(f.steer) / (1.2 * a.half) * TICK; a.x += Math.cos(a.h) * f.v * TICK; a.y += Math.sin(a.h) * f.v * TICK;
+        a.v = Math.abs(f.v); a.still = a.v < 0.05 ? a.still + TICK : 0; stats.km += a.v * TICK / 1000; continue;
+      }
+      if (a.turning > 0) { a.turning = Math.max(0, a.turning - TICK); a.v = 0; a.still += TICK; continue; }
       const to = (gap: number, v: number) => { const s = 1.8 + Math.max(0, a.v * 1.1 + a.v * (a.v - v) / (2 * Math.sqrt(1.5 * 2))); return -1.5 * (s / Math.max(0.3, gap)) ** 2; };
-      const w = Math.max(0.5, want(a, a.s + a.v * 0.4)), free = a.v < w ? L.ease * (1 - (a.v / w) ** 4) : -Math.min(2.6 * L.grip, (a.v - w) * 2);
-      let acc = free; if (a.gap < 1e8) acc = Math.min(acc, a.v < w ? free + to(a.gap, a.lv) : Math.min(free, to(a.gap, a.lv)));
-      const line = a.base - SHORT - HALF - a.s, need = a.v * a.v / (2 * Math.max(0.05, line));
+      let w = Math.max(0.5, want(a, a.s + a.v * 0.4)); if (a.making) w = Math.min(w, P[a.path[0]!]!.kind === "lane" ? 0 : MAKE_WAY);
+      const cruise = a.v < w ? L.ease * (1 - (a.v / w) ** 4) : -Math.min(2.6 * L.grip, (a.v - w) * 2);
+      let acc = cruise; if (a.gap < 1e8) acc = Math.min(acc, a.v < w ? cruise + to(a.gap, a.lv) : Math.min(cruise, to(a.gap, a.lv)));
+      // never past the end of the way it knows
+      const line = Math.min(a.base - SHORT - a.half, a.stop, holdAt(a), a.off.at(-1)! + P[a.path.at(-1)!]!.len - a.half - 0.5) - a.s, need = a.v * a.v / (2 * Math.max(0.05, line));
       if (need > 1.1 * L.grip) acc = Math.min(acc, -need * 1.08); if (line < 0.25) acc = Math.min(acc, -a.v / TICK);
       acc = Math.max(-7 * L.grip, acc); if (acc < -4 && a.v > 1) stats.hard++;
       const v = Math.max(0, a.v + acc * TICK), ds = (a.v + v) / 2 * TICK; a.s += ds; a.v = v; stats.km += ds / 1000;
@@ -223,10 +437,13 @@ export function traffic(setup: TrafficSetup): Traffic {
     }
     // places left behind are given back; one that has stood long short of places it holds gives them back and asks again
     for (const a of cars) {
-      if (a.enter !== undefined && a.s + HALF >= a.enter) { a.wait = 0; a.enter = undefined; }
+      a.lat += Math.sign(a.side - a.lat) * Math.min(Math.abs(a.side - a.lat), 1.2 * TICK);
+      if (a.free) continue;
+      if (a.turning > 0) { spot(a); continue; }
+      if (a.enter !== undefined && a.s + a.half >= a.enter) { a.wait = 0; a.enter = undefined; }
       for (let i = a.held.length - 1; i >= 0; i--) if (a.s > a.held[i]!.end) { const p = a.held[i]!.p; drop(holders[p.z.id]![p.k], a); a.held.splice(i, 1); }
       if (a.still > GIVE_BACK) {
-        const ahead = a.held.filter((q) => a.s + HALF + SHORT < q.chain.start + 0.3);
+        const ahead = a.held.filter((q) => a.s + a.half + SHORT < q.chain.start + 0.3);
         if (ahead.length) {
           const first = ahead.reduce((x, y) => (y.chain.start < x.chain.start ? y : x)).chain.start;
           for (const q of ahead) { drop(holders[q.p.z.id]![q.p.k], a); a.held.splice(a.held.indexOf(q), 1); }
@@ -235,17 +452,91 @@ export function traffic(setup: TrafficSetup): Traffic {
       }
       // forget what is behind
       while (a.path.length > 1 && a.off[1]! <= a.s) { a.path.shift(); a.off.shift(); }
-      let gone = 0; while (gone < a.zi && a.entries[gone]!.at + a.entries[gone]!.long + HALF < a.s) gone++;
+      let gone = 0; while (gone < a.zi && a.entries[gone]!.at + a.entries[gone]!.long + a.half < a.s) gone++;
       if (gone > 32) { a.entries.splice(0, gone); a.zi -= gone; }
-      extend(a, AHEAD); if (!a.next) setNext(a); spot(a);
+      extend(a, Math.max(AHEAD, a.v * a.v / (2 * L.ease) + 30)); if (!a.next) setNext(a); spot(a);
+      // arrived; and one that cannot go on tries again: a unit for a way round (turning round if need be), a wanderer turns round
+      if (a.goal && !a.route.length && !a.blocked && a.path.at(-1) === a.goal.piece && a.arrived === undefined && a.v < 0.3 && Math.abs(a.s - a.stop) < 3) { a.arrived = t; a.blue = false; say(a, "arrived"); }
+      if (a.blocked && a.still > GIVE_BACK && a.retry <= t) {
+        a.retry = t + 10;
+        if (a.goal && a.arrived === undefined) reroute(a, a.aim ?? a.goal, "a way round"); else if (a.wanders) turnRound(a);
+      }
     }
-    // two cars closer than 2 m on the same level touch (counted once until they part)
+    // two vehicles closer than 2 m on the same level touch (counted once until they part)
     for (let i = 0; i < cars.length; i++) for (let j = i + 1; j < cars.length; j++) {
       const a = cars[i]!, b = cars[j]!, k = Math.min(a.n, b.n) * 65536 + Math.max(a.n, b.n), d = Math.hypot(a.x - b.x, a.y - b.y);
-      if (d < 2 && P[a.path[0]!]!.level === P[b.path[0]!]!.level) { if (!touching.has(k)) { touching.add(k); stats.touches++; } } else if (d > 3) touching.delete(k);
+      const la = a.free ? 0 : P[a.path[0]!]!.level, lb = b.free ? 0 : P[b.path[0]!]!.level;
+      if (d < 2 && la === lb) { if (!touching.has(k)) { touching.add(k); stats.touches++; } } else if (d > 3) touching.delete(k);
     }
     steps++;
   };
-  return { roads: R, lanes: L, zones: Z, cars, stats, get t() { return steps * TICK; }, step };
+
+  return {
+    roads: R, lanes: L, zones: Z, router: W, cars, stats, facts, get t() { return now(); }, closed, step, car: get,
+    unit(id, at, vehicle) {
+      if (byId.has(id)) return `there is already a vehicle ${id}`;
+      const half = (vehicle?.len ?? 2 * HALF) / 2, s = W.near(at, 60, undefined, closed).find((x) => !R.edges[P[x.piece]!.edge]!.minor) ?? W.near(at, 500, undefined, closed)[0];
+      if (!s) return "no open road within 500 m";
+      const g = settle(s.piece, s.m, half), c = newCar(id, true, half, vehicle?.top ?? Infinity, g.piece, g.m); entriesFrom(c, g.piece, g.m); c.stop = g.m; spot(c);
+      cars.push(c); byId.set(id, c); return c;
+    },
+    send(id, to, how) {
+      const c = need(id); if (typeof c === "string") return c; if (c.free) return "held by hand: no way until it is back on a road";
+      const blue = c.blue; c.blue = !!how?.blue; const why = reroute(c, to, "sent"); if (why) c.blue = blue; else c.aim = to; return why;
+    },
+    hold(id, ahead = 0) {
+      const c = need(id); if (typeof c === "string") return c; if (c.free) return "held by hand";
+      const s = c.s + Math.max(ahead, c.v * c.v / (2 * FIRM * L.grip)); extend(c, s - c.s + 1);
+      let i = 0; while (i < c.path.length - 1 && c.off[i + 1]! <= s) i++; c.hold = { piece: c.path[i]!, m: s - c.off[i]! }; return undefined;
+    },
+    go(id) { const c = need(id); if (typeof c === "string") return c; c.hold = undefined; return undefined; },
+    wander(id) {
+      const c = need(id); if (typeof c === "string") return c; if (c.free) return "held by hand";
+      cut(c, keep(c)); c.goal = undefined; c.aim = undefined; c.wanders = true; c.blue = false; c.arrived = undefined; extend(c, AHEAD); setNext(c); return undefined;
+    },
+    turnRound(id) { const c = need(id); return typeof c === "string" ? c : turnRound(c); },
+    close(road, why = "road closed") {
+      if (closed.has(road)) return; closed.add(road);
+      for (const c of cars) {
+        if (c.free) continue;
+        // the first closed piece on its way that it can still keep out of (beyond the next piece, after a lane)
+        const here = W.road(c.path[0]!); let k = -1; for (let i = 1; i < c.path.length; i++) if (W.shut(c.path[i]!, closed, here)) { k = i; break; }
+        if (k >= 1 && P[c.path[k - 1]!]!.kind !== "lane") k = -1;
+        if (k < 0 && !c.route.some((x) => W.shut(x, closed, here))) continue;
+        const j = Math.min(keep(c), k >= 1 ? k - 1 : Infinity);
+        if (c.goal && c.arrived === undefined) {
+          if (reroute(c, c.aim ?? c.goal, why, j)) { cut(c, j); c.blocked = `${why} ahead, and no way round`; c.retry = 0; say(c, "blocked", c.blocked); }
+        } else if (c.wanders) { cut(c, j); extend(c, AHEAD); setNext(c); }
+      }
+    },
+    open(road) {
+      if (!closed.delete(road)) return;
+      for (const c of cars) {
+        if (c.free) continue;
+        if (c.goal && c.arrived === undefined) reroute(c, c.aim ?? c.goal, "a road opened");
+        else if (c.blocked && c.wanders) { c.blocked = undefined; c.stop = Infinity; extend(c, AHEAD); if (!c.next) setNext(c); }
+      }
+    },
+    release(id) {
+      const c = need(id); if (typeof c === "string") return c; if (c.free) return undefined;
+      dropAll(c); c.free = { v: c.v, steer: 0 }; c.levers = { steer: 0, go: 0 }; c.entries = []; c.zi = 0; c.next = undefined; c.base = Infinity; c.route = []; c.hold = undefined;
+      c.turning = 0; c.blocked = undefined; c.stop = Infinity; c.enter = undefined; c.lat = 0; c.side = 0; c.arrived = undefined; return undefined;
+    },
+    levers(id, steer, go) {
+      const c = need(id); if (typeof c === "string") return c; if (!c.free) return "not held by hand";
+      c.levers = { steer: Math.max(-1, Math.min(1, steer)), go: Math.max(-1, Math.min(1, go)) }; return undefined;
+    },
+    capture(id) {
+      const c = need(id); if (typeof c === "string") return c; if (!c.free) return undefined;
+      const s = W.near([c.x, c.y], 8, c.free.v >= 0 ? c.h : c.h + Math.PI, closed)[0]; if (!s) return "no open road within 8 m going its way";
+      const q = onPiece(P[s.piece]!, s.m), right = (c.x - q.x) * Math.sin(q.h) - (c.y - q.y) * Math.cos(q.h);
+      c.path = [s.piece]; c.off = [0]; c.s = s.m; c.v = Math.max(0, c.free.v); c.free = undefined; c.lat = right; c.side = 0; entriesFrom(c, s.piece, s.m);
+      if (c.goal) { if (reroute(c, c.aim ?? c.goal, "put back on the road", 0, false)) { c.blocked = "no way there from here"; c.retry = 0; say(c, "blocked", c.blocked); } }
+      else c.wanders = true;
+      if (c.wanders) { extend(c, AHEAD); setNext(c); }
+      spot(c); return undefined;
+    },
+    left(id) { const c = get(id); return c ? left(c) : undefined; },
+  };
 }
 const drop = (l: Car[], c: Car) => { const i = l.indexOf(c); if (i >= 0) l.splice(i, 1); };
