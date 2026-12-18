@@ -3,8 +3,9 @@ import { describe, expect, spyOn, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { builtinScenario, builtinScenes } from '../src/scenarios/definitions.ts'
-import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
+import type { Link, Thing } from '@shared/components'
+import { builtinScene } from '../src/scenarios/definitions.ts'
+import type { StoredScene } from '../src/core/scenes/stored.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
@@ -30,13 +31,20 @@ import { physicalLayoutStatusSummary } from '../src/ui/physical-layout/status.ts
 import { subjectOf } from '../src/features/displays/alerts/rows.ts'
 
 const packs = [processPlantPack, electricGridPack, weatherPack, physicalLayoutPack]
-const source = () => builtinScenario('halden-normal-operation')
-const compile = (value: unknown) => compileScenarioDefinition(value, packs, { routing: createDirectRoutingAdapter() })
+const source = () => builtinScene('halden-normal-operation')
+const compile = (scene: StoredScene) => compileScene(scene, packs, { routing: createDirectRoutingAdapter() })
+/** The scene with some of its things changed; undefined takes one out. */
+const changed = (things: Readonly<Record<string, Thing | undefined>>): StoredScene => {
+  const scene = source(), parts = { ...scene.arranged.parts, ...things }
+  return { ...scene, arranged: { ...scene.arranged, parts: Object.fromEntries(Object.entries(parts).filter((entry): entry is [string, Thing] => entry[1] !== undefined)) } }
+}
+const thing = (id: string): Thing => source().arranged.parts[id]!
+const joined = (connections: Readonly<Record<string, Link>>): StoredScene => { const scene = source(); return { ...scene, arranged: { ...scene.arranged, connections } } }
 const objectFor = (objects: ReadonlyArray<OperationalObject>, id: string): OperationalObject => objects.find(object => object.id === id) ?? (() => { throw new Error(`Missing test object ${id}`) })()
 const withRun = async (work: (registry: SimulationRunRegistry, run: SimulationRunRuntime) => Promise<void>) => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-campus-api-'))
   const livePacks = [processPlantPack, electricGridPack, weatherPack, physicalLayoutPack]
-  const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes.filter(scene => scene.arranged.id === 'halden-normal-operation'), compileScene: stored => compileScene(stored, livePacks, { routing: createDirectRoutingAdapter() }),
+  const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), preparedScenes: [source()], compileScene: stored => compileScene(stored, livePacks, { routing: createDirectRoutingAdapter() }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(livePacks), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: livePacks }),
     runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter(), createLocalElectricGridPackRuntimeAdapter(), createLocalWeatherPackRuntimeAdapter()] })
   try { const run = await registry.create({ scenarioId: 'halden-normal-operation' }); await run.setClock({ paused: true }); await work(registry, run) }
@@ -79,52 +87,33 @@ describe('Full PWR and shared campus admission', () => {
   })
 
   test('missing roles, relocated owners and mismatched graph geography are refused before admission', async () => {
-    const missing = source(), item = missing.packs.find(pack => pack.id === 'physical-layout')!.items.find(item => item.id === 'layout:halden-campus')!
-    item.members = {}
-    await expect(compile(missing)).rejects.toThrow('exact Design roles')
-    const movedUnit = source()
-    movedUnit.packs.find(pack => pack.id === 'process-plant')!.items[1]!.location = [11.478, 59.085]
-    await expect(compile(movedUnit)).rejects.toThrow('member geography mismatch')
-    const movedGrid = source()
-    movedGrid.packs.find(pack => pack.id === 'electric-grid')!.items[0]!.location = [11.49, 59.08]
-    await expect(compile(movedGrid)).rejects.toThrow('site geography differs')
+    await expect(compile(changed({ 'layout:halden-campus': { ...thing('layout:halden-campus'), set: { joins: {} } } }))).rejects.toThrow('exact Design roles')
+    await expect(compile(changed({ 'plant:halden-2': { ...thing('plant:halden-2'), at: { lon: 11.478, lat: 59.085 } } }))).rejects.toThrow('member geography mismatch')
+    await expect(compile(changed({ 'grid:halden-four-unit': { ...thing('grid:halden-four-unit'), at: { lon: 11.49, lat: 59.08 } } }))).rejects.toThrow('site geography differs')
     const provider = electricGridPack.physicalTargets!
     const badGraph = { ...electricGridPack, physicalTargets: async (object: OperationalObject) => {
       const targets = await provider(object)
       return { ...targets, subjects: targets.subjects.map(subject => subject.id === 'bus:curated-halden-pwr-switchyard@420' ? { ...subject, location: [12, 60] as const } : subject) }
     } }
     // The layout reads the switchyard's location: moved, the Grid fails the digest of what the layout reads (step 8).
-    await expect(compileScenarioDefinition(source(), [processPlantPack, badGraph, weatherPack, physicalLayoutPack], { routing: createDirectRoutingAdapter() })).rejects.toThrow('owner model mismatch')
+    await expect(compileScene(source(), [processPlantPack, badGraph, weatherPack, physicalLayoutPack], { routing: createDirectRoutingAdapter() })).rejects.toThrow('owner model mismatch')
   })
 
   test('physical unit feeders require the actual role-qualified Scenario endpoint pairs', async () => {
-    const swapped = source()
-    const first = swapped.connections[0]!, second = swapped.connections[1]!
-    const port = first.network.portId
-    first.network.portId = second.network.portId; second.network.portId = port
-    await expect(compile(swapped)).rejects.toThrow('Physical layout connection mismatch')
-    const missing = source()
-    missing.connections.splice(0, 1)
-    await expect(compile(missing)).rejects.toThrow('Physical layout connection mismatch')
+    const connections = source().arranged.connections!, [[one, first], [two, second], ...others] = Object.entries(connections) as [[string, Link], [string, Link], ...[string, Link][]]
+    await expect(compile(joined({ ...connections, [one]: { ...first, b: second.b }, [two]: { ...second, b: first.b } }))).rejects.toThrow('Physical layout connection mismatch')
+    await expect(compile(joined(Object.fromEntries([[two, second], ...others])))).rejects.toThrow('Physical layout connection mismatch')
   })
 
   test('shared routing requires exactly one unit physical Design with its admitted bearing and anchor', async () => {
-    const rotated = source()
-    rotated.packs.find(pack => pack.id === 'physical-layout')!.items.find(item => item.id === 'layout:halden-1')!.bearing = 90
-    // A scene holds its drawings unturned, so a turned one is refused as it is saved.
-    await expect(compile(rotated)).rejects.toThrow('This scene cannot be saved yet: layout:halden-1: a turned drawing')
-    const removed = source()
-    const selected = removed.packs.find(pack => pack.id === 'physical-layout')!
-    selected.items = selected.items.filter(item => item.id !== 'layout:halden-1')
-    await expect(compile(removed)).rejects.toThrow('Physical layout dependency mismatch')
-    const duplicated = source()
-    const items = duplicated.packs.find(pack => pack.id === 'physical-layout')!.items
-    items.push({ ...structuredClone(items.find(item => item.id === 'layout:halden-1')!), id: objectIdSchema.parse('layout:duplicate-unit-1') })
-    // A unit's building stands in its plant, one to a unit: a second is refused as the scene is saved, naming both.
-    await expect(compile(duplicated)).rejects.toThrow('This scene cannot be saved yet: layout:duplicate-unit-1: plant:halden-1 has its building already, layout:halden-1')
-    const shifted = source()
-    shifted.packs.find(pack => pack.id === 'process-plant')!.items[0]!.location = [11.470001, 59.087]
-    await expect(compile(shifted)).rejects.toThrow('Physical layout dependency mismatch')
+    const plant = thing('plant:halden-1'), drawing = plant.parts!['layout:halden-1']!
+    const drawn = (parts: Readonly<Record<string, Thing>>) => compile(changed({ 'plant:halden-1': { ...plant, parts } }))
+    // A drawing stands as its plant does: World does nothing with a turn of its own, and says so.
+    await expect(drawn({ 'layout:halden-1': { ...drawing, at: { pos: [0, 0, 0], turn: 90 } } })).rejects.toThrow('layout:halden-1.at.turn: World does nothing with it yet')
+    await expect(drawn({})).rejects.toThrow('Physical layout dependency mismatch')
+    // A unit's building stands in its plant, one to a unit: a second is refused, naming both.
+    await expect(drawn({ 'layout:halden-1': drawing, 'layout:duplicate-unit-1': drawing })).rejects.toThrow('layout:duplicate-unit-1: plant:halden-1 has this drawing already, layout:halden-1')
+    await expect(compile(changed({ 'plant:halden-1': { ...plant, at: { lon: 11.470001, lat: 59.087 } } }))).rejects.toThrow('Physical layout dependency mismatch')
   })
 
   test('related member movement or disappearance invalidates the shared attachment without moving any source', async () => {
@@ -143,7 +132,8 @@ describe('Full PWR and shared campus admission', () => {
   test('shared source inherits the intersection of all members audiences and rejects disjoint pictures', async () => {
     const compiled = await compile(source())
     const objects = compiled.initialObjects.map(object => object.packId !== 'process-plant' ? object : { ...object, audience: ['blue'] })
-    const item = physicalLayoutScenarioItemSchema.parse({ ...source().packs.find(pack => pack.id === 'physical-layout')!.items.find(item => item.id === 'layout:halden-campus'), pack: 'physical-layout' })
+    const item = physicalLayoutScenarioItemSchema.parse({ type: 'site-layout', pack: 'physical-layout', id: 'layout:halden-campus', label: 'Campus', design: { id: 'pwr-campus' }, bearing: 0,
+      members: { grid: 'grid:halden-four-unit', 'unit-1': 'plant:halden-1', 'unit-2': 'plant:halden-2', 'unit-3': 'plant:halden-3', 'unit-4': 'plant:halden-4' } })
     const expand = (picture: ReadonlyArray<OperationalObject>) => expandPhysicalLayout(item, {
       at: objects[0]!.timestamps.createdAt, objects: picture, objectById: id => picture.find(object => object.id === id), routing: createDirectRoutingAdapter(), packConfigs: {}, sides: [],
       physicalTargetsFor: async id => { const object = objectFor(picture, id); return await packs.find(pack => pack.descriptor.id === object.packId)!.physicalTargets!(object) },

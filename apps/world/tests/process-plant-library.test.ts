@@ -15,7 +15,12 @@ import { compileResolvedProcessPlant } from '../src/packs/process-plant/plant-co
 import { createPwrReferencePlantDefinition } from '../src/packs/process-plant/plant-definitions.ts'
 import { componentBehaviorDefinitions, componentInitialReconciliationDefinitions } from '../src/packs/process-plant/runtime/behaviors/index.ts'
 import { componentInitialValueDefinitions } from '../src/packs/process-plant/runtime/component-initial-values.ts'
-import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
+import { worldPacks } from '../src/app-assembly.ts'
+import type { CompiledScenario } from '../src/core/model/scenario.ts'
+import { compileScene } from '../src/core/scenes/compile.ts'
+import { processPlantIdForObject } from '../src/packs/process-plant/model.ts'
+import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
+import { builtinScenes } from '../src/scenarios/definitions.ts'
 import { compileOperatingGraph } from '../scripts/reference-design-operating-graph'
 import { elec, ic, packet } from '../scripts/reference-design-operating-graph.fixture'
 
@@ -25,6 +30,14 @@ import { elec, ic, packet } from '../scripts/reference-design-operating-graph.fi
 // parts adds to a generated kind.
 
 const pack = join(import.meta.dir, '../src/packs/process-plant')
+/** World's shipped scenes, compiled: the plants they play. */
+const shipped = await Promise.all(builtinScenes.map(scene => compileScene(scene, worldPacks, { routing: createDirectRoutingAdapter() })))
+/** The shipped scenes with each plant's operating point changed. */
+const withPoint = (change: (point: Record<string, unknown>) => Record<string, unknown>): CompiledScenario[] => shipped.map(scenario => ({
+  ...scenario,
+  initialObjects: scenario.initialObjects.map(object => processPlantIdForObject(object) === null ? object
+    : { ...object, packData: { ...object.packData as object, operatingPoint: change((object.packData as { operatingPoint: Record<string, unknown> }).operatingPoint) } }),
+}))
 const cleanups: Array<() => Promise<void>> = []
 const savedArtifact = process.env[ld01UnitArtifactEnv]
 afterAll(async () => {
@@ -49,7 +62,7 @@ const reference = (loopCount: number, operatingPoint: Record<string, unknown> = 
 
 describe('the plant library', () => {
   test('the committed files are a fresh generation', () => {
-    const files = plantLibraryFiles(builtinScenarioDefinitions)
+    const files = plantLibraryFiles(shipped)
     const committed = [...new Bun.Glob('{library,read-records}/**/*').scanSync({ cwd: pack, onlyFiles: true })].filter(path => !handWrittenLibraryFile(path)).sort()
     expect(committed).toEqual([...files.keys()])
     for (const [path, text] of files) expect(readFileSync(join(pack, path), 'utf8') === text ? path : `${path} differs; run bun scripts/process-plant/plant-library.ts`).toBe(path)
@@ -63,7 +76,7 @@ describe('the plant library', () => {
 
   test('each composite holds every compiled component as a part of its kind, and every connection', () => {
     const library = read([processPlantLibraryRoot])
-    for (const definition of builtinPlantDefinitions(builtinScenarioDefinitions)) {
+    for (const definition of builtinPlantDefinitions(shipped)) {
       const record = processPlantReadRecord(definition)
       const composite = assembly(library, plantFolder(record, definition))
       // TOML writes a part with ports of its own as a section after the others: the same parts, in another order.
@@ -349,31 +362,19 @@ describe('the plant library', () => {
     expect(plantFolder(processPlantReadRecord(empty), empty)).toBe('process-plant-pwr-reference-2-loop')
   }, 120_000)
 
-  test('a bundled Scenario whose operating point has empty override tables gives the same, single Plant', () => {
-    const withEmpty = builtinScenarioDefinitions.map(scenario => ({
-      ...scenario,
-      packs: scenario.packs.map(pack => pack.id !== 'process-plant' ? pack : {
-        ...pack,
-        items: pack.items.map(item => item.type !== 'plant' ? item : { ...item, operatingPoint: { ...(item.operatingPoint ?? {}), parameterOverrides: {}, valueOverrides: {} } }),
-      }),
-    })) as typeof builtinScenarioDefinitions
-    expect(builtinPlantDefinitions([...builtinScenarioDefinitions, ...withEmpty])).toEqual(builtinPlantDefinitions(builtinScenarioDefinitions))
-    expect(builtinPlantDefinitions(builtinScenarioDefinitions).length).toBe(1)
-    expect([...plantLibraryFiles([...builtinScenarioDefinitions, ...withEmpty]).keys()]).toEqual([...plantLibraryFiles(builtinScenarioDefinitions).keys()])
+  test('a shipped scene whose plant\'s operating point has empty override tables gives the same, single Plant', () => {
+    const withEmpty = withPoint(point => ({ ...point, parameterOverrides: {}, valueOverrides: {} }))
+    expect(builtinPlantDefinitions([...shipped, ...withEmpty])).toEqual(builtinPlantDefinitions(shipped))
+    expect(builtinPlantDefinitions(shipped).length).toBe(1)
+    expect([...plantLibraryFiles([...shipped, ...withEmpty]).keys()]).toEqual([...plantLibraryFiles(shipped).keys()])
   }, 120_000)
 
   test('overrides written in another key order, or with a component\'s empty table, are the same Plant', () => {
-    const withOverrides = (parameterOverrides: Record<string, unknown>) => builtinScenarioDefinitions.map(scenario => ({
-      ...scenario,
-      packs: scenario.packs.map(pack => pack.id !== 'process-plant' ? pack : {
-        ...pack,
-        items: pack.items.map(item => item.type !== 'plant' ? item : { ...item, operatingPoint: { ...(item.operatingPoint ?? {}), parameterOverrides } }),
-      }),
-    })) as typeof builtinScenarioDefinitions
+    const withOverrides = (parameterOverrides: Record<string, unknown>) => withPoint(point => ({ ...point, parameterOverrides }))
     const one = withOverrides({ rcpA: { nominalHeadPa: 700_000 }, rcpB: { nominalHeadPa: 700_000 } })
     const other = withOverrides({ rcpC: {}, rcpB: { nominalHeadPa: 700_000 }, rcpA: { nominalHeadPa: 700_000 } })
     expect(builtinPlantDefinitions([...one, ...other]).length).toBe(1)
-    expect(builtinPlantDefinitions(withOverrides({ rcpA: {} }))).toEqual(builtinPlantDefinitions(builtinScenarioDefinitions))
+    expect(builtinPlantDefinitions(withOverrides({ rcpA: {} }))).toEqual(builtinPlantDefinitions(shipped))
     const [definition] = builtinPlantDefinitions(one), [same] = builtinPlantDefinitions(other)
     expect(plantFolder(processPlantReadRecord(definition!), definition!)).toBe(plantFolder(processPlantReadRecord(same!), same!))
   }, 120_000)

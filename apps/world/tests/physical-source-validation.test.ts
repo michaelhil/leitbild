@@ -1,6 +1,6 @@
 import{test,expect}from'bun:test'
-import{builtinScenario}from'../src/scenarios/definitions.ts'
-import{compileScenarioDefinition}from'../src/core/scenarios/compiler.ts'
+import { builtinScene } from '../src/scenarios/definitions.ts'
+import { compileScene } from '../src/core/scenes/compile.ts'
 import{processPlantPack}from'../src/packs/process-plant/pack.ts'
 import{electricGridPack}from'../src/packs/electric-grid/pack.ts'
 import{weatherPack}from'../src/packs/weather/pack.ts'
@@ -9,7 +9,7 @@ import{createDirectRoutingAdapter}from'../src/routing/direct-adapter.ts'
 import{physicalLayoutDataSchema}from'../src/packs/physical-layout/model.ts'
 import{physicalSceneShapeHash}from'../src/packs/physical-layout/source-validation.ts'
 import{compileRetainedPhysicalSource}from'../src/packs/physical-layout/source-compile.ts'
-const run=await compileScenarioDefinition(builtinScenario('halden-normal-operation'),[processPlantPack,electricGridPack,weatherPack,physicalLayoutPack],{routing:createDirectRoutingAdapter()})
+const run=await compileScene(builtinScene('halden-normal-operation'),[processPlantPack,electricGridPack,weatherPack,physicalLayoutPack],{routing:createDirectRoutingAdapter()})
 const data=()=>physicalLayoutDataSchema.parse(structuredClone(run.initialObjects.find(object=>object.id==='layout:halden-1')!.packData))
 test('the once-validated source path preserves current geometry identity and refuses wrong shape or revision',async()=>{
  const value=data(),scene=await compileRetainedPhysicalSource(value);expect(await physicalSceneShapeHash(scene.objects)).toBe(value.physicalApplicability.geometryDigest)

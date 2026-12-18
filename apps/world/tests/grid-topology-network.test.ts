@@ -9,7 +9,7 @@ import { gridObservationTopologyQuery, gridTopology } from '../src/packs/electri
 import { createGridRuntimeInstance } from '../src/packs/electric-grid/runtime/instance.ts'
 import { advanceGrid } from '../src/packs/electric-grid/runtime/solver.ts'
 import { gridLiveMapLayer } from '../src/packs/electric-grid/ui/grid-live-layer.ts'
-import { builtinScenario } from '../src/scenarios/definitions.ts'
+import { builtinScene } from '../src/scenarios/definitions.ts'
 import { edgesThroughNodes, measureCpu, overlaps } from './helpers/network-layout-measure.ts'
 
 // N3 (plan v3.1 §2.9, architecture A5; T32): the Grid's semantic graph validates against the topology contract,
@@ -44,7 +44,7 @@ describe('grid topology for the network family (N3)', () => {
     expect(graph.attribution).toBe(gridModelAttribution)
     expect(gridLiveMapLayer.attribution).toBe(gridModelAttribution)
     expect(graph.nodes.filter(node => node.class === 'transfer' || node.class === 'converter').length).toBe(grid.definition.model.branches.length + grid.definition.model.hvdcLinks.length)
-    const joined = builtinScenario('halden-normal-operation').connections.map(connection => connection.network.portId)
+    const joined = Object.values(builtinScene('halden-normal-operation').arranged.connections!).map(link => link.b.port)
     expect(joined.filter(portId => !graph.boundaries.some(boundary => boundary.externalPortId === portId))).toEqual([])
     expect(graph.nodes.find(node => node.id === SWITCHYARD)!.bindings.map(binding => binding.ref)).toEqual([`${grid.definition.gridId}#${SWITCHYARD}.voltage`, `${grid.definition.gridId}#${SWITCHYARD}.energized`])
   })

@@ -11,14 +11,13 @@ import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-res
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenarioDefinitions, builtinScenes } from '../src/scenarios/definitions.ts'
-import { preparedOf } from './fixtures/prepared.ts'
+import { builtinScene, builtinScenes } from '../src/scenarios/definitions.ts'
 import { actorIdSchema, objectIdSchema } from '../src/core/model/ids.ts'
 
 const cleanups: Array<() => Promise<void>> = []
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup() })
-const supplyRun = builtinScenarioDefinitions.find(source => source.id === 'supply-run')!
-const { guide: _guide, ...supplyRunWithoutGuide } = supplyRun
+const supplyRun = builtinScene('supply-run')
+const { guide: _guide, ...supplyRunTextsWithoutGuide } = supplyRun.told
 
 test('planning facts are one published Run query: lazy, read-only, paged within 4 KB, with honest refusals', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'planning-facts-api-'))
@@ -26,7 +25,7 @@ test('planning facts are one published Run query: lazy, read-only, paged within 
   const workspaces = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1,
     dataDir, moduleState: createWorldModuleState({ dataDir }),
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
-    preparedScenes: [...builtinScenes, ...preparedOf([{ ...supplyRunWithoutGuide, id: 'planning-facts-roles', roles: [{ id: 'control', label: 'Controller', class: 'controller' as const }] }], assembly.packs)],
+    preparedScenes: [...builtinScenes, { arranged: { ...supplyRun.arranged, id: 'planning-facts-roles', roles: { control: { label: 'Controller', class: 'controller', sees: 'all' } } }, told: supplyRunTextsWithoutGuide }],
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,
   })

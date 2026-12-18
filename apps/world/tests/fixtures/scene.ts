@@ -1,4 +1,4 @@
-import { SCENE, written, type Scene } from '@shared/components'
+import { SCENE, written, type Scene, type Thing } from '@shared/components'
 import { join } from 'node:path'
 import { z } from 'zod'
 import type { ScenarioDefinition } from '../../src/core/scenarios/definition.ts'
@@ -18,6 +18,23 @@ export const testScene = (id: string): StoredScene => {
   return found === undefined ? builtinScene(id) : structuredClone(found)
 }
 
+/** A scene with other words in its arrangement, its texts, or both. */
+export const sceneWith = ({ arranged, told }: StoredScene, changed: Partial<StoredScene['arranged']>, texts: Partial<StoredScene['told']> = {}): StoredScene =>
+  ({ arranged: { ...arranged, ...changed }, told: { ...told, ...texts } })
+
+/** The drawings of a scene, each by its own name and the component it is: those that stand in their plant, and those that join things. */
+export const drawingsOf = ({ arranged }: StoredScene): ReadonlyArray<{ readonly id: string; readonly is: string }> => {
+  const within = (parts: StoredScene['arranged']['parts']): { id: string; is: string }[] =>
+    Object.entries(parts).flatMap(([id, thing]) => [...(id.startsWith('layout:') ? [{ id, is: thing.is }] : []), ...within(thing.parts ?? {})])
+  return within(arranged.parts)
+}
+
+/** A four-loop plant at full power, with the drawings that stand in it, each by its name and label. */
+export const plantAt = (label: string, lon: number, lat: number, drawings: Readonly<Record<string, string>> = {}): Thing => ({
+  is: 'pwr', label, at: { lon, lat }, set: { start: 'pwr.full-power' },
+  ...(Object.keys(drawings).length > 0 && { parts: Object.fromEntries(Object.entries(drawings).map(([id, drawn]) => [id, { is: 'pwr-full-unit', label: drawn }])) }),
+})
+
 /** Why World refuses this scene, read and compiled on its own way in, naming where; undefined when it begins. */
 export const refusalOf = async (scene: unknown, packs: ReadonlyArray<WorldPack>): Promise<string | undefined> => {
   const said = (issues: ReadonlyArray<{ readonly path: ReadonlyArray<PropertyKey>; readonly message: string }>) => issues.map(({ path, message }) => [...(path.length > 0 ? [path.map(String).join('.')] : []), message].join(': ')).join('; ')
@@ -28,8 +45,8 @@ export const refusalOf = async (scene: unknown, packs: ReadonlyArray<WorldPack>)
 }
 
 /** A scene in the words the doors that do not take a scene yet read (a registry's create, arrange and preview, the API): goes
- *  with them (FORM-NATIVE plan 1, step 5). */
-export const sourceOf = (scene: StoredScene): ScenarioDefinition => arrangementOf(scene, formGiven(testPacks))
+ *  with them (FORM-NATIVE plan 1, step 5). In the words of the given Packs: the test Packs unless another is named. */
+export const sourceOf = (scene: StoredScene, packs: ReadonlyArray<WorldPack> = testPacks): ScenarioDefinition => arrangementOf(scene, formGiven(packs))
 
 /**
  * A scene as a test writes it, as a Workspace stores it: what the test says of it, and, where it does not care, a label,

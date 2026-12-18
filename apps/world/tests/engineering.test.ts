@@ -5,15 +5,14 @@ import { join } from 'node:path'
 import { engineeringContinuationReceiptSchema, newWorkspaceId, type EngineeringInputBasis } from '@leitbild/contracts'
 import { createWorldApplicationAssembly, worldPacks } from '../src/app-assembly.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenarioDefinitions, builtinScenes } from '../src/scenarios/definitions.ts'
-import { preparedOf } from './fixtures/prepared.ts'
+import { builtinScene, builtinScenes } from '../src/scenarios/definitions.ts'
+import { plantAt, sceneWith, sourceOf } from './fixtures/scene.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { actorIdSchema, objectIdSchema } from '../src/core/model/ids.ts'
 import { worldWorkspacePaths } from '../src/core/workspaces/paths.ts'
-import { scenarioDefinitionSchema, type ScenarioDefinition } from '../src/core/scenarios/definition.ts'
 import { compiledScenarioDigest, type StoredScene } from '../src/core/scenes/stored.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
@@ -22,22 +21,20 @@ const cleanups: Array<() => Promise<void>> = []
 afterEach(async () => { for (const close of cleanups.splice(0).reverse()) await close() })
 const controller = { id: actorIdSchema.parse('actor:engineering-test'), label: 'Researcher', role: 'controller' as const }
 const thermal = { profile: 'plant-thermal' as const, subjectId: 'plant:engineering-thermal' }
-const coupled = scenarioDefinitionSchema.parse({
-  ...builtinScenarioDefinitions.find(source => source.id === 'engineering-thermal')!, id: 'engineering-coupled-refusal',
-  packs: [...builtinScenarioDefinitions.find(source => source.id === 'engineering-thermal')!.packs, { id: 'electric-grid', items: [{ type: 'grid', id: 'grid:engineering-coupled', label: 'Coupled Grid qualification fixture', location: [11.47, 59.086], model: { ref: 'electric-grid.halden.four-unit' }, operatingPoint: { ref: 'electric-grid.norway.summer-night-low' }, automation: { ref: 'electric-grid.frequency.nordic-2025' } }] }],
-  connections: [{ id: 'engineering-coupling', type: 'electrical', system: { objectId: thermal.subjectId, portId: 'grid-420kv' }, network: { objectId: 'grid:engineering-coupled', portId: 'unit-1-420kv' } }],
+const research = builtinScene('engineering-thermal')
+const coupled = sceneWith(research, {
+  id: 'engineering-coupled-refusal',
+  parts: { ...research.arranged.parts, 'grid:engineering-coupled': { is: 'halden-four-unit-grid', label: 'Coupled Grid qualification fixture', at: { lon: 11.47, lat: 59.086 }, set: { start: 'norway.summer-night-low', automation: 'frequency.nordic-2025' } } },
+  connections: { 'engineering-coupling': { by: 'electrical', a: { part: thermal.subjectId, port: 'grid-420kv' }, b: { part: 'grid:engineering-coupled', port: 'unit-1-420kv' } } },
 })
 const qualify = (basis: EngineeringInputBasis) => ({ profile: basis.profile, profileRevision: basis.profileRevision, subjectId: basis.subjectId,
   frame: { epoch: basis.frame.epoch, scenarioDigest: basis.frame.scenarioDigest, restrictionRevision: basis.frame.restrictionRevision } })
 // Today's prepared scenes, one of them replaced by a changed copy when a test gives one, and the coupled fixture.
-const preparedWith = (source?: ScenarioDefinition) => [
-  ...builtinScenes.map(scene => source !== undefined && scene.arranged.id === source.id ? preparedOf([source], worldPacks)[0]! : scene),
-  ...preparedOf([coupled], worldPacks),
-]
-const setup = async (source?: ScenarioDefinition) => {
+const preparedWith = (changed?: StoredScene) => [...builtinScenes.map(scene => scene.arranged.id === changed?.arranged.id ? changed : scene), coupled]
+const setup = async (changed?: StoredScene) => {
   const dataDir = await mkdtemp(join(tmpdir(), 'engineering-'))
   const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing }), workspaceId = newWorkspaceId()
-  const config = { dataDir, workspaceId, preparedScenes: preparedWith(source),
+  const config = { dataDir, workspaceId, preparedScenes: preparedWith(changed),
     compileScene: (stored: StoredScene) => compileScene(stored, assembly.packs, { routing }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
     runtimeAdapters: assembly.runtimeAdapters, idleRuntimeCloseTimer: () => () => {} }
@@ -67,7 +64,7 @@ test('named research fixtures capture finite owner quantities with original qual
 }, 120_000)
 
 test('a real coupled Plant/Grid clone is refused rather than silently dropping the Grid dependency', async () => {
-  const { registry } = await setup(), run = await registry.create({ scenarioId: coupled.id })
+  const { registry } = await setup(), run = await registry.create({ scenarioId: coupled.arranged.id })
   expect(registry.loadedCompiledScenario(run.id).connections).toHaveLength(1)
   expect(run.snapshot().objects.some(object => object.id === 'grid:engineering-coupled')).toBe(true)
   const full = await registry.captureContinuation(run.id, [])
@@ -99,13 +96,12 @@ test('the maintenance profile captures only actual pump flows and keeps its admi
 }, 120_000)
 
 test('maintenance capture admits the current Plant configuration independently of presentation and preserves a retained Run clock and digest', async () => {
-  const source = builtinScenarioDefinitions.find(definition => definition.id === 'nuclear-maintenance-planning')!
-  const presentation = scenarioDefinitionSchema.parse({ ...source, title: 'Another maintenance presentation', description: 'Different explanatory text', objectives: ['Inspect the same supported Plant'],
-    world: { ...source.world, startsAt: '2026-11-18T08:00:00.000Z' }, view: { ...source.view, map: { ...source.view.map, zoom: 12 } },
-    guide: { ...source.guide!, title: 'Another guide title', steps: source.guide!.steps.map(step => ({ ...step, instruction: 'Presentation-only guidance.' })) },
-  })
+  const source = builtinScene('nuclear-maintenance-planning'), guide = source.told.guide as { readonly steps: ReadonlyArray<object> }
+  const presentation = sceneWith(source, { label: 'Another maintenance presentation', about: 'Different explanatory text',
+    conditions: { ...source.arranged.conditions, date: '2026-11-18T08:00:00.000Z' }, opens: { ...source.arranged.opens!, zoom: 12 },
+  }, { objectives: ['Inspect the same supported Plant'], guide: { ...guide, title: 'Another guide title', steps: guide.steps.map(step => ({ ...step, instruction: 'Presentation-only guidance.' })) } })
   const { registry, config } = await setup(presentation)
-  const run = await registry.create({ scenarioId: presentation.id })
+  const run = await registry.create({ scenarioId: presentation.arranged.id })
   const selection = { profile: 'plant-maintenance' as const, subjectId: 'plant:maintenance' }
   const original = await registry.engineering.capture(run.id, selection)
   expect(original.frame.simulationAt).toBe('2026-11-18T08:00:00.000Z')
@@ -119,13 +115,13 @@ test('maintenance capture admits the current Plant configuration independently o
   expect(retained.frame.simulationAt).toBe(original.frame.simulationAt)
   expect(retained.frame.scenarioDigest).toBe(original.frame.scenarioDigest)
   expect(retained.frame.epoch).toBe(original.frame.epoch)
-  expect(await restored.arrangement(run.id)).toEqual(presentation)
+  expect(await restored.arrangement(run.id)).toEqual(sourceOf(presentation))
   expect(await restored.engineering.qualify(run.id, qualify(original))).toEqual({ allowed: true })
   await restored.shutdown()
   // With today's prepared scene, a new Run is another source.
   const later = createSimulationRunRegistry({ ...config, preparedScenes: preparedWith() })
   cleanups.push(() => later.shutdown())
-  const current = await later.create({ scenarioId: source.id })
+  const current = await later.create({ scenarioId: source.arranged.id })
   const currentBasis = await later.engineering.capture(current.id, selection)
   expect(currentBasis.frame.simulationAt).toBe('2026-11-18T06:00:00.000Z')
   expect(currentBasis.frame.scenarioDigest).not.toBe(original.frame.scenarioDigest)
@@ -133,24 +129,20 @@ test('maintenance capture admits the current Plant configuration independently o
 }, 120_000)
 
 test('maintenance admission refuses a changed timeline, extra objects or a plant of other loops; other profiles remain exact but for the name', async () => {
-  const source = builtinScenarioDefinitions.find(definition => definition.id === 'nuclear-maintenance-planning')!
-  const pack = source.packs[0]!, plant = pack.items[0]!
+  const source = builtinScene('nuclear-maintenance-planning'), { parts } = source.arranged, plant = parts['plant:maintenance']!
   const changed = [
-    { ...source, timeline: { cues: [{ id: 'told', at: { kind: 'after_scenario_start', seconds: 60 }, actions: [{ type: 'show_guidance', guidance: { id: 'told', title: 'Told', message: 'A cue the profile does not have' } }] }] } },
-    { ...source, packs: [{ ...pack, items: [plant, { ...plant, id: 'plant:unexpected', label: 'Unexpected extra Plant' }] }] },
-    { ...source, packs: [{ ...pack, items: [{ ...plant, model: { ref: 'process-plant.pwr.reference', parameters: { loopCount: 3 } } }] }] },
+    sceneWith(source, {}, { says: [{ event: 'told', at: 60, place: 0, guidance: { id: 'told', title: 'Told', message: 'A cue the profile does not have' } }] }),
+    sceneWith(source, { parts: { ...parts, 'plant:unexpected': plantAt('Unexpected extra Plant', 11.47, 59.086) } }),
+    sceneWith(source, { parts: { 'plant:maintenance': { ...plant, set: { ...plant.set, loops: 3 } } } }),
   ]
   for (const variant of changed) {
-    const definition = scenarioDefinitionSchema.parse(variant)
-    const { registry } = await setup(definition)
-    const run = await registry.create({ scenarioId: definition.id })
+    const { registry } = await setup(variant)
+    const run = await registry.create({ scenarioId: variant.arranged.id })
     await expect(registry.engineering.capture(run.id, { profile: 'plant-maintenance', subjectId: 'plant:maintenance' })).rejects.toThrow('shared engineering')
     await registry.shutdown()
   }
   for (const [id, profile, subjectId] of [['engineering-thermal', 'plant-thermal', 'plant:engineering-thermal'], ['engineering-grid', 'grid-balance', 'grid:engineering']] as const) {
-    const exact = builtinScenarioDefinitions.find(definition => definition.id === id)!
-    const definition = scenarioDefinitionSchema.parse({ ...exact, description: 'A presentation change outside the exact profile' })
-    const { registry } = await setup(definition)
+    const { registry } = await setup(sceneWith(builtinScene(id), { about: 'A presentation change outside the exact profile' }))
     const run = await registry.create({ scenarioId: id })
     await expect(registry.engineering.capture(run.id, { profile, subjectId })).rejects.toThrow('shared engineering')
     await registry.shutdown()

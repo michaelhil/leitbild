@@ -5,9 +5,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { createHash } from 'node:crypto'
-import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
-import { preparedOf } from './fixtures/prepared.ts'
-import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
+import { plantAt, sceneOf, sourceOf } from './fixtures/scene.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import type { StoredScene } from '../src/core/scenes/stored.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
@@ -23,7 +21,8 @@ import { physicalSourceSchema } from '../src/packs/physical-layout/native/drafti
 import { processPlantPack } from '../src/packs/process-plant/pack.ts'
 import { describeProcessPlantPhysicalTargets } from '../src/packs/process-plant/physical-targets.ts'
 import { compileProcessPlant } from '../src/packs/process-plant/plant-compiler.ts'
-import type { PackPhysicalTargetDescription } from '../src/core/packs/protocol.ts'
+import type { Thing } from '@shared/components'
+import type { PackPhysicalTargetDescription, WorldPack } from '../src/core/packs/protocol.ts'
 import { createLocalProcessPlantPackRuntimeAdapter } from '../src/packs/process-plant/sim/adapter.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { draftingPhysicalCompilerFiles, draftingPhysicalCompilerRef } from '../src/packs/physical-layout/compiler-identity.ts'
@@ -31,19 +30,17 @@ import { sideViewOfSnapshot } from '../src/core/simulation-runs/side-view.ts'
 import type { SimulationRunStateSnapshot } from '../src/core/simulation-runs/state-store.ts'
 
 const packs = [physicalLayoutPack, processPlantPack]
-const ownerItem = (id: string, location = [11.47, 59.087]) => ({ type: 'plant', id, label: 'Same unit label', location, model: { ref: 'process-plant.pwr.reference', parameters: { loopCount: 4 } }, operatingPoint: { ref: 'process-plant.pwr.full-power' }, automation: { ref: 'process-plant.pwr.standard' } })
 const layoutItem = (id: string, owner: string) => ({ type: 'site-layout', id, label: 'Current unit layout', members: { unit: owner }, design: { id: pwrShutdownCoolingUnitPhysicalDesignRef.id }, bearing: 0 })
-const source = () => scenarioDefinitionSchema.parse({
-  id: 'physical-layout-test', title: 'Physical layout test',
-  packs: [
-    { id: 'physical-layout', config: {}, items: [layoutItem('layout:a', 'plant:a'), layoutItem('layout:b', 'plant:b')] },
-    { id: 'process-plant', config: {}, items: [ownerItem('plant:a'), ownerItem('plant:b', [11.477, 59.085])] },
-  ],
-  world: { startsAt: '2026-10-24T00:00:00.000Z' },
-  view: { map: { center: [11.47, 59.087], zoom: 16 } },
-})
-const compile = (value: unknown) => compileScenarioDefinition(value, packs, { routing: createDirectRoutingAdapter() })
-const compileStored = (stored: StoredScene) => compileScene(stored, packs, { routing: createDirectRoutingAdapter() })
+const source = () => sceneOf({ id: 'physical-layout-test', parts: {
+  'plant:a': plantAt('Same unit label', 11.47, 59.087, { 'layout:a': 'Current unit layout' }),
+  'plant:b': plantAt('Same unit label', 11.477, 59.085, { 'layout:b': 'Current unit layout' }),
+} })
+const compile = (scene: StoredScene, read: ReadonlyArray<WorldPack> = packs) => compileScene(scene, read, { routing: createDirectRoutingAdapter() })
+/** The scene with its first plant changed. */
+const withPlantA = (change: (plant: Thing) => Thing): StoredScene => {
+  const scene = source()
+  return { ...scene, arranged: { ...scene.arranged, parts: { ...scene.arranged.parts, 'plant:a': change(scene.arranged.parts['plant:a']!) } } }
+}
 const find = (objects: ReadonlyArray<OperationalObject>, id: string): OperationalObject => {
   const object = objects.find(object => object.id === id)
   if (!object) throw new Error(`Missing test object: ${id}`)
@@ -100,27 +97,20 @@ describe('Physical layout admission and retained scene', () => {
   })
 
   test('refuses an unknown design, a pinned revision, changed owner model and missing correspondence', async () => {
-    const unknown = source()
-    unknown.packs[0]!.items[0]!.design = { id: 'pwr-unknown' }
-    // A drawing is a component of the library, so one there is not is refused as the scene is saved.
-    await expect(compile(unknown)).rejects.toThrow('This scene cannot be saved yet: parts.layout:a: no plugin here plays pwr-unknown')
-    // A Scenario names a drawing, not its release.
-    const pinned = source()
-    pinned.packs[0]!.items[0]!.design = { ...pwrShutdownCoolingUnitPhysicalDesignRef }
-    await expect(compile(pinned)).rejects.toThrow()
-    const changed = source()
-    changed.packs[1]!.items[0]!.model = { ref: 'process-plant.pwr.reference', parameters: { loopCount: 3 } }
-    await expect(compile(changed)).rejects.toThrow('owner model mismatch')
+    const drawnAs = (is: string) => compile(withPlantA(plant => ({ ...plant, parts: { 'layout:a': { is, label: 'Current unit layout' } } })))
+    // A drawing is a component of the library, so one there is not is refused.
+    await expect(drawnAs('pwr-unknown')).rejects.toThrow('parts.plant:a.parts.layout:a: "pwr-unknown" is neither a component')
+    // A scene names a drawing, not its release.
+    await expect(drawnAs(`pwr-full-unit#${pwrShutdownCoolingUnitPhysicalDesignRef.digest}`)).rejects.toThrow()
+    await expect(compile(withPlantA(plant => ({ ...plant, set: { ...plant.set, loops: 3 } })))).rejects.toThrow('owner model mismatch')
     // Subjects the layout reads are gone: refused by the digest of what it reads, before its subject check (step 8).
     const missingTarget = { ...processPlantPack, physicalTargets: (object: OperationalObject) => ({ ...describeProcessPlantPhysicalTargets(object), subjects: [] }) }
-    await expect(compileScenarioDefinition(source(), [physicalLayoutPack, missingTarget], { routing: createDirectRoutingAdapter() })).rejects.toThrow('owner model mismatch')
+    await expect(compile(source(), [physicalLayoutPack, missingTarget])).rejects.toThrow('owner model mismatch')
   })
 
   test('a solver number the layout does not read admits it; a subject, connection end, kind or name it reads refuses it (step 8)', async () => {
     // Two solver numbers changed through the operating point: a pressurizer setpoint and a pump's coastdown.
-    const tuned = source()
-    tuned.packs[1]!.items[0]!.operatingPoint = { ref: 'process-plant.pwr.full-power', parameterOverrides: { pressurizer: { reliefSetpointMPa: 16.3 }, rcpA: { coastdownTimeConstantS: 7 } } }
-    const compiled = await compile(tuned)
+    const compiled = await compile(withPlantA(plant => ({ ...plant, set: { ...plant.set, 'start-overrides': { parameterOverrides: { pressurizer: { reliefSetpointMPa: 16.3 }, rcpA: { coastdownTimeConstantS: 7 } } } } })))
     const [plantA, plantB] = [find(compiled.initialObjects, 'plant:a'), find(compiled.initialObjects, 'plant:b')]
     const digestOf = (object: OperationalObject) => { const data = object.packData as { model: never; operatingPoint: never; automation: never }; return compileProcessPlant({ id: object.id, model: data.model, operatingPoint: data.operatingPoint, automation: data.automation }).modelDigest }
     expect(digestOf(plantA)).not.toBe(digestOf(plantB))
@@ -139,14 +129,14 @@ describe('Physical layout admission and retained scene', () => {
     ]
     for (const change of changes) {
       const changed = { ...processPlantPack, physicalTargets: (object: OperationalObject) => change(describeProcessPlantPhysicalTargets(object)) }
-      await expect(compileScenarioDefinition(source(), [physicalLayoutPack, changed], { routing: createDirectRoutingAdapter() })).rejects.toThrow('owner model mismatch')
+      await expect(compile(source(), [physicalLayoutPack, changed])).rejects.toThrow('owner model mismatch')
     }
     // Labels are not read: changed, they admit the same layout.
     const relabelled = { ...processPlantPack, physicalTargets: (object: OperationalObject) => {
       const description = describeProcessPlantPhysicalTargets(object)
       return { ...description, subjects: description.subjects.map(subject => ({ ...subject, label: 'Another wording' })), connections: description.connections!.map(connection => ({ ...connection, label: 'Another wording' })) }
     } }
-    const admitted = await compileScenarioDefinition(source(), [physicalLayoutPack, relabelled], { routing: createDirectRoutingAdapter() })
+    const admitted = await compile(source(), [physicalLayoutPack, relabelled])
     expect(physicalLayoutDataSchema.parse(find(admitted.initialObjects, 'layout:a').packData).owner.targetsDigest).toBe(a.owner.targetsDigest)
   }, 120_000)
 
@@ -179,11 +169,11 @@ describe('Physical layout admission and retained scene', () => {
 
   test('real Run restore retains exact admitted source and binding', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-physical-layout-'))
-    const workspaceId = newWorkspaceId(), definition = source()
-    const config = { idleRuntimeCloseDelayMs: -1, dataDir, workspaceId, preparedScenes: [], compileScene: compileStored, scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] }
+    const workspaceId = newWorkspaceId()
+    const config = { idleRuntimeCloseDelayMs: -1, dataDir, workspaceId, preparedScenes: [], compileScene: (stored: StoredScene) => compile(stored), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] }
     const registry = createSimulationRunRegistry(config)
     try {
-      const run = await registry.create({ source: definition })
+      const run = await registry.create({ source: sourceOf(source()) })
       await run.setClock({ paused: true })
       const first = find(run.snapshot().objects, 'layout:a'), firstText = canonicalPhysicalJson(first.packData)
       await registry.close(run.id)
@@ -213,13 +203,13 @@ describe('Physical layout admission and retained scene', () => {
 
   test('a scene saved with a retired layout begins again with the current Physical Design when opened, and says why', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-retired-layout-'))
-    const workspaceId = newWorkspaceId(), definition = source()
+    const workspaceId = newWorkspaceId(), scene = source()
     const { validateRetainedObjects: _currentAdmission, ...historicalPack } = physicalLayoutPack
     const oldPacks = [historicalPack, processPlantPack]
-    const config = { dataDir, workspaceId, preparedScenes: preparedOf([definition], oldPacks), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] }
+    const config = { dataDir, workspaceId, preparedScenes: [scene], runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] }
     const historicalRegistry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, ...config, scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(oldPacks),
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: oldPacks }), compileScene: async stored => {
-        const compiled = await compileStored(stored)
+        const compiled = await compile(stored)
         return { ...compiled, initialObjects: compiled.initialObjects.map(object => {
           if (object.id !== 'layout:a') return object
           const data = physicalLayoutDataSchema.parse(object.packData)
@@ -228,10 +218,10 @@ describe('Physical layout admission and retained scene', () => {
       },
     })
     const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, ...config, scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs),
-      scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), compileScene: compileStored,
+      scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), compileScene: stored => compile(stored),
     })
     try {
-      const run = await historicalRegistry.create({ scenarioId: definition.id })
+      const run = await historicalRegistry.create({ scenarioId: scene.arranged.id })
       await historicalRegistry.close(run.id)
       await historicalRegistry.shutdown()
       const request = async (method: string, suffix = '') => {

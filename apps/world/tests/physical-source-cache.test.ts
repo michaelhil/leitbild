@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { createHash } from 'node:crypto'
-import { builtinScenario } from '../src/scenarios/definitions.ts'
-import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
+import { builtinScene } from '../src/scenarios/definitions.ts'
+import { compileScene } from '../src/core/scenes/compile.ts'
 import { processPlantPack } from '../src/packs/process-plant/pack.ts'
 import { electricGridPack } from '../src/packs/electric-grid/pack.ts'
 import { weatherPack } from '../src/packs/weather/pack.ts'
@@ -11,7 +11,7 @@ import { physicalLayoutDataSchema } from '../src/packs/physical-layout/model.ts'
 import { loadPhysicalSourceAsset } from '../src/packs/physical-layout/source-loader.ts'
 import { loadPhysicalLayoutScene } from '../src/packs/physical-layout/scene.ts'
 
-const scenario = await compileScenarioDefinition(builtinScenario('halden-normal-operation'),[processPlantPack,electricGridPack,weatherPack,physicalLayoutPack],{routing:createDirectRoutingAdapter()})
+const scenario = await compileScene(builtinScene('halden-normal-operation'),[processPlantPack,electricGridPack,weatherPack,physicalLayoutPack],{routing:createDirectRoutingAdapter()})
 const data = (id: string) => physicalLayoutDataSchema.parse(scenario.initialObjects.find(object=>object.id===id)!.packData)
 const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex')
 test('cold pending placements share the complete intrinsic delivery and retain distinct headers', async () => {

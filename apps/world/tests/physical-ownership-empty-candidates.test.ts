@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { createHash } from 'node:crypto'
-import { builtinScenario } from '../src/scenarios/definitions.ts'
+import { builtinScene } from '../src/scenarios/definitions.ts'
+import { drawingsOf } from './fixtures/scene.ts'
 import { currentPhysicalDesignRef, physicalDesignChoices, resolvePhysicalDesign } from '../src/packs/physical-layout/design.ts'
 import { compilePhysicalScene } from '../src/packs/physical-layout/native/drafting/compile-scene.ts'
 import { buildVisibleMeshes, meshBounds, type PhysicalMesh } from '../src/ui/map/physical-scene/geometry.ts'
@@ -59,12 +60,7 @@ test('empty-candidate append preserves holes, material/normal/line bytes, degene
 })
 
 // The scene names each drawing by id; the pack takes the library's current release of it.
-const admittedDesigns = [...new Set(builtinScenario('halden-normal-operation').packs
-  .filter(pack => pack.id === 'physical-layout')
-  .flatMap(pack => pack.items.flatMap(item => {
-    const design = (item as { readonly design?: { readonly id: string } }).design
-    return design === undefined ? [] : [design.id]
-  })))].map(currentPhysicalDesignRef)
+const admittedDesigns = [...new Set(drawingsOf(builtinScene('halden-normal-operation')).map(drawing => drawing.is))].map(currentPhysicalDesignRef)
 
 describe('actual admitted all-layer geometry retains the frozen ownership, rendering and picking result', () => {
   test('the bundled scenario selects both exact current Design pins', () => {

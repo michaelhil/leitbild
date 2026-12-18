@@ -8,8 +8,8 @@ import {
 } from '@leitbild/contracts'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenarioDefinitions, builtinScenes } from '../src/scenarios/definitions.ts'
-import { preparedOf } from './fixtures/prepared.ts'
+import { builtinScene, builtinScenes } from '../src/scenarios/definitions.ts'
+import { sceneWith } from './fixtures/scene.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
@@ -24,9 +24,8 @@ guardPlantTests()
 const cleanup: Array<() => Promise<void>> = []
 afterEach(async () => { for (const close of cleanup.splice(0).reverse()) await close() })
 const controller = { id: actorIdSchema.parse('actor:planning-facts-test'), label: 'Planner', role: 'controller' as const }
-const supplyRun = builtinScenarioDefinitions.find(source => source.id === 'supply-run')!
-const trainA = builtinScenarioDefinitions.find(source => source.id === 'nuclear-maintenance-planning')!
-const { guide: _guide, ...supplyRunWithoutGuide } = supplyRun
+const supplyRun = builtinScene('supply-run'), trainA = builtinScene('nuclear-maintenance-planning')
+const { guide: _guide, ...supplyRunTextsWithoutGuide } = supplyRun.told
 const workspaceId = newWorkspaceId()
 const setup = async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'planning-facts-'))
@@ -35,11 +34,9 @@ const setup = async () => {
     dataDir, workspaceId,
     preparedScenes: [
       ...builtinScenes,
-      ...preparedOf([
-        { ...supplyRunWithoutGuide, id: 'planning-facts-roles', roles: [{ id: 'control', label: 'Controller', class: 'controller' as const }] },
-        // One Run with two Packs that project planning facts.
-        { ...supplyRun, id: 'planning-facts-both', packs: [...supplyRun.packs, ...trainA.packs] },
-      ], assembly.packs),
+      { arranged: { ...supplyRun.arranged, id: 'planning-facts-roles', roles: { control: { label: 'Controller', class: 'controller', sees: 'all' } } }, told: supplyRunTextsWithoutGuide },
+      // One scene with things of two Packs that project planning facts.
+      sceneWith(supplyRun, { id: 'planning-facts-both', parts: { ...supplyRun.arranged.parts, ...trainA.arranged.parts } }),
     ],
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs),

@@ -1,7 +1,6 @@
 import { expect, test } from 'bun:test'
 import { worldPacks, createWorldApplicationAssembly } from '../src/app-assembly.ts'
-import { builtinScenarioDefinitions, builtinScenes } from '../src/scenarios/definitions.ts'
-import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
+import { builtinScenes } from '../src/scenarios/definitions.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { createGuideAttempt, currentGuideStep, advanceGuideAttempt } from '../src/core/guides/store.ts'
@@ -18,20 +17,20 @@ import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-res
 import { evaluateGuideCondition } from '../src/core/guides/conditions.ts'
 
 test('all bundled guides compile with exact owner targets and perspective-compatible human paths', async () => {
-  expect(builtinScenarioDefinitions).toHaveLength(12)
+  expect(builtinScenes).toHaveLength(12)
   const panelIds = new Set(worldPacks.flatMap(pack => pack.ui?.surfacePanels.map(panel => panel.id) ?? []))
   const startsRunning = new Set(['norway-situation-monitor'])
   let stateTasks = 0, promptTasks = 0
-  for (const source of builtinScenarioDefinitions) {
-    const compiled = await compileScenarioDefinition(source, worldPacks, { routing: createDirectRoutingAdapter() })
+  for (const scene of builtinScenes) {
+    const { id } = scene.arranged, compiled = await compileScene(scene, worldPacks, { routing: createDirectRoutingAdapter() })
     const guide = compiled.guide!
-    expect(guide, source.id).toBeDefined()
-    expect(guide.steps.at(-1)?.id, source.id).toBe('explore')
-    expect(guide.startPaused, source.id).toBe(!startsRunning.has(source.id))
+    expect(guide, id).toBeDefined()
+    expect(guide.steps.at(-1)?.id, id).toBe('explore')
+    expect(guide.startPaused, id).toBe(!startsRunning.has(id))
     for (const step of guide.steps) {
       if (step.completion.kind === 'prompt-response') promptTasks++
       if (step.completion.kind === 'condition' && step.completion.condition.kind !== 'clock') stateTasks++
-      for (const effect of step.effects) if (effect.target.kind === 'panel') expect(panelIds.has(effect.target.panelId), `${source.id}:${step.id}`).toBe(true)
+      for (const effect of step.effects) if (effect.target.kind === 'panel') expect(panelIds.has(effect.target.panelId), `${id}:${step.id}`).toBe(true)
     }
     // Walk each declared single-role and preset path without inventing physical/evidence success.
     const roleSets = compiled.roles === undefined ? [[]] : [
@@ -47,8 +46,8 @@ test('all bundled guides compile with exact owner targets and perspective-compat
         for (const effect of step.effects) if (effect.target.kind === 'object') {
           const targetId = effect.target.objectId
           const object = compiled.initialObjects.find(object => object.id === targetId)
-          expect(object, `${source.id}:${step.id}:${targetId}`).toBeDefined()
-          expect(audienceVisibleTo(object!.audience, sees), `${source.id}:${step.id}:${roleIds}`).toBe(true)
+          expect(object, `${id}:${step.id}:${targetId}`).toBeDefined()
+          expect(audienceVisibleTo(object!.audience, sees), `${id}:${step.id}:${roleIds}`).toBe(true)
         }
         attempt = advanceGuideAttempt({ guide, attempt, roleIds, expectedRevision: attempt.revision, action: 'skip', at: new Date().toISOString() })
         expect(++visited).toBeLessThanOrEqual(guide.steps.length)

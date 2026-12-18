@@ -3,7 +3,8 @@ import { compileProcessPlant, createPwrReferencePlantDefinition } from '../src/p
 import { processPlantPhysicalTargets } from '../src/packs/process-plant/physical-targets.ts'
 import { physicalTargetsDigest } from '../src/core/packs/physical-targets.ts'
 import { currentPhysicalDesignRef, pwrShutdownCoolingUnitPhysicalDesignRef, pwrShutdownCoolingCampusPhysicalDesignRef, resolvePhysicalDesign } from '../src/packs/physical-layout/design.ts'
-import { builtinScenario } from '../src/scenarios/definitions.ts'
+import { builtinScene } from '../src/scenarios/definitions.ts'
+import { drawingsOf } from './fixtures/scene.ts'
 import { physicalCoverageIssues } from '../src/packs/physical-layout/coverage.ts'
 import { compilePhysicalScene, compilePhysicalObjects } from '../src/packs/physical-layout/native/drafting/compile-scene.ts'
 import { parameters, elementWorld, type V3 } from '../src/packs/physical-layout/native/drafting/source.ts'
@@ -104,12 +105,11 @@ test('new shutdown barrier nozzle and power anchors touch their actual rendered 
 
 test('all current Halden scenes name a drawing, and the library gives each its exact semantic-model physical admission', () => {
   for (const name of ['halden-normal-operation', 'halden-offsite-power-restoration', 'halden-cold-leg-recirculation']) {
-    const layouts = builtinScenario(name).packs.find(pack => pack.id === 'physical-layout')!.items
-      .map(item => ({ id: item.id, design: (item as { readonly design?: { readonly id: string } }).design! }))
-    expect(layouts.length, name).toBeGreaterThan(0)
-    for (const layout of layouts) {
-      expect(layout.design, `${name}/${layout.id}`).toEqual({ id: layout.design.id })
-      expect(currentPhysicalDesignRef(layout.design.id), `${name}/${layout.id}`).toEqual(layout.design.id === 'pwr-campus' ? pwrShutdownCoolingCampusPhysicalDesignRef : pwrShutdownCoolingUnitPhysicalDesignRef)
+    const drawings = drawingsOf(builtinScene(name))
+    expect(drawings.length, name).toBeGreaterThan(0)
+    for (const { id, is } of drawings) {
+      expect(['pwr-campus', 'pwr-full-unit'], `${name}/${id}`).toContain(is)
+      expect(currentPhysicalDesignRef(is), `${name}/${id}`).toEqual(is === 'pwr-campus' ? pwrShutdownCoolingCampusPhysicalDesignRef : pwrShutdownCoolingUnitPhysicalDesignRef)
     }
   }
 })

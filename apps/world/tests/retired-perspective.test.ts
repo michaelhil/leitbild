@@ -14,9 +14,11 @@ import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { worldWorkspacePaths } from '../src/core/workspaces/paths.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenario } from '../src/scenarios/definitions.ts'
+import { arrangementOf } from '../src/core/scenes/stored.ts'
+import { builtinScene, worldForm } from '../src/scenarios/definitions.ts'
 
-const border = builtinScenario('halden-border')
+// The run is made through a door that still takes the old words, as is the document's refusal below.
+const border = arrangementOf(builtinScene('halden-border'), worldForm)
 
 const fixture = async () => {
   const directory = await mkdtemp(join(tmpdir(), 'world-retired-perspective-')), workspaceId = newWorkspaceId()

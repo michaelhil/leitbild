@@ -11,7 +11,8 @@ import { createGuideAttempt } from '../src/core/guides/store.ts'
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
 import type { SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { guideReadingSchema } from '../src/core/guides/wire.ts'
-import { builtinScenarioDefinitions, builtinScenes } from '../src/scenarios/definitions.ts'
+import { builtinScene, builtinScenes } from '../src/scenarios/definitions.ts'
+import { sceneWith, sourceOf } from './fixtures/scene.ts'
 import { createWorldApplicationAssembly, worldPacks } from '../src/app-assembly.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
@@ -29,11 +30,11 @@ const setup = async () => {
     compileScene: stored => compileScene(stored, worldPacks, { routing }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(worldPacks),
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: worldPacks }), idleRuntimeCloseTimer: createManualIdleTimer().arm })
   cleanup.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
-  const source = { ...builtinScenarioDefinitions.find(source => source.id === 'supply-run')!, id: 'guide-authority',
-    roles: [{ id: 'blue', label: 'Blue learner', class: 'operator' as const }, { id: 'red', label: 'Red learner', class: 'operator' as const }],
-    guide: guideDefinitionSchema.parse({ id: 'orientation', title: 'Orientation', steps: [{ id: 'locate', title: 'Locate', instruction: 'Locate the unit in your current picture',
-      effects: [{ id: 'unit', target: { kind: 'object', objectId: 'unit:truck-1' }, action: { kind: 'highlight' } }], completion: { kind: 'acknowledge' } }] }),
-  }
+  const source = sourceOf(sceneWith(builtinScene('supply-run'), { id: 'guide-authority',
+    roles: { blue: { label: 'Blue learner', class: 'operator', sees: 'all' }, red: { label: 'Red learner', class: 'operator', sees: 'all' } },
+  }, { guide: { id: 'orientation', title: 'Orientation', steps: [{ id: 'locate', title: 'Locate', instruction: 'Locate the unit in your current picture',
+      effects: [{ id: 'unit', target: { kind: 'object', objectId: 'unit:truck-1' }, action: { kind: 'highlight' } }], completion: { kind: 'acknowledge' } }] },
+  }), worldPacks)
   const runtime = await registry.create({ source })
   const actor = (role: string): Actor => ({ id: `actor:${role}` as never, label: role, role: 'operator', roleIds: [role] })
   const blueCall = { registry, runId: runtime.id, actor: actor('blue') }, redCall = { registry, runId: runtime.id, actor: actor('red') }

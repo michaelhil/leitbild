@@ -7,7 +7,8 @@ import { electricalPortFromObject, type ActorId, type IsoTimestamp, type ObjectI
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
 import { electricGridPackDataSchema, type GridProjection } from '../src/packs/electric-grid/model.ts'
-import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
+import { builtinScene } from '../src/scenarios/definitions.ts'
+import type { StoredScene } from '../src/core/scenes/stored.ts'
 import { createManualIdleTimer, createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring } from './helpers.ts'
 
 // Each bundled Electric Grid Scenario runs headless through the Scenario Library and a Simulation
@@ -77,8 +78,10 @@ const startScenarioRun = async (scenarioId: string, gridId: string) => {
 
 type ScenarioRun = Awaited<ReturnType<typeof startScenarioRun>>
 
+/** What happens in a scene, by name: what its events do, and what is only said. */
+const eventsOf = ({ arranged, told }: StoredScene) => [...new Set([...Object.keys(arranged.events ?? {}), ...(told.says ?? []).map(say => say.event)])]
 const cueIdsOf = (scenarioId: string): ReadonlyArray<string> =>
-  builtinScenarioDefinitions.find(source => source.id === scenarioId)!.timeline!.cues.map(cue => cue.id)
+  eventsOf(builtinScene(scenarioId))
 
 /** Every authored cue fired, and none was rejected by its Capability. */
 const expectTimelineExecuted = (scenario: ScenarioRun, scenarioId: string): void => {

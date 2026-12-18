@@ -14,7 +14,7 @@ import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-res
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenarioDefinitions, builtinScenes } from '../src/scenarios/definitions.ts'
+import { builtinScenes } from '../src/scenarios/definitions.ts'
 
 const dataDir = await mkdtemp(join(tmpdir(), 'scene-beginnings-'))
 const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing })
@@ -40,10 +40,10 @@ const begun = async (id: string): Promise<Kept> => {
 
 test('there is a saved beginning for each prepared scene, and no other', async () => {
   const files = [...new Bun.Glob('*.json').scanSync(new URL('./fixtures/beginnings/', import.meta.url).pathname)].map(file => file.replace(/\.json$/, ''))
-  expect(files.sort()).toEqual(builtinScenarioDefinitions.map(definition => definition.id).sort())
+  expect(files.sort()).toEqual(builtinScenes.map(scene => scene.arranged.id).sort())
 })
 
-for (const { id } of builtinScenarioDefinitions) {
+for (const { arranged: { id } } of builtinScenes) {
   test(`${id} begins as it began`, async () => {
     const [was, now] = [await saved(id), await begun(id)]
     // Its objects first, each named by its id, in the order they were made; then everything else the beginning holds.

@@ -1,3 +1,4 @@
+import type { Thing } from '@shared/components'
 import { unrestrictedQueryReadPolicy } from '../src/simulation/query-read-policy.ts'
 import { describe,expect,test } from 'bun:test'
 import {
@@ -11,7 +12,8 @@ import {
   type SimulationRunId,
 } from '../src/core/model/index.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
-import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
+import { compileScene } from '../src/core/scenes/compile.ts'
+import { sceneOf } from './fixtures/scene.ts'
 import {
   hexCellAtPoint,
   hexCellBoundary,
@@ -157,12 +159,8 @@ describe('authoritative Weather field', () => {
       ],
     })
     if (definition.type !== 'weather_area') throw Error()
-    const { pack: _pack, ...authoredItem } = definition
-    const compiled = await compileScenarioDefinition({
-      id: 'weather-escalation', title: 'Weather escalation',
-      packs: [{ id: 'weather', items: [authoredItem] }],
-      world: { startsAt: at }, view: { map: { center: point.coordinates, zoom: 11 } },
-    }, [weatherPack], { routing: createDirectRoutingAdapter() })
+    const { pack: _pack, type: _type, id, label, center: [lon, lat], ...set } = definition
+    const compiled = await compileScene(sceneOf({ id: 'weather-escalation', conditions: { date: at }, parts: { [id]: { is: 'weather-area', label, at: { lon, lat }, set } as Thing } }), [weatherPack], { routing: createDirectRoutingAdapter() })
     const field = fieldWith(compiled.initialObjects)
     for (const seconds of [0, 60, 119.999, 120]) {
       advanceWeather(field, later(seconds))

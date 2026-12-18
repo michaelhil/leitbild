@@ -15,7 +15,8 @@ import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import type { PackRuntimeAdapter } from '../src/simulation/protocol.ts'
-import { builtinScenario } from '../src/scenarios/definitions.ts'
+import { arrangementOf } from '../src/core/scenes/stored.ts'
+import { builtinScene, worldForm } from '../src/scenarios/definitions.ts'
 import { weatherPack } from '../src/packs/weather/pack.ts'
 import { answerDroneQuery, droneSensorContactsQueryKind } from '../src/packs/drone/query.ts'
 import { createQueryReadPolicy, unrestrictedQueryReadPolicy } from '../src/simulation/query-read-policy.ts'
@@ -34,6 +35,13 @@ const smallSource = () => scenarioDefinitionSchema.parse({
     { id: 'situation-monitor', config: { areas: [{ id: 'halden', name: 'Halden', bounds: [11.3, 59.0, 11.5, 59.2] }] }, items: [] },
   ],
 })
+
+/** A shipped scene under another id, with nothing timed: no events and nothing said at one; in the old words, which the
+ *  registry's door still takes. */
+const untimed = (id: string, as: string) => {
+  const { arranged: { events: _events, ...arranged }, told: { says: _says, ...told } } = builtinScene(id)
+  return arrangementOf({ arranged: { ...arranged, id: as }, told }, worldForm)
+}
 
 const withWorld = async (body: (context: {
   registry: SimulationRunRegistry
@@ -113,7 +121,7 @@ test('dense Drone contacts expose partial coverage and stable continuation after
 }))
 
 test('Einsatz recommendations filter candidates before routing; merged Weather refuses only unsupported restricted-derived reads', async () => withWorld(async ({ registry, invoke }) => {
-  const source = scenarioDefinitionSchema.parse({ ...builtinScenario('supply-run'), id: 'einsatz-policy', timeline: undefined })
+  const source = untimed('supply-run', 'einsatz-policy')
   const run = await registry.create({ source }); await run.setClock({ paused: true })
   await run.setAgentRestrictions(operator, { operationIds: [], objects: [{ objectId: objectIdSchema.parse('unit:truck-4'), deny: ['inspect'] }] }, 0)
   const recommendation = await invoke(run.id, 'world.einsatz.recommend', { taskId: 'task:field-kitchen' })
@@ -198,7 +206,7 @@ test('a suspended AI read retains its caller policy while a person reads the sam
 })
 
 test('Plant, Grid, retained layout and history reads do not rediscover a restricted owner through other projections', async () => withWorld(async ({ registry, invoke }) => {
-  const source = scenarioDefinitionSchema.parse({ ...builtinScenario('halden-offsite-power-restoration'), id: 'owner-policy', timeline: undefined })
+  const source = untimed('halden-offsite-power-restoration', 'owner-policy')
   const run = await registry.create({ source }); await run.setClock({ paused: true })
   const hidden = objectIdSchema.parse('plant:halden-1')
   await run.setAgentRestrictions(operator, { operationIds: [], objects: [{ objectId: hidden, deny: ['inspect'] }] }, 0)

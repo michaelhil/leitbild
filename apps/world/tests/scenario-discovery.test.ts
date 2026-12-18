@@ -2,12 +2,16 @@ import { describe,expect,test } from 'bun:test'
 import { mkdtemp,rm,writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { storedSceneOf } from '../src/core/scenes/stored.ts'
-import { builtinScenarioDefinitions,discoverScenarioDefinitions,worldForm } from '../src/scenarios/definitions.ts'
+import { sceneFileText } from '../src/core/scenes/form.ts'
+import { worldPacks } from '../src/app-assembly.ts'
+import { compileScene } from '../src/core/scenes/compile.ts'
+import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
+import { builtinScene,builtinScenes,discoverScenes } from '../src/scenarios/definitions.ts'
+import { sceneWith } from './fixtures/scene.ts'
 
 describe('bundled scenario discovery', () => {
-  test('ships editable physical examples and one live Norway observation scenario', () => {
-    expect(builtinScenarioDefinitions.map(source => source.id)).toEqual([
+  test('ships editable physical examples and one live Norway observation scenario', async () => {
+    expect(builtinScenes.map(scene => scene.arranged.id)).toEqual([
       'engineering-grid',
       'engineering-thermal',
       'halden-border',
@@ -22,7 +26,8 @@ describe('bundled scenario discovery', () => {
       'supply-run',
     ])
     // A scene has no order of plugins: which it needs follows from its parts and rules.
-    const plugins = (id: string) => builtinScenarioDefinitions.find(source => source.id === id)?.packs.map(pack => pack.id).sort()
+    const needed = new Map(await Promise.all(builtinScenes.map(async scene => [scene.arranged.id, [...(await compileScene(scene, worldPacks, { routing: createDirectRoutingAdapter() })).packs].sort()] as const)))
+    const plugins = (id: string) => needed.get(id)
     expect(plugins('halden-normal-operation')).toEqual(['electric-grid', 'physical-layout', 'process-plant', 'weather'])
     expect(plugins('halden-offsite-power-restoration')).toEqual(['electric-grid', 'physical-layout', 'process-plant'])
     for (const id of ['engineering-thermal', 'nuclear-maintenance-planning']) {
@@ -41,13 +46,13 @@ describe('bundled scenario discovery', () => {
   test('accepts an empty catalog and discovers new files without a registry edit', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'leitbild-scenario-discovery-'))
     try {
-      expect(discoverScenarioDefinitions(directory)).toEqual([])
-      const file = (id: string) => JSON.stringify(storedSceneOf({ ...builtinScenarioDefinitions[0]!, id }, worldForm))
+      expect(discoverScenes(directory)).toEqual([])
+      const file = (id: string) => sceneFileText(sceneWith(builtinScene('engineering-grid'), { id }))
       await writeFile(join(directory, 'z.scene.json'), file('last'))
       await writeFile(join(directory, 'a.scene.json'), file('first'))
-      expect(discoverScenarioDefinitions(directory).map(entry => entry.id)).toEqual(['first', 'last'])
+      expect(discoverScenes(directory).map(scene => scene.arranged.id)).toEqual(['first', 'last'])
       await writeFile(join(directory, 'duplicate.scene.json'), file('first'))
-      expect(() => discoverScenarioDefinitions(directory)).toThrow('duplicate bundled Scenario')
+      expect(() => discoverScenes(directory)).toThrow('duplicate bundled Scenario')
     } finally { await rm(directory, { recursive: true, force: true }) }
   })
 })

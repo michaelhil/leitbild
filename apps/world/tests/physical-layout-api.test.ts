@@ -5,8 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { handleSimulationRunApi } from '../src/core/api/simulation-run-routes.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
-import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
-import { preparedOf } from './fixtures/prepared.ts'
+import { plantAt, sceneOf } from './fixtures/scene.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
@@ -24,10 +23,7 @@ import { createRoleRunRegistry } from './fixtures/role-runs.ts'
 import { actorIdSchema, type IsoTimestamp } from '../src/core/model/index.ts'
 import type { WorldPack } from '../src/core/packs/protocol.ts'
 
-const definition = scenarioDefinitionSchema.parse({ id: 'layout-api-proof', title: 'Layout API proof', packs: [
-  { id: 'process-plant', config: {}, items: [{ type: 'plant', id: 'plant:proof', label: 'Current PWR', location: [11.47, 59.087], model: { ref: 'process-plant.pwr.reference', parameters: { loopCount: 4 } }, operatingPoint: { ref: 'process-plant.pwr.full-power' }, automation: { ref: 'process-plant.pwr.standard' } }] },
-  { id: 'physical-layout', config: {}, items: [{ type: 'site-layout', id: 'layout:proof', label: 'Current unit layout', design: { id: pwrShutdownCoolingUnitPhysicalDesignRef.id }, members: { unit: 'plant:proof' }, bearing: 0 }] },
-], world: { startsAt: '2026-10-24T00:00:00Z' }, view: { map: { center: [11.47, 59.087], zoom: 16 } } })
+const scene = sceneOf({ id: 'layout-api-proof', parts: { 'plant:proof': plantAt('Current PWR', 11.47, 59.087, { 'layout:proof': 'Current unit layout' }) } })
 const input = { layoutObjectId: 'layout:proof', expectedRevision: pwrShutdownCoolingUnitPhysicalDesignRef.digest }
 const post = (body: unknown): RequestInit => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
 const route = async (registry: SimulationRunRegistry, id: string, body: unknown = input, actor: 'anonymous' | 'ai' = 'anonymous', suffix = '') => {
@@ -36,11 +32,11 @@ const route = async (registry: SimulationRunRegistry, id: string, body: unknown 
   if (!response) throw new Error('Layout route was not handled')
   return { status: response.status, body: await response.json() as unknown }
 }
-const withRun = async (work: (registry: SimulationRunRegistry, run: SimulationRunRuntime) => Promise<void>,source=definition,ownerPack:WorldPack=processPlantPack): Promise<void> => {
+const withRun = async (work: (registry: SimulationRunRegistry, run: SimulationRunRuntime) => Promise<void>,source=scene,ownerPack:WorldPack=processPlantPack): Promise<void> => {
   const packs = [ownerPack, physicalLayoutPack]
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-layout-api-'))
-  const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), preparedScenes: preparedOf([source], packs), compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] })
-  try { const run = await registry.create({ scenarioId: source.id }); await run.setClock({ paused: true }); await work(registry, run) }
+  const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), preparedScenes: [source], compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] })
+  try { const run = await registry.create({ scenarioId: source.arranged.id }); await run.setClock({ paused: true }); await work(registry, run) }
   finally { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) }
 }
 const wrapObservations = (run: SimulationRunRuntime, read: (original: ObservationPort) => ObservationPort) => {

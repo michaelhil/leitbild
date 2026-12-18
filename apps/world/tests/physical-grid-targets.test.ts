@@ -1,18 +1,14 @@
 import { describe, expect, test } from 'bun:test'
-import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
+import { compileScene } from '../src/core/scenes/compile.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
+import { sceneOf } from './fixtures/scene.ts'
 import { electricGridPack } from '../src/packs/electric-grid/pack.ts'
 import { describeElectricGridPhysicalTargets } from '../src/packs/electric-grid/physical-targets.ts'
 import { physicalTargetsDigest } from '../src/core/packs/physical-targets.ts'
 
-const gridObject = async () => (await compileScenarioDefinition({
-  id: 'physical-grid-targets', title: 'Physical Grid targets',
-  packs: [{ id: 'electric-grid', config: {}, items: [{
-    type: 'grid', id: 'grid:physical-target-test', label: 'Physical target owner', location: [11.48, 59.08],
-    model: { ref: 'electric-grid.halden.four-unit' }, operatingPoint: { ref: 'electric-grid.norway.summer-night-low' }, automation: { ref: 'electric-grid.frequency.nordic-2025' },
-  }] }],
-  world: { startsAt: '2026-10-25T00:00:00.000Z' }, view: { map: { center: [11.48, 59.08], zoom: 16 } },
-}, [electricGridPack], { routing: createDirectRoutingAdapter() })).initialObjects[0]!
+const gridObject = async () => (await compileScene(sceneOf({ id: 'physical-grid-targets', parts: { 'grid:physical-target-test': {
+  is: 'halden-four-unit-grid', label: 'Physical target owner', at: { lon: 11.48, lat: 59.08 }, set: { start: 'norway.summer-night-low', automation: 'frequency.nordic-2025' },
+} } }), [electricGridPack], { routing: createDirectRoutingAdapter() })).initialObjects[0]!
 
 describe('Grid-owned physical correspondence', () => {
   test('describes the structural graph and actual yard anchor without loading a simulator', async () => {

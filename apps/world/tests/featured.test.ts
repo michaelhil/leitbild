@@ -15,7 +15,7 @@ import { handleWorldFeaturedDefinitions, handleWorldModuleApi, worldModuleManife
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { preparedRevisionId } from '../src/core/scenes/prepared.ts'
-import { builtinScenarioDefinitions, builtinScenes } from '../src/scenarios/definitions.ts'
+import { builtinScene, builtinScenes } from '../src/scenarios/definitions.ts'
 import { featuredScenarioDefinitionsFor, scenarioPreviewPath } from '../src/scenarios/featured.ts'
 import { createWorldApplicationAssembly, worldPacks } from '../src/app-assembly.ts'
 import { builtinWorldStartup } from '../src/builtin-startup.ts'
@@ -33,7 +33,7 @@ afterEach(async () => {
 // What World starts with, as `src/index.ts` takes it.
 const startup = builtinWorldStartup(worldPacks)
 const builtinFeaturedScenarioDefinitions = startup.featuredDefinitions
-const bundled = builtinScenarioDefinitions.find(scenario => scenario.id === 'halden-offsite-power-restoration')!
+const { arranged: bundled } = builtinScene('halden-offsite-power-restoration')
 const entry = {
   scenarioId: bundled.id,
   summary: 'Four simulated nuclear units lose their grid connection.',
@@ -111,7 +111,7 @@ describe('World featured Scenarios', () => {
   test('publishes the bundled featured list through a Workspace-independent manifest path', () => {
     expect(worldModuleManifest.endpoints.featuredDefinitions).toBe('/internal/featured-definitions')
     expect(moduleFeaturedDefinitionCollectionSchema.parse(builtinFeaturedScenarioDefinitions)).toEqual(builtinFeaturedScenarioDefinitions)
-    const bundledIds = new Set(builtinScenarioDefinitions.map(scenario => scenario.id))
+    const bundledIds = new Set(builtinScenes.map(scene => scene.arranged.id))
     for (const featured of builtinFeaturedScenarioDefinitions.definitions) expect(bundledIds.has(featured.definition.id)).toBe(true)
   })
 
@@ -123,9 +123,9 @@ describe('World featured Scenarios', () => {
       'halden-emergency',
     ] as never)
     for (const featured of builtinFeaturedScenarioDefinitions.definitions) {
-      const scenario = builtinScenarioDefinitions.find(candidate => candidate.id === featured.definition.id)!
+      const { arranged: scenario } = builtinScene(featured.definition.id)
       expect(featured.definition).toEqual({ moduleId: 'world', type: 'world.scenario', id: scenario.id } as never)
-      expect(featured.title).toBe(scenario.title)
+      expect(featured.title).toBe(scenario.label)
     }
     const planningDemo = builtinFeaturedScenarioDefinitions.definitions.find(({ definition }) => definition.id === 'nuclear-maintenance-planning')!
     expect(planningDemo.requiresModules?.map(String)).toEqual(['planning'])
@@ -176,7 +176,7 @@ describe('World featured Scenarios', () => {
 
   test('takes the title from the bundled Scenario and maps preview files into World assets', () => {
     const [featured] = featuredFrom([entry]).definitions
-    expect(featured?.title).toBe(bundled.title)
+    expect(featured?.title).toBe(bundled.label)
     expect(featured?.definition).toEqual({ moduleId: 'world', type: 'world.scenario', id: bundled.id } as never)
     expect(featured?.previews[0]?.sources.map(source => source.path)).toEqual([
       `${scenarioPreviewPath}offsite-800.0a1b2c3d.webp`,
@@ -194,9 +194,9 @@ describe('World featured Scenarios', () => {
       'halden-cold-leg-recirculation',
     ] as never)
     for (const listed of builtinFeaturedScenarioDefinitions.listed) {
-      const scenario = builtinScenarioDefinitions.find(candidate => candidate.id === listed.definition.id)!
+      const { arranged: scenario } = builtinScene(listed.definition.id)
       expect(listed.definition).toEqual({ moduleId: 'world', type: 'world.scenario', id: scenario.id } as never)
-      expect(listed.title).toBe(scenario.title)
+      expect(listed.title).toBe(scenario.label)
       expect(featuredIds.has(String(listed.definition.id))).toBe(false)
     }
   })

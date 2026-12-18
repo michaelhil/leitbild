@@ -9,7 +9,7 @@ import { compileScene } from '../../core/scenes/compile.ts'
 import { formGiven } from '../../core/scenes/components.ts'
 import { storedSceneOf } from '../../core/scenes/stored.ts'
 import { scenarioAuthoringCatalogFor } from '../../core/scenarios/authoring.ts'
-import { scenarioDefinitionSchema } from '../../core/scenarios/definition.ts'
+import { sceneOf } from '../../../tests/fixtures/scene.ts'
 import { createDirectRoutingAdapter } from '../../routing/direct-adapter.ts'
 import { createSituationMonitorRuntimeAdapter } from './runtime.ts'
 import { situationMonitorPack } from './pack.ts'
@@ -20,8 +20,8 @@ import type { ActorId } from '../../core/model/index.ts'
 test('monitor-only Run uses native compilation, persists edits, isolates siblings and restores without physical objects', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-situation-runtime-'))
   const workspaceId = newWorkspaceId(), packs = [situationMonitorPack]
-  const source = scenarioDefinitionSchema.parse({ id: 'monitor', title: 'Worldwide', packs: [{ id: 'situation-monitor', config: { areas: [{ id: 'tokyo', name: 'Tokyo', bounds: [139, 35, 140, 36] }] } }], world: { startsAt: '2026-09-03T00:00:00.000Z' }, view: { map: { center: [139,35], zoom: 3 } } })
-  const registry = createSimulationRunRegistry({ dataDir, workspaceId, preparedScenes: [storedSceneOf(source, formGiven(packs))], runtimeAdapters: [createSituationMonitorRuntimeAdapter()], scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs) })
+  const scene = sceneOf({ id: 'monitor', parts: { tokyo: { is: 'watched-area', label: 'Tokyo', set: { bounds: [139, 35, 140, 36] } } } })
+  const registry = createSimulationRunRegistry({ dataDir, workspaceId, preparedScenes: [scene], runtimeAdapters: [createSituationMonitorRuntimeAdapter()], scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs) })
   const actor = { id: 'actor:test' as ActorId, label: 'Test', role: 'operator' as const }
   try {
     const first = await registry.create({ scenarioId: 'monitor' }), second = await registry.create({ scenarioId: 'monitor' })

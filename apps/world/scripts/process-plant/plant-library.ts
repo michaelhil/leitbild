@@ -3,7 +3,10 @@ import { dirname, join } from 'node:path'
 import { processPlantDefinitionSchema, type ProcessPlantDefinition } from '../../src/packs/process-plant/config.ts'
 import { builtinPlantDefinitions, handWrittenLibraryFile, plantFiles, plantFolder, plantLibraryFiles } from '../../src/packs/process-plant/library.ts'
 import { processPlantReadRecord, readRecordFullText } from '../../src/packs/process-plant/read-record.ts'
-import { builtinScenarioDefinitions } from '../../src/scenarios/definitions.ts'
+import { worldPacks } from '../../src/app-assembly.ts'
+import { compileScene } from '../../src/core/scenes/compile.ts'
+import { createDirectRoutingAdapter } from '../../src/routing/direct-adapter.ts'
+import { builtinScenes } from '../../src/scenarios/definitions.ts'
 
 // The process-plant Pack's generated plant components and read records (src/packs/process-plant/library.ts).
 //   bun scripts/process-plant/plant-library.ts             write them under src/packs/process-plant/{library,read-records}
@@ -14,6 +17,8 @@ import { builtinScenarioDefinitions } from '../../src/scenarios/definitions.ts'
 
 const pack = join(import.meta.dir, '../../src/packs/process-plant')
 const [mode, argument] = process.argv.slice(2)
+/** World's shipped scenes, compiled: the plants they play. */
+const shipped = await Promise.all(builtinScenes.map(scene => compileScene(scene, worldPacks, { routing: createDirectRoutingAdapter() })))
 const definitionOf = (text: string): ProcessPlantDefinition => processPlantDefinitionSchema.parse(JSON.parse(text))
 
 if (mode === '--describe') {
@@ -24,7 +29,7 @@ if (mode === '--describe') {
 if (mode === '--record') {
   if (argument === undefined) throw new Error('--record takes the folder of a bundled Plant or a Plant definition as JSON')
   const given = argument.trimStart().startsWith('{')
-  for (const definition of given ? [definitionOf(argument)] : builtinPlantDefinitions(builtinScenarioDefinitions)) {
+  for (const definition of given ? [definitionOf(argument)] : builtinPlantDefinitions(shipped)) {
     const record = processPlantReadRecord(definition)
     if (given || plantFolder(record, definition) === argument) {
       await Bun.write(Bun.stdout, readRecordFullText(record))
@@ -35,7 +40,7 @@ if (mode === '--record') {
 }
 if (mode !== undefined && mode !== '--check') throw new Error(`unknown option ${mode}; use --check, --describe or --record`)
 
-const files = plantLibraryFiles(builtinScenarioDefinitions)
+const files = plantLibraryFiles(shipped)
 // A kind's defaults file and the root's units file are written by hand (step 8); they are not generated.
 const committed = [...new Bun.Glob('{library,read-records}/**/*').scanSync({ cwd: pack, onlyFiles: true })].filter(path => !handWrittenLibraryFile(path)).sort()
 const stale = [...new Set([...committed, ...files.keys()])].filter(path => !existsSync(join(pack, path)) || files.get(path) !== readFileSync(join(pack, path), 'utf8')).sort()

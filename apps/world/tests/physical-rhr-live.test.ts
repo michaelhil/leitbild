@@ -8,8 +8,7 @@ import { join } from 'node:path'
 import { handleSimulationRunApi } from '../src/core/api/simulation-run-routes.ts'
 import { actorIdSchema, objectIdSchema, type IsoTimestamp } from '../src/core/model/index.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
-import { preparedOf } from './fixtures/prepared.ts'
+import { plantAt, sceneOf } from './fixtures/scene.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
@@ -26,21 +25,19 @@ import { resolvePhysicalSubjectOperation } from '../src/ui/physical-layout/opera
 const plantId = objectIdSchema.parse('plant:rhr-live'), layoutId = 'layout:rhr-live'
 const actor = { id: actorIdSchema.parse('actor:rhr-live'), label: 'RHR live inspection proof', role: 'operator' as const }
 const packs = [processPlantPack, physicalLayoutPack]
-const definition = scenarioDefinitionSchema.parse({ id: 'rhr-live-proof', title: 'Actual RHR layout inspection', view: { map: { center: [11.477, 59.085], zoom: 16 } }, world: { startsAt: '2026-10-29T04:00:00.000Z' }, packs: [
-  { id: 'process-plant', config: {}, items: [{ type: 'plant', id: plantId, label: 'Current four-loop PWR', location: [11.477, 59.085], model: { ref: 'process-plant.pwr.reference', parameters: { loopCount: 4 } }, operatingPoint: { ref: 'process-plant.pwr.full-power' }, automation: { ref: 'process-plant.pwr.standard' } }] },
-  { id: 'physical-layout', config: {}, items: [{ type: 'site-layout', id: layoutId, label: 'Current RHR unit', design: { id: pwrShutdownCoolingUnitPhysicalDesignRef.id }, members: { unit: plantId }, bearing: 0 }] },
-], timeline: { cues: [{ id: 'primary-release', at: { kind: 'after_scenario_start', seconds: 10 }, title: 'Actual primary release', actions: [{ type: 'invoke_capability', capabilityId: 'world.process-plant.control.write', input: { plantId, path: 'rcp-a-to-core.leak.areaFraction', value: .5 } }] }] } })
+const scene = sceneOf({ id: 'rhr-live-proof', parts: { [plantId]: plantAt('Current four-loop PWR', 11.477, 59.085, { [layoutId]: 'Current RHR unit' }) },
+  events: { 'primary-release': { at: 10, label: 'Actual primary release', do: [{ alter: { [plantId]: { set: { 'rcp-a-to-core.leak.areaFraction': .5 } } } }] } } })
 
 // The actual World/Pack admission, numerical runtime, shared owner observation
 // reader and people-facing map API are exercised together. Nothing supplies a
 // fabricated physical-target description, process observation or topology.
 test('current R10 live map retains fresh owner source-transfer machines, routes and physical feedback', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-rhr-live-'))
-  const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), preparedScenes: preparedOf([definition], packs),
+  const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), preparedScenes: [scene],
     compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] })
   try {
-    const run = await registry.create({ scenarioId: definition.id }); await run.setClock({ paused: true })
+    const run = await registry.create({ scenarioId: scene.arranged.id }); await run.setClock({ paused: true })
     const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: plantId, loopCount: 4 })), design = await resolvePhysicalDesign(pwrShutdownCoolingUnitPhysicalDesignRef)
     if (design.profile !== 'drafting') throw Error('Expected current RHR drafting admission')
     expect(design.modelRequirement).toEqual({ modelRef: plant.modelRef, targetsDigest: physicalTargetsDigest(processPlantPhysicalTargets(plant)) })

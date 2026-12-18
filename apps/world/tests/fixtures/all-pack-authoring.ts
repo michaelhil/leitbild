@@ -1,9 +1,11 @@
 import { scenarioDefinitionSchema } from '../../src/core/scenarios/definition.ts'
 import { areaDefault } from '../../src/packs/weather/ui-pack.ts'
-import { builtinScenario } from '../../src/scenarios/definitions.ts'
+import { arrangementOf } from '../../src/core/scenes/stored.ts'
+import { builtinScene, worldForm } from '../../src/scenarios/definitions.ts'
 
-const offsite = builtinScenario('halden-offsite-power-restoration')
-const supply = builtinScenario('supply-run')
+// About the old words themselves: it goes with them.
+const offsite = arrangementOf(builtinScene('halden-offsite-power-restoration'), worldForm)
+const supply = arrangementOf(builtinScene('supply-run'), worldForm)
 
 /** Authored test example, not an alternate production startup or default catalog. */
 export const allPackAuthoringExample = () => scenarioDefinitionSchema.parse({

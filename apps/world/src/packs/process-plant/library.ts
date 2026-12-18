@@ -1,7 +1,8 @@
 import { join } from 'node:path'
 import type { z } from 'zod'
-import type { ScenarioDefinition } from '../../core/scenarios/definition.ts'
+import type { CompiledScenario } from '../../core/model/scenario.ts'
 import { processPlantDefinitionSchema, type ProcessPlantDefinition } from './config.ts'
+import { processPlantIdForObject, processPlantUnitPackDataSchema } from './model.ts'
 import type { ComponentDefinition } from './graph/index.ts'
 import { processPlantComponentDefinitions } from './graph/component-registry.ts'
 import { processPlantReadRecord, readRecordText, type ReadRecord } from './read-record.ts'
@@ -171,13 +172,14 @@ const plantComposite = (record: ReadRecord, definition: ProcessPlantDefinition, 
   }
 }
 
-/** The distinct Plant definitions of the bundled Scenarios, each once: compared with keys sorted, and with what overrides
+/** The distinct Plant definitions of compiled scenes, each once: compared with keys sorted, and with what overrides
  *  nothing left out (withoutEmptyOverrides). */
-export const builtinPlantDefinitions = (scenarios: ReadonlyArray<ScenarioDefinition>): ReadonlyArray<ProcessPlantDefinition> => {
+export const builtinPlantDefinitions = (scenarios: ReadonlyArray<CompiledScenario>): ReadonlyArray<ProcessPlantDefinition> => {
   const found = new Map<string, ProcessPlantDefinition>()
-  for (const scenario of scenarios) for (const pack of scenario.packs) if (pack.id === 'process-plant') for (const item of pack.items) {
-    if (item.type !== 'plant') continue
-    const definition = processPlantDefinitionSchema.parse({ id: 'plant', model: item.model, operatingPoint: withoutEmptyOverrides(item.operatingPoint), automation: item.automation })
+  for (const scenario of scenarios) for (const object of scenario.initialObjects) {
+    if (processPlantIdForObject(object) === null) continue
+    const { model, operatingPoint, automation } = processPlantUnitPackDataSchema.parse(object.packData)
+    const definition = processPlantDefinitionSchema.parse({ id: 'plant', model, operatingPoint: withoutEmptyOverrides(operatingPoint), automation })
     found.set(JSON.stringify(sorted([definition.model, definition.operatingPoint, definition.automation])), definition)
   }
   return [...found.values()]
@@ -192,8 +194,8 @@ export const plantFiles = (definition: ProcessPlantDefinition, record: ReadRecor
   ])
 }
 
-/** Every generated file, by path under the Pack: the kinds, and the composite and read record of each bundled Plant. */
-export const plantLibraryFiles = (scenarios: ReadonlyArray<ScenarioDefinition>): ReadonlyMap<string, string> => {
+/** Every generated file, by path under the Pack: the kinds, and the composite and read record of each Plant of the scenes. */
+export const plantLibraryFiles = (scenarios: ReadonlyArray<CompiledScenario>): ReadonlyMap<string, string> => {
   const files = new Map<string, string>()
   const add = (path: string, text: string): void => {
     if (files.has(path)) throw new Error(`two generated files would be ${path}; the plant library names each kind and Plant once`)

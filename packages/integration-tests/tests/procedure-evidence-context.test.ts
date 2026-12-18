@@ -19,9 +19,8 @@ import { procedureRunReadViewSchema, projectProcedureStepGuidance, type Procedur
 import { compileProcessPlant, createPwrReferencePlantDefinition } from '../../../apps/world/src/packs/process-plant/index.ts'
 import { decodeProcessPlantSampleTimeRuns, expandProcessPlantProcedureEvidence, readProcessPlantProcedureEvidence,
   type ProcessPlantProcedureEvidenceFrame, type ProcessPlantSampleTimeRun } from '../../../apps/world/src/packs/process-plant/procedure-evidence-facts.ts'
-import { builtinScenarioDefinitions } from '../../../apps/world/src/scenarios/definitions.ts'
+import { builtinScene } from '../../../apps/world/src/scenarios/definitions.ts'
 import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testPacks, testScenarioAuthoring } from '../../../apps/world/tests/helpers.ts'
-import { preparedOf } from '../../../apps/world/tests/fixtures/prepared.ts'
 
 const cleanup: Array<() => Promise<void>> = []
 afterEach(async () => { for (const operation of cleanup.splice(0).reverse()) await operation() })
@@ -126,10 +125,8 @@ const setup = async (richGuidance = false) => {
   const dataDir = await mkdtemp(join(tmpdir(), 'procedure-evidence-context-'))
   let registry: WorldWorkspaceRuntimeRegistry | undefined
   cleanup.push(async () => { await registry?.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
-  const definition = structuredClone(builtinScenarioDefinitions.find(row => row.id === 'halden-offsite-power-restoration')!)
-  definition.id = 'evidence-context-protocol'
-  definition.title = 'Ordinary full-power protocol fixture'
-  definition.timeline = { cues: [] }; definition.objectives = []
+  const { arranged: { events: _events, ...arranged }, told: { says: _says, objectives: _objectives, ...told } } = builtinScene('halden-offsite-power-restoration')
+  const scene = { arranged: { ...arranged, id: 'evidence-context-protocol', label: 'Ordinary full-power protocol fixture' }, told }
   const richSource = source.replace('Check: observe real five-second receiver samples before the protocol monitor.',
     'Check: observe real five-second receiver samples. Read «NIS-PR-AVG», «AFW-A-CV» and «KNOWN-ABSENT-TAG» for the software projection test.') + `
 ## Tags
@@ -157,7 +154,7 @@ const setup = async (richGuidance = false) => {
   ] })
   registry = createWorldWorkspaceRuntimeRegistry({
     dataDir, moduleState: createWorldModuleState({ dataDir }),
-    scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), ...testScenarioAuthoring(), preparedScenes: preparedOf([definition], testPacks),
+    scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), ...testScenarioAuthoring(), preparedScenes: [scene],
     runtimeAdapters: createTestPackRuntimeAdapters(),
     procedureSourceService: createProcedureSourceService({ sources: [{ sourceId, label: 'Protocol fixture', repository: 'test', ref: 'publication', procedurePath: 'procedures' }],
       retentionDirectory: join(dataDir, 'procedure-publications'), loadKnowledge: async () => knowledge }),
@@ -165,7 +162,7 @@ const setup = async (richGuidance = false) => {
   const workspaceId = newWorkspaceId()
   const provision = new Request(`http://world.test/internal/workspaces/${workspaceId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workspaceId }) })
   expect((await handleWorldModuleApi(provision, new URL(provision.url), registry))!.status).toBe(201)
-  const runtime = registry.getLoaded(workspaceId)!, run = await runtime.simulationRuns.create({ scenarioId: definition.id })
+  const runtime = registry.getLoaded(workspaceId)!, run = await runtime.simulationRuns.create({ scenarioId: scene.arranged.id })
   await run.setClock({ paused: true })
   const actualRegistry = registry
   const cards = createTurnCards(), transcript: Message[] = [{ role: 'user', content: 'Exercise the test-only initial acquisition, then twenty thirty-second reviews. Leave the active procedure paused. This does not qualify physical ES-0.1.' }]
