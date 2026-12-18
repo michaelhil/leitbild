@@ -1,7 +1,7 @@
 // The page: a visitor's (./visit.ts), or, with ?still&at=<east>,<north> on the national grid, one for pictures by script.
-import { Fly, visit, Walk } from "./visit.ts"; import { World } from "./world.ts";
+import { Drive } from "./drive.ts"; import { Fly, visit, Walk } from "./visit.ts"; import { World } from "./world.ts";
 const ask = new URLSearchParams(location.search), files = { facts: ask.get("facts") ?? "facts", heights: ask.get("heights") ?? "heights", level: Number(ask.get("level") ?? 15) };
-if (!ask.has("still")) visit(files, [new Walk(), new Fly()]).catch((e: Error) => { const w = document.getElementById("wait")!; w.hidden = false; w.textContent = e.message; });
+if (!ask.has("still")) visit(files, [new Walk(), new Drive(), new Fly()]).catch((e: Error) => { const w = document.getElementById("wait")!; w.hidden = false; w.textContent = e.message; });
 else {
   const at = (ask.get("at") ?? "").split(",").map(Number) as [number, number], world = new World(files, new Worker("builder.js", { type: "module" }), at, true, Number(ask.get("aside") ?? 0)); document.body.replaceChildren(world.renderer.domElement); addEventListener("resize", () => world.size());
   /** Eye and aim as east, height over the ground, north; done when everything stands. */

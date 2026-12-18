@@ -7,7 +7,7 @@ export const WIDE: Record<string, number> = { motorway: 11, motorway_link: 6, tr
 /** A drive or a parking aisle: painted on the ground as a path is, not let down a kerb as a road is. */
 export const isDrive = (kind: string, service?: string) => kind === "service" && (service === "driveway" || service === "parking_aisle");
 /** A road whole from one junction to the next; `from` and `long`: where on its way it begins and how long the way is, cm. A tunnel is `closed` where its floor is not known under every point: the page draws only those it knows (./tunnel.ts). */
-export interface Way extends Omit<RoadFact, "line" | "service"> { /** East, north, whole centimetres of the national grid. */ line: Int32Array; /** Drawn a kerb lower than the ground beside it, as every road is; drives and paths lie on the ground. */ low: boolean; /** Where a road deck ends at this stretch's first or last point (./make.ts deckEnds). */ decks?: DeckEnd[] }
+export interface Way extends Omit<RoadFact, "line" | "service"> { /** East, north, whole centimetres of the national grid. */ line: Int32Array; /** Drawn a kerb lower than the ground beside it, as every road is; drives and paths lie on the ground. */ low: boolean; /** Where a road deck ends at this stretch's first or last point (./make.ts deckEnds). */ decks?: DeckEnd[]; /** Of a way drawn on the ground: a road drawn a kerb lower ends at its first point (1), its last (2) or both (`kerbsOf`). */ kerbs?: number }
 /** A road deck's end at a stretch's first or last point, and how the wheels slide from it onto the road as drawn. */
 export interface DeckEnd { /** Metres along the stretch from its first point: 0, or its length. */ at: number; /** The deck's height there, metres above the sea. */ h: number; /** How the deck climbs going on from its end along the road, metres a metre. */ slope: number; /** Over how many metres the wheels slide from the deck onto the road as drawn, 6 to 40. */ reach: number }
 /** Centimetres in a kilometre: a square's lines are counted from its south-west corner. */
@@ -33,24 +33,32 @@ export interface Under {
   /** How much lower a road is drawn than the ground beside it, metres. */
   kerb: number;
 }
-/** How far from a mouth a tunnel's floor slides from the heights of the bake onto the page's own ground, metres (cases/TUNNELS.md, 2). */
-export const SLIDE = 100;
+/** m: where a way drawn on the ground meets a road drawn a kerb lower, the wheels come down the kerb over this far along the way, as over a
+ *  dropped kerb, so that both give the same height where they meet. */
+export const RAMP = 2;
+/** Each way drawn on the ground told where a road drawn a kerb lower ends at one of its ends (not a bridge or tunnel: those have their own
+ *  heights there). The same for every square, since every way that touches a point comes with each square that holds it. */
+export function kerbsOf<T extends Way>(ways: readonly T[]): T[] {
+  const lowEnds = new Set<string>(), end = (w: Way, last: boolean) => last ? `${w.line[w.line.length - 2]},${w.line[w.line.length - 1]}` : `${w.line[0]},${w.line[1]}`;
+  for (const w of ways) if (w.low && !w.bridge && !w.tunnel && w.line.length >= 4) { lowEnds.add(end(w, false)); lowEnds.add(end(w, true)); }
+  return ways.map((w) => { if (w.low || w.line.length < 4) return w; const k = (lowEnds.has(end(w, false)) ? 1 : 0) | (lowEnds.has(end(w, true)) ? 2 : 0); return k ? { ...w, kerbs: k } : w; });
+}
 /** Metres above the sea of what the wheels touch on a road, `along` metres (national grid) from its first point. In a tunnel its floor
- * (bake/tunnels.ts), which within 100 m of a mouth slides onto the road there; on a bridge its deck; elsewhere the road as drawn, a kerb below the
- * ground beside it (a drive or a path: the ground). A road takes a deck's height only as that deck's own way, or where it leads on from the deck's
- * end: there it begins at the deck's height and climb and slides onto the road as drawn, by the same smoothstep as a tunnel's floor at a mouth.
+ * (bake/tunnels.ts), to its mouths; on a bridge its deck; elsewhere the road as drawn, a kerb below the ground beside it (a drive or a path:
+ * the ground). A road takes a deck's height only as that deck's own way, or where it leads on from the deck's end or from a tunnel's mouth
+ * (`decks`, ./make.ts deckEnds; one rule for both, coordinator 18 December): there it begins at that height and climb and slides onto the road
+ * as drawn, by a smoothstep.
  * Never by where it lies: a road beneath a deck, however low, stays on the road (N10). `now`, the wheels' height a moment ago, is not read any
  * more. Nothing is to be added or taken off. */
 export function heightOn(w: Way, along: number, _now: number | undefined, at: Under): number | undefined {
   const p = pointAlong(w.line, along), low = w.low ? at.kerb : 0;
-  if (w.tunnel) { const h = w.heights, a = h?.[p.k], b = h?.[p.k + 1], base = a !== undefined && b !== undefined ? (a + (b - a) * p.u) / 100 : (a ?? b) !== undefined ? (a ?? b)! / 100 : undefined; if (base === undefined || !w.mouths) return base;
-    let L = 0, y = base; const n = w.line.length / 2; for (let k = 1; k < n; k++) L += Math.hypot(w.line[k * 2]! - w.line[k * 2 - 2]!, w.line[k * 2 + 1]! - w.line[k * 2 - 1]!) / 100;
-    for (const end of [0, 1]) { if (!(w.mouths & (1 << end))) continue; const reach = Math.min(SLIDE, w.mouths === 3 ? L / 2 : L), d = end ? L - along : along, m = end ? n - 1 : 0, g = at.ground(w.line[m * 2]! / 100, w.line[m * 2 + 1]! / 100), hm = h?.[m]; if (d >= reach || g === undefined || hm === undefined) continue; const t = 1 - Math.max(0, d) / reach; y += (g - low - hm / 100) * t * t * (3 - 2 * t); }
-    return y; }
+  if (w.tunnel) { const h = w.heights, a = h?.[p.k], b = h?.[p.k + 1]; return a !== undefined && b !== undefined ? (a + (b - a) * p.u) / 100 : (a ?? b) !== undefined ? (a ?? b)! / 100 : undefined; }
   if (w.bridge) { const d = at.deck(p.e, p.n); if (d !== undefined) return d; }
   const g = at.ground(p.e, p.n); let y = g === undefined ? undefined : g - low;
-  if (y === undefined || !w.decks?.length) return y;
+  if (y === undefined || !w.decks?.length && !w.kerbs) return y;
   let L = 0; for (let k = 2; k < w.line.length; k += 2) L += Math.hypot(w.line[k]! - w.line[k - 2]!, w.line[k + 1]! - w.line[k - 1]!) / 100;
+  if (w.kerbs) for (const end of [0, 1]) { if (!(w.kerbs & (1 << end))) continue; const reach = Math.min(RAMP, w.kerbs === 3 ? L / 2 : L), d = end ? L - along : along; if (d >= reach) continue; const t = 1 - Math.max(0, d) / reach; y -= at.kerb * t * t * (3 - 2 * t); }
+  if (!w.decks?.length) return y;
   for (const e of w.decks) { const reach = Math.min(e.reach, w.decks.length > 1 ? L / 2 : L), d = Math.abs(along - e.at); if (d >= reach) continue; const t = 1 - d / reach; y += (e.h + e.slope * d - y) * t * t * (3 - 2 * t); }
   return y;
 }

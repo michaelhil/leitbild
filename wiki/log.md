@@ -3566,3 +3566,25 @@ longer has goes from the scene, that alone, and is said.
   close together; it now samples evenly.
 - Map data: the rounding check (N4) and the joined-squares check (N5) pass. The tunnel step can now read the page's own fine ground at the mouths;
   the tiles it needs (about 0.2 GB) wait for the owner's yes.
+
+## 2026-12-18 · Anywhere in Norway, the build: the first drive anywhere, tunnels by one rule, the everyday things
+- Norway page: a visitor can drive alone (plan step N10, its first part). The street engine (Leitbild's `packages/street`, copied into
+  `shared/street` at Leitbild's main, 1cd41169d, and never edited here) moves the car through its public calls: the page hands it each square's
+  roads as they come, steps it ten times a second and draws the moment between the last two steps, at the height of the road the car is on (a
+  bridge's deck, a tunnel's floor). The keys are the driving scheme's: the arrows tell the car (faster, slower, the next road left or right), Space
+  stops, T turns round, W A S D drive by hand. The car begins on the nearest street, not on a drive. For now the eye rides 1.2 m above the road;
+  the ambulance follows.
+- Map data, form 4: what traffic needs of the roads is settled for the whole country before any square is cut, by the engine's own rules (which
+  roads traffic leaves out, where a road only ends, give-way signs on a road's last 30 m). Every piece of 1 km or more in which every road reaches
+  every other keeps its roads, so places reached only by ferry keep theirs.
+- Tunnels: a mouth's height read from the ground is offered to the 12 % rule like any measured point. Inside every tunnel of Norway 2 pieces of
+  20 m stay steeper than 12 %, the steepest 17.6 % (before: 176 pieces, the steepest 111.8 %). Closing a tunnel where the road outside would
+  have to climb more than 12 % to reach it was tried and dropped: measured straight out along the tunnel's line, it closed 6.6 % of the main
+  roads' tunnel length, real tunnels among them. The known limits are in the geo data measurements.
+- Looks, from the looks session: verges, ditches, gravel shoulders and a garden's shade round every house; barn doors only where the ground meets
+  the floor, windows along cattle halls; and the everyday things round homes (mailboxes, bins, garden tables, trampolines, flagpoles, shrubs, cars
+  on drives), with a gate in every street fence, no fence across a garage door, cars only wholly on a drive, trees kept back from roads by the
+  road's rank, a drive to every house the map gives none and gravel farmyards. Squares built alone still agree where they meet, as before.
+- The library: a role `road-vehicle`, what a world's street engine drives; the ambulance states it.
+- Measured on this Mac: through Halden at 15 km/h and at Aurland at 52 km/h, one picture in twenty within 17.5 and 20.7 ms, no jumps, no
+  errors. The first picture comes 17–19 s after "go"; the target is about 10 s.

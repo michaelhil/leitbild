@@ -14,7 +14,7 @@ tags: [geo-data, ideas, future, backlog]
 - **Biggest gains in looks:** satellite colour for all of Norway (1), steep ground and rock from data (9), full-resolution forest (4), measured roofs and trees (3).
 - **Biggest gains in trust:** our own copy of the fine ground (2), a national label check (6), the cabin kind (5).
 - **Cheaper than before:** with the 3 GB budget lifted on 17 December, several ideas that were "too big" now fit the server's 37 GB free. Each still needs its own proof and the owner's yes for any download.
-- **Not listed here:** mending what the design itself still fails at (how places look, browser memory). That belongs to the build plan; see [where it stands](overview.md#where-it-stands-17-december-2026).
+- **Not listed here:** mending what the design itself still fails at (how places look, browser memory). That belongs to the build plan; see [where it stands](overview.md#where-it-stands-18-december-2026).
 - **None of this is built.** Sizes are *estimates* unless marked, and agent work is in agent hours.
 - **The same rules hold for every idea:** it works for all of Norway, a rule reads it, and a proof with a bar fixed first shows it helps.
 

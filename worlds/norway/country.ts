@@ -17,8 +17,8 @@ export class Country {
   private tiles = new Map<string, Tile>(); private times: Opened["ms"][] = []; failed?: string;
   /** Every road a square has brought, by way id and `from`; none is let go. */
   readonly ways = new Map<string, Way>();
-  /** Told of the roads a square brings that were not known before. */
-  onWays?: (fresh: Way[]) => void;
+  /** Told of every road a square brings as it comes, known before or not, in the order of the facts (id, then `from`). */
+  onSquare?: (i: number, j: number, ways: readonly Way[]) => void;
   /** The tunnels that are drawn, each with its box in whole centimetres and its tube's half width and height in metres (./tunnel.ts). */
   private tubes: { w: Way; box: [number, number, number, number]; half: number; top: number }[] = [];
   /** Whether a point of the scene lies inside a drawn tunnel's tube: between its walls and its ends, from half a metre under its floor to half a metre over its vault. */
@@ -64,7 +64,7 @@ export class Country {
   hear(m: Told) { if ("failed" in m) this.failed = m.failed; else if ("piece" in m) this.pieces.take(m.piece, m.i, m.j); else this.take(m.opened); }
   private take(o: Opened) {
     const key = o.i + "/" + o.j, t = this.tiles.get(key); if (!t) return; const { wide } = o, mid = new THREE.Vector2(...this.into((o.i + .5) * SIDE, (o.j + .5) * SIDE)), size = wide.n * wide.step, map = (d: Uint16Array | Uint8Array, n: number, type: THREE.TextureDataType, mip: boolean) => { const x = Object.assign(new THREE.DataTexture(d as Uint8Array<ArrayBuffer>, n, n, THREE.RGBAFormat, type), { minFilter: mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: mip, anisotropy: mip ? 4 : 1, needsUpdate: true }); t.end.push(() => x.dispose()); return x; };
-    const fresh = o.ways.filter((w) => !this.ways.has(wayKey(w))); for (const w of fresh) { this.ways.set(wayKey(w), w); if (w.tunnel && !w.closed) { const half = halfOf(w.kind), m = half * 100 + 100; let box: [number, number, number, number] = [Infinity, -Infinity, Infinity, -Infinity]; for (let k = 0; k < w.line.length; k += 2) box = [Math.min(box[0], w.line[k]! - m), Math.max(box[1], w.line[k]! + m), Math.min(box[2], w.line[k + 1]! - m), Math.max(box[3], w.line[k + 1]! + m)]; this.tubes.push({ w, box, half, top: crown(half) }); } } if (fresh.length) this.onWays?.(fresh);
+    const fresh = o.ways.filter((w) => !this.ways.has(wayKey(w))); for (const w of fresh) { this.ways.set(wayKey(w), w); if (w.tunnel && !w.closed) { const half = halfOf(w.kind), m = half * 100 + 100; let box: [number, number, number, number] = [Infinity, -Infinity, Infinity, -Infinity]; for (let k = 0; k < w.line.length; k += 2) box = [Math.min(box[0], w.line[k]! - m), Math.max(box[1], w.line[k]! + m), Math.min(box[2], w.line[k + 1]! - m), Math.max(box[3], w.line[k + 1]! + m)]; this.tubes.push({ w, box, half, top: crown(half) }); } } this.onSquare?.(o.i, o.j, o.ways);
     t.told = o; t.came = performance.now(); this.times.push(o.ms); t.ground = { i: o.i, j: o.j, mid, at: new THREE.Vector3(0, 0, size), wide: map(wide.data, wide.n, THREE.HalfFloatType, false), relief: map(o.relief, RELIEF, THREE.UnsignedByteType, true) }; this.lay(t); this.pieces.add(t.ground); this.growth.add(key, o, mid.x, mid.y);
     if (o.water.idx.length) { const g = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(o.water.pos, 3)).setIndex(new THREE.BufferAttribute(o.water.idx, 1)); g.computeVertexNormals(); const m = new THREE.Mesh(g, this.wet); m.position.set(mid.x, 0, mid.y); m.name = key; this.scene.add(m); t.end.push(() => { this.scene.remove(m); g.dispose(); }); }
   }

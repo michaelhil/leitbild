@@ -31,7 +31,7 @@ export async function make(facts: Facts, survey: Survey): Promise<Made> {
   const coast = { f, cls, bed, ground, wet, houseNear, roadNear }, shore = shores(coast, houses, facts.decks.filter((d) => d.kind === "pier").map((d) => to(d.line))), lines = [...facts.lines.map((l) => ({ line: to(l.line), kind: l.kind as string })), ...shore.lines, ...walls(coast, areas.filter((a) => a.kind === "farmland" || a.kind === "meadow"), (p) => where(p).region === "west")];
   const decks = await Promise.all([...joined(facts.decks.map((d) => ({ line: to(d.line), kind: d.kind as string, width: d.width }))), ...shore.piers.map((p) => ({ ...p, kind: "pier" }))].filter((d) => WIDE[d.kind] || WALK[d.kind] || d.kind === "pier").map((d) => deck(d, f, survey)));
   for (let c = 0; c < S * S; c++) if (road[c] && bed[c]! < SHORE) bed[c] = SHORE;   // a road is never under the sea (N10): its ground stays at the sea's edge
-  const { onto, reach } = deckEnds(decks, facts.roads, to, bed); meet(decks, bed, road, open, reach); seat(houses, bed, S); let hi = -1e9, lo = 1e9; for (const v of bed) { hi = Math.max(hi, v); lo = Math.min(lo, v); } const base = hi < 640 && lo > -640 ? 0 : Math.round((hi + lo) / 2); if (hi - base > 655 || lo - base < -655) throw new Error("more than 1,310 m of height in one square"); const steps = new Int16Array(S * S); for (let c = 0; c < S * S; c++) steps[c] = Math.round(bed[c]! * 50) - base * 50;   // steps of 2 cm, the same steps in every square
+  const mouths = mouthsOf(facts.roads, to), { onto, reach } = deckEnds(decks, mouths, facts.roads, to, bed); meet(decks, mouths, bed, road, open, reach); seat(houses, bed, S); let hi = -1e9, lo = 1e9; for (const v of bed) { hi = Math.max(hi, v); lo = Math.min(lo, v); } const base = hi < 640 && lo > -640 ? 0 : Math.round((hi + lo) / 2); if (hi - base > 655 || lo - base < -655) throw new Error("more than 1,310 m of height in one square"); const steps = new Int16Array(S * S); for (let c = 0; c < S * S; c++) steps[c] = Math.round(bed[c]! * 50) - base * 50;   // steps of 2 cm, the same steps in every square
   // a tunnel's floor under each point, by the page's one height function on this ground: the same in every square that reads the mouth
   const on = { steps, base }, under = { ground: (e: number, n: number) => { const x = e - E0 - SIDE / 2, z = N0 + SIDE / 2 - n; return Math.abs(x) <= HALF && Math.abs(z) <= HALF ? bedHeight(on, x, z) : undefined; }, deck: () => undefined, kerb: REGION.kerb.high };
   for (const { road, r, at: first } of tubes) { const w = wayOf(r, facts.i, facts.j), n = r.line.length / 2; let s = 0; road.heights = []; for (let k = 0; k < first + road.line.length; k++) { if (k) s += Math.hypot(r.line[k * 2]! - r.line[k * 2 - 2]!, r.line[k * 2 + 1]! - r.line[k * 2 - 1]!) / 100; if (k >= first) road.heights.push(wayHeight(w, s, undefined, under) ?? NaN); } road.mouth = [!!(r.mouths! & 1) && first === 0, !!(r.mouths! & 2) && first + road.line.length === n]; }
@@ -44,9 +44,10 @@ export async function make(facts: Facts, survey: Survey): Promise<Made> {
  * deck's line (its end height, going on at its climb) and the road as drawn over the first 40 m, 6 m at least, 40 at most. A road that falls
  * away down a bank just past a deck's end is so eased into from further off, not followed down. Every road at one end slides over the longest
  * of their reaches, and `meet` eases the ground over the same, so that the wheels and the ground agree. `bed` before `meet`. */
-function deckEnds(decks: Deck[], roads: RoadFact[], to: (l: Line) => P[], bed: Float32Array): { onto: Map<string, DeckEnd[]>; reach: Map<P, number> } {
+function deckEnds(decks: Deck[], mouths: Mouth[], roads: RoadFact[], to: (l: Line) => P[], bed: Float32Array): { onto: Map<string, DeckEnd[]>; reach: Map<P, number> } {
   const onto = new Map<string, DeckEnd[]>(), reach = new Map<P, number>(), ends: { E: P; h: number; slope: number }[] = [], long = (l: P[]) => { let L = 0; for (let k = 1; k < l.length; k++) L += Math.hypot(l[k]![0] - l[k - 1]![0], l[k]![1] - l[k - 1]![1]); return L; };
   for (const d of decks) { if (!WIDE[d.kind] || d.line.length < 2) continue; const L = long(d.line); for (const end of [0, 1]) { const h = deckAt(d, end ? L : 0, L), inn_ = deckAt(d, end ? Math.max(0, L - .5) : Math.min(L, .5), L); ends.push({ E: end ? d.line.at(-1)! : d.line[0]!, h, slope: (h - inn_) / Math.min(.5, L || .5) }); } }
+  for (const m of mouths) ends.push({ E: m.E, h: m.h, slope: m.slope });
   if (!ends.length) return { onto, reach };
   const point = (l: P[], s: number): P => { for (let k = 1; k < l.length; k++) { const a = l[k - 1]!, b = l[k]!, n = Math.hypot(b[0] - a[0], b[1] - a[1]); if (s <= n || k === l.length - 1) { const t = n ? Math.max(0, Math.min(1, s / n)) : 0; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; } s -= n; } return l[0]!; };
   const found: { r: RoadFact; e: (typeof ends)[number]; along: number }[] = [];
@@ -77,17 +78,33 @@ export function joined<T extends { line: P[]; kind: string; width: number }>(lis
  * ends of two decks reach the same ground (a carriageway each way), each place follows the nearer end. Ground further under the deck and other
  * roads are left. Every square works out the same decks and roads from the same heights, so the ground stays the same on both sides of a line
  * between squares. */
-function meet(decks: Deck[], bed: Float32Array, road: Uint8Array, roads: Road[], reach: Map<P, number>) {
+function meet(decks: Deck[], mouths: Mouth[], bed: Float32Array, road: Uint8Array, roads: Road[], reach: Map<P, number>) {
   const off = (p: P, l: P[]) => { let best = Infinity; for (let k = 1; k < l.length; k++) { const a = l[k - 1]!, b = l[k]!, dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (dx * dx + dz * dz || 1))); best = Math.min(best, Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dz)); } return best; };
   const was = bed.slice(), nearest = new Float32Array(S * S).fill(Infinity);
+  // every end a road leads on from: a deck's (under it, back towards the deck, the ground follows the deck) and a tunnel's mouth (back
+  // towards the tube the ground is the hill over it, and stays)
+  const ends: { E: P; u: P; h: number; width: number; under?: (back: number) => number }[] = [...mouths.map((m) => ({ E: m.E, u: m.u, h: m.h, width: m.width }))];
   for (const d of decks) { if (!WIDE[d.kind] || d.line.length < 4) continue; let L = 0; for (let k = 1; k < d.line.length; k++) L += Math.hypot(d.line[k]![0] - d.line[k - 1]![0], d.line[k]![1] - d.line[k - 1]![1]);
-    for (const end of [0, 1]) { const E = end ? d.line.at(-1)! : d.line[0]!, A = end ? d.line.at(-2)! : d.line[1]!, l = Math.hypot(E[0] - A[0], E[1] - A[1]) || 1, u: P = [(E[0] - A[0]) / l, (E[1] - A[1]) / l], on = (q: P) => Math.hypot(q[0] - E[0], q[1] - E[1]) < 1, by = roads.filter((r) => WIDE[r.kind] && (on(r.line[0]!) || on(r.line.at(-1)!))), lift = !by.length || by.some((r) => !isDrive(r.kind, r.service)) ? REGION.kerb.high : 0, T = deckAt(d, end ? L : 0, L) + lift, side = d.width / 2 + 1, D = reach.get(E) ?? Math.max(6, Math.min(40, Math.abs(T - was[at(...E)]!) * 25)), R = D + side;
-      if (Math.abs(E[0]) > HALF + R || Math.abs(E[1]) > HALF + R) continue;
-      const ways = by.length ? by.map((r) => r.line) : [[E, [E[0] + u[0] * R, E[1] + u[1] * R] as P]];
-      for (let j = Math.max(0, Math.floor(E[1] - R + HALF)); j < Math.min(S, Math.ceil(E[1] + R + HALF)); j++) for (let i = Math.max(0, Math.floor(E[0] - R + HALF)); i < Math.min(S, Math.ceil(E[0] + R + HALF)); i++) {
-        const c = j * S + i, p: P = [i - HALF + .5, j - HALF + .5], x = p[0] - E[0], z = p[1] - E[1], r = Math.hypot(x, z), back = -(x * u[0] + z * u[1]); if (!road[c] || r > D || back > 2 || r >= nearest[c]! || !ways.some((w) => off(p, w) <= side)) continue;
-        nearest[c] = r; if (back > 0) { bed[c] = deckAt(d, end ? L - back : back, L) + lift; continue; }
-        const t = r <= 1 ? 1 : 1 - (r - 1) / (D - 1), w = t * t * (3 - 2 * t); bed[c] = was[c]! + (T - was[c]!) * w; } } }
+    for (const end of [0, 1]) { const E = end ? d.line.at(-1)! : d.line[0]!, A = end ? d.line.at(-2)! : d.line[1]!, l = Math.hypot(E[0] - A[0], E[1] - A[1]) || 1; ends.push({ E, u: [(E[0] - A[0]) / l, (E[1] - A[1]) / l], h: deckAt(d, end ? L : 0, L), width: d.width, under: (back) => deckAt(d, end ? L - back : back, L) }); } }
+  for (const { E, u, h, width, under } of ends) {
+    const on = (q: P) => Math.hypot(q[0] - E[0], q[1] - E[1]) < 1, by = roads.filter((r) => WIDE[r.kind] && (on(r.line[0]!) || on(r.line.at(-1)!))), lift = !by.length || by.some((r) => !isDrive(r.kind, r.service)) ? REGION.kerb.high : 0, T = h + lift, side = width / 2 + 1, D = reach.get(E) ?? Math.max(6, Math.min(40, Math.abs(T - was[at(...E)]!) * 25)), R = D + side;
+    if (Math.abs(E[0]) > HALF + R || Math.abs(E[1]) > HALF + R) continue;
+    const ways = by.length ? by.map((r) => r.line) : [[E, [E[0] + u[0] * R, E[1] + u[1] * R] as P]];
+    for (let j = Math.max(0, Math.floor(E[1] - R + HALF)); j < Math.min(S, Math.ceil(E[1] + R + HALF)); j++) for (let i = Math.max(0, Math.floor(E[0] - R + HALF)); i < Math.min(S, Math.ceil(E[0] + R + HALF)); i++) {
+      const c = j * S + i, p: P = [i - HALF + .5, j - HALF + .5], x = p[0] - E[0], z = p[1] - E[1], r = Math.hypot(x, z), back = -(x * u[0] + z * u[1]); if (!road[c] || r > D || back > 2 || r >= nearest[c]! || !ways.some((w) => off(p, w) <= side)) continue;
+      if (back > 0) { if (!under) continue; nearest[c] = r; bed[c] = under(back) + lift; continue; }
+      nearest[c] = r; const t = r <= 1 ? 1 : 1 - (r - 1) / (D - 1), w = t * t * (3 - 2 * t); bed[c] = was[c]! + (T - was[c]!) * w; } }
+}
+/** A tunnel's mouth as the road outside meets it: where (its end point), which way is out, the floor's height there and its climb going on out,
+ *  and the road's width. The road leading on from it is laid as from a deck's end (deckEnds, meet): one rule for both (coordinator, 18
+ *  December). Only a tunnel that is open (a height under every point) has mouths. */
+interface Mouth { E: P; u: P; h: number; slope: number; width: number }
+function mouthsOf(roads: RoadFact[], to: (l: Line) => P[]): Mouth[] {
+  const out: Mouth[] = [];
+  for (const r of roads) { if (!r.tunnel || !r.mouths || !WIDE[r.kind] || !r.heights?.length || r.heights.some((h) => h === undefined)) continue; const l = to(r.line), n = l.length; if (n < 2) continue;
+    for (const end of [0, 1]) { if (!(r.mouths & (1 << end))) continue; const m = end ? n - 1 : 0, q = end ? n - 2 : 1, E = l[m]!, A = l[q]!, d = Math.hypot(E[0] - A[0], E[1] - A[1]) || 1, hm = r.heights[m]! / 100;
+      out.push({ E, u: [(E[0] - A[0]) / d, (E[1] - A[1]) / d], h: hm, slope: (hm - r.heights[q]! / 100) / d, width: r.width || WIDE[r.kind]! }); } }
+  return out;
 }
 /** The parts of a road that come near the square, each with where on its way it begins: a road may run on for many kilometres. */
 function trim(line: P[], from: number): { line: P[]; from: number; at: number }[] { const out: { line: P[]; from: number; at: number }[] = [], R = HALF + 40; let run = from, last: { line: P[]; from: number; at: number } | undefined; for (let i = 1; i < line.length; i++) { const a = line[i - 1]!, b = line[i]!; if (Math.max(a[0], b[0]) > -R && Math.min(a[0], b[0]) < R && Math.max(a[1], b[1]) > -R && Math.min(a[1], b[1]) < R) { if (!last) out.push(last = { line: [a], from: run, at: i - 1 }); last.line.push(b); } else last = undefined; run += Math.hypot(b[0] - a[0], b[1] - a[1]); } return out; }

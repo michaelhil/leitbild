@@ -2,7 +2,8 @@
 // Every drivable tunnel whole, from mouth to mouth, and the height of the road under each of its points (anywhere-norway/cases/TUNNELS.md,
 // 1 to 4). The map step leaves the tunnel stretches in tunnels.bin; this writes tunnel-heights.bin, which the last step puts into the facts.
 // The rule, the same for every tunnel: a height is known where the road register measured its tube (within 10 m, running the same way), and
-// at a mouth from the near ground (the page's own z15 tiles, where given; else the coarse ground) where the register says nothing. Between known heights it runs evenly along the way. The longest way
+// at a mouth from the near ground (the page's own z15 tiles, where given; else the coarse ground) where the register says nothing, read OUT
+// beyond the mouth along the way (a portal in a cliff has the rock face over it: there the ground is not the road's; coordinator, 18 December). A mouth's height from the ground is one more measurement, kept only where the tunnel's line through it is nowhere steeper than 12 % (keep, below); where it is not kept the mouth takes the tunnel's height, and the road outside eases onto its own ground (../make.ts deckEnds). Between known heights it runs evenly along the way. The longest way
 // through, from one mouth to another, is laid first; then each branch from where it leaves to its own mouth, beginning at the height of the
 // fork; then what joins two laid places. What has no known height at all is left without one, and the driving engine is told it is closed.
 import { readdirSync } from "node:fs"; import { Heights } from "../../../packages/ground/heights.ts"; import { lines, NEAR } from "./tubes.ts";
@@ -10,7 +11,7 @@ import { readdirSync } from "node:fs"; import { Heights } from "../../../package
 export interface Stretch { id: number; from: number; ends: [number, number]; line: Int32Array }
 /** What a stretch is given: its height under each point, cm, and which of its ends are mouths (1: the first, 2: the last). */
 export interface Laid { id: number; from: number; heights: number[]; mouths: number }
-const PARALLEL = .9, CELL = 100_000;
+const PARALLEL = .9, CELL = 100_000, /** cm: how far out along the way, past the mouth, its height is read from the ground */ OUT = 1000;
 /** The steepest a tunnel road is laid: no road tunnel in Norway is steeper (the steepest under the sea are about 10 %). */
 export const STEEPEST = .12;
 /** What laying dropped, by tunnel (the stretches that hang together, numbered as met): register heights and mouths' ground heights offered and
@@ -18,12 +19,16 @@ export const STEEPEST = .12;
  * find it by. */
 export interface Report { tunnels: { offered: number; dropped: number; ground: number; groundDropped: number; against: number; closed: number; even: number; at: string }[] }
 /** Of the points with a height, the largest set whose even line is nowhere steeper than STEEPEST (a longest chain over the points in order);
- * `fixed` points (laid already) count above all others, and of sets as large the one whose line climbs and falls least is kept. Returns the
- * kept indices; the others' heights are cleared. */
-export function keep(pts: { s: number; h?: number }[], fixed: Set<number>): number[] {
-  const c = pts.flatMap((p, j) => p.h === undefined ? [] : [j]), w = c.map((j): number => fixed.has(j) ? 1e6 : 1), best = w.slice(), climb = c.map(() => 0), from = c.map(() => -1);
-  for (let b = 1; b < c.length; b++) { const pb = pts[c[b]!]!; for (let a = 0; a < b; a++) { const pa = pts[c[a]!]!, d = Math.abs(pb.h! - pa.h!); if (d > STEEPEST * (pb.s - pa.s)) continue; const n = best[a]! + w[b]!, m = climb[a]! + d; if (n > best[b]! || (n === best[b]! && m < climb[b]!)) { best[b] = n; climb[b] = m; from[b] = a; } } }
-  let e = 0; for (let b = 1; b < c.length; b++) if (best[b]! > best[e]! || (best[b] === best[e] && climb[b]! < climb[e]!)) e = b;
+ * `fixed` points (laid already) count above all others. Of sets as large, the one with more heights the register measured is kept, then the one
+ * whose heights read from the ground (`g`, a mouth) lie lower (a portal in a cliff reads the rock above it, never below), then the one whose
+ * line climbs and falls least (coordinator, 18 December: a mouth from the ground is no longer fixed). Returns the kept indices; the others' heights are cleared. */
+export function keep(pts: { s: number; h?: number; g?: boolean }[], fixed: Set<number>): number[] {
+  type Worth = [number, number, number, number];   // size, measured by the register, minus the heights from the ground, climb
+  const c = pts.flatMap((p, j) => p.h === undefined ? [] : [j]), own = (j: number): Worth => fixed.has(j) ? [1e6, 0, 0, 0] : pts[j]!.g ? [1, 0, -pts[j]!.h!, 0] : [1, 1, 0, 0];
+  const better = (x: Worth, y: Worth) => x[0] !== y[0] ? x[0] > y[0] : x[1] !== y[1] ? x[1] > y[1] : x[2] !== y[2] ? x[2] > y[2] : x[3] < y[3];
+  const best = c.map(own), from = c.map(() => -1);
+  for (let b = 1; b < c.length; b++) { const pb = pts[c[b]!]!, w = own(c[b]!); for (let a = 0; a < b; a++) { const pa = pts[c[a]!]!, d = Math.abs(pb.h! - pa.h!); if (d > STEEPEST * (pb.s - pa.s)) continue; const o = best[a]!, n: Worth = [o[0] + w[0], o[1] + w[1], o[2] + w[2], o[3] + d]; if (better(n, best[b]!)) { best[b] = n; from[b] = a; } } }
+  let e = 0; for (let b = 1; b < c.length; b++) if (better(best[b]!, best[e]!)) e = b;
   const kept = new Set<number>(); for (let b = e; b >= 0 && c.length; b = from[b]!) kept.add(c[b]!);
   for (const j of fixed) if (pts[j]?.h !== undefined) kept.add(j);
   for (const j of c) if (!kept.has(j)) pts[j]!.h = undefined;
@@ -49,18 +54,19 @@ export async function lay(list: Stretch[], ground: (e: number, n: number) => Pro
   const mouth = (k: string) => { const n = nodes.get(k)!; return n.at.length === 1 && n.wheels > 1; };
   const along = list.map((s) => { const a = [0]; for (let k = 2; k < s.line.length; k += 2) a.push(a.at(-1)! + Math.hypot(s.line[k]! - s.line[k - 2]!, s.line[k + 1]! - s.line[k - 1]!)); return a; });
   const fromGround = new Set<number>(); const known: (number | undefined)[][] = list.map((s) => { const o: (number | undefined)[] = [], n = s.line.length / 2; for (let k = 0; k < n; k++) { const a = Math.max(0, k - 1), b = Math.min(n - 1, k + 1); o.push(register.at(s.line[k * 2]!, s.line[k * 2 + 1]!, s.line[b * 2]! - s.line[a * 2]!, s.line[b * 2 + 1]! - s.line[a * 2 + 1]!)); } return o; });
-  for (const [k, n] of nodes) if (mouth(k)) { const [i, last] = n.at[0]!, p = last ? known[i]!.length - 1 : 0; if (known[i]![p] === undefined) { const [e, no] = k.split("/").map(Number) as [number, number]; known[i]![p] = Math.round(await ground(e / 100, no / 100)); fromGround.add(i * 1e6 + p); } }
+  for (const [k, n] of nodes) if (mouth(k)) { const [i, last] = n.at[0]!, p = last ? known[i]!.length - 1 : 0; if (known[i]![p] === undefined) { const [e, no] = k.split("/").map(Number) as [number, number], l = list[i]!.line, q = last ? p - 1 : p + 1, dx = e - l[q * 2]!, dy = no - l[q * 2 + 1]!, d = Math.hypot(dx, dy) || 1; known[i]![p] = Math.round(await ground((e + dx / d * OUT) / 100, (no + dy / d * OUT) / 100)); fromGround.add(i * 1e6 + p); } }
   const heights: (number[] | undefined)[] = list.map(() => undefined), done = new Set<number>();
   let tunnel: Report["tunnels"][number] = { offered: 0, dropped: 0, ground: 0, groundDropped: 0, against: 0, closed: 0, even: 0, at: "" }; const refused = new Set<number>();
   /** Lays one way: stretches in order, each with the end it is entered by. Known heights are joined evenly; before the first and after the last the height stays. */
   const path = (way: [number, number][]) => {
-    const pts: { i: number; k: number; s: number; h?: number }[] = []; let run = 0;
-    for (const [i, enter] of way) { const n = list[i]!.line.length / 2; for (let q = 0; q < n; q++) { const k = enter ? n - 1 - q : q; if (q === 0 && pts.length) { const last = pts.at(-1)!; if (known[i]![k] !== undefined && last.h === undefined) last.h = known[i]![k]; continue; } const s = run + Math.abs(along[i]![k]! - along[i]![enter ? n - 1 : 0]!); pts.push({ i, k, s, h: known[i]![k] }); } run = pts.at(-1)!.s; }
+    const pts: { i: number; k: number; s: number; h?: number; g?: boolean }[] = []; let run = 0;
+    for (const [i, enter] of way) { const n = list[i]!.line.length / 2; for (let q = 0; q < n; q++) { const k = enter ? n - 1 - q : q; if (q === 0 && pts.length) { const last = pts.at(-1)!; if (known[i]![k] !== undefined && last.h === undefined) last.h = known[i]![k]; continue; } const s = run + Math.abs(along[i]![k]! - along[i]![enter ? n - 1 : 0]!); pts.push({ i, k, s, h: known[i]![k], g: fromGround.has(i * 1e6 + k) }); } run = pts.at(-1)!.s; }
     const sk = key(list[way[0]![0]]!.line, !!way[0]![1]), ek = key(list[way.at(-1)![0]]!.line, !way.at(-1)![1]), start = nodes.get(sk)!, end = nodes.get(ek)!;
     if (start.h !== undefined) pts[0]!.h = start.h; if (end.h !== undefined) pts.at(-1)!.h = end.h;
-    // what is measured along this way, kept only where it is nowhere steeper than STEEPEST, from mouth to mouth: a mouth's height and a place laid
-    // already are always kept, and the 12 % chooses among the measured points inside (DEVIATIONS, 18 December: tunnel heights, rule D)
-    const fixed = new Set<number>(); if (start.h !== undefined || (mouth(sk) && pts[0]!.h !== undefined)) fixed.add(0); if (end.h !== undefined || (mouth(ek) && pts.at(-1)!.h !== undefined)) fixed.add(pts.length - 1);
+    // what is measured along this way, kept only where it is nowhere steeper than STEEPEST, from mouth to mouth: a place laid already and a mouth
+    // the register measured are always kept; the 12 % chooses among the rest, a mouth read from the ground among them (DEVIATIONS, 18 December:
+    // tunnel heights, rule D; mouths from the ground no longer fixed, the road outside eased onto them as from a deck's end)
+    const fixed = new Set<number>(); if (start.h !== undefined || (mouth(sk) && pts[0]!.h !== undefined && !pts[0]!.g)) fixed.add(0); if (end.h !== undefined || (mouth(ek) && pts.at(-1)!.h !== undefined && !pts.at(-1)!.g)) fixed.add(pts.length - 1);
     const apart = fixed.size === 2 && Math.abs(pts.at(-1)!.h! - pts[0]!.h!) > STEEPEST * pts.at(-1)!.s;
     // a way between two laid places further apart than that stays closed, as one with no height does (coordinator, 18 Dec)
     if (apart && !mouth(sk) && !mouth(ek)) { if (!refused.has(way[0]![0])) { refused.add(way[0]![0]); tunnel.closed++; } return false; }

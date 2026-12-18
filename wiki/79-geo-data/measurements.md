@@ -118,6 +118,16 @@ Bridges, frozen as they are on the coordinator's decision after the last run; ea
 - Two short pieces of road over 12 % made steeper by the slide onto a deck than the road as drawn (Halden 13.2 % where the road is 3.4 %, Henningsvær 12.5 % where it is 11 %).
 - Tunnels: a car park in Tromsø that a tunnel stretch joins to more than 12 % apart stays closed.
 
+Tunnels, closed as a topic on the coordinator's decision (18 December) until the owner or N10's own drives show a real problem:
+- **The rule in use (rule E):** a mouth's height read from the ground is offered to the 12 % choice like any measured point, not fixed. Inside
+  every tunnel of Norway 2 pieces of 20 m stay over 12 %, the steepest 17.6 % (before it: 176 pieces, the steepest 111.8 %; *measured*).
+- **Steep ramps outside a mouth stay:** where the rule dropped a mouth's ground height, the road outside eases from the tunnel's floor to its
+  own ground over its last metres, and can be steep: on service roads up to 356 % over 20 m, and a road cone under a bridge's end at 160 %
+  that was there before. The ten worst are listed in `work/anywhere-norway/cases/TUNNELS.md`.
+- **No closing of such mouths:** closing a tunnel where the road outside would have to climb more than 12 % to reach it was tried and
+  dropped. Measured 40 m straight out along the tunnel's line, it closed 6.6 % of the main roads' tunnel length, real tunnels among them
+  (*measured*). A later closing must measure along the road outside, not along the tunnel's line.
+
 ## Not measured yet
 
 - The time of a national bake, and the size of `facts` outside Halden.

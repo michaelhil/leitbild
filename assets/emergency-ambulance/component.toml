@@ -1,2 +1,2 @@
 # The 3-D shape of the shared component of the same name (shared/components/src/common): its facts are stated there, once.
-roles = ["equipment"]
+roles = ["equipment", "road-vehicle"]
