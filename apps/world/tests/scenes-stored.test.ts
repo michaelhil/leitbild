@@ -10,7 +10,7 @@ import type { SimulationRunId } from '../src/core/model/index.ts'
 import { sceneDigest, arrangementOf, scenePaths, storedSceneOf } from '../src/core/scenes/stored.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import type { PackRuntimeAdapter } from '../src/simulation/protocol.ts'
-import { builtinScenarioDefinitions, worldForm } from '../src/scenarios/definitions.ts'
+import { builtinScenes, worldForm } from '../src/scenarios/definitions.ts'
 import { fixturePackId } from './fixtures/fixture-pack.ts'
 import { sourceOf, testScene } from './fixtures/scene.ts'
 import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring } from './helpers.ts'
@@ -41,11 +41,11 @@ const labelIn = (runtime: { readonly snapshot: () => { readonly objects: Readonl
   runtime.snapshot().objects.find(object => object.id === unitId)?.label
 
 test('each of the 12 prepared scenes is made a record without faults, at version 0, and read back as it was', () => {
-  expect(builtinScenarioDefinitions).toHaveLength(12)
-  for (const scene of builtinScenarioDefinitions) {
-    const stored = storedSceneOf(scene, worldForm)
-    expect({ id: scene.id, faults: writtenFaults(stored), version: stored.told.version }).toEqual({ id: scene.id, faults: [], version: 0 })
-    expect(arrangementOf(stored, worldForm)).toEqual(scene)
+  expect(builtinScenes).toHaveLength(12)
+  for (const scene of builtinScenes) {
+    const document = arrangementOf(scene, worldForm), stored = storedSceneOf(document, worldForm)
+    expect({ id: document.id, faults: writtenFaults(stored), version: stored.told.version }).toEqual({ id: document.id, faults: [], version: 0 })
+    expect(arrangementOf(stored, worldForm)).toEqual(document)
   }
 })
 

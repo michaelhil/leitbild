@@ -19,6 +19,7 @@ import { createScenarioRuntimeResolver } from '../../apps/world/src/core/scenari
 import { builtinScenes } from '../../apps/world/src/scenarios/definitions.ts'
 import { createDirectRoutingAdapter } from '../../apps/world/src/routing/direct-adapter.ts'
 import { assembleRunContext } from '../../apps/world/src/features/displays/context/run-context.ts'
+import { storedDashboards } from '../../apps/world/src/features/displays/dashboards/dashboards.ts'
 import type { SearchRun } from '../../apps/world/src/features/displays/observation/search.ts'
 import { displayRunOf } from '../../apps/world/src/core/api/display-capabilities.ts'
 import type { ViewRun } from '../../apps/world/src/features/displays/compose/view.ts'
@@ -105,7 +106,7 @@ export const freezeRun = async (spec: FrozenSpec, dataRoot: string): Promise<Fro
   const snapshot = run.snapshot()
   const port = run.observations(replayAgent)
   const searchRun: SearchRun = { objects: snapshot.objects, denied: new Set(), packs: run.packs(), port }
-  const context = await assembleRunContext({ title: (await registry.summary(run.id)).title, objects: snapshot.objects, denied: new Set(), clock: snapshot.clock, packs: run.packs(), port })
+  const context = await assembleRunContext({ title: (await registry.summary(run.id)).title, objects: snapshot.objects, denied: new Set(), clock: snapshot.clock, packs: run.packs(), port, dashboards: storedDashboards(await registry.dashboards(run.id).read(), new Set()) })
   const displayRun = await displayRunOf(registry, run, replayAgent, new Set())
   return {
     spec, runId: run.id, at: snapshot.clock!.currentTime, context, searchRun, displayRun,

@@ -9,7 +9,7 @@ import { scenarioDefinitionSchema, type ScenarioDefinition } from '../src/core/s
 import { arrangementOf, isSceneFormRefusal, sceneDigest, storedSceneOf, storedSceneSchema, textsOf, type StoredScene } from '../src/core/scenes/stored.ts'
 import { CALL, PLANT, sceneFileText, toScenario, toScene } from '../src/core/scenes/form.ts'
 import { pwrReferenceParametersSchema } from '../src/packs/process-plant/assembly/pwr-reference-assembly.ts'
-import { builtinScenario, builtinScenarioDefinitions, worldForm } from '../src/scenarios/definitions.ts'
+import { builtinScene, builtinScenes, worldForm } from '../src/scenarios/definitions.ts'
 import { testPacks } from './fixtures/test-packs.ts'
 import { roleScene } from './fixtures/role-runs.ts'
 import { sourceOf, testScene } from './fixtures/scene.ts'
@@ -25,6 +25,8 @@ const plain = (x: unknown) => JSON.parse(JSON.stringify(x))
 
 /** World's answers about a scene, as a save is checked with them (stored.ts, formOf): its library's and its plugins'. */
 const app = worldForm.answers
+/** A prepared scene in the words the scene builder and the API read, made from the scene (until those words go, step 5). */
+const documentOf = (id: string): ScenarioDefinition => arrangementOf(builtinScene(id), worldForm)
 
 describe('every prepared scene', () => {
   test('there are twelve', () => expect(files).toHaveLength(12))
@@ -40,9 +42,9 @@ describe('every prepared scene', () => {
       expect(plain(toScene(scenarioDefinitionSchema.parse(toScenario(scene, texts, worldForm)), worldForm))).toEqual({ arranged: scene, texts })
     })
   }
-  test('World reads its prepared scenes through the form, and only so', () => {
-    expect(builtinScenarioDefinitions.map(s => s.id)).toEqual(files.map(f => read(f).arranged.id))
-    for (const f of files) { const file = read(f); expect(builtinScenario(file.arranged.id)).toEqual(scenarioDefinitionSchema.parse(toScenario(file.arranged, textsOf(file), worldForm))) }
+  test('World reads its prepared scenes through the one reader, and only so', () => {
+    expect(builtinScenes.map(s => s.arranged.id)).toEqual(files.map(f => read(f).arranged.id))
+    for (const f of files) { const file = read(f); expect(builtinScene(file.arranged.id)).toEqual(file) }
   })
 })
 
@@ -76,7 +78,7 @@ test('the check is awake: an unknown thing, port, setting, order or weather is a
 describe('the stored scene', () => {
   for (const f of files) {
     test(`${f}: stored as its file holds it, and read back through toScenario as it was`, () => {
-      const prepared = builtinScenario(read(f).arranged.id)
+      const prepared = documentOf(read(f).arranged.id)
       const stored = storedSceneOf(prepared, worldForm)
       expect(plain(stored)).toEqual(read(f))
       expect(faults(stored.arranged, app)).toEqual([])
@@ -91,7 +93,7 @@ describe('the stored scene', () => {
     }
   })
   test('a word the form has no place for is refused by the schema, naming it: never dropped, never a bare "unrecognized key"', () => {
-    const prepared = builtinScenario('halden-normal-operation')
+    const prepared = documentOf('halden-normal-operation')
     const said = (change: (s: ScenarioDefinition) => unknown) => {
       const parsed = scenarioDefinitionSchema.safeParse(change(structuredClone(prepared)))
       return parsed.success ? undefined : parsed.error.issues.map(issue => issue.message).join('; ')
@@ -105,12 +107,12 @@ describe('the stored scene', () => {
       expect(said(cue({ type }))).toBe(`timeline.cues.0.actions.0.type "${type}": the form has no place for it`)
   })
   test('an item field its plugin does not know is refused, naming it: an item\'s context too', () => {
-    const prepared = builtinScenario('halden-normal-operation'), at = prepared.packs.findIndex(p => p.id === 'process-plant')
+    const prepared = documentOf('halden-normal-operation'), at = prepared.packs.findIndex(p => p.id === 'process-plant')
     const withContext = { ...prepared, packs: prepared.packs.map((p, i) => i !== at ? p : { ...p, items: p.items.map((item, j) => j !== 0 ? item : { ...item, context: { schemaVersion: 1 } }) }) }
     expect(() => storedSceneOf(withContext as ScenarioDefinition, worldForm)).toThrow(new RegExp(`parts\\.${prepared.packs[at]!.items[0]!.id}\\.set\\.context: \\S+ offers `))
   })
   test('what the form would change or lose is refused, naming it, never dropped', () => {
-    const prepared = builtinScenario('halden-normal-operation')
+    const prepared = documentOf('halden-normal-operation')
     const refused = (change: (s: ScenarioDefinition) => unknown) => {
       try { storedSceneOf(change(structuredClone(prepared)) as ScenarioDefinition, worldForm); return undefined }
       catch (error) { expect(isSceneFormRefusal(error)).toBe(true); return (error as Error).message }
@@ -122,7 +124,7 @@ describe('the stored scene', () => {
     // World's Drone Pack plays the role drone, but World's library has no component of it yet: a drone is refused, naming it.
     expect(refused(s => ({ ...s, packs: [...s.packs, { id: 'drone', config: {}, items: [{ id: 'drone:1', type: 'drone', label: 'D', position: [11, 59] }] }] }))).toContain('drone:1: no component of the role drone')
     // A field of a unit that its component does not offer: refused at the unit, naming it, with what the component offers.
-    const supply = builtinScenario('supply-run'), einsatz = supply.packs.findIndex(p => p.id === 'einsatz'), unit = supply.packs[einsatz]!.items.findIndex(item => item.type === 'unit')
+    const supply = documentOf('supply-run'), einsatz = supply.packs.findIndex(p => p.id === 'einsatz'), unit = supply.packs[einsatz]!.items.findIndex(item => item.type === 'unit')
     const odd = { ...supply, packs: supply.packs.map((p, i) => i !== einsatz ? p : { ...p, items: p.items.map((item, j) => j !== unit ? item : { ...item, crewNote: 'two' }) }) }
     expect(() => storedSceneOf(odd as ScenarioDefinition, worldForm)).toThrow(new RegExp(`parts\\.${supply.packs[einsatz]!.items[unit]!.id}\\.set\\.crewNote: \\S+ offers `))
   })
@@ -130,16 +132,16 @@ describe('the stored scene', () => {
 
 describe('what the form holds is what World reads', () => {
   test('the order of plugins and an empty timeline are not held: such a save comes back as World reads it', () => {
-    const complex = builtinScenario('halden-normal-operation')
+    const complex = documentOf('halden-normal-operation')
     expect(complex.packs.length).toBeGreaterThan(2)
     const turned = storedSceneOf({ ...complex, packs: [...complex.packs].reverse() }, worldForm)
     expect(arrangementOf(turned, worldForm).packs.map(p => p.id).sort()).toEqual(complex.packs.map(p => p.id).sort())
-    const { timeline: _, ...untimed } = builtinScenario('engineering-grid')
+    const { timeline: _, ...untimed } = documentOf('engineering-grid')
     expect(() => storedSceneOf({ ...untimed, timeline: { cues: [] } }, worldForm)).not.toThrow()
   })
   test('a plugin\'s configuration word left empty is unsaid, as a Builder save leaves one after a dispatch group is added and removed again', () => {
     // A dispatch scene with no groups and no sides that fight.
-    const shipped = builtinScenario('supply-run'), at = shipped.packs.findIndex(p => p.id === 'einsatz')
+    const shipped = documentOf('supply-run'), at = shipped.packs.findIndex(p => p.id === 'einsatz')
     expect([at >= 0, 'groups' in (shipped.packs[at]!.config as object), 'hostility' in (shipped.packs[at]!.config as object)]).toEqual([true, false, false])
     const emptied = { ...shipped, packs: shipped.packs.map((p, i) => i === at ? { ...p, config: { ...(p.config as object), groups: [], hostility: {} } } : p) }
     expect(storedSceneOf(emptied, worldForm)).toEqual(storedSceneOf(shipped, worldForm))
@@ -158,7 +160,7 @@ describe('what the form holds is what World reads', () => {
     expect(arrangementOf(stored, worldForm)).toEqual(plant)
   })
   test('a template named as the call component is a kept setting of its own, and keeps its name', () => {
-    const supply = builtinScenario('supply-run'), einsatz = supply.packs.find(p => p.id === 'einsatz')!
+    const supply = documentOf('supply-run'), einsatz = supply.packs.find(p => p.id === 'einsatz')!
     const config = einsatz.config as { readonly taskTemplates: ReadonlyArray<{ readonly id: string }> }, named = config.taskTemplates[0]!.id
     const renamed = JSON.parse(JSON.stringify(supply).replaceAll(`"template":"${named}"`, `"template":"${CALL}"`).replace(`{"id":"${named}",`, `{"id":"${CALL}",`)) as ScenarioDefinition
     expect((renamed.packs.find(p => p.id === 'einsatz')!.config as typeof config).taskTemplates[0]!.id).toBe(CALL)

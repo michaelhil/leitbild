@@ -26,7 +26,12 @@ import {
 } from '../../src/map/scenery.ts'
 import type { TerrainDemEncoding } from '../../src/map/terrain-artifact.ts'
 import { createMapPipelineConfig } from './config.ts'
-import { builtinScenarioDefinitions } from '../../src/scenarios/definitions.ts'
+import { worldPacks } from '../../src/app-assembly.ts'
+import type { CompiledScenario } from '../../src/core/model/index.ts'
+import { compileScene } from '../../src/core/scenes/compile.ts'
+import { storedSceneSchema } from '../../src/core/scenes/stored.ts'
+import { createDirectRoutingAdapter } from '../../src/routing/direct-adapter.ts'
+import { builtinScenes } from '../../src/scenarios/definitions.ts'
 
 interface Bounds {
   readonly minLon: number
@@ -196,75 +201,45 @@ const lodLevelsFor = (
   return [...byZoom.values()].sort((left, right) => left.zoom - right.zoom)
 }
 
-const tuplePosition = (value: unknown): readonly [number, number] | null => {
-  if (!Array.isArray(value) || value.length < 2) return null
-  const lon = value[0]
-  const lat = value[1]
-  return typeof lon === 'number' && Number.isFinite(lon) && typeof lat === 'number' && Number.isFinite(lat)
-    ? [lon, lat]
-    : null
-}
+/** Where a scene stands as World plays it: where its map first looks, and every object it places. */
+const scenePositions = (scene: CompiledScenario): ReadonlyArray<readonly [number, number]> => [
+  scene.view.map.center.coordinates as readonly [number, number],
+  ...scene.initialObjects.flatMap(object => {
+    const point = object.spatial.position?.point
+    return point === undefined ? [] : [point.coordinates as readonly [number, number]]
+  }),
+]
 
-const scenarioPositionsFromValue = (value: unknown): ReadonlyArray<readonly [number, number]> => {
-  if (value === null || typeof value !== 'object') return []
-  const record = value as Record<string, unknown>
-  const positions: Array<readonly [number, number]> = []
-  const mapCenter = tuplePosition((record.world as Record<string, unknown> | undefined)?.mapCenter)
-  if (mapCenter) positions.push(mapCenter)
-  const surfaceRegions = Array.isArray((record.surface as Record<string, unknown> | undefined)?.regions)
-    ? (record.surface as { readonly regions: ReadonlyArray<unknown> }).regions
-    : []
-  for (const region of surfaceRegions) {
-    if (region === null || typeof region !== 'object') continue
-    const config = (region as Record<string, unknown>).config
-    if (config === null || typeof config !== 'object') continue
-    const center = tuplePosition((config as Record<string, unknown>).center)
-    if (center) positions.push(center)
-  }
-  const objects = Array.isArray(record.objects) ? record.objects : []
-  for (const object of objects) {
-    if (object === null || typeof object !== 'object') continue
-    const position = tuplePosition((object as Record<string, unknown>).position)
-    if (position) positions.push(position)
-  }
-  return positions
-}
-
-const scenarioMatchesRecipe = (
-  value: unknown,
-  recipe: typeof defaultSceneryRecipes[number],
-): boolean => {
+/** A recipe made for scenes of some plugins takes a scene one of those plugins plays in; one that names none, every scene. */
+const sceneMatchesRecipe = (scene: CompiledScenario, recipe: typeof defaultSceneryRecipes[number]): boolean => {
   const packIds = recipe.scenarioPackIds
-  if (!packIds || packIds.length === 0) return true
-  if (value === null || typeof value !== 'object') return false
-  const packs = (value as Record<string, unknown>).packs
-  if (!Array.isArray(packs)) return false
-  return packs.some(pack => typeof pack === 'string' && packIds.includes(pack))
+  return !packIds || packIds.length === 0 || scene.packs.some(pack => packIds.includes(pack))
 }
 
-const scenariosFromEnv = async (): Promise<{
-  readonly scenarios: ReadonlyArray<unknown>
+/** The scene files LEITBILD_SCENERY_SCENARIOS names, or World's prepared scenes; each compiled as World plays it. */
+const scenesFromEnv = async (): Promise<{
+  readonly scenes: ReadonlyArray<CompiledScenario>
   readonly explicit: boolean
 }> => {
-  const raw = process.env.LEITBILD_SCENERY_SCENARIOS
-  if (raw && raw.trim().length > 0) {
-    const paths = raw.split(',').map(part => resolve(part.trim())).filter(path => path.length > 0)
-    return { explicit: true, scenarios: await Promise.all(paths.map(async path => JSON.parse(await readFile(path, 'utf8')) as unknown)) }
-  }
-  // The prepared scenes, in the words the compiler reads them (src/scenarios/definitions.ts).
-  return { explicit: false, scenarios: builtinScenarioDefinitions }
+  const raw = process.env.LEITBILD_SCENERY_SCENARIOS?.trim() ?? ''
+  const explicit = raw.length > 0
+  const stored = explicit
+    ? await Promise.all(raw.split(',').map(part => resolve(part.trim())).map(async path => storedSceneSchema.parse(JSON.parse(await readFile(path, 'utf8')))))
+    : builtinScenes
+  const routing = createDirectRoutingAdapter()
+  return { explicit, scenes: await Promise.all(stored.map(scene => compileScene(scene, worldPacks, { routing }))) }
 }
 
 const boundsFromScenarioConfigs = async (
   recipe: typeof defaultSceneryRecipes[number],
 ): Promise<Bounds> => {
-  const discovery = await scenariosFromEnv()
+  const discovery = await scenesFromEnv()
   const points: Array<readonly [number, number]> = []
   let matchedScenarioCount = 0
-  for (const parsed of discovery.scenarios) {
-    if (!discovery.explicit && !scenarioMatchesRecipe(parsed, recipe)) continue
+  for (const scene of discovery.scenes) {
+    if (!discovery.explicit && !sceneMatchesRecipe(scene, recipe)) continue
     matchedScenarioCount += 1
-    points.push(...scenarioPositionsFromValue(parsed))
+    points.push(...scenePositions(scene))
   }
   if (points.length === 0) {
     const recipeContext = recipe.scenarioPackIds && recipe.scenarioPackIds.length > 0

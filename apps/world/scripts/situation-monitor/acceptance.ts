@@ -1,12 +1,16 @@
-import { builtinScenario } from '../../src/scenarios/definitions.ts'
-import { situationConfigSchema } from '../../src/packs/situation-monitor/model.ts'
+import { sceneConfigs } from '../../src/core/scenes/compile.ts'
+import { textsOf } from '../../src/core/scenes/stored.ts'
+import { builtinScene, worldForm } from '../../src/scenarios/definitions.ts'
+import { situationConfigSchema, situationPackId } from '../../src/packs/situation-monitor/model.ts'
 import { sourceRequestUrl } from '../../src/packs/situation-monitor/adapters/catalog.ts'
 import { decodeSource } from '../../src/packs/situation-monitor/adapters/decode.ts'
 import { publicHttp } from '../../src/packs/situation-monitor/ingestion/public-http.ts'
 import { openRecordStore } from '../../src/packs/situation-monitor/ingestion/store.ts'
 
-// Explicit live-provider acceptance, not a network-dependent unit test or a runtime source list.
-const config = situationConfigSchema.parse(builtinScenario('norway-situation-monitor').packs[0]!.config), store = openRecordStore(':memory:')
+// Explicit live-provider acceptance, not a network-dependent unit test or a runtime source list. The sources are the
+// shipped scene's, as World reads its configuration.
+const scene = builtinScene('norway-situation-monitor')
+const config = situationConfigSchema.parse(sceneConfigs(scene.arranged, textsOf(scene), worldForm).packConfigs[situationPackId]), store = openRecordStore(':memory:')
 try {
   for (const item of config.sources) {
     const start = performance.now(), response = await publicHttp(sourceRequestUrl(item))

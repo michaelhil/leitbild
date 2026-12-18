@@ -4,13 +4,13 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { actorIdSchema, geoPointFromLonLat } from '../src/core/model/index.ts'
-import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
 import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
+import { compileScene } from '../src/core/scenes/compile.ts'
 import { isoTimestampSchema, type SimulationClockReader } from '../src/core/model/time.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testPacks, testScenarioAuthoring } from './helpers.ts'
-import { sourceOf, testScene } from './fixtures/scene.ts'
+import { sceneOf, sourceOf, testScene } from './fixtures/scene.ts'
 import { fixtureDataOf, fixturePackId } from './fixtures/fixture-pack.ts'
 import { physicalLayoutDataSchema, canonicalPhysicalJson } from '../src/packs/physical-layout/model.ts'
 import { pwrShutdownCoolingCampusPhysicalDesignRef, pwrShutdownCoolingUnitPhysicalDesignRef } from '../src/packs/physical-layout/design.ts'
@@ -108,16 +108,16 @@ test('save/preview reject unknown runtime, profile, command and missing conditio
 }))
 
 test('forward asset references are independent of item order', async () => {
-  const source = definition()
-  source.packs[0]!.items = [
-    { type: 'unit', id: 'unit:forward' as never, label: 'Forward', atObject: 'site:later', ...unitSettings },
-    { type: 'site', id: 'site:later' as never, label: 'Later site', position: [11.4, 59.1] },
-  ]
-  const compiled = await compileScenarioDefinition(source, testPacks, { routing: createDirectRoutingAdapter() })
+  // The unit is written before the site it stands at.
+  const parts = {
+    'unit:forward': { is: 'fixture-unit', label: 'Forward', set: { atObject: { to: 'site:later' }, ...unitSettings } },
+    'site:later': { is: 'fixture-site', label: 'Later site', at: { lon: 11.4, lat: 59.1 } },
+  }
+  const compiled = await compileScene(sceneOf({ id: 'authoring-test', parts }), testPacks, { routing: createDirectRoutingAdapter() })
   const unit = compiled.initialObjects.find(object => object.id === 'unit:forward')!
   expect(unit.spatial.position?.point).toEqual(geoPointFromLonLat(11.4, 59.1))
-  source.packs[0]!.items.pop()
-  await expect(compileScenarioDefinition(source, testPacks, { routing: createDirectRoutingAdapter() })).rejects.toThrow('site:later')
+  const { 'site:later': _later, ...withoutSite } = parts
+  await expect(compileScene(sceneOf({ id: 'authoring-test', parts: withoutSite }), testPacks, { routing: createDirectRoutingAdapter() })).rejects.toThrow('site:later')
 })
 
 test('same-time cues follow authored order, modify task priority and do not replay after restore', async () => withRegistry(async registry => {

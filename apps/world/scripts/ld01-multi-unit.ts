@@ -56,15 +56,17 @@ import { connectNativeProcessPlantEngine, type NativeAdvanceReceipt, type Native
 import type { VariablePath } from '../src/packs/process-plant/graph/index.ts'
 import { compileProcessPlant } from '../src/packs/process-plant/plant-compiler.ts'
 import { createLocalProcessPlantPackRuntimeAdapter, processPlantControlWriteCommandKind } from '../src/packs/process-plant/index.ts'
-import { processPlantPack } from '../src/packs/process-plant/pack.ts'
+import { expandPlantItem, processPlantPack } from '../src/packs/process-plant/pack.ts'
+import { processPlantIdForObject, processPlantUnitPackDataSchema } from '../src/packs/process-plant/model.ts'
 import { electricGridPack } from '../src/packs/electric-grid/pack.ts'
 import { createLocalElectricGridPackRuntimeAdapter } from '../src/packs/electric-grid/sim/adapter.ts'
 import type { ActorId, CommandEnvelope, CommandId, EventId, IsoTimestamp, SimulationRunEvent, SimulationRunId } from '../src/core/model/index.ts'
 import { createSimulationClock, type SimulationClock, type SimulationClockState } from '../src/core/model/time.ts'
-import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { compileScene } from '../src/core/scenes/compile.ts'
+import { PLANT } from '../src/core/scenes/form.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
+import { builtinScene } from '../src/scenarios/definitions.ts'
 import type { PackRuntimeConnection } from '../src/simulation/protocol.ts'
 import { unrestrictedQueryReadPolicy } from '../src/simulation/query-read-policy.ts'
 import { createRuntimeHub } from '../src/simulation/runtime-hub.ts'
@@ -887,24 +889,30 @@ const runEngines = async (config: Config, artifact: Ld01UnitArtifact, records: R
 }
 
 /**
- * The adapter path's Scenario: Halden's first N bays with their Plants made LD-01 and, with the Grid, Halden's
- * Electric Grid and the Electrical Connections of those bays; compiled by the World's Scenario compiler.
+ * The adapter path's scene: Halden's first N bays and, with the Grid, the grid the bays are wired to and their
+ * Electrical Connections, compiled as World compiles a scene. A scene says no LD-01 plant, so each plant is then made
+ * LD-01 as the plugin makes a plant (expandPlantItem), where it stands and with its cooling water.
  */
 const ld01Halden = async (units: number, grid: boolean) => {
-  const source = builtinScenarioDefinitions.find(definition => definition.id === haldenScenarioId)
-  if (source === undefined) throw new Error(`no bundled Scenario ${haldenScenarioId}`)
-  const plantPack = source.packs.find(selection => selection.id === 'process-plant')
-  const gridPack = source.packs.find(selection => selection.id === 'electric-grid')
-  if (plantPack === undefined || gridPack === undefined) throw new Error(`${haldenScenarioId} has no Process Plant or Electric Grid selection`)
-  if (units > plantPack.items.length) throw new Error(`--units: ${haldenScenarioId} has ${plantPack.items.length} bays, not ${units}`)
-  const plants = plantPack.items.slice(0, units).map(item => ({ ...item, ...plantDefinition(item.id) }))
-  const plantIds = new Set(plants.map(plant => plant.id))
+  const { arranged } = builtinScene(haldenScenarioId), date = arranged.conditions?.date
+  const all = arranged.parts ?? {}
+  const bays = Object.keys(all).filter(id => all[id]!.is === PLANT.is)
+  if (units > bays.length) throw new Error(`--units: ${haldenScenarioId} has ${bays.length} bays, not ${units}`)
+  const kept = new Set(bays.slice(0, units))
+  const wires = grid ? Object.entries(arranged.connections ?? {}).filter(([, link]) => link.by === 'electrical' && (kept.has(link.a.part) || kept.has(link.b.part))) : []
+  const wired = new Set(wires.flatMap(([, link]) => [link.a.part, link.b.part]))
+  // A bay's own drawing is the layout plugin's, and the weather the weather plugin's, which this run does not have; it records
+  // and guides nothing.
+  const parts = Object.fromEntries(Object.entries(all).flatMap(([id, { parts: _drawing, ...part }]) => kept.has(id) || wired.has(id) ? [[id, part]] : []))
+  const label = `LD-01 multi-unit: ${units} Halden bays${grid ? ' on the Grid' : ''}`
   const packs = [processPlantPack, electricGridPack]
-  const scenario = await compileScenarioDefinition({
-    id: 'ld01-multi-halden', title: `LD-01 multi-unit: ${units} Halden bays${grid ? ' on the Grid' : ''}`, world: source.world, view: source.view,
-    packs: [{ ...plantPack, items: plants }, ...(grid ? [gridPack] : [])],
-    connections: grid ? source.connections.filter(connection => plantIds.has(connection.system.objectId)) : [],
-  }, packs, { routing: createDirectRoutingAdapter() })
+  const compiled = await compileScene({ arranged: { format: arranged.format, id: 'ld01-multi-halden', label, conditions: date === undefined ? {} : { date }, ...(arranged.opens !== undefined && { opens: arranged.opens }), parts, connections: Object.fromEntries(wires) }, told: { version: 0 } }, packs, { routing: createDirectRoutingAdapter() })
+  const scenario = { ...compiled, initialObjects: compiled.initialObjects.map(object => {
+    if (processPlantIdForObject(object) === null) return object
+    const { coolingWater } = processPlantUnitPackDataSchema.parse(object.packData), [lon, lat] = object.spatial.position!.point.coordinates
+    const item = { type: 'plant', label: object.label, location: [lon, lat], ...(coolingWater !== undefined && { coolingWater }), ...plantDefinition(String(object.id)) }
+    return expandPlantItem(item, { at: compiled.world.startsAt }).objects[0]!
+  }) }
   return { scenario, resolved: createScenarioRuntimeResolver({ packs }).resolve(scenario) }
 }
 
