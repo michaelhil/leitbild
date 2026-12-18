@@ -3635,3 +3635,35 @@ architecture study, in one release ([D-61](20-decisions/decision-log.md#d-61)'s 
   (30 and 25 scripts, none with it), as C-134 asks. Opening times with the Mac to itself, the middle of 12: a scene's first
   picture 217 → 233 ms and full look 1691 → 1674 ms, the component page 168 → 172 ms, all within the spread.
 - Not yet tried by a person: the headset, on a real Quest 3.
+
+## 2026-12-18 · The ambulance ready to be driven and ridden in (branch, not released)
+
+- On the owner's yes of 17 December: the shared emergency ambulance has four wheels on joints of their own, the front pair
+  steered with exact inner and outer angles; a steering wheel on a joint that takes them along at a ratio of 16; an eye point
+  at each front seat with a view from it; its lamps in thirteen groups, each a part of its own. Steering angle, ratio and the
+  driver's eye went into Leitbild's library first (`aa8c83149`, the eye corrected in `c716194ac`, the running gear called the
+  underbody in `56c9b55e7`) and were copied from there. See
+  [the ambulance](74-ambulance/overview.md).
+- **The look is unchanged:** thirty parts byte for byte as before, and under 0.4 % of the pixels differ from fifteen cameras.
+  Where one part became several, parts must not run into one another, so the column cover, the lenses and the roof bars' dark
+  core moved by a few millimetres. The eye points sit 0.225 m in front of the headrests (1.12 m behind the front axle), and the
+  front wheelhouses are closed below the room the turned tyre sweeps.
+- **A light version for traffic**, made by the build from the same generators with coarser numbers and the inside left out:
+  18,860 triangles, not the 6,000 first aimed at, which the coordinator accepted for an ambulance (about 6,000 stays the aim
+  for background traffic); from 40 m only its dark cab windows tell it from the full model. It is built from fewer groups,
+  so every frame and joint stays and its front wheels steer with the same signal. The
+  mechanism is general (`generator/light.ts`): an asset says in its spec what a light version leaves out, and `params/light.toml`
+  may only give coarser numbers. The viewer now puts a render's explicit camera where it is told at any distance.
+- **Lamps that are switched** (asset contract): a part carries `lit`, its colour when on, and `lamp`, the word of the signal
+  that switches it on (blue, head, brake, reverse, left, right), agreed with the ride-along step. The viewer and the render tool
+  light them (`--lit`, night with `--look`). In the tail lamps the indicator and the reversing lamp share the back-facing lens.
+- **The coordinator's decisions of 18 December:** a lamp that is off does not glow, so the blue lenses are darker and glow only
+  when lit; the tail lamps light with the headlamps (a 103rd draw); a third brake lamp above the rear doors; one signal for the
+  eight blue lamps; the steering wheel's lean and size accepted; the light version shown from about 40 m on. The doors are
+  stored shut, so that a scene that does not move them has them shut; a joint may now say `shown`, where the component's own
+  page, its gallery picture and the check of the ways out first put it (asset contract), and the ambulance's doors are shown open.
+- **Not built:** how a blue lamp flashes; it belongs to the ride-along step.
+- **Review:** five rounds by a fresh independent reviewer; round 5 accepted it with minor fixes (51 of 53 parts as they are,
+  none rejected). What is left is looks, listed on the page for later.
+- **Simpler:** an agent asked whether this could be simpler found the light-version mechanism minimal; two duplications it named
+  were removed (the page's model is posed in one place; the light file's name is one constant).

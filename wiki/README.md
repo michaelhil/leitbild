@@ -24,6 +24,7 @@ commit message or an agent's memory, the wiki wins; if the wiki is wrong, fix th
 | `50-implementation/` | Stack, timeline and performance data, measurement results, modeling rounds, viewer, deployment | What was actually built, and how long did it take? |
 | `60-lessons/` | Numbered lessons, failures and fixes, reusable patterns, ideas | What did we learn? |
 | `70-results/` | The asset's model card, gallery, critique, goal assessment | What is the result and how good is it? |
+| `74-ambulance/` | The shared emergency ambulance made ready to be driven and ridden in: wheels and steering, eye points at the front seats, lamps in groups, a light version for traffic | What can it do, what do the seats see, and what is still open? |
 | `75-operator-desk/` | A second object, a control-room desk built from photos: steps, accuracy, reviews, photo guide, questions for the site | Does the method work on another object, and which photos does it need? |
 | `76-rig-lab/` | A whole room built from photos: a lab with four rig stations, measured on its ceiling grid and built as a script of scene commands: steps, accuracy, review, lessons, questions for the site | Does the method work for a room, and what does the platform still lack? |
 | `77-wheel-loader/` | A machine that is driven, built from published documents and photographs: a wheel loader that digs, with lessons: steps, accuracy, driving, reviews and lessons | Does the method work for a machine that moves and works, and how far can it be believed? |
