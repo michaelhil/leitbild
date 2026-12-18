@@ -151,3 +151,15 @@ test("a place behind it on its own lane is reached by a way round", () => {
   const r = T.router.route({ from: { piece: lane.piece, m: lane.m }, to: { piece: lane.piece, m: lane.m - 30 } });
   expect(r).toBeDefined(); expect(r!.pieces[0]).toBe(lane.piece); expect(r!.pieces.at(-1)).toBe(lane.piece); expect(r!.length).toBeGreaterThan(400);
 });
+
+test("blue lights that stand are an ordinary vehicle after 5 s: the car ahead that made way for them drives on", () => {
+  const T = traffic({ roads: line(), seed: "x", cars: 0 }), u = unit(T, "u", [-250, -1.7]), c = unit(T, "c", [-200, -1.7], POLICE);
+  T.send("c", [250, 0]); T.send("u", [250, 0], { blue: true }); T.hold("u"); let made = false; run(T, 3, () => { made ||= c.making; });
+  run(T, 90); expect(made).toBe(true); expect(c.making).toBe(false); expect(c.arrived).toBeDefined(); expect(u.v).toBe(0);
+});
+
+test("blue lights that stand at a crossroads are an ordinary vehicle after 5 s: a crossing car stops waiting for them", () => {
+  const T = traffic({ roads: crossroads(), seed: "x", cars: 0 }), u = unit(T, "u", [1.7, -14]), c = unit(T, "c", [-100, -1.7], POLICE);
+  T.send("u", [1.7, 110], { blue: true }); T.hold("u"); T.send("c", [110, -1.7]); run(T, 60);
+  expect(c.arrived).toBeDefined(); expect(u.v).toBe(0); expect(T.stats.touches).toBe(0);
+});

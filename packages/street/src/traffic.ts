@@ -23,6 +23,9 @@ export const TICK = 0.1;
 export const HALF = 2.25;
 /** s: whoever has the right of way still lets in somebody who has stood this long at the line. */
 const PATIENCE = 5;
+/** s: blue lights that have stood this long are an ordinary vehicle until they move again: nobody makes way for them or gives way to
+ *  them as blue lights (whoever waits for blue lights that cannot come could otherwise hold what they need, and both wait for ever). */
+const BLUE_STANDS = 5;
 /** s: a vehicle standing this long short of places it holds gives them back. */
 const GIVE_BACK = 5;
 /** s: one that has waited this long stops waiting for places held only by its own queue, and for longer waiters that cannot go. */
@@ -278,6 +281,8 @@ export function traffic(setup: TrafficSetup): Traffic {
   /** Of two waiters, who goes first: whoever has waited longer, on equal waits the lower number. */
   const before = (b: Car, a: Car) => b.wait > a.wait || (b.wait === a.wait && b.n < a.n);
   /** `a` drives past `b`, which stands at the road's edge (only blue lights past one that stands there for them), pulling left as it passes. */
+  /** Blue lights that others make way and give way for: on, and not standing longer than BLUE_STANDS. */
+  const calling = (c: Car) => c.blue && c.still <= BLUE_STANDS;
   const passes = (a: Car, b: Car) => b.lat > 1.2 && a.lat < 0.6 && !a.making && b.v < 0.5 && (a.blue || !b.making);
   /** Nobody comes the other way (on its left, not pulled over) before `a` is past `b`, `ahead` m ahead, and there is room for it beyond `b`
    *  (nobody slow on its way within its length and 4 m); once it has pulled out it goes on. */
@@ -308,7 +313,7 @@ export function traffic(setup: TrafficSetup): Traffic {
     // way on) stands at the road's edge
     for (const c of cars) { c.making = false; c.side = c.unit && !c.wanders && !c.free && c.v < 0.5 && (c.arrived !== undefined || !c.goal || !!c.blocked) ? ASIDE : 0; }
     for (const b of cars) {
-      if (!b.blue || b.free || b.turning) continue;
+      if (!calling(b) || b.free || b.turning) continue;
       for (let i = 0; i < b.path.length; i++) { const d0 = b.off[i]! - b.s; if (d0 > BLUE_REACH) break; for (const o of onIt.get(b.path[i]!) ?? []) { if (o === b || o.blue) continue; const d = d0 + o.s - o.off[0]!; if (d > 0 && d < BLUE_REACH) { o.making = true; o.side = ASIDE; } }
         // and whoever comes the other way on the same road
         const p = P[b.path[i]!]!, rev = p.kind === "lane" ? R.edges[p.edge]!.rev : undefined; if (rev === undefined) continue;
@@ -370,7 +375,7 @@ export function traffic(setup: TrafficSetup): Traffic {
     }
 
     // who asks for the next meeting places: the ones with the right of way (or blue lights) first, then whoever has waited longest
-    const ask = cars.filter((a) => a.next && !a.free && !a.turning && a.base < Math.min(a.stop, holdAt(a))).map((a) => { const h = a.next!, d = a.base - SHORT - a.half - a.s, low = !a.blue && h.parts.some((p) => p.z.first === 1 - p.k); return { a, h, d, low }; })
+    const ask = cars.filter((a) => a.next && !a.free && !a.turning && a.base < Math.min(a.stop, holdAt(a))).map((a) => { const h = a.next!, d = a.base - SHORT - a.half - a.s, low = !calling(a) && h.parts.some((p) => p.z.first === 1 - p.k); return { a, h, d, low }; })
       .filter((q) => q.d < (q.low ? Math.min(13, q.a.v * q.a.v / (2 * L.ease) + q.a.v + 4) : q.a.v * q.a.v / (2 * L.ease) + q.a.v * 1.2 + 5))
       .sort((p, q) => Number(p.low) - Number(q.low) || q.a.wait - p.a.wait || p.a.n - q.a.n);
     for (const { a, h } of ask) {
@@ -385,17 +390,18 @@ export function traffic(setup: TrafficSetup): Traffic {
       for (const p of h.parts) {
         if (!free) break; const z = p.z, o = (1 - p.k) as 0 | 1;
         if (holders[z.id]![o].some((b) => b !== a) && !(a.wait > LOCKED && behind(a, z, o))) { free = false; held = true; break; }
-        const rivals = toward(z, o), blues = rivals.filter((r) => r.b.blue && r.b !== a);
+        const rivals = toward(z, o), blues = rivals.filter((r) => calling(r.b) && r.b !== a);
         const D = p.at + p.long + a.half - a.s, top = 7, up = Math.max(0, top - a.v) / L.ease, run = a.v * up + L.ease / 2 * up * up;
         const out = D < run ? (-a.v + Math.sqrt(a.v * a.v + 2 * L.ease * D)) / L.ease : up + (D - run) / Math.max(top, a.v);
-        // blue lights go first wherever they meet others (unless they wait in the queue behind: then they come only once it moves on);
+        // blue lights go first wherever they meet others (unless they wait in the queue behind: then they come only once it moves on; and
+        // not once they have stood BLUE_STANDS);
         // between two with blue lights the ordinary rules decide
-        if (!a.blue && blues.some(({ b, d }) => d >= -1 && d < 75 && d / Math.max(b.v, 4) < out + 2 && !queues(b, a))) { free = false; break; }
-        const others = a.blue ? blues : rivals;
-        if (a.blue && !blues.length) continue;
+        if (!calling(a) && blues.some(({ b, d }) => d >= -1 && d < 75 && d / Math.max(b.v, 4) < out + 2 && !queues(b, a))) { free = false; break; }
+        const others = calling(a) ? blues : rivals;
+        if (calling(a) && !blues.length) continue;
         if (z.first === p.k) {
           // whoever has the right of way still lets somebody in who has stood there for long
-          if (!a.blue && others.some(({ b, d }) => b !== a && b.wait >= PATIENCE && before(b, a) && !(a.wait > LOCKED && b.stuck) && d < 8 && d >= -1)) { free = false; break; }
+          if (!calling(a) && others.some(({ b, d }) => b !== a && b.wait >= PATIENCE && before(b, a) && !(a.wait > LOCKED && b.stuck) && d < 8 && d >= -1)) { free = false; break; }
           continue;
         }
         for (const { b, d } of others) {
