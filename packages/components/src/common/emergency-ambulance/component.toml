@@ -154,10 +154,10 @@ removable = false
 
 [types.running-gear]
 is = "machine-part"
-label = "Wheels and underbody"
+label = "Underbody"
 [types.running-gear.properties]
-function = { value = "Wheels, axles, engine and gearbox, and what hangs under the floor, all in outline." }
-material = "Steel and rubber"
+function = { value = "Axles, engine and gearbox, and what hangs under the floor, all in outline. The four wheels are parts of their own, so that they turn." }
+material = "Steel"
 removable = false
 
 [types.rear-door-left]
