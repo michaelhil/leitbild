@@ -6,12 +6,12 @@
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
-import { loadParams, CLASSES } from "./params.ts";
+import { loadParams, CLASSES, LIGHT_FILE } from "./params.ts";
 import { loadSpec, assemble, paletteOf, NAME_PATTERN } from "./assemble.ts";
 import { writeGlb, type OutNode } from "./glb.ts";
 import { mergeParts } from "./kit.ts";
 import { lift } from "./lift.ts";
-import { LIGHT_FILE, lightParams, lightSpec } from "./light.ts";
+import { lightParams, lightSpec } from "./light.ts";
 import { sighted } from "./sight.ts";
 import { screenTextures } from "./textures.ts";
 import { ROOT, timeline } from "../tools/timeline.ts";

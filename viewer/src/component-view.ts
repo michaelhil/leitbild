@@ -496,7 +496,7 @@ export class ComponentView {
 
   set(look: Look) {
     if (!this.placed) return;
-    const recut = JSON.stringify(look.cut) !== JSON.stringify(this.look.cut); if (JSON.stringify(look.pose) !== JSON.stringify(this.look.pose)) this.placed.apply({ x: 0, y: 0, yaw: 0, pose: { ...this.shown, ...look.pose } } as Parameters<PlacedAsset["apply"]>[0], false);
+    const recut = JSON.stringify(look.cut) !== JSON.stringify(this.look.cut); if (JSON.stringify(look.pose) !== JSON.stringify(this.look.pose)) this.posed(look.pose);
     const moved = look.out !== this.look.out, lids = JSON.stringify(look.covers) !== JSON.stringify(this.look.covers);
     if (moved) this.part(look.out);
     this.look = look; if (lids) this.cover(); this.placed.holder.updateMatrixWorld(true);

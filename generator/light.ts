@@ -5,9 +5,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Spec } from "./assemble.ts";
-import { withValue, type ParamTable, type ParamValue } from "./params.ts";
+import { LIGHT_FILE, withValue, type ParamTable, type ParamValue } from "./params.ts";
 
-export const LIGHT_FILE = "light.toml";
 
 /** The parts left out: those of the groups the light version does not build. */
 export function leftOut(spec: Spec): Set<string> {

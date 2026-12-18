@@ -8,6 +8,8 @@ import { join } from "node:path";
 
 export const CLASSES = ["measured", "document", "photo", "assumed", "invented"] as const;
 export const TIERS = ["critical", "layout", "cosmetic"] as const;
+/** The light version's parameters (generator/light.ts): not a group's file. */
+export const LIGHT_FILE = "light.toml";
 export const BASES = ["user", "by_eye", "cross_instance", "symmetry", "convention", "standard_default"] as const;
 import type { ParamClass, ParamValue, ParamRecord } from "../shared/manifest.ts";
 export type { ParamClass, ParamValue, ParamRecord };
@@ -124,7 +126,7 @@ export function loadParams(dir: string, groups: string[]): ParamTable {
     if (existsSync(p)) readFile(table, p, g + ".toml", errors);
     else if (g !== "measured" && g !== "devices") errors.push(`${g}.toml: file not found in ${dir}`);
   }
-  for (const f of readdirSync(dir)) if (f.endsWith(".toml") && f !== "light.toml" && !order.includes(f.slice(0, -5))) table.warnings.push(`${f}: not a known group file, ignored`);
+  for (const f of readdirSync(dir)) if (f.endsWith(".toml") && f !== LIGHT_FILE && !order.includes(f.slice(0, -5))) table.warnings.push(`${f}: not a known group file, ignored`);
   if (errors.length) throw new Error(`parameter files invalid (${errors.length}):\n  ` + errors.join("\n  "));
   return table;
 }
