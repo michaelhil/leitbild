@@ -77,7 +77,7 @@ tags: [geo-data, overview, norway, scenery]
 | Browser memory | **not at the bar:** the land around a visitor takes 1.5–1.7 GB, against 90 MB (mid-range phone), 590 MB (recent phone) or 1,100 MB (laptop) to spare. Four savings would bring it to about 300 MB (*estimate*): enough for laptops and recent phones, not a mid-range phone |
 | A scene opened at a place found by name (`?place=Halden`) | **planned:** a name index baked with `facts` (N4); the link itself is the architecture's step 10 |
 | The national bake, `facts`, the server copies | **built**; the first national run is the night of 18 December; the server copies wait for the owner's yes |
-| Driving alone anywhere (N10) | **drives in the nine test places on this Mac:** the street engine moves the visitor's car, keys as decided (arrows tell the car, W A S D drive by hand); tunnels and bridges carry it. The first picture comes 17–19 s after "go" (target about 10 s, not met). The ambulance as the car, 50 random spots and the old Halden page's bar are still to come |
+| Driving alone anywhere (N10) | **drives in the nine test places on this Mac:** the street engine moves the visitor's car, keys as decided (arrows tell the car, W A S D drive by hand); tunnels and bridges carry it. The library's ambulance is the car, seen from its seat or from behind ([measurements](measurements.md#the-ambulance-as-the-car-n10-18-december)). The first picture comes 17–19 s after "go" (target about 10 s, not met). A wide vehicle on a narrow road runs past its edge (an engine matter). 50 random spots and the old Halden page's bar are still to come |
 
 **Agent work** (*estimates*, from the plan):
 - about 95–140 hours to the first drive anywhere without the look work, or 155–255 hours with it;

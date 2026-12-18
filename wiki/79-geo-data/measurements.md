@@ -108,7 +108,33 @@ Mapterhorn's ground compared with Kartverket's 1 m ground, on land under 30° sl
   - This assumes the builders' 190–325 MB of spare memory is reclaimed, which is not confirmed.
   - 300 MB is enough for laptops and recent phones, not for a mid-range phone. Whether to shrink the page further or name that phone unmet waits for the owner.
 
+## The ambulance as the car (N10, 18 December)
+
+The visitor drives the library's road vehicle, the first component that states the role `road-vehicle`: today the ambulance. The page reads its
+model, its joints and its card from the library and nothing of it by name: the street engine plays it as long as its facts say (5.932 m) and as
+fast as the road allows, its wheels turn and steer by its own joints, and its lamps light by their signal words (dipped lights always; brake,
+reverse, the indicator of the road it will take within 150 m, blue from the engine's reading). V switches between the driver's seat and a view from
+behind. The bar's words are ride-along's (`work/ride-along/DRIVING-DESIGN.md`): the speed, what it keeps, the road it will take.
+
+Measured on this Mac with the ambulance built from source (*measured*, `work/anywhere-norway/proofs/N10-drive`):
+
+| | First picture after "go" | Speed held | One picture in twenty within | Eye jumps over 20 cm | Errors |
+|---|---|---|---|---|---|
+| Halden | 16.9–17.7 s | 15 km/h | 17.9 ms | 0 | none |
+| Aurland | 16.8 s | 52 km/h | 17.8–18.0 ms | 0 | none |
+
+The streets bake against the engine's own rules (ride-along's check on the nine places, 18 December): 8 of 315,500 roads differ, about 60 m in
+three places, all from stretches exactly 0.5 m long that the bake, counting whole centimetres, drops as the rule says; no give-way sign differs
+(*measured*).
+
 ## Known limits of the drive (N10, 18 December)
+
+- **A wide vehicle on a narrow road** runs past the road's edge: the street engine keeps every vehicle at least 1.3 m right of a two-way road's
+  middle, whatever its width. On a service road (drawn 3.6 m wide) the ambulance's body runs 0.51 m past the edge and its mirrors 0.68 m, and at
+  Halden's start it grazes cars parked in bays that begin 0.7 m past it (*measured*). Being mended in the engine on the coordinator's yes: a
+  played thing's lane keeps its body's sides 0.2 m inside the road. The page already passes the body's width from the card's `width` fact; the
+  engine reads it once its new version lands, with the lamp signals.
+
 
 Bridges, frozen as they are on the coordinator's decision after the last run; each place where wheels still step more than 2 cm:
 - Halden, mid-bridge: two decks of one crossing meet at different heights, and one point reads the other deck (up to 36 cm).

@@ -3767,3 +3767,18 @@ On the branch `claude/halden-quarry-fc5d3f`, not released. Asked for so that the
   [other ground than the flat yard](77-wheel-loader/driving-and-lessons.md#other-ground-than-the-flat-yard).
 - **Found on the way:** the careful driver of the simple way could not start up a 10 % slope, and let the loader roll away when told nothing more. Flat ground had hidden both. He holds it now; on the flat nothing changes.
 - No page offers another yard or crushed stone yet. The loader's own page, its values and its lessons are as they were.
+
+## 2026-12-18 · Anywhere in Norway, the build: the ambulance as the visitor's car
+
+- **The Norway page drives the library's road vehicle** (`worlds/norway/vehicle.ts`): the first component whose card states the role
+  `road-vehicle`, today the ambulance. Its length, width and top speed come from its facts through its card, its wheels and steering from its joints,
+  its lamps from their signal words; V switches between the driver's seat and a view from behind. Nothing of it is named in the page; with no road
+  vehicle in the library the drive does not start.
+- **The bar in ride-along's words:** the speed; what it keeps, with "let go:" before it while a hand is on the keys; the road it will take, its
+  arrow and the indicator blinking within 150 m.
+- **Measured on this Mac:** Halden 15 km/h and Aurland 52 km/h, one picture in twenty within 18 ms, no jumps, no errors; the first picture
+  17 s after "go" ([measurements](79-geo-data/measurements.md#the-ambulance-as-the-car-n10-18-december)).
+- **Found:** the street engine keeps every vehicle 1.3 m or more right of the middle; on a 3.6 m service road the ambulance's body runs 0.51 m past
+  the edge (its mirrors 0.68 m) and grazes parked cars at Halden's start. Being mended in the engine; the page already passes the card's width. A rule keeping car-park cars off drives was tried for
+  it, did not touch this case, and was withdrawn.
+- **Merged:** Synergon main at ab7db97b (the drivable ambulance, the loader on slopes); the full check passed on the merged tree.
