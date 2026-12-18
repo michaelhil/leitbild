@@ -3553,3 +3553,15 @@ architecture study, in one release ([D-61](20-decisions/decision-log.md#d-61)'s 
   commit passes.
 - The agents' guide, the operating and assessing skills, [remote commands](80-reference/remote-commands.md),
   [the checks](40-method/checks.md), [the tools](80-reference/tools.md) and the pages on the store say so.
+
+## 2026-12-18 · Wheel loader: the simulation is ready for slopes, ramps and crushed stone; the demo is unchanged
+
+On the branch `claude/halden-quarry-fc5d3f`, not released. Asked for so that the loader can later work in the Halden quarry.
+
+- **First, today's behaviour was held fast:** `simulations/wheel-loading/same.test.ts` plays the yardstick's round and a minute of random hands and compares position, bucket, lorry and all the gravel with
+  numbers written by the untouched code, to the last digit on the kind of computer that wrote them, to 3 mm and 3 kg elsewhere. It stayed green and its numbers untouched through every step.
+- **Then five abilities, one commit each:** the yard comes from a layout; the floor has a height; ramps are firm; the weight leans downhill; crushed stone beside gravel.
+- **Honest to 15 % along and 10 % across,** with the checks in `place.test.ts` and the reasons on the page:
+  [other ground than the flat yard](77-wheel-loader/driving-and-lessons.md#other-ground-than-the-flat-yard).
+- **Found on the way:** the careful driver of the simple way could not start up a 10 % slope, and let the loader roll away when told nothing more. Flat ground had hidden both. He holds it now; on the flat nothing changes.
+- No page offers another yard or crushed stone yet. The loader's own page, its values and its lessons are as they were.

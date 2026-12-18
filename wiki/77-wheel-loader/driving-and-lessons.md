@@ -2,7 +2,7 @@
 title: "Wheel loader: driving and lessons"
 tldr: The loader is driven with two levers, pedals and switches, by keys, mouse or game controller, or the simple way: W A S D or the arrows, I J K L for the bucket, Space to brake and four digits, or two round sticks by finger. It digs, carries, tips and can fall over on a flat yard. Six lessons and a one-page brief use the same run. No person has tried the lessons yet.
 status: draft
-updated: 2026-12-17
+updated: 2026-12-18
 order: 4
 tags: [wheel-loader, driving, simulation, training, remote-operation]
 ---
@@ -14,7 +14,7 @@ tags: [wheel-loader, driving, simulation, training, remote-operation]
 - **The levers go as in the machine:** back raises, forward lowers, left rolls the bucket back, right tips it. The steering lever sets how fast the machine bends; let go, it *stays* bent.
 - **For guests there is a simple way:** W A S D or the arrows to drive, I J K L for the bucket, Space to brake, and four digits; or two round sticks by finger or mouse. A careful driver in the run moves the other real levers, no faster than a hand. Only the button that opens the line leaves it.
 - **Digging is worked out, not played back:** the gravel keeps its amount, the wheels can spin, the engine can be held down, the machine can tip over.
-- **Honest on flat ground and up to about 5 % slope.** Across a slope the model never tips, however steep. Do not use it to judge slopes.
+- **Honest on flat ground, up to 15 % straight up or down and 10 % across.** The yard shown is flat; the run can do more than the page shows. Do not use it to judge a real slope.
 - **Tried by scripts.** The owner drove an early version; nobody else has, and no operator.
 
 ![The view from the cab while the bucket is in the heap, the small line of controls at the foot](../img/wheel-loader/cab-digging.jpg)
@@ -108,14 +108,28 @@ Escape, which many press to leave a full screen, stops the engine in the opened 
 
 How well this fits what is published: [Measurements and accuracy](measurements-and-accuracy.md#ours-beside-the-published-numbers).
 
+### Other ground than the flat yard
+
+Since 2026-12-18 the run no longer takes its yard from fixed numbers in the code. Floor, heap, lorry, solid things and starts come from a *layout* (`simulations/wheel-loading/yard.ts`); the yard on the page
+is one, made from the loader's own values (`today.ts`), and goes on exactly as before: `same.test.ts` holds a whole round and a minute of random hands to the last digit. No page offers another yard yet.
+
+- **The floor has a height.** Gravel slides on floor and layer together, the bucket and its edge rest on the floor, and nothing is dug out of it.
+- **A ramp is firm.** Only *loose* gravel steeper than 15° stops a tyre. Full pedal at a firm ramp of 30 %: it stopped dead before, now it climbs at 6 km/h.
+- **The weight leans downhill.** Parked, empty, the rear tyres carry 17.2 t on the level, 18.3 t facing up 10 % and 16.1 t facing down it. Before, it was 17.2 t everywhere.
+- **The careful driver of the simple way knows hills:** he holds the machine where it would roll, and lets go only when the push carries it. Loaded and down 15 % he needs some 32 m to stop from 14 km/h.
+- **Crushed stone** is a second set of values beside gravel (`[types.crushed-stone]` in `component.toml`). Its slope at rest, 35°, is measured at the Halden quarry; the rest are guesses, but for how full the bucket gets.
+  The good bucket brings 8.9 t instead of 9.1, and full pedal drives half a metre less deep into the heap.
+- **Still one patch of 51 m that can be dug.** What is tipped beyond its rim lands at the rim.
+
 ### Within what limits it is honest
 
 | | |
 |---|---|
 | Flat, hard, dry ground | what it was made and tested for |
-| Slope up to about 5 % | fair |
-| Straight up or down to about 10 % | pull, brakes and speed are right; how the weight moves between the axles is not |
-| Across a slope | **wrong: it never tips sideways.** By the builder's own rough estimate a real one, bucket full and high, fully bent, would at about 16° |
+| Straight up or down, to 15 % | pull, brakes, speed and the weight on each axle: standing, within 2 % of a calculation beside it. At 25 % it is 3 to 4 % off |
+| Across a slope, to 10 % | it leans and stands. Bucket full and high, fully bent downhill, ours goes over between 22 and 25 %; **a real one sooner, from some 16 to 18 % by our estimate,** because the tyres give and lean it further, which ours leaves out |
+| Steeper than that | do not believe it. Tyres never slide sideways, and no load runs out over the lower side of the bucket |
+| In a bend across a 10 % slope | the warning comes 1.6 s before it lies there, not 2 s, when it bends downhill |
 | Fast in a bend | it tips over, with a warning at least 2 s before in the test. The speed (about 20 km/h empty, fully bent) is a guess, because the tyres never slide sideways |
 | Push, grip, digging force | estimates; no open source gives them for this machine |
 
