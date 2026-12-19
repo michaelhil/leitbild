@@ -9,7 +9,6 @@ import { handleSimulationRunApi } from '../src/core/api/simulation-run-routes.ts
 import { ERROR_MESSAGE_MAX, issuesReason } from '../src/core/api/responses.ts'
 import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
 import { objectIdSchema, type ActorId, type IsoTimestamp, type SimulationRunId } from '../src/core/model/index.ts'
-import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
@@ -288,7 +287,7 @@ describe('T5: the four units\' steam generator levels side by side, and a person
     plants = createSimulationRunRegistry({
       dataDir: plantsDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
       compileScene: stored => compileScene(stored, assembly.packs, { routing: createDirectRoutingAdapter() }),
-      scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,
+      runtimeAdapters: assembly.runtimeAdapters,
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
     })
   })

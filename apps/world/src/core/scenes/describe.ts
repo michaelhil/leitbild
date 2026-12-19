@@ -8,7 +8,9 @@
 // things, events or texts are in it.
 import type { Offered, Value } from '@shared/components'
 import { z } from 'zod'
+import { capabilityJsonSchema } from '../../simulation/capabilities.ts'
 import type { WorldPack } from '../packs/protocol.ts'
+import type { ActiveSimulationCapability } from '../simulation-runs/runtime.ts'
 import { sceneFormWords, type FormGiven } from './form.ts'
 import { fieldsOf, neededOf, type Json } from './words.ts'
 
@@ -16,16 +18,6 @@ import { fieldsOf, neededOf, type Json } from './words.ts'
  *  can be told); authoring, also every word with what it takes, what each component holds, and each plugin's guide. */
 export const sceneDescriptionDetailSchema = z.enum(['catalog', 'authoring'])
 type SceneDescriptionDetail = z.infer<typeof sceneDescriptionDetailSchema>
-
-/** A command the installed Packs' runtimes take, as the registry lists them (ScenarioAuthoringCatalog.commands). */
-interface DescribedCommand {
-  readonly id: string
-  readonly title: string
-  readonly description: string
-  readonly packId: string
-  readonly runtimeId: string
-  readonly inputSchema: Readonly<Record<string, unknown>>
-}
 
 export const sceneDescriptionSchema = z.object({
   detail: sceneDescriptionDetailSchema,
@@ -76,7 +68,7 @@ const pluginOf = (form: FormGiven, pack: WorldPack, detail: SceneDescriptionDeta
   }))
   const conditions = plugins.find(plugin => plugin.id === id)?.conditions
   const tells = answers.pluginTells?.(id) ?? []
-  const guide = pack.authoring?.configuration, records = pack.recording?.profiles ?? []
+  const guide = pack.guide, records = pack.recording?.profiles ?? []
   return {
     id, title: pack.descriptor.name, description: pack.descriptor.description,
     ...(some(plays) && { plays }),
@@ -87,13 +79,14 @@ const pluginOf = (form: FormGiven, pack: WorldPack, detail: SceneDescriptionDeta
   }
 }
 
-/** What describe gives of the plugins named (all when none is), and the commands of their runtimes; the input schemas of
- *  the commands only with authoring. */
-export const describeScenes = (form: FormGiven, detail: SceneDescriptionDetail, plugins: ReadonlySet<string> | undefined, commands: ReadonlyArray<DescribedCommand>): SceneDescription => ({
+/** What describe gives of the plugins named (all when none is), and the commands an event can give their runtimes, from the
+ *  installed Capabilities: those that are schedulable; the input schemas of the commands only with authoring. */
+export const describeScenes = (form: FormGiven, detail: SceneDescriptionDetail, plugins: ReadonlySet<string> | undefined, installed: ReadonlyArray<ActiveSimulationCapability>): SceneDescription => ({
   detail,
   form: sceneFormWords,
   plugins: form.packs.filter(pack => plugins === undefined || plugins.has(pack.descriptor.id))
     .sort((a, b) => a.descriptor.name.localeCompare(b.descriptor.name)).map(pack => pluginOf(form, pack, detail)),
-  commands: commands.filter(command => plugins === undefined || plugins.has(command.packId))
-    .map(({ inputSchema, ...command }) => detail === 'authoring' ? { ...command, inputSchema } : command),
+  commands: installed.filter(({ packId, capability }) => capability.kind === 'command' && capability.schedulable === true && (plugins === undefined || plugins.has(packId)))
+    .map(({ packId, runtimeId, capability: { id, title, description, input } }) =>
+      ({ id, title, description, packId, runtimeId, ...(detail === 'authoring' && { inputSchema: capabilityJsonSchema(input) }) })),
 })

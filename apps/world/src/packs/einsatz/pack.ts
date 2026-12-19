@@ -1,6 +1,5 @@
 import { einsatzInspectionReferences } from './read-policy.ts'
 import type { WorldPack } from '../../core/packs/protocol.ts'
-import { einsatzAuthoring } from './authoring.ts'
 import { einsatzGuidance } from './capabilities.ts'
 import { einsatzConfigSchema } from './config-validation.ts'
 import { einsatzScenarioRoles } from './groups.ts'
@@ -34,7 +33,11 @@ export const einsatzPack: WorldPack = {
   plays: einsatzPlays,
   conditions: einsatzConditions,
   answers: einsatzAnswers,
-  authoring: einsatzAuthoring,
+  guide: {
+    beforeStart: "A unit is a part of a type of the dispatch library, each made from its base \"dispatch-unit\": choose the type and set only what differs from it. A type the library does not hold is a kept setting (types) whose is is \"dispatch-unit\" and which sets every value a unit needs; icon, tags and public have no default, so set them on every type whose library type leaves them unstated. Each number is a plain number in the unit its word names. A call is a part of call, or of a kept setting made from it; its priority is one of the scene's priorities (a condition, the most urgent first) and its loads count kinds of load, parts of load-class. A unit that carries sets carry-classes, the kinds of load it takes. A group is a part of group; once a scene has one, every unit that is not public sets group, { to: \"<group>\" }, and in a scene with sides a group's side agrees with its units'. A unit that does not move and accepts load is a site.",
+    liveChanges: "While the scene plays, tell a unit (to) or the plugin (by: einsatz) its commands: give units plans (unit.order), remove a stop, undo an order, return a unit to its base, adjust a unit's values (by property id), create and close calls and open or close sites; world.einsatz.situation shows what is happening. A scene that declares no roles or sides is open: any caller, an AI agent among them, commands every unit. A scene that declares roles refuses AI callers.",
+    needsArranging: "Changing a unit's or a call's type, the priorities, the groups, sides or roles changes the scene's arrangement and takes effect when it begins again; commands while it plays do not change them.",
+  },
   knowledge: { wikiRefs: [{ name: 'Einsatz knowledge', url: '/wiki?path=world%2Fpacks%2Feinsatz%2Findex.md' }], guidance: einsatzGuidance },
   roleAware: true,
   validateScenarioConfig: validateEinsatzScenarioConfig,

@@ -7,7 +7,6 @@ import type { Link, Thing } from '@shared/components'
 import { builtinScene } from '../src/scenarios/definitions.ts'
 import type { StoredScene } from '../src/core/scenes/stored.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
@@ -45,7 +44,7 @@ const withRun = async (work: (registry: SimulationRunRegistry, run: SimulationRu
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-campus-api-'))
   const livePacks = [processPlantPack, electricGridPack, weatherPack, physicalLayoutPack]
   const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), preparedScenes: [source()], compileScene: stored => compileScene(stored, livePacks, { routing: createDirectRoutingAdapter() }),
-    scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(livePacks), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: livePacks }),
+    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: livePacks }),
     runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter(), createLocalElectricGridPackRuntimeAdapter(), createLocalWeatherPackRuntimeAdapter()] })
   try { const run = await registry.create({ scenarioId: 'halden-normal-operation' }); await run.setClock({ paused: true }); await work(registry, run) }
   finally { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) }

@@ -5,16 +5,20 @@
 import { behind, faults, type Scene, type Settings, type Things } from '@shared/components'
 import { describe, expect, test } from 'bun:test'
 import { z } from 'zod'
+import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { UNREAD } from '../src/core/scenes/compile.ts'
 import { describeScenes } from '../src/core/scenes/describe.ts'
 import { sceneFormWords, textsSchema } from '../src/core/scenes/form.ts'
+import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenes, worldForm } from '../src/scenarios/definitions.ts'
 
 type Word = { readonly holds?: string; readonly list?: boolean; readonly shape?: z.core.JSONSchema.JSONSchema; readonly description?: string }
 type Component = { readonly name: string; readonly is?: string; readonly person?: true; readonly settings?: Readonly<Record<string, Word>>; readonly values?: Settings; readonly needs?: readonly string[]; readonly tells?: readonly string[] }
 type Plugin = { readonly id: string; readonly plays?: Readonly<Record<string, { readonly as: string; readonly at?: string; readonly components: readonly Component[] }>>; readonly conditions?: Readonly<Record<string, Word>> | readonly string[]; readonly tells?: readonly string[]; readonly guide?: unknown; readonly records?: unknown }
 
-const authoring = describeScenes(worldForm, 'authoring', undefined, [])
+const installed = createWorldApplicationAssembly({ routing: createDirectRoutingAdapter() }).runtimeAdapters
+  .flatMap(({ id: runtimeId, packId, capabilities }) => capabilities.map(capability => ({ packId, runtimeId, capability })))
+const authoring = describeScenes(worldForm, 'authoring', undefined, installed)
 const plugins = authoring.plugins as unknown as readonly Plugin[]
 const components = new Map(plugins.flatMap(plugin => Object.values(plugin.plays ?? {}).flatMap(role => role.components.map(c => [c.name, c] as const))))
 /** A component's words as describe gives them: its base's and its own. */
@@ -125,11 +129,20 @@ describe('describe gives what there is at catalog, and every word at authoring',
     expect(components.get('dispatch-unit')!.tells!.length).toBeGreaterThan(0)
     expect(components.get('group')!.person).toBe(true)
     // Plugins named: only those, and the commands of their runtimes.
-    const commands = [{ id: 'world.weather.create', title: 'Create', description: 'Creates', packId: 'weather', runtimeId: 'weather.local', inputSchema: { type: 'object' } }, { id: 'world.einsatz.unit.order', title: 'Order', description: 'Orders', packId: 'einsatz', runtimeId: 'einsatz.local', inputSchema: { type: 'object' } }]
-    const weather = describeScenes(worldForm, 'catalog', new Set(['weather']), commands)
+    const weather = describeScenes(worldForm, 'catalog', new Set(['weather']), installed)
     expect(weather.plugins.map(plugin => plugin.id)).toEqual(['weather'])
-    expect(weather.commands).toEqual([{ id: 'world.weather.create', title: 'Create', description: 'Creates', packId: 'weather', runtimeId: 'weather.local' }])
-    expect(describeScenes(worldForm, 'authoring', new Set(['weather']), commands).commands[0]).toHaveProperty('inputSchema')
+    expect(weather.commands.map(command => command.id)).toEqual(['world.weather.create', 'world.weather.set-enabled', 'world.weather.intervene-ground'])
+    for (const command of weather.commands) expect(Object.keys(command)).toEqual(['id', 'title', 'description', 'packId', 'runtimeId'])
+    expect(describeScenes(worldForm, 'authoring', new Set(['weather']), installed).commands[0]).toHaveProperty('inputSchema')
+    // Only what an event can give: a plant's variables written and its actions invoked, no proposal, decision, ramp,
+    // acknowledgement or reset.
+    expect(authoring.commands.filter(command => command.packId === 'process-plant').map(command => command.id)).toEqual(['world.process-plant.control.write', 'world.process-plant.action.invoke'])
+  })
+
+  test('what it says a plugin can be told is a command an event can give: the weather is not told to update', () => {
+    const commands = new Set(authoring.commands.map(command => command.id))
+    for (const { id, tells = [] } of plugins) for (const name of tells) expect([id, name, commands.has(`world.${id}.${name}`)]).toEqual([id, name, true])
+    expect(plugins.find(plugin => plugin.id === 'weather')!.tells).toEqual(['create', 'set-enabled', 'intervene-ground'])
   })
 
   test('it describes words, never a scene: no prepared scene, event or text of one is in it', () => {

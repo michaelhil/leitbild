@@ -7,7 +7,6 @@ import { handleSimulationRunApi } from '../src/core/api/simulation-run-routes.ts
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { plantAt, sceneOf } from './fixtures/scene.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { physicalLayoutPack } from '../src/packs/physical-layout/pack.ts'
 import { pwrShutdownCoolingUnitPhysicalDesignRef } from '../src/packs/physical-layout/design.ts'
@@ -35,7 +34,7 @@ const route = async (registry: SimulationRunRegistry, id: string, body: unknown 
 const withRun = async (work: (registry: SimulationRunRegistry, run: SimulationRunRuntime) => Promise<void>,source=scene,ownerPack:WorldPack=processPlantPack): Promise<void> => {
   const packs = [ownerPack, physicalLayoutPack]
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-layout-api-'))
-  const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), preparedScenes: [source], compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] })
+  const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), preparedScenes: [source], compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] })
   try { const run = await registry.create({ scenarioId: source.arranged.id }); await run.setClock({ paused: true }); await work(registry, run) }
   finally { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) }
 }

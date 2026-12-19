@@ -14,7 +14,6 @@ import { createWorldModuleState } from '../../../apps/world/src/core/workspaces/
 import { simulationRunIdSchema } from '../../../apps/world/src/core/model/ids.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../../../apps/world/src/core/workspaces/runtime-registry.ts'
 import { createWorldApplicationAssembly, worldPacks } from '../../../apps/world/src/app-assembly.ts'
-import { scenarioAuthoringCatalogFor } from '../../../apps/world/src/core/scenarios/authoring.ts'
 import { compileScene } from '../../../apps/world/src/core/scenes/compile.ts'
 import { createScenarioRuntimeResolver } from '../../../apps/world/src/core/scenarios/runtime-resolver.ts'
 import { createDirectRoutingAdapter } from '../../../apps/world/src/routing/direct-adapter.ts'
@@ -59,7 +58,6 @@ const startWorld = async (cleanup: Array<() => Promise<void> | void>) => {
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
     preparedScenes: builtinScenes,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
-    scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs),
     runtimeAdapters: assembly.runtimeAdapters,
   })
   const server = createWorldServer({ workspaces, featuredDefinitions: builtinFeaturedScenarioDefinitions, bindHost: '127.0.0.1', port: 0, uiDistPath: uiDir, mapArtifacts: { rootDir: join(dataDir, 'maps') } })

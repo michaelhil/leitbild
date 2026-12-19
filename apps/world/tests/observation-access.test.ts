@@ -6,7 +6,6 @@ import { join } from 'node:path'
 import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
 import { objectIdSchema, type ActorId, type ObjectId } from '../src/core/model/index.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
-import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import type { Actor } from '../src/core/simulation-runs/actors.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
@@ -136,7 +135,6 @@ describe('T06: the port reads only what its caller may', () => {
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: [fixturePack] }),
       preparedScenes: [sidedScene(nonce)],
       compileScene: stored => compileWithRolePacks(stored),
-      scenarioAuthoringCatalog: scenarioAuthoringCatalogFor([fixturePack]),
       runtimeAdapters: [createFixturePackRuntimeAdapter()],
     })
     cleanups.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })

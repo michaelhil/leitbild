@@ -5,7 +5,6 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
-import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
@@ -34,7 +33,7 @@ beforeAll(async () => {
     dataDir, moduleState: createWorldModuleState({ dataDir }), runtimeAdapters: assembly.runtimeAdapters,
     workspaceCapabilities: assembly.packs.flatMap(pack => pack.workspaceCapabilities ?? []),
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), preparedScenes: [],
-    compileScene: stored => compileScene(stored, assembly.packs, { routing }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs),
+    compileScene: stored => compileScene(stored, assembly.packs, { routing }),
   })
   await workspaces.provision(workspaceId)
 })

@@ -19,11 +19,6 @@
         Route = module.default
         return
       }
-      if (route.mode === 'scenario-builder') {
-        const module = await import('./routes/ScenarioBuilderRoute.svelte')
-        Route = module.default
-        return
-      }
       const module = await import('./routes/ControlSurfaceRoute.svelte')
       Route = module.default
     } catch (err) {

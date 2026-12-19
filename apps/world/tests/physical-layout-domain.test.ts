@@ -8,7 +8,6 @@ import { createHash } from 'node:crypto'
 import { plantAt, sceneOf } from './fixtures/scene.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { givenSceneOf, type StoredScene } from '../src/core/scenes/stored.ts'
-import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { handleSimulationRunApi } from '../src/core/api/simulation-run-routes.ts'
@@ -170,7 +169,7 @@ describe('Physical layout admission and retained scene', () => {
   test('real Run restore retains exact admitted source and binding', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-physical-layout-'))
     const workspaceId = newWorkspaceId()
-    const config = { idleRuntimeCloseDelayMs: -1, dataDir, workspaceId, preparedScenes: [], compileScene: (stored: StoredScene) => compile(stored), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] }
+    const config = { idleRuntimeCloseDelayMs: -1, dataDir, workspaceId, preparedScenes: [], compileScene: (stored: StoredScene) => compile(stored), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] }
     const registry = createSimulationRunRegistry(config)
     try {
       const run = await registry.create({ scene: givenSceneOf(source()) })
@@ -207,7 +206,7 @@ describe('Physical layout admission and retained scene', () => {
     const { validateRetainedObjects: _currentAdmission, ...historicalPack } = physicalLayoutPack
     const oldPacks = [historicalPack, processPlantPack]
     const config = { dataDir, workspaceId, preparedScenes: [scene], runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] }
-    const historicalRegistry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, ...config, scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(oldPacks),
+    const historicalRegistry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, ...config,
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: oldPacks }), compileScene: async stored => {
         const compiled = await compile(stored)
         return { ...compiled, initialObjects: compiled.initialObjects.map(object => {
@@ -217,7 +216,7 @@ describe('Physical layout admission and retained scene', () => {
         }) }
       },
     })
-    const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, ...config, scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs),
+    const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, ...config,
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), compileScene: stored => compile(stored),
     })
     try {

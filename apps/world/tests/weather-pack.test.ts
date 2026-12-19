@@ -11,7 +11,6 @@ import {
   type OperationalObject,
   type SimulationRunId,
 } from '../src/core/model/index.ts'
-import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { sceneOf } from './fixtures/scene.ts'
 import {
@@ -109,9 +108,7 @@ describe('authoritative Weather field', () => {
     expect(formatWeatherQuantity(225, 'deg')).toBe('225 ° from north')
     expect(formatWeatherQuantity('freezing_rain', '')).toBe('freezing rain')
   })
-  test('authored areas and probes share the live schema and discoverable catalog', () => {
-    const catalog = scenarioAuthoringCatalogFor([weatherPack])
-    expect(catalog.packs[0]?.itemTypes.map((t) => t.id)).toEqual(['weather_area', 'weather_probe'])
+  test('an area sets no ground and is of a known type, and the ground resolution is 0 to 11', () => {
     expect(() => area({ surface: { wetness: 1 } })).toThrow()
     expect(() => area({ type: 'weather_condition' })).toThrow()
     expect(() => weatherPackConfigSchema.parse({ gridResolution: 12 })).toThrow()

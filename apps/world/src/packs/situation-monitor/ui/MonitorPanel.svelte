@@ -101,7 +101,7 @@
   <div class="body">
   {#if error}<p role="alert">{error}</p>{/if}{#if notice}<p role="status">{notice}</p>{/if}
   {#if status && tab === 'sources'}
-    <SourceEditor config={edited ?? status.config} {workspaceId} {mapView} onchange={value => { if (editRevision === null) editRevision = status!.revision; edited = value as SituationConfig; notice = '' }} />
+    <SourceEditor config={edited ?? status.config} {workspaceId} {mapView} onchange={value => { if (editRevision === null) editRevision = status!.revision; edited = value; notice = '' }} />
     {#if edited}<div class="row"><button onclick={save}>Save Run configuration</button><button onclick={() => { edited = null; editRevision = null }}>Discard changes</button></div>{/if}
     <button onclick={saveScenario} disabled={savingScenario || edited !== null}>{savingScenario ? 'Saving…' : 'Save sources to this scene'}</button>
     <details><summary>Execution lifetime</summary><p>Collection runs while this Run is loaded. Without viewers or API activity, the normal idle-unload policy applies. Background execution lasts until disabled, unloaded or the service restarts; it is not a permanent scheduled monitor.</p><div class="row"><button onclick={() => background(true)}>Keep running without viewers</button><button onclick={() => background(false)}>Use normal idle policy</button></div></details>

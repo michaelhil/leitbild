@@ -9,7 +9,6 @@ import { newWorkspaceId } from '@leitbild/contracts'
 import type { Settings, Thing } from '@shared/components'
 import type { ScenarioRole, ScenarioRolePreset, ScenarioSide } from '../../src/core/model/index.ts'
 import type { WorldPack } from '../../src/core/packs/protocol.ts'
-import { scenarioAuthoringCatalogFor } from '../../src/core/scenarios/authoring.ts'
 import { createScenarioRuntimeResolver } from '../../src/core/scenarios/runtime-resolver.ts'
 import { compileScene } from '../../src/core/scenes/compile.ts'
 import type { StoredScene } from '../../src/core/scenes/stored.ts'
@@ -125,7 +124,6 @@ const authoring = (packs: ReadonlyArray<WorldPack>, extraScenes: ReadonlyArray<S
   // The fixture's own two scenes are prepared when their plugin is here; a test's own scenes always are.
   preparedScenes: [...(packs.some(pack => pack.descriptor.id === fixturePack.descriptor.id) ? [roleScene, openScene] : []), ...extraScenes],
   compileScene: (stored: StoredScene) => compileWithRolePacks(stored, packs),
-  scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs),
   // A test's own fixture runtime takes the place of the plain one.
   runtimeAdapters: [...(runtimeAdapters.some(adapter => adapter.id === fixtureRuntimeId) ? [] : [createFixturePackRuntimeAdapter()]), ...runtimeAdapters],
 })

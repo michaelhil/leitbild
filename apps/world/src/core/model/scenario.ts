@@ -253,14 +253,14 @@ export const scenarioTimelineActionSchema = z.discriminatedUnion('type', [
     ? `${[...issue.path ?? []].map(String).join('.')} "${String((issue.input as { readonly type?: unknown } | undefined)?.type)}": the form has no place for it` : undefined,
 })
 
-export const scenarioTimelineCueSchema = z.object({
+const scenarioTimelineCueSchema = z.object({
   id: idSchema,
   at: scenarioTimeRefSchema,
   title: z.string().min(1).optional(),
   actions: z.array(scenarioTimelineActionSchema).min(1),
 }).strict()
 
-export const scenarioTimelineSchema = z.object({
+const scenarioTimelineSchema = z.object({
   cues: z.array(scenarioTimelineCueSchema).default([]),
 }).strict().superRefine((timeline, ctx) => {
   const seen = new Set<string>()

@@ -10,7 +10,6 @@ import { join } from 'node:path'
 import { newWorkspaceId } from '@leitbild/contracts'
 import { stableJson } from '@leitbild/module-runtime'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
-import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
@@ -23,7 +22,7 @@ const registry = createSimulationRunRegistry({
   idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
   runtimeAdapters: assembly.runtimeAdapters,
   compileScene: stored => compileScene(stored, assembly.packs, { routing }),
-  scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
+  scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
 })
 afterAll(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
 

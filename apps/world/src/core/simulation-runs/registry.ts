@@ -21,7 +21,6 @@ import {
 } from '../model/index.ts'
 import { createSimulationClock,nowIso,pausedAsShown } from '../model/time.ts'
 import { scenarioPreviewFor,type ScenarioPreview } from '../scenarios/authoring-preview.ts'
-import type { ScenarioAuthoringCatalog } from '../scenarios/authoring.ts'
 import type { ResolvedScenarioRuntime, ScenarioRuntimeResolver } from '../scenarios/runtime-resolver.ts'
 import type { FormGiven } from '../scenes/form.ts'
 import { createPreparedScenes, type PreparedScenes } from '../scenes/prepared.ts'
@@ -172,7 +171,7 @@ export type CreateSimulationRun = (
   | { readonly scene: unknown; readonly scenarioId?: never }
 ) & {
   readonly autoPlay?: boolean
-  /** Made to wait at its beginning, paused, until someone plays it (a scene saved in the Builder). */
+  /** Made to wait at its beginning, paused, until someone plays it (world.scenario.create). */
   readonly paused?: boolean
 }
 
@@ -191,7 +190,6 @@ export interface SimulationRunRegistry {
   readonly captureContinuation: (id: SimulationRunId, reads: ReadonlyArray<PackRuntimeQuery>) => Promise<RunContinuationSeed>
   /** Used by the private worker registry only, rooted outside public Run storage. */
   readonly restoreContinuation: (seed: RunContinuationSeed) => Promise<SimulationRunRuntime>
-  readonly scenarioAuthoringCatalog: ScenarioAuthoringCatalog
   /** What a scene's form is read with here: the library and the installed Packs as its plugins (core/scenes/components.ts). */
   readonly form: FormGiven
   readonly installedCapabilities: ReadonlyArray<ActiveSimulationCapability>
@@ -299,7 +297,6 @@ export const createSimulationRunRegistry = (config: {
   readonly preparedScenes: ReadonlyArray<StoredScene>
   /** A stored scene compiled with the installed Packs (core/scenes/compile.ts, compileScene). */
   readonly compileScene: (stored: StoredScene) => Promise<CompiledScenario>
-  readonly scenarioAuthoringCatalog: ScenarioAuthoringCatalog
   readonly storageBudget?: StorageBudget
   readonly idleRuntimeCloseDelayMs?: number
   readonly idleRuntimeCloseTimer?: IdleRuntimeCloseTimer
@@ -1677,13 +1674,6 @@ export const createSimulationRunRegistry = (config: {
       await writeBegan(paths.began, seed.began)
       beganFacts.set(id, factsOf(seed.began))
       return await createRuntime({ id, saved: await checkSaved(id, seed.began) })
-    },
-    scenarioAuthoringCatalog: {
-      ...config.scenarioAuthoringCatalog,
-      commands: installedCapabilities.filter(entry => entry.capability.kind === 'command' && entry.capability.schedulable).map(entry => ({
-        id: entry.capability.id, title: entry.capability.title, description: entry.capability.description,
-        packId: entry.packId, runtimeId: entry.runtimeId, inputSchema: z.toJSONSchema(entry.capability.input, { io: 'input' }),
-      })),
     },
     form,
     installedCapabilities,

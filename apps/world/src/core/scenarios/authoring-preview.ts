@@ -1,4 +1,4 @@
-import { relativeUiPathSchema, scenarioEditorSceneSchema } from '@leitbild/contracts'
+import { relativeUiPathSchema, workspaceResourceReferenceSchema } from '@leitbild/contracts'
 import { z } from 'zod'
 import { electricalConnectionDefinitionSchema, electricalPortDefinitionSchema, electricalPortsFromObject, geoJsonGeometrySchema, objectIdSchema, type CompiledScenario } from '../model/index.ts'
 import type { WorldPack } from '../packs/protocol.ts'
@@ -6,7 +6,7 @@ import { defaultHistorianLimits } from '../../features/historian/policy.ts'
 
 /** A scene made (world.scenario.create): the scene, its name, its page and the digest its next arrange names. */
 export const sceneMadeSchema = z.object({
-  scene: scenarioEditorSceneSchema,
+  scene: workspaceResourceReferenceSchema,
   title: z.string().min(1),
   uiPath: relativeUiPathSchema,
   digest: z.string().min(1),

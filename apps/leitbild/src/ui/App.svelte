@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy, onMount, tick, untrack } from 'svelte'
+  import { onDestroy, onMount, untrack } from 'svelte'
   import {
     WORKSPACE_SURFACE_PARAMETER,
     workspaceResourceReferenceSchema,
@@ -11,9 +11,7 @@
     type ResourceSummaryItem,
     type Workspace,
     type ModuleQueryOutcome,
-    type ScenarioEditorOpenIssue,
     type WorkspaceResourceReference,
-    type WorkspaceSubjectReference,
     type WorkspaceSurface,
   } from '@leitbild/contracts'
   import JsonTree from './JsonTree.svelte'
@@ -52,7 +50,6 @@
   import { bannerAfterRetract } from './recoverable-error.ts'
   import { createStartRunner, startAnnouncement, type StartState, type StartTarget } from './definition-start.ts'
   import { readFeaturedCatalogue } from './featured-catalogue.ts'
-  import { readScenarioEditorMessage, sameSavedScene } from './scenario-editor-messages.ts'
   import { continueItems, featuredStartRevision, openedFromGuide, workspaceDemos, type FeaturedCard } from './workspace-page.ts'
   import ScreenBadge from './screens/ScreenBadge.svelte'
   import ScreensPanel from './screens/ScreensPanel.svelte'
@@ -129,17 +126,6 @@
   let resources = $state<ReadonlyArray<ModuleResourceDescriptor>>([])
   let capabilities = $state<ReadonlyArray<ModuleCapabilityDescriptor>>([])
   let summaryClock = $state(Date.now())
-  let scenarioEditorPath = $state<string | null>(null)
-  let scenarioEditorFrame = $state<HTMLIFrameElement | null>(null)
-  let scenarioEditorKey = $state(0)
-  let scenarioEditorDirty = $state(false)
-  let scenarioEditorSubject = $state<WorkspaceSubjectReference | null>(null)
-  interface EditorSession {
-    readonly document: Document
-    lastRequest: number
-    saved: WorkspaceResourceReference | null
-  }
-  let editorSession: EditorSession | null = null
   const workspaceTitle = $derived(workspace ? workspaceLabel(workspace, 'header') : 'Workspace')
   const showingComposer = $derived(selectedWorldRunId !== null || selectedAgentsRoomId !== null || selectedPlanningId !== null)
   const planningAvailable = $derived(capabilities.some(capability => capability.moduleId === 'planning'))
@@ -172,7 +158,6 @@
     resource.ref.type === 'agents.room' && roomScopedToRun(resource, selectedWorldResource),
   ))
   const focusedSubjects = $derived([
-    ...(scenarioEditorSubject === null ? [] : [scenarioEditorSubject]),
     ...(selectedWorldResource === undefined ? [] : [selectedWorldResource.ref]),
     ...(selectedPlanningResource === undefined ? [] : [selectedPlanningResource.ref]),
   ].slice(0, 4))
@@ -385,53 +370,6 @@
     if (openRun !== null && selectedWorldRunId === null) error = 'The simulation you had open was deleted.'
   }
 
-  const clearEditorSession = (): void => {
-    editorSession = null
-  }
-
-  const editorLoaded = (): void => {
-    if (editorSession && editorSession.document !== scenarioEditorFrame?.contentDocument) clearEditorSession()
-  }
-
-  const handleWindowMessage = (event: MessageEvent): void => {
-    const frame = scenarioEditorFrame, id = workspace?.id, origin = location.origin
-    if (!frame || !id || !scenarioEditorPath || showingComposer || event.origin !== origin || event.source !== frame.contentWindow) return
-    const source = frame.contentWindow, document = frame.contentDocument
-    const documentId = document?.querySelector<HTMLElement>('[data-scenario-editor-document]')?.dataset.scenarioEditorDocument
-    if (!source || !document || !documentId) return
-    const message = readScenarioEditorMessage(event, { origin, source, documentId, workspaceId: id })
-    if (message === null) return
-    if (editorSession?.document !== document) {
-      clearEditorSession()
-      editorSession = { document, lastRequest: 0, saved: null }
-    }
-    const session = editorSession
-    const active = (): boolean => scenarioEditorFrame === frame && frame.contentDocument === document
-      && workspace?.id === id && scenarioEditorPath !== null && !showingComposer
-    const refresh = (): void => { void loadWorkspaceCatalog(id).catch(cause => { if (active()) error = plainErrorText(cause) }) }
-    if (message.type !== 'leitbild:scene-open') {
-      scenarioEditorDirty = message.dirty
-      if (message.type === 'leitbild:scenario-saved') {
-        scenarioEditorSubject = message.subject
-        session.saved = message.subject
-        // The saved scene is a card of its own in Continue.
-        if (message.subject !== null) refresh()
-      }
-      return
-    }
-    if (message.requestId <= session.lastRequest) return
-    session.lastRequest = message.requestId
-    const subject = message.subject
-    if (session.saved === null || !sameSavedScene(session.saved, subject) || scenarioEditorDirty) {
-      if (active()) source.postMessage({
-        type: 'leitbild:scene-open-issue', documentId, requestId: message.requestId, message: 'Save the scene before opening it.',
-      } satisfies ScenarioEditorOpenIssue, origin)
-      return
-    }
-    memory.remember(id, 'launched')
-    location.assign(workspaceUrl(id, { world: subject.id }))
-  }
-
   const load = async (): Promise<void> => {
     loading = true
     error = null
@@ -535,23 +473,6 @@
   const reloadAfterStart = (): void => {
     startRunner.dismiss()
     if (workspace) void run(() => loadWorkspaceCatalog(workspace!.id))
-  }
-  const openEditor = async (path: string, subject: WorkspaceSubjectReference | null): Promise<void> => {
-    if (scenarioEditorDirty && !confirm('Discard unsaved scenario changes?')) return
-    clearEditorSession()
-    scenarioEditorDirty = false
-    scenarioEditorSubject = subject
-    scenarioEditorPath = path
-    scenarioEditorKey += 1
-    await tick()
-    scenarioEditorFrame?.scrollIntoView({ block: 'start', behavior: 'smooth' })
-  }
-  const closeEditor = (): void => {
-    if (scenarioEditorDirty && !confirm('Discard unsaved scenario changes?')) return
-    clearEditorSession()
-    scenarioEditorPath = null
-    scenarioEditorSubject = null
-    scenarioEditorDirty = false
   }
   const workspaceDeleted = (): void => {
     if (workspace) memory.forget(workspace.id)
@@ -869,7 +790,7 @@
   })
 </script>
 
-<svelte:window onmessage={handleWindowMessage} onstorage={screensStorageChanged}
+<svelte:window onstorage={screensStorageChanged}
   onresize={() => screenBounds?.report()} onpagehide={() => screenBounds?.report()} onfocus={() => screenBounds?.shown()} />
 <svelte:document onvisibilitychange={() => { if (document.visibilityState === 'visible') screenBounds?.shown() }} />
 
@@ -997,23 +918,13 @@
           onstart={startFeatured} onretry={() => void retryStart()} ondismiss={() => startRunner.dismiss()} oncancel={() => startRunner.cancel()} onreload={reloadAfterStart} />
         <DefinitionCatalog definitions={demos.others} listed={featuredCatalog?.listed ?? []} {capabilities} workspaceId={workspace.id} start={startState} keyOf={definitionKey} inspecting={inspectionLoading}
           onstart={startDefinition} onretry={() => void retryStart()} ondismiss={() => startRunner.dismiss()} oncancel={() => startRunner.cancel()} onreload={reloadAfterStart}
-          onedit={definition => { if (definition.uiPath) void openEditor(definition.uiPath, { ...definition.ref, revisionId: definition.currentRevisionId }) }}
           oninspect={definition => void inspect({ kind: 'definition', descriptor: definition })}
           onremoved={() => loadWorkspaceCatalog(workspace!.id).catch(cause => { error = plainErrorText(cause) })} />
-        {#if scenarioEditorPath}
-          <section class="scenario-builder-frame" aria-label="Scenario editor">
-            <button class="builder-close" type="button" onclick={closeEditor}>Close editor</button>
-            {#key scenarioEditorKey}
-              <iframe bind:this={scenarioEditorFrame} title="World Scenario Editor" onload={editorLoaded} src={`${scenarioEditorPath}${scenarioEditorPath.includes('?') ? '&' : '?'}embed=1`}></iframe>
-            {/key}
-          </section>
-        {:else}
-          <section class="build" aria-labelledby="build-heading">
-            <span class="build-icon" aria-hidden="true"><Icon name="edit" size={18} /></span>
-            <div><h2 id="build-heading">Build your own scenario</h2><p>Pick World Packs, place assets on the map and save it as a reusable scenario.</p></div>
-            <button class="lb-btn" type="button" onclick={() => { if (workspace) void openEditor(`/workspaces/${encodeURIComponent(workspace.id)}/world/scenarios/new`, null) }}>Open editor</button>
-          </section>
-        {/if}
+        <section class="own-scene" aria-labelledby="own-scene-heading">
+          <div><h2 id="own-scene-heading">Make a scene of your own</h2><p>Describe the scene you want to the Assistant.</p></div>
+          <AssistantLauncher label="Ask" disabled={assistantCapability === undefined} submit={openAssistant} />
+          <p class="copying">Starting a scenario gives you a scene of your own. To make another from it, open it and choose “Copy this Run” in its More menu.</p>
+        </section>
       </div>
     {/if}
 
@@ -1106,14 +1017,12 @@
   main:focus { outline: none; }
   .ws-home { display: grid; gap: 36px; min-width: 0; }
   .ws-home > :global(*) { min-width: 0; }
-  .build { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--lb-s4); padding: 16px 20px;
+  .own-scene { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px var(--lb-s4); padding: 16px 20px;
     border: 1px dashed var(--lb-line-strong); border-radius: var(--lb-r-lg); background: rgba(255, 255, 255, .5); }
-  .build-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--lb-r-md); color: var(--lb-brand-600); background: var(--lb-brand-50); }
-  .build h2 { margin: 0 0 2px; font-size: .9375rem; font-weight: 700; }
-  .build p { margin: 0; color: var(--lb-ink-3); font-size: var(--lb-fs-small); line-height: 1.45; }
+  .own-scene h2 { margin: 0 0 2px; font-size: .9375rem; font-weight: 700; }
+  .own-scene p { margin: 0; color: var(--lb-ink-2); font-size: var(--lb-fs-small); line-height: 1.45; }
+  .own-scene .copying { grid-column: 1 / -1; color: var(--lb-ink-3); font-size: var(--lb-fs-micro); }
   @media (max-width: 699px) {
     .ws-home { gap: 28px; }
-    .build { grid-template-columns: minmax(0, 1fr); }
-    .build-icon { display: none; }
   }
 </style>

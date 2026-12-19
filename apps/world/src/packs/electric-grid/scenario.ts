@@ -13,7 +13,7 @@ import { gridDefinitionSchema } from './config.ts'
 import { gridElectricalPortDefinitions } from './electrical-ports.ts'
 import { z } from 'zod'
 
-export const electricGridScenarioItemSchema = z.object({
+const electricGridScenarioItemSchema = z.object({
   pack: z.literal('electric-grid'),
   type: z.literal('grid'),
   id: objectIdSchema,
@@ -95,7 +95,6 @@ export const expandGridItem = async (spec: unknown, context: Pick<PackScenarioEx
   ({ objects: [await expandGridObject(electricGridScenarioItemSchema.parse(spec) as PackScenarioItemSpec, context.at)] })
 
 export const electricGridScenarioSupport: PackScenarioSupport = {
-  itemSchemas: { grid: electricGridScenarioItemSchema },
   make: (thing, context) => expandGridItem({ ...gridItem(thing), pack: electricGridPackId }, context),
   // A grid is told by its id.
   act: (act, thing) => 'tell' in act && thing !== undefined ? { capabilityId: `world.${electricGridPackId}.${act.tell}`, input: { ...act.with, gridId: thing.id } } : undefined,

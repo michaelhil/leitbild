@@ -5,7 +5,6 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import type { ActorId, IsoTimestamp, ObjectId } from '../src/core/model/index.ts'
-import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
@@ -38,7 +37,7 @@ const runOf = async (scenarioId: string, seconds = 5): Promise<SimulationRunRunt
     registry = createSimulationRunRegistry({
       dataDir, workspaceId: newWorkspaceId(), preparedScenes: [...builtinScenes, integrated],
       compileScene: stored => compileScene(stored, assembly.packs, { routing }),
-      scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,
+      runtimeAdapters: assembly.runtimeAdapters,
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
       // An unleased test Run is never closed as idle: under load a read came after the 30 s idle close.
       idleRuntimeCloseTimer: () => () => {},

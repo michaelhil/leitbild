@@ -12,7 +12,6 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { createManualIdleTimer } from './helpers.ts'
-import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { evaluateGuideCondition } from '../src/core/guides/conditions.ts'
 
@@ -65,7 +64,7 @@ test('the novice dispatch guide chooses an eligible real unit and its actual arr
   const dataDir = await mkdtemp(join(tmpdir(), 'builtin-guide-arrival-'))
   const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing })
   const registry = createSimulationRunRegistry({ dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
-    compileScene: stored => compileScene(stored, worldPacks, { routing }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(worldPacks),
+    compileScene: stored => compileScene(stored, worldPacks, { routing }),
     runtimeAdapters: assembly.runtimeAdapters, scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: worldPacks }), idleRuntimeCloseTimer: createManualIdleTimer().arm })
   try {
     for (const [scenarioId, unitId, taskId, roles] of [

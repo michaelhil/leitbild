@@ -18,7 +18,7 @@ import { fixtureCommandIds, fixtureQueryIds } from './fixtures/fixture-runtime.t
 import { responseScenario } from './fixtures/scenarios.ts'
 import { sceneWith, testScene } from './fixtures/scene.ts'
 
-/** The response fixture as a scene written in this Workspace (the Builder's), not a prepared scene. */
+/** The response fixture as a scene written in this Workspace, not a prepared scene. */
 const ownResponse = sceneWith(testScene('test-response'), { id: 'own-response' })
 import { createTestPackRuntimeAdapters,createTestScenarioRuntimeResolver,testScenarioAuthoring } from './helpers.ts'
 import { givenSceneOf } from '../src/core/scenes/stored.ts'

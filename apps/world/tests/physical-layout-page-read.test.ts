@@ -5,7 +5,6 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { builtinScene } from '../src/scenarios/definitions.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
@@ -36,7 +35,7 @@ const wire = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
 const withRun = async (work: (registry: SimulationRunRegistry, run: SimulationRunRuntime) => Promise<void>) => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-layout-page-read-'))
   const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), preparedScenes: [builtinScene('halden-normal-operation')], compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }),
-    scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }),
+    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }),
     runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter(), createLocalElectricGridPackRuntimeAdapter(), createLocalWeatherPackRuntimeAdapter()] })
   try { const run = await registry.create({ scenarioId: 'halden-normal-operation' }); await run.setClock({ paused: true }); await work(registry, run) }
   finally { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) }

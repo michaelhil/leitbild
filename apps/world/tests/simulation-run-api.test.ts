@@ -24,6 +24,7 @@ import { parseProcedureMarkdown } from '../src/features/procedures/procmd.ts'
 import { fixturePackId, fixtureRuntimeId } from './fixtures/fixture-pack.ts'
 import { fixtureCommandIds, fixtureQueryIds } from './fixtures/fixture-runtime.ts'
 import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testPacks, testScenarioAuthoring, waitForCondition } from './helpers.ts'
+import { builtinScene } from '../src/scenarios/definitions.ts'
 import { responseScenario } from './fixtures/scenarios.ts'
 import { drawingsOf } from './fixtures/scene.ts'
 import { givenSceneOf, sceneDigest, type GivenScene } from '../src/core/scenes/stored.ts'
@@ -322,7 +323,7 @@ describe('Simulation Run API', () => {
       expect((await registry.summary(created.body.id)).title).toBe('API copy')
     } finally { await registry.shutdown() }
   })
-  test('fetches the prepared scene and the compiled Scenario needed by an active Run UI', async () => {
+  test('fetches the compiled Scenario an active Run UI needs', async () => {
     const registry = await createTestRegistry()
     try {
       const fetched = await callRoute<{
@@ -331,7 +332,6 @@ describe('Simulation Run API', () => {
           readonly packs: readonly string[]
           readonly initialObjects: ReadonlyArray<OperationalObject>
         }
-        readonly scene: GivenScene
       }>(registry, '/scenarios/halden-normal-operation')
       expect(fetched.status).toBe(200)
       // A prepared scene keeps no order of its plugins: they are a set.
@@ -347,7 +347,7 @@ describe('Simulation Run API', () => {
       expect(campus.coverage.representedSubjectIds).toHaveLength(11)
       expect(campus.relatedMembers).toHaveLength(4)
       // The scene names each drawing and what the shared one joins; the Run holds the release it began with.
-      const { arranged } = fetched.body.scene
+      const { arranged } = builtinScene('halden-normal-operation')
       expect(drawingsOf({ arranged, told: { version: 0 } }).map(drawing => drawing.id).sort()).toEqual(layouts.map(object => String(object.id)).sort())
       expect(arranged.parts['layout:halden-campus']!.set!.joins).toEqual({ [campus.requirements.ownerRole]: { to: campus.owner.objectId }, ...Object.fromEntries(campus.relatedMembers.map(member => [member.role, { to: member.objectId }])) })
       expect(layouts.filter(object => object.id !== 'layout:halden-campus').every(object => physicalLayoutDataSchema.parse(object.packData).design.id === pwrShutdownCoolingUnitPhysicalDesignRef.id)).toBe(true)

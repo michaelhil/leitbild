@@ -14,7 +14,6 @@ import { handleSimulationRunApi } from '../src/core/api/simulation-run-routes.ts
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { plantAt, sceneOf } from './fixtures/scene.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { physicalLayoutPack } from '../src/packs/physical-layout/pack.ts'
 import { pwrShutdownCoolingUnitPhysicalDesignRef } from '../src/packs/physical-layout/design.ts'
@@ -75,7 +74,7 @@ test('varied duplicate/missing/ref order, first state words and worst quality eq
 
 test('actual acquired current source-transfer subjects retain all live/frozen statuses against the prior filter', async () => {
   const packs = [processPlantPack, physicalLayoutPack], scene = sceneOf({ id: 'status-index-proof', parts: { 'plant:proof': plantAt('PWR', 11.47, 59.087, { 'layout:proof': 'Full unit' }) } })
-  const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-status-index-')), workspaceId = newWorkspaceId(), registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId, preparedScenes: [scene], compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] })
+  const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-status-index-')), workspaceId = newWorkspaceId(), registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId, preparedScenes: [scene], compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] })
   try {
     const run = await registry.create({ scenarioId: scene.arranged.id }); await run.setClock({ paused: true })
     const request = new Request(`http://leitbild.test/api/workspaces/${workspaceId}/world/simulation-runs/${run.id}/displays/layout`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ layoutObjectId: 'layout:proof', expectedRevision: pwrShutdownCoolingUnitPhysicalDesignRef.digest }) })

@@ -4,7 +4,6 @@ import { createOperationScope, createStorageBudget } from '@leitbild/module-runt
 import type { ProcedureSourceService } from '../../features/procedures/source.ts'
 import type { PackRuntimeAdapter, PackWorkspaceCapability } from '../../simulation/protocol.ts'
 import type { CompiledScenario } from '../model/index.ts'
-import type { ScenarioAuthoringCatalog } from '../scenarios/authoring.ts'
 import type { ScenarioRuntimeResolver } from '../scenarios/runtime-resolver.ts'
 import { createSimulationRunRegistry,type SimulationRunRegistry } from '../simulation-runs/registry.ts'
 import { SHARED_SCREENS } from '../simulation-runs/shared-screens.ts'
@@ -55,7 +54,6 @@ export const createWorldWorkspaceRuntimeRegistry = (config: {
   /** The prepared scenes (src/scenes), as stored. */
   readonly preparedScenes: ReadonlyArray<StoredScene>
   readonly compileScene: (stored: StoredScene) => Promise<CompiledScenario>
-  readonly scenarioAuthoringCatalog: ScenarioAuthoringCatalog
   readonly runtimeAdapters: ReadonlyArray<PackRuntimeAdapter>
   readonly workspaceCapabilities?: ReadonlyArray<PackWorkspaceCapability>
   readonly idleRuntimeCloseDelayMs?: number
@@ -80,7 +78,6 @@ export const createWorldWorkspaceRuntimeRegistry = (config: {
       scenarioRuntimeResolver: config.scenarioRuntimeResolver,
       preparedScenes: config.preparedScenes,
       compileScene: config.compileScene,
-      scenarioAuthoringCatalog: config.scenarioAuthoringCatalog,
       runtimeAdapters: config.runtimeAdapters,
       ...(config.readGuidePromptEvidence === undefined ? {} : { readGuidePromptEvidence: config.readGuidePromptEvidence }),
       ...(config.workspaceCapabilities === undefined ? {} : { workspaceCapabilities: config.workspaceCapabilities }),

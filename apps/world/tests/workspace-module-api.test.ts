@@ -618,18 +618,6 @@ Action: Inspect «OTHER-STEP».
     expect(endpoint.atSeconds!.description).toContain('{atSeconds:120}')
     expect(endpoint.atmosphere!.description).toContain('Omitted quantities retain')
 
-    const editor = await call<{ result: { packs: Array<{ itemTypes: Array<{ id: string; collections: Array<{ fields: Array<{ path: string[]; description?: string }> }> }> }> } }>(
-      registry,
-      `/internal/workspaces/${workspaceId}/capabilities/${describeId}/invoke`,
-      {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ workspaceId, capabilityId: describeId, input: { packIds: ['weather'], detail: 'editor' }, access }),
-      },
-    )
-    expect(editor.status).toBe(200)
-    const endpointTime = editor.body?.result.packs[0]?.itemTypes.find(type => type.id === 'weather_area')?.collections[0]?.fields.find(field => field.path[0] === 'atSeconds')
-    expect(endpointTime?.description).toBe(endpoint.atSeconds!.description)
-
     const unknownPack = await call<{ error: { code: string } }>(
       registry,
       `/internal/workspaces/${workspaceId}/capabilities/${describeId}/invoke`,

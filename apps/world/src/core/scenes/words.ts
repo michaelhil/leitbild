@@ -82,9 +82,9 @@ export const neededOf = (schema: z.ZodType): readonly string[] => required(jsonO
 export const wordsOf = (schema: z.ZodType, leave: readonly string[] = []): Record<string, Offered> =>
   Object.fromEntries(Object.entries(fieldsOf(schema)).flatMap(([word, field]) => leave.includes(word) ? [] : [[word, kind(field)]]))
 
-/** A plugin's commands, each by its name after the plugin's (`world.<plugin>.`) and with the words of its input. */
+/** A plugin's commands an event of a scene can give, each by its name after the plugin's (`world.<plugin>.`) and with the words of its input. */
 export const commandsOf = (capabilities: ReadonlyArray<SimulationCapability>, plugin: string): ReadonlyArray<{ readonly name: string; readonly input: readonly string[] }> => {
   const prefix = `world.${plugin}.`
-  return capabilities.filter(c => c.kind === 'command' && c.id.startsWith(prefix))
+  return capabilities.filter(c => c.kind === 'command' && c.schedulable === true && c.id.startsWith(prefix))
     .map(c => ({ name: c.id.slice(prefix.length), input: c.input instanceof z.ZodObject ? Object.keys(c.input.shape) : [] }))
 }

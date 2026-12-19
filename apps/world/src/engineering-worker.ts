@@ -13,7 +13,6 @@ import { weatherPack } from './packs/weather/pack.ts'
 import { createLocalWeatherPackRuntimeAdapter } from './packs/weather/sim/adapter.ts'
 import { createSimulationRunRegistry } from './core/simulation-runs/registry.ts'
 import { createScenarioRuntimeResolver } from './core/scenarios/runtime-resolver.ts'
-import { scenarioAuthoringCatalogFor } from './core/scenarios/authoring.ts'
 import { compileScene } from './core/scenes/compile.ts'
 import { createDirectRoutingAdapter } from './routing/direct-adapter.ts'
 import { writeAtomic } from './core/storage/atomic-write.ts'
@@ -50,7 +49,7 @@ for (const caseId of ['baseline', 'variant'] as const) {
   receipt.cases.push(result)
   const registry = createSimulationRunRegistry({ dataDir: join(scratch, caseId), workspaceId: receipt.source.workspaceId,
     preparedScenes: [], scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }),
-    scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs), compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }),
+    compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }),
     runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter(), createLocalElectricGridPackRuntimeAdapter(), createLocalWeatherPackRuntimeAdapter()],
   })
   let releaseCase: (() => void) | undefined

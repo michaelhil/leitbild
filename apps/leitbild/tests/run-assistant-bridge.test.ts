@@ -137,7 +137,7 @@ describe('Run Assistant bridge', () => {
     bridge.fromWorld({ ...openFor(runRef('run-1')), room: 'room-1' })
     bridge.fromWorld(offer(true))
     bridge.fromWorld({ type: 'leitbild:view-window-maximise', maximised: true })
-    bridge.fromWorld({ type: 'leitbild:scenario-dirty', dirty: true })
+    bridge.fromWorld({ type: 'leitbild:unrelated', dirty: true })
     bridge.fromWorld('leitbild:run-assistant-open')
     bridge.fromWorld(null)
     await settle()

@@ -13,7 +13,7 @@ const availableLoopIds = ['A', 'B', 'C', 'D', 'E', 'F'] as const
 type LoopId = typeof availableLoopIds[number]
 
 export const pwrReferenceParametersSchema = z.object({
-  loopCount: z.number().int().min(2).max(availableLoopIds.length).describe('Number of primary coolant loops (dimensionless integer, 2–6). Required; the Scenario Builder example chooses 4. Changes graph topology before start; changing it in a scene\'s arrangement takes effect when the scene begins again.'),
+  loopCount: z.number().int().min(2).max(availableLoopIds.length).describe('Number of primary coolant loops (dimensionless integer, 2–6). Required. Changes graph topology before start; changing it in a scene\'s arrangement takes effect when the scene begins again.'),
   title: z.string().min(1).optional().describe('Optional model title. Does not select another model or change its physics.'),
 }).strict()
 

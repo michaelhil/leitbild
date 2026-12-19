@@ -13,7 +13,6 @@ import type { ActorId, IsoTimestamp, SimulationRunId } from '../../apps/world/sr
 import type { Actor } from '../../apps/world/src/core/simulation-runs/actors.ts'
 import { createSimulationRunRegistry } from '../../apps/world/src/core/simulation-runs/registry.ts'
 import { createWorldApplicationAssembly } from '../../apps/world/src/app-assembly.ts'
-import { scenarioAuthoringCatalogFor } from '../../apps/world/src/core/scenarios/authoring.ts'
 import { compileScene } from '../../apps/world/src/core/scenes/compile.ts'
 import { createScenarioRuntimeResolver } from '../../apps/world/src/core/scenarios/runtime-resolver.ts'
 import { builtinScenes } from '../../apps/world/src/scenarios/definitions.ts'
@@ -80,7 +79,6 @@ export const freezeRun = async (spec: FrozenSpec, dataRoot: string): Promise<Fro
     dataDir, workspaceId: newWorkspaceId(),
     preparedScenes: [...builtinScenes, ...(fixture === null ? [] : [fixture])],
     compileScene: stored => compileScene(stored, packs, { routing }),
-    scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs),
     runtimeAdapters: assembly.runtimeAdapters,
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }),
     // A frozen Run is asked for minutes after its last step: it must not close as idle.

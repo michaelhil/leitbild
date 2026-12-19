@@ -12,9 +12,9 @@ import { audienceOf, readEngineState, transitionObject, type ObjectStamp } from 
 import { einsatzAdapterId, einsatzPackId, groupRoleId } from './ids.ts'
 
 /**
- * The Einsatz scenario codec. A Pack Selection holds the configuration and
- * two item types: a unit of a declared type (a receiving type makes it a
- * site) and a task from a declared template. Items expand in order through
+ * The Einsatz scenario codec. A scene's units and calls are made from two
+ * item types: a unit of a declared type (a receiving type makes it a site)
+ * and a task from a declared template. Items expand in order through
  * the same engine intents a command or cue runs, so an item is refused for
  * exactly the reasons `unit.create` or `task.create` would be. An item names
  * its side exactly when the Scenario declares sides, and a unit its group
@@ -82,7 +82,6 @@ const itemOf = (thing: PackSceneThing): Record<string, unknown> | undefined => {
 const listed = (kinds: ReadonlyArray<PackSceneKind>, as: string) => kinds.filter(kind => kind.as === as).map(kind => ({ id: kind.id, label: kind.label, ...kind.inForce }))
 
 export const einsatzScenarioSupport: PackScenarioSupport = {
-  itemSchemas: { unit: unitItemSchema, task: taskItemSchema },
   takes: ['hostility', 'wording'],
   // Its groups are things a role plays; its kinds of unit, call and load are its unit types, task templates and load
   // classes; which sides fight which, and its desk's words, are the scene's.

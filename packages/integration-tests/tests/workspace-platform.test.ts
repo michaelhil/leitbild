@@ -17,7 +17,6 @@ import { createServer as createWorldServer } from '../../../apps/world/src/core/
 import { createWorldModuleState } from '../../../apps/world/src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../../../apps/world/src/core/workspaces/runtime-registry.ts'
 import { createWorldApplicationAssembly, worldPacks } from '../../../apps/world/src/app-assembly.ts'
-import { scenarioAuthoringCatalogFor } from '../../../apps/world/src/core/scenarios/authoring.ts'
 import { compileScene } from '../../../apps/world/src/core/scenes/compile.ts'
 import { createScenarioRuntimeResolver } from '../../../apps/world/src/core/scenarios/runtime-resolver.ts'
 import { createDirectRoutingAdapter } from '../../../apps/world/src/routing/direct-adapter.ts'
@@ -87,7 +86,6 @@ describe('Workspace Host with real Modules', () => {
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: worldAssembly.packs }),
       preparedScenes: builtinScenes,
       compileScene: stored => compileScene(stored, worldAssembly.packs, { routing }),
-      scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(worldAssembly.packs),
       runtimeAdapters: worldAssembly.runtimeAdapters,
     })
     const worldServer = createWorldServer({
@@ -534,7 +532,6 @@ describe('Workspace Host with real Modules', () => {
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: worldAssembly.packs }),
       preparedScenes: builtinScenes,
       compileScene: stored => compileScene(stored, worldAssembly.packs, { routing }),
-      scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(worldAssembly.packs),
       runtimeAdapters: worldAssembly.runtimeAdapters,
     })
     // Stop the started demos before their data directory goes.
@@ -653,7 +650,6 @@ describe('Workspace Host with real Modules', () => {
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: worldAssembly.packs }),
       preparedScenes: builtinScenes,
       compileScene: stored => compileScene(stored, worldAssembly.packs, { routing }),
-      scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(worldAssembly.packs),
       runtimeAdapters: worldAssembly.runtimeAdapters,
     })
     cleanup.push(() => worldRegistry.shutdown())

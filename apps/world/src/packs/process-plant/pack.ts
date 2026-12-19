@@ -17,12 +17,7 @@ import { processPlantElectricalPortDefinitions } from './electrical-ports.ts'
 import { emptyProcessPlantProjection,processPlantPackId,processPlantUnitPackDataSchema,type ProcessPlantUnitPackData } from './model.ts'
 import { compileProcessPlant } from './plant-compiler.ts'
 import { pwrReferenceProcedureIdentities } from './procedure-applicability.ts'
-import {
-  processPlantDefinitionCatalog,
-  processPlantPwrFullPowerOperatingPointRef,
-  processPlantPwrReferenceAutomationRef,
-  processPlantPwrReferenceModelRef,
-} from './plant-definitions.ts'
+import { processPlantPwrReferenceModelRef } from './plant-definitions.ts'
 import { processPlantRecordingProfiles, recordedPlantVariables } from './recording.ts'
 import { processPlantObservationCapabilityIds } from './observation/query.ts'
 import { processPlantSimAdapterId } from './sim/constants.ts'
@@ -149,33 +144,10 @@ export const processPlantPack: WorldPack = {
   answers: processPlantAnswers,
   workspaceCapabilities: processPlantWorkspaceCapabilities,
   physicalTargets: describeProcessPlantPhysicalTargets,
-  authoring: {
-    configuration: {
-      beforeStart: "A plant is a part of pwr. Set loops (2 to 6) when it differs, start (the operating point it starts at), automation, and start-overrides only to set values of that operating point otherwise. Each variable a scene sets is one a plant of its loops has; world.process-plant.models.describe gives what the model's parameters mean.",
-      liveChanges: "While the scene plays, an event's alter sets a plant's variables, each a control written, and tell invokes one of its actions; its words give each variable's limits. aiOperation says whether an assistant operates the plant directly or proposes each change for review.",
-      needsArranging: "Changing loops, start, start-overrides or automation changes the scene's arrangement and takes effect when it begins again; a restored scene keeps its plants' saved state.",
-    },
-    itemTypes: [{
-      id: 'plant',
-      label: 'Process plant',
-      description: 'A map-visible Plant backed by a selected model, operating point, and automation definition.',
-      idPrefix: 'plant',
-      defaultItem: {
-        model: {
-          ref: processPlantPwrReferenceModelRef,
-          parameters: { loopCount: 4 },
-        },
-        operatingPoint: { ref: processPlantPwrFullPowerOperatingPointRef },
-        automation: { ref: processPlantPwrReferenceAutomationRef },
-      },
-      placement: { kind: 'point', path: ['location'] },
-      fields: [{ path: ['model', 'ref'], label: 'Model', control: { kind: 'select', options: processPlantDefinitionCatalog().models.map(model => ({ value: model.id, label: model.title })) } },
-      { path: ['operatingPoint', 'ref'], label: 'Operating point', control: { kind: 'select', options: processPlantDefinitionCatalog().operatingPoints.map(point => ({ value: point.id, label: point.title, compatibleWith: { path: ['model', 'ref'], values: point.compatibleModelRefs } })) } },
-      { path: ['automation', 'ref'], label: 'Automation', control: { kind: 'select', options: processPlantDefinitionCatalog().automations.map(automation => ({ value: automation.id, label: automation.title, compatibleWith: { path: ['model', 'ref'], values: automation.compatibleModelRefs } })) } }, {
-        path: ['model', 'parameters', 'loopCount'], label: 'Primary loops',
-        control: { kind: 'number', min: 2, max: 6, step: 1 },
-      }],
-    }],
+  guide: {
+    beforeStart: "A plant is a part of pwr. Set loops (2 to 6) when it differs, start (the operating point it starts at), automation, and start-overrides only to set values of that operating point otherwise. Each variable a scene sets is one a plant of its loops has; world.process-plant.models.describe gives what the model's parameters mean.",
+    liveChanges: "While the scene plays, an event's alter sets a plant's variables, each a control written, and tell invokes one of its actions; its words give each variable's limits. aiOperation says whether an assistant operates the plant directly or proposes each change for review.",
+    needsArranging: "Changing loops, start, start-overrides or automation changes the scene's arrangement and takes effect when it begins again; a restored scene keeps its plants' saved state.",
   },
   recording: {
     profiles: processPlantRecordingProfiles,
@@ -197,7 +169,6 @@ export const processPlantPack: WorldPack = {
     topology: { family: 'flow', capability: processPlantObservationCapabilityIds.topology },
   },
   scenario: {
-    itemSchemas: { plant: processPlantScenarioItemSchema },
     make: (thing, context) => expandPlantItem(processPlantScenarioItemSchema.parse({ ...plantItem(thing), pack: processPlantPackId }), context),
     // A plant's variable is written, and an action of its own invoked.
     act: (act, thing) => {

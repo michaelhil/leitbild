@@ -20,7 +20,6 @@ import {
   type SimulationRunEvent,
   type SimulationRunId,
 } from '../src/core/model/index.ts'
-import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { type GivenScene, givenSceneOf, type StoredScene } from '../src/core/scenes/stored.ts'
 import type { Actor } from '../src/core/simulation-runs/actors.ts'
@@ -321,7 +320,6 @@ describe('side views on World-direct routes', () => {
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: [fixturePack] }),
       preparedScenes: [sidedRun],
       compileScene: stored => compileWithRolePacks(stored),
-      scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(roleRunPacks),
       runtimeAdapters: [createFixturePackRuntimeAdapter()],
     })
     cleanups.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })

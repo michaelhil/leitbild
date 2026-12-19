@@ -5,7 +5,8 @@
   import { situationConfigSchema, situationSourceSchema, type SituationConfig, type SituationSource } from '../model.ts'
   import { invokeSituation } from './client.ts'
   import type { MapView } from '../../../ui/map-view.ts'
-  const { config, workspaceId, center = [0, 0], mapView = null, onchange }: { config: unknown; workspaceId: string; center?: readonly [number, number]; mapView?: MapView | null; onchange: (value: Record<string, unknown>) => void } = $props()
+  const { config, workspaceId, mapView, onchange }: { config: SituationConfig; workspaceId: string; mapView: MapView | null; onchange: (value: SituationConfig) => void } = $props()
+  const center = $derived(mapView?.center ?? [0, 0] as const)
   const settings = $derived(situationConfigSchema.parse(config))
   let selected = $state<SituationSource['adapter']>('rss')
   type SourceDraft = z.input<typeof situationSourceSchema> & { map: SituationSource['map'] }
@@ -20,7 +21,7 @@
   let areaBounds = $state('-180, -85, 180, 85')
   function edit(source?: SituationSource) {
     const adapter = sourceAdapters.find(item => item.id === selected)!
-    draft = source ? structuredClone(source) : { id: crypto.randomUUID(), name: adapter.title, adapter: selected, enabled: true, intervalSeconds: Math.max(300, adapter.minimumIntervalSeconds), retentionHours: 24, attribution: '', map: { visible: true, opacity: .18, lineWidth: 2 }, ...structuredClone(adapter.defaultParameters), ...(selected === 'met-forecast' ? { point: [...(mapView?.center ?? center)] } : {}) } as SourceDraft
+    draft = source ? structuredClone(source) : { id: crypto.randomUUID(), name: adapter.title, adapter: selected, enabled: true, intervalSeconds: Math.max(300, adapter.minimumIntervalSeconds), retentionHours: 24, attribution: '', map: { visible: true, opacity: .18, lineWidth: 2 }, ...structuredClone(adapter.defaultParameters), ...(selected === 'met-forecast' ? { point: [...center] } : {}) } as SourceDraft
     error = ''; preview = null; icons = []; discovered = null
   }
   async function findIcons() {
@@ -69,7 +70,7 @@
       {#if draft.adapter !== 'met-forecast'}<label>Public HTTPS URL<input type="url" bind:value={draft.url} /></label>{/if}
       {#if draft.adapter === 'met-forecast'}
         <div class="row"><label>Longitude<input type="number" min="-180" max="180" step="any" bind:value={draft.point[0]} /></label><label>Latitude<input type="number" min="-90" max="90" step="any" bind:value={draft.point[1]} /></label></div>
-        <button onclick={() => { if (draft?.adapter === 'met-forecast') draft.point = [...(mapView?.center ?? center)] }}>Use map centre</button>
+        <button onclick={() => { if (draft?.adapter === 'met-forecast') draft.point = [...center] }}>Use map centre</button>
       {/if}
       {#if draft.adapter === 'geojson' && draft.mapping}<details><summary>Property pointers</summary>{#each mappingFields as field}<label>{field}<input bind:value={draft.mapping[field]} /></label>{/each}<small>JSON Pointers, e.g. /properties/title or /properties/links/0/url. Literal dots work; escape / as ~1 and ~ as ~0. Every feature needs a stable ID.</small></details>{/if}
       {#if draft.adapter === 'vegvesen'}
@@ -82,7 +83,7 @@
       {/if}
       {#if draft.adapter === 'media'}<label>Playback format<select bind:value={draft.format}><option value="image">Image</option><option value="youtube">YouTube</option><option value="video">Video file</option><option value="audio">Audio file</option><option value="hls">HLS stream</option></select></label>
         {#if draft.point}<div class="row"><label>Longitude<input type="number" step="any" bind:value={draft.point[0]} /></label><label>Latitude<input type="number" step="any" bind:value={draft.point[1]} /></label></div><button onclick={() => { if (draft?.adapter === 'media') delete draft.point }}>Remove location</button>{/if}
-        <button onclick={() => { if (draft?.adapter === 'media') draft.point = [...(mapView?.center ?? center)] }}>Place at map centre</button>
+        <button onclick={() => { if (draft?.adapter === 'media') draft.point = [...center] }}>Place at map centre</button>
       {/if}
       <div class="row"><label>Refresh (seconds)<input type="number" min="60" max="86400" bind:value={draft.intervalSeconds} /></label><label>Cache lifetime (hours)<input type="number" min="1" max="168" bind:value={draft.retentionHours} /></label></div>
       <small>Latest complete snapshot, not a history of all observations. Failed requests never extend its cache lifetime.</small>

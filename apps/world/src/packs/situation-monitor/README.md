@@ -4,9 +4,9 @@ Native World Pack for external evidence. It does not depend on World Monitor, cr
 
 ## Composition and lifetime
 
-Add `situation-monitor` to an ordinary Scenario Pack Selection. Configuration has only `sources` and optional named rectangular `areas`. Empty areas means worldwide coverage; a crossing west/east interval covers the date line. Unlocated headlines remain unlocated and available in the list. The camera is not a collection filter.
+A scene has external sources when it holds things of `feed`, and optional named rectangular areas when it holds things of `watched-area` (`monitor-library/`); they become the Pack's configuration, `sources` and `areas`. No areas means worldwide coverage; a crossing west/east interval covers the date line. Unlocated headlines remain unlocated and available in the list. The camera is not a collection filter.
 
-The editor discovers the Pack through the standard catalog and loads its optional settings editor. The running panel uses the same editor. Configuration replacement is revision-checked and persisted in the existing Pack checkpoint. Saving sources to the reusable Scenario is a separate, explicit operation that preserves the Scenario's other current settings and uses optimistic concurrency.
+The panel edits the sources and areas of the Run. Configuration replacement is revision-checked and persisted in the existing Pack checkpoint. Saving them to the scene's arrangement is a separate, explicit operation that keeps the rest of the arrangement and uses optimistic concurrency.
 
 Collection lives as long as its Run is loaded, independently of simulation pause/speed. It does not silently turn a Run into a permanent background job. The panel exposes the existing background-execution command; that lease does not survive service restart. Idle unloading and deleting a Run release collectors. Matching requests share a collector/cache within the Workspace; separate Workspaces never share private records. Removing a source removes it immediately from that Run's query surface; unused cache entries expire within their retention ceiling.
 

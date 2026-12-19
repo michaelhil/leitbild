@@ -12,7 +12,6 @@ import { builtinScene, builtinScenes } from '../src/scenarios/definitions.ts'
 import { sceneWith } from './fixtures/scene.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
-import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { createPlanningFactsPort, planningFactsPageBytes } from '../src/core/simulation-runs/planning-facts.ts'
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
@@ -39,7 +38,6 @@ const setup = async () => {
       sceneWith(supplyRun, { id: 'planning-facts-both', parts: { ...supplyRun.arranged.parts, ...trainA.arranged.parts } }),
     ],
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
-    scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs),
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
     runtimeAdapters: assembly.runtimeAdapters, idleRuntimeCloseTimer: () => () => {},
   })

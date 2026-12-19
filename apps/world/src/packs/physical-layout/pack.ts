@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { objectIdSchema, packIdSchema, type OperationalObject } from '../../core/model/index.ts'
 import type { PackRole, PackSceneThing, PackScenarioExpansionContext, PackScenarioItemContribution, WorldPack } from '../../core/packs/protocol.ts'
 import { emptyPackScenarioConfigSchema } from '../../core/packs/protocol.ts'
-import { currentPhysicalDesignRef, pwrShutdownCoolingUnitPhysicalDesignRef, resolvePhysicalDesign } from './design.ts'
+import { currentPhysicalDesignRef, resolvePhysicalDesign } from './design.ts'
 import { isCurrentPhysicalDesign, physicalDesignRefSchema, physicalLayoutDataSchema, physicalLayoutPackId } from './model.ts'
 import { physicalLayoutPackView } from './ui-pack.ts'
 import { physicalCoverageIssues } from './coverage.ts'
@@ -123,17 +123,11 @@ export const physicalLayoutPack: WorldPack = {
   scenarioConfigSchema: emptyPackScenarioConfigSchema,
   workspaceCapabilities: physicalLayoutWorkspaceCapabilities,
   knowledge: { wikiRefs: [{ name: 'Physical layouts', url: '/wiki?path=world%2Fphysical-layouts%2Findex.md' }] },
-  authoring: {
-    configuration: {
-      beforeStart: "A layout is a part of a drawing's component: a campus, or the buildings of a unit. A unit's buildings are a part of its plant; a campus sets joins, for each member its drawing requires the thing that plays it ({ to: \"<thing>\" }), each of the component that member requires. world.physical-layout.designs.list and design.describe give the drawings and what each requires. A scene takes a drawing's current revision when it begins.",
-      liveChanges: "Nothing of a layout changes while the scene plays: looking at it and drawing it read the drawing it began with and the plant it stands in.",
-      needsArranging: "Changing a layout's component, what it joins or where it stands changes the scene's arrangement and takes effect when it begins again. A drawing World does not hold is refused.",
-    }, itemTypes: [{
-    id: 'site-layout', label: 'Physical site layout',
-    description: 'A physical Design, named by id, bound to its declared owner and related member roles. The Run retains the revision admitted when it began.',
-    idPrefix: 'layout', defaultItem: { design: { id: pwrShutdownCoolingUnitPhysicalDesignRef.id }, members: {}, bearing: 0 },
-    fields: [{ path: ['members', 'unit'], label: 'Owner unit', description: 'Required by a unit Design. Exact member roles are checked when the Scenario is admitted.', control: { kind: 'reference', itemTypes: ['plant'] } }, { path: ['bearing'], label: 'Local north bearing (degrees)', control: { kind: 'number', min: -360, max: 360 } }],
-  }] },
+  guide: {
+    beforeStart: "A layout is a part of a drawing's component: a campus, or the buildings of a unit. A unit's buildings are a part of its plant; a campus sets joins, for each member its drawing requires the thing that plays it ({ to: \"<thing>\" }), each of the component that member requires. world.physical-layout.designs.list and design.describe give the drawings and what each requires. A scene takes a drawing's current revision when it begins.",
+    liveChanges: "Nothing of a layout changes while the scene plays: looking at it and drawing it read the drawing it began with and the plant it stands in.",
+    needsArranging: "Changing a layout's component, what it joins or where it stands changes the scene's arrangement and takes effect when it begins again. A drawing World does not hold is refused.",
+  },
   // A site layout is a thing of a drawing's component: a campus, or the buildings of a unit.
   plays,
   scenario: {
@@ -148,7 +142,6 @@ export const physicalLayoutPack: WorldPack = {
         if (failure !== null) throw new Error(failure)
       }
     },
-    itemSchemas: { 'site-layout': physicalLayoutScenarioItemSchema },
     make: (thing, context) => expandPhysicalLayout({ ...layoutItem(thing), pack: physicalLayoutPackId }, context),
   },
 }

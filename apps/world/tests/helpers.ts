@@ -1,6 +1,5 @@
 import type { SimulationRunId } from '../src/core/model/index.ts'
 import type { IdleRuntimeCloseTimer } from '../src/core/simulation-runs/registry.ts'
-import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import type { StoredScene } from '../src/core/scenes/stored.ts'
 import { createScenarioRuntimeResolver,type ScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
@@ -26,7 +25,6 @@ export const testScenarioAuthoring = () => ({
   preparedScenes: testScenes,
  
   compileScene: (stored: StoredScene) => compileScene(stored, testPacks, { routing: createDirectRoutingAdapter() }),
-  scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(testPacks),
 })
 
 export const createTestPackRuntimeAdapters = (): ReadonlyArray<PackRuntimeAdapter> => {

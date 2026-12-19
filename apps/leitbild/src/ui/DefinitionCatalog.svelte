@@ -2,8 +2,8 @@
   // "More scenarios (N)" (plan v2 §6.5): every Definition that is not a
   // featured demo, collapsed by default, as compact rows: title, a one-line
   // summary with an inline "More" (a listed scenario's summary reads as in the
-  // Demos modal), Start with staged progress, and a quiet ⋯ for Edit, Inspect
-  // and Delete, which asks once in ConfirmDialog and deletes through the
+  // Demos modal), Start with staged progress, and a quiet ⋯ for Inspect and
+  // Delete, which asks once in ConfirmDialog and deletes through the
   // scenario's own delete Capability. Row bodies never start anything.
   import type { ModuleCapabilityDescriptor, ModuleDefinitionDescriptor, ModuleListedDefinition } from '@leitbild/contracts'
   import ConfirmDialog from './ConfirmDialog.svelte'
@@ -15,7 +15,7 @@
   import { scenarioRowSummary } from './workspace-page.ts'
 
   let {
-    definitions, listed, capabilities, workspaceId, start, keyOf, inspecting, onstart, onretry, ondismiss, oncancel, onreload, onedit, oninspect, onremoved,
+    definitions, listed, capabilities, workspaceId, start, keyOf, inspecting, onstart, onretry, ondismiss, oncancel, onreload, oninspect, onremoved,
   }: {
     definitions: ReadonlyArray<ModuleDefinitionDescriptor>
     /** The Modules' listed scenarios (none while the featured catalogue is unknown). */
@@ -30,7 +30,6 @@
     ondismiss: () => void
     oncancel: () => void
     onreload: () => void
-    onedit: (definition: ModuleDefinitionDescriptor) => void
     oninspect: (definition: ModuleDefinitionDescriptor) => void
     /** A scenario was deleted: the page reads its catalogue again. */
     onremoved: () => Promise<void>
@@ -52,7 +51,6 @@
   const menuItems = (definition: ModuleDefinitionDescriptor): MoreMenuItem[] => {
     const deletable = catalogDeleteItem(definition, capabilities)
     return [
-      ...(definition.uiPath ? [{ label: 'Edit', icon: 'edit' as const, onselect: () => onedit(definition) }] : []),
       ...(definition.inspectionCapabilityId ? [{ label: 'Inspect', icon: 'info' as const, disabled: inspecting, onselect: () => oninspect(definition) }] : []),
       ...(deletable ? [{ label: 'Delete…', danger: true, onselect: () => { targets = [deletable]; confirming = true } }] : []),
     ]

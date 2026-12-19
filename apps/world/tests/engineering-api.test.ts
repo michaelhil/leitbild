@@ -9,7 +9,6 @@ import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenes } from '../src/scenarios/definitions.ts'
 import { actorIdSchema, objectIdSchema } from '../src/core/model/ids.ts'
@@ -23,7 +22,7 @@ test('published World capture and job capabilities validate Run scope, keyed ret
   const workspaces = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, moduleState: createWorldModuleState({ dataDir }),
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), preparedScenes: builtinScenes,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
-    scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters })
+    runtimeAdapters: assembly.runtimeAdapters })
   cleanups.push(async () => { await workspaces.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
   const workspaceId = newWorkspaceId(); await workspaces.provision(workspaceId)
   const registry = workspaces.getLoaded(workspaceId)!.simulationRuns, run = await registry.create({ scenarioId: 'engineering-thermal' })

@@ -5,7 +5,7 @@
 // written down twice.
 import { z } from 'zod'
 import type { PackAnswers, PackRole } from '../../core/packs/protocol.ts'
-import { weatherCommandSchemas } from './commands.ts'
+import { weatherEventCommands } from './commands.ts'
 import { weatherAreaSchema } from './model.ts'
 
 /** An area's words but those the form says itself: its plugin, what it is, its name and label, and where it stands. */
@@ -19,5 +19,5 @@ export const weatherPlays: Readonly<Record<string, PackRole>> = {
 
 /** The weather plugin's other answers (WorldPack.answers). */
 export const weatherAnswers: PackAnswers = {
-  pluginTells: Object.keys(weatherCommandSchemas).map(id => id.slice('world.weather.'.length)),
+  pluginTells: weatherEventCommands.map(id => id.slice('world.weather.'.length)),
 }

@@ -4,7 +4,6 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { newWorkspaceId } from '@leitbild/contracts'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
-import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { givenSceneOf, isSceneFormRefusal, type StoredScene } from '../src/core/scenes/stored.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
@@ -27,7 +26,7 @@ test('a scene takes its library\'s values each time it begins: every unit type i
   const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1,
     dataDir, workspaceId: newWorkspaceId(), preparedScenes: [supply], runtimeAdapters: assembly.runtimeAdapters,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
-    scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
+    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
   })
   cleanups.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
   const began = async (id: SimulationRunId) => (await registry.compiledScenarioForRun(id)).packConfigs.einsatz as { readonly unitTypes: ReadonlyArray<Record<string, unknown>> }

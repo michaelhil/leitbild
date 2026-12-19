@@ -255,7 +255,7 @@ export const GUIDE_PAGES: ReadonlyArray<GuidePage> = [
       },
       {
         id: 'packs', title: 'Packs and scenarios',
-        body: 'Leitbild is modular. Each domain (process plant, electric grid, Einsatz dispatch, weather) is a Pack that adds its own equipment, models and operations. A scenario combines Packs into a situation with a starting state and a timeline; build your own in the scenario editor, or ask the Assistant to draft one.',
+        body: 'Leitbild is modular. Each domain (process plant, electric grid, Einsatz dispatch, weather) is a Pack that adds its own equipment, models and operations. A scenario combines Packs into a situation with a starting state and a timeline; describe one of your own to the Assistant, or start one and copy it.',
         why: 'New domains plug in without rebuilding the platform, and the AI discovers them as it works.',
         media: { kind: 'shot', shot: 'guide-packs', alt: 'The side rail of a running simulation: its process plants and electric grid listed by Pack, with the map layers, beside the map.' },
         wiki: [wiki('world/packs/index.md', 'World packs'), wiki('world/scenarios.md', 'Composing scenarios')],

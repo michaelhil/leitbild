@@ -16,7 +16,6 @@ export const situationMonitorPackView: WorldPackView = {
     presentObject: () => { throw new Error('Situation Monitor owns external records, not operational objects') },
   },
   ui: {
-    settingsEditor: async () => await import('./ui/SourceEditor.svelte'),
     surfacePanels: [{ id: 'situation-monitor.records', label: 'Situation Monitor', defaultOpen: true, load: async () => await import('./ui/MonitorPanel.svelte') }],
   },
 }

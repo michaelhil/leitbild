@@ -7,7 +7,6 @@ import { createSimulationRunRegistry } from '../../core/simulation-runs/registry
 import { createScenarioRuntimeResolver } from '../../core/scenarios/runtime-resolver.ts'
 import { compileScene } from '../../core/scenes/compile.ts'
 import { formGiven } from '../../core/scenes/components.ts'
-import { scenarioAuthoringCatalogFor } from '../../core/scenarios/authoring.ts'
 import { sceneOf } from '../../../tests/fixtures/scene.ts'
 import { createDirectRoutingAdapter } from '../../routing/direct-adapter.ts'
 import { createSituationMonitorRuntimeAdapter } from './runtime.ts'
@@ -20,7 +19,7 @@ test('monitor-only Run uses native compilation, persists edits, isolates sibling
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-situation-runtime-'))
   const workspaceId = newWorkspaceId(), packs = [situationMonitorPack]
   const scene = sceneOf({ id: 'monitor', parts: { tokyo: { is: 'watched-area', label: 'Tokyo', set: { bounds: [139, 35, 140, 36] } } } })
-  const registry = createSimulationRunRegistry({ dataDir, workspaceId, preparedScenes: [scene], runtimeAdapters: [createSituationMonitorRuntimeAdapter()], scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs) })
+  const registry = createSimulationRunRegistry({ dataDir, workspaceId, preparedScenes: [scene], runtimeAdapters: [createSituationMonitorRuntimeAdapter()], scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }) })
   const actor = { id: 'actor:test' as ActorId, label: 'Test', role: 'operator' as const }
   try {
     const first = await registry.create({ scenarioId: 'monitor' }), second = await registry.create({ scenarioId: 'monitor' })

@@ -694,7 +694,7 @@ describe('process display relay', () => {
     relay.fromAgents({ type: 'leitbild:subject-focus', subjects: [] })
     relay.fromAgents('ping')
     relay.fromWorld(null)
-    relay.fromWorld({ type: 'leitbild:scenario-dirty', dirty: true })
+    relay.fromWorld({ type: 'leitbild:unrelated', dirty: true })
     expect(state.errors).toEqual([])
     expect(state.world).toEqual([])
   })

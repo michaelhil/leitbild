@@ -21,7 +21,7 @@ const declaredContributionIds = (pack: WorldPack): ReadonlyArray<string> => [
   ...(pack.recording ? ['recording'] : []),
   ...(pack.knowledge ? ['knowledge'] : []),
   ...(pack.referenceData ? ['reference-data'] : []),
-  ...(pack.scenario || pack.authoring ? ['scenario'] : []),
+  ...(pack.scenario ? ['scenario'] : []),
   'presentation',
   ...(pack.creation ? ['creation'] : []),
   ...(pack.targeting ? ['targeting'] : []),
@@ -172,13 +172,6 @@ export const validateWorldAssembly = (config: {
 
   for (const pack of packs) assertContributionDescriptor(pack)
   for (const pack of packs) assertObservationContribution(pack, config.runtimeAdapters.filter(adapter => adapter.packId === pack.descriptor.id))
-  for (const pack of packs) {
-    const scenarioItemTypeIds = Object.keys(pack.scenario?.itemSchemas ?? {}).sort()
-    const authoringItemTypeIds = (pack.authoring?.itemTypes ?? []).map(item => item.id).sort()
-    if (JSON.stringify(scenarioItemTypeIds) !== JSON.stringify(authoringItemTypeIds)) {
-      throw new Error(`Pack ${pack.descriptor.id} Scenario item types and authoring item types differ: Scenario ${scenarioItemTypeIds.join(', ')}, authoring ${authoringItemTypeIds.join(', ')}`)
-    }
-  }
   assertUnique(packs.flatMap(pack => pack.presentation.categories.map(category => category.id)), 'object category id')
   assertUnique(packs.flatMap(pack => pack.creation?.createObjectTypes.map(type => type.id) ?? []), 'create object type id')
   assertUnique(packs.flatMap(pack => pack.interactions?.handlers.map(handler => handler.id) ?? []), 'interaction handler id')

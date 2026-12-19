@@ -7,7 +7,6 @@ import { createWorldApplicationAssembly, worldPacks } from '../src/app-assembly.
 import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
 import type { SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { actorIdSchema, objectIdSchema, operationalObjectSchema, type OperationalObject } from '../src/core/model/index.ts'
-import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
@@ -48,7 +47,7 @@ const withWorld = async (body: (context: {
   const workspaces = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, moduleState: createWorldModuleState({ dataDir }),
     runtimeAdapters: wrap ? assembly.runtimeAdapters.map(wrap) : assembly.runtimeAdapters,
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), preparedScenes: [],
-    compileScene: stored => compileScene(stored, assembly.packs, { routing }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(worldPacks),
+    compileScene: stored => compileScene(stored, assembly.packs, { routing }),
   })
   try {
     await workspaces.provision(workspaceId)

@@ -7,7 +7,6 @@ import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { displayRunOf, vignetteHeight } from '../src/core/api/display-capabilities.ts'
 import type { ActorId, IsoTimestamp, ObjectId } from '../src/core/model/index.ts'
 import { displaySpecSchema } from '../src/core/observation/spec.ts'
-import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
@@ -43,7 +42,7 @@ beforeAll(async () => {
   registry = createSimulationRunRegistry({
     dataDir, workspaceId: newWorkspaceId(), preparedScenes: [...builtinScenes, integrated],
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
-    scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,
+    runtimeAdapters: assembly.runtimeAdapters,
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
     // Runs are read long after their last step while other Runs play: none may close as idle.
     idleRuntimeCloseTimer: () => () => {},

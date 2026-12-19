@@ -3,11 +3,9 @@ import type { PackSceneThing, PackScenarioSupport } from '../../core/packs/proto
 import { createWeatherField,sampleWeather,setWeatherObjects } from './cell-field.ts'
 import { weatherInfluenceEllipsePolygon } from './influence.ts'
 import {
-  weatherAreaSchema,
   weatherItemSchema,
   weatherPackConfigSchema,
   weatherPackDataSchema,
-  weatherProbeSchema,
   type WeatherConfig,
   type WeatherItem,
 } from './model.ts'
@@ -45,7 +43,6 @@ export const weatherScenarioSupport: PackScenarioSupport = {
   },
   validateInitialObjects: (objects, config, at) =>
     setWeatherObjects(createWeatherField(weatherPackConfigSchema.parse(config), at), objects),
-  itemSchemas: { weather_area: weatherAreaSchema, weather_probe: weatherProbeSchema },
   make: (thing, context) => ({
     objects: [
       createWeatherObject(

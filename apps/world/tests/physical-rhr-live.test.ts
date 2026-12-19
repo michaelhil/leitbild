@@ -9,7 +9,6 @@ import { handleSimulationRunApi } from '../src/core/api/simulation-run-routes.ts
 import { actorIdSchema, objectIdSchema, type IsoTimestamp } from '../src/core/model/index.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { plantAt, sceneOf } from './fixtures/scene.ts'
-import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { lineStateProjectionRevision } from '../src/packs/process-plant/observation/declarations.ts'
@@ -35,7 +34,7 @@ test('current R10 live map retains fresh owner source-transfer machines, routes 
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-rhr-live-'))
   const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), preparedScenes: [scene],
     compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }),
-    scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] })
+    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] })
   try {
     const run = await registry.create({ scenarioId: scene.arranged.id }); await run.setClock({ paused: true })
     const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: plantId, loopCount: 4 })), design = await resolvePhysicalDesign(pwrShutdownCoolingUnitPhysicalDesignRef)

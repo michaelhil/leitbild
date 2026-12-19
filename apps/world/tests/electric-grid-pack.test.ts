@@ -126,7 +126,6 @@ describe('electric grid Pack', () => {
     expect(runtime?.runtimes).toContainEqual({ packId: 'electric-grid', runtimeId: electricGridRuntimeId, runtimeConfig: {} })
     expect(gridObjects).toHaveLength(1)
     expect(String(gridObjects[0]?.id)).toBe('grid:norway')
-    expect(electricGridPack.authoring?.itemTypes.map(item => item.id)).toEqual(['grid'])
     expect(electricGridPack.presentation.categories.map(category => category.id)).toEqual(['electric-grids'])
     expect(electricGridPack.presentation.mapLayerGroups?.map(group => group.id)).toContain('electric-grid:reference-lines')
     expect(createLocalElectricGridPackRuntimeAdapter().capabilities.every(capability => capability.input !== undefined && capability.output !== undefined)).toBe(true)

@@ -4,7 +4,6 @@ import type { Component, Snippet } from 'svelte'
 import { z } from 'zod'
 import type { DatasetConfig,DatasetId } from '../../reference-data/types.ts'
 import type { RoutingAdapter } from '../../routing/protocol.ts'
-import type { MapView } from '../../ui/map-view.ts'
 import type { SurfacePanelProps } from '../../ui/surface-panel-interaction.ts'
 import type { PackWorkspaceCapability } from '../../simulation/protocol.ts'
 import type { ElectricalConnectionDefinition,GeoJsonPoint,GeoJsonPolygon,InteractionHandler,IsoTimestamp,MapLayerId,ObjectId,OperationalObject,ProcedureId,ProcedureTag,RecordingProfileDescriptor,RunViewer,ScenarioRole,ScenarioSide,SimulationRunId } from '../model/index.ts'
@@ -387,59 +386,13 @@ export interface PackScenarioItemContribution {
   readonly objects: ReadonlyArray<OperationalObject>
 }
 
-export type PackScenarioAuthoringControl =
-  | { readonly kind: 'text' }
-  | { readonly kind: 'number'; readonly min?: number; readonly max?: number; readonly step?: number }
-  | { readonly kind: 'boolean' }
-  | { readonly kind: 'select'; readonly options: ReadonlyArray<{ readonly value: string; readonly label: string; readonly compatibleWith?: { readonly path: ReadonlyArray<string | number>; readonly values: ReadonlyArray<string> } }>; readonly extendFromConfig?: { readonly path: ReadonlyArray<string | number>; readonly valueKey: string; readonly labelKey: string } }
-  | { readonly kind: 'reference'; readonly itemTypes?: ReadonlyArray<string> }
-  | { readonly kind: 'string-list' }
-
-export interface PackScenarioAuthoringField {
-  readonly path: ReadonlyArray<string | number>
-  readonly label: string
-  /** Optional operational meaning when the label and schema are not sufficient. */
-  readonly description?: string
-  readonly control: PackScenarioAuthoringControl
+/** A plugin's guide, in the form's words: what to set before a scene begins, what changes while it plays, and what changes
+ *  only when it begins again; describe gives it at its authoring detail (core/scenes/describe.ts). */
+export interface PackSceneGuide {
+  readonly beforeStart: string
+  readonly liveChanges: string
+  readonly needsArranging: string
 }
-
-/** One-level repeated records, not a recursive form language. */
-export interface PackScenarioAuthoringCollection {
-  readonly path: ReadonlyArray<string | number>
-  readonly label: string
-  readonly defaultItem: Readonly<Record<string, unknown>>
-  readonly fields: ReadonlyArray<PackScenarioAuthoringField>
-  readonly maxItems: number
-  /** Sparse, ordered keyframes inherit missing values from preceding records. */
-  readonly keyframes?: { readonly timePath: ReadonlyArray<string | number>; readonly increment: number }
-}
-export interface PackScenarioAuthoringItemType {
-  readonly id: string
-  readonly label: string
-  readonly description: string
-  readonly idPrefix: string
-  readonly defaultItem: Readonly<Record<string, unknown>>
-  readonly placement?: {
-    readonly kind: 'point'
-    readonly path: ReadonlyArray<string | number>
-    readonly orReference?: ReadonlyArray<string | number>
-  }
-  readonly fields: ReadonlyArray<PackScenarioAuthoringField>
-  readonly collections?: ReadonlyArray<PackScenarioAuthoringCollection>
-}
-
-export interface PackScenarioAuthoringContribution {
-  /** Its guide, in the form's words: what to set before a scene begins, what changes while it plays, and what changes
-   *  only when it begins again; describe gives it at its authoring detail (core/scenes/describe.ts). */
-  readonly configuration?: {
-    readonly beforeStart: string
-    readonly liveChanges: string
-    readonly needsArranging: string
-  }
-  readonly configFields?: ReadonlyArray<PackScenarioAuthoringField>
-  readonly itemTypes: ReadonlyArray<PackScenarioAuthoringItemType>
-}
-
 
 export interface PackScenarioExpansionContext {
   readonly at: IsoTimestamp
@@ -535,9 +488,6 @@ export interface PackSceneAction {
 }
 
 export interface PackScenarioSupport {
-  /** Its items' words by item type, each checked strictly: what the scene builder's form is made from
-   *  (core/scenarios/authoring.ts). */
-  readonly itemSchemas?: Readonly<Record<string, z.ZodType>>
   /** The objects a thing of this plugin begins as; none for a thing that is part of its configuration. A thing is made
    *  after the things it points at and stands in. */
   readonly make?: (thing: PackSceneThing, context: PackScenarioExpansionContext) => PackScenarioItemContribution | Promise<PackScenarioItemContribution>
@@ -820,21 +770,8 @@ export interface PackWindowToolsProps {
   readonly paused: boolean
 }
 
-/** What a Pack's settings editor is mounted with in the Scenario Builder: its Pack Selection's configuration. */
-export interface PackSettingsEditorProps {
-  /** The Pack Selection's configuration as authored; the editor parses it with its own schema. */
-  readonly config: unknown
-  readonly workspaceId: string
-  /** The builder map's centre, [longitude, latitude]. */
-  readonly center: readonly [number, number]
-  readonly mapView: MapView | null
-  /** Replaces the Pack Selection's configuration. */
-  readonly onchange: (value: Record<string, unknown>) => void
-}
-
 export interface PackUiContribution {
   readonly surfacePanels: ReadonlyArray<PackSurfacePanelContribution>
-  readonly settingsEditor?: () => Promise<{ readonly default: Component<PackSettingsEditorProps> }>
   readonly mapInteraction?: PackMapInteraction
   readonly surfaceLayout?: PackSurfaceLayout
   /**
@@ -1049,7 +986,7 @@ export interface WorldPack extends WorldPackView {
    * group): a scene's preset plays its roles or such things, no other.
    */
   readonly scenarioRoles?: (config: unknown, context: PackScenarioRolesContext) => ReadonlyArray<ScenarioRole>
-  readonly authoring?: PackScenarioAuthoringContribution
+  readonly guide?: PackSceneGuide
   readonly recording?: PackRecordingContribution
   readonly knowledge?: PackKnowledgeContribution
   readonly referenceData?: PackReferenceDataContribution

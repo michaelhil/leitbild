@@ -10,7 +10,7 @@ describe('relative UI path contract', () => {
   test.each([
     '/',
     '/workspaces/x/world/runs/r',
-    '/workspaces/ws-1/world/scenarios/new?definition=exercise&revision=rev-1',
+    '/workspaces/ws-1/world/runs/r?roles=control&view=map',
     '/workspaces/ws-1/agents?room=room-1',
     '/workspaces/a%20b/world/runs/r#timeline',
     // Both resolve on the Leitbild origin: a doubled slash after a segment, and an encoded backslash, which browsers keep encoded.

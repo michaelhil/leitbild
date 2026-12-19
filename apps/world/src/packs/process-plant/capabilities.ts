@@ -336,13 +336,14 @@ const commandCapability = <T extends { readonly plantId: string }>(config: {
   readonly risk?: 'write' | 'destructive'
   /** A command result that says more than accepted or refused; the core result where absent. */
   readonly output?: z.ZodType
+  /** True for a command an event of a scene may give a plant (pack.ts, act). */
+  readonly schedulable?: true
   /** Whether the command injects a fault the Run's AI agents are not to learn of (operations/fault-acts.ts). */
   readonly withheldFromAgents?: (payload: unknown) => boolean
 }) => defineSimulationCommandCapability({
   ...config,
   risk: config.risk ?? 'write',
   idempotent: false,
-  schedulable: true,
   output: config.output ?? commandResultSchema,
   buildCommand: rawInput => {
     const input = config.input.parse(rawInput)
@@ -364,6 +365,7 @@ export const processPlantCapabilities = [
   processPlantPlanningCapability,
   commandCapability({
     id: processPlantControlWriteCommandKind,
+    schedulable: true,
     title: 'Write process control',
     description: 'Write one validated Process Plant signal or variable. AI agents use the same validated command as people for authorized operations. Only a Plant explicitly configured with aiOperation propose requires review outside a procedure the AI drives.',
     input: processPlantControlWritePayloadSchema,
@@ -403,6 +405,7 @@ export const processPlantCapabilities = [
   }),
   commandCapability({
     id: processPlantActionInvokeCommandKind,
+    schedulable: true,
     title: 'Invoke plant action',
     description: 'Invoke a Pack-declared Process Plant action with an exact plantId and actionId. Discover those values with plants.list and actions.search.',
     searchTerms: processPlantActions.flatMap(action => [action.id, action.title, action.description]),

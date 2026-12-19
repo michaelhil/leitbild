@@ -35,16 +35,6 @@ describe('World Pack assembly contract', () => {
     expect(() => validateWorldAssembly({ packs: testPacks, runtimeAdapters: [adapter, ...adapters.slice(1)] }))
       .toThrow('exposes foreign Capability')
   })
-
-  test('rejects Scenario types that the authoring catalog cannot construct', () => {
-    const source = testPacks.find(pack => pack.descriptor.id === 'weather')!
-    const pack: WorldPack = {
-      ...source,
-      authoring: { itemTypes: source.authoring!.itemTypes.slice(1) },
-    }
-    expect(() => validateWorldAssembly({ packs: testPacks.map(candidate => candidate === source ? pack : candidate), runtimeAdapters: createTestPackRuntimeAdapters() }))
-      .toThrow('Scenario item types and authoring item types differ')
-  })
 })
 
 // T25, assembly half (plan v3.1 Appendix F, R10): a Pack's observation Capabilities are the core's exact shapes,

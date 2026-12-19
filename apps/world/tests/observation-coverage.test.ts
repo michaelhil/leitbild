@@ -7,7 +7,6 @@ import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import type { ActorId, ObjectId } from '../src/core/model/index.ts'
 import type { ObservationDeclaration } from '../src/core/observation/capabilities.ts'
 import { observableSchema, quantityUnits } from '../src/core/observation/model.ts'
-import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
@@ -37,7 +36,7 @@ describe('T12: observation coverage on the four-unit Halden', () => {
     const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1,
       dataDir, workspaceId: newWorkspaceId(), preparedScenes: [...builtinScenes, integrated],
       compileScene: stored => compileScene(stored, assembly.packs, { routing }),
-      scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,
+      runtimeAdapters: assembly.runtimeAdapters,
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
     })
     cleanups.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })

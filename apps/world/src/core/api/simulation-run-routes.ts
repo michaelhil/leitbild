@@ -32,8 +32,8 @@ export interface SimulationRunRouteConfig {
 
 /**
  * Run routes a screen may use in a role Run before it holds a role: presence
- * (the role picker reads it), copy, delete and the arrangement (the Builder's,
- * authoring outside play). Every other Run route carries the screen's role set
+ * (the role picker reads it), copy, delete and the arrangement (authoring
+ * outside play). Every other Run route carries the screen's role set
  * in the `roles` query parameter.
  */
 const isOpenRunRoute = (method: string, suffix: string): boolean =>
@@ -236,12 +236,11 @@ const handleSimulationRunApiInner = async (
   const scenarioMatch = pathname.match(/^\/scenarios\/([^/]+)$/)
   if (scenarioMatch && req.method === 'GET') {
     const scenarioId = decodeURIComponent(scenarioMatch[1] ?? '')
-    // A prepared scene, read only, in the form: an editor makes a scene of one's own from it.
-    const prepared = config.registry.prepared.current(scenarioId)
+    // A prepared scene as it compiles.
     const scenario = await config.registry.compilePrepared(scenarioId)
-    if (!prepared || !scenario) return apiError(404, 'scenario_not_found', 'scenario not found')
+    if (!scenario) return apiError(404, 'scenario_not_found', 'scenario not found')
     assertScenarioFetchView(url, scenario)
-    return json({ scene: givenSceneOf(prepared.scene), scenario, revisionId: prepared.id })
+    return json({ scenario })
   }
 
   // Presence never loads a Run or extends its lease. Embedded views poll it to

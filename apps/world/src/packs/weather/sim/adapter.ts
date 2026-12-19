@@ -26,7 +26,7 @@ import {
   setWeatherObjects,
   type WeatherField,
 } from '../cell-field.ts'
-import { weatherCommandSchemas } from '../commands.ts'
+import { weatherCommandSchemas, weatherEventCommands } from '../commands.ts'
 import { weatherAdvisories } from '../conditions.ts'
 import { frameAt } from '../influence.ts'
 import { weatherItemSchema,weatherPackConfigSchema,weatherPackDataSchema } from '../model.ts'
@@ -69,9 +69,7 @@ export const createLocalWeatherPackRuntimeAdapter = (): PackRuntimeAdapter => ({
         input,
         output: commandResultSchema,
         idempotent: id === 'world.weather.set-enabled',
-        // Revision-guarded replacements need a current revision, which is not
-        // knowable when a future cue is authored. Keep their CAS protection.
-        schedulable: id !== 'world.weather.update',
+        schedulable: weatherEventCommands.includes(id),
         buildCommand: (raw) => {
           const parsed = input.parse(raw)
           const targets = 'objectId' in parsed ? [parsed.objectId] : 'item' in parsed ? [parsed.item.id] : []

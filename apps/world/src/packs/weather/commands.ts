@@ -20,3 +20,7 @@ export const weatherCommandSchemas = {
     })
     .strict(),
 } as const
+
+/** The commands an event of a scene can give: not update, which needs the revision it replaces, and no one knows that when
+ *  the scene is written. */
+export const weatherEventCommands: readonly string[] = Object.keys(weatherCommandSchemas).filter(id => id !== 'world.weather.update')

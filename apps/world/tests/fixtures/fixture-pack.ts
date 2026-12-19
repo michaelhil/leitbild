@@ -24,7 +24,6 @@ import { packField, packStatus } from '../../src/core/packs/presentation.ts'
 import {
   createWorldPackDescriptor,
   type PackObjectPresentation,
-  type PackScenarioAuthoringField,
   type PackScenarioConfigContext,
   type PackScenarioConfigIssue,
   type PackSceneThing,
@@ -184,10 +183,6 @@ const presentFixtureObject = (object: OperationalObject): PackObjectPresentation
   return { categoryId: 'sites', icon: 'map-pin', color: '#475569', summary: object.label, status: packStatus('ready', status), fields: [] }
 }
 
-const placement = { kind: 'point' as const, path: ['position'], orReference: ['atObject'] }
-const atObjectField: PackScenarioAuthoringField = { path: ['atObject'], label: 'At existing object (instead of coordinates)', control: { kind: 'reference' } }
-const ownedByFixture = { pack: z.literal(fixturePackId) }
-
 export const fixturePack: WorldPack = { inspectionReferences: () => [],
   descriptor: createWorldPackDescriptor({
     id: fixturePackId,
@@ -229,25 +224,6 @@ export const fixturePack: WorldPack = { inspectionReferences: () => [],
   validateScenarioConfig: fixtureConfigIssues,
   recording: { profiles: fixtureRecordingProfiles },
   scenario: {
-    itemSchemas: { unit: unitItemSchema.extend(ownedByFixture), site: siteItemSchema.extend(ownedByFixture), task: taskItemSchema.extend(ownedByFixture) },
     make: (thing, context) => ({ objects: [createFixtureObject(fixtureItemSchema.parse(itemOf(thing)), { at: context.at, objectById: context.objectById })] }),
-  },
-  authoring: {
-    itemTypes: [{
-      id: 'unit', label: 'Unit', idPrefix: 'unit', placement,
-      description: 'A mobile object. Assigned to a task, it moves there in a straight line at its speed.',
-      defaultItem: { speedMps: 15 },
-      fields: [atObjectField, { path: ['speedMps'], label: 'Speed (m/s)', control: { kind: 'number', step: 0.5 } }],
-    }, {
-      id: 'site', label: 'Site', idPrefix: 'site', placement,
-      description: 'A fixed place.',
-      defaultItem: {},
-      fields: [atObjectField],
-    }, {
-      id: 'task', label: 'Task', idPrefix: 'task', placement,
-      description: 'A place a unit can be assigned to, with a priority.',
-      defaultItem: { priority: 'normal' },
-      fields: [atObjectField, { path: ['priority'], label: 'Priority', control: { kind: 'select', options: prioritySchema.options.map(value => ({ value, label: value })) } }],
-    }],
   },
 }

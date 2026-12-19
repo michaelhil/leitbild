@@ -19,7 +19,6 @@ import { builtinScene, builtinScenes } from '../src/scenarios/definitions.ts'
 import { featuredScenarioDefinitionsFor, scenarioPreviewPath } from '../src/scenarios/featured.ts'
 import { createWorldApplicationAssembly, worldPacks } from '../src/app-assembly.ts'
 import { builtinWorldStartup } from '../src/builtin-startup.ts'
-import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
@@ -248,7 +247,6 @@ describe('World featured Scenarios', () => {
       moduleState: createWorldModuleState({ dataDir }),
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
       compileScene: stored => compileScene(stored, assembly.packs, { routing }),
-      scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs),
       preparedScenes: startup.preparedScenes,
       runtimeAdapters: assembly.runtimeAdapters,
     })
