@@ -222,7 +222,8 @@ What the local server sent until the first picture, the national editions, reque
   one where they are known, its forest included: the forest files' lengths are read beside the facts' and the nine forest parts beside the
   square's facts (a test counts the rounds, `facts.test.ts`). It adds 21–24 small requests, side by side.
 - **The 17 s is not bytes:** after the car stands, the page waits until every piece near the eye is drawn at its level, or 15 s (`visit.ts`);
-  in these runs the pieces had not settled by then. That wait is where the 10 s target lies.
+  in these runs the pieces had not settled by then. That wait was where the 10 s target lay; it is gone
+  ([the first picture](#the-first-picture-and-a-lost-connection-19-december)).
 
 ## The released page at 20 random spots (19 December)
 
@@ -249,7 +250,47 @@ drives at least 20 m and reaches 10 km/h, no page error.
   That, not only the lean of the road, put it 31, 42 and 79 cm low at Aurland, Voss and Sandefjord in the first round; now 16, 28 and 25 cm.
 - **Known, not mended:** the van takes the height of its road's middle and does not lean with the road, so on a road that leans its uphill
   wheels sink in, 28 cm under the ground at most in these runs (13 cm is how much lower the road is drawn than the ground).
-- **Not tried:** the 30 other spots of N10's 50, a phone or a tablet (the drive needs a keyboard), another browser than Chrome.
+- **The other 30 of the 50 spots** (19 December, on the page with the faster first picture; the same draw carried on, bar written first,
+  `work/anywhere-norway/proofs/N10-spots/BAR.md`): **30 of 30 meet the whole bar** at the first try. 118–402 m in 30 s, no eye jump over 7 cm, the first picture after 3.4–10.2 s.
+  With two browsers side by side, 18 of them had fewer than nineteen pictures in twenty within 25 ms; the three worst, repeated alone, were within it (19.5–22.4 ms). One
+  starts 15 km from the place asked for, one 5.5 km, the others within 1 km.
+- **Not tried:** a phone or a tablet (the drive needs a keyboard), another browser than Chrome.
+
+## The first picture, and a lost connection (19 December)
+
+The built release page at Halden, Aurland, Oslo and the 20 drawn spots (one of them twice), by car, in four visits of six places, one browser at a time on this Mac; heights
+straight from Mapterhorn. Rule and bars were written before the runs they judge (`work/anywhere-norway/proofs/N10-first/BAR.md`).
+
+| | Bar | Before | Now |
+|---|---|---|---|
+| From "go" to the first picture drawn, middle / worst | 10 s / 15 s | 16.6–32.6 s in seven openings | **4.4 s / 10.2 s** (Oslo) in 24 |
+| Whole then: nothing in the picture within 1 km missing or too coarse | always | 15 pieces missing at Halden | **24 of 24** |
+| First 10 s of driving: 95 % of pictures within 25 ms | always | 17.9 ms at Halden | 23 of 24; 26.0 ms at one spot in Trondheim, where the old page and this one both give 23.3 ms alone |
+| The longest picture of those | 100 ms | 257 ms at Halden | **36 ms** |
+| Memory standing still at Halden | +5 % | 1,390 MB | 1,425–1,448 MB (+3 to +4 %) |
+| Most memory on the way at 80 km/h | none set | 2,479 MB | 2,826–2,853 MB (+14 to +15 %), worse |
+| Pictures with a piece too coarse at 80 km/h, 60 s | no more than before | 977 and 1,106 | 54 |
+
+- **What held it up:** one builder made whole squares far off before the pieces beside the visitor; a square in Oslo took 6–13 s to make; the squares of the place just left were
+  still being made; and the page waited until everything stood, or 15 s, which nearly always ran out.
+- **Now:** two builders, one square each at a time, what lies in the picture first and the nearest first; a square nobody wants any more is dropped half way; houses' shapes are
+  worked out in about half the time, bit for bit the same (15 squares compared); the picture opens when all that lies in it stands, and what is behind comes while one looks.
+- **Looking right round at once:** what is missing then stands after 1.9 s at Halden, 1.3 s at Nesseby, 9.1 s at Oslo.
+- **A third builder** opened the middle place in 3.9 s and Oslo in 9.6 s, for 11 % more memory standing still: two it is.
+- **The stutter in towns** was the street engine taking a square's roads in one go, 100–270 ms. It now gets them in parts of 12 junctions, one a picture.
+- **By air over Oslo**, after Halden in the same visit, the first picture took 18.3 s; from 90 m up far more lies in it. The eleven other openings by air, on foot and by car took
+  0–7.5 s.
+
+A lost connection, all of it cut at once, heights too:
+
+| | What the visitor sees | After the return |
+|---|---|---|
+| Gone for 30 s while a place opens | the page says so after 2.6 s and names the file | opens by itself after 11.4 s |
+| Gone for 30 s while driving | the drive goes on (192 m, 95 % of pictures within 17.4 ms); a line says so once something is needed | line gone after 2.0 s |
+| Gone for 30 s while the page loads its map | says so after 2.1 s | the start page after 1.8 s |
+| The server takes questions and says nothing for 30 s | says so after 10.5 s | opens after 12.4 s |
+
+- **Not tried:** a long drive on past the last land while the connection is gone (the page then holds the car still and says why), a slow connection, a phone.
 
 ## Not measured yet
 

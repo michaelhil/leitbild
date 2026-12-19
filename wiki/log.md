@@ -3816,3 +3816,16 @@ On the branch `claude/halden-quarry-fc5d3f`, not released. Asked for so that the
 - **20 random spots before the release:** 12 drove off at first, all 20 after the mends (one on a repeat): the page now reads the roads of the squares
   where its roads end, and starts where the engine can drive. The van's height while standing is right too
   ([measurements](79-geo-data/measurements.md#the-released-page-at-20-random-spots-19-december)).
+
+## 2026-12-19 · Anywhere in Norway, the build: the first picture in about 4 s, and a lost connection no longer ends a visit (branch, not released)
+
+- **Why:** one of 16 public visits had ended with "The map stopped loading", and the first picture took 17–33 s.
+- **A lost connection:** the page asks again for as long as it is open, at most 4 s between tries; it gives up a silent answer after 10 s, says on the page which file it waits for,
+  and lets a drive go on over what stands. Tried with the connection gone for 30 s while the page loads, a place opens and somebody drives.
+- **The first picture:** 4.4 s in the middle of 24 places, 10.2 s at the worst (Oslo), whole each time. Two builders, what is seen first and the nearest first; houses' shapes in half the
+  time, the same to the bit; the squares of the place left behind are dropped. The bars and what got worse (most memory on the way, +14 to +15 %):
+  [measurements](79-geo-data/measurements.md#the-first-picture-and-a-lost-connection-19-december).
+- **Found and mended on the way:** a spot exactly on a kilometre corner did not open by air (in this round's code only, never released); towns stuttered for 0.1–0.25 s whenever a square's roads came
+  in (in the released page too).
+- **The other 30 random spots:** 30 of 30 drive at the first try, so 50 of 50 now.
+- **Where the engine could help:** Leitbild's street engine takes a dense square's roads in 100–270 ms. The page now hands them over in small parts, so nothing waits on it.

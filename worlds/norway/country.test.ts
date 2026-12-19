@@ -1,0 +1,24 @@
+// Which squares are asked for, of which builder, and in what order (country.ts).
+import { expect, test } from "bun:test"; import * as THREE from "three"; import type { Ask, Opened } from "./builder.ts"; import { Country } from "./country.ts"; import { RELIEF } from "./facts.ts"; import type { Growth } from "./plants.ts"; import { turnOf, UNSEEN, type Pieces } from "./view.ts";
+/** A square as a builder answers, flat and empty. */
+const square = (i: number, j: number) => ({ i, j, bed: { steps: new Float32Array(1), base: 0 }, relief: new Uint8Array(RELIEF * RELIEF * 4), wide: { data: new Uint16Array(4), n: 1, step: 1, x: 0, z: 0 }, water: { pos: new Float32Array(0), idx: new Uint32Array(0) }, streets: [], decks: [], ways: [], count: {}, ms: { fetched: 0, made: 0, planned: 0 } }) as unknown as Opened;
+/** A visit at [east, north] with two builders; `missing`: how soon each builder's next missing piece is needed. */
+const visit = (e: number, n: number, missing = [Infinity, Infinity]) => {
+  const asked: [string, number][] = [], none = () => {}, pieces = { next: (by: number) => missing[by]!, framed: () => true, add: none, remove: none, take: none, moved: none } as unknown as Pieces, growth = { add: none, remove: none } as unknown as Growth;
+  const c = new Country(new THREE.Scene(), (m: Ask, by) => { asked.push(["open" in m ? "open " + m.open.join("/") : "close" in m ? "close " + m.close.join("/") : "?", by]); }, pieces, growth, new THREE.Material(), [Math.floor(e / 1000), Math.floor(n / 1000)], 2);
+  const at = (e: number, n: number, frame?: THREE.Frustum) => { const [x, z] = c.into(e, n); c.update(new THREE.Vector3(x, 0, z), new THREE.Vector3(), frame); }; return { c, asked, at, missing };
+};
+test("two builders make one square each, the visitor's own first; whoever is done takes the next", () => {
+  const { c, asked, at } = visit(5200, 7600); at(5200, 7600); expect(asked).toEqual([["open 5/7", 0], ["open 4/7", 1]]); at(5200, 7600); expect(asked).toHaveLength(2); c.hear({ opened: square(4, 7) }, 1); at(5200, 7600); expect(asked[2]).toEqual(["open 5/8", 1]);
+});
+test("on a kilometre corner all four squares come while nobody looks yet, whatever pieces are missing", () => {
+  const { c, asked, at } = visit(5000, 7000, [0, 0]); for (let k = 0; k < 4; k++) { at(5000, 7000); for (const [what, by] of asked.slice(-2)) { const [i, j] = what.slice(5).split("/").map(Number); c.hear({ opened: square(i!, j!) }, by); } } expect(asked.slice(0, 4).map(([w]) => w).sort()).toEqual(["open 4/6", "open 4/7", "open 5/6", "open 5/7"]);
+});
+test("while somebody looks, a builder makes its missing pieces before a square that is needed later", () => {
+  const all = new THREE.Frustum(...[[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map((v) => new THREE.Plane(new THREE.Vector3(...v), 1e6)) as [THREE.Plane]), { c, asked, at, missing } = visit(5500, 7500); at(5500, 7500, all); c.hear({ opened: square(5, 7) }, 0); missing[0] = 100; at(5500, 7500, all); expect(asked).toHaveLength(2); expect(c.framed).toBe(false); missing[0] = 600; at(5500, 7500, all); expect(asked).toHaveLength(3);
+});
+test("the squares of a place left behind are closed at their own builders, and a builder is free again once it has let go", () => {
+  const { c, asked, at } = visit(5500, 7500); at(5500, 7500); at(95500, 7500); expect(asked.slice(2)).toEqual([["close 5/7", 0], [asked[1]![0].replace("open", "close"), 1]]); c.hear({ left: [5, 7] }, 0); at(95500, 7500); expect(asked.at(-1)).toEqual(["open 95/7", 0]); expect(asked).toHaveLength(5);
+});
+test("a file that stays without an answer is named until all have come", () => { const { c } = visit(5500, 7500); c.hear({ vain: "x (gone)" }, 1); expect(c.waits).toBe("x (gone)"); c.hear({ vain: undefined }, 1); expect(c.waits).toBeUndefined(); });
+test("what lies in the picture goes before all that does not, however near", () => { const none = new THREE.Frustum(...[0, 0, 0, 0, 0, 0].map(() => new THREE.Plane(new THREE.Vector3(1, 0, 0), -1e6)) as [THREE.Plane]); expect(turnOf(10, none, 0, 0, 125, 0)).toBe(UNSEEN + 10); expect(turnOf(900, undefined, 0, 0, 125, 0)).toBe(900); });

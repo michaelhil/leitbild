@@ -15,6 +15,7 @@
   #found { padding: 0 8px 8px; } #found:empty { display: none; } #found div { padding: 6px 10px; color: var(--soft); } #found button { display: block; width: 100%; text-align: left; border: 0; padding: 8px 10px; } #found button:hover { background: #eef2f4; } small { display: block; color: var(--soft); font-size: 13px; }
   #card { border-top: 1px solid var(--line); } #where { font-size: 18px; font-weight: 600; } #town { color: var(--soft); } #go { display: flex; gap: 8px; margin-top: 12px; } #go button { flex: 1; background: var(--deep); border-color: var(--deep); color: #fff; font-weight: 600; } #go button:hover { background: #17435a; }
   #wait { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 16px 22px; max-width: 420px; }
+  #gone { position: fixed; left: 50%; bottom: 56px; transform: translateX(-50%); padding: 10px 16px; width: max-content; max-width: min(560px, calc(100vw - 40px)); box-sizing: border-box; font-size: 14px; overflow-wrap: anywhere; }
   #bar { position: fixed; left: 16px; top: 16px; padding: 12px 14px; max-width: min(340px, calc(100vw - 60px)); } #here { font-weight: 600; margin-bottom: 8px; } #ways { display: inline-flex; gap: 6px; } #ways [aria-pressed=true] { background: var(--deep); border-color: var(--deep); color: #fff; } #help { margin: 10px 0 0; font-size: 14px; }
   #trial { position: fixed; right: 12px; top: 12px; padding: 4px 10px; font-size: 14px; font-weight: 600; background: #f0a92e; color: #1c2326; border-radius: 6px; pointer-events: none; }
   #credits { position: fixed; right: 0; bottom: 0; padding: 3px 8px; font-size: 12px; background: rgba(255, 255, 255, .82); color: var(--ink); border-radius: 6px 0 0 0; } #credits a { color: inherit; }
@@ -32,6 +33,7 @@
 <div id="bar" class="plate" hidden><div id="here"></div><span id="ways"></span> <button id="again" type="button">Another place</button><p id="help"></p></div>
 <div id="trial" hidden>trial map data</div>
 <div id="wait" class="plate" role="status">Loading the map …</div>
+<div id="gone" class="plate" role="status" hidden></div>
 <div id="credits">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>, as is the map data made from it) · Heights, land and buildings © <a href="https://www.kartverket.no/" target="_blank" rel="noopener">Kartverket</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), heights by way of <a href="https://mapterhorn.com/attribution" target="_blank" rel="noopener">Mapterhorn</a> · Forest © NIBIO, signs © Statens vegvesen (<a href="https://data.norge.no/nlod/en/2.0" target="_blank" rel="noopener">NLOD</a>) · Drawn with <a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a></div>
 <script type="module" src="page.js"></script>
 </html>

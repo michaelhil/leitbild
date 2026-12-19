@@ -73,12 +73,13 @@ On the project's Mac, or one of the owner's bigger machines for a national run:
 
 ## 5. At the visitor
 
-1. **"Go":** the spot's z15 ground tiles (about 25) and `facts` blobs are fetched: 1–2 s (*estimate* from P1's single-tile timings; no `facts` blob has been fetched yet). The first picture is aimed at about 10 s after "go" (*estimate*).
-2. **The ring:** tiles are asked for by the time it takes to reach them. One builder (a worker) builds each 1 km square:
+1. **"Go":** the spot's z15 ground tiles (about 25) and `facts` blobs are fetched: 1–2 s (*estimate* from P1's single-tile timings). The picture opens when all that lies in it within 1 km stands at its detail: 4.4 s after "go" in the middle of 24 places, 10.2 s at the worst ([measured](measurements.md#the-first-picture-and-a-lost-connection-19-december)). What is behind the visitor comes while they look.
+2. **The ring:** tiles are asked for by the time it takes to reach them, those in the picture first. Two builders (workers) make one 1 km square each at a time, and a missing piece near the visitor before a square far off; a square left behind is dropped half way. What one took before 19 December (a dense town square about half of it since):
    - assembling the tile (ground, road beds, footprints, houses, trees, water, hedges): 1.4–2.4 s;
    - the plan of poles, parked cars and fields: 0.35–1.32 s;
    - drawing squares at three distances: 3.3–5.3 s;
    - in all about 5–8 s (*measured*, P2, on a shared Mac).
+   - **A lost connection** never ends a visit: a file without an answer is asked for again for as long as the page is open, every few seconds, and the page says which (`packages/ground/ask.ts`). Only a wrong answer ends it.
 3. **Ahead in time:** every tile was ready at least 46 s before its edge at 80 km/h, and 16.7 s at 200 km/h (*measured*, P7). That was with tiles served from this Mac, light tiles (mostly z12 ground, no plants, traffic or people) and memory unlimited. Held to a laptop's memory budget, 16–18 tiles a run arrived 1.3–1.7 s late.
 4. **Letting go:** a built tile stays in memory during the visit, never on disk. It goes once it is behind and beyond 1,000 m. A memory budget per device is the safety net, letting the furthest-behind go first, with a 5 s look-ahead. Turning back rebuilds a tile in 3–5 s.
 5. **Far away:** the land beyond the tiles comes from real z12–z10 heights out to about 60 km (*measured*, P6).

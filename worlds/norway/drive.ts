@@ -22,6 +22,13 @@ export function parcelOf(i: number, j: number, ways: readonly Way[]): Parcel {
   }
   roads.sort((p, q) => p.id[0]! - q.id[0]! || p.id[1]! - q.id[1]!); return { roads, nodes: [...nodes] };
 }
+/** A square's roads in parts of a few junctions each: the engine takes a whole town square in 0.1 to 0.2 s, a part in a few thousandths, so
+ *  that a drive goes on while the roads ahead come in. Each road comes with the first of its junctions. */
+export function partsOf(p: Parcel, many = 12): Parcel[] {
+  const at = new Map<string, Stretch[]>(), given = new Set<Stretch>(), out: Parcel[] = []; for (const r of p.roads) for (const k of [r.a, r.b]) { const had = at.get(k); if (had) had.push(r); else at.set(k, [r]); }
+  for (let k = 0; k < p.nodes.length; k += many) { const nodes = p.nodes.slice(k, k + many), roads = new Set(nodes.flatMap((n) => at.get(n) ?? []).filter((r) => !given.has(r))); for (const r of roads) given.add(r); out.push({ roads: [...roads], nodes }); }
+  const rest = p.roads.filter((r) => !given.has(r)); if (rest.length) out.push({ roads: rest, nodes: [] }); return out;
+}
 /** The squares in which a square's roads end, itself left out. The engine drives a road once it knows all that meets at both its ends, and in
  *  the country the next junction can lie many squares on. */
 export function endsOf(p: Parcel, i: number, j: number): [number, number][] {
@@ -47,7 +54,7 @@ export class Drive implements Going {
   readonly road = true; at: Spot = { east: 0, north: 0, turn: 0 };
   /** Every square's roads, once each (a square that comes again is the same), in the order they first came: a drive begun again takes
    *  them all, then those still to come. */
-  private readonly parcels = new Map<string, Parcel>(); /** The squares that are drawn or were; those read for their roads alone, while they are on their way. */ private readonly drawn = new Set<string>(); private readonly asked = new Map<string, Promise<void>>(); private packs?: Packs;
+  private readonly parcels = new Map<string, Parcel>(); /** The squares that are drawn or were; those read for their roads alone, while they are on their way. */ private readonly drawn = new Set<string>(); private readonly asked = new Map<string, Promise<void>>(); private packs?: Packs; private begun = 0; /** Roads on their way into the engine, one part a picture. */ private parts: Parcel[] = [];
   private S?: Stepper; private hand = new Hand(CAR); private clock = 0; private was?: Pose; private now?: Pose;
   private said: Input[] = []; private levers: HandsOut["levers"]; private look: [number, number] = [0, -.06]; private note = ""; private noteUntil = 0; private t = 0; private failed = "";
   /** The vehicle drawn (./vehicle.ts), once the library has given it; where it was a step ago; the view from behind. */
@@ -56,15 +63,15 @@ export class Drive implements Going {
   see(world: World) { this.coming = vehicle().then((v) => { if (v) { v.root.visible = false; world.scene.add(v.root); } return this.car = v; }); this.packs = new Packs(overNet(world.files.facts));
     // a square that is drawn, and the roads of every square its own roads end in, so that the engine can drive all of them
     world.country.onSquare = (i, j, ways) => { this.drawn.add(i + "/" + j); for (const [a, b] of endsOf(this.take(i, j, ways), i, j)) void this.roads(a, b).catch(() => { /* asked for again with the next square that needs it */ }); }; }
-  private take(i: number, j: number, ways: readonly Way[]) { const key = i + "/" + j, had = this.parcels.get(key); if (had) return had; const p = parcelOf(i, j, ways); this.parcels.set(key, p); if (this.S) try { this.S.fill(p); } catch (e) { this.failed = (e as Error).message; } return p; }
+  private take(i: number, j: number, ways: readonly Way[]) { const key = i + "/" + j, had = this.parcels.get(key); if (had) return had; const p = parcelOf(i, j, ways); this.parcels.set(key, p); if (this.S) this.parts.push(...partsOf(p)); return p; }
   /** Reads a square's roads, unless they are here or on their way. */
   private roads(i: number, j: number) { const key = i + "/" + j; if (this.parcels.has(key)) return Promise.resolve(); let a = this.asked.get(key); if (!a) { a = this.packs!.roads(i, j).then((r) => { this.take(i, j, r.map((f) => wayOf(f, i, j))); }).finally(() => this.asked.delete(key)); this.asked.set(key, a); } return a; }
   /** Of squares with a road, the nearest first: the first with one the engine drives (a forest track is none). */
   async first(squares: readonly [number, number][]) { for (let k = 0; k < squares.length; k += 8) { const some = squares.slice(k, k + 8); await Promise.all(some.map(([i, j]) => this.roads(i, j))); const q = some.find(([i, j]) => this.parcels.get(i + "/" + j)!.roads.length); if (q) return q; } return undefined; }
   async begin(world: World, at: Spot) {
-    const car = await this.coming, none = "There is no road open to cars near this spot."; if (!car) throw new Error("The library offers no vehicle for the road.");
-    while (this.asked.size) await Promise.allSettled(this.asked.values());
-    const R = network(); for (const p of this.parcels.values()) addRoads(R, p); this.hand = new Hand(CAR); this.clock = 0; this.said = []; this.levers = undefined; this.look = [0, -.06]; this.failed = ""; this.now = undefined; this.prev = undefined; this.wheel = 0;
+    const mine = ++this.begun, car = await this.coming, none = "There is no road open to cars near this spot."; if (!car) throw new Error("The library offers no vehicle for the road.");
+    await Promise.allSettled(this.asked.values()); if (mine !== this.begun) return;   // meanwhile somebody went elsewhere
+    const R = network(); for (const p of this.parcels.values()) addRoads(R, p); this.parts = []; this.hand = new Hand(CAR); this.clock = 0; this.said = []; this.levers = undefined; this.look = [0, -.06]; this.failed = ""; this.now = undefined; this.prev = undefined; this.wheel = 0;
     const s = startOf([...this.drawn].map((k) => this.parcels.get(k)!), at.east, at.north, new Set([...this.parcels.values()].flatMap((p) => p.nodes))); if (!s) throw new Error(none);
     // what it plays, from its facts: its width keeps its body inside the road
     const me = { id: ME, at: { east: s.east, north: s.north, yaw: Math.PI / 2 - at.turn }, length: car.length, ...(car.width === undefined ? {} : { width: car.width }), ...(car.top === undefined ? {} : { top: car.top }) };
@@ -88,7 +95,11 @@ export class Drive implements Going {
   step(world: World, dt: number, h: Hands): Look {
     // before the first picture: the ground under the car may have come since it was put there
     if (!dt && this.unlaid) this.now = this.was = this.pose(world, this.unlaid);
-    const S = this.S!, ahead = S.ahead(ME), now = this.now!; this.t += dt; this.look = [this.look[0] + h.look[0], Math.max(-1.2, Math.min(.9, this.look[1] + h.look[1]))];
+    const S = this.S!, ahead = S.ahead(ME), now = this.now!; this.t += dt;
+    // the roads that came: one part a picture, all of them while nobody looks yet
+    for (let n = world.pieces.unseen ? Infinity : dt ? 1 : 0; n && this.parts.length; n--) try { S.fill(this.parts.shift()!); } catch (e) { this.failed = (e as Error).message; }
+    // where the land a second ahead has not come yet, the drive stands still until it has: nobody drives out over nothing
+    if (dt) { const on = now.ms + Math.sign(now.ms) * 5; if (world.country.height(...world.country.into(now.east + Math.cos(now.yaw) * on, now.north + Math.sin(now.yaw) * on)) === undefined) { dt = 0; this.tell("the land ahead has not come yet"); } } this.look = [this.look[0] + h.look[0], Math.max(-1.2, Math.min(.9, this.look[1] + h.look[1]))];
     // the keys every picture, so that no tap is lost; what they say goes to the engine at its next step
     const set = ahead?.set === undefined ? undefined : ahead.set === Infinity ? "road" as const : Math.round(ahead.set * 3.6 * 1000) / 1000, o = this.hand.step(dt, h.down, { allowsKmh: (ahead?.allows ?? 0) * 3.6, kmh: now.kmh, set, side: ahead?.choice?.side });
     for (const s of o.words) this.said.push({ thing: ME, word: s.word, ...(s.with ? { with: s.with } : {}) }); if (o.levers !== undefined) { this.levers = o.levers; this.hands = o.levers !== null; } if (o.hint) this.tell(o.hint.text);

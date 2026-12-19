@@ -1,5 +1,5 @@
 // A square's roads as the street engine takes them (drive.ts parcelOf).
-import { expect, test } from "bun:test"; import { endsOf, noseAlong, parcelOf, startOf } from "./drive.ts"; import { addRoads, network, street, type Parcel } from "../../shared/street/src/index.ts"; import { ALONE, ENDS_A, YIELD_B } from "./facts.ts"; import type { Way } from "./ways.ts";
+import { expect, test } from "bun:test"; import { endsOf, noseAlong, parcelOf, partsOf, startOf } from "./drive.ts"; import { addRoads, network, street, type Parcel } from "../../shared/street/src/index.ts"; import { ALONE, ENDS_A, YIELD_B } from "./facts.ts"; import type { Way } from "./ways.ts";
 const way = (id: number, from: number, line: number[], more: Partial<Way> = {}): Way => ({ id, from, long: 0, kind: "residential", surface: "asphalt", width: 0, lanes: 0, speed: 0, oneway: 0, layer: 0, bridge: false, tunnel: false, lit: false, round: false, closed: false, low: true, line: Int32Array.from(line), ...more } as Way);
 
 test("roads cars may use and traffic keeps, whole, in the order of id and from; nodes only of the square itself; signs and ends per direction", () => {
@@ -36,4 +36,11 @@ test("a road that ends squares away: the engine starts on it once the square of 
 test("which way a standing car faces along its road is read from the road's line, however the line was drawn", () => {
   const east = [0, 0, 10000, 0, 10000, 10000], west = [10000, 10000, 10000, 0, 0, 0]; expect([noseAlong(east, 50, 0), noseAlong(east, 50, Math.PI), noseAlong(west, 150, 0), noseAlong(west, 150, Math.PI)]).toEqual([1, -1, -1, 1]);
   expect([noseAlong(east, 150, Math.PI / 2), noseAlong(west, 50, Math.PI / 2)]).toEqual([1, -1]);   // round the bend: north
+});
+test("a square's roads in parts give the engine the network the whole square gives it", () => {
+  // two squares of a street grid, 100 m apart, with roads across their common edge and one that only passes through
+  const ways: Way[] = []; let id = 1; for (let a = 1; a < 20; a++) for (let b = 1; b < 10; b++) { const x = a * 10000, y = b * 10000; if (a < 19) ways.push(way(id++, 0, [x, y, x + 10000, y])); if (b < 9) ways.push(way(id++, 0, [x, y, x, y + 10000])); }
+  const squares = [0, 1].map((i) => parcelOf(i, 0, ways.filter((w) => [0, 2].some((k) => Math.floor(w.line[k]! / 100000) === i)))), whole = network(), parts = network(); for (const p of squares) addRoads(whole, p);
+  for (const p of squares) { const some = partsOf(p, 5); expect(some.length).toBeGreaterThan(10); expect(some.flatMap((q) => [...q.nodes])).toEqual([...p.nodes]); expect(some.flatMap((q) => q.roads.map((r) => r.id[0]!)).sort((a, b) => a - b)).toEqual(p.roads.map((r) => r.id[0]!)); for (const q of some) addRoads(parts, q); }
+  const of = (R: typeof whole) => [new Set(R.byKey.keys()), R.complete, R.known, R.edges.length, R.nodes.length]; expect(of(parts)).toEqual(of(whole)); expect(whole.complete.size).toBe(19 * 9);
 });

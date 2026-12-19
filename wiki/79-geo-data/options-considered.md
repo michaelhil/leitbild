@@ -60,7 +60,7 @@ tags: [geo-data, options, decisions]
 | Today's fixed 2 km square | its frame is written into the code about 100 times; a new square takes 3–4.5 minutes |
 | A disk cache of built tiles | restoring is 50–150 times faster than building, but keeping tiles in memory during a visit is simpler. Kept as the remedy for turning back |
 | Traffic search in the browser | 8–20 s a tile, and a search over a whole place matched at seams in only 62 of 13,802 car-moments. Moved to the server |
-| Three builder workers | one was enough at 200 km/h |
+| Three builder workers | one was enough at 200 km/h; since 19 December there are two, for the first picture: the third saved half a second in the middle and held 100 MB |
 | Letting tiles go by memory budget alone | it threw away the tiles fetched ahead; tiles now go by place, with the budget as a safety net |
 | An explicit tile list (`tileset.json`) | grows to hundreds of MB nationally; PMTiles' own directory replaces it |
 

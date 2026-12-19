@@ -14,7 +14,7 @@ export type Height = (east: number, north: number) => number;
 /** Tiles of a server that keeps them as `z/x/y.webp`. */
 export const tilesAt = (base: string): Tiles => async (z, x, y) => {
   const { status, bytes } = await ask(`${base}/${z}/${x}/${y}.webp`); if (status === 404 || status === 204) return undefined;
-  if (status !== 200) throw new Error(`height tile ${z}/${x}/${y}: ${status}`); return bytes;
+  if (status !== 200) throw new Error(`${base}/${z}/${x}/${y}.webp: answer ${status}`); return bytes;
 };
 
 const MOST_AT_ONCE = 6, EDGE_STEPS = 16, SPARE = 2;

@@ -335,7 +335,7 @@ new bake. The page reads where it lies from `worlds/norway/public.json`, and tak
 4. The old folder goes by hand, once nobody can have a page open that reads it. Free disk while two lie side by side: 4.5 GB.
 
 The heights are read by the visitor's browser from `tiles.mapterhorn.com`, which answers any site; a missing tile (404 or 204) is a hole that the
-coarser one fills. A lost connection, a busy server or its fault is asked again up to four times (`packages/ground/ask.ts`).
+coarser one fills. A lost connection, a busy server or its fault is asked again for as long as the page is open, every few seconds, and the page names the file (`packages/ground/ask.ts`).
 
 ### The restricted deploy account
 
