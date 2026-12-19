@@ -37,10 +37,8 @@ needs traffic: Leitbild's dispatch demo, and the generated world's driving page.
   - `hold` and `go`; `turnRound`; `close` and `open` a road (everybody who would drive into it gets a way round, and whoever is on
     it drives off it; with no way round, a unit stands before it and says why, and goes on to the place it was sent to when the road
     opens; a car turns round); `levers` take a unit off the road into the hands of whoever holds it, and without levers it is put back
-    and drives on to where it was sent, or stands. Only a place a unit was sent to, until it arrives, is a place to
-    go: any other place to stand the engine gave it (where it was put, where it stands with nowhere to go, where it arrived) never holds
-    back a set speed or a hand, and nothing routes it back there. Holding go on its lane drives such a unit by its own ways; letting go
-    gives it back. Commands are for units only;
+    and drives on to where it was sent, or stands. What a unit does for each input in each state:
+    [A unit and the hands](#a-unit-and-the-hands). Commands are for units only;
   - `others`: what else moves on the road (a vehicle of another engine, somebody walking); everybody keeps clear of it;
   - `kept`: how the whole drive stands, as text. Begun from it on the same roads, it goes on to the last digit as if it had never
     stopped; `test/engine.test.ts` keeps and begins a busy drive again every ten seconds and compares;
@@ -63,6 +61,59 @@ needs traffic: Leitbild's dispatch demo, and the generated world's driving page.
 Not here yet: roads that come in squares, and wake and sleep by distance; traffic lights, walkers, stop signs as a full
 stop (they count as give way). Known: where two roads meet at a very narrow angle their lanes can lie side by side before the node
 with no meeting place between them (one leads into the other), and cars there can touch (seen at one place in Aurland).
+
+## A unit and the hands
+
+Only a place a unit was sent to, until it arrives, is somewhere to go. A unit nobody sent is started by exactly two things: the go lever,
+for as long as it is held, and a set speed above nought. Nothing else starts it or moves it from where it stands: Space, the set speed
+taken away and a side do not (a side is remembered for when it drives), and turning round turns it and it stands. Any place to stand
+the engine gave it (where it was put, where it stands with nowhere to go, where it arrived) never holds back the lever or a set speed,
+and nothing routes it back there.
+
+Each cell says where the unit ends, 40 s after the input, on a loop of roads with traffic:
+- `edge`: stands at the road's edge, nobody drives it, and traffic passes it.
+- `lane`: stands in its lane, the person's with no set speed. Traffic waits behind it.
+- `drives`: the person's, at its set speed, by its own ways.
+- `lever`: driven by the held lever, by its own ways.
+- `sent`: on its way to where it was sent.
+- `hand`: off the road on the levers.
+- `→` before a standing end: it moved first.
+
+A lever input is held through the cell. Every other input is given once. Cells marked (a) to (e) are changed on purpose from Leitbild
+d0bcf2192, for the reason given below the table. Every other cell is as that engine did it, step for step. `test/hands-table.test.ts`
+plays every cell; `tools/hands-table.ts` records the cells of the older engine.
+
+| state | go held | let go | speed | no speed | side | Space | T | send | steer |
+|---|---|---|---|---|---|---|---|---|---|
+| placed | lever (a) | edge | drives | edge (c) | edge (c) | edge (c) | →edge | sent | hand |
+| let go | lever (e) | edge (e) | drives (e) | edge (e) | edge (e) | edge (e) | →edge (e) | sent (e) | hand (e) |
+| turned | lever (a) | edge | drives (b) | edge | edge | edge | →edge | sent | hand |
+| arrived | lever (a) | edge | drives (b) | edge | edge (d) | edge | →edge | sent | hand |
+| stopped | lever | lane | drives | lane | lane | lane | lane | sent | hand |
+| speed | lever | drives | drives | →lane | drives | →lane | drives | sent | hand |
+| lever | lever (e) | →edge (e) | lever (e) | lever (e) | lever (e) | lever (e) | lever (e) | sent (e) | hand (e) |
+| sent | sent | sent | sent | sent | sent | sent | sent | sent | hand |
+| steered | hand | sent | hand | hand | hand | hand | hand | hand | hand |
+
+The states are reached from a freshly placed unit as follows:
+- placed: left alone.
+- let go: the go lever held for 5 s, then let go.
+- turned: turned round.
+- arrived: sent 150 m and arrived.
+- stopped: the speed of the road for 10 s, then Space.
+- speed: the speed of the road.
+- lever: the go lever held.
+- sent: sent 800 m.
+- steered: sent, then steered off the road and held there.
+
+Why the marked cells changed:
+- **(a)** The go lever starts a unit nobody sent. Before, it moved 0 m.
+- **(b)** A set speed starts a unit standing at a place the engine gave it (after turning round, or where it arrived). Before, it
+  moved 0 m.
+- **(c)** Space, the set speed taken away and a side do not start a unit or move it. Before, they pulled a freshly placed unit into its
+  lane, where it held the traffic up for 27 s.
+- **(d)** A side on a unit nobody drives is only remembered. Before, an arrived unit given a side drove off by itself, with no lamps.
+- **(e)** The state could not be reached before: the go lever did not move a freshly placed unit.
 
 ## The bar
 

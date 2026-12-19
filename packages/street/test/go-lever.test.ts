@@ -43,11 +43,12 @@ test("held while it drives at a set speed: going on wants what the road allows; 
   expect(Math.abs(c.v - 30 / 3.6)).toBeLessThan(0.3); expect(c.driven).toBe(true); expect(c.set).toBeCloseTo(30 / 3.6, 6);
 });
 
-test("after Space: holding go drives it, from where it was put as from driving; let go, it stands in its lane, as Space left it", () => {
+test("after Space: holding go drives it, from where it was put as from driving; let go, it is as Space left it: parked at the edge, or in its lane", () => {
   for (const first of ["put", "driving"] as const) {
     const { T, c } = put(); if (first === "driving") { T.speed("me", "road"); run(T, 10); } T.speed("me"); T.hold("me"); run(T, 10); expect(c.v).toBe(0);
-    const y = c.y; hold(T, "me", 8); expect(c.y - y, first).toBeGreaterThan(30); T.levers("me"); run(T, 20);
-    expect(c.v).toBeLessThan(0.01); expect(Math.abs(c.lat)).toBeLessThan(0.3); expect(c.driven).toBe(true); expect(lit(T, c)).toContain("brake");
+    const y = c.y; hold(T, "me", 8); expect(c.y - y, first).toBeGreaterThan(30); T.levers("me"); run(T, 20); expect(c.v).toBeLessThan(0.01);
+    if (first === "put") { expect(c.lat).toBeGreaterThan(1.5); expect(c.driven).toBe(false); expect(lit(T, c)).toEqual([]); }
+    else { expect(Math.abs(c.lat)).toBeLessThan(0.3); expect(c.driven).toBe(true); expect(lit(T, c)).toContain("brake"); }
   }
 });
 

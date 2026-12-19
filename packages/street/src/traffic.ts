@@ -100,7 +100,8 @@ export interface Car {
   /** Sideways from its lane, m, right positive: wanted, and as it is; and whether it makes way for blue lights. */ side: number; lat: number; making: boolean;
   /** Seconds left of a turn round on the spot; it stands while it turns. */ turning: number;
   /** Held by hand: off the road, driven by levers (each -1 to 1). */ free: { v: number; steer: number } | undefined; levers: { steer: number; go: number };
-  /** A person drives it: without a goal it chooses its own ways and drives while it has a set speed; it never stands aside by itself. */ driven: boolean;
+  /** A person drives it (nobody sent it, and it was started by a set speed above nought): it chooses its own ways and drives while it
+   *  has a set speed; it never stands aside by itself. */ driven: boolean;
   /** The speed it was told to keep, m/s (Infinity: as the road allows); none: a vehicle a person drives without a goal stands. */ set: number | undefined;
   /** The side chosen for the next road on that side (1 left, -1 right); once found, where that junction begins and where the road out
    *  begins (its own metres). */ choice: { side: 1 | -1; at?: number | undefined; out?: number | undefined } | undefined;
@@ -217,7 +218,8 @@ export function traffic(setup: TrafficSetup): Traffic {
   /** Sent somewhere and not arrived yet: then the place it is to end at is where it goes, and nothing else is. Any other place to stand
    *  the engine gave it (where it was put, where it stands with nowhere to go, where it arrived) holds it only until somebody drives it. */
   const sent = (c: Car) => c.aim !== undefined;
-  /** A person drives it: told a speed or a side (`driven`), or, nobody having sent it, while a hand holds its go lever on its lane. */
+  /** A person drives it: started by a set speed above nought (`driven`), or, nobody having sent it, while a hand holds its go lever on
+   *  its lane. Nothing else starts a unit nobody sent or moves it from where it stands (Space, a side, turning round do not). */
   const driven = (c: Car) => c.driven || !sent(c) && !c.free && c.levers.go !== 0;
   // ---- a vehicle's way: pieces added as it goes, from its route, or chosen by chance (more likely onto bigger roads, a service road
   // only when there is nothing else, never onto a closed road)
@@ -465,7 +467,8 @@ export function traffic(setup: TrafficSetup): Traffic {
   /** A side chosen: of the junctions it can still brake for, the first with a road on that side gets its way laid through it, and that
    *  place is kept. With a goal, it finds its way on from the road it turns into. */
   const choiceFound = (c: Car) => {
-    const ch = c.choice; if (!ch || ch.at !== undefined || c.free || c.turning) return;
+    // one that nobody drives and nobody sent only remembers the side, until it drives
+    const ch = c.choice; if (!ch || ch.at !== undefined || c.free || c.turning || !driven(c) && !sent(c)) return;
     for (let i = keep(c); i < c.path.length; i++) {
       const p = P[c.path[i]!]!; if (p.kind !== "lane") continue;
       const ex = exitsOpen(c, p.id); if (!ex.length) continue;
@@ -816,14 +819,14 @@ export function traffic(setup: TrafficSetup): Traffic {
     },
     speed(id, kmh) {
       const c = need(id); if (typeof c === "string") return c; if (kmh !== undefined && kmh !== "road" && !(kmh >= 0)) return "how fast? km/h, or road";
-      c.set = kmh === undefined ? undefined : kmh === "road" ? Infinity : kmh / 3.6; if (!sent(c)) c.driven = true;
-      if (c.set !== undefined) { c.hold = undefined; if (!sent(c) && !c.free) unstand(c); }
+      c.set = kmh === undefined ? undefined : kmh === "road" ? Infinity : kmh / 3.6; if (c.set && !sent(c)) c.driven = true;
+      if (c.set !== undefined) { c.hold = undefined; if (c.driven && !sent(c) && !c.free) unstand(c); }
       return undefined;
     },
     turn(id, side) {
       const c = need(id); if (typeof c === "string") return c; if (side !== undefined && side !== "left" && side !== "right") return "left or right";
-      if (!sent(c)) c.driven = true; unchoose(c); c.choice = side ? { side: side === "left" ? 1 : -1 } : undefined;
-      if (c.choice && !c.free) { if (driven(c) && stands(c)) unstand(c); choiceFound(c); }
+      unchoose(c); c.choice = side ? { side: side === "left" ? 1 : -1 } : undefined;
+      if (c.choice && !c.free) choiceFound(c);
       return undefined;
     },
     signals(c) {
