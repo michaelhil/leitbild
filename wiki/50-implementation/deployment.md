@@ -1,8 +1,8 @@
 ---
 title: Deployment
-tldr: A release is made by hand with bun run deploy, from a clean checkout of main; a push to GitHub runs the quick checks and deploys nothing. It checks everything, builds the viewer, model, wiki and server into one release, uploads it through a restricted account, switches the site atomically, checks it over HTTPS at synergon.mightwork.ai and switches back on failure. The host's one-time setup, its service and the cutover from the earlier address are on a page of their own.
+tldr: A release is made by hand from a clean checkout of main; a push to GitHub runs the quick checks and deploys nothing. One whole bun run check on the clean commit builds the viewer, model, wiki and server into one release and leaves a receipt; bun run deploy ships against that receipt without checking again, uploads it through a restricted account, switches the site atomically, checks it over HTTPS at synergon.mightwork.ai and switches back on failure. The host's one-time setup, its service and the cutover from the earlier address are on a page of their own.
 status: living
-updated: 2026-12-17
+updated: 2026-12-19
 tags: [deployment, implementation, wiki, viewer, server]
 ---
 
@@ -16,10 +16,10 @@ writes: going back finds the store before as it was.
 ## TL;DR
 
 - **`bun run deploy`** publishes the viewer at `synergon.mightwork.ai/` and this wiki at `synergon.mightwork.ai/wiki/` ([R-64](../10-request/requirements.md#r-64), [R-65](../10-request/requirements.md#r-65), [SF-25](../10-request/requirements.md#sf-25), decision [D-32](../20-decisions/decision-log.md#d-32)). Always run **`bun run deploy --dry-run`** first: it does every local step and prints the exact server commands without running them.
-- It refuses to publish when `bun run check` fails, when `bun run wiki lint` finds an error, or when the git working tree has uncommitted changes. What goes live is therefore always a commit that passed every check.
+- **Check once, then ship** (since 19 December 2026, [below](#check-once-then-ship-2026-12-19)): the one whole `bun run check` runs on the clean commit to release and leaves a receipt with the `dist/` it built and tested. The deploy runs no check of its own; it refuses unless the receipt is of exactly that commit's tree, every row ran and passed, `dist/` is byte for byte the one that was tested, and Bun and Chrome are the same. It also refuses when `bun run wiki lint` finds an error or the working tree has uncommitted changes. What goes live is therefore always a commit that passed every check.
 - Each deployment is a **complete new folder** on the server; the live site is a symbolic link switched in one step. A failed check after the switch puts the link back automatically. After a good deploy only the live release stays on the server (since 2026-12-02); to go back later, deploy the older commit again ([going back](#going-back)).
 - The distribution is about **21.3 MB in 151 files** (*measured* on 2026-11-24 with 37 wiki pages; 17 MB in 129 files on 2026-11-23): viewer 0.75 MB, server 65 kB, model 0.94 MB with its description, wiki 19.6 MB, almost all of it images. No file under `private/` or `work/` is ever copied, and every photograph in it is a masked copy.
-- **Releases are made locally** ([D-62](../20-decisions/decision-log.md#d-62), 2026-11-28): `bun run deploy` from a clean checkout of `main` on a machine with the deploy key. It runs the full check there, including the headless-browser checks, then uploads, switches and verifies the live site. A push no longer deploys: GitHub runs only the quick checks (`bun run check --fast`) on every push ([GitHub](#github-quick-checks-only)). The deploy key can log in only as the unprivileged account `synergon-deploy` and run only the deploy script's own commands inside `/srv/synergon`.
+- **Releases are made locally** ([D-62](../20-decisions/decision-log.md#d-62), 2026-11-28): `bun run check` and then `bun run deploy` from a clean checkout of `main` on a machine with the deploy key. The full check, including the headless-browser checks, runs there once; the deploy then uploads, switches and verifies the live site. A push no longer deploys: GitHub runs only the quick checks (`bun run check --fast`) on every push ([GitHub](#github-quick-checks-only)). The deploy key can log in only as the unprivileged account `synergon-deploy` and run only the deploy script's own commands inside `/srv/synergon`.
 - **The server** is part of the release: `server/server.js`, the live channel and the commands behind `synergon.mightwork.ai/api/` ([the platform plan](../30-plan/platform-plan.md)). On the host it is one service, `synergon-server`, on `127.0.0.1:4191`, reached through one Caddy route; its own code is never served ([the server and its host setup](server-and-host-setup.md)). The release keeps today's layout: no split into a served and an unserved folder ([D-42](../20-decisions/decision-log.md#d-42)).
 - **Order of the first rollout:** the host's setup (`deploy/setup-server.sh --apply`) must run **before** the first release reaches `main`; the deploy refuses otherwise. **Status on 2026-11-25: prepared, not yet run.** The files, the setup script and its tests are in the repository; the owner approves the commands as one batch ([order and status](server-and-host-setup.md#order-of-the-first-rollout)).
 - **The address.** Synergon is served at `synergon.mightwork.ai` (the viewer at `/`, the wiki at `/wiki/`, the server at `/api/`). The bare domain `mightwork.ai` serves nothing: it answers 404 for every address.
@@ -116,32 +116,44 @@ A release is about 77 MB in 520 files. Until 2026-12-02 five were kept (`keepRel
 `host` is an SSH alias from the deploying person's `~/.ssh/config`; no address, user name or key is
 stored in the repository.
 
+0. **Before the deploy: `bun run check`** on the clean commit to release (about 37 minutes on 19 December 2026), with the Mac
+   to itself. It builds `dist/` and tests that one, and leaves the receipt the deploy asks for. A release train's check adds
+   `--run-on`, so that one run shows every failure ([the order and the stop](../40-method/checks.md#cheapest-first-and-the-stop-at-the-first-failure-2026-12-19)).
 1. **Refuse early** (all reasons are listed at once):
-   - the git working tree must be clean; a folder that is not a git repository yet counts as not clean
-     (override: `--allow-dirty`);
+   - the git working tree must be clean; a folder that is not a git repository yet counts as not clean (no override since
+     2026-12-19: a release ships a commit, and a receipt is of the commit's tree);
    - `bun run wiki lint` must report no error (override: `--allow-lint`).
-2. **Build, then check, locally**, stopping at the first failure; nothing has touched the server yet:
+2. **Make the generated files again, then read the receipt**; nothing has touched the server yet:
 
    ```sh
    bun run build               # the model: 0.2 s
    bun run render --set wiki   # the wiki's images: 10 s (--no-images skips it)
    bun run wiki index          # the generated index: 0.01 s
-   bun run wiki build          # the wiki site: 0.15 s
-   bun run check               # every check; builds dist/ and checks that one (about 9 min)
    ```
 
-   Nothing is built after the checks: what goes up is the `dist/` that `bun run check` built and tested (until 2026-12-02 it was
-   built afterwards, and the deploy tests ran on the one before). The release stands on the run's **receipt**
-   ([the gate](../40-method/checks.md#the-gate-around-the-checks-2026-12-02)): a whole run on exactly these files, every check
-   passed, no file changed while it ran, and `dist/` still the same to the byte. The last run counts; an earlier failure on the
-   same files is printed and kept in the deploy receipt, because it points at a check that fails now and then.
+   If these steps changed a committed file (a regenerated image, the index), the site would not match the commit, and the
+   deployment stops with the list of files: commit them, run the check on that commit and deploy again. None of them writes
+   into `dist/`. Then the deploy **runs no check** (until 19 December 2026 it ran a whole `bun run check` here, about 37
+   minutes, even when the same files had just passed one). It ships against the **receipt** of the check of this commit
+   ([the gate](../40-method/checks.md#the-gate-around-the-checks-2026-12-02)) and refuses, saying what to run, unless:
+   - the working tree is clean, and the receipt's files are exactly the commit's tree (`git rev-parse HEAD^{tree}`), unchanged
+     to the end of the run;
+   - the run reached its end with every row run (a run that stopped at its first failure names the rows it did not run) and
+     every row passed, or the failed ones are named with `--force-check` after a `--run-on` run;
+   - `dist/` is byte for byte the one that run built and tested, and `dist/version.json` says it was built from this clean
+     commit (the release carries its revision, so a check made before the commit never fits: run it again on the commit);
+   - Bun and Chrome are the ones the check ran with.
+
+   Then every link and image of the wiki site in that `dist/` must resolve (read only; what `bun run wiki build` asked before;
+   override `--allow-lint`). Nothing is built after the check: what goes up is the `dist/` that `bun run check` built and
+   tested (until 2026-12-02 it was built afterwards, and the deploy tests ran on the one before). The last run counts; an
+   earlier failure on the same files is printed and kept in the deploy receipt, because it points at a check that fails now
+   and then.
 
    **`--force-check "<name>,<name>"`** releases although checks failed. It must name exactly the failed ones, as the refusal
    prints them, and it is written into `dist/deploy-receipt.json`, the timeline and the last lines of the command. Say in
-   [the log](../log.md) why. There is no way past a missing receipt, an unfinished run or a changed `dist/`: run the check.
-
-   If these steps changed a committed file (a regenerated image, the index), the site would not match
-   the commit, and the deployment stops with the list of files: commit them and run it again.
+   [the log](../log.md) why. There is no way past a missing receipt, an unfinished or stopped run, a changed `dist/`, or
+   another Bun or Chrome: run the check.
 3. **Ask the server's route first** (only for a release whose `version.json` has a
    `server` entry): with the old release still live, `GET https://synergon.mightwork.ai/api/health`. A 404
    means the web server has no route for the API, hence no 404 rule for `server/` either, and the new
@@ -196,12 +208,10 @@ stored in the repository.
    machine: until 2026-12-02 a `--prepared` release carried the dry run's copy to the site (`/deploy-receipt.json`: the host's
    SSH alias, the folder names and the remote commands; no key and no address).
 
-`bun run deploy --dry-run` runs steps 1 and 2 for real and prints the probe of step 3 and the commands
-and checks of steps 4 to 7 without running them. **`bun run deploy --prepared`** runs
-only steps 3 to 8, and refuses unless the working tree is clean and `dist/version.json` says it was built
-from that same commit without uncommitted changes (what a dry run of the clean commit leaves behind), and the check's receipt
-says that this very `dist/` passed;
-GitHub Actions uses the pair so that the deploy key is on disk only for the network part. Measured on 2026-11-23 on the build machine (one Apple M2): a dry run takes about 17 s, of
+`bun run deploy --dry-run` runs steps 1 and 2 for real (about a minute, no check) and prints the probe of step 3 and the
+commands and checks of steps 4 to 7 without running them. **`bun run deploy --prepared`** runs only steps 3 to 8, after
+the same reading of the receipt as in step 2. The retired GitHub workflow used the pair so that the deploy key was on disk only
+for the network part. Measured on 2026-11-23 on the build machine (one Apple M2): a dry run takes about 17 s, of
 which the documentation images take 10 s, `check` 4.5 s and `dist` with its browser test 1.5 s. The same
 pipeline was run end to end against a stand-in server on the build machine (a local folder reached
 through a substitute for `ssh`, and a local web server): three deployments, pruning and an automatic switch back after a deliberately failed check all behaved as
@@ -362,10 +372,34 @@ After changing the model or the wiki:
    show the new model (images that did not change are left as they were).
 2. Wiki: `bun run wiki index` and `bun run wiki lint` until it reports no error.
 3. Commit everything and push to `main` (GitHub runs the quick checks).
-4. Deploy from a clean checkout of `main`: `bun run deploy --dry-run`, read what it prints, then `bun run deploy`. A separate worktree (`git worktree add ../synergon-release main`, then `bun install` and `bun run build` there) keeps untracked files of the working checkout out of the release.
+4. Deploy from a clean checkout of `main`: `bun run check` (the one whole check), `bun run deploy --dry-run`, read what it prints, then `bun run deploy` (or `bun run deploy --prepared`). A separate worktree (`git worktree add ../synergon-release main`, then `bun install` and `bun run build` there) keeps untracked files of the working checkout out of the release.
 
 Doing 1 to 3 before deploying means the deploy's own rebuild changes nothing and it does not stop to ask
-for a commit. To publish a wiki fix without regenerating the images, add `--no-images`.
+for a commit.
+
+## Check once, then ship (2026-12-19)
+
+The owner's decision of 19 December 2026: "The full check is required before a push to main or a release, not before every
+commit; every change gets the short fixed check." Until the short fixed check exists, a commit on a branch needs the type check
+and the tests of what was touched.
+
+A release now takes, from a clean worktree of the commit to release, with the Mac to itself for the check:
+
+```sh
+bun run check --run-on        # the one whole check (a release train's: every row, every failure in one run); dist/ and the receipt
+bun run deploy --dry-run      # about a minute: the generated files, the receipt, the wiki site; prints the server's commands
+bun run deploy --prepared     # route probe, upload, switch, live checks (about 15 s); or `bun run deploy`, which also does steps 1 and 2 again
+```
+
+Push to `main` between the check and the deploy, as before; a push changes no file of the commit, so its receipt still fits.
+The release's own line in [the log](../log.md) is a change of a committed file: it goes into the commit before the check (the
+log can say "released as …" afterwards in the next commit), or it costs another whole check. The deploy's own wiki lint and
+site check do not stand in for the check here, because the receipt is bound to the exact tree, and the rule is not to skip a
+check because its inputs look unchanged ([checks](../40-method/checks.md#the-gate-around-the-checks-2026-12-02)).
+
+What a receipt does not cover is said where it is checked: the deploy compares Bun and Chrome, but not the rest of the
+machine (`node_modules` against the lockfile, `private/`); a release worktree sees only its own receipts
+(`work/check-receipts/` is per worktree), so the check runs in the worktree that deploys. To publish a wiki fix without regenerating the images, add `--no-images`.
 
 ## GitHub: quick checks only
 

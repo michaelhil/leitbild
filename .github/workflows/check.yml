@@ -1,7 +1,8 @@
 # Every push, to any branch including main: the quick checks (types, unit and server tests, the model's checks, wiki
 # lint, banned names) without the headless-browser checks (`bun run check --fast`). GitHub's runner has no GPU and
 # draws WebGL in software, many times slower than a desktop, so the browser checks are run where releases are made:
-# `bun run deploy` runs the full check locally before it uploads (decision D-62, wiki/50-implementation/deployment.md).
+# the full `bun run check` runs locally before a release, and `bun run deploy` ships against its receipt (decision D-62,
+# wiki/50-implementation/deployment.md).
 # No environment, no secret, no key: this workflow cannot reach the server and deploys nothing.
 #
 # Each action is pinned to the commit its tag pointed to on 2026-11-24 (the tag kept as a comment). To update:

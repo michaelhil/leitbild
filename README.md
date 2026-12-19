@@ -49,7 +49,7 @@ bun run check                # every check (about 9 min; --fast about 3.5)
 bun run serve                # workspaces and viewer at http://127.0.0.1:4173/
 bun run render --set sheet   # contact sheet in work/renders/sheet/
 bun run wiki build           # static wiki site
-bun run deploy --dry-run     # see wiki/50-implementation/deployment.md
+bun run deploy --dry-run     # after `bun run check` on the clean commit; see wiki/50-implementation/deployment.md
 ```
 
 ## Repository layout

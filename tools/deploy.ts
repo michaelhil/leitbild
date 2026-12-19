@@ -1,7 +1,8 @@
-// bun run deploy [--dry-run] [--allow-lint] [--allow-dirty] [--no-images] [--force-check "<name>,<name>"]
-// bun run deploy --prepared          upload, switch and check a dist/ that a `--dry-run` of the same commit has just built
-//                                    and checked (the CI runs the two as separate steps, so that the deploy key is on disk
-//                                    only while the network part runs; security review S9)
+// bun run check                     first, on the clean commit to release: the one whole check, which builds dist/ and leaves the receipt
+// bun run deploy [--dry-run] [--allow-lint] [--no-images] [--force-check "<name>,<name>"]
+// bun run deploy --prepared          upload, switch and check without the preflight of (a) and (b), after a `--dry-run` of the
+//                                    same commit (two steps, so that the deploy key is needed only for the network part;
+//                                    security review S9). It asks for the same receipt.
 //   --config <file>  another settings file (default deploy.config.json), for a test server
 //   --force-check "<name>,<name>"  release although these checks failed: exactly the failed ones, as the refusal prints them
 //                    (with --prepared too). Written into the receipt and the timeline. Nothing else gets past a failed check.
@@ -10,13 +11,16 @@
 // server over SSH. Every deployment is a new, complete release folder; the live site is a symlink that is switched to the
 // new folder in one atomic step, checked over HTTPS, and switched back if the check fails. Settings: deploy.config.json.
 //
-//   (a) refuse unless: `bun run wiki lint` passes (or --allow-lint); the git working tree has no
-//       uncommitted change (or --allow-dirty; a folder that is not a git repository yet counts as uncommitted)
-//   (b) bun run build; bun run render --set wiki (skipped with --no-images); bun run wiki index; bun run wiki build. If
-//       these steps changed a committed file (regenerated images, the index), stop unless --allow-dirty: the site would
-//       not match the commit. Then bun run check, which builds dist/ (tools/dist.ts, verified from the root / in headless
-//       Chromium) and checks that very dist/, so nothing is built after the checks. Its receipt (work/check-receipts/,
-//       tools/gate.ts) must say that every check passed on these files and that dist/ is still the one it checked;
+//   (a) refuse unless: `bun run wiki lint` passes (or --allow-lint); the git working tree has no uncommitted change (a
+//       release ships a commit; a folder that is not a git repository yet counts as uncommitted)
+//   (b) bun run build; bun run render --set wiki (skipped with --no-images); bun run wiki index. If these steps changed a
+//       committed file (regenerated images, the index), stop: the site would not match the commit. The deploy runs NO check
+//       of its own (until 19 December 2026 it ran a whole `bun run check` here, about 37 minutes, even when the same files had
+//       just passed one). It ships against the receipt of the whole `bun run check` that ran on this commit (work/check-
+//       receipts/, tools/gate.ts receiptRefusal): a clean working tree; the receipt's files exactly the commit's tree,
+//       unchanged to the end of the run; every row run and passed (or the failed ones named with --force-check after a
+//       --run-on run); dist/ byte for byte the one that run built and tested, built from this clean commit; the same Bun and
+//       Chrome. Then every link and image of the wiki site in that dist/ must resolve (or --allow-lint).
 //       --prepared asks for the same receipt.
 //   (c) ssh <host> mkdir -p <remoteRoot>/releases; rsync -az --delete dist/ to <remoteRoot>/releases/<UTC time>-<revision>/
 //   (d) ln -sfn <release> <remoteRoot>/current.tmp && mv -T <remoteRoot>/current.tmp <remoteRoot>/current
@@ -36,7 +40,7 @@
 //       writes, switchBackRefusal): then it stays live, and the command says so and what to do. The previous release's
 //       version.json is read before the switch, so that this is said before anything changes. After a successful check every
 //       other release folder is deleted: only the live release stays on the server (the owner, 2026-12-02). To go back, deploy
-//       the older commit again (about ten minutes with the check).
+//       the older commit again (a whole `bun run check` of it, then the deploy).
 //   (f) prints a summary and writes dist/deploy-receipt.json.
 //
 //   --dry-run    do every local step for real, then print the exact remote commands and HTTPS checks without running them
@@ -60,8 +64,9 @@ import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { ROOT, timeline } from "./timeline.ts";
 import { sourceRevision } from "./version.ts";
-import { lintWiki, formatFinding } from "./wiki.ts";
-import { distDigest, failedChecks, receiptRefusal, receiptsFor, workingTree } from "./gate.ts";
+import { checkSite, lintWiki, formatFinding } from "./wiki.ts";
+import { distDigest, failedChecks, receiptRefusal, receiptsFor, versions, workingTree } from "./gate.ts";
+import { findChrome } from "./render.ts";
 import { SCENE } from "../shared/components/src/scene.ts";
 import { frameSrcMeta } from "../server/live-apps.ts";
 
@@ -70,8 +75,8 @@ interface Check { what: string; url: string; ok: boolean; detail: string; requir
 interface Step { step: string; seconds: number; ok: boolean; note?: string }
 
 const args = process.argv.slice(2), flag = (n: string) => args.includes(n);
-const dryRun = flag("--dry-run"), allowLint = flag("--allow-lint"), allowDirty = flag("--allow-dirty"), noImages = flag("--no-images"), prepared = flag("--prepared");
-const known = ["--dry-run", "--allow-lint", "--allow-dirty", "--no-images", "--config", "--prepared", "--force-check"];
+const dryRun = flag("--dry-run"), allowLint = flag("--allow-lint"), noImages = flag("--no-images"), prepared = flag("--prepared");
+const known = ["--dry-run", "--allow-lint", "--no-images", "--config", "--prepared", "--force-check"];
 const configArg = args.includes("--config") ? args[args.indexOf("--config") + 1] : undefined;
 const forcedArg = args.includes("--force-check") ? args[args.indexOf("--force-check") + 1] ?? "" : undefined, forced = (forcedArg ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 /** The distribution to publish (another one only in tools/deploy-tests/switch-back.test.sh). */
@@ -400,27 +405,30 @@ export function switchBackRefusal(failed: { writes?: unknown }, target: { reads?
 async function doDeploy(cfg: Config) {
   let checked: ReturnType<typeof requireReceipt>;
   if (prepared) {
-    // (a) and (b) ran in the --dry-run before this; dist/ must be that build of this very commit, unchanged since
-    heading("prepared: dist/ from the dry run of this commit");
-    const rev = sourceRevision(), v = JSON.parse(readFileSync(join(ROOT, "dist", "version.json"), "utf8"));
+    // (a) and (b) ran in the --dry-run before this; the receipt and dist/ are asked for as there
     if (dryRun) stop("--prepared and --dry-run do not go together", 2);
-    if (!rev.repository || rev.dirty || v.revision !== rev.revision || v.dirty) stop(`--prepared needs dist/ built by a dry run of the clean commit ${rev.revision}; dist/ is from ${v.revision}${v.dirty ? " with uncommitted changes" : ""}. Run 'bun run deploy --dry-run' first.`);
-    say(`  dist/ is ${v.short}`);
+    heading("prepared: the receipt of the check of this commit");
     checked = requireReceipt();
   } else checked = await prepare();
   await publish(cfg, checked);
 }
-/** The whole check that this release stands on (tools/gate.ts): of exactly these files, every check passed or named with
- *  --force-check, and dist/ still the one it built. Returns what the deploy receipt says about it. Before 2026-12-02 `--prepared`
- *  compared only the commit in dist/version.json, so nothing proved that a check had passed. */
-function requireReceipt(since = 0) {
-  const receipts = receiptsFor(workingTree()).filter((x) => Date.parse(x.started) >= since), last = receipts.at(-1);
+/** The whole check that this release stands on (tools/gate.ts receiptRefusal): a clean commit whose exact tree it passed, every
+ *  row run and passed or named with --force-check, dist/ still the one it built from this commit, and the Bun and Chrome it ran
+ *  with. Returns what the deploy receipt says about it. Before 2026-12-02 `--prepared` compared only the commit in
+ *  dist/version.json, so nothing proved that a check had passed. */
+function requireReceipt() {
+  const rev = sourceRevision(), receipts = receiptsFor(workingTree()), last = receipts.at(-1);
   // --allow-lint accepts the wiki's errors in the check's results as well
   if (allowLint && last && failedChecks(last).includes("wiki lint") && !forced.includes("wiki lint")) forced.push("wiki lint");
-  const refused = receiptRefusal(receipts, { dist: distDigest(DIST), forced });
+  let built: { revision: string; dirty: boolean } | null = null, chrome: string | null = null;
+  try { const v = JSON.parse(readFileSync(join(DIST, "version.json"), "utf8")); built = { revision: String(v.revision), dirty: Boolean(v.dirty) }; } catch { /* no dist/: refused below */ }
+  try { chrome = findChrome(); } catch { /* "none", as the check writes it then */ }
+  const commitTree = rev.repository ? spawnSync("git", ["-C", ROOT, "rev-parse", "HEAD^{tree}"], { encoding: "utf8" }).stdout?.trim() || null : null;
+  const refused = receiptRefusal(receipts, { clean: rev.repository && !rev.dirty, commitTree, revision: rev.revision, distBuiltFrom: built, dist: distDigest(DIST), versions: versions(chrome), forced });
   if (refused) stop(`refusing to deploy: ${refused}`);
   const r = receipts.at(-1)!, earlier = receipts.slice(0, -1).filter((x) => x.result === "failed");
-  say(`  receipt: check of ${r.started}, ${r.seconds} s, ${r.checks.length} results, ${failedChecks(r).length} failed; ${r.power.start}${r.timingsVoid ? "; the Mac slept during it" : ""}`);
+  say(`  receipt: check of ${r.started} on ${r.commit}, ${r.seconds} s, ${r.checks.length} results, ${failedChecks(r).length} failed; ${r.power.start}${r.timingsVoid ? "; the Mac slept during it" : ""}; Bun ${r.versions.bun}, ${r.versions.chrome}`);
+  say(`  dist/ is the one it built and tested (${r.dist!.revision}, built ${r.dist!.built}); no check runs here`);
   // a check that passes at the second try is a flaky check, and worth a line in the log
   for (const x of earlier) say(`  note: an earlier check of the same files (${x.started}) failed: ${failedChecks(x).join(", ")}`);
   if (forced.length) { say(`  RELEASED IN SPITE OF FAILED CHECKS (--force-check): ${forced.join(", ")}`); timeline("deploy: checks forced", null, forced.join(", ")); }
@@ -435,8 +443,8 @@ async function prepare() {
   const reasons: string[] = [];
   const rev = sourceRevision(), porcelain = () => (rev.repository ? spawnSync("git", ["-C", ROOT, "status", "--porcelain"], { encoding: "utf8" }).stdout.trim() : "");
   const before = porcelain();
-  if (!rev.repository) (allowDirty ? say : (m: string) => reasons.push(m))("the folder is not a git repository yet, so what would be published is not a commit" + (allowDirty ? " (allowed by --allow-dirty)" : "; commit it first or pass --allow-dirty"));
-  else if (rev.dirty) (allowDirty ? say : (m: string) => reasons.push(m))(`the working tree has uncommitted changes${allowDirty ? " (allowed by --allow-dirty)" : "; commit them or pass --allow-dirty"}:\n    ${before.split("\n").slice(0, 12).join("\n    ")}${before.split("\n").length > 12 ? "\n    …" : ""}`);
+  if (!rev.repository) reasons.push("the folder is not a git repository yet, so what would be published is not a commit; commit it first");
+  else if (rev.dirty) reasons.push(`the working tree has uncommitted changes; a release ships a commit, so commit them and run \`bun run check\` on it:\n    ${before.split("\n").slice(0, 12).join("\n    ")}${before.split("\n").length > 12 ? "\n    …" : ""}`);
   else say(`  working tree clean at ${rev.revision}`);
   const s = performance.now(), lint = lintWiki();
   steps.push({ step: "wiki lint", seconds: secs(s), ok: !lint.errors, note: lint.summary });
@@ -446,25 +454,24 @@ async function prepare() {
   } else say(`  wiki lint: ${lint.summary}`);
   if (reasons.length) stop(`refusing to deploy:\n  - ${reasons.join("\n  - ")}`);
 
-  // (b) build everything locally; dist/ is built and checked by the check, the last step
+  // (b) the committed files that are made from others must be what they make now: none of these may change a committed file.
+  // None of them writes into dist/, which is the one the check built and tested.
   for (const [step, cmd] of [
     ["build", ["bun", "run", "build"]],
     ...(noImages ? [] : [["documentation images", ["bun", "run", "render", "--set", "wiki"]]]),
     ["wiki index", ["bun", "run", "wiki", "index"]],
-    ["wiki build", ["bun", "run", "wiki", "build", "--quiet", ...(allowLint ? ["--allow-broken"] : [])]],
   ] as [string, string[]][]) if (!local(step, cmd)) stop(`'${cmd.join(" ")}' failed; nothing was uploaded`);
   if (noImages) say("\n(--no-images: the documentation images were not regenerated; the committed ones are published)");
-  unchanged();
-  const since = Date.now(), ok = local("check", ["bun", "run", "check"]);
-  unchanged();
-  heading(`the check's receipt${ok ? "" : " (bun run check failed, see above)"}`);
-  return requireReceipt(since);   // of this run, not of an earlier one of the same files
-  function unchanged() {
-    const after = porcelain();
-    if (!rev.repository || after === before) return;
-    const changed = after.split("\n").filter((l) => l && !before.split("\n").includes(l));
-    (allowDirty ? say : (m: string) => stop(m))(`the build changed committed files, so the site would not match revision ${rev.revision}${allowDirty ? " (allowed by --allow-dirty)" : "; commit them and run 'bun run deploy' again (or pass --allow-dirty)"}:\n    ${changed.slice(0, 12).join("\n    ")}`);
-  }
+  const after = porcelain();
+  if (rev.repository && after !== before) stop(`the build changed committed files, so the site would not match revision ${rev.revision}; commit them, run \`bun run check\` on that commit and deploy again:\n    ${after.split("\n").filter((l) => l && !before.split("\n").includes(l)).slice(0, 12).join("\n    ")}`);
+  heading("the receipt of the check of this commit");
+  const checked = requireReceipt();
+  // the wiki site of that dist/ (tools/dist.ts builds it with buildWiki, which only warns): every link and image resolves, as
+  // `bun run wiki build` asked before; read only, so dist/ stays the one that was checked
+  const site = join(DIST, "wiki"), broken = existsSync(site) ? checkSite(site) : ["dist/wiki/ is missing"];
+  if (broken.length) (allowLint ? say : (m: string) => stop(m))(`the wiki site in dist/ has ${broken.length} broken link(s) or image(s)${allowLint ? " (allowed by --allow-lint)" : "; fix them (or pass --allow-lint)"}:\n    ${broken.slice(0, 10).join("\n    ")}`);
+  else say(`  dist/wiki/: every link and image resolves`);
+  return checked;
 }
 /** (b2) to (f): the route probe, upload, switch, checks, switch back on failure, prune, receipt. */
 export async function publish(cfg: Config, checked: ReturnType<typeof requireReceipt> | null) {

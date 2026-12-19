@@ -2,7 +2,7 @@
 title: Checks
 tldr: Every automatic check of the asset and the platform, C-01 to C-134, with what each verifies, the real failure it exists to catch and its result. 
 status: living
-updated: 2026-12-18
+updated: 2026-12-19
 tags: [checks, quality, method, viewer]
 ---
 
@@ -16,6 +16,7 @@ tags: [checks, quality, method, viewer]
 - The host's load test `tools/deploy-tests/stream-load.ts` is run by hand on the production host (host check H14).
 - The ids between 21 and 75, and 82, 84 and 86, checked the single-station viewer; they were deleted with it on 2026-12-02 and are not given again.
 - **2026-12-02: the gate.** One check at a time on a Mac, limits that are safety nets, a receipt that a release asks for ([the gate](#the-gate-around-the-checks-2026-12-02)).
+- **2026-12-19: cheapest first, stop at the first failure, check once.** A run stops at its first failure (`--run-on` runs every row: a release train's check), runs the cheapest rows first within what each needs, and a release ships against its receipt without checking again ([the order and the stop](#cheapest-first-and-the-stop-at-the-first-failure-2026-12-19)).
 - **Not checked by any script:** parts cutting into each other, parts that tear when moved, agreement with the photos, and whether sizes are true. An independent reviewer and a tape cover those.
 
 Ids `C-01 …` are stable; refer to them from other pages. Commands and options are in the
@@ -26,18 +27,19 @@ platform's checks (C-75 to C-83) are as of 2026-11-24.
 
 ## How a check run behaves
 
-- It first builds every edition of the room library once, and its tests and browser checks copy that (C-129). With `--asset <id>` the library
+- It builds every edition of the room library once, before the first row that reads them, and its tests and browser checks copy that (C-129). With `--asset <id>` the library
   is that asset alone, there and in the kit tests (`SYNERGON_ASSET`, since 2026-12-15); what the kit tests count over the whole library, and
   the other assets' jobs and runs, are then left to the whole run, which always builds and tests all of them.
 - It always does a **full** build first (never `--only`), into the default build folder or, with
-  `--build <name>`, into that build folder.
-- A failure in the type check or tests is reported and the run continues; a failure while loading
-  parameters or building stops the run, because nothing after it would mean anything.
+  `--build <name>`, into that build folder, and the asset's own model checks on it (about 2 s).
+- **It stops at the first failed row** (since 2026-12-19): the rows after it do not run, and the receipt names them. With
+  `--run-on` every row runs and every failure is reported in one run. A failure while loading parameters or building
+  always stops the run, because nothing after it would mean anything.
 - `ok`, `warn` and `FAIL` lines; only `FAIL` changes the exit code. When everything passes, 18
   lines are printed: C-19 and C-20 print only when they fail.
 - `--fast` skips the checks that need the headless browser or `dist/`: C-17 to C-20, C-80, C-81, C-115 and the room's
   browser checks. The fast set still runs the setup script's harness (C-79, about 9 s).
-- **A whole run builds `dist/` itself** (C-115) before the name scan and the deploy tests (C-80, C-81), which until
+- **A whole run builds `dist/` itself** (C-115) before the name scan of `dist/` and the deploy tests (C-80, C-81), which until
   2026-12-02 ran on whatever `dist/` the last release had left, or not at all in a clean worktree. A run with `--build` or
   `--asset` builds none.
 - The last line is appended to the timeline file with the duration.
@@ -54,7 +56,33 @@ let a broken file pass in seven different ways (release review of the campaign).
 | Time limits | 60 s for a test without its own limit (Bun's default is 5 s), 10 min for each tool and browser check (18 min for a browser check on a CI runner). At the limit: SIGTERM to the tool and all it started, SIGKILL after 5 s, and a line with the last thing it said | They are safety nets for a hang, not speed limits on a busy Mac. `spawnSync`'s own timeout sent one SIGTERM and then waited without end |
 | A page that hangs | Every command to a page fails after 180 s with the expression it was asked (`Page.call`, `tools/render.ts`); a page that is gone fails at once | `waitFor` awaited an evaluation before it looked at the clock |
 | No browser left | Every tool starts Chrome through `tools/chrome.ts`: a debugging pipe that the system closes with the tool, exit and signal handlers, and a note in the profile folder by which the next launch removes what a killed tool left | Five Chromes of 25 November were still running a week later |
-| A receipt | `work/check-receipts/<start>-<full or part>-<result>.json` (never committed; the last 40): commit, git tree of the files at the start and at the end, versions of Bun, Chrome and the system, power at both ends, sleeps, every check with its result and time, and the hash of the `dist/` it built | `bun run deploy` releases only with the receipt of a whole, passed run on exactly these files and this `dist/` ([deployment](../50-implementation/deployment.md#the-deploy-pipeline-step-by-step)) |
+| A receipt | `work/check-receipts/<start>-<full or part>-<result>.json` (never committed; the last 40): commit, git tree of the files at the start and at the end, versions of Bun, Chrome and the system, power at both ends, sleeps, every check with its result and time, the rows that did not run (`notRun`, after a stop at the first failure) and whether it ran with `--run-on`, and the hash of the `dist/` it built | `bun run deploy` runs no check of its own (since 2026-12-19): it releases only with the receipt of a whole run on exactly the clean commit's tree, every row run and passed, this very `dist/` built from that commit, and the same Bun and Chrome ([deployment](../50-implementation/deployment.md#check-once-then-ship-2026-12-19)) |
+
+### Cheapest first, and the stop at the first failure (2026-12-19)
+
+Of 59 whole runs from 10 to 19 December, 14 failed and 8 were stopped: a third of all the minutes of whole checks gave nothing,
+and a fault that takes 0.3 s to find (the wiki lint) once sat inside a 45-minute run. So:
+
+- **Order.** The asset's own model checks run first (about 2 s; the suites and browser checks read their build). Every other row
+  then runs **cheapest first within what it needs** (`tools/gate.ts` `cheapestFirst`): again and again the row whose own time,
+  plus the time of the rows it still needs, is least; those run first. What a row needs is written beside it in
+  `tools/check.ts`: the run's editions (C-129: the kit tests, the suites that reach the room library, the browser checks, every
+  further asset, `dist/`) and `dist/` (its name scan, the deploy tests, the worlds' page). A row's time is the one in the
+  newest receipt that has it (`lastSeconds`; runs with a sleep left out), else its estimate in `tools/check.ts` (the receipt
+  of 19 December 2026).
+- **Expected times to a failure** (derived from the receipt of 19 December 2026, 2,212 s in all): the wiki lint, the server
+  options, the component library and the run-time numbers within the first 3 s; the Norway, ground and viewer tests by about
+  13 s; the name scan of the repository by about 24 s; the type check by about 37 s; the worlds' tests and the setup script by
+  about 80 s. Then the editions (100 s), the 18 small assets and `releases` by about 250 s, `dist/` at about 9 min; the
+  longest rows (kit tests, component drive and links, the server suite) come last.
+- **Stop.** After a row that failed, the next does not start; the receipt names every row that did not run, and a release
+  refuses such a receipt, also with `--force-check`. A row is a unit: the results inside one row (the asset's model checks,
+  the three library copies) all run.
+- **`--run-on`** runs every row and reports every failure in one run: the check of a release train, where two changes may
+  each have broken something, and the run to read before `--force-check`. Nested asset rows get it too.
+- **No second try.** No row is run again by itself; `--force-check` with its written reason stays the only way past a failure.
+- **The name scan** (C-15) is two rows since 2026-12-19, the same scan file for file: the repository without `dist/` early, and
+  `dist/` once the run has built it.
 
 | Id | Name as printed | Verifies, and how | The failure it exists to catch | Result |
 |---|---|---|---|---|

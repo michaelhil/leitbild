@@ -155,6 +155,8 @@ export interface CheckReceipt {
   /** a run with a sleep says nothing about times, and a limit may have failed for that alone */
   sleeps: Sleep[]; timingsVoid: boolean;
   checks: { name: string; result: "ok" | "warn" | "FAIL"; summary: string; seconds: number }[];
+  /** the rows that did not run because the run stopped at its first failure (none with --run-on, which runs every row) */
+  notRun?: string[]; runOn?: boolean;
   /** the distribution the run built and checked */
   dist: { revision: string; built: string; digest: string } | null;
 }
@@ -172,17 +174,91 @@ export function receiptsFor(tree: string | null, dir = RECEIPTS): CheckReceipt[]
   return readdirSync(dir).filter((f) => f.endsWith(".json")).sort().flatMap((f) => { try { const r = JSON.parse(readFileSync(join(dir, f), "utf8")); return r.format === 1 && r.complete && r.tree === tree ? [r as CheckReceipt] : []; } catch { return []; } });
 }
 export const failedChecks = (r: CheckReceipt) => [...new Set(r.checks.filter((c) => c.result === "FAIL").map((c) => c.name))];
-/** Why the last whole check of this tree does not allow its release, or null. `forced`: the failed checks the releaser accepts by
- *  name (`--force-check`); they must be exactly the ones that failed, so nobody waves through a failure they have not read. */
-export function receiptRefusal(receipts: CheckReceipt[], want: { dist: string | null; forced: string[] }): string | null {
+/** What a release is about to ship, as the deploy finds it, to hold against the receipt. */
+export interface ReleaseState {
+  /** `git status --porcelain` is empty */
+  clean: boolean;
+  /** the commit's own tree (`git rev-parse HEAD^{tree}`) and short revision */
+  commitTree: string | null; revision: string;
+  /** what dist/version.json says it was built from, and the hash of dist/ as it is now */
+  distBuiltFrom: { revision: string; dirty: boolean } | null; dist: string | null;
+  /** Bun and Chrome as `versions()` gives them now */
+  versions: { bun: string; chrome: string };
+  /** the failed checks the releaser accepts by name (`--force-check`) */
+  forced: string[];
+}
+const RUN_CHECK = "run `bun run check` on this clean commit (it leaves the receipt and the dist/ a release ships), then deploy";
+/** Why the last whole check of this tree does not allow its release, or null. The deploy runs no check of its own: it ships a
+ *  clean commit whose exact files a whole `bun run check` passed, with the very dist/ that check built and tested, on the Bun
+ *  and Chrome of that check. `forced`: the failed checks the releaser accepts by name; they must be exactly the ones that
+ *  failed, so nobody waves through a failure they have not read, and only in a run that ran every row (--run-on). */
+export function receiptRefusal(receipts: CheckReceipt[], want: ReleaseState): string | null {
+  if (!want.clean) return `the working tree has uncommitted changes; a release ships a commit. Commit them, then ${RUN_CHECK}`;
   const r = receipts.at(-1);
-  if (!r) return "there is no receipt of a whole `bun run check` of exactly these files (work/check-receipts/). Run `bun run deploy --dry-run` (or `bun run check`) first";
+  if (!r) return `there is no receipt of a whole \`bun run check\` of exactly these files (work/check-receipts/): ${RUN_CHECK}`;
+  if (!want.commitTree || r.tree !== want.commitTree) return `the check of ${r.started} ran on the files ${r.tree?.slice(0, 12) ?? "unknown"}, not on the tree of commit ${want.revision} (${want.commitTree?.slice(0, 12) ?? "unknown"}): ${RUN_CHECK}`;
   if (r.treeAtEnd !== r.tree) return `files changed while the check of ${r.started} ran, so it says nothing about either state; run it again`;
   if (r.result === "aborted") return `the check of ${r.started} did not reach its end${r.checks.length ? ` (last: ${r.checks.at(-1)!.name})` : ""}; run it again`;
   const failed = failedChecks(r), open = failed.filter((n) => !want.forced.includes(n)), odd = want.forced.filter((n) => !failed.includes(n));
+  if (r.notRun?.length) return `the check of ${r.started} stopped at its first failure (${failed.join(", ") || "unknown"}), and ${r.notRun.length} row(s) did not run (${r.notRun.slice(0, 5).join(", ")}${r.notRun.length > 5 ? ", …" : ""}). Fix it and ${RUN_CHECK}; to release in spite of a failure, \`bun run check --run-on\` must first run every row`;
   if (open.length) return `the check of ${r.started} failed: ${open.join(", ")}. Fix it, or, having read why it failed, release in spite of it with --force-check ${JSON.stringify(failed.join(","))}; that is written into the deploy receipt`;
   if (odd.length) return `--force-check names ${odd.join(", ")}, which did not fail in the check of ${r.started}${failed.length ? ` (failed: ${failed.join(", ")})` : " (nothing failed)"}`;
   if (!r.dist) return `the check of ${r.started} built no dist/`;
-  if (r.dist.digest !== want.dist) return `dist/ is not the one that was checked at ${r.started} (${r.dist.revision}, built ${r.dist.built}): it was built again or changed since; run the check again`;
+  if (r.dist.digest !== want.dist) return `dist/ is not the one that was checked at ${r.started} (${r.dist.revision}, built ${r.dist.built}): it was built again or changed since; ${RUN_CHECK}`;
+  if (!want.distBuiltFrom || want.distBuiltFrom.dirty || want.distBuiltFrom.revision !== want.revision) return `dist/ was built from ${want.distBuiltFrom ? want.distBuiltFrom.revision + (want.distBuiltFrom.dirty ? " with uncommitted changes" : "") : "nothing known"}, not from the clean commit ${want.revision}, and it carries that revision: ${RUN_CHECK}`;
+  for (const k of ["bun", "chrome"] as const) if (r.versions[k] !== want.versions[k]) return `the check of ${r.started} ran with ${k === "bun" ? "Bun" : "Chrome"} ${r.versions[k]}, this machine now has ${want.versions[k]}: ${RUN_CHECK}`;
   return null;
+}
+
+// ------------------------------------------------------------------------------------------------ the order of the rows
+/** A row of a check run: its name, the rows it needs to have run before it (what they leave behind), an estimate of its seconds
+ *  for when no receipt knows it, and the names its results are reported under (default: its name). */
+export interface Row { name: string; needs?: string[]; estimate: number; reports?: string[] }
+/** The seconds each reported result took in the newest receipt that has it (several results of one name in a run are added up);
+ *  runs in which the Mac slept are left out. */
+export function lastSeconds(dir = RECEIPTS): Map<string, number> {
+  const out = new Map<string, number>();
+  if (!existsSync(dir)) return out;
+  for (const f of readdirSync(dir).filter((x) => x.endsWith(".json")).sort()) {
+    let r: CheckReceipt; try { r = JSON.parse(readFileSync(join(dir, f), "utf8")); } catch { continue; }
+    if (r.format !== 1 || r.timingsVoid || !Array.isArray(r.checks)) continue;
+    const run = new Map<string, number>();
+    for (const c of r.checks) run.set(c.name, (run.get(c.name) ?? 0) + c.seconds);
+    for (const [n, s] of run) out.set(n, s);
+  }
+  return out;
+}
+/** Cheapest first within the dependencies, so that a failure is known as early as it can be: again and again the row whose own
+ *  seconds plus those of the rows it still needs (and they need) is least; those run first, in the same order. A need that is not
+ *  among the rows (not part of this run) is no wait. Ties keep the order given. */
+export function cheapestFirst<R extends Row>(rows: R[], seconds: (r: R) => number): R[] {
+  const by = new Map<string, R>();
+  for (const r of rows) { if (by.has(r.name)) throw new Error(`two rows named ${r.name}`); by.set(r.name, r); }
+  const cycle = (r: R, path: string[]): void => {
+    for (const n of r.needs ?? []) { if (path.includes(n)) throw new Error(`the rows need each other: ${[...path, n].join(" → ")}`); const d = by.get(n); if (d) cycle(d, [...path, n]); }
+  };
+  for (const r of rows) cycle(r, [r.name]);
+  const done = new Set<string>(), out: R[] = [];
+  /** the rows r still needs, directly or through others, that have not run */
+  const missing = (r: R, acc = new Set<string>()): Set<string> => {
+    for (const n of r.needs ?? []) { const d = by.get(n); if (d && !done.has(n) && !acc.has(n)) { acc.add(n); missing(d, acc); } }
+    return acc;
+  };
+  const reach = (r: R) => seconds(r) + [...missing(r)].reduce((s, n) => s + seconds(by.get(n)!), 0);
+  const take = (r: R) => { for (const n of r.needs ?? []) { const d = by.get(n); if (d && !done.has(n)) take(d); } if (!done.has(r.name)) { done.add(r.name); out.push(r); } };
+  while (out.length < rows.length) {
+    let best: R | null = null, bestS = Infinity;
+    for (const r of rows) if (!done.has(r.name)) { const s = reach(r); if (s < bestS) { best = r; bestS = s; } }
+    take(best!);
+  }
+  return out;
+}
+/** Runs the rows in the order given. Once a row has failed (`failed()`), the rest do not run and their names are returned for the
+ *  receipt, unless `runOn`: then every row runs and every failure is reported in one run. No row is tried a second time. */
+export async function runRows(order: { name: string; run: () => Promise<void> }[], o: { runOn: boolean; failed: () => boolean }): Promise<string[]> {
+  for (const [i, r] of order.entries()) {
+    if (o.failed() && !o.runOn) return order.slice(i).map((x) => x.name);
+    await r.run();
+  }
+  return [];
 }

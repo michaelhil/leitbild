@@ -15,12 +15,17 @@ To build or change a 3D asset, use the Agent Skill `modeling-3d-assets-from-refe
 ```
 bun install                  # the only install step
 bun run build                # parameters + sources -> assets/rig-b/build/rig-b.glb + manifest
-bun run check                # every check; must pass before a commit or a deploy
+bun run check                # every check, stops at the first failure (--run-on: all); before a push to main or a release
 bun run render --set sheet   # contact sheet (also: ortho, ids, groups, matched, focus, wiki)
 bun run serve                # workspaces and viewer at http://127.0.0.1:4173/
 bun run wiki index|lint|build
-bun run deploy --dry-run     # then `bun run deploy` (see wiki/50-implementation/deployment.md)
+bun run deploy --dry-run     # after `bun run check` on the clean commit; then `bun run deploy --prepared` (deployment.md)
 ```
+
+The owner's decision of 19 December 2026: "The full check is required before a push to main or a release, not before every
+commit; every change gets the short fixed check." Until the short fixed check exists, a commit on a branch needs the type
+check and the tests of what was touched. The deploy runs no check of its own: it ships the clean commit whose receipt of a
+whole `bun run check` matches its files, its `dist/`, Bun and Chrome.
 
 ## Rules that are easy to break
 
@@ -36,5 +41,5 @@ bun run deploy --dry-run     # then `bun run deploy` (see wiki/50-implementation
 - A real thing Leitbild uses too (so far the coolant pump with its motor and seal package, and the emergency ambulance) is described once, in `shared/components/src/common`.
   Leitbild is the master: change the fact there, then `bun tools/copy-library.ts <its checkout>`. Never edit the copies (`shared/components`, `shared/plant-types`).
 - After finishing a piece of work: update the wiki pages it affects, append to `wiki/log.md`,
-  run `bun run wiki index`, `bun run wiki lint`
-  and `bun run check`.
+  run `bun run wiki index`, `bun run wiki lint`,
+  the type check and the tests of what was touched (the whole `bun run check` before a push to main or a release).

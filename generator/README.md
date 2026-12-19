@@ -19,7 +19,7 @@ bun run dist                                  # self-contained dist/ (verified f
 bun run render --set wiki                     # every model image of the wiki, stable names, into wiki/img/model/ and wiki/img/matched/
 bun run render --set matched --photos wiki/img/photos   # publishable photo comparisons from the masked photos only
 bun run wiki index | lint | build             # generated index, wiki checks, static wiki site (dist/wiki)
-bun run deploy --dry-run                      # then without --dry-run: publish to production (wiki/50-implementation/deployment.md)
+bun run deploy --dry-run                      # after `bun run check`; then without --dry-run: publish (wiki/50-implementation/deployment.md)
 bun test generator                            # kit known-answer tests (also part of check)
 ```
 

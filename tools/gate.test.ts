@@ -5,9 +5,11 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { serveFolder } from "./dist.ts";
-import { distDigest, failedChecks, holdLock, lockHolder, receiptRefusal, receiptsFor, runTool, sleepsIn, workingTree, writeReceipt, type CheckReceipt } from "./gate.ts";
+import { cheapestFirst, distDigest, failedChecks, holdLock, lastSeconds, lockHolder, receiptRefusal, receiptsFor, runRows, runTool, sleepsIn, workingTree, writeReceipt, type CheckReceipt, type ReleaseState, type Row } from "./gate.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "gate-test-"));
+const base0 = (): CheckReceipt => ({ format: 1, result: "passed", complete: true, commit: "abc1234", tree: "t1", treeAtEnd: "t1", command: "check", started: "2026-12-02T18:00:00.000Z", finished: "2026-12-02T18:09:00.000Z", seconds: 540, versions: { bun: "1", chrome: "1", system: "1" },
+  power: { start: "AC Power", end: "AC Power" }, sleeps: [], timingsVoid: false, checks: [], dist: { revision: "abc1234", built: "2026-12-02T18:05:00Z", digest: "d1" } });
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 const alive = (pid: number) => { try { process.kill(pid, 0); return true; } catch { return false; } };
 const until = async (what: () => boolean, ms = 8000) => { for (const t = Date.now(); Date.now() - t < ms; await Bun.sleep(20)) if (what()) return true; return what(); };
@@ -68,15 +70,42 @@ describe("the receipt", () => {
   const base: CheckReceipt = { format: 1, result: "passed", complete: true, commit: "abc1234", tree: "t1", treeAtEnd: "t1", command: "check", started: "2026-12-02T18:00:00.000Z", finished: "2026-12-02T18:09:00.000Z", seconds: 540, versions: { bun: "1", chrome: "1", system: "1" },
     power: { start: "AC Power", end: "AC Power" }, sleeps: [], timingsVoid: false, checks: [{ name: "types", result: "ok", summary: "", seconds: 4 }, { name: "live screen content", result: "ok", summary: "", seconds: 40 }], dist: { revision: "abc1234", built: "2026-12-02T18:05:00Z", digest: "d1" } };
   const failed: CheckReceipt = { ...base, result: "failed", checks: [...base.checks.slice(0, 1), { name: "live screen content", result: "FAIL", summary: "", seconds: 40 }, { name: "several people", result: "FAIL", summary: "", seconds: 40 }] };
-  const ask = (r: CheckReceipt[], forced: string[] = [], dist: string | null = "d1") => receiptRefusal(r, { dist, forced });
+  // what the deploy finds: a clean checkout of commit abc1234 (tree t1), the dist/ the check built, the same Bun and Chrome
+  const here: ReleaseState = { clean: true, commitTree: "t1", revision: "abc1234", distBuiltFrom: { revision: "abc1234", dirty: false }, dist: "d1", versions: { bun: "1", chrome: "1" }, forced: [] };
+  const ask = (r: CheckReceipt[], forced: string[] = [], dist: string | null = "d1", more: Partial<ReleaseState> = {}) => receiptRefusal(r, { ...here, dist, forced, ...more });
   test("only a whole, passed run on these files and this dist/ allows a release", () => {
     expect(ask([base])).toBeNull();
     expect(ask([])).toContain("there is no receipt of a whole `bun run check`");
+    expect(ask([])).toContain("run `bun run check` on this clean commit");
     expect(ask([{ ...base, treeAtEnd: "t2" }])).toContain("files changed while the check");
     expect(ask([{ ...base, result: "aborted" }])).toContain("did not reach its end (last: live screen content)");
     expect(ask([{ ...base, dist: null }])).toContain("built no dist/");
     expect(ask([base], [], "d2")).toContain("dist/ is not the one that was checked");
     expect(ask([base], [], null)).toContain("dist/ is not the one that was checked");
+  });
+  test("a deploy ships against the receipt only from a clean tree, the commit's own tree, the dist/ that was tested, the same Bun and Chrome", () => {
+    // (a) uncommitted changes: refused, whatever the receipt
+    expect(ask([base], [], "d1", { clean: false })).toContain("the working tree has uncommitted changes");
+    // (b) the receipt is of other files than the commit's tree (a check run before the last change, or on another commit)
+    expect(ask([{ ...base, tree: "t0", treeAtEnd: "t0" }])).toContain("not on the tree of commit abc1234");
+    expect(ask([base], [], "d1", { commitTree: null })).toContain("not on the tree of commit");
+    // (c) dist/ is not byte for byte the one the check built and tested: built again, changed, missing, or carrying another revision
+    expect(ask([base], [], "d2")).toContain("dist/ is not the one that was checked");
+    expect(ask([base], [], "d1", { distBuiltFrom: { revision: "abc1234", dirty: true } })).toContain("not from the clean commit abc1234");
+    expect(ask([base], [], "d1", { distBuiltFrom: { revision: "fff0000", dirty: false } })).toContain("dist/ was built from fff0000");
+    expect(ask([base], [], "d1", { distBuiltFrom: null })).toContain("dist/ was built from nothing known");
+    // Bun or Chrome differ from the ones the check ran with
+    expect(ask([base], [], "d1", { versions: { bun: "2", chrome: "1" } })).toContain("ran with Bun 1, this machine now has 2");
+    expect(ask([base], [], "d1", { versions: { bun: "1", chrome: "Chrome 2" } })).toContain("ran with Chrome 1, this machine now has Chrome 2");
+  });
+  test("a run that stopped at its first failure names the rows it did not run, and allows no release, not even a forced one", () => {
+    const stopped: CheckReceipt = { ...base, result: "failed", checks: [...base.checks.slice(0, 1), { name: "wiki lint", result: "FAIL", summary: "", seconds: 0.1 }], notRun: ["editions", "server", "dist"] };
+    expect(ask([stopped])).toContain("stopped at its first failure (wiki lint), and 3 row(s) did not run (editions, server, dist)");
+    expect(ask([stopped], ["wiki lint"])).toContain("`bun run check --run-on` must first run every row");
+    // the same failure in a run that ran every row (--run-on) may be forced by name, as before
+    expect(ask([{ ...stopped, notRun: [], runOn: true }], ["wiki lint"])).toBeNull();
+    const d = join(dir, "stopped"); writeReceipt(stopped, d);
+    expect(receiptsFor("t1", d)[0]!.notRun).toEqual(["editions", "server", "dist"]);
   });
   test("the last run counts; an earlier pass does not", () => { expect(ask([base, failed])).toContain("failed: live screen content, several people"); expect(ask([failed, base])).toBeNull(); });
   test("--force-check must name exactly the failed checks", () => {
@@ -94,6 +123,55 @@ describe("the receipt", () => {
     expect(readdirSync(d)).toContain("20261202T180000Z-full-passed.json");
     expect(receiptsFor("t1", d).map((r) => r.result)).toEqual(["passed", "failed"]); expect(receiptsFor(null, d)).toEqual([]); expect(receiptsFor("t1", join(dir, "none"))).toEqual([]);
   });
+});
+
+describe("the order of the rows and the stop at the first failure", () => {
+  // the shape of tools/check.ts: the editions are needed by most rows, dist/ by a few, and both cost more than the cheap rows
+  const rows: Row[] = [
+    { name: "editions", estimate: 100 }, { name: "server", needs: ["editions"], estimate: 228 }, { name: "types", estimate: 12 },
+    { name: "dist", needs: ["editions"], estimate: 25 }, { name: "deploy checks", needs: ["dist"], estimate: 35 }, { name: "wiki lint", estimate: 0.1 },
+    { name: "releases", needs: ["editions"], estimate: 3 }, { name: "jobs", needs: ["editions"], estimate: 40 }, { name: "setup script", estimate: 24 },
+  ];
+  const names = (r: Row[]) => r.map((x) => x.name);
+  test("cheapest first, a row's needs before it, and a need counted at its cost while it has not run", () => {
+    expect(names(cheapestFirst(rows, (r) => r.estimate))).toEqual(["wiki lint", "types", "setup script", "editions", "releases", "dist", "deploy checks", "jobs", "server"]);
+    // every row after the rows it needs, whatever the times say
+    for (const times of [() => 1, (r: Row) => 1000 - r.estimate, (r: Row) => r.name.length]) {
+      const o = names(cheapestFirst(rows, times));
+      for (const r of rows) for (const n of r.needs ?? []) expect(o.indexOf(n)).toBeLessThan(o.indexOf(r.name));
+    }
+    // equal times keep the order given; a need that is not part of the run (a run without dist/) is no wait
+    expect(names(cheapestFirst([{ name: "b", estimate: 1 }, { name: "a", estimate: 1 }], (r) => r.estimate))).toEqual(["b", "a"]);
+    expect(names(cheapestFirst([{ name: "deploy checks", needs: ["dist"], estimate: 2 }, { name: "x", estimate: 3 }], (r) => r.estimate))).toEqual(["deploy checks", "x"]);
+    expect(() => cheapestFirst([{ name: "a", needs: ["b"], estimate: 1 }, { name: "b", needs: ["a"], estimate: 1 }], () => 1)).toThrow("need each other");
+    expect(() => cheapestFirst([{ name: "a", estimate: 1 }, { name: "a", estimate: 2 }], () => 1)).toThrow("two rows named a");
+  });
+  test("the times come from the newest receipt that has the row; a run in which the Mac slept does not count", () => {
+    const d = join(dir, "times");
+    writeReceipt({ ...base0(), started: "2026-12-01T10:00:00.000Z", checks: [{ name: "types", result: "ok", summary: "", seconds: 30 }, { name: "jobs", result: "ok", summary: "", seconds: 40 }] }, d);
+    writeReceipt({ ...base0(), started: "2026-12-02T10:00:00.000Z", checks: [{ name: "types", result: "ok", summary: "", seconds: 12 }, { name: "library copy", result: "ok", summary: "", seconds: 0.1 }, { name: "library copy", result: "ok", summary: "", seconds: 0.2 }] }, d);
+    writeReceipt({ ...base0(), started: "2026-12-03T10:00:00.000Z", timingsVoid: true, checks: [{ name: "types", result: "ok", summary: "", seconds: 900 }] }, d);
+    const t = lastSeconds(d);
+    expect([t.get("types"), t.get("jobs")]).toEqual([12, 40]); expect(t.get("library copy")).toBeCloseTo(0.3);
+    expect(lastSeconds(join(dir, "no-receipts")).size).toBe(0);
+  });
+  test("the run stops at the first failure and names the rows that did not run; --run-on runs every row; nothing runs twice", async () => {
+    const ran: string[] = []; let failed = 0;
+    const stand = (name: string, fails = false) => ({ name, run: async () => { ran.push(name); if (fails) failed++; } });
+    const order = [stand("wiki lint"), stand("types", true), stand("editions"), stand("server", true), stand("dist")];
+    expect(await runRows(order, { runOn: false, failed: () => failed > 0 })).toEqual(["editions", "server", "dist"]);
+    expect(ran).toEqual(["wiki lint", "types"]);
+    ran.length = 0; failed = 0;
+    expect(await runRows(order, { runOn: true, failed: () => failed > 0 })).toEqual([]);
+    expect([ran, failed]).toEqual([["wiki lint", "types", "editions", "server", "dist"], 2]);
+  });
+});
+
+test("the deploy starts no check: it ships against the receipt", () => {
+  const src = readFileSync(join(import.meta.dir, "deploy.ts"), "utf8").replace(/^\s*\/\/.*$/gm, "");
+  expect(src).not.toMatch(/\[\s*"bun",\s*"run",\s*"check"/);
+  expect(src).not.toMatch(/check\.ts"/);
+  expect(src).toContain("receiptRefusal(receipts, { clean:");
 });
 
 test("the hash of a distribution: every file and name counts, the deploy's own receipt does not", () => {
