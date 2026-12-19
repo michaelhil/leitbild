@@ -3807,3 +3807,12 @@ On the branch `claude/halden-quarry-fc5d3f`, not released. Asked for so that the
   the point files and `forest` from the kept downloads, about 20 minutes.
 - **Found:** the first picture comes about 17 s after "go" because the page waits up to 15 s for every piece near the eye to be drawn;
   that wait, not the bytes, is where the 10 s target lies. It is the next item for the first-picture time.
+- **A quick key tap is no longer lost** (found by the coordinator while showing the drive): a key changes at most once a picture, in the order
+  it was pressed (`worlds/norway/keys.ts`, five tests), so a tap shorter than a picture shows in one. The drive check had missed it because
+  it held the key for 150 ms and did not go through the browser's key events; the new page check sends both events at once.
+- **The Norway page in the release:** `worlds/src/make-release.ts` builds `/worlds/norway/` (hashed, minified); it reads its map data from
+  `/maps/<edition>/` on our host and the heights straight from Mapterhorn; the homepage links to it under Halden's. Lost connections and
+  busy servers are asked again (`packages/ground/ask.ts`).
+- **20 random spots before the release:** 12 drove off at first, all 20 after the mends (one on a repeat): the page now reads the roads of the squares
+  where its roads end, and starts where the engine can drive. The van's height while standing is right too
+  ([measurements](79-geo-data/measurements.md#the-released-page-at-20-random-spots-19-december)).

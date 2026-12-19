@@ -132,6 +132,10 @@ three places, all from stretches exactly 0.5 m long that the bake, counting whol
 
 ## Known limits of the drive (N10, 18 December)
 
+- **A quick key tap, mended (19 December):** the page kept only the keys down at the moment of a picture, so a tap shorter than one was lost:
+  the up arrow, the right arrow and V let go at once did nothing. Now a key changes at most once from one picture to the next, in the order
+  it was pressed (`worlds/norway/keys.ts`, on foot and in the air too). The same taps set the van going, choose the road and go outside, and
+  Space stops it (*measured*, one run at Aurland; T by the unit test only).
 - **A wide vehicle on a narrow road, mended (19 December):** the engine kept every vehicle at least 1.3 m right of a two-way road's middle,
   whatever its width, so on a service road (drawn 3.6 m wide) the ambulance's body ran 0.51 m past the edge and grazed cars parked in bays at
   Halden's start (*measured*). The engine of Leitbild main d0bcf2192 keeps a played thing's body 0.2 m inside the road by the width the page
@@ -219,6 +223,33 @@ What the local server sent until the first picture, the national editions, reque
   square's facts (a test counts the rounds, `facts.test.ts`). It adds 21–24 small requests, side by side.
 - **The 17 s is not bytes:** after the car stands, the page waits until every piece near the eye is drawn at its level, or 15 s (`visit.ts`);
   in these runs the pieces had not settled by then. That wait is where the 10 s target lies.
+
+## The released page at 20 random spots (19 December)
+
+The built release page, its map data read as our host serves them and its heights straight from Mapterhorn, driven at Halden, at Aurland and at 20
+spots. The spots came from a seeded draw over the 397,426 squares, among those with a road; rule and bar were written before the first run
+(`work/anywhere-norway/proofs/N10-release/BAR.md`). The bar: the van stands within 5 m of a road's middle and within 30 cm of the ground,
+drives at least 20 m and reaches 10 km/h, no page error.
+
+| | Drawn spots that drive off | That meet the whole bar |
+|---|---|---|
+| First round | 12 of 20 | 10 of 20 |
+| After the mends below | 20 of 20, one of them on a repeat | 20 of 20, the same one on a repeat |
+
+- **Measured in the last round:** the first picture 16.2–22.0 s after "go", nineteen pictures in twenty within 17–73 ms with two browsers side by side (not a
+  frame-rate measurement), no eye jump over 20 cm. Aurland also drives with one in ten of our host's answers refused.
+- **The repeat, spot 09:** in the last round its picture froze after 29 m, within about 2 s of this Mac's display turning off (the system's own
+  log); the likely cause, not proven. Four more runs of it passed, 181–182 m each.
+- **The eight that did not start:** at three the nearest square holds forest tracks only, which the engine does not drive. At five the engine
+  did not know both ends of any road there, because it was told of drawn squares only (1 km around). It drives a road once it knows all that meets
+  at both its ends, and in the country the next junction can lie many squares on. Now the page also reads the roads of every square in which a
+  drawn square's roads end, starts on a road whose two ends are known, and passes over squares without a road the engine drives
+  (`worlds/norway/drive.ts`). One spot in Kautokeino therefore starts 9.9 km from the place asked for.
+- **The van's height, mended too:** where its road's line runs against it, a standing van took the height of its rear axle from ahead of it.
+  That, not only the lean of the road, put it 31, 42 and 79 cm low at Aurland, Voss and Sandefjord in the first round; now 16, 28 and 25 cm.
+- **Known, not mended:** the van takes the height of its road's middle and does not lean with the road, so on a road that leans its uphill
+  wheels sink in, 28 cm under the ground at most in these runs (13 cm is how much lower the road is drawn than the ground).
+- **Not tried:** the 30 other spots of N10's 50, a phone or a tablet (the drive needs a keyboard), another browser than Chrome.
 
 ## Not measured yet
 

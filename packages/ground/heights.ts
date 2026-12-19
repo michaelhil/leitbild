@@ -1,7 +1,7 @@
 // The ground's height anywhere, out of a pyramid of height tiles. Points are national metres (./frame.ts); the tiles lie in Web
 // Mercator, each level twice as fine as the one before. Bilinear between the middles of the tiles' points, across tile edges.
 // The same tiles give the same bits in every browser and on the server.
-import { HALF, patches } from "./frame.ts";
+import { ask } from "./ask.ts"; import { HALF, patches } from "./frame.ts";
 import { ACROSS, heightsOf } from "./webp.ts";
 
 /** A tile's file, or nothing where the pyramid has none. Anything else that goes wrong is thrown, never taken for a hole. */
@@ -13,8 +13,8 @@ export type Height = (east: number, north: number) => number;
 
 /** Tiles of a server that keeps them as `z/x/y.webp`. */
 export const tilesAt = (base: string): Tiles => async (z, x, y) => {
-  const r = await fetch(`${base}/${z}/${x}/${y}.webp`); if (r.status === 404) return undefined;
-  if (!r.ok) throw new Error(`height tile ${z}/${x}/${y}: ${r.status}`); return new Uint8Array(await r.arrayBuffer());
+  const { status, bytes } = await ask(`${base}/${z}/${x}/${y}.webp`); if (status === 404 || status === 204) return undefined;
+  if (status !== 200) throw new Error(`height tile ${z}/${x}/${y}: ${status}`); return bytes;
 };
 
 const MOST_AT_ONCE = 6, EDGE_STEPS = 16, SPARE = 2;

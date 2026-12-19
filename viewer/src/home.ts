@@ -115,7 +115,7 @@ function demoButton(a: HTMLElement, onError: (message: string) => void = () => {
 }
 
 const story = document.getElementById('home-story'), picker = document.getElementById('home-location'), demo = document.getElementById('home-demo');
-if (story) { carousel(story); story.after(Object.assign(h('p', null, link('Fly and drive through Halden, a Norwegian town made from open map data →', '/worlds/halden/')), { style: 'grid-column:1/-1;margin:0' }), h('footer', 'home-credits', clothingCredit('span'))); }   // the slides show dressed people
+if (story) { carousel(story); story.after(Object.assign(h('p', null, link('Fly and drive through Halden, a Norwegian town made from open map data →', '/worlds/halden/'), h('br'), link('Drive an ambulance, walk or fly anywhere in Norway →', '/worlds/norway/')), { style: 'grid-column:1/-1;margin:0' }), h('footer', 'home-credits', clothingCredit('span'))); }   // the slides show dressed people
 if (picker) {
   const selector = hierarchy({ place: 'home' });
   picker.replaceWith(selector.node);

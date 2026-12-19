@@ -16,7 +16,7 @@ import { buildWorlds } from "./make-release.ts";
 const ROOT = join(import.meta.dir, "..", ".."), args = process.argv.slice(2), given = args.includes("--dist") ? args[args.indexOf("--dist") + 1]! : join(ROOT, "dist");
 let dir = given, temp: string | undefined;
 if (args.includes("--fresh") || !existsSync(join(dir, "worlds"))) { temp = dir = mkdtempSync(join(tmpdir(), "synergon-worlds-")); await buildWorlds(temp); }
-const ids = readdirSync(join(dir, "worlds")).filter((id) => existsSync(join(dir, "worlds", id, "index.html")));
+const ids = readdirSync(join(dir, "worlds")).filter((id) => readdirSync(join(dir, "worlds", id)).some((f) => /^place\.\w+\.json$/.test(f)));   // the places; the country's page is checked below
 if (!ids.length) { console.error(`no page of a world in ${join(dir, "worlds")}`); process.exit(1); }
 
 /** The credits as a visitor sees them: in sight, not covered, and what each line says and links to. */
@@ -77,6 +77,20 @@ try {
       said.push(`${id}: the same picture after a lost and restored graphics context${share ? " (NOT SO)" : ""}`);
     } catch (e) { wrong.push(`${id}: ${(e as Error).message}`); }
     await still.close();
+  }
+  // the country's page: its map data is no part of a release (make-release.ts buildCountry), so here it must open, credit its sources, have its
+  // builder beside it and say in plain words that the map is not there. That it drives is checked against an edition before a release.
+  if (existsSync(join(dir, "worlds", "norway"))) {
+    const page = await browser.page("about:blank"), id = "norway"; await page.viewport(1600, 900); await page.call("Page.navigate", { url: `${origin}/worlds/${id}/` });
+    try {
+      await page.waitFor("/could not be loaded/.test(document.getElementById('wait')?.textContent ?? '')", `the page of ${id} without its map`, 30_000);
+      const c = await page.evaluate(CREDITS) as { shown: boolean; covered: boolean; text: string; links: string[] } | null;
+      if (!c?.shown || c.covered) wrong.push(`${id}: the credits line is not in sight`);
+      for (const w of ["OpenStreetMap contributors", "ODbL", "Kartverket", "CC BY 4.0", "Mapterhorn", "NIBIO", "Statens vegvesen", "NLOD"]) if (!c?.text.includes(w)) wrong.push(`${id}: the credits do not say "${w}"`);
+      if (await page.evaluate("fetch(window.PUBLIC.builder).then((r) => r.status)") !== 200) wrong.push(`${id}: the builder is not beside the page`);
+      said.push(`${id}: opens, credits its sources and says when its map is not there`);
+    } catch (e) { wrong.push(`${id}: ${(e as Error).message}`); }
+    await page.close();
   }
 } finally {
   // the check's verdict does not hang on how Chrome ends (a group kill was refused once, EPERM, after a full run)

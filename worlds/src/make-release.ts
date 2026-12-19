@@ -7,6 +7,7 @@
 // Every name but index.html carries its content's hash: Caddy sends .html and .json with no-cache and .js, .bin and .jpg with no
 // cache header at all, so a browser may keep those as long as it likes; a new release names new files. index.html tells the page
 // those names in window.PLACE (plain name -> hashed name), which also makes it the visitor's page (page.ts: the visit controls).
+// Beside them the page of the whole country, worlds/norway/ (`buildCountry`), which fetches its data as the visitor goes.
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -74,7 +75,20 @@ ${credits(files["place.json"]!)}
 /** The heights as the page reads them (page.ts `file`): ground.bin unpacked, each row's steps added up. */
 const heights = (bin: Uint8Array) => { const raw = gunzipSync(bin); return fromSteps(new Int16Array(raw.buffer, raw.byteOffset, raw.byteLength / 2).slice()); };
 
-/** Writes <out>/worlds/<id>/ for every place with built data; returns one line on what was written. */
+/** The page of the whole country (worlds/norway): its own page.html, with its two scripts under hashed names and told where its files lie
+ *  (public.json). Its map data is no part of a release: an edition lies in a folder of its own on the server and is never changed
+ *  (deploy/synergon.caddy, /maps/); the heights come straight from where they are published. */
+async function buildCountry(outDir: string): Promise<string> {
+  const from = join(WORLDS, "norway"), dir = join(outDir, "worlds", "norway"), tag = `<script type="module" src="page.js"></script>`;
+  rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
+  const put = async (name: string, entry: string) => { const body = await bundle(entry, "esm"), as = named(name, body); writeFileSync(join(dir, as), body); return { as, kB: (body.length / 1e3).toFixed(0) }; };
+  const script = await put("page.js", "../norway/page.ts"), builder = await put("builder.js", "../norway/builder.ts"), at = await Bun.file(join(from, "public.json")).json() as { facts: string; heights: string };
+  const parts = (await Bun.file(join(from, "page.html")).text()).split(tag); if (parts.length !== 2) throw new Error("worlds: norway/page.html does not load page.js once");
+  writeFileSync(join(dir, "index.html"), parts.join(`<script>window.PUBLIC=${JSON.stringify({ ...at, builder: builder.as })}</script>\n<script type="module" src="${script.as}"></script>`));
+  return `norway (page script ${script.kB} kB, builder ${builder.kB} kB, map data from ${at.facts})`;
+}
+
+/** Writes <out>/worlds/<id>/ for every place with built data, and the country's page; returns one line on what was written. */
 export async function buildWorlds(outDir: string): Promise<string> {
   const places = readdirSync(WORLDS).filter((id) => existsSync(join(WORLDS, id, "place.json")) && existsSync(join(WORLDS, id, "ground.bin")));
   if (!places.length) throw new Error("worlds: no place with built data (worlds/<id>/place.json and ground.bin)");
@@ -93,6 +107,7 @@ export async function buildWorlds(outDir: string): Promise<string> {
     const bytes = readdirSync(dir, { recursive: true }).map((f) => join(dir, String(f))).filter((f) => statSync(f).isFile()).reduce((n, f) => n + statSync(f).size, 0);
     said.push(`${id} (${(bytes / 1e6).toFixed(1)} MB, moves ${(moves.length / 1e6).toFixed(2)} MB searched in ${searched.toFixed(1)} s (${found.routes.none ? "no traffic: too few crossings" : `${found.routes.cars} cars`}, ${found.walkers.people.length} people), page script ${(pageJs.length / 1e3).toFixed(0)} kB, builder ${(workerJs.length / 1e3).toFixed(0)} kB)`);
   }
+  said.push(await buildCountry(outDir));
   return `the page of ${said.join(", ")} → worlds/`;
 }
 

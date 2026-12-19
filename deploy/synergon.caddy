@@ -12,6 +12,7 @@
 #                             visitor has gone, so a closed tab would hold one of its live connections (review S1)
 #   /workspaces/*          -> the viewer page (index.html) of the release: the address of a workspace is a page
 #                             of the viewer, which reads the workspace's id from the address
+#   /maps/*                -> map data from /srv/synergon/data/maps, kept apart from the releases: one folder an edition
 #   everything else        -> files from /srv/synergon/current (a symlink switched by `bun run deploy`):
 #                             the viewer at /, the wiki at /wiki/, the model under /asset/
 #
@@ -45,6 +46,20 @@ synergon.mightwork.ai {
 			max_size 64KiB
 		}
 		reverse_proxy 127.0.0.1:4191
+	}
+
+	# The map data of the page /worlds/norway/: one folder an edition, put there by an administrator and never changed, so a browser
+	# may keep it for a year; outside the releases, so that a deploy neither copies nor removes it. Not compressed again: its files are
+	# squeezed already and read in parts (Range), which count the stored bytes. The year is said only of a file that is there, never of a
+	# 404; file_server without `browse` lists no folder.
+	handle /maps/* {
+		root * /srv/synergon/data
+		@kept {
+			file
+			not path */
+		}
+		header @kept Cache-Control "public, max-age=31536000, immutable"
+		file_server
 	}
 
 	handle /workspaces/* {

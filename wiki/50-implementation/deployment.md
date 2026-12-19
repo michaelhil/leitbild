@@ -312,13 +312,30 @@ The site block for the production server is `deploy/synergon.caddy` in this repo
 site under `/etc/caddy/managed-sites/`). It serves the host name `synergon.mightwork.ai`: the viewer at `/`, the
 wiki at `/wiki/` and everything else in the release from `/srv/synergon/current`, with `X-Robots-Tag: noindex` and
 `Cache-Control: no-cache` on pages and data; `/api/*` goes to the server, `/server/*` answers 404, and
-`/workspaces/*` gives the viewer page ([the Caddy route](server-and-host-setup.md#the-caddy-route)). Caddy obtains
+`/workspaces/*` gives the viewer page ([the Caddy route](server-and-host-setup.md#the-caddy-route)), and `/maps/*` gives the map data
+of `/worlds/norway/` from `/srv/synergon/data/maps`, outside every release ([below](#the-map-data-of-the-norway-page)). Caddy obtains
 the HTTPS certificate by itself. The setup script installs the file on the host; a deploy never changes it.
 The bare domain `mightwork.ai` has its own file, `deploy/mightwork-apex.caddy`, which answers 404 for every address: nothing
 is served from it any more.
 
 The site is served from the root, so a file such as `/srv/synergon/current/wiki/index.html` is the address
 `/wiki/index.html`; no prefix is removed.
+
+### The map data of the Norway page
+
+`/worlds/norway/` is part of every release (`worlds/src/make-release.ts`); its map data is not, because it is 2.2 GB and changes only with a
+new bake. The page reads where it lies from `worlds/norway/public.json`, and takes nothing of that from its address.
+
+1. **Bake** writes an edition with `trial: true` (the page then says "trial map data"). Once it has passed its checks, `edition.json` gets
+   `trial: false` and nothing else changes; a trial edition is not uploaded.
+2. **Upload** by an administrator into a new folder, `/srv/synergon/data/maps/norway-<when it was made>/`, `edition.json` last; the files are
+   compared with their SHA-256 (`edition.json` lists them). The deploy key cannot write there, and no deploy copies or removes it.
+3. **Release** a page whose `public.json` names that folder. Page and edition refuse each other when their forms differ, so a new form needs
+   both.
+4. The old folder goes by hand, once nobody can have a page open that reads it. Free disk while two lie side by side: 4.5 GB.
+
+The heights are read by the visitor's browser from `tiles.mapterhorn.com`, which answers any site; a missing tile (404 or 204) is a hole that the
+coarser one fills. A lost connection, a busy server or its fault is asked again up to four times (`packages/ground/ask.ts`).
 
 ### The restricted deploy account
 

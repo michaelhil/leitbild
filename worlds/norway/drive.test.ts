@@ -1,5 +1,5 @@
 // A square's roads as the street engine takes them (drive.ts parcelOf).
-import { expect, test } from "bun:test"; import { parcelOf, startOf } from "./drive.ts"; import { ALONE, ENDS_A, YIELD_B } from "./facts.ts"; import type { Way } from "./ways.ts";
+import { expect, test } from "bun:test"; import { endsOf, noseAlong, parcelOf, startOf } from "./drive.ts"; import { addRoads, network, street, type Parcel } from "../../shared/street/src/index.ts"; import { ALONE, ENDS_A, YIELD_B } from "./facts.ts"; import type { Way } from "./ways.ts";
 const way = (id: number, from: number, line: number[], more: Partial<Way> = {}): Way => ({ id, from, long: 0, kind: "residential", surface: "asphalt", width: 0, lanes: 0, speed: 0, oneway: 0, layer: 0, bridge: false, tunnel: false, lit: false, round: false, closed: false, low: true, line: Int32Array.from(line), ...more } as Way);
 
 test("roads cars may use and traffic keeps, whole, in the order of id and from; nodes only of the square itself; signs and ends per direction", () => {
@@ -17,13 +17,23 @@ test("roads cars may use and traffic keeps, whole, in the order of id and from; 
   expect(r!.signs).toEqual(["give_way", undefined]); expect(r!.ends).toEqual([false, true]); expect(r!.speed).toBe(60); expect(t!.speed).toBeUndefined();
   expect(new Set(p.nodes)).toEqual(new Set(["350000,750000", "320000,720000", "310000,710000"]));   // 400000,750000 lies in square 4/7
 });
-test("the car starts on the nearest street rather than in a car park, however far, and at the spot itself where there is no street", () => {
+test("the car starts on the nearest street rather than in a car park, however far, and on the nearest service road where there is no street", () => {
   const p = parcelOf(0, 0, [way(1, 0, [0, 0, 2000, 0], { kind: "service" }), way(2, 0, [0, 3000, 10000, 3000]), way(3, 0, [0, 9000, 10000, 9000], { kind: "primary" })]);
   expect(startOf([p], 10, 1)).toEqual({ east: 10, north: 30 }); expect(startOf([p], 10, 85)).toEqual({ east: 10, north: 90 });
   const far = parcelOf(0, 0, [way(1, 0, [0, 0, 2000, 0], { kind: "service" }), way(2, 0, [0, 8000, 10000, 8000])]); expect(startOf([far], 10, 1)).toEqual({ east: 10, north: 80 });
-  expect(startOf([parcelOf(0, 0, [way(1, 0, [0, 0, 2000, 0], { kind: "service" })])], 10, 1)).toEqual({ east: 10, north: 1 });
+  expect(startOf([parcelOf(0, 0, [way(1, 0, [0, 0, 2000, 0], { kind: "service" })])], 10, 1)).toEqual({ east: 10, north: 0 }); expect(startOf([parcelOf(0, 0, [])], 10, 1)).toBeUndefined();
 });
 test("only roads the engine drives go into a square's parcel, so a car never starts from a footway", () => {
   const p = parcelOf(0, 0, [way(1, 0, [0, 500, 10000, 500], { kind: "footway" }), way(2, 0, [0, 3000, 10000, 3000])]); expect(p.roads.map((r) => r.id[0])).toEqual([2]);
   expect(startOf([p], 10, 1)).toEqual({ east: 10, north: 30 });
+});
+test("a road that ends squares away: the engine starts on it once the square of its end is read, and not before", () => {
+  const long = way(1, 0, [50000, 50000, 350000, 50000]), here = parcelOf(0, 0, [long]), there = parcelOf(3, 0, [long, way(2, 0, [350000, 50000, 360000, 50000])]), nodes = (...p: Parcel[]) => new Set(p.flatMap((q) => q.nodes));
+  expect(endsOf(here, 0, 0)).toEqual([[3, 0]]); expect(startOf([here], 600, 510, nodes(here))).toBeUndefined(); expect(startOf([here], 600, 510, nodes(here, there))).toEqual({ east: 600, north: 500 });
+  const starts = (...p: Parcel[]) => { const R = network(); for (const q of p) addRoads(R, q); street.begin({ roads: R, seed: "test", cars: 0, things: [{ id: "me", at: { east: 600, north: 500, yaw: 0 }, length: 5 }] }); };
+  expect(() => starts(here)).toThrow("no open road"); expect(() => starts(here, there)).not.toThrow();
+});
+test("which way a standing car faces along its road is read from the road's line, however the line was drawn", () => {
+  const east = [0, 0, 10000, 0, 10000, 10000], west = [10000, 10000, 10000, 0, 0, 0]; expect([noseAlong(east, 50, 0), noseAlong(east, 50, Math.PI), noseAlong(west, 150, 0), noseAlong(west, 150, Math.PI)]).toEqual([1, -1, -1, 1]);
+  expect([noseAlong(east, 150, Math.PI / 2), noseAlong(west, 50, Math.PI / 2)]).toEqual([1, -1]);   // round the bend: north
 });

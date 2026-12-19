@@ -66,7 +66,8 @@ On the project's Mac, or one of the owner's bigger machines for a national run:
 
 ## 4. Serve
 
-- Every archive is served from our host by digest (`/library/<sha256>`).
+- **The Norway page today (19 December):** an edition of `facts` is one folder, `/srv/synergon/data/maps/norway-<when it was made>/`, served by the web server alone with ranges and kept by browsers for a year ([deployment](../50-implementation/deployment.md#the-map-data-of-the-norway-page)). The heights come straight from Mapterhorn into the visitor's browser: no relay, and nothing new runs on the server. A drive reads the squares around it whole, and of the squares where their roads end only the roads, a few kilobytes each.
+- Planned for the archives a simulation on the server needs: served from our host by digest (`/library/<sha256>`).
 - A new edition replaces the old one only between plays. A running scene keeps the edition it began with, and its record names it.
 - **Server today:** 75 GB disk with 37 GB free. The national files take about 3.4 GB, and 4.9 GB while one edition replaces another (*estimate*). The owner lifted the earlier 3 GB budget on 17 December 2026.
 
