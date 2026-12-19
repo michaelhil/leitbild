@@ -126,6 +126,94 @@ describe('Einsatz scenario codec', () => {
   })
 })
 
+describe('a thing that sets words of its kind is a kind of its own', () => {
+  type Kinds = Record<'unitTypes' | 'taskTemplates' | 'loadClasses', ReadonlyArray<{ readonly id: string; readonly label: string } & Readonly<Record<string, unknown>>>>
+  const kindsOf = (run: OpenRun) => run.compiled.packConfigs[einsatzPackId] as Kinds
+  const kindIn = (run: OpenRun, list: keyof Kinds, id: string) => kindsOf(run)[list].find(kind => kind.id === id)
+  const kept = engineScene.arranged.types!, crate = { is: 'load-class', label: 'Crate', set: { code: 'K', noun: { one: 'crate', other: 'crates' } } }
+
+  test('placed: a unit, a call and a kind of load, each with words of its kind, beside things of the same kinds that set none', async () => {
+    const quick = { 'speed-factor': 2, 'carry-capacity': 3, 'carry-classes': ['crate', low], values: { liftKg: 600 } }
+    const scene = engineSceneWith({
+      crate,
+      ...unitItem('quick', types.roadCarrier, lonLat(0), quick), ...unitItem('also-quick', types.roadCarrier, lonLat(0), quick), ...unitItem('usual', types.roadCarrier, lonLat(0)),
+      ...taskItem('double', templates.lift, lonLat(0.01), { crate: 2 }, { icon: 'flag' }), ...taskItem('single', templates.lift, lonLat(0.01), undefined, { priority: 'Q1' }),
+    })
+    await withRun({ scene }, async run => {
+      // The kind is its part's: the kept setting's words, those the part sets over them, and the kept setting's label.
+      expect(['quick', 'also-quick', 'usual'].map(id => run.unit(id).unitType)).toEqual(['quick', 'also-quick', types.roadCarrier])
+      const usual = kindIn(run, 'unitTypes', types.roadCarrier)!, { values: _values, ...words } = quick
+      expect(kindIn(run, 'unitTypes', 'quick')).toEqual({ ...usual, id: 'quick', ...words })
+      expect(usual).toEqual(config.unitTypes.find(type => type.id === types.roadCarrier)! as never)
+      // What is the thing's own stays its own.
+      expect([run.unit('quick').values, run.unit('quick').presentation.typeLabel]).toMatchObject([{ liftKg: 600 }, usual.label])
+      const lift = kindIn(run, 'taskTemplates', templates.lift)!
+      expect(kindIn(run, 'taskTemplates', 'double')).toEqual({ ...lift, id: 'double', icon: 'flag' })
+      expect(run.task('double')).toMatchObject({ template: 'double', loads: { crate: 2 }, priority: lift.priority })
+      // A call's urgency is its own word, so it alone makes no kind.
+      expect(run.task('single')).toMatchObject({ template: templates.lift, priority: 'Q1' })
+      // A part that is a kind of load is that kind, under its own label.
+      expect(kindIn(run, 'loadClasses', 'crate')).toEqual({ id: 'crate', label: 'Crate', ...crate.set })
+      expect(kindsOf(run).unitTypes).toHaveLength(config.unitTypes.length + 2)
+      await accepted(run, ids.order, send(['quick'], { taskId: 'double' }))
+      run.forward(600_000)
+      await run.settle()
+      expect(run.unit('quick')).not.toMatchObject({ phase: 'available', atBase: true })
+      healthy(run)
+    })
+  })
+
+  test('added by an event: the same, and an event that brings only a kind of load changes nothing when it comes', async () => {
+    const scene = engineSceneWith(unitItem('usual', types.roadCarrier, lonLat(0)), { events: {
+      late: { at: 1, do: [{ add: {
+        ...unitItem('quick', types.roadCarrier, lonLat(0), { 'carry-classes': ['crate'], values: { liftKg: 600 } }),
+        ...taskItem('double', templates.load, lonLat(0.01), { crate: 2 }, { icon: 'flag' }),
+      } }] },
+      loads: { at: 1, do: [{ add: { crate } }] },
+    } })
+    await withRun({ scene }, async run => {
+      expect(run.compiled.timeline!.cues.map(cue => cue.id)).toEqual(['late'])
+      run.forward(2_000)
+      await run.settle()
+      // The Run numbers what its events bring.
+      expect(run.unit('unit:1')).toMatchObject({ unitType: 'quick', values: { liftKg: 600 }, presentation: { typeLabel: kept[types.roadCarrier]!.label } })
+      expect(run.task('task:1')).toMatchObject({ template: 'double', loads: { crate: 2 } })
+      expect(kindIn(run, 'unitTypes', 'quick')).toMatchObject({ 'carry-classes': ['crate'], 'mobility-mode': 'road' })
+      healthy(run)
+    })
+  })
+
+  test('a thing called as a component or a kept setting is: its kind has a name neither has, within the length a name may have', async () => {
+    const long = 'n'.repeat(128), bare = kept[types.roadCarrier]!
+    const scene = engineSceneWith({
+      ...unitItem('dispatch-unit', types.roadCarrier, lonLat(0), { 'speed-factor': 2 }), ...unitItem('call', types.roadCarrier, lonLat(0)),
+      ...unitItem(types.directCarrier, types.roadCarrier, lonLat(0), { 'speed-factor': 3 }), [long]: { ...unitItem(long, long, lonLat(0), { 'speed-factor': 4 })[long]!, label: 'Long' },
+    }, { types: { ...kept, [long]: bare } })
+    await withRun({ scene }, async run => {
+      const named = ['dispatch-unit', 'call', types.directCarrier, long].map(id => run.unit(id).unitType)
+      expect(named).toEqual(['dispatch-unit:2', types.roadCarrier, `${types.directCarrier}:2`, `${long.slice(0, 120)}:2`])
+      expect(named.map(id => kindIn(run, 'unitTypes', id)!['speed-factor'])).toEqual([2, 1, 3, 4])
+      expect(kindIn(run, 'unitTypes', types.directCarrier)).toEqual(config.unitTypes.find(type => type.id === types.directCarrier)! as never)
+      healthy(run)
+    })
+  })
+
+  test('a word out of range, or a kind of load no one declares, is refused at the word, where the thing stands or the event adds it', async () => {
+    const why = async (parts: Readonly<Record<string, Thing>>, added?: Readonly<Record<string, Thing>>): Promise<string> =>
+      await compiledScene(engineSceneWith(parts, added && { events: { late: { at: 1, do: [{ add: added }] } } })).then(() => 'compiled', (error: { readonly issues?: ReadonlyArray<{ readonly path: ReadonlyArray<PropertyKey>; readonly message: string }>; readonly message: string }) =>
+        error.issues?.map(issue => `${issue.path.join('.')}: ${issue.message}`).join('; ') ?? error.message)
+    const slow = unitItem('x', types.roadCarrier, lonLat(0), { 'carry-capacity': 0 }), odd = { x: { ...crate, set: { ...crate.set, code: 'too long a code' } } }
+    expect(await why(slow)).toStartWith('parts.x.set.carry-capacity: ')
+    expect(await why({}, slow)).toStartWith('events.late.do.0.add.x.set.carry-capacity: ')
+    expect(await why(taskItem('x', templates.load, lonLat(0), undefined, { requires: [{ provides: 'aid', count: 0, label: { one: 'a', other: 'b' } }] }))).toStartWith('parts.x.set.requires.0.count: ')
+    expect(await why(odd)).toStartWith('parts.x.set.code: ')
+    expect(await why({}, odd)).toStartWith('events.late.do.0.add.x.set.code: ')
+    expect(await why(unitItem('x', types.roadCarrier, lonLat(0), { 'carry-classes': ['nothing'] }))).toStartWith('parts.x.set.carry-classes.0: unknown_load_class')
+    // A group is part of the beginning: no event brings one.
+    expect(await why({}, { crew: { is: 'group', label: 'Crew', set: { category: 'Crews' } } })).toBe('events.late.do.0: einsatz has no capability that does this')
+  })
+})
+
 describe('Einsatz commands on a running clock', () => {
   test('commit checks read the current state: busy, covered, idempotent re-send, priority and stale diverts', async () => {
     await withRun({ scene: fleet }, async run => {

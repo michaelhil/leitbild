@@ -95,7 +95,8 @@ export const expandPhysicalLayout = async (spec: unknown, context: PackScenarioE
  *  the thing of the scene that plays it. */
 const joinsSchema = z.record(z.string().min(1).max(200), thingSchema)
 
-/** The role it plays, with the schema it checks a layout with. */
+/** The role it plays, with the schema it checks a layout with. It has no place of its own: it stands where what it draws
+ *  does. */
 const plays: Readonly<Record<string, PackRole>> = { 'site-layout': { as: 'site-layout', settings: z.object({ joins: joinsSchema.optional() }).strict() } }
 
 /** A layout of a scene as the item its drawing is admitted from: the drawing is its component, and the things it joins

@@ -10,8 +10,11 @@ import { FEED, WATCHED } from './scene-share.ts'
 /** A thing's name and label are the form's own: an entry's id and name. */
 const NAMED = { id: true, name: true } as const
 
-/** The roles it plays: a feed, checked as a source of any of its adapters is, and a watched area. */
+/** A source of any adapter without its name, checked as its own adapter's is. */
+const feed = z.discriminatedUnion('adapter', situationSourceSchema.options.map((source: z.ZodObject) => source.omit(NAMED)) as [z.ZodObject, ...z.ZodObject[]])
+
+/** The roles it plays: a feed and a watched area, neither a thing on the map. */
 export const situationMonitorPlays: Readonly<Record<string, PackRole>> = {
-  [FEED]: { as: FEED, settings: z.union(situationSourceSchema.options.map((source: z.ZodObject) => source.omit(NAMED))) },
+  [FEED]: { as: FEED, settings: feed },
   [WATCHED]: { as: WATCHED, settings: watchedAreaSchema.omit(NAMED) },
 }

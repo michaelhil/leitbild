@@ -7,7 +7,7 @@ export const coordinateSchema = z.tuple([z.number().min(-180).max(180), z.number
 export const boundsSchema = z.tuple([z.number().min(-180).max(180), z.number().min(-90).max(90), z.number().min(-180).max(180), z.number().min(-90).max(90)])
   .refine(bounds => bounds[1] < bounds[3], 'South must be below north; west > east is permitted for dateline-crossing areas')
 export const watchedAreaSchema = z.object({ id: sourceIdSchema, name: z.string().min(1).max(120), bounds: boundsSchema }).strict()
-export const sourceUrlSchema = z.url().max(2048).superRefine((value, ctx) => {
+export const sourceUrlSchema = z.url({ abort: true }).max(2048).superRefine((value, ctx) => {
   const url = new URL(value)
   if (url.protocol !== 'https:' || url.username || url.password || (url.port && url.port !== '443')) ctx.addIssue({ code: 'custom', message: 'Use a public HTTPS URL without embedded credentials or a custom port' })
   if ([...url.searchParams.keys()].some(key => /(?:token|secret|password|api[-_]?key|signature|credential)/i.test(key))) ctx.addIssue({ code: 'custom', message: 'Credentials must use a server-side credential reference, not a URL' })

@@ -11,8 +11,8 @@ import { sceneFormWords, textsSchema } from '../src/core/scenes/form.ts'
 import { builtinScenes, worldForm } from '../src/scenarios/definitions.ts'
 
 type Word = { readonly holds?: string; readonly list?: boolean; readonly shape?: z.core.JSONSchema.JSONSchema; readonly description?: string }
-type Component = { readonly name: string; readonly is?: string; readonly person?: true; readonly settings?: Readonly<Record<string, Word>>; readonly values?: Settings; readonly tells?: readonly string[] }
-type Plugin = { readonly id: string; readonly plays?: Readonly<Record<string, { readonly as: string; readonly components: readonly Component[] }>>; readonly conditions?: Readonly<Record<string, Word>> | readonly string[]; readonly tells?: readonly string[]; readonly guide?: unknown; readonly records?: unknown }
+type Component = { readonly name: string; readonly is?: string; readonly person?: true; readonly settings?: Readonly<Record<string, Word>>; readonly values?: Settings; readonly needs?: readonly string[]; readonly tells?: readonly string[] }
+type Plugin = { readonly id: string; readonly plays?: Readonly<Record<string, { readonly as: string; readonly at?: string; readonly components: readonly Component[] }>>; readonly conditions?: Readonly<Record<string, Word>> | readonly string[]; readonly tells?: readonly string[]; readonly guide?: unknown; readonly records?: unknown }
 
 const authoring = describeScenes(worldForm, 'authoring', undefined, [])
 const plugins = authoring.plugins as unknown as readonly Plugin[]
@@ -98,13 +98,23 @@ describe('describe answers every word the prepared scenes set', () => {
   })
 })
 
+test('describe says which words a thing must set, as its component gives them no value, and which roles have a place', () => {
+  const needs = (name: string) => components.get(name)!.needs
+  expect(['pwr', 'call', 'group', 'feed', 'dispatch-unit'].map(needs)).toEqual([['start'], ['icon'], ['category'], ['adapter'], ['icon', 'tags', 'public']])
+  // A library type gives what its base leaves to it.
+  expect(needs('ambulance')).toBeUndefined()
+  const places = Object.fromEntries(plugins.flatMap(plugin => Object.entries(plugin.plays ?? {}).map(([role, { at }]) => [role, at])))
+  expect(places).toMatchObject({ 'dispatch-unit': 'needed', call: 'needed', 'power-plant': 'needed', 'weather-probe': 'needed' })
+  for (const role of ['group', 'load-class', 'site-layout', 'feed', 'watched-area']) expect([role, role in places, places[role]]).toEqual([role, true, undefined])
+})
+
 describe('describe gives what there is at catalog, and every word at authoring', () => {
   test('catalog: roles, components and what each plugin owns; authoring: words, values, tells and guide', () => {
     const catalog = describeScenes(worldForm, 'catalog', undefined, []).plugins as unknown as readonly Plugin[]
     expect(catalog.map(plugin => plugin.id)).toEqual(plugins.map(plugin => plugin.id))
     for (const plugin of catalog) {
       expect(plugin).not.toHaveProperty('guide')
-      for (const role of Object.values(plugin.plays ?? {})) for (const c of role.components) expect(Object.keys(c).filter(key => ['settings', 'values', 'tells'].includes(key))).toEqual([])
+      for (const role of Object.values(plugin.plays ?? {})) for (const c of role.components) expect(Object.keys(c).filter(key => ['settings', 'values', 'needs', 'tells'].includes(key))).toEqual([])
       if (plugin.conditions !== undefined) expect(Array.isArray(plugin.conditions)).toBe(true)
     }
     for (const plugin of plugins) expect(plugin.guide).toMatchObject({ beforeStart: expect.any(String), liveChanges: expect.any(String), needsArranging: expect.any(String) })

@@ -1,9 +1,9 @@
 import { semanticVersionSchema,workspaceResourceReferenceSchema,type WorkspaceId } from '@leitbild/contracts'
-import { createOperationScope, createStorageBudget, stableJson, type StorageBudget } from '@leitbild/module-runtime'
+import { createOperationScope, createStorageBudget, type StorageBudget } from '@leitbild/module-runtime'
 import { rewritten, written, type Scene } from '@shared/components'
 import { createCaptureAdmission } from '../../features/historian/capture-admission.ts'
 import { readDashboards, writeDashboards, type DashboardFile } from '../../features/displays/dashboards/store.ts'
-import { createHash, randomUUID } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
 import { cp,lstat,mkdir,readdir,readFile,rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z,ZodError } from 'zod'
@@ -25,7 +25,7 @@ import type { ScenarioAuthoringCatalog } from '../scenarios/authoring.ts'
 import type { ResolvedScenarioRuntime, ScenarioRuntimeResolver } from '../scenarios/runtime-resolver.ts'
 import type { FormGiven } from '../scenes/form.ts'
 import { createPreparedScenes, type PreparedScenes } from '../scenes/prepared.ts'
-import { sceneDigest, isSceneFormRefusal, listStoredScenes, readGivenScene, sceneFormRefusal, readBegan, readStoredScene, scenePaths, textsOf, withScriptOf, writeBegan, writeStoredScene, type Began, type StoredScene } from '../scenes/stored.ts'
+import { sceneDigest, isSceneFormRefusal, listStoredScenes, readGivenScene, sceneFormRefusal, readBegan, readStoredScene, scenePaths, textsOf, withKept, writeBegan, writeStoredScene, type Began, type StoredScene } from '../scenes/stored.ts'
 import { worldWorkspacePaths } from '../workspaces/paths.ts'
 import { createJsonlEventLog } from './event-log.ts'
 import type { SimulationRunRuntimeMetricsSnapshot } from './runtime-metrics.ts'
@@ -97,7 +97,7 @@ const factsOf = (began: Began): BeganFacts => ({ at: began.at, roles: runRolesOf
 const sceneNameSchema = z.string().trim().min(1).max(256)
 
 /** What of a stored scene its compile reads, its arrangement and what is told of it: the key of the compile cache. */
-const compiledKey = (stored: StoredScene): string => createHash('sha256').update(stableJson({ arranged: stored.arranged, texts: textsOf(stored) })).digest('hex')
+const compiledKey = (stored: StoredScene): string => sceneDigest({ arranged: stored.arranged, told: textsOf(stored) })
 
 /**
  * What a scene that begins again because what it saved no longer fits says, as its new now's first event
@@ -106,8 +106,8 @@ const compiledKey = (stored: StoredScene): string => createHash('sha256').update
  */
 const savedNoLongerFits = 'Begun again: what was saved no longer fits this release'
 /**
- * What an arrange given without the scene's script hears when only that kept script cannot take it (D13): one sentence
- * naming no event, no time and nothing said, so the script stays unseen.
+ * What an arrange given without the scene's script hears when only what was kept of the stored scene cannot take it (D13):
+ * one sentence naming no event, no time and no text, so the script stays unseen.
  */
 const scriptNeedsIt = 'The scene needs the things this arrangement removes or changes; keep them as they are'
 /** A recovery marker: reopening a scene that carries one is refused (Reset begins it again). */
@@ -240,7 +240,8 @@ export interface SimulationRunRegistry {
    * and compiled as at making; the stored `from` is kept. A scene made from another as that one stood begins from its own
    * arrangement from now on. A scene that has not started (notStarted) begins again at once (`began`); one under way plays
    * on. Returns the new record's `digest`. `keepsScript`: the scene was given without its script (stored.ts), which stays
-   * as stored (D13, an AI caller); a refusal its own words do not bring then names none of that script (scriptNeedsIt).
+   * as stored, and so does each text it leaves out (D13, an AI caller); a refusal its own words do not bring then names
+   * none of what was kept (scriptNeedsIt).
    */
   readonly arrange: (id: SimulationRunId, scene: unknown, seen: string, options?: { readonly keepsScript?: boolean }) => Promise<{ readonly digest: string; readonly began: boolean }>
   readonly delete: (id: SimulationRunId) => Promise<boolean>
@@ -1374,16 +1375,16 @@ export const createSimulationRunRegistry = (config: {
         const stored = await sceneOrRefuse(id)
         if (sceneDigest(stored) !== seen) throw Object.assign(new Error('This scene was changed since it was read: read it again, then arrange it'), { code: 'scene_changed' })
         if (given.arranged.id !== stored.arranged.id) throw sceneFormRefusal(`id: a scene keeps its id, ${stored.arranged.id}`)
-        const held = options.keepsScript === true ? withScriptOf(stored, given) : given, texts = textsOf(held)
+        const held = options.keepsScript === true ? withKept(stored, given) : given, texts = textsOf(held)
         // Nothing changed: nothing is written, and a scene made from another as it stood still begins at that moment.
         const unchanged = { ...held.arranged, ...(stored.arranged.from === undefined ? {} : { from: stored.arranged.from }) }
-        if (stableJson(unchanged) === stableJson(stored.arranged) && stableJson(texts) === stableJson(textsOf(stored))) return { digest: seen, began: false }
+        if (compiledKey({ ...held, arranged: unchanged }) === compiledKey(stored)) return { digest: seen, began: false }
         const from = stored.arranged.from === undefined ? {} : { from: { scene: stored.arranged.from.scene } }
         const next = rewritten(stored, { arranged: { ...held.arranged, ...from }, texts })
         try { await compileStored(next) }
         catch (error) {
           if (options.keepsScript !== true || !(error instanceof ZodError || isSceneFormRefusal(error))) throw error
-          // Its own words are refused as they would be alone; what only the kept script cannot take is said naming none of it.
+          // Its own words are refused as they would be alone; what only the kept words cannot take is said naming none of them.
           await compileStored(given)
           throw sceneFormRefusal(scriptNeedsIt)
         }

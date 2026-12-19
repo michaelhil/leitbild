@@ -63,7 +63,7 @@ test('all six owner selections survive discovered schema, preview, making a scen
       return [plugin, { ...scene.arranged.parts, [id]: { ...thing, is: 'unknown-component' } }, 422, `parts.${id}: "unknown-component" is neither a component, nor a scene, nor a kept setting of this scene`] as const
     }
     for (const [packId, parts, status, reason] of [
-      ['weather', { ...scene.arranged.parts, [weatherId]: { ...weather, set: { ...weather.set, atmosphere: { ...(weather.set?.atmosphere as object), precipitation: { type: 'none', intensityMmPerHour: 1 } } } } }, 400, 'No precipitation'],
+      ['weather', { ...scene.arranged.parts, [weatherId]: { ...weather, set: { ...weather.set, atmosphere: { ...(weather.set?.atmosphere as object), precipitation: { type: 'none', intensityMmPerHour: 1 } } } } }, 422, `parts.${weatherId}.set.atmosphere.`],
       ...['einsatz', 'process-plant', 'electric-grid', 'physical-layout'].map(unknownTo),
     ] as const) {
       const rejected = await invoke('world.scenario.preview', { scene: { ...scene, arranged: { ...scene.arranged, parts } } }, 'ai')

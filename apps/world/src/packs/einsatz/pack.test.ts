@@ -66,15 +66,15 @@ describe('Einsatz Pack', () => {
   test('a unit the Builder places in a sided configuration with groups compiles with a declared group of its side, and is refused in the Pack\'s words otherwise', async () => {
     const outcome = (fields: { readonly side?: string; readonly group?: string }) => placedOutcome(unitItem('x', types.roadCarrier, lonLat(0.005), placed(fields)))
     expect(await outcome({ side: 'north', group: 'haul-b' })).toBe('compiled')
-    expect(await outcome({ side: 'north' })).toBe('Einsatz item x: group_required: Name a group: haul-a, haul-b, guards, raid')
-    expect(await outcome({ side: 'south', group: 'haul-b' })).toBe('Einsatz item x: group_side_mismatch: Group "haul-b" is on side "north", not "south"')
-    expect(await outcome({ group: 'haul-b' })).toStartWith('Einsatz item x: side_required: ')
+    expect(await outcome({ side: 'north' })).toBe('parts.x: group_required: Name a group: haul-a, haul-b, guards, raid')
+    expect(await outcome({ side: 'south', group: 'haul-b' })).toBe('parts.x: group_side_mismatch: Group "haul-b" is on side "north", not "south"')
+    expect(await outcome({ group: 'haul-b' })).toStartWith('parts.x: side_required: ')
   })
 
   test('a task the Builder places in a sided Definition compiles with a declared side, and is refused in the Pack\'s words without one', async () => {
     const outcome = (fields: { readonly side?: string }) => placedOutcome(taskItem('y', templates.load, lonLat(0.012), { [low]: 1 }, placed(fields)))
     expect(await outcome({ side: 'north' })).toBe('compiled')
-    expect(await outcome({})).toBe('Einsatz item y: side_required: Name a side: north, south')
+    expect(await outcome({})).toBe('parts.y: side_required: Name a side: north, south')
   })
 
   test('a placed unit type or task template the configuration no longer declares, as the Builder shows "Unavailable", is refused as the scene is saved, naming the thing and its type', async () => {

@@ -465,6 +465,12 @@ export interface PackRole {
   /** What it calls a thing of the role (packages/components, `Plugin.plays`). */
   readonly as: string
   readonly settings?: z.ZodType
+  /** Whether a thing of the role stands on the map: each one does (needed), or it may stand otherwise (optional). None: it
+   *  has no place, and one given is refused. */
+  readonly at?: 'needed' | 'optional'
+  /** For a plugin whose engine keeps kinds of its things (a unit's type): the words of `settings` that are each thing's
+   *  own. Every other is its kind's, and a thing that sets one of those is a kind of its own (PackSceneKind). */
+  readonly own?: z.ZodObject
 }
 
 /** What else a Pack answers about a scene (packages/components, `Plugin`): what is wrong with a thing's settings taken
@@ -475,14 +481,14 @@ export type PackAnswers = Omit<Plugin, 'id' | 'plays' | 'words' | 'conditions'>
 /** A thing of a scene as the plugin that plays it reads it (core/scenes/compile.ts). */
 export interface PackSceneThing {
   readonly id: string
-  /** Its kind, as the scene names it: a component, or a kept setting of the scene (PackSceneKind.id). */
+  /** Its kind (PackSceneKind.id): a component, a kept setting of the scene, or a kind of its own. */
   readonly is: string
   readonly label?: string
   /** Where it stands: longitude and latitude; none for a thing that has no place on the map. */
   readonly at?: readonly [number, number]
   /** What its plugin calls it (Plugin.plays). */
   readonly as: string
-  /** Its own settings, as the scene writes them. */
+  /** Its own settings, as the scene writes them; without its kind's words when it is a kind of its own. */
   readonly set: Settings
   /** Every setting in force (packages/components, inForce): its own and its kept settings' over its component's. */
   readonly inForce: Settings
@@ -490,16 +496,18 @@ export interface PackSceneThing {
   readonly in?: string
 }
 
-/** A kind of thing a plugin plays in a scene: a kept setting of the scene, or a component one of its things names. */
+/** A kind of thing a plugin plays in a scene: a kept setting of the scene, a component one of its things names, or the kind
+ *  of one thing that sets words of its kind itself (PackRole.own). */
 export interface PackSceneKind {
-  /** As the scene names it, which is its one name: a plugin's engine calls it so too. */
+  /** As the scene names it, which is its one name: a plugin's engine calls it so too. A thing's own kind is called as the
+   *  thing is, with a number after it where a component or a kept setting has that name. */
   readonly id: string
   /** Its component. */
   readonly is: string
   /** Its label: its own, else its component's. */
   readonly label?: string
   readonly as: string
-  /** Its own settings: a kept setting's, as the scene writes them; none for a component. */
+  /** Its own settings: a kept setting's, or its kind's words a thing sets, as the scene writes them; none for a component. */
   readonly set: Settings
   /** Every setting in force, as for a thing (inForce). */
   readonly inForce: Settings
@@ -511,8 +519,8 @@ export interface PackSceneShare {
   readonly things: ReadonlyArray<PackSceneThing>
   /** Its kept settings, in the scene's order. */
   readonly kept: ReadonlyArray<PackSceneKind>
-  /** The components it plays that its things, or the things its events add, name without a kept setting: in the order
-   *  they are first named. */
+  /** The components it plays that its things, or the things its events add, name without a kept setting, in the order
+   *  they are first named, and those things' own kinds. */
   readonly named: ReadonlyArray<PackSceneKind>
   /** Which sides fight which (Side.hostile): given to a plugin that takes it. */
   readonly hostility: Readonly<Record<string, ReadonlyArray<string>>>

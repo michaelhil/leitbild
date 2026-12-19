@@ -383,7 +383,7 @@
     {
       "name": "task templates without declared priorities",
       "config": { "taskTemplates": [{ "id": "job", "label": "Job", "icon": "flag" }] },
-      "issues": [{ "code": "priorities_required", "path": ["priorities"] }]
+      "issues": [{ "code": "priorities_required", "path": ["taskTemplates", 0] }]
     },
     {
       "name": "a repeated priority id and code",

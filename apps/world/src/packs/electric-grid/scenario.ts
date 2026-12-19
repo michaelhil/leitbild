@@ -34,7 +34,7 @@ const ref = (name: unknown) => ({ ref: `${electricGridPackId}.${String(name)}` }
 /** A grid of a scene as an item of its model: its settings in force, named as the plugin's catalog names them. */
 const gridItem = (thing: PackSceneThing): Record<string, unknown> => {
   const model = GRIDS[thing.is]
-  if (model === undefined) throw new Error(`${thing.id}: the electric-grid plugin has no model of ${thing.is}`)
+  if (model === undefined) throw new Error(`the electric-grid plugin has no model of ${thing.is}`)
   const { start, 'start-overrides': overrides = {}, automation, ...rest } = thing.inForce
   return {
     type: 'grid', location: thing.at, model: { ref: model }, operatingPoint: { ...ref(start), ...gridStartOverridesSchema.parse(overrides) }, automation: ref(automation), ...rest,

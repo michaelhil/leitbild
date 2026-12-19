@@ -201,9 +201,9 @@ export const fixturePack: WorldPack = { inspectionReferences: () => [],
   // Each is checked with the fields of its item, but those the form says in its own words; what it sets for the whole
   // scene are conditions in its words.
   plays: {
-    'fixture-unit': { as: 'unit', settings: unitItemSchema.omit(FORM).extend(AT) },
-    'fixture-site': { as: 'site', settings: siteItemSchema.omit(FORM).extend(AT) },
-    'fixture-task': { as: 'task', settings: taskItemSchema.omit(FORM).extend(AT) },
+    'fixture-unit': { as: 'unit', at: 'optional', settings: unitItemSchema.omit(FORM).extend(AT) },
+    'fixture-site': { as: 'site', at: 'optional', settings: siteItemSchema.omit(FORM).extend(AT) },
+    'fixture-task': { as: 'task', at: 'optional', settings: taskItemSchema.omit(FORM).extend(AT) },
   },
   conditions: fixtureConfigSchema,
   answers: {

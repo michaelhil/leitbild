@@ -124,9 +124,9 @@ describe('an AI agent adds an asset type by configuration and dispatches it', ()
     const { tags: _, public: __, ...unsaid } = boat.set
     const withBoat = (type: object) => ({ ...harbourRescue, arranged: { ...harbourRescue.arranged, id: 'harbour-rescue-refused', types: { ...harbourRescue.arranged.types, 'rescue-boat': type } } })
     const left = await ai('world.scenario.create', { scene: withBoat({ ...boat, set: unsaid }) })
-    // Refused as the scene is saved: the form asks the dispatch plugin whether each type is whole (faults).
+    // Refused as the scene is saved: no unit type has a default for them (the schema a unit is checked with).
     expect(left.status).toBe(422)
-    expect(JSON.stringify(left.body)).toContain('neither it nor dispatch-unit states tags, which every unit type states; neither it nor dispatch-unit states public, which every unit type states')
+    expect(JSON.stringify(left.body)).toContain(': it needs tags, public')
     const { speed: ___, ...unsped } = boat.set
     const engine = await ai('world.scenario.create', { scene: withBoat({ ...boat, set: { ...unsped, mobility: { speed: 12 } } }) })
     expect(engine.status).toBe(422)

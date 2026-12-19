@@ -92,9 +92,9 @@ describe('Einsatz group declarations', () => {
 
   test('a group names a declared side exactly when the Scenario declares sides', async () => {
     const withGroup = (group: Record<string, Thing>, sided = true) => sided ? sceneWith(scene, { parts: group }) : engineSceneWith(group, { roles: unsided })
-    expect(await compileIssues(withGroup(groupThing('g', 'G', 'C')))).toEqual([{ path: 'packs.einsatz.config.groups.0.side', message: 'group_side_required: Group "g" needs a side: north, south' }])
-    expect(await compileIssues(withGroup(groupThing('g', 'G', 'C', 'east')))).toEqual([{ path: 'packs.einsatz.config.groups.0.side', message: 'unknown_side: Side "east" is not declared; the Scenario declares north, south' }])
-    expect(await compileIssues(withGroup(groupThing('g', 'G', 'C', 'north'), false))).toEqual([{ path: 'packs.einsatz.config.groups.0.side', message: 'group_side_not_declared: Group "g" names side "north", but the Scenario declares no sides' }])
+    expect(await compileIssues(withGroup(groupThing('g', 'G', 'C')))).toEqual([{ path: 'parts.g.set.side', message: 'group_side_required: Group "g" needs a side: north, south' }])
+    expect(await compileIssues(withGroup(groupThing('g', 'G', 'C', 'east')))).toEqual([{ path: 'parts.g.set.side', message: 'unknown_side: Side "east" is not declared; the Scenario declares north, south' }])
+    expect(await compileIssues(withGroup(groupThing('g', 'G', 'C', 'north'), false))).toEqual([{ path: 'parts.g.set.side', message: 'group_side_not_declared: Group "g" names side "north", but the Scenario declares no sides' }])
   })
 
   test('only a declared group\'s own role takes the form group:<id>', async () => {
@@ -117,7 +117,7 @@ describe('Einsatz group declarations', () => {
   test('a group labelled as a standing order is refused at its label', async () => {
     const relabelled = sceneWith(scene, { parts: { ...scene.arranged.parts, 'haul-b': { ...groups['haul-b']!, label: 'standing-order:hold' } } })
     expect(await compileIssues(relabelled)).toEqual([{
-      path: 'packs.einsatz.config.groups.1.label',
+      path: 'parts.haul-b.label',
       message: 'role_label_reserved: Group "haul-b" is labelled "standing-order:hold"; Einsatz names its standing orders "standing-order:…" where it names the roles that gave an order, so the label would make a person\'s order read as a standing order: relabel the group',
     }])
   })
@@ -125,10 +125,10 @@ describe('Einsatz group declarations', () => {
   test('once groups are declared, every unit but a public one names exactly one group, of its own side', async () => {
     const refusedItem = async (extra: Readonly<Record<string, Thing>>): Promise<string> =>
       await compile(sceneWith(scene, { parts: { ...scene.arranged.parts, ...extra } })).then(() => 'compiled', (error: Error) => error.message)
-    expect(await refusedItem(unitItem('x', types.roadCarrier, lonLat(0), { side: 'north' }))).toBe('Einsatz item x: group_required: Name a group: haul-a, haul-b, guards, raid')
+    expect(await refusedItem(unitItem('x', types.roadCarrier, lonLat(0), { side: 'north' }))).toBe('parts.x: group_required: Name a group: haul-a, haul-b, guards, raid')
     expect(await refusedItem(unitItem('x', types.roadCarrier, lonLat(0), inGroup('north', 'ghost')))).toBe('parts.x.set: points at "ghost", which is not a thing of the scene')
-    expect(await refusedItem(unitItem('x', types.roadCarrier, lonLat(0), inGroup('south', 'guards')))).toBe('Einsatz item x: group_side_mismatch: Group "guards" is on side "north", not "south"')
-    expect(await refusedItem(unitItem('x', types.publicSite, lonLat(0), { group: { to: 'guards' } }))).toBe('Einsatz item x: public_takes_no_group: Clinic is public and belongs to no group')
+    expect(await refusedItem(unitItem('x', types.roadCarrier, lonLat(0), inGroup('south', 'guards')))).toBe('parts.x: group_side_mismatch: Group "guards" is on side "north", not "south"')
+    expect(await refusedItem(unitItem('x', types.publicSite, lonLat(0), { group: { to: 'guards' } }))).toBe('parts.x: public_takes_no_group: Clinic is public and belongs to no group')
     const ungrouped = await compile(engineSceneWith(unitItem('x', types.roadCarrier, lonLat(0), { group: { to: 'guards' } })))
       .then(() => 'compiled', (error: Error) => error.message)
     expect(ungrouped).toBe('parts.x.set: points at "guards", which is not a thing of the scene')

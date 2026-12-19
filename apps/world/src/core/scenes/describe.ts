@@ -2,14 +2,15 @@
 // own words (form.ts, sceneFormWords), and of each plugin what it plays and what it answers, all read from the form a scene
 // is checked with (formGiven): for each role it plays, the components of that role in the library, the words each offers
 // (the library's and the plugin's, each with its description and, where it holds a table, its shape, read from the schema
-// the plugin checks a thing of the role with: WorldPack.plays), what each holds and what a thing of it can be told; the
+// the plugin checks a thing of the role with: WorldPack.plays), what each holds, which words a thing of it must set (the
+// schema needs them and the component gives none) and what it can be told; whether the role's things have a place; the
 // conditions it owns; what the plugin itself can be told; and its guide. It describes words, never a scene: no scene's
 // things, events or texts are in it.
 import type { Offered, Value } from '@shared/components'
 import { z } from 'zod'
 import type { WorldPack } from '../packs/protocol.ts'
 import { sceneFormWords, type FormGiven } from './form.ts'
-import { fieldsOf, type Json } from './words.ts'
+import { fieldsOf, neededOf, type Json } from './words.ts'
 
 /** How much describe gives: catalog, what there is (each plugin's roles and their components, its conditions and what it
  *  can be told); authoring, also every word with what it takes, what each component holds, and each plugin's guide. */
@@ -29,7 +30,7 @@ interface DescribedCommand {
 export const sceneDescriptionSchema = z.object({
   detail: sceneDescriptionDetailSchema,
   form: z.string().describe("The form's own words: how a scene { arranged, told } is written"),
-  plugins: z.array(z.record(z.string(), z.unknown())).describe('Each plugin: the roles it plays with their components and words, its conditions, what it can be told'),
+  plugins: z.array(z.record(z.string(), z.unknown())).describe('Each plugin: the roles it plays with their components and words, its conditions, what it can be told. Of a role, at says that its things have a place: needed, or optional. Of a component, needs are the words a thing of it must set'),
   commands: z.array(z.record(z.string(), z.unknown())).describe('The commands a tell names, by plugin'),
 }).strict()
 type SceneDescription = z.infer<typeof sceneDescriptionSchema>
@@ -52,24 +53,26 @@ const some = <T extends object>(table: T | undefined): table is T => table !== u
 const pluginOf = (form: FormGiven, pack: WorldPack, detail: SceneDescriptionDetail): Readonly<Record<string, unknown>> => {
   const { library, answers, players, plugins } = form, id = pack.descriptor.id, authoring = detail === 'authoring'
   // The components of each of its roles: those it plays.
-  const plays = Object.fromEntries(Object.entries(pack.plays ?? {}).map(([role, { as, settings }]) => {
-    const fields = authoring && settings !== undefined ? fieldsOf(settings) : {}
+  const plays = Object.fromEntries(Object.entries(pack.plays ?? {}).map(([role, { as, settings, at }]) => {
+    const fields = authoring && settings !== undefined ? fieldsOf(settings) : {}, needed = authoring && settings !== undefined ? neededOf(settings) : []
     const ours = (is: string | undefined): is is string => is !== undefined && players[is]?.plugin === id && players[is].role === role
     const components = [...library.comps.values()].filter(c => ours(c.id)).map(c => {
       // Its base, when this role plays it too: a component holds what its base holds, and its own.
       const base = ours(c.is) ? c.is : undefined
       const words = answers.settings?.(c.id) ?? {}, values: Readonly<Record<string, Value>> = answers.values?.(c.id).set ?? {}, tells = answers.tells?.(c.id) ?? []
       const settingsOwn = differs(words, base === undefined ? undefined : answers.settings?.(base)), valuesOwn = differs(values, base === undefined ? undefined : answers.values?.(base).set)
+      const needs = needed.filter(word => values[word] === undefined)
       const tellsOwn = base === undefined || !Bun.deepEquals(answers.tells?.(base) ?? [], tells) ? tells : []
       return {
         name: c.id, ...(c.label !== undefined && { label: c.label }), ...(base !== undefined && { is: base }),
         ...(answers.role?.(c.id) && { person: true }),
         ...(authoring && some(settingsOwn) && { settings: described(settingsOwn, fields) }),
         ...(authoring && some(valuesOwn) && { values: valuesOwn }),
+        ...(needs.length > 0 && { needs }),
         ...(authoring && tellsOwn.length > 0 && { tells: tellsOwn }),
       }
     }).sort((a, b) => a.name.localeCompare(b.name))
-    return [role, { as, components }]
+    return [role, { as, ...(authoring && at !== undefined && { at }), components }]
   }))
   const conditions = plugins.find(plugin => plugin.id === id)?.conditions
   const tells = answers.pluginTells?.(id) ?? []

@@ -88,7 +88,7 @@ export const einsatzScenarioSupport: PackScenarioSupport = {
   // classes; which sides fight which, and its desk's words, are the scene's.
   config: share => {
     const groups = share.things.filter(thing => thing.as === 'group').map(thing => ({ id: thing.id, label: thing.label, ...thing.inForce }))
-    // Each kind is a kept setting of the scene or a component it names as it is.
+    // Each kind is a kept setting of the scene, a component it names as it is, or one of its things' own.
     const kinds = [...share.kept, ...share.named], loadClasses = listed(kinds, 'load-class')
     return {
       ...(groups.length > 0 && { groups }),
@@ -100,10 +100,12 @@ export const einsatzScenarioSupport: PackScenarioSupport = {
     }
   },
   role: thing => thing.as === 'group' ? groupRoleId(thing.id) : undefined,
-  // A unit or a call an event brings is created as a placed one is; a site's settings change; a unit is told by its id.
+  // A unit or a call an event brings is created as a placed one is, and a kind of load is there from the beginning; a site's
+  // settings change; a unit is told by its id.
   act: (act, thing) => {
     if (thing === undefined) return undefined
     if ('add' in act) {
+      if (thing.as !== 'unit' && thing.as !== 'task') return thing.as === 'load-class' ? [] : undefined
       const { base, ...set } = itemWords(thing.set), point = (at: unknown) => ({ type: 'Point', coordinates: at })
       const input = { ...(thing.label !== undefined && { label: thing.label }), at: point(thing.at), ...set, ...(base !== undefined && { base: point(base) }) }
       return thing.as === 'task'
@@ -120,7 +122,7 @@ export const einsatzScenarioSupport: PackScenarioSupport = {
     const item = itemSchema.parse({ ...raw, pack: einsatzPackId })
     const state = authoredState(context.packConfigs[einsatzPackId], context.objects, context.at, context.sides)
     const outcome = commitIntent(state, intentOf(item), authored, [])
-    if (!outcome.ok) return rejectCapabilityInput(`Einsatz item ${item.id}: ${outcome.reason}`)
+    if (!outcome.ok) return rejectCapabilityInput(outcome.reason)
     const transition = outcome.transitions.filter(entry => entry.record.id === item.id).at(-1)
     if (transition === undefined) throw new Error(`Einsatz item ${item.id} produced no object`)
     if (transition.kind !== 'unit' && transition.kind !== 'task') throw new Error(`Einsatz item ${item.id} produced a ${transition.kind}, not a unit or a task`)

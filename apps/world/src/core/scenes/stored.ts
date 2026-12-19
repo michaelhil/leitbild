@@ -98,7 +98,7 @@ export const readGivenScene = (given: unknown): StoredScene => {
 /**
  * A scene's script: the events it plays, what is said at them and its guide. An AI caller is never given it (D13): it reads
  * a scene without it (withoutScript), and arranges one that carries none (carriesScript) and keeps the stored one
- * (withScriptOf). Named here and nowhere else.
+ * (withKept). Named here and nowhere else.
  */
 const SCRIPT: ReadonlySet<string> = new Set(['arranged.events', 'told.says', 'told.guide'])
 /** The words of a scene that are its script, or all the others. */
@@ -108,14 +108,16 @@ export const withoutScript = (scene: GivenScene): GivenScene => part(scene, fals
 /** Whether what is given as a scene, not read yet, says anything of a script. */
 export const carriesScript = (given: unknown): boolean =>
   Object.entries(given ?? {}).some(([half, said]) => Object.keys(said ?? {}).some(word => SCRIPT.has(`${half}.${word}`)))
-/** A scene given without its script, with that of the stored one. */
-export const withScriptOf = (stored: StoredScene, given: StoredScene): StoredScene => {
-  const { arranged, told } = part(stored, true)
-  return { arranged: { ...given.arranged, ...arranged }, told: { ...given.told, ...told } }
-}
+/** A scene given without its script, with what it leaves out of the stored one: its script, and each text it does not give
+ *  (the reader adds no text that was not given, textsSchema). */
+export const withKept = (stored: StoredScene, given: StoredScene): StoredScene =>
+  ({ arranged: { ...given.arranged, ...part(stored, true).arranged }, told: { ...stored.told, ...textsOf(given) } })
 
-/** The stored record's digest: changes when, and only when, what is stored of the scene changes. */
-export const sceneDigest = (stored: StoredScene): string => createHash('sha256').update(stableJson(stored)).digest('hex')
+/** The digest of a stored record, or of what is said in one: changes when, and only when, what it says changes. The order
+ *  of words says nothing, but that of the events does: those of one second play in the order they are written. */
+export const sceneDigest = ({ arranged, told }: GivenScene | StoredScene): string => createHash('sha256').update(stableJson({
+  arranged: { ...arranged, ...(arranged.events !== undefined && { events: Object.entries(arranged.events) }) }, told,
+})).digest('hex')
 
 export const compiledScenarioDigest = (scenario: CompiledScenario): string =>
   createHash('sha256').update(JSON.stringify(compiledScenarioSchema.parse(scenario))).digest('hex')

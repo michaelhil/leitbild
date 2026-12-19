@@ -3,6 +3,7 @@
 // describe gives are read from (core/scenes/words.ts); the priorities of calls as a condition of the scene; whether a unit
 // is whole; what a unit and the plugin itself can be told; and that a person may play a group.
 // All of it is read from its item schemas, its configuration's schema and its commands; nothing is written down twice.
+import { z } from 'zod'
 import type { PackAnswers, PackRole } from '../../core/packs/protocol.ts'
 import { commandsOf, thingSchema } from '../../core/scenes/words.ts'
 import { einsatzCapabilities, einsatzCommandIds } from './capabilities.ts'
@@ -20,22 +21,23 @@ const NAMED = { id: true, label: true } as const
 /** And of a placed thing: also its plugin, what it is and where it stands. */
 const PLACED = { ...NAMED, pack: true, type: true, position: true } as const
 
+/** A unit's own words, as a placed unit says them: its side, the group it answers to, where it returns and the values of
+ *  the properties its type declares; and a call's. */
+const unitWords = unitItemSchema.omit({ ...PLACED, unitType: true }).extend({
+  group: thingSchema.optional().describe('The group it answers to'),
+  values: unitItemSchema.shape.values.describe("Values of the properties its type declares, by property id; one it leaves out takes the type's default"),
+})
+const callWords = taskItemSchema.omit({ ...PLACED, template: true })
+
 /** The roles it plays, each with the schema it checks a thing of it with. A unit is checked with its type's words, which
  *  the dispatch library's base offers (lexicon, properties and on-step-lost are tables of this configuration's own form),
- *  and with its own as a placed unit says them: its side, the group it answers to, where it returns and the values of the
- *  properties its type declares. A call is checked with its template's words and its own; a group and a kind of load with
- *  theirs. */
+ *  and with its own; a call with its template's words and its own; a group and a kind of load with theirs. Units and calls
+ *  stand on the map; a unit's type, a call's template and a kind of load are kinds. */
 export const einsatzPlays: Readonly<Record<string, PackRole>> = {
-  [UNIT]: {
-    as: 'unit',
-    settings: unitTypeSchema.omit(NAMED).extend(unitItemSchema.omit({ ...PLACED, unitType: true }).shape).extend({
-      group: thingSchema.optional().describe('The group it answers to'),
-      values: unitItemSchema.shape.values.describe("Values of the properties its type declares, by property id; one it leaves out takes the type's default"),
-    }),
-  },
-  [CALL]: { as: 'task', settings: taskTemplateSchema.omit(NAMED).extend(taskItemSchema.omit({ ...PLACED, template: true }).shape) },
+  [UNIT]: { as: 'unit', at: 'needed', settings: unitTypeSchema.omit(NAMED).extend(unitWords.shape), own: unitWords },
+  [CALL]: { as: 'task', at: 'needed', settings: taskTemplateSchema.omit(NAMED).extend(callWords.shape), own: callWords },
   [GROUP]: { as: 'group', settings: groupSchema.omit(NAMED) },
-  [LOAD]: { as: 'load-class', settings: loadClassSchema.omit(NAMED) },
+  [LOAD]: { as: 'load-class', settings: loadClassSchema.omit(NAMED), own: z.object({}) },
 }
 
 /** The priorities of calls, the most urgent first, hold for the whole scene. */
@@ -46,19 +48,12 @@ const commands = commandsOf(einsatzCapabilities, einsatzPackId)
 const said = new Set<string>([einsatzCommandIds.unitCreate, einsatzCommandIds.taskCreate, einsatzCommandIds.siteSet].map(id => id.slice(`world.${einsatzPackId}.`.length)))
 const unitTells = commands.filter(c => !said.has(c.name) && c.input.includes('unitId')).map(c => c.name)
 
-/** The words every unit type states, as its schema has no default for them (its icon, its tags, whether every side sees
- *  it); its id and label are its name and label in the scene. */
-const STATED = Object.entries(unitTypeSchema.shape).filter(([word, schema]) => word !== 'id' && word !== 'label' && !schema.safeParse(undefined).success).map(([word]) => word)
-
 /** The dispatch plugin's other answers (WorldPack.answers). */
 export const einsatzAnswers: PackAnswers = {
-  // A unit states every word its type always states, and its capabilities are whole, as the one table judges its
-  // settings in force (unit-capabilities.ts).
-  whole: (is, set, roles) => {
-    if (!roles.includes(UNIT)) return undefined
-    const unstated = STATED.filter(word => set[word] === undefined).map(word => `neither it nor ${is} states ${word}, which every unit type states`)
-    const faults = [...unstated, ...capabilityFaults(set).map(fault => `it ${fault.text}`)]
-    return faults.length === 0 ? undefined : faults.join('; ')
+  // A unit's capabilities are whole, as the one table judges its settings in force (unit-capabilities.ts).
+  whole: (_, set, roles) => {
+    const faults = roles.includes(UNIT) ? capabilityFaults(set) : []
+    return faults.length === 0 ? undefined : faults.map(fault => `it ${fault.text}`).join('; ')
   },
   tells: (_, roles) => roles.includes(UNIT) ? unitTells : undefined,
   pluginTells: commands.filter(c => !said.has(c.name) && !c.input.includes('unitId')).map(c => c.name),

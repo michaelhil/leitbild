@@ -1,11 +1,14 @@
 // What World refuses of a scene in the form, on the scene's own way in: the one reader (storedSceneSchema) and the compiler
 // (compileScene). What the form can say and World does nothing with is refused, naming it, never left out without a word.
+import type { Thing } from '@shared/components'
 import { describe, expect, test } from 'bun:test'
+import { z } from 'zod'
 import { worldPacks } from '../src/app-assembly.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
+import { describeScenes } from '../src/core/scenes/describe.ts'
 import { storedSceneSchema, type StoredScene } from '../src/core/scenes/stored.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScene } from '../src/scenarios/definitions.ts'
+import { builtinScene, worldForm } from '../src/scenarios/definitions.ts'
 import { plantAt, refusalOf, sceneOf, sceneWith } from './fixtures/scene.ts'
 
 const refusal = (scene: unknown) => refusalOf(scene, worldPacks)
@@ -87,5 +90,54 @@ describe('what a thing is told cannot name another thing', () => {
     const inputs = compiled.timeline!.cues.find(cue => cue.id === event)!.actions.flatMap(action => action.type === 'invoke_capability' ? [action.input] : [])
     expect(inputs).toHaveLength(1)
     expect(inputs[0]).toMatchObject({ [word]: 'tell' in act! ? act.to : undefined })
+  })
+})
+
+describe('a refusal names the thing it is about', () => {
+  type Word = { readonly holds?: string; readonly list?: boolean; readonly values?: readonly unknown[]; readonly count?: number; readonly shape?: z.core.JSONSchema.JSONSchema }
+  type Component = { readonly name: string; readonly needs?: readonly string[]; readonly settings?: Readonly<Record<string, Word>> }
+  const roles = describeScenes(worldForm, 'authoring', undefined, []).plugins.flatMap(plugin =>
+    Object.values((plugin.plays ?? {}) as Readonly<Record<string, { readonly at?: string; readonly components: readonly Component[] }>>))
+  const components = roles.flatMap(({ at, components }) => components.map(c => ({ ...c, at })))
+  /** Any value describe says the word takes. */
+  const anyOf = (word: Word): unknown => word.values?.[0] ?? (word.list ? [] : word.count !== undefined ? Array(word.count).fill(1) : word.holds === 'truth' ? false
+    : word.holds === 'table' ? Object.fromEntries((word.shape!.required ?? []).map(field => [field, 'a'])) : 'a')
+  const at = { lon: 11.4, lat: 59.1 }
+  const alone = (thing: Thing) => refusal(sceneOf({ id: 'alone', parts: { 'a-thing': { label: 'A thing', ...thing } } }))
+
+  test('every component placed alone, with what describe says it needs, begins or is refused in a sentence that names the thing', async () => {
+    let began = 0
+    for (const { name, at: place, needs = [], settings = {} } of components) {
+      const why = await alone({ is: name, ...(place !== undefined && { at }), ...(needs.length > 0 && { set: Object.fromEntries(needs.map(word => [word, anyOf(settings[word]!)])) as never }) })
+      if (why === undefined) began++
+      else expect([name, why]).toEqual([name, expect.stringMatching(/^parts\.a-thing(?:\.set\.|\.label|: )/)])
+      // A word describe says it needs is never what it still lacks.
+      for (const word of needs) expect([name, why ?? '']).toEqual([name, expect.not.stringMatching(new RegExp(`it needs [^;]*\\b${word}\\b`))])
+    }
+    expect(components.length).toBeGreaterThan(20)
+    expect(began).toBeGreaterThan(5)
+  })
+
+  test('what describe says a thing needs, a word or a place, is refused when it is missing, all at once, at the thing', async () => {
+    const needing = components.filter(c => c.needs !== undefined && c.name !== 'dispatch-unit')
+    expect(needing.length).toBeGreaterThan(5)
+    for (const { name, at: place, needs } of needing) expect([name, await alone({ is: name })]).toEqual([name, `parts.a-thing: it needs ${[...needs!, ...(place === 'needed' ? ['at { lon, lat }'] : [])].join(', ')}`])
+    expect(await alone({ is: 'weather-area' })).toBe('parts.a-thing: it needs at { lon, lat }')
+    // What the plugin itself asks beside a word or a place is said at the thing too.
+    expect(await alone({ is: 'call', at, set: { icon: 'flag' } })).toStartWith('parts.a-thing: priorities_required: ')
+  })
+
+  test('a place on a thing that has no use for one is refused; a value its plugin cannot read is refused at its word', async () => {
+    for (const { name, needs = [], settings = {} } of components.filter(c => c.at === undefined && c.needs !== undefined && c.name !== 'feed')) {
+      const set = Object.fromEntries(needs.map(word => [word, anyOf(settings[word]!)])) as never
+      expect([name, await alone({ is: name, at, set })]).toEqual([name, expect.stringMatching(/^parts\.a-thing\.at: it has no place on the map; leave it out/)])
+    }
+    expect(await alone({ is: 'feed', set: { adapter: 'rss', url: 'no address' } })).toStartWith('parts.a-thing.set.url: ')
+  })
+
+  test('a thing an event adds is refused where the event adds it, in the same words', async () => {
+    const added = (thing: Thing) => refusal(sceneWith({ ...emergency, told: { version: 0 } }, { events: { late: { at: 5, do: [{ add: { new: { label: 'New', ...thing } } }] } } }))
+    expect(await added({ is: 'call' })).toBe('events.late.do.0.add.new: it needs icon, at { lon, lat }')
+    expect(await added({ is: 'group', at, set: { category: 'Crews' } })).toBe('events.late.do.0.add.new.at: it has no place on the map; leave it out')
   })
 })

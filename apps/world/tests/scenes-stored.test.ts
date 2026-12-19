@@ -10,7 +10,7 @@ import type { SimulationRunId } from '../src/core/model/index.ts'
 import { sceneDigest, givenSceneOf, isSceneFormRefusal, scenePaths } from '../src/core/scenes/stored.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import type { PackRuntimeAdapter } from '../src/simulation/protocol.ts'
-import { fixturePackId } from './fixtures/fixture-pack.ts'
+import { fixtureCommandIds, fixturePackId } from './fixtures/fixture-pack.ts'
 import { testScene } from './fixtures/scene.ts'
 import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring } from './helpers.ts'
 
@@ -94,6 +94,30 @@ test('arranging over a record written since it was read is refused, and so is an
     const now = sceneDigest((await registry.storedScene(made.id))!)
     await expect(registry.arrange(made.id, { ...renamed, arranged: { ...renamed.arranged, id: 'another' } }, now)).rejects.toThrow('id: a scene keeps its id, own-response')
     expect((await registry.storedScene(made.id))?.arranged.label).toBe('Mine')
+  } finally { await registry.shutdown() }
+})
+
+test('events of one second play in the order they are written: swapped, they are another scene; the order of other words says nothing', async () => {
+  const { registry } = await setup()
+  const said = (text: string) => ({ at: 1, do: [{ tell: 'announce', by: fixturePackId, with: { text } }] })
+  const events = { b: said('b'), a: said('a') }, at = (order: object) => ({ told: {}, arranged: { ...own.arranged, events: order } }) as typeof own
+  try {
+    const made = await registry.create({ scene: at(events), paused: true }), stored = (await registry.storedScene(made.id))!
+    const played = async () => {
+      await registry.reset(made.id)
+      await advanced(registry, made.id, 0.1)
+      return (await registry.load(made.id)).events().flatMap(event => event.type === 'command.issued' && event.command.kind === fixtureCommandIds.announce ? [(event.command.payload as { readonly text: string }).text] : [])
+    }
+    expect(await played()).toEqual(['b', 'a'])
+    const swapped = at({ a: events.a, b: events.b }), read = sceneDigest(stored)
+    expect(sceneDigest(swapped)).not.toBe(sceneDigest(givenSceneOf(stored)))
+    const arranged = await registry.arrange(made.id, swapped, read)
+    expect(arranged.digest).not.toBe(read)
+    expect(Object.keys((await registry.storedScene(made.id))!.arranged.events!)).toEqual(['a', 'b'])
+    expect(await played()).toEqual(['a', 'b'])
+    // The same words in another order.
+    const turned = Object.fromEntries(Object.entries(swapped.arranged).reverse()) as unknown as typeof swapped.arranged
+    expect(await registry.arrange(made.id, { ...swapped, arranged: { ...turned, parts: Object.fromEntries(Object.entries(turned.parts).reverse()) } }, arranged.digest)).toEqual({ digest: arranged.digest, began: false })
   } finally { await registry.shutdown() }
 })
 

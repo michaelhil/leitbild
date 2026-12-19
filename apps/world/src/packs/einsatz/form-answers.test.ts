@@ -2,10 +2,11 @@
 // (unit-capabilities.ts), with its settings in force: its own over its library type's values. One refusal each, said as
 // a sentence at the unit.
 import { describe, expect, test } from 'bun:test'
-import { declOf, faults, type Settings } from '@shared/components'
+import { declOf, faults, type Kept, type Settings } from '@shared/components'
 import type { z } from 'zod'
 import { worldForm } from '../../scenarios/definitions.ts'
 import { unitTypeSchema } from './config-schema.ts'
+import { compiledScene, engineSceneWith, lonLat, unitItem } from './fixtures/run-harness.ts'
 
 /** What saving a scene finds wrong with one unit of a component that sets these words. */
 const judged = (set: Settings, is = 'dispatch-unit'): ReadonlyArray<readonly [string, string]> =>
@@ -56,15 +57,13 @@ describe('a unit is whole', () => {
 })
 
 describe('the dispatch plugin refuses', () => {
-  test('a unit type that does not state its tags, or whether every side sees it, naming the type and the word', () => {
-    const { public: _public, ...unseen } = moves, { tags: _tags, ...untagged } = moves
-    expect(judged(unseen)).toEqual(refused('neither it nor dispatch-unit states public, which every unit type states'))
-    expect(judged(untagged)).toEqual(refused('neither it nor dispatch-unit states tags, which every unit type states'))
-    // A kept type is judged by the library type behind it, which the sentence names.
-    expect(faults({
-      format: 'scene/1', id: 'one-unit', label: 'One unit', types: { 'own-mover': { is: 'dispatch-unit', set: unseen } },
-      parts: { 'unit:x': { is: 'own-mover', at: { lon: 11.4, lat: 59.1 } } },
-    }, worldForm.answers).filter(found => found.where === 'parts.unit:x').map(found => found.text)).toEqual(['parts.unit:x: neither it nor dispatch-unit states public, which every unit type states'])
+  test('a unit that says neither itself nor by its kept type what its tags are, or whether every side sees it, naming the unit and the words', async () => {
+    const { public: _public, tags: _tags, ...unsaid } = moves
+    const why = async (is: string, set: Settings, types: Readonly<Record<string, Kept>> = {}): Promise<string> =>
+      await compiledScene(engineSceneWith(unitItem('unit:x', is, lonLat(0), set), { types })).then(() => 'compiled', (error: Error) => error.message)
+    expect(await why('dispatch-unit', unsaid)).toBe('parts.unit:x: it needs tags, public')
+    expect(await why('own-mover', {}, { 'own-mover': { is: 'dispatch-unit', set: { ...unsaid, tags: [] } } })).toBe('parts.unit:x: it needs public')
+    expect(await why('dispatch-unit', { ...unsaid, tags: [], public: false })).toBe('compiled')
   })
 
   test('a capability stated in part', () => {

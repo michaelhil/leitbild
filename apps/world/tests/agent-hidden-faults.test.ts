@@ -119,6 +119,29 @@ describe('a Scenario\'s script is hidden from AI callers (D13)', () => {
     expect(await storedScene()).toEqual({ ...stored, arranged: { ...stored.arranged, label: 'Plant with a leak' } })
   })
 
+  test('each text an AI arrangement leaves out stays as stored, and each it gives replaces that one; a person\'s arrangement replaces them all', async () => {
+    const before = await storedScene(), texts = { objectives: ['Find the leak'], records: { 'process-plant': { profileId: 'operations' } } }
+    const arrange = async (actor: 'human' | 'ai', scene: unknown) => await invoke('world.simulation-run.arrange', { actor, input: { scene, seen: await digest() } })
+    expect((await arrange('human', { ...before, told: { ...before.told, ...texts } })).status).toBe(200)
+    const stored = await storedScene(), { arranged } = placed(stored)
+    expect(stored.told).toMatchObject(texts)
+    // Nothing told, and nothing else changed: nothing is written.
+    expect((await arrange('ai', { arranged })).body.result).toEqual({ digest: await digest(), began: false })
+    const quiet = await arrange('ai', { arranged: { ...arranged, label: 'Told nothing' } })
+    expect([quiet.status, Object.keys(quiet.body.result).sort()]).toEqual([200, ['began', 'digest']])
+    expect(await storedScene()).toEqual({ ...stored, arranged: { ...stored.arranged, label: 'Told nothing' } })
+    expect((await arrange('ai', { arranged, told: { objectives: ['Isolate it'] } })).status).toBe(200)
+    expect(await storedScene()).toEqual({ ...stored, told: { ...stored.told, objectives: ['Isolate it'] } })
+    expect((await arrange('ai', { arranged, told: { objectives: [] } })).status).toBe(200)
+    expect((await storedScene()).told).toEqual({ ...stored.told, objectives: [] })
+    const carrying = await arrange('ai', { arranged, told: { objectives: [], says: [] } })
+    expect([carrying.status, carrying.body.error.code]).toEqual([403, 'scenario_script_hidden'])
+    expect((await arrange('human', { arranged: stored.arranged })).status).toBe(200)
+    expect((await storedScene()).told).toEqual({})
+    expect((await arrange('human', before)).status).toBe(200)
+    expect(await storedScene()).toEqual(before)
+  })
+
   test('an AI arrangement that takes away or renames a thing the script names is refused without a word of the script; a person is told where', async () => {
     const stored = await storedScene(), seen = await digest(), { arranged, told } = placed(stored)
     const { 'plant:halden-a1': plant, ...others } = arranged.parts
