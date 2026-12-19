@@ -101,6 +101,7 @@ export interface Car {
   /** Seconds left of a turn round on the spot; it stands while it turns. */ turning: number;
   /** Held by hand: off the road, driven by levers (each -1 to 1). */ free: { v: number; steer: number } | undefined; levers: { steer: number; go: number };
   /** A person drives it: without a goal it chooses its own ways and drives while it has a set speed; it never stands aside by itself. */ driven: boolean;
+  /** Driven only while a hand holds its go lever (nobody told it a word): let go, it is given back. */ hand: boolean;
   /** The speed it was told to keep, m/s (Infinity: as the road allows); none: a vehicle a person drives without a goal stands. */ set: number | undefined;
   /** The side chosen for the next road on that side (1 left, -1 right); once found, where that junction begins and where the road out
    *  begins (its own metres). */ choice: { side: 1 | -1; at?: number | undefined; out?: number | undefined } | undefined;
@@ -159,7 +160,8 @@ export interface Traffic {
   /** Only the roads near these rings are awake, from the next whole second on: told again whenever they move. */ wake(rings: readonly Ring[]): void;
   /** The road a vehicle is on, as the map names it (`Stretch.id` joined by ":"), and how far along that road's line, m; off the road, undefined. */
   where(id: string): { road: string; along: number } | undefined;
-  /** Levers (each -1 to 1), from whoever holds it. On its lane, going on and braking are a wished speed on its own way, with all its rules;
+  /** Levers (each -1 to 1), from whoever holds it. On its lane, going on and braking are a wished speed on its own way, with all its rules
+   *  (a unit nobody sent goes by its own ways while go is held, and is given back when the levers are let go);
    *  steering, or backing up from standing, takes it off the road. Without levers nobody holds it: off the road it steers itself back onto
    *  the nearest lane going its way within 8 m and drives on (to where it was sent, by its own ways, or it stands); far from any, or
    *  standing, it stays where it is. */
@@ -285,7 +287,7 @@ export function traffic(setup: TrafficSetup): Traffic {
     return { n, id, unit, half, top, path: [piece], off: [0], s: m, v: 0, braking: 0, entries: [], zi: 0, next: undefined, base: Infinity, held: [], wait: 0, still: 0, stuck: false, calm: 0,
       x: q.x, y: q.y, h: q.h, chose: 0, enter: undefined, route: [], goal: undefined, stop: Infinity, aim: undefined, hold: undefined,
       blue: false, arrived: undefined, blocked: undefined, retry: 0, lat: 0, turning: 0, free: undefined, levers: { steer: 0, go: 0 },
-      driven: false, set: undefined, choice: undefined, round: false, level: P[piece]!.level, ...PASSING, seen: [] };
+      driven: false, hand: false, set: undefined, choice: undefined, round: false, level: P[piece]!.level, ...PASSING, seen: [] };
   };
 
   /** These roads, so that a drive kept on others is refused. */
@@ -433,6 +435,13 @@ export function traffic(setup: TrafficSetup): Traffic {
     const off = (x: number) => Math.abs(P[x]!.bend) + (W.shut(x, closed) ? 10 : 0), way = [c.path[0]!]; let m = c.s - c.off[0]! + firm(c), p = P[way[0]!]!;
     while (p.kind === "turn" || m > p.len) { m = Math.max(0, m - p.len); p = P[p.next.reduce((x, y) => off(y) < off(x) ? y : x)]!; way.push(p.id); }
     c.route = way.slice(1); c.goal = settle(p.id, m, c.half, c); c.stop = way.length > 1 ? Infinity : c.off[0]! + c.goal.m; extend(c, AHEAD); setNext(c);
+  };
+  /** A place to stand that the engine itself gave a unit nobody sent (where it was put, or where it stands with nowhere to go): never
+   *  a reason to stand for whoever drives it, by a set speed or a hand on its go lever. A place it was sent to is no such place. */
+  const stands = (c: Car) => !c.aim && !c.free && (c.goal !== undefined || c.stop < Infinity);
+  const unstand = (c: Car) => {
+    if (c.goal) { c.goal = undefined; c.route = []; c.arrived = undefined; }
+    c.stop = Infinity; c.blocked = undefined; c.retry = 0; extend(c, AHEAD); if (!c.next) setNext(c);
   };
   const get = (id: string) => byId.get(id);
   const remove = (c: Car) => { dropAll(c); cars.splice(cars.indexOf(c), 1); byId.delete(c.id); };
@@ -803,13 +812,13 @@ export function traffic(setup: TrafficSetup): Traffic {
     },
     speed(id, kmh) {
       const c = need(id); if (typeof c === "string") return c; if (kmh !== undefined && kmh !== "road" && !(kmh >= 0)) return "how fast? km/h, or road";
-      c.set = kmh === undefined ? undefined : kmh === "road" ? Infinity : kmh / 3.6; if (!c.goal) c.driven = true;
-      if (c.set !== undefined) { c.hold = undefined; if (c.driven && !c.goal && !c.free) { c.stop = Infinity; c.blocked = undefined; c.retry = 0; extend(c, AHEAD); if (!c.next) setNext(c); } }
+      c.set = kmh === undefined ? undefined : kmh === "road" ? Infinity : kmh / 3.6; if (!c.goal) { c.driven = true; c.hand = false; }
+      if (c.set !== undefined) { c.hold = undefined; if (stands(c) || c.driven && !c.goal && !c.free) { c.driven = true; c.hand = false; unstand(c); } }
       return undefined;
     },
     turn(id, side) {
       const c = need(id); if (typeof c === "string") return c; if (side !== undefined && side !== "left" && side !== "right") return "left or right";
-      if (!c.goal) c.driven = true; unchoose(c); c.choice = side ? { side: side === "left" ? 1 : -1 } : undefined;
+      if (!c.goal) { c.driven = true; c.hand = false; } unchoose(c); c.choice = side ? { side: side === "left" ? 1 : -1 } : undefined;
       if (c.choice && !c.free) { if (c.driven && !c.goal && c.stop !== Infinity) { c.stop = Infinity; extend(c, AHEAD); if (!c.next) setNext(c); } choiceFound(c); }
       return undefined;
     },
@@ -850,12 +859,12 @@ export function traffic(setup: TrafficSetup): Traffic {
     },
     levers(id, to) {
       const c = need(id); if (typeof c === "string") return c;
-      if (!to) { c.levers = { steer: 0, go: 0 }; return undefined; }
+      if (!to) { c.levers = { steer: 0, go: 0 }; if (c.hand) { c.hand = false; c.driven = false; cut(c, 0); standAhead(c); } return undefined; }
       const steer = Math.max(-1, Math.min(1, to.steer)), go = Math.max(-1, Math.min(1, to.go));
-      if (!c.free && steer === 0 && !(go < 0 && c.v < 0.3)) { c.levers = { steer: 0, go }; if (go > 0) c.hold = undefined; return undefined; }
+      if (!c.free && steer === 0 && !(go < 0 && c.v < 0.3)) { c.levers = { steer: 0, go }; if (go > 0) { c.hold = undefined; if (!c.aim && !c.driven) c.driven = c.hand = true; if (stands(c)) unstand(c); } return undefined; }
       if (!c.free) {
         c.level = P[c.path[0]!]!.level; dropAll(c); c.free = { v: c.v, steer: 0 }; c.entries = []; c.zi = 0; c.next = undefined; c.base = Infinity; c.route = []; c.hold = undefined;
-        c.turning = 0; c.round = false; c.blocked = undefined; c.stop = Infinity; c.enter = undefined; c.lat = 0; c.arrived = undefined; if (c.choice) c.choice = { side: c.choice.side };
+        if (c.hand) { c.hand = false; c.driven = false; } c.turning = 0; c.round = false; c.blocked = undefined; c.stop = Infinity; c.enter = undefined; c.lat = 0; c.arrived = undefined; if (c.choice) c.choice = { side: c.choice.side };
       }
       c.levers = { steer, go }; return undefined;
     },

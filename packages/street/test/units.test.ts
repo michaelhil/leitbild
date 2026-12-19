@@ -177,7 +177,7 @@ test("blue lights that cannot pass the car that made way for them (a one-way lan
 test("given back with nowhere to go, it stands at the road's edge and the traffic passes; parked by hand at the edge, it is passed too", () => {
   const T = traffic({ roads: line(), seed: "x", cars: 6 }), u = unit(T, "u", [-250, -1.7]), still = new Float64Array(T.cars.length); let worst = 0;
   const watch = () => T.cars.forEach((c, k) => { if (c === u) return; still[k] = c.v < 0.05 ? still[k]! + 0.1 : 0; worst = Math.max(worst, still[k]!); });
-  T.levers("u", { steer: 0, go: 1 }); run(T, 5, watch); expect(T.levers("u")).toBeUndefined(); run(T, 60, watch);
+  const x = u.x; T.levers("u", { steer: 0, go: 1 }); run(T, 5, watch); expect(u.x - x).toBeGreaterThan(10); expect(T.levers("u")).toBeUndefined(); run(T, 60, watch);
   expect(u.v).toBe(0); expect(u.lat).toBeGreaterThan(1.5); expect(T.facts.some((f) => f.what === "arrived")).toBe(false);
   T.levers("u", { steer: -0.2, go: 0 }); expect(u.free).toBeDefined(); run(T, 300, watch); expect(u.lat).toBeGreaterThan(1.2);
   expect(worst).toBeLessThan(30); expect(T.stats.touches).toBe(0);
