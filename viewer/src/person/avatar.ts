@@ -48,7 +48,7 @@ export class Avatar implements Member {
   /** Where a standing person's eyes look (package frame; Stander), or null: the eyes plug-in fixates it while the seated
    *  layer is off. */
   gaze: [number, number, number] | null = null; bakeMs = 0; swapMs = 0; unknownDrivers: string[] = [];
-  constructor(private renderer: THREE.WebGLRenderer, private transcoder: string) { this.holder.name = "person"; this.holder.userData.notInIds = true; }
+  constructor(private renderer: THREE.WebGLRenderer, private transcoder: string) { this.holder.name = "person"; }
 
   /** A side file of the package, relative to its manifest (Family.load). */
   load = (path: string): Promise<THREE.Texture> => this.family.load(path);
@@ -239,15 +239,11 @@ export class Avatar implements Member {
       const prevKey = base.customProgramCacheKey.bind(base); m.customProgramCacheKey = () => prevKey() + "-cut"; return m; })());
   }
   /** Materials and visibility for the current style and wardrobe. */
-  /** The camera sits on this person's own eyes (the operator's view): what is worn on the head and the eyes themselves are not drawn
-   *  (the face lies inside the camera's near plane); everything else, hands, arms and knees, is seen as the operator sees it. */
-  firstPerson = false;
-  static HEAD_WORN = /^(garment_cap|cap|hat|helmet|glasses|prop_headset|headset|hair|lashes|brows|eyeball|eye_wetline|cornea)/i;
   applyView() {
     for (const me of this.meshes) {
       if (!me.userData.look) continue;
       me.material = this.styleMat ? this.cut(me, this.styleMat) : me.userData.look;
-      me.visible = !me.userData.hidden && !(this.firstPerson && Avatar.HEAD_WORN.test(me.name));
+      me.visible = !me.userData.hidden;
     }
   }
   // ---- shape
@@ -324,8 +320,6 @@ export class Avatar implements Member {
     // keep the lower foot on the floor (a pose has no root translation of its own)
     this.ground();
   }
-  /** The pose as it can be carried to another package of the same skeleton: dof values and the operator layer's state. */
-  poseState() { const op = this.state("operator"); return { dofs: { ...this.dofValues }, operator: !!op.on, script: op.script as string, clip: this.clipName || null, clipTime: this.clipTime }; }
   /** A named pose of the package (its pose list) or dof values in degrees; the operator layer is switched off for it. */
   setPose(nameOrDofs: string | Record<string, number>) {
     const dofs = typeof nameOrDofs === "string" ? this.manifest.poses.find((p: any) => p.name === nameOrDofs || p.id === nameOrDofs)?.dofs : nameOrDofs;

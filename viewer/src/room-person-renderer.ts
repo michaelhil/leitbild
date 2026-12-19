@@ -33,7 +33,7 @@ function contactShadow(): Mesh {
   }
   const m = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: blobTexture, transparent: true, opacity: CONTACT.shadow_opacity, depthWrite: false, color: 0x000000, polygonOffset: true, polygonOffsetFactor: -2 }));
   m.rotation.x = -Math.PI / 2; m.position.y = .002; m.scale.set(CONTACT.shadow_size[0], CONTACT.shadow_size[1], 1);
-  m.renderOrder = -1; m.name = "contact-shadow"; m.userData.notInIds = true; m.castShadow = false; m.receiveShadow = false;
+  m.renderOrder = -1; m.name = "contact-shadow"; m.castShadow = false; m.receiveShadow = false;
   return m;
 }
 /** The person's decoders made and their workers started ahead of the first person (room-person-prefetch.ts). */

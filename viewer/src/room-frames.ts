@@ -980,4 +980,3 @@ export function mountLiveContent(o: LiveContentOptions) {
     },
   };
 }
-export type LiveContent = ReturnType<typeof mountLiveContent>;

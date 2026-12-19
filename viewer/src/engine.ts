@@ -14,30 +14,19 @@ import { poseFromRest, limitViolation, withFollowers, type JointValue, type Trs 
 import type { Manifest, ManifestComponent, ManifestJoint, PhotoCamera, Box } from '../../shared/manifest.ts';
 import { UNITS } from '../../shared/words.ts';
 
-export type Opts = Record<string, unknown>;
+type Opts = Record<string, unknown>;
 interface JointState { def: ManifestJoint; obj: THREE.Object3D; rest: Trs; value: JointValue }
-type Change = 'joints' | 'view';
 
 export const Q = new URLSearchParams(location.search);
-export const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-export const el = (tag: string, cls?: string | null, text?: string) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const el = (tag: string, cls?: string | null, text?: string) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const fromRoot = (p: string) => (/^([a-z][a-z0-9+.-]*:|\/)/i.test(p) ? p : `/${p}`).replace(/\/+$/, '');
 // the asset is named by the page's address; the server that serves the page names its own asset when the address does not (tools/serve.ts)
 const ASSET_DIR = fromRoot(Q.get('asset') ?? 'asset'), ASSET = Q.get('name') ?? '';
-/** Extension points, so the engine need not know the person module (person/index.ts):
- *  onApply runs when `apply` finishes resetting the page (with the URL options). */
-export const hooks = {
-  onApply: [] as ((o: Opts) => void)[],
-  /** runs at the start of every drawn frame (the person module advances its pose here, person/index.ts) */
-  beforeRender: [] as (() => void)[],
-  /** the operator's eye when a person sits in the seat (person/index.ts): model frame, or null for the rig's own eye point */
-  operatorGaze: [] as (() => number[] | null)[],
-  operatorEye: [] as (() => number[] | null)[],
-};
 const CAMERAS_URL = `/private/evidence/${ASSET}/cameras.json`;   // each asset's solved photo cameras (tools/serve.ts answers for the first asset's, kept at the top of private/evidence/)
-export const DEG = Math.PI / 180;
-export const m2w = (p: number[]) => new THREE.Vector3(p[0], p[2], -p[1]);          // model frame -> three world
-export const w2m = (v: THREE.Vector3): number[] => [v.x, -v.z, v.y];
+const DEG = Math.PI / 180;
+const m2w = (p: number[]) => new THREE.Vector3(p[0], p[2], -p[1]);          // model frame -> three world
+const w2m = (v: THREE.Vector3): number[] => [v.x, -v.z, v.y];
 const STAGE_BOX: Box = { min: [-1.0, -1.0, -0.3], max: [1.0, 1.0, 1.6] }; // fixed framing for orthographic views (model frame)
 const CLASS_COLORS: Record<string, string> = { measured: '#2e9e5b', document: '#2f7fd1', photo: '#e0a526', assumed: '#d9603b', invented: '#9a55c4', none: '#8a8f98' };
 const CLASS_TEXT: Record<string, string> = { measured: 'measured on the rig', document: 'from a data sheet or drawing', photo: 'estimated from photos', assumed: 'assumed', invented: 'invented (modelling device)' };
@@ -52,16 +41,11 @@ const VIEWS: Record<string, { dir?: number[]; up?: number[]; special?: boolean }
   operator: { special: true },
 };
 
-// --------------------------------------------------------------------------------------------- change notices
-const listeners: ((c: Change) => void)[] = [];
-export const on = (fn: (c: Change) => void) => { listeners.push(fn); };
-const emit = (c: Change) => { for (const f of listeners) f(c); };
-
 // --------------------------------------------------------------------------------------------- renderer and scene
 let scheduled = false, needsRender = true, drawn = 0, fps = 0, lastDraw = 0, avgDt = 0;                                   // drawing on demand (see the end of the file)
 const canvas = $<HTMLCanvasElement>('gl'), frameEl = $('frame');
 export const stageEl = $('stage');
-export const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
 renderer.setClearColor(0x000000, 0);
 // Lighting. Fully lit white parts should land around 200-225 of 255 (not clipped), white facets turned away from the key light
 // clearly darker so the form of the shells reads, and the blacks should keep their differences. One directional key from
@@ -93,7 +77,7 @@ renderer.toneMappingExposure = LOOK.exposure;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate = false;
-export const scene = new THREE.Scene();
+const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
 scene.environmentIntensity = LOOK.env;
@@ -104,8 +88,6 @@ key.shadow.mapSize.set(2048, 2048);
 Object.assign(key.shadow.camera, { left: -1.9, right: 1.9, top: 1.9, bottom: -1.9, near: 0.5, far: 9 });
 key.shadow.bias = -0.0003; key.shadow.normalBias = 0.012; key.shadow.radius = 4;
 scene.add(key, key.target);
-/** the key light (its shadow camera sizes the person's own soft-shadow filter, person/shaders.ts) */
-export const keyLight = key;
 const fill = new THREE.DirectionalLight(0xdfe8ff, LOOK.fill);
 fill.position.copy(m2w([2.5, 2.0, 1.6]));
 scene.add(fill);
@@ -117,7 +99,6 @@ const persp = new THREE.PerspectiveCamera(35, 1, 0.05, 60);
 const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.05, 60);
 const photoCam = new THREE.PerspectiveCamera(50, 1, 0.05, 60);
 let camera: THREE.PerspectiveCamera | THREE.OrthographicCamera = persp;
-export const currentCamera = () => camera;
 const controls = new OrbitControls(persp, canvas);
 const LIMITS = { minDistance: 0.25, maxDistance: 9, minPolar: 0, maxPolar: Math.PI * 0.56, rotateSpeed: 1 };
 controls.enableDamping = true; controls.dampingFactor = 0.12;
@@ -133,7 +114,7 @@ controls.addEventListener('change', () => {
 });
 
 // --------------------------------------------------------------------------------------------- state
-export const S = {
+const S = {
   manifest: null as unknown as Manifest, root: null as unknown as THREE.Object3D,
   objects: new Map<string, THREE.Object3D>(), meshes: [] as THREE.Mesh[], items: [] as ManifestComponent[], byId: new Map<string, ManifestComponent>(), children: new Map<string, string[]>(),
   joints: new Map<string, JointState>(), hidden: new Set<string>(), lit: new Set<string>(), mode: 'normal', wire: false, frames: false,
@@ -294,7 +275,7 @@ function setPose(given: Record<string, JointValue>) {
     j.obj.position.fromArray(t); j.obj.quaternion.fromArray(q); j.value = value;
   }
   S.shadowDirty = true; S.outlineDirty = true; followEye();
-  invalidate(); emit('joints');
+  invalidate();
 }
 /** The median eye point and the centre of the main screen as they are now, in the model frame. The eye points hang under
  *  the seat frame, so the seat's height, slide, swivel and tilt move them (the backrest's recline does not: they are
@@ -307,9 +288,7 @@ function eyeAndScreenNow(): { e: number[]; t: number[] } {
   // another sitting eye height: the eye points of the three sizes lie on one line (the torso line), so a height between
   // or beyond them is found along it, from the description file's eye heights (seat.eye_height_median, _large)
   const hm = S.manifest.parameters['seat.eye_height_median']?.value, hl = S.manifest.parameters['seat.eye_height_large']?.value, large = at('D_eye_large');
-  const personEye = hooks.operatorEye.map((f) => f()).find((x) => x) ?? null;
-  if (personEye && S.eyeHeight === null) e = personEye;          // the eye of the person in the seat, as this page draws it
-  else if (S.eyeHeight !== null && typeof hm === 'number' && typeof hl === 'number' && hl !== hm && large) {
+  if (S.eyeHeight !== null && typeof hm === 'number' && typeof hl === 'number' && hl !== hm && large) {
     const k = (S.eyeHeight - hm) / (hl - hm); e = e.map((x, i) => x + k * (large[i] - x));
   }
   const t = at('S_mon_screen') ?? S.manifest.surfaces.find((s) => s.id === 'S_mon_screen')?.origin ?? [e[0] + 1, 0, e[2]];
@@ -317,20 +296,17 @@ function eyeAndScreenNow(): { e: number[]; t: number[] } {
 }
 /** where the operator's-view camera last put the eye (three world), so that it can ride with it */
 let lastEye: THREE.Vector3 | null = null;
-/** In the operator's view the camera rides with the eye point: a seat change moves it, and the line of sight stays (exported for the person module: the eye moves when a person is seated or reshaped). */
-export function refollowEye() { followEye(); invalidate(); }
+/** In the operator's view the camera rides with the eye point: a seat change moves it, and the line of sight stays. */
 function followEye() {
   if (S.view !== 'operator' || !lastEye || camera !== persp || S.photo) return;
   const now = m2w(eyeAndScreenNow().e), d = now.clone().sub(lastEye);
-  const direction = operatorDirection();
-  if (!direction && d.lengthSq() < 1e-12) return;
+  if (d.lengthSq() < 1e-12) return;
   persp.position.add(d); controls.target.add(d); lastEye = now;
-  if (direction) controls.target.copy(now).addScaledVector(m2w(direction).normalize(), LIMITS.minDistance * 1.2);
   controls.update();
 }
 function resetJoints() {
   for (const j of S.joints.values()) { j.obj.position.fromArray(j.rest.t); j.obj.quaternion.fromArray(j.rest.q); j.value = j.def.neutral; }
-  S.shadowDirty = true; S.outlineDirty = true; followEye(); invalidate(); emit('joints');
+  S.shadowDirty = true; S.outlineDirty = true; followEye(); invalidate();
 }
 const same = (a: JointValue, b: JointValue) => (Array.isArray(a) ? a.every((x, i) => Math.abs(x - (b as number[])[i]) < 1e-6) : Math.abs(a - (b as number)) < 1e-6);
 /** joints that are away from their as-photographed value; assumedInUse: those of them nobody has seen in the photos */
@@ -338,7 +314,7 @@ const movedJoints = () => [...S.joints].filter(([, j]) => !same(j.value, j.def.n
 const assumedInUse = () => movedJoints().filter((id) => { const d = S.joints.get(id)!.def; return d.evidence === 'assumed' || d.locked; });
 
 // --------------------------------------------------------------------------------------------- cameras and views
-export function frameSize() { return { w: frameEl.clientWidth || 1, h: frameEl.clientHeight || 1 }; }
+function frameSize() { return { w: frameEl.clientWidth || 1, h: frameEl.clientHeight || 1 }; }
 export function layout() {
   const sw = stageEl.clientWidth, sh = stageEl.clientHeight;
   if (S.aspect) { const w = Math.min(sw, sh * S.aspect); frameEl.style.width = `${Math.round(w)}px`; frameEl.style.height = `${Math.round(w / S.aspect)}px`; }
@@ -356,7 +332,6 @@ function useCamera(cam: THREE.PerspectiveCamera | THREE.OrthographicCamera) {
   camera = cam; (controls as { object: THREE.Camera }).object = cam === photoCam ? persp : cam; controls.enabled = cam !== photoCam;
 }
 function leavePhoto() { if (S.photo) { S.photo = null; S.aspect = null; setOverlay('none'); layout(); } }
-function operatorDirection() { return S.eyeHeight === null && hooks.operatorEye.some((f) => f()) ? hooks.operatorGaze.map((f) => f()).find((x) => x) ?? null : null; }
 
 function setView(name: string, opts: { ortho?: boolean; fit?: string[] | null; eye?: number | null } = {}) {
   reach();
@@ -370,10 +345,10 @@ function setView(name: string, opts: { ortho?: boolean; fit?: string[] | null; e
     const { e, t } = eyeAndScreenNow();
     lastEye = m2w(e);
     // the camera sits exactly on the eye point; the orbit point lies ahead of it on the line of sight, beyond the orbit control's minimum distance (which would otherwise push the camera back)
-    const eyeW = m2w(e), direction = operatorDirection();
-    const aim = direction ? m2w(direction).normalize() : m2w([e[0] + (t[0] - e[0]) * 0.2, 0, e[2] + (t[2] - e[2]) * 0.2 - 0.03]).sub(eyeW).normalize();
+    const eyeW = m2w(e);
+    const aim = m2w([e[0] + (t[0] - e[0]) * 0.2, 0, e[2] + (t[2] - e[2]) * 0.2 - 0.03]).sub(eyeW).normalize();
     useCamera(persp); persp.fov = 78; persp.up.set(0, 1, 0); persp.position.copy(eyeW); controls.target.copy(eyeW).addScaledVector(aim, LIMITS.minDistance * 1.2);
-    persp.updateProjectionMatrix(); controls.update(); invalidate(); emit('view'); return;
+    persp.updateProjectionMatrix(); controls.update(); invalidate(); return;
   }
   let box = wantOrtho ? S.manifest.stage ?? STAGE_BOX : S.manifest.totals.bbox;
   if (opts.fit) {
@@ -397,7 +372,7 @@ function setView(name: string, opts: { ortho?: boolean; fit?: string[] | null; e
     persp.position.copy(target).addScaledVector(dir, (radius * (opts.fit ? 1.0 : 0.93)) / Math.sin(half));
     persp.updateProjectionMatrix();
   }
-  controls.target.copy(target); controls.update(); invalidate(); emit('view');
+  controls.target.copy(target); controls.update(); invalidate();
 }
 /** The orbit's reach and the perspective camera's depth range: as always, or for a camera `d` metres from what it looks at when that is farther
  *  than the orbit reaches (an explicit camera far away: the controls used to pull it in to LIMITS.maxDistance, and the far plane cut it off).
@@ -410,7 +385,7 @@ function reach(d = 0) {
 function setExplicitCamera(a: number[]) {
   leavePhoto(); useCamera(persp);
   persp.fov = a[6] ?? 35; persp.up.set(0, 1, 0); persp.position.copy(m2w(a.slice(0, 3))); controls.target.copy(m2w(a.slice(3, 6)));
-  reach(persp.position.distanceTo(controls.target)); controls.update(); S.view = null; invalidate(); emit('view');
+  reach(persp.position.distanceTo(controls.target)); controls.update(); S.view = null; invalidate();
 }
 /** Projection and pose from OpenCV-style intrinsics/extrinsics: x_cam = R · X_model + t, pixels of the upright image. */
 function configurePhotoCamera(cam: THREE.PerspectiveCamera, c: PhotoCamera, near = 0.05, far = 60) {
@@ -454,7 +429,7 @@ function setOverlay(mode: string) {
   canvas.style.opacity = S.overlay === 'blend' ? '0.5' : S.overlay === 'outline' ? '0' : '1';
   $('overlay').hidden = S.overlay !== 'outline';
   ground.visible = S.overlay === 'none';
-  S.outlineDirty = true; S.shadowDirty = true; invalidate(); emit('view');
+  S.outlineDirty = true; S.shadowDirty = true; invalidate();
 }
 
 // --------------------------------------------------------------------------------------------- id buffer, outlines, self-test
@@ -472,13 +447,12 @@ function renderIds(cam: THREE.Camera, w: number, h: number) {
   }
   const g = ground.visible; ground.visible = false;
   const helperVis = (S.helperList ?? []).map((x) => x.visible); for (const x of S.helperList ?? []) x.visible = false;
-  const others = scene.children.filter((o) => o.userData.notInIds && o.visible); for (const o of others) o.visible = false;   // the person (person/index.ts) has no id colour
   renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, cam);
   const px = new Uint8Array(w * h * 4);
   renderer.readRenderTargetPixels(rt, 0, 0, w, h, px);
   renderer.setRenderTarget(null); rt.dispose();
   S.meshes.forEach((m, k) => { m.material = saved[k]; });
-  ground.visible = g; (S.helperList ?? []).forEach((x, k) => { x.visible = helperVis[k]; }); for (const o of others) o.visible = true;
+  ground.visible = g; (S.helperList ?? []).forEach((x, k) => { x.visible = helperVis[k]; });
   return { px, ids: [...index.keys()] };
 }
 function drawOutlines() {
@@ -577,7 +551,6 @@ function drawHud() {
 export function invalidate() { needsRender = true; if (!scheduled) { scheduled = true; requestAnimationFrame(tick); } }
 let shadowDrawn = false;
 function render() {
-  for (const f of hooks.beforeRender) f();
   shadowDrawn = S.shadowDirty;
   if (S.shadowDirty) { renderer.shadowMap.needsUpdate = true; S.shadowDirty = false; }
   scene.updateMatrixWorld();
@@ -600,8 +573,6 @@ function tick(now: number) {
 /** Resolves after the pending frame (if any) has been drawn. A frame that also redrew the shadow map is followed by a plain
  *  one, so that state().render reports what a still view costs (as it did when every frame was drawn). */
 const nextFrame = () => new Promise<boolean>((r) => requestAnimationFrame(() => requestAnimationFrame(() => { if (needsRender) render(); if (shadowDrawn) render(); r(true); })));
-/** Draw at once: works in a background tab, where no frames run. */
-export function drawNow() { controls.update(); render(); if (shadowDrawn) render(); }
 
 // --------------------------------------------------------------------------------------------- API (used by the URL parameters and by the headless driver)
 const list = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : String(v).split(',').map((s) => s.trim()).filter(Boolean));
@@ -627,7 +598,6 @@ export async function apply(o: Opts = {}) {
   setFrames(o.frames === true || o.frames === '1');
   setMode(String(o.mode ?? 'normal'));
   const cap = $('caption'); cap.hidden = !o.caption; cap.textContent = o.caption ? String(o.caption) : '';
-  for (const f of hooks.onApply) f(o);
   invalidate();
   await nextFrame();
   return state();
@@ -661,6 +631,4 @@ export const viewerApi = {
   project: (p: number[]) => { const v = m2w(p).project(camera), { w, h } = frameSize(); return [((v.x + 1) / 2) * w, ((1 - v.y) / 2) * h]; },
   /** frames per second measured over n rendered frames with the current view (every frame is forced to draw) */
   benchmark: async (n = 120) => { const t0 = performance.now(); for (let i = 0; i < n; i++) { invalidate(); await new Promise<number>((r) => requestAnimationFrame(r)); } const dt = performance.now() - t0; return { frames: n, fps: (n * 1000) / dt, ...state().render }; },
-  /** filled in by person/index.ts once the person module has loaded (after the page is ready) */
-  person: null as Record<string, any> | null,
 };

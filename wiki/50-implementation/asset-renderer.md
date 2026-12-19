@@ -16,8 +16,7 @@ tags: [renderer, tools, implementation, typescript]
 - The page is `viewer/index.html` with `viewer/src/app.ts` and `viewer/src/engine.ts`, served by `tools/serve.ts` and driven
   through `window.viewer`. It is not in the release. `bun tools/serve.ts --asset <id>` opens it by hand to turn an asset round.
 - The product's 3D view is the scene viewer ([scene editor](room-layout.md), [the light in the 3D view](lighting.md)): another
-  renderer, with other lighting. Only the model files, `shared/pose.ts` and the person module (`viewer/src/person/`) are common.
-- `tools/person-packet.ts` uses the same page for the review pictures of people (`?person=<manifest>`, `viewer/src/person/index.ts`).
+  renderer, with other lighting. Only the model files and `shared/pose.ts` are common.
 
 ## The exposure correction
 

@@ -3,7 +3,7 @@
 // (the two cylinders of a pair stand exactly opposite), except where the facts say otherwise. An injector is made along its own z, its tip
 // at the origin. Sizes: params/engine.toml and params/fuel.toml.
 import type { GroupModule } from "../../../../generator/assemble.ts";
-import { type Mesh, merge, mirrorY, place, rotate } from "../../../../generator/kit.ts";
+import { type Mesh, mirrorY, place, rotate } from "../../../../generator/kit.ts";
 import type { Vec3 } from "../../../../generator/math.ts";
 
 export type C = Parameters<GroupModule["components"][string]>[0];
@@ -24,10 +24,6 @@ export const mirrorX = (m: Mesh): Mesh => mirrorY(rotate(m, [0, 0, 1], Math.PI))
 export const leftRow = (c: C, m: Mesh, y: number): Mesh => place(m, [0, y, c.p("place.crank")], [0, c.p("place.bank"), 0]);
 /** The same for row `s`: the right one as the mirror of the left. */
 export const onRow = (c: C, m: Mesh, y: number, s: number): Mesh => s === LEFT ? leftRow(c, m, y) : mirrorX(leftRow(c, m, y));
-/** Every cylinder of a row, or only some. */
-export const alongRow = (c: C, m: Mesh, s: number, which: (i: number) => boolean = () => true): Mesh =>
-  merge(cylinders(c).flatMap((y, i) => (which(i) ? [onRow(c, m, y, s)] : [])));
-
 /** From an injector's own frame (tip at 0, up its axis) into the left row's frame: its tip in the middle of the roof, leaning toward the free end. */
 export const injectorInRow = (c: C, m: Mesh): Mesh => place(m, [0, 0, deckOf(c)], [c.p("injector.tilt"), 0, 0]);
 /** A point of an injector's own frame in the model, for the opened cylinder. */

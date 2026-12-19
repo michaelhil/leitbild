@@ -591,7 +591,7 @@ project's working files.
 - **Reason.** A seated person is tied to Rig B's own seat, grips, armrest pods, pedals and screens: the code that seats a person (`viewer/src/person/rig-binding.ts`) reads the rig's parameters and reference points by name. Seating a person in another chair needs a second such binding, on the server and in the viewer, and a look that passes the manikin's quality bar. That is a piece of work of its own.
 - **Alternatives.** Building the second binding in this step: not attempted.
 - **Later.** Replaced the same day by [D-69](#d-69): a person can be seated in the task chair, and the supervisor and the desk operators sit.
-- **Consequences.** The viewing check has only the two rigs as seats in the demo and lists the three desks as not assessed. The chair names `D_seat_ref`, `D_seat_front`, `D_armrest_L`, `D_armrest_R` and `D_backrest_ref` for later use. Seating a person at a desk is the largest open step ([next steps](../90-next/next-steps.md#after-the-control-room-demo-2026-12-01)).
+- **Consequences.** The viewing check has only the two rigs as seats in the demo and lists the three desks as not assessed. The chair names `D_seat_ref`, `D_seat_front`, `D_armrest_L`, `D_armrest_R` and `D_backrest_ref` for later use. Seating a person at a desk is the largest open step ([next steps](../90-next/next-steps.md#the-control-rooms-leftovers)).
 
 <a id="d-69"></a>
 ### D-69 — A person is seated in the task chair by a second binding; the demo's supervisor and desk operators sit (2026-12-01)

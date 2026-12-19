@@ -1,11 +1,9 @@
 // bun tools/serve.ts [--port 4173] [--build <name>] [--asset <id>] [--viewer <dir>]
-// The asset renderer's static server (tools/render.ts, tools/person-packet.ts; by hand: look at a built asset while modelling it).
+// The asset renderer's static server (tools/render.ts; by hand: look at a built asset while modelling it).
 // The product is served by tools/room-serve.ts (`bun run serve`). The served files:
 //   /            the bundled page (viewer/index.html, app.js and its chunks), rebuilt in memory whenever a file under viewer/ or
 //                shared/ has changed; no manual bundling step
-//   /asset/      assets/rig-b/build/   (or work/<build folder>/build/); /asset/manikin/ is assets/manikin/ (the person's packages)
-//   /libs/basis/ three's KTX2 transcoder (basis_transcoder.js, .wasm) from node_modules
-//   /version.json  what dist/version.json would say for the working copy
+//   /asset/      assets/rig-b/build/   (or work/<build folder>/build/)
 // plus /private/ (photo cameras, photos), /work/ (renders) and /_tools/ (the sheet page).
 //
 // With `photos: <dir>` (render --photos, render --set wiki) the photo layer comes from the masked,
@@ -16,7 +14,6 @@ import { join, normalize, extname } from "node:path";
 import { existsSync, statSync, readFileSync } from "node:fs";
 import { ROOT } from "./timeline.ts";
 import { bundleViewer, viewerSourceTime, type ViewerBundle } from "./bundle.ts";
-import { currentVersion } from "./version.ts";
 import { LOCAL_HOSTS } from "../server/http-guards.ts";
 
 const CAMERAS = "/private/evidence/cameras.json";
@@ -53,17 +50,12 @@ export function maskedCameras(dir: string): { json: any; used: string[]; skipped
 
 const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".glb": "model/gltf-binary", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml", ".wasm": "application/wasm", ".ktx2": "image/ktx2", ".bin": "application/octet-stream", ".webp": "image/webp" };
 
-/** The default person's package (the dressed operator), in version.json for `?person=1`. */
-const PERSON = "asset/manikin/operator-m/operator-m.avatar.json";
-
 export function buildDir(buildFolder?: string, asset = "rig-b") { return buildFolder ? join(ROOT, "work", buildFolder, "build") : join(ROOT, "assets", asset, "build"); }
 
 /** The page and one built asset on one port. */
 export async function startServer(opts: { port?: number; buildFolder?: string; asset?: string; photos?: string; requests?: string[] } = {}) {
   let bundle: ViewerBundle = await bundleViewer();
   const mounts: [string, string][] = [
-    ["/asset/manikin/", join(ROOT, "assets", "manikin")],          // the person's packages (MP), as dist/asset/manikin/
-    ["/libs/basis/", join(ROOT, "node_modules", "three", "examples", "jsm", "libs", "basis")],   // three's KTX2 transcoder, as dist/libs/basis/
     ["/asset/", buildDir(opts.buildFolder, opts.asset)],
     ...(opts.photos ? [["/_photos/", opts.photos] as [string, string]] : [["/private/", join(ROOT, "private")] as [string, string]]),
     ["/work/", join(ROOT, "work")],
@@ -74,7 +66,7 @@ export async function startServer(opts: { port?: number; buildFolder?: string; a
     port: opts.port ?? 4173,
     reusePort: false,                          // a second server on the port fails loudly (B4, tools/room-serve.ts)
     hostname: "127.0.0.1",
-    idleTimeout: 40,                           // a person package on a busy Mac takes longer than Bun's 10 s
+    idleTimeout: 40,                           // a model on a busy Mac takes longer than Bun's 10 s
     async fetch(req) {
       // only pages of this machine, for every path: a web page that rebinds its name to 127.0.0.1 must not
       // get the unmasked photos under /private/ nor /work/ (R3b F12)
@@ -89,7 +81,6 @@ export async function startServer(opts: { port?: number; buildFolder?: string; a
       }
       if (path === `/private/evidence/${DEFAULT_ASSET}/cameras.json` && !existsSync(join(ROOT, path))) path = CAMERAS;
       if (path.endsWith("/")) path += "index.html";
-      if (path === "/version.json") return Response.json({ ...currentVersion({ buildDir: buildDir(opts.buildFolder, opts.asset), asset: opts.asset, label: "working copy" }), person: { package: PERSON } }, { headers: { "cache-control": "no-store" } });
       if (opts.photos && path === CAMERAS) return masked ? new Response(masked, { headers: { "content-type": "application/json", "cache-control": "no-store" } }) : new Response("not found", { status: 404 });
       // On a machine without the private camera file (a CI runner, a fresh clone) answer with an empty set
       // instead of a 404, which the viewer would log as a console error and the check would count.

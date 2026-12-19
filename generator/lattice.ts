@@ -94,11 +94,6 @@ export function rectFrame(half: number, z0: number, z1: number, t: number, from:
 
 /** A rectangle across X: how far out, half its width along Y, lower and upper edge. */
 export type Rect = [x: number, half: number, z0: number, z1: number];
-/** One rectangular body between an inner and an outer row of rectangles: a box open at both ends, with its flanges in one solid. */
-export function boxCasing(inner: Rect[], outer: Rect[]): Mesh {
-  const rows = Math.max(inner.length, outer.length), corner = ([x, half, z0, z1]: Rect, i: number): Vec3 => [x, i === 0 || i === 3 ? -half : half, i < 2 ? z0 : z1];
-  return lattice(4, rows - 1, (i, j, s) => { const line = s ? outer : inner; return corner(line[Math.min(j, line.length - 1)], i); }, { wrap: true });
-}
 
 /** The outline of a lifting lug standing on x = 0 ± half, with its hole, pushed `t` along Y (centred). */
 export function lug(half: number, height: number, hole: number, t: number, n = 16): Mesh {

@@ -1,6 +1,6 @@
 // The page: a visitor's (./visit.ts), or, with ?still&at=<east>,<north> on the national grid, one for pictures by script.
 import { Drive } from "./drive.ts"; import { Fly, visit, Walk } from "./visit.ts"; import { crew, World } from "./world.ts";
-// The released page (worlds/src/make-release.ts) is told where its files lie and takes nothing of that from its address.
+// The released page (release.ts) is told where its files lie and takes nothing of that from its address.
 const ask = new URLSearchParams(location.search), told = (window as { PUBLIC?: { facts: string; heights: string; builder: string } }).PUBLIC, files = told ? { ...told, level: 15 } : { facts: ask.get("facts") ?? "facts", heights: ask.get("heights") ?? "heights", builder: "builder.js", level: Number(ask.get("level") ?? 15) };
 if (told || !ask.has("still")) visit(files, [new Walk(), new Drive(), new Fly()]).catch((e: Error) => { const w = document.getElementById("wait")!; w.hidden = false; w.textContent = e.message; });
 else {

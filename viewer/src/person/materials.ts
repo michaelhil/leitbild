@@ -126,14 +126,6 @@ const maskVertex = (sh: any) => sh.vertexShader.replace("#include <common>", "#i
 const maskFragment = (sh: any) => sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform sampler2D labMask;")
   .replace("#include <map_fragment>", "#include <map_fragment>\n\tdiffuseColor.a *= 1.0 - texture2D( labMask, vLabUv ).r;");
 
-/** A view material (the clay style) for a body mesh that the worn garments cut per pixel: the same mask, the same anti-aliased
- *  cut and the same inward push as the skin recipe (lab round 11). `mask` is the person's shared uniform. */
-export function bodyMasked(base: THREE.Material, mask: { value: THREE.Texture }, U: PersonUniforms, push: number = SK.mask_push): THREE.Material {
-  const m: any = base.clone(); m.alphaTest = 0.5; m.alphaToCoverage = true; m.transparent = false;
-  m.onBeforeCompile = (sh: any) => { sh.uniforms.labMask = mask; sh.uniforms.labMaskPush = { value: push }; withUv(sh); sh.vertexShader = maskVertex(sh); sh.fragmentShader = maskFragment(sh); };
-  m.customProgramCacheKey = () => "lab-bodymask-" + base.type;
-  return personShader(m, U, "-bodymask");
-}
 const SKIN_DEFINES = glslDefines({ blend: SK.blend_normals, back_normal: SK.back_scatter_normal, back_power: SK.back_scatter_power, desaturate: section("look").skin_desaturate }, "K_SKIN_");
 /** Skin: Lambert replaced by a wrapped, colour-shifted diffuse (red light bleeds furthest past the terminator), computed on a
  *  softer normal for red and green than for blue (the "blended normals" trick), a little back-scatter, a broad base specular

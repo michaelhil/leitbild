@@ -30,4 +30,3 @@ export interface RigBinding {
   report?: Record<string, unknown>;              // findings (seat depth against the knee crease, mount clearance, pedals)
   script?: string;                               // the scripted sequence this seat is shown with instead of the person's own (operator.ts SCRIPTS): a plain chair's "sit"
 }
-export type RigBindingFn = (person: PersonView, rig: RigView) => RigBinding;

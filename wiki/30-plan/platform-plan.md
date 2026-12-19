@@ -151,8 +151,8 @@ deployed at once ([D-47](../20-decisions/decision-log.md#d-47)).
 
 The same request now takes one call: `adjust {"target": "backrest", "to": "upright"}`, answered with
 "Backrest: recline 25° reclined → upright (25° → 0°)", the request name for undo, the note that it is an
-assumed adjustment, whose change it replaced and what else is moved. The benchmark's numbers are not yet in
-(it needs a signed-in Claude Code command line on this machine; [next steps](../90-next/next-steps.md)).
+assumed adjustment, whose change it replaced and what else is moved. The benchmark never ran; it went on 2026-11-27
+with the single-station pages.
 
 ## Where the details are
 

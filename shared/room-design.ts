@@ -232,7 +232,6 @@ export function designStatus(c: DesignCounts): DesignStatus {
  *  changed since it was confirmed (orange); something assigned with nothing settled (amber) or with some settled (amber with
  *  white stripes); nothing settled yet (white); some settled (white with grey stripes). */
 export type DesignLook = "deficient" | "changed" | "open" | "partly" | "waiting" | "waiting-partly";
-export const DESIGN_LOOKS: readonly DesignLook[] = ["deficient", "changed", "open", "partly", "waiting", "waiting-partly"];
 export function designLook(c: DesignCounts): DesignLook | null {
   const status = designStatus(c);
   if (status === "done") return null;

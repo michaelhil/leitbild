@@ -38,12 +38,6 @@ export function testEditions(catalog: Pick<RoomCatalog, "releases">): RoomEditio
     current: id => { const b = catalog.releases.find(r => releaseOfBuild(r) === id); return b && testRelease(b); },
   };
 }
-/** A hand-made catalogue with its builds' releases. */
-export function withReleases<C extends RoomCatalog>(catalog: C): C {
-  const out = { ...catalog };
-  out.editions = testEditions(out);
-  return out;
-}
 /** An installation's editions with a test release for each build of its catalogue that has none: a build a test installs
  *  by hand (a changed copy, say) stands for one an installation's library would bring with its release. */
 export function withTestReleases(base: RoomEditions, catalog: Pick<RoomCatalog, "releases">): RoomEditions {

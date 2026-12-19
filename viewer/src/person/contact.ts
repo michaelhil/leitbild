@@ -125,7 +125,7 @@ export class Contact {
     if (moving && now - this.drawnAt < SK.min_interval_ms) return true;
     this.drawnAt = now;
     const t0 = performance.now();
-    this.mat ??= sinkMaterial(U, true);
+    this.mat ??= sinkMaterial(U);
     const Um = this.mat.uniforms;
     Um.uMask.value.set(pan.kneeY, pan.L, P.mask[0], P.mask[1]); Um.uMaskX.value.set(P.mask_x[0], P.mask_x[1]);
     this.stage(list, this.mat);
@@ -155,7 +155,7 @@ export class Contact {
   /** The sink pass of these meshes, for the room's queue to build (shader-queue.ts): drawn at once, it held the page 40 to 140 ms while
    *  the driver compiled. Same objects, material and target as renderSink. */
   passes(meshes: THREE.SkinnedMesh[], U: PersonUniforms): Pass[] {
-    this.mat ??= sinkMaterial(U, true); this.stage(meshes, this.mat);
+    this.mat ??= sinkMaterial(U); this.stage(meshes, this.mat);
     return this.scene.children.map((px) => ({ object: px as THREE.Mesh, material: this.mat!, target: this.rt }));
   }
   /** The person's meshes as proxies with one material (same geometry, skeleton and bind matrix as drawn) in the pass's own scene. */
@@ -170,40 +170,17 @@ export class Contact {
       this.scene.add(px);
     }
   }
-  /** How deep skin lies inside each shell (the pods' inner sides), before and after the contact, metres: the shells' maps drawn with
-   *  the flatten off and then on, over all of the person's skin (no mask). For tests and reports (the CPU skinning has no contact). */
-  shellDepths(meshes: THREE.SkinnedMesh[], renderer: THREE.WebGLRenderer, U: PersonUniforms): Record<string, { before: number; after: number; at?: number[] }> {
-    const list = meshes.filter((me) => attached(me)), out: Record<string, { before: number; after: number; at?: number[] }> = {};
-    if (!list.length || !this.slabMaps.length) return out;
-    this.mat ??= sinkMaterial(U, true); this.matOn ??= sinkMaterial(U, false);
-    const prev = renderer.getRenderTarget(), auto = renderer.autoClear, cc = new THREE.Color(), ca = renderer.getClearAlpha(); renderer.getClearColor(cc);
-    const shadowNeeds = renderer.shadowMap.needsUpdate, buf = new Float32Array(SINK * SINK * 4);
-    renderer.autoClear = false; renderer.setRenderTarget(this.rt); renderer.setClearColor(0x000000, 0); renderer.shadowMap.needsUpdate = false;
-    for (const mp of this.slabMaps) {
-      const r: { before: number; after: number; at?: number[] } = { before: 0, after: 0 };
-      for (const [key, mat] of [["before", this.mat], ["after", this.matOn]] as const) {
-        const Um = mat.uniforms; Um.uMask.value.set(-100, 1, 0, 1); Um.uMaskX.value.set(100, 101); setMap(Um, mp);
-        this.stage(list, mat); renderer.clear(true, true, false); renderer.render(this.scene, this.cam); renderer.readRenderTargetPixels(this.rt, 0, 0, SINK, SINK, buf);
-        let at = -1; for (let i = 0; i < SINK * SINK; i++) if (buf[4 * i] > r[key]) { r[key] = buf[4 * i]; at = i; }
-        if (key === "after" && at >= 0) r.at = [mp.box[0] + ((at % SINK) + 0.5) * (mp.box[1] - mp.box[0]) / SINK, mp.box[2] + (Math.floor(at / SINK) + 0.5) * (mp.box[3] - mp.box[2]) / SINK];
-      }
-      out[mp.name] = r;
-    }
-    renderer.setRenderTarget(prev); renderer.autoClear = auto; renderer.setClearColor(cc, ca); renderer.shadowMap.needsUpdate = shadowNeeds;
-    return out;
-  }
-  private matOn: THREE.ShaderMaterial | null = null;
-  dispose() { this.tex.dispose(); this.rt.dispose(); this.mat?.dispose(); this.matOn?.dispose(); }
+  dispose() { this.tex.dispose(); this.rt.dispose(); this.mat?.dispose(); }
 }
 /** One sink map's frame: its index (0 the pan, 1 the backrest, 2... the shells), origin, normal (v), forward (w), side (u), box
  *  [u from, to, w from, to] and front-edge radius; `slab` is the shell's row (0 for the pan and the backrest). */
 interface SinkMap { idx: number; name: string; o: THREE.Vector3; n: THREE.Vector3; f: THREE.Vector3; s: THREE.Vector3; box: number[]; R: number; slab: number }
-/** The sink pass's material: the person's vertex stage with the flatten off (the sink map) or on (shellDepths' after). */
-function sinkMaterial(U: PersonUniforms, off: boolean): THREE.ShaderMaterial {
-  const m = new THREE.ShaderMaterial({ defines: off ? { LAB_SINKPASS: 1 } : {}, side: THREE.DoubleSide,
+/** The sink pass's material: the person's vertex stage with the flatten off. */
+function sinkMaterial(U: PersonUniforms): THREE.ShaderMaterial {
+  const m = new THREE.ShaderMaterial({ defines: { LAB_SINKPASS: 1 }, side: THREE.DoubleSide,
     uniforms: { ...U, uProfile: { value: 0 }, uSlab: { value: 0 }, uP: { value: new THREE.Vector3() }, uN: { value: new THREE.Vector3() }, uF: { value: new THREE.Vector3() }, uS: { value: new THREE.Vector3() }, uBox: { value: new THREE.Vector4() }, uR: { value: 0 }, uMask: { value: new THREE.Vector4() }, uMaskX: { value: new THREE.Vector2() } },
     vertexShader: SINK_VERTEX, fragmentShader: SINK_FRAGMENT });
-  m.onBeforeCompile = (sh) => patchPersonVertex(sh); m.customProgramCacheKey = () => (off ? "person-sink-v2" : "person-sink-on-v2"); return m;
+  m.onBeforeCompile = (sh) => patchPersonVertex(sh); m.customProgramCacheKey = () => "person-sink-v2"; return m;
 }
 function setMap(Um: Record<string, THREE.IUniform>, mp: SinkMap) {
   Um.uProfile.value = mp.idx === 0 ? 1 : 0; Um.uSlab.value = mp.slab; Um.uP.value.copy(mp.o); Um.uN.value.copy(mp.n); Um.uF.value.copy(mp.f); Um.uS.value.copy(mp.s); Um.uBox.value.fromArray(mp.box); Um.uR.value = mp.R;

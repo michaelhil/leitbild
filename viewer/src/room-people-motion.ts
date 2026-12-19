@@ -1,5 +1,5 @@
 // The people of a scene move as people at rest do: they breathe, shift their weight a little, blink and look about. Until
-// 2026-12-02 only the single station's viewer (person/index.ts) did this; the room posed each person once and drew it still.
+// 2026-12-02 only the single station's viewer (removed since) did this; the room posed each person once and drew it still.
 //
 // The room is far heavier to draw than one station, so nothing here redraws the whole view:
 //   who      people drawn larger than room_metre_px; the others hold the still pose (its movement would be under a pixel)

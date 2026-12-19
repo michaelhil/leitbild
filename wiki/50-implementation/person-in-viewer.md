@@ -16,13 +16,13 @@ tags: [viewer, manikin, implementation, rendering, performance]
 - **Drawing:** the page still draws only on change. The person breathes, shifts and blinks only while shown in a live view, at most 30 frames a second; a still view (`ui=0`, scripts, the render tool) draws nothing and its pictures repeat exactly (test T44b).
 - **Cost:** about 10 to 15 ms a frame at 1600 × 1000 on the M2 with the person idling (the rig alone 3 to 4 ms); its pose takes 0.4 ms of that, the rest is the GPU (skinning in the colour and shadow passes, the soft-shadow filter).
 - **Several people** (2026-11-29): a room draws every person of its scene, seated or standing, with the standing solver; [several people in a scene](several-people.md).
+- **The page for one person is gone** (2026-12-19): `?person=1` in the asset renderer, its script interface and the review packet tool were used by nothing any more; they are in git at 90616467. What is told below of the rig's page, its loading and its frame cost was measured on it in November 2026; the fixes live on in the modules scenes use.
 - **Not yet:** ambient occlusion on the person, the eye light, the designer's look in the product scene (phase 5). The scene viewer's operator controls and credits are on [several people](several-people.md).
 
 ## Where it lives
 
 | File | What it holds | Ported from (work/avatar-lab/viewer/src/) |
 |---|---|---|
-| `index.ts` | the chunk's entry: loading line, default package from `version.json`, placement in the rig, idle ticker, `viewer.person` | new |
 | `avatar.ts` | one person: loader (GLTFLoader with MeshoptDecoder and KTX2Loader), shape bake (raw or meshopt shape files), joint deltas, dof poses, drivers, styles, wardrobe, tones | `main.ts` class `Avatar` |
 | `shaders.ts` | the person's shader patch: skinning, contact, soft shadows | `dqs.ts`, `contact.ts` (shader part), `studio.ts` (soft shadows) |
 | `contact.ts` | seat pan and backrest rows, the sink map and roll field, capsules; the real cushion's profile | `contact.ts` |
@@ -33,9 +33,7 @@ tags: [viewer, manikin, implementation, rendering, performance]
 | `types.ts` | the interface with the rig binding | new |
 | `rig-binding.ts` | targets, placement and contact planes from the rig's own points | MV-rig's |
 
-`person/index.ts` is the entry for a single person in the [asset renderer](asset-renderer.md) (`?person=1`), which the people's review
-packets use; scenes draw people through `viewer/src/room-person-renderer.ts` and the same `avatar.ts`. `tools/serve.ts` serves `assets/manikin/` at
-`asset/manikin/` and three's KTX2 transcoder at `libs/basis/`; `version.json` names the default package when the release carries it.
+Scenes draw people through `viewer/src/room-person-renderer.ts` and `avatar.ts`; three's KTX2 transcoder is served at `libs/basis/`.
 
 ## What was ported, and what was left out
 
@@ -105,61 +103,6 @@ evidence), read through `params.ts`; the bundle carries only the values and refu
 `runtime*.toml` (MV-rig's `runtime-rig.toml` too). What stays in the code is arithmetic (halves, unit vectors, epsilons, indices) and the
 eye model's own method constants.
 
-## Script interface
-
-`viewer.person`: `ready` (a promise), `state()`, `definition()` (controls, presets, tones, wardrobe slots, clips, poses, licences),
-`show(on)`, `set({ sex, style, tone, wear, shape, pose, script, clip, time })`, `place({ origin, yawDeg } | null)` (off the seat, model frame:
-`origin` gives x and y; the soles go on what is there, the deck top over the platform's footprint and `D_floor` anywhere else, and
-`state().placed` says which, `on: "deck" | "floor"`, with the height used), `anchor(name)` (model frame: the package's anchors and joints,
-`eye_midpoint`, `head_centre`, `body_centre`, `feet`, `hands`, and `hand_centre_L|R`, the middle of the palm, for framing a hand),
-`pickAt(x, y)`, `depthAt(x, y)`, `shells()` (how deep the drawn skin lies inside each pod's inner side, before and after the contact, mm,
-measured on the GPU: the CPU skinning has no contact), `look(on)` (the person's own look in the product's light, below; on by default),
-`object()`, `still(on)`, `bench(n, { idle })`. Every change raises the window event
-`synergon:person` with the state. A swap of package (sex, or the clay figure) keeps the tone, what is worn and the pose; another sex takes
-the new package's default body unless a shape comes in the same call. URL: `person=0` (no person code), `person=off` (loaded, not shown), `person=<manifest url>`, `person_style`,
-`person_sex=m|f`, `person_tone`, `person_wear=glasses:none,headset:none`, `person_shape=<preset>`, `person_idle=0`, `person_look=0`. The render tool and the rig's checks use
-`person=0`: the rig's documentation pictures stay pictures of the rig.
-
-## The designer's packet in the product (phase 5)
-
-`tools/person-packet.ts` renders the designer's fixed shot list (`work/avatar-lab/VD/review-packet.json`, with the designer's own
-corrections) in this viewer: the real rig, the product's light, tone curve and exposure, one frozen build of the viewer for the whole
-run, no shared scene. Same shot ids, persons (F05, M50, M95H, M50_HEAVY, F50_HEAVY, M50_THIN, F50_THIN), azimuths, distances and lenses.
-Seated shots use the operator layer on the rig binding; standing shots put the person beside the rig on the side where the product's key
-light falls as the lab's studio key did, and turn the figure for each azimuth (the rig stays behind it). Line-ups become series (one
-person at a time); the lab's grey "clay" mode becomes the clay figure; wire, checker and the 40 mm cylinder are skipped with the reason.
-Extra product views: the default view, the operator's eye view, front, left.
-
-```
-bun tools/person-packet.ts --quick --self-test --run quick-01      # the early-gate list, about 50 images
-bun tools/person-packet.ts --run full-01                            # everything; --only F,P1  --persons M50,F05  --styles clay  --tones dark
-```
-
-Output: `<main checkout>/work/manikin-v1-packets/<run>/` with `shots/`, `sheets/` (the lab's sheet style), `manifest.json` (camera per
-image in the model frame, what the rig hides of the person, where the eyes aim, skipped shots) and `metrics.json` (the person's vertices
-as its shader skins them, `Avatar.skinnedPositions`, against every rig part's triangles: penetration by part and body region; hands
-against the real levers; shoes against the pedals; the eye against the survey; the binding's findings; frame time per shot set).
-`--self-test` renders three shots alone and twice inside the run and compares every pixel by the lab's rule (more than 2 of 255
-counts); `--list` shows what a run would render and skip. The tool uses only the page's interface (`viewer.person`: `set`, `place`,
-`anchor`, `avatar`, `object`, `still`, `bench`; `viewer.manifest`, `pickAt`, `project`); the faults its first packet found are in the
-table below.
-
-**Where the real rig is in the way.** The designer's cameras were set round a person on a plain seat; in the rig some see the monitor
-stand, the pod shell or the seat back instead of what the shot is about. For each seated shot the tool measures how much of the
-subject (the target anchor, or the left hand for the reach strip) the camera sees through the rig: points of the person within 30 % of
-the frame height of the subject, a rig part counting only when it stands more than 3 cm in front of the skin, and a part the body rests
-on (seat pan, back cushion, grips, pedals, armrests) not counting where it is within 5 cm of the skin. Under 75 % visible, or with the
-camera inside a part, it tries the nearest cameras (5° steps up to 30° in azimuth and elevation, up to 40 cm nearer, cheapest change
-first) until one shows 85 %; failing that it hides, layer by layer, the parts in front of the subject (never one the body rests on),
-and keeps whichever of the two shows more, a moved camera winning a near tie. One fit holds for both styles and every tone, so pairs
-compare; a frame strip is fitted on its worst frame and keeps one camera. The caption says what was moved or hidden, and
-`manifest.json` keeps, per image, the designer's camera and the one used with the reason (`camera_fit`).
-
-**Hand shots** aim at `anchor("hand_centre_L|R")`, the middle of the palm, so the wrist and the fingertips stay in the frame. The
-viewer's orbit keeps its look-at point inside a box of ±1.5 m (engine controls); a camera aimed outside it would turn away from the
-hand, so the tool moves the look-at point along the same line of sight into the box (`aim.look_at_moved_m`), which leaves the picture
-the same.
-
 ## Fixes from the product review packet (MPK, 2026-11-25)
 
 | Found | Cause | Fix | Check |
@@ -193,10 +136,6 @@ ends), rounded at the bottom edge and has no back, so flesh is pushed across the
 (depth 50 mm, knee 6 mm, map margin 60 mm). What is left (2.5 mm for M95H) lies at the shell's top edge, where the thigh rises into the gap
 under the joystick base; the joystick bases are not contact surfaces yet. The frame time with and without the shells is the same within
 the machine's noise (15.0–16.1 against 16.2–17.2 ms at 1600 × 1000, the machine busy).
-
-**For the packet tool:** a standing spot beside the rig is now on `D_floor` (z = −0.2 m), so the lowest point is measured against
-`state().placed.origin[2]`, not 0; and `metrics.json`'s penetration uses `Avatar.skinnedPositions`, which has no contact: the drawn depth
-in the pods is `viewer.person.shells()`.
 
 **Grip, a finding (facts, no standard claimed):** the handle at the hold is 70 mm across (220 mm round). Held there, the middle finger wraps
 116° (P5 woman, hand breadth 75 mm, length 171 mm), 124° (P50 man, 89 mm, 194 mm) and 133° (P95 man, 92 mm, 205 mm) round it, and the
@@ -260,8 +199,7 @@ loading code named in the table lies in `viewer/src/person/family.ts` now (`Fami
 2026-11-29.
 
 `data-operator-detail` on the room's stage was `first` while the operator was drawn from the first parts and `full` once
-whole ([what it says now](several-people.md#textures-on-need)); `tools/startup-measure.ts` reports the second as `full`. The standalone viewer (`person/index.ts`) completes the
-textures before it shows the person, so scripts, the packet tool and saved pictures see the whole textures only.
+whole ([what it says now](several-people.md#textures-on-need)); `tools/startup-measure.ts` reports the second as `full`.
 
 Measured on the M2 (headed Chrome, 1600 × 1000, DPR 2) against a local server compressing as production does, throttled to
 45 ms and 48 Mbit/s as measured to production, the default scene's operator (P50 man, glasses and headset), median of 5

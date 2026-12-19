@@ -20,8 +20,6 @@ export const CLASS: Record<Cls, Class> = {
   rural:           { kind: "other", flats: [2, 2], work: [1, 2], pitchedDepth: 22, pitchedShare: 1, pitch: [28, 38], street: S(0, "soft", [["open", 1]], 0, "wood", 0), trees: 12, hedge: 0, bushes: 1 },
   none:            { kind: "other", flats: [2, 3], work: [1, 2], pitchedDepth: 16, pitchedShare: 1, pitch: [28, 38], street: S(0, "soft", [["open", 1]], 0, "wood", 0), trees: 8, hedge: 0, bushes: 0 },
 };
-/** A cell's kind for the views: a suburb or industrial cell belongs to its settlement (city from 50,000 people in its cluster, else town). */
-export const KIND_POP = { city: 50000, town: 1500, village: 200 };   // village: SSB's tettsted, 200 residents (class.ts RULE.village); below it a farmyard belongs to no settlement
 /** Regions from latitude and longitude bands only. */
 export const region = (lat: number, lon: number): "north" | "west" | "south" => lat >= 65 ? "north" : lon < 8.3 && lat < 65 ? "west" : "south";
 // wall colours of small houses (sRGB, weight), roofs, and of big buildings, by region (paint sales and the trade's accounts, read loosely; the shares are guesses)

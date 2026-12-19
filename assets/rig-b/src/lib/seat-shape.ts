@@ -89,21 +89,6 @@ export function uniqueSorted(values: number[], eps: number): number[] {
   return out;
 }
 
-/** Inward mitre offset of the right half of a left-right symmetric outline. `half` runs from the
- *  bottom centre (u = 0) round the +u side to the top centre (u = 0), counter-clockwise. */
-export function insetHalfOutline(half: [number, number][], d: number): [number, number][] {
-  const n = half.length;
-  return half.map((v, k) => {
-    const prev: [number, number] = k === 0 ? [-half[1][0], half[1][1]] : half[k - 1];
-    const next: [number, number] = k === n - 1 ? [-half[n - 2][0], half[n - 2][1]] : half[k + 1];
-    const e1 = [v[0] - prev[0], v[1] - prev[1]], e2 = [next[0] - v[0], next[1] - v[1]];
-    const l1 = Math.hypot(e1[0], e1[1]), l2 = Math.hypot(e2[0], e2[1]);
-    const n1 = [-e1[1] / l1, e1[0] / l1], n2 = [-e2[1] / l2, e2[0] / l2];
-    const s = d / (1 + n1[0] * n2[0] + n1[1] * n2[1]);
-    return [v[0] + (n1[0] + n2[0]) * s, v[1] + (n1[1] + n2[1]) * s] as [number, number];
-  });
-}
-
 /** Drop triangles that collapse to zero area once positions are rounded and stored as 32-bit floats (slivers the
  *  cage leaves where a face has collinear corners). They cover no area, so nothing opens up. */
 export function dropSlivers(mesh: Mesh): Mesh {

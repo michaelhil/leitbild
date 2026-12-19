@@ -48,17 +48,6 @@ export function profileX(k: Kit, profile: P2[], depth: number, xc = 0, bevel = 0
   return k.translate(m, [xc - depth / 2, 0, 0]);
 }
 
-/** Closed outline of a band along an open line of points, `thickness` wide (one value, or one per point), centred on the line. */
-export function bandOutline(line: P2[], thickness: number | number[]): P2[] {
-  const left: P2[] = [], right: P2[] = [];
-  line.forEach((p, i) => {
-    const a = line[Math.max(i - 1, 0)], b = line[Math.min(i + 1, line.length - 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), h = (typeof thickness === "number" ? thickness : thickness[i]) / 2;
-    const nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l;
-    left.push([p[0] + nx * h, p[1] + ny * h]); right.push([p[0] - nx * h, p[1] - ny * h]);
-  });
-  return [...left, ...right.reverse()];
-}
-
 /** A flat bar along a line of points in the x-z plane, built from rounded-rectangle sections so that its width (across Y) and
  *  its thickness (in the plane) may change along it. `tip` rounds an end in plan: [radius at the start, radius at the end]. */
 export function ribbon(k: Kit, line: P2[], thickness: (u: number) => number, width: (u: number) => number, o: { round: number; segments: number; tip: [number, number]; tipSteps: number; crease: number }): Mesh {

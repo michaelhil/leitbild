@@ -30,8 +30,6 @@ export function cells(c: C): Cell[] {
   return [FAR, NEAR].flatMap((rack) => [FRONT, BACK].flatMap((row) => Array.from({ length: n }, (_, nth) => ({
     rack, row, nth, at: spot(c, rack, rows[row]!, along(c, nth), shelf[row]!), turn: (way(rack, row) * Math.PI) / 2 + (order(c, rack, row, nth) % 2) * Math.PI, changed: rack === FAR && row === BACK && nth === c.p("cell.changed") - 1 }))));
 }
-/** Which way across the racks (x, 1 or -1) the plus posts of a cell look: they are at -y of its own frame. */
-export const plusSide = (q: Cell) => Math.sign(Math.round(Math.sin(q.turn)));
 /** The side of the bars between cell `nth` of a row and the next one along it: where the plus posts of the one the current reaches first are. */
 export function jointSide(c: C, rack: number, row: number, nth: number): number {
   const first = way(rack, row) > 0 ? nth : nth + 1;

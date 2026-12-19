@@ -26,13 +26,7 @@ const KEEP_MS: number = 1000 * (LOCAL && Number(new URLSearchParams(location.sea
 /** How long the decoders' workers stay after the last file they decoded; `?decoders_keep=<s>` on a local installation (checks). */
 const DECODERS_KEEP_MS: number = 1000 * (LOCAL && Number(new URLSearchParams(location.search).get("decoders_keep")) || section("runtime").decoders_keep);
 
-/** Every file of a person package, and the KTX2 transcoder, is fetched with the release's revision appended (`?v=`): the live site
- *  sends no-cache on pages and data only, so a browser that kept one release's textures or shape files would otherwise pair them
- *  with the next release's GLB. Set from version.json before the first load (index.ts); data: and blob: URLs are left alone. */
-let assetRevision = "";
-export function setAssetRevision(v: string | null | undefined) { assetRevision = v ? String(v) : ""; }
-export const withRevision = (url: string) => (!assetRevision || /^(data|blob):/i.test(url) || /[?&]v=/.test(url) ? url : url + (url.includes("?") ? "&" : "?") + "v=" + encodeURIComponent(assetRevision));
-const manager = new THREE.LoadingManager(); manager.setURLModifier(withRevision);
+const manager = new THREE.LoadingManager();
 
 /** The KTX2 file each loaded texture came from, by its image source (GLTFLoader's clones share it): a texture whose file
  *  is a first part (manifest `progressive`) is completed by Avatar.completeTextures. */
@@ -307,10 +301,10 @@ export class Family {
     this.ready.catch(() => { if (page.families.get(url) === this) page.families.delete(url); });      // the next person tries again
   }
   private at(path: string) { return new URL(path, new URL(this.base, location.href)).href; }
-  private async bytes(url: string) { const r = await fetch(withRevision(url)); if (!r.ok) throw new Error(`${url} answered ${r.status}`); return r.arrayBuffer(); }
+  private async bytes(url: string) { const r = await fetch(url); if (!r.ok) throw new Error(`${url} answered ${r.status}`); return r.arrayBuffer(); }
 
   private async open() {
-    const r = await fetch(withRevision(this.url)); if (!r.ok) throw new Error(`the person's package answered ${r.status} (${this.url})`);
+    const r = await fetch(this.url); if (!r.ok) throw new Error(`the person's package answered ${r.status} (${this.url})`);
     const m = this.manifest = await r.json();
     for (const [first, top] of Object.entries<string>(m.progressive?.top ?? {})) this.tops.set(this.at(first), this.at(top));
     this.complete = !this.tops.size;
@@ -446,7 +440,7 @@ export class Family {
     // fetched (the prefetch has them in the cache) and decoded off the main thread: as <img> loads they waited up to 0.4 s
     // behind the texture downloads, the browser holding images back while other requests run
     const imgs = await Promise.all(paths.map(async (p) => {
-      const r = await fetch(withRevision(this.base + p)); if (!r.ok) throw new Error("mask not found: " + p);
+      const r = await fetch(this.base + p); if (!r.ok) throw new Error("mask not found: " + p);
       return createImageBitmap(await r.blob());
     }));
     const n = Math.min(STYLE.mask_size, Math.max(...imgs.map((i) => i.width))), c = document.createElement("canvas"); c.width = c.height = n;
@@ -461,7 +455,7 @@ export class Family {
   /** Everything this family draws from a first part now. */
   private parts() { return [...this.own, ...[...this.page.sides.values()].flatMap((s) => (s.users.has(this) && s.now ? [s.now] : []))].filter((t) => this.partOf(t)); }
   /** Addresses of the top parts that would complete it, for the browser's cache to have them in time. */
-  topFiles(): string[] { return [...new Set(this.parts().map((t) => withRevision(this.tops.get(this.partOf(t)!)!)))]; }
+  topFiles(): string[] { return [...new Set(this.parts().map((t) => this.tops.get(this.partOf(t)!)!))]; }
   /** One KTX2 texture whole: its first and top parts fetched (the first from the cache), joined to the original file, transcoded. */
   private async whole(url: string): Promise<THREE.Texture> {
     const [a, b] = await Promise.all([this.bytes(url), this.bytes(this.tops.get(url)!)]), file = joinKtx2(new Uint8Array(a), new Uint8Array(b));

@@ -105,8 +105,8 @@ What it means, in plain words:
 
 The lab measured collision capsules (trunk sections, thighs, arm radii) on the mesh of each baked person only, so a
 preset such as the package's "Tall man (stature P95)" (1.870 m, 96.6 kg) or any body set with the sliders had none.
-`tools/person-capsules.ts` runs the lab's own measurement, ported, on the full clay body of each sex for 400 bodies
-across the controls and fits every measured number linearly in the 40 shape weights, like the joint deltas
+A tool (`tools/person-capsules.ts`, removed on 2026-12-19, in git at 90616467) ran the lab's own measurement on the full clay body
+of each sex for 400 bodies across the controls and fitted every measured number linearly in the 40 shape weights, like the joint deltas
 (`viewer/src/person/body-capsules.json`). `viewer/src/person/body-fit.ts` turns them into capsules for any body; the
 binding uses a baked fit where one exists. Shins and forearms are derived for every body.
 

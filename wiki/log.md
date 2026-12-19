@@ -221,7 +221,7 @@ again on the host with the new bundle: passed (TCP memory at 49 % of the thresho
 66 MB, other sites unaffected). Committed as `aec6272` on `platform-step1-main` (not pushed, not
 merged): full check, 53 of 53 viewer checks, 14 of 14 two-browser steps and the deploy's dry run all
 pass; the page loads one script of 733 kB. The setup on the host and the merge wait for the owner's yes.
-[Next steps](90-next/next-steps.md#0-platform-step-1-the-rollout-and-after).
+Next steps.
 
 **Later the same day** — This wiki pass for the platform: the new [platform plan](30-plan/platform-plan.md)
 page, decisions D-38 to D-46, and the viewer, deployment, tech stack, checks, tools, skills, next steps
@@ -245,7 +245,7 @@ folder, like `/srv` and `/opt`, and the probe checks all three (the changed unit
 probed again before the merge). A stream that reaches its byte budget now ends with an `end` event, on
 which the page reconnects at once instead of after a second. What remains: the merge and push with the
 owner's yes, the check on the host after the deploy, the ten-minute idle test and the two-browser test
-on the live site. [Next steps](90-next/next-steps.md#0-platform-step-1-the-rollout-and-after).
+on the live site. Next steps.
 
 **About 17:06** — The owner said yes to the merge; `main` was pushed with platform step 1. The automatic
 deploy refused it in its own check, before anything was uploaded; the live site stayed as it was. Two
@@ -433,7 +433,7 @@ the operator's eye view puts the camera inside the person's head; the hand skin 
 person; the short woman's legs end 117 mm short of the pedals at the rig's neutral seat; the tall heavy man's left thigh is 7 mm
 into the left pod; a standing person's eyes keep the seated gaze point; a still could depend on the shot before through the seat
 contact's sink map. Packets in the main checkout's `work/manikin-v1-packets/` (not committed).
-[The person in the viewer](50-implementation/person-in-viewer.md#the-designers-packet-in-the-product-phase-5).
+The person in the viewer (the packet tool is gone since 2026-12-19).
 - **Later the same day.**
   - The percentile presets are now the package's own (Small woman (stature P5), Median man, Tall man (stature P95)) with their exact values, and the default person is the Median man. The lab's tall heavy test body stays reachable as `M95H`.
   - The page fills a control that a body leaves out with the package's default.
@@ -556,7 +556,7 @@ A homepage-only agent found the two placed stations, edited the seat on one, and
 
 ## 2026-11-27 · Operator desk: a wiki section for the site's collaborators
 
-A new section, [Operator desk](75-operator-desk/overview.md), explains the second object built with the modelling method to people outside the project: the verdict on feasibility in three parts, [the steps with their intermediate pictures](75-operator-desk/how-it-was-done.md), [how each size is known and how the phone's measuring app did](75-operator-desk/measurements-and-accuracy.md), [what three reviews and two audits found and what changed in the method](75-operator-desk/review-and-lessons.md), a [photo guide](75-operator-desk/photo-guide.md) with the 15 images the result rests on, and [three questions and ten tape readings for the site](75-operator-desk/questions-for-the-site.md). Sizes are stated as unverified throughout. The 17 published photographs are masked copies (screens filled, labels and logos covered, surroundings cropped, key lettering blurred, no metadata) under `img/operator-desk/photos/`; the masks stay private and the tool that applies them is a working file outside the published tree. Model pictures are renders under `img/operator-desk/`. One pointer was added to [Next steps](90-next/next-steps.md#3-the-skill-on-a-second-different-object) and one row to the layout table of [How this wiki works](README.md).
+A new section, [Operator desk](75-operator-desk/overview.md), explains the second object built with the modelling method to people outside the project: the verdict on feasibility in three parts, [the steps with their intermediate pictures](75-operator-desk/how-it-was-done.md), [how each size is known and how the phone's measuring app did](75-operator-desk/measurements-and-accuracy.md), [what three reviews and two audits found and what changed in the method](75-operator-desk/review-and-lessons.md), a [photo guide](75-operator-desk/photo-guide.md) with the 15 images the result rests on, and [three questions and ten tape readings for the site](75-operator-desk/questions-for-the-site.md). Sizes are stated as unverified throughout. The 17 published photographs are masked copies (screens filled, labels and logos covered, surroundings cropped, key lettering blurred, no metadata) under `img/operator-desk/photos/`; the masks stay private and the tool that applies them is a working file outside the published tree. Model pictures are renders under `img/operator-desk/`. One pointer was added to [Next steps](90-next/next-steps.md#the-skill-on-a-second-different-object) and one row to the layout table of [How this wiki works](README.md).
 
 ## 2026-11-27 · Homepage story and simpler workspace switching
 
@@ -1046,7 +1046,7 @@ check passed.
 Pages: [the control-room demo](50-implementation/control-room-demo.md),
 [scene editor](50-implementation/room-layout.md#rooms-of-any-outline),
 [checks](40-method/checks.md#the-control-room-demo-and-rooms-of-any-outline-2026-12-01),
-[next steps](90-next/next-steps.md#after-the-control-room-demo-2026-12-01).
+[next steps](90-next/next-steps.md).
 
 ## 2026-12-01 · Released: the control-room demo
 
@@ -3891,3 +3891,9 @@ The owner's decision of 19 December 2026 ("Approve all five", in the drive lab's
   place, holds W and wants 15 m, takes the graphics context away and wants the same picture back, pixel for pixel. No internet.
 - **It found two faults of the public page.** After a lost graphics context (a phone's tab in the background, a driver reset) the light of the sky was gone and the picture stayed dark; mended in
   `worlds/norway/world.ts`. W held from a standstill moved nothing; that is mended in the street engine (Leitbild is its master), and this check fails until that copy is here.
+- **Dead things gone,** each looked up by name, text and path first: the page for one person (`?person=1` in the asset renderer) with its hooks and its packet tool, the tool that once fitted the body's capsules (its
+  result stays), a test that skipped itself (`server/undo-replay.test.ts`), thirteen functions and types nothing called, two parameters nothing read, three unused pictures. All 37 editions are built byte for byte as
+  before; a room's four people close up differ in at most 5 of 860,640 pixels, by one step of 255.
+- **Kept, because it was not dead:** `tools/scene-form.test.ts`. It ran in no check, but three files name it as the proof that every editing command gives the right scene; it passes. It and
+  `tools/clearance.test.ts` are now in the row "tools" (about 4 s more).
+- **[Next steps](90-next/next-steps.md)** holds only what still holds, each entry checked against this log.

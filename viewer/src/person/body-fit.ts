@@ -2,9 +2,9 @@
 //
 // The lab measured capsules on the mesh of each baked person only (motion.persons[*]: trunk sections as horizontal stadium
 // capsules riding on the spine joints, two tapered capsules per thigh, arm radii). A preset or a slider body that is not a
-// baked person had none, so its clearances could not be evaluated. tools/person-capsules.ts runs the lab's measurement on
-// the full clay body for a few hundred shapes and fits every measured number linearly in the 40 shape-target weights (as the
-// joint deltas are); body-capsules.json holds the coefficients. Here they become capsules for the current body:
+// baked person had none, so its clearances could not be evaluated. The lab's measurement was run
+// on the full clay body for a few hundred shapes and every measured number fitted linearly in the 40 shape-target weights (as the
+// joint deltas are; the tool, tools/person-capsules.ts, was removed on 2026-12-19 and is in git at 90616467); body-capsules.json holds the coefficients. Here they become capsules for the current body:
 //
 //   deriveBodyFit(sex, weights, at)   -> { capsules, arm, heel_back_m, extra }
 //     capsules: the same kind as a baked fit (trunk sections on pelvis / spine_01..05, thighs), joint-relative, rest world
@@ -20,10 +20,7 @@ import MODELS from "./body-capsules.json";
 import type { BodyFit, V3 } from "./operator.ts";
 
 const CAPS = stripRuntime(rawRig).rig_binding.capsules;
-export const MODEL_STATIONS = {
-  torso_below_hip: CAPS.torso_below_hip as number, slice_step: CAPS.slice_step as number, slice_half_height: CAPS.slice_half_height as number, radius_window: CAPS.radius_window as number,
-  slice_min_points: CAPS.slice_min_points as number, thigh: CAPS.thigh as number[], calf: CAPS.calf as number[], upperarm: CAPS.upperarm as number[], lowerarm: CAPS.lowerarm as number[], sample_sd: CAPS.sample_sd as number, sample_bmi: CAPS.sample_bmi as number[],
-} as const;
+const MODEL_STATIONS = { torso_below_hip: CAPS.torso_below_hip as number, upperarm: CAPS.upperarm as number[] };
 const TORSO = ["pelvis", "spine_01", "spine_02", "spine_03", "spine_04", "spine_05"];
 
 export type Capsule = { joint: string; a: V3; b: V3; ra: number; rb: number };

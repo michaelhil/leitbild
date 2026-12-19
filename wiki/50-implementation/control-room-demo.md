@@ -283,4 +283,4 @@ needed "so people can sit at desks"; the first release of 2026-12-01 left that o
 ([D-67](../20-decisions/decision-log.md#d-67)), the second has it
 ([a person seated in a task chair](seated-in-a-chair.md), [D-69](../20-decisions/decision-log.md#d-69)).
 
-What follows from this list is on [next steps](../90-next/next-steps.md#after-the-control-room-demo-2026-12-01).
+What follows from this list is on [next steps](../90-next/next-steps.md#the-control-rooms-leftovers).

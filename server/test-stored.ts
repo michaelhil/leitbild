@@ -31,8 +31,6 @@ export interface SceneDoc {
   content?: SceneContent;
   design?: Record<string, unknown>;
 }
-/** What kind of part a part is: "asset" (it has `is`), else its `kind` ("" when it has neither). */
-export const partKind = (p: unknown): string => plain(p) ? typeof p.is === "string" ? "asset" : typeof p.kind === "string" ? p.kind : "" : "";
 export const isAsset = (p: ScenePart | undefined): p is AssetPart => !!p && "is" in p && typeof p.is === "string";
 export const isPerson = (p: ScenePart | undefined): p is PersonPart => !!p && (p as PersonPart).kind === "person";
 /** The first room of a document. */

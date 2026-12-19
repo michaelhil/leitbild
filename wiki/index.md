@@ -17,7 +17,7 @@ tags: [meta, generated]
 1. **Summary:** [Summary](00-overview/summary.md). Synergon supports work environment layout, design and evaluation, organised as Workspace → Project → Scene, in scenes that people and AI agents edit together, and shows a library of components, each with its facts, its model and the work done on it. Its first example is a photo-estimated remote operator’s station with an adjustable rig and a seated person.
 2. **Lessons learned:** [Lessons learned](60-lessons/lessons-learned.md). Sixty-seven numbered lessons (L-01 to L-67) from building a 3D asset from photos with a team of AI agents, each one sentence with its evidence and how it is now applied, grouped by topic, with a top ten and a map to the failures and patterns behind them.
 3. **Model card:** [Model card of the Rig B asset](70-results/rig-b-model-card.md). What the Rig B asset is, what it is for and what it must not be used for - 46 parts in five groups, 20 joints (6 of them assumed), 14 reference frames and 305 parameter records with their sources and ranges, built from eleven photos; sizes are photo estimates never checked against a tape, and all three of the owner's figures conflict with the photos.
-4. **Next steps:** [Next steps](90-next/next-steps.md). What to do next, in priority order and by whom: platform step 1 is live (2026-11-24) and the owner tries it; then a tape session with four questions for the owner, a planted-error test of the reviewer, the Skill on a second object, small fixes, other rig configurations, the assessment and simulator phases, and routine maintenance.
+4. **Next steps:** [Next steps](90-next/next-steps.md). What is still to do and by whom, each entry checked against the log on 2026-12-19; first a tape session on the reference rig, then a test of the reviewer with planted errors and the photograph Skill on a second object.
 
 ## Overview
 
@@ -164,7 +164,7 @@ tags: [meta, generated]
 
 ## Next
 
-- [Next steps](90-next/next-steps.md): What to do next, in priority order and by whom: platform step 1 is live (2026-11-24) and the owner tries it; then a tape session with four questions for the owner, a planted-error test of the reviewer, the Skill on a second object, small fixes, other rig configurations, the assessment and simulator phases, and routine maintenance. *(living, updated 2026-12-17)*
+- [Next steps](90-next/next-steps.md): What is still to do and by whom, each entry checked against the log on 2026-12-19; first a tape session on the reference rig, then a test of the reviewer with planted errors and the photograph Skill on a second object. *(living, updated 2026-12-19)*
 
 ## About this wiki
 
