@@ -75,7 +75,7 @@ On the project's Mac, or one of the owner's bigger machines for a national run:
 
 1. **"Go":** the spot's z15 ground tiles (about 25) and `facts` blobs are fetched: 1–2 s (*estimate* from P1's single-tile timings). The picture opens when all that lies in it within 1 km stands at its detail: 4.4 s after "go" in the middle of 24 places, 10.2 s at the worst ([measured](measurements.md#the-first-picture-and-a-lost-connection-19-december)). What is behind the visitor comes while they look.
 2. **The ring:** tiles are asked for by the time it takes to reach them, those in the picture first. Two builders (workers) make one 1 km square each at a time, and a missing piece near the visitor before a square far off; a square left behind is dropped half way. What one took before 19 December (a dense town square about half of it since):
-   - assembling the tile (ground, road beds, footprints, houses, trees, water, hedges): 1.4–2.4 s;
+   - assembling the tile (ground, evened out under roads and lowered under houses; houses, trees, water, hedges): 1.4–2.4 s;
    - the plan of poles, parked cars and fields: 0.35–1.32 s;
    - drawing squares at three distances: 3.3–5.3 s;
    - in all about 5–8 s (*measured*, P2, on a shared Mac).
@@ -86,7 +86,7 @@ On the project's Mac, or one of the owner's bigger machines for a national run:
 
 ## 6. On the server
 
-- **The same functions:** the server's scene process would run the same `height()`, road beds and obstacles as the browser, so the picture and the simulation stand on the same ground.
+- **The same functions:** the server's scene process would run the same `height()`, the same ground under roads (evened out, not level across) and the same obstacles as the browser, so the picture and the simulation stand on the same ground.
 - **Things that move:** cars and walkers would be stepped by junction rules on the server, from `facts`' ways, plates and signals. Browsers draw what the server sends.
 - **The gap:** the live server reaches nothing outside, so its simulation would have only z12 ground. Two ways to close it are planned: hosting z13 (3.3–4.3 GB), or a narrow relay keeping a growing copy capped at 5 GB. Either needs the owner's yes.
 

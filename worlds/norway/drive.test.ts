@@ -1,5 +1,5 @@
 // A square's roads as the street engine takes them (drive.ts parcelOf).
-import { expect, test } from "bun:test"; import { endsOf, noseAlong, parcelOf, partsOf, startOf } from "./drive.ts"; import { addRoads, network, street, type Parcel } from "../../shared/street/src/index.ts"; import { ALONE, ENDS_A, YIELD_B } from "./facts.ts"; import type { Way } from "./ways.ts";
+import { expect, test } from "bun:test"; import { endsOf, leanOf, noseAlong, parcelOf, partsOf, seated, startOf } from "./drive.ts"; import { addRoads, network, street, type Parcel } from "../../shared/street/src/index.ts"; import { ALONE, ENDS_A, YIELD_B } from "./facts.ts"; import type { Way } from "./ways.ts";
 const way = (id: number, from: number, line: number[], more: Partial<Way> = {}): Way => ({ id, from, long: 0, kind: "residential", surface: "asphalt", width: 0, lanes: 0, speed: 0, oneway: 0, layer: 0, bridge: false, tunnel: false, lit: false, round: false, closed: false, low: true, line: Int32Array.from(line), ...more } as Way);
 
 test("roads cars may use and traffic keeps, whole, in the order of id and from; nodes only of the square itself; signs and ends per direction", () => {
@@ -43,4 +43,13 @@ test("a square's roads in parts give the engine the network the whole square giv
   const squares = [0, 1].map((i) => parcelOf(i, 0, ways.filter((w) => [0, 2].some((k) => Math.floor(w.line[k]! / 100000) === i)))), whole = network(), parts = network(); for (const p of squares) addRoads(whole, p);
   for (const p of squares) { const some = partsOf(p, 5); expect(some.length).toBeGreaterThan(10); expect(some.flatMap((q) => [...q.nodes])).toEqual([...p.nodes]); expect(some.flatMap((q) => q.roads.map((r) => r.id[0]!)).sort((a, b) => a - b)).toEqual(p.roads.map((r) => r.id[0]!)); for (const q of some) addRoads(parts, q); }
   const of = (R: typeof whole) => [new Set(R.byKey.keys()), R.complete, R.known, R.edges.length, R.nodes.length]; expect(of(parts)).toEqual(of(whole)); expect(whole.complete.size).toBe(19 * 9);
+});
+test("a vehicle stands on its four wheels: level, nose up, leaning, and with one wheel out it misses each by the same", () => {
+  expect(seated({ rl: 5, rr: 5, fl: 5, fr: 5 }, 4, 1)).toEqual({ low: 5, pitch: 0, roll: 0 });
+  const up = seated({ rl: 5, rr: 5, fl: 5.4, fr: 5.4 }, 4, 1); expect(up.low).toBe(5); expect(up.pitch).toBeCloseTo(Math.atan(.1), 9); expect(up.roll).toBe(0);
+  const right = seated({ rl: 5.2, rr: 5, fl: 5.2, fr: 5 }, 4, 1); expect(right.low).toBeCloseTo(5.1, 9); expect(right.roll).toBeCloseTo(Math.atan(.1), 9); expect(right.pitch).toBe(0);   // the left side higher: it leans to the right
+  const w = { rl: 5, rr: 5, fl: 5.08, fr: 5 }, s = seated(w, 4, 1), at = (o: number, left: number) => s.low + Math.tan(s.pitch) * o + Math.tan(s.roll) * left; for (const [h, o, l] of [[w.rl, 0, 1], [w.rr, 0, -1], [w.fl, 4, 1], [w.fr, 4, -1]] as const) expect(Math.abs(at(o, l) - h)).toBeCloseTo(.02, 9);
+});
+test("the picture from the seat leans with the cab: fully looking ahead, not at all looking out to the side", () => {
+  const a = .1, top: [number, number, number] = [0, Math.cos(a), Math.sin(a)]; expect(leanOf([0, 0, 0], [30, 0, 0], top)).toBeCloseTo(a, 9); expect(leanOf([0, 0, 0], [-30, 0, 0], top)).toBeCloseTo(-a, 9); expect(leanOf([0, 0, 0], [0, -30 * Math.sin(a), 30 * Math.cos(a)], top)).toBeCloseTo(0, 9);
 });

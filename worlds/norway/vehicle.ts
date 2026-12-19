@@ -22,7 +22,7 @@ type C3 = [number, number, number];
 export class Vehicle {
   /** In the scene, its origin where `put` sets it. */ readonly root = new THREE.Group();
   /** m, its facts' */ readonly length: number; /** m/s, its facts', if they give one. */ readonly top?: number; /** m, its facts' body without mirrors, if they give one. */ readonly width?: number; /** m ahead of the origin to the middle of its length, the point the street engine moves. */ readonly mid: number;
-  /** m from the rear axle to the steered one. */ readonly wheelbase: number; /** The driver's eye in its own frame. */ readonly eye: C3;
+  /** m from the rear axle to the steered one. */ readonly wheelbase: number; /** m from its middle line to the middle of a wheel. */ readonly half: number; /** The driver's eye in its own frame. */ readonly eye: C3;
   private readonly joints: Joint[]; private readonly nodes = new Map<string, THREE.Object3D>(); private readonly rest = new Map<string, Trs>();
   private readonly wheels: { j: Joint; r: number; turned: number }[] = []; private readonly steer?: Joint; private readonly steered: Joint[] = [];
   private readonly lamps = new Map<string, { mesh: THREE.Mesh; off: THREE.Material; on: THREE.Material }[]>();
@@ -40,9 +40,10 @@ export class Vehicle {
     for (const j of m.joints) if (j.type === "revolute" && j.axis && Math.abs(j.axis[1]!) > .99 && j.upper - j.lower > 6 && (j.origin?.[2] ?? 0) > .1) this.wheels.push({ j, r: j.origin![2]!, turned: 0 });
     this.steer = m.joints.find((j) => j.signal === "steer"); for (const j of m.joints) if (this.steer && j.follows?.joint === this.steer.id) this.steered.push(j);
     this.wheelbase = this.steered.length ? this.steered.reduce((s, j) => s + Math.abs(j.origin?.[0] ?? 0), 0) / this.steered.length : this.length * .6;
+    this.half = this.wheels.length ? this.wheels.reduce((s, w) => s + Math.abs(w.j.origin?.[1] ?? 0), 0) / this.wheels.length : (width ?? 1.8) * .43;
   }
-  /** Where it stands: its origin in the scene, heading `yaw` (0 along the scene's x, to the left) and its nose `pitch` up. */
-  put(at: C3, yaw: number, pitch: number) { this.root.position.set(...at); this.root.rotation.set(0, yaw, pitch, "YZX"); this.root.updateMatrixWorld(true); }
+  /** Where it stands: its origin in the scene, heading `yaw` (0 along the scene's x, to the left), its nose `pitch` up and leaning `roll` to the right. */
+  put(at: C3, yaw: number, pitch: number, roll: number) { this.root.position.set(...at); this.root.rotation.set(roll, yaw, pitch, "YZX"); this.root.updateMatrixWorld(true); }
   /** A point of its own frame in the scene, where it stands now. */
   at(p: C3): C3 { const v = this.root.localToWorld(new THREE.Vector3(p[0], p[2], -p[1])); return [v.x, v.y, v.z]; }
   /** One picture: `ms` its speed, m/s (back under nought), over `dt` s; `wheel` the steered wheels' angle, rad, to the left; the lamps on. */

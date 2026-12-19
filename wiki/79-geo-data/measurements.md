@@ -248,8 +248,7 @@ drives at least 20 m and reaches 10 km/h, no page error.
   (`worlds/norway/drive.ts`). One spot in Kautokeino therefore starts 9.9 km from the place asked for.
 - **The van's height, mended too:** where its road's line runs against it, a standing van took the height of its rear axle from ahead of it.
   That, not only the lean of the road, put it 31, 42 and 79 cm low at Aurland, Voss and Sandefjord in the first round; now 16, 28 and 25 cm.
-- **Known, not mended:** the van takes the height of its road's middle and does not lean with the road, so on a road that leans its uphill
-  wheels sink in, 28 cm under the ground at most in these runs (13 cm is how much lower the road is drawn than the ground).
+- **The van did not lean with its road** in these runs, so its uphill wheels sank in; [mended since](#the-van-on-sloping-roads-and-level-roads-tried-19-december).
 - **The other 30 of the 50 spots** (19 December, on the page with the faster first picture; the same draw carried on, bar written first,
   `work/anywhere-norway/proofs/N10-spots/BAR.md`): **30 of 30 meet the whole bar** at the first try. 118–402 m in 30 s, no eye jump over 7 cm, the first picture after 3.4–10.2 s.
   With two browsers side by side, 18 of them had fewer than nineteen pictures in twenty within 25 ms; the three worst, repeated alone, were within it (19.5–22.4 ms). One
@@ -291,6 +290,55 @@ A lost connection, all of it cut at once, heights too:
 | The server takes questions and says nothing for 30 s | says so after 10.5 s | opens after 12.4 s |
 
 - **Not tried:** a long drive on past the last land while the connection is gone (the page then holds the car still and says why), a slow connection, a phone.
+
+**The same page in public** (release ccb8ffe3 of 19 December, its map from our own host over the internet; measured by the coordinator, one browser, 1280 × 800, 12 openings, mostly at a
+low priority on this Mac). All 12 opened and none showed the line about a lost connection.
+
+| Place | From "go" to the first picture |
+|---|---|
+| Halden | 7.3 s by car; 10.9 s on foot, as the first place |
+| Nesseby, Kautokeino | 4.3 s, 8.6 s |
+| Aurland | 13.0 s and 9.1 s |
+| Oslo, the spot of the table above | 14.5 s as the first place, 9.4 s on coming back |
+| Oslo, another spot 500 m off | 20.7, 21.4 and 16.2 s |
+| From walking to flying at the same place | 0.3 s |
+
+- **About twice the times above in places, and Oslo is over the 15 s bar.** The network is not what held it up in a recorded visit of Oslo and Aurland: the map's answers took 67 ms in the
+  middle and 385 ms at most, and for most of the wait none was under way. The cause is not known; the low priority may be a little of it.
+- **The first 4 s of driving:** 95 % of pictures within 17.7–19.8 ms, the longest 32 ms.
+
+## The van on sloping roads, and level roads tried (19 December)
+
+The van took the height of its road's middle and stood level. Now each of its four wheels stands on the road where it is, and the van lies on the four: nose, lean, and the driver's
+view with them (`worlds/norway/drive.ts`, `ways.ts`). Twelve places known to lean, the same 30 s of driving on the released page and on the new one; bars written first
+(`work/anywhere-norway/proofs/N10-lean/BAR.md`).
+
+| | Bar | Released page | New |
+|---|---|---|---|
+| Standing: places where every wheel is within 3 cm of the road; the worst wheel | 11 of 12; 6 cm | 0 of 12; 82 cm | **12 of 12; 1.6 cm** |
+| Driving: wheels within 5 cm; the worst | 95 %; 20 cm | 41 %; 92 cm | **98.2 %; 14 cm** |
+| The eye's largest jump between two pictures | 20 cm | 5 cm | 2 cm |
+| Change of lean, 95 % of pictures | 10 degrees a second | none | 7.7 |
+| 95 % of pictures within | 25 ms | 17.5–21.1 ms | 17.8–20.8 ms |
+| A fresh reviewer, four pairs, not told which is which (before the change at the sea's edge) | 3 of 4 | 0 | 4, one of them with low confidence |
+
+- **A road beside the sea is whole now.** A height is read from points up to 1.41 m off, but a road's ground was kept above the sea only to 0.4 m beyond its edge, so wheels and asphalt dipped to the
+  sea bed there, up to 14 cm in one picture. It is kept to 1.5 m now (`worlds/norway/make.ts`). At one road in Halden, torn and partly under water before, steps over 2 cm fell from 16.8 % of
+  points to 2.2 %, as many as the old rule has there. The bar for pictures, "no visible wall or shelf in the
+  water", **failed as written and was accepted by the coordinator after the pictures**: of the three places with the most ground raised, one (the end of a service road at a quay in Halden) now has a block
+  of wall and a shelf of grass about 1.5 m wide in the water. Before, the road's end hung down into it with its kerbs.
+- **Bridges and tunnels:** the bar was first "no step over 2 cm where none was before". The coordinator loosened it to 5 cm after the ground data had been seen. It is **broken as written in three places, accepted
+  by the coordinator after the result**: 15.9 cm beyond one of four bridges in Halden, in the one picture in which the van turns round on the spot; and, on the ground alone, 6.6 and 7.5 cm on two roads 12 m
+  past a bridge and 22 m past a tunnel, where the verge rises in jags at the road's edge. At the 69 bridge ends and tunnel mouths themselves, in 39 squares, nothing steps. No tunnel was driven: the van did
+  not get into Aurland's from any start.
+- **Too steep, not mended:** the ground under roads leans 12 degrees and more at 5 % of points in 14 squares, and 23 at 1 %. Real roads lean a few. The survey's bank or ditch reaches into the road as
+  drawn, and the van now shows it: 17.5 degrees where it stood at one spot.
+- **Level roads were tried for that and missed their bar** (`work/anywhere-norway/proofs/N10-level/BAR.md`): every road level across at the height of its middle, to 1.5 m beyond its edge, then back into
+  the land over 4 m. The lean fell to 2.4 degrees at 95 of 100 points (bar 3) but 7.7 at 99 (bar 6), and steps over 2 cm rose from 0.047 % to 0.117 % of points. Over half of those came from houses and
+  water, which change the ground after the roads; about half of the leans left lie where another road or a drive runs beside. Ground steeper than 45 degrees near roads grew from 0.8 to 2.2 %.
+  It was not tried a second time.
+- **For later, none of it started:** level roads as a piece of their own; the van's heading, which turns 90 degrees in one picture when it turns round; the loose slabs of wall, the pools and the shelf beside
+  roads at the water; and the asphalt that is drawn down into a stream under a 6 m bridge (way 547260110; not counted how many short bridges look like that).
 
 ## Not measured yet
 

@@ -3829,3 +3829,17 @@ On the branch `claude/halden-quarry-fc5d3f`, not released. Asked for so that the
   in (in the released page too).
 - **The other 30 random spots:** 30 of 30 drive at the first try, so 50 of 50 now.
 - **Where the engine could help:** Leitbild's street engine takes a dense square's roads in 100–270 ms. The page now hands them over in small parts, so nothing waits on it.
+
+## 2026-12-19 · Anywhere in Norway, the build: the van lies on sloping roads, and a road by the sea is whole (branch, not released)
+
+- **Why:** the van stood level at the height of its road's middle, so on a road that leans a wheel was up to 92 cm off the road.
+- **Now each wheel stands on the road where it is:** standing, the worst wheel at 12 places is 1.6 cm off (82 before); driving, 98 % are within 5 cm (41 before), at the same pace. The driver's view leans along.
+- **A road by the sea** keeps its ground to 1.5 m beyond its edge; before, wheels and asphalt dipped to the sea bed. At one quay in Halden this puts a block of wall and a shelf of grass in the water.
+- **Two rounds and a fallback:** holding the wheels 1 m inside the road's edge was worse and dropped. Level roads, which the plan asks for, were tried on the ground data, missed their bar and were dropped too; the
+  pages that said roads are levelled now say what the page does. The bar for steps at bridges was loosened from 2 to 5 cm by the coordinator after the data had been seen. All of it:
+  [measurements](79-geo-data/measurements.md#the-van-on-sloping-roads-and-level-roads-tried-19-december).
+- **Broken as written, accepted by the coordinator after the result:** a wheel steps 15.9, 6.6 and 7.5 cm at three places where 5 was the limit, and the shelf at the quay. None of them is counted as a pass.
+- **A room test mended** (`tools/room-workspace-tools-check.ts`): it read a saved picture as soon as its name was there and once found fewer than 4 bytes, which failed a full check of this change. It now waits, at both
+  places, until the picture is whole (it ends with a PNG's last chunk), as `room-live-content-check.ts` does; an empty or cut-off picture still fails it.
+- **Still open:** roads as drawn lean too steeply beside banks and ditches, up to 17.5 degrees where the van stood; no tunnel has been driven with the leaning van.
+- **The released page in public** opens in 4.3–21.4 s, about twice the times on this Mac in places; the network is not what holds it up (measured by the coordinator, same page).

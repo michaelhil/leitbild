@@ -35,3 +35,7 @@ test("a drive drawn on the ground comes down the kerb to the road it leaves from
   const h = (a: number) => heightOn(d!, a, undefined, flat)!; expect(heightOn(s!, 50, undefined, flat)!).toBeCloseTo(4.87, 6); expect(h(0)).toBeCloseTo(4.87, 6); expect(h(1)).toBeCloseTo(4.935, 6); expect(h(2)).toBe(5); expect(h(20)).toBe(5);
   for (let a = 0; a < 2; a += .1) expect(Math.abs(h(a + .1) - h(a))).toBeLessThan(.02);
 });
+test("a wheel beside the road's middle feels the ground under itself; on a deck and in a tunnel the road is level across", () => {
+  const lean: Under = { ground: (_, n) => 2 + n * .1, deck: () => 10, kerb: .13 }, p = { e: 50, n: 2 }, w = wayOf(road({}), 0, 0); expect(heightOn(w, 50, undefined, lean, p)! - heightOn(w, 50, undefined, lean, { e: 50, n: 0 })!).toBeCloseTo(.2, 9);
+  const b = wayOf(road({ bridge: true, layer: 1 }), 0, 0), t = wayOf(road({ tunnel: true, heights: [1000, 1000] }), 0, 0); expect(heightOn(b, 50, undefined, lean, p)).toBe(10); expect(heightOn(t, 50, undefined, lean, p)).toBe(heightOn(t, 50, undefined, lean)!);
+});

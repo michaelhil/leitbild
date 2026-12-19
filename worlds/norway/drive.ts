@@ -43,9 +43,14 @@ export function startOf(parcels: readonly Parcel[], east: number, north: number,
 }
 /** `ms`: its speed, m/s, under nought going back; `low`: the height of its origin (the rear axle's ground); `level`: on a bridge (1), in a tunnel (-1). */
 type C3 = [number, number, number];
-interface Pose { east: number; north: number; yaw: number; y: number; kmh: number; ms: number; pitch: number; low: number; level: number; lamps: number }
+interface Pose { east: number; north: number; yaw: number; y: number; kmh: number; ms: number; pitch: number; /** Leaning to the right, rad. */ roll: number; low: number; level: number; lamps: number }
 /** Which way along a road's line (whole centimetres) a nose points that heads `yaw`, `along` metres from its first point: 1 as the line was drawn, -1 against it. */
 export const noseAlong = (line: ArrayLike<number>, along: number, yaw: number) => { const k = pointAlong(line, along).k * 2; return (line[k + 2]! - line[k]!) * Math.cos(yaw) + (line[k + 3]! - line[k + 1]!) * Math.sin(yaw) < 0 ? -1 : 1; };
+/** How a vehicle stands on four wheels, `base` m from axle to axle and `half` m from its middle to each wheel: the height of its rear axle's middle, its
+ *  nose up and its lean to the right, rad. Where the four do not lie in one plane, each is missed by the same quarter of what they are out. */
+export const seated = (w: { rl: number; rr: number; fl: number; fr: number }, base: number, half: number) => { const back = (w.rl + w.rr) / 2, front = (w.fl + w.fr) / 2; return { low: back, pitch: Math.atan2(front - back, base), roll: Math.atan2((w.rl + w.fl - w.rr - w.fr) / 2, 2 * half) }; };
+/** How far a picture from `eye` to `aim` leans to the right, rad, when `top` is a point straight over the eye in the cab. */
+export const leanOf = (eye: C3, aim: C3, top: C3) => { const f = [0, 1, 2].map((k) => aim[k]! - eye[k]!), u = [0, 1, 2].map((k) => top[k]! - eye[k]!), l = Math.hypot(f[0]!, f[2]!) || 1, r = [-f[2]! / l, 0, f[0]! / l], n = Math.hypot(...f) || 1, c = [r[1]! * f[2]! - r[2]! * f[1]!, r[2]! * f[0]! - r[0]! * f[2]!, r[0]! * f[1]! - r[1]! * f[0]!].map((v) => v / n), dot = (a: number[], b: number[]) => a[0]! * b[0]! + a[1]! * b[1]! + a[2]! * b[2]!; return Math.atan2(dot(u, r), dot(u, c)); };
 const turned = (a: number, b: number, f: number) => { let d = b - a; d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI; return a + d * f; };
 
 /** By car: the arrows tell it (faster, slower, the next road left or right), Space stops, T turns round; W A S D drive with one's own hands. */
@@ -79,18 +84,16 @@ export class Drive implements Going {
     catch (e) { console.warn(e); throw new Error(none); }
     this.now = this.was = this.pose(world, this.S.step([], []).rows); this.at = { east: this.now.east, north: this.now.north, turn: Math.PI / 2 - this.now.yaw }; car.root.visible = true;
   }
-  /** Where the car is after a step, and the height of the road under it: from the road it is on, or, off the roads, the ground; under its two
-   *  axles too, for how its nose lies, as far along the same road. */
+  /** Where the car is after a step, and how it stands there: each wheel on the road it is on, at its axle's metres along it and its own side of the
+   *  middle, or, off the roads, on the ground. */
   private pose(world: World, rows: Row[]): Pose {
-    const r = rows.find((x) => x[0] === ME), c = world.country; if (!r) return this.now ?? { ...this.at, yaw: 0, y: 0, kmh: 0, ms: 0, pitch: 0, low: 0, level: 0, lamps: 0 };
-    const { east, north, yaw } = r[1], w = this.S?.where(ME), [x, z] = c.into(east, north), was = this.prev, moved = was ? (east - was.east) * Math.cos(yaw) + (north - was.north) * Math.sin(yaw) : 0, v = this.car; let y: number | undefined, back: number | undefined, front: number | undefined;
-    if (w) {
-      const [id, from] = w.road.split(":").map(Number) as [number, number], l = c.ways.get(wayKey({ id, from }))?.line; y = c.onRoad(id, from, w.along);
-      if (v && l) { const dir = noseAlong(l, w.along, yaw); back = c.onRoad(id, from, w.along - dir * v.mid); front = c.onRoad(id, from, w.along + dir * (v.wheelbase - v.mid)); }
-    }
-    y ??= c.stand(x, z, (this.now?.y ?? c.height(x, z) ?? 0) + .5); this.unlaid = y === undefined ? rows : undefined; y ??= this.now?.y ?? 0; this.prev = { east, north };
-    const kmh = (r[2][AT.speed!] ?? 0) * 3.6, pitch = v && back !== undefined && front !== undefined ? Math.atan2(front - back, v.wheelbase) : 0;
-    return { east, north, yaw, y, kmh, ms: (moved < -.005 ? -1 : 1) * kmh / 3.6, pitch, low: back ?? y, level: r[2][AT.level!] ?? 0, lamps: LAMPS ? r[2][AT[LAMPS.id]!] ?? 0 : 0 };
+    const r = rows.find((x) => x[0] === ME), c = world.country; if (!r) return this.now ?? { ...this.at, yaw: 0, y: 0, kmh: 0, ms: 0, pitch: 0, roll: 0, low: 0, level: 0, lamps: 0 };
+    const { east, north, yaw } = r[1], w = this.S?.where(ME), [x, z] = c.into(east, north), was = this.prev, moved = was ? (east - was.east) * Math.cos(yaw) + (north - was.north) * Math.sin(yaw) : 0, v = this.car!, [id, from] = (w?.road.split(":").map(Number) ?? []) as [number, number], l = w && c.ways.get(wayKey({ id, from }))?.line, dir = w && l ? noseAlong(l, w.along, yaw) : 0, cos = Math.cos(yaw), sin = Math.sin(yaw), feet = (this.now?.y ?? c.height(x, z) ?? 0) + .5;
+    const wheel = (ahead: number, left: number) => { const e = east + cos * ahead - sin * left, n = north + sin * ahead + cos * left; return (w && l ? c.onRoad(id, from, w.along + dir * ahead, undefined, { e, n }) : undefined) ?? c.stand(...c.into(e, n), feet); };
+    const rl = wheel(-v.mid, v.half), rr = wheel(-v.mid, -v.half), fl = wheel(v.wheelbase - v.mid, v.half), fr = wheel(v.wheelbase - v.mid, -v.half), on = rl !== undefined && rr !== undefined && fl !== undefined && fr !== undefined ? seated({ rl, rr, fl, fr }, v.wheelbase, v.half) : undefined;
+    let y = on && on.low + Math.tan(on.pitch) * v.mid; this.unlaid = y === undefined ? rows : undefined; y ??= this.now?.y ?? 0; this.prev = { east, north };
+    const kmh = (r[2][AT.speed!] ?? 0) * 3.6;
+    return { east, north, yaw, y, kmh, ms: (moved < -.005 ? -1 : 1) * kmh / 3.6, pitch: on?.pitch ?? 0, roll: on?.roll ?? 0, low: on?.low ?? y, level: r[2][AT.level!] ?? 0, lamps: LAMPS ? r[2][AT[LAMPS.id]!] ?? 0 : 0 };
   }
   step(world: World, dt: number, h: Hands): Look {
     // before the first picture: the ground under the car may have come since it was put there
@@ -108,7 +111,7 @@ export class Drive implements Going {
       const out = S.step(inputs, []); for (const a of out.answers) if (a.refused) this.tell(a.refused); this.was = this.now; this.now = this.pose(world, out.rows);
     }
     const a = this.was ?? this.now!, b = this.now!, f = Math.min(1, this.clock / TICK), east = a.east + (b.east - a.east) * f, north = a.north + (b.north - a.north) * f, yaw = turned(a.yaw, b.yaw, f), y = a.y + (b.y - a.y) * f;
-    this.at = { east, north, turn: Math.PI / 2 - yaw }; const [x, z] = world.country.into(east, north), car = this.car, pitch = a.pitch + (b.pitch - a.pitch) * f; let eye: C3 = [x, y, z], tilt = this.look[1];
+    this.at = { east, north, turn: Math.PI / 2 - yaw }; const [x, z] = world.country.into(east, north), car = this.car, pitch = a.pitch + (b.pitch - a.pitch) * f, roll = a.roll + (b.roll - a.roll) * f; let eye: C3 = [x, y, z], tilt = this.look[1], seat: Vehicle | undefined;
     // the road chosen, found, and 150 m or less ahead: the indicator and the arrow on the bar blink together, 1.5 times a second
     const ch = ahead?.choice, near = ch?.metres !== undefined && ch.metres <= 150, beat = Math.floor(this.t * 3) % 2 === 0;
     if (h.down.has("KeyV") && !this.vDown) this.behind = !this.behind; this.vDown = h.down.has("KeyV");
@@ -116,19 +119,21 @@ export class Drive implements Going {
       // the vehicle where the engine has it: its origin half its length behind the engine's point, its nose as the road under its axles lies;
       // its steered wheels as its turning asks for (the bicycle's rule: wheelbase times the rate of turn over the speed); its lamps as the engine
       // says (every group whose bit is on), the indicators blinking with the arrow on the bar
-      const ms = a.ms + (b.ms - a.ms) * f, [ox, oz] = world.country.into(east - Math.cos(yaw) * car.mid, north - Math.sin(yaw) * car.mid); car.put([ox, a.low + (b.low - a.low) * f, oz], yaw, pitch);
+      const ms = a.ms + (b.ms - a.ms) * f, [ox, oz] = world.country.into(east - Math.cos(yaw) * car.mid, north - Math.sin(yaw) * car.mid); car.put([ox, a.low + (b.low - a.low) * f, oz], yaw, pitch, roll);
       if (Math.abs(b.ms) > .5) this.wheel = Math.atan(car.wheelbase * (turned(a.yaw, b.yaw, 1) - a.yaw) / TICK / b.ms);
       const lit = new Set(GROUPS.filter((g, k) => b.lamps & (1 << k) && (beat || (g !== "left" && g !== "right"))));
       car.move(dt, ms, this.wheel, lit);
       if (this.behind) { const t = yaw - this.look[0], m = car.at([car.mid, 0, 1.4]); eye = [m[0] - Math.cos(t) * 11, m[1] + Math.max(1, 3.2 - this.look[1] * 5), m[2] + Math.sin(t) * 11]; tilt = Math.atan2(m[1] - eye[1], 11); }
-      else { eye = car.at(car.eye); tilt += pitch; }
+      else { eye = car.at(car.eye); seat = car; }
     }
-    const turn = Math.PI / 2 - yaw + this.look[0], aim: C3 = [eye[0] + Math.sin(turn) * Math.cos(tilt) * REACH, eye[1] + Math.sin(tilt) * REACH, eye[2] - Math.cos(turn) * Math.cos(tilt) * REACH];
+    const turn = Math.PI / 2 - yaw + this.look[0]; let aim: C3 = [eye[0] + Math.sin(turn) * Math.cos(tilt) * REACH, eye[1] + Math.sin(tilt) * REACH, eye[2] - Math.cos(turn) * Math.cos(tilt) * REACH], leans = 0;
+    // from the seat the head goes with the cab: it looks and leans as the cab does
+    if (seat) { const [X, Y, Z] = seat.eye, [h, v] = this.look; aim = seat.at([X + Math.cos(h) * Math.cos(v) * REACH, Y - Math.sin(h) * Math.cos(v) * REACH, Z + Math.sin(v) * REACH]); leans = leanOf(eye, aim, seat.at([X, Y, Z + 1])); }
     // the bar, in ride-along's words (driving-screen-words.md): the speed now; what it keeps ("let go:" before it while a hand is on); the road it will
     // take, the metres in steps of 5; a message for 4 s
     const told = this.t < this.noteUntil ? this.note : "", allows = Math.round((ahead?.allows ?? 0) * 3.6), keeps = set === undefined ? (this.hands ? "it stops" : "") : set === "road" ? "keeps what the road allows" : `keeps ${Math.round(set)} km/h${allows < set - .5 ? ` (${allows} here)` : ""}`;
     const way = ch ? `${near && !beat ? "\u2003" : ch.side > 0 ? "←" : "→"} ${ch.side > 0 ? "left" : "right"} ${ch.metres === undefined ? "at the next road that has one" : `in ${Math.max(5, Math.round(ch.metres / 5) * 5)} m`}` : "";
-    return { eye, aim, fov: 60, note: this.failed || [`${Math.round(b.kmh)} km/h`, keeps && (this.hands ? "let go: " + keeps : keeps), way, told].filter(Boolean).join(" · ") };
+    return { eye, aim, fov: 60, roll: leans, note: this.failed || [`${Math.round(b.kmh)} km/h`, keeps && (this.hands ? "let go: " + keeps : keeps), way, told].filter(Boolean).join(" · ") };
   }
   private tell(text: string) { this.note = text; this.noteUntil = this.t + 4; }
 }

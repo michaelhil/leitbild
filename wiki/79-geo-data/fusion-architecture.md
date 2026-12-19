@@ -25,7 +25,7 @@ tags: [geo-data, architecture, data-model, fusion]
 |---|---|---|
 | **Baked once, served from our host by digest** | `facts` (with the class field inside), coarse ground z0–z12, `sites.json` and site files | These are national, change slowly, and must be the same for every viewer. A file named by its SHA-256 is never changed, only replaced, between plays |
 | **Fetched on demand** | Fine ground z13–z15 from the Mapterhorn CDN; `facts` blobs and ground tiles by range read; photo-made models by digest | Only what lies near the visitor is fetched: about 25 z15 tiles for the first view, 1–2 s of fetching (*estimate* from P1's single-tile timings; no `facts` blob has been fetched yet) |
-| **Made, never stored** | In the visitor's worker: `height()`, road beds, levelled footprints, houses at rule heights, trees by seed, hedges, poles, parked cars, three levels of detail. In the server's scene process: the same, plus cars, people, signals and dug ground | A new look then needs no national rebuild. Stored finished shapes would cost 1.3–2.7 GB for houses alone, rebuilt at every change (*estimate*) |
+| **Made, never stored** | In the visitor's worker: `height()`, the ground evened out under roads and lowered under houses, houses at rule heights, trees by seed, hedges, poles, parked cars, three levels of detail. In the server's scene process: the same, plus cars, people, signals and dug ground | A new look then needs no national rebuild. Stored finished shapes would cost 1.3–2.7 GB for houses alone, rebuilt at every change (*estimate*) |
 
 ## One source of map data: facts
 
@@ -83,7 +83,8 @@ How close this ground is to Kartverket's survey, against the edition it was made
 - **It takes metres of the national grid, never degrees in the browser,** and uses only + − × ÷ and square roots inside, with sine and logarithm of its own. Chrome rounds `tan` differently in the last bit, so degrees gave different heights at 1,302 of 10,000 points; the module gives 0 differences in four engines (*measured*, N3).
 - **A scene works in true metres at an anchor.** The national grid is stretched and turned against true east and north (at Bergen by 0.3 % and 8 degrees). Eight numbers for each anchor take places, directions and speeds between the two, within 1 cm as far as 5 km from the anchor (*measured*). Everything in a scene that can touch shares one anchor (agreed with the architecture, 17 December).
 - **Tiles are decoded by our own 190-line WebP decoder, never through a canvas,** read "pixel is area", and sampled bilinearly across tile edges.
-- **The ground under every road bed and building footprint is levelled from `facts`,** by one rule on both sides.
+- **Roads are not levelled yet, though the plan asks for it.** What the page does today (`worlds/norway/make.ts`): the surveyed ground under a road is evened out over about a metre, kept at the sea's edge where it would lie under the sea, and eased to a bridge's end or a tunnel's mouth. Across, it keeps the survey's slope, which beside a bank or a ditch is steeper than any real road. One rule for level roads was tried on 19 December and missed its bar ([measured](measurements.md#the-van-on-sloping-roads-and-level-roads-tried-19-december)).
+- **Under a building** the ground is only ever lowered, to how it lies just outside the nearest wall, so that none of it stands in a room (`worlds/norway/seats.ts`).
 - **The ground is as old as its flight:** for example Klepp 2016, Aurland 2015, Halden 2022. On 0.8–2.8 % of land it is more than 0.5 m off today's (new buildings, roads and pits) (*measured*, M).
 
 ## One grid for storing and building

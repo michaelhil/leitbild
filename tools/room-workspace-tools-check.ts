@@ -30,6 +30,17 @@ const click = (p: Page, label: string) => p.evaluate(`document.querySelector('[a
 const key = (p: Page, key: string, code: number) =>
   p.call("Input.dispatchKeyEvent", { type: "rawKeyDown", key, code: key, windowsVirtualKeyCode: code }).then(() =>
     p.call("Input.dispatchKeyEvent", { type: "keyUp", key, code: key, windowsVirtualKeyCode: code }));
+/** A picture the room saved, whole: its name is there before its content is, and a PNG ends with its last chunk (as in room-live-content-check.ts). */
+async function savedPicture(is: (f: string) => boolean) {
+  for (let n = 0; n < 200; n++) {
+    for (const f of readdirSync(temp).filter(is)) {
+      const png = readFileSync(join(temp, f));
+      if (png.subarray(-8, -4).toString("latin1") === "IEND") return png;
+    }
+    await Bun.sleep(100);
+  }
+  throw new Error("The room saved no whole picture");
+}
 const workspaceList = async () => ((await (await fetch(site + "/api/workspaces")).json()) as any).workspaces as { id: string; name: string }[];
 try {
   const workspaces = await workspaceList();
@@ -79,14 +90,7 @@ try {
   await wait(page, "document.querySelector('.rv-object .rv-part')");
   await click(page, "Save picture");
   await wait(page, `document.body.textContent.includes('Room picture saved.')`);
-  let png: string | undefined;
-  for (let n = 0; n < 40; n++) {
-    png = readdirSync(temp).find((f) => f.endsWith(".png"));
-    if (png) break;
-    await Bun.sleep(100);
-  }
-  assert(png);
-  assert.equal(readFileSync(join(temp, png)).readUInt32BE(0), 0x89504e47);
+  assert.equal((await savedPicture((f) => f.endsWith(".png"))).readUInt32BE(0), 0x89504e47);
   await click(page, "Trace");
   await wait(page, `document.querySelector('.rw-content')?.textContent.includes('No recorded edits')`);
   await click(page, "Close activity");
@@ -132,8 +136,7 @@ try {
   const original = await command("state", {});
   assert.equal(original.version, 0, "Local focus and sharing must preserve the scene revision");
   await click(page, "Save picture");
-  for (let n = 0; n < 200 && !readdirSync(temp).includes("Freestanding-display.png"); n++) await Bun.sleep(100);
-  assert.equal(readFileSync(join(temp, "Freestanding-display.png")).readUInt32BE(0), 0x89504e47);
+  assert.equal((await savedPicture((f) => f === "Freestanding-display.png")).readUInt32BE(0), 0x89504e47);
   const object = original.result.placed.assets.find((i: { id: string }) => i.id === "display-a");
   const moved = await command("parts.move", { part: object.id, x: object.x - 2 });
   assert(moved.ok);

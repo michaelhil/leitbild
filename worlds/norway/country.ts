@@ -46,8 +46,8 @@ export class Country {
   }
   /** Read on the national grid, for a road's height. */
   private readonly under: Under = { ground: (e, n) => this.height(...this.into(e, n)), deck: (e, n) => { let best: { h: number; off: number } | undefined; for (const d of this.decks(...this.into(e, n))) if (!best || d.off < best.off) best = d; return best?.h; }, kerb: R.kerb.high };
-  /** Metres above the sea of whoever is on a road, `along` metres of the national grid from its first point; `now`: their height a moment ago. Undefined where its square is not read yet. */
-  onRoad(id: number, from: number, along: number, now?: number) { const w = this.ways.get(wayKey({ id, from })); return w && wayHeight(w, along, now, this.under); }
+  /** Metres above the sea of whoever is on a road, `along` metres of the national grid from its first point; `now`: their height a moment ago; `place`: where beside the road's line a wheel stands. Undefined where its square is not read yet. */
+  onRoad(id: number, from: number, along: number, now?: number, place?: { e: number; n: number }) { const w = this.ways.get(wayKey({ id, from })); return w && wayHeight(w, along, now, this.under, place); }
   /** Off the road: the ground, or a deck no more than a step above `now`, at a place on the national grid. */
   ground(e: number, n: number, now: number) { return this.stand(...this.into(e, n), now); }
   /** The surface of the water at a place, metres above the sea, or undefined on dry land. */

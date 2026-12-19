@@ -49,12 +49,13 @@ export function kerbsOf<T extends Way>(ways: readonly T[]): T[] {
  * (`decks`, ./make.ts deckEnds; one rule for both, coordinator 18 December): there it begins at that height and climb and slides onto the road
  * as drawn, by a smoothstep.
  * Never by where it lies: a road beneath a deck, however low, stays on the road (N10). `now`, the wheels' height a moment ago, is not read any
- * more. Nothing is to be added or taken off. */
-export function heightOn(w: Way, along: number, _now: number | undefined, at: Under): number | undefined {
+ * more. `place`: where on the road a wheel stands, beside the line: the ground is read there, so that a road that leans is felt as it is drawn;
+ * a deck and a tunnel's floor are level across. Nothing is to be added or taken off. */
+export function heightOn(w: Way, along: number, _now: number | undefined, at: Under, place?: { e: number; n: number }): number | undefined {
   const p = pointAlong(w.line, along), low = w.low ? at.kerb : 0;
   if (w.tunnel) { const h = w.heights, a = h?.[p.k], b = h?.[p.k + 1]; return a !== undefined && b !== undefined ? (a + (b - a) * p.u) / 100 : (a ?? b) !== undefined ? (a ?? b)! / 100 : undefined; }
   if (w.bridge) { const d = at.deck(p.e, p.n); if (d !== undefined) return d; }
-  const g = at.ground(p.e, p.n); let y = g === undefined ? undefined : g - low;
+  const { e, n } = place ?? p, g = at.ground(e, n); let y = g === undefined ? undefined : g - low;
   if (y === undefined || !w.decks?.length && !w.kerbs) return y;
   let L = 0; for (let k = 2; k < w.line.length; k += 2) L += Math.hypot(w.line[k]! - w.line[k - 2]!, w.line[k + 1]! - w.line[k - 1]!) / 100;
   if (w.kerbs) for (const end of [0, 1]) { if (!(w.kerbs & (1 << end))) continue; const reach = Math.min(RAMP, w.kerbs === 3 ? L / 2 : L), d = end ? L - along : along; if (d >= reach) continue; const t = 1 - Math.max(0, d) / reach; y -= at.kerb * t * t * (3 - 2 * t); }
