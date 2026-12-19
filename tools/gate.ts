@@ -146,7 +146,7 @@ export function distDigest(dist: string): string | null {
 // ------------------------------------------------------------------------------------------------ the receipt
 export interface CheckReceipt {
   format: 1; result: "passed" | "failed" | "aborted";
-  /** true for a whole `bun run check`: without --fast, --asset and --build */
+  /** true for a whole `bun run check`: without --asset, --build and the options of a partial run (PARTIAL_RUNS) */
   complete: boolean;
   commit: string | null; tree: string | null; treeAtEnd: string | null;
   command: string; started: string; finished: string; seconds: number;
@@ -160,6 +160,10 @@ export interface CheckReceipt {
   /** the distribution the run built and checked */
   dist: { revision: string; built: string; digest: string } | null;
 }
+/** The options of `bun run check` that make it a partial run, whose receipt never counts for a push to main or a release: the run without
+ *  the browser, the world's short check, the short check of a commit on a branch, and an asset's part of a whole run. */
+export const PARTIAL_RUNS = ["--fast", "--worlds", "--short", "--nested"] as const;
+export const partialRun = (args: readonly string[]) => PARTIAL_RUNS.some((o) => args.includes(o));
 export const RECEIPTS = join(ROOT, "work", "check-receipts");
 export function writeReceipt(r: CheckReceipt, dir = RECEIPTS): string {
   mkdirSync(dir, { recursive: true });

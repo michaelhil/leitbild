@@ -369,8 +369,8 @@ secret `SYNERGON_DEPLOY_SSH_KEY`). To change what the deploy may do, change `too
 
 After changing the model or the wiki:
 
-1. Model: `bun run build` and `bun run check`; then `bun run render --set wiki` so the wiki's images
-   show the new model (images that did not change are left as they were).
+1. Model: `bun run build` and `bun run check --short`; then `bun run render --set wiki` so the wiki's images
+   show the new model (images that did not change are left as they were; the whole check and `--short` fail when one is stale).
 2. Wiki: `bun run wiki index` and `bun run wiki lint` until it reports no error.
 3. Commit everything and push to `main` (GitHub runs the quick checks).
 4. Deploy from a clean checkout of `main`: `bun run check` (the one whole check), `bun run deploy --dry-run`, read what it prints, then `bun run deploy` (or `bun run deploy --prepared`). A separate worktree (`git worktree add ../synergon-release main`, then `bun install` and `bun run build` there) keeps untracked files of the working checkout out of the release.
@@ -381,8 +381,8 @@ for a commit.
 ## Check once, then ship (2026-12-19)
 
 The owner's decision of 19 December 2026: "The full check is required before a push to main or a release, not before every
-commit; every change gets the short fixed check." Until the short fixed check exists, a commit on a branch needs the type check
-and the tests of what was touched.
+commit; every change gets the short fixed check." So every commit on a branch runs `bun run check --short` (or `--worlds` when it
+touches only the world's folders), and the whole check runs once, for the release ([checks](../40-method/checks.md#the-short-check-of-a-commit-on-a-branch-2026-12-19)).
 
 A release now takes, from a clean worktree of the commit to release, with the Mac to itself for the check:
 
@@ -391,6 +391,10 @@ bun run check --run-on        # the one whole check (a release train's: every ro
 bun run deploy --dry-run      # about a minute: the generated files, the receipt, the wiki site; prints the server's commands
 bun run deploy --prepared     # route probe, upload, switch, live checks (about 15 s); or `bun run deploy`, which also does steps 1 and 2 again
 ```
+
+The whole check makes the generated files again in its first minute (the model, the documentation images, the wiki index:
+C-135) and fails if a committed one changes, so a stale picture or index no longer costs the whole run before the deploy finds
+it; commit what it changed and start again. The deploy keeps its own comparison.
 
 Push to `main` between the check and the deploy, as before; a push changes no file of the commit, so its receipt still fits.
 The release's own line in [the log](../log.md) is a change of a committed file: it goes into the commit before the check (the

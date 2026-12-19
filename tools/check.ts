@@ -1,4 +1,4 @@
-// bun run check [--fast] [--worlds] [--build <name>] [--asset <id>]
+// bun run check [--fast] [--worlds] [--short [--asset <id>]] [--build <name>] [--asset <id>]
 // --asset <id> checks a further asset (assets/<id>/): the asset's own checks only (types, kit, parameters, build, determinism,
 // independent reader, names, coverage, left/right, geometry, validator, motion, poses, budget, banned words, literals, and the
 // two browser checks). The platform's checks (server, people, deploy, scene pages) belong to the default run.
@@ -9,6 +9,12 @@
 // shared (pose.ts), the digest of the copies of Leitbild's libraries (shared/street), the scan for banned names, the unit tests of the ground, of
 // Norway, and the Norway page (built alone, not from dist/). A partial run: its receipt never counts for a release or a push to
 // main, as with --fast and --asset; both keep the whole check. What other commits on a branch need is in CLAUDE.md.
+// --short: the check of every other commit ON A BRANCH (the owner's decision of 19 December 2026): a fixed list of rows that exist anyway (SHORT below),
+// nothing worked out from the changed files. The first asset's own model checks and its browser check, the editions, every unit suite, the
+// type check, the cheap rows, the Norway page (built alone, as with --worlds), the regenerated files, and in each of the three browser checks
+// that walk every component only the first component that check would take (its own --first). Left out: the 32 further assets, the setup
+// script, dist/ and what reads it, and the scene page's browser checks. With --asset <id> the row of that asset (its whole part of the gate,
+// as in a whole run) is added. A partial run like --worlds: its receipt never counts for a release or a push to main.
 // --no-wait: say who runs a check on this Mac and exit (75) instead of waiting for it.
 // --run-on: run every row even after a failure, and report every failure in one run (a release train's check: if two changes
 // broke something, one run shows both). Without it the run stops at its first failure and its receipt names the rows not run.
@@ -37,16 +43,25 @@ import { nodesFromGlb, worldFrames } from "../shared/kinematics.ts";
 import { leaders, poseFromRest, withFollowers, type JointValue, type Trs } from "../shared/pose.ts";
 import { matFromQuat } from "../shared/math.ts";
 import type { Manifest } from "../shared/manifest.ts";
-import { cheapestFirst, distDigest, endTools, holdLock, lastSeconds, powerSource, runRows, runTool, sleepsSince, stayAwake, versions, workingTree, writeReceipt, type CheckReceipt, type Ran, type Row } from "./gate.ts";
+import { cheapestFirst, distDigest, endTools, holdLock, lastSeconds, partialRun, powerSource, runRows, runTool, sleepsSince, stayAwake, versions, workingTree, writeReceipt, type CheckReceipt, type Ran, type Row } from "./gate.ts";
 import { findChrome } from "./render.ts";
 
 const args = process.argv.slice(2), opt = (n: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
-const fast = args.includes("--fast"), buildFolder = opt("--build") ?? process.env.SYNERGON_BUILD_DIR, asset = opt("--asset") ?? "rig-b", own = asset !== "rig-b";
+// --short keeps the first asset as the run's own: its --asset names the further asset whose row is added (`added`)
+const fast = args.includes("--fast"), short = args.includes("--short"), buildFolder = opt("--build") ?? process.env.SYNERGON_BUILD_DIR, asset = (short ? undefined : opt("--asset")) ?? "rig-b", own = asset !== "rig-b", added = short ? opt("--asset") : undefined;
 // --nested: this run is one asset's part of the default gate (the caller has done the type check, kit tests and word scan)
 const nested = args.includes("--nested"), runOn = args.includes("--run-on"), worlds = args.includes("--worlds");
 if (worlds && (own || buildFolder || nested)) { console.error("--worlds is a run of its own: not with --asset, --build or --nested"); process.exit(2); }
+if (short && (fast || buildFolder || nested || worlds)) { console.error("--short is a run of its own: not with --fast, --build, --nested or --worlds"); process.exit(2); }
+if (added !== undefined && (added === asset || !existsSync(join(ROOT, "assets", added, "spec", "rig.toml")))) { console.error(`--short --asset <id> adds the row of a further asset (assets/<id>/spec/rig.toml); ${added || "nothing"} is not one${added === asset ? " (the first asset is in every run)" : ""}`); process.exit(2); }
 /** The rows of --worlds, by name. */
 const WORLDS = ["types", "shared", "components", "banned words", "ground", "norway", "norway page"];
+/** The rows of --short, by name (and `asset <id>` for --asset <id>). Every unit suite and every row under about 25 s that needs neither dist/
+ *  nor the scene page; of the browser checks the first asset's own and the three below, on one component each. */
+const SHORT = ["editions", "types", "kit tests", "server options", "shared", "tools", "jobs", "simulations", "server", "ground", "norway", "viewer", "norway page", "components", "banned words",
+  "releases", "wiki lint", "run-time parameters", "manikin packages", "generated files", "projection self-test", "component links", "component move", "component drive"];
+/** The browser checks that walk every component of the library: in --short each takes only the first component it would check (`--first`). */
+const FIRST = ["component links", "component move", "component drive"];
 // read by server/room-library.ts when it is first imported: set before anything can import it (only that asset's editions)
 // (an asset's part of the default gate, --nested, keeps what its caller set)
 if (!nested) { if (own) process.env.SYNERGON_ASSET = asset; else delete process.env.SYNERGON_ASSET; }
@@ -73,7 +88,7 @@ const why = (r: Ran, rest: string[]) => [...(r.hung ? [r.hung] : []), ...rest];
  *  the rows whose results this one reads (the editions: SYNERGON_EDITIONS; dist: the dist/ of these files); `estimate`: seconds,
  *  used only while no receipt has the row's time; `reports`: the result names its time is found under (default its name). */
 const rows: (Row & { run: () => Promise<void> })[] = [], notRun: string[] = [];
-const row = (name: string, o: { needs?: string[]; estimate: number; reports?: string[] }, run: () => Promise<void> | void) => { if (worlds && !WORLDS.includes(name)) return; rows.push({ name, ...o, run: async () => { await run(); } }); };
+const row = (name: string, o: { needs?: string[]; estimate: number; reports?: string[] }, run: () => Promise<void> | void) => { if ((worlds && !WORLDS.includes(name)) || (short && !SHORT.includes(name) && name !== `asset ${added}`)) return; rows.push({ name, ...o, run: async () => { await run(); } }); };
 
 /** The end of every run: the rows, cheapest first within what each needs; at the first failure the rest do not run, unless --run-on. Then the last line. */
 async function runAll(): Promise<never> {
@@ -84,7 +99,7 @@ async function runAll(): Promise<never> {
 }
 
 // ---- 0. the run itself (an asset's part of the gate, --nested, belongs to the run that started it) ------------------------------
-const complete = !fast && !own && !buildFolder && !nested && !worlds;
+const complete = !own && !buildFolder && !partialRun(args);
 let receipt: CheckReceipt | null = null;
 if (!nested) {
   try { lock = await holdLock({ command: `bun run check ${args.filter((a) => a !== "--no-wait").join(" ")}`.trim(), waitMs: args.includes("--no-wait") ? 0 : undefined }); }
@@ -112,7 +127,7 @@ function finish(result?: "aborted"): never {
   }
   if (notRun.length) console.log(`stopped at the first failure: ${notRun.length} row(s) did not run (${notRun.join(", ")}). Fix it and run again, or run every row with --run-on`);
   console.log(`${result ? "CHECK STOPPED" : failures ? "CHECK FAILED" : "all checks passed"}: ${failures} failure(s), ${warnings} warning(s), ${seconds.toFixed(1)} s`);
-  timeline(failures || result ? "check failed" : "check", seconds, `${failures} failures, ${warnings} warnings${fast ? ", fast" : ""}${worlds ? ", worlds" : ""}${buildFolder ? `, build folder ${buildFolder}` : ""}${own ? `, asset ${asset}` : ""}${result ? ", stopped" : ""}`);
+  timeline(failures || result ? "check failed" : "check", seconds, `${failures} failures, ${warnings} warnings${fast ? ", fast" : ""}${worlds ? ", worlds" : ""}${short ? `, short${added ? ` with asset ${added}` : ""}` : ""}${buildFolder ? `, build folder ${buildFolder}` : ""}${own ? `, asset ${asset}` : ""}${result ? ", stopped" : ""}`);
   process.exit(failures || result ? 1 : 0);
 }
 for (const [s, n] of [["SIGHUP", 1], ["SIGINT", 2], ["SIGTERM", 15]] as const) process.on(s, () => { endTools(); console.log(`stopped by ${s}`); process.exitCode = 128 + n; finish("aborted"); });
@@ -185,8 +200,8 @@ const browser = (name: string, script: string, more: string[] = []) => async () 
   const r = await runTool(["bun", join(ROOT, "tools", script), ...more], { limitMs: BROWSER_MS }), log = r.out.trim().split("\n");
   report(r.ok, name, r.ok ? log.at(-1) ?? name : "Browser acceptance failed", r.ok ? [] : why(r, log.slice(-15)));
 };
-// the Norway page opens dist/ in a whole run; --worlds builds it alone (check-page.ts --fresh), as no dist/ is built (it is in this place for --worlds, which runs here)
-if (!fast && !own) row("norway page", { needs: worlds ? [] : ["editions", "dist"], estimate: 21 }, browser("norway page", "../worlds/norway/check-page.ts", worlds ? ["--fresh"] : []));
+// the Norway page opens dist/ in a whole run; --worlds and --short build it alone (check-page.ts --fresh), as no dist/ is built (it is in this place for --worlds, which runs here)
+if (!fast && !own) row("norway page", { needs: worlds || short ? [] : ["editions", "dist"], estimate: 21 }, browser("norway page", "../worlds/norway/check-page.ts", worlds || short ? ["--fresh"] : []));
 // ---- 2c. the component library. shared/components and shared/plant-types are copies (tools/copy-library.ts) of Leitbild's component
 // package and of its plant simulation's types, at the commit recorded in copied-from.json; Leitbild is the master, and the digest guards
 // against an accidental edit of a copy, nothing more. Then every asset's component.toml: no error from the package, and the role rules
@@ -503,6 +518,18 @@ if (!own) row("wiki lint", { estimate: 0.1 }, async () => {
   const lint = (await import("./wiki.ts")).lintWiki(), { formatFinding } = await import("./wiki.ts");
   report(!lint.errors, "wiki lint", lint.summary, lint.findings.filter((f) => f.level === "error").map(formatFinding));
 });
+// ---- 12b2. the committed files made from others (the documentation images, the wiki index) are what they make now. The deploy runs the same
+// three commands after the check and stops a release if a committed file changes (tools/deploy.ts (b), which keeps that comparison); here it
+// is found within the first minute, not after the whole run. In a whole run and --short only. A file it changed stays changed: commit it.
+if (complete || short) row("generated files", { estimate: 8 }, async () => {
+  const status = () => (spawnSync("git", ["-C", ROOT, "status", "--porcelain"], { encoding: "utf8" }).stdout ?? "").split("\n").filter(Boolean), before = status(), tree = workingTree();
+  for (const cmd of [["bun", "run", "build"], ["bun", "run", "render", "--set", "wiki"], ["bun", "run", "wiki", "index"]]) {
+    const r = await runTool(cmd, { limitMs: TOOL_MS });
+    if (!r.ok) return report(false, "generated files", `'${cmd.join(" ")}' failed`, why(r, lines(r).slice(-10)));
+  }
+  const same = workingTree() === tree, changed = status().filter((l) => !before.includes(l));
+  report(same, "generated files", same ? "the model built, the documentation images and the wiki index made again: no file changed" : `making them again changed ${changed.length || "a"} file(s): commit what changed`, same ? [] : changed.length ? changed : ["a file that had uncommitted changes already"]);
+});
 
 // ---- 12c. the distribution of these very files, built and opened in Chromium (tools/dist.ts), from the run's editions. Before the
 // rows that read it (the name scan of dist/, the deploy checks, the Norway page), which used to run on whatever dist/ the last
@@ -612,7 +639,7 @@ if (!fast && !own) for (const [name, script, estimate, also] of [
   ["component move", "component-move-check.ts", 102],
   ["component drive", "component-drive-check.ts", 147],
   ["headset", "headset-check.ts", 19],
-] as [string, string, number, string?][]) row(name, { needs: ["editions", ...(also ? [also] : [])], estimate }, browser(name, script));
+] as [string, string, number, string?][]) row(name, { needs: ["editions", ...(also ? [also] : [])], estimate }, browser(name, script, short && FIRST.includes(name) ? ["--first"] : []));
 
 // ---- 16. every further asset (assets/<id>/spec/rig.toml): its own checks, as part of the default gate ---------------------
 // (its estimate, for an asset no receipt has yet, is about the mean of the 32 rows on 19 December 2026; it reads the run's editions)

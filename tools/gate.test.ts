@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { serveFolder } from "./dist.ts";
-import { cheapestFirst, distDigest, failedChecks, holdLock, lastSeconds, lockHolder, receiptRefusal, receiptsFor, runRows, runTool, sleepsIn, workingTree, writeReceipt, type CheckReceipt, type ReleaseState, type Row } from "./gate.ts";
+import { cheapestFirst, distDigest, failedChecks, holdLock, lastSeconds, lockHolder, partialRun, receiptRefusal, receiptsFor, runRows, runTool, sleepsIn, workingTree, writeReceipt, type CheckReceipt, type ReleaseState, type Row } from "./gate.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "gate-test-"));
 const base0 = (): CheckReceipt => ({ format: 1, result: "passed", complete: true, commit: "abc1234", tree: "t1", treeAtEnd: "t1", command: "check", started: "2026-12-02T18:00:00.000Z", finished: "2026-12-02T18:09:00.000Z", seconds: 540, versions: { bun: "1", chrome: "1", system: "1" },
@@ -122,6 +122,11 @@ describe("the receipt", () => {
     writeFileSync(join(d, "20270101T000000Z-broken.json"), "{");
     expect(readdirSync(d)).toContain("20261202T180000Z-full-passed.json");
     expect(receiptsFor("t1", d).map((r) => r.result)).toEqual(["passed", "failed"]); expect(receiptsFor(null, d)).toEqual([]); expect(receiptsFor("t1", join(dir, "none"))).toEqual([]);
+  });
+  test("--fast, --worlds, --short and an asset's part (--nested) make a partial run, whose receipt never counts; --run-on and --no-wait do not", () => {
+    for (const o of ["--fast", "--worlds", "--short", "--nested"]) expect(partialRun(["--run-on", o])).toBe(true);
+    expect(partialRun(["--short", "--asset", "an-asset"])).toBe(true);
+    expect(partialRun([])).toBe(false); expect(partialRun(["--run-on", "--no-wait"])).toBe(false);
   });
 });
 

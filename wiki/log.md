@@ -2,7 +2,7 @@
 title: Project log
 tldr: The dated, append-only record of the project - from the owner's first request through planning, plan approval, implementation, the owner's mid-run requests, the model reviews, the viewer redesign, the usage-limit interruption and recovery, to the final fixes. Newest entries at the bottom; append, never rewrite.
 status: living
-updated: 2026-12-18
+updated: 2026-12-19
 tags: [meta, log, history]
 ---
 
@@ -3929,3 +3929,15 @@ The fault found in the drive lab's step 1: on the Norway page, holding W did not
   figure in one plain material. The fact is Leitbild's (one line of `person/component.toml`, on its local branch `person-one-look`, baf62fa30; it goes onto Leitbild's main with the scene format). A saved scene still says `"style": "dressed"`; a data folder written by the version before opens
   unchanged, and housekeeping puts the rig's new build in place of the old. A scene that said `clay` would not open; the live server had none. The deploy opens every stored
   scene and named version and would go back if one had come since; it does not look at undo histories and saved assessments, so those are counted by hand before the release.
+
+## 2026-12-19 · Faster cycles, step 2: `bun run check --short` for every commit on a branch (branch, not released)
+
+The owner's decision of 19 December 2026 ("Approve all three"): "The full check is required before a push to main or a release, not before every commit; every change gets the short fixed check." This is that check. Until now a commit on a branch needed "the type check and the tests of what it touched", which left the choice to whoever committed.
+
+- **`bun run check --short`** runs one fixed list of 24 rows that exist anyway, never chosen from the changed files: the first asset's own checks, the editions, the type check, every unit suite, the cheap rows, the Norway page built alone (so `--short` holds every row of `--worlds`), and in each of the three browser checks that walk every component only the first component that check would take (`--first`: the first with a model in the library's list, the first that moves, the first steered machine). `--short --asset <id>` adds that asset's row. Left out: the 32 further assets, the scene page's 16 browser checks and the headset, `dist/` and what reads it, the setup script ([checks](40-method/checks.md#the-short-check-of-a-commit-on-a-branch-2026-12-19) says what still guards their files).
+- **Measured:** 708 s for all 24 rows beside other work, about 12 minutes, not the 8 minutes the proposal hoped for: the server suite alone is 217 s and the kit tests 94 s. A broken wiki link was found 2 s from the start, a failing unit test of `shared` at 10 s, a type error at 39 s.
+- **A partial run:** its receipt has `complete: false` (the options of a partial run are one list now, `PARTIAL_RUNS` in `tools/gate.ts`, with a test) and never counts for a push to main or a release.
+- **Generated files in the first minute (C-135):** a whole run and `--short` run the deploy's three commands (build, documentation images, wiki index) as one of their first rows, 7 s, and fail when a file changes. A stale picture or index no longer costs the whole check before the deploy finds it; the deploy keeps its own comparison. In the first trial it found the wiki index this change had left stale.
+- **A whole run** registers the same rows as before in every mode (`--run-on`, `--fast`, `--asset`, `--asset --nested`, `--build`, `--worlds`) plus the new row "generated files", in the same order otherwise; compared by listing the rows of `tools/check.ts` at ba2bd201 and now, mode by mode, without running them.
+- **Open, so `--short` does not pass yet:** the move check on its one component fails in both trial runs, in its two-finger step ("nothing to touch" on the caged inspection drone's camera drum, a fresh page at that address), while whole runs, which open the same address after every other component, pass. Either the step depends on what earlier pages left behind, or the page has a fault that the whole run hides; not yet known, and not tuned away here.
+- **Rules:** CLAUDE.md, [checks](40-method/checks.md), [deployment](50-implementation/deployment.md) and the [tool reference](80-reference/tools.md) say it.
