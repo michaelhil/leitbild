@@ -107,7 +107,7 @@ export async function progressivePackage(dir: string, name: string): Promise<{ l
   const mf = join(dir, `${name}.avatar.json`), m = JSON.parse(readFileSync(mf, "utf8"));
   if (m.progressive) return null;
   const drop = num("texture.first_drop_levels"), minBytes = num("texture.split_min_bytes"), log: string[] = [];
-  if (!readGlb(new Uint8Array(readFileSync(join(dir, m.glb)))).json.images?.length && !ktx2Paths(m, []).length) return null;     // no textures (the clay figure)
+  if (!readGlb(new Uint8Array(readFileSync(join(dir, m.glb)))).json.images?.length && !ktx2Paths(m, []).length) return null;     // no textures
   // 1. images out of the GLB
   const glbPath = join(dir, m.glb), before = await accessors(glbPath), original = new Uint8Array(readFileSync(glbPath));
   const { glb, files } = externalImages(original);

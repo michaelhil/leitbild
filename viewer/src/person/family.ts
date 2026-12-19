@@ -1,4 +1,4 @@
-// What the people of one package share (operator-m, operator-f, clay-m, clay-f): a page reads, decodes and prepares a package
+// What the people of one package share (operator-m, operator-f): a page reads, decodes and prepares a package
 // once, however many people are drawn from it. Until 2026-12-02 every person did it all again for itself: in the demo with its
 // seven people 455 requests for 89 files, and seven copies of the same geometry, skin weights, shape files and textures.
 //
@@ -20,7 +20,7 @@ import { OnNeed } from "./on-need.ts";
 import { LOCAL } from "../local.ts";
 import { LeanPictures, dropImage, dropLevels, type Picture } from "../lean-pictures.ts";
 
-const LOOK = section("look"), STYLE = section("materials").style;
+const LOOK = section("look"), MASK = section("materials").body_mask;
 /** `?person_keep=<s>` on a local installation: the check of the memory given back does not wait a minute for it. */
 const KEEP_MS: number = 1000 * (LOCAL && Number(new URLSearchParams(location.search).get("person_keep")) || section("runtime").family_keep);
 /** How long the decoders' workers stay after the last file they decoded; `?decoders_keep=<s>` on a local installation (checks). */
@@ -317,7 +317,7 @@ export class Family {
     this.root = gltf.scene; this.root.updateMatrixWorld(true);
     const own = new Set<THREE.Texture>();
     this.root.traverse((o: any) => {
-      if (o.isMesh) { o.castShadow = !(o.material?.transparent || o.material?.transmission > 0 || /^(cornea|lens)/i.test(o.material?.name ?? "") || /^(eyeball|eye_wetline|clay_eyeball|lashes)/i.test(o.name ?? ""));      // clear shells and the eyeballs cast no shadow; the alpha-blended lash cards neither (a solid quad in the map)
+      if (o.isMesh) { o.castShadow = !(o.material?.transparent || o.material?.transmission > 0 || /^(cornea|lens)/i.test(o.material?.name ?? "") || /^(eyeball|eye_wetline|lashes)/i.test(o.name ?? ""));      // clear shells and the eyeballs cast no shadow; the alpha-blended lash cards neither (a solid quad in the map)
         o.receiveShadow = true;
         for (const k of TEXTURE_SLOTS) if (o.material?.[k]) own.add(o.material[k]); }
       if (o.isSkinnedMesh) this.meshes.push(o);
@@ -443,10 +443,10 @@ export class Family {
       const r = await fetch(this.base + p); if (!r.ok) throw new Error("mask not found: " + p);
       return createImageBitmap(await r.blob());
     }));
-    const n = Math.min(STYLE.mask_size, Math.max(...imgs.map((i) => i.width))), c = document.createElement("canvas"); c.width = c.height = n;
+    const n = Math.min(MASK.size, Math.max(...imgs.map((i) => i.width))), c = document.createElement("canvas"); c.width = c.height = n;
     const x = c.getContext("2d")!; x.fillStyle = "#000"; x.fillRect(0, 0, n, n); x.globalCompositeOperation = "lighten";
     for (const i of imgs) { x.drawImage(i, 0, 0, n, n); i.close(); }
-    const t = new THREE.CanvasTexture(c); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.anisotropy = STYLE.mask_anisotropy; t.needsUpdate = true;
+    const t = new THREE.CanvasTexture(c); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.anisotropy = MASK.anisotropy; t.needsUpdate = true;
     return t;
   }
   // Textures come in two parts (asset contract 14.6): drawn first from the smaller levels, completed when a person is drawn large.

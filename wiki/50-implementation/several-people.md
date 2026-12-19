@@ -73,7 +73,7 @@ tags: [manikin, viewer, commands, scene-format, performance]
 | `person.add {person?, label?, seat \| stand {x, y, heading}, …body and look, aims?}` | adds a person; without `person` an id `person-<n>` is chosen |
 | `person.set {person, seat? \| stand?, label?, …body and look, aims?}` | configures or moves one person: `seat` sits it down at a free station, `stand` stands it up or moves it (omitted `x`, `y`, `heading` stay; `stand {}` stands a seated person up beside its station) |
 | `person.remove {person}` | removes one person |
-| `person.options {person? \| seat?, sex?, style?}` | presets, controls, tones and postures (a standing person: `standing`; a person in a task chair: `seated`) |
+| `person.options {person? \| seat?, sex?}` | presets, controls, tones and postures (a standing person: `standing`; a person in a task chair: `seated`) |
 | `person.measure {person?, to}` | the person's eyes (seated: the operating solve; standing: the standing solve) to a qualified point; `person` may be left out when the scene has one person |
 | `person.report {person?, what?, numbers?}` | what one, several or all people see, reach and have room for, with the reason for what is not measured there ([the report](../80-reference/remote-commands.md#what-a-person-reaches-and-has-room-for)) |
 
@@ -137,7 +137,7 @@ holds for every body. Numbers: `runtime-person.toml` `[standing.*]`.
 
 Until 2026-12-02 every person loaded, decoded and kept a whole person package for itself (only the textures of other skin
 tones and the weaves were shared). In the demo with its seven people that was 455 requests for 89 files, and seven copies of the
-same geometry. Since then each package (`operator-m`, `operator-f`, `clay-m`, `clay-f`) is a **family** (`viewer/src/person/family.ts`):
+same geometry. Since then each package (`operator-m`, `operator-f`) is a **family** (`viewer/src/person/family.ts`):
 loaded, decoded and prepared once per page, whoever comes first.
 
 | The family's | A person's own |
@@ -149,7 +149,7 @@ loaded, decoded and prepared once per page, whoever comes first.
 - A package nobody is drawn from any more is kept for a minute (`runtime-person.toml` `[runtime] family_keep`), so that taking a person
   away and putting it back, or changing somebody's sex and back, loads nothing. Then its buffers and textures are given back. Closing the view
   gives them back at once. The weaves both operators use stay until neither needs them.
-- Changing one person's tone, body, sex or style touches nobody else: `tools/room-people-families-check.ts` compares the skin points and
+- Changing one person's tone, body or sex touches nobody else: `tools/room-people-families-check.ts` compares the skin points and
   a close picture of the others, and the page in which it all happened with a fresh page of the same scene.
 - A garment in a GLB of its own (`source` in the wardrobe) is no longer read: no package has one.
 
@@ -292,8 +292,8 @@ half a second old) differs from a whole render of the same pose in under 0.01 % 
   near a rig operator, the supervisor and a standing person the chest, head and eyes move within a person's small range, the
   feet stay, a blink comes, and the parts redrawn make the picture a whole render makes; less motion and `?person_idle=0`
   hold people still; back in the whole-room view every pose is the still one, everybody's skin at every point (since 2026-12-03).
-- `tools/room-people-families-check.ts` (in `bun run check`, *people's packages*): the small room with all three tones, both sexes, a heavy body and the
-  clay figure: each package asked for and held once; a change of one person moves no point and no pixel of another; a fresh page draws the
+- `tools/room-people-families-check.ts` (in `bun run check`, *people's packages*): the small room with all three tones, both sexes and a heavy body:
+  each package asked for and held once; a change of one person moves no point and no pixel of another; a fresh page draws the
   same; the exchange of the textures is not visible at its limit; nothing fetched ahead before everybody's first parts are in; a package given back with its last person.
 - `viewer/src/person/hand-poses.test.ts`: a man's hands stay his own after a woman's solver was made.
 - `server/room-people.test.ts`: the small room's four (seats, standing eyes on the floor at standing height, the screen in

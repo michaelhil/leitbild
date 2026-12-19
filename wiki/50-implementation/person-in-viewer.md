@@ -10,7 +10,7 @@ tags: [viewer, manikin, implementation, rendering, performance]
 
 ## TL;DR
 
-- **What:** the lab's working manikin code, ported into `viewer/src/person/`: package loader, the body shape baked on the CPU from the survey controls, joint drivers, eight-influence dual-quaternion skinning, eyes, cloth pose, seat contact, styles, wardrobe and skin tones, and the seated-operator solver. The person sits in the real rig through the rig binding (`rig-binding.ts`, owner MV-rig).
+- **What:** the lab's working manikin code, ported into `viewer/src/person/`: package loader, the body shape baked on the CPU from the survey controls, joint drivers, eight-influence dual-quaternion skinning, eyes, cloth pose, seat contact, wardrobe and skin tones, and the seated-operator solver. The person sits in the real rig through the rig binding (`rig-binding.ts`, owner MV-rig).
 - **The rig is unchanged.** No three.js shader chunk is changed for everyone; each person material patches its own shader. With the person loaded but not shown, the rig's 16 standard pictures (8 views in perspective and orthographic, a posed and selected rig) are identical to those of `main`: 0 of 20.7 million pixels differ.
 - **Loading:** the page is ready in 0.21 to 0.25 s, with 748 kB of scripts before ready (budget 800 kB, test T10); the person's own script (250 kB) and the default package (about 10 MB: geometry, KTX2 textures, shape files) come after, with the line "Loading the person…", and the person shows about 0.6 s after the rig on this machine (test T10b).
 - **Drawing:** the page still draws only on change. The person breathes, shifts and blinks only while shown in a live view, at most 30 frames a second; a still view (`ui=0`, scripts, the render tool) draws nothing and its pictures repeat exactly (test T44b).
@@ -23,7 +23,7 @@ tags: [viewer, manikin, implementation, rendering, performance]
 
 | File | What it holds | Ported from (work/avatar-lab/viewer/src/) |
 |---|---|---|
-| `avatar.ts` | one person: loader (GLTFLoader with MeshoptDecoder and KTX2Loader), shape bake (raw or meshopt shape files), joint deltas, dof poses, drivers, styles, wardrobe, tones | `main.ts` class `Avatar` |
+| `avatar.ts` | one person: loader (GLTFLoader with MeshoptDecoder and KTX2Loader), shape bake (raw or meshopt shape files), joint deltas, dof poses, drivers, wardrobe, tones | `main.ts` class `Avatar` |
 | `shaders.ts` | the person's shader patch: skinning, contact, soft shadows | `dqs.ts`, `contact.ts` (shader part), `studio.ts` (soft shadows) |
 | `contact.ts` | seat pan and backrest rows, the sink map and roll field, capsules; the real cushion's profile | `contact.ts` |
 | `materials.ts` | skin, eye, lash, cornea, hair, cloth, leather, rubber recipes | `materials.ts` |
@@ -49,8 +49,7 @@ rotation or the pelvis position was 4 × 10⁻¹⁶.
 Changes forced by the product: one contact texture per person instead of one shared through every three.js material; the operator's gaze
 point handed to the eyes directly, not through a global; the person's materials take the rig's key light and its shadow map, with the light's
 size and the map's frustum as their own uniforms (so the rig's light keeps its settings) and a 1.5 mm shadow offset of their own (the rig's
-12 mm one drew a fringe along every contact in the lab); the clay figure is its own package (`clay-m`, `clay-f`), so "clay" swaps packages and
-keeps the body controls; the seat contact follows the real cushion's centre-line profile from the rig binding instead of one flat slab.
+12 mm one drew a fringe along every contact in the lab); the seat contact follows the real cushion's centre-line profile from the rig binding instead of one flat slab.
 
 Clips were ported afterwards (the coordinator's decision of 2026-11-25): loaded on demand from `assets/manikin/clips/`, the take baked for
 the body preferred, sampled at a time in a still and played in a live view, with the same sign-safe drivers after them; the relaxed stand

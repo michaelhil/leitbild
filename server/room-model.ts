@@ -1550,7 +1550,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
       if (!catalog.operatorOptions || !release || !catalog.releases.find(r => r.id === release)?.people) throw invalid("Choose a person, or a station with an installed operator package.");
       const prior = who?.state ?? (seat && seatedAt(scene, seat.id)?.state) ?? catalog.defaultPerson?.({ release });
       if (!prior) throw invalid("The station has no supported operator.");
-      const options = wire.args as Pick<OperatorPatch,"style"|"sex">, out = catalog.operatorOptions({ release }, { ...prior, style: options.style ?? prior.style, sex: options.sex ?? prior.sex });
+      const options = wire.args as Pick<OperatorPatch,"sex">, out = catalog.operatorOptions({ release }, { ...prior, sex: options.sex ?? prior.sex });
       return reply(who?.stand ? { ...out, postures: [STANDING] } : who?.sit || (!who && chair) ? { ...out, postures: [SEATED] } : out);
     }
     case "person.report": {

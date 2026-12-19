@@ -65,7 +65,7 @@ Measured in the releases, not repeated at the end: the room on the screen of a f
 ## Left to the owner
 
 - The old data of the retired product, which nothing reads. (Decided 2026-12-03: the safety copy of the project folders that release B made is deleted for good, once the housekeeping is `done`; release E does it.)
-- `tools/manikin-build/` (about 14,300 lines, only needed to rebuild the people) and the clay figure: keep or take out.
+- `tools/manikin-build/` (about 14,300 lines, only needed to rebuild the people): keep or take out. (The clay figure went on 2026-12-19.)
 - A backup of the server's data, and an admin step on the host for cache headers.
 - Whether a scene link should give access to its whole workspace; whether the shared example should be read-only.
 - What a visitor who only reads the homepage should download ahead (11.4 MB today).

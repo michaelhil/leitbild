@@ -5,7 +5,7 @@
 //                 the body masks) are let go of once the graphics chip has them, and none was ever uploaded empty
 //   shadow maps   no colour picture of four bytes a texel beside a shadow's depth map
 //   still works   a click selects a person and an asset (picking reads the geometry the page keeps);
-//                 a person of another package added afterwards is loaded and drawn: the workers start again and end again;
+//                 a person in a skin tone nobody had, added afterwards, is loaded and drawn: the workers start again and end again;
 //                 a close view exchanges a package's textures for the whole ones: again, and their levels go as well
 //   lost context  the graphics context lost and given back: the pictures are fetched again before anything is drawn, the
 //                 picture is the same, and they are let go of again
@@ -126,11 +126,10 @@ try {
   await lean("after a context lost twice", opened.gone);
   await idle("after a context lost twice");
 
-  // ---- a person of another package, added now: its files are decoded by workers started for it
+  // ---- a person in a skin tone nobody has yet, added now: its files are decoded by workers started for it
   const made = (await workers()).made, starts = (await held()).decoders!.starts;
-  await post(`/api/scenes/${scene}/command`, { id: "person.add", args: { person: "visitor", stand: { x: 6, y: 3, heading: 90 }, style: "clay", sex: "female" } });
+  await post(`/api/scenes/${scene}/command`, { id: "person.add", args: { person: "visitor", stand: { x: 6, y: 3, heading: 90 }, sex: "female", tone: "dark" } });
   await settled(8, "the person added after the release");
-  assert((await page.evaluate("window.__synergonView.families().held.map(f => f.name)") as string[]).includes("clay-f"), "the added person's package is held");
   assert((await workers()).made > made, "no decoder worker was started for the added person");
   assert.equal((await held()).decoders!.starts, starts + 1, "the decoders were started once for the added person");
   await idle("after a person was added");

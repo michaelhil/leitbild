@@ -3,8 +3,7 @@
 // the lab's `Avatar` class (work/avatar-lab/viewer/src/main.ts), the code whose look the designer passed:
 //   loader (family.ts: what all people of one package share) · CPU shape bake from the measurement controls · joint deltas and
 //   inverse bind matrices · dof poses · twist and corrective drivers, sign-safe (a joint quaternion with w < 0 is read as the
-//   same rotation) · eight influences per vertex · dual-quaternion skinning by the `_DQS` mask (shaders.ts) · styles (dressed,
-//   clay) · wardrobe with per-pixel body masks · tones · the seated-operator layer, the eyes and the cloth pose as plug-ins ·
+//   same rotation) · eight influences per vertex · dual-quaternion skinning by the `_DQS` mask (shaders.ts) · wardrobe with per-pixel body masks · tones · the seated-operator layer, the eyes and the cloth pose as plug-ins ·
 //   seat and backrest contact (contact.ts).
 // Clips (ported 2026-11-25 on the coordinator's decision): loaded on demand, per-body takes preferred (`perBody`, by the baked
 // person the body matches), otherwise the base take with its root translation scaled by leg length; sampled at a time (stills)
@@ -26,7 +25,7 @@ import { section } from "./params.ts";
 import { Family, makeLoaders, named, swapSlots, type Member, type ShapeFile } from "./family.ts";
 
 const IDLE_FPS: number = section("runtime").idle_fps, BODY_PAD: number = section("runtime").room_pad[1];
-const STYLE = section("materials").style, ANCH = section("anchors"), GROUND = section("ground"), HANDS = section("operator").hand;
+const ANCH = section("anchors"), GROUND = section("ground"), HANDS = section("operator").hand;
 interface Dof { id: string; joint: string; axis: number[]; min: number; max: number; label?: string; group?: string }
 
 export class Avatar implements Member {
@@ -62,7 +61,7 @@ export class Avatar implements Member {
     const value = (u: any) => { const n = u && swap.get(u.value); if (n) u.value = n; };
     for (const me of this.meshes) {
       const src: any = me.userData.src, look: any = me.userData.look;
-      for (const h of new Set([me.material, src, src?.userData.toneOrig, look, me.customDepthMaterial, ...Object.values(me.userData.cut ?? {})])) swapSlots(h, swap);
+      for (const h of new Set([me.material, src, src?.userData.toneOrig, look, me.customDepthMaterial])) swapSlots(h, swap);
       value(look?.userData.labDetail); value(look?.userData.labEye?.labEyeMap);
     }
     if (this.manifest) for (const pl of this.plugins) pl.exchange?.(this.context(pl, 0), swap);
@@ -88,10 +87,7 @@ export class Avatar implements Member {
     const unknown = [...new Set((m.drivers ?? []).map((d: any) => d.type).filter((t: string) => !["twist", "morph", "morphPose"].includes(t)))];
     if (unknown.length) { this.unknownDrivers = unknown as string[]; console.warn(`package ${m.name}: driver type(s) not implemented and ignored: ${unknown.join(", ")}`); }
     this.applyShape();
-    // styles and wardrobe; a package without them still gets "dressed" and "clay"
-    m.styles ??= { dressed: { label: "Dressed" }, clay: { label: "Clay figure", wardrobe: false, show: this.meshes.filter((me) => me.userData.cls === "skin").map((me) => me.name), material: { color: STYLE.color, roughness: STYLE.roughness } } };
     for (const slot of this.slots) this.worn[slot.id] = { garment: slot.default ?? (slot.allowNone ? null : slot.garments[0]?.id ?? null), colourway: null };
-    this.style = m.defaultStyle ?? Object.keys(m.styles)[0];
     this.tone = m.tones?.default ?? "";
     this.buildMaterials();
     if (m.tones?.list?.some((x: any) => x.id === this.tone)) await this.setTone(this.tone);     // the default tone's glTF factors and materials
@@ -146,8 +142,8 @@ export class Avatar implements Member {
     }
     this.bakeMs = performance.now() - t0;
   }
-  // ---- styles, wardrobe, tones
-  worn: Record<string, { garment: string | null; colourway: string | null }> = {}; style = ""; tone = ""; styleMat: THREE.MeshPhysicalMaterial | null = null;
+  // ---- wardrobe, tones
+  worn: Record<string, { garment: string | null; colourway: string | null }> = {}; tone = "";
   maskU = { value: MAT.NO_MASK as THREE.Texture }; private maskKey = "";
   get slots(): any[] { return this.manifest.wardrobe?.slots ?? []; }
   get hasMasks() { return this.slots.some((s) => s.garments.some((g: any) => g.bodyMask)); }
@@ -162,7 +158,6 @@ export class Avatar implements Member {
     }
     await this.refreshWardrobe();
   }
-  async setStyle(id: string) { if (!this.manifest.styles[id]) throw new Error(`no style '${id}' (${Object.keys(this.manifest.styles).join(", ")})`); this.style = id; await this.refreshWardrobe(); }
   /** Tones (MP's block): `tones.list[i].textures` maps "<glTF material>.<slot>" to a KTX2 file; `materials` replaces the manifest's entries
    *  of those materials. The default tone keeps the GLB's own textures. */
   async setTone(id: string) {
@@ -193,16 +188,14 @@ export class Avatar implements Member {
   }
   private toneMaterials: Record<string, any> = {};
   async refreshWardrobe() {
-    const t0 = performance.now(), st = this.manifest.styles[this.style] ?? {}, dressed = st.wardrobe !== false;
-    const hidden = new Set<THREE.Object3D>(), masks: string[] = [], glob = (p: string, n: string) => new RegExp("^" + p.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "(_\\d+)?$").test(n);
+    const t0 = performance.now(), hidden = new Set<THREE.Object3D>(), masks: string[] = [];
     for (const slot of this.slots) for (const g of slot.garments) {
-      const w = this.worn[slot.id], on = dressed && w?.garment === g.id;
-      if (!on) for (const n of g.meshes ?? []) for (const me of this.meshNamed(n)) hidden.add(me);
+      if (this.worn[slot.id]?.garment !== g.id) for (const n of g.meshes ?? []) for (const me of this.meshNamed(n)) hidden.add(me);
     }
     for (const slot of this.slots) for (const g of slot.garments) {
-      const w = this.worn[slot.id]; if (!(dressed && w?.garment === g.id)) continue;
+      const w = this.worn[slot.id]; if (w?.garment !== g.id) continue;
       for (const n of g.hides ?? []) for (const me of this.meshNamed(n)) hidden.add(me);
-      if (g.bodyMask && st.bodyMask !== false) masks.push(g.bodyMask);
+      if (g.bodyMask) masks.push(g.bodyMask);
       const cw = (g.colourways ?? []).find((c: any) => c.id === w.colourway) ?? g.colourways?.[0];
       if (cw) for (const [mat, p] of Object.entries<any>(cw.materials ?? {})) for (const me of this.meshes) if ((me.userData.src as any)?.name === mat) {
         const L = me.userData.look as THREE.MeshPhysicalMaterial;
@@ -210,10 +203,7 @@ export class Avatar implements Member {
         for (const k of ["roughness", "metalness", "sheen", "clearcoat"]) if (p[k] !== undefined) (L as any)[k] = p[k];
       }
     }
-    for (const pat of st.hide ?? []) for (const me of this.meshes) if (glob(pat, me.name)) hidden.add(me);
-    if (st.show) for (const me of this.meshes) if (!st.show.some((p: string) => glob(p, me.name))) hidden.add(me);
     for (const me of this.meshes) me.userData.hidden = hidden.has(me);
-    this.styleMat = st.material ? MAT.styleMaterial(st.material, this.U) : null;
     const key = masks.join("|");
     if (key !== this.maskKey) { this.maskKey = key; this.maskU.value = await this.family.mask(masks); }
     this.applyView();
@@ -226,23 +216,15 @@ export class Avatar implements Member {
       const cls = MAT.classOf(src.name ?? "", mm[src.name]?.class);
       me.userData.cls = cls; me.userData.key = me.name;
       me.userData.look = MAT.build(cls, src, me.userData.key, { ...(mm[src.name] ?? {}), mask: cls === "skin" && masked ? this.maskU : undefined, eyeUniforms: this.eyeUniforms, clothLite: this.clothLite }, this.U, this.load);
-      me.userData.cut = {};
     }
     if (!only) this.maskKey = "\u0000";      // look materials are new: colourways must be applied again
     this.applyView();
   }
-  /** A copy of the style material that respects a garment's per-pixel cut (the alpha of its base-colour texture). */
-  private cut(me: THREE.SkinnedMesh, base: THREE.Material): THREE.Material {
-    const src: any = me.userData.src; if (!(src?.alphaTest > 0 && src.map)) return base;
-    return (me.userData.cut[base.uuid] ??= (() => { const m: any = base.clone(); m.map = src.map; m.alphaTest = 0.5; m.alphaToCoverage = true; m.side = src.side;
-      const prev = base.onBeforeCompile; m.onBeforeCompile = (sh: any, r: any) => { sh.fragmentShader = sh.fragmentShader.replace("#include <map_fragment>", "#ifdef USE_MAP\n\tdiffuseColor.a *= texture2D( map, vMapUv ).a;\n#endif"); prev.call(m, sh, r); };
-      const prevKey = base.customProgramCacheKey.bind(base); m.customProgramCacheKey = () => prevKey() + "-cut"; return m; })());
-  }
-  /** Materials and visibility for the current style and wardrobe. */
+  /** Materials and visibility for the current wardrobe. */
   applyView() {
     for (const me of this.meshes) {
       if (!me.userData.look) continue;
-      me.material = this.styleMat ? this.cut(me, this.styleMat) : me.userData.look;
+      me.material = me.userData.look;
       me.visible = !me.userData.hidden;
     }
   }

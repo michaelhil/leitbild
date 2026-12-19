@@ -79,5 +79,5 @@ skins, cap and glasses are CC0; the work shirt ("Male shirt untucked BD1" by Elv
 trousers 2" by Mindfront) are **CC BY 4.0 and must be credited wherever the dressed manikin is shown**; the motion
 clips are retargeted from the CMU Graphics Lab Motion Capture Database, whose terms allow use inside products but not
 resale of the data, and ask for its credit line; the fabric weave maps are Poly Haven CC0. The project's own parts (the
-fitted shape space, rig, eyes, props, hair, clay style, and the build code in `tools/manikin-build/`) are under the
+fitted shape space, rig, eyes, props, hair, and the build code in `tools/manikin-build/`) are under the
 repository's MIT licence.

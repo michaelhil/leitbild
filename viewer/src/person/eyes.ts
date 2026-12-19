@@ -3,7 +3,7 @@
 // shader. Numbers: runtime-person.toml [eyes]. Runs in `late` (after the operator layer and the drivers, so the head pose
 // it reads is this frame's). Changes from the lab: no global (`globalThis.synergonEyes`): the person module hands the
 // operator layer's gaze point in through `state.target`; no lil-gui panel.
-// A package without an "eyes" block (the clay style's sculpted eyes) is left alone.
+// A package without an "eyes" block is left alone.
 import { fixationAngles } from "./operator.ts";
 import { section } from "./params.ts";
 import type { Plugin, FrameContext } from "./plugins.ts";
@@ -156,7 +156,7 @@ function bulgeAt(E: any, angDeg: number) { const h = E.bulge?.h; if (!h) return 
 function late(ctx: FrameContext) {
   const st = ctx.state, T = ctx.THREE; if (st.on === false) return;
   let inst = setups.get(ctx.root); if (inst === undefined) { inst = setup(ctx); setups.set(ctx.root, inst); }
-  if (!inst) return;                                                    // no eyeballs in this package or style: do nothing
+  if (!inst) return;                                                    // no eyeballs in this package: do nothing
   const E = ctx.manifest.eyes, m = inst.model, p = m.p, q = new T.Quaternion(), q2 = new T.Quaternion(), v = new T.Vector3(), X = new T.Vector3(1, 0, 0), Y = new T.Vector3(0, 1, 0);
   const mode: EyeMode = st.mode ?? (ctx.seated ? "screen" : "portrait"), seed = st.seed ?? 1;
   if (mode !== inst.mode || seed !== inst.seed) { m.mode = mode; m.reset(seed); inst.mode = mode; inst.seed = seed; inst.lastTime = undefined; }

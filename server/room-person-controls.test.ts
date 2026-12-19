@@ -23,7 +23,7 @@ test("room operator uses the pinned body definitions, named postures, scoped aim
     const baseline=eye().metres;
     set({preset:"P5 woman",tone:"dark",glasses:false,headset:false});expect(people()[0]?.state.sex).toBe("female");
     expect(Math.abs(eye().metres-baseline)).toBeGreaterThan(.005);
-    set({style:"clay",body:{stature:1610,r_sittingheight:.2}});expect(people()[0]?.state.preset).toBeNull();
+    set({body:{stature:1610,r_sittingheight:.2}});expect(people()[0]?.state.preset).toBeNull();
     expect(people()[0]?.state.body.stature).toBe(1610);
     const version=current.told.version;expect(()=>set({body:{stature:3000}})).toThrow();expect(current.told.version).toBe(version);
     set({aims:{right_hand:{mode:"point",target:"S_ts_screen"},left_foot:{mode:"floor"}}});

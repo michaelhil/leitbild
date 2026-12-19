@@ -1,4 +1,4 @@
-// bun tools/manikin-build/compare.ts [--runs dressed,tones,clay] [--skip-render]
+// bun tools/manikin-build/compare.ts [--runs dressed,tones] [--skip-render]
 //
 // The look comparison of the packed manikin against the lab's packages, in the lab's own packet renderer (Mac only;
 // the lab is the project's working folder). The lab viewer reads only work/ and the lab's formats, so the packed
@@ -29,7 +29,6 @@ const ASSETS = join(ROOT, "assets", "manikin"), STAGE_DATA = join(ROOT, "work", 
 const RUNS: Record<string, { lab: string; packed: string; only: string; persons: string }[]> = {
   dressed: [{ lab: "operator-m", packed: "operator-m", only: "C1,B1,F1,F5", persons: "M50,F05,M95H" }],
   tones: [{ lab: "operator-m-dark", packed: "operator-m-dark", only: "C1", persons: "M50" }, { lab: "operator-f-medium", packed: "operator-f-medium", only: "C1", persons: "F05" }],
-  clay: [{ lab: "abstract-m", packed: "clay-m", only: "C1,B1,F1,F5", persons: "M50,M95H" }, { lab: "abstract-f", packed: "clay-f", only: "C1,B1,F1,F5", persons: "F05" }],
 };
 
 const run = (cmd: string, argv: string[], cwd?: string) => { const r = spawnSync(cmd, argv, { encoding: "utf8", cwd, maxBuffer: 1 << 26 }); if (r.status !== 0) throw new Error(`${basename(cmd)} ${argv.join(" ")} failed:\n${(r.stderr || r.stdout).slice(-3000)}`); return r.stdout; };
@@ -106,14 +105,14 @@ async function diff(a: string, b: string, out: string) {
 
 if (import.meta.main) {
   await MeshoptDecoder.ready; await MeshoptEncoder.ready;
-  const which = (opt("--runs") ?? "dressed,tones,clay").split(",");
+  const which = (opt("--runs") ?? "dressed,tones").split(",");
   mkdirSync(WORK, { recursive: true });
   const staged = new Set<string>();   // the other sex's package is staged afresh once per run (it provides the packet's other persons)
   rmSync(join(STAGED, "clips"), { recursive: true, force: true });
   const report: any = { when: new Date().toISOString(), renderer: "work/avatar-lab/viewer/packet.ts (the designer's packet renderer), --no-bench --no-skin-test", runs: [] };
   for (const group of which) for (const r of RUNS[group]) {
     const tone = /-(dark|medium)$/.exec(r.packed)?.[1], base = tone ? r.packed.replace(/-(dark|medium)$/, "") : r.packed;
-    if (base.startsWith("operator")) { const other = base.endsWith("-m") ? "operator-f" : "operator-m"; if (!staged.has(other)) { await stage(other); staged.add(other); } }
+    const other = base.endsWith("-m") ? "operator-f" : "operator-m"; if (!staged.has(other)) { await stage(other); staged.add(other); }
     const manifest = await stage(base, r.packed, tone);
     const labManifest = join(LAB, "packages", r.lab, `${r.lab}.avatar.json`);
     const outLab = join(OUTS, "lab", r.packed), outPacked = join(OUTS, "packed", r.packed);

@@ -11,14 +11,14 @@ const pkg = (id: string): PersonPackage => {
   const d = join(MANIKIN, id), m = JSON.parse(readFileSync(join(d, `${id}.avatar.json`), "utf8"));
   return readPackage(id, m, new Uint8Array(readFileSync(join(d, m.glb))), JSON.parse(readFileSync(join(d, m.posesFile), "utf8")));
 };
-const packages = Object.fromEntries(["operator-m", "operator-f", "clay-m", "clay-f"].map((id) => [id, pkg(id)])), man = defaultPerson(packages)!, people = { packages, defaultPerson: man };
+const packages = Object.fromEntries(["operator-m", "operator-f"].map((id) => [id, pkg(id)])), man = defaultPerson(packages)!, people = { packages, defaultPerson: man };
 const refused = (f: () => unknown) => { try { f(); } catch (e) { if (e instanceof Refusal) return [e.code, e.message] as const; throw e; } return ["ok", ""] as const; };
 
 describe("a person's look and body", () => {
   test("the default is the median man at work; a change leaves the person it starts from alone", () => {
     expect(man).toEqual({ style: "dressed", sex: "male", tone: "light", glasses: true, headset: true, preset: "P50 man", posture: "operating", body: { stature: 1756.2, mass: 85.5 } });
-    const before = structuredClone(man), p = applySet(people, man, { style: "clay", glasses: false, headset: false, tone: "dark" });
-    expect(p).toMatchObject({ style: "clay", glasses: false, headset: false, tone: "dark", preset: "P50 man" });
+    const before = structuredClone(man), p = applySet(people, man, { glasses: false, headset: false, tone: "dark" });
+    expect(p).toMatchObject({ style: "dressed", glasses: false, headset: false, tone: "dark", preset: "P50 man" });
     expect(man).toEqual(before);
   });
   test("the percentile presets are the package's own, with their exact values, and set the sex; a preset of the other sex's package by name", () => {

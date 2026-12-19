@@ -17,7 +17,7 @@ function movePerson(p: RoomPerson, now: RoomRelease | undefined, catalog: RoomCa
   if (!now?.people || !catalog.operatorOptions) return p.state;
   const options = catalog.operatorOptions({ release: now.id }, p.state), body = { ...p.state.body }, state = { ...p.state, body }, gone = (what: string) => void lost.push(p.id + ": " + what + " has gone");
   if (![STANDING, SEATED, "operating", ...options.postures].includes(p.state.posture)) { gone("posture " + p.state.posture); state.posture = p.seat === undefined ? STANDING : SEATED; }
-  if (p.state.style === "dressed" && options.tones.length && !options.tones.some(t => t.id === p.state.tone)) { gone("tone " + p.state.tone); state.tone = options.tones[0]!.id as typeof state.tone; }
+  if (options.tones.length && !options.tones.some(t => t.id === p.state.tone)) { gone("tone " + p.state.tone); state.tone = options.tones[0]!.id as typeof state.tone; }
   for (const [id, value] of Object.entries(body)) {
     const c = options.controls.find(x => x.id === id);
     if (!c) { gone("body control " + id); delete body[id]; continue; }

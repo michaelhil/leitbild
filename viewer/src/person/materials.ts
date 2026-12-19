@@ -331,8 +331,3 @@ export function build(cls: MatClass, src: any, key: string, opts: any, U: Person
   if (cls === "eye") m.forceSinglePass = true;
   return personShader(m, U, "-" + cls);
 }
-/** One material for every shown mesh of a style (the clay figure): MeshPhysicalMaterial from the style's block. */
-export function styleMaterial(st: any, U: PersonUniforms): THREE.MeshPhysicalMaterial {
-  const S = M.style;
-  return personShader(new THREE.MeshPhysicalMaterial({ color: new THREE.Color().fromArray(st.color ?? S.color), roughness: st.roughness ?? S.roughness, metalness: st.metalness ?? 0, sheen: st.sheen ?? 0, clearcoat: st.clearcoat ?? 0 }), U, "-style");
-}

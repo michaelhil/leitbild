@@ -6,7 +6,7 @@ import type { RoomPerson, RoomRelease } from "../../shared/room.ts";
 
 /** The person package for an operator seated at a station, at the packages' own address (RoomRelease.peopleUrl). */
 export function personPackageUrl(station: RoomRelease, person: RoomPerson, page = location.href): string {
-  const state = person.state, name = (state.style === "clay" ? "clay" : "operator") + (state.sex === "female" ? "-f" : "-m");
+  const name = "operator" + (person.state.sex === "female" ? "-f" : "-m");
   return new URL(name + "/" + name + ".avatar.json", new URL(station.peopleUrl!, page)).href;
 }
 

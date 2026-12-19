@@ -17,11 +17,11 @@ interface Context {
   details:(key:string,label:string,children:Node[],hint?:string)=>HTMLElement;
 }
 const definitions=new Map<string,Promise<OperatorOptions>>();
-function choices(c:Context,who:Record<string,string>,sex:string,style:string) {
-  const key=[c.apiRoot,JSON.stringify(who),sex,style].join("/");
+function choices(c:Context,who:Record<string,string>,sex:string) {
+  const key=[c.apiRoot,JSON.stringify(who),sex].join("/");
   let existing=definitions.get(key);
   if (!existing) {
-    existing=fetch(c.apiRoot+"/command",{method:"POST",headers:{"Content-Type":"application/json","X-Synergon":"1"},body:JSON.stringify({id:"person.options",args:{...who,sex,style}})})
+    existing=fetch(c.apiRoot+"/command",{method:"POST",headers:{"Content-Type":"application/json","X-Synergon":"1"},body:JSON.stringify({id:"person.options",args:{...who,sex}})})
       .then(async r=>{ const data=await r.json(); if(!r.ok||!data.ok)throw new Error(data.error?.message??"Cannot load operator controls.");return data.result as OperatorOptions; })
       .catch(e=>{definitions.delete(key);throw e;});
     definitions.set(key,existing);
@@ -64,7 +64,7 @@ export function personControls(c:Context&{person:RoomPerson}):Node[] {
   const host=person.seat!==undefined ? scene.assets.find(i=>i.id===person.seat) : undefined;
   const release=c.releases.find(r=>r.id===(person.sit ? undefined : host?.release ?? person.stand?.release));
   const setup=async()=>{
-    const config=await choices(c,{person:person.id},state.sex,state.style);
+    const config=await choices(c,{person:person.id},state.sex);
     if(person.stand && c.spotSlider) {
       // over the whole floor: the box round every room's
       const spot=h("div","rm-slider-list"),[x0,y0,x1,y1]=floorBox(scene.rooms),st=person.stand;
@@ -75,16 +75,13 @@ export function personControls(c:Context&{person:RoomPerson}):Node[] {
     }
     body.append(choice("Body preset",[{value:"",label:"Custom body"},...asChoices(config.presets)],state.preset??"",v=>{if(v)void submit({preset:v});}),
       choice("Sex",asChoices(["female","male"]),state.sex,change("sex")),
-      choice("Appearance",[{value:"dressed",label:"Work clothes"},{value:"clay",label:"Clay"}],state.style,change("style")));
-    if(state.style==="dressed") {
-      body.append(choice("Skin tone",config.tones.map(t=>({value:t.id,label:t.label})),state.tone,change("tone")));
-      const wear=h("div","rm-wear-options");
-      for(const [key,label] of [["glasses","Safety glasses"],["headset","Headset"]] as const) {
-        const check=h("input");check.type="checkbox";check.checked=state[key];check.onchange=()=>void submit({[key]:check.checked});
-        wear.append(h("label","rm-field-label",check,label));
-      }
-      body.append(wear);
+      choice("Skin tone",config.tones.map(t=>({value:t.id,label:t.label})),state.tone,change("tone")));
+    const wear=h("div","rm-wear-options");
+    for(const [key,label] of [["glasses","Safety glasses"],["headset","Headset"]] as const) {
+      const check=h("input");check.type="checkbox";check.checked=state[key];check.onchange=()=>void submit({[key]:check.checked});
+      wear.append(h("label","rm-field-label",check,label));
     }
+    body.append(wear);
     const dimensions=h("div","rm-slider-list"), main=h("div","rm-slider-list");
     for(const ctrl of config.controls) {
       const slider=c.bodySlider(person.id,{key:ctrl.id,label:ctrl.label,unit:ctrl.unit,value:state.body[ctrl.id]??ctrl.default,

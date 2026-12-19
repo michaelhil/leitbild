@@ -75,7 +75,7 @@ describe("a person in the open", () => {
 
 test("the two people are the platform's own standing figures", () => {
   const pkg = (id: string) => { const d = join(ROOT, "assets/manikin", id), m = JSON.parse(readFileSync(join(d, `${id}.avatar.json`), "utf8")); return readPackage(id, m, new Uint8Array(readFileSync(join(d, m.glb))), JSON.parse(readFileSync(join(d, m.posesFile), "utf8"))); };
-  const packages = Object.fromEntries(["operator-m", "operator-f", "clay-m", "clay-f"].map((id) => [id, pkg(id)])) as unknown as Parameters<typeof defaultPerson>[0], first = defaultPerson(packages)!;
+  const packages = Object.fromEntries(["operator-m", "operator-f"].map((id) => [id, pkg(id)])) as unknown as Parameters<typeof defaultPerson>[0], first = defaultPerson(packages)!;
   for (const b of BODIES) {
     const p = applySet({ packages, defaultPerson: first } as never, first, { preset: b.id }), k = (packages as Record<string, ReturnType<typeof pkg>>)[p.sex === "female" ? "operator-f" : "operator-m"]!, body = bodyOf(k, controlValues(k, p.body)), st = new Stander(body.rest, k.manifest, body.measures), r = st.solve({}), P = (n: string) => st.P[st.j(n)] as number[], d = (a: number[], c: number[]) => Math.hypot(a[0]! - c[0]!, a[1]! - c[1]!, a[2]! - c[2]!);
     expect(p.sex).toBe(b.sex); expect(p.body).toEqual(b.shape);

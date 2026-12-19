@@ -73,14 +73,12 @@ export class RoomAvatar {
     if (appearance !== this.appearance) {
       const controls = av.manifest.shape.controls as {id:string; default?:number}[];
       av.setShape(Object.fromEntries(controls.map(c => [c.id,state.body[c.id] ?? c.default ?? 0])));
-      if (state.style === "dressed") {
-        if (av.tone !== state.tone) await av.setTone(state.tone);
-        const wear = Object.fromEntries(["glasses","headset"].flatMap(key => {
-          const slot = av.slots.find(s=>s.id===key);
-          return slot ? [[key,state[key as "glasses"|"headset"] ? slot.default : null]] : [];
-        }));
-        await av.wear(wear);
-      }
+      if (av.tone !== state.tone) await av.setTone(state.tone);
+      const wear = Object.fromEntries(["glasses","headset"].flatMap(key => {
+        const slot = av.slots.find(s=>s.id===key);
+        return slot ? [[key,state[key as "glasses"|"headset"] ? slot.default : null]] : [];
+      }));
+      await av.wear(wear);
       this.appearance=appearance; this.stander=undefined;
       // asked for now, while the person is posed
       const list = av.passes(); this.sink = this.build(person.stand ? [] : list.sink); void this.build(list.drawn);

@@ -1,7 +1,7 @@
 # Credits: the manikin
 
 Everything third-party in the manikin packages under `assets/manikin/` (the dressed operator `operator-m`,
-`operator-f`; the clay figure `clay-m`, `clay-f`; the motion clips `clips/`; the shared maps `shared/`), with its
+`operator-f`; the motion clips `clips/`; the shared maps `shared/`), with its
 licence. Each package's `PROVENANCE.json` lists the same sources per package, with the checksums of the files they
 became. Licences were read on each asset's own file header and pack metadata in the avatar lab (2026-11-24) and are
 not legal advice.
@@ -46,7 +46,7 @@ credit line, which the credits page should carry:
 | Safety glasses | Sagerfrog's glasses 03 | spamrakuen | MakeHuman community asset pack glasses01 | CC0-1.0 |
 | Fabric weave detail maps (`shared/maps/`) | denim_fabric_04, rough_linen (normal, 1k) | Poly Haven | <https://polyhaven.com/license> | CC0-1.0 |
 | Shape space (fitted to the ANSUR II survey; no survey data in any package) | | the project, on Anny 0.6.2 (NAVER LABS Europe) | <https://github.com/naver/anny> | Anny: Apache-2.0 code, CC0-1.0 data; the fit: the project's own work |
-| Eyes, lids, tear line, iris structure; game-style rig, twist and helper joints, skin weights, correctives; headset, collar band, safety trainer, shoe last; the women's hair under the cap; the clay figure's style; retargeting and baking of the clips | | the project | built in the avatar lab (`tools/manikin-build/`) | the project's own work, under the repository's licence |
+| Eyes, lids, tear line, iris structure; game-style rig, twist and helper joints, skin weights, correctives; headset, collar band, safety trainer, shoe last; the women's hair under the cap; retargeting and baking of the clips | | the project | built in the avatar lab (`tools/manikin-build/`) | the project's own work, under the repository's licence |
 
 ## Tools used to build and pack (not part of the packages)
 

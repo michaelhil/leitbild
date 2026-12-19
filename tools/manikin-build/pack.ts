@@ -1,11 +1,10 @@
-// bun tools/manikin-build/pack.ts [--only operator-m,operator-f,clay-m,clay-f] [--no-clips] [--shared-maps] [--lab <dir>] [--toktx <file>]
+// bun tools/manikin-build/pack.ts [--only operator-m,operator-f] [--no-clips] [--shared-maps] [--lab <dir>] [--toktx <file>]
 //
 // Packs the avatar lab's passed manikin packages into the product packages under assets/manikin/ (Mac only: it needs
 // KTX-Software's toktx; see README.md). Every number it uses is a record in assets/manikin/params/packaging.toml.
 //
 //   lab operator-<sex> (+ -medium, -dark)  ->  operator-<sex>/   one GLB, the three skin tones as texture sets (tones/)
-//   lab abstract-<sex>                     ->  clay-<sex>/       the clay figure the designer passed (REVIEW-08)
-//   lab body-clay(-f)/clips/<person>/*.glb ->  clips/<sex>/<person>/*.glb   shared by both styles
+//   lab body-clay(-f)/clips/<person>/*.glb ->  clips/<sex>/<person>/*.glb
 //   lab fabric weave normal maps           ->  shared/maps/                 shared by both sexes
 //
 // Geometry: EXT_meshopt_compression with every attribute in its lab data type, values rounded onto power-of-two grids
@@ -40,14 +39,11 @@ const P = loadParams(join(OUT, "params"), ["packaging"]);
 const num = (k: string) => P.num(k, "pack");
 
 /** The packages, from which lab packages. Tones: the first is the default and its textures stay in the GLB. */
-export const PACKAGES: Record<string, { lab: string; sex: "m" | "f"; kind: "dressed" | "clay"; tones?: { id: string; label: string; lab: string }[] }> = {
-  "operator-m": { lab: "operator-m", sex: "m", kind: "dressed", tones: [{ id: "light", label: "Light", lab: "operator-m" }, { id: "medium", label: "Medium", lab: "operator-m-medium" }, { id: "dark", label: "Dark", lab: "operator-m-dark" }] },
-  "operator-f": { lab: "operator-f", sex: "f", kind: "dressed", tones: [{ id: "light", label: "Light", lab: "operator-f" }, { id: "medium", label: "Medium", lab: "operator-f-medium" }, { id: "dark", label: "Dark", lab: "operator-f-dark" }] },
-  "clay-m": { lab: "abstract-m", sex: "m", kind: "clay" },
-  "clay-f": { lab: "abstract-f", sex: "f", kind: "clay" },
+export const PACKAGES: Record<string, { lab: string; sex: "m" | "f"; tones?: { id: string; label: string; lab: string }[] }> = {
+  "operator-m": { lab: "operator-m", sex: "m", tones: [{ id: "light", label: "Light", lab: "operator-m" }, { id: "medium", label: "Medium", lab: "operator-m-medium" }, { id: "dark", label: "Dark", lab: "operator-m-dark" }] },
+  "operator-f": { lab: "operator-f", sex: "f", tones: [{ id: "light", label: "Light", lab: "operator-f" }, { id: "medium", label: "Medium", lab: "operator-f-medium" }, { id: "dark", label: "Dark", lab: "operator-f-dark" }] },
 };
-/** The lab's dressed packages carry a copy of the clay style without the subdivided head and hands; the product's clay
- *  figure is the designer-passed clay-<sex> package, so the copy is left out (it would cost the first person 2 MB). */
+/** The lab's packages carry a second look, a figure in plain clay; it is left out (it would cost the first person 2 MB). */
 const CLAY_COPY = { meshes: ["body_clay", "clay_eyeball_l", "clay_eyeball_r", "shoe_last"], material: "clay_figure", style: "clay" };
 /** Side normal maps that both sexes share byte for byte go to shared/maps/. */
 const SHARED_MAPS = ["maps/fabric_denim_n.jpg", "maps/fabric_linen_n.jpg"];
@@ -376,8 +372,8 @@ async function packPackage(name: string, clipSources: Map<string, string>) {
   const doc = await io.read(join(labDir, m.glb)), log: string[] = [];
   const stage: any = (STAGE[name] = { shapes: {}, maps: {} });
 
-  // 1. the dressed packages lose the lab's copy of the clay style
-  if (def.kind === "dressed") {
+  // 1. the packages lose the lab's clay figure
+  {
     for (const n of doc.getRoot().listNodes()) if (n.getMesh() && CLAY_COPY.meshes.includes(n.getName())) { const mesh = n.getMesh()!; n.dispose(); for (const pr of mesh.listPrimitives()) { for (const t of pr.listTargets()) t.dispose(); pr.dispose(); } mesh.dispose(); }
     delete m.styles[CLAY_COPY.style];
     for (const st of Object.values<any>(m.styles)) { if (st.hide) st.hide = st.hide.filter((p: string) => !CLAY_COPY.meshes.some((x) => new RegExp("^" + p.replace(/\*/g, ".*") + "$").test(x))); if (st.hide && !st.hide.length) delete st.hide; }
@@ -385,7 +381,7 @@ async function packPackage(name: string, clipSources: Map<string, string>) {
     m.shape.bake = [m.shape.bake].flat().filter((b: Bake) => !b.meshes.some((x) => CLAY_COPY.meshes.includes(x)));
     if (typeof m.materials_note === "string" && m.materials_note.includes(CLAY_COPY.material)) delete m.materials_note;
     delete m.materials?.[CLAY_COPY.material];
-    log.push(`left out the lab's copy of the clay style (${CLAY_COPY.meshes.join(", ")}); the clay figure is clay-${def.sex}`);
+    log.push(`left out the lab's copy of the clay style (${CLAY_COPY.meshes.join(", ")})`);
   }
   await doc.transform(prune({ propertyTypes: [PropertyType.MESH, PropertyType.ACCESSOR, PropertyType.MATERIAL, PropertyType.TEXTURE], keepAttributes: true, keepIndices: true, keepLeaves: true, keepSolidTextures: true, keepExtras: true }));
 
@@ -413,7 +409,7 @@ async function packPackage(name: string, clipSources: Map<string, string>) {
     if (moved > 2e-5) throw new Error(`${b0.file}: the GLB's positions differ from the shape file's base by ${moved} m; they must be equal (FORMAT.md 2d)`);
     log.push(`${file}: ${src.byteLength} -> ${bytes.byteLength} bytes; worst delta rounding ${(block.quantisation as any).worst_m} m per unit weight; GLB positions within ${moved.toExponential(1)} m of the base`);
   }
-  m.shape.bake = bakes.length === 1 && def.kind === "clay" ? bakes[0] : bakes;
+  m.shape.bake = bakes;
 
   // 3. attributes, triangle order
   log.push(...roundAttributes(doc, baked));
@@ -490,7 +486,6 @@ async function packPackage(name: string, clipSources: Map<string, string>) {
     for (const [k, p] of Object.entries<string>(c.perBody ?? {})) { const d = clipPath(def.sex, p); clipSources.set(d, resolve(labDir, p)); c.perBody[k] = d; }
   }
   if (m.posesFile) copyFileSync(join(labDir, m.posesFile), join(out, m.posesFile));
-  if (m.packet?.otherPackages) m.packet.otherPackages = m.packet.otherPackages.map((p: string) => p.replace(/abstract-([mf])/g, "clay-$1"));
   m.name = name; m.glb = `${name}.glb`;
   m.provenance = "PROVENANCE.json";
   m.packaging = { by: "tools/manikin-build/pack.ts", from: `the avatar lab's package ${def.lab}`, geometry: "EXT_meshopt_compression (no filters; lab data types kept)", textures: "KHR_texture_basisu (KTX2: ETC1S colour, UASTC normal and ORM)", shape: "meshopt-encoded shape files (shape.bake[].encoding)", clips: "EXT_meshopt_compression with quaternion and exponential filters", log };
@@ -541,7 +536,7 @@ async function sharedMapsOnly() {
   const drop = num("texture.first_drop_levels"), log: string[] = [];
   for (const p of SHARED_MAPS) {
     const dest = `../shared/maps/${basename(p).replace(/\.\w+$/, ".ktx2")}`, r = roleOf("side.detail"), srcs = new Set<string>();
-    for (const d of Object.values(PACKAGES).filter((x) => x.kind === "dressed")) for (const t of d.tones ?? []) srcs.add(sha256(new Uint8Array(readFileSync(join(PKG, t.lab, p)))));
+    for (const d of Object.values(PACKAGES)) for (const t of d.tones ?? []) srcs.add(sha256(new Uint8Array(readFileSync(join(PKG, t.lab, p)))));
     if (srcs.size !== 1) throw new Error(`${p}: the lab packages' copies differ; it cannot be shared`);
     const img = new Uint8Array(readFileSync(join(PKG, "operator-m", p))), t = await alignTile(img), whole = ktx2(t.image, t.mime, r.codec, r.srgb, true);
     const parts = splitKtx2(whole, drop), back = joinKtx2(parts.first, parts.top);
@@ -551,7 +546,7 @@ async function sharedMapsOnly() {
     const { width, height } = imageSize(img), dv = new DataView(whole.buffer, whole.byteOffset);
     log.push(`${dest}: ${width} x ${height} -> ${dv.getUint32(20, true)} x ${dv.getUint32(24, true)} (${whole.byteLength} bytes, first part ${parts.first.byteLength})`);
   }
-  for (const [name, d] of Object.entries(PACKAGES).filter(([, x]) => x.kind === "dressed")) {
+  for (const [name, d] of Object.entries(PACKAGES)) {
     const dir = join(OUT, name), pf = join(dir, "PROVENANCE.json"), prov = JSON.parse(readFileSync(pf, "utf8")), info = packageInfo(dir, name), b = budgets(info, name === "operator-m");
     for (const f of info.core.filter((x) => x.path.startsWith("../shared/"))) prov.files[f.path] = { bytes: f.bytes, sha256: f.sha256 };
     prov.built.shared_maps = { command: "bun tools/manikin-build/pack.ts --shared-maps", repository_revision: revision(), toktx: toktxVersionCached, why: "whole 4 x 4 blocks at both parts' largest level (pack.ts blockAlign): Firefox on a Mac transcodes Basis to BC1 and refused the 1024 x 1011 and 1024 x 1026 levels, so the weave sampled black", log };
@@ -573,7 +568,7 @@ if (import.meta.main) {
   const clipSources = new Map<string, string>(), done: Awaited<ReturnType<typeof packPackage>>[] = [];
   for (const name of only) { console.log(`packing ${name} …`); done.push(await packPackage(name, clipSources)); }
 
-  // clips, once per sex (both styles name the same files)
+  // clips, once per sex (every package of a sex names the same files)
   const clipReport: Record<string, { from: string; bytes: number; sha256: string; source_bytes: number; rotation_error: number; translation_error_m: number }> = {};
   if (!args.includes("--no-clips")) {
     for (const sex of new Set(done.map((d) => d.def.sex))) rmSync(join(OUT, "clips", sex), { recursive: true, force: true });
@@ -585,7 +580,7 @@ if (import.meta.main) {
     for (const sex of new Set(done.map((d) => d.def.sex))) {
       const files = Object.entries(clipReport).filter(([p]) => p.startsWith(`clips/${sex}/`));
       writeJson(join(OUT, "clips", sex, "PROVENANCE.json"), {
-        what: `motion clips of the ${sex === "m" ? "men" : "women"}, baked per packet person on the lab's rig, shared by operator-${sex} and clay-${sex}`,
+        what: `motion clips of the ${sex === "m" ? "men" : "women"}, baked per packet person on the lab's rig, used by operator-${sex}`,
         sources: [{ what: "motion capture", source: "CMU Graphics Lab Motion Capture Database, http://mocap.cs.cmu.edu/", licence: "free for research; may be included in commercially sold products, not resold directly, even converted (http://mocap.cs.cmu.edu/, read 2026-11-24)", credit: "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.", takes: "subjects 07, 79, 86 and 143: takes 07_01, 79_22, 79_76, 79_85, 86_15, 143_18, 143_21 (as downloaded and named in the lab clip notes)" }, { what: "retargeting, seated-operator layer, baking per body", source: "the avatar lab's motion builder (tools/manikin-build/pipeline/motion.py)", licence: "the project's own work" }],
         built: { lab_commands: [`$PY -I pipeline/motion.py build --package packages/${sex === "m" ? "body-clay" : "body-clay-f"}`, `$PY -I pipeline/motion.py bake --package packages/${sex === "m" ? "body-clay" : "body-clay-f"}`, `$PY -I pipeline/motion.py stand --package packages/${sex === "m" ? "body-clay --also packages/abstract-m" : "body-clay-f --also packages/abstract-f"}`, "$PY -I pipeline/build_body.py --merge-motion"], pack: "bun tools/manikin-build/pack.ts", settings: { "clips.rotation_bits": num("clips.rotation_bits"), "clips.translation_bits": num("clips.translation_bits") } },
         repository_revision: revision(),
@@ -609,14 +604,12 @@ if (import.meta.main) {
     const vNow = await validatorWithImages(join(OUT, d.name), d.name), vLab = await validatorIssues(new Uint8Array(readFileSync(join(PKG, d.def.lab, d.m.glb.replace(d.name, d.def.lab)))));
     writeJson(join(OUT, d.name, "PROVENANCE.json"), {
       package: d.name,
-      what: d.def.kind === "dressed" ? `the dressed operator (${d.def.sex === "m" ? "man" : "woman"}), three skin tones on one geometry; passed by the visual designer in VD/REVIEW-10 (L4- at 1.5-4 m, L3 head at 1.2 m)` : `the clay figure (${d.def.sex === "m" ? "man" : "woman"}); passed by the visual designer in VD/REVIEW-08 (L3, the mannequin class)`,
+      what: `the dressed operator (${d.def.sex === "m" ? "man" : "woman"}), three skin tones on one geometry; passed by the visual designer in VD/REVIEW-10 (L4- at 1.5-4 m, L3 head at 1.2 m)`,
       from: { lab: `work/avatar-lab/packages/${d.def.lab}${tones && tones.length > 1 ? ` (tones: ${tones.join(", ")})` : ""}`, lab_built: d.m.build?.by ?? d.m.build?.style?.by ?? null, lab_files: labFiles(d.def.lab, tones), repository_revision: revision(), note: "The lab is the project's working folder (work/, never committed); the SHA-256 of every lab file read identifies the version packed. The lab build code is in tools/manikin-build/pipeline/." },
-      sources: [...(d.m.licence ?? []), ...(d.m.tones?.list ?? []).flatMap((t: any) => t.licence ?? []), ...(d.def.kind === "dressed" ? [{ what: "fabric weave detail normal maps (shared/maps/)", source: "Poly Haven: denim_fabric_04, rough_linen (nor_gl, 1k)", licence: "CC0-1.0", verified: "All assets on Poly Haven are CC0 (polyhaven.com/license)" }, { what: "headset, collar band, safety trainer (props)", source: "the avatar lab's prop builder (pipeline/props.py)", licence: "the project's own work" }] : []), { what: "motion clips", source: `../clips/${d.def.sex}/PROVENANCE.json`, licence: "CMU motion capture terms" }],
+      sources: [...(d.m.licence ?? []), ...(d.m.tones?.list ?? []).flatMap((t: any) => t.licence ?? []), { what: "fabric weave detail normal maps (shared/maps/)", source: "Poly Haven: denim_fabric_04, rough_linen (nor_gl, 1k)", licence: "CC0-1.0", verified: "All assets on Poly Haven are CC0 (polyhaven.com/license)" }, { what: "headset, collar band, safety trainer (props)", source: "the avatar lab's prop builder (pipeline/props.py)", licence: "the project's own work" }, { what: "motion clips", source: `../clips/${d.def.sex}/PROVENANCE.json`, licence: "CMU motion capture terms" }],
       credits: "../CREDITS.md",
       built: {
-        lab_commands: d.def.kind === "dressed"
-          ? ["$PY -I pipeline/build_body.py", `$PY -I pipeline/build_operator.py ${d.def.sex} light`, `$PY -I pipeline/build_operator.py ${d.def.sex} medium --name ${d.def.lab}-medium --out packages/${d.def.lab}-medium`, `$PY -I pipeline/build_operator.py ${d.def.sex} dark --name ${d.def.lab}-dark --out packages/${d.def.lab}-dark`]
-          : ["$PY -I pipeline/build_body.py", `$PY -I pipeline/motion.py build --package packages/${d.def.sex === "m" ? "body-clay" : "body-clay-f"}`, `$PY -I pipeline/abstract.py --sex ${d.def.sex}`],
+        lab_commands: ["$PY -I pipeline/build_body.py", `$PY -I pipeline/build_operator.py ${d.def.sex} light`, `$PY -I pipeline/build_operator.py ${d.def.sex} medium --name ${d.def.lab}-medium --out packages/${d.def.lab}-medium`, `$PY -I pipeline/build_operator.py ${d.def.sex} dark --name ${d.def.lab}-dark --out packages/${d.def.lab}-dark`],
         pack: `bun tools/manikin-build/pack.ts --only ${d.name}`,
         tools: { "@gltf-transform/core": "4.5.1", "@gltf-transform/functions": "4.5.1", "@gltf-transform/extensions": "4.5.1", meshoptimizer: "1.1.1", toktx: toktxVersionCached },
         settings: Object.fromEntries([...P.records.values()].filter((r) => !r.key.startsWith("budget.")).map((r) => [r.key, r.given])),

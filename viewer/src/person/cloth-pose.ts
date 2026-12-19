@@ -100,7 +100,7 @@ export const clothPose: Plugin = {
     const byMat = new Map(recs), map = loaded.get(ctx.manifest); if (!map) return;
     ctx.root.traverse((o: any) => {
       if (!o.isSkinnedMesh) return; const m = o.material, look = o.userData?.look;
-      if (!m || Array.isArray(m) || m !== look || !m.normalMap) return;            // only the dressed look material (never a shared clay or style material)
+      if (!m || Array.isArray(m) || m !== look || !m.normalMap) return;            // only the dressed look material (never a shared material)
       const r = byMat.get(o.userData?.src?.name ?? m.name); if (!r) return;
       const tex = map.get(r.posed); if (!tex) return;
       let st = o.userData.b8pose;

@@ -3899,3 +3899,7 @@ The owner's decision of 19 December 2026 ("Approve all five", in the drive lab's
 - **[Next steps](90-next/next-steps.md)** holds only what still holds, each entry checked against this log.
 - **The finished plans** (four pages) are out of the wiki, at the owner's word ("Remove all five"); about sixty links to them are plain words now, and the
   [decision log](20-decisions/decision-log.md#finished-plans) names them and where they are in git. What is still open in them moved to [next steps](90-next/next-steps.md).
+- **The grey clay figure** (`assets/manikin/clay-m` and `clay-f`, 11 MB) is gone, at the same word: the choice "Appearance" beside a person, the `style` of the person commands, the code that drew a
+  figure in one plain material. The fact is Leitbild's and went first there (one line of `person/component.toml`). A saved scene still says `"style": "dressed"`; a data folder written by the version before opens
+  unchanged, and housekeeping puts the rig's new build in place of the old. A scene that said `clay` would not open; the live server had none. The deploy opens every stored
+  scene and named version and would go back if one had come since; it does not look at undo histories and saved assessments, so those are counted by hand before the release.

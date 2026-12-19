@@ -38,7 +38,7 @@ export interface PersonPackage {
   /** skin joints in the order three.js lists the bones (the skins' joint lists, first seen first) */
   bones: { names: string[]; parent: number[]; localQ: number[][]; worldP: number[][] };
 }
-/** The packages the server has (operator-m, operator-f, clay-m, clay-f) and the default person. */
+/** The packages the server has (operator-m, operator-f) and the default person. */
 export interface People { packages: Record<string, PersonPackage>; defaultPerson: PersonState }
 
 /** three.js GLTFLoader's node names (PropertyBinding.sanitizeNodeName): whitespace to _, and no [ ] . : / */

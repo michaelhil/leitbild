@@ -11,11 +11,9 @@ import { Stander, type StandResult, type StandTargets } from "../viewer/src/pers
 const norm = (s: string) => s.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 
 // ------------------------------------------------------------------------------------------- packages
-/** The package that draws a person: the dressed operator or the clay figure, of the person's sex (clay falls back to the
- *  dressed package's body: the same shape space and skeleton). */
-export function packageOf(people: People, p: Pick<PersonState, "style" | "sex">): PersonPackage {
-  const s = p.sex === "female" ? "f" : "m", want = `${p.style === "clay" ? "clay" : "operator"}-${s}`;
-  const pkg = people.packages[want] ?? people.packages[`operator-${s}`];
+/** The package that draws a person: the operator of the person's sex. */
+export function packageOf(people: People, p: Pick<PersonState, "sex">): PersonPackage {
+  const pkg = people.packages[p.sex === "female" ? "operator-f" : "operator-m"];
   if (!pkg) throw new Refusal("no_person", `the server has no person package for a ${p.sex === "female" ? "woman" : "man"}`, "the release carries assets/manikin/operator-m and operator-f; ask the owner");
   return pkg;
 }
@@ -80,11 +78,10 @@ export function standing(asset: AssetInfo, p: PersonState, targets: StandTargets
   return s;
 }
 // ------------------------------------------------------------------------------------------- building a new state
-type SetArgs = { preset?: string; sex?: "female" | "male"; style?: "dressed" | "clay"; tone?: string; glasses?: boolean; headset?: boolean; body?: Record<string, number> };
+type SetArgs = { preset?: string; sex?: "female" | "male"; tone?: string; glasses?: boolean; headset?: boolean; body?: Record<string, number> };
 /** The person after a change of its look and body. A preset sets the sex too; a sex changed alone gives that sex's median body. */
 export function applySet(people: People, cur: PersonState, a: SetArgs): PersonState {
   const p: PersonState = structuredClone(cur);
-  if (a.style) p.style = a.style;
   if (a.tone) p.tone = a.tone;
   if (a.glasses !== undefined) p.glasses = a.glasses;
   if (a.headset !== undefined) p.headset = a.headset;

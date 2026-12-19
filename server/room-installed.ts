@@ -113,7 +113,7 @@ function prepareSource(pin:string, payload:Payload, at:string, known:Roles) {
   if (manifest.schema !== "synergon-manifest/1" || manifest.asset !== asset || hash(glb) !== manifest.glb.sha256 || manifest.glb.bytes !== glb.length)
     throw new Error("Geometry, manifest or asset identity mismatch for " + pin);
   const packages: Record<string,PersonPackage> = {};
-  for (const id of ["operator-m","operator-f","clay-m","clay-f"]) {
+  for (const id of ["operator-m","operator-f"]) {
     const base = "manikin/" + id + "/", json = payload.get(base + id + ".avatar.json");
     if (!json) continue;
     const avatar = JSON.parse(json.toString());

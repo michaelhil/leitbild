@@ -64,8 +64,8 @@ repository revision at packing time (the lab itself is not under version control
 
 ```
 (cd tools/manikin-build && bun install)                                  # once: glTF-Transform, meshoptimizer, sharp
-MANIKIN_LAB=<main checkout>/work/avatar-lab bun tools/manikin-build/pack.ts [--only operator-m,clay-f] [--no-clips]
-MANIKIN_LAB=<main checkout>/work/avatar-lab bun tools/manikin-build/compare.ts [--runs dressed,tones,clay]
+MANIKIN_LAB=<main checkout>/work/avatar-lab bun tools/manikin-build/pack.ts [--only operator-m,operator-f] [--no-clips]
+MANIKIN_LAB=<main checkout>/work/avatar-lab bun tools/manikin-build/compare.ts [--runs dressed,tones]
 bun run check                                                            # checksums, budgets, licences, names, symlinks
 ```
 

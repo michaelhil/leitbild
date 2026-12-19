@@ -626,8 +626,7 @@ assets/manikin/
     maps/*.ktx2                    the posed fold map of the seated trousers
     tones/<tone>/*.ktx2            what another skin tone replaces (skin albedo, skin ORM, lash and brow texture)
     poses.json, PROVENANCE.json
-  clay-m/, clay-f/                 the clay figure (VD/REVIEW-08), one per sex: manifest, GLB, shape file, poses
-  clips/m/<person>/<clip>.glb      motion clips baked per packet person, shared by operator-m and clay-m (f the same)
+  clips/m/<person>/<clip>.glb      motion clips baked per packet person, for operator-m (f the same)
   shared/maps/*.ktx2               the fabric weave detail maps both sexes use
 ```
 
@@ -689,15 +688,14 @@ Rest transforms are translation and rotation only; at most 256 joints (`JOINTS_0
   on. Decode each with `MeshoptDecoder.decodeGltfBuffer(target, count, stride, bytes, "ATTRIBUTES")`; a delta in metres
   is `int16 / 32767 × targetScale[k]`, as in the lab's uncompressed layout (`quantisation` gives the step: 0.02 mm for
   the body, 0.04 mm for garments, props and hair).
-- **GPU morph targets** are left to what the CPU bake does not cover: pose correctives `pc_*` (the clay figure's wrists),
+- **GPU morph targets** are left to what the CPU bake does not cover: pose correctives `pc_*`,
   the trousers' cloth correctives `cloth_trousers_*` (driven by the manifest's `clothCorrectives`), and the shape
-  components `pc00` … `pc39` of the meshes the bake does not list (eyeballs, tear line, lashes, the clay figure's shoe
-  last). Names in `mesh.extras.targetNames`; at most 40 per mesh.
+  components `pc00` … `pc39` of the meshes the bake does not list (eyeballs, tear line, lashes). Names in `mesh.extras.targetNames`; at most 40 per mesh.
 
-### 14.6 Materials, tones and styles
+### 14.6 Materials and tones
 
 - The material name selects the viewer's recipe, as in the lab: `skin*`, `eye*`, `lashes*`, `hair*`, `cloth*`,
-  `prop*`, `glasses*`, `clay*`; the manifest's `materials` block holds what glTF cannot say (skin micro-normal, iris
+  `prop*`, `glasses*`; the manifest's `materials` block holds what glTF cannot say (skin micro-normal, iris
   colours, cloth detail maps and their scale, clear coat).
 - Textures are KTX2 (`KHR_texture_basisu`), in files beside the GLB (`textures/`, the GLB names them by URI; inside the
   GLB they kept the server from compressing its geometry): colour maps ETC1S (sRGB), normal maps and the props' occlusion-roughness-
@@ -711,9 +709,6 @@ Rest transforms are translation and rotation only; at most 256 joints (`JOINTS_0
   A tone names the KTX2 files that replace a texture (`"<material>.<slot>"` → file; none for the default tone, whose
   textures are the GLB's), the complete manifest entries of the materials it changes (replace, do not merge), and the
   glTF factors that differ (`gltfMaterials`, given for every tone, the default included).
-- **Styles**: a dressed package has one style, `dressed`; the clay figure is its own package (`clay-<sex>`, style
-  `clay`) on the same skeleton, joint names, dofs and shape controls, so a switch keeps pose and body. The lab's copy
-  of the clay style inside the dressed packages is left out.
 - One outfit, as the designer passed it: work shirt, work trousers, safety trainer and cap always worn; glasses and
   headset optional; the collar band (in the lab merged into the trainer's mesh, one draw call fewer); the women's hair under the cap. Colourways are factors on neutral
   textures. Nothing outside this set is packaged.
@@ -753,11 +748,11 @@ Checked by `bun run check` (`tools/manikin-check.ts`) against `assets/manikin/pa
 | Quantity | Limit | As packed, 2026-11-25 (textures split 2026-11-29) |
 |---|---|---|
 | First person's download (dressed man, light tone), as the server sends it, first and top parts | ≤ 10 MB | 9.37 MB (9.64 MB on disk; was 9.33 before the textures were split, 2026-11-29) |
-| Any other person | ≤ 10 MB | dressed woman 9.71 MB (9.66 whole); clay man 5.19 MB, clay woman 5.20 MB |
+| Any other person | ≤ 10 MB | dressed woman 9.71 MB (9.66 whole) |
 | Another tone (first and top parts) | ≤ 2 MB | 0.70–0.74 MB |
 | Motion clips of one sex, all | ≤ 8 MB, one clip loaded when played | men 2.99 MB (32 files), women 2.14 MB (26) |
-| Triangles of the most an outfit can draw | ≤ 120,000 | 72,771 (dressed man), 74,544 (woman), 112,574 / 112,736 (clay) |
-| Draw calls of the same | ≤ 12 | 11, 12, 4, 4 |
+| Triangles of the most an outfit can draw | ≤ 120,000 | 72,771 (dressed man), 74,544 (woman) |
+| Draw calls of the same | ≤ 12 | 11, 12 |
 | GPU texture memory per outfit, upper bound | ≤ 128 MB | 41.9 MB, 43.8 MB (the lab's uncompressed packages: 106 and 113 MB) |
 
 ### 14.9 Credits and checks

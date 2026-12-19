@@ -5,7 +5,8 @@ import type { PersonAims } from "./person-aims.ts";
  *  control only when it is not at its default. Posture = "operating" (the seated operator's solver on the station's own grips,
  *  pedals, seat and screens), a pose of the package's library by name, or (shared/room.ts) seated in a chair or standing. */
 export interface PersonState {
-  style: "dressed" | "clay"; sex: "female" | "male"; tone: string; glasses: boolean; headset: boolean;
+  /** one value; the field goes with the next change of the scene format */
+  style: "dressed"; sex: "female" | "male"; tone: string; glasses: boolean; headset: boolean;
   preset: string | null; body: Record<string, number>; posture: string;
   /** Seated overrides at a station; absent fields keep their operating defaults. */
   aims?: PersonAims;

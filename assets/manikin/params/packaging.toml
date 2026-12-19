@@ -23,7 +23,7 @@ unit = "count"
 class = "assumed"
 basis = "user"
 tier = "layout"
-evidence = "Every other person (the dressed woman, the clay man and woman) is fetched only when asked for; the same 10 MB limit as the first person is applied so that switching costs no more than the first load (MP's reading of the owner's loading decision 4, 'the person a few seconds later')."
+evidence = "Every other person (the dressed woman) is fetched only when asked for; the same 10 MB limit as the first person is applied so that switching costs no more than the first load (MP's reading of the owner's loading decision 4, 'the person a few seconds later')."
 
 [budget.tone_bytes]
 value = 2_000_000
@@ -159,7 +159,7 @@ unit = "mm"
 range = 0.01
 class = "invented"
 tier = "layout"
-evidence = "The body's shape targets (and the clay figure's) rounded to 0.02 mm (at most 0.01 mm off per unit of weight; the lab's int16 step was 0.0013-0.0026 mm). The surface error stays far under the body model's own error (stature 2.7 mm, limb girths 1-5 mm on unseen survey people); measurement read-backs are computed from the weights, not the mesh, and do not change. Halving the step adds about 25 % to the shape files (measured on operator-m, 2026-11-25)."
+evidence = "The body's shape targets rounded to 0.02 mm (at most 0.01 mm off per unit of weight; the lab's int16 step was 0.0013-0.0026 mm). The surface error stays far under the body model's own error (stature 2.7 mm, limb girths 1-5 mm on unseen survey people); measurement read-backs are computed from the weights, not the mesh, and do not change. Halving the step adds about 25 % to the shape files (measured on operator-m, 2026-11-25)."
 
 [shape.wear_delta_step]
 value = 0.04

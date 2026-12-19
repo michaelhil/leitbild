@@ -1,8 +1,7 @@
 // What the people of a scene share (2026-12-02, viewer/src/person/family.ts) and the textures they get on need
-// (room-people-detail.ts), in headless Chrome on the small room, with people of all three tones, both sexes, several bodies and
-// the clay figure:
+// (room-people-detail.ts), in headless Chrome on the small room, with people of all three tones, both sexes and several bodies:
 //   once        each package is asked for and held once, however many people are drawn from it
-//   own         a person who changes tone, body, sex or style changes nobody else: not a point of their skin, not a pixel of
+//   own         a person who changes tone, body or sex changes nobody else: not a point of their skin, not a pixel of
 //               a close picture of them; and a page in which all that happened draws what a fresh page of the same scene draws
 //   on need     in the whole-room view everybody is drawn from the half-size textures and no top part was needed for the first
 //               full picture; close up the whole ones take their place, and where the two meet the exchange is not visible
@@ -81,14 +80,14 @@ try {
   assert(pop.range > 100 && pop.over8 < .01, `the exchange of the textures is visible at ${at} px/m: ${JSON.stringify(pop)}`);
   said.push(`half-size against whole textures at ${at} px/m: ${pop.over8.toFixed(4)} % of the values over 8 levels (largest ${pop.max})`);
 
-  // ---- own: others change tone, body, sex and style; Operator A at its station stays what it is
+  // ---- own: others change tone, body and sex, one is added; Operator A at its station stays what it is
   const A = "operator-a", before = await skins(page);
   await close(page, A, "a0", 4);
   await command("person.set", { person: "standing-2", tone: "dark" });
   await command("person.set", { person: "operator-b", tone: "medium" });
   await command("person.set", { person: "standing-1", sex: "female", tone: "medium" });
   await command("person.set", { person: "standing-1", sex: "male", tone: "dark", preset: "Heavy (weight P99 at median stature)" });
-  await command("person.add", { person: "clay", stand: { x: 1.5, y: 1.5, heading: 90 }, style: "clay", sex: "female" });
+  await command("person.add", { person: "visitor", stand: { x: 1.5, y: 1.5, heading: 90 }, preset: "P95 man", tone: "medium" });
   await settled(page, 5);
   const after = await skins(page);
   assert.deepEqual(after[A], before[A], "Operator A's skin moved while others changed");
@@ -101,7 +100,7 @@ try {
   const fresh = await open("&person_keep=1");
   const second = await skins(fresh), first = await skins(page);
   for (const id of Object.keys(first)) assert.deepEqual(second[id], first[id], `${id}: a fresh page draws another skin than the page in which the people changed`);
-  const pictures: [string, number[], number, number][] = [["standing-2", [.5, -.55, .04], .05, 30], ["standing-1", [.75, -.9, .1], .25, 45], ["clay", [.9, .9, .1], .3, 45], ["operator-b", [.75, -.9, .1], .25, 45]];
+  const pictures: [string, number[], number, number][] = [["standing-2", [.5, -.55, .04], .05, 30], ["standing-1", [.75, -.9, .1], .25, 45], ["visitor", [.9, .9, .1], .3, 45], ["operator-b", [.75, -.9, .1], .25, 45]];
   let most = 0;
   for (const [id, to, below, fov] of pictures) for (const p of [page, fresh]) await close(p, id, id, 5, to, below, fov);
   for (const [id] of pictures) {
@@ -113,20 +112,15 @@ try {
   assert(most <= 2, `a fresh page draws the people differently: ${most} levels`);
 
   // ---- given back, and back again
-  const full = await memory(fresh), clay = (await skins(fresh)).clay;
-  await command("person.remove", { person: "clay" });
-  await fresh.waitFor("!window.__synergonView.families().held.some(f => /clay/.test(f.name))", "the clay package given back", 20_000);
-  const less = await memory(fresh);
-  assert(less.geometries < full.geometries, `geometries on the graphics chip: ${full.geometries} with the clay figure, ${less.geometries} without`);
-  // back by undo: a new person never takes the id of one the undo history names (REVIEW-D I1)
-  await command("undo", {});
-  await settled(fresh, 5);
-  assert.deepEqual((await skins(fresh)).clay, clay, "the clay figure came back another");
-  const women = await memory(fresh);
+  const women = await memory(fresh), were = await skins(fresh);
   for (const person of ["operator-b", "standing-2"]) await command("person.remove", { person });
   await fresh.waitFor("!window.__synergonView.families().held.some(f => f.name === 'operator-f')", "the woman's package given back", 20_000);
   const without = await memory(fresh);
   assert(women.textures - without.textures >= 15 && women.geometries - without.geometries >= 15, `the woman's package left ${JSON.stringify(women)} -> ${JSON.stringify(without)}`);
+  // back by undo: a new person never takes the id of one the undo history names (REVIEW-D I1)
+  for (let i = 0; i < 2; i++) await command("undo", {});
+  await settled(fresh, 5);
+  assert.deepEqual(await skins(fresh), were, "the women came back others");
   said.push(`given back with the last woman: ${women.textures - without.textures} textures, ${women.geometries - without.geometries} geometries`);
   assert.deepEqual([...page.errors, ...fresh.errors].filter(e => !/favicon/i.test(e)).slice(0, 3), [], "the pages logged errors or warnings");
   console.log("people's packages: each held once; " + said.join("; "));
