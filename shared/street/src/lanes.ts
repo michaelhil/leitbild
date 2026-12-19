@@ -40,6 +40,12 @@ function trimAt(R: Roads, n: number): number {
 /** How far right of the road's middle the lane lies at s metres along it. */
 const rightAt = (e: Edge, s: number) => { if (!e.aside) return offsetOf(e); const i = Math.min(e.aside.length - 2, Math.floor(s)), f = s - i; return offsetOf(e) + e.aside[i]! * (1 - f) + e.aside[i + 1]! * f; };
 
+/** m: how far inside the road's edge a vehicle's side keeps. */
+const EDGE_KEEP = 0.2;
+/** How far right of its lane a vehicle half this wide may be at s m along a road, so that its side keeps inside the road; never left of
+ *  the road's middle (one wider than the road keeps to its middle). */
+export const inside = (e: Edge, s: number, half: number) => { const off = rightAt(e, s); return Math.max(-off, wideOf(e) / 2 - EDGE_KEEP - half - off); };
+
 /** Points at even steps of about STEP m along a polyline, its exact first and last point among them, and the step. */
 function even(line: XY[]): { pts: XY[]; step: number } {
   const cum = [0]; for (let i = 1; i < line.length; i++) cum.push(cum[i - 1]! + dist(line[i - 1]!, line[i]!));

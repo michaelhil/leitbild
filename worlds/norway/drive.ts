@@ -7,6 +7,8 @@ import { addRoads, CAR, Hands as Hand, network, street, type HandsOut, type Inpu
 import { ALONE, DRIVEN, ENDS_A, ENDS_B, SIDE, YIELD_A, YIELD_B } from "./facts.ts"; import type { Hands, Look, Spot, Way as Going } from "./visit.ts"; import type { Way } from "./ways.ts"; import { vehicle, type Vehicle } from "./vehicle.ts"; import type { World } from "./world.ts";
 
 const ME = "me", TICK = street.step, CM = SIDE * 100, REACH = 30;
+/** Where each of a played vehicle's readings stands in its row, by the reading's id, and the lamp groups of the one that lights lamps: a bit each. */
+const READS = street.plays["road-vehicle"].readings, AT = Object.fromEntries(READS.map((r, k) => [r.id, k])) as Record<string, number>, LAMPS = READS.find((r) => Array.isArray(r.lamps)), GROUPS = (LAMPS?.lamps ?? []) as readonly string[];
 /** A square's roads as the engine takes them: every road ordinary cars may use and traffic keeps, whole, in the order of id and `from`; the
  *  nodes that lie in the square (south-west edges in, north-east edges out), named by their whole centimetres; lines in metres of the grid. */
 export function parcelOf(i: number, j: number, ways: readonly Way[]): Parcel {
@@ -30,7 +32,7 @@ export function startOf(parcels: readonly Parcel[], east: number, north: number)
 }
 /** `ms`: its speed, m/s, under nought going back; `low`: the height of its origin (the rear axle's ground); `level`: on a bridge (1), in a tunnel (-1). */
 type C3 = [number, number, number];
-interface Pose { east: number; north: number; yaw: number; y: number; kmh: number; ms: number; pitch: number; low: number; level: number; blue: number }
+interface Pose { east: number; north: number; yaw: number; y: number; kmh: number; ms: number; pitch: number; low: number; level: number; lamps: number }
 const turned = (a: number, b: number, f: number) => { let d = b - a; d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI; return a + d * f; };
 
 /** By car: the arrows tell it (faster, slower, the next road left or right), Space stops, T turns round; W A S D drive with one's own hands. */
@@ -49,7 +51,7 @@ export class Drive implements Going {
     const car = await this.coming; if (!car) throw new Error("The library offers no vehicle for the road.");
     const R = network(); for (const p of this.parcels.values()) addRoads(R, p); this.hand = new Hand(CAR); this.clock = 0; this.said = []; this.levers = undefined; this.look = [0, -.06]; this.failed = ""; this.dir = 1; this.prev = undefined; this.wheel = 0;
     const s = startOf([...this.parcels.values()], at.east, at.north);
-    // what it plays, from its facts: its width keeps its body on a narrow road (read by the engine from the landing of its lamp signals on)
+    // what it plays, from its facts: its width keeps its body inside the road
     const me = { id: ME, at: { east: s.east, north: s.north, yaw: Math.PI / 2 - at.turn }, length: car.length, ...(car.width === undefined ? {} : { width: car.width }), ...(car.top === undefined ? {} : { top: car.top }) };
     try { this.S = street.begin({ roads: R, seed: "visit", cars: 0, things: [me] }); }
     catch { throw new Error("There is no road open to cars near this spot."); }
@@ -58,7 +60,7 @@ export class Drive implements Going {
   /** Where the car is after a step, and the height of the road under it: from the road it is on, or, off the roads, the ground; under its two
    *  axles too, for how its nose lies, as far along the same road. */
   private pose(world: World, rows: Row[]): Pose {
-    const r = rows.find((x) => x[0] === ME), c = world.country; if (!r) return this.now ?? { ...this.at, yaw: 0, y: 0, kmh: 0, ms: 0, pitch: 0, low: 0, level: 0, blue: 0 };
+    const r = rows.find((x) => x[0] === ME), c = world.country; if (!r) return this.now ?? { ...this.at, yaw: 0, y: 0, kmh: 0, ms: 0, pitch: 0, low: 0, level: 0, lamps: 0 };
     const { east, north, yaw } = r[1], w = this.S?.where(ME), [x, z] = c.into(east, north), was = this.prev, moved = was ? (east - was.east) * Math.cos(yaw) + (north - was.north) * Math.sin(yaw) : 0, v = this.car; let y: number | undefined, back: number | undefined, front: number | undefined;
     if (w) {
       const [id, from] = w.road.split(":").map(Number) as [number, number]; y = c.onRoad(id, from, w.along);
@@ -67,8 +69,8 @@ export class Drive implements Going {
       if (v) { back = c.onRoad(id, from, w.along - this.dir * v.mid); front = c.onRoad(id, from, w.along + this.dir * (v.wheelbase - v.mid)); }
     }
     y ??= c.stand(x, z, (this.now?.y ?? c.height(x, z) ?? 0) + .5) ?? this.now?.y ?? 0; this.prev = w ? { road: w.road, along: w.along, east, north } : undefined;
-    const kmh = r[2][0]! * 3.6, pitch = v && back !== undefined && front !== undefined ? Math.atan2(front - back, v.wheelbase) : 0;
-    return { east, north, yaw, y, kmh, ms: (moved < -.005 ? -1 : 1) * kmh / 3.6, pitch, low: back ?? y, level: r[2][2] ?? 0, blue: r[2][1] ?? 0 };
+    const kmh = (r[2][AT.speed!] ?? 0) * 3.6, pitch = v && back !== undefined && front !== undefined ? Math.atan2(front - back, v.wheelbase) : 0;
+    return { east, north, yaw, y, kmh, ms: (moved < -.005 ? -1 : 1) * kmh / 3.6, pitch, low: back ?? y, level: r[2][AT.level!] ?? 0, lamps: LAMPS ? r[2][AT[LAMPS.id]!] ?? 0 : 0 };
   }
   step(world: World, dt: number, h: Hands): Look {
     const S = this.S!, ahead = S.ahead(ME), now = this.now!; this.t += dt; this.look = [this.look[0] + h.look[0], Math.max(-1.2, Math.min(.9, this.look[1] + h.look[1]))];
@@ -86,11 +88,11 @@ export class Drive implements Going {
     if (h.down.has("KeyV") && !this.vDown) this.behind = !this.behind; this.vDown = h.down.has("KeyV");
     if (car) {
       // the vehicle where the engine has it: its origin half its length behind the engine's point, its nose as the road under its axles lies;
-      // its steered wheels as its turning asks for (the bicycle's rule: wheelbase times the rate of turn over the speed); its lamps by law and
-      // by what it does: dipped lights always on (as Norway asks), brake lamps when it slows or stands, the indicator a side is chosen for
+      // its steered wheels as its turning asks for (the bicycle's rule: wheelbase times the rate of turn over the speed); its lamps as the engine
+      // says (every group whose bit is on), the indicators blinking with the arrow on the bar
       const ms = a.ms + (b.ms - a.ms) * f, [ox, oz] = world.country.into(east - Math.cos(yaw) * car.mid, north - Math.sin(yaw) * car.mid); car.put([ox, a.low + (b.low - a.low) * f, oz], yaw, pitch);
       if (Math.abs(b.ms) > .5) this.wheel = Math.atan(car.wheelbase * (turned(a.yaw, b.yaw, 1) - a.yaw) / TICK / b.ms);
-      const lit = new Set<string>(["head"]); if (b.ms < -.1) lit.add("reverse"); if (Math.abs(b.ms) < .2 || (a.ms - b.ms) / TICK > .8) lit.add("brake"); if (ahead?.choice && near && beat) lit.add(ahead.choice.side > 0 ? "left" : "right"); if (b.blue > .5) lit.add("blue");
+      const lit = new Set(GROUPS.filter((g, k) => b.lamps & (1 << k) && (beat || (g !== "left" && g !== "right"))));
       car.move(dt, ms, this.wheel, lit);
       if (this.behind) { const t = yaw - this.look[0], m = car.at([car.mid, 0, 1.4]); eye = [m[0] - Math.cos(t) * 11, m[1] + Math.max(1, 3.2 - this.look[1] * 5), m[2] + Math.sin(t) * 11]; tilt = Math.atan2(m[1] - eye[1], 11); }
       else { eye = car.at(car.eye); tilt += pitch; }
