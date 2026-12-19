@@ -3880,21 +3880,28 @@ The owner's decision of 19 December 2026 ("Approve all five", in the drive lab's
 - **Found on the way, not repaired here:** the page's hint says that holding W drives the car, but a freshly placed car creeps to its stop point and stands until an arrow key sets a speed or it is steered off its lane (the street engine, whose master is Leitbild). `REGION.walls` in `rules.ts` has no effect on houses.
 - **Reviewed** by a fresh reviewer; its two findings (the short check left out the rows that guard its own folders; the rule's wording) are repaired.
 
-## 2026-12-19 · Holding W drives a freshly placed car (street engine, Leitbild 85eab87f2, not yet on Leitbild's main)
+## 2026-12-19 · Holding W drives a freshly placed car (street engine, Leitbild 1876ef5a4, not yet on Leitbild's main)
 
-The fault found in the drive lab's step 1: on the Norway page, holding W did not set a freshly placed car moving, though the hint says it does. The coordinator decided how it is repaired (19 December, "Decision: B"): the car is the person's while the go lever is held, and letting go gives it back exactly as before. A fresh review of the first version (d4a831244) found three faults; this entry describes the version after it.
+The fault found in the drive lab's step 1: on the Norway page, holding W did not set a freshly placed car moving, though the hint says it does. The owner decided, in words confirmed on 19 December: it "drives only while W is held". Two fresh reviews of the earlier versions (d4a831244, 85eab87f2) found faults where states and keys meet; this entry describes the version after them.
 
-- **The cause** was in the street engine. The engine gives a unit nobody has sent a place to stand: where it was put, or, after it is let go after steering or turned round with nowhere to go, the first place it can brake at. The go lever cleared only a hold, so the car kept that place and moved 0 m. The same place also stopped the up arrow after letting go or turning round.
-- **The rule:** the engine asks one question in one place: was this unit sent somewhere, and has it not arrived yet? Only such a place is somewhere to go. Any other place to stand the engine gave a unit never holds back a set speed or the go lever, and turning round, a closed or opened road, or being let go after steering never routes it back there.
-  - While the lever is held the car drives its own ways by all the usual rules. Let go, it pulls to the road's edge and stands, as before.
-  - A unit sent while the lever is held keeps the place it was sent to.
-  - A unit that has arrived where it was sent can be driven on again.
-- **Fixed with it:** letting go in the last metres before the end of the roads loaded so far, while still rolling, no longer throws an error.
-- **Not changed:** letting go 16 to 24 m before a junction at 30 km/h brakes at up to 7 m/s², the engine's hardest braking. The place it stands is put 10 m before the junction even when that is nearer than it can brake for comfortably. This is older behaviour: it also happens when a car is let go after steering.
+- **The cause** was in the street engine. The engine gives a unit nobody has sent a place to stand: where it was put, or, after it is let go or turned round with nowhere to go, the first place it can brake at. The go lever cleared only a hold, so the car kept that place and moved 0 m. The same place also stopped the up arrow after letting go or turning round.
+- **The rule:**
+  - Only a place a unit was sent to, until it arrives, is somewhere to go.
+  - A unit nobody sent is started by exactly two things: the go lever, for as long as it is held, and a set speed above nought. Let go, it pulls to the road's edge and stands.
+  - Nothing else starts it or moves it from where it stands. Space and the set speed taken away do not. A turn arrow is remembered for when it drives. Turning round turns it, and it stands.
+  - No place to stand that the engine gave it holds back the lever or a set speed, and nothing routes it back there.
+- **The whole table** of 9 states by 9 inputs is in the engine's README ("A unit and the hands"), and one test plays every cell.
+  - 54 cells are held step for step to what the engine of Leitbild's main did.
+  - 27 are changed on purpose; each one's reason is written under the table.
+- **Fixed with it:**
+  - Letting go in the last metres before the end of the loaded roads, while still rolling, no longer throws an error.
+  - An arrived unit given a turn arrow no longer drives off by itself.
+- **Not changed:** letting go 16 to 24 m before a junction at 30 km/h brakes at up to 7 m/s², the engine's hardest braking. This is older behaviour: it also happens when a car is let go after steering.
 - **Copied** with `bun tools/copy-library.ts <Leitbild checkout> street` (only the engine's `traffic.ts` and its README changed); `bun run check --worlds` passed. The hint stays true word for word.
 - **Measured in the lab's page** (nine-place map, Halden, headless Chrome):
-  - W held 8 s from a fresh placement: 0 m before; 37.2 m and 46.3 m after (one up-arrow tap: 38.4 m). Let go, the car stopped after about 17 m.
-  - After a tap on D and letting go, the up arrow: 0 m before, 28.7 m after. After T, W: 0 m before, 42.7 m after. After Space, W: 0 m before, 38.1 m after.
+  - W held 8 s from a fresh placement: 0 m before; 37.5 m and 46.5 m after (one up-arrow tap: 38.4 m). Let go, the car stopped after about 17 m.
+  - After a tap on D and letting go, the up arrow: 0 m before, 29.1 m after. After T, W: 0 m before, 42.8 m after.
   - T within half a second of letting go W: the car turns and stands.
+  - T then Space, W let go then Space, and W let go then a turn arrow: the car did not move by a millimetre. The bar shows the remembered side.
   - The page logged no errors.
   - Numbers: `work/drive-lab/evidence/hold-w/result.md`.
