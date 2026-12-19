@@ -573,7 +573,7 @@ rate_window = { value = 0.5, unit = "s", range = 0.2, class = "invented", tier =
 side = { value = 0.03, unit = "m", range = 0.01, class = "assumed", basis = "look_dev", tier = "cosmetic", evidence = "Lab cloth-pose.ts (B8): the left and right weights of the seated fold normal blend over this distance either side of the midline, when the manifest gives no side." }
 
 # ==================================================================================================================
-# [runtime] how the product viewer runs the person (index.ts): loading, idle motion, stills
+# how a person is drawn and moves in a scene
 # ==================================================================================================================
 [look]
 # the person's own look in the product's light, seen by the person's materials only (designer, REVIEW-11: the clay head nearly shadowless

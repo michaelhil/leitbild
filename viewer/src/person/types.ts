@@ -1,4 +1,4 @@
-// The interface between the person module (MV-core: index.ts, avatar.ts) and the rig binding (MV-rig: rig-binding.ts),
+// The interface between the person module (MV-core: avatar.ts) and the rig binding (MV-rig: rig-binding.ts),
 // agreed through the coordinator on 2026-11-25. The person module calls rigBinding(person, rig) after the person loads, after
 // every change of body shape and after every change of the rig's joints, and solves the seated pose again afterwards.
 //

@@ -75,7 +75,7 @@ Each comes back by itself when it is needed again:
   pictures in the demo. A picture's size stays, so three can still make room for it.
 - **When the graphics context comes back** the view counts as lost until every picture is back: the assets' from their model files, which the
   page keeps encoded for it (five files with pictures, 1.5 MB; no line needed, and a release that changed the library meanwhile cannot change
-  them), the people's from their files with the release's revision (from the browser's cache), transcoded as the first time. In Chrome they
+  them), the people's from their files (from the browser's cache), transcoded as the first time. In Chrome they
   were back in about 130 ms. On a line too slow for the people's files the view comes back without them after `[context] pictures_wait`
   (8 s) and each is drawn as it arrives. A person's file the cache no longer has comes from the server, as the whole textures of a close
   view always did: if a release changed that package while the page stayed open, the texture would be the new one (or, at another size,

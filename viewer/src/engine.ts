@@ -611,24 +611,13 @@ function state() {
     assumed_in_use: assumedInUse(), frames_drawn: drawn,
   };
 }
-/** Component (or screen surface) under a pixel of the 3D view, and the point hit (model frame). */
-const ray = new THREE.Raycaster();
-function pickAt(x: number, y: number): { id: string; point: number[]; mesh: THREE.Mesh; world: THREE.Vector3 } | null {
-  const { w, h } = frameSize();
-  scene.updateMatrixWorld();
-  ray.setFromCamera(new THREE.Vector2((x / w) * 2 - 1, -(y / h) * 2 + 1), camera);
-  const hit = ray.intersectObjects(S.meshes.filter(shown), false)[0];
-  return hit ? { id: hit.object.userData.comp as string, point: w2m(hit.point), mesh: hit.object as THREE.Mesh, world: hit.point.clone() } : null;
-}
 export const viewerApi = {
-  pickAt: (x: number, y: number) => { const h = pickAt(x, y); return h ? { id: h.id, point: h.point, material: ((h.mesh.userData.orig as THREE.Material | undefined)?.name ?? '') as string } : null; },
   apply, state, selfTest,
   frame: nextFrame,
   cameras: () => Object.keys(S.cameras ?? {}),
   cameraInfo: (name: string) => S.cameras?.[name] ?? null,
   manifest: () => S.manifest,
   worldPosition: (id: string) => { const o = S.objects.get(id); if (!o) throw new Error(`unknown node '${id}'`); scene.updateMatrixWorld(); return w2m(o.getWorldPosition(new THREE.Vector3())); },
-  project: (p: number[]) => { const v = m2w(p).project(camera), { w, h } = frameSize(); return [((v.x + 1) / 2) * w, ((1 - v.y) / 2) * h]; },
   /** frames per second measured over n rendered frames with the current view (every frame is forced to draw) */
   benchmark: async (n = 120) => { const t0 = performance.now(); for (let i = 0; i < n; i++) { invalidate(); await new Promise<number>((r) => requestAnimationFrame(r)); } const dt = performance.now() - t0; return { frames: n, fps: (n * 1000) / dt, ...state().render }; },
 };

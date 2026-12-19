@@ -37,7 +37,7 @@ fit together is in [the pipeline](../40-method/pipeline.md).
 | Command | What it does | Options | Inputs → outputs | Typical time |
 |---|---|---|---|---|
 | `bun run build` | parameters + spec + component code → model file and description file | `--only <group>[,<group>]` builds only those groups' meshes (the frame tree stays complete); `--build <name>`; `--asset <id>` (default `rig-b`); `--out <dir>`; `--quiet`; `--no-timeline` | `assets/rig-b/params/*.toml`, `spec/rig.toml`, `src/*.ts` → `assets/rig-b/build/rig-b.glb` and `rig-b.manifest.json` | full 0.19 s (0.12–0.32 and one of 0.79; 42 runs); `--only` 0.12 s (0.09–0.38, 62 runs); a failing build stops in 0.03–0.21 s naming the component and the reason |
-| `bun run check` | full build, then every check, cheapest first within what each needs; stops at the first failure; exit code 1 if one fails | `--run-on` (every row, every failure in one run: a release train's check); `--fast` skips the checks that need the browser and `dist/`; `--worlds` (the eight rows of a branch commit that touches only the world's folders, about 1.5 min, never counts for a release); `--build <name>`; `--asset <id>`; `--no-wait` (end with code 75 instead of waiting for another check on this Mac) | build → `dist/`, printed `ok` / `warn` / `FAIL` lines and a receipt in `work/check-receipts/` ([the gate](../40-method/checks.md#the-gate-around-the-checks-2026-12-02)) | 2026-12-14: 15 to 20 min for everything; one asset about 30 s (the coolant pump). 2026-12-02: about 9 min; `--fast` about 3.5 min |
+| `bun run check` | full build, then every check, cheapest first within what each needs; stops at the first failure; exit code 1 if one fails | `--run-on` (every row, every failure in one run: a release train's check); `--fast` skips the checks that need the browser and `dist/`; `--worlds` (the seven rows of a branch commit that touches only the Norway page's folders, about 1 min, never counts for a release); `--build <name>`; `--asset <id>`; `--no-wait` (end with code 75 instead of waiting for another check on this Mac) | build → `dist/`, printed `ok` / `warn` / `FAIL` lines and a receipt in `work/check-receipts/` ([the gate](../40-method/checks.md#the-gate-around-the-checks-2026-12-02)) | 2026-12-14: 15 to 20 min for everything; one asset about 30 s (the coolant pump). 2026-12-02: about 9 min; `--fast` about 3.5 min |
 | `bun run render` | drives the asset renderer headless and writes images | `--set <set>[,<set>]` (below; default `sheet`); `--only <group or id>[,…]`; `--fit <group or id>[,…]`; `--cam <photo>[,…]`; `--pose J_x:val,…`; `--mode ids\|class`; `--out <dir>`; `--build <name>`; `--viewer <dir>`; `--photos <dir>` (use masked photos) | current build → PNG or JPEG files (see "Where outputs go") | per set, below; browser start 0.38 s (0.26–2.47, 144 runs) |
 | `bun tools/solids.ts` | says whether every solid of a built asset is closed and no part runs into another (C-128); part of the check for a product that comes apart. Also tells, without refusing it, which pieces touch nothing and hang in the air | `--asset <id>`; `--build <name>` | current build → one line for each fault; exit code 1 if there is one | 1.5 s for the coolant pump |
 | `bun tools/ways.ts` | takes a product apart in the order of its `[ways]` and says what meets what, after how far and where (C-123) | `--asset <id>`; `--build <name>` | current build → one line for each meeting; exit code 1 if there is one | 1.1 s for the coolant pump |
@@ -109,7 +109,6 @@ Every parameter is optional; lists are comma-separated. Wherever a part is named
 | `legend` | `1` | legend for `ids` or `class` |
 | `hud` | `1` | axis gizmo, and a 0.5 m scale bar in orthographic views |
 | `caption` | text | a caption on the image |
-| `person` | `1`, or the address of a person's manifest | loads the person into the station; `ui=0` keeps it still |
 | `asset`, `name` | folder, asset name | where the model is (default folder `asset`; without a name the page is sent on with the asset `tools/serve.ts` serves, Rig B unless `--asset` says otherwise) |
 | `look` | `now` (default), `previous`, or `exposure:0.9,env:0.5,key:2,fill:0.3` (also `tone`, `kx`, `ky`, `kz`) | lighting; `previous` restores the lighting before the exposure correction, for comparing old renders |
 
@@ -119,8 +118,8 @@ Examples: `/?view=front&proj=ortho&hud=1`, `/?only=seat&fit=seat&mode=class&lege
 
 **Script interface** (`window.viewer`, available when `window.viewerReady` is true; `window.viewerError` holds a load error):
 `apply(options)` (reset, then apply the same keys as the URL; resolves when drawn), `state()` (view, photo, hidden parts, joint
-values, camera, triangles and draw calls, frame rate, assumed joints in use), `selfTest()`, `pickAt(x, y)`, `project(point)`,
-`worldPosition(id)`, `cameras()`, `cameraInfo(name)`, `manifest()`, `benchmark(n)`, `frame()`, and `person` when one is loaded.
+values, camera, triangles and draw calls, frame rate, assumed joints in use), `selfTest()`,
+`worldPosition(id)`, `cameras()`, `cameraInfo(name)`, `manifest()`, `benchmark(n)`, `frame()`.
 
 ## Build folders and environment variables
 

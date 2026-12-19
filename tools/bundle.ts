@@ -31,7 +31,7 @@ export const runtimeParams: BunPlugin = { name: "runtime-params", setup(b) {
   });
 } };
 
-/** The page: index.html, app.js and its chunks (the person is one of its own, loaded on request). Throws with the bundler's messages. */
+/** The page: index.html, app.js and its chunks. Throws with the bundler's messages. */
 export async function bundleViewer(): Promise<ViewerBundle> {
   const t0 = performance.now(), builtFrom = viewerSourceTime(), VIEWER = viewerDir();
   const res = await Bun.build({ entrypoints: [join(VIEWER, "src", "app.ts")], target: "browser", format: "esm", minify: true, sourcemap: "none", splitting: true,

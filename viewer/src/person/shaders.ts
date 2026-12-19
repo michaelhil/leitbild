@@ -417,8 +417,8 @@ const SHADOW_VERTEX = must(C.shadowmap_vertex, NB, "shadowmap_vertex").replace(N
 
 /** Uniforms every person shader shares (one set per person: its contact texture; the shadow numbers of the key light). */
 /** personKey: the person's own soft key (designer, REVIEW-11; [look]), its irradiance (linear RGB; 0 = off), from the camera's side and
- *  above, no shadow; only the person's materials see it, so the rig is lit exactly as before. personLook: 1 the person's own look on
- *  (that key, the crease occlusion, the skin's saturation), 0 the materials as they were (for comparing). */
+ *  above, no shadow; only the person's materials see it, so the rig is lit exactly as before. personLook: how much of the person's own
+ *  look is on (that key, the crease occlusion, the skin's saturation); a room sets 1. */
 export interface PersonUniforms { labContact: { value: THREE.Texture }; personShadowTan: { value: number }; personShadowHalf: { value: number }; personShadowRange: { value: number }; personNormalBias: { value: number }; personKey: { value: THREE.Color }; personLook: { value: number }; personWarm: { value: number }; personScatter: { value: number } }
 export const newPersonUniforms = (contact: THREE.Texture): PersonUniforms => ({ labContact: { value: contact }, personShadowTan: { value: SH.light_tan }, personShadowHalf: { value: 1 }, personShadowRange: { value: 1 }, personNormalBias: { value: SH.normal_bias }, personKey: { value: new THREE.Color(0, 0, 0) }, personLook: { value: 1 }, personWarm: { value: 0 }, personScatter: { value: 1 } });
 
