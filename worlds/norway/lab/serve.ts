@@ -32,7 +32,7 @@ export const address = (map: string, heights: "public" | "local") => `/?facts=ma
 
 /** The vehicle's files: this worktree's library built for the one asset that states the role road-vehicle, by the server's own loader (server/room-library.ts)
  *  into a folder of its own, which goes at the end. Several such assets: the first by name (the page would take the first of the editions table). */
-async function vehicleLibrary(temp: string) {
+export async function vehicleLibrary(temp: string) {
   const { read } = await import("../../../shared/components/src/index.ts"), lib = read([ASSETS]), found = [...lib.comps].filter(([, c]) => c.roles.includes("road-vehicle")).map(([id]) => id).sort();
   if (!found.length) return undefined; process.env.SYNERGON_ASSET = found[0];   // read by server/room-library.ts when it is first imported: only that asset's edition is built
   const { loadRoomLibrary } = await import("../../../server/room-library.ts"), { cardFiles } = await import("../../../generator/component-cards.ts"), library = await loadRoomLibrary(join(temp, "build"));

@@ -3887,3 +3887,7 @@ The owner's decision of 19 December 2026 ("Approve all five", in the drive lab's
   release; nothing is put there instead.
 - **Kept in git** at commit `90616467`, for the day Norway gets traffic and people: the moving cars, the people on the pavements, the guided flight and the speed measure.
 - **The Norway page** is built by `worlds/norway/release.ts` and checked by `worlds/norway/check-page.ts` (the row "norway page"); both were parts of the Halden page's tools.
+- **The Norway page has a browser check that really draws** (until now only the Halden page had one): nine squares of map and their heights lie in the repository (0.5 MB, `worlds/norway/fixtures`); the check builds the
+  place, holds W and wants 15 m, takes the graphics context away and wants the same picture back, pixel for pixel. No internet.
+- **It found two faults of the public page.** After a lost graphics context (a phone's tab in the background, a driver reset) the light of the sky was gone and the picture stayed dark; mended in
+  `worlds/norway/world.ts`. W held from a standstill moved nothing; that is mended in the street engine (Leitbild is its master), and this check fails until that copy is here.

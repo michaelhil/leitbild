@@ -43,6 +43,9 @@ platform's checks (C-75 to C-83) are as of 2026-11-24.
   or `shared/pose.ts` (owner, 19 December 2026): the type check, the shared, ground and Norway tests, the digest of
   the copied libraries, the banned-names scan and the Norway page built afresh, seven rows in about a minute. It is a fixed
   list, not chosen from the changed files, and a partial run: its receipt never counts for a push to main or a release.
+- **The Norway page's row** (`worlds/norway/check-page.ts`, 19 December 2026) opens the page as a release holds it, without the internet. Without a
+  map it must say so. With a small map kept in the repository (nine squares and their heights, 0.5 MB, `worlds/norway/fixtures`) it must build
+  the place, drive the van when W is held, and give the same picture after a lost graphics context, pixel for pixel.
 - **A whole run builds `dist/` itself** (C-115) before the name scan of `dist/` and the deploy tests (C-80, C-81), which until
   2026-12-02 ran on whatever `dist/` the last release had left, or not at all in a clean worktree. A run with `--build` or
   `--asset` builds none.
