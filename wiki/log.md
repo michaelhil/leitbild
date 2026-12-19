@@ -3855,3 +3855,17 @@ On the branch `claude/halden-quarry-fc5d3f`, not released. Asked for so that the
 - **Accepted by the coordinator after the pictures:** 42 of 4,402 buildings lose their door; the ground of a road stands above the eaves of 23 buildings.
 - **No full check before this commit,** by the owner's decision of 19 December ("Approve all three", in the drive lab's session): the types, the tests of what was touched and the wiki lint before a commit, the full check
   once before a release. All numbers: [measurements](79-geo-data/measurements.md#level-roads-19-december).
+
+## 2026-12-19 · Released: roads on the Norway page lie level across
+
+Synergon bb14d2f4 released 19 December 2026, 19:00: roads on the Norway page lie level across; full check 102 results, 0 failed; a tunnel and five places driven on the public page.
+
+## 2026-12-19 · Check once, then ship: the deploy runs no check of its own, and the check fails in its first minutes
+
+The owner's decision of 19 December 2026 ("Approve all three", in the drive lab's session): "The full check is required before a push to main or a release, not before every commit; every change gets the short fixed check." Until the short fixed check exists, a commit on a branch needs the type check and the tests of what it touched.
+
+- **Why.** Of 59 full checks since 10 December, 22 failed or were stopped (32 % of the minutes); one release took two to four full runs; and the release rehearsal checked identical files a second time, 3.9 hours in five days.
+- **The deploy runs no check.** It ships files that have a passed receipt of a whole run, and refuses when the tree is not clean, the receipt's tree is not the commit's, `dist/` is not byte for byte what was tested, Bun or Chrome differ, or the run stopped early. Every path that accepts a receipt also checks the published wiki's links. `--allow-dirty` is gone.
+- **The check** runs its cheapest rows first, after the rows they need, and stops at the first failure; `--run-on` runs every row and lists every failure (the flag of a release train and of GitHub's quick check). No row was removed and none is skipped because its inputs look unchanged.
+- **A release is now:** `bun run check --run-on` on the clean commit, `bun run deploy --dry-run` (about a minute), the push, `bun run deploy --prepared`. A log line written after the check still needs another check, so it is written before.
+- **Reviewed** by a fresh reviewer who tried eight ways to ship files no passed check had seen; all were refused.
