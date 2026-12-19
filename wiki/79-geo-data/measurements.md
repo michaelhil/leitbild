@@ -331,14 +331,52 @@ view with them (`worlds/norway/drive.ts`, `ways.ts`). Twelve places known to lea
   by the coordinator after the result**: 15.9 cm beyond one of four bridges in Halden, in the one picture in which the van turns round on the spot; and, on the ground alone, 6.6 and 7.5 cm on two roads 12 m
   past a bridge and 22 m past a tunnel, where the verge rises in jags at the road's edge. At the 69 bridge ends and tunnel mouths themselves, in 39 squares, nothing steps. No tunnel was driven: the van did
   not get into Aurland's from any start.
-- **Too steep, not mended:** the ground under roads leans 12 degrees and more at 5 % of points in 14 squares, and 23 at 1 %. Real roads lean a few. The survey's bank or ditch reaches into the road as
+- **Too steep, mended since** ([level roads](#level-roads-19-december)): the ground under roads leans 12 degrees and more at 5 % of points in 14 squares, and 23 at 1 %. Real roads lean a few. The survey's bank or ditch reaches into the road as
   drawn, and the van now shows it: 17.5 degrees where it stood at one spot.
 - **Level roads were tried for that and missed their bar** (`work/anywhere-norway/proofs/N10-level/BAR.md`): every road level across at the height of its middle, to 1.5 m beyond its edge, then back into
   the land over 4 m. The lean fell to 2.4 degrees at 95 of 100 points (bar 3) but 7.7 at 99 (bar 6), and steps over 2 cm rose from 0.047 % to 0.117 % of points. Over half of those came from houses and
   water, which change the ground after the roads; about half of the leans left lie where another road or a drive runs beside. Ground steeper than 45 degrees near roads grew from 0.8 to 2.2 %.
-  It was not tried a second time.
-- **For later, none of it started:** level roads as a piece of their own; the van's heading, which turns 90 degrees in one picture when it turns round; the loose slabs of wall, the pools and the shelf beside
-  roads at the water; and the asphalt that is drawn down into a stream under a 6 m bridge (way 547260110; not counted how many short bridges look like that).
+  The next attempt, with another rule, is the section below.
+
+## Level roads (19 December)
+
+Every road now lies on ground of its own: level across, 1.5 m wider than the road on each side, at the height the survey has along the roads there (`worlds/norway/beds.ts`). What that moves runs out into the land
+at 1 in 4, never above the road it holds up, never below the road it was cut for, and never over water. It replaces the attempt above. Three rounds on the ground data, bars written first
+(`work/anywhere-norway/proofs/N10-roads/`). All 14 test squares, the released page against the new one:
+
+| On the ground | Bar | Released | New |
+|---|---|---|---|
+| Lean across an open road, degrees, 95 and 99 of 100 points | 3 and 6 | 15.0 and 26.4 | **0.5 and 2.5** |
+| The same where roads meet | 4 and 8 | 6.7 and 14.3 | **1.8 and 4.2** |
+| Points with a step over 2 cm; the largest | 0.05 %; 10 cm | 0.22 %; 94 cm | **0.03 %; 9.3 cm** |
+| Ground steeper than 45 degrees near roads | 40,700 m² | 32,549 | 39,116 |
+| Ground moved within 6 m of a road, 95 and 99 of 100 | 1 and 2.5 m | | 0.6 and 1.5 m |
+| Water on the map turned into land beyond the road | none | | none (989 m² before the last round) |
+| Time to make a square, the densest; 14 squares together | 10 % more | | 2 % more; 15 % less |
+| 13 squares nobody had looked at: lean on open roads, 95 and 99 of 100 | 3 and 6 | 10.4 and 16.2 | **0.4 and 0.6** |
+
+| In the page, 12 places | Bar | Released | New |
+|---|---|---|---|
+| Lean while driving, 95 % of pictures | | 1.7 to 20.1 degrees | under 1.2 at 11 places, 20 in Aurland |
+| Standing: the worst wheel off the road | 3 cm at 11 of 12 | 1.6 cm | 0.6 cm |
+| Driving: wheels within 5 cm; the worst | 95 %; 20 cm | 98.2 %; 14 cm | 98.9 %; 15 cm |
+| Change of lean, 95 % of pictures | 10 degrees a second | 7.7 | 3.3 |
+| 95 % of pictures within, measured again at the slowest place on a quiet Mac | 25 ms | 20.4 ms | 20.4 ms |
+| A fresh reviewer, 12 pairs, not told which is which | | better in 2 | better in 5; no difference in 5 |
+
+- **Pace:** in the run over all 12 places one was at 26.5 ms, over the bar, while the Mac was busy. The coordinator had it measured again by turns on a quiet Mac, with "equal is a pass".
+- **Tunnels have been driven now:** two, with no step at their mouths. The second one showed two faults in how the page places wheels at the end of a road that leads to a bridge or a tunnel:
+  - Past the end of such a road the front wheels still read the ground, which is the hill over the tunnel or the river bank. Now the line of the deck or the tunnel floor counts there (`ways.ts`, `heightOn`).
+  - **This one was on the public page:** a road held by two squares came without its bridge or tunnel end when the other square arrived first, and the front of the van could hop by over a metre. 29 of 147 such
+    ends in 75 squares are held by two. Now the page joins what both squares know (`ways.ts`, `joined`; `country.ts`).
+- **Water was missed at first.** The bars did not measure it. The pictures showed a grass tongue about 12 m long in the harbour of Halden, so a third round kept banks off the water on the map. The open sea is
+  not drawn as water on the map, only as low ground, so there a bank can still run out. In the
+  14 squares 70 m² of low ground that is not water on the map were raised, 48 of them torn pools beside one road in Halden, which were meant to fill.
+- **Price, accepted by the coordinator after the pictures:** 42 of 4,402 buildings lose their door, because the page leaves a door out where the ground before it stands too high; two gain one. At 23 buildings
+  the ground of a road reaches above the eaves, most of them sheds that the map has within about 5 m of a road's middle. One house stands on a foundation about a storey high.
+- **Still leaning:** in Aurland two streets at different heights lie closer together than their own ground is wide; single points lean up to 27 degrees. A 35 cm step on one bridge deck (way 705890707) is the same as before.
+- **For later, none of it started:** a door that moves to another wall when the ground stands before it; the open sea as water on the map; the van's heading, which turns 90 degrees in one picture when it
+  turns round; and the asphalt that is drawn down into a stream under a 6 m bridge (way 547260110; not counted how many short bridges look like that).
 
 ## Not measured yet
 

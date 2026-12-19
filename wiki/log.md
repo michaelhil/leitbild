@@ -3843,3 +3843,15 @@ On the branch `claude/halden-quarry-fc5d3f`, not released. Asked for so that the
   places, until the picture is whole (it ends with a PNG's last chunk), as `room-live-content-check.ts` does; an empty or cut-off picture still fails it.
 - **Still open:** roads as drawn lean too steeply beside banks and ditches, up to 17.5 degrees where the van stood; no tunnel has been driven with the leaning van.
 - **The released page in public** opens in 4.3–21.4 s, about twice the times on this Mac in places; the network is not what holds it up (measured by the coordinator, same page).
+
+## 2026-12-19 · Anywhere in Norway, the build: roads lie level across (branch, not released)
+
+- **Why:** roads as drawn leaned with the bank or the ditch beside them, 15 degrees and more at 5 % of points in 14 squares. The owner asked for level roads.
+- **Now each road has ground of its own,** level across, and the land beside it runs up to it at 1 in 4 (`worlds/norway/beds.ts`). 95 of 100 points lean under 0.5 degrees; the van drives nearly upright at 11 of 12
+  places, at the same pace. Aurland still leans up to 20 degrees, where two streets lie too close together.
+- **Three rounds on the ground data.** The third kept banks off the water, after pictures showed a grass tongue in the harbour of Halden that no bar had measured.
+- **Two repairs of how wheels stand at bridges and tunnels,** found by driving a second tunnel: past the end of a road the front wheels read the hill over the tunnel (`ways.ts`); and a road held by two squares could come
+  without its bridge or tunnel end, so that the van's front hopped (`country.ts`). The second fault is on the public page until the next release.
+- **Accepted by the coordinator after the pictures:** 42 of 4,402 buildings lose their door; the ground of a road stands above the eaves of 23 buildings.
+- **No full check before this commit,** by the owner's decision of 19 December ("Approve all three", in the drive lab's session): the types, the tests of what was touched and the wiki lint before a commit, the full check
+  once before a release. All numbers: [measurements](79-geo-data/measurements.md#level-roads-19-december).

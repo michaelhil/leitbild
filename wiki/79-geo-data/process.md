@@ -86,7 +86,7 @@ On the project's Mac, or one of the owner's bigger machines for a national run:
 
 ## 6. On the server
 
-- **The same functions:** the server's scene process would run the same `height()`, the same ground under roads (evened out, not level across) and the same obstacles as the browser, so the picture and the simulation stand on the same ground.
+- **The same functions:** the server's scene process would run the same `height()`, the same ground under roads (level across) and the same obstacles as the browser, so the picture and the simulation stand on the same ground.
 - **Things that move:** cars and walkers would be stepped by junction rules on the server, from `facts`' ways, plates and signals. Browsers draw what the server sends.
 - **The gap:** the live server reaches nothing outside, so its simulation would have only z12 ground. Two ways to close it are planned: hosting z13 (3.3–4.3 GB), or a narrow relay keeping a growing copy capped at 5 GB. Either needs the owner's yes.
 

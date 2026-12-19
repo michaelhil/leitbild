@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test"; import { heightOn, kerbsOf, pointAlong, wayOf, type Under } from "./ways.ts"; import type { RoadFact } from "./facts.ts";
+import { expect, test } from "bun:test"; import { heightOn, joined, kerbsOf, pointAlong, wayOf, type Under } from "./ways.ts"; import type { RoadFact } from "./facts.ts";
 const road = (o: Partial<RoadFact>): RoadFact => ({ id: 5, kind: "primary", from: 0, long: 30000, surface: "paved", service: "", width: 0, lanes: 0, speed: 0, oneway: 0, layer: 0, bridge: false, tunnel: false, lit: false, round: false, closed: false, line: [0, 0, 10000, 0, 10000, 20000], ...o });
 test("a square's road comes on the national grid in whole centimetres, and a tunnel comes closed unless its floor is known under every point", () => { const w = wayOf(road({ tunnel: true }), 3, 6500); expect([...w.line]).toEqual([300000, 650000000, 310000, 650000000, 310000, 650020000]); expect(w.closed).toBe(true); expect("service" in w).toBe(false); expect(wayOf(road({ tunnel: true, heights: [1, 2, 3] }), 0, 0).closed).toBe(false); expect(wayOf(road({ tunnel: true, heights: [1, undefined, 3] }), 0, 0).closed).toBe(true); });
 test("a point along a road is found segment by segment, and stays on the road before its start and past its end", () => { const l = [0, 0, 10000, 0, 10000, 20000]; expect(pointAlong(l, 50)).toEqual({ e: 50, n: 0, k: 0, u: .5 }); expect(pointAlong(l, 200)).toEqual({ e: 100, n: 100, k: 1, u: .5 }); expect(pointAlong(l, 999)).toEqual({ e: 100, n: 200, k: 1, u: 1 }); expect(pointAlong(l, -5)).toEqual({ e: 0, n: 0, k: 0, u: 0 }); });
@@ -18,6 +18,13 @@ test("a tunnel's floor is the bake's heights to its very mouths, whatever the gr
   expect(heightOn(w, 0, undefined, at)).toBe(10); expect(heightOn(w, 50, undefined, at)).toBe(-5); expect(heightOn(w, 100, undefined, at)).toBe(-20); expect(heightOn(w, 250, undefined, at)).toBe(-20);
   const out = wayOf(road({ id: 6, line: [0, 0, -10000, 0] }), 0, 0), led = { ...out, decks: [{ at: 0, h: 10, slope: .1, reach: 20 }] }, flat: Under = { ...at, ground: () => 2 };
   expect(heightOn(led, 0, undefined, flat)).toBe(10); expect(heightOn(led, 20, undefined, flat)).toBeCloseTo(1.87, 9); expect(heightOn(led, 10, undefined, flat)!).toBeGreaterThan(1.87);
+  // a van's front wheels are past the road's end while its middle is still on it: they stand on the tunnel's line, not on the hill above it
+  const hill: Under = { ...at, ground: () => 60 }, end = { ...out, decks: [{ at: 100, h: 10, slope: .1, reach: 6 }] }; expect(heightOn(led, -3, undefined, hill)).toBeCloseTo(9.7, 9); expect(heightOn(end, 103, undefined, hill)).toBeCloseTo(9.7, 9);
+});
+test("a road that two squares hold has the decks' ends of both, whichever came first", () => {
+  const near = { at: 0, h: 10, slope: .1, reach: 6 }, far = { at: 100, h: 4, slope: 0, reach: 12 }, longer = { ...near, reach: 9 };
+  expect(joined(undefined, [near])).toEqual([near]); expect(joined([far], [near])).toEqual([near, far]); expect(joined([near], [far])).toEqual([near, far]);
+  expect(joined([near], [longer, far])).toEqual([longer, far]); expect(joined([longer, far], [near])).toEqual([longer, far]);
 });
 test("a road that leads on from a deck's end begins at the deck's height and climb and slides onto the road as drawn, with no step and no kink", () => {
   // the road's first point is a deck's end 3 m above the road as drawn (2 - .13); the deck climbs 5 % towards the road; slide over 20 m

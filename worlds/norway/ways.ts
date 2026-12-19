@@ -43,6 +43,12 @@ export function kerbsOf<T extends Way>(ways: readonly T[]): T[] {
   for (const w of ways) if (w.low && !w.bridge && !w.tunnel && w.line.length >= 4) { lowEnds.add(end(w, false)); lowEnds.add(end(w, true)); }
   return ways.map((w) => { if (w.low || w.line.length < 4) return w; const k = (lowEnds.has(end(w, false)) ? 1 : 0) | (lowEnds.has(end(w, true)) ? 2 : 0); return k ? { ...w, kerbs: k } : w; });
 }
+/** The decks' ends that two squares know of one road: each square sees only those that lie in it, and either may come first. Of an end that both
+ * see, the longer slide counts. */
+export function joined(a: readonly DeckEnd[] = [], b: readonly DeckEnd[] = []): DeckEnd[] {
+  const all = [...a]; for (const d of b) { const k = all.findIndex((q) => Math.abs(q.at - d.at) < 1); if (k < 0) all.push(d); else if (d.reach > all[k]!.reach) all[k] = d; }
+  return all.sort((p, q) => p.at - q.at);
+}
 /** Metres above the sea of what the wheels touch on a road, `along` metres (national grid) from its first point. In a tunnel its floor
  * (bake/tunnels.ts), to its mouths; on a bridge its deck; elsewhere the road as drawn, a kerb below the ground beside it (a drive or a path:
  * the ground). A road takes a deck's height only as that deck's own way, or where it leads on from the deck's end or from a tunnel's mouth
@@ -60,6 +66,7 @@ export function heightOn(w: Way, along: number, _now: number | undefined, at: Un
   let L = 0; for (let k = 2; k < w.line.length; k += 2) L += Math.hypot(w.line[k]! - w.line[k - 2]!, w.line[k + 1]! - w.line[k - 1]!) / 100;
   if (w.kerbs) for (const end of [0, 1]) { if (!(w.kerbs & (1 << end))) continue; const reach = Math.min(RAMP, w.kerbs === 3 ? L / 2 : L), d = end ? L - along : along; if (d >= reach) continue; const t = 1 - Math.max(0, d) / reach; y -= at.kerb * t * t * (3 - 2 * t); }
   if (!w.decks?.length) return y;
-  for (const e of w.decks) { const reach = Math.min(e.reach, w.decks.length > 1 ? L / 2 : L), d = Math.abs(along - e.at); if (d >= reach) continue; const t = 1 - d / reach; y += (e.h + e.slope * d - y) * t * t * (3 - 2 * t); }
+  // past its end, where a long vehicle's front wheels are before its middle is, a road is the deck alone: the ground there is the river or the hill
+  for (const e of w.decks) { const reach = Math.min(e.reach, w.decks.length > 1 ? L / 2 : L), d = e.at ? e.at - along : along; if (d >= reach) continue; const t = 1 - Math.max(0, d) / reach; y += (e.h + e.slope * d - y) * t * t * (3 - 2 * t); }
   return y;
 }
