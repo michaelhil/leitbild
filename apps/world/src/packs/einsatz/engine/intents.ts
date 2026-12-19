@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { idSchema, type CommandId, type GeoJsonPoint } from '../../../core/model/index.ts'
-import { configIdSchema, roeModes } from '../config-schema.ts'
+import { configIdSchema, roeModes, sideIdSchema } from '../config-schema.ts'
 import { unitOrderInputSchema, unitRecallInputSchema, unitStopRemoveInputSchema, unitUndoInputSchema } from '../order-schema.ts'
 import type { Draft } from './draft.ts'
 import { pointSchema, propertyValueSchema, type Leg, type UnitRecord } from './model.ts'
@@ -29,7 +29,7 @@ export const intentFields = {
   taskCreate: {
     template: configIdSchema.describe('A task template id the configuration declares (world.einsatz.configuration).'),
     priority: configIdSchema.optional().describe('A declared priority id; without it the template\'s priority, else the lowest declared.'),
-    side: configIdSchema.optional().describe('The task\'s side: required exactly when the Run declares sides.'),
+    side: sideIdSchema.optional().describe('The task\'s side: required exactly when the Run declares sides.'),
     at: pointSchema.describe('Where the task is, a GeoJSON point.'),
     loads: loadsSchema.optional().describe('Counted load waiting there, per declared load class id, e.g. {"<class>": 1}.'),
     label: labelSchema.describe('The task\'s label, e.g. "C-21 Harbour fall".'),
@@ -44,7 +44,7 @@ export const intentFields = {
   },
   unitCreate: {
     type: configIdSchema.describe('A unit type id the configuration declares.'),
-    side: configIdSchema.optional().describe('The unit\'s side: required exactly when the Run declares sides, unless the type is public.'),
+    side: sideIdSchema.optional().describe('The unit\'s side: required exactly when the Run declares sides, unless the type is public.'),
     group: configIdSchema.optional().describe('A declared group id: required once the configuration declares groups, unless the type is public.'),
     at: pointSchema.describe('Where the unit is created, a GeoJSON point.'),
     base: pointSchema.optional().describe('Where it returns to; where it is created unless given.'),

@@ -7,7 +7,7 @@ import { einsatzCommandIds as ids } from '../capabilities.ts'
 import { borderConfig, borderDefinitions, groupOf, isScout, roleCommanding, sideTypes } from '../fixtures/border-harness.ts'
 import { blue, red } from '../fixtures/combat-harness.ts'
 import { builtinScene } from '../../../scenarios/definitions.ts'
-import { keptName, openRun, screenOf, type OpenRun } from '../fixtures/run-harness.ts'
+import { openRun, screenOf, type OpenRun } from '../fixtures/run-harness.ts'
 import { einsatzPackId } from '../ids.ts'
 
 /**
@@ -31,7 +31,7 @@ const scoutOf = (side: string): { readonly typeId: string; readonly group: strin
 }
 /** A side's scout, in its group, as a thing of halden-border's kinds. */
 const scout = (id: string, side: string, position: readonly [number, number]): Record<string, Thing> =>
-  ({ [id]: { is: keptName(scoutOf(side).typeId, scripted), label: id.toUpperCase(), at: { lon: position[0], lat: position[1] }, set: { side, group: { to: scoutOf(side).group } } } })
+  ({ [id]: { is: scoutOf(side).typeId, label: id.toUpperCase(), at: { lon: position[0], lat: position[1] }, set: { side, group: { to: scoutOf(side).group } } } })
 
 /** halden-border's kinds, groups, roles and sides over these things, without its other things, its events or its guide. */
 const borderOver = (things: Readonly<Record<string, Thing>>, kinds: Readonly<Record<string, Kept>> = {}): StoredScene => {

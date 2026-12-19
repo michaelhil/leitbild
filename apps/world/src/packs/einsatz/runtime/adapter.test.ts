@@ -1,10 +1,11 @@
 import { describe, expect, test } from 'bun:test'
 import { actorIdSchema, commandIdSchema, nowIso, type CommandEnvelope, type SimulationRunId } from '../../../core/model/index.ts'
 import type { Kept, Thing } from '@shared/components'
+import { formGiven } from '../../../core/scenes/components.ts'
 import { createDirectRoutingAdapter } from '../../../routing/direct-adapter.ts'
 import type { RoutingAdapter } from '../../../routing/protocol.ts'
 import { einsatzCommandIds as ids, einsatzQueryIds } from '../capabilities.ts'
-import { config, engineScene, low, middle, start, templates, top, types } from '../fixtures/engine-harness.ts'
+import { config, dispatchPacks, engineScene, low, middle, start, templates, top, types } from '../fixtures/engine-harness.ts'
 import { compiledScene, engineSceneWith, isoAt, lonLat, openRun, taskItem, unitItem, type OpenRun } from '../fixtures/run-harness.ts'
 import { einsatzPackId, einsatzRuntimeId } from '../ids.ts'
 import type { RecommendAnswer as Recommendation } from '../recommendation-schema.ts'
@@ -92,6 +93,36 @@ describe('Einsatz scenario codec', () => {
     await expect(compile(unitItem('x', types.roadCarrier, lonLat(0), { values: { liftKg: 5_000 } }))).rejects.toThrow('property_out_of_range')
     await expect(compile(taskItem('x', templates.load, lonLat(0), undefined, { priority: 'nope' }))).rejects.toThrow('unknown_priority')
     await expect(compile({}, { ...engineScene.arranged.types, job: { is: 'call', label: 'Job', set: { icon: 'not-a-symbol' } } })).rejects.toThrow('unknown_icon')
+  })
+
+  test('a kind has one name, the scene\'s own, and the engine takes any a scene may give: one like a component beside a thing of that component, one with a colon and a dot', async () => {
+    // A component that is a whole unit as it is and names no kind of load, found by its role and its values.
+    const { players, answers } = formGiven(dispatchPacks), kept = engineScene.arranged.types!
+    const component = Object.keys(players).find(is => {
+      const { set } = answers.values!(is)
+      return players[is]!.as === 'unit' && answers.whole!(is, set) === undefined && set['carry-classes'] === undefined && set.accepts === undefined
+    })!
+    const own = `${component}-here`, unit = 'unit:long.range_2', task = 'task:by-night', load = 'load:on.foot'
+    const scene = engineSceneWith({ ...unitItem('w1', component, lonLat(0.02)), ...unitItem('w2', own, lonLat(0.03)), ...unitItem(unit, unit, lonLat(0)) }, {
+      types: {
+        ...kept, [own]: { is: component }, [task]: kept[templates.load]!,
+        [unit]: { ...kept[types.roadCarrier]!, set: { ...kept[types.roadCarrier]!.set, 'carry-classes': [load] } },
+        [load]: { ...kept[low]!, set: { ...kept[low]!.set, code: 'F' } },
+      },
+      events: { night: { at: 1, do: [{ add: { 'task:1': { is: task, label: 'T1', at: { lon: 11.01, lat: 59 }, set: { loads: { [load]: 1 } } } } }] } },
+    })
+    await withRun({ scene }, async run => {
+      const { unitTypes, taskTemplates, loadClasses } = run.compiled.packConfigs[einsatzPackId] as Record<'unitTypes' | 'taskTemplates' | 'loadClasses', ReadonlyArray<{ readonly id: string }>>
+      expect([...unitTypes, ...taskTemplates, ...loadClasses].map(kind => kind.id)).toEqual(expect.arrayContaining([component, own, unit, task, load]))
+      expect(['w1', 'w2', unit].map(id => run.unit(id).unitType)).toEqual([component, own, unit])
+      run.forward(2_000)
+      await run.settle()
+      expect(run.task('task:1')).toMatchObject({ template: task, loads: { [load]: 1 } })
+      await accepted(run, ids.unitCreate, { type: unit, at: point(0.005), label: 'U2' })
+      await accepted(run, ids.order, send([unit], { taskId: 'task:1' }))
+      expect(run.unit(unit)).toMatchObject({ taskId: 'task:1' })
+      healthy(run)
+    })
   })
 })
 

@@ -3,7 +3,6 @@ import type { CommandResult, CompiledScenario, IsoTimestamp, OperationalObject, 
 import { nowIso, roleClassForRoleSet, runRolesOf } from '../../../core/model/index.ts'
 import { createSimulationClock } from '../../../core/model/time.ts'
 import { compileScene } from '../../../core/scenes/compile.ts'
-import { worldName } from '../../../core/scenes/form.ts'
 import type { StoredScene } from '../../../core/scenes/stored.ts'
 import type { Actor } from '../../../core/simulation-runs/actors.ts'
 import type { EventLog } from '../../../core/simulation-runs/event-log.ts'
@@ -34,18 +33,15 @@ import { dispatchPacks, engineScene } from './engine-harness.ts'
 
 export const lonLat = (east: number, north = 0): [number, number] => [11 + east, 59 + north]
 
-/** The name a scene (the engine scene unless named) keeps one of the engine's kinds by: its own, or the scene's own where
- *  a library component has that name (worldName). A kind the scene does not keep is named as it is. */
-export const keptName = (name: string, scene: StoredScene = engineScene): string => Object.keys(scene.arranged.types ?? {}).find(kept => worldName(kept) === name) ?? name
 const placed = (position: readonly [number, number]) => ({ lon: position[0], lat: position[1] })
-/** A unit of a scene, by its name: of the unit type the engine calls `unitType`, at `position`, with these settings in the
- *  scene's words (its side, the group it answers to as `{ to }`, its values, its base). */
+/** A unit of a scene, by its name: of this unit type, at `position`, with these settings in the scene's words (its side,
+ *  the group it answers to as `{ to }`, its values, its base). */
 export const unitItem = (id: string, unitType: string, position: readonly [number, number], set: Settings = {}): Record<string, Thing> =>
-  ({ [id]: { is: keptName(unitType), label: id.toUpperCase(), at: placed(position), ...(Object.keys(set).length > 0 && { set }) } })
-/** A call of a scene, by its name: of the template the engine calls `template`, at `position`, with its loads and settings. */
+  ({ [id]: { is: unitType, label: id.toUpperCase(), at: placed(position), ...(Object.keys(set).length > 0 && { set }) } })
+/** A call of a scene, by its name: of this template, at `position`, with its loads and settings. */
 export const taskItem = (id: string, template: string, position: readonly [number, number], loads?: Readonly<Record<string, number>>, set: Settings = {}): Record<string, Thing> => {
   const words = { ...(loads === undefined ? {} : { loads }), ...set }
-  return { [id]: { is: keptName(template), label: id.toUpperCase(), at: placed(position), ...(Object.keys(words).length > 0 && { set: words }) } }
+  return { [id]: { is: template, label: id.toUpperCase(), at: placed(position), ...(Object.keys(words).length > 0 && { set: words }) } }
 }
 
 /** The engine scene with these things, and whatever else the scene says: its roles, sides, events. Not read again, as

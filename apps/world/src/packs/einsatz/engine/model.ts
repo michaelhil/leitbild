@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { commandIdSchema, geoJsonLineStringSchema, geoJsonPointSchema, idSchema, type GeoJsonPoint, type RouteImpact } from '../../../core/model/index.ts'
-import { configIdSchema, roeModes, type EinsatzConfig, type LoadClass, type Priority, type TaskTemplate, type UnitType } from '../config-schema.ts'
+import { configIdSchema, roeModes, sideIdSchema, type EinsatzConfig, type LoadClass, type Priority, type TaskTemplate, type UnitType } from '../config-schema.ts'
 import { validateEinsatzConfig } from '../config-validation.ts'
 import { unitPhases } from '../lexicon.ts'
 import { orderByMaxLength, ordersSchema } from '../steps.ts'
@@ -91,7 +91,7 @@ export const integrities = ['healthy', 'damaged', 'destroyed'] as const
 export const unitDataSchema = z.object({
   type: z.literal('unit'),
   unitType: configIdSchema,
-  side: configIdSchema.optional(),
+  side: sideIdSchema.optional(),
   /** The declared group the unit belongs to, set at create; absent when the configuration declares no groups, and on a public unit. */
   group: configIdSchema.optional(),
   presentation: presentationSchema,
@@ -149,7 +149,7 @@ export type TaskCoverage = z.output<typeof coverageSchema>
 export const taskDataSchema = z.object({
   type: z.literal('task'),
   template: configIdSchema,
-  side: configIdSchema.optional(),
+  side: sideIdSchema.optional(),
   presentation: presentationSchema,
   point: pointSchema,
   createdAtMs: simulationMs,

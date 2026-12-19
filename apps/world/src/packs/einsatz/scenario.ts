@@ -3,7 +3,7 @@ import { rejectCapabilityInput } from '../../simulation/capability-rejection.ts'
 import { geoPointFromLonLat, idSchema, type IsoTimestamp, type OperationalObject, type ScenarioSide } from '../../core/model/index.ts'
 import type { Ref, Settings } from '@shared/components'
 import type { PackSceneKind, PackSceneThing, PackScenarioSupport } from '../../core/packs/protocol.ts'
-import { configIdSchema } from './config-schema.ts'
+import { configIdSchema, sideIdSchema } from './config-schema.ts'
 import { einsatzConfigSchema } from './config-validation.ts'
 import { commitIntent } from './engine/engine.ts'
 import { commandsEveryUnit, type EngineActor, type Intent } from './engine/intents.ts'
@@ -22,7 +22,7 @@ import { einsatzAdapterId, einsatzPackId, groupRoleId } from './ids.ts'
  */
 
 const lonLatSchema = z.tuple([z.number().finite().min(-180).max(180), z.number().finite().min(-90).max(90)])
-const itemBase = { pack: z.literal(einsatzPackId), id: idSchema, label: z.string().trim().min(1).max(120), side: configIdSchema.optional(), position: lonLatSchema }
+const itemBase = { pack: z.literal(einsatzPackId), id: idSchema, label: z.string().trim().min(1).max(120), side: sideIdSchema.optional(), position: lonLatSchema }
 
 export const unitItemSchema = z.object({
   ...itemBase,
@@ -68,18 +68,18 @@ const authoredState = (config: unknown, objects: ReadonlyArray<OperationalObject
 const itemWords = ({ group, ...set }: Settings): Record<string, unknown> =>
   ({ ...set, ...(group !== undefined && { group: (group as Ref).to }) })
 
-/** A unit or a call of a scene as the item the engine creates it from: its own settings, its type or template by the name
- *  the engine calls it. Its kind's settings are its type's or its template's (config), not its own. A group is part of
- *  the configuration. */
+/** A unit or a call of a scene as the item the engine creates it from: its own settings, and its kind as its type or
+ *  template. Its kind's settings are its type's or its template's (config), not its own. A group is part of the
+ *  configuration. */
 const itemOf = (thing: PackSceneThing): Record<string, unknown> | undefined => {
   const own = { id: thing.id, label: thing.label, position: thing.at }
-  if (thing.as === 'unit') return { type: 'unit', unitType: thing.type, ...own, ...itemWords(thing.set) }
-  if (thing.as === 'task') return { type: 'task', template: thing.type, ...own, ...thing.set }
+  if (thing.as === 'unit') return { type: 'unit', unitType: thing.is, ...own, ...itemWords(thing.set) }
+  if (thing.as === 'task') return { type: 'task', template: thing.is, ...own, ...thing.set }
   return undefined
 }
 
-/** A kind of thing in the configuration's words: its id as the engine calls it, its label, its settings in force. */
-const listed = (kinds: ReadonlyArray<PackSceneKind>, as: string) => kinds.filter(kind => kind.as === as).map(kind => ({ id: kind.type, label: kind.label, ...kind.inForce }))
+/** A kind of thing in the configuration's words: its name in the scene, its label, its settings in force. */
+const listed = (kinds: ReadonlyArray<PackSceneKind>, as: string) => kinds.filter(kind => kind.as === as).map(kind => ({ id: kind.id, label: kind.label, ...kind.inForce }))
 
 export const einsatzScenarioSupport: PackScenarioSupport = {
   itemSchemas: { unit: unitItemSchema, task: taskItemSchema },
@@ -107,8 +107,8 @@ export const einsatzScenarioSupport: PackScenarioSupport = {
       const { base, ...set } = itemWords(thing.set), point = (at: unknown) => ({ type: 'Point', coordinates: at })
       const input = { ...(thing.label !== undefined && { label: thing.label }), at: point(thing.at), ...set, ...(base !== undefined && { base: point(base) }) }
       return thing.as === 'task'
-        ? { capabilityId: 'world.einsatz.task.create', input: { template: thing.type, ...input } }
-        : { capabilityId: 'world.einsatz.unit.create', input: { type: thing.type, ...input } }
+        ? { capabilityId: 'world.einsatz.task.create', input: { template: thing.is, ...input } }
+        : { capabilityId: 'world.einsatz.unit.create', input: { type: thing.is, ...input } }
     }
     if ('alter' in act) return { capabilityId: 'world.einsatz.site.set', input: { siteId: thing.id, ...act.alter[thing.id]?.set } }
     if ('tell' in act) return { capabilityId: `world.einsatz.${act.tell}`, input: { ...act.with, unitId: thing.id } }

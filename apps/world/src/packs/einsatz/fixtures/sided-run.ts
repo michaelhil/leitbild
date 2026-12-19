@@ -5,7 +5,6 @@ import type { PackRuntimeAdapter } from '../../../simulation/protocol.ts'
 import { groupRoleId } from '../ids.ts'
 import { createEinsatzPackRuntimeAdapter } from '../runtime/adapter.ts'
 import { engineScene, low, templates, types } from './engine-harness.ts'
-import { keptName } from './run-harness.ts'
 
 /**
  * Test-only: the Einsatz part of a sided scene. Each of two sides holds a
@@ -81,7 +80,7 @@ const combatTypes = {
  * sides must be among them.
  */
 export const einsatzSided = (scene: StoredScene, first: SidedPlayer, second: SidedPlayer): StoredScene => {
-  const engine = engineScene.arranged, carrier = keptName(types.roadCarrier), sides = scene.arranged.sides ?? {}
+  const engine = engineScene.arranged, carrier = types.roadCarrier, sides = scene.arranged.sides ?? {}
   const sidesOf = (player: SidedPlayer, foe: SidedPlayer) => {
     const side = sides[player.side]
     if (side === undefined) throw new Error(`${player.side} is no side of ${scene.arranged.id}`)
@@ -109,7 +108,7 @@ export const einsatzSided = (scene: StoredScene, first: SidedPlayer, second: Sid
 export const einsatzSidedThings = (nonce: string, first: SidedPlayer, second: SidedPlayer): Record<string, Thing> => {
   const names = einsatzSidedNames(nonce)
   const thing = (name: { readonly id: string; readonly label: string }, kind: string, [lon, lat]: readonly [number, number], set: Thing['set'] = {}) =>
-    ({ [name.id]: { is: keptName(kind), label: name.label, at: { lon, lat }, ...(Object.keys(set).length > 0 && { set }) } })
+    ({ [name.id]: { is: kind, label: name.label, at: { lon, lat }, ...(Object.keys(set).length > 0 && { set }) } })
   return {
     ...thing(names.firstCarrier, types.roadCarrier, [10.70, 59.91], { side: first.side, group: { to: first.crew } }),
     ...thing(names.secondCarrier, types.roadCarrier, [10.719, 59.919], { side: second.side, group: { to: second.crew } }),

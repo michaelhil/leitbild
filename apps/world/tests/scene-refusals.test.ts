@@ -6,7 +6,7 @@ import { compileScene } from '../src/core/scenes/compile.ts'
 import { storedSceneSchema, type StoredScene } from '../src/core/scenes/stored.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScene } from '../src/scenarios/definitions.ts'
-import { refusalOf, sceneOf, sceneWith } from './fixtures/scene.ts'
+import { plantAt, refusalOf, sceneOf, sceneWith } from './fixtures/scene.ts'
 
 const refusal = (scene: unknown) => refusalOf(scene, worldPacks)
 
@@ -68,6 +68,15 @@ test('a unit has a drawing once, with no campus there too', async () => {
   const drawing = { is: 'pwr-full-unit' }, scene = (parts: object) => sceneOf({ id: 'one-unit', parts: { 'plant:1': { is: 'pwr', label: 'Unit', at: { lon: 11.47, lat: 59.087 }, set: { start: 'pwr.full-power' }, parts } as never } })
   expect(await refusal(scene({ 'layout:a': { ...drawing, label: 'A' } }))).toBeUndefined()
   expect(await refusal(scene({ 'layout:a': { ...drawing, label: 'A' }, 'layout:b': { ...drawing, label: 'B' } }))).toContain('Physical layout layout:b: plant:1 has this drawing already, layout:a')
+})
+
+test('a unit\'s buildings join nothing, as they draw the plant they stand in: joins is refused there, for accepted it would be dropped without a word; a campus takes it', async () => {
+  const unit = (said: object) => sceneOf({ id: 'one-unit', parts: { 'plant:1': { ...plantAt('Unit', 11.47, 59.087), parts: { 'layout:a': { is: 'pwr-full-unit', label: 'A', ...said } } } } })
+  expect(await refusal(unit({}))).toBeUndefined()
+  expect(await refusal(unit({ set: { joins: { unit: { to: 'plant:1' } } } }))).toBe('parts.plant:1.parts.layout:a.set.joins: pwr-full-unit offers no settings')
+  const station = builtinScene('halden-normal-operation'), campus = Object.values(station.arranged.parts).find(thing => thing.is === 'pwr-campus')!
+  expect(campus.set).toHaveProperty('joins')
+  expect(await refusal(station)).toBeUndefined()
 })
 
 describe('what a thing is told cannot name another thing', () => {

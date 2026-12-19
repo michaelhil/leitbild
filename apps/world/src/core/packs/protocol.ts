@@ -475,10 +475,8 @@ export type PackAnswers = Omit<Plugin, 'id' | 'plays' | 'words' | 'conditions'>
 /** A thing of a scene as the plugin that plays it reads it (core/scenes/compile.ts). */
 export interface PackSceneThing {
   readonly id: string
-  /** As the scene names it: a component, or a kept setting of the scene. */
+  /** Its kind, as the scene names it: a component, or a kept setting of the scene (PackSceneKind.id). */
   readonly is: string
-  /** The name World's engines call its kept setting or component by (core/scenes/form.ts, worldName). */
-  readonly type: string
   readonly label?: string
   /** Where it stands: longitude and latitude; none for a thing that has no place on the map. */
   readonly at?: readonly [number, number]
@@ -494,10 +492,8 @@ export interface PackSceneThing {
 
 /** A kind of thing a plugin plays in a scene: a kept setting of the scene, or a component one of its things names. */
 export interface PackSceneKind {
-  /** As the scene names it. */
+  /** As the scene names it, which is its one name: a plugin's engine calls it so too. */
   readonly id: string
-  /** As World's engines call it (form.ts, worldName). */
-  readonly type: string
   /** Its component. */
   readonly is: string
   /** Its label: its own, else its component's. */

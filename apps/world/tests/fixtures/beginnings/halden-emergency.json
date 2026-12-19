@@ -56,7 +56,7 @@
       ],
       "unitTypes": [
         {
-          "id": "ambulance",
+          "id": "halden-ambulance",
           "label": "Ambulance",
           "icon": "ambulance",
           "tags": [
@@ -82,7 +82,7 @@
           "described-by": "emergency-ambulance"
         },
         {
-          "id": "patrol-car",
+          "id": "halden-patrol-car",
           "label": "Patrol car",
           "icon": "car",
           "tags": [
@@ -100,7 +100,7 @@
           "return-after-idle": 60
         },
         {
-          "id": "fire-engine",
+          "id": "halden-fire-engine",
           "label": "Fire engine",
           "icon": "fire-extinguisher",
           "tags": [
@@ -969,19 +969,19 @@
     ],
     [
       "unit:amb-1",
-      "9ccba9e5a0d908168e034ab2ea919b1f366701275c35c435224dfa65ad202722"
+      "040d9b3d35299e4a5062038a182d642f929d127b04f79a5b0fb8f53137f085d8"
     ],
     [
       "unit:amb-2",
-      "056863d0489cb3b3002a4c5dc8f9bd2a079b1772e7041ce70a8104e4a2ebc5df"
+      "2585153bf5066f122b0c6ca557ffae4ea9081673c13d9daceeab1c5369c00c25"
     ],
     [
       "unit:amb-3",
-      "47bf9e9117ee5c7cb3b65e003bd8a8c41b0a507439efe1bf07a42eb35491c932"
+      "86044c6c8022932e3e2abccb0d2e447509b6e25a052e3c3c4da6a8dccad4471b"
     ],
     [
       "unit:amb-4",
-      "c5e71d3a3c9d7916e7df4f90f382b931975fdcc05bf3b3018403a19e30daef62"
+      "8586478ccb9c7ad9752bdd0f7719d35930ce4e9c3d9ccc149528021ec654e231"
     ],
     [
       "unit:air-1",
@@ -989,23 +989,23 @@
     ],
     [
       "unit:patrol-1",
-      "3c9bb9bd7664a664aaeeb4f8d68b51b02d0bf5f63e1ef4bbd36971dbe182d4ea"
+      "f6ea58551a7d1a6e009f8ae76d9faa3a3c1cfa8144779a80769af5fcfdbd0727"
     ],
     [
       "unit:patrol-2",
-      "7adf5c2f807801b0a233ebe66ed2b52ee2aef229c2be3912a673b7cb4711ec62"
+      "e7a28a52fb2e323d8f75c98f6b4baa2efc62f0f6ab4146f7302de7c6b5f86ffe"
     ],
     [
       "unit:patrol-3",
-      "2d7c81c7eb1cfcaf19a03438da2ad4d986189df2ca873baaff5012df7eb8d0fb"
+      "9ef9b4a5b3857bf997e25b49184b76a300f3da67d05c5f8f402d57f0fe34c8f0"
     ],
     [
       "unit:engine-1",
-      "6e1a6a77d05fa1b1719e1e21d6abe2afdd9a7c96d0b83713fef1f6b33a94fdef"
+      "973bb83ad857cf725bc94538d3dd82ca02e8e3cdd185830ba192bf3adc1ae528"
     ],
     [
       "unit:engine-2",
-      "a167c97490746a7c5b2ab96e8e41881a5c9a26e1918e1ade27eef78770373bad"
+      "d62ab0c9c20bf24341e0510b81c21aec524f1f283485074c66297e62864ccdd5"
     ],
     [
       "task:tistedal-fall",

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { idSchema } from '../../core/model/ids.ts'
 import { lexiconSchema, unitLexiconSchema } from './lexicon.ts'
 
 /**
@@ -9,8 +10,12 @@ import { lexiconSchema, unitLexiconSchema } from './lexicon.ts'
  * the authoritative parser, adding every semantic refusal.
  */
 
-/** Ids the configuration declares and references: types, templates, load classes, priorities, properties, tags, services, groups and sides. */
-export const configIdSchema = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/).max(64)
+/** Ids the configuration declares and references: types, templates, load classes, priorities, properties, tags, services, groups and sides.
+ *  A kind's, a group's and a side's is its name in the scene, so an id is any name World lets a scene give. */
+export const configIdSchema = idSchema
+/** The side of a unit, a task or a group: at most 64 characters, as a side's tracks are called after it and are ids too
+ *  (engine/combat-model.ts, trackId). */
+export const sideIdSchema = configIdSchema.max(64)
 const labelSchema = z.string().trim().min(1).max(120)
 const pluralSchema = z.object({ one: labelSchema, other: labelSchema }).strict()
 const iconSchema = z.string().regex(/^[a-z0-9][a-z0-9-]*$/).max(100)
@@ -21,8 +26,9 @@ const seconds = finite.min(0).max(86_400)
 const metres = finite.positive().max(100_000)
 
 
-/** `show`: the dispatch surface shows the property's value on the unit's row and card. */
-const propertyBase = { id: configIdSchema, label: labelSchema, show: z.boolean().default(false) }
+/** `show`: the dispatch surface shows the property's value on the unit's row and card. Planning names a fact's quantity by
+ *  the property's id, in at most 64 characters (packages/contracts, planningFactSchema). */
+const propertyBase = { id: configIdSchema.max(64), label: labelSchema, show: z.boolean().default(false) }
 /** A typed property of a unit type; instances hold their own values. */
 export const propertySchema = z.discriminatedUnion('kind', [
   z.object({ ...propertyBase, kind: z.literal('number'), unit: z.string().trim().min(1).max(16).optional(), min: finite.optional(), max: finite.optional(), default: finite }).strict(),
@@ -141,7 +147,7 @@ export const groupSchema = z.object({
   id: configIdSchema,
   label: z.string().trim().min(1).max(80),
   category: z.string().trim().min(1).max(80),
-  side: configIdSchema.optional(),
+  side: sideIdSchema.optional(),
 }).strict()
 
 /** Every field defaults to empty, so `{}` is a valid configuration declaring nothing. */

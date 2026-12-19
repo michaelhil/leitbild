@@ -62,6 +62,7 @@ describe('Einsatz group declarations', () => {
     expect(einsatzConfigSchema.safeParse({ groups: [{ id: 'x', label: 'X' }] }).success).toBe(false)
     expect(groupRoleId('haul-a')).toBe('group:haul-a')
     expect([groupOfRoleId('group:haul-a'), groupOfRoleId('control')]).toEqual(['haul-a', undefined])
+    expect(groupOfRoleId(groupRoleId('group:haul:a'))).toBe('group:haul:a')
   })
 
   test('each group becomes an operator role after the declared ones: its label, its category, and its side\'s picture', async () => {

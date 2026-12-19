@@ -21,9 +21,9 @@
       "weather-probe:halden-north": {"is": "weather-probe", "label": "Northern background probe", "at": {"lon": 11.4, "lat": 59.18}},
       "site:brekke-depot": {"is": "depot", "label": "Brekke depot", "at": {"lon": 11.3944, "lat": 59.1229}},
       "site:tosterod-depot": {"is": "depot", "label": "Tosterød depot", "at": {"lon": 11.3531, "lat": 59.1439}},
-      "unit:truck-1": {"is": "supply-truck-here", "label": "Truck 1", "at": {"lon": 11.3944, "lat": 59.1229}, "set": {"values": {"payloadKg": 300}}},
-      "unit:truck-3": {"is": "supply-truck-here", "label": "Truck 3", "at": {"lon": 11.3531, "lat": 59.1439}, "set": {"values": {"payloadKg": 800}}},
-      "unit:truck-4": {"is": "supply-truck-here", "label": "Truck 4", "at": {"lon": 11.3531, "lat": 59.1439}, "set": {"values": {"payloadKg": 1500}}},
+      "unit:truck-1": {"is": "payload-truck", "label": "Truck 1", "at": {"lon": 11.3944, "lat": 59.1229}, "set": {"values": {"payloadKg": 300}}},
+      "unit:truck-3": {"is": "payload-truck", "label": "Truck 3", "at": {"lon": 11.3531, "lat": 59.1439}, "set": {"values": {"payloadKg": 800}}},
+      "unit:truck-4": {"is": "payload-truck", "label": "Truck 4", "at": {"lon": 11.3531, "lat": 59.1439}, "set": {"values": {"payloadKg": 1500}}},
       "task:field-kitchen": {"is": "supply", "label": "R-1 Field kitchen", "at": {"lon": 11.3381, "lat": 59.1491}},
       "task:sports-hall-tank": {"is": "bulk", "label": "U-1 Sports hall water tank", "at": {"lon": 11.36, "lat": 59.142}}
     },
@@ -34,16 +34,16 @@
       "halden-unit-4-grid": {"a": {"part": "plant:halden-4", "port": "grid-420kv"}, "b": {"part": "grid:halden-four-unit", "port": "unit-4-420kv"}, "by": "electrical"}
     },
     "types": {
-      "supply-truck-here": {"is": "supply-truck", "set": {"properties": [{"id": "payloadKg", "label": "Payload", "kind": "number", "unit": "kg", "min": 0, "max": 20000, "default": 1000, "show": true}]}},
+      "payload-truck": {"is": "supply-truck", "set": {"properties": [{"id": "payloadKg", "label": "Payload", "kind": "number", "unit": "kg", "min": 0, "max": 20000, "default": 1000, "show": true}]}},
       "supply": {"is": "call", "label": "Supply request", "set": {"icon": "package", "requires": [{"provides": "supply", "count": 1, "label": {"one": "supply truck", "other": "supply trucks"}, "where": [{"property": "payloadKg", "atLeast": 500}]}], "priority": "P2"}},
       "bulk": {"is": "call", "label": "Bulk request", "set": {"icon": "container", "requires": [{"provides": "supply", "count": 1, "label": {"one": "heavy truck", "other": "heavy trucks"}, "where": [{"property": "payloadKg", "atLeast": 1000}]}], "priority": "P1"}}
     },
     "events": {
-      "second-truck": {"at": 120, "label": "A 1,000 kg truck joins at the depot", "do": [{"add": {"second-truck": {"is": "supply-truck-here", "label": "Truck 2", "at": {"lon": 11.3944, "lat": 59.1229}, "set": {"values": {"payloadKg": 1000}}}}}]},
+      "second-truck": {"at": 120, "label": "A 1,000 kg truck joins at the depot", "do": [{"add": {"second-truck": {"is": "payload-truck", "label": "Truck 2", "at": {"lon": 11.3944, "lat": 59.1229}, "set": {"values": {"payloadKg": 1000}}}}}]},
       "shelter-request": {"at": 150, "label": "The shelter asks for supplies", "do": [{"add": {"shelter-request": {"is": "supply", "label": "R-2 Shelter", "at": {"lon": 11.4169, "lat": 59.1341}}}}]},
       "pumping-station-bulk": {"at": 180, "label": "The pumping station needs a fuel tank at once", "do": [{"add": {"pumping-station-bulk": {"is": "bulk", "label": "U-2 Pumping station fuel", "at": {"lon": 11.4019, "lat": 59.1289}}}}]},
       "lighter-truck-upgraded": {"at": 180, "label": "The lighter truck is upgraded to 600 kg", "do": [{"tell": "unit.adjust", "to": "unit:truck-1", "with": {"values": {"payloadKg": 600}, "reason": "Second axle fitted"}}]},
-      "hired-truck": {"at": 330, "label": "A hired 700 kg truck joins at Brekke depot", "do": [{"add": {"hired-truck": {"is": "supply-truck-here", "label": "Truck 5", "at": {"lon": 11.3944, "lat": 59.1229}, "set": {"values": {"payloadKg": 700}}}}}]},
+      "hired-truck": {"at": 330, "label": "A hired 700 kg truck joins at Brekke depot", "do": [{"add": {"hired-truck": {"is": "payload-truck", "label": "Truck 5", "at": {"lon": 11.3944, "lat": 59.1229}, "set": {"values": {"payloadKg": 700}}}}}]},
       "ferry-request": {"at": 360, "label": "The ferry quay asks for supplies", "do": [{"add": {"ferry-request": {"is": "supply", "label": "R-3 Ferry quay", "at": {"lon": 11.3794, "lat": 59.1214}}}}]},
       "church-request": {"at": 540, "label": "The church hall asks for supplies", "do": [{"add": {"church-request": {"is": "supply", "label": "R-4 Church hall", "at": {"lon": 11.4094, "lat": 59.1244}}}}]},
       "scout-camp-request": {"at": 660, "label": "The scout camp asks for supplies", "do": [{"add": {"scout-camp-request": {"is": "supply", "label": "R-5 Scout camp", "at": {"lon": 11.3456, "lat": 59.1476}}}}]},

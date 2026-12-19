@@ -25,7 +25,7 @@
       "loadClasses": [],
       "unitTypes": [
         {
-          "id": "supply-truck",
+          "id": "payload-truck",
           "label": "Supply truck",
           "icon": "truck",
           "tags": [
@@ -164,7 +164,7 @@
             "type": "invoke_capability",
             "capabilityId": "world.einsatz.unit.create",
             "input": {
-              "type": "supply-truck",
+              "type": "payload-truck",
               "label": "Truck 2",
               "at": {
                 "type": "Point",
@@ -263,7 +263,7 @@
             "type": "invoke_capability",
             "capabilityId": "world.einsatz.unit.create",
             "input": {
-              "type": "supply-truck",
+              "type": "payload-truck",
               "label": "Truck 5",
               "at": {
                 "type": "Point",
@@ -768,15 +768,15 @@
     ],
     [
       "unit:truck-1",
-      "db1bd34f925667adb8dc4f39bd036eb036a4f1e53dfb3b9d3a83b1e3f764e7d5"
+      "f249395458f4d364ba8c7c86fed0e2cdf18f36bd0f35c46813ff195f519cb542"
     ],
     [
       "unit:truck-3",
-      "bb33b084e02ddd9498f963d08e16434f8f2f40205b5a120e1b38e043aac7da0a"
+      "8ac65cf41a0a47858238ab2a7e9ff0db0ade1f7b5aecf4a1b46b4d5a8117aee2"
     ],
     [
       "unit:truck-4",
-      "bd3008294631d2af8f088b07a113499f1142cc3ddb036f4b15b99c42b5e5a13b"
+      "192bb06149c822deddb54991c96515d929f2adea012eb2fd47f96dd278c4358a"
     ],
     [
       "task:field-kitchen",

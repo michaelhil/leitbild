@@ -1,7 +1,6 @@
 // What World says of a scene beside its arrangement in the form (packages/components/src/scene.ts): the texts told about
-// it, the form's own words for whoever writes a scene, what a scene is read with (the library and the plugins), the name
-// World's engines call a kept setting by, and the one writer of a scene file. World reads a scene with the one reader
-// (stored.ts) and compiles it itself (compile.ts).
+// it, the form's own words for whoever writes a scene, what a scene is read with (the library and the plugins), and the
+// one writer of a scene file. World reads a scene with the one reader (stored.ts) and compiles it itself (compile.ts).
 import type { Answers, Library, Plugin, Value } from '@shared/components'
 import { z } from 'zod'
 import { guideDefinitionSchema } from '../guides/model.ts'
@@ -74,11 +73,6 @@ export interface FormGiven {
   /** The Packs the plugins are: what makes, configures and tells a scene's things (compile.ts). */
   readonly packs: ReadonlyArray<WorldPack>
 }
-
-/** A kept setting may not have its component's name: "ambulance", as this scene sets it. */
-const HERE = '-here'
-/** The name World's engines call a kept setting or a component by: a kept setting's without HERE. */
-export const worldName = (is: string): string => is.endsWith(HERE) ? is.slice(0, -HERE.length) : is
 
 const same = (a: unknown, b: unknown) => Bun.deepEquals(a, b)
 /**

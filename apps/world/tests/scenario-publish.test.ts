@@ -36,7 +36,7 @@ test('a scene takes its library\'s values each time it begins: every unit type i
   // A prepared scene keeps no order of its types: they are a set.
   const prepared = await registry.create({ scenarioId: 'supply-run' })
   const seeded = [...(await began(prepared.id)).unitTypes].sort((a, b) => String(a.id).localeCompare(String(b.id)))
-  expect(written(seeded)).toEqual([['depot', undefined, 'Depot'], ['supply-truck', undefined, 'Supply truck']])
+  expect(written(seeded)).toEqual([['depot', undefined, 'Depot'], ['payload-truck', undefined, 'Supply truck']])
   expect(givenSceneOf((await registry.storedScene(prepared.id))!)).toEqual(givenSceneOf(supply))
 
   const slow = { is: 'supply-truck', set: { 'speed-factor': 0.5 } }

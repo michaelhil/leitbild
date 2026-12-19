@@ -88,6 +88,15 @@ describe('Einsatz configuration', () => {
     for (const reason of ['no_such_code: text', 'duplicate_id:', 'duplicate_id text', 'Duplicate ids']) expect(() => refusalCode(reason)).toThrow('Not an Einsatz refusal')
   })
 
+  test('an id is any name a scene may give; a side\'s and a property\'s stay within 64 characters, for the tracks and the planning facts called after them', () => {
+    const group = (id: string, side: string) => ({ groups: [{ id, label: 'G', category: 'C', side }] })
+    const property = (id: string) => ({ unitTypes: [{ id: 'carrier', label: 'Carrier', icon: 'flag', tags: [], public: false, 'mobility-mode': 'road', 'speed-factor': 1, 'mobilize-time': 0, properties: [{ id, label: 'P', kind: 'number', default: 1 }] }] })
+    const long = 'a'.repeat(64)
+    for (const config of [group('north:g.1', 'side:a.1'), group('g'.repeat(128), long), property('p:1.a'), property(long)]) expect(issuesOf(config)).toEqual([])
+    expect(issuesOf(group('g', `${long}a`))).toEqual([{ code: 'too_big', path: ['groups', 0, 'side'] }])
+    expect(issuesOf(property(`${long}a`))).toEqual([{ code: 'too_big', path: ['unitTypes', 0, 'properties', 0, 'id'] }])
+  })
+
   test('the unknown icon reason points to the map symbol catalogue', () => {
     const result = einsatzConfigSchema.safeParse({ priorities: [{ id: 'p', label: 'Routine', code: 'P' }], taskTemplates: [{ id: 'job', label: 'Job', icon: 'nor-this-one' }] })
     expect(result.error?.issues[0]?.message).toBe('unknown_icon: Unknown icon "nor-this-one"; discover names with world.map.symbols')

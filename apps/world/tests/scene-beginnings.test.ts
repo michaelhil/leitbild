@@ -1,6 +1,7 @@
 // Each of World's prepared scenes begins exactly as it began before World compiled scenes from the form (FORM-NATIVE plan
 // 1, step 3): its beginning, compiled the way a Simulation Run begins (the registry's create), against the one saved
-// with the old path (tests/fixtures/beginnings, written once by a one-off before that path went), object by object.
+// with the old path (tests/fixtures/beginnings, written by a one-off before that path went), object by object; a kind is
+// called by the scene's own name for it.
 import { afterAll, expect, test } from 'bun:test'
 import { createHash } from 'node:crypto'
 import { mkdtemp, rm } from 'node:fs/promises'

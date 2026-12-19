@@ -42,7 +42,7 @@ describe('Einsatz library types', () => {
       .filter(({ pack, kind }) => pack.descriptor.id === einsatzPackId && kind.as === 'unit').map(({ kind }) => kind)
     expect(kinds.length).toBeGreaterThan(0)
     for (const kind of kinds) {
-      const stated: Record<string, unknown> = { id: kind.type, label: kind.label, ...kind.inForce }, parsed = unitTypeSchema.parse(stated) as Record<string, unknown>
+      const stated: Record<string, unknown> = { id: kind.id, label: kind.label, ...kind.inForce }, parsed = unitTypeSchema.parse(stated) as Record<string, unknown>
       for (const word of unitTypeWords.filter(word => !tables.has(word) && typeof parsed[word] === 'number')) expect([kind.id, word, stated[word]]).toEqual([kind.id, word, parsed[word]])
     }
   })

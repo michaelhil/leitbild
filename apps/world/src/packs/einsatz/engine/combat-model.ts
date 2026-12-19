@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { idSchema, type GeoJsonPoint } from '../../../core/model/index.ts'
-import { configIdSchema, type UnitType } from '../config-schema.ts'
+import { sideIdSchema, type UnitType } from '../config-schema.ts'
 import { wordFor, type Lexicon } from '../lexicon.ts'
 import type { UnitRecord } from './model.ts'
 import { hasCapability } from '../unit-capabilities.ts'
@@ -23,7 +23,7 @@ const simulationMs = z.number().finite().nonnegative()
 export const trackIdentitySchema = z.object({
   typeLabel: z.string().min(1).max(120),
   icon: z.string().min(1).max(100),
-  side: configIdSchema,
+  side: sideIdSchema,
   rangeM: z.number().finite().positive().optional(),
 }).strict()
 
@@ -42,7 +42,7 @@ export type TrackData = z.output<typeof trackDataSchema>
 /** The hidden per-side index: the next track number and which unit each of the side's tracks follows. Truth only. */
 export const trackIndexDataSchema = z.object({
   type: z.literal('track-index'),
-  side: configIdSchema,
+  side: sideIdSchema,
   next: z.number().int().positive(),
   subjects: z.record(idSchema, idSchema),
 }).strict()

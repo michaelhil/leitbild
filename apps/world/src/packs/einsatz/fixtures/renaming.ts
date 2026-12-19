@@ -73,7 +73,7 @@ export const renameScene = (original: StoredScene): Renaming => {
   // The groups of the scene, things a person may play, and the dispatch kinds it plays, each written out in full.
   const groups = new Set(cast.things.filter(({ pack, thing }) => pack.descriptor.id === einsatzPackId && thing.as === 'group').map(({ thing }) => thing.id))
   const kinds = [...cast.kept, ...cast.named].filter(({ pack, kind }) => pack.descriptor.id === einsatzPackId && kindNamespace[kind.as] !== undefined).map(({ kind }) => kind)
-  const kindKeys = new Map(kinds.map(kind => [kind.id, id(kindNamespace[kind.as]!, kind.type)]))
+  const kindKeys = new Map(kinds.map(kind => [kind.id, id(kindNamespace[kind.as]!, kind.id)]))
   // Another plugin's kept settings stay as they are.
   const kept: JsonObject = Object.fromEntries(Object.entries(isObject(arranged.types) ? arranged.types : {}).filter(([key]) => !kindKeys.has(key)))
   /** The kinds played as `as`, each kept under its token with every setting in force, of the component it is; their

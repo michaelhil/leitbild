@@ -177,7 +177,7 @@
       ],
       "unitTypes": [
         {
-          "id": "ambulance",
+          "id": "blue-ambulance",
           "label": "Ambulance",
           "icon": "ambulance",
           "tags": [
@@ -207,7 +207,7 @@
           "described-by": "emergency-ambulance"
         },
         {
-          "id": "helicopter",
+          "id": "blue-helicopter",
           "label": "Air ambulance",
           "icon": "helicopter",
           "tags": [
@@ -237,7 +237,7 @@
           "return-after-idle": 120
         },
         {
-          "id": "patrol-car",
+          "id": "blue-patrol-car",
           "label": "Patrol car",
           "icon": "car",
           "tags": [
@@ -264,7 +264,7 @@
           "return-after-idle": 120
         },
         {
-          "id": "fire-engine",
+          "id": "blue-fire-engine",
           "label": "Fire engine",
           "icon": "fire-extinguisher",
           "tags": [
@@ -285,7 +285,7 @@
           "return-after-idle": 120
         },
         {
-          "id": "observation-post",
+          "id": "blue-observation-post",
           "label": "Observation post",
           "icon": "tower-control",
           "tags": [
@@ -2261,43 +2261,43 @@
     ],
     [
       "unit:amb-1",
-      "80a27969b928da3da605482ea5ee0ca4ac5559bcd4944ff0a3817c24628d8974"
+      "25dca8092cfc041c774afe2960d753f0b8aeab2bcc6962c43e22ee8f14216e5b"
     ],
     [
       "unit:amb-2",
-      "ce2ac479a3a7b7e35556dce5c347d286f7fa30740b244c6d6dd76206e537bb74"
+      "da7d819d092d9edc122ffa7e53fd7299c57043d8836f576616beac9849eca23b"
     ],
     [
       "unit:amb-3",
-      "ab191df7c30340f1198354f4252c1f0f87cfe2348d2a84de2ce1b635989e91ba"
+      "0d2445c737083b7733e06a8042e6bc539386daad42c0885085ad1b72ef62a8c8"
     ],
     [
       "unit:amb-4",
-      "b478547b178d363a79fd497a05cde833d606b87dcf6df4bbbdbc39ec2bd35461"
+      "0e918f5756cc82e8b882725b09943325302e7b7139d417431869751f75167271"
     ],
     [
       "unit:amb-5",
-      "464b3f88788d2e28d93bb67d03a23d1d7bb84402692ba4e5f215fdd086251625"
+      "a1d955df884a8965fd5683b4ab1620aecb9dee6e27cf8d7b1a8db9fefd96da9e"
     ],
     [
       "unit:helo-1",
-      "3d49de20a5b52268eebd816f60833e00ab8ff78a9e0f56845d1a1a19d69e7b08"
+      "8889b506f2be8c809dcb9da6a8caf589d4c73f6efd4b2cedb8ca99b7d006c08a"
     ],
     [
       "unit:pol-1",
-      "b15f90efc263f0c4c37049d977eb2c341c5a9caf8e31c7b2e0f54f1ed064941b"
+      "5029c5792aa3f91ba0947dd0f70d0753d81f5f7db27079a2fc613423181200d4"
     ],
     [
       "unit:pol-2",
-      "9900be2e2b7db321b5974a93a0df9efb3f1956339765f01e279f26afa1e235cf"
+      "763691def15bb2c32c38ef314d4aff647b17d09eda52671379a3b1f3303c7ba5"
     ],
     [
       "unit:fire-1",
-      "e1c3a3af6b256cbfa9bb0c830e4329994266b0dc75cf1425da20f034b4ca9dbc"
+      "6a6897be28f6c3f75b745e2b72c67af74599e973219c6b481aa1aa6ed16528f6"
     ],
     [
       "unit:blue-op-1",
-      "86783b0975539306d8fa7e892f45d4a4bd7a4dea3d5f0e73a72153caf2f4c221"
+      "4b117957f424abb9031bafa16941b1292ddb765ce043fc28d61c15e6c541c5c7"
     ],
     [
       "unit:blue-recce-1",

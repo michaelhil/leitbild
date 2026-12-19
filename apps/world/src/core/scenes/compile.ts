@@ -31,7 +31,7 @@ import { issueParams } from '../model/scenario.ts'
 import type { PackSceneAction, PackSceneKind, PackSceneShare, PackSceneThing, WorldPack } from '../packs/protocol.ts'
 import { createScenarioRuntimeResolver } from '../scenarios/runtime-resolver.ts'
 import { formGiven } from './components.ts'
-import { worldName, type FormGiven, type Texts } from './form.ts'
+import type { FormGiven, Texts } from './form.ts'
 import { sceneFormRefusal, textsOf, type StoredScene } from './stored.ts'
 
 type Raw = Record<string, unknown>
@@ -188,7 +188,7 @@ export const sceneCast = (scene: Scene, form: FormGiven): SceneCast => {
     return {
       pack,
       thing: {
-        id, is: t.is, type: worldName(t.is), ...(t.label !== undefined && { label: t.label }), ...(at !== undefined && { at }), as,
+        id, is: t.is, ...(t.label !== undefined && { label: t.label }), ...(at !== undefined && { at }), as,
         set: t.set ?? {}, inForce: inForce(scene, t, form.answers).set, ...(within !== undefined && { in: within }),
       },
     }
@@ -211,7 +211,7 @@ export const sceneCast = (scene: Scene, form: FormGiven): SceneCast => {
   // A kind's label is its own, else its component's.
   const kindOf = (id: string, pack: WorldPack, as: string, set: Thing['set'], label: string | undefined): PlayedKind => {
     const held = inForce(scene, { is: id }, form.answers), named = label ?? form.library.comps.get(held.is)?.label
-    return { pack, kind: { id, type: worldName(id), is: held.is, ...(named !== undefined && { label: named }), as, set: set ?? {}, inForce: held.set } }
+    return { pack, kind: { id, is: held.is, ...(named !== undefined && { label: named }), as, set: set ?? {}, inForce: held.set } }
   }
   const kept = Object.entries(scene.types ?? {}).map(([id, k]) => { const { pack, as } = playedAs(id, `types.${id}`); return kindOf(id, pack, as, k.set, k.label) })
   const named = new Map<string, PlayedKind>()

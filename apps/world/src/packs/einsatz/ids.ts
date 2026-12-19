@@ -24,9 +24,9 @@ export const chainStepBy = standingOrderBy('chain')
 export const aiByPrefix = 'ai:'
 
 /**
- * The operator role a declared group becomes, and back. Configuration ids
- * never hold a colon, so no declared id can take the form; a declared role
- * of this form naming no group is refused.
+ * The operator role a declared group becomes, and back: the prefix is put
+ * before the group's whole name and cut off once, so a name may hold a colon
+ * itself. A declared role of this form naming no group is refused.
  */
 export const groupRolePrefix = 'group:'
 export const groupRoleId = (groupId: string): string => `${groupRolePrefix}${groupId}`
