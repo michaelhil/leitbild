@@ -3369,7 +3369,7 @@ one with the keys, 7.9 t in 32 s; no page errors. Nobody has tried a real contro
 ## 2026-12-16 · Halden, a town made from open map data, as a page of the site
 
 - Asked for by the owner ("how can we get this into Leitbild?", and to test it "when things are on prod"): the generated town of Halden, made over 15 and 16 December
-  in the working folder, is now a page of the release, `/worlds/halden/`, linked from the homepage ([generated worlds](50-implementation/generated-worlds.md)).
+  in the working folder, is now a page of the release, `/worlds/halden/`, linked from the homepage (generated worlds).
   The plainest route first: one page for one place, no scene and no shared place format yet.
 - The program and its tools are in `worlds/src/`; the place's data in `worlds/halden/` is built by `make-place.ts` from the national heights and the map
   extract, which stay outside git, and was proved identical to the data of the driving film (only street names and building numbers left out, which the page
@@ -3411,7 +3411,7 @@ longer has goes from the scene, that alone, and is said.
 
 - Asked for by the owner ("start on the faster loading next"). Of the 14 s before the town was drawn, about 10 went into searching the
   cars' rounds and the people's walks in every visitor's browser. The release build now makes that search once, from the committed place,
-  and the browser drives from the result ([generated worlds](50-implementation/generated-worlds.md#what-the-visitors-browser-does)).
+  and the browser drives from the result (generated worlds).
 - Nothing a visitor sees changes: the traffic (rounds, cars, the first 90 s and the minutes after) and the walks read from the stored
   file equal the browser's own search byte for byte (a test in the check; Chrome's own search gave the same bytes too). The file is
   0.9 MB more to load, made anew by every release, so it can never be older than the rules.
@@ -3454,7 +3454,7 @@ one shape, live as e9b5b0b).
   the live page (`WEBGL_lose_context`): 75 % of the picture changed, warmer, the sky's blue cast gone from walls and fences.
   The page now draws the sky's light again when the card comes back; the picture is then the same pixel for pixel.
 - The page check forces such a loss on every run, in a second visit whose clock is held, and fails when any pixel differs; it
-  fails on the live code (75.0 %) and passes on the new ([generated worlds](50-implementation/generated-worlds.md#what-the-visitors-browser-does)).
+  fails on the live code (75.0 %) and passes on the new (generated worlds).
 - Tried and taken out (reverted on the branch, never released): letting the page drop its own copy of a square once it is on the
   card. The page's copies fell from 153–249 MB to 1–17 MB, but Chrome kept the memory all the same (536–541 MB at rest either
   way, measured in plain Chrome with forced collections), so visitors gained nothing, and after a loss the town took 5 s to come back.
@@ -3879,3 +3879,11 @@ The owner's decision of 19 December 2026 ("Approve all five", in the drive lab's
 - **`bun run check --worlds`**: the short check of a commit on a branch that touches only `worlds/norway`, `packages/ground`, `shared/street` or `shared/pose.ts`: eight existing rows (types, shared, components, banned words, ground, norway, worlds, the worlds' page built afresh), 70 to 78 s. A partial run: its receipt never counts for a push to main or a release, which keep the whole check. For this the rows it needs were moved earlier in `tools/check.ts`; a whole run registers the same 78 rows as before, in every mode (compared row by row by a second reader).
 - **Found on the way, not repaired here:** the page's hint says that holding W drives the car, but a freshly placed car creeps to its stop point and stands until an arrow key sets a speed or it is steered off its lane (the street engine, whose master is Leitbild). `REGION.walls` in `rules.ts` has no effect on houses.
 - **Reviewed** by a fresh reviewer; its two findings (the short check left out the rows that guard its own folders; the rule's wording) are repaired.
+
+## 2026-12-19 · Cleanup: the old Halden page is gone (branch, not released)
+
+- **Why:** the owner asked to clean out what nobody uses ("clean it all up"). The Norway page replaced `/worlds/halden/`, which showed 2 × 2 km of one town.
+- **Gone:** the page with its data, its walkers and its code (`worlds/halden`, `worlds/people`, `worlds/src`), its tests and its check, the link on the homepage, and its wiki page. Its address ends with the next
+  release; nothing is put there instead.
+- **Kept in git** at commit `90616467`, for the day Norway gets traffic and people: the moving cars, the people on the pavements, the guided flight and the speed measure.
+- **The Norway page** is built by `worlds/norway/release.ts` and checked by `worlds/norway/check-page.ts` (the row "norway page"); both were parts of the Halden page's tools.

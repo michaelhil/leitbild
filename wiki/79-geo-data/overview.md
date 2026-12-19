@@ -9,9 +9,9 @@ tags: [geo-data, overview, norway, scenery]
 
 # Geo data: start here
 
-**Status:** designed and partly proven in an investigation on 16–17 December 2026. The build began on the evening of 17 December, on a branch: the shared ground module is built and passes its checks except on a phone, which nobody has tried (`packages/ground`), the bake, the squares and the page are written and under test (`worlds/norway`). Nothing of it is on the public site.
+**Status:** designed and partly proven in an investigation on 16–17 December 2026. The build began on the evening of 17 December, on a branch: the shared ground module is built and passes its checks except on a phone, which nobody has tried (`packages/ground`), the bake, the squares and the page are in `worlds/norway`. The page is public since 19 December.
 
-**What exists today:** [Generated worlds - Halden](../50-implementation/generated-worlds.md), a 2 × 2 km town made by rules from open map and height data, on the public site since 16 December. This section is the design for taking that to any spot in Norway; the page it leads to will replace the Halden page, with Halden as one of its places (decided 17 December).
+**What exists today:** the page `/worlds/norway/`, on the public site since 19 December: drive an ambulance, walk or fly from any spot in Norway. It replaced a first page with 2 × 2 km of Halden alone (16 to 19 December). That page's moving cars, people on the pavements, guided flight and speed measure are not in the Norway page; their code is in git at commit `90616467` (`worlds/src`, `worlds/people`, the wiki page "Generated worlds - Halden"), for the day Norway gets traffic and people.
 
 ## TL;DR
 

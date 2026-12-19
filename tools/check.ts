@@ -5,9 +5,9 @@
 // Runs every check of the build brief (section 10) and exits non-zero if one fails.
 // --fast skips the checks that need the headless browser (projection self-test, frame rate) and dist/.
 // --worlds: the short check for a commit ON A BRANCH that touches only worlds/norway, packages/ground, shared/street and shared/pose.ts (the owner's
-// rule of 19 December 2026). Eight rows that exist anyway, a fixed selection, nothing worked out from the changed files: the type check, the tests of
+// rule of 19 December 2026). Seven rows that exist anyway, a fixed selection, nothing worked out from the changed files: the type check, the tests of
 // shared (pose.ts), the digest of the copies of Leitbild's libraries (shared/street), the scan for banned names, the unit tests of the ground, of
-// Norway and of the worlds, and the worlds' page (built alone, not from dist/). A partial run: its receipt never counts for a release or a push to
+// Norway, and the Norway page (built alone, not from dist/). A partial run: its receipt never counts for a release or a push to
 // main, as with --fast and --asset; both keep the whole check. What other commits on a branch need is in CLAUDE.md.
 // --no-wait: say who runs a check on this Mac and exit (75) instead of waiting for it.
 // --run-on: run every row even after a failure, and report every failure in one run (a release train's check: if two changes
@@ -46,7 +46,7 @@ const fast = args.includes("--fast"), buildFolder = opt("--build") ?? process.en
 const nested = args.includes("--nested"), runOn = args.includes("--run-on"), worlds = args.includes("--worlds");
 if (worlds && (own || buildFolder || nested)) { console.error("--worlds is a run of its own: not with --asset, --build or --nested"); process.exit(2); }
 /** The rows of --worlds, by name. */
-const WORLDS = ["types", "shared", "components", "banned words", "ground", "norway", "worlds", "generated worlds' page"];
+const WORLDS = ["types", "shared", "components", "banned words", "ground", "norway", "norway page"];
 // read by server/room-library.ts when it is first imported: set before anything can import it (only that asset's editions)
 // (an asset's part of the default gate, --nested, keeps what its caller set)
 if (!nested) { if (own) process.env.SYNERGON_ASSET = asset; else delete process.env.SYNERGON_ASSET; }
@@ -170,7 +170,6 @@ if (!own) for (const [name, dir, what, estimate, editions] of [
   ["jobs", "./jobs", "the mistakes a maintenance planner planted in a job are refused; those the check cannot see are listed", 40, true],
   ["simulations", "./simulations", "a pump against two measured trips of a plant, its energy account, its step size, values that cannot be", 74, true],
   ["server", "server", "scenes and projects over HTTP and MCP, undo, people and their reports, live content, cabling, the viewing check, packages, housekeeping, a scene read with the library of today and the floor datum of every shipped release; the public server's limits and guards, streams, release switch", 228, true],
-  ["worlds", "worlds/src", "the generated worlds: a visitor's traffic and walks read from the release's stored searches equal the builder's own search, byte for byte; a place with too few crossings has no traffic; the number of cars comes from the place", 18.5, false],
   ["ground", "packages/ground", "the ground of Norway: our reader of height tiles against the files' own contents, places to the last bit, heights across the edges of tiles; the module reads nothing but itself", 3, false],
   ["norway", "worlds/norway", "squares of Norway: what the maps know of one comes back as it was packed, an area cut into squares loses nothing, a place has one municipality whichever square asks; the kind of place by the frozen rules", 0.5, false],
   ["viewer", "viewer/src", "reconnect rules: backoff, one resync, wakes, no reconnect after disconnect (Leitbild's cases); the person's crease weights and pore pattern equal their reference implementations", 4.7, false],
@@ -186,8 +185,8 @@ const browser = (name: string, script: string, more: string[] = []) => async () 
   const r = await runTool(["bun", join(ROOT, "tools", script), ...more], { limitMs: BROWSER_MS }), log = r.out.trim().split("\n");
   report(r.ok, name, r.ok ? log.at(-1) ?? name : "Browser acceptance failed", r.ok ? [] : why(r, log.slice(-15)));
 };
-// the worlds' page opens dist/ in a whole run; --worlds builds the worlds' pages alone (check-page.ts --fresh), as no dist/ is built (it is in this place for --worlds, which runs here)
-if (!fast && !own) row("generated worlds' page", { needs: worlds ? [] : ["editions", "dist"], estimate: 26 }, browser("generated worlds' page", "../worlds/src/check-page.ts", worlds ? ["--fresh"] : []));
+// the Norway page opens dist/ in a whole run; --worlds builds it alone (check-page.ts --fresh), as no dist/ is built (it is in this place for --worlds, which runs here)
+if (!fast && !own) row("norway page", { needs: worlds ? [] : ["editions", "dist"], estimate: 21 }, browser("norway page", "../worlds/norway/check-page.ts", worlds ? ["--fresh"] : []));
 // ---- 2c. the component library. shared/components and shared/plant-types are copies (tools/copy-library.ts) of Leitbild's component
 // package and of its plant simulation's types, at the commit recorded in copied-from.json; Leitbild is the master, and the digest guards
 // against an accidental edit of a copy, nothing more. Then every asset's component.toml: no error from the package, and the role rules
@@ -252,7 +251,7 @@ const bannedWords = async (inDist: boolean) => {
 };
 if (!nested) { row("banned words", { estimate: 12 }, () => bannedWords(false)); row("banned words in dist/", { needs: ["dist"], estimate: 3 }, () => bannedWords(true)); }
 
-// --worlds: the rows above are all of it (types, shared, components, banned words, ground, norway, worlds, the worlds' page); nothing of the asset below runs
+// --worlds: the rows above are all of it (types, shared, components, banned words, ground, norway, the Norway page); nothing of the asset below runs
 if (worlds) await runAll();
 
 // ---- 2. parameters, spec, build (a failure here stops the run) -------------------------------------
@@ -506,7 +505,7 @@ if (!own) row("wiki lint", { estimate: 0.1 }, async () => {
 });
 
 // ---- 12c. the distribution of these very files, built and opened in Chromium (tools/dist.ts), from the run's editions. Before the
-// rows that read it (the name scan of dist/, the deploy checks, the worlds' page), which used to run on whatever dist/ the last
+// rows that read it (the name scan of dist/, the deploy checks, the Norway page), which used to run on whatever dist/ the last
 // release had left (release review, 2026-12-02). The release ships exactly this dist/: its hash is in the receipt. --------
 if (complete) row("dist", { needs: ["editions"], estimate: 25 }, async () => {
   const r = await runTool(["bun", join(ROOT, "tools", "dist.ts")], { limitMs: TOOL_MS }), out = lines(r);
@@ -591,7 +590,7 @@ if (!fast && !own) for (const [name, cmd, summary, estimate] of [
   }
 });
 // the browser checks of the platform, each with its seconds in the receipt of 19 December 2026; each serves the room from the run's
-// editions (the worlds' page, which opens dist/, is further up)
+// editions (the Norway page, which opens dist/, is further up)
 if (!fast && !own) for (const [name, script, estimate, also] of [
   ["room component controls", "room-component-controls-check.ts", 11],
   ["room workspace tools", "room-workspace-tools-check.ts", 13],

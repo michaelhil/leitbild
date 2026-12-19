@@ -40,8 +40,8 @@ platform's checks (C-75 to C-83) are as of 2026-11-24.
 - `--fast` skips the checks that need the headless browser or `dist/`: C-17 to C-20, C-80, C-81, C-115 and the room's
   browser checks. The fast set still runs the setup script's harness (C-79, about 9 s).
 - `--worlds` is the short check of a commit on a branch that touches only `worlds/norway`, `packages/ground`, `shared/street`
-  or `shared/pose.ts` (owner, 19 December 2026): the type check, the shared, ground, Norway and worlds tests, the digest of
-  the copied libraries, the banned-names scan and the worlds' page built afresh, eight rows in about 1.5 minutes. It is a fixed
+  or `shared/pose.ts` (owner, 19 December 2026): the type check, the shared, ground and Norway tests, the digest of
+  the copied libraries, the banned-names scan and the Norway page built afresh, seven rows in about a minute. It is a fixed
   list, not chosen from the changed files, and a partial run: its receipt never counts for a push to main or a release.
 - **A whole run builds `dist/` itself** (C-115) before the name scan of `dist/` and the deploy tests (C-80, C-81), which until
   2026-12-02 ran on whatever `dist/` the last release had left, or not at all in a clean worktree. A run with `--build` or
@@ -71,12 +71,12 @@ and a fault that takes 0.3 s to find (the wiki lint) once sat inside a 45-minute
   then runs **cheapest first within what it needs** (`tools/gate.ts` `cheapestFirst`): again and again the row whose own time,
   plus the time of the rows it still needs, is least; those run first. What a row needs is written beside it in
   `tools/check.ts`: the run's editions (C-129: the kit tests, the suites that reach the room library, the browser checks, every
-  further asset, `dist/`) and `dist/` (its name scan, the deploy tests, the worlds' page). A row's time is the one in the
+  further asset, `dist/`) and `dist/` (its name scan, the deploy tests, the Norway page). A row's time is the one in the
   newest receipt that has it (`lastSeconds`; runs with a sleep left out), else its estimate in `tools/check.ts` (the receipt
   of 19 December 2026).
 - **Expected times to a failure** (derived from the receipt of 19 December 2026, 2,212 s in all): the wiki lint, the server
   options, the component library and the run-time numbers within the first 3 s; the Norway, ground and viewer tests by about
-  13 s; the name scan of the repository by about 24 s; the type check by about 37 s; the worlds' tests and the setup script by
+  13 s; the name scan of the repository by about 24 s; the type check by about 37 s; the setup script by
   about 80 s. Then the editions (100 s), the 18 small assets and `releases` by about 250 s, `dist/` at about 9 min; the
   longest rows (kit tests, component drive and links, the server suite) come last.
 - **Stop.** After a row that failed, the next does not start; the receipt names every row that did not run, and a release

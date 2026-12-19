@@ -1,0 +1,27 @@
+// The page of the whole country as a release holds it: written to <out>/worlds/norway/ by tools/dist.ts (`buildNorway`), or alone:
+//   bun worlds/norway/release.ts <out folder>
+// Its own page.html, with its two scripts under names that carry their content's hash, told in window.PUBLIC where its files lie (public.json).
+// Caddy sends .html with no-cache and .js with no cache header at all, so a browser may keep a script as long as it likes; a new release names new files.
+// The map data is no part of a release: an edition lies in a folder of its own on the server and is never changed (deploy/synergon.caddy, /maps/);
+// the heights come straight from where they are published.
+import { createHash } from "node:crypto"; import { mkdirSync, rmSync, writeFileSync } from "node:fs"; import { join } from "node:path";
+const HERE = import.meta.dir;
+/** Where the page stands in a release; where its map and heights lie. */
+export const PAGE = "worlds/norway", PUBLIC = await Bun.file(join(HERE, "public.json")).json() as { facts: string; heights: string };
+/** What may never be in a released script: a path of this computer or of the repository's own layout, and nothing else, so that a word inside three.js cannot trip it. */
+const LEAKS = ["/Users/", "worktrees"];
+/** One entry of this folder for the browser, minified, three.js from the repository's node_modules. */
+async function bundle(entry: string) {
+  const made = await Bun.build({ entrypoints: [join(HERE, entry)], target: "browser", format: "esm", minify: true, sourcemap: "none" });
+  if (!made.success || made.outputs.length !== 1) throw new Error(`norway: bundling ${entry} failed: ${made.logs.join("\n")}`);
+  const text = await made.outputs[0]!.text(), leak = LEAKS.find((w) => text.includes(w)); if (leak) throw new Error(`norway: the bundle of ${entry} holds "${leak}"`); return text;
+}
+/** Writes <out>/worlds/norway/; returns one line on what was written. */
+export async function buildNorway(out: string): Promise<string> {
+  const dir = join(out, PAGE), tag = `<script type="module" src="page.js"></script>`; rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
+  const put = async (name: string) => { const body = await bundle(name + ".ts"), as = `${name}.${createHash("sha256").update(body).digest("hex").slice(0, 10)}.js`; writeFileSync(join(dir, as), body); return { as, kB: (body.length / 1e3).toFixed(0) }; };
+  const script = await put("page"), builder = await put("builder"), parts = (await Bun.file(join(HERE, "page.html")).text()).split(tag); if (parts.length !== 2) throw new Error("norway: page.html does not load page.js once");
+  writeFileSync(join(dir, "index.html"), parts.join(`<script>window.PUBLIC=${JSON.stringify({ ...PUBLIC, builder: builder.as })}</script>\n<script type="module" src="${script.as}"></script>`));
+  return `page script ${script.kB} kB, builder ${builder.kB} kB, map data from ${PUBLIC.facts} → ${PAGE}/`;
+}
+if (import.meta.main) { const to = process.argv[2]; if (!to) { console.error("usage: bun worlds/norway/release.ts <out folder>   (writes <out>/worlds/norway/)"); process.exit(2); } console.log("norway: " + await buildNorway(to)); }

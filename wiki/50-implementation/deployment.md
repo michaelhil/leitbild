@@ -334,7 +334,7 @@ The site is served from the root, so a file such as `/srv/synergon/current/wiki/
 
 ### The map data of the Norway page
 
-`/worlds/norway/` is part of every release (`worlds/src/make-release.ts`); its map data is not, because it is 2.2 GB and changes only with a
+`/worlds/norway/` is part of every release (`worlds/norway/release.ts`); its map data is not, because it is 2.2 GB and changes only with a
 new bake. The page reads where it lies from `worlds/norway/public.json`, and takes nothing of that from its address.
 
 1. **Bake** writes an edition with `trial: true` (the page then says "trial map data"). Once it has passed its checks, `edition.json` gets
