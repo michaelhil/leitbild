@@ -4,14 +4,15 @@
 // scene, no page and no vehicle by name, and takes nothing from them: the contract's types are written out here.
 import type { XY } from "./geo.ts";
 import type { Parcel, Roads } from "./roads.ts";
-import { TICK, traffic, type Ahead, type Conditions, type Fact, type Traffic } from "./traffic.ts";
+import { SIGNALS, TICK, traffic, type Ahead, type Conditions, type Fact, type Traffic } from "./traffic.ts";
 
 /** Metres east and north of the scene's anchor; heading in radians, 0 east, to the left. */
 export interface At { east: number; north: number; yaw: number }
-/** A number of a thing's state, as a page shows it. `lamps`: the lamp group it lights. */
-export interface Reading { id: string; label: string; unit: string; from: number; to: number; lamps?: string }
+/** A number of a thing's state, as a page shows it. `lamps`: the lamp group it lights while it is not nought; a list: the number is a word
+ *  whose bit k (1, 2, 4, ...) lights the k-th group. */
+export interface Reading { id: string; label: string; unit: string; from: number; to: number; lamps?: string | readonly string[] }
 /** A thing the scene gives it to play, with the facts of its component it needs. */
-export interface Played { id: string; at: At; /** m */ length: number; /** m/s */ top?: number }
+export interface Played { id: string; at: At; /** m */ length: number; /** m/s */ top?: number; /** m, the body's without mirrors (they pass above a kerb): its sides keep inside the road */ width?: number }
 /** Anything else in the scene, as last written. */
 export interface Box { at: At; /** m */ long: number; /** m/s */ speed: number }
 /** What is said at a step: a word with its values, or levers (`null`: nobody holds them any more). `key` comes back with the answer. */
@@ -57,14 +58,15 @@ export const street = {
   /** m: how far from an eye its things are drawn. */ reach: 300,
   plays: { "road-vehicle": { as: "vehicle", readings: [
     { id: "speed", label: "Speed", unit: "m/s", from: 0, to: 60 },
-    { id: "blue", label: "Blue lights", unit: "", from: 0, to: 1, lamps: "blue" },
+    { id: "blue", label: "Blue lights", unit: "", from: 0, to: 1 },
     { id: "level", label: "On a bridge (1) or in a tunnel (-1)", unit: "", from: -1, to: 1 },
+    { id: "signals", label: "Lamps lit: brake, reverse, left, right, blue, head (a bit each; left and right blink)", unit: "", from: 0, to: 2 ** SIGNALS.length - 1, lamps: SIGNALS },
   ] satisfies Reading[] } },
   words: WORDS as Readonly<Record<string, Word>>,
   begin({ kept, things, ...setup }: Begin): Stepper {
     const T = traffic({ ...setup, ...(kept ? { kept: new TextDecoder().decode(kept) } : {}) });
     let born = kept ? [] : T.cars.map((c) => c.id), ended: string[] = [];
-    const put = (p: Played) => { const c = T.unit(p.id, [p.at.east, p.at.north], { len: p.length, ...(p.top === undefined ? {} : { top: p.top }) }, p.at.yaw); return typeof c === "string" ? c : undefined; };
+    const put = (p: Played) => { const c = T.unit(p.id, [p.at.east, p.at.north], { len: p.length, ...(p.top === undefined ? {} : { top: p.top }), ...(p.width === undefined ? {} : { width: p.width }) }, p.at.yaw); return typeof c === "string" ? c : undefined; };
     if (!kept) for (const p of things) { const no = put(p); if (no) throw new Error(`${p.id}: ${no}`); }
     const answer = ({ thing, word, levers, key, ...i }: Input): Answer => {
       const w = word !== undefined && Object.hasOwn(WORDS, word) ? WORDS[word] : undefined;
@@ -78,7 +80,7 @@ export const street = {
         // the background traffic born and ended with the roads that wake and sleep
         const has = new Set<string>(); for (const c of T.cars) if (!c.unit) { has.add(c.id); if (!had.has(c.id)) born.push(c.id); }
         for (const id of had) if (!has.has(id)) ended.push(id);
-        const rows = T.cars.map((c): Row => [c.id, { east: c.x, north: c.y, yaw: c.h }, [c.v, c.blue ? 1 : 0, c.free ? 0 : T.lanes.pieces[c.path[0]!]!.level]]);
+        const rows = T.cars.map((c): Row => [c.id, { east: c.x, north: c.y, yaw: c.h }, [c.v, c.blue ? 1 : 0, c.free ? 0 : T.lanes.pieces[c.path[0]!]!.level, T.signals(c)]]);
         const out: Out = { rows, born, ended, facts: T.facts.splice(0), answers }; born = []; ended = []; return out;
       },
       edited: (p) => "removed" in p ? T.remove(p.id) : put(p),
