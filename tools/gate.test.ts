@@ -155,6 +155,15 @@ describe("the order of the rows and the stop at the first failure", () => {
     expect([t.get("types"), t.get("jobs")]).toEqual([12, 40]); expect(t.get("library copy")).toBeCloseTo(0.3);
     expect(lastSeconds(join(dir, "no-receipts")).size).toBe(0);
   });
+  test("a damaged receipt (a time that is missing or not a number) leaves the row at its estimate and stops nothing", () => {
+    const d = join(dir, "damaged");
+    writeReceipt({ ...base0(), checks: [{ name: "types", result: "ok", summary: "", seconds: 12 }, { name: "server", result: "ok", summary: "" } as any, { name: "jobs", result: "ok", summary: "", seconds: "x" } as any, { name: "dist", result: "ok", summary: "", seconds: null } as any] }, d);
+    const t = lastSeconds(d);
+    expect([t.get("types"), t.has("server"), t.has("jobs"), t.has("dist")]).toEqual([12, false, false, false]);
+    // and a time function that gives no number falls back to the estimate in the order, too
+    const order = names(cheapestFirst(rows, (r) => (r.name === "server" ? NaN : r.name === "jobs" ? (undefined as any) : r.estimate)));
+    expect(order).toEqual(["wiki lint", "types", "setup script", "editions", "releases", "dist", "deploy checks", "jobs", "server"]);
+  });
   test("the run stops at the first failure and names the rows that did not run; --run-on runs every row; nothing runs twice", async () => {
     const ran: string[] = []; let failed = 0;
     const stand = (name: string, fails = false) => ({ name, run: async () => { ran.push(name); if (fails) failed++; } });
@@ -167,11 +176,20 @@ describe("the order of the rows and the stop at the first failure", () => {
   });
 });
 
-test("the deploy starts no check: it ships against the receipt", () => {
+test("the deploy starts no check: it ships against the receipt, and every path that accepts one checks the wiki site", () => {
   const src = readFileSync(join(import.meta.dir, "deploy.ts"), "utf8").replace(/^\s*\/\/.*$/gm, "");
   expect(src).not.toMatch(/\[\s*"bun",\s*"run",\s*"check"/);
+  expect(src).not.toMatch(/"check"\s*\]/);
   expect(src).not.toMatch(/check\.ts"/);
-  expect(src).toContain("receiptRefusal(receipts, { clean:");
+  // requireReceipt holds both the receipt and the site check; --prepared and prepare() reach the receipt only through it
+  const body = (name: string) => { const at = src.indexOf(`function ${name}(`); return src.slice(at, src.indexOf("\n}\n", at)); };
+  const require = body("requireReceipt");
+  expect(require).toContain("receiptRefusal(receipts, { clean:");
+  expect(require).toContain("checkSite(site)");
+  expect(src.match(/checkSite\(/g)).toHaveLength(1);
+  expect(src.match(/receiptRefusal\(/g)).toHaveLength(1);
+  expect(body("doDeploy")).toMatch(/if \(prepared\) \{[^}]*checked = requireReceipt\(\);/);
+  expect(body("prepare")).toContain("return requireReceipt();");
 });
 
 test("the hash of a distribution: every file and name counts, the deploy's own receipt does not", () => {

@@ -122,7 +122,8 @@ stored in the repository.
 1. **Refuse early** (all reasons are listed at once):
    - the git working tree must be clean; a folder that is not a git repository yet counts as not clean (no override since
      2026-12-19: a release ships a commit, and a receipt is of the commit's tree);
-   - `bun run wiki lint` must report no error (override: `--allow-lint`).
+   - `bun run wiki lint` must report no error (override: `--allow-lint`). A wiki lint error stops `bun run check` at its first
+     row (the cheapest), so `--allow-lint` needs a receipt of `bun run check --run-on`, in which every row ran.
 2. **Make the generated files again, then read the receipt**; nothing has touched the server yet:
 
    ```sh
@@ -144,8 +145,8 @@ stored in the repository.
      commit (the release carries its revision, so a check made before the commit never fits: run it again on the commit);
    - Bun and Chrome are the ones the check ran with.
 
-   Then every link and image of the wiki site in that `dist/` must resolve (read only; what `bun run wiki build` asked before;
-   override `--allow-lint`). Nothing is built after the check: what goes up is the `dist/` that `bun run check` built and
+   With the receipt, every link and image of the wiki site in that `dist/` must resolve (read only; what `bun run wiki build`
+   asked before; override `--allow-lint`), on every path that accepts a receipt, `--prepared` included. Nothing is built after the check: what goes up is the `dist/` that `bun run check` built and
    tested (until 2026-12-02 it was built afterwards, and the deploy tests ran on the one before). The last run counts; an
    earlier failure on the same files is printed and kept in the deploy receipt, because it points at a check that fails now
    and then.
@@ -403,7 +404,7 @@ machine (`node_modules` against the lockfile, `private/`); a release worktree se
 
 ## GitHub: quick checks only
 
-Since 2026-11-28 ([D-62](../20-decisions/decision-log.md#d-62)) `.github/workflows/check.yml` runs `bun run build` and `bun run check --fast` on every push to any branch, `main` included: types, tests, the model's checks, wiki lint and the name scan, without the headless-browser checks. It has no environment, no secret and no key, and deploys nothing. Why: the runner has no GPU and draws WebGL in software, many times slower than a desktop; the live screen content check took 7 to 15 minutes there and failed on timing in a different step each run ([F-33](../60-lessons/failures-and-fixes.md)), while every release made from the development machine passed it in under a minute. The secret `SYNERGON_DEPLOY_SSH_KEY` in the GitHub environment `production` is no longer read by anything; the owner may delete it there and remove its public half from the server's deploy keys at the next admin run.
+Since 2026-11-28 ([D-62](../20-decisions/decision-log.md#d-62)) `.github/workflows/check.yml` runs `bun run build` and `bun run check --fast --run-on` (every row, every failure; since 2026-12-19) on every push to any branch, `main` included: types, tests, the model's checks, wiki lint and the name scan, without the headless-browser checks. It has no environment, no secret and no key, and deploys nothing. Why: the runner has no GPU and draws WebGL in software, many times slower than a desktop; the live screen content check took 7 to 15 minutes there and failed on timing in a different step each run ([F-33](../60-lessons/failures-and-fixes.md)), while every release made from the development machine passed it in under a minute. The secret `SYNERGON_DEPLOY_SSH_KEY` in the GitHub environment `production` is no longer read by anything; the owner may delete it there and remove its public half from the server's deploy keys at the next admin run.
 
 ## Continuous deployment from GitHub (retired 2026-11-28)
 

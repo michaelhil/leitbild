@@ -607,7 +607,7 @@ if (!own && !buildFolder) for (const id of readdirSync(join(ROOT, "assets")).sor
 // ---- 17. the rows, cheapest first within what each needs; at the first failure the rest do not run, unless --run-on -----------
 {
   const known = lastSeconds();
-  const seconds = (r: Row) => { const s = (r.reports ?? [r.name]).map((n) => known.get(n)); return s.some((x) => x !== undefined) ? s.reduce<number>((a, b) => a + (b ?? 0), 0) : r.estimate; };
+  const seconds = (r: Row) => { const s = (r.reports ?? [r.name]).map((n) => known.get(n)).filter((x): x is number => Number.isFinite(x)); return s.length ? s.reduce((a, b) => a + b, 0) : r.estimate; };
   notRun.push(...await runRows(cheapestFirst(rows, seconds), { runOn, failed: () => failures > 0 }));
 }
 finish();

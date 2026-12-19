@@ -215,7 +215,7 @@ export function receiptRefusal(receipts: CheckReceipt[], want: ReleaseState): st
  *  for when no receipt knows it, and the names its results are reported under (default: its name). */
 export interface Row { name: string; needs?: string[]; estimate: number; reports?: string[] }
 /** The seconds each reported result took in the newest receipt that has it (several results of one name in a run are added up);
- *  runs in which the Mac slept are left out. */
+ *  runs in which the Mac slept are left out, and so is a result without a finite time (a damaged receipt must not stop a run). */
 export function lastSeconds(dir = RECEIPTS): Map<string, number> {
   const out = new Map<string, number>();
   if (!existsSync(dir)) return out;
@@ -223,7 +223,7 @@ export function lastSeconds(dir = RECEIPTS): Map<string, number> {
     let r: CheckReceipt; try { r = JSON.parse(readFileSync(join(dir, f), "utf8")); } catch { continue; }
     if (r.format !== 1 || r.timingsVoid || !Array.isArray(r.checks)) continue;
     const run = new Map<string, number>();
-    for (const c of r.checks) run.set(c.name, (run.get(c.name) ?? 0) + c.seconds);
+    for (const c of r.checks) if (typeof c?.name === "string" && Number.isFinite(c.seconds) && c.seconds >= 0) run.set(c.name, (run.get(c.name) ?? 0) + c.seconds);
     for (const [n, s] of run) out.set(n, s);
   }
   return out;
@@ -244,7 +244,9 @@ export function cheapestFirst<R extends Row>(rows: R[], seconds: (r: R) => numbe
     for (const n of r.needs ?? []) { const d = by.get(n); if (d && !done.has(n) && !acc.has(n)) { acc.add(n); missing(d, acc); } }
     return acc;
   };
-  const reach = (r: R) => seconds(r) + [...missing(r)].reduce((s, n) => s + seconds(by.get(n)!), 0);
+  // a time that is not a finite number counts as the row's own estimate
+  const own = (r: R) => { const s = seconds(r); return Number.isFinite(s) ? s : Number.isFinite(r.estimate) ? r.estimate : 0; };
+  const reach = (r: R) => own(r) + [...missing(r)].reduce((s, n) => s + own(by.get(n)!), 0);
   const take = (r: R) => { for (const n of r.needs ?? []) { const d = by.get(n); if (d && !done.has(n)) take(d); } if (!done.has(r.name)) { done.add(r.name); out.push(r); } };
   while (out.length < rows.length) {
     let best: R | null = null, bestS = Infinity;

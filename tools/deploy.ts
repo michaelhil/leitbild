@@ -4,6 +4,8 @@
 //                                    same commit (two steps, so that the deploy key is needed only for the network part;
 //                                    security review S9). It asks for the same receipt.
 //   --config <file>  another settings file (default deploy.config.json), for a test server
+//   --allow-lint     release although the wiki lint or the wiki site's links fail. A wiki lint error stops `bun run check` at its
+//                    first row, so this needs a receipt of `bun run check --run-on` (every row run), with the wiki lint as its failure
 //   --force-check "<name>,<name>"  release although these checks failed: exactly the failed ones, as the refusal prints them
 //                    (with --prepared too). Written into the receipt and the timeline. Nothing else gets past a failed check.
 //
@@ -20,8 +22,8 @@
 //       receipts/, tools/gate.ts receiptRefusal): a clean working tree; the receipt's files exactly the commit's tree,
 //       unchanged to the end of the run; every row run and passed (or the failed ones named with --force-check after a
 //       --run-on run); dist/ byte for byte the one that run built and tested, built from this clean commit; the same Bun and
-//       Chrome. Then every link and image of the wiki site in that dist/ must resolve (or --allow-lint).
-//       --prepared asks for the same receipt.
+//       Chrome; and every link and image of the wiki site in that dist/ must resolve (or --allow-lint).
+//       --prepared asks for the same receipt, the site check included.
 //   (c) ssh <host> mkdir -p <remoteRoot>/releases; rsync -az --delete dist/ to <remoteRoot>/releases/<UTC time>-<revision>/
 //   (d) ln -sfn <release> <remoteRoot>/current.tmp && mv -T <remoteRoot>/current.tmp <remoteRoot>/current
 //   (e) over HTTPS: <publicUrl> is 200 and HTML (https://synergon.mightwork.ai/); <publicUrl>version.json equals
@@ -433,6 +435,12 @@ function requireReceipt() {
   for (const x of earlier) say(`  note: an earlier check of the same files (${x.started}) failed: ${failedChecks(x).join(", ")}`);
   if (forced.length) { say(`  RELEASED IN SPITE OF FAILED CHECKS (--force-check): ${forced.join(", ")}`); timeline("deploy: checks forced", null, forced.join(", ")); }
   steps.push({ step: "check receipt", seconds: r.seconds, ok: !forced.length, note: forced.length ? `failed, forced with --force-check: ${forced.join(", ")}` : `passed at ${r.finished}` });
+  // the wiki site of that dist/ (tools/dist.ts builds it with buildWiki, which only warns): every link and image resolves, as
+  // `bun run wiki build` asked before; read only, so dist/ stays the one that was checked. Here, so that every path that accepts
+  // a receipt (plain, --dry-run, --prepared) asks it.
+  const site = join(DIST, "wiki"), broken = existsSync(site) ? checkSite(site) : ["dist/wiki/ is missing"];
+  if (broken.length) (allowLint ? say : (m: string) => stop(m))(`the wiki site in dist/ has ${broken.length} broken link(s) or image(s)${allowLint ? " (allowed by --allow-lint)" : "; fix them (or pass --allow-lint)"}:\n    ${broken.slice(0, 10).join("\n    ")}`);
+  else say(`  dist/wiki/: every link and image resolves`);
   return { started: r.started, seconds: r.seconds, commit: r.commit, tree: r.tree, result: r.result, versions: r.versions, power: r.power, sleeps: r.sleeps, forced,
     failed: r.checks.filter((c) => c.result === "FAIL"), earlierFailures: earlier.map((x) => ({ started: x.started, failed: failedChecks(x) })) };
 }
@@ -465,13 +473,7 @@ async function prepare() {
   const after = porcelain();
   if (rev.repository && after !== before) stop(`the build changed committed files, so the site would not match revision ${rev.revision}; commit them, run \`bun run check\` on that commit and deploy again:\n    ${after.split("\n").filter((l) => l && !before.split("\n").includes(l)).slice(0, 12).join("\n    ")}`);
   heading("the receipt of the check of this commit");
-  const checked = requireReceipt();
-  // the wiki site of that dist/ (tools/dist.ts builds it with buildWiki, which only warns): every link and image resolves, as
-  // `bun run wiki build` asked before; read only, so dist/ stays the one that was checked
-  const site = join(DIST, "wiki"), broken = existsSync(site) ? checkSite(site) : ["dist/wiki/ is missing"];
-  if (broken.length) (allowLint ? say : (m: string) => stop(m))(`the wiki site in dist/ has ${broken.length} broken link(s) or image(s)${allowLint ? " (allowed by --allow-lint)" : "; fix them (or pass --allow-lint)"}:\n    ${broken.slice(0, 10).join("\n    ")}`);
-  else say(`  dist/wiki/: every link and image resolves`);
-  return checked;
+  return requireReceipt();
 }
 /** (b2) to (f): the route probe, upload, switch, checks, switch back on failure, prune, receipt. */
 export async function publish(cfg: Config, checked: ReturnType<typeof requireReceipt> | null) {
