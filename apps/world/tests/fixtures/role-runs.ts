@@ -36,7 +36,7 @@ export const declaredPresets: ReadonlyArray<ScenarioRolePreset> = [{ id: 'solo',
 /** The fixture's scene without roles: a base, a unit at it, another beside it, a task. */
 export const openScene = sceneOf({ id: 'open-run', label: 'Open Run', parts: {
   'site:base': { is: 'fixture-site', label: 'Base', at: { lon: 10.7387, lat: 59.9365 } },
-  'unit:one': { is: 'fixture-unit', label: 'Unit One', set: { atObject: { to: 'site:base' }, speedMps: 15 } },
+  'unit:one': { is: 'fixture-unit', label: 'Unit One', at: { lon: 10.7387, lat: 59.9365 }, set: { speedMps: 15 } },
   'unit:two': { is: 'fixture-unit', label: 'Unit Two', at: { lon: 10.7707, lat: 59.9146 }, set: { speedMps: 15 } },
   'task:one': { is: 'fixture-task', label: 'Task One', at: { lon: 10.7874, lat: 59.946 }, set: { priority: 'high' } },
 } })

@@ -67,8 +67,8 @@ const taskItemSchema = z.object({ ...common, type: z.literal('task'), priority: 
 
 /** What the form says of a thing in its own words: what it is, its name and label, and where it stands. */
 const FORM = { type: true, id: true, label: true, position: true } as const
-/** A thing it stands at is another thing of the scene, which is made first. */
-const AT = { atObject: thingSchema.optional().describe('The thing it stands at') }
+/** A thing it begins at, wherever it is placed, is another thing of the scene, which is made first. */
+const AT = { atObject: thingSchema.optional().describe('The thing it begins at') }
 
 export const fixtureItemSchema = z.discriminatedUnion('type', [unitItemSchema, siteItemSchema, taskItemSchema])
   .superRefine((item, context) => {
@@ -81,7 +81,7 @@ export type FixtureItem = z.infer<typeof fixtureItemSchema>
 /** A thing of a scene as the fixture's item: its type what the plugin calls it, its position where it stands, and its own
  *  settings beside them, a thing it points at by its id. */
 const itemOf = (thing: PackSceneThing): Record<string, unknown> => ({
-  type: thing.as, id: thing.id, label: thing.label, ...(thing.at !== undefined && { position: thing.at }),
+  type: thing.as, id: thing.id, label: thing.label, ...(thing.set.atObject === undefined && { position: thing.at }),
   ...Object.fromEntries(Object.entries(thing.set).map(([word, value]) => [word, refs(value)[0] === value ? (value as { readonly to: string }).to : value])),
 })
 
@@ -196,9 +196,9 @@ export const fixturePack: WorldPack = { inspectionReferences: () => [],
   // Each is checked with the fields of its item, but those the form says in its own words; what it sets for the whole
   // scene are conditions in its words.
   plays: {
-    'fixture-unit': { as: 'unit', at: 'optional', settings: unitItemSchema.omit(FORM).extend(AT) },
-    'fixture-site': { as: 'site', at: 'optional', settings: siteItemSchema.omit(FORM).extend(AT) },
-    'fixture-task': { as: 'task', at: 'optional', settings: taskItemSchema.omit(FORM).extend(AT) },
+    'fixture-unit': { as: 'unit', at: true, settings: unitItemSchema.omit(FORM).extend(AT) },
+    'fixture-site': { as: 'site', at: true, settings: siteItemSchema.omit(FORM).extend(AT) },
+    'fixture-task': { as: 'task', at: true, settings: taskItemSchema.omit(FORM).extend(AT) },
   },
   conditions: fixtureConfigSchema,
   answers: {

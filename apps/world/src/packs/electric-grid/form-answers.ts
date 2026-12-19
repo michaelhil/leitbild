@@ -19,7 +19,7 @@ const named = (entries: ReadonlyArray<{ readonly id: string }>) => z.enum(entrie
 /** The role it plays, with the schema it checks a grid with. */
 export const electricGridPlays: Readonly<Record<string, PackRole>> = {
   [GRID]: {
-    as: 'grid', at: 'needed',
+    as: 'grid', at: true,
     settings: z.object({
       start: named(electricGridDefinitionCatalog.operatingPoints).describe('Operating point it starts at'),
       'start-overrides': gridStartOverridesSchema.optional().describe('Values of the operating point it starts at, set otherwise'),

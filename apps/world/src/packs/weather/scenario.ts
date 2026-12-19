@@ -1,11 +1,9 @@
 import { geoPointFromLonLat,type IsoTimestamp,type OperationalObject } from '../../core/model/index.ts'
 import type { PackSceneThing, PackScenarioSupport } from '../../core/packs/protocol.ts'
 import { createWeatherField,sampleWeather,setWeatherObjects } from './cell-field.ts'
-import { weatherInfluenceEllipsePolygon } from './influence.ts'
 import {
   weatherItemSchema,
   weatherPackConfigSchema,
-  weatherPackDataSchema,
   type WeatherConfig,
   type WeatherItem,
 } from './model.ts'
@@ -37,10 +35,6 @@ const weatherItem = (thing: PackSceneThing): Record<string, unknown> =>
   ({ type: thing.as, ...(thing.as === 'weather_area' ? { center: thing.at } : { point: thing.at }), ...thing.inForce, id: thing.id, label: thing.label })
 
 export const weatherScenarioSupport: PackScenarioSupport = {
-  previewGeometry: object => {
-    const { definition } = weatherPackDataSchema.parse(object.packData)
-    return definition.type === 'weather_area' ? weatherInfluenceEllipsePolygon(definition) : geoPointFromLonLat(...definition.point)
-  },
   validateInitialObjects: (objects, config, at) =>
     setWeatherObjects(createWeatherField(weatherPackConfigSchema.parse(config), at), objects),
   make: (thing, context) => ({

@@ -52,7 +52,7 @@ export const knownReferences: ConfigCheck = config => {
     ...config.taskTemplates.flatMap((template, index) => template.priority === undefined || priorities.has(template.priority) ? []
       : [configIssue(['taskTemplates', index, 'priority'], 'unknown_priority', notDeclared('Priority')(template.priority))]),
     ...(config.taskTemplates.length > 0 && config.priorities.length === 0
-      ? [configIssue(['taskTemplates', 0], 'priorities_required', 'Task templates are declared, so declare priorities, highest first: every task ranks by one')]
+      ? [configIssue(['priorities'], 'priorities_required', 'Task templates are declared, so declare priorities, highest first: every task ranks by one')]
       : []),
   ]
 }

@@ -1,6 +1,6 @@
 import { relativeUiPathSchema, workspaceResourceReferenceSchema } from '@leitbild/contracts'
 import { z } from 'zod'
-import { electricalConnectionDefinitionSchema, electricalPortDefinitionSchema, electricalPortsFromObject, geoJsonGeometrySchema, objectIdSchema, type CompiledScenario } from '../model/index.ts'
+import { electricalConnectionDefinitionSchema, electricalPortDefinitionSchema, electricalPortsFromObject, objectIdSchema, type CompiledScenario } from '../model/index.ts'
 import type { WorldPack } from '../packs/protocol.ts'
 import { defaultHistorianLimits } from '../../features/historian/policy.ts'
 
@@ -25,7 +25,6 @@ export const scenarioPreviewSchema = z.object({
   assets: z.array(z.object({
     id: objectIdSchema, label: z.string(), kind: z.string(), packId: z.string(),
     electricalPorts: z.array(electricalPortDefinitionSchema),
-    geometry: geoJsonGeometrySchema.optional(),
   }).strict()),
   initialInventory: z.array(z.object({
     packId: z.string(), kind: z.string(), count: z.number().int().nonnegative(),
@@ -99,8 +98,6 @@ export const scenarioPreviewFor = (scenario: CompiledScenario, packs: ReadonlyAr
     assets: scenario.initialObjects.map(object => ({
       id: object.id, label: object.label, kind: object.kind, packId: object.packId,
       electricalPorts: electricalPortsFromObject(object),
-      geometry: packs.find(pack => pack.descriptor.id === object.packId)?.scenario?.previewGeometry?.(object)
-        ?? object.spatial.geometry ?? object.spatial.position?.point,
     })),
     initialInventory: [...inventory.values()].sort((left, right) => left.packId.localeCompare(right.packId) || left.kind.localeCompare(right.kind)),
     connections: scenario.connections,

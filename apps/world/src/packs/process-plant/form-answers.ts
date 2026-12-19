@@ -69,7 +69,7 @@ const plant = () => read ??= readPlant()
 
 /** The role it plays, with the schema it checks a plant with, made when the form is first read. */
 export const processPlantPlays: Readonly<Record<string, PackRole>> = {
-  [PLANT]: { as: 'plant', at: 'needed', get settings() { return plant().settings } },
+  [PLANT]: { as: 'plant', at: true, get settings() { return plant().settings } },
 }
 
 /** The process-plant plugin's other answers (WorldPack.answers). */

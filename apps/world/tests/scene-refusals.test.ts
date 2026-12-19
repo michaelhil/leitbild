@@ -97,7 +97,7 @@ describe('a refusal names the thing it is about', () => {
   type Word = { readonly holds?: string; readonly list?: boolean; readonly values?: readonly unknown[]; readonly count?: number; readonly shape?: z.core.JSONSchema.JSONSchema }
   type Component = { readonly name: string; readonly needs?: readonly string[]; readonly settings?: Readonly<Record<string, Word>> }
   const roles = describeScenes(worldForm, 'authoring', undefined, []).plugins.flatMap(plugin =>
-    Object.values((plugin.plays ?? {}) as Readonly<Record<string, { readonly at?: string; readonly components: readonly Component[] }>>))
+    Object.values((plugin.plays ?? {}) as Readonly<Record<string, { readonly at?: true; readonly components: readonly Component[] }>>))
   const components = roles.flatMap(({ at, components }) => components.map(c => ({ ...c, at })))
   /** Any value describe says the word takes. */
   const anyOf = (word: Word): unknown => word.values?.[0] ?? (word.list ? [] : word.count !== undefined ? Array(word.count).fill(1) : word.holds === 'truth' ? false
@@ -105,12 +105,12 @@ describe('a refusal names the thing it is about', () => {
   const at = { lon: 11.4, lat: 59.1 }
   const alone = (thing: Thing) => refusal(sceneOf({ id: 'alone', parts: { 'a-thing': { label: 'A thing', ...thing } } }))
 
-  test('every component placed alone, with what describe says it needs, begins or is refused in a sentence that names the thing', async () => {
+  test('every component placed alone, with what describe says it needs, begins or is refused in a sentence that names the thing or a condition', async () => {
     let began = 0
     for (const { name, at: place, needs = [], settings = {} } of components) {
       const why = await alone({ is: name, ...(place !== undefined && { at }), ...(needs.length > 0 && { set: Object.fromEntries(needs.map(word => [word, anyOf(settings[word]!)])) as never }) })
       if (why === undefined) began++
-      else expect([name, why]).toEqual([name, expect.stringMatching(/^parts\.a-thing(?:\.set\.|\.label|: )/)])
+      else expect([name, why]).toEqual([name, expect.stringMatching(/^(?:conditions\.\w+|parts\.a-thing(?:\.set\.[\w.-]+|\.label)?): /)])
       // A word describe says it needs is never what it still lacks.
       for (const word of needs) expect([name, why ?? '']).toEqual([name, expect.not.stringMatching(new RegExp(`it needs [^;]*\\b${word}\\b`))])
     }
@@ -121,10 +121,12 @@ describe('a refusal names the thing it is about', () => {
   test('what describe says a thing needs, a word or a place, is refused when it is missing, all at once, at the thing', async () => {
     const needing = components.filter(c => c.needs !== undefined && c.name !== 'dispatch-unit')
     expect(needing.length).toBeGreaterThan(5)
-    for (const { name, at: place, needs } of needing) expect([name, await alone({ is: name })]).toEqual([name, `parts.a-thing: it needs ${[...needs!, ...(place === 'needed' ? ['at { lon, lat }'] : [])].join(', ')}`])
+    for (const { name, at: place, needs } of needing) expect([name, await alone({ is: name })]).toEqual([name, `parts.a-thing: it needs ${[...needs!, ...(place === true ? ['at { lon, lat }'] : [])].join(', ')}`])
     expect(await alone({ is: 'weather-area' })).toBe('parts.a-thing: it needs at { lon, lat }')
     // What the plugin itself asks beside a word or a place is said at the thing too.
-    expect(await alone({ is: 'call', at, set: { icon: 'flag' } })).toStartWith('parts.a-thing: priorities_required: ')
+    expect(await alone({ is: 'call', at, set: { icon: 'not-a-symbol' } })).toContain('; parts.a-thing.set.icon: unknown_icon: ')
+    // What it asks of the whole scene is said at the scene's conditions.
+    expect(await alone({ is: 'call', at, set: { icon: 'flag' } })).toStartWith('conditions.priorities: priorities_required: ')
   })
 
   test('a place on a thing that has no use for one is refused; a value its plugin cannot read is refused at its word', async () => {
@@ -138,6 +140,15 @@ describe('a refusal names the thing it is about', () => {
   test('a thing an event adds is refused where the event adds it, in the same words', async () => {
     const added = (thing: Thing) => refusal(sceneWith({ ...emergency, told: { version: 0 } }, { events: { late: { at: 5, do: [{ add: { new: { label: 'New', ...thing } } }] } } }))
     expect(await added({ is: 'call' })).toBe('events.late.do.0.add.new: it needs icon, at { lon, lat }')
+    expect(await added({ is: 'call', at, set: { icon: 'flag' } })).toBeUndefined()
     expect(await added({ is: 'group', at, set: { category: 'Crews' } })).toBe('events.late.do.0.add.new.at: it has no place on the map; leave it out')
+  })
+
+  test('an event that could not do what it says when it comes is refused: what another event brings is numbered then, and what is set up stays', async () => {
+    const at = { lon: 11.4, lat: 59.1 }, label = 'New', then = (...acts: readonly object[]) =>
+      refusal(sceneWith({ ...emergency, told: { version: 0 } }, { events: { late: { at: 5, do: [{ add: { new: { is: 'call', label, at, set: { icon: 'flag' } } } }] }, later: { at: 9, do: acts as never } } }))
+    expect(await then({ remove: ['new'] })).toBe('events.later.do.0: new gets a number as its name when it comes, so no later event can tell, alter or remove it; place it from the beginning instead')
+    const group = Object.entries(emergency.arranged.parts).find(([, part]) => part.is === 'group')![0]
+    expect(await then({ remove: [group] })).toBe(`events.later.do.0: ${group} is part of how the scene is set up; no event can take it away`)
   })
 })

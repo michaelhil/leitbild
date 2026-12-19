@@ -34,8 +34,8 @@ const callWords = taskItemSchema.omit({ ...PLACED, template: true })
  *  and with its own; a call with its template's words and its own; a group and a kind of load with theirs. Units and calls
  *  stand on the map; a unit's type, a call's template and a kind of load are kinds. */
 export const einsatzPlays: Readonly<Record<string, PackRole>> = {
-  [UNIT]: { as: 'unit', at: 'needed', settings: unitTypeSchema.omit(NAMED).extend(unitWords.shape), own: unitWords },
-  [CALL]: { as: 'task', at: 'needed', settings: taskTemplateSchema.omit(NAMED).extend(callWords.shape), own: callWords },
+  [UNIT]: { as: 'unit', at: true, settings: unitTypeSchema.omit(NAMED).extend(unitWords.shape), own: unitWords },
+  [CALL]: { as: 'task', at: true, settings: taskTemplateSchema.omit(NAMED).extend(callWords.shape), own: callWords },
   [GROUP]: { as: 'group', settings: groupSchema.omit(NAMED) },
   [LOAD]: { as: 'load-class', settings: loadClassSchema.omit(NAMED), own: z.object({}) },
 }

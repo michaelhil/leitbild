@@ -138,14 +138,14 @@ describe('Scenario sides and what each role sees', () => {
     const guidance = await compileError({ events: {} }, { ...sidedRun, told: { ...sidedRun.told, says: [{ event: 'leak', at: 0, place: 0, guidance: { id: 'g', title: 'G', message: 'M', objectIds: [names.depot.id, names.redUnit.id] } }] } })
     expect(issues(guidance)).toEqual([expect.objectContaining({ path: 'timeline.cues.0.actions.0.guidance.objectIds.1', code: 'guidance_references_sided_object' })])
     expect(issues(guidance)[0]!.message).not.toContain(names.redUnit.id)
-    // The Pack checks its own configuration against the roles, at its path.
+    // The Pack checks its own configuration against the roles, and is heard at the scene's condition.
     const authority = await compileError({ conditions: { ...sidedRun.arranged.conditions, authority: [{ roleId: 'ghost', crews: ['alpha'] }, { roleId: 'control', crews: ['alpha'] }] } })
     expect(issues(authority)).toEqual([
-      expect.objectContaining({ path: 'packs.fixture.config.authority.0.roleId', code: 'unknown_authority_role' }),
-      expect.objectContaining({ path: 'packs.fixture.config.authority.1.roleId', code: 'controller_authority' }),
+      expect.objectContaining({ path: 'conditions.authority.0.roleId', code: 'unknown_authority_role' }),
+      expect.objectContaining({ path: 'conditions.authority.1.roleId', code: 'controller_authority' }),
     ])
     const { roles: _roles, ...open } = unsidedRun.arranged
-    expect(issues(await compileError({ id: 'open-authority' }, { ...unsidedRun, arranged: open }))).toEqual([expect.objectContaining({ path: 'packs.fixture.config.authority', code: 'authority_without_roles' })])
+    expect(issues(await compileError({ id: 'open-authority' }, { ...unsidedRun, arranged: open }))).toEqual([expect.objectContaining({ path: 'conditions.authority', code: 'authority_without_roles' })])
   })
 
   test('sides are Run state that snapshots, restores and copies keep', async () => {

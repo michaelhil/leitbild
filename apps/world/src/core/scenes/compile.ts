@@ -33,6 +33,7 @@ import { createScenarioRuntimeResolver } from '../scenarios/runtime-resolver.ts'
 import { formGiven } from './components.ts'
 import type { FormGiven, Texts } from './form.ts'
 import { sceneFormRefusal, textsOf, type StoredScene } from './stored.ts'
+import { fieldsOf, lacking } from './words.ts'
 
 type Raw = Record<string, unknown>
 type Issue = { readonly code: 'custom'; readonly path: Array<string | number>; readonly message: string; readonly params?: { readonly code: string } }
@@ -157,7 +158,7 @@ export interface PlayedKind { readonly pack: WorldPack; readonly kind: PackScene
 export interface SceneCast {
   /** Its things, each one's parts after it. */
   readonly things: ReadonlyArray<Played>
-  /** The things its events add, made when they come. */
+  /** The things its events add, made when they come, by where the scene says it: a name is free again once its thing is gone. */
   readonly added: ReadonlyMap<string, Played>
   /** Its kept settings. */
   readonly kept: ReadonlyArray<PlayedKind>
@@ -165,8 +166,6 @@ export interface SceneCast {
   readonly named: ReadonlyArray<PlayedKind>
   /** The plugin of this id; none here: refused, at `where`. */
   readonly plugin: (id: string, where: string) => WorldPack
-  /** A thing placed or added, by its id; none: refused, at `where`. */
-  readonly thing: (id: string, where: string) => Played
 }
 
 /** Who plays what in a scene, read with `form`: each thing with its settings in force. One no plugin plays is refused. */
@@ -190,7 +189,8 @@ export const sceneCast = (scene: Scene, form: FormGiven): SceneCast => {
     return { pack, kind: { id, is: held.is, ...(label !== undefined && { label }), as, set: set ?? {}, inForce: held.set } }
   }
   const named = new Map<string, PlayedKind>(), taken = new Set([...form.library.comps.keys(), ...Object.keys(scene.types ?? {})])
-  // The name of a thing's own kind: the thing's, for a load is named by its kind; a number after it where it is taken.
+  // The name of a thing's own kind: what it is made from, with a number after it, so that the kind of a thing an event
+  // brings says nothing of it. A thing that is nothing but a kind (a kind of load) gives it its own name, as others name it so.
   const ownKind = (id: string): string => {
     let name = id
     for (let n = 2; taken.has(name); n++) name = `${id.slice(0, 120)}:${n}`
@@ -200,9 +200,9 @@ export const sceneCast = (scene: Scene, form: FormGiven): SceneCast => {
   const thingOf = (id: string, t: Thing, where: string, within?: string): Played => {
     const { pack, role } = playedAs(t.is, where), at = lonLatOf(t.at), own = role.own?.shape
     const words = (its: boolean) => Object.fromEntries(Object.entries(t.set ?? {}).filter(([word]) => (own === undefined || Object.hasOwn(own, word)) === its))
-    const ofKind = words(false), is = Object.keys(ofKind).length === 0 ? t.is : ownKind(id)
-    // A thing with no words of its own is its kind, and gives it its label.
-    if (is !== t.is) named.set(is, kindOf(is, { is: t.is, set: ofKind }, pack, role.as, ofKind, Object.keys(own!).length === 0 ? t.label : undefined))
+    const ofKind = words(false), isKind = own !== undefined && Object.keys(own).length === 0
+    const is = isKind ? ownKind(id) : Object.keys(ofKind).length === 0 ? t.is : ownKind(t.is)
+    if (is !== t.is) named.set(is, kindOf(is, { is: t.is, set: ofKind }, pack, role.as, ofKind, isKind ? t.label : undefined))
     return {
       pack, role, where,
       thing: {
@@ -222,27 +222,24 @@ export const sceneCast = (scene: Scene, form: FormGiven): SceneCast => {
   const added = new Map<string, Played>()
   for (const [event, happening] of Object.entries(scene.events ?? {})) {
     happening.do.forEach((act, index) => {
-      if ('add' in act) for (const [id, t] of Object.entries(act.add)) added.set(id, thingOf(id, t, `events.${event}.do.${index}.add.${id}`))
+      if ('add' in act) for (const [id, t] of Object.entries(act.add)) {
+        const where = `events.${event}.do.${index}.add.${id}`, { thing, ...played } = thingOf(id, t, where)
+        added.set(where, { ...played, thing: { ...thing, added: true } })
+      }
     })
   }
-  const all = new Map([...things, ...added.values()].map(x => [x.thing.id, x]))
   const kept = Object.entries(scene.types ?? {}).map(([id, k]) => { const { pack, role } = playedAs(id, `types.${id}`); return kindOf(id, { is: id }, pack, role.as, k.set) })
-  for (const { pack, thing } of all.values()) {
+  for (const { pack, thing } of [...things, ...added.values()]) {
     if (scene.types?.[thing.is] === undefined && !named.has(thing.is)) named.set(thing.is, kindOf(thing.is, { is: thing.is }, pack, thing.as, undefined))
   }
-  return {
-    things, added, kept, named: [...named.values()], plugin,
-    thing: (id, where) => {
-      const found = all.get(id)
-      if (found === undefined) throw sceneFormRefusal(`${where}: ${id} is not a thing of this scene`)
-      return found
-    },
-  }
+  return { things, added, kept, named: [...named.values()], plugin }
 }
 
-/** Where a scene says what is wrong at `path` of a plugin's configuration: an entry of a list that is called as one of the
- *  plugin's kinds (PackRole.own), or as one of its other things, is that kind or thing; the rest is the configuration's. */
+/** Where a scene says what is wrong at `path` of a plugin's configuration: a condition the plugin owns is the scene's; an
+ *  entry of a list that is called as one of the plugin's kinds (PackRole.own), or as one of its other things, is that kind
+ *  or thing; the rest is the configuration's. */
 const saidAt = ({ things, added, kept }: SceneCast, pack: WorldPack, config: unknown, path: ReadonlyArray<PropertyKey>): Array<string | number> => {
+  if (pack.conditions !== undefined && Object.hasOwn(fieldsOf(pack.conditions), path[0] ?? '')) return ['conditions', ...path as ReadonlyArray<string | number>]
   const [list, index, word, ...rest] = path as ReadonlyArray<string | number>, id = (config as Record<string, Array<{ readonly id?: unknown }>> | undefined)?.[list!]?.[index as number]?.id
   const ours = [...things, ...added.values()].filter(x => x.pack === pack)
   const kind = kept.some(x => x.pack === pack && x.kind.id === id) ? `types.${id}` : ours.find(x => x.role.own !== undefined && x.thing.is === id)?.where
@@ -256,14 +253,12 @@ const saidAt = ({ things, added, kept }: SceneCast, pack: WorldPack, config: unk
  *  scene says it, before anything is made of them. */
 const refuseUnfit = ({ things, added }: SceneCast): void => {
   const unfit = [...things, ...added.values()].flatMap(({ role, thing, where }) => {
-    const issues = role.settings?.safeParse(thing.inForce).error?.issues ?? []
-    const missing = issues.filter(issue => issue.code !== 'custom' && issue.path.length === 1 && thing.inForce[String(issue.path[0])] === undefined)
-    const needs = missing.map(issue => String(issue.path[0]))
-    if (role.at === 'needed' && thing.at === undefined) needs.push('at { lon, lat }')
+    const lacks = role.settings === undefined ? [] : lacking(role.settings, thing.inForce), issues = role.settings?.safeParse(thing.inForce).error?.issues ?? []
+    const needs = [...lacks, ...role.at === true && thing.at === undefined ? ['at { lon, lat }'] : []]
     return [
       ...needs.length > 0 ? [`${where}: it needs ${needs.join(', ')}`] : [],
-      ...role.at === undefined && thing.at !== undefined ? [`${where}.at: it has no place on the map; leave it out`] : [],
-      ...issues.filter(issue => !missing.includes(issue)).map(issue => `${[where, 'set', ...issue.path.map(String)].join('.')}: ${issue.message}`),
+      ...role.at !== true && thing.at !== undefined ? [`${where}.at: it has no place on the map; leave it out`] : [],
+      ...issues.filter(issue => !(issue.path.length === 1 && lacks.includes(String(issue.path[0])))).map(issue => `${[where, 'set', ...issue.path.map(String)].join('.')}: ${issue.message}`),
     ]
   })
   if (unfit.length > 0) throw sceneFormRefusal(unfit.join('; '))
@@ -275,22 +270,30 @@ interface SceneCue { readonly id: string; readonly at: { readonly kind: 'after_s
 /**
  * A scene's events as the cues of World's timeline, in the order they come: each act through the plugin whose thing it
  * is (PackScenarioSupport.act), a thing removed by World itself, and each text said in its place. A tell to a plugin
- * itself that it has no act for invokes its capability of that name with what the tell gives.
+ * itself that it has no act for invokes its capability of that name with what the tell gives. `made` is what stands at the
+ * beginning: of the things placed, only that can be removed.
  */
-const sceneCues = (scene: Scene, texts: Texts, cast: SceneCast): ReadonlyArray<SceneCue> => {
+const sceneCues = (scene: Scene, texts: Texts, cast: SceneCast, made: ReadonlySet<string>): ReadonlyArray<SceneCue> => {
   const via = (pack: WorldPack, act: Act, thing: PackSceneThing | undefined, where: string): Raw[] => {
-    const action: PackSceneAction | ReadonlyArray<PackSceneAction> | undefined = pack.scenario?.act?.(act, thing)
+    const action: PackSceneAction | ReadonlyArray<PackSceneAction> | string | undefined = pack.scenario?.act?.(act, thing)
       ?? ('tell' in act && thing === undefined ? { capabilityId: `world.${pack.descriptor.id}.${act.tell}`, input: { ...act.with } } : undefined)
-    if (action === undefined) throw sceneFormRefusal(`${where}: ${pack.descriptor.id} has no capability that does this`)
+    if (action === undefined || typeof action === 'string') throw sceneFormRefusal(`${where}: ${action ?? `${pack.descriptor.id} has no capability that does this`}`)
     return (Array.isArray(action) ? action : [action]).map(({ capabilityId, input }: PackSceneAction) => ({ type: 'invoke_capability', capabilityId, input }))
   }
+  // What there is when an event comes, by name: the shared form has seen to it that an act speaks of nothing else.
+  const there = new Map(cast.things.map(x => [x.thing.id, x]))
   const actions = (act: Act, where: string): Raw[] => {
-    if ('remove' in act) return act.remove.map(objectId => ({ type: 'invoke_capability', capabilityId: deleteObjectCommandKind, input: { objectId } }))
-    if ('add' in act) return Object.keys(act.add).flatMap(id => { const x = cast.thing(id, where); return via(x.pack, act, x.thing, where) })
-    if ('alter' in act) return Object.entries(act.alter).flatMap(([id, alteration]) => { const x = cast.thing(id, where); return via(x.pack, { alter: { [id]: alteration } }, x.thing, where) })
+    if ('remove' in act) return act.remove.map(id => {
+      const { pack, thing } = there.get(id)!, why = pack.scenario?.act?.({ remove: [id] }, thing)
+      if (typeof why === 'string') throw sceneFormRefusal(`${where}: ${why}`)
+      if (thing.added !== true && !made.has(id)) throw sceneFormRefusal(`${where}: ${id} is part of how the scene is set up; no event can take it away`)
+      return { type: 'invoke_capability', capabilityId: deleteObjectCommandKind, input: { objectId: id } }
+    })
+    if ('add' in act) return Object.keys(act.add).flatMap(id => { const x = cast.added.get(`${where}.add.${id}`)!; there.set(id, x); return via(x.pack, act, x.thing, where) })
+    if ('alter' in act) return Object.entries(act.alter).flatMap(([id, alteration]) => { const x = there.get(id)!; return via(x.pack, { alter: { [id]: alteration } }, x.thing, where) })
     if ('tell' in act) {
       if (act.to === undefined) return via(cast.plugin(act.by!, where), act, undefined, where)
-      const x = cast.thing(act.to, where)
+      const x = there.get(act.to)!
       return via(x.pack, act, x.thing, where)
     }
     throw sceneFormRefusal(`${where}: no capability does this yet`)
@@ -305,7 +308,7 @@ const sceneCues = (scene: Scene, texts: Texts, cast: SceneCast): ReadonlyArray<S
     cues.set(id, made)
     return made
   }
-  for (const [id, happening] of Object.entries(scene.events ?? {})) cue(id, happening.at, happening.label).actions.push(...happening.do.flatMap((act, index) => actions(act, `events.${id}.do.${index}`)))
+  for (const [id, happening] of Object.entries(scene.events ?? {}).sort(([, a], [, b]) => a.at - b.at)) cue(id, happening.at, happening.label).actions.push(...happening.do.flatMap((act, index) => actions(act, `events.${id}.do.${index}`)))
   for (const say of texts.says ?? []) cue(say.event, say.at, say.label).actions.splice(say.place, 0, { type: 'show_guidance', guidance: say.guidance })
   // An event that only brings kinds of things, which are the scene's from the beginning, does nothing when it comes.
   return [...cues.values()].filter(known => known.actions.length > 0).sort((a, b) => a.at.seconds - b.at.seconds)
@@ -370,11 +373,11 @@ export const sceneConfigs = (scene: Scene, texts: Texts, form: FormGiven, cast: 
     takers('hostility').forEach(include)
   }
   for (const id of Object.keys(texts.wording ?? {})) {
-    const pack = cast.plugin(id, `wording.${id}`)
-    if (!takers('wording').includes(pack)) throw sceneFormRefusal(`wording.${id}: no plugin here has page words`)
+    const pack = cast.plugin(id, `told.wording.${id}`)
+    if (!takers('wording').includes(pack)) throw sceneFormRefusal(`told.wording.${id}: no plugin here has page words`)
     include(pack)
   }
-  for (const id of Object.keys(texts.records ?? {})) include(cast.plugin(id, `records.${id}`))
+  for (const id of Object.keys(texts.records ?? {})) include(cast.plugin(id, `told.records.${id}`))
   for (const [event, happening] of Object.entries(scene.events ?? {})) {
     for (const act of happening.do) if ('tell' in act && act.by !== undefined) include(cast.plugin(act.by, `events.${event}`))
   }
@@ -487,7 +490,7 @@ export const compileScene = async (
   for (const pack of order) pack.scenario?.validateInitialObjects?.(initialObjects, packConfigs[pack.descriptor.id], startsAt, sides ?? [], connections)
 
   if (scene.opens === undefined) throw sceneFormRefusal('opens: a scene World plays says where its map first looks')
-  const cues = sceneCues(scene, texts, cast)
+  const cues = sceneCues(scene, texts, cast, new Set([...objectMap.keys()].map(String)))
   const compiled = compiledScenarioSchema.parse({
     id: scene.id,
     schemaVersion: 1,

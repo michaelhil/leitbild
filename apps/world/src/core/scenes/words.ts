@@ -74,9 +74,9 @@ export const fieldsOf = (schema: z.ZodType): Readonly<Record<string, Json>> => {
   return Object.fromEntries([...each].map(([word, all]) => [word, all.length === 1 ? all[0]! : { anyOf: all }]))
 }
 
-const required = (s: Json): readonly string[] => (s.oneOf ?? s.anyOf)?.map(required).reduce((all, its) => all.filter(word => its.includes(word))) ?? s.required ?? []
-/** The fields a schema cannot do without, whichever kind of a union it is. */
-export const neededOf = (schema: z.ZodType): readonly string[] => required(jsonOf(schema))
+/** The words a schema cannot do without that `set` does not give. */
+export const lacking = (schema: z.ZodType, set: Readonly<Record<string, unknown>>): readonly string[] =>
+  (schema.safeParse(set).error?.issues ?? []).filter(issue => issue.code !== 'custom' && issue.path.length === 1).map(issue => String(issue.path[0])).filter(word => set[word] === undefined)
 
 /** The words of a thing: each field of the schema a plugin checks it with, but those left to another (the library's). */
 export const wordsOf = (schema: z.ZodType, leave: readonly string[] = []): Record<string, Offered> =>

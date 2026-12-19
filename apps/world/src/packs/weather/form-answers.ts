@@ -13,8 +13,8 @@ const { pack: _pack, type: _type, id: _id, label: _label, center: _center, ...ar
 
 /** The roles it plays: an area, checked with its item's words, and a probe, which has none of its own. */
 export const weatherPlays: Readonly<Record<string, PackRole>> = {
-  'weather-area': { as: 'weather_area', at: 'needed', settings: z.object(areaWords).strict() },
-  'weather-probe': { as: 'weather_probe', at: 'needed' },
+  'weather-area': { as: 'weather_area', at: true, settings: z.object(areaWords).strict() },
+  'weather-probe': { as: 'weather_probe', at: true },
 }
 
 /** The weather plugin's other answers (WorldPack.answers). */

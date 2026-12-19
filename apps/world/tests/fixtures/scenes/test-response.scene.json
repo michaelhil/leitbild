@@ -8,7 +8,7 @@
       "site:north": {"is": "fixture-site", "label": "North site", "at": {"lon": 10.7387, "lat": 59.9365}},
       "site:centre": {"is": "fixture-site", "label": "Centre site", "at": {"lon": 10.7519, "lat": 59.9326}},
       "site:east": {"is": "fixture-site", "label": "East site", "at": {"lon": 10.8001, "lat": 59.9391}},
-      "unit:a12": {"is": "fixture-unit", "label": "Unit A-12", "set": {"atObject": {"to": "site:north"}, "speedMps": 15}},
+      "unit:a12": {"is": "fixture-unit", "label": "Unit A-12", "at": {"lon": 10.7387, "lat": 59.9365}, "set": {"speedMps": 15}},
       "unit:a21": {"is": "fixture-unit", "label": "Unit A-21", "at": {"lon": 10.7707, "lat": 59.9146}, "set": {"speedMps": 15}},
       "unit:a34": {"is": "fixture-unit", "label": "Unit A-34", "at": {"lon": 10.7828, "lat": 59.9237}, "set": {"speedMps": 15}},
       "task:alpha": {"is": "fixture-task", "label": "Task Alpha", "at": {"lon": 10.7874, "lat": 59.946}, "set": {"priority": "normal"}},

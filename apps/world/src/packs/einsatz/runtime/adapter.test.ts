@@ -141,15 +141,17 @@ describe('a thing that sets words of its kind is a kind of its own', () => {
     })
     await withRun({ scene }, async run => {
       // The kind is its part's: the kept setting's words, those the part sets over them, and the kept setting's label.
-      expect(['quick', 'also-quick', 'usual'].map(id => run.unit(id).unitType)).toEqual(['quick', 'also-quick', types.roadCarrier])
+      // It is called after what the part is, with a number.
+      const own = `${types.roadCarrier}:2`, lifting = `${templates.lift}:2`
+      expect(['quick', 'also-quick', 'usual'].map(id => run.unit(id).unitType)).toEqual([own, `${types.roadCarrier}:3`, types.roadCarrier])
       const usual = kindIn(run, 'unitTypes', types.roadCarrier)!, { values: _values, ...words } = quick
-      expect(kindIn(run, 'unitTypes', 'quick')).toEqual({ ...usual, id: 'quick', ...words })
+      expect(kindIn(run, 'unitTypes', own)).toEqual({ ...usual, id: own, ...words })
       expect(usual).toEqual(config.unitTypes.find(type => type.id === types.roadCarrier)! as never)
       // What is the thing's own stays its own.
       expect([run.unit('quick').values, run.unit('quick').presentation.typeLabel]).toMatchObject([{ liftKg: 600 }, usual.label])
       const lift = kindIn(run, 'taskTemplates', templates.lift)!
-      expect(kindIn(run, 'taskTemplates', 'double')).toEqual({ ...lift, id: 'double', icon: 'flag' })
-      expect(run.task('double')).toMatchObject({ template: 'double', loads: { crate: 2 }, priority: lift.priority })
+      expect(kindIn(run, 'taskTemplates', lifting)).toEqual({ ...lift, id: lifting, icon: 'flag' })
+      expect(run.task('double')).toMatchObject({ template: lifting, loads: { crate: 2 }, priority: lift.priority })
       // A call's urgency is its own word, so it alone makes no kind.
       expect(run.task('single')).toMatchObject({ template: templates.lift, priority: 'Q1' })
       // A part that is a kind of load is that kind, under its own label.
@@ -176,14 +178,41 @@ describe('a thing that sets words of its kind is a kind of its own', () => {
       run.forward(2_000)
       await run.settle()
       // The Run numbers what its events bring.
-      expect(run.unit('unit:1')).toMatchObject({ unitType: 'quick', values: { liftKg: 600 }, presentation: { typeLabel: kept[types.roadCarrier]!.label } })
-      expect(run.task('task:1')).toMatchObject({ template: 'double', loads: { crate: 2 } })
-      expect(kindIn(run, 'unitTypes', 'quick')).toMatchObject({ 'carry-classes': ['crate'], 'mobility-mode': 'road' })
+      const own = `${types.roadCarrier}:2`
+      expect(run.unit('unit:1')).toMatchObject({ unitType: own, values: { liftKg: 600 }, presentation: { typeLabel: kept[types.roadCarrier]!.label } })
+      expect(run.task('task:1')).toMatchObject({ template: `${templates.load}:2`, loads: { crate: 2 } })
+      expect(kindIn(run, 'unitTypes', own)).toMatchObject({ 'carry-classes': ['crate'], 'mobility-mode': 'road' })
       healthy(run)
     })
   })
 
-  test('a thing called as a component or a kept setting is: its kind has a name neither has, within the length a name may have', async () => {
+  test('a name an event brings is nowhere in the configuration, which is read before it happens', async () => {
+    const compiled = await compiledScene(engineSceneWith(unitItem('usual', types.roadCarrier, lonLat(0)), { events: { late: { at: 600, do: [{ add: {
+      ...unitItem('hostage-taker', types.roadCarrier, lonLat(0), { 'speed-factor': 2 }), ...taskItem('bomb-threat', templates.load, lonLat(0.01), undefined, { icon: 'flag' }),
+    } }] } } }))
+    expect(JSON.stringify(compiled.packConfigs)).not.toMatch(/hostage-taker|bomb-threat/)
+  })
+
+  test('a name is free again once its thing is gone: each thing that has it is made of its own kind', async () => {
+    const scene = engineSceneWith(unitItem('a', types.roadCarrier, lonLat(0), { 'speed-factor': 2 }), { events: {
+      back: { at: 2, do: [{ add: unitItem('a', types.directCarrier, lonLat(0)) }] },
+      gone: { at: 1, do: [{ remove: ['a'] }] },
+    } })
+    await withRun({ scene }, async run => {
+      expect(run.unit('a').unitType).toBe(`${types.roadCarrier}:2`)
+      run.forward(3_000)
+      await run.settle()
+      expect(run.object('a')).toBeUndefined()
+      expect(run.unit('unit:1').unitType).toBe(types.directCarrier)
+      healthy(run)
+    })
+  })
+
+  test('a kind of load placed with no words of its own is one more kind, so what it holds is refused where another has it already', async () => {
+    await expect(compiledScene(engineSceneWith({ box: { is: low, label: 'Box' } }))).rejects.toThrow('duplicate_code')
+  })
+
+  test('what a thing is may have the longest name there is, and a thing any name: its kind has one of its own, within that length', async () => {
     const long = 'n'.repeat(128), bare = kept[types.roadCarrier]!
     const scene = engineSceneWith({
       ...unitItem('dispatch-unit', types.roadCarrier, lonLat(0), { 'speed-factor': 2 }), ...unitItem('call', types.roadCarrier, lonLat(0)),
@@ -191,7 +220,7 @@ describe('a thing that sets words of its kind is a kind of its own', () => {
     }, { types: { ...kept, [long]: bare } })
     await withRun({ scene }, async run => {
       const named = ['dispatch-unit', 'call', types.directCarrier, long].map(id => run.unit(id).unitType)
-      expect(named).toEqual(['dispatch-unit:2', types.roadCarrier, `${types.directCarrier}:2`, `${long.slice(0, 120)}:2`])
+      expect(named).toEqual([`${types.roadCarrier}:2`, types.roadCarrier, `${types.roadCarrier}:3`, `${long.slice(0, 120)}:2`])
       expect(named.map(id => kindIn(run, 'unitTypes', id)!['speed-factor'])).toEqual([2, 1, 3, 4])
       expect(kindIn(run, 'unitTypes', types.directCarrier)).toEqual(config.unitTypes.find(type => type.id === types.directCarrier)! as never)
       healthy(run)

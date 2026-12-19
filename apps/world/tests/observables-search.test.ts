@@ -18,7 +18,7 @@ import { sceneOf } from './fixtures/scene.ts'
 
 const scene = sceneOf({ id: 'search-run', label: 'Search Run', parts: {
   'site:base': { is: 'fixture-site', label: 'Base', at: { lon: 10.7387, lat: 59.9365 } },
-  'unit:kjolberg': { is: 'fixture-unit', label: 'Kjølberg', set: { atObject: { to: 'site:base' }, speedMps: 15 } },
+  'unit:kjolberg': { is: 'fixture-unit', label: 'Kjølberg', at: { lon: 10.7387, lat: 59.9365 }, set: { speedMps: 15 } },
   'unit:asgard': { is: 'fixture-unit', label: 'Åsgård', at: { lon: 10.7707, lat: 59.9146 }, set: { speedMps: 12 } },
   'unit:aeroy': { is: 'fixture-unit', label: 'Ærøy', at: { lon: 10.75, lat: 59.92 }, set: { speedMps: 9 } },
   'task:north': { is: 'fixture-task', label: 'North pickup', at: { lon: 10.7874, lat: 59.946 }, set: { priority: 'high' } },

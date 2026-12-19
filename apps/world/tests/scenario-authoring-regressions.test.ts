@@ -101,6 +101,9 @@ test('save/preview reject unknown profile, command and missing conditional provi
     await expect(registry.preview(scene)).rejects.toThrow()
     await expect(registry.create({ scene })).rejects.toThrow()
   }
+  // What an event tells is read as its command reads it, and said at the event.
+  const unreadable = authoring({ events: { late: { at: 1, do: [{ tell: 'create-item', by: fixturePackId, with: { item: { type: 'site' } } }] } } })
+  await expect(registry.preview(unreadable)).rejects.toMatchObject({ issues: expect.arrayContaining([expect.objectContaining({ path: ['events', 'late', 'item', 'label'] })]) })
   const missingProvider = authoring({ conditions: { date: '2000-01-01T00:00:00.000Z', requiredQueries: ['world.weather.sample-at-point'] } })
   await expect(registry.preview(missingProvider)).rejects.toThrow('fixture requires an active query provider: world.weather.sample-at-point')
   await expect(registry.create({ scene: missingProvider })).rejects.toThrow('fixture requires an active query provider: world.weather.sample-at-point')
@@ -109,9 +112,9 @@ test('save/preview reject unknown profile, command and missing conditional provi
 }))
 
 test('forward asset references are independent of item order', async () => {
-  // The unit is written before the site it stands at.
+  // The unit is written before the site it begins at.
   const parts = {
-    'unit:forward': { is: 'fixture-unit', label: 'Forward', set: { atObject: { to: 'site:later' }, ...unitSettings } },
+    'unit:forward': { is: 'fixture-unit', label: 'Forward', at: { lon: 11, lat: 59 }, set: { atObject: { to: 'site:later' }, ...unitSettings } },
     'site:later': { is: 'fixture-site', label: 'Later site', at: { lon: 11.4, lat: 59.1 } },
   }
   const scene = sceneOf({ id: 'authoring-test', parts })

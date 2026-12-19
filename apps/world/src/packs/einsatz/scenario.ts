@@ -103,6 +103,7 @@ export const einsatzScenarioSupport: PackScenarioSupport = {
   // settings change; a unit is told by its id.
   act: (act, thing) => {
     if (thing === undefined) return undefined
+    if (thing.added === true && !('add' in act)) return `${thing.id} gets a number as its name when it comes, so no later event can tell, alter or remove it; place it from the beginning instead`
     if ('add' in act) {
       if (thing.as !== 'unit' && thing.as !== 'task') return thing.as === 'load-class' ? [] : undefined
       const { base, ...set } = itemWords(thing.set), point = (at: unknown) => ({ type: 'Point', coordinates: at })

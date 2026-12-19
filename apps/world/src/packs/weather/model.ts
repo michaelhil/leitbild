@@ -71,7 +71,7 @@ const geometry = {
   semiMinorAxisM: radius.default(2000),
   rotationDeg: z.number().finite().min(0).max(360).default(0),
 }
-export const weatherKeyframeSchema = z
+const weatherKeyframeSchema = z
   .object({
     atSeconds: z.number().finite().min(0).max(31_536_000).describe(
       'Endpoint time in simulation seconds after area creation, not when the change starts. Values interpolate from the preceding endpoint (the initial area at 0 seconds). To start worsening after 120 seconds, add an unchanged frame {atSeconds:120}, then a changed endpoint at a later time. Updating an existing area preserves its creation-time origin.',
@@ -120,7 +120,7 @@ export const weatherAreaSchema = z
       previous = frame.atSeconds
     })
   })
-export const weatherProbeSchema = z.object({ ...identity, type: z.literal('weather_probe'), point: position }).strict()
+const weatherProbeSchema = z.object({ ...identity, type: z.literal('weather_probe'), point: position }).strict()
 export const weatherItemSchema = z.discriminatedUnion('type', [weatherAreaSchema, weatherProbeSchema])
 export type WeatherArea = z.infer<typeof weatherAreaSchema>
 export type WeatherItem = z.infer<typeof weatherItemSchema>

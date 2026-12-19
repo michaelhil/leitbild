@@ -108,7 +108,7 @@ test('describe says which words a thing must set, as its component gives them no
   // A library type gives what its base leaves to it.
   expect(needs('ambulance')).toBeUndefined()
   const places = Object.fromEntries(plugins.flatMap(plugin => Object.entries(plugin.plays ?? {}).map(([role, { at }]) => [role, at])))
-  expect(places).toMatchObject({ 'dispatch-unit': 'needed', call: 'needed', 'power-plant': 'needed', 'weather-probe': 'needed' })
+  expect(places).toMatchObject({ 'dispatch-unit': true, call: true, 'power-plant': true, 'weather-probe': true })
   for (const role of ['group', 'load-class', 'site-layout', 'feed', 'watched-area']) expect([role, role in places, places[role]]).toEqual([role, true, undefined])
 })
 

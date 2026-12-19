@@ -376,16 +376,16 @@ export const createSimulationRunRegistry = (config: {
         if (available.get(queryId)?.kind !== 'query') throw new z.ZodError([{ code: 'custom', path: ['packs', runtime.packId, 'config'], message: `${runtime.packId} requires an active query provider: ${queryId}` }])
       }
     }
-    for (const [index, cue] of (compiled.timeline?.cues ?? []).entries()) {
-      for (const [actionIndex, action] of cue.actions.entries()) {
+    for (const cue of compiled.timeline?.cues ?? []) {
+      for (const action of cue.actions) {
         if (action.type !== 'invoke_capability') continue
         const capability = available.get(action.capabilityId)
-        const path = ['timeline', 'cues', index, 'actions', actionIndex]
+        const path = ['events', cue.id]
         if (!capability || capability.kind !== 'command' || capability.schedulable !== true) {
           throw new z.ZodError([{ code: 'custom', path, message: `Capability ${action.capabilityId} is not an active schedulable command` }])
         }
         const input = capability.input.safeParse(action.input)
-        if (!input.success) throw new z.ZodError(input.error.issues.map(issue => ({ ...issue, path: [...path, 'input', ...issue.path] })))
+        if (!input.success) throw new z.ZodError(input.error.issues.map(issue => ({ ...issue, path: [...path, ...issue.path] })))
       }
     }
     return compiled

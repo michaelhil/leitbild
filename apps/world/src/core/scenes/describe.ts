@@ -12,7 +12,7 @@ import { capabilityJsonSchema } from '../../simulation/capabilities.ts'
 import type { WorldPack } from '../packs/protocol.ts'
 import type { ActiveSimulationCapability } from '../simulation-runs/runtime.ts'
 import { sceneFormWords, type FormGiven } from './form.ts'
-import { fieldsOf, neededOf, type Json } from './words.ts'
+import { fieldsOf, lacking, type Json } from './words.ts'
 
 /** How much describe gives: catalog, what there is (each plugin's roles and their components, its conditions and what it
  *  can be told); authoring, also every word with what it takes, what each component holds, and each plugin's guide. */
@@ -22,8 +22,8 @@ type SceneDescriptionDetail = z.infer<typeof sceneDescriptionDetailSchema>
 export const sceneDescriptionSchema = z.object({
   detail: sceneDescriptionDetailSchema,
   form: z.string().describe("The form's own words: how a scene { arranged, told } is written"),
-  plugins: z.array(z.record(z.string(), z.unknown())).describe('Each plugin: the roles it plays with their components and words, its conditions, what it can be told. Of a role, at says that its things have a place: needed, or optional. Of a component, needs are the words a thing of it must set'),
-  commands: z.array(z.record(z.string(), z.unknown())).describe('The commands a tell names, by plugin'),
+  plugins: z.array(z.record(z.string(), z.unknown())).describe('Each plugin: the roles it plays with their components and words, its conditions, what it can be told. Of a role, at says that each of its things must have a place; the things of a role without it have none. Of a component, needs are the words its schema requires and it does not give; the plugin may ask for more, and says so when it refuses'),
+  commands: z.array(z.record(z.string(), z.unknown())).describe('The commands the acts of events become, by plugin; what a tell may name is in tells'),
 }).strict()
 type SceneDescription = z.infer<typeof sceneDescriptionSchema>
 
@@ -46,14 +46,14 @@ const pluginOf = (form: FormGiven, pack: WorldPack, detail: SceneDescriptionDeta
   const { library, answers, players, plugins } = form, id = pack.descriptor.id, authoring = detail === 'authoring'
   // The components of each of its roles: those it plays.
   const plays = Object.fromEntries(Object.entries(pack.plays ?? {}).map(([role, { as, settings, at }]) => {
-    const fields = authoring && settings !== undefined ? fieldsOf(settings) : {}, needed = authoring && settings !== undefined ? neededOf(settings) : []
+    const fields = authoring && settings !== undefined ? fieldsOf(settings) : {}
     const ours = (is: string | undefined): is is string => is !== undefined && players[is]?.plugin === id && players[is].role === role
     const components = [...library.comps.values()].filter(c => ours(c.id)).map(c => {
       // Its base, when this role plays it too: a component holds what its base holds, and its own.
       const base = ours(c.is) ? c.is : undefined
       const words = answers.settings?.(c.id) ?? {}, values: Readonly<Record<string, Value>> = answers.values?.(c.id).set ?? {}, tells = answers.tells?.(c.id) ?? []
       const settingsOwn = differs(words, base === undefined ? undefined : answers.settings?.(base)), valuesOwn = differs(values, base === undefined ? undefined : answers.values?.(base).set)
-      const needs = needed.filter(word => values[word] === undefined)
+      const needs = authoring && settings !== undefined ? lacking(settings, values) : []
       const tellsOwn = base === undefined || !Bun.deepEquals(answers.tells?.(base) ?? [], tells) ? tells : []
       return {
         name: c.id, ...(c.label !== undefined && { label: c.label }), ...(base !== undefined && { is: base }),

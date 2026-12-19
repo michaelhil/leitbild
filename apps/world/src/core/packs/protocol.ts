@@ -388,7 +388,7 @@ export interface PackScenarioItemContribution {
 
 /** A plugin's guide, in the form's words: what to set before a scene begins, what changes while it plays, and what changes
  *  only when it begins again; describe gives it at its authoring detail (core/scenes/describe.ts). */
-export interface PackSceneGuide {
+interface PackSceneGuide {
   readonly beforeStart: string
   readonly liveChanges: string
   readonly needsArranging: string
@@ -418,9 +418,8 @@ export interface PackRole {
   /** What it calls a thing of the role (packages/components, `Plugin.plays`). */
   readonly as: string
   readonly settings?: z.ZodType
-  /** Whether a thing of the role stands on the map: each one does (needed), or it may stand otherwise (optional). None: it
-   *  has no place, and one given is refused. */
-  readonly at?: 'needed' | 'optional'
+  /** A thing of the role stands on the map and must have a place. None: it has no place, and one given is refused. */
+  readonly at?: true
   /** For a plugin whose engine keeps kinds of its things (a unit's type): the words of `settings` that are each thing's
    *  own. Every other is its kind's, and a thing that sets one of those is a kind of its own (PackSceneKind). */
   readonly own?: z.ZodObject
@@ -447,13 +446,15 @@ export interface PackSceneThing {
   readonly inForce: Settings
   /** The thing it stands in, when it is a part of another: a building in its plant. */
   readonly in?: string
+  /** An event brings it: it is not there at the beginning. */
+  readonly added?: true
 }
 
 /** A kind of thing a plugin plays in a scene: a kept setting of the scene, a component one of its things names, or the kind
  *  of one thing that sets words of its kind itself (PackRole.own). */
 export interface PackSceneKind {
-  /** As the scene names it, which is its one name: a plugin's engine calls it so too. A thing's own kind is called as the
-   *  thing is, with a number after it where a component or a kept setting has that name. */
+  /** As the scene names it, which is its one name: a plugin's engine calls it so too. A thing's own kind is called
+   *  after what the thing is, with a number after it (call:2); that of a thing with no words of its own, as the thing is. */
   readonly id: string
   /** Its component. */
   readonly is: string
@@ -501,13 +502,12 @@ export interface PackScenarioSupport {
   /**
    * What an event does to one of its things, or tells the plugin itself, as the capability World's timeline invokes:
    * `thing` is the thing added, altered or told; none when the plugin is told itself (`by`). Undefined: it has no
-   * capability that does it, and the scene is refused. An act that changes several settings may need one each.
+   * capability that does it, and the scene is refused; a string: refused, with that reason. An act that changes several
+   * settings may need one each. A removal is World's own act; of it only a reason to refuse counts.
    */
-  readonly act?: (act: Act, thing: PackSceneThing | undefined) => PackSceneAction | ReadonlyArray<PackSceneAction> | undefined
+  readonly act?: (act: Act, thing: PackSceneThing | undefined) => PackSceneAction | ReadonlyArray<PackSceneAction> | string | undefined
   /** The role a scene's role takes on when it plays this thing (Role.plays): a group's own role. Undefined: the thing's id. */
   readonly role?: (thing: PackSceneThing) => string | undefined
-  /** Static authored footprint. No runtime connection or physical advancement. */
-  readonly previewGeometry?: (object: OperationalObject) => import('../model/geo.ts').GeoJsonGeometry | undefined
   readonly validateInitialObjects?: (
     objects: ReadonlyArray<OperationalObject>,
     config: unknown,
