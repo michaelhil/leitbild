@@ -235,6 +235,6 @@ provisional), and asking for **failures as carefully as successes** in the reply
 | Photos masked before agents see them | dropped (the owner: confidentiality is no concern); masking kept for published wiki images |
 | The Skill written first and followed | the build brief served as working guidance; the Skill was extracted afterwards |
 
-The deviations page under `30-plan/` records the reasons. The consequence to keep in mind: what
+The consequence to keep in mind: what
 this run demonstrates is the build loop, the checks and the review of *likeness*. It does not
 demonstrate verified sizes.

@@ -41,7 +41,7 @@ connected ([R-15](10-request/requirements.md) to [R-18](10-request/requirements.
 **Time not recorded** — Plan draft 1 (a toolkit-first plan); critiques by the owner's advocate and the
 simplicity monitor; draft 2 (asset first); five fresh adversarial reviewers approved none of it (92
 blocker and major findings); version 3 written against them; a closure check found 55 findings closed,
-34 partly, 1 open, 2 declined with reasons. [Approved plan](30-plan/approved-plan.md#9-how-the-plan-was-made),
+34 partly, 1 open, 2 declined with reasons. Approved plan,
 [F-02](60-lessons/failures-and-fixes.md#f-02) to [F-10](60-lessons/failures-and-fixes.md#f-10).
 
 **Before 18:15** — The owner reviewed the plan: the trial model was missing the left joystick, with a
@@ -50,7 +50,7 @@ request to find out why ([F-01](60-lessons/failures-and-fixes.md#f-01)); scale f
 internal test, confidentiality no concern ([D-21](20-decisions/decision-log.md#d-21)). **Plan
 approved**, with the request for a full autonomous test implementation, a separate ruthless reviewer,
 a complete wiki, a private GitHub repository and deployment to the owner's server
-([D-22](20-decisions/decision-log.md#d-22), [deviations](30-plan/deviations.md)).
+([D-22](20-decisions/decision-log.md#d-22), deviations).
 
 **Time not recorded** — Project name: the owner rejected the suggested names ("keep it simpler. no
 german or norwegian") and chose **Synergon**; public addresses `/` for the viewer and
@@ -192,7 +192,7 @@ allowed each of its commands. From now on every push to `main` deploys.
 **Time not recorded** — The owner approved the platform plan, version 7, with an independent simplicity
 monitor; step 1 (agent control) started. The monitor blocked the first design three times (undo of
 "own" changes, a commit rule for only some pose paths, the release split); all three were changed
-before building. [Platform plan](30-plan/platform-plan.md), [D-38](20-decisions/decision-log.md#d-38)
+before building. Platform plan, [D-38](20-decisions/decision-log.md#d-38)
 to [D-43](20-decisions/decision-log.md#d-43).
 
 **Time not recorded** — Step 1 built by two builder agents in a separate worktree on top of the
@@ -223,7 +223,7 @@ merged): full check, 53 of 53 viewer checks, 14 of 14 two-browser steps and the 
 pass; the page loads one script of 733 kB. The setup on the host and the merge wait for the owner's yes.
 Next steps.
 
-**Later the same day** — This wiki pass for the platform: the new [platform plan](30-plan/platform-plan.md)
+**Later the same day** — This wiki pass for the platform: the new platform plan
 page, decisions D-38 to D-46, and the viewer, deployment, tech stack, checks, tools, skills, next steps
 and summary pages.
 
@@ -280,7 +280,7 @@ the page's `look` and pictures, `.mcp.json`, the Skill v2, `tools/agent-docs.ts`
 ([D-48](20-decisions/decision-log.md#d-48) to [D-52](20-decisions/decision-log.md#d-52)). Tried by hand
 through MCP against a local server with a real page: one `look {"view": "operator", "picture": true}` came
 back with a 41 kB picture of the operator's view. The benchmark could not run: the Claude Code command line on
-this machine is not signed in. [Platform plan](30-plan/platform-plan.md#step-15-agent-interface-v2-2026-11-24),
+this machine is not signed in. Platform plan,
 agent interface.
 
 **Later** — An independent security review of the v2 diff (before any push): one must-fix, JSON-RPC
@@ -2241,7 +2241,7 @@ apps and about 75 industry formats was followed by three independent proposals a
 tests; every team had a "could this be simpler" member (38 agent runs; the working files stay outside the repository).
 The owner chose to clean house in one programme rather than add first and rewrite later, and approved it with the
 recommended answers ("Yes, start step 0"). Recorded as [D-79](20-decisions/decision-log.md#d-79), which replaces D-20,
-and [D-80](20-decisions/decision-log.md#d-80); the plan is [the component library programme](30-plan/component-library-plan.md).
+and [D-80](20-decisions/decision-log.md#d-80); the plan is the component library programme.
 Step 0 here: the freeze is in `CLAUDE.md`. The read-only counts on the public servers found 112 stored Synergon scenes
 (108 demo scenes, all `synergon-room/2`, 4.0 MB), and in Leitbild 171 stored revisions (all built-in seeds) and 18
 stored plant runs. Leitbild's rule changes and freeze are on a branch there, landing with this commit after the owner's review. Nothing of the library is built yet.
@@ -2258,7 +2258,7 @@ the roles from `server/room-roles.json`, which `tools/room-dist.ts` writes besid
 installation does not know is refused in a plain sentence. `bun run check` gains the copy's drift check and the component
 check; the tool's corpus runs with the shared tests. New tests: no asset name in that logic outside the editions table,
 and an edition the code has never seen gets its kind and variant from its roles alone. Both copies of the asset contract
-name `component.toml`; see [the programme](30-plan/component-library-plan.md#step-1-in-synergon-roles).
+name `component.toml`; see the programme.
 *Tested*: all twelve editions keep kind, variant, seat flag and digest, locally and in a packed release opened as the
 public server opens it; every edition's build is byte-identical. On branch `component-library-step1`; not released.
 
@@ -2939,7 +2939,7 @@ go; then `bun run deploy --stored --copy-removed`.
 ## 2026-12-11 · Component library programme closed; the public seat cap corrected in the guides
 
 - The owner dropped step 9, the pump wear study, and the programme closed with steps 0 to 8 released
-  ([D-82](20-decisions/decision-log.md#d-82); [the plan](30-plan/component-library-plan.md)).
+  ([D-82](20-decisions/decision-log.md#d-82); the plan).
 - Corrected: the Agent guide, `remote-commands` and the `assessing-synergon` Skill said the public site refuses
   `assessment.check` beyond 4 seats; the cap is 6 since the task-chair seats (`assess.caps.seats`,
   `assets/manikin/params/runtime-assess.toml`). Found in the demo rehearsal of 2026-12-08 and left uncommitted until now.
@@ -3897,3 +3897,5 @@ The owner's decision of 19 December 2026 ("Approve all five", in the drive lab's
 - **Kept, because it was not dead:** `tools/scene-form.test.ts`. It ran in no check, but three files name it as the proof that every editing command gives the right scene; it passes. It and
   `tools/clearance.test.ts` are now in the row "tools" (about 4 s more).
 - **[Next steps](90-next/next-steps.md)** holds only what still holds, each entry checked against this log.
+- **The finished plans** (four pages) are out of the wiki, at the owner's word ("Remove all five"); about sixty links to them are plain words now, and the
+  [decision log](20-decisions/decision-log.md#finished-plans) names them and where they are in git. What is still open in them moved to [next steps](90-next/next-steps.md).

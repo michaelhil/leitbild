@@ -217,4 +217,4 @@ Requirements about deciding, explaining or organising (R-01, R-02, R-20, R-22, R
 R-37 to R-47, R-50, R-66, R-67) are met by documents and decisions, not by system features. They are
 answered in [../20-decisions/decision-log.md](../20-decisions/decision-log.md),
 [../20-decisions/options-considered.md](../20-decisions/options-considered.md) and
-[../30-plan/approved-plan.md](../30-plan/approved-plan.md).
+the approved plan.

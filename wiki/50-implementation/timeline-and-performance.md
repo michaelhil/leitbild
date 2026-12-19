@@ -61,8 +61,7 @@ tools run without `SYNERGON_AGENT` carry the name `unnamed` (14 lines).
 | 15 | Documentation, second pass (two wiki writers) and publishing tools finished (fresh agents on Opus 5.5); coordinator's final wiki pass | 20:34–21:30 | about 56 min | 3 | 79.1 min | 1,331,395 |
 | 16 | GitHub (private repository, first commit) and deployment: web-server site installed, first release live, second release through the pipeline | 21:18–21:30 | about 12 min | — (coordinator) | — | — |
 
-**Planning** is described in [How the plan was made](../30-plan/approved-plan.md#9-how-the-plan-was-made);
-its reports are summarised in [Research sources](../80-reference/sources.md). **Implementation** is
+**Planning:** its reports are summarised in [Research sources](../80-reference/sources.md). **Implementation** is
 described in [The agent process](../40-method/agent-process.md) and, for the model, in
 [Modelling rounds](modeling-rounds.md).
 
@@ -84,8 +83,7 @@ possible; the remedy was a fresh agent with a "continue from disk" brief.
 **Against the plan's estimate.** The plan estimated 21–33 agent-hours for stages A to D. The build to
 the round-2 verdict took 6.7 agent-hours (401.6 min). The comparison is not clean: the human gates, a
 separately written acceptance spec, the reviewer test and the second-object trial did not run
-([deviations](../30-plan/deviations.md#time-against-the-plans-estimate),
-[L-47](../60-lessons/lessons-learned.md#l-47)).
+([L-47](../60-lessons/lessons-learned.md#l-47)).
 
 ## Every agent run
 

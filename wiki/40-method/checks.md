@@ -125,7 +125,7 @@ and a fault that takes 0.3 s to find (the wiki lint) once sat inside a 45-minute
 
 ### Checks added by platform step 1
 
-Step 1 ([platform plan](../30-plan/platform-plan.md)) added the server, the live client and the deployed service; since
+Step 1 (platform plan) added the server, the live client and the deployed service; since
 2026-12-02 these lines test the scene server and the code it shares.
 
 | Id | Name as printed | Verifies, and how | The failure it exists to catch | Result |
@@ -284,7 +284,7 @@ do](../50-implementation/room-layout.md#what-an-edit-and-a-drag-do), [when the c
 
 ### The component library (2026-12-09)
 
-Added with step 1 of [the component library programme](../30-plan/component-library-plan.md#step-1-in-synergon-roles);
+Added with step 1 of the component library programme;
 both run in the default run, after the unit tests. C-122 came with step 2 and runs in every asset's part, after the build. The library's own corpus runs in `shared` (C-75).
 
 | ID | Name as printed | Verifies, and how | The failure it exists to catch |

@@ -18,7 +18,7 @@ tags: [stack, implementation, dependencies, repository, server]
 - **Not used, on purpose:** Blender, automatic photogrammetry, segmentation models, a CAD kernel, a UI framework. Reasons and the tests behind them are in [Options considered](../20-decisions/options-considered.md).
 
 Versions are those on the build machine (one Apple M2, macOS) on 2026-11-23; the server's parts were
-added on 2026-11-24 ([platform plan](../30-plan/platform-plan.md)). Decisions:
+added on 2026-11-24. Decisions:
 [D-01](../20-decisions/decision-log.md#d-01) to [D-05](../20-decisions/decision-log.md#d-05),
 [D-13](../20-decisions/decision-log.md#d-13), [D-29](../20-decisions/decision-log.md#d-29).
 Commands are in the [tool reference](../80-reference/tools.md).

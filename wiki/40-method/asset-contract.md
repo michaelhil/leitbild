@@ -38,7 +38,7 @@ assets/<asset>/
   build/lifted/<asset>/*.toml  the lifted view for the component library (below); not committed
 ```
 
-`component.toml` is the asset's entry in the shared component library ([the programme](../30-plan/component-library-plan.md); the
+`component.toml` is the asset's entry in the shared component library (the
 writer's guide is `shared/components/GUIDE.md`). It holds the asset's roles, for example `roles = ["display", "wall-mounted"]`,
 and sometimes a `[carried.synergon]` table. Synergon's general code finds an asset by its roles alone and never by its
 name; only the editions table in `server/room-library.ts` names assets, and a test fails on a name anywhere else in the

@@ -155,6 +155,7 @@ are built; their panel is hidden since 2026-12-07 at the owner's word. Every res
 |---|---|---|
 | **Frames in bulk**: every reference frame for many poses in one file | an assessment tool needs positions over the whole adjustment range, not one pose at a time | [I-19](../60-lessons/ideas.md#i-19) |
 | **Per-component mesh export (OBJ)** | some analysis tools want one mesh file per part | [I-19](../60-lessons/ideas.md#i-19) |
+| **Distances with their range** ("62 cm (55–69)") from every measurement | makes the uncertainty visible where a reader is tempted to read a number | [I-21](../60-lessons/ideas.md#i-21) |
 | The **viewing-distance envelope** over the monitor arm's whole range | the viewing check answers for the seat and the monitor as set | [I-10](../60-lessons/ideas.md#i-10) |
 
 **Which standards to buy.** Nothing in this project was read from a purchased standard
@@ -174,3 +175,8 @@ controllers that steer the camera and drive the machines are built.
 |---|---|---|
 | **The station's joysticks and pedals** moved by real ones | joints with signal names `joy_L.x`, `joy_L.y`, `joy_R.x`, `joy_R.y`, `pedal_1` to `pedal_3`, limits from the maker or assumed | a mapping from device axes to these signals, with calibration and dead zones for devices outside the standard layout |
 | Buttons, key switch and emergency stop | separate nodes, so they can be lit and pressed | pressed and lit states, and their signals |
+
+## An agent inside the app
+
+**Owner decides.** The platform plan of 2026-11-24 had an "Ask" panel as its fourth step: ask in words, watch each step, stop or undo it. It was not started; agents work on a
+scene from outside, over MCP. The recommendation put to the owner then: on the public site only behind a shared passphrase, with daily and monthly spending caps.

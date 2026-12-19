@@ -22,7 +22,7 @@ tags: [overview, glossary, reference]
 |---|---|---|
 | Active area | The part of a screen that shows a picture. Modelled as its own thin surface (`S_` node) so a simulator can show live video on it | [asset contract](../40-method/asset-contract.md) |
 | Adjustment | A movement a person sets before or between uses (seat slide, monitor height, armrest position). One of three kinds of variable; compare *design parameter* and *runtime control* | [asset contract](../40-method/asset-contract.md#10-three-kinds-of-variable) |
-| Adversarial review | A review by fresh agents told to find flaws, with no access to the authors' reasoning. Used on the plan's second draft | [approved plan](../30-plan/approved-plan.md#9-how-the-plan-was-made) |
+| Adversarial review | A review by fresh agents told to find flaws, with no access to the authors' reasoning. Used on the plan's second draft | [decision log](../20-decisions/decision-log.md#finished-plans) |
 | Agent | An AI model instance given a task, tools (files, shell, browser) and a brief. In this project every agent was a Claude model run by Claude Code | [agent process](../40-method/agent-process.md) |
 | Agent definition | A file in `.claude/agents/` that fixes a role's instructions and tools, so the role can be started the same way each time | [skills and agents](../80-reference/skills-and-agents.md) |
 | Agent harness | The software that runs agents and reports, when each finishes, its duration, tokens and tool calls. The only trusted source of agent time | [timeline and performance](../50-implementation/timeline-and-performance.md) |
@@ -68,7 +68,7 @@ tags: [overview, glossary, reference]
 | Design parameter | A number baked into the geometry (a length, a curvature, an outline). Changing it needs a rebuild (0.2 s) | [asset contract](../40-method/asset-contract.md#10-three-kinds-of-variable) |
 | Detectability | How many pixels a given error (here 50 mm) would move a point in a photo. Near zero along the line of sight, which is why some positions cannot be checked | [measurement results](../50-implementation/measurement-results.md#what-cannot-be-checked-from-the-photos) |
 | Determinism | Building twice gives byte-identical files. Checked on every run | [checks](../40-method/checks.md#c-05) |
-| Deviation | A difference between what the approved plan said and what was done, numbered V-1 onward | [deviations](../30-plan/deviations.md) |
+| Deviation | A difference between what the approved plan said and what was done, numbered V-1 onward | [decision log](../20-decisions/decision-log.md#finished-plans) |
 | Digest (served by) | A file's SHA-256 fingerprint. A file served under its digest can never change unnoticed; a new version gets a new digest | [geo data types](../79-geo-data/data-types.md) |
 | Dimension table | The measurement stage's output: one record per needed dimension with value, range, class, basis, tier and evidence (118 records) | [measurement results](../50-implementation/measurement-results.md) |
 | Document | A class: a value from a data sheet or drawing, such as a maker's published data (monitor size, pedal pitch); called vendor before 2026-12-09 | [filling gaps](../40-method/filling-gaps.md) |
@@ -83,7 +83,7 @@ tags: [overview, glossary, reference]
 | Focal length | The camera setting that decides how wide the picture is; in pixels here (about 1515 px in the working frame) | [measuring from photos](../40-method/measuring-from-photos.md) |
 | Furniture (kind of asset) | An asset that is neither a station, a display, a desk nor equipment, such as the task chair. An asset's kind is its first *role* | [the control-room demo](../50-implementation/control-room-demo.md#the-task-chair) |
 | Functional surface | A surface that matters for use and has its own node (`S_…`), such as a screen's active area | [asset contract](../40-method/asset-contract.md) |
-| Gate | In the plan: a point where the owner approves before work continues. In this run replaced by reviewer rounds | [deviations](../30-plan/deviations.md) |
+| Gate | In the plan: a point where the owner approves before work continues. In this run replaced by reviewer rounds | [decision log](../20-decisions/decision-log.md#finished-plans) |
 | Gauge features | The features used to define the frame and scale (here the deck). They match the photos by construction, so they never count as evidence that anything is right | [patterns](../60-lessons/patterns.md#p-06) |
 | Generator | The project's TypeScript code that turns parameter files into the model | [pipeline](../40-method/pipeline.md) |
 | GLB, glTF | glTF is the open standard file format for 3D scenes; GLB is its single-file binary form. Read by browsers, game engines and Blender | [options considered](../20-decisions/options-considered.md) |
@@ -104,7 +104,7 @@ tags: [overview, glossary, reference]
 | Live screen content | A live web page shown on a flat screen of the 3D scene instead of its built-in picture: an app's view or any allowed page. Stored in the scene; every open viewer follows changes at once | [live screen content](../50-implementation/live-screen-content.md) |
 | Locked | A joint the description file marks as not to be moved without saying so explicitly; used for assumed adjustments. A scene command moves it with `allowAssumed` | [remote commands](../80-reference/remote-commands.md) |
 | Loft | A kit operation that skins a surface through a series of cross-sections; used for cushions, grips and columns | |
-| Look sample | In the plan: one finished component shown to the owner before the rest is shaped. Not done as a gate in this run | [deviations](../30-plan/deviations.md) |
+| Look sample | In the plan: one finished component shown to the owner before the rest is shaped. Not done as a gate in this run | [decision log](../20-decisions/decision-log.md#finished-plans) |
 | Mapterhorn | An open project that turns national height models (Kartverket's for Norway) into one world pyramid of height tiles. Our ground source at every distance | [geo data sources](../79-geo-data/sources.md) |
 | Matched view, photo-matched | The model rendered through a photo's solved camera, so that it can be compared with the photo; also with outlines drawn on the (masked) photo | [patterns](../60-lessons/patterns.md#p-12) |
 | Measured | The most certain class: a value measured on the real rig. Here only the owner's three verbal figures | [measurement results](../50-implementation/measurement-results.md#the-owners-three-figures) |

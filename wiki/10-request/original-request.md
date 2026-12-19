@@ -19,8 +19,8 @@ tags: [request, source]
 ## How to read this page
 
 Each block is one message from the owner. The line above it says when in the project it came.
-All messages are from one working day, 2026-11-23. "The plan" means the document summarised in
-[../30-plan/approved-plan.md](../30-plan/approved-plan.md).
+All messages are from one working day, 2026-11-23. "The plan" means the document named in
+the [decision log](../20-decisions/decision-log.md#finished-plans).
 
 The photographs the owner refers to are a folder of 16 phone pictures, 11 of which show the rig.
 Masked copies of those 11 are in this wiki:
@@ -98,7 +98,7 @@ Notes for readers:
 
 - "q1" and "q2" are the plan's first two questions. Q1 asked what the first model is for and who
   will see it; the answer is "internal test". Q2 asked about confidentiality of the photographs; the
-  answer is that it is no concern. See [../30-plan/approved-plan.md](../30-plan/approved-plan.md).
+  answer is that it is no concern.
 - The scale figures use a decimal comma: 4.5 m, 5.8 m, 2.48 m, 1.5 × 1.5 m, 1.4 m, 1.2 m. How they
   were used, and where the photographs disagreed with them, is decision D-24 in
   [../20-decisions/decision-log.md](../20-decisions/decision-log.md).
@@ -177,6 +177,5 @@ What was decided from it: [D-72 and D-73](../20-decisions/decision-log.md#d-72).
 
 ## What is not on this page
 
-- The plan's questions to the owner and the plan itself: [../30-plan/approved-plan.md](../30-plan/approved-plan.md).
-- What changed between the approved plan and what was done: [../30-plan/deviations.md](../30-plan/deviations.md).
+- The plan itself and what was done differently: [finished plans](../20-decisions/decision-log.md#finished-plans).
 - Whether each request was met: [../70-results/goal-assessment.md](../70-results/goal-assessment.md).

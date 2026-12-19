@@ -17,7 +17,7 @@ tags: [decisions, log, platform]
 - Platform step 1 (2026-11-24) added D-38 to D-46: the platform plan approved ([D-38](#d-38)); server-sent events plus POST commands ([D-39](#d-39)); undo by entry or request ([D-40](#d-40)); server-made author ids ([D-41](#d-41)); no release split ([D-42](#d-42)); the 800 kB budget for every script ([D-43](#d-43)); no manikin on the public site until approved ([D-44](#d-44)); port 4190 ([D-45](#d-45)); the stream byte budget ([D-46](#d-46)).
 - Agent interface v2 (2026-11-24, "step 1.5") added D-47 to D-52: built here and deployed on the owner's word ([D-47](#d-47)); intent commands in plain words ([D-48](#d-48)); assumed adjustments moved and marked ([D-49](#d-49)); MCP served by the server itself ([D-50](#d-50)); pictures from the browser and views to every local page ([D-51](#d-51)); the meaning of each adjustment next to the page's words ([D-52](#d-52)); a trace of every request in the browser ([D-53](#d-53)); the camera anywhere, a person's eye by stature, and Follow ([D-54](#d-54)); a consent question in the browser ([D-55](#d-55)).
 - The name Synergon, its own subdomain and the wiki at `/wiki` are D-56; public workspaces modelled on Leitbild's are D-57 (both 2026-11-25).
-- [D-79](#d-79) replaces D-20: Synergon and Leitbild share one component library, code and all; [D-80](#d-80) cleans house in one programme and freezes the old forms (both 2026-12-09, [the programme](../30-plan/component-library-plan.md)).
+- [D-79](#d-79) replaces D-20: Synergon and Leitbild share one component library, code and all; [D-80](#d-80) cleans house in one programme and freezes the old forms (both 2026-12-09).
 - [D-59](#d-59) makes the HTTP command registry canonical and adds scoped discovery shared with MCP; [D-60](#d-60) is Workspace → Project → Scene; [D-61](#d-61) puts live web pages on the scene's flat screens, configurable by people and agents.
 - The control-room demo (live since 2026-12-01) added D-65 to D-68: rooms get an optional outline instead of a new format ([D-65](#d-65)); the demo becomes the control room and the former demo stays as the template `small` ([D-66](#d-66)); the task chair is furniture and nobody is seated at a desk in this step ([D-67](#d-67)); a spec's own material may name a built-in screen picture ([D-68](#d-68)).
 - Seating a person in the task chair (released 2026-12-01, the second release of that day) added [D-69](#d-69), which replaces D-67: a second binding for a plain chair, the person packages taken from a station's release, aims at other assets resolved by the callers, the desk a chair stands at worked out from where it stands, and an occupied chair as a seat of the viewing check.
@@ -36,7 +36,15 @@ tags: [decisions, log, platform]
 - **Decided by** is one of: *owner*; *coordinator* (the AI agent that ran the project and wrote the plan); *plan* (coordinator's decision inside the plan, approved by the owner with the words "Plan approved"); *review finding* (forced by one of the reviews summarised in [../80-reference/sources.md](../80-reference/sources.md)).
 - The plan itself lists seven decisions as D1 to D7. They map to this log as: D1 → D-01, D2 → D-03, D3 → D-04, D4 → D-14, D5 → D-15, D6 → D-10, D7 → D-16.
 - D-01 to D-37 are dated 2026-11-23 ("before approval" and "after approval" give the order); D-38 to D-46 are dated 2026-11-24.
-- Breadth behind each decision: [options-considered.md](options-considered.md). Changes from the plan: [../30-plan/deviations.md](../30-plan/deviations.md).
+- Breadth behind each decision: [options-considered.md](options-considered.md).
+
+## Finished plans
+
+Three plans stand behind these decisions. All are finished or overtaken; their pages were taken out on 2026-12-19 and are in git at 90616467 (folder `30-plan` of the wiki).
+
+- **The approved plan** (version 3, 2026-11-23): the rig from photographs, in stages with gates. The owner asked for one run without gates instead; what was not done is on [next steps](../90-next/next-steps.md).
+- **The platform plan** (version 7, 2026-11-24): agent control, honest numbers, assessment, an agent inside the app, a control room. Agent control and the control room were built, assessment in part; what is left is on [next steps](../90-next/next-steps.md).
+- **The component library programme** (2026-12-09 to 11, closed by [D-82](#d-82)).
 
 ## Decisions from the approved plan
 
@@ -302,7 +310,7 @@ tags: [decisions, log, platform]
 
 ## Decisions of platform step 1 (2026-11-24)
 
-These were taken on 2026-11-24, for the platform plan ([plan v7](../30-plan/platform-plan.md)) and its
+These were taken on 2026-11-24, for the platform plan (plan v7) and its
 first step, agent control. "Simplicity monitor" is the independent reviewer that asks of every part of
 the design whether it could be simpler; its objections and the coordinator's answers are kept in the
 project's working files.
@@ -312,7 +320,7 @@ project's working files.
 
 - **Decided by / status:** owner (2026-11-24, "approved to proceed", with an independent simplicity monitor); in force.
 - **What:** Synergon becomes a working platform in five steps that can each be stopped after: agent control, honest numbers, assessment, an agent in the app, the control room. Step 1 is started; steps 2 to 5 are decided after the owner has tried it.
-- **Consequences:** every change to the scene becomes a command that buttons, Claude Code and later an agent in the app all use. Details: [the platform plan](../30-plan/platform-plan.md).
+- **Consequences:** every change to the scene becomes a command that buttons, Claude Code and later an agent in the app all use.
 
 <a id="d-39"></a>
 ### D-39 — The live channel is server-sent events plus plain POST commands, not WebSocket
@@ -700,7 +708,7 @@ project's working files.
 <a id="d-79"></a>
 ### D-79 — Synergon and Leitbild share one component library, code and all; D-20 is replaced (2026-12-09)
 
-- **Decided by / status.** The owner, on 2026-12-09 ("Yes, start step 0"), accepting the recommended answers of the investigation. In force; nothing of the library is built yet ([the programme](../30-plan/component-library-plan.md)).
+- **Decided by / status.** The owner, on 2026-12-09 ("Yes, start step 0"), accepting the recommended answers of the investigation. In force; nothing of the library was built yet.
 - **Context.** The owner asked on 2026-12-08 for one foundation for components across both apps. An expert analysis, three independent proposals and a new team's critique and integration followed. The three prototypes disagreed on four basic cases of which value applies, so two separate implementations of the same rules would drift.
 - **What.**
   - A component is a name with roles and values. Every value states its unit and how it is known: measured, document, photo, computed, assumed, invented, decided or unsourced.
@@ -726,7 +734,7 @@ project's working files.
 - **Decided by / status.** The owner, on 2026-12-09 ("i lean to clean house", then "Yes, rewrite the plan" and "Yes, start step 0"). In force from step 0.
 - **Context.** The integrated design proposed to add the library beside what exists, and to leave rooms made of parts, frozen versions and plant identity for separate yeses later. The owner prefers to pay the debt now. The risk on that side is real too: "add first" often ends with two systems for ever.
 - **What.**
-  - Steps 0 to 9 are one committed programme ([the programme](../30-plan/component-library-plan.md)).
+  - Steps 0 to 9 are one committed programme.
   - Step 1 proves the format in both apps, through both release paths, before anything stored is converted.
   - A step starts when the one before it passes its gate, judged by an independent reviewer.
   - The owner's word is still needed for the step-1 sample pages, for the four releases that change stored data (steps 4, 5, 6 and 8) and for any failed gate.
@@ -736,7 +744,7 @@ project's working files.
   - Convert everything before the format is proven: risks converting twice.
 - **Consequences.**
   - 60 to 100 agent-days in two lanes, one per app.
-  - The read-only counts of step 0 are on [the programme page](../30-plan/component-library-plan.md#step-0-the-counts).
+  - Counted read-only before step 1: 112 stored scenes here, 108 of them demos that reset themselves; 171 stored scenario revisions in Leitbild, every one a built-in seed.
   - Received CAD and building files stay outside the programme.
   - Step 3 lifted Synergon's two step-3 freeze items (an asset named in general code; a kind decided from part names or
     an asset's name). They are now a standing rule in `CLAUDE.md`, the first held by a test. Step 5 lifted

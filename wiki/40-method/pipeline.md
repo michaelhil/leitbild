@@ -124,8 +124,7 @@ Stages 1–5 are described in [Measuring from photos](measuring-from-photos.md);
 
 ## Where the executed pipeline differs from the approved plan
 
-Stated here so the diagram is not read as more than it is; the reasons are recorded on the
-deviations page under `30-plan/`.
+Stated here so the diagram is not read as more than it is.
 
 - No held-out landmark table scored against a frozen prediction table; the photo comparison was
   done by outline overlays and by the reviewer's eye.

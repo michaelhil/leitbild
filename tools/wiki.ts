@@ -14,7 +14,7 @@ import { currentVersion, type Version } from "./version.ts";
 export const WIKI = join(ROOT, "wiki");
 /** Section titles by folder. A folder that is not listed gets its name without the number prefix. */
 const SECTIONS: Record<string, string> = {
-  "00-overview": "Overview", "10-request": "Request", "20-decisions": "Decisions", "30-plan": "Plan", "40-method": "Method",
+  "00-overview": "Overview", "10-request": "Request", "20-decisions": "Decisions", "40-method": "Method",
   "50-implementation": "Implementation", "60-lessons": "Lessons", "70-results": "Results", "80-reference": "Reference", "90-next": "Next",
 };
 const ROOT_SECTION = "About this wiki";

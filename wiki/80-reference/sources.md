@@ -19,8 +19,7 @@ tags: [reference, research, sources, reviews]
 ## How to read this page
 
 Each section has the same four parts. Numbers are quoted exactly from the documents. "Tested" means
-run on the project machine on the real photographs. Agent durations and token counts are in
-[../30-plan/approved-plan.md](../30-plan/approved-plan.md). Photographs are named by number, as in
+run on the project machine on the real photographs. Photographs are named by number, as in
 `img/photos/`; Rig A is in a van, Rig B is the reference rig, Rigs C1 and C2 are in a control room.
 
 ## The eight specialist reports
@@ -31,7 +30,7 @@ run on the project machine on the real photographs. Agent durations and token co
 - **Established:** a coverage table of every component against every rig and photo. No photo is a true side, front, rear or top view; no adjustment is seen in two states, so no range of motion can be observed. Rig B is the best reference. Purchased parts were identified with confidence from about 90 % (joysticks) through medium (monitor, touchscreen) to low (soundbar). The most robust single scale reference is the monitor's outer height, 364 ± 1 mm, the same for every candidate model. Three measuring attempts gave the shelf height as 680 ± 35, 800 ± 45 and 690 ± 55 mm; a simulated error bar of ±45 mm sat beside a real error of about 115 mm. Two photos of Rig B taken three hours apart are "not rigid": the touchscreen corners moved 22–33 px between them. Rig B's monitor measures 1182 ± 20 mm across.
 - **Could not verify:** any seat dimension; the cause of the height disagreement; exact models of monitor, touchscreen and soundbar; the seat's origin; platform symmetry.
 - **Later corrected by reviews R1 and R2:** its "reconciled" values (for example shelf 690 ± 45 mm) rested on an untested correction, and its claim of ±5–7 % in plan was too confident. Its eye-to-screen figure (780 mm) was the photographer's phone, not an eye.
-- **Carried forward in:** [../30-plan/approved-plan.md](../30-plan/approved-plan.md) (size estimation, gap filling), [../20-decisions/options-considered.md](../20-decisions/options-considered.md) (scale), and the measuring pages under `40-method/`.
+- **Carried forward in:** the approved plan (size estimation, gap filling), [../20-decisions/options-considered.md](../20-decisions/options-considered.md) (scale), and the measuring pages under `40-method/`.
 
 ### 02 — Reconstruction methods
 
@@ -63,7 +62,7 @@ run on the project machine on the real photographs. Agent durations and token co
 - **Established (desk research, nothing executed):** one modeller, one independent reviewer, scripts and one human; nobody watches the modeller's thoughts live. The reviewer never says "approved": it reports findings and a script derives the status. "Done" is computed, not declared. Published results: visual self-verification levels off after about two rounds; the best AI verifier agreed with humans 0.66 against 0.79 between humans; one authoritative note overturned up to 40 % of a judging agent's correct verdicts; multi-agent work uses about 15 times the tokens of a chat.
 - **Could not verify:** every budget and estimate (no run was made); how good a reviewer is on this material.
 - **Later corrected by review R4:** as written the process was self-certifying and the reviewer's isolation was on paper only.
-- **Carried forward in:** decision D-14; [../30-plan/approved-plan.md](../30-plan/approved-plan.md) (process, Skill); the process pages under `40-method/`.
+- **Carried forward in:** decision D-14; the approved plan (process, Skill); the process pages under `40-method/`.
 
 ### 06 — Leitbild reuse, web viewer, naming and scaffold
 
@@ -94,7 +93,7 @@ run on the project machine on the real photographs. Agent durations and token co
 
 - **Question:** would the person who commissioned this be able to approve draft 1, and does it serve their interests?
 - **Established:** the draft answered most technical questions but was "written for the people who will build it". It did not say what the owner gets, when, at what cost, or what may be told to the client. Three things were under-served: no objective test of the accuracy claim; no demonstrated route to a credible seat; and a "foundational" Skill declared finished after one asset. Ten required changes, among them: rewrite the summary for the commissioner, add a frozen prediction table, bring the seat question forward, show something early, sort decisions by who can make them.
-- **Carried forward in:** the structure of [../30-plan/approved-plan.md](../30-plan/approved-plan.md) (what was promised, questions to the owner, limits first).
+- **Carried forward in:** the structure of the approved plan (what was promised, questions to the owner, limits first).
 
 ### Critique B — the simplicity monitor
 
@@ -112,13 +111,13 @@ coordinator's reasoning.
 - **Question:** is the plan technically sound?
 - **Established (tested, by joining two measurement pipelines the plan had never joined):** the two scale references for Rig B disagree by about 7 %. On one consistent scale the shelf top is about 750 mm above the platform (not 690 ± 45), the column gap about 466 mm (not 434 ± 15) and the platform about 213 mm above the floor (not 150 ± 50). The shelf is tilted about 10.5°. A 50 mm error along the viewing direction moves a point only 0–2 px in the rear photos, so the checks were blind in depth for half the rig. 25 of the trial's 27 parts could be turned into valid solids; six pairs of components interpenetrated. 3 blockers, 11 majors.
 - **Could not verify:** which scale reference was wrong.
-- **Carried forward in:** decision D-07; the scale closure and "not checkable" rules in [../30-plan/approved-plan.md](../30-plan/approved-plan.md).
+- **Carried forward in:** decision D-07; the scale closure and "not checkable" rules in the approved plan.
 
 ### R2 — Evidence audit
 
 - **Question:** does every claim in the plan hold against the reports and the raw files?
 - **Established:** the accuracy statement was "the weakest part of the plan and is presented as the strongest". A further independent derivation put Rig B's shelf, pod controls and armrest pad roughly 50–100 mm above the plan's estimates. "The only route proven end to end" was false: the Blender trial passed the same requirements. The trials took about 22 and 29 minutes by file timestamps, not "1–2 hours". **Neither trial model had a left pod, pedals, soundbar, monitor arm, key switch or panel buttons.** Photos 2511 and 2530 are taken from the rear right. 5 blockers, 15 majors.
-- **Carried forward in:** the verdict wording and "not verified" list in [../30-plan/approved-plan.md](../30-plan/approved-plan.md); decision D-25 (the missing left pod reappeared as the owner's report).
+- **Carried forward in:** the verdict wording and "not verified" list in the approved plan; decision D-25 (the missing left pod reappeared as the owner's report).
 
 ### R3 — Human factors and downstream use
 
@@ -131,13 +130,13 @@ coordinator's reasoning.
 
 - **Question:** will the agent process and the Skill work in the actual product?
 - **Established:** the process was "self-certifying": the builder wrote its own acceptance tests, tuned their thresholds after seeing results, briefed its own reviewer and could turn a failure into a "known deviation". The reviewer was independent "on paper only". The Skill folder alone could not build anything in another repository. Checked in the product: a reviewing agent can be made read-only, and images reach it. It re-estimated the work at 20–30 agent-hours. 5 blockers, 14 majors.
-- **Carried forward in:** the roles, locked acceptance spec, planted-error test and project template in [../30-plan/approved-plan.md](../30-plan/approved-plan.md). Several of these were then not used in the run; see [../30-plan/deviations.md](../30-plan/deviations.md).
+- **Carried forward in:** the roles, locked acceptance spec, planted-error test and project template in the approved plan. Several of these were then not used in the run.
 
 ### R5 — Compliance audit and pre-mortem
 
 - **Question:** does the plan do what the owner asked, and how would it fail?
 - **Established:** 76 requirements audited: 38 met, 30 partly, 4 met in a way the owner would object to, 4 not met. The plan "can pass its own feasibility test while failing the client's": "credible" had been narrowed to "layout-credible" and a downgrade was already written into the pass criteria. Eight failure stories, the first being "It looks like a toy". Its lightest fix: a look sample at the very start. 3 blockers, 14 majors, 11 minors.
-- **Carried forward in:** the two limits in the verdict, the look sample, the ceiling and cut order in [../30-plan/approved-plan.md](../30-plan/approved-plan.md); requirement R-54 echoes its first failure story.
+- **Carried forward in:** the two limits in the verdict, the look sample, the ceiling and cut order in the approved plan; requirement R-54 echoes its first failure story.
 
 ## The closure check
 
@@ -146,7 +145,7 @@ coordinator's reasoning.
 - **Question:** did version 3 fix what the five reviews found?
 - **Established:** of 92 blocker and major findings (R1: 14, R2: 20, R3: 14, R4: 19, R5: 25), 55 were closed, 34 partly closed, 1 open and 2 declined with reasons. Of 21 blocker-class findings, 15 were closed and 6 partly; none open. It listed 25 new problems that version 3 itself introduced (numbers and orderings that did not agree with each other) and ten ranked edits.
 - **Not checked afterwards:** the coordinator's final edits in response.
-- **Carried forward in:** "How the plan was made" in [../30-plan/approved-plan.md](../30-plan/approved-plan.md).
+- **Carried forward in:** "How the plan was made" in the approved plan.
 
 ## Sources written after approval
 

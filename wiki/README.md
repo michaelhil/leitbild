@@ -19,7 +19,6 @@ commit message or an agent's memory, the wiki wins; if the wiki is wrong, fix th
 | `00-overview/` | One-page summary, glossary | What is this and where does it stand? |
 | `10-request/` | The owner's requests verbatim; requirements derived from them | What was asked for? |
 | `20-decisions/` | Options considered; the decision log | Why this way and not another? |
-| `30-plan/` | The approved plan; deviations from it | What did we commit to, and what changed? |
 | `40-method/` | The pipeline, the measuring and gap-filling procedures, decomposition, the asset contract, the agent process, the checks | How is an asset made? |
 | `50-implementation/` | Stack, timeline and performance data, measurement results, modeling rounds, viewer, deployment | What was actually built, and how long did it take? |
 | `60-lessons/` | Numbered lessons, failures and fixes, reusable patterns, ideas | What did we learn? |

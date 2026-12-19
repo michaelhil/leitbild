@@ -149,7 +149,7 @@ as yes or no plus range.
 | Never adjust a photo estimate because it looks ergonomically odd | The one place an estimate disagrees with a standard is exactly what an assessment exists to find | Measuring procedure |
 | Motions that are only assumed are flagged as assumed | No photo shows the seat sliding, swivelling, rising, tilting or reclining | Joint records; decisions D-10 and D-31 in [../20-decisions/decision-log.md](../20-decisions/decision-log.md) |
 | The seat references are named as estimates | The standard's conditions are not met | Decision D-11 |
-| No compliance statement leaves the project | Sizes are unverified | The "not qualified for" list in [../30-plan/approved-plan.md](../30-plan/approved-plan.md) |
+| No compliance statement leaves the project | Sizes are unverified | The "not qualified for" list in the approved plan |
 
 ## Not verified
 

@@ -351,7 +351,7 @@ report the plan asked for is **not automated**.
    moves with it. The estimate stays in its group file as the method's track record.
 4. **Score the estimate** for each measured key: *in band* if |tape − estimate| ≤ the estimate's
    range, *out of band* otherwise, *no claim* if the estimate had no range. The plan's rule for "sizes
-   verified" is at least 8 of 10 taped values in band ([approved plan](../30-plan/approved-plan.md#5-success-criteria)).
+   verified" is at least 8 of 10 taped values in band (approved plan).
    An agent can do it with this snippet (Python standard library; *tested* on a simulated pair of
    description files):
 
@@ -393,7 +393,7 @@ Whatever its visual quality, this model must not be used for:
 6. **The reachable range of the touchscreen arm**: its base is not visible in any photo and its ball
    ranges are assumed.
 
-These limits come from the approved plan ([success criteria](../30-plan/approved-plan.md#5-success-criteria))
+These limits come from the approved plan's success criteria
 and hold until the critical dimensions are taped, the seat's adjustments confirmed and the reviewer's
 detection threshold measured ([I-01](../60-lessons/ideas.md#i-01), [I-04](../60-lessons/ideas.md#i-04)).
 How the result was judged: [goal assessment](goal-assessment.md); what is weak: [critique](critique.md).

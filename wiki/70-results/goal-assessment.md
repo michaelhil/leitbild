@@ -37,7 +37,7 @@ decision (`D-`). How each piece is known is said where it matters: *tested* (run
 
 | ID | Verdict | Evidence |
 |---|---|---|
-| [R-01](../10-request/requirements.md#r-01) | partly | The modelling part of the environment was built and run end to end ([pipeline](../40-method/pipeline.md)); evaluating and live testing were assessed on paper only ([approved plan §3.11](../30-plan/approved-plan.md#311-the-wider-environment)): a digital human layer and a simulator binding still have to be built |
+| [R-01](../10-request/requirements.md#r-01) | partly | The modelling part of the environment was built and run end to end ([pipeline](../40-method/pipeline.md)); evaluating and live testing were assessed on paper only (approved plan §3.11): a digital human layer and a simulator binding still have to be built |
 | [R-02](../10-request/requirements.md#r-02) | met | The whole run was about building a custom 3D asset ([modelling rounds](../50-implementation/modeling-rounds.md)) |
 | [R-03](../10-request/requirements.md#r-03) | met | Round-2 verdict "accepted after the listed fixes", fixes made in round 3 ([modelling rounds](../50-implementation/modeling-rounds.md#round-3-the-final-fixes)); sources were the eleven photos plus public makers' data ([D-19](../20-decisions/decision-log.md#d-19)). Credibility is the *judgment* of two reviewer agents; no person has judged the likeness yet |
 | [R-04](../10-request/requirements.md#r-04) | met | Only the white rig with joysticks is modelled; room, van and machines are not ([model card](rig-b-model-card.md#reference-configuration-and-what-was-borrowed)) |
@@ -48,7 +48,7 @@ decision (`D-`). How each piece is known is said where it matters: *tested* (run
 
 | ID | Verdict | Evidence |
 |---|---|---|
-| [R-07](../10-request/requirements.md#r-07) | met | Answer given and demonstrated: yes for structure, motion and recognisable form; sizes only as estimates with ranges ([approved plan](../30-plan/approved-plan.md#1-verdict-and-limits), [model card](rig-b-model-card.md)) |
+| [R-07](../10-request/requirements.md#r-07) | met | Answer given and demonstrated: yes for structure, motion and recognisable form; sizes only as estimates with ranges (approved plan, [model card](rig-b-model-card.md)) |
 | [R-08](../10-request/requirements.md#r-08) | met | Every one of 305 numbers states its class: 179 assumed and 21 invented are labelled as such; the critical assumed values are listed ([model card](rig-b-model-card.md#parameters), C-03) |
 | [R-09](../10-request/requirements.md#r-09) | met | A record in `measured.toml` replaces an estimate with no code change (*tested* on a scratch copy, [filling gaps](../40-method/filling-gaps.md#overriding-with-a-real-measurement)); procedure on the [model card](rig-b-model-card.md#updating-the-model-when-tape-measurements-arrive). The plan's drills were not run as drills ([I-18](../60-lessons/ideas.md#i-18)) |
 | [R-10](../10-request/requirements.md#r-10) | met | One structural tree with functional tags: 46 parts in 5 groups, 20 joints, 14 reference frames ([decomposition](../40-method/decomposition.md)); coverage and motion *tested* on every build (C-08, C-12) |
@@ -83,12 +83,12 @@ decision (`D-`). How each piece is known is said where it matters: *tested* (run
 |---|---|---|
 | [R-25](../10-request/requirements.md#r-25) | met | Decomposition first, as a hypothesis the blockout tests ([D-09](../20-decisions/decision-log.md#d-09)) |
 | [R-26](../10-request/requirements.md#r-26) | met | Modellers per group under a build brief and a shared contract ([agent process](../40-method/agent-process.md)) |
-| [R-27](../10-request/requirements.md#r-27) | met | The builder's loop, eight steps, at most three iterations per component and level ([approved plan §3.9](../30-plan/approved-plan.md#39-the-agent-process), Skill) |
+| [R-27](../10-request/requirements.md#r-27) | met | The builder's loop, eight steps, at most three iterations per component and level (approved plan §3.9, Skill) |
 | [R-28](../10-request/requirements.md#r-28) | met | No live watcher; scripted checks on every build and an independent reviewer that never reads the builders' notes ([D-14](../20-decisions/decision-log.md#d-14), [P-15](../60-lessons/patterns.md#p-15)). Its detection threshold is untested ([I-01](../60-lessons/ideas.md#i-01)) |
 | [R-29](../10-request/requirements.md#r-29) | met | Blockout, then three rounds with review between them ([modelling rounds](../50-implementation/modeling-rounds.md)) |
 | [R-30](../10-request/requirements.md#r-30) | met | Round 1: 27–41 min per modeller; round 2: 13–15 min; round 3: 17 min; tools 0.2–5 s per step ([timeline and performance](../50-implementation/timeline-and-performance.md)). Approach judged in the plan and borne out. *Judgment* |
 | [R-31](../10-request/requirements.md#r-31) | met | One renderer for agents and people, photo-matched views, contact sheets, checks ([P-11](../60-lessons/patterns.md#p-11), [gallery](gallery.md#10-the-model-against-the-photos)) |
-| [R-32](../10-request/requirements.md#r-32) | partly | Defined in the plan (a status script against a locked acceptance specification); in this run "finished" was the reviewer's verdict plus the coordinator's checks, because the specification was not written ([deviations](../30-plan/deviations.md)) |
+| [R-32](../10-request/requirements.md#r-32) | partly | Defined in the plan (a status script against a locked acceptance specification); in this run "finished" was the reviewer's verdict plus the coordinator's checks, because the specification was not written |
 | [R-33](../10-request/requirements.md#r-33) | met | 20 checks on every build, 53 on the viewer ([checks](../40-method/checks.md)); timeline, milestone images, this wiki |
 
 ### F. The Skill
@@ -117,10 +117,10 @@ decision (`D-`). How each piece is known is said where it matters: *tested* (run
 
 | ID | Verdict | Evidence |
 |---|---|---|
-| [R-41](../10-request/requirements.md#r-41) | met | Eight specialist agents in the investigation ([approved plan §9](../30-plan/approved-plan.md#9-how-the-plan-was-made)) |
+| [R-41](../10-request/requirements.md#r-41) | met | Eight specialist agents in the investigation (approved plan §9) |
 | [R-42](../10-request/requirements.md#r-42) | met | An owner's-advocate agent critiqued draft 1 ([P-02](../60-lessons/patterns.md#p-02)) |
 | [R-43](../10-request/requirements.md#r-43) | met | A simplicity monitor counted about 325 named things in draft 1 and found about a quarter removable ([P-02](../60-lessons/patterns.md#p-02)) |
-| [R-44](../10-request/requirements.md#r-44) | met | Version 3 of the plan, approved ([approved plan](../30-plan/approved-plan.md)) |
+| [R-44](../10-request/requirements.md#r-44) | met | Version 3 of the plan, approved (approved plan) |
 | [R-45](../10-request/requirements.md#r-45) | met | Five fresh adversarial reviewers (92 blocker and major findings, none approved draft 2) and a closure check ([sources](../80-reference/sources.md)) |
 | [R-46](../10-request/requirements.md#r-46) | met | Plan presented with choices, uncertainties and eight questions; approved ("Plan approved") |
 | [R-47](../10-request/requirements.md#r-47) | partly | Eight questions were put with the plan; two were answered. During the autonomous build the coordinator ruled on conflicts itself (for example [D-24](../20-decisions/decision-log.md#d-24)) and lists them for the owner instead of stopping to ask; the open questions are on [next steps](../90-next/next-steps.md) |
@@ -267,7 +267,7 @@ judgment, not only by the builders' account.
   done against sealed tape values ([I-05](../60-lessons/ideas.md#i-05)).
 - **The planned human controls were not exercised.** The owner asked for an autonomous run, so the
   gates, the owner's hold-out clicks, a separately written and locked acceptance specification and the
-  planted-error test of the reviewer did not happen ([deviations](../30-plan/deviations.md)). Their
+  planted-error test of the reviewer did not happen. Their
   absence weakens "credible" from "confirmed by a person who knows the rig" to "judged by two
   independent agents".
 - **Later use is prepared, not demonstrated.** The asset carries what assessment and simulation need
