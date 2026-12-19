@@ -23,10 +23,9 @@ import { createSimulationClock,nowIso,pausedAsShown } from '../model/time.ts'
 import { scenarioPreviewFor,type ScenarioPreview } from '../scenarios/authoring-preview.ts'
 import type { ScenarioAuthoringCatalog } from '../scenarios/authoring.ts'
 import type { ResolvedScenarioRuntime, ScenarioRuntimeResolver } from '../scenarios/runtime-resolver.ts'
-import { playersOf, type Players } from '../scenes/components.ts'
 import type { FormGiven } from '../scenes/form.ts'
 import { createPreparedScenes, type PreparedScenes } from '../scenes/prepared.ts'
-import { sceneDigest, isSceneFormRefusal, listStoredScenes, readGivenScene, sceneFormRefusal, readBegan, readStoredScene, scenePaths, textsOf, writeBegan, writeStoredScene, type Began, type StoredScene } from '../scenes/stored.ts'
+import { sceneDigest, isSceneFormRefusal, listStoredScenes, readGivenScene, sceneFormRefusal, readBegan, readStoredScene, scenePaths, textsOf, withScriptOf, writeBegan, writeStoredScene, type Began, type StoredScene } from '../scenes/stored.ts'
 import { worldWorkspacePaths } from '../workspaces/paths.ts'
 import { createJsonlEventLog } from './event-log.ts'
 import type { SimulationRunRuntimeMetricsSnapshot } from './runtime-metrics.ts'
@@ -240,9 +239,8 @@ export interface SimulationRunRegistry {
    * read (`seen`, sceneDigest): a record written since is refused (scene_changed), and so is another id. The scene is read
    * and compiled as at making; the stored `from` is kept. A scene made from another as that one stood begins from its own
    * arrangement from now on. A scene that has not started (notStarted) begins again at once (`began`); one under way plays
-   * on. Returns the new record's `digest`. `keepsScript`: the scene was given without its script, the events it plays and
-   * what is said at them and its guide, which stay as stored (D13, an AI caller); a refusal its own words do not bring then
-   * names none of that script (scriptNeedsIt).
+   * on. Returns the new record's `digest`. `keepsScript`: the scene was given without its script (stored.ts), which stays
+   * as stored (D13, an AI caller); a refusal its own words do not bring then names none of that script (scriptNeedsIt).
    */
   readonly arrange: (id: SimulationRunId, scene: unknown, seen: string, options?: { readonly keepsScript?: boolean }) => Promise<{ readonly digest: string; readonly began: boolean }>
   readonly delete: (id: SimulationRunId) => Promise<boolean>
@@ -277,8 +275,6 @@ export interface SimulationRunRegistry {
   readonly preview: (scene: unknown) => Promise<ScenarioPreview>
   /** The stored scene, in the form; null when there is none. */
   readonly storedScene: (id: SimulationRunId) => Promise<StoredScene | null>
-  /** Who plays the things of a scene (playersOf), for a page that has no library. */
-  readonly players: (scene: Scene) => Players
   /** The Compiled Scenario its now began from. */
   readonly compiledScenarioForRun: (id: SimulationRunId) => Promise<CompiledScenario>
   /** The Compiled Scenario a loaded Run started from, read without I/O; throws for a Run that is not loaded. */
@@ -610,7 +606,7 @@ export const createSimulationRunRegistry = (config: {
 
   /** A scene to make, as it is stored: the prepared scene it names, or the scene given, read by the one reader. */
   const sceneToMake = (request: CreateSimulationRun): StoredScene => {
-    if (request.scenarioId === undefined) { const { arranged, told } = readGivenScene(request.scene); return written(arranged, told) }
+    if (request.scenarioId === undefined) return readGivenScene(request.scene)
     const scenarioId = z.string().min(1).parse(request.scenarioId)
     const scene = prepared.current(scenarioId)
     if (scene === undefined) throw new Error(`unknown Scenario: ${scenarioId}`)
@@ -1378,22 +1374,17 @@ export const createSimulationRunRegistry = (config: {
         const stored = await sceneOrRefuse(id)
         if (sceneDigest(stored) !== seen) throw Object.assign(new Error('This scene was changed since it was read: read it again, then arrange it'), { code: 'scene_changed' })
         if (given.arranged.id !== stored.arranged.id) throw sceneFormRefusal(`id: a scene keeps its id, ${stored.arranged.id}`)
-        // A scene given without its script keeps the stored one: its events, what is said at them, and its guide.
-        const { events } = stored.arranged, { says, guide } = stored.told
-        const held = options.keepsScript !== true ? given : {
-          arranged: { ...given.arranged, ...(events !== undefined && { events }) },
-          told: { ...given.told, ...(says !== undefined && { says }), ...(guide !== undefined && { guide }) },
-        }
+        const held = options.keepsScript === true ? withScriptOf(stored, given) : given, texts = textsOf(held)
         // Nothing changed: nothing is written, and a scene made from another as it stood still begins at that moment.
         const unchanged = { ...held.arranged, ...(stored.arranged.from === undefined ? {} : { from: stored.arranged.from }) }
-        if (stableJson(unchanged) === stableJson(stored.arranged) && stableJson(held.told) === stableJson(textsOf(stored))) return { digest: seen, began: false }
+        if (stableJson(unchanged) === stableJson(stored.arranged) && stableJson(texts) === stableJson(textsOf(stored))) return { digest: seen, began: false }
         const from = stored.arranged.from === undefined ? {} : { from: { scene: stored.arranged.from.scene } }
-        const next = rewritten(stored, { arranged: { ...held.arranged, ...from }, texts: held.told })
+        const next = rewritten(stored, { arranged: { ...held.arranged, ...from }, texts })
         try { await compileStored(next) }
         catch (error) {
           if (options.keepsScript !== true || !(error instanceof ZodError || isSceneFormRefusal(error))) throw error
           // Its own words are refused as they would be alone; what only the kept script cannot take is said naming none of it.
-          await compileStored(written(given.arranged, given.told))
+          await compileStored(given)
           throw sceneFormRefusal(scriptNeedsIt)
         }
         const atBeginning = await notStarted(id)
@@ -1808,12 +1799,10 @@ export const createSimulationRunRegistry = (config: {
     },
     preview: given => definitionOperations.run(async () => {
       // A preview never passes what a save refuses: it is read and compiled as a save is.
-      const { arranged, told } = readGivenScene(given)
-      const compiled = await compileValidated(written(arranged, told))
+      const compiled = await compileValidated(readGivenScene(given))
       return scenarioPreviewFor(compiled, config.scenarioRuntimeResolver.resolve(compiled).packs)
     }),
     storedScene: readScene,
-    players: scene => playersOf(scene, form),
     close,
   }
   return registry

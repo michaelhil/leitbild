@@ -3,8 +3,7 @@
 // describe gives are read from (core/scenes/words.ts); the priorities of calls as a condition of the scene; whether a unit
 // is whole; what a unit and the plugin itself can be told; and that a person may play a group.
 // All of it is read from its item schemas, its configuration's schema and its commands; nothing is written down twice.
-import type { Plugin } from '@shared/components'
-import type { PackRole } from '../../core/packs/protocol.ts'
+import type { PackAnswers, PackRole } from '../../core/packs/protocol.ts'
 import { commandsOf, thingSchema } from '../../core/scenes/words.ts'
 import { einsatzCapabilities, einsatzCommandIds } from './capabilities.ts'
 import { einsatzConfigShapeSchema, groupSchema, loadClassSchema, taskTemplateSchema, unitTypeSchema } from './config-schema.ts'
@@ -52,7 +51,7 @@ const unitTells = commands.filter(c => !said.has(c.name) && c.input.includes('un
 const STATED = Object.entries(unitTypeSchema.shape).filter(([word, schema]) => word !== 'id' && word !== 'label' && !schema.safeParse(undefined).success).map(([word]) => word)
 
 /** The dispatch plugin's other answers (WorldPack.answers). */
-export const einsatzAnswers: Omit<Plugin, 'id' | 'plays' | 'words' | 'conditions'> = {
+export const einsatzAnswers: PackAnswers = {
   // A unit states every word its type always states, and its capabilities are whole, as the one table judges its
   // settings in force (unit-capabilities.ts).
   whole: (is, set, roles) => {

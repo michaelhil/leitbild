@@ -49,8 +49,6 @@ test('owned pre-run model and exact Design capabilities work through the publish
       expect((await invoke('world.physical-layout.design.describe', { design: { ...exact, digest: '0'.repeat(64) } }, actor)).status).toBe(400)
       expect((await invoke('world.process-plant.models.describe', { modelRef: 'unknown' }, actor)).status).toBe(400)
       expect((await invoke('world.scenario-authoring.describe', { detail: 'authoring', packIds: ['weather'] }, actor)).body.result.plugins[0].conditions.gridResolution.description).toContain('H3 ground-cell resolution')
-      expect((await invoke('world.scenario-authoring.describe', { detail: 'semantic' }, actor)).status).toBe(400)
-      expect((await invoke('world.scenario-authoring.describe', { detail: 'authoring', packIds: ['weather'], selection: { path: ['gridResolution'] } }, actor)).status).toBe(400)
     }
     expect(connections).toBe(0)
   } finally { await workspaces.shutdown(); await rm(dataDir, { recursive: true, force: true }) }

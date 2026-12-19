@@ -9,6 +9,7 @@ import { idSchema } from '../model/ids.ts'
 import { scenarioRecordingSelectionSchema } from '../model/recording.ts'
 import { scenarioGuidanceSchema } from '../model/scenario.ts'
 import type { WorldPack } from '../packs/protocol.ts'
+import type { Players } from './components.ts'
 
 type Raw = Record<string, any>
 /** The texts told about a scene beside its arrangement: what it teaches, what is said when, and what a study of it
@@ -68,6 +69,8 @@ export interface FormGiven {
   readonly library: Library
   readonly plugins: ReadonlyArray<Plugin>
   readonly answers: Answers
+  /** Who plays a thing of each component. */
+  readonly players: Players
   /** The Packs the plugins are: what makes, configures and tells a scene's things (compile.ts). */
   readonly packs: ReadonlyArray<WorldPack>
 }

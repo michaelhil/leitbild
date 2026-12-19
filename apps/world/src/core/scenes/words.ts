@@ -1,8 +1,8 @@
 // What a plugin answers about its things (packages/components, Plugin), read from what the plugin declares already: for
 // each role it plays, the schema it checks a thing's settings with, and the schema of the conditions it owns (WorldPack.plays,
-// WorldPack.conditions). The words are that schema's fields; describe reads each word's description and the shape of a
-// table from the same field (fieldsOf); what a thing can be told are the plugin's commands that name it. Nothing is written
-// down twice.
+// WorldPack.conditions). The words are that schema's fields (fieldsOf), from which describe also reads what each says of
+// itself and the shape of a table; what a thing can be told are the plugin's commands that name it. Nothing is written down
+// twice.
 import type { Offered } from '@shared/components'
 import { z } from 'zod'
 import type { SimulationCapability } from '../../simulation/protocol.ts'
@@ -38,12 +38,14 @@ const bare = ({ description: _, ...shape }: Json): Json => shape
 export const thingSchema = z.object({ to: z.string().min(1), view: z.string().min(1).optional() }).strict()
 const THING = jsonOf(thingSchema)
 
-/** What one field holds, as a setting takes it; a field of several kinds takes any of them. */
+/** What one field holds, as a setting takes it; a field of several kinds takes what they agree on, else the values of them
+ *  all, else anything. */
 const kind = (s: Json): Offered => {
   if (Bun.deepEquals(bare(s), THING)) return { holds: 'thing' }
   if (s.anyOf !== undefined) {
     const each = s.anyOf.filter(x => x.type !== 'null').map(kind)
-    return each.length > 0 && each.every(x => Bun.deepEquals(x, each[0])) ? each[0]! : {}
+    if (each.every(x => Bun.deepEquals(x, each[0]))) return each[0] ?? {}
+    return each.every(x => x.values !== undefined && x.list === undefined) ? { values: [...new Set(each.flatMap(x => x.values!))] } : {}
   }
   if (s.enum !== undefined && s.enum.every(plain)) return { values: s.enum as Plain[] }
   if (s.const !== undefined && plain(s.const)) return { values: [s.const] }
@@ -60,16 +62,6 @@ const kind = (s: Json): Offered => {
 
 /** The fields of an object, or of each object a union may be. */
 const fields = (s: Json): [string, Json][] => [...Object.entries(s.properties ?? {}), ...(s.oneOf ?? s.anyOf ?? []).flatMap(fields)]
-/** One word said by several kinds of a union: the values of them all, what they agree on, or anything. */
-const merged = (kinds: readonly Offered[]): Offered =>
-  kinds.every(k => k.values !== undefined) ? { values: [...new Set(kinds.flatMap(k => k.values!))] } : kinds.every(k => Bun.deepEquals(k, kinds[0])) ? kinds[0]! : {}
-
-/** The words of a thing: each field of the schema a plugin checks it with, but those left to another (the library's). */
-export const wordsOf = (schema: z.ZodType, leave: readonly string[] = []): Record<string, Offered> => {
-  const each = new Map<string, Offered[]>()
-  for (const [word, field] of fields(jsonOf(schema))) if (!leave.includes(word)) each.set(word, [...each.get(word) ?? [], kind(field)])
-  return Object.fromEntries([...each].map(([word, kinds]) => [word, merged(kinds)]))
-}
 
 /** Each field of a schema as its JSON Schema: what it says of itself and what it holds. A word that several kinds of a
  *  union say differently holds any of theirs. */
@@ -82,14 +74,9 @@ export const fieldsOf = (schema: z.ZodType): Readonly<Record<string, Json>> => {
   return Object.fromEntries([...each].map(([word, all]) => [word, all.length === 1 ? all[0]! : { anyOf: all }]))
 }
 
-/** A word as describe gives it: its offer (packages/components, Offered), but the library's property behind it, which is
- *  no word of a scene; what its field says of it; and, where it holds a table, the field's shape, which a value it is set
- *  to is checked with. */
-export const describedWord = ({ property: _, ...offered }: Offered, field: Json | undefined): Readonly<Record<string, unknown>> => ({
-  ...offered,
-  ...(field?.description !== undefined && { description: field.description }),
-  ...(field !== undefined && offered.holds === 'table' && { shape: bare(field) }),
-})
+/** The words of a thing: each field of the schema a plugin checks it with, but those left to another (the library's). */
+export const wordsOf = (schema: z.ZodType, leave: readonly string[] = []): Record<string, Offered> =>
+  Object.fromEntries(Object.entries(fieldsOf(schema)).flatMap(([word, field]) => leave.includes(word) ? [] : [[word, kind(field)]]))
 
 /** A plugin's commands, each by its name after the plugin's (`world.<plugin>.`) and with the words of its input. */
 export const commandsOf = (capabilities: ReadonlyArray<SimulationCapability>, plugin: string): ReadonlyArray<{ readonly name: string; readonly input: readonly string[] }> => {

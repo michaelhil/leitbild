@@ -229,14 +229,14 @@ export const sceneCast = (scene: Scene, form: FormGiven): SceneCast => {
 }
 
 /** A cue of World's timeline. */
-export interface SceneCue { readonly id: string; readonly at: { readonly kind: 'after_scenario_start'; readonly seconds: number }; readonly title?: string; readonly actions: Raw[] }
+interface SceneCue { readonly id: string; readonly at: { readonly kind: 'after_scenario_start'; readonly seconds: number }; readonly title?: string; readonly actions: Raw[] }
 
 /**
  * A scene's events as the cues of World's timeline, in the order they come: each act through the plugin whose thing it
  * is (PackScenarioSupport.act), a thing removed by World itself, and each text said in its place. A tell to a plugin
  * itself that it has no act for invokes its capability of that name with what the tell gives.
  */
-export const sceneCues = (scene: Scene, texts: Texts, cast: SceneCast): ReadonlyArray<SceneCue> => {
+const sceneCues = (scene: Scene, texts: Texts, cast: SceneCast): ReadonlyArray<SceneCue> => {
   const via = (pack: WorldPack, act: Act, thing: PackSceneThing | undefined, where: string): Raw[] => {
     const action: PackSceneAction | ReadonlyArray<PackSceneAction> | undefined = pack.scenario?.act?.(act, thing)
       ?? ('tell' in act && thing === undefined ? { capabilityId: `world.${pack.descriptor.id}.${act.tell}`, input: { ...act.with } } : undefined)
@@ -275,30 +275,30 @@ export const refuseFaults = (scene: Scene, form: FormGiven): void => {
   if (found.length > 0) throw sceneFormRefusal(found.map(finding => finding.text).join('; '))
 }
 
+/** The words of the form World does nothing with yet, by the table of the form that has them. */
+export const UNREAD = { scene: ['place'], connection: ['via'], add: ['in'], alteration: ['label', 'at'] } as const
 /** What the form can say and World does nothing with yet: refused, naming it, so nothing is left out without a word. World
- *  places a thing on the earth, unturned and on its ground. */
+ *  places a thing on the earth, unturned and on its ground, and an event adds a thing without parts. */
 const refuseUnread = (scene: Scene): void => {
-  const unread: string[] = [], said = (where: string, value: unknown) => { if (value !== undefined) unread.push(where) }
+  const unread: string[] = []
+  const said = (table: keyof typeof UNREAD, of: object, where: string) => { for (const word of UNREAD[table]) if ((of as Raw)[word] !== undefined) unread.push(`${where}${word}`) }
   const placed = (things: Things, where: string): void => {
     for (const [id, t] of Object.entries(things)) {
       for (const word of Object.keys(t.at ?? {})) if (word !== 'lon' && word !== 'lat') unread.push(`${where}.${id}.at.${word}`)
       if (t.parts !== undefined) placed(t.parts, `${where}.${id}.parts`)
     }
   }
-  said('place', scene.place)
+  said('scene', scene, '')
   placed(scene.parts, 'parts')
-  for (const [id, link] of Object.entries(scene.connections ?? {})) said(`connections.${id}.via`, link.via)
+  for (const [id, link] of Object.entries(scene.connections ?? {})) said('connection', link, `connections.${id}.`)
   for (const [event, happening] of Object.entries(scene.events ?? {})) happening.do.forEach((act, index) => {
     const where = `events.${event}.do.${index}`
     if ('add' in act) {
-      said(`${where}.in`, act.in)
+      said('add', act, `${where}.`)
       placed(act.add, `${where}.add`)
-      for (const [id, t] of Object.entries(act.add)) said(`${where}.add.${id}.parts`, t.parts)
+      for (const [id, t] of Object.entries(act.add)) if (t.parts !== undefined) unread.push(`${where}.add.${id}.parts`)
     }
-    if ('alter' in act) for (const [id, alteration] of Object.entries(act.alter)) {
-      said(`${where}.alter.${id}.label`, alteration.label)
-      said(`${where}.alter.${id}.at`, alteration.at)
-    }
+    if ('alter' in act) for (const [id, alteration] of Object.entries(act.alter)) said('alteration', alteration, `${where}.alter.${id}.`)
   })
   if (unread.length > 0) throw sceneFormRefusal(unread.map(where => `${where}: World does nothing with it yet`).join('; '))
 }

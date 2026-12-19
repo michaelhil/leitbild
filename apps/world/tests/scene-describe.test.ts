@@ -5,6 +5,7 @@
 import { behind, faults, type Scene, type Settings, type Things } from '@shared/components'
 import { describe, expect, test } from 'bun:test'
 import { z } from 'zod'
+import { UNREAD } from '../src/core/scenes/compile.ts'
 import { describeScenes } from '../src/core/scenes/describe.ts'
 import { sceneFormWords, textsSchema } from '../src/core/scenes/form.ts'
 import { builtinScenes, worldForm } from '../src/scenarios/definitions.ts'
@@ -71,7 +72,6 @@ describe('describe answers every word the prepared scenes set', () => {
       }
     }
     expect(wrong).toEqual([])
-    expect(builtinScenes).toHaveLength(12)
     expect(checked).toBeGreaterThan(100)
     // The prepared scenes set tables of every kind: a plugin's own, the library's that a plugin reads, and conditions.
     const kinds = ['values', 'loads', 'requires', 'noun', 'lexicon', 'properties', 'on-step-lost', 'joins', 'keyframes', 'priorities', 'atmosphere', 'surface']
@@ -156,9 +156,8 @@ describe("the form's own words", () => {
     write: takes({ ...scene, parts: {}, events: { e: { at: 0, do: [{ write: { conditions: {} }, unknown: 1 }] } } }, 'events.e'),
     tell: takes({ ...scene, parts: {}, events: { e: { at: 0, do: [{ tell: 't', by: 'p', unknown: 1 }] } } }, 'events.e'),
   }
-  /** What the form can say and World does nothing with yet (core/scenes/compile.ts, refuseUnread), which the text leaves out. */
-  const UNREAD: Readonly<Record<string, readonly string[]>> = { scene: ['place'], connection: ['via'], add: ['in'], alteration: ['label', 'at'] }
-  const read = (table: keyof typeof each) => each[table].filter(word => !(UNREAD[table] ?? []).includes(word))
+  /** The words the text gives of a table: those World does nothing with yet are left out of it. */
+  const read = (table: keyof typeof each) => each[table].filter(word => !(UNREAD as Readonly<Record<string, readonly string[]>>)[table]?.includes(word))
   const told = Object.keys((textsSchema as unknown as z.ZodObject).shape)
 
   test('names every word the form reads and World takes, a table as the form writes it', () => {

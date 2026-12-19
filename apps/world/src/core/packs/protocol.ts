@@ -467,6 +467,11 @@ export interface PackRole {
   readonly settings?: z.ZodType
 }
 
+/** What else a Pack answers about a scene (packages/components, `Plugin`): what is wrong with a thing's settings taken
+ *  together, what a thing, or the Pack itself, can be told, and which things a person may play. Its words and its
+ *  conditions are read from its schemas (WorldPack.plays, WorldPack.conditions). */
+export type PackAnswers = Omit<Plugin, 'id' | 'plays' | 'words' | 'conditions'>
+
 /** A thing of a scene as the plugin that plays it reads it (core/scenes/compile.ts). */
 export interface PackSceneThing {
   readonly id: string
@@ -526,8 +531,8 @@ export interface PackSceneAction {
 }
 
 export interface PackScenarioSupport {
-  /** Its items' words by item type, each checked strictly, which the scene builder's guide describes until it describes
-   *  a scene's offers (core/scenarios/authoring.ts). */
+  /** Its items' words by item type, each checked strictly: what the scene builder's form is made from
+   *  (core/scenarios/authoring.ts). */
   readonly itemSchemas?: Readonly<Record<string, z.ZodType>>
   /** The objects a thing of this plugin begins as; none for a thing that is part of its configuration. A thing is made
    *  after the things it points at and stands in. */
@@ -983,10 +988,8 @@ export interface WorldPack extends WorldPackView {
   /** The schema it checks the conditions of a scene it owns with, in the form's words: each field is one (weather, the
    *  priorities of calls). Its conditions (`Plugin.conditions`) and what describe gives of each are read from it. */
   readonly conditions?: z.ZodType
-  /** What else it answers about a scene (packages/components, `Plugin`): what is wrong with a thing's settings taken
-   *  together, what a thing, or the Pack itself, can be told, and which things a person may play. Its words and its
-   *  conditions are read from its schemas (plays, conditions). */
-  readonly answers?: Omit<Plugin, 'id' | 'plays' | 'words' | 'conditions'>
+  /** What else it answers about a scene. */
+  readonly answers?: PackAnswers
   /** Exact owner operations available before a Run, including Packs with no runtime. */
   readonly workspaceCapabilities?: ReadonlyArray<PackWorkspaceCapability>
   readonly physicalTargets?: (object: OperationalObject) => PackPhysicalTargetDescription | Promise<PackPhysicalTargetDescription>

@@ -97,10 +97,27 @@ test('arranging over a record written since it was read is refused, and so is an
   } finally { await registry.shutdown() }
 })
 
+const refusal = async (made: Promise<unknown>) => await made.then(() => undefined, (error: unknown) => isSceneFormRefusal(error) ? error.message : error)
+
+test('what is no scene { arranged, told } is refused at a door in words for whoever gives it, beside the scene\'s own faults', async () => {
+  const { registry } = await setup()
+  try {
+    for (const [given, why] of [
+      ['a scene', 'scene: a scene is a table { arranged, told }'],
+      [{ ...own, mood: 'calm', source: {} }, 'scene: "mood", "source" is not a word here; the words are arranged, told'],
+      [{ ...own, told: ['calm'] }, 'told: is a table of the texts about the scene'],
+      [{ arranged: { ...own.arranged, label: '' }, told: 'calm' }, 'told: is a table of the texts about the scene; label: a scene has a label'],
+    ] as const) {
+      expect(await refusal(registry.create({ scene: given }))).toBe(why)
+      expect(await refusal(registry.preview(given))).toBe(why)
+    }
+    expect(await registry.listKnown()).toEqual([])
+  } finally { await registry.shutdown() }
+})
+
 test('a door refuses World\'s own words, a scene\'s version and which scene a copy was made from; an arrange keeps the stored ones', async () => {
   const { registry } = await setup()
   try {
-    const refusal = async (made: Promise<unknown>) => await made.then(() => undefined, (error: unknown) => isSceneFormRefusal(error) ? error.message : error)
     const counted = { ...own, told: { ...own.told, version: 0 } }, copied = { ...own, arranged: { ...own.arranged, from: { scene: 'another', at: 0 } } }
     expect(await refusal(registry.create({ scene: counted }))).toBe('told.version: World counts the versions of a scene itself; leave it out')
     expect(await refusal(registry.preview(copied))).toBe('from: World says which scene a copy was made from; leave it out')

@@ -28,14 +28,14 @@ const libraryWords = (library: Library, own: Answers, role: string): readonly st
 /** A Pack as the plugin the form reads a scene with (packages/components, Plugin): what it calls a thing of each role it
  *  plays; the words it adds to a component of a role, the fields of the schema it checks a thing of that role with but the
  *  library's (WorldPack.plays); the conditions it owns, the fields of their schema (WorldPack.conditions); and the rest it
- *  answers. A component of two of its roles has the words of the first it states. */
+ *  answers. */
 const pluginOf = (pack: WorldPack, library: Library, own: Answers): Plugin => {
   const roles = Object.entries(pack.plays ?? {})
   const words = new Map(roles.flatMap(([role, { settings }]) => settings === undefined ? [] : [[role, wordsOf(settings, libraryWords(library, own, role))] as const]))
   return {
     id: pack.descriptor.id, ...pack.answers,
     ...(roles.length > 0 && { plays: Object.fromEntries(roles.map(([role, { as }]) => [role, { as }])) }),
-    ...(words.size > 0 && { words: (_: string, of: readonly string[]) => { const role = [...words.keys()].find(r => of.includes(r)); return role === undefined ? undefined : words.get(role) } }),
+    ...(words.size > 0 && { words: (_: string, of: readonly string[]) => of.map(role => words.get(role)).find(said => said !== undefined) }),
     ...(pack.conditions !== undefined && { conditions: wordsOf(pack.conditions) }),
   }
 }
@@ -52,23 +52,23 @@ export const formGiven = (packs: ReadonlyArray<WorldPack>): FormGiven => {
   const plugins = packs.map(pack => pluginOf(pack, library, own))
   const { findings, ...answered } = answers(library, plugins)
   if (findings.length > 0) throw new Error(`The plugins' answers do not agree: ${findings.map(finding => finding.text).join('; ')}`)
-  const form = { library, plugins, answers: answered, packs }
+  const players = Object.fromEntries([...library.comps.keys()].flatMap(is => {
+    const found = player(library, is, plugins)
+    return found === undefined || 'finding' in found ? [] : [[is, { plugin: found.player.id, role: found.role, as: found.as }]]
+  }))
+  const form = { library, plugins, answers: answered, players, packs }
   forms.set(packs, form)
   return form
 }
 
-/** Who plays a thing of a component or kept setting: the plugin, and its word for the thing (Plugin.plays). */
-export type Players = Readonly<Record<string, { readonly plugin: string; readonly as: string }>>
+/** Who plays a thing of a component or kept setting: the plugin, the role of the thing it plays, and its word for the thing
+ *  (Plugin.plays). */
+export type Players = Readonly<Record<string, { readonly plugin: string; readonly role: string; readonly as: string }>>
 
-/** Who plays a thing of each component a plugin plays and of each kept setting of this scene, the kept setting through
- *  what it is made from (behind). A page has no library: it reads which plugin plays each thing of a scene with this. */
-export const playersOf = (scene: Scene, form: FormGiven): Players => {
-  const of = (is: string, component: string) => {
-    const found = player(form.library, component, form.plugins)
-    return found === undefined || 'finding' in found ? [] : [[is, { plugin: found.player.id, as: found.as }] as const]
-  }
-  return Object.fromEntries([
-    ...[...form.library.comps.keys()].flatMap(id => of(id, id)),
-    ...Object.keys(scene.types ?? {}).flatMap(id => of(id, behind(scene, { is: id }).is)),
-  ])
-}
+/** Who plays a thing of each component a plugin plays (FormGiven.players) and of each kept setting of this scene, the kept
+ *  setting through what it is made from (behind). A page has no library: it reads which plugin plays each thing of a scene
+ *  with this. */
+export const playersOf = (scene: Scene, { players }: FormGiven): Players => ({
+  ...players,
+  ...Object.fromEntries(Object.keys(scene.types ?? {}).flatMap(id => { const who = players[behind(scene, { is: id }).is]; return who === undefined ? [] : [[id, who]] })),
+})

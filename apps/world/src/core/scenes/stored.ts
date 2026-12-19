@@ -13,7 +13,7 @@ import { mkdir, readdir, readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { semanticVersionSchema } from '@leitbild/contracts'
 import { stableJson } from '@leitbild/module-runtime'
-import { writtenFaults, type Scene, type Written } from '@shared/components'
+import { isObj, writtenFaults, type Scene, type Written } from '@shared/components'
 import { z } from 'zod'
 import { compiledScenarioSchema, simulationRunIdSchema, type CompiledScenario, type SimulationRunId } from '../model/index.ts'
 import { writeAtomic } from '../storage/atomic-write.ts'
@@ -59,8 +59,6 @@ export const sceneFormRefusal = (reason: string): Error =>
 export const isSceneFormRefusal = (error: unknown): error is Error =>
   error instanceof Error && (error as Error & { code?: unknown }).code === 'scene_form_refused'
 
-const isTable = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)
-
 /** The texts told about a scene, without the record's version. */
 export const textsOf = (stored: StoredScene): Texts => { const { version: _, ...texts } = stored.told; return texts }
 
@@ -78,20 +76,42 @@ export const givenSceneOf = (stored: StoredScene): GivenScene => {
 }
 
 /**
- * The one reading of a scene given at a door, `{ arranged, told }`, `told` left out when nothing is told: World's own
- * words are refused, then it is read as a stored record is (storedSceneSchema). Every fault is a sentence at its place,
- * all refused together (sceneFormRefusal), as compile refuses a scene's faults.
+ * The one reading of a scene given at a door, `{ arranged, told }`, `told` left out when nothing is told, as the record
+ * of a new scene. What is no such pair and World's own words are refused here, in words for whoever gives it; the rest is
+ * read as a stored record is (storedSceneSchema). Every fault is a sentence at its place, all refused together
+ * (sceneFormRefusal), as compile refuses a scene's faults.
  */
-export const readGivenScene = (given: unknown): GivenScene => {
-  const told = isTable(given) ? given.told ?? {} : undefined
+export const readGivenScene = (given: unknown): StoredScene => {
+  if (!isObj(given)) throw sceneFormRefusal('scene: a scene is a table { arranged, told }')
+  const { arranged, told: texts, ...others } = given, told = texts ?? {}, unknown = Object.keys(others)
   const own = [
-    ...isTable(told) && told.version !== undefined ? ['told.version: World counts the versions of a scene itself; leave it out'] : [],
-    ...isTable(given) && isTable(given.arranged) && given.arranged.from !== undefined ? ['from: World says which scene a copy was made from; leave it out'] : [],
+    ...unknown.length > 0 ? [`scene: ${unknown.map(word => `"${word}"`).join(', ')} is not a word here; the words are arranged, told`] : [],
+    ...!isObj(told) ? ['told: is a table of the texts about the scene']
+      : told.version !== undefined ? ['told.version: World counts the versions of a scene itself; leave it out'] : [],
+    ...isObj(arranged) && arranged.from !== undefined ? ['from: World says which scene a copy was made from; leave it out'] : [],
   ]
-  if (own.length > 0) throw sceneFormRefusal(own.join('; '))
-  const read = storedSceneSchema.safeParse(isTable(given) && isTable(told) ? { ...given, told: { ...told, version: 0 } } : given)
-  if (!read.success) throw sceneFormRefusal(read.error.issues.map(issue => issue.message).join('; '))
-  return givenSceneOf(read.data)
+  const read = storedSceneSchema.safeParse({ arranged, told: { ...(isObj(told) && told), version: 0 } })
+  if (!read.success || own.length > 0) throw sceneFormRefusal([...own, ...read.error?.issues.map(issue => issue.message) ?? []].join('; '))
+  return read.data
+}
+
+/**
+ * A scene's script: the events it plays, what is said at them and its guide. An AI caller is never given it (D13): it reads
+ * a scene without it (withoutScript), and arranges one that carries none (carriesScript) and keeps the stored one
+ * (withScriptOf). Named here and nowhere else.
+ */
+const SCRIPT: ReadonlySet<string> = new Set(['arranged.events', 'told.says', 'told.guide'])
+/** The words of a scene that are its script, or all the others. */
+const part = (scene: GivenScene, script: boolean): GivenScene => Object.fromEntries(Object.entries(scene).map(([half, said]) =>
+  [half, Object.fromEntries(Object.entries(said).filter(([word]) => SCRIPT.has(`${half}.${word}`) === script))])) as unknown as GivenScene
+export const withoutScript = (scene: GivenScene): GivenScene => part(scene, false)
+/** Whether what is given as a scene, not read yet, says anything of a script. */
+export const carriesScript = (given: unknown): boolean =>
+  Object.entries(given ?? {}).some(([half, said]) => Object.keys(said ?? {}).some(word => SCRIPT.has(`${half}.${word}`)))
+/** A scene given without its script, with that of the stored one. */
+export const withScriptOf = (stored: StoredScene, given: StoredScene): StoredScene => {
+  const { arranged, told } = part(stored, true)
+  return { arranged: { ...given.arranged, ...arranged }, told: { ...given.told, ...told } }
 }
 
 /** The stored record's digest: changes when, and only when, what is stored of the scene changes. */

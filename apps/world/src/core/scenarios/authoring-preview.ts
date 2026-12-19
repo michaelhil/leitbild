@@ -4,7 +4,7 @@ import { electricalConnectionDefinitionSchema, electricalPortDefinitionSchema, e
 import type { WorldPack } from '../packs/protocol.ts'
 import { defaultHistorianLimits } from '../../features/historian/policy.ts'
 
-/** A scene made from a Scenario source: the scene, its name, its page and the digest its next arrange names. */
+/** A scene made (world.scenario.create): the scene, its name, its page and the digest its next arrange names. */
 export const sceneMadeSchema = z.object({
   scene: scenarioEditorSceneSchema,
   title: z.string().min(1),

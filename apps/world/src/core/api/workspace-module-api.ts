@@ -27,6 +27,7 @@ import {
   relativeUiPathSchema,
 } from '@leitbild/contracts'
 import { createModuleCapabilityRegistry } from '@leitbild/module-runtime'
+import { isObj } from '@shared/components'
 import { mapSymbolsInput, mapSymbolsOutput, searchMapSymbols } from '../map-symbols/catalog.ts'
 import { z } from 'zod'
 import { capabilityJsonSchema, isPublicCapability } from '../../simulation/capabilities.ts'
@@ -81,7 +82,7 @@ const runWaitAnswerSchema = runWaitResultSchema.extend({
   nextUnavailable: z.string().optional(),
 })
 import { executionAdvanceInputSchema,executionSetInputSchema,runCopyInputSchema,runExecutionStateSchema } from '../simulation-runs/execution.ts'
-import { givenSceneOf, sceneDigest, isSceneFormRefusal, type GivenScene } from '../scenes/stored.ts'
+import { carriesScript, givenSceneOf, sceneDigest, isSceneFormRefusal, withoutScript, type GivenScene } from '../scenes/stored.ts'
 import type { SimulationRunRegistry } from '../simulation-runs/registry.ts'
 import { aiRoleRunRefusal, hiddenInRoleRun, isRoleGateRefusal, roleRequiredRefusal, roleRunOpenCapabilityIds } from '../simulation-runs/role-gates.ts'
 import type { WorldWorkspaceActivity, WorldWorkspaceRuntimeRegistry } from '../workspaces/runtime-registry.ts'
@@ -188,16 +189,15 @@ const scenarioAuthoringDescribeInputSchema = z.object({
   detail: z.enum([...sceneDescriptionDetailSchema.options, 'editor']).default('catalog')
     .describe('catalog: what each plugin plays and owns; authoring: also every word with what it takes, what each component holds, and each plugin\'s guide; editor: the scene builder\'s form'),
 }).strict()
-/**
- * A scene as World's doors describe it (stored.ts, GivenScene): the arrangement in the form, and the texts told about it.
- * A door's input is only its envelope (givenScene): the one reader reads the scene in it (readGivenScene), naming each
- * fault at its place.
- */
+/** A scene as World's doors describe it (stored.ts, GivenScene): the arrangement in the form, and the texts told about it. */
 const sceneDescribed = z.object({
-  arranged: z.object({}).catchall(z.unknown()).describe('The scene as it is arranged, in the form "scene/1": format, id, label, about, conditions (date and what plugins own), parts (each thing: is, label, at, set, parts), connections, types (kept settings: is, label, set), roles, sides, events (at, label, do), opens (lon, lat, zoom). world.scenario-authoring.describe says what each plugin offers. World says which scene a copy was made from itself: leave out from.'),
-  told: textsSchema.optional().describe('What is told about the scene: objectives, guide, says (what is said at an event), records and wording (the words of a plugin\'s pages). World counts its versions itself: leave out version.'),
+  arranged: z.object({}).catchall(z.unknown()).describe('The scene as it is arranged, in the form "scene/1"; world.scenario-authoring.describe gives its words'),
+  told: textsSchema.optional().describe('The texts told about the scene'),
 }).strict()
-const givenScene = z.custom<unknown>(value => value !== undefined, 'scene is required')
+const { $schema: _dialect, ...sceneJsonSchema } = capabilityJsonSchema(sceneDescribed)
+/** The scene in a door's input, as its caller reads of it. The door checks only that there is one: the one reader reads it
+ *  (stored.ts, readGivenScene), naming each fault at its place. */
+const givenScene = z.custom<unknown>(value => value !== undefined, 'scene is required').meta(sceneJsonSchema)
 const runScenarioSceneSchema = z.object({ scene: sceneDescribed, definition: workspaceDefinitionRevisionReferenceSchema.optional() }).strict()
 const readObjectInputSchema = z.object({
   objectId: z.string().trim().min(1).max(128),
@@ -292,8 +292,6 @@ const setAgentRestrictionsInputSchema = z.object({
   restrictions: agentRestrictionsSchema,
   expectedRevision: z.number().int().nonnegative(),
 }).strict()
-const sceneWriteInputJsonSchema = capabilityJsonSchema(z.object({ scene: sceneDescribed }).strict())
-const arrangeInputJsonSchema = capabilityJsonSchema(z.object({ scene: sceneDescribed, seen: seenSchema }).strict())
 
 import { sceneArrangedSchema, scenarioPreviewSchema, sceneMadeSchema } from '../scenarios/authoring-preview.ts'
 
@@ -925,7 +923,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       description: 'Makes a scene of a new scenario in this Workspace from a scene { arranged, told } in the form, stored and paused at its beginning: open it to play it. It runs the same checks as world.scenario.preview, so a preview first is optional. A fault is refused with a sentence naming its place.',
       risk: 'write',
       idempotent: false,
-      inputSchema: sceneWriteInputJsonSchema,
+      inputSchema: capabilityJsonSchema(sceneWriteInputSchema),
       outputSchema: capabilityJsonSchema(sceneMadeSchema),
     },
     invoke: async (registry, invocation) => {
@@ -953,7 +951,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       description: 'Checks an unsaved scene { arranged, told } in the form and returns its compiled asset and connection surface without making a scene. Optional before world.scenario.create, which runs the same checks.',
       risk: 'read',
       idempotent: true,
-      inputSchema: sceneWriteInputJsonSchema,
+      inputSchema: capabilityJsonSchema(sceneWriteInputSchema),
       outputSchema: capabilityJsonSchema(scenarioPreviewSchema),
     },
     invoke: async (registry, invocation) => {
@@ -1015,7 +1013,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
           title: 'Identity',
           data: { scenarioId: prepared.definitionId, revisionId: prepared.id },
         }, {
-          id: preparedSceneSection,
+          id: 'authored-definition',
           title: 'Prepared scene',
           description: 'This prepared scene as shipped: the scene { arranged, told } in the form.',
           data: givenSceneOf(prepared.scene),
@@ -1133,14 +1131,14 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       id: 'world.simulation-run.arrange',
       moduleId: WORLD_MODULE_ID, kind: 'command', scope: { kind: 'resource', resourceType: 'world.simulation-run' },
       title: 'Arrange the scene', description: 'Replaces the scene\'s arrangement with a scene { arranged, told } in the form, over the record whose digest you read (seen: the digest in world.simulation-run.inspect\'s identity); a scene changed since is refused (scene_changed), and so is another id. The scene is checked as world.scenario.create checks it; which scene a copy was made from stays. A scene that has not started (its clock stands where it began: no command has moved it on) begins again from the new arrangement at once (began); one under way plays on as it is, and Reset begins it from the new arrangement. Returns the new digest. An AI caller arranges what is placed: the scene\'s events, what is said at them and its guide stay as they are, and a scene carrying any of them is refused.',
-      risk: 'write', idempotent: false, inputSchema: arrangeInputJsonSchema, outputSchema: capabilityJsonSchema(sceneArrangedSchema),
+      risk: 'write', idempotent: false, inputSchema: capabilityJsonSchema(arrangeInputSchema), outputSchema: capabilityJsonSchema(sceneArrangedSchema),
     },
     invoke: async (registry, invocation) => {
       const input = arrangeInputSchema.parse(invocation.input)
       const id = requireSimulationRunResource(invocation)
       const ai = invocation.access.actor.kind === 'ai'
       // D13: the script is hidden from an AI caller, so it neither reads nor replaces it; the stored one is kept.
-      if (ai && Object.keys(scriptOf(input.scene)).length > 0) return apiError(403, 'scenario_script_hidden', 'An AI caller arranges what is placed; the scene\'s events, what is said at them and its guide stay as they are, so leave them out')
+      if (ai && carriesScript(input.scene)) return apiError(403, 'scenario_script_hidden', 'An AI caller arranges what is placed; the scene\'s events, what is said at them and its guide stay as they are, so leave them out')
       try { return json({ result: sceneArrangedSchema.parse(await registry.arrange(id, input.scene, input.seen, { keepsScript: ai })) }) }
       catch (error) {
         if (isSceneFormRefusal(error)) return apiError(422, 'scene_form_refused', error.message)
@@ -1805,37 +1803,27 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
 ])
 
 /**
- * D13 "hide the script": an AI caller is never given a scene's script: the events it plays (a fault a script injects among
- * them), what is said at them and its guide; nor a compiled scenario's timeline and guide. A prepared scene and an
- * inspection come without it, and an AI arranges a scene without touching it. People keep every view.
+ * D13 "hide the script": an AI caller is never given a scene's script (stored.ts), a fault it injects among it, nor a
+ * compiled scenario's timeline and guide. A prepared scene and an inspection come without them, and an AI arranges a scene
+ * without touching its script. People keep every view.
  */
 const scriptRedacted: ReadonlySet<string> = new Set(['world.scenario.read', 'world.scenario.inspect', 'world.simulation-run.inspect'])
-/** The section of a prepared scene's inspection that holds the scene itself. */
-const preparedSceneSection = 'authored-definition'
-
-const isTable = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
-/** The script a scene carries, as given: what of its events, says and guide it says. */
-const scriptOf = (scene: unknown): Record<string, unknown> => {
-  const arranged = isTable(scene) && isTable(scene.arranged) ? scene.arranged : {}, told = isTable(scene) && isTable(scene.told) ? scene.told : {}
-  return Object.fromEntries([['events', arranged.events], ['says', told.says], ['guide', told.guide]].filter(([, value]) => value !== undefined))
-}
-/** A scene without its script. */
-const sceneWithoutScript = ({ arranged: { events: _events, ...arranged }, told: { says: _says, guide: _guide, ...told } }: GivenScene): GivenScene => ({ arranged, told })
-const withoutTimeline = (value: unknown): unknown => {
-  if (typeof value !== 'object' || value === null) return value
-  const { timeline: _timeline, guide: _guide, ...rest } = value as Record<string, unknown>
+/** What a result holds as an AI caller reads it: a scene without its script, anything else without a timeline and a guide. */
+const unscripted = (value: unknown): unknown => {
+  if (!isObj(value)) return value
+  if (value.arranged !== undefined) return withoutScript(value as GivenScene)
+  const { timeline: _timeline, guide: _guide, ...rest } = value
   return rest
 }
-/** A script-bearing result as an AI caller reads it: a scene without its script; an inspection without its timeline and
- *  guide sections, the timeline and guide of the compiled scenario it shows, or the script of the scene it shows. */
-const withoutScript = async (response: Response): Promise<Response> => {
+/** A script-bearing result as an AI caller reads it: the scene it reads, or an inspection without its timeline and guide
+ *  sections, each of the others unscripted. */
+const resultWithoutScript = async (response: Response): Promise<Response> => {
   if (!response.ok) return response
-  const body = await response.json() as { readonly result: Record<string, unknown> }
-  const sections = body.result.sections as ReadonlyArray<{ readonly id: string; readonly data?: unknown }> | undefined
-  const result = sections === undefined ? { ...body.result, scene: sceneWithoutScript(body.result.scene as GivenScene) }
-    : { ...body.result, sections: sections.filter(section => section.id !== 'timeline' && section.id !== 'guide').map(section => ({ ...section,
-      ...(section.data === undefined ? {} : { data: section.id === preparedSceneSection ? sceneWithoutScript(section.data as GivenScene) : withoutTimeline(section.data) }) })) }
-  return json({ ...body, result }, { status: response.status })
+  const body = await response.json() as { readonly result: { readonly scene?: unknown; readonly sections?: ReadonlyArray<{ readonly id: string; readonly data?: unknown }> } }
+  const { scene, sections } = body.result
+  return json({ ...body, result: { ...body.result, scene: unscripted(scene),
+    sections: sections?.filter(section => section.id !== 'timeline' && section.id !== 'guide').map(section => ({ ...section, data: unscripted(section.data) })),
+  } }, { status: response.status })
 }
 
 const invokeCapability = async (
@@ -1892,7 +1880,7 @@ const invokeCapability = async (
     const readRevision = readRuntime?.snapshot().scenario?.agentRestrictions.revision
     const response = await worldCapabilities.invoke(capabilityId, registry, invocation)
     if (response && readRuntime && readRuntime.snapshot().scenario?.agentRestrictions.revision !== readRevision) return apiError(409, 'query_policy_superseded', 'AI inspection policy changed while the query ran; acquire a new result')
-    if (response) return ai && scriptRedacted.has(capabilityId) ? await withoutScript(response) : response
+    if (response) return ai && scriptRedacted.has(capabilityId) ? await resultWithoutScript(response) : response
 
     const workspaceCapability = registry.workspaceCapabilities.find(capability => capability.id === capabilityId)
     if (workspaceCapability) {

@@ -7,7 +7,7 @@ import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { compileScene, sceneCast, sceneConfigs } from '../src/core/scenes/compile.ts'
-import { formGiven } from '../src/core/scenes/components.ts'
+import { formGiven, playersOf } from '../src/core/scenes/components.ts'
 import { givenSceneOf } from '../src/core/scenes/stored.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
@@ -53,7 +53,7 @@ test('all six owner selections survive discovered schema, preview, making a scen
       }
     }
     // The doors take the scene in the form.
-    const players = registry.players(scene.arranged)
+    const players = playersOf(scene.arranged, form)
     // Each refusal names what it refuses: the plugin's, as it reads its thing (400), or the scene's, as it is saved (422),
     // for a thing of a component the library has not.
     const thingOf = (plugin: string) => Object.entries(scene.arranged.parts).find(([, thing]) => players[thing.is]?.plugin === plugin)!

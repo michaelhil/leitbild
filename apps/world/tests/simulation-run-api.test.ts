@@ -27,7 +27,7 @@ import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testP
 import { responseScenario } from './fixtures/scenarios.ts'
 import { drawingsOf } from './fixtures/scene.ts'
 import { givenSceneOf, sceneDigest, type GivenScene } from '../src/core/scenes/stored.ts'
-import type { Players } from '../src/core/scenes/components.ts'
+import { playersOf, type Players } from '../src/core/scenes/components.ts'
 import { physicalLayoutDataSchema } from '../src/packs/physical-layout/model.ts'
 import { pwrShutdownCoolingCampusPhysicalDesignRef, pwrShutdownCoolingUnitPhysicalDesignRef } from '../src/packs/physical-layout/design.ts'
 
@@ -365,7 +365,7 @@ describe('Simulation Run API', () => {
       expect(read.body.scene).toEqual(givenSceneOf(stored))
       expect([read.body.scene.arranged.from, (read.body.scene.told as { version?: number }).version]).toEqual([undefined, undefined])
       expect(read.body.digest).toBe(sceneDigest(stored))
-      expect(read.body.players).toEqual(registry.players(stored.arranged))
+      expect(read.body.players).toEqual(playersOf(stored.arranged, registry.form))
       expect(Object.values(stored.arranged.parts).every(thing => read.body.players[thing.is] !== undefined)).toBe(true)
     } finally { await registry.shutdown() }
   })

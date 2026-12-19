@@ -38,6 +38,18 @@ test('an entry renamed relabels its thing, a new one is a thing of the component
   expect(configOf(back)).toEqual(situationConfigSchema.parse(edited))
 })
 
+test('a thing of a kept setting is the monitor\'s too: it keeps its kept setting, a new entry is a thing of the component, and one removed goes', () => {
+  const { is, set } = scene.parts.news!
+  const kept: Scene = { ...scene, types: { 'local-feed': { is, set: set! } }, parts: { ...scene.parts, local: { is: 'local-feed', label: 'Local' } } }
+  const config = configOf(kept), who = playersOf(kept, form), [news, local] = config.sources
+  expect([news!.id, local]).toEqual(['news', { ...news!, id: 'local', name: 'Local' }])
+  const edited = { ...config, sources: [news!, { ...local!, name: 'Local news' }, { ...local!, id: 'more', name: 'More news' }] }
+  const back = arrangedWith(kept, edited, who, situationPackId)
+  expect([back.parts.local!.is, back.parts.local!.label, back.parts.more!.is, back.types]).toEqual(['local-feed', 'Local news', is, kept.types])
+  expect(configOf(back)).toEqual(situationConfigSchema.parse(edited))
+  expect(arrangedWith(kept, { ...config, sources: [news!] }, who, situationPackId).parts).toEqual(arrangedWith(scene, configOf(scene), players, situationPackId).parts)
+})
+
 test('an entry of the name of another thing of the scene is refused, naming it', () => {
   const config = configOf(scene)
   expect(() => arrangedWith(scene, { ...config, areas: [{ ...config.areas[0]!, id: 'weather:area' }] }, players, situationPackId)).toThrow('weather:area: the scene has another thing of this name')
