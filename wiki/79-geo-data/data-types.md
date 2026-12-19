@@ -23,7 +23,7 @@ tags: [geo-data, data-model, formats]
 
 | Archive | Holds | Tiles | Size for Norway |
 |---|---|---|---|
-| `facts` | map things and the class field | 1 km squares of the national grid with a 100 m halo, roads whole from junction to junction | up to about 1.5 GB an edition, plus 10–30 MB of signs and signals (*estimates*) |
+| `facts` | map things and the class field | 1 km squares of the national grid with a 100 m halo, roads whole from junction to junction; the forest's 16 m cells in files of their own, each cell stored once | about 2.3 GB an edition for all Norway (*estimate* from the first national bake, which came to 2.86 GB with the forest stored in every halo), plus 10–30 MB of signs and signals |
 | Coarse ground | heights | z0–z12 | about 1.9 GB, about 20,000 tiles (*estimate*) |
 | Fine ground (not ours yet) | heights | z13–z15, fetched from Mapterhorn | not stored; z13 alone would be 3.3–4.3 GB |
 

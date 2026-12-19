@@ -1,8 +1,8 @@
 ---
 title: Geo data sizes, speeds and proofs
-tldr: The numbers behind the Norway scenery data, as of 17 December 2026. About 9–10 GB downloaded, about 3.4 GB served and 2–9 MB a minute per visitor (estimates), with every proof listed against the bar written before its result.
+tldr: The numbers behind the Norway scenery data, as of 19 December 2026. About 9–10 GB downloaded, about 3.4 GB served as planned (the national edition of facts 2.245 GB in form 5, after 2.86 GB in form 4) and 2–9 MB a minute per visitor (estimates), with every proof listed against the bar written before its result.
 status: living
-updated: 2026-12-17
+updated: 2026-12-19
 order: 7
 tags: [geo-data, measurements, proofs, sizes]
 ---
@@ -13,7 +13,7 @@ tags: [geo-data, measurements, proofs, sizes]
 
 ## TL;DR
 
-- **Sizes** (*estimates* from *measured* rates): about 9–10 GB downloaded once, about 3.4 GB served, 2–9 MB a minute per visitor.
+- **Sizes** (*estimates* from *measured* rates): about 9–10 GB downloaded once, about 3.4 GB served, 2–9 MB a minute per visitor. The first national edition of facts *measured* 2.86 GB, its forest cells 1.24 GB of it; stored once each and without loss (form 5) it is 2.245 GB, with the same facts and pictures (coordinator: 2.3 GB is fine).
 - **Passed:** the ground's accuracy against the edition it came from (M), the same heights to the last bit in the browsers tried (E), fetch speed (P1), tiles that join without a seam (P2), the horizon (P6), and the need for NVDB (S).
 - **Passed with limits:** tiles in time (P7), only on this Mac with light tiles and unlimited memory.
 - **Failed:** looks and kinds of place (P4, P4b, hold-outs), cabin areas (L), browser memory (P7), and the quarry's look and dig timing (P5).
@@ -24,7 +24,7 @@ tags: [geo-data, measurements, proofs, sizes]
 | Row | What | Size |
 |---|---|---|
 | **Downloaded once** | OSM 1.38 GB; N50 4.08 GB; building register 0.6 GB; SSB 0.1 GB; Mapterhorn z0–z12 about 1.9 GB; NVDB plates and signals about 1–2 GB; SR16 unknown | about 9–10 GB plus SR16 |
-| **Served from our host** | coarse ground 1.9 GB; `facts` up to about 1.5 GB an edition (scaled from the first bake on 17 December, which came to 2.5 GB before outlines were put on whole steps; the design had said 0.2–0.4 GB); the name index 1.3 MB; sites and records under 0.1 GB | **About 3.4 GB, 4.9 GB while one edition replaces another.** The 3 GB budget was lifted on 17 December; the server has 37 GB free |
+| **Served from our host** | coarse ground 1.9 GB; `facts` 2.245 GB an edition in form 5 (the first national bake came to 2.86 GB in form 4; [below](#the-first-national-edition-19-december)); the name index 1.3 MB; sites and records under 0.1 GB | **About 4.2 GB, about 6.4 GB while one edition replaces another.** The 3 GB budget was lifted on 17 December; the server has 37 GB free |
 | **Reserved** | the server's own fine ground: z13 for Norway 3.3–4.3 GB, or a growing copy capped at 5 GB | up to 5 GB |
 | **A visitor at 80 km/h** | Mapterhorn z13–z15 1.3–1.9 MB/min; our host 0.5–1.1 MB/min | 1.9–3.0 MB a minute |
 | **A visitor at 200 km/h in the air** | | 5.2–8.7 MB a minute |
@@ -112,8 +112,9 @@ Mapterhorn's ground compared with Kartverket's 1 m ground, on land under 30° sl
 
 The visitor drives the library's road vehicle, the first component that states the role `road-vehicle`: today the ambulance. The page reads its
 model, its joints and its card from the library and nothing of it by name: the street engine plays it as long as its facts say (5.932 m) and as
-fast as the road allows, its wheels turn and steer by its own joints, and its lamps light by their signal words (dipped lights always; brake,
-reverse, the indicator of the road it will take within 150 m, blue from the engine's reading). V switches between the driver's seat and a view from
+fast as the road allows, keeping its body (2.02 m, the card's `width`) 0.2 m inside the road's edge; its wheels turn and steer by its own joints, and
+its lamps light as the engine's row says (one bit each for brake, reverse, left, right, blue and head; the indicators blink 1.5 times a
+second, with the arrow on the bar). V switches between the driver's seat and a view from
 behind. The bar's words are ride-along's (`work/ride-along/DRIVING-DESIGN.md`): the speed, what it keeps, the road it will take.
 
 Measured on this Mac with the ambulance built from source (*measured*, `work/anywhere-norway/proofs/N10-drive`):
@@ -122,6 +123,8 @@ Measured on this Mac with the ambulance built from source (*measured*, `work/any
 |---|---|---|---|---|---|
 | Halden | 16.9–17.7 s | 15 km/h | 17.9 ms | 0 | none |
 | Aurland | 16.8 s | 52 km/h | 17.8–18.0 ms | 0 | none |
+| Halden, the engine of 19 December | 16.9 s | 15 km/h | 18.3 ms | 0 | none |
+| Aurland, the engine of 19 December | 16.8 s | 52 km/h | 18.2 ms | 0 | none |
 
 The streets bake against the engine's own rules (ride-along's check on the nine places, 18 December): 8 of 315,500 roads differ, about 60 m in
 three places, all from stretches exactly 0.5 m long that the bake, counting whole centimetres, drops as the rule says; no give-way sign differs
@@ -129,11 +132,11 @@ three places, all from stretches exactly 0.5 m long that the bake, counting whol
 
 ## Known limits of the drive (N10, 18 December)
 
-- **A wide vehicle on a narrow road** runs past the road's edge: the street engine keeps every vehicle at least 1.3 m right of a two-way road's
-  middle, whatever its width. On a service road (drawn 3.6 m wide) the ambulance's body runs 0.51 m past the edge and its mirrors 0.68 m, and at
-  Halden's start it grazes cars parked in bays that begin 0.7 m past it (*measured*). Being mended in the engine on the coordinator's yes: a
-  played thing's lane keeps its body's sides 0.2 m inside the road. The page already passes the body's width from the card's `width` fact; the
-  engine reads it once its new version lands, with the lamp signals.
+- **A wide vehicle on a narrow road, mended (19 December):** the engine kept every vehicle at least 1.3 m right of a two-way road's middle,
+  whatever its width, so on a service road (drawn 3.6 m wide) the ambulance's body ran 0.51 m past the edge and grazed cars parked in bays at
+  Halden's start (*measured*). The engine of Leitbild main d0bcf2192 keeps a played thing's body 0.2 m inside the road by the width the page
+  passes from its card; the van now passes that row clear of it (picture, `proofs/N10-drive/pictures-signals`). Its mirrors may still reach over
+  the edge, as they pass above a kerb.
 
 
 Bridges, frozen as they are on the coordinator's decision after the last run; each place where wheels still step more than 2 cm:
@@ -154,10 +157,71 @@ Tunnels, closed as a topic on the coordinator's decision (18 December) until the
   dropped. Measured 40 m straight out along the tunnel's line, it closed 6.6 % of the main roads' tunnel length, real tunnels among them
   (*measured*). A later closing must measure along the road outside, not along the tunnel's line.
 
+## The first national edition (19 December)
+
+Baked on this Mac from 01:00 to 01:26: reading the national files 7 minutes, place names 12 s, the squares 11.4 minutes (*measured*,
+`work/anywhere-norway/sandbox/n5/jobs/70-read-norway.txt` and `71-norway.txt`). 397,426 squares of 1 km in 297 files, **2.86 GB**; 4.31 million
+houses (4.03 million with a type from the register), 2.17 million roads settled for driving, 5,775 tunnel stretches with measured heights.
+The nine test places keep their kinds of place against the bake from the municipalities' own files: 34 of 19,668 squares another kind, none gone.
+
+What it is made of (every 10th square, each part left out in turn, *measured*): forest cells 1,236 MB, the 1:50,000 map's areas 659 MB, the
+detailed areas 537 MB, roads and bridges 291 MB, houses 177 MB, lines and street things 9 MB. Streets taken from OpenStreetMap are 10 % of it.
+The forest had been estimated at 0.24–0.3 GB from only 82 squares; nationally a square with forest carries about 5 kB of it.
+
+The forest stored other ways (forest alone, squeezed alone, *measured* on every 10th square):
+
+| Way | MB |
+|---|---|
+| As now: 77 × 77 cells of 16 m (the square and its halo), three planes | 1,135 |
+| Lossless: cover and height only where there is forest, each as its step from the cell west of it | 945 |
+| The same cells without the halo (the page reads the next square's) | 785 |
+| Both | 653 |
+| Height in whole metres, cover in tenths | 941 |
+| 32 m cells | 328 |
+| 32 m cells, no halo, lossless | 187 |
+
+**Decided (coordinator, 19 December):** lossless, and without the halo; 16 m cells stay, as the owner decided. See [the forest in files of its own](#the-forest-in-files-of-its-own-form-5-19-december).
+
+**A later saving, not done:** the areas of both maps (1.2 GB) are also stored with each square's 100 m halo. Reading them from the
+neighbours, as the forest now is, would save part of that; not measured. Not now, on the coordinator's word: 2.3 GB is fine.
+
+## The forest in files of its own (form 5, 19 December)
+
+On the coordinator's decision (b): each 16 m forest cell is stored once, by the square its south-west corner lies in, in a forest file of its
+region beside the facts file (the same layout: lengths, then each square squeezed by itself), without loss: the kind of every cell, then
+cover and height only where there is forest, each as its step from the cell west of it. A square with forest and nothing else gets its cells
+too. The page reads a square's facts and the forest of it and its eight neighbours at the same time and puts together the same 77 × 77 cells
+as before; nothing after that changed. Bars written first (`work/anywhere-norway/proofs/N10-forest-halo/BAR.md`; amended before any comparison
+ran, because the national read of 19 December had given the nine places other inputs: both sides are now national editions):
+
+| Bar | Result |
+|---|---|
+| The nine places' regions, every square, form 4 against form 5 | 20,294 squares (14,957 with forest): **0 differ**, in facts or forest cells (*measured*) |
+| All Norway, every 10th square | 39,742 squares (25,069 with forest): **0 differ** (*measured*) |
+| The same pictures, Halden and Aurland | eight views (from the air and at a forest edge), form 4 against form 5: **0 pixels differ**, the same triangles drawn; two runs of form 4 also 0 (*measured*) |
+| Size at most 2.4 GB | **2.245 GB**: 297 facts files and 219 forest files; the forest 632 MB instead of 1,236 (*measured*) |
+| Drives as before | Halden 16.9 s to the first picture, 219 m, one picture in twenty within 18.0 ms; Aurland 16.9 s, 505 m, 18.5 ms; no jumps, no errors (*measured*) |
+
+What the local server sent until the first picture, the national editions, requests and bytes (*measured*, one run each):
+
+| | Facts | Forest | Ground heights | In all |
+|---|---|---|---|---|
+| Halden, form 4 | 9, 345 kB | none | 41, 3.38 MB | 50, 3.72 MB |
+| Halden, form 5 | 8, 281 kB | 21, 53 kB | 31, 2.58 MB | 60, 2.91 MB |
+| Aurland, form 4 | 9, 155 kB | none | 46, 4.51 MB | 55, 4.67 MB |
+| Aurland, form 5 | 9, 109 kB | 24, 77 kB | 46, 4.51 MB | 79, 4.70 MB |
+
+- At Aurland, where both runs built the same squares by the first picture, the map's bytes rose by 31 kB (0.7 % of all); at Halden the
+  second run had built fewer squares by then, so its smaller total says nothing. The ground heights are nine tenths of what comes before the
+  first picture.
+- **No wait in a row is added:** a square still comes after two reads one after the other (its region's lengths, then its bytes), and after
+  one where they are known, its forest included: the forest files' lengths are read beside the facts' and the nine forest parts beside the
+  square's facts (a test counts the rounds, `facts.test.ts`). It adds 21–24 small requests, side by side.
+- **The 17 s is not bytes:** after the car stands, the page waits until every piece near the eye is drawn at its level, or 15 s (`visit.ts`);
+  in these runs the pieces had not settled by then. That wait is where the 10 s target lies.
+
 ## Not measured yet
 
-- The time of a national bake, and the size of `facts` outside Halden.
-- N50 land cover nationally in `facts`: only forest is estimated, at 0.3 GB an edition.
 - NVDB's national count of sign plates.
 - SR16's download size.
 - A bridge or tunnel across a tile seam.

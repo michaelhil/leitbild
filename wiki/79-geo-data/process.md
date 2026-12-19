@@ -46,7 +46,7 @@ On the project's Mac, or one of the owner's bigger machines for a national run:
 
 1. Read OSM as the base. Keep every thing's id.
 2. Join the building register by building number; otherwise by the register point inside the outline.
-3. Lay N50's land cover beneath OSM's land use; add SR16's forest cells of 16 m (kind, crown cover, height) to every square they touch.
+3. Lay N50's land cover beneath OSM's land use; add SR16's forest cells of 16 m (kind, crown cover, height), each to the square its south-west corner lies in, in the region's forest file.
 4. Join NVDB plates to the ways they face; add signals and missing crossings. Give each tunnel road the heights of the register's tube under it.
 5. Compute the class field over the whole country with the fixed rules, and store it inside `facts`.
 6. Cut everything into 1 km squares of the national grid with a 100 m halo, roads whole from junction to junction.

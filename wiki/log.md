@@ -3782,3 +3782,28 @@ On the branch `claude/halden-quarry-fc5d3f`, not released. Asked for so that the
   the edge (its mirrors 0.68 m) and grazes parked cars at Halden's start. Being mended in the engine; the page already passes the card's width. A rule keeping car-park cars off drives was tried for
   it, did not touch this case, and was withdrawn.
 - **Merged:** Synergon main at ab7db97b (the drivable ambulance, the loader on slopes); the full check passed on the merged tree.
+
+## 2026-12-19 · Anywhere in Norway, the build: the first national edition, its forest stored once, and the engine that keeps a wide van on the road
+
+- **Baked:** all of Norway's facts, 01:00 to 01:26 on this Mac: 397,426 squares, 4.31 million houses, 2.17 million roads settled for driving,
+  **2.86 GB**, over the 1.7 GB the owner allowed. The forest cells are 1.24 GB of it; their estimate had come from 82 squares. Ways to store
+  them smaller are measured; which one is the coordinator's decision, asked at 01:33 ([measurements](79-geo-data/measurements.md#the-first-national-edition-19-december)).
+  The nine test places keep their kinds of place.
+- **Taken in:** the street engine of Leitbild main d0bcf2192. The ambulance's body now keeps 0.2 m inside the road by its card's width, and
+  passes Halden's parked row clear of it; its lamps light from the engine's row (brake, reverse, indicators that blink, blue, head). Drives at
+  Halden and Aurland unchanged in time and smoothness.
+- **The forest in files of its own (form 5), on the coordinator's decision:** each 16 m cell is stored once, by the square its south-west
+  corner lies in, without loss; the page reads a square's forest and its eight neighbours' beside its facts and puts the same cells
+  together. All Norway: **2.245 GB** (the forest 632 MB instead of 1,236). Against the form-4 edition from the same inputs: 0 squares
+  differ in the nine places' regions and in every 10th square of Norway; eight pictures at Halden and Aurland identical to the pixel; no
+  wait in a row added (a test counts the rounds); 31 kB more before the first picture at Aurland, 0.7 % of all. The bars were amended
+  before any comparison ran, because the national read had given the nine places' edition national inputs (it now has forest in
+  14,957 of its 20,294 squares, where it had 82). The areas' halo is noted as a later saving, not done.
+- **Hosting:** the package (519 files, sizes, sha256, folder, the one Caddy block, 4.5 GB free disk for a swap) went to the coordinator,
+  who uploads it when the Norway page goes public with its own yes.
+- **The full check** failed first in the server tests and the reconnect check, on clean main too, and passed at 06:28. The cause was this Mac's
+  disk, not code (coordinator, about 03:00): Synergon's server refuses every write below 5 % free (23 GB here), and the bakes left 21 GB.
+  On the owner's yes, 12.1 GB of old editions and bake intermediates were deleted (34 GB free). The next bake first rebuilds `regions`,
+  the point files and `forest` from the kept downloads, about 20 minutes.
+- **Found:** the first picture comes about 17 s after "go" because the page waits up to 15 s for every piece near the eye to be drawn;
+  that wait, not the bytes, is where the 10 s target lies. It is the next item for the first-picture time.
