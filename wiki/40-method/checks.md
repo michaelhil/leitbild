@@ -39,6 +39,10 @@ platform's checks (C-75 to C-83) are as of 2026-11-24.
   lines are printed: C-19 and C-20 print only when they fail.
 - `--fast` skips the checks that need the headless browser or `dist/`: C-17 to C-20, C-80, C-81, C-115 and the room's
   browser checks. The fast set still runs the setup script's harness (C-79, about 9 s).
+- `--worlds` is the short check of a commit on a branch that touches only `worlds/norway`, `packages/ground`, `shared/street`
+  or `shared/pose.ts` (owner, 19 December 2026): the type check, the shared, ground, Norway and worlds tests, the digest of
+  the copied libraries, the banned-names scan and the worlds' page built afresh, eight rows in about 1.5 minutes. It is a fixed
+  list, not chosen from the changed files, and a partial run: its receipt never counts for a push to main or a release.
 - **A whole run builds `dist/` itself** (C-115) before the name scan of `dist/` and the deploy tests (C-80, C-81), which until
   2026-12-02 ran on whatever `dist/` the last release had left, or not at all in a clean worktree. A run with `--build` or
   `--asset` builds none.
