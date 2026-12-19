@@ -1,9 +1,13 @@
-// bun run check [--fast] [--build <name>] [--asset <id>]
+// bun run check [--fast] [--worlds] [--build <name>] [--asset <id>]
 // --asset <id> checks a further asset (assets/<id>/): the asset's own checks only (types, kit, parameters, build, determinism,
 // independent reader, names, coverage, left/right, geometry, validator, motion, poses, budget, banned words, literals, and the
 // two browser checks). The platform's checks (server, people, deploy, scene pages) belong to the default run.
 // Runs every check of the build brief (section 10) and exits non-zero if one fails.
 // --fast skips the checks that need the headless browser (projection self-test, frame rate) and dist/.
+// --worlds: the short check of a change that touches only the Norway page and what it stands on (worlds/norway, packages/ground, shared/street,
+// shared/pose.ts; the owner's rule of 19 December 2026): five rows that exist anyway, a fixed selection, nothing worked out from the changed files: the
+// type check, the unit tests of the ground, of Norway and of the worlds, and the worlds' page (built alone, not from dist/). A partial run: its receipt
+// does not count for a release, as with --fast and --asset. Everything else, and every release of the whole site, keeps the full check.
 // --no-wait: say who runs a check on this Mac and exit (75) instead of waiting for it.
 // --run-on: run every row even after a failure, and report every failure in one run (a release train's check: if two changes
 // broke something, one run shows both). Without it the run stops at its first failure and its receipt names the rows not run.
@@ -38,7 +42,10 @@ import { findChrome } from "./render.ts";
 const args = process.argv.slice(2), opt = (n: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
 const fast = args.includes("--fast"), buildFolder = opt("--build") ?? process.env.SYNERGON_BUILD_DIR, asset = opt("--asset") ?? "rig-b", own = asset !== "rig-b";
 // --nested: this run is one asset's part of the default gate (the caller has done the type check, kit tests and word scan)
-const nested = args.includes("--nested"), runOn = args.includes("--run-on");
+const nested = args.includes("--nested"), runOn = args.includes("--run-on"), worlds = args.includes("--worlds");
+if (worlds && (own || buildFolder || nested)) { console.error("--worlds is a run of its own: not with --asset, --build or --nested"); process.exit(2); }
+/** The rows of --worlds, by name. */
+const WORLDS = ["types", "ground", "norway", "worlds", "generated worlds' page"];
 // read by server/room-library.ts when it is first imported: set before anything can import it (only that asset's editions)
 // (an asset's part of the default gate, --nested, keeps what its caller set)
 if (!nested) { if (own) process.env.SYNERGON_ASSET = asset; else delete process.env.SYNERGON_ASSET; }
@@ -65,10 +72,18 @@ const why = (r: Ran, rest: string[]) => [...(r.hung ? [r.hung] : []), ...rest];
  *  the rows whose results this one reads (the editions: SYNERGON_EDITIONS; dist: the dist/ of these files); `estimate`: seconds,
  *  used only while no receipt has the row's time; `reports`: the result names its time is found under (default its name). */
 const rows: (Row & { run: () => Promise<void> })[] = [], notRun: string[] = [];
-const row = (name: string, o: { needs?: string[]; estimate: number; reports?: string[] }, run: () => Promise<void> | void) => { rows.push({ name, ...o, run: async () => { await run(); } }); };
+const row = (name: string, o: { needs?: string[]; estimate: number; reports?: string[] }, run: () => Promise<void> | void) => { if (worlds && !WORLDS.includes(name)) return; rows.push({ name, ...o, run: async () => { await run(); } }); };
+
+/** The end of every run: the rows, cheapest first within what each needs; at the first failure the rest do not run, unless --run-on. Then the last line. */
+async function runAll(): Promise<never> {
+  const known = lastSeconds();
+  const seconds = (r: Row) => { const s = (r.reports ?? [r.name]).map((n) => known.get(n)).filter((x): x is number => Number.isFinite(x)); return s.length ? s.reduce((a, b) => a + b, 0) : r.estimate; };
+  notRun.push(...await runRows(cheapestFirst(rows, seconds), { runOn, failed: () => failures > 0 }));
+  return finish();
+}
 
 // ---- 0. the run itself (an asset's part of the gate, --nested, belongs to the run that started it) ------------------------------
-const complete = !fast && !own && !buildFolder && !nested;
+const complete = !fast && !own && !buildFolder && !nested && !worlds;
 let receipt: CheckReceipt | null = null;
 if (!nested) {
   try { lock = await holdLock({ command: `bun run check ${args.filter((a) => a !== "--no-wait").join(" ")}`.trim(), waitMs: args.includes("--no-wait") ? 0 : undefined }); }
@@ -96,7 +111,7 @@ function finish(result?: "aborted"): never {
   }
   if (notRun.length) console.log(`stopped at the first failure: ${notRun.length} row(s) did not run (${notRun.join(", ")}). Fix it and run again, or run every row with --run-on`);
   console.log(`${result ? "CHECK STOPPED" : failures ? "CHECK FAILED" : "all checks passed"}: ${failures} failure(s), ${warnings} warning(s), ${seconds.toFixed(1)} s`);
-  timeline(failures || result ? "check failed" : "check", seconds, `${failures} failures, ${warnings} warnings${fast ? ", fast" : ""}${buildFolder ? `, build folder ${buildFolder}` : ""}${own ? `, asset ${asset}` : ""}${result ? ", stopped" : ""}`);
+  timeline(failures || result ? "check failed" : "check", seconds, `${failures} failures, ${warnings} warnings${fast ? ", fast" : ""}${worlds ? ", worlds" : ""}${buildFolder ? `, build folder ${buildFolder}` : ""}${own ? `, asset ${asset}` : ""}${result ? ", stopped" : ""}`);
   process.exit(failures || result ? 1 : 0);
 }
 for (const [s, n] of [["SIGHUP", 1], ["SIGINT", 2], ["SIGTERM", 15]] as const) process.on(s, () => { endTools(); console.log(`stopped by ${s}`); process.exitCode = 128 + n; finish("aborted"); });
@@ -143,6 +158,38 @@ if (!own) row("setup script", { estimate: 24 }, async () => {
   report(r.ok, "setup script", (out.find((l) => /^setup-server.sh test: \d+ passed/.test(l)) ?? "no summary").replace(/ \(logs in .*\)$/, "") + " (check, apply, undo, probe, restore after a hang-up or a closed output)", r.ok ? [] : why(r, out.filter((l) => l.includes("FAIL") || l.includes("log> "))));
 });
 
+// ---- 2b. shared code, server, tools and viewer: unit tests and, for the server, tests over real HTTP.
+// Rows run after the asset's own model checks wherever they are defined: these tests read the built asset (assets/<asset>/build/),
+// which a fresh checkout does not have (the first automatic deploy with them failed for that reason, 2026-11-24). Each with its
+// estimate in seconds (the receipt of 19 December 2026) and whether it reads the run's editions: true where its test files reach
+// server/room-library.ts or serve the room (jobs, simulations, server, tools); the others' import graphs do not (19 December 2026).
+if (!own) for (const [name, dir, what, estimate, editions] of [
+  ["shared", "shared", "a person's look, body and postures, argument schemas, posed frames against an independent computation, the cabling layer's routes, lengths and fill; the component library's corpus; the scene form's rules and its view", 3, false],
+  ["tools", `tools/gate.test.ts tools/serve-port.test.ts tools/live-apps.test.ts tools/banned.test.ts tools/drive-input.test.ts${fast ? "" : " tools/browser-lifeline.test.ts tools/component-run.test.ts tools/drive-sound.test.ts"}`, `the gate itself: lock, time limits, sleeps, receipt, the rule for going back a release; one server per port; the contract probe against stand-in answers; a maker's name only inside a link; what hands ask of a driven machine, one device at a time${fast ? "" : "; no Chrome outlives its tool"}`, 15, true],
+  ["jobs", "./jobs", "the mistakes a maintenance planner planted in a job are refused; those the check cannot see are listed", 40, true],
+  ["simulations", "./simulations", "a pump against two measured trips of a plant, its energy account, its step size, values that cannot be", 74, true],
+  ["server", "server", "scenes and projects over HTTP and MCP, undo, people and their reports, live content, cabling, the viewing check, packages, housekeeping, a scene read with the library of today and the floor datum of every shipped release; the public server's limits and guards, streams, release switch", 228, true],
+  ["worlds", "worlds/src", "the generated worlds: a visitor's traffic and walks read from the release's stored searches equal the builder's own search, byte for byte; a place with too few crossings has no traffic; the number of cars comes from the place", 18.5, false],
+  ["ground", "packages/ground", "the ground of Norway: our reader of height tiles against the files' own contents, places to the last bit, heights across the edges of tiles; the module reads nothing but itself", 3, false],
+  ["norway", "worlds/norway", "squares of Norway: what the maps know of one comes back as it was packed, an area cut into squares loses nothing, a place has one municipality whichever square asks; the kind of place by the frozen rules", 0.5, false],
+  ["viewer", "viewer/src", "reconnect rules: backoff, one resync, wakes, no reconnect after disconnect (Leitbild's cases); the person's crease weights and pore pattern equal their reference implementations", 4.7, false],
+] as const) row(name, { needs: editions ? ["editions"] : [], estimate }, async () => {
+  const r = await bunTest(...dir.split(" ").map((d) => join(ROOT, d))), out = lines(r);
+  report(r.ok, name, r.ok ? `${(out.find((l) => /^\s*\d+ pass\b/.test(l)) ?? "").trim()} (${what})` : `bun test ${dir} failed`, r.ok ? [] : why(r, out.filter((l) => /\(fail\)|error|expect/i.test(l))));
+});
+
+// A browser check of the platform: its script (tools/ or, with ../, another folder), its last line on success, its last lines on failure.
+const browser = (name: string, script: string, more: string[] = []) => async () => {
+  // each takes 10 to 90 s alone on an M2; on a CI runner the live content check spends minutes waiting out shader builds in
+  // software WebGL (F-33): 8 to 15 min in a local reproduction of the runner
+  const r = await runTool(["bun", join(ROOT, "tools", script), ...more], { limitMs: BROWSER_MS }), log = r.out.trim().split("\n");
+  report(r.ok, name, r.ok ? log.at(-1) ?? name : "Browser acceptance failed", r.ok ? [] : why(r, log.slice(-15)));
+};
+// the worlds' page opens dist/ in a whole run; --worlds builds the worlds' pages alone (check-page.ts --fresh), as no dist/ is built (it is in this place for --worlds, which runs here)
+if (!fast && !own) row("generated worlds' page", { needs: worlds ? [] : ["editions", "dist"], estimate: 26 }, browser("generated worlds' page", "../worlds/src/check-page.ts", worlds ? ["--fresh"] : []));
+// --worlds: the rows above are all of it (types, ground, norway, worlds, the worlds' page); nothing of the asset below runs
+if (worlds) await runAll();
+
 // ---- 2. parameters, spec, build (a failure here stops the run) -------------------------------------
 let manifest: Manifest, glbPath: string, sha: string;
 const spec = loadSpec(join(ROOT, "assets", asset, "spec"));
@@ -172,26 +219,6 @@ try {
   if (!mine) problems.push(`${asset} is not an edition built from its own params and spec in server/room-library.ts, so nothing shows it`);
   report(!problems.length, "lifted view", problems.length ? `${problems.length} problem(s)` : "no error, every node a frame", problems);
 }
-
-// ---- 2b. shared code, server, tools and viewer: unit tests and, for the server, tests over real HTTP.
-// After the build on purpose (rows run after the asset's own model checks): these tests read the built asset (assets/<asset>/build/),
-// which a fresh checkout does not have (the first automatic deploy with them failed for that reason, 2026-11-24). Each with its
-// estimate in seconds (the receipt of 19 December 2026) and whether it reads the run's editions: true where its test files reach
-// server/room-library.ts or serve the room (jobs, simulations, server, tools); the others' import graphs do not (19 December 2026).
-if (!own) for (const [name, dir, what, estimate, editions] of [
-  ["shared", "shared", "a person's look, body and postures, argument schemas, posed frames against an independent computation, the cabling layer's routes, lengths and fill; the component library's corpus; the scene form's rules and its view", 3, false],
-  ["tools", `tools/gate.test.ts tools/serve-port.test.ts tools/live-apps.test.ts tools/banned.test.ts tools/drive-input.test.ts${fast ? "" : " tools/browser-lifeline.test.ts tools/component-run.test.ts tools/drive-sound.test.ts"}`, `the gate itself: lock, time limits, sleeps, receipt, the rule for going back a release; one server per port; the contract probe against stand-in answers; a maker's name only inside a link; what hands ask of a driven machine, one device at a time${fast ? "" : "; no Chrome outlives its tool"}`, 15, true],
-  ["jobs", "./jobs", "the mistakes a maintenance planner planted in a job are refused; those the check cannot see are listed", 40, true],
-  ["simulations", "./simulations", "a pump against two measured trips of a plant, its energy account, its step size, values that cannot be", 74, true],
-  ["server", "server", "scenes and projects over HTTP and MCP, undo, people and their reports, live content, cabling, the viewing check, packages, housekeeping, a scene read with the library of today and the floor datum of every shipped release; the public server's limits and guards, streams, release switch", 228, true],
-  ["worlds", "worlds/src", "the generated worlds: a visitor's traffic and walks read from the release's stored searches equal the builder's own search, byte for byte; a place with too few crossings has no traffic; the number of cars comes from the place", 18.5, false],
-  ["ground", "packages/ground", "the ground of Norway: our reader of height tiles against the files' own contents, places to the last bit, heights across the edges of tiles; the module reads nothing but itself", 3, false],
-  ["norway", "worlds/norway", "squares of Norway: what the maps know of one comes back as it was packed, an area cut into squares loses nothing, a place has one municipality whichever square asks; the kind of place by the frozen rules", 0.5, false],
-  ["viewer", "viewer/src", "reconnect rules: backoff, one resync, wakes, no reconnect after disconnect (Leitbild's cases); the person's crease weights and pore pattern equal their reference implementations", 4.7, false],
-] as const) row(name, { needs: editions ? ["editions"] : [], estimate }, async () => {
-  const r = await bunTest(...dir.split(" ").map((d) => join(ROOT, d))), out = lines(r);
-  report(r.ok, name, r.ok ? `${(out.find((l) => /^\s*\d+ pass\b/.test(l)) ?? "").trim()} (${what})` : `bun test ${dir} failed`, r.ok ? [] : why(r, out.filter((l) => /\(fail\)|error|expect/i.test(l))));
-});
 
 // ---- 2c. the component library. shared/components and shared/plant-types are copies (tools/copy-library.ts) of Leitbild's component
 // package and of its plant simulation's types, at the commit recorded in copied-from.json; Leitbild is the master, and the digest guards
@@ -563,7 +590,7 @@ if (!fast && !own) for (const [name, cmd, summary, estimate] of [
   }
 });
 // the browser checks of the platform, each with its seconds in the receipt of 19 December 2026; each serves the room from the run's
-// editions, and the worlds' page opens dist/
+// editions (the worlds' page, which opens dist/, is further up)
 if (!fast && !own) for (const [name, script, estimate, also] of [
   ["room component controls", "room-component-controls-check.ts", 11],
   ["room workspace tools", "room-workspace-tools-check.ts", 13],
@@ -585,13 +612,7 @@ if (!fast && !own) for (const [name, script, estimate, also] of [
   ["component move", "component-move-check.ts", 102],
   ["component drive", "component-drive-check.ts", 147],
   ["headset", "headset-check.ts", 19],
-  ["generated worlds' page", "../worlds/src/check-page.ts", 26, "dist"],
-] as [string, string, number, string?][]) row(name, { needs: ["editions", ...(also ? [also] : [])], estimate }, async () => {
-  // each takes 10 to 90 s alone on an M2; on a CI runner the live content check spends minutes waiting out shader builds in
-  // software WebGL (F-33): 8 to 15 min in a local reproduction of the runner
-  const r = await runTool(["bun", join(ROOT, "tools", script)], { limitMs: BROWSER_MS }), log = r.out.trim().split("\n");
-  report(r.ok, name, r.ok ? log.at(-1) ?? name : "Browser acceptance failed", r.ok ? [] : why(r, log.slice(-15)));
-});
+] as [string, string, number, string?][]) row(name, { needs: ["editions", ...(also ? [also] : [])], estimate }, browser(name, script));
 
 // ---- 16. every further asset (assets/<id>/spec/rig.toml): its own checks, as part of the default gate ---------------------
 // (its estimate, for an asset no receipt has yet, is about the mean of the 32 rows on 19 December 2026; it reads the run's editions)
@@ -605,9 +626,4 @@ if (!own && !buildFolder) for (const id of readdirSync(join(ROOT, "assets")).sor
 }
 
 // ---- 17. the rows, cheapest first within what each needs; at the first failure the rest do not run, unless --run-on -----------
-{
-  const known = lastSeconds();
-  const seconds = (r: Row) => { const s = (r.reports ?? [r.name]).map((n) => known.get(n)).filter((x): x is number => Number.isFinite(x)); return s.length ? s.reduce((a, b) => a + b, 0) : r.estimate; };
-  notRun.push(...await runRows(cheapestFirst(rows, seconds), { runOn, failed: () => failures > 0 }));
-}
-finish();
+await runAll();
