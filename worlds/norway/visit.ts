@@ -1,7 +1,7 @@
 // What a visitor does: finds a spot on the small map or by its name, and walks or flies on from there, as far as they like.
 // Every way of getting about is one `Way`: it is told where to begin and what the hands do, and says where the eye is. Driving is joined
 // in here as one more of them. Places are kept on the national grid, so the scene may lie wherever it likes (./country.ts).
-import { ask, onVain } from "../../packages/ground/ask.ts"; import { Atlas } from "./atlas.ts"; import { VERSION } from "./facts.ts"; import { Keys } from "./keys.ts"; import { Names, type Place, type Table } from "./names.ts"; import { roadsNear, WEST, type Edition } from "./packs.ts"; import { begin, along, type P } from "./start.ts"; import type { C3 } from "./town.ts"; import { crew, World } from "./world.ts";
+import { ask, onVain } from "../../packages/ground/ask.ts"; import { Atlas } from "./atlas.ts"; import { VERSION } from "./facts.ts"; import { Keys } from "./keys.ts"; import { Names, type Place, type Table } from "./names.ts"; import { roadsNear, WEST, type Edition } from "./packs.ts"; import { begin, along, type P } from "./start.ts"; import type { C3 } from "./town.ts"; import { crew, World } from "./world.ts"; import { settings } from "./settings.ts";
 /** Where somebody stands, metres on the national grid, and which way they look: clockwise from the grid's north. */
 export interface Spot { east: number; north: number; turn: number }
 /** What the hands do now: forward, aside and up from -1 to 1, hurrying or not, and how far the look has been dragged since last time. */
@@ -18,21 +18,21 @@ export class Walk implements Way {
   readonly title = "Walk"; readonly help = "W A S D or the arrows walk, Shift runs. Drag to look."; readonly road = false; at: Spot = { east: 0, north: 0, turn: 0 }; private tilt = -.05; private feet?: number; private pace = [0, 0];
   begin(world: World, at: Spot) { this.at = { ...at }; this.tilt = -.05; this.feet = undefined; this.pace = [0, 0]; }
   step(world: World, dt: number, h: Hands): Look {
-    const a = this.at, v = h.fast ? 4.2 : 1.7, k = Math.min(1, dt * 8), n = Math.max(1, Math.hypot(h.on, h.side)); a.turn += h.look[0]; this.tilt = round(this.tilt + h.look[1], -1.4, 1.3); this.pace = [this.pace[0]! + (h.on / n * v - this.pace[0]!) * k, this.pace[1]! + (h.side / n * v - this.pace[1]!) * k];
+    const a = this.at, v = h.fast ? settings.runSpeed : settings.walkSpeed, k = Math.min(1, dt * 8), n = Math.max(1, Math.hypot(h.on, h.side)); a.turn += h.look[0]; this.tilt = round(this.tilt + h.look[1], -1.4, 1.3); this.pace = [this.pace[0]! + (h.on / n * v - this.pace[0]!) * k, this.pace[1]! + (h.side / n * v - this.pace[1]!) * k];
     const s = Math.sin(a.turn), c = Math.cos(a.turn), de = (s * this.pace[0]! + c * this.pace[1]!) * dt, dn = (c * this.pace[0]! - s * this.pace[1]!) * dt, [x, z] = world.country.into(a.east, a.north);
     if (world.country.height(x + de, z - dn) !== undefined) { if (free(world, x + de, z - dn, [x, z])) { a.east += de; a.north += dn; } else if (free(world, x + de, z, [x, z])) a.east += de; else if (free(world, x, z - dn, [x, z])) a.north += dn; }   // along a wall rather than stopped by it
-    const [X, Z] = world.country.into(a.east, a.north), low = world.country.stand(X, Z, this.feet ?? 1e4) ?? this.feet ?? 0; this.feet = this.feet === undefined ? low : this.feet + (low - this.feet) * Math.min(1, dt * 10); const eye: C3 = [X, this.feet + EYE, Z]; return { eye, aim: aimed(eye, a.turn, this.tilt), fov: 55 };
+    const [X, Z] = world.country.into(a.east, a.north), low = world.country.stand(X, Z, this.feet ?? 1e4) ?? this.feet ?? 0; this.feet = this.feet === undefined ? low : this.feet + (low - this.feet) * Math.min(1, dt * 10); const eye: C3 = [X, this.feet + EYE, Z]; return { eye, aim: aimed(eye, a.turn, this.tilt), fov: settings.walkFov };
   }
 }
 /** In the air: where one looks is where one flies; hurrying, fast enough to cross a fjord. */
 export class Fly implements Way {
   readonly title = "Fly"; readonly help = "W A S D or the arrows fly, E up, Q down, Shift faster. Drag to look."; readonly road = false; at: Spot = { east: 0, north: 0, turn: 0 }; private tilt = -.35; private high = 90; private last = 0; private pace = [0, 0, 0];
-  begin(world: World, at: Spot) { this.at = { ...at }; this.tilt = -.35; this.high = 90; this.pace = [0, 0, 0]; this.last = this.low(world); }
+  begin(world: World, at: Spot) { this.at = { ...at }; this.tilt = -.35; this.high = settings.flyHeight; this.pace = [0, 0, 0]; this.last = this.low(world); }
   private low(world: World) { const [x, z] = world.country.into(this.at.east, this.at.north); return world.country.height(x, z) ?? this.last; }
   step(world: World, dt: number, h: Hands): Look {
-    const a = this.at, v = h.fast ? 55 : 14, k = Math.min(1, dt * 3), want = [h.on * v, h.side * v, h.up * v * .6]; a.turn += h.look[0]; this.tilt = round(this.tilt + h.look[1], -1.45, 1.2); this.pace = this.pace.map((p, i) => p + (want[i]! - p) * k);
+    const a = this.at, v = h.fast ? settings.flyFast : settings.flySpeed, k = Math.min(1, dt * 3), want = [h.on * v, h.side * v, h.up * v * .6]; a.turn += h.look[0]; this.tilt = round(this.tilt + h.look[1], -1.45, 1.2); this.pace = this.pace.map((p, i) => p + (want[i]! - p) * k);
     const s = Math.sin(a.turn), c = Math.cos(a.turn), y = this.last + this.high; a.east += (s * this.pace[0]! + c * this.pace[1]!) * dt; a.north += (c * this.pace[0]! - s * this.pace[1]!) * dt; this.last = this.low(world); this.high = round(y + this.pace[2]! * dt - this.last, 3, 600);   // the height above the sea is kept, the ground only lifts whoever comes too low
-    const [x, z] = world.country.into(a.east, a.north), eye: C3 = [x, this.last + this.high, z]; return { eye, aim: aimed(eye, a.turn, this.tilt), fov: 50 };
+    const [x, z] = world.country.into(a.east, a.north), eye: C3 = [x, this.last + this.high, z]; return { eye, aim: aimed(eye, a.turn, this.tilt), fov: settings.flyFov };
   }
 }
 /** The best spot to set off from on the road nearest to a place, and which way the road goes there. */

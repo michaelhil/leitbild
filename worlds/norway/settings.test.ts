@@ -1,0 +1,32 @@
+import { expect, test } from "bun:test";
+import { adopt, change, defaults, settings, SETTINGS } from "./settings.ts";
+
+/** The constants the settings replaced, as they stood at ba2bd201 (where, and the value): the released page uses the defaults, so it behaves as before. */
+const BEFORE: Record<string, [where: string, value: number | boolean]> = {
+  builders: ["world.ts crew: Math.min(2, cores - 2)", 2], heightLevel: ["page.ts level: 15", 15], heightTiles: ["builder.ts new Heights(…, 16)", 16],
+  reach: ["country.ts REACH", 1000], slack: ["country.ts SLACK", 100], ahead: ["country.ts AHEAD", 5],
+  fullAsk: ["view.ts FULL[0]", 110], fullDrop: ["view.ts FULL[1]", 135], gardenAsk: ["view.ts GARDEN[0]", 330], gardenDrop: ["view.ts GARDEN[1]", 370], fade: ["view.ts LAST", 600],
+  far: ["world.ts camera far", 12000], fog: ["world.ts FogExp2 density", .00044], exposure: ["world.ts toneMappingExposure", .64], sun: ["world.ts DirectionalLight", 5], skyLight: ["world.ts HemisphereLight", 1.3], skyShine: ["world.ts environmentIntensity", .22], shadowMap: ["world.ts SHADOWS", 4096], antialias: ["world.ts antialias", true],
+  walkSpeed: ["visit.ts Walk v", 1.7], runSpeed: ["visit.ts Walk v, fast", 4.2], walkFov: ["visit.ts Walk fov", 55], flySpeed: ["visit.ts Fly v", 14], flyFast: ["visit.ts Fly v, fast", 55], flyHeight: ["visit.ts Fly high", 90], flyFov: ["visit.ts Fly fov", 50],
+  driveFov: ["drive.ts fov", 60], behind: ["drive.ts view from behind", 11],
+};
+
+test("every default is the constant it replaced, and every setting is one of them", () => {
+  expect(Object.keys(SETTINGS).sort()).toEqual(Object.keys(BEFORE).sort());
+  for (const [k, [, v]] of Object.entries(BEFORE)) expect([k, defaults()[k as keyof typeof SETTINGS]]).toEqual([k, v]);
+});
+
+test("each setting describes itself and its default lies in its range", () => {
+  for (const [k, s] of Object.entries(SETTINGS)) {
+    expect(s.what.length, k).toBeGreaterThan(10); expect(["now", "rebuild"]).toContain(s.shows);
+    if (typeof s.value === "number") { const r = s as { min: number; max: number; whole?: boolean }; expect(s.value >= r.min && s.value <= r.max, k).toBe(true); if (r.whole) expect(Number.isInteger(s.value), k).toBe(true); }
+  }
+});
+
+test("change checks name, kind and range, and says when it shows", () => {
+  const was = settings.reach;
+  expect(change("reach", 1500)).toEqual({ name: "reach", value: 1500, was, shows: "now" }); expect(settings.reach).toBe(1500);
+  expect(() => change("nothing", 1)).toThrow(/no setting/); expect(() => change("reach", "far")).toThrow(/number/); expect(() => change("reach", 1e6)).toThrow(/lies from/);
+  expect(() => change("builders", 1.5)).toThrow(/whole/); expect(() => change("antialias", 1)).toThrow(/true or false/);
+  adopt(defaults()); expect(settings).toEqual(defaults());
+});

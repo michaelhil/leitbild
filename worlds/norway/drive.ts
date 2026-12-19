@@ -4,7 +4,7 @@
 // floor). The keys, the words and the table are the engine's (hands.ts). A lone visitor's car is no shared scene, so it runs in the page;
 // traffic and shared drives come from the server (coordinator, 18 December).
 import { addRoads, CAR, Hands as Hand, network, street, type HandsOut, type Input, type Parcel, type Row, type Stepper, type Stretch } from "../../shared/street/src/index.ts";
-import { ALONE, DRIVEN, ENDS_A, ENDS_B, SIDE, YIELD_A, YIELD_B } from "./facts.ts"; import type { Hands, Look, Spot, Way as Going } from "./visit.ts"; import { overNet, Packs } from "./packs.ts"; import { pointAlong, wayKey, wayOf, type Way } from "./ways.ts"; import { vehicle, type Vehicle } from "./vehicle.ts"; import type { World } from "./world.ts";
+import { ALONE, DRIVEN, ENDS_A, ENDS_B, SIDE, YIELD_A, YIELD_B } from "./facts.ts"; import type { Hands, Look, Spot, Way as Going } from "./visit.ts"; import { overNet, Packs } from "./packs.ts"; import { pointAlong, wayKey, wayOf, type Way } from "./ways.ts"; import { vehicle, type Vehicle } from "./vehicle.ts"; import type { World } from "./world.ts"; import { settings } from "./settings.ts";
 
 const ME = "me", TICK = street.step, CM = SIDE * 100, REACH = 30;
 /** Where each of a played vehicle's readings stands in its row, by the reading's id, and the lamp groups of the one that lights lamps: a bit each. */
@@ -123,7 +123,7 @@ export class Drive implements Going {
       if (Math.abs(b.ms) > .5) this.wheel = Math.atan(car.wheelbase * (turned(a.yaw, b.yaw, 1) - a.yaw) / TICK / b.ms);
       const lit = new Set(GROUPS.filter((g, k) => b.lamps & (1 << k) && (beat || (g !== "left" && g !== "right"))));
       car.move(dt, ms, this.wheel, lit);
-      if (this.behind) { const t = yaw - this.look[0], m = car.at([car.mid, 0, 1.4]); eye = [m[0] - Math.cos(t) * 11, m[1] + Math.max(1, 3.2 - this.look[1] * 5), m[2] + Math.sin(t) * 11]; tilt = Math.atan2(m[1] - eye[1], 11); }
+      if (this.behind) { const t = yaw - this.look[0], m = car.at([car.mid, 0, 1.4]); const back = settings.behind; eye = [m[0] - Math.cos(t) * back, m[1] + Math.max(1, 3.2 - this.look[1] * 5), m[2] + Math.sin(t) * back]; tilt = Math.atan2(m[1] - eye[1], back); }
       else { eye = car.at(car.eye); seat = car; }
     }
     const turn = Math.PI / 2 - yaw + this.look[0]; let aim: C3 = [eye[0] + Math.sin(turn) * Math.cos(tilt) * REACH, eye[1] + Math.sin(tilt) * REACH, eye[2] - Math.cos(turn) * Math.cos(tilt) * REACH], leans = 0;
@@ -133,7 +133,7 @@ export class Drive implements Going {
     // take, the metres in steps of 5; a message for 4 s
     const told = this.t < this.noteUntil ? this.note : "", allows = Math.round((ahead?.allows ?? 0) * 3.6), keeps = set === undefined ? (this.hands ? "it stops" : "") : set === "road" ? "keeps what the road allows" : `keeps ${Math.round(set)} km/h${allows < set - .5 ? ` (${allows} here)` : ""}`;
     const way = ch ? `${near && !beat ? "\u2003" : ch.side > 0 ? "←" : "→"} ${ch.side > 0 ? "left" : "right"} ${ch.metres === undefined ? "at the next road that has one" : `in ${Math.max(5, Math.round(ch.metres / 5) * 5)} m`}` : "";
-    return { eye, aim, fov: 60, roll: leans, note: this.failed || [`${Math.round(b.kmh)} km/h`, keeps && (this.hands ? "let go: " + keeps : keeps), way, told].filter(Boolean).join(" · ") };
+    return { eye, aim, fov: settings.driveFov, roll: leans, note: this.failed || [`${Math.round(b.kmh)} km/h`, keeps && (this.hands ? "let go: " + keeps : keeps), way, told].filter(Boolean).join(" · ") };
   }
   private tell(text: string) { this.note = text; this.noteUntil = this.t + 4; }
 }

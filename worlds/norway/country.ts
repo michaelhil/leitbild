@@ -2,11 +2,8 @@
 // for, those in the picture first, the nearest first; a square that both have left behind is let go. Each builder makes one square at a time,
 // and only when none of its pieces nearer than that square is still missing: what stands by the visitor never waits for what lies far off. The scene's middle is the middle of one square: numbers stay small,
 // and when somebody has gone far it is laid under them anew.
-import * as THREE from "three"; import type { Ask, Opened, Told } from "./builder.ts"; import { heightOn } from "./data.ts"; import { RELIEF, SIDE } from "./facts.ts"; import { DECK_END, deckAt } from "./street.ts"; import { REGION as R } from "./rules.ts"; import { crown, halfOf } from "./tunnel.ts"; import type { Growth } from "./plants.ts"; import { turnOf, UNSEEN, type Ground, type Pieces } from "./view.ts"; import { heightOn as wayHeight, joined, wayKey, type Under, type Way } from "./ways.ts";
-/** Metres: squares nearer than this are wanted; a little further they may go, so that standing on the line changes nothing. */
-const REACH = 1000, SLACK = 100;
-/** Seconds ahead a visitor's way is looked at: what is asked for now must stand when they come. */
-const AHEAD = 5;
+import * as THREE from "three"; import type { Ask, Opened, Told } from "./builder.ts"; import { heightOn } from "./data.ts"; import { RELIEF, SIDE } from "./facts.ts"; import { DECK_END, deckAt } from "./street.ts"; import { REGION as R } from "./rules.ts"; import { crown, halfOf } from "./tunnel.ts"; import type { Growth } from "./plants.ts"; import { settings } from "./settings.ts"; import { turnOf, UNSEEN, type Ground, type Pieces } from "./view.ts"; import { heightOn as wayHeight, joined, wayKey, type Under, type Way } from "./ways.ts";
+// Squares nearer than settings.reach are wanted, and let go beyond settings.slack more; settings.ahead: seconds ahead a visitor's way is looked at (./settings.ts).
 /** Metres from the scene's middle at which it is laid elsewhere: a shader's numbers are still good to a centimetre there. */
 const FAR = 32000;
 /** Metres: how much higher than somebody's feet what they step on may lie. */
@@ -78,9 +75,9 @@ export class Country {
   /** Once a picture: which squares are wanted now. `speed`: metres a second, in the scene; `frame`: what the eye sees, left out where nobody looks yet. Returns how far the scene has been laid elsewhere, if it has. */
   update(eye: THREE.Vector3, speed: THREE.Vector3, frame?: THREE.Frustum): [x: number, z: number] | undefined {
     this.eye.copy(eye);
-    const [e, n] = this.out(eye.x, eye.z), to = [e + speed.x * AHEAD, n - speed.z * AHEAD] as const, off = (i: number, j: number) => Math.min(Country.off(i, j, e, n), Country.off(i, j, ...to));
-    for (const [k, t] of this.tiles) if (off(t.i, t.j) > REACH + SLACK) this.drop(k, t);
-    const free = this.making.flatMap((v, by) => v === undefined ? [by] : []), want: { i: number; j: number; turn: number }[] = []; { const lo = [Math.min(e, to[0]), Math.min(n, to[1])] as const, hi = [Math.max(e, to[0]), Math.max(n, to[1])] as const; for (let j = this.index(lo[1] - REACH); j <= this.index(hi[1] + REACH); j++) for (let i = this.index(lo[0] - REACH); i <= this.index(hi[0] + REACH); i++) { const t = this.tiles.get(i + "/" + j); if (t?.told) continue; const d = off(i, j), [x, z] = this.into(i * SIDE, (j + 1) * SIDE); if (d < REACH) want.push({ i, j, turn: turnOf(d, frame, x, z, SIDE, eye.y) }); } }
+    const [e, n] = this.out(eye.x, eye.z), to = [e + speed.x * settings.ahead, n - speed.z * settings.ahead] as const, off = (i: number, j: number) => Math.min(Country.off(i, j, e, n), Country.off(i, j, ...to));
+    for (const [k, t] of this.tiles) if (off(t.i, t.j) > settings.reach + settings.slack) this.drop(k, t);
+    const free = this.making.flatMap((v, by) => v === undefined ? [by] : []), want: { i: number; j: number; turn: number }[] = []; { const lo = [Math.min(e, to[0]), Math.min(n, to[1])] as const, hi = [Math.max(e, to[0]), Math.max(n, to[1])] as const; for (let j = this.index(lo[1] - settings.reach); j <= this.index(hi[1] + settings.reach); j++) for (let i = this.index(lo[0] - settings.reach); i <= this.index(hi[0] + settings.reach); i++) { const t = this.tiles.get(i + "/" + j); if (t?.told) continue; const d = off(i, j), [x, z] = this.into(i * SIDE, (j + 1) * SIDE); if (d < settings.reach) want.push({ i, j, turn: turnOf(d, frame, x, z, SIDE, eye.y) }); } }
     this.whole = !want.length; this.gap = want.some((w) => w.turn < UNSEEN); const held = (by: number) => { let n = 0; for (const t of this.tiles.values()) if (t.by === by) n++; return n; };
     if (free.length) for (const w of want.filter((w) => !this.tiles.has(w.i + "/" + w.j)).sort((a, b) => a.turn - b.turn)) { const by = free.filter((b) => !frame || this.pieces.next(b, eye) > w.turn).sort((a, b) => held(a) - held(b))[0]; if (by === undefined) break; free.splice(free.indexOf(by), 1); const key = w.i + "/" + w.j; this.tiles.set(key, { i: w.i, j: w.j, by, end: [], asked: performance.now() }); this.making[by] = key; this.ask({ open: [w.i, w.j] }, by); }
     if (Math.max(Math.abs(eye.x), Math.abs(eye.z)) < FAR) return; const a = this.middle; this.middle = [Math.floor(e / SIDE), Math.floor(n / SIDE)]; const by: [number, number] = [(a[0] - this.middle[0]) * SIDE, (this.middle[1] - a[1]) * SIDE];
@@ -88,7 +85,7 @@ export class Country {
   }
   private whole = false; private gap = true;
   /** Everything in the picture, as far as squares are asked for, stands at the detail its distance calls for. */
-  get framed() { return !this.gap && this.pieces.framed(this.eye, REACH); }
+  get framed() { return !this.gap && this.pieces.framed(this.eye, settings.reach); }
   /** Every square within reach stands, every piece of it at its level. */
   get settled() { return this.whole && this.pieces.settled; }
   /** For a look at how it goes: squares held, those still coming, and what they took. */
