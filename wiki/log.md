@@ -3880,6 +3880,32 @@ The owner's decision of 19 December 2026 ("Approve all five", in the drive lab's
 - **Found on the way, not repaired here:** the page's hint says that holding W drives the car, but a freshly placed car creeps to its stop point and stands until an arrow key sets a speed or it is steered off its lane (the street engine, whose master is Leitbild). `REGION.walls` in `rules.ts` has no effect on houses.
 - **Reviewed** by a fresh reviewer; its two findings (the short check left out the rows that guard its own folders; the rule's wording) are repaired.
 
+## 2026-12-19 · Holding W drives a freshly placed car (street engine, Leitbild 1876ef5a4)
+
+The fault found in the drive lab's step 1: on the Norway page, holding W did not set a freshly placed car moving, though the hint says it does. The owner decided, in words confirmed on 19 December: it "drives only while W is held". Two fresh reviews of the earlier versions (d4a831244, 85eab87f2) found faults where states and keys meet; this entry describes the version after them.
+
+- **The cause** was in the street engine. The engine gives a unit nobody has sent a place to stand: where it was put, or, after it is let go or turned round with nowhere to go, the first place it can brake at. The go lever cleared only a hold, so the car kept that place and moved 0 m. The same place also stopped the up arrow after letting go or turning round.
+- **The rule:**
+  - Only a place a unit was sent to, until it arrives, is somewhere to go.
+  - A unit nobody sent is started by exactly two things: the go lever, for as long as it is held, and a set speed above nought. Let go, it pulls to the road's edge and stands.
+  - Nothing else starts it or moves it from where it stands. Space and the set speed taken away do not. A turn arrow is remembered for when it drives. Turning round turns it, and it stands.
+  - No place to stand that the engine gave it holds back the lever or a set speed, and nothing routes it back there.
+- **The whole table** of 9 states by 9 inputs is in the engine's README ("A unit and the hands"), and one test plays every cell.
+  - 54 cells are held step for step to what the engine of Leitbild's main did.
+  - 27 are changed on purpose; each one's reason is written under the table.
+- **Fixed with it:**
+  - Letting go in the last metres before the end of the loaded roads, while still rolling, no longer throws an error.
+  - An arrived unit given a turn arrow no longer drives off by itself.
+- **Not changed:** letting go 16 to 24 m before a junction at 30 km/h brakes at up to 7 m/s², the engine's hardest braking. This is older behaviour: it also happens when a car is let go after steering.
+- **Copied** with `bun tools/copy-library.ts <Leitbild checkout> street` (only the engine's `traffic.ts` and its README changed); `bun run check --worlds` passed. The hint stays true word for word.
+- **Measured in the lab's page** (nine-place map, Halden, headless Chrome):
+  - W held 8 s from a fresh placement: 0 m before; 37.5 m and 46.5 m after (one up-arrow tap: 38.4 m). Let go, the car stopped after about 17 m.
+  - After a tap on D and letting go, the up arrow: 0 m before, 29.1 m after. After T, W: 0 m before, 42.8 m after.
+  - T within half a second of letting go W: the car turns and stands.
+  - T then Space, W let go then Space, and W let go then a turn arrow: the car did not move by a millimetre. The bar shows the remembered side.
+  - The page logged no errors.
+  - Numbers: `work/drive-lab/evidence/hold-w/result.md`.
+
 ## 2026-12-19 · Cleanup: the old Halden page is gone (branch, not released)
 
 - **Why:** the owner asked to clean out what nobody uses ("clean it all up"). The Norway page replaced `/worlds/halden/`, which showed 2 × 2 km of one town.
@@ -3890,7 +3916,7 @@ The owner's decision of 19 December 2026 ("Approve all five", in the drive lab's
 - **The Norway page has a browser check that really draws** (until now only the Halden page had one): nine squares of map and their heights lie in the repository (0.5 MB, `worlds/norway/fixtures`); the check builds the
   place, holds W and wants 15 m, takes the graphics context away and wants the same picture back, pixel for pixel. No internet.
 - **It found two faults of the public page.** After a lost graphics context (a phone's tab in the background, a driver reset) the light of the sky was gone and the picture stayed dark; mended in
-  `worlds/norway/world.ts`. W held from a standstill moved nothing; that is mended in the street engine (Leitbild is its master), and this check fails until that copy is here.
+  `worlds/norway/world.ts`. W held from a standstill moved nothing; that is mended in the street engine (Leitbild is its master; the entry above), and this check measures it from now on.
 - **Dead things gone,** each looked up by name, text and path first: the page for one person (`?person=1` in the asset renderer) with its hooks and its packet tool, the tool that once fitted the body's capsules (its
   result stays), a test that skipped itself (`server/undo-replay.test.ts`), thirteen functions and types nothing called, two parameters nothing read, three unused pictures. All 37 editions are built byte for byte as
   before; a room's four people close up differ in at most 5 of 860,640 pixels, by one step of 255.
@@ -3900,6 +3926,6 @@ The owner's decision of 19 December 2026 ("Approve all five", in the drive lab's
 - **The finished plans** (four pages) are out of the wiki, at the owner's word ("Remove all five"); about sixty links to them are plain words now, and the
   [decision log](20-decisions/decision-log.md#finished-plans) names them and where they are in git. What is still open in them moved to [next steps](90-next/next-steps.md).
 - **The grey clay figure** (`assets/manikin/clay-m` and `clay-f`, 11 MB) is gone, at the same word: the choice "Appearance" beside a person, the `style` of the person commands, the code that drew a
-  figure in one plain material. The fact is Leitbild's and went first there (one line of `person/component.toml`). A saved scene still says `"style": "dressed"`; a data folder written by the version before opens
+  figure in one plain material. The fact is Leitbild's (one line of `person/component.toml`, on its local branch `person-one-look`, baf62fa30; it goes onto Leitbild's main with the scene format). A saved scene still says `"style": "dressed"`; a data folder written by the version before opens
   unchanged, and housekeeping puts the rig's new build in place of the old. A scene that said `clay` would not open; the live server had none. The deploy opens every stored
   scene and named version and would go back if one had come since; it does not look at undo histories and saved assessments, so those are counted by hand before the release.
