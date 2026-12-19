@@ -18,9 +18,5 @@ export const COARSE_HEIGHTS = join(NORWAY_WORK, "downloads/22-coarse-norway"), C
 export const PUBLIC_HEIGHTS = "https://tiles.mapterhorn.com";
 /** What the lab serves first: a map by name, and the heights from the public service. */
 export const DEFAULT_MAP = "national", DEFAULT_PORT = 4180;
-/** The folders whose files make the page's two scripts (everything the entries import, bar the tests); a change in any of them is a new build. */
-export const SOURCES = [WORLD, join(ROOT, "packages/ground"), join(ROOT, "shared/street"), join(ROOT, "shared/pose.ts")];
-/** What of the world's own folder is no source of the scripts: this folder, the bake, the tests. */
-export const NOT_SOURCES = [join(WORLD, "lab"), join(WORLD, "bake")];
 /** The library of this worktree, where the vehicle's asset is found by its role. */
 export const ASSETS = join(ROOT, "assets");

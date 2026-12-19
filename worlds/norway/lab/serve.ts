@@ -5,21 +5,27 @@
 // or, with ?heights=local, from the coarse tiles on this Mac. Drive's vehicle is built from this worktree's assets (the first that states the role
 // road-vehicle, as worlds/norway/vehicle.ts looks for it) and answered at /api/catalog and the files it names; nothing of it is kept in the lab.
 // The released page is not touched: this file only calls its server's functions (../serve.ts).
-import { existsSync, mkdtempSync, readdirSync, rmSync, statSync } from "node:fs"; import { tmpdir } from "node:os"; import { basename, join } from "node:path";
+import { existsSync, mkdtempSync, rmSync, statSync } from "node:fs"; import { tmpdir } from "node:os"; import { join, resolve } from "node:path";
 import { bundle, part } from "../serve.ts";
-import { ASSETS, COARSE_HEIGHTS, COARSE_LEVEL, DEFAULT_MAP, DEFAULT_PORT, MAPS, NOT_SOURCES, PUBLIC_HEIGHTS, SOURCES, WORLD } from "./paths.ts";
+import { ASSETS, COARSE_HEIGHTS, COARSE_LEVEL, DEFAULT_MAP, DEFAULT_PORT, MAPS, PUBLIC_HEIGHTS, WORLD } from "./paths.ts";
 
-/** What the sources are now: the newest change and the number of files, so that a changed, new or removed file is a new build. */
-export function signature() {
-  let newest = 0, files = 0; const walk = (p: string) => { if (NOT_SOURCES.includes(p) || basename(p) === "node_modules") return; const s = statSync(p, { throwIfNoEntry: false }); if (!s) return;
-    if (s.isDirectory()) { for (const f of readdirSync(p)) walk(join(p, f)); return; } if (/\.test\.ts$/.test(p)) return; files++; newest = Math.max(newest, s.mtimeMs); };
-  SOURCES.forEach(walk); return `${newest}:${files}`;
-}
+/** The files a build was made of, as the bundler itself reports them (its metafile, which Bun has at run time but its type file lacks: what the two entries import, TOML data included; three stays outside),
+ *  so that the list cannot drift from what the page imports. Paths come relative to the working folder. */
+async function inputsOf(entries: string[]) { const r = await Bun.build({ entrypoints: entries.map((e) => join(WORLD, e)), target: "browser", format: "esm", metafile: true, external: ["three", "three/*"] } as Bun.BuildConfig) as unknown as { metafile: { inputs: Record<string, unknown> } }; return Object.keys(r.metafile.inputs).map((k) => resolve(process.cwd(), k)); }
+/** What the files are now: the newest change and how many exist, so that a changed or removed file is a new build. */
+export function signature(files: string[]) { let newest = 0, there = 0; for (const f of files) { const s = statSync(f, { throwIfNoEntry: false }); if (s) { there++; newest = Math.max(newest, s.mtimeMs); } } return { newest, there }; }
 type Scripts = { page: string; builder: string; ms: number };
-/** The page's two scripts, built again when a source changed; a request that comes while one is being built waits for it. A failed build is not kept. */
+/** The page's two scripts, built again when a file of the last build changed; a request that comes while one is being built waits for it. A failed build is not kept
+ *  (and so is tried again by the next request), nor is one whose files changed while it ran. */
 export function scripts() {
-  let held: { sig: string; made: Promise<Scripts> } | undefined;
-  return () => { const sig = signature(); if (held?.sig === sig) return held.made; const t = performance.now(), made = Promise.all([bundle("page.ts"), bundle("builder.ts")]).then(([page, builder]) => ({ page, builder, ms: performance.now() - t })); held = { sig, made }; made.catch(() => { if (held?.made === made) held = undefined; }); return made; };
+  let held: { files: string[]; sig: string; made: Promise<Scripts> } | undefined;
+  const key = (f: string[]) => { const s = signature(f); return s.newest + ":" + s.there; };
+  return () => {
+    if (held && (held.sig === "" || key(held.files) === held.sig)) return held.made;   // sig is empty while the build runs
+    const started = Date.now(), t = performance.now(), entries = ["page.ts", "builder.ts"], me: { files: string[]; sig: string; made: Promise<Scripts> } = { files: [], sig: "", made: undefined as never };
+    me.made = Promise.all([bundle(entries[0]!), bundle(entries[1]!), inputsOf(entries)]).then(([page, builder, files]) => { me.files = files; me.sig = key(files); if (Math.floor(signature(files).newest) > started) { if (held === me) held = undefined; } return { page, builder, ms: performance.now() - t }; });
+    held = me; me.made.catch(() => { if (held === me) held = undefined; }); return me.made;
+  };
 }
 /** Where the page is sent first: the map by name, the heights from the public service or the coarse tiles of this Mac. */
 export const address = (map: string, heights: "public" | "local") => `/?facts=maps/${map}&heights=${heights === "local" ? "heights&level=" + COARSE_LEVEL : encodeURIComponent(PUBLIC_HEIGHTS)}`;
@@ -34,10 +40,10 @@ async function vehicleLibrary(temp: string) {
 }
 
 export async function serveLab({ port = DEFAULT_PORT, map = DEFAULT_MAP, heights = "public" }: { port?: number; map?: string; heights?: "public" | "local" } = {}) {
-  if (!MAPS[map]) throw new Error(`no map called ${map} (${Object.keys(MAPS).join(", ")})`);
-  const gone = Object.entries(MAPS).filter(([, p]) => !existsSync(p)); if (gone.length) throw new Error("No map at " + gone.map(([n, p]) => `${n}: ${p}`).join(", ") + " (they lie in the main checkout's work/anywhere-norway; SYNERGON_NORWAY_WORK says another place)");
-  const temp = mkdtempSync(join(tmpdir(), "synergon-lab-")), build = scripts(), js = { "content-type": "text/javascript", "cache-control": "no-store" }, plain = { "cache-control": "no-store" };
-  let ready = "waiting"; const car = vehicleLibrary(temp).then((v) => { ready = v ? "ready" : "none"; return v; }, (e: Error) => { ready = "failed"; console.error("The vehicle could not be built: " + e.message); return Promise.reject(e); }); car.catch(() => {});
+  const has = (name: string) => Object.hasOwn(MAPS, name) && existsSync(MAPS[name]!), absent = (name: string) => `The lab finds no map "${name}" on this Mac${Object.hasOwn(MAPS, name) ? " at " + MAPS[name] : " (the maps are " + Object.keys(MAPS).join(", ") + ")"}; it lies in the main checkout's work/anywhere-norway (SYNERGON_NORWAY_WORK says another place)`;
+  if (!has(map)) throw new Error(absent(map));   // only the map asked for must be there
+  const build = scripts(), js = { "content-type": "text/javascript", "cache-control": "no-store" }, plain = { "cache-control": "no-store" };
+  let car!: Promise<Awaited<ReturnType<typeof vehicleLibrary>>>, ready = "waiting";
   const server = Bun.serve({ port, hostname: "127.0.0.1", idleTimeout: 120, async fetch(q) {
     const u = new URL(q.url), p = u.pathname;
     if (p === "/page.js" || p === "/builder.js") {
@@ -45,15 +51,18 @@ export async function serveLab({ port = DEFAULT_PORT, map = DEFAULT_MAP, heights
       catch (e) { const m = ((e as AggregateError).errors?.map((x) => { const p = (x as { position?: { file: string; line: number } }).position; return (p ? `${p.file}:${p.line}: ` : "") + String(x); }).join("\n") ?? (e as Error).message); console.error(m); return new Response(p === "/page.js" ? `const w = document.getElementById("wait"); w.hidden = false; w.style.maxWidth = "90vw"; w.style.whiteSpace = "pre-wrap"; w.textContent = ${JSON.stringify(m)};` : `throw new Error(${JSON.stringify(m)});`, { status: 500, headers: js }); }
     }
     if (p === "/") { if (!u.searchParams.has("facts")) return Response.redirect(u.origin + address(map, heights), 302); return new Response(Bun.file(join(WORLD, "page.html")), { headers: { "content-type": "text/html;charset=utf-8", ...plain } }); }
-    const named = /^\/(national|nine)$/.exec(p); if (named) return Response.redirect(u.origin + address(named[1]!, u.searchParams.get("heights") === "local" ? "local" : u.searchParams.get("heights") === "public" ? "public" : heights), 302);
-    const m = /^\/maps\/(\w+)\/(\d+_\d+\.(?:facts|forest)|edition\.json|names\.json|roads\.bin)$/.exec(p); if (m) return MAPS[m[1]!] ? part(join(MAPS[m[1]!]!, m[2]!), q) : new Response("none", { status: 404 });
+    const named = /^\/(national|nine)$/.exec(p); if (named && !has(named[1]!)) return new Response(absent(named[1]!), { status: 404 }); if (named) return Response.redirect(u.origin + address(named[1]!, u.searchParams.get("heights") === "local" ? "local" : u.searchParams.get("heights") === "public" ? "public" : heights), 302);
+    const m = /^\/maps\/(\w+)\/(\d+_\d+\.(?:facts|forest)|edition\.json|names\.json|roads\.bin)$/.exec(p); if (m) return has(m[1]!) ? part(join(MAPS[m[1]!]!, m[2]!), q) : new Response(absent(m[1]!), { status: 404 });
     const h = /^\/heights\/(\d+\/\d+\/\d+\.webp)$/.exec(p); if (h) return part(join(COARSE_HEIGHTS, h[1]!), q);
     if (p === "/favicon.ico") return new Response(null, { status: 204 });
     if (p === "/api/catalog") { try { const v = await car; return Response.json({ releases: v?.releases ?? [] }, { headers: plain }); } catch (e) { return new Response((e as Error).message, { status: 503 }); } }
     try { const v = await car, bytes = v?.files.get(p) ?? v?.cards.get(p); if (bytes) return new Response(new Uint8Array(bytes), { headers: { "content-type": p.endsWith(".glb") ? "model/gltf-binary" : "application/json", ...plain } }); } catch { /* said above */ }
     return new Response("none", { status: 404 });
   } });
-  return { server, url: `http://127.0.0.1:${server.port}`, vehicle: () => ready, built: car.then(() => undefined, () => undefined), close() { server.stop(true); rmSync(temp, { recursive: true, force: true }); } };
+  // the vehicle is built only now that the port is ours; its folder goes with this process however it ends (exit covers an uncaught error too)
+  const temp = mkdtempSync(join(tmpdir(), "synergon-lab-")), remove = () => rmSync(temp, { recursive: true, force: true }); process.on("exit", remove);
+  car = vehicleLibrary(temp).then((v) => { ready = v ? "ready" : "none"; return v; }, (e: Error) => { ready = "failed"; console.error("The vehicle could not be built: " + e.message); return Promise.reject(e); }); car.catch(() => {});
+  return { server, url: `http://127.0.0.1:${server.port}`, vehicle: () => ready, built: car.then(() => undefined, () => undefined), close() { server.stop(true); remove(); process.off("exit", remove); } };
 }
 
 if (import.meta.main) {
@@ -64,5 +73,5 @@ if (import.meta.main) {
   console.log(`Drive lab: ${lab.url}/   (${map} map, ${heights === "local" ? "coarse height tiles on this Mac" : "public height service"})`);
   console.log(`  other maps and heights: ${lab.url}/nine   ${lab.url}/national   add ?heights=local or ?heights=public`);
   lab.built.then(() => console.log(`  vehicle for Drive: ${lab.vehicle()} (${((performance.now() - t0) / 1000).toFixed(1)} s after start)`));
-  for (const s of ["SIGINT", "SIGTERM"]) process.once(s, () => { lab.close(); process.exit(0); });
+  for (const s of ["SIGINT", "SIGTERM", "SIGHUP"]) process.once(s, () => { lab.close(); process.exit(0); });
 }

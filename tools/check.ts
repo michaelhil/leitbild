@@ -4,10 +4,11 @@
 // two browser checks). The platform's checks (server, people, deploy, scene pages) belong to the default run.
 // Runs every check of the build brief (section 10) and exits non-zero if one fails.
 // --fast skips the checks that need the headless browser (projection self-test, frame rate) and dist/.
-// --worlds: the short check of a change that touches only the Norway page and what it stands on (worlds/norway, packages/ground, shared/street,
-// shared/pose.ts; the owner's rule of 19 December 2026): five rows that exist anyway, a fixed selection, nothing worked out from the changed files: the
-// type check, the unit tests of the ground, of Norway and of the worlds, and the worlds' page (built alone, not from dist/). A partial run: its receipt
-// does not count for a release, as with --fast and --asset. Everything else, and every release of the whole site, keeps the full check.
+// --worlds: the short check for a commit ON A BRANCH that touches only worlds/norway, packages/ground, shared/street and shared/pose.ts (the owner's
+// rule of 19 December 2026). Eight rows that exist anyway, a fixed selection, nothing worked out from the changed files: the type check, the tests of
+// shared (pose.ts), the digest of the copies of Leitbild's libraries (shared/street), the scan for banned names, the unit tests of the ground, of
+// Norway and of the worlds, and the worlds' page (built alone, not from dist/). A partial run: its receipt never counts for a release or a push to
+// main, as with --fast and --asset; both keep the whole check. What other commits on a branch need is in CLAUDE.md.
 // --no-wait: say who runs a check on this Mac and exit (75) instead of waiting for it.
 // --run-on: run every row even after a failure, and report every failure in one run (a release train's check: if two changes
 // broke something, one run shows both). Without it the run stops at its first failure and its receipt names the rows not run.
@@ -45,7 +46,7 @@ const fast = args.includes("--fast"), buildFolder = opt("--build") ?? process.en
 const nested = args.includes("--nested"), runOn = args.includes("--run-on"), worlds = args.includes("--worlds");
 if (worlds && (own || buildFolder || nested)) { console.error("--worlds is a run of its own: not with --asset, --build or --nested"); process.exit(2); }
 /** The rows of --worlds, by name. */
-const WORLDS = ["types", "ground", "norway", "worlds", "generated worlds' page"];
+const WORLDS = ["types", "shared", "components", "banned words", "ground", "norway", "worlds", "generated worlds' page"];
 // read by server/room-library.ts when it is first imported: set before anything can import it (only that asset's editions)
 // (an asset's part of the default gate, --nested, keeps what its caller set)
 if (!nested) { if (own) process.env.SYNERGON_ASSET = asset; else delete process.env.SYNERGON_ASSET; }
@@ -187,7 +188,71 @@ const browser = (name: string, script: string, more: string[] = []) => async () 
 };
 // the worlds' page opens dist/ in a whole run; --worlds builds the worlds' pages alone (check-page.ts --fresh), as no dist/ is built (it is in this place for --worlds, which runs here)
 if (!fast && !own) row("generated worlds' page", { needs: worlds ? [] : ["editions", "dist"], estimate: 26 }, browser("generated worlds' page", "../worlds/src/check-page.ts", worlds ? ["--fresh"] : []));
-// --worlds: the rows above are all of it (types, ground, norway, worlds, the worlds' page); nothing of the asset below runs
+// ---- 2c. the component library. shared/components and shared/plant-types are copies (tools/copy-library.ts) of Leitbild's component
+// package and of its plant simulation's types, at the commit recorded in copied-from.json; Leitbild is the master, and the digest guards
+// against an accidental edit of a copy, nothing more. Then every asset's component.toml: no error from the package, and the role rules
+// Synergon reads (server/room-installed.ts).
+if (!own) row("components", { estimate: 0.2, reports: ["library copy", "components"] }, async () => {
+  for (const copy of COPIES) {
+    const dir = join(ROOT, copy), record = JSON.parse(readFileSync(join(dir, "copied-from.json"), "utf8")), { files, digest } = digested(dir), same = digest === record.sha256;
+    report(same, "library copy", same ? `${copy}: ${files.length} files as copied from Leitbild ${record.commit}` : `${copy} differs from Leitbild ${record.commit}: copy it again (bun tools/copy-library.ts <Leitbild checkout>)`);
+  }
+  const { read, check } = await import("../shared/components/src/index.ts"), { editions } = await import("../server/room-library.ts"), { KINDS } = await import("../shared/room.ts");
+  const assets = join(ROOT, "assets"), lib = read([assets]), ids = readdirSync(assets).filter((id) => existsSync(join(assets, id, "component.toml")));
+  const problems = [...lib.findings.filter((f) => f.where.endsWith("/library.toml")), ...ids.flatMap((id) => check(lib, id))].filter((f) => f.level === "error").map((f) => `${f.where}  ${f.text}`);
+  for (const asset of new Set(editions.map((e) => e.asset))) {
+    const roles = lib.comps.get(asset)?.roles ?? [], at = `assets/${asset}/component.toml`;
+    if (!ids.includes(asset)) problems.push(`${at} is missing: the editions table builds ${asset}, so it needs its roles`);
+    else if (!KINDS.some((k) => k === roles[0])) problems.push(`${at}: the first role, "${roles[0] ?? ""}", is not a kind (${KINDS.join(", ")})`);
+    if (roles.includes("wall-mounted") && roles.includes("freestanding")) problems.push(`${at}: wall-mounted or freestanding, not both`);
+    if (roles.includes("station") && roles.includes("seat")) problems.push(`${at}: station or seat, not both (a station is a seat with its own binding)`);
+  }
+  for (const id of ids) if (lib.comps.get(id)?.is) problems.push(`assets/${id}/component.toml: no "is" yet; Synergon reads only an asset's own roles, while the package would show inherited ones`);
+  report(!problems.length, "components", problems.length ? `${problems.length} problem(s)` : `${ids.length} assets' component.toml without an error, every edition's asset with a kind`, problems);
+});
+let distBuilt = false;
+// ---- 13. banned words ------------------------------------------------------------------------------
+// Two rows: the files of the repository at once (dist/ left out), and dist/ once the run has built it (a run without dist scans the
+// dist/ it finds, as before). The same scan, file for file.
+const bannedWords = async (inDist: boolean) => {
+  // The words are stored encoded so that this file does not contain them. More can be added, one per
+  // line, in private/banned-words.txt.
+  const { NEVER: anywhere, VENDORS: vendors, ALLOWED, extraWords, outsideLink } = await import("./banned.ts");   // rig maker, customer: never; device makers: only in parameter evidence
+  const extra = extraWords(ROOT);
+  const skip = new Set(["private", "work", "node_modules", ".git", ".venv", ".claude"]);
+  // .claude/ holds committed agents and Skills, and also a person's own settings and worktrees: only what git would commit is scanned
+  const committed = spawnSync("git", ["-C", ROOT, "ls-files", "-co", "--exclude-standard", "--", ".claude"], { encoding: "utf8" }), agentFiles = (committed.status === 0 ? committed.stdout : "").split("\n").filter(Boolean);
+  const hits: string[] = []; let files = 0;
+  const allowed = ALLOWED;
+  const walk = (dir: string, names = readdirSync(dir).filter((f) => !skip.has(f) && !(dir === ROOT && f === "dist" && !inDist))) => {
+    for (const name of names) {
+      const p = join(dir, name), rel = relative(ROOT, p), f = rel.split("/").at(-1)!;
+      if (!existsSync(p)) continue;   // deleted and not committed yet
+      const st = statSync(p);
+      // Binary files (images, the model, fonts) are scanned for the never-allowed words only: short
+      // device-maker words such as a three-letter one turn up by chance in compressed bytes (a false
+      // positive found on two wiki images on 2026-11-23). Text files get the full scan.
+      const binary = /\.(jpe?g|png|webp|avif|gif|glb|bin|ktx2|woff2?|ico|pdf)$/i.test(f);
+      const scan = (text: string, where: string, isBinary = false) => {
+        const low = text.toLowerCase().split(allowed).join("");
+        for (const w of [...anywhere, ...extra]) if (low.includes(w)) hits.push(`${where}: contains banned word #${[...anywhere, ...extra].indexOf(w) + 1}`);
+        for (const w of outsideLink(low, isBinary)) hits.push(`${where}: a modelled machine's real ${/\d/.test(w) ? "model number" : "maker"} outside a source's link`);
+        if (isBinary) return;
+        const evidenceOk = /^assets\/[^/]+\/params\/.*\.toml$/.test(rel) || rel.endsWith(".manifest.json");
+        if (!evidenceOk) for (const w of vendors) if (new RegExp(`\\b${w}\\b`).test(low)) hits.push(`${where}: device maker name #${vendors.indexOf(w) + 1} outside a parameter evidence field`);
+      };
+      scan(names === agentFiles ? rel : f, `${rel} (file name)`);
+      if (st.isDirectory()) walk(p);
+      else if (st.size < 30_000_000) { files++; scan(readFileSync(p).toString("latin1"), rel, binary); }
+    }
+  };
+  if (!inDist) { walk(ROOT); walk(ROOT, agentFiles); report(!hits.length, "banned words", hits.length ? `${hits.length} hit(s)` : `${files} files outside private/, work/ and dist/ scanned (${agentFiles.length} of .claude/), none found`, hits); }
+  else if (!existsSync(join(ROOT, "dist"))) report(true, "banned words in dist/", "no dist/");
+  else { walk(join(ROOT, "dist")); report(!hits.length, "banned words in dist/", hits.length ? `${hits.length} hit(s)` : `${files} files of ${distBuilt ? "the new" : "the existing"} dist/ scanned, none found`, hits); }
+};
+if (!nested) { row("banned words", { estimate: 12 }, () => bannedWords(false)); row("banned words in dist/", { needs: ["dist"], estimate: 3 }, () => bannedWords(true)); }
+
+// --worlds: the rows above are all of it (types, shared, components, banned words, ground, norway, worlds, the worlds' page); nothing of the asset below runs
 if (worlds) await runAll();
 
 // ---- 2. parameters, spec, build (a failure here stops the run) -------------------------------------
@@ -220,28 +285,6 @@ try {
   report(!problems.length, "lifted view", problems.length ? `${problems.length} problem(s)` : "no error, every node a frame", problems);
 }
 
-// ---- 2c. the component library. shared/components and shared/plant-types are copies (tools/copy-library.ts) of Leitbild's component
-// package and of its plant simulation's types, at the commit recorded in copied-from.json; Leitbild is the master, and the digest guards
-// against an accidental edit of a copy, nothing more. Then every asset's component.toml: no error from the package, and the role rules
-// Synergon reads (server/room-installed.ts).
-if (!own) row("components", { estimate: 0.2, reports: ["library copy", "components"] }, async () => {
-  for (const copy of COPIES) {
-    const dir = join(ROOT, copy), record = JSON.parse(readFileSync(join(dir, "copied-from.json"), "utf8")), { files, digest } = digested(dir), same = digest === record.sha256;
-    report(same, "library copy", same ? `${copy}: ${files.length} files as copied from Leitbild ${record.commit}` : `${copy} differs from Leitbild ${record.commit}: copy it again (bun tools/copy-library.ts <Leitbild checkout>)`);
-  }
-  const { read, check } = await import("../shared/components/src/index.ts"), { editions } = await import("../server/room-library.ts"), { KINDS } = await import("../shared/room.ts");
-  const assets = join(ROOT, "assets"), lib = read([assets]), ids = readdirSync(assets).filter((id) => existsSync(join(assets, id, "component.toml")));
-  const problems = [...lib.findings.filter((f) => f.where.endsWith("/library.toml")), ...ids.flatMap((id) => check(lib, id))].filter((f) => f.level === "error").map((f) => `${f.where}  ${f.text}`);
-  for (const asset of new Set(editions.map((e) => e.asset))) {
-    const roles = lib.comps.get(asset)?.roles ?? [], at = `assets/${asset}/component.toml`;
-    if (!ids.includes(asset)) problems.push(`${at} is missing: the editions table builds ${asset}, so it needs its roles`);
-    else if (!KINDS.some((k) => k === roles[0])) problems.push(`${at}: the first role, "${roles[0] ?? ""}", is not a kind (${KINDS.join(", ")})`);
-    if (roles.includes("wall-mounted") && roles.includes("freestanding")) problems.push(`${at}: wall-mounted or freestanding, not both`);
-    if (roles.includes("station") && roles.includes("seat")) problems.push(`${at}: station or seat, not both (a station is a seat with its own binding)`);
-  }
-  for (const id of ids) if (lib.comps.get(id)?.is) problems.push(`assets/${id}/component.toml: no "is" yet; Synergon reads only an asset's own roles, while the package would show inherited ones`);
-  report(!problems.length, "components", problems.length ? `${problems.length} problem(s)` : `${ids.length} assets' component.toml without an error, every edition's asset with a kind`, problems);
-});
 if (!own) row("releases", { needs: ["editions"], estimate: 3 }, async () => {
   // the releases as the server reads them: the shipped library with Synergon's plugin (server/scene-answers.ts), which refuses a
   // library the package finds an error in (a release it does not read, a word two say), so that no scene loses a thing to it
@@ -465,7 +508,6 @@ if (!own) row("wiki lint", { estimate: 0.1 }, async () => {
 // ---- 12c. the distribution of these very files, built and opened in Chromium (tools/dist.ts), from the run's editions. Before the
 // rows that read it (the name scan of dist/, the deploy checks, the worlds' page), which used to run on whatever dist/ the last
 // release had left (release review, 2026-12-02). The release ships exactly this dist/: its hash is in the receipt. --------
-let distBuilt = false;
 if (complete) row("dist", { needs: ["editions"], estimate: 25 }, async () => {
   const r = await runTool(["bun", join(ROOT, "tools", "dist.ts")], { limitMs: TOOL_MS }), out = lines(r);
   const version = r.ok ? JSON.parse(readFileSync(join(ROOT, "dist", "version.json"), "utf8")) : null;
@@ -473,47 +515,6 @@ if (complete) row("dist", { needs: ["editions"], estimate: 25 }, async () => {
   if (receipt && version) receipt.dist = { revision: version.revision, built: version.built, digest: distDigest(join(ROOT, "dist"))! };
   report(r.ok, "dist", r.ok ? `${out.find((l) => l.startsWith("dist: "))?.slice(6) ?? "built"}; ${out.find((l) => l.startsWith("verify from"))?.slice(0, 60) ?? "not verified"}…` : "bun run dist failed", r.ok ? [] : why(r, out.filter((l) => /FAILED|error/i.test(l))));
 });
-
-// ---- 13. banned words ------------------------------------------------------------------------------
-// Two rows: the files of the repository at once (dist/ left out), and dist/ once the run has built it (a run without dist scans the
-// dist/ it finds, as before). The same scan, file for file.
-const bannedWords = async (inDist: boolean) => {
-  // The words are stored encoded so that this file does not contain them. More can be added, one per
-  // line, in private/banned-words.txt.
-  const { NEVER: anywhere, VENDORS: vendors, ALLOWED, extraWords, outsideLink } = await import("./banned.ts");   // rig maker, customer: never; device makers: only in parameter evidence
-  const extra = extraWords(ROOT);
-  const skip = new Set(["private", "work", "node_modules", ".git", ".venv", ".claude"]);
-  // .claude/ holds committed agents and Skills, and also a person's own settings and worktrees: only what git would commit is scanned
-  const committed = spawnSync("git", ["-C", ROOT, "ls-files", "-co", "--exclude-standard", "--", ".claude"], { encoding: "utf8" }), agentFiles = (committed.status === 0 ? committed.stdout : "").split("\n").filter(Boolean);
-  const hits: string[] = []; let files = 0;
-  const allowed = ALLOWED;
-  const walk = (dir: string, names = readdirSync(dir).filter((f) => !skip.has(f) && !(dir === ROOT && f === "dist" && !inDist))) => {
-    for (const name of names) {
-      const p = join(dir, name), rel = relative(ROOT, p), f = rel.split("/").at(-1)!;
-      if (!existsSync(p)) continue;   // deleted and not committed yet
-      const st = statSync(p);
-      // Binary files (images, the model, fonts) are scanned for the never-allowed words only: short
-      // device-maker words such as a three-letter one turn up by chance in compressed bytes (a false
-      // positive found on two wiki images on 2026-11-23). Text files get the full scan.
-      const binary = /\.(jpe?g|png|webp|avif|gif|glb|bin|ktx2|woff2?|ico|pdf)$/i.test(f);
-      const scan = (text: string, where: string, isBinary = false) => {
-        const low = text.toLowerCase().split(allowed).join("");
-        for (const w of [...anywhere, ...extra]) if (low.includes(w)) hits.push(`${where}: contains banned word #${[...anywhere, ...extra].indexOf(w) + 1}`);
-        for (const w of outsideLink(low, isBinary)) hits.push(`${where}: a modelled machine's real ${/\d/.test(w) ? "model number" : "maker"} outside a source's link`);
-        if (isBinary) return;
-        const evidenceOk = /^assets\/[^/]+\/params\/.*\.toml$/.test(rel) || rel.endsWith(".manifest.json");
-        if (!evidenceOk) for (const w of vendors) if (new RegExp(`\\b${w}\\b`).test(low)) hits.push(`${where}: device maker name #${vendors.indexOf(w) + 1} outside a parameter evidence field`);
-      };
-      scan(names === agentFiles ? rel : f, `${rel} (file name)`);
-      if (st.isDirectory()) walk(p);
-      else if (st.size < 30_000_000) { files++; scan(readFileSync(p).toString("latin1"), rel, binary); }
-    }
-  };
-  if (!inDist) { walk(ROOT); walk(ROOT, agentFiles); report(!hits.length, "banned words", hits.length ? `${hits.length} hit(s)` : `${files} files outside private/, work/ and dist/ scanned (${agentFiles.length} of .claude/), none found`, hits); }
-  else if (!existsSync(join(ROOT, "dist"))) report(true, "banned words in dist/", "no dist/");
-  else { walk(join(ROOT, "dist")); report(!hits.length, "banned words in dist/", hits.length ? `${hits.length} hit(s)` : `${files} files of ${distBuilt ? "the new" : "the existing"} dist/ scanned, none found`, hits); }
-};
-if (!nested) { row("banned words", { estimate: 12 }, () => bannedWords(false)); row("banned words in dist/", { needs: ["dist"], estimate: 3 }, () => bannedWords(true)); }
 
 // ---- 13b. the person's run-time numbers: every record of assets/manikin/params/runtime*.toml complete -----------------------
 if (!own) row("run-time parameters", { estimate: 0.1 }, async () => {

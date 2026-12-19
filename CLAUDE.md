@@ -27,7 +27,7 @@ commit; every change gets the short fixed check." Until the short fixed check ex
 check and the tests of what was touched. The deploy runs no check of its own: it ships the clean commit whose receipt of a
 whole `bun run check` matches its files, its `dist/`, Bun and Chrome.
 
-A commit that touches only `worlds/norway`, `packages/ground`, `shared/street` or `shared/pose.ts` needs `bun run check --worlds` (owner, 19 December 2026): the type check, the ground, Norway and worlds tests and the worlds' page, about two minutes. It is a partial run: its receipt never counts for a release. Everything else, and every release of the whole site, keeps the full check.
+A commit on a branch that touches only `worlds/norway`, `packages/ground`, `shared/street` or `shared/pose.ts` needs `bun run check --worlds` (owner, 19 December 2026): the type check, the shared, ground, Norway and worlds tests, the digest of the copied libraries, the banned-names scan and the worlds' page, about 1.5 minutes. It is a partial run: its receipt never counts for a push to main or a release, which keep the whole `bun run check`.
 
 ## Rules that are easy to break
 
