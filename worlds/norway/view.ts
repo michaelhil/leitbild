@@ -32,6 +32,8 @@ export class Pieces {
     this.shared = { ...Object.fromEntries(Object.entries(f).map(([k, g]) => [k, g()])), wires: m.wire }; this.first = Object.fromEntries(Object.entries({ ...f, land: m.solid }).map(([k, g]) => [k, pair(g).map((q) => m.nearest(q))]));
     this.slots = Array.from({ length: 8 }, () => { const come = { value: 0 }, go = { value: -1e-4 }; return { come, go, half: false, live: [], mats: { ...Object.fromEntries(Object.entries(f).map(([k, g]) => [k, pair(g)])), wires: [m.wire, m.wire] }, depth: [m.fading(dark(), come), m.fading(dark(), go)] }; });
   }
+  /** Which builders are at a piece. */
+  get working(): readonly boolean[] { return this.busy; }
   /** Every kind of material once, drawn as nothing, so that no shader is made while somebody is moving. */
   warm() {
     const g = this.geometry({ pos: new Float32Array(9), nor: new Int8Array(12), uv: new Float32Array(6), col: new Uint8Array(12), how: new Uint16Array(12), idx: new Uint16Array([0, 1, 2]) }), t = (f: THREE.PixelFormat, n: number) => Object.assign(new THREE.DataTexture(new Uint16Array(n), 1, 1, f, THREE.HalfFloatType), { needsUpdate: true }); g.setDrawRange(0, 0);

@@ -88,6 +88,8 @@ export class Country {
   get framed() { return !this.gap && this.pieces.framed(this.eye, settings.reach); }
   /** Every square within reach stands, every piece of it at its level. */
   get settled() { return this.whole && this.pieces.settled; }
+  /** How many builders are at a square or a piece now. */
+  get working() { return this.making.filter((m, by) => m !== undefined || this.pieces.working[by]).length; }
   /** For a look at how it goes: squares held, those still coming, and what they took. */
   get state() { const all = [...this.tiles.values()], of = (k: keyof Opened["ms"]) => { const a = this.times.map((t) => t[k]).sort((x, y) => x - y); return { middle: Math.round(a[a.length >> 1] ?? 0), most: Math.round(a.at(-1) ?? 0) }; }; return { squares: all.filter((t) => t.told).map((t) => `${t.i}/${t.j}`), coming: all.filter((t) => !t.told).map((t) => `${t.i}/${t.j}`), built: this.times.length, fetched: of("fetched"), made: of("made"), planned: of("planned") }; }
 }

@@ -4,7 +4,8 @@
 // Maps are read where they lie (paths.ts), by byte range as the released page asks; heights come from the public service (as the released page does)
 // or, with ?heights=local, from the coarse tiles on this Mac. Drive's vehicle is built from this worktree's assets (the first that states the role
 // road-vehicle, as worlds/norway/vehicle.ts looks for it) and answered at /api/catalog and the files it names; nothing of it is kept in the lab.
-// The released page is not touched: this file only calls its server's functions (../serve.ts).
+// The page script is ./page.ts (window.lab, ./lab.ts, then the page itself) and the builder ./builder.ts (the builder, watched); the released page is not touched:
+// this file only calls its server's functions (../serve.ts).
 import { existsSync, mkdtempSync, rmSync, statSync } from "node:fs"; import { tmpdir } from "node:os"; import { join, resolve } from "node:path";
 import { bundle, part } from "../serve.ts";
 import { ASSETS, COARSE_HEIGHTS, COARSE_LEVEL, DEFAULT_MAP, DEFAULT_PORT, MAPS, PUBLIC_HEIGHTS, WORLD } from "./paths.ts";
@@ -22,7 +23,7 @@ export function scripts() {
   const key = (f: string[]) => { const s = signature(f); return s.newest + ":" + s.there; };
   return () => {
     if (held && (held.sig === "" || key(held.files) === held.sig)) return held.made;   // sig is empty while the build runs
-    const started = Date.now(), t = performance.now(), entries = ["page.ts", "builder.ts"], me: { files: string[]; sig: string; made: Promise<Scripts> } = { files: [], sig: "", made: undefined as never };
+    const started = Date.now(), t = performance.now(), entries = ["lab/page.ts", "lab/builder.ts"], me: { files: string[]; sig: string; made: Promise<Scripts> } = { files: [], sig: "", made: undefined as never };
     me.made = Promise.all([bundle(entries[0]!), bundle(entries[1]!), inputsOf(entries)]).then(([page, builder, files]) => { me.files = files; me.sig = key(files); if (Math.floor(signature(files).newest) > started) { if (held === me) held = undefined; } return { page, builder, ms: performance.now() - t }; });
     held = me; me.made.catch(() => { if (held === me) held = undefined; }); return me.made;
   };
