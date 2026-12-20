@@ -25,7 +25,7 @@ function release(asset: string, member: string, station: boolean): RoomRelease {
 const station = release("rig-b", "S_mon_screen", true), display = release("floor-display", "S_screen", false);
 const catalog: RoomCatalog = { editions: NO_EDITIONS,
   releases: [station, display], point: i => i.release === station.id ? [.6, 0, 1] : [0, 0, 1], eye: () => [0, 0, 1],
-  defaultPerson: () => ({ style: "dressed", sex: "female", tone: "light", glasses: false, headset: false, preset: "Fixture", body: {}, posture: "operating" }),
+  defaultPerson: () => ({ sex: "female", tone: "light", glasses: false, headset: false, preset: "Fixture", body: {}, posture: "operating" }),
 };
 catalog.editions = testEditions(catalog);   // one release per build: what each component offers
 const blockA: SceneContent = {

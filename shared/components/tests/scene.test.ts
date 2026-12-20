@@ -64,7 +64,7 @@ test('what nobody offers or knows is a fault, never dropped', () => {
   expect(part({ is: 'screen', set: { left: { to: 'nobody' } } })).toEqual(['no-part parts.x.set'])
   expect(codes({ ...halden, parts: { ...halden.parts, Grid: { is: 'desk' } } })).toEqual(['same-name Grid'])
   const top = (x: object) => codes({ ...halden, ...x })
-  expect(top({ packs: [] })).toEqual(['unknown-key scene']); expect(top({ format: 'scene/0' })).toEqual(['bad-format format'])
+  expect(top({ plugins: [] })).toEqual(['unknown-key scene']); expect(top({ format: 'scene/0' })).toEqual(['bad-format format'])
   expect(top({ place: 'here' })).toEqual(['bad-at place']); expect(top({ opens: 'north' })).toEqual(['bad-at opens'])
   for (const date of ['1', 'tomorrow', '2026-10-30', '2026-10-30T04:00:00']) expect(top({ conditions: { date } })).toEqual(['bad-date conditions.date'])
   expect(top({ conditions: { tide: 1 } })).toEqual(['bad-condition conditions.tide']); expect(top({ rules: { tide: {} } })).toEqual(['unknown-key scene'])

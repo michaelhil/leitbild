@@ -25,8 +25,7 @@ test('the same birth gives the same id, and another birth another', () => {
 
 test('an arranged name is no made id, nor is a name that only looks like one', () => {
   for (const id of ['loader-a', 'quarry/loader-a', 'wall-0', 'S_screen_L', 'call-9', '17345-9876']) expect(isMade(id)).toBe(false)
-  // Leitbild's names of today, "<kind>:<name>", have no step: they are arranged names, not made ids.
-  for (const id of ['unit:amb-1', 'plant:halden-2', 'weather-probe:halden-complex', 'site:brekke-depot']) expect(isMade(id)).toBe(false)
+  for (const id of ['amb-1', 'halden-2', 'weather-probe-halden-complex', 'brekke-depot']) expect(isMade(id)).toBe(false)
   for (const id of ['street:17345-9876:212', 'street:17345-9876:212.', 'street::1.2', ':x:1.2', 'Street:x:1.2', '1street:x:1.2', 'street:x:01.2', 'street:x:1.02',
     'street:x:-1.2', 'street:x:1.5e3', 'street:x y:1.2', 'street:x:1.2:3', 'street:x:1.2 ', 'street:/x:1.2', 'street:x/:1.2', 'street:a:b:1.2']) expect(isMade(id)).toBe(false)
 })
@@ -34,6 +33,6 @@ test('an arranged name is no made id, nor is a name that only looks like one', (
 test('an engine cannot make what is no made id', () => {
   const wrong = (engine: string, source: string, step: number, n: number) => () => made({ engine, source, step, n })
   expect(wrong('Street', 'x', 1, 2)).toThrow('an engine is named'); expect(wrong('', 'x', 1, 2)).toThrow('an engine is named')
-  expect(wrong('street', '', 1, 2)).toThrow('a source is'); expect(wrong('street', 'a b', 1, 2)).toThrow('a source is'); expect(wrong('street', 'unit:amb-1', 1, 2)).toThrow('a source is')
+  expect(wrong('street', '', 1, 2)).toThrow('a source is'); expect(wrong('street', 'a b', 1, 2)).toThrow('a source is'); expect(wrong('street', 'unit:a', 1, 2)).toThrow('a source is')
   for (const [step, n] of [[-1, 0], [1.5, 0], [0, -2], [0, 0.5], [Number.NaN, 0], [1e21, 0]] as const) expect(wrong('street', 'x', step, n)).toThrow('whole numbers')
 })

@@ -176,11 +176,6 @@ controllers that steer the camera and drive the machines are built.
 | **The station's joysticks and pedals** moved by real ones | joints with signal names `joy_L.x`, `joy_L.y`, `joy_R.x`, `joy_R.y`, `pedal_1` to `pedal_3`, limits from the maker or assumed | a mapping from device axes to these signals, with calibration and dead zones for devices outside the standard layout |
 | Buttons, key switch and emergency stop | separate nodes, so they can be lit and pressed | pressed and lit states, and their signals |
 
-## At the next change of the scene format
-
-**Agents.** A person's `style` has one value left, `dressed`. Saved scenes state it, so the field stays until the scene format changes for another reason; it then goes from `person/component.toml` (Leitbild's
-component package), `shared/person-state.ts` and the stored scenes.
-
 ## An agent inside the app
 
 **Owner decides.** The platform plan of 2026-11-24 had an "Ask" panel as its fourth step: ask in words, watch each step, stop or undo it. It was not started; agents work on a

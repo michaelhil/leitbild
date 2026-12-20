@@ -24,7 +24,7 @@ const wall: RoomRelease = { ...display, id: "wall-display@1#ddd", asset: "wall-d
 const catalog: RoomCatalog = { editions: NO_EDITIONS,
   releases: [station, display, wide, wall],
   point: i => [1, 2, .6 + Number(i.pose.J_slide ?? 0)], eye: () => [0, 0, 1.6],
-  defaultPerson: () => ({ style: "dressed", sex: "male", tone: "medium", glasses: false, headset: false, preset: null, body: {}, posture: "operating" }),
+  defaultPerson: () => ({ sex: "male", tone: "medium", glasses: false, headset: false, preset: null, body: {}, posture: "operating" }),
 };
 catalog.editions = testEditions(catalog);   // one release per build: what each component offers
 /** The view of a scene as this installation reads it (its assets and people in room coordinates). */

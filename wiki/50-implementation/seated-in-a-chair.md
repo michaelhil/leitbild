@@ -72,7 +72,7 @@ A person in a chair has `seat` (the chair's instance id) and, beside it, `sit`:
 {"id": "supervisor", "label": "Supervisor", "seat": "chair-s",
  "sit": {"release": "rig-b@…#…",
          "aims": {"look": {"part": "wall-display", "member": "S_screen"}}},
- "state": {"style": "dressed", "sex": "male", "posture": "seated", …}}
+ "state": {"sex": "male", "posture": "seated", …}}
 ```
 
 - **`sit.release`** names the release whose person package draws and measures the person, as a standing person's

@@ -23,7 +23,7 @@ catalog.editions = testEditions(catalog);   // one release per build: what each 
 // the scene: a station with its seated operator and a detached display
 type T=Record<string,any>;
 const part=(r:RoomRelease,label:string,x:number,parts?:T):T=>({is:r.asset,label,at:{pos:[x,2,0],turn:0,frame:"D_floor"},...(parts&&{parts})});
-const operator:T={is:"person",label:"Operator",set:{sex:"female",style:"dressed",tone:"light",glasses:false,headset:false,preset:"Fixture",body:{},posture:"operating"}};
+const operator:T={is:"person",label:"Operator",set:{sex:"female",tone:"light",glasses:false,headset:false,preset:"Fixture",body:{},posture:"operating"}};
 /** An empty room with these things beside it, as it is stored. */
 function room(things:T):Written {
   const d=draftOf(newRoom("22789024-3caa-409a-bccc-ea03966308f7","Test fixture",catalog));

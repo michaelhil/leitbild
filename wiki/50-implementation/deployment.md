@@ -8,7 +8,7 @@ tags: [deployment, implementation, wiki, viewer, server]
 
 # Deployment
 
-The saved scenes are in one folder on the server, `scene-3`, in the one form of every program. A release that would take
+The saved scenes are in one folder on the server, `scene-4`, in the one form of every program. A release that would take
 something from a saved scene does not stay live: the deploy goes back by itself and says so. A release that changes what a
 saved file holds keeps its store in a folder of a new name, made at its first start from the one before, which it never
 writes: going back finds the store before as it was.
@@ -48,7 +48,7 @@ the single-station server.
 | `/standards/workstation-screening.md` | Public criteria read by the assessment engine, also rendered in the [standards wiki](../85-standards/workstation-screening.md) |
 | `/wiki/` | Public project documentation |
 
-The public store lives under `/var/lib/synergon/scene-3` ([the data folders](#the-data-folders)).
+The public store lives under `/var/lib/synergon/scene-4` ([the data folders](#the-data-folders)).
 It holds the workspaces, projects and scenes, and its `public-library-v1` archive holds
 the editions this release ships, and nothing else. A new edition is verified and installed atomically. A scene names only
 the components and editions of its things and is seen with the library of today; the builds this release does not ship are
@@ -241,8 +241,7 @@ deleted on the owner's yes, each after the next was made from it.
 release stays live; deploy a fixed one. `reads` lists what a release can open in stored data that the one before could not (a
 scene field, a file format, a kind of history entry or of library edition), `writes` what it may put there. A new name goes
 out in two releases, the reader first ([D-61](../20-decisions/decision-log.md#d-61); `tools/version.ts`). A release that
-keeps its store in a new folder needs no name: the release before never opens that folder (plan 2b's `scene-3`, with several
-rooms in it). `tools/deploy-tests/deploy-checks.ts` tests the rule, and
+keeps its store in a new folder needs no name: the release before never opens that folder (`scene-4` now). `tools/deploy-tests/deploy-checks.ts` tests the rule, and
 `tools/deploy-tests/switch-back.test.sh` publishes good and failing releases to a stand-in server. If a [page release](#the-norway-page-by-itself) came after
 that older commit, the deploy refuses it: revert instead.
 
@@ -258,26 +257,48 @@ reports a skipped edition, put the release folder right (deploy again) before an
 
 ## The data folders
 
-**One store, named for what it holds** (`server/project-store.ts`): `<data>/scene-3` (`/var/lib/synergon/scene-3`; locally
-`work/synergon-data/scene-3`), scenes in the one form of every program, `arranged` (what is arranged) and `told` (what is said
+**One store, named for what it holds** (`server/project-store.ts`): `<data>/scene-4` (`/var/lib/synergon/scene-4`; locally
+`work/synergon-data/scene-4`), scenes in the one form of every program, `arranged` (what is arranged) and `told` (what is said
 beside it), read with the library of today. A store whose files change their kind gets a new name, so `READS` and `WRITES`
 stay empty (the note in `tools/version.ts`). `scene-3` was made on 17 December 2026 by release a49bb48 from `scene-2`, and
 that the day before by e9b5b0b from `scene-1`, with nothing lost. Both older stores were deleted on the owner's yes, and the code
 that read them went with the commit after ([the log](../log.md)).
 
-**A release that needs a new store** does what these two did: the first start makes the new folder from the one before, which it
-never writes, so the release before can start again on its own store; a file it cannot read is left, counted, and the deploy goes
+**`scene-4` is made from `scene-3`** by the first start of the release that stops writing a person's `style` (its one value was
+"dressed"; until 19 December 2026 there was "clay" as well; `server/convert-store.ts`). That one word goes: out of every person in
+a scene, a named version and the scene of a saved assessment (whose two digests are checked before and made again after), and out
+of what undo steps would bring back. Undo steps, revisions, the order of everything and the files' change times stay.
+- **What it stops at.** A `style` with a third value, on something that is no person, or in a place where no person's settings
+  are kept: then nothing is made, the server does not start, and the deploy goes back.
+- **What it leaves.** A file that cannot be read is copied as it is and counted (`unread`), and named in the service's log. It opens
+  no more than before; the rest does. The deploy goes back over an unreadable scene or version, but it does not look at saved
+  assessments: so `unread` must be 0 in the count beforehand.
+- **Two stores with work.** When a deploy goes back, the release before goes on in `scene-3`. The next deploy sets `scene-4` aside as
+  `scene-4.replaced-<time>` and makes it again. If somebody worked in `scene-4` as well, it stops and says so: neither store is
+  ever replaced while it holds work that the other does not.
+- **The numbers before:** `bun server/convert-store.ts --count <data>` reads a copy of the store and prints how many files it
+  read, how often "dressed" goes from each kind (`inScenes`, `inVersions`, `inRuns`, `inSteps`), how often something else goes (`clay`,
+  `none`, `lists`), `unread`, and what it would stop at (`stops`, empty when nothing). With `unread` 0 the first four together are what
+  `grep -roh '"style":"dressed"' --include='*.json' <data>/scene-3/projects | wc -l` counts.
+  **The numbers after:** `scene-4/converted.json`, and the line `converted` in the service's log.
+- **Packages exported before.** A package with a person in it is refused on import, with the sentence that names the word; one
+  without a person is read as before. It is a file somebody keeps, so no start can change it.
+- The file goes in the release after, when the owner has deleted `scene-3`.
+
+**A release that needs a new store** does what these did: the first start makes the new folder from the one before, which it
+never writes, so the release before can start again on its own store; a file it cannot read stops it, and the deploy goes
 back. Before the yes, the owner sees the counts of what goes, read from a copy of the live store, and the way back is tried on that
 copy, every file compared (names with spaces too). Right before the switch the old store is copied beside itself with the
 administrator's login, at a quiet moment.
 
-**The deploy reads it.** The health says `data: "scene-3"`; `store.selfCheck.loses` (a saved scene that this release would
+**The deploy reads it.** The health says `data: "scene-4"`; `store.selfCheck.loses` (a saved scene that this release would
 take something from) fails the deploy and the link goes back, with no way past: put the library right, and deploy again.
 `store.house` says what the start deleted, `{deleted, stopped?}`.
 
 ### Left on purpose
 
-Nothing. On the server `/var/lib/synergon` holds `scene-3` alone (looked at on 18 December 2026, after `scene-2` and its copy were deleted).
+`/var/lib/synergon/scene-3`, once the release that makes `scene-4` is live: until the owner says yes to deleting it. Before that release
+`scene-3` stood there alone (looked at on 18 December 2026, after `scene-2` and its copy were deleted).
 
 ## Live screen content in a release
 

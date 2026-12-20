@@ -49,9 +49,9 @@ export interface Version {
  *
  *  One exception without a name (step 5, rooms made of parts; decision D-61's notes): a release may keep its store in a folder the
  *  release before never opens, named for what it holds (server/project-store.ts), made at its first start from the store before,
- *  which it never writes; the release before then finds its own store as it left it. <data>/scene-3 was made so on 17 December
- *  2026 by release a49bb48 from <data>/scene-2, as that was from scene-1 the day before; both are gone since, with the code that
- *  read them. So the saved assessments of synergon-assessment/2, a thing named by its release, sources by their own id and
+ *  which it never writes; the release before then finds its own store as it left it. <data>/scene-4 is made so from
+ *  <data>/scene-3 (server/convert-store.ts), as that was on 17 December 2026 by release a49bb48 from scene-2. So a person without
+ *  `style`, the saved assessments of synergon-assessment/2, a thing named by its release, sources by their own id and
  *  several rooms need no name. */
 export const READS: string[] = [];
 /** The names of READS that this release may write. */

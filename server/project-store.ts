@@ -22,8 +22,9 @@ export interface LinkTarget { kind:"workspace"|"project"|"scene"; id:string; nam
 interface Location extends ProjectSummary { copiedFrom?:string; dir: string; device: number; inode: number; workspaces: string[] }
 /** Projects written before workspaces existed belong to this one. */
 /** The store's folder under <data>, named for what it holds: scenes in the one form of every program (shared/scene-reader.ts),
- *  read with the library of today. A store whose files change their kind gets a new name. A literal, never computed. */
-export const STORE = "scene-3";
+ *  read with the library of today. A store whose files change their kind gets a new name: scene-4, made at the first start
+ *  from scene-3 (server/convert-store.ts). A literal, never computed. */
+export const STORE = "scene-4";
 export const DEFAULT_WORKSPACE = "00000000-0000-4000-8000-000000000001";
 /** Demo scenes live here, one per browser, reset to the furnished default each time they are opened. Never listed. */
 export const DEMO_WORKSPACE = "00000000-0000-4000-8000-000000000002";

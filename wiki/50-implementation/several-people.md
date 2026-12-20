@@ -38,12 +38,12 @@ tags: [manikin, viewer, commands, scene-format, performance]
 
 ```json
 "people": [
-  {"id": "operator-a", "label": "Operator A", "seat": "station-a", "state": {"style": "dressed", "sex": "male", "posture": "operating", …}},
+  {"id": "operator-a", "label": "Operator A", "seat": "station-a", "state": {"sex": "male", "posture": "operating", …}},
   {"id": "standing-1", "label": "Standing person 1",
    "stand": {"x": 6.22, "y": 1.88, "heading": -15, "release": "rig-b@…#…",
              "aims": {"look": {"part": "desk-a", "member": "S_big_screen_L"},
                       "right_hand": {"mode": "point", "target": {"part": "desk-a", "member": "S_big_screen_L"}}}},
-   "state": {"style": "dressed", "sex": "male", "posture": "standing", …}}
+   "state": {"sex": "male", "posture": "standing", …}}
 ]
 ```
 

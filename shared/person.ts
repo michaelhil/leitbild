@@ -28,7 +28,7 @@ const presetOf = (pkg: PersonPackage, name: string) => (pkg.manifest.shape.prese
 export function defaultPerson(packages: Record<string, PersonPackage>): PersonState | null {
   const pkg = packages["operator-m"]; if (!pkg) return null;
   const pr = presetOf(pkg, PRESETS["P50 man"].preset);
-  return { style: "dressed", sex: "male", tone: pkg.manifest.tones?.default ?? "light", glasses: true, headset: true, preset: pr ? "P50 man" : null, body: compactBody(pkg, pr?.values ?? {}), posture: OPERATING };
+  return { sex: "male", tone: pkg.manifest.tones?.default ?? "light", glasses: true, headset: true, preset: pr ? "P50 man" : null, body: compactBody(pkg, pr?.values ?? {}), posture: OPERATING };
 }
 function needPeople(asset: AssetInfo): People {
   if (!asset.people) throw new Refusal("no_person", "this release has no person packages, so there is no person to measure", "Choose a station with people.");

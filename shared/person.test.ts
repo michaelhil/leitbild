@@ -16,9 +16,9 @@ const refused = (f: () => unknown) => { try { f(); } catch (e) { if (e instanceo
 
 describe("a person's look and body", () => {
   test("the default is the median man at work; a change leaves the person it starts from alone", () => {
-    expect(man).toEqual({ style: "dressed", sex: "male", tone: "light", glasses: true, headset: true, preset: "P50 man", posture: "operating", body: { stature: 1756.2, mass: 85.5 } });
+    expect(man).toEqual({ sex: "male", tone: "light", glasses: true, headset: true, preset: "P50 man", posture: "operating", body: { stature: 1756.2, mass: 85.5 } });
     const before = structuredClone(man), p = applySet(people, man, { glasses: false, headset: false, tone: "dark" });
-    expect(p).toMatchObject({ style: "dressed", glasses: false, headset: false, tone: "dark", preset: "P50 man" });
+    expect(p).toMatchObject({ glasses: false, headset: false, tone: "dark", preset: "P50 man" });
     expect(man).toEqual(before);
   });
   test("the percentile presets are the package's own, with their exact values, and set the sex; a preset of the other sex's package by name", () => {

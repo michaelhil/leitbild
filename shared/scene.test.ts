@@ -10,7 +10,7 @@ import type { PersonState } from "./person-state.ts";
 
 const view = (doc: SceneDoc, builds: Builds) => { const { scene, beside } = toScene(doc); return viewScene(scene, beside, builds); };
 
-const state = (posture = "operating"): PersonState => ({ style: "dressed", sex: "male", tone: "light", glasses: false, headset: false, preset: null, body: {}, posture });
+const state = (posture = "operating"): PersonState => ({ sex: "male", tone: "light", glasses: false, headset: false, preset: null, body: {}, posture });
 const digest = (c: string) => c.repeat(64);
 /** A small scene: a box room with a door, a station with its operator, a workstation (desk and chair with a person), a
  *  standing person and a tray, cabled. */

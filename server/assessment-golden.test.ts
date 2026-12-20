@@ -17,6 +17,8 @@
 // are {part, member}): the earlier fixture with that one word renamed, every finding the same; only the pins differ. Written
 // again by piece F (2026-12-11: one binding per door, door/<its id>, its threshold {part: <door id>, member: "threshold"},
 // its jambs named by the door): only those names and the pins differ, every number the same.
+// The word `style` was taken out of its people by the step that takes it out of every stored scene (server/convert-store.ts,
+// 2026-12-20): only that word and the two digests over it differ.
 // Two cases:
 //   - the library built here has those builds (the machine releases are made on): the replay is exact;
 //   - always, and the only test where the library has other builds (another processor's arithmetic, or an asset

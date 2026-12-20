@@ -77,7 +77,7 @@ export function tree(parts: unknown, offerOf?: OfferOf): Tree {
     for (const [id, x] of Object.entries(table)) {
       const path = [...above, id], at = path.join('/')
       const fault = (code: string, text: string) => out.findings.push({ level: 'error', code, where: at, text: `${at}: ${text}` })
-      if (!PART.test(id)) { out.findings.push({ level: 'error', code: 'bad-name', where, text: `${where}: "${id}" is not a name; name a part with a letter or digit, then letters, digits, dots, colons, hyphens or underscores; it and its parts are not read` }); continue }
+      if (!PART.test(id)) { out.findings.push({ level: 'error', code: 'bad-name', where, text: `${where}: "${id}" is not a name; name a part with a letter or digit, then letters, digits, dots, hyphens or underscores; it and its parts are not read` }); continue }
       if (out.parts.has(id)) { fault('same-name', `"${id}" is a part already, at ${out.parts.get(id)!.path.join('/')}; every part has its own name, and this one and its parts are not read`); continue }
       if (!isObj(x)) { fault('bad-shape', 'write a part as a table'); continue }
       const p: Placed = { id, path, part: x, ...(above.length > 0 && { parent: above[above.length - 1] }) }

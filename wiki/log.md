@@ -4043,3 +4043,15 @@ The owner chose the three rules of `work/drive-lab/TUNNELS-1-simpler.md` ("Start
 - **Parked cars:** the reaches that keep both sides of a line deciding alike now follow from the bodies and the margin (5.08 m), not bare numbers.
 - **Sweep, 36 squares, against f01c76e8:** steps 77 → 72 (Jernbanetorg 73 → 8 cm, Busmoen 82 → 29 cm); inside 461, houses 52, seams 0 and holes 33 unchanged. No measurable builder time.
 - **Left:** passages under buildings as tubes until the map rebuild, canopies as closed sheds, the shell above ground at real mouths, torn mouths on hillsides, the pale ground in front of mouths, the 29 cm step at Busmoen and a 19 cm step at Halden (a side road 15 m before a bridge's end).
+
+## 2026-12-20 · Ready for one home: Leitbild's TypeScript, and a person without `style` (branch `one-home-ready`, not released)
+
+The first steps of the move into one repository with Leitbild (the owner: one home first, then the pages, then Norway places as scenes), made where Synergon stands now.
+
+- **TypeScript 6.0.3 and `@types/bun` 1.4.0**, as in Leitbild, so that one install serves both. One repair: `tools/live-measure.ts` took its types from a package Synergon does not declare.
+- **A person's `style` is gone** from the component, the code and the tests. Its one value was "dressed", and Leitbild's person has no such setting any more: with one library, every scene that states it would be refused as a whole.
+- **The stored scenes change once:** the first start makes `scene-4` from `scene-3`, which it never writes, and takes that one word out, counting it ([the data folders](50-implementation/deployment.md#the-data-folders)). It stops, with nothing
+  made, where the word has no meaning, and where both stores hold work of their own. `server/convert-store.ts` goes in the release after.
+- **A fresh reviewer** was asked which stored scene would still be refused or changed in more than the word. None that it converts; but a copied data folder could have been made again over a day's work, and an undo step from the days of the clay figure, a damaged file or a
+  scene named `set.style` would have kept the server from starting. All four repaired, each with a test.
+- **Synergon's copy of the component library is Leitbild's 273282933.** Besides the person, a part's name no longer takes a colon; no name Synergon makes has one.

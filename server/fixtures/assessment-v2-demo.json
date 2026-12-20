@@ -114,7 +114,6 @@
           "is": "person",
           "label": "Operator A",
           "set": {
-           "style": "dressed",
            "sex": "male",
            "tone": "light",
            "glasses": true,
@@ -149,7 +148,6 @@
           "is": "person",
           "label": "Operator B",
           "set": {
-           "style": "dressed",
            "sex": "female",
            "tone": "light",
            "glasses": false,
@@ -385,7 +383,6 @@
          "turn": -15
         },
         "set": {
-         "style": "dressed",
          "sex": "male",
          "tone": "light",
          "glasses": false,
@@ -423,7 +420,6 @@
          "turn": 50
         },
         "set": {
-         "style": "dressed",
          "sex": "female",
          "tone": "light",
          "glasses": false,
@@ -896,7 +892,7 @@
     ],
     "rulePin": "8660d5cc6a23bf43a171e53edee88002adf357f0a85726339a3718093a6f9757",
     "bindingPin": "75ca1fbd26747a576122ba3f08f517709cfe590c119f844e5caa35503fe0a673",
-    "inputsPin": "c8de411ea99a1c452faefed1bbad861ec8f69f274814cbe31d17f625beac44b0",
+    "inputsPin": "90de47368ab9c471e994472bd8256df08cfb3c9899435a73b9f1d8fa6eee72fc",
     "findings": [
      {
       "criterion": "osha.display-distance",
@@ -1144,7 +1140,7 @@
      "Operator desk: viewing distances and reach at the desk (no operator at the desk)"
     ]
    },
-   "digest": "2bb9bed9328dfccef575b80bdfe288247bd9972c72f8386b3c067ac33b75d493"
+   "digest": "1ef97c347a107295a57129ace5cb630185aa334c027f2779dff44fd923744929"
   }
  ]
 }

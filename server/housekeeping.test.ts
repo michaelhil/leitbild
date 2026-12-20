@@ -96,7 +96,7 @@ describe("a scene read with the library of today", () => {
   test("a person whose package no longer has their posture, tone or a control gets the package's own, and it is said", () => {
     const d = draftOf(demo()), [who, p] = standing(d);
     const few = { ...library.catalog, operatorOptions: () => ({ presets: [], postures: [], tones: [{ id: "dark", label: "Dark" }], controls: [] }) } as typeof library.catalog;
-    p.set = { ...p.set, style: "dressed", tone: "light", posture: "LEANING", body: { gone: 1 } };
+    p.set = { ...p.set, tone: "light", posture: "LEANING", body: { gone: 1 } };
     const { written: w, lost } = followed(writtenOf(d), few);
     expect(w.arranged.parts[who]!.set).toMatchObject({ tone: "dark", posture: "standing", body: {} });
     expect(lost.filter(x => x.startsWith(who + ":"))).toEqual([who + ": posture LEANING has gone", who + ": tone light has gone", who + ": body control gone has gone"]);
