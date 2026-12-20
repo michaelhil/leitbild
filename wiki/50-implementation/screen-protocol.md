@@ -142,7 +142,7 @@ It prints one line per check and exits 1 if one fails. Run it by hand before a d
 | Side | Files |
 |---|---|
 | Synergon | `viewer/src/room-content.ts` (reading messages, a screen's state), `viewer/src/room-frames.ts` (the frame, `hello`, the rate rule `frameRate`), `shared/room-content.ts` (addresses, limits), `shared/run-name.ts`, `server/live-apps.json`, `tools/live-apps.ts`, `tools/live-host.html`, `tools/live-provider.ts` |
-| Leitbild | `apps/world/src/ui/external-screen/greeting.ts`, `core/external-screens.ts` (origins, the run-name pattern, the framing header), `scenarios/live-surfaces.ts` and `core/api/external-screens-api.ts` (the list, making a run) |
+| Leitbild | `apps/world/src/ui/external-screen/greeting.ts`, `core/external-screens.ts` (origins, the run-name pattern, the framing header), `scenes/live-surfaces.ts` and `core/api/external-screens-api.ts` (the list, making a run) |
 | Fieldwork | `public/surface.mjs` (the greeting), `public/surface-use.mjs` (its controls in *Use*), `server.mjs` (the framing header), `docs/surface-views.md` |
 
 Known differences from this page on 2026-12-07, none of which breaks a screen today: Leitbild's reader drops a `hello` that lacks any of its four fields (against "tolerant readers"), and Leitbild still has its own table of the messages, to be replaced by a link to this page and a copy of the host page. Fieldwork keeps the whole contract since its releases of 2026-12-05 to 2026-12-07 and links here instead of keeping a table.

@@ -144,9 +144,9 @@ describe("the state of a screen", () => {
     expect(s.state).toBe("starting"); expect(s.operable).toBe(false);
     s.onLoad(); expect(s.state).toBe("starting");
     s.onReady(true); expect(s.operable).toBe(true);
-    s.onStatus("starting", "run-ext-x");
+    s.onStatus("starting", "scene-ext-x");
     expect(s.tick(60_000)).toBe(false); expect(s.state).toBe("starting");
-    s.onStatus("live", "run-ext-x"); expect(s.state).toBe("showing"); expect(s.hole).toBe(true); expect(s.run).toBe("run-ext-x");
+    s.onStatus("live", "scene-ext-x"); expect(s.state).toBe("showing"); expect(s.hole).toBe(true); expect(s.run).toBe("scene-ext-x");
     // a short wait changes nothing; a longer one is shown as such, and counts as live no more
     s.onStatus("waiting", undefined, undefined, 1_000); expect(s.state).toBe("showing"); expect(s.hole).toBe(true);
     expect(s.tick(2_500)).toBe(false); expect(s.state).toBe("showing");
@@ -197,7 +197,7 @@ describe("the state of a screen", () => {
     expect(s.tick(19_999)).toBe(false); expect(s.tick(20_000)).toBe(true); expect(s.state).toBe("not_answering");
     expect(s.onLoad()).toBe(true); expect(s.state).toBe("showing"); expect(s.hole).toBe(true);
     // a status from a page that never said ready is not believed; its run id is kept
-    expect(s.onStatus("ended", "run-ext-x")).toBe(true); expect(s.state).toBe("showing"); expect(s.run).toBe("run-ext-x");
+    expect(s.onStatus("ended", "scene-ext-x")).toBe(true); expect(s.state).toBe("showing"); expect(s.run).toBe("scene-ext-x");
     expect(s.operable).toBe(true);
   });
   test("a page is judged by its greeting, not its stored kind: a web address that greets and refuses shows the refusal", () => {
@@ -336,8 +336,8 @@ describe("messages from a framed page", () => {
 
 describe("reports", () => {
   test("the body carries only state, run and view", () => {
-    const b = reportBody("v1", { "desk/S_a": { state: "showing", run: "run-ext-x", view: "map", extra: 1 } as never, "w/S_b": { state: "off", run: "bad run" } });
-    expect(b).toEqual({ viewer: "v1", screens: { "desk/S_a": { state: "showing", run: "run-ext-x", view: "map" }, "w/S_b": { state: "off" } } });
+    const b = reportBody("v1", { "desk/S_a": { state: "showing", run: "scene-ext-x", view: "map", extra: 1 } as never, "w/S_b": { state: "off", run: "bad run" } });
+    expect(b).toEqual({ viewer: "v1", screens: { "desk/S_a": { state: "showing", run: "scene-ext-x", view: "map" }, "w/S_b": { state: "off" } } });
   });
   test("sent at once, then at most once per gap, the latest state winning", async () => {
     let now = 0;

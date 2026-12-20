@@ -30,7 +30,7 @@ const NOCOOKIE = "https://www.youtube-nocookie.com", VIMEO = "https://player.vim
 const VIEWS = ["dashboard", "unit-1", "unit-2", "procedures-1", "grid", "map"];
 const app: LiveApp = {
   id: "fixture-app", label: "Fixture app", origin: "https://app.example.org", list: "/api/list",
-  items: [{ id: "process-one", label: "Process one", page: "/w/runs/run-ext-{run}?item={item}&view={view}&theme=dark",
+  items: [{ id: "process-one", label: "Process one", page: "/w/scenes/scene-ext-{run}?item={item}&view={view}&theme=dark",
     views: VIEWS.map((id) => ({ id, label: id })) }],
 };
 const loopApp: LiveApp = { ...app, id: "loop-app", origin: "http://127.0.0.1:43100" };
@@ -102,7 +102,7 @@ describe("frameAddress", () => {
     expect(frameAddress("http://example.org/", { ...loc, typed: true }).ok).toBe(false);
   });
   test("an app source must stay on its app's origin exactly", () => {
-    expect(frameAddress("https://app.example.org/w/runs/x", { ...pub, app }).ok).toBe(true);
+    expect(frameAddress("https://app.example.org/w/scenes/x", { ...pub, app }).ok).toBe(true);
     expect(frameAddress("https://app.example.org:8443/w", { ...loc, app }).ok).toBe(false);
     expect(frameAddress(NOCOOKIE + "/embed/x", { ...pub, app }).ok).toBe(false);
     expect(frameAddress("http://127.0.0.1:43100/w", { ...loc, apps: [loopApp], app: loopApp }).ok).toBe(true);
@@ -164,12 +164,12 @@ describe("appPage and appRunId", () => {
   const item = app.items[0]!, name = runName("00000000-0000-4000-8000-000000000000", "abcdefghij");
   test("fills run, item and view and stays on the app's origin", () => {
     expect(appPage(app, item, "unit-1", name))
-      .toEqual({ ok: true, href: "https://app.example.org/w/runs/run-ext-" + name + "?item=process-one&view=unit-1&theme=dark" });
+      .toEqual({ ok: true, href: "https://app.example.org/w/scenes/scene-ext-" + name + "?item=process-one&view=unit-1&theme=dark" });
   });
   test("item and view are encoded", () => {
     const odd = { ...item, id: "a&b", views: [{ id: "x:y", label: "x" }] };
     const r = appPage({ ...app, items: [odd] }, odd, "x:y", name);
-    expect(r.ok && r.href).toBe("https://app.example.org/w/runs/run-ext-" + name + "?item=a%26b&view=x%3Ay&theme=dark");
+    expect(r.ok && r.href).toBe("https://app.example.org/w/scenes/scene-ext-" + name + "?item=a%26b&view=x%3Ay&theme=dark");
   });
   test("refusals", () => {
     expect(appPage(app, item, "unit-1", "short").ok).toBe(false);
@@ -182,7 +182,7 @@ describe("appPage and appRunId", () => {
     }
   });
   test("the app-side run id is the segment that held {run}", () => {
-    expect(appRunId(item, name)).toBe("run-ext-" + name);
+    expect(appRunId(item, name)).toBe("scene-ext-" + name);
     expect(appRunId({ ...item, page: "/play?run={run}&view={view}" }, name)).toBe(name);
     expect(appRunId({ ...item, page: "/r/{item}-{run}/{view}" }, name)).toBe("process-one-" + name);
     expect(appRunId({ ...item, page: "/r/{run}-{view}" }, name)).toBeNull();
@@ -449,7 +449,7 @@ describe("content.show", () => {
     expect(r.assigned.every((a: any) => a.previous === null && a.part === "desk-a")).toBe(true);
     expect(r.skipped).toEqual([{ part: "desk-a", screen: "S_keyboard_touch", why: "faces up" }]);
     expect(r.unplaced).toEqual(["map"]);
-    expect(r.run).toBe("run-ext-" + runName(SCENE, keyOf(d, "process-one")));
+    expect(r.run).toBe("scene-ext-" + runName(SCENE, keyOf(d, "process-one")));
     expect(d.record.told.version).toBe(1);
     expect(d.record.history.at(-1)!.key).toBe("content");
     // A page on the left big screen: the reply names what it showed before.
@@ -556,7 +556,7 @@ describe("content.move, content.clear, content.restart", () => {
     const r = d.run("content.restart", { source: "process-one" });
     const second = keyOf(d, "process-one");
     expect(second).not.toBe(first);
-    expect(r).toEqual({ source: "process-one", run: "run-ext-" + runName(SCENE, second), previous: "run-ext-" + runName(SCENE, first) });
+    expect(r).toEqual({ source: "process-one", run: "scene-ext-" + runName(SCENE, second), previous: "scene-ext-" + runName(SCENE, first) });
     d.run("undo");
     expect(keyOf(d, "process-one")).toBe(first);
     d.run("content.restart", { source: "process-one" });
@@ -660,7 +660,7 @@ describe("parts and waiting shows", () => {
 
 describe("content.list", () => {
   test("the shape of §3.7", () => {
-    const seen = new Map([["t1", { reports: { "desk-a/S_big_screen_L": { state: "showing" as const, run: "run-ext-x", view: "dashboard" } }, at: Date.now(), name: "v111111" }],
+    const seen = new Map([["t1", { reports: { "desk-a/S_big_screen_L": { state: "showing" as const, run: "scene-ext-x", view: "dashboard" } }, at: Date.now(), name: "v111111" }],
       ["t2", { reports: { "desk-a/S_big_screen_L": { state: "awaiting_click" as const } }, at: Date.now() - 61_000, name: "v222222" }]]);
     const d = demo(ctxOf({ seen }));
     d.run("content.show", { part: "desk-a", item: "process-one" });
@@ -669,13 +669,13 @@ describe("content.list", () => {
     expect(list).toMatchObject({ version: 1, mode: "local", viewers: 2, publicSites: [NOCOOKIE, VIMEO] });
     expect(list.apps[0]).toEqual({ id: app.id, label: app.label, origin: app.origin, items: app.items });
     expect(list.sources).toEqual([{ id: "process-one", kind: "app", app: app.id, item: "process-one", label: "Process one",
-      run: "run-ext-" + runName(SCENE, keyOf(d, "process-one")), name: runName(SCENE, keyOf(d, "process-one")), screens: 5 }]);
+      run: "scene-ext-" + runName(SCENE, keyOf(d, "process-one")), name: runName(SCENE, keyOf(d, "process-one")), screens: 5 }]);
     const big = list.screens.find((s: any) => s.screen === "S_big_screen_L"), keyboard = list.screens.find((s: any) => s.screen === "S_keyboard_touch");
     expect(big).toMatchObject({ part: "desk-a", label: "Large display, left", size: [1.086, 0.608], flat: true, facing: "operator", offered: true,
       shows: { source: "process-one", view: "dashboard" } });
     expect(big.why).toBeUndefined();
     // Only the fresh report (the other is older than 60 s); the token itself is never shown.
-    expect(big.seen).toEqual([{ viewer: "v111111", state: "showing", run: "run-ext-x", view: "dashboard", at: expect.stringMatching(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/) }]);
+    expect(big.seen).toEqual([{ viewer: "v111111", state: "showing", run: "scene-ext-x", view: "dashboard", at: expect.stringMatching(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/) }]);
     expect(keyboard).toMatchObject({ facing: "up", offered: false, why: "faces up", shows: null, seen: [] });
     expect(list.screens.length).toBe(6);
     expect(d.run("content.list").screens.map((s: any) => s.part)).toContain("station-a");
@@ -938,7 +938,7 @@ describe("simulation.start and simulation.stop", () => {
     const rest = Object.values(s).filter(v => !["process-one:map", "process-one:dashboard", "process-one:unit-1"].includes(v));
     expect(rest.sort()).toEqual(["process-one:grid", "process-one:procedures-1", "process-one:unit-2"]);
     expect(r.name).toMatch(/^[a-z2-7]{26}$/);
-    expect(r.run).toBe("run-ext-" + r.name);
+    expect(r.run).toBe("scene-ext-" + r.name);
     expect(r).toMatchObject({ source: "process-one", cleared: [] });
     expect(d.record.history.length).toBe(1);
     d.run("undo");
@@ -1001,8 +1001,8 @@ describe("simulation.start and simulation.stop", () => {
     const committed = loadLiveApps({ public: true });
     const leitbild = committed.apps.find(a => a.id === "leitbild")!, fieldwork = committed.apps.find(a => a.id === "fieldwork")!;
     expect(leitbild.items[0]!.id).toBe("offsite-power");
-    expect(leitbild.items.length).toBe(8);
-    expect(leitbild.items.every(i => i.runs === "/api/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/live-surfaces/runs")).toBe(true);
+    expect(leitbild.items.length).toBe(7);
+    expect(leitbild.items.every(i => i.runs === "/api/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/live-surfaces/scenes")).toBe(true);
     expect(fieldwork).toMatchObject({ origin: "https://fieldwork.mightwork.ai", list: "/live-surfaces.json" });
     expect(fieldwork.items.map(i => [i.id, i.views.length])).toEqual([["quarry-yard", 31]]);
     expect(committed.publicSites).not.toContain(fieldwork.origin);

@@ -3991,3 +3991,10 @@ The owner asked for the gains found while Leitbild's check was built. Until now 
 - **`--worlds` waits for nobody** and holds nobody up: it writes nothing that another check reads.
 - **A test that left itself out:** the one of the pump's seals skipped itself when the pump had not been built in the folder, and every `--short` run so far did so without a word. It now reads the editions of the run.
 - **`wiki/log.md` merges by itself** (`.gitattributes`): two branches that each add an entry at the end keep both.
+## 2026-12-20 · Leitbild's list for its next release (not released)
+
+Leitbild's next release calls what it plays a scene, and its screens' addresses say so. `server/live-apps.json` was read again from a local copy of that release. **It must go out together with that release:** with the list of before, Leitbild's screens stay dark after it, and with this one they stay dark before it.
+
+- **Addresses:** a screen's page is `/workspaces/…/world/scenes/scene-ext-{run}?…`, what plays now is read at `…/world/live-surfaces/scenes`. `run` stays Synergon's own word for what a screen plays.
+- **Items:** seven, with the same views as before. Leitbild has given up *RHR cooling chain*. No scene in the repository and no screen of the demo uses it.
+- **Tried:** one screen page of the local copy opened at the new address. The examples in the tests, the guide and two wiki pages name the new addresses.

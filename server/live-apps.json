@@ -10,8 +10,8 @@
         {
           "id": "offsite-power",
           "label": "Halden: loss of offsite power",
-          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/runs/run-ext-{run}?item={item}&view={view}&theme=dark",
-          "runs": "/api/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/live-surfaces/runs",
+          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/scenes/scene-ext-{run}?item={item}&view={view}&theme=dark",
+          "runs": "/api/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/live-surfaces/scenes",
           "views": [
             {
               "id": "dashboard",
@@ -62,8 +62,8 @@
         {
           "id": "one-line-trip-two-futures",
           "label": "Northern grid: one line trip, two futures",
-          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/runs/run-ext-{run}?item={item}&view={view}&theme=dark",
-          "runs": "/api/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/live-surfaces/runs",
+          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/scenes/scene-ext-{run}?item={item}&view={view}&theme=dark",
+          "runs": "/api/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/live-surfaces/scenes",
           "views": [
             {
               "id": "dashboard",
@@ -82,8 +82,8 @@
         {
           "id": "medical-police-fire",
           "label": "Halden dispatch: medical, police, fire",
-          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/runs/run-ext-{run}?item={item}&view={view}&theme=dark",
-          "runs": "/api/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/live-surfaces/runs",
+          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/scenes/scene-ext-{run}?item={item}&view={view}&theme=dark",
+          "runs": "/api/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/live-surfaces/scenes",
           "views": [
             {
               "id": "dashboard",
@@ -98,8 +98,8 @@
         {
           "id": "normal-operation",
           "label": "Halden: normal operation",
-          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/runs/run-ext-{run}?item={item}&view={view}&theme=dark",
-          "runs": "/api/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/live-surfaces/runs",
+          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/scenes/scene-ext-{run}?item={item}&view={view}&theme=dark",
+          "runs": "/api/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/live-surfaces/scenes",
           "views": [
             {
               "id": "dashboard",
@@ -150,8 +150,8 @@
         {
           "id": "nordic-frequency-event",
           "label": "Nordic frequency event · Kvilldal trip",
-          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/runs/run-ext-{run}?item={item}&view={view}&theme=dark",
-          "runs": "/api/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/live-surfaces/runs",
+          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/scenes/scene-ext-{run}?item={item}&view={view}&theme=dark",
+          "runs": "/api/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/live-surfaces/scenes",
           "views": [
             {
               "id": "dashboard",
@@ -170,36 +170,12 @@
         {
           "id": "supply-run",
           "label": "Supply run",
-          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/runs/run-ext-{run}?item={item}&view={view}&theme=dark",
-          "runs": "/api/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/live-surfaces/runs",
+          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/scenes/scene-ext-{run}?item={item}&view={view}&theme=dark",
+          "runs": "/api/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/live-surfaces/scenes",
           "views": [
             {
               "id": "dashboard",
               "label": "Dashboard"
-            },
-            {
-              "id": "map",
-              "label": "Map"
-            }
-          ]
-        },
-        {
-          "id": "rhr-cooling-chain",
-          "label": "Halden: RHR cooling chain",
-          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/runs/run-ext-{run}?item={item}&view={view}&theme=dark",
-          "runs": "/api/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/live-surfaces/runs",
-          "views": [
-            {
-              "id": "dashboard",
-              "label": "Dashboard"
-            },
-            {
-              "id": "unit-2",
-              "label": "Unit 2 overview"
-            },
-            {
-              "id": "procedures-2",
-              "label": "Unit 2 procedures"
             },
             {
               "id": "map",
@@ -210,8 +186,8 @@
         {
           "id": "cold-leg-recirculation",
           "label": "Halden: cold-leg recirculation",
-          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/runs/run-ext-{run}?item={item}&view={view}&theme=dark",
-          "runs": "/api/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/live-surfaces/runs",
+          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/scenes/scene-ext-{run}?item={item}&view={view}&theme=dark",
+          "runs": "/api/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/live-surfaces/scenes",
           "views": [
             {
               "id": "dashboard",
