@@ -4017,3 +4017,21 @@ Brief: `work/drive-lab/BUILD-4.md`. Detail: [From download to scene, section 10]
 - **Second review round, one more repair.** The warehouse in the sea (-36/6737) was still a false alarm: its flagged wall point lay 4.4 m into the neighbouring square, whose water the sweep never read (each square draws water over its own kilometre).
   Water is now read in the square a point lies in, and near a wall only as the sea over a sea bed (a pond 10 m up the slope had made a wall "buried" 6 m in a trial). A neighbour's cars and trees at a shared edge are measured too; a link never stands in water, and where all is water it flies (14 links).
   **Run 5** (089069f1): inside 577, houses 52, steps 77, seams 0, holes 33. Against run 3: the warehouse is gone; a floating industrial hall of 0.11 m in 294/6559 is back as in run 1 (run 3's looser water rule had hidden it). Summary: `work/drive-lab/evidence/build-4/summary-3.md`.
+
+## 2026-12-20 · The drive lab, build 5: a parked car stands only where there is room for it (branch `parked-room`, not released)
+
+The owner saw a tree growing through a parked car at Lillehammer and chose the first step of the sweep's findings: "Start with those two" (trees in parked cars, cars inside buildings).
+- **The rule** (`worlds/norway/room.ts`, described in [How the data is fused](79-geo-data/fusion-architecture.md)): a parked car stands only where its whole body, with a margin of 0.1 m (`rules.ts` `REGION.parked.margin`), is clear of building walls as drawn, tree trunks as drawn at the foot, lamp posts and poles, and other parked cars. The car gives way and the tree stays. One test for car parks, paved yards and kerbs (in the plan) and for drives and homes (in the piece, after the plan's cars). Of two cars too near, the higher lot stands. A car gives way only to cars that are clear of what stays, so both sides of a square's edge decide alike. Seven unit tests: a wall at a corner, a trunk, a post, another car, a car at an edge seen from both squares, the margin, and the car bodies.
+- **Causes confirmed in the code:** trees were never tested by cars; the car-park rows tested a wall at the car's middle on a 2 m grid; a home's car tested a wall 1.1 m from its middle. Most cars in buildings were in fact cars on drives that run into garages.
+- **Sweep on the same 36 squares** (f01c76e8, `work/drive-lab/evidence/build-5/summary.md`, `comparison.md`): trunks in cars 63 → 0, cars in buildings 40 → 0, cars in cars 9 → 0, posts in cars 4 → 0. Nothing new and nothing worse; houses 52, steps 77, seams 0 and holes 33 are as before.
+- **Cars** (20 squares with cars): 3,277 → 3,125 (4.6 % fewer). Car parks lost 0.8 %, paved yards 12 %, drives 21 % and homes 6 %; most were lost at Lillehammer (922 → 859). Details: `work/drive-lab/evidence/build-5/cars.md`.
+- **Cost:** the test takes 4–6 ms a square, against 8–11 s to build one at middle detail (Lillehammer, Oslo 261/6649). The whole build time did not change beyond the noise. No pictures were taken: the owner looked at the change in the lab.
+
+## 2026-12-20 · The drive lab, build 6: three tunnel rules (branch `look-batch`, not released)
+
+The owner chose the three rules of `work/drive-lab/TUNNELS-1-simpler.md` ("Start all three") and kept them, with the parked-car rule. Rules: [How the data is fused](79-geo-data/fusion-architecture.md).
+- **A tunnel under buildings is an ordinary road**, for stretches of up to 60 m (the 100 m halo less `REGION.ease`), so that every square decides alike; 896 of 1,013 such stretches in Norway. The longer 117 keep their tube.
+- **At a bridge's end or a tunnel's mouth only the leading road's ground moves.** No softened side edge.
+- **A mouth's ground is opened by its cells' corners.** Lifting the ground onto the tube's shell was tried first and dropped: it closed the mouth.
+- **Sweep, 36 squares** (the same as build 5): holes 33 → 19, steps 77 → 70, inside 461 → 463 (the passages now count as roads through buildings), houses and seams unchanged. Løvstakk: lines from a walker's eye meeting ground inside the vault, 8 → 0. No measurable builder time.
+- **Left:** canopies as closed sheds, the 117 longer stretches, the shell above ground at real mouths, the pale ground in front of mouths, the 29 cm step at Busmoen and a 19 cm step at Halden (a side road 15 m before a bridge's end).

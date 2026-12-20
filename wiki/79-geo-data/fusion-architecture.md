@@ -105,6 +105,19 @@ Changed on 17 December. The design had z15 web-map tiles for storing and nationa
 - **The same on both sides of a line.** A car gives way only to cars that are themselves clear of what stays, never along a chain of cars. So a car's fate depends only on what stands round it. A square weighs the cars 10 m past its edge, and a piece 6 m past its own, so both sides decide a car near a line alike. Only the piece that holds a car's middle draws it.
 - **What it cost** (*measured*, the 20 of the sweep's 36 squares that have cars, middle detail): 3,277 cars before, 3,125 after (4.6 % fewer). Car parks lost 0.8 %, paved yards 12 % (mostly to trees), cars on drives 21 % (mostly cars standing in garages and walls) and cars by homes 6 %. The test itself takes 4–6 ms a square, against 8–9 s to build one at middle detail (Lillehammer 255/6784, Oslo 261/6649). The whole build time did not change beyond the noise of a busy Mac.
 
+**Tunnels: three rules** (20 December 2026; causes in `work/drive-lab/TUNNELS-1.md`):
+- **A tunnel under buildings is an ordinary road** (`worlds/norway/ways.ts` `passages`, applied where a square's facts are read). A map tunnel that lies half or more of its length under building outlines (`REGION.passage`) is a gateway, a drive under a wing or lanes under a canopy. It is drawn and driven as a road on the ground: no tube, no mouths, no ground opened. The whole stretch is decided once. Only stretches that every square they reach can see whole are decided: a square knows the buildings within its 100 m halo, and a road affects ground up to `REGION.ease` (40 m) away. So the limit is 60 m. Of 1,013 such stretches in Norway, 896 become roads.
+- **At a bridge's end or a tunnel's mouth only the leading road's ground moves** (`worlds/norway/make.ts` `meet`). The ground is eased to the deck's or the floor's height only where it lies no nearer to another road's surface than to the leading road's. A road passing beside the ramp keeps its level, with a bank between the two. Where roads meet, ground on both surfaces counts as the leading road's.
+- **A mouth's ground is opened by its cells' corners** (`worlds/norway/tunnel.ts` `opened`). Within 30 m of a mouth, a ground cell is opened where its middle or any corner lies inside the tube. Opened by the middle alone, a cell left beside the hole on a hillside hung down into the opening (the torn mouth, and the pale "sky" in the vault). At the Løvstakk south mouth, 8 of 575 lines from a walker's eye to the vault met ground first; none do now (*measured*). Lifting the ground onto the tube's outer shell was tried first and dropped: the cells across the mouth closed it (552 of 575 lines).
+- **Measured on the sweep's 36 squares:** holes 33 → 19, steps 77 → 70. The steps at Lillehammer went from 73 to 8 cm (Jernbanetorg) and from 82 to 29 cm (Busmoen). The 8 new "roads through a building" are the passages themselves. None of the rules costs measurable builder time.
+- **Still wrong:**
+  - A canopy (`roof`, `carport`) is drawn as a closed shed, so its lanes run into a wall.
+  - The 117 longer stretches under buildings keep their tube.
+  - Near some real mouths the tube's shell stands above the ground: 3 to 9 m of it, 23 m at Jernbanetorg. Opening by corners may widen the dark slot beside it by a cell (not looked at).
+  - The pale, ragged ground in front of a mouth is still there: cells in front of a mouth are never opened.
+  - Busmoen keeps a step of 29 cm.
+  - At Halden a service road joins 15 m before a bridge's end. Its step moved onto the leading road's edge and grew from 14 to 19 cm. Side roads are not eased.
+
 ## The class field: the kind of place
 
 - **What it is:** one class for every 100 m cell of the country, such as town, suburb, industry, farmland, fishing village, cabin, rural or empty. A place's kind (city, town, village, fishing village, farm) is read from its cells. It sets building heights, street profiles, cameras and the drawing kit.
