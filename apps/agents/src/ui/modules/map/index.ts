@@ -20,7 +20,7 @@ import {
 import { showMapFallback } from './fallback.ts'
 import { buildIconSpec } from './icons.ts'
 import { addPostRenderProcessor } from '../extensions/post-render-registry.ts'
-import { mapRegistry, nextMapId } from './map-registry.ts'
+import { chatMaps } from './map-registry.ts'
 
 const OSM_TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
 const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -164,12 +164,8 @@ const renderInto = async (container: HTMLElement, source: string): Promise<void>
   }
 
   const result = buildMap(L, container, parsed.envelope, source)
-  // Register for lifecycle ownership — sweep + release guarantee map.remove()
-  // runs when the wrapper detaches. Both call sites (chat-fence and the
-  // geodata-panel preview) route through here, so one attach() covers both.
-  if (result) {
-    mapRegistry.attach(nextMapId(), result.map, container)
-  }
+  // A map in an answer and one in the geodata panel's preview both come through here.
+  if (result) chatMaps.hold(result.map, container)
 }
 
 export const renderMapBlocks = async (container: HTMLElement): Promise<void> => {

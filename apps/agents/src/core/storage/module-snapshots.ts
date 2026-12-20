@@ -12,7 +12,6 @@ import type { Trigger } from '../triggers/types.ts'
 import type { WorkspaceModulePaths } from '../paths.ts'
 import { asAIAgent } from '../../agents/shared.ts'
 import { DEFAULT_RESPONSE_FORMAT, DEFAULT_WORKSPACE_PROMPT } from '../workspaces/settings.ts'
-import { redactBiometricMessages } from './snapshot-redact.ts'
 import { REASONING_EFFORTS } from '../types/llm.ts'
 
 export const ROOMS_SNAPSHOT_SCHEMA = 3
@@ -126,7 +125,7 @@ const roomProfileSchema = z.object({
 }).strict()
 
 const messageCauseSchema = z.discriminatedUnion('kind', [z.object({
-  kind: z.enum(['script', 'trigger', 'biometric', 'resource-event', 'display-request', 'proposal-approved']),
+  kind: z.enum(['script', 'trigger', 'resource-event', 'display-request', 'proposal-approved']),
   name: z.string(),
   step: z.number().int().optional(),
 }).strict(), z.object({
@@ -370,7 +369,7 @@ export const serializeModuleSnapshots = (runtime: SerializableRuntime): {
     const state = room.getRoomState()
     rooms.push({
       profile: room.profile,
-      messages: redactBiometricMessages(room.getRetainedMessages()),
+      messages: room.getRetainedMessages(),
       members: [...room.getParticipantIds()],
       deliveryMode: state.mode,
       paused: state.paused,

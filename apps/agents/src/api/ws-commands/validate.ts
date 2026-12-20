@@ -1,7 +1,7 @@
 import type { IncludeContext, IncludePrompts } from '../../core/types/agent.ts'
 import type { MessageAttachment, MessageTarget } from '../../core/types/messaging.ts'
 import { validateSummaryConfig } from '../../core/types/summary.ts'
-import type { BiometricSignalWire, WSInbound } from '../../core/types/ws-protocol.ts'
+import type { WSInbound } from '../../core/types/ws-protocol.ts'
 import { presentationPromptLinkSchema, presentationRecipientSchema, workspaceSubjectReferenceSchema, type WorkspaceSubjectReference } from '@leitbild/contracts'
 import { REASONING_EFFORTS } from '../../core/types/llm.ts'
 
@@ -158,22 +158,6 @@ const validateUpdateAgent = (obj: RawObject): ValidationResult<Extract<WSInbound
   return { ok: true, value: obj as Extract<WSInbound, { type: 'update_agent' }> }
 }
 
-const validateSignal = (value: unknown): ValidationResult<BiometricSignalWire> => {
-  if (!isObject(value)) return { ok: false, error: 'snapshot must be an object' }
-  for (const key of ['ts', 'faceCount', 'attention', 'blinkRate']) {
-    if (typeof value[key] !== 'number') return { ok: false, error: `snapshot.${key} must be a number` }
-  }
-  if (typeof value.presence !== 'boolean') return { ok: false, error: 'snapshot.presence must be a boolean' }
-  if (!isObject(value.expression) || !isObject(value.headPose)) return { ok: false, error: 'snapshot expression and headPose must be objects' }
-  for (const key of ['smile', 'surprise', 'frown', 'concentration']) {
-    if (typeof value.expression[key] !== 'number') return { ok: false, error: `snapshot.expression.${key} must be a number` }
-  }
-  for (const key of ['yaw', 'pitch', 'roll']) {
-    if (typeof value.headPose[key] !== 'number') return { ok: false, error: `snapshot.headPose.${key} must be a number` }
-  }
-  return { ok: true, value: value as unknown as BiometricSignalWire }
-}
-
 export const validateWSInbound = (raw: unknown): ValidationResult<WSInbound> => {
   if (!isObject(raw)) return { ok: false, error: 'message must be a JSON object' }
   if (typeof raw.type !== 'string') return { ok: false, error: 'type must be a string' }
@@ -278,34 +262,6 @@ export const validateWSInbound = (raw: unknown): ValidationResult<WSInbound> => 
       if (!roomName.ok) return roomName
       if (raw.target !== 'summary' && raw.target !== 'compression' && raw.target !== 'both') return { ok: false, error: "target must be 'summary', 'compression', or 'both'" }
       return { ok: true, value: { type: 'regenerate_summary', roomName: roomName.value, target: raw.target } }
-    }
-    case 'biometric_capture_started':
-    case 'biometric_capture_denied': {
-      const captureId = requiredString(raw, 'captureId')
-      if (!captureId.ok) return captureId
-      return { ok: true, value: { type: raw.type, captureId: captureId.value } }
-    }
-    case 'biometric_capture_signal': {
-      const captureId = requiredString(raw, 'captureId')
-      if (!captureId.ok) return captureId
-      const snapshot = validateSignal(raw.snapshot)
-      if (!snapshot.ok) return snapshot
-      return { ok: true, value: { type: 'biometric_capture_signal', captureId: captureId.value, snapshot: snapshot.value } }
-    }
-    case 'biometric_capture_stopped': {
-      const captureId = requiredString(raw, 'captureId')
-      if (!captureId.ok) return captureId
-      if (raw.reason !== 'user' && raw.reason !== 'agent' && raw.reason !== 'unmount' && raw.reason !== 'disconnect' && raw.reason !== 'error') {
-        return { ok: false, error: 'reason must be a biometric stop reason' }
-      }
-      return { ok: true, value: { type: 'biometric_capture_stopped', captureId: captureId.value, reason: raw.reason } }
-    }
-    case 'biometric_capture_failed': {
-      const captureId = requiredString(raw, 'captureId')
-      if (!captureId.ok) return captureId
-      const error = requiredString(raw, 'error')
-      if (!error.ok) return error
-      return { ok: true, value: { type: 'biometric_capture_failed', captureId: captureId.value, error: error.value } }
     }
     default:
       return { ok: true, value: raw as unknown as WSInbound }

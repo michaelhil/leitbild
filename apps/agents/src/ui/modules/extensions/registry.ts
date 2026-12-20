@@ -1,7 +1,7 @@
 import { apiFetch } from "../api-client.ts"
 // UI extension mount layer (Path C).
 //
-// A Pack declares `uiExtensions: ["biometrics"]` in its pack.json. The server
+// A Pack declares `uiExtensions: ["<id>"]` in its pack.json. The server
 // surfaces this verbatim in /packs (list_packs tool response). The browser
 // unions the declared names across installed packs and reconciles them against
 // KNOWN_UI_EXTENSIONS — mounting / unmounting as the union changes.
@@ -72,9 +72,8 @@ export const onExtensionPanelsChanged = (cb: () => void): (() => void) => {
 // extensions stays cold. v1 lazy-imports the heavy modules inside mount().
 type ExtensionThunk = () => Promise<UIExtension>
 
-const KNOWN_UI_EXTENSIONS: Record<string, ExtensionThunk> = {
-  biometrics: async () => (await import('./biometrics.ts')).createBiometricsExtension(),
-}
+// None is reviewed at present.
+const KNOWN_UI_EXTENSIONS: Record<string, ExtensionThunk> = {}
 
 // === Reconciliation ==========================================================
 

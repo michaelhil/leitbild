@@ -49,14 +49,14 @@ describe('eval-buffer', () => {
     buf.attach(addListener)
 
     fire('AI', evt({ traceId: 'tr_2', kind: 'context_ready', messages: [{ role: 'system', content: 'hi' }], model: 'gpt-4o', toolCount: 3 }))
-    fire('AI', evt({ traceId: 'tr_2', kind: 'tool_start', tool: 'biometrics_start', callId: '0' }))
-    fire('AI', evt({ traceId: 'tr_2', kind: 'tool_result', tool: 'biometrics_start', callId: '0', success: true }))
+    fire('AI', evt({ traceId: 'tr_2', kind: 'tool_start', tool: 'camera_start', callId: '0' }))
+    fire('AI', evt({ traceId: 'tr_2', kind: 'tool_result', tool: 'camera_start', callId: '0', success: true }))
     fire('AI', evt({ traceId: 'tr_2', kind: 'warning', message: 'slow start' }))
     fire('AI', evt({ traceId: 'tr_2', kind: 'eval_completed', outcome: 'respond' }))
 
     const rec = buf.getByTraceId('tr_2')
     expect(rec).toBeTruthy()
-    expect(rec?.toolCalls).toEqual([{ tool: 'biometrics_start', callId: '0', success: true }])
+    expect(rec?.toolCalls).toEqual([{ tool: 'camera_start', callId: '0', success: true }])
     expect(rec?.warnings).toEqual(['slow start'])
     expect(rec?.outcome).toBe('respond')
     expect(JSON.stringify(rec)).not.toContain('hi')
@@ -79,7 +79,7 @@ describe('eval-buffer', () => {
     buf.attach(addListener)
 
     fire('AI', evt({ traceId: 'tr_a', kind: 'tool_start', tool: 'pass', callId: '0' }))
-    fire('Observer', evt({ traceId: 'tr_b', kind: 'tool_start', tool: 'biometrics_start', callId: '0' }))
+    fire('Observer', evt({ traceId: 'tr_b', kind: 'tool_start', tool: 'camera_start', callId: '0' }))
     fire('AI', evt({ traceId: 'tr_a', kind: 'eval_completed', outcome: 'pass' }))
     fire('Observer', evt({ traceId: 'tr_b', kind: 'eval_completed', outcome: 'respond' }))
 
@@ -179,11 +179,11 @@ describe('eval-buffer', () => {
     const { addListener, fire } = makeAddListener()
     buf.attach(addListener)
 
-    fire('AI', evt({ traceId: 'tr_unmatched', kind: 'tool_start', tool: 'biometrics_start', callId: '0' }))
+    fire('AI', evt({ traceId: 'tr_unmatched', kind: 'tool_start', tool: 'camera_start', callId: '0' }))
     fire('AI', evt({ traceId: 'tr_unmatched', kind: 'eval_completed', outcome: 'error' }))
 
     const rec = buf.getByTraceId('tr_unmatched')
-    expect(rec?.toolCalls).toEqual([{ tool: 'biometrics_start', callId: '0' }])
+    expect(rec?.toolCalls).toEqual([{ tool: 'camera_start', callId: '0' }])
     expect(rec?.outcome).toBe('error')
   })
 

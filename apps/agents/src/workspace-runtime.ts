@@ -67,10 +67,8 @@ import {
   createViewPublisherLookup,
   createWorkspaceCapabilityTools,
 } from './tools/built-in/index.ts'
-import { createBiometricsTools, BIOMETRICS_PACK_NAMESPACE } from './tools/built-in/biometric-tools.ts'
 import { createWikiLookupTool } from './wikis/wiki-lookup.ts'
 import { createEvalBuffer } from './diagnostics/eval-buffer.ts'
-import { createCaptureRegistry, type CaptureRegistry } from './core/biometrics/registry.ts'
 import { createVectorStore, type VectorStore } from './embed/vector-store.ts'
 import { createMemoryIndexer, buildEmbeddingProvidersFromKeys } from './embed/memory-indexer.ts'
 import { createDocumentManager, type DocumentManager } from './documents/manager.ts'
@@ -122,9 +120,6 @@ export interface AgentsWorkspaceRuntime {
   readonly rooms: RoomDirectory
   readonly settings: WorkspaceSettings
   readonly bookmarks: BookmarkStore
-  // Ephemeral biometric state is isolated with the Workspace runtime and is
-  // cleared on Room removal and runtime eviction.
-  readonly captureRegistry: CaptureRegistry
   readonly team: Team
   readonly routeMessage: RouteMessage
   // Provider-neutral LLM access. All agents and callSystemLLM go through here.
@@ -412,7 +407,6 @@ export const createAgentsWorkspaceRuntime = (options: CreateAgentsWorkspaceRunti
     const summaryRunCompleted = lateBinding<(roomId: string, target: SummaryTarget, text: string) => void>('summaryRunCompleted')
     const summaryRunFailed = lateBinding<(roomId: string, target: SummaryTarget, reason: string) => void>('summaryRunFailed')
     const scriptEvent = lateBinding<ScriptEventEmitter>('scriptEvent')
-    const captureRegistry = createCaptureRegistry()
 
     // Diagnostics ring buffer — subscribes to the multi-subscriber eval-event
     // channel so it coexists with the wire-workspace-runtime-events broadcaster.
@@ -455,7 +449,6 @@ export const createAgentsWorkspaceRuntime = (options: CreateAgentsWorkspaceRunti
       onDeliveryModeChanged: deliveryModeChanged.proxy,
       onRoomCreated: roomCreated.proxy,
       onRoomDeleted: (roomId, roomName) => {
-        captureRegistry.clearForRoom(roomId)
         roomDeleted.proxy(roomId, roomName)
         schedulerRef?.onRoomRemoved(roomId)
       },
@@ -717,17 +710,6 @@ export const createAgentsWorkspaceRuntime = (options: CreateAgentsWorkspaceRunti
       if (!workspaceCall) throw new Error('Workspace invocation tool was not assembled')
       engineering = createEngineering({workspaceId:options.workspaceId,hostBaseUrl:options.workspaceHostUrl,rooms,store:executionStore,workspaceCall,growth:executionGrowth})
       toolRegistry.registerAll(engineering.tools)
-    }
-
-    // Biometrics tools — implementation lives in core (needs RoomDirectory + capture
-    // registry), but registered with source.pack='biometrics' so the per-room
-    // activePacks filter (effectiveActivePackSet) gates them exactly like a
-    // pack-owned tool. Users discover and activate biometrics via the
-    // leitbild-biometrics pack repo; activating it in a room makes these
-    // tools visible to agents in that room. See docs in
-    // src/tools/built-in/biometric-tools.ts for the rationale.
-    for (const tool of createBiometricsTools({ rooms, registry: captureRegistry })) {
-      toolRegistry.registerWithSource(tool, { kind: 'pack-owned', pack: BIOMETRICS_PACK_NAMESPACE })
     }
 
     // Skill and script catalogs are deployment-scoped Pack contributions.
@@ -1079,7 +1061,6 @@ export const createAgentsWorkspaceRuntime = (options: CreateAgentsWorkspaceRunti
       providerPolicy: deployment.providerPolicy,
       refreshAvailableModels,
       isProviderDiscoveryEnabled: providerSetup.isDiscoveryEnabled,
-      captureRegistry,
       packCatalog: deployment.packCatalog,
       evalBuffer,
       toolRegistry, refreshAllAgentTools, skillStore, skillsDir, skillAuthoring, agentConfiguration,

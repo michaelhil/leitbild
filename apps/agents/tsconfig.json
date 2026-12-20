@@ -22,5 +22,5 @@
     "noPropertyAccessFromIndexSignature": false
   },
   "include": ["src/**/*.ts", "tools/**/*.ts", "experiments/**/*.ts"],
-  "exclude": ["src/ui/**/*.ts", "src/biometrics/**/*.ts", "experiments/out/**"]
+  "exclude": ["src/ui/**/*.ts", "experiments/out/**"]
 }

@@ -12,7 +12,6 @@ export { createPlaceResolveTool, createGeoLookupTool, createGeoAddTool, createGe
 export { createRecallTool, type RecallToolDeps } from './recall-tool.ts'
 export { createQueryDocumentsTool, type QueryDocumentsToolDeps } from './query-documents-tool.ts'
 export { createProductKnowledgeTools } from './product-knowledge-tools.ts'
-export { createBiometricsTools, createBiometricsStartTool, createBiometricsStopTool, createBiometricsReadTool, BIOMETRICS_PACK_NAMESPACE } from './biometric-tools.ts'
 export {
   createContextPublisherLookup,
   createViewPublisherLookup,

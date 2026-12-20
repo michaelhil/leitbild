@@ -29,7 +29,7 @@ describe('Workspace Pack scrubber', () => {
     await moduleState.provision(workspaceId)
     const runtime = await registry.getOrLoad(workspaceId)
     const room = runtime.rooms.createRoom({ name: 'Scrub me', createdBy: 'test' })
-    room.setActivePacks(['site-survey', 'biometrics'])
+    room.setActivePacks(['site-survey', 'field-notes'])
     await registry.autoSaverFor(workspaceId)!.flush()
     await registry.evictOne(workspaceId)
     expect(registry.list()).toHaveLength(0)
@@ -41,7 +41,7 @@ describe('Workspace Pack scrubber', () => {
     expect(await scrub('site-survey')).toEqual([])
 
     const restored = await registry.getOrLoad(workspaceId)
-    expect(restored.rooms.getRoom(room.profile.id)?.getActivePacks()).toEqual(['biometrics'])
+    expect(restored.rooms.getRoom(room.profile.id)?.getActivePacks()).toEqual(['field-notes'])
     await registry.shutdown()
   })
 })

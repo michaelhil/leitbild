@@ -238,7 +238,7 @@
   <!-- Created once the layer has a size, so the page first lays out for real room; never re-created after. -->
   {#if frame !== null || (layerWidth > 0 && layerHeight > 0)}
     <div class="display-frame-box" style:width="{geometry.boxWidth}px" style:height="{geometry.boxHeight}px">
-      <!-- The chat page may hold camera permission for biometrics; a display never gets it. -->
+      <!-- Whatever the page around it may use, a display gets no camera, microphone, place or screen. -->
       <iframe
         bind:this={frame}
         class="display-frame"

@@ -1,13 +1,13 @@
 // Post-render processor registry — replaces the const array previously held
 // directly in render-message.ts. Modules register at import time (mermaid,
-// map) or at extension mount time (biometrics, future modules). Order is
+// map) or at extension mount time. Order is
 // determined by registration order, which matches import order in
 // render-message.ts (mermaid first, then map) — preserved from the prior
 // const-array layout.
 //
 // All current post-processors target disjoint code-fence selectors
-// (`code.language-mermaid`, `code.language-map`, `code.language-geojson`,
-// `code.language-biometric`), so order has no behavioural effect today; the
+// (`code.language-mermaid`, `code.language-map`, `code.language-geojson`),
+// so order has no behavioural effect today; the
 // invariant is documented so future processors that overlap selectors stay
 // loud about it.
 

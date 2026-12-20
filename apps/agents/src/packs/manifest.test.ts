@@ -92,13 +92,13 @@ describe('Agent Pack manifest', () => {
 
   it('requires UI extension metadata and contribution ids to match exactly', () => {
     const descriptor = createAgentPackDescriptor({
-      id: 'biometrics',
+      id: 'field-notes',
       version: '1.0.0',
-      name: 'Biometrics',
-      description: 'Biometric observation tools.',
-      contributions: [{ kind: 'ui-extension', id: 'biometrics' }],
+      name: 'Field notes',
+      description: 'Notes taken in the field.',
+      contributions: [{ kind: 'ui-extension', id: 'field-notes' }],
     })
-    expect(parsePackManifest({ descriptor, uiExtensions: ['biometrics'], wikis: [] }).uiExtensions).toEqual(['biometrics'])
+    expect(parsePackManifest({ descriptor, uiExtensions: ['field-notes'], wikis: [] }).uiExtensions).toEqual(['field-notes'])
     expect(() => parsePackManifest({ descriptor, uiExtensions: [], wikis: [] })).toThrow('exactly match')
   })
 })

@@ -71,7 +71,7 @@ export const createToolExecutor = (
     // coherence check). Earlier versions of this executor enforced
     // the skill whitelist at runtime — that contradicted the README,
     // produced silent tool_loop_exceeded errors in rooms with
-    // restrictively-declared skills (biometric-awareness in particular),
+    // restrictively-declared skills,
     // and overloaded "skill metadata" with "permission policy."
     // Removed 2026-05-12; see the PR that deletes spawn-allowed-tools.test.ts.
     for (const call of calls) {

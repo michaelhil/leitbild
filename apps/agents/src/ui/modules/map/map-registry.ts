@@ -1,46 +1,38 @@
-// Map registry — owns LeafletMap instances outside the DOM wrapper that
-// holds them, closing a real leak: previous code created `L.map(container)`
-// and never called `.remove()`. When the chat re-rendered a message or the
-// geodata panel was closed/reopened, the Leaflet instance kept its DOM
-// listeners, tile-load callbacks, and internal references alive — slow
-// growth in the hundreds of KB per dropped map.
-//
-// This is a thin specialisation of src/ui/modules/wrapper-registry/index.ts.
-// Lifecycle semantics live there; this module supplies only:
-//   - the LeafletMap-specific disposal (map.remove())
-//   - a module-scope id counter (nextMapId) — per-call counters could
-//     produce overlapping ids that collide in entries.set() across
-//     re-renders, silently dropping a map's resource without disposing.
-//
-// Worst-case bound: sweep runs every 2000 ms (same as biometrics, so
-// timing is consistent across registries). A chat re-render that detaches
-// N map wrappers between ticks holds up to N Leaflet instances (~100 KB
-// each) until the next tick. Acceptable: bound is small in practice, and
-// a tighter sweep would burn CPU on idle pages.
-//
-// No releaseAll wiring on page-unload (unlike biometrics): the biometric
-// listeners exist to release a real OS resource (the camera). Leaflet
-// instances are pure in-page state; browser GC handles them on a real
-// page unload. The registry's only job here is in-page detach cases.
-//
-// Two sweep timers run when both biometric + map registries are active.
-// Trivial cost; documented for symmetry with biometric/session-registry.ts.
+// The maps drawn in a chat. A redraw of the chat takes a map's container off the page without a word, and Leaflet's
+// listeners, tiles and references would stay alive with it, some hundred KB for each. So every map is held here with its
+// container, and while there are any, those whose container has left the page are removed every two seconds.
 
-import { createWrapperRegistry, type WrapperRegistry } from '../wrapper-registry/index.ts'
-import type { LeafletMap } from './api.ts'
+const SWEEP_EVERY_MS = 2_000
 
-// Module-scope counter — see Finding 1.5 in the wrapper-registry stress-test.
-let mapIdCounter = 0
-export const nextMapId = (): string => `map-${++mapIdCounter}`
+interface Timers {
+  readonly setInterval: (work: () => void, ms: number) => unknown
+  readonly clearInterval: (timer: unknown) => void
+}
+const pageTimers: Timers = {
+  setInterval: (work, ms) => globalThis.setInterval(work, ms),
+  clearInterval: timer => globalThis.clearInterval(timer as ReturnType<typeof setInterval>),
+}
 
-export type MapRegistry = WrapperRegistry<LeafletMap>
+export const createMapHolder = (timers: Timers = pageTimers) => {
+  const held = new Map<{ readonly remove: () => unknown }, { readonly isConnected: boolean }>()
+  let timer: unknown = null
+  const sweep = (): void => {
+    for (const [map, container] of held) {
+      if (container.isConnected) continue
+      held.delete(map)
+      // Leaflet throws when a map is removed a second time.
+      try { map.remove() } catch (error) { console.debug('a map was removed already', error) }
+    }
+    if (held.size > 0 || timer === null) return
+    timers.clearInterval(timer)
+    timer = null
+  }
+  return {
+    hold: (map: { readonly remove: () => unknown }, container: { readonly isConnected: boolean }): void => {
+      held.set(map, container)
+      timer ??= timers.setInterval(sweep, SWEEP_EVERY_MS)
+    },
+  }
+}
 
-export const mapRegistry: MapRegistry = createWrapperRegistry<LeafletMap>({
-  label: 'map',
-  // Leaflet's Map.remove() is NOT idempotent — calling it twice throws.
-  // The registry's get-then-delete ensures release() runs at most once
-  // per id, but sweep and an explicit release could still race
-  // (sweep ticks while a Stop handler is in flight). Swallow inside
-  // dispose so the race is harmless.
-  disposeResource: async (m) => { try { m.remove() } catch { /* tolerate double-dispose */ } },
-})
+export const chatMaps = createMapHolder()

@@ -6,7 +6,7 @@
 // tool calls that weren't in that union. This contradicted README.md's
 // documented "metadata-only" semantic for skill `allowed-tools` and
 // produced silent tool_loop_exceeded errors in rooms with restrictively-
-// declared skills (real prod incident: biometric-awareness skill active
+// declared skills (real prod incident: a camera skill active
 // in Cafe room → agent's map-rendering tools rejected → 5-iteration loop).
 //
 // Tool access is gated by (a) the Agent's exact Tool Selection and (b),
@@ -39,7 +39,7 @@ describe('executor: skill `allowed-tools` is no longer a runtime gate', () => {
     // executor consults only (allowedTools ∪ pack-activation) — skill
     // metadata is irrelevant.
     const registry = createToolRegistry()
-    registry.register(mockTool('biometrics_start'))
+    registry.register(mockTool('camera_start'))
     registry.register(mockTool('geo_list_features'))
 
     // Built-in tools have no Pack owner, so Room activation is irrelevant.
@@ -48,13 +48,13 @@ describe('executor: skill `allowed-tools` is no longer a runtime gate', () => {
 
     const executor = createToolExecutor(
       registry,
-      ['biometrics_start', 'geo_list_features'],   // agent's spawn-time list
+      ['camera_start', 'geo_list_features'],   // agent's spawn-time list
       fakeContext,
       getRoomActivation,
     )
 
     // Call geo_list_features. Pre-fix this would have been blocked if a
-    // skill in scope declared allowed-tools: [biometrics_start, ...] — now
+    // skill in scope declared allowed-tools: [camera_start, ...] — now
     // no such gate exists.
     const results = await executor(
       [{ tool: 'geo_list_features', arguments: {} }],

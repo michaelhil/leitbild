@@ -854,7 +854,7 @@ void (async () => {
   settingsButton.disabled = false
   if (isFocusedRoomView && focusedRoomId === null) return
   // UI extension reconciliation runs BEFORE connect() so any post-render
-  // processors a pack-declared extension registers (e.g. biometrics) are in
+  // processors a pack-declared extension registers are in
   // place when the WS snapshot arrives and historical messages render.
   // Re-runs on every packs-changed event (install/uninstall/update) so the
   // extension surface tracks pack lifecycle.

@@ -47,7 +47,7 @@ const frameFor = (envelope: EmbeddedViewEnvelope, height: number): HTMLIFrameEle
   frame.src = embeddedViewPath(envelope) + embeddedViewFragment(envelope)
   frame.title = `Live display: ${envelope.title}`
   frame.style.cssText = `display:block;width:100%;height:${height}px;border:0;`
-  // The chat page may hold camera permission for biometrics; a display never gets it.
+  // Whatever the chat page may use, a display gets no camera, microphone, place or screen.
   frame.setAttribute('allow', "camera 'none'; microphone 'none'; geolocation 'none'; display-capture 'none'")
   frame.setAttribute('referrerpolicy', 'same-origin')
   return frame

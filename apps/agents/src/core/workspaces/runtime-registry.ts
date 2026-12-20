@@ -427,14 +427,10 @@ export const createWorkspaceRuntimeRegistry = (opts: WorkspaceRuntimeRegistryOpt
       else await persistence.autoSaver.flush()
       await system.logging.configure({ enabled: false })
       opts.onWorkspaceRuntimeEvicted?.(system, id)
-      if (persistence.kind === 'flush') {
-        system.captureRegistry.clearAll()
-        await persistence.autoSaver.dispose()
-      }
+      if (persistence.kind === 'flush') await persistence.autoSaver.dispose()
     } finally {
       // A rejected runtime has no registry entry to retry from.
       if (persistence.kind === 'discard') {
-        system.captureRegistry.clearAll()
         for (const [agentId, workspaceId] of agentWorkspaceMap) if (workspaceId === id) agentWorkspaceMap.delete(agentId)
         await closeStores()
       }

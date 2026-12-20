@@ -30,25 +30,6 @@ export const systemHandlers: SystemHandlers = {
     window.dispatchEvent(new CustomEvent('packs-changed'))
   },
 
-  biometric_capture_claimed(msg) {
-    // Server has accepted a tab's claim of this captureId. Other tabs
-    // viewing the same fenced block need to release their MediaStream and
-    // swap to the "active in another tab" placeholder. The widget instance
-    // listens for this event keyed by captureId.
-    window.dispatchEvent(new CustomEvent('biometric:claimed', {
-      detail: { captureId: msg.captureId, claimedBy: msg.claimedBy },
-    }))
-  },
-
-  biometric_capture_stop_requested(msg) {
-    // Agent called biometrics_stop while a widget was still live. Fan out
-    // to per-captureId listeners so the active widget tears down its
-    // MediaStream and renders the terminal summary card.
-    window.dispatchEvent(new CustomEvent('biometric:stop-requested', {
-      detail: { captureId: msg.captureId, reason: msg.reason },
-    }))
-  },
-
   pack_activation_changed(msg) {
     // A room's activePacks list was replaced. Packs panel re-renders the
     // per-room toggle column. Keyed by roomId so unrelated rooms don't

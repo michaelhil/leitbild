@@ -83,10 +83,6 @@ export const wireWorkspaceRuntimeEvents = (
   const unsubscribeScriptCatalog = system.scriptStore.onChange(() => {
     broadcast({ type: 'script_catalog_changed' })
   })
-  const unsubscribeBiometricStop = system.captureRegistry.onAgentStop(captureId => {
-    broadcast({ type: 'biometric_capture_stop_requested', captureId, reason: 'agent' })
-  })
-
   system.setOnScriptEvent((roomId, event, detail) => {
     const roomName = roomNameFor(roomId)
     if (event === 'script_started') {
@@ -292,6 +288,5 @@ export const wireWorkspaceRuntimeEvents = (
   void asAIAgent
   return () => {
     unsubscribeScriptCatalog()
-    unsubscribeBiometricStop()
   }
 }
