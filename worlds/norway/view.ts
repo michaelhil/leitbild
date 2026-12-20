@@ -1,7 +1,7 @@
 // The country on the screen, in pieces of 125 m. Each is asked for at the detail its distance calls for, sent to the graphics card mesh by
 // mesh, and faded over the one before, shadow and all. Squares come and go around the visitor (./country.ts); all of them share the few
 // builders, one piece at a time each, the materials and eight fades at a time, so that a fast flight passes five pieces a second.
-import * as THREE from "three"; import { SIDE as KM } from "./facts.ts"; import { hash } from "./region.ts"; import { ACROSS, EDGE, SIDE, type Arrays, type Level, type Square } from "./squares.ts"; import type { Ask } from "./builder.ts"; import { copies } from "./cars.ts";
+import * as THREE from "three"; import { SIDE as KM } from "./facts.ts"; import { hash } from "./region.ts"; import { ACROSS, EDGE, SIDE, type Arrays, type Level, type Square } from "./squares.ts"; import type { Ask } from "./builder.ts"; import { copies } from "./cars.ts"; import { settings } from "./settings.ts";
 /** A square in the scene: where its middle lies there, and the maps its ground is painted from. */
 export interface Ground { i: number; j: number; /** Which of the builders made it and keeps its plan. */ by: number; mid: THREE.Vector2; wide: THREE.Texture; at: THREE.Vector3; relief: THREE.Texture }
 export interface Mats { solid(): THREE.Material; glass(): THREE.Material; decal(): THREE.Material; wire: THREE.Material; /** The ground from afar. */ far(g: Ground): THREE.Material; /** The ground close by: the sheet lawns lie on, or the road a kerb lower. */ near(g: Ground, o: { road: THREE.Texture; cut: THREE.Texture; at: THREE.Vector3; lower: boolean }): THREE.Material; fading(m: THREE.Material, u: { value: number }): THREE.Material; /** Parked cars: the look of their copies, and each body once (./cars.ts). */ car(): THREE.Material; bodies: THREE.BufferGeometry[]; blend(m: THREE.Material, way: 0 | 1): THREE.Material; nearest(m: THREE.Material, holes?: boolean): THREE.Material; grass: THREE.Material; tuft: THREE.BufferGeometry }
@@ -22,16 +22,18 @@ interface Piece { of: Held; a: number; b: number; now?: Shown; d: number; want: 
 interface Held { ground: Ground; land: THREE.Material; pieces: Piece[] }
 /** One fade under way: its own pair of grains, and the materials that use them. */
 interface Slot { half: boolean; live: THREE.Material[]; come: { value: number }; go: { value: number }; mats: Record<string, [THREE.Material, THREE.Material]>; depth: [THREE.Material, THREE.Material]; fade?: { piece: Piece; s: Shown; old: Shown; t: number } }
-const FULL = [110, 135] as const, GARDEN = [330, 370] as const, LAST = 600;   // metres: nearer than the first it is asked for, further than the second it is let go; milliseconds a fade lasts
+// The distances of full and middle detail, and how long a fade lasts, are settings (fullAsk, fullDrop, gardenAsk, gardenDrop, fade: ./settings.ts).
 export class Pieces {
   private held: Held[] = []; private coming: { piece: Piece; s: Shown; at: number }[] = []; private slots: Slot[]; private shared: Record<string, THREE.Material>; private first: Record<string, THREE.Material[]>; private before = 0; private still = false; private from = new THREE.Vector3(1e9, 0, 0); private frame?: THREE.Frustum; private above = 0;
-  /** Which builders are at a piece. */ private readonly busy: boolean[]; /** Nobody sees the picture yet: a piece is shown at once, without a fade. */ unseen = false; made = 0; slowest = 0; /** Pieces still coarser than they should be, well inside their distance, when last looked at. */ late = 0; /** For films and pictures: the time to go by. */ clock?: number; /** Milliseconds a fade lasts. */ last = LAST; /** The ground is drawn after what stands on it. */ landLast = true;
+  /** Which builders are at a piece. */ private readonly busy: boolean[]; /** Nobody sees the picture yet: a piece is shown at once, without a fade. */ unseen = false; made = 0; slowest = 0; /** Pieces still coarser than they should be, well inside their distance, when last looked at. */ late = 0; /** For films and pictures: the time to go by. */ clock?: number; /** Milliseconds a fade lasts. */ last = settings.fade; /** The ground is drawn after what stands on it. */ landLast = true;
   constructor(private readonly scene: THREE.Scene, private readonly ask: (m: Ask, by: number) => void, private readonly m: Mats, crew: number) {
     this.busy = Array.from({ length: crew }, () => false);
     const f: Record<string, () => THREE.Material> = { solid: m.solid, glass: m.glass, decals: m.decal, cars: m.car }, dark = () => new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), pair = (g: () => THREE.Material): [THREE.Material, THREE.Material] => [m.blend(g(), 0), m.blend(g(), 1)];
     this.shared = { ...Object.fromEntries(Object.entries(f).map(([k, g]) => [k, g()])), wires: m.wire }; this.first = Object.fromEntries(Object.entries({ ...f, land: m.solid }).map(([k, g]) => [k, pair(g).map((q) => m.nearest(q))]));
     this.slots = Array.from({ length: 8 }, () => { const come = { value: 0 }, go = { value: -1e-4 }; return { come, go, half: false, live: [], mats: { ...Object.fromEntries(Object.entries(f).map(([k, g]) => [k, pair(g)])), wires: [m.wire, m.wire] }, depth: [m.fading(dark(), come), m.fading(dark(), go)] }; });
   }
+  /** Which builders are at a piece. */
+  get working(): readonly boolean[] { return this.busy; }
   /** Every kind of material once, drawn as nothing, so that no shader is made while somebody is moving. */
   warm() {
     const g = this.geometry({ pos: new Float32Array(9), nor: new Int8Array(12), uv: new Float32Array(6), col: new Uint8Array(12), how: new Uint16Array(12), idx: new Uint16Array([0, 1, 2]) }), t = (f: THREE.PixelFormat, n: number) => Object.assign(new THREE.DataTexture(new Uint16Array(n), 1, 1, f, THREE.HalfFloatType), { needsUpdate: true }); g.setDrawRange(0, 0);
@@ -79,7 +81,7 @@ export class Pieces {
   private drop(s?: Shown) { if (!s) return; for (const o of s.meshes) { this.scene.remove(o); this.bare(o); o.userData.own?.dispose(); } for (const f of s.end) f(); }
   /** How far a piece is from the eye, and the detail that calls for. */
   private need(t: Piece, e: THREE.Vector3) {
-    const g = t.of.ground, x = g.mid.x + EDGE + t.a * SIDE, z = g.mid.y + EDGE + t.b * SIDE, have = t.now?.level ?? -1; t.d = Math.hypot(Math.max(x - e.x, 0, e.x - x - SIDE), Math.max(z - e.z, 0, e.z - z - SIDE), Math.max(0, this.above - 8)); t.want = t.d < FULL[0] || have === 2 && t.d < FULL[1] ? 2 : t.d < GARDEN[0] || have >= 1 && t.d < GARDEN[1] ? 1 : 0; return turnOf(t.d, this.frame, x, z, SIDE, e.y);
+    const g = t.of.ground, x = g.mid.x + EDGE + t.a * SIDE, z = g.mid.y + EDGE + t.b * SIDE, have = t.now?.level ?? -1; t.d = Math.hypot(Math.max(x - e.x, 0, e.x - x - SIDE), Math.max(z - e.z, 0, e.z - z - SIDE), Math.max(0, this.above - 8)); t.want = t.d < settings.fullAsk || have === 2 && t.d < settings.fullDrop ? 2 : t.d < settings.gardenAsk || have >= 1 && t.d < settings.gardenDrop ? 1 : 0; return turnOf(t.d, this.frame, x, z, SIDE, e.y);
   }
   /** The turn (`turnOf`) of the next piece a builder has to make where nothing stands yet. */
   next(by: number, e: THREE.Vector3) { let least = Infinity; for (const h of this.held) if (h.ground.by === by) for (const t of h.pieces) if (!t.now && !this.coming.some((c) => c.piece === t)) least = Math.min(least, this.need(t, e)); return least; }
@@ -99,7 +101,7 @@ export class Pieces {
     const best: (Piece | undefined)[] = [], score = this.busy.map(() => Infinity); let waits = false; this.late = 0;
     for (const h of this.held) for (const t of h.pieces) {
       const turn = this.need(t, e), have = t.now?.level ?? -1, by = h.ground.by; if (t.want === have) continue;
-      if (this.busy[by] || this.coming.some((q) => q.piece === t) || this.slots.some((s) => s.fade?.piece === t)) { waits = true; continue; } if (have >= 0 && t.want > have && t.d < (t.want === 2 ? FULL[0] : GARDEN[0]) * .8) this.late++; const s = (have < 0 ? 0 : t.want > have ? 1e4 : 3 * UNSEEN) + turn; if (s < score[by]!) { score[by] = s; best[by] = t; } }
+      if (this.busy[by] || this.coming.some((q) => q.piece === t) || this.slots.some((s) => s.fade?.piece === t)) { waits = true; continue; } if (have >= 0 && t.want > have && t.d < (t.want === 2 ? settings.fullAsk : settings.gardenAsk) * .8) this.late++; const s = (have < 0 ? 0 : t.want > have ? 1e4 : 3 * UNSEEN) + turn; if (s < score[by]!) { score[by] = s; best[by] = t; } }
     if (!best.some((t) => t)) { if (waits) return; this.still = true; this.from.copy(e); return; } this.still = false; best.forEach((t, by) => { if (!t) return; this.busy[by] = true; this.ask({ piece: [t.of.ground.i, t.of.ground.j, t.a, t.b, t.want] }, by); });
   }
   /** Nothing left to ask for, to send or to fade. */

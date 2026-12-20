@@ -1,10 +1,11 @@
 // A builder, one of a few beside the page: fetches a square's facts and heights, makes the square, and draws whatever piece of it is asked for.
 // It holds everything the pieces are drawn from; the page gets plain arrays and gives nothing back.
-import { DataUtils } from "three"; import { setFrame, setGround, type Bed, type P } from "./data.ts"; import { nothing } from "./facts.ts"; import { make, type Survey } from "./make.ts"; import { overNet, Packs } from "./packs.ts"; import { mine, prepare, square, type Level, type Plan, type Square } from "./squares.ts"; import type { Water } from "./water.ts"; import { kerbsOf, wayKey, wayOf, type Way } from "./ways.ts";
+import { DataUtils } from "three"; import { setFrame, setGround, type Bed, type P } from "./data.ts"; import { nothing } from "./facts.ts"; import { make, type Survey } from "./make.ts"; import { overNet, Packs } from "./packs.ts"; import { mine, prepare, square, type Level, type Plan, type Square } from "./squares.ts"; import type { Water } from "./water.ts"; import { kerbsOf, wayKey, wayOf, type Way } from "./ways.ts"; import { adopt, settings, type Values } from "./settings.ts";
 import { onVain } from "../../packages/ground/ask.ts"; import { Heights, tilesAt } from "../../packages/ground/heights.ts";
 /** Where the country's files lie, and the finest level of heights there is. */
 export interface Start { facts: string; heights: string; level: number }
-export type Ask = { start: Start } | { open: [number, number] } | { piece: [i: number, j: number, a: number, b: number, level: Level] } | { close: [number, number] };
+/** `settings`: the page's (./settings.ts), taken before anything is fetched. */
+export type Ask = { start: Start; settings?: Partial<Values> } | { open: [number, number] } | { piece: [i: number, j: number, a: number, b: number, level: Level] } | { close: [number, number] };
 /** A bridge's deck: its line, how far along it each point lies, half its width, and its height at both ends. */
 export interface Over { line: P[]; run: number[]; half: number; kind: string; y0: number; y1: number }
 /** A square as the page needs it: the ground, what the ground looks like, plants, water, and the streets to begin on. */
@@ -24,7 +25,7 @@ async function build(i: number, j: number) {
 onVain((vain) => tell({ vain }));
 onmessage = async ({ data }: MessageEvent<Ask>) => {
   try {
-    if ("start" in data) { const { facts, heights, level } = data.start, h = new Heights(tilesAt(heights), 16); packs = new Packs(overNet(facts)); survey = (area) => h.over(area, level); }
+    if ("start" in data) { if (data.settings) adopt(data.settings); const { facts, heights, level } = data.start, h = new Heights(tilesAt(heights), settings.heightTiles); packs = new Packs(overNet(facts)); survey = (area) => h.over(area, level); }
     else if ("open" in data) await build(...data.open).catch((e) => { if (e !== LEFT) throw e; tell({ left: data.open }); });
     else if ("close" in data) { const key = data.close.join("/"); open.delete(key); wanted.delete(key); }
     else { const [i, j, a, b, level] = data.piece, q = open.get(i + "/" + j); if (!q) return; setGround(q.bed); setFrame(q.plan.frame); tell({ piece: square(q.plan, a, b, level), i, j }); }
