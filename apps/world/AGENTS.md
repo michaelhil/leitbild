@@ -124,4 +124,4 @@ The owner adopted this policy on 21 Oct 2026 for every operator display, in the 
 
 ## Delivery Rule
 
-- After completing code changes, deploy from the local worktree to `leitbild.app` unless the user explicitly says not to. Commit logical changes locally; push `main` to GitHub at useful backup/milestone points rather than as a deployment prerequisite.
+- Deploy to `leitbild.app` only when the owner has said yes to that release. Commit logical changes locally; push `main` to GitHub only as part of an approved release.
