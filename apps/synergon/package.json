@@ -1,0 +1,29 @@
+{
+  "name": "synergon",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun generator/build.ts",
+    "check": "bun tools/check.ts",
+    "render": "bun tools/render.ts",
+    "serve": "bun tools/room-serve.ts",
+    "rig": "bun tools/room-cli.ts",
+    "dist": "bun tools/dist.ts",
+    "wiki": "bun tools/wiki.ts",
+    "deploy": "bun tools/deploy.ts",
+    "live-apps": "bun tools/live-apps.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test generator"
+  },
+  "dependencies": {
+    "gltf-validator": "2.0.0-dev.3.10",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.0",
+    "@types/three": "0.187.0",
+    "marked": "18.2.1",
+    "playwright": "1.57.0",
+    "typescript": "^6.0.3"
+  }
+}

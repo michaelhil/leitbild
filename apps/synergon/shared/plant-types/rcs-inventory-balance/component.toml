@@ -1,0 +1,10 @@
+label = "RCS Inventory Balance"
+properties = { averagingTimeConstantS = { required = true } }
+ports = {}
+
+[origin]
+made = "generated"
+evidence = "The process-plant code registry: kind rcsInventoryBalance in graph/instrumentation-component-definitions.ts. Generated; edit the code, not this file."
+
+[carried]
+process-plant = { kind = "rcsInventoryBalance", solved-in = "runtime/behaviors/instrumentation-behaviors.ts" }

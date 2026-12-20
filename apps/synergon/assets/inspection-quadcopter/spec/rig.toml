@@ -1,0 +1,146 @@
+# An inspection quadcopter: a hull that narrows to the tail, a carrying handle on its lid, four folding arms with a rotor each, four single legs, a camera head under the
+# nose. Its facts are the shared component's (shared/components/src/common/inspection-quadcopter); a size that is drawn too names its fact (`fact` in params/).
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the ground under the middle of the hull; X points forward, Y to the left.
+# Names: the component's part "camera-mount" is the node C_camera_mount. What is there at four places and folds or turns is one node for the kind (C_arm, C_motor, C_propeller,
+# C_lamps) with one node a place right under it. So motors, lamps and propellers do not hang under their arm in the tree: they follow its hinge (`follows`).
+# The load is the node C_load_parcel, its id as in simulations/flight/rows.ts, tagged "load"; its origin, the middle of its upper side, is the point that meets D_load.
+#
+# The fine detail of 2026-12-16 kept outline, names and joints. What is still left out stands at the top of work/drones/looks/inspection-quadcopter.md.
+
+asset = "inspection-quadcopter"
+title = "Inspection quadcopter"
+frame = "Metres, right-handed, Z up. The origin is on the ground under the middle; X points forward, Y to the left."
+groups = ["body", "camera", "arms"]
+stage = { min = [-0.65, -0.70, -0.05], max = [0.65, 1.0, 0.6] }
+budget = { equal_once = true }
+
+[materials]
+# The colours of the family: light grey shell, blacks a step apart, orange where a hand takes hold, yellow only on the blades' ends.
+shell_paint  = { color = "#c9c5bb", metallic = 0.0, roughness = 0.62, texture = "lid_used.png", tile = 0.40, gain = 0.7855 }   # lid, with fine scratches and a little grime
+frame_black  = { color = "#36383a", metallic = 0.0, roughness = 0.52 }   # hull, roots, caps, mount, camera
+carbon_black = { color = "#34373a", metallic = 0.1, roughness = 0.40, texture = "carbon.png", tile = 0.012, gain = 0.4763 }   # satin cloth, a tow 3 mm wide: arms
+leg_used     = { color = "#454545", metallic = 0.05, roughness = 0.60, texture = "legs_used.png", tile = 1.0, gain = 0.0597 }   # the legs' carbon with dust from below, splashes, grass on two feet; the colours are in the picture
+rotor_black  = { color = "#1f2123", metallic = 0.0, roughness = 0.52 }   # motors, clamps, blades
+blade_yellow = { color = "#e2b420", metallic = 0.0, roughness = 0.50 }
+copper       = { color = "#a5623a", metallic = 0.65, roughness = 0.42 }   # windings, seen between the spokes
+bare_alu     = { color = "#a9acad", metallic = 0.8, roughness = 0.40 }   # turned edge of the bells
+hand_orange  = { color = "#dd6418", metallic = 0.0, roughness = 0.50 }   # the grip
+battery_dark = { color = "#414548", metallic = 0.0, roughness = 0.65 }
+gloss_black  = { color = "#0b0c0e", metallic = 0.0, roughness = 0.14 }   # nose camera and small eyes
+lens_glass   = { color = "#262c3f", metallic = 0.50, roughness = 0.10 }   # coated glass: all lenses and the laser's window
+carton       = { color = "#a5855e", metallic = 0.0, roughness = 0.92, texture = "carton.png", tile = 0.30, gain = 0.7415 }   # a plain cardboard box
+lamp_red     = { color = "#8e1512", metallic = 0.0, roughness = 0.25, emissive = "#ff2a1a" }   # left front
+lamp_green   = { color = "#0f6e3a", metallic = 0.0, roughness = 0.25, emissive = "#19e070" }   # right front
+lamp_white   = { color = "#e8e6df", metallic = 0.0, roughness = 0.25, emissive = "#fff3df" }   # behind, and the flash on top
+
+[nodes]
+C_inspection_quadcopter = { label = "Inspection quadcopter", assembly = true }
+D_floor = { parent = "C_inspection_quadcopter", label = "Ground under the middle" }
+# ---- the body
+C_hull = { parent = "C_inspection_quadcopter", group = "body", label = "Hull" }
+D_load = { parent = "C_hull", label = "Where a load hangs: at the belly, behind the camera", pos = ["load.at", "0", "hull.tray[0]"] }
+C_lid = { parent = "C_inspection_quadcopter", group = "body", label = "Lid with handle", from = [35, 30] }
+C_battery = { parent = "C_inspection_quadcopter", group = "body", label = "Batteries", from = [150, 15] }
+C_position_aerial = { parent = "C_inspection_quadcopter", group = "body", label = "Satellite aerials", from = [150, 30] }
+C_leg = { parent = "C_inspection_quadcopter", group = "body", label = "Legs" }
+# ---- what looks
+C_camera_mount = { parent = "C_inspection_quadcopter", group = "camera", label = "Camera mount", from = [30, 5] }
+C_camera_head = { parent = "C_inspection_quadcopter", group = "camera", label = "Camera head", joints = ["J_camera_pan"], from = [30, 5] }
+C_camera_body = { parent = "C_camera_head", group = "camera", label = "What tilts, with the lenses", joints = ["J_camera_tilt"], from = [20, 5] }
+D_camera = { parent = "C_camera_body", label = "What the pilot sees through; x the way it looks, z up", pos = ["camera.body[0] / 2 + camera.lens[1]", "camera.lenses[0][0]", "camera.lenses[0][1]"], view = { label = "Camera", across = "camera.across", zoom = "zoom" } }
+C_nose_eyes = { parent = "C_inspection_quadcopter", group = "camera", label = "Nose camera and small eyes", from = [20, 10] }
+# ---- arms, and what goes with them: front left, front right, rear left, rear right
+C_arm = { parent = "C_inspection_quadcopter", group = "arms", label = "Arms", assembly = true }
+C_arm_front_left = { parent = "C_arm", group = "arms", label = "Arm, front left", joints = ["J_arm_front_left"] }
+C_arm_front_right = { parent = "C_arm", group = "arms", label = "Arm, front right", joints = ["J_arm_front_right"] }
+C_arm_rear_left = { parent = "C_arm", group = "arms", label = "Arm, rear left", joints = ["J_arm_rear_left"] }
+C_arm_rear_right = { parent = "C_arm", group = "arms", label = "Arm, rear right", joints = ["J_arm_rear_right"] }
+C_motor = { parent = "C_inspection_quadcopter", group = "arms", label = "Motors", assembly = true }
+C_motor_front_left = { parent = "C_motor", group = "arms", label = "Motor, front left", joints = ["J_motor_front_left"], pos = ["arms.length[0]", "0", "arms.rise[0]"] }
+C_motor_front_right = { parent = "C_motor", group = "arms", label = "Motor, front right", joints = ["J_motor_front_right"], pos = ["arms.length[0]", "0", "arms.rise[0]"] }
+C_motor_rear_left = { parent = "C_motor", group = "arms", label = "Motor, rear left", joints = ["J_motor_rear_left"], pos = ["arms.length[1]", "0", "arms.rise[1]"] }
+C_motor_rear_right = { parent = "C_motor", group = "arms", label = "Motor, rear right", joints = ["J_motor_rear_right"], pos = ["arms.length[1]", "0", "arms.rise[1]"] }
+# the outer bell of each belongs to its motor and turns with the propeller on it
+C_bell_front_left = { parent = "C_motor_front_left", group = "arms", label = "Bell, front left", joints = ["J_bell_front_left"] }
+C_bell_front_right = { parent = "C_motor_front_right", group = "arms", label = "Bell, front right", joints = ["J_bell_front_right"] }
+C_bell_rear_left = { parent = "C_motor_rear_left", group = "arms", label = "Bell, rear left", joints = ["J_bell_rear_left"] }
+C_bell_rear_right = { parent = "C_motor_rear_right", group = "arms", label = "Bell, rear right", joints = ["J_bell_rear_right"] }
+C_propeller = { parent = "C_inspection_quadcopter", group = "arms", label = "Propellers", assembly = true }
+C_rotor_front_left = { parent = "C_propeller", group = "arms", label = "Propeller, front left", joints = ["J_carry_front_left", "J_rotor_front_left"] }
+C_rotor_front_right = { parent = "C_propeller", group = "arms", label = "Propeller, front right", joints = ["J_carry_front_right", "J_rotor_front_right"] }
+C_rotor_rear_left = { parent = "C_propeller", group = "arms", label = "Propeller, rear left", joints = ["J_carry_rear_left", "J_rotor_rear_left"] }
+C_rotor_rear_right = { parent = "C_propeller", group = "arms", label = "Propeller, rear right", joints = ["J_carry_rear_right", "J_rotor_rear_right"] }
+C_lamps = { parent = "C_inspection_quadcopter", group = "body", label = "Lamps", from = [60, 30] }
+D_lamp_flash = { parent = "C_lamps", label = "White flash on top", pos = ["lamps.flash", "0", "lid.roof[1] + lamps.dome[5][1]"] }
+C_lamp_front_left = { parent = "C_lamps", group = "arms", label = "Red lamp, front left", joints = ["J_lamp_front_left"], pos = ["arms.length[0]", "0", "arms.rise[0]"] }
+D_lamp_front_left = { parent = "C_lamp_front_left", label = "Red lamp, front left; x the way it shines", pos = ["arm.seat[0] / 2 + lamps.window[2]", "0", "0"] }
+C_lamp_front_right = { parent = "C_lamps", group = "arms", label = "Green lamp, front right", joints = ["J_lamp_front_right"], pos = ["arms.length[0]", "0", "arms.rise[0]"] }
+D_lamp_front_right = { parent = "C_lamp_front_right", label = "Green lamp, front right; x the way it shines", pos = ["arm.seat[0] / 2 + lamps.window[2]", "0", "0"] }
+C_lamp_rear_left = { parent = "C_lamps", group = "arms", label = "White lamp, rear left", joints = ["J_lamp_rear_left"], pos = ["arms.length[1]", "0", "arms.rise[1]"] }
+D_lamp_rear_left = { parent = "C_lamp_rear_left", label = "White lamp, rear left; x the way it shines", pos = ["arm.seat[0] / 2 + lamps.window[2]", "0", "0"] }
+C_lamp_rear_right = { parent = "C_lamps", group = "arms", label = "White lamp, rear right", joints = ["J_lamp_rear_right"], pos = ["arms.length[1]", "0", "arms.rise[1]"] }
+D_lamp_rear_right = { parent = "C_lamp_rear_right", label = "White lamp, rear right; x the way it shines", pos = ["arm.seat[0] / 2 + lamps.window[2]", "0", "0"] }
+# ---- what it can carry stands beside it
+C_load_parcel = { parent = "C_inspection_quadcopter", group = "body", label = "Parcel", tags = ["load", "surroundings"], pos = ["load.beside[0]", "load.beside[1]", "load.parcel[2]"] }
+
+[joints]
+# the arms about their upright pins, nought: out. The front ones fold back, the rear ones forward and under them.
+J_arm_front_left = { type = "revolute", axis = [0, 0, 1], pos = ["arms.hinge[0][0]", "arms.hinge[0][1]", "arms.hinge[0][2]"], rpy = ["0", "0", "arms.out[0]"], lower = "0", upper = "arms.fold[0]", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Out", "Folded"] }
+J_arm_front_right = { type = "revolute", axis = [0, 0, -1], pos = ["arms.hinge[0][0]", "-arms.hinge[0][1]", "arms.hinge[0][2]"], rpy = ["0", "0", "-arms.out[0]"], lower = "0", upper = "arms.fold[0]", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Out", "Folded"] }
+J_arm_rear_left = { type = "revolute", axis = [0, 0, -1], pos = ["arms.hinge[1][0]", "arms.hinge[1][1]", "arms.hinge[1][2]"], rpy = ["0", "0", "arms.out[1]"], lower = "0", upper = "arms.fold[1]", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Out", "Folded"] }
+J_arm_rear_right = { type = "revolute", axis = [0, 0, 1], pos = ["arms.hinge[1][0]", "-arms.hinge[1][1]", "arms.hinge[1][2]"], rpy = ["0", "0", "-arms.out[1]"], lower = "0", upper = "arms.fold[1]", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Out", "Folded"] }
+# motors, lamps and propellers go with their arm
+J_motor_front_left = { type = "revolute", axis = [0, 0, 1], pos = ["arms.hinge[0][0]", "arms.hinge[0][1]", "arms.hinge[0][2]"], rpy = ["0", "0", "arms.out[0]"], lower = "0", upper = "arms.fold[0]", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_front_left", points = [["0", "0"], ["arms.fold[0]", "arms.fold[0]"]] } }
+J_motor_front_right = { type = "revolute", axis = [0, 0, -1], pos = ["arms.hinge[0][0]", "-arms.hinge[0][1]", "arms.hinge[0][2]"], rpy = ["0", "0", "-arms.out[0]"], lower = "0", upper = "arms.fold[0]", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_front_right", points = [["0", "0"], ["arms.fold[0]", "arms.fold[0]"]] } }
+J_motor_rear_left = { type = "revolute", axis = [0, 0, -1], pos = ["arms.hinge[1][0]", "arms.hinge[1][1]", "arms.hinge[1][2]"], rpy = ["0", "0", "arms.out[1]"], lower = "0", upper = "arms.fold[1]", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_rear_left", points = [["0", "0"], ["arms.fold[1]", "arms.fold[1]"]] } }
+J_motor_rear_right = { type = "revolute", axis = [0, 0, 1], pos = ["arms.hinge[1][0]", "-arms.hinge[1][1]", "arms.hinge[1][2]"], rpy = ["0", "0", "-arms.out[1]"], lower = "0", upper = "arms.fold[1]", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_rear_right", points = [["0", "0"], ["arms.fold[1]", "arms.fold[1]"]] } }
+J_lamp_front_left = { type = "revolute", axis = [0, 0, 1], pos = ["arms.hinge[0][0]", "arms.hinge[0][1]", "arms.hinge[0][2]"], rpy = ["0", "0", "arms.out[0]"], lower = "0", upper = "arms.fold[0]", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_front_left", points = [["0", "0"], ["arms.fold[0]", "arms.fold[0]"]] } }
+J_lamp_front_right = { type = "revolute", axis = [0, 0, -1], pos = ["arms.hinge[0][0]", "-arms.hinge[0][1]", "arms.hinge[0][2]"], rpy = ["0", "0", "-arms.out[0]"], lower = "0", upper = "arms.fold[0]", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_front_right", points = [["0", "0"], ["arms.fold[0]", "arms.fold[0]"]] } }
+J_lamp_rear_left = { type = "revolute", axis = [0, 0, -1], pos = ["arms.hinge[1][0]", "arms.hinge[1][1]", "arms.hinge[1][2]"], rpy = ["0", "0", "arms.out[1]"], lower = "0", upper = "arms.fold[1]", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_rear_left", points = [["0", "0"], ["arms.fold[1]", "arms.fold[1]"]] } }
+J_lamp_rear_right = { type = "revolute", axis = [0, 0, 1], pos = ["arms.hinge[1][0]", "-arms.hinge[1][1]", "arms.hinge[1][2]"], rpy = ["0", "0", "-arms.out[1]"], lower = "0", upper = "arms.fold[1]", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_rear_right", points = [["0", "0"], ["arms.fold[1]", "arms.fold[1]"]] } }
+J_carry_front_left = { type = "revolute", axis = [0, 0, 1], pos = ["arms.hinge[0][0]", "arms.hinge[0][1]", "arms.hinge[0][2]"], rpy = ["0", "0", "arms.out[0]"], lower = "0", upper = "arms.fold[0]", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_front_left", points = [["0", "0"], ["arms.fold[0]", "arms.fold[0]"]] } }
+J_carry_front_right = { type = "revolute", axis = [0, 0, -1], pos = ["arms.hinge[0][0]", "-arms.hinge[0][1]", "arms.hinge[0][2]"], rpy = ["0", "0", "-arms.out[0]"], lower = "0", upper = "arms.fold[0]", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_front_right", points = [["0", "0"], ["arms.fold[0]", "arms.fold[0]"]] } }
+J_carry_rear_left = { type = "revolute", axis = [0, 0, -1], pos = ["arms.hinge[1][0]", "arms.hinge[1][1]", "arms.hinge[1][2]"], rpy = ["0", "0", "arms.out[1]"], lower = "0", upper = "arms.fold[1]", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_rear_left", points = [["0", "0"], ["arms.fold[1]", "arms.fold[1]"]] } }
+J_carry_rear_right = { type = "revolute", axis = [0, 0, 1], pos = ["arms.hinge[1][0]", "-arms.hinge[1][1]", "arms.hinge[1][2]"], rpy = ["0", "0", "-arms.out[1]"], lower = "0", upper = "arms.fold[1]", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_rear_right", points = [["0", "0"], ["arms.fold[1]", "arms.fold[1]"]] } }
+# the propellers, each the way it works; neighbours turn opposite ways. The front ones lie over their arm, the rear ones under it
+J_rotor_front_left = { type = "revolute", axis = [0, 0, 1], pos = ["arms.length[0]", "0", "arms.rise[0] + rotor.plane"], rpy = ["0", "0", "rotor.rest[0]"], lower = "-rotor.turn", upper = "rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_rotor_front_right = { type = "revolute", axis = [0, 0, -1], pos = ["arms.length[0]", "0", "arms.rise[0] + rotor.plane"], rpy = ["0", "0", "rotor.rest[1]"], lower = "-rotor.turn", upper = "rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_rotor_rear_left = { type = "revolute", axis = [0, 0, -1], pos = ["arms.length[1]", "0", "arms.rise[1] - rotor.plane"], rpy = ["0", "0", "rotor.rest[2]"], lower = "-rotor.turn", upper = "rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_rotor_rear_right = { type = "revolute", axis = [0, 0, 1], pos = ["arms.length[1]", "0", "arms.rise[1] - rotor.plane"], rpy = ["0", "0", "rotor.rest[3]"], lower = "-rotor.turn", upper = "rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+# a run turns a propeller on from nought through a whole turn, so what follows it is told of that too
+J_bell_front_left = { type = "revolute", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "rotor.rest[0]"], lower = "-rotor.turn", upper = "2 * rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_rotor_front_left", points = [["-rotor.turn", "-rotor.turn"], ["2 * rotor.turn", "2 * rotor.turn"]] } }
+J_bell_front_right = { type = "revolute", axis = [0, 0, -1], pos = ["0", "0", "0"], rpy = ["0", "0", "rotor.rest[1]"], lower = "-rotor.turn", upper = "2 * rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_rotor_front_right", points = [["-rotor.turn", "-rotor.turn"], ["2 * rotor.turn", "2 * rotor.turn"]] } }
+J_bell_rear_left = { type = "revolute", axis = [0, 0, -1], pos = ["0", "0", "0"], rpy = ["0", "0", "rotor.rest[2]"], lower = "-rotor.turn", upper = "2 * rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_rotor_rear_left", points = [["-rotor.turn", "-rotor.turn"], ["2 * rotor.turn", "2 * rotor.turn"]] } }
+J_bell_rear_right = { type = "revolute", axis = [0, 0, 1], pos = ["0", "0", "0"], rpy = ["0", "0", "rotor.rest[3]"], lower = "-rotor.turn", upper = "2 * rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_rotor_rear_right", points = [["-rotor.turn", "-rotor.turn"], ["2 * rotor.turn", "2 * rotor.turn"]] } }
+# the camera: nought is straight ahead and level; to the left is more, up is more
+J_camera_pan = { type = "revolute", axis = [0, 0, 1], pos = ["camera.at[0]", "0", "camera.at[1]"], lower = "camera.pan[0]", upper = "camera.pan[2]", neutral = "camera.pan[1]", kind = "adjustment", evidence = "seen", locked = false, says = ["Right", "Left"] }
+J_camera_tilt = { type = "revolute", axis = [0, -1, 0], pos = ["0", "0", "0"], lower = "camera.tilt[0]", upper = "camera.tilt[2]", neutral = "camera.tilt[1]", kind = "adjustment", evidence = "seen", locked = false, says = ["Down", "Up"] }
+
+[motion]
+J_arm_front_left = ["C_arm_front_left"]
+J_motor_front_left = ["C_motor_front_left", "C_bell_front_left"]
+J_bell_front_left = ["C_bell_front_left"]
+J_lamp_front_left = ["C_lamp_front_left", "D_lamp_front_left"]
+J_carry_front_left = ["C_rotor_front_left"]
+J_rotor_front_left = ["C_rotor_front_left"]
+J_arm_front_right = ["C_arm_front_right"]
+J_motor_front_right = ["C_motor_front_right", "C_bell_front_right"]
+J_bell_front_right = ["C_bell_front_right"]
+J_lamp_front_right = ["C_lamp_front_right", "D_lamp_front_right"]
+J_carry_front_right = ["C_rotor_front_right"]
+J_rotor_front_right = ["C_rotor_front_right"]
+J_arm_rear_left = ["C_arm_rear_left"]
+J_motor_rear_left = ["C_motor_rear_left", "C_bell_rear_left"]
+J_bell_rear_left = ["C_bell_rear_left"]
+J_lamp_rear_left = ["C_lamp_rear_left", "D_lamp_rear_left"]
+J_carry_rear_left = ["C_rotor_rear_left"]
+J_rotor_rear_left = ["C_rotor_rear_left"]
+J_arm_rear_right = ["C_arm_rear_right"]
+J_motor_rear_right = ["C_motor_rear_right", "C_bell_rear_right"]
+J_bell_rear_right = ["C_bell_rear_right"]
+J_lamp_rear_right = ["C_lamp_rear_right", "D_lamp_rear_right"]
+J_carry_rear_right = ["C_rotor_rear_right"]
+J_rotor_rear_right = ["C_rotor_rear_right"]
+J_camera_pan = ["C_camera_head", "C_camera_body", "D_camera"]
+J_camera_tilt = ["C_camera_body", "D_camera"]

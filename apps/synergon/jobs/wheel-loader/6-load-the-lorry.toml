@@ -1,0 +1,49 @@
+# The day's work, and what the pre-job brief is made of: `brief` names the numbers, each `wrong` is one thing that goes wrong. Without a `wrong-when` the run tells it itself.
+# The steps take a poor bucket too, or whoever lost some on the way would stand there empty and not know what to do; the score says what was wanted.
+job = "Lesson 6: load the lorry"
+about = "Two buckets of dry gravel on to the lorry, in a V: back from the heap, forward to the lorry, and the same way back."
+basis = "The round as loaders drive it everywhere. The numbers are the component's facts; two buckets are our own choice, and so is what may be spilt, one part in twenty. Wanted on the lorry is what the steps let pass: twice three quarters of a bucket, less what they let stay in it."
+note = "Stop at once when somebody comes near, when you cannot see the bucket, or when you are not sure."
+begin = "pile"
+start = ["The walk-round is done", "The lorry's driver sits in the cab, brakes on", "Nobody is on foot between heap and lorry", "The face of the heap has no overhang and no cracks"]
+score = { on-lorry = "at least 140 % of bucket-load", spill = "at most 800 kg", touches = "at most 0 count" }
+brief = ["bucket-load", "payload", "body-side", "dump-height", "carry-height", "round-time", "steering-pattern", "lever-pattern"]
+
+[[step]]
+id = "first"
+do = "Fill the bucket, {load}."
+say = "As in lesson 4: raise first, then roll back in short pulls. More than {payload} is too much for this machine, and a full bucket of wet gravel weighs more: take less of it."
+show = ["throttle", "lift", "tilt"]
+until = { load = "at least 75 % of bucket-load" }
+wrong = "The wheels spin, the load does not grow. Ease the pedal and raise a little."
+wrong-when = { spin = "at least 4 s", load = "at most 50 % of bucket-load" }
+
+[[step]]
+id = "first-on"
+do = "Back out with the tail to the right, then load the lorry."
+say = "Carry low. Back until you can drive straight at the lorry, raise the bucket before it, and go in slowly."
+show = ["direction", "steer"]
+until = { on-lorry = "at least 40 % of bucket-load", load = "at most 0.3 t" }
+wrong = "You drive fast with the bucket up. First it leans, then it lies on its side. Slow down and carry it low."
+wrong-when = { edge = "at least 3 m", speed = "at least 12 km/h" }
+
+[[step]]
+id = "second"
+do = "Back out, arms down, and fill it again: {load}."
+say = "The same way back. Take the gravel beside the first bite: a hole dug deeper and deeper brings the face down."
+show = ["direction", "return-to-dig"]
+until = { load = "at least 75 % of bucket-load" }
+wrong = "The bucket comes down on the lorry. Back off first, then lower."
+
+[[step]]
+id = "second-on"
+do = "Load that on the lorry as well."
+say = "Put it beside the first heap, so that the lorry stands evenly."
+until = { on-lorry = "at least 80 % of bucket-load", load = "at most 0.3 t" }
+
+[[step]]
+id = "park"
+do = "Back away and park: bucket flat on the ground, neutral, parking brake on."
+say = "In this order. Nobody leaves the cab before the bucket lies on the ground."
+show = ["return-to-dig"]
+until = { edge = "at most 0.1 m", speed = "at most 0.2 km/h", direction = "neutral", parking-brake = "on" }

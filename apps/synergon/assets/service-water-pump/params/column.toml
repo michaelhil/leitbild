@@ -1,0 +1,28 @@
+# The column: the top piece under the head and four sections of pipe, each with its piece of the long shaft and the bearing star in its upper
+# joint; the top shaft through the head. Sizes in millimetres. "[1]": the booklet, source [1] of the shared component
+# service-water-pump-column, its own page numbers.
+[column]
+length = { value = 1525, unit = "mm", class = "document", tier = "critical", evidence = "[1] p. 2-2 and 2-13." }
+pipe = { value = [406.4, 6.3], unit = "mm", range = 0.5, class = "assumed", basis = "convention", tier = "layout", evidence = "Outside of a 16 inch pipe, nominal 400 ([1] p. 3-13); the wall as the facts compute it from the published weights of two lengths." }
+flange = { value = [600, 48, 515, 26], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: outside, thick, circle of the studs, their holes. As wide as the bowls, so that all of it passes through the same hole; so thick that the published weight of a section is reached ([1] p. 2-13)." }
+stud_count = { value = 16, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "As the facts state: sixteen." }
+recess = { value = [442, 13], unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the recess in each flange face the bearing star's ring sits in, wide and deep." }
+neck = { value = [10, 30], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: each flange is welded on with a short neck, this much thicker than the pipe and this long." }
+studs = { value = [24, 36, 19, 4, 100], unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "M24 studs as the facts state: thread, nut across flats, nut high, washer, length." }
+
+[shaft]
+diameter = { value = 70, unit = "mm", class = "document", tier = "critical", evidence = "[1] p. 2-13; the thickest for this pump size (p. 3-2)." }
+above = { value = 250, unit = "mm", range = 20, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "How far each piece of shaft reaches above the joint of its pipe: the pump shaft's free end stands 250 above the bowls' top flange ([1] PDF p. 18, scaled), and every piece is as long as its pipe." }
+sleeve = { value = [90, 200], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: outside and length of the sleeve where the shaft runs in the rubber ([1] p. 3-11)." }
+joint = { value = [140, 250], unit = "mm", range = 15, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled from [1] PDF p. 63 and fitted: outside and length of the sleeve that grips both shaft ends on cones." }
+joint_rings = { value = [8, 3], unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the two clamping rings at each end of the joint, high and proud." }
+
+[star]
+ring = { value = [440, 26, 376], unit = "mm", range = 5, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled from [1] PDF p. 63: the ring clamped in the joint, outside and thick; inside a little less than the pipe's bore." }
+arms = { value = [25, 120], unit = "mm", range = 10, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled from [1] PDF p. 63: arms 25 thick; their height at the hub own." }
+arm_count = { value = 3, unit = "count", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled from [1] PDF p. 63: three arms." }
+hub = { value = [150, 200], unit = "mm", range = 10, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled from [1] PDF p. 63: hub outside, high." }
+bush = { value = [91, 115, 180], unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "layout", evidence = "Inside from the play of [1] p. 3-6 on a sleeve of 90; outside and long own." }
+
+[top]
+screws = { value = [24, 36, 15, 90], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the 16 screws from below through the top piece's upper flange into the head's foot: M24, head across flats, head high, long." }

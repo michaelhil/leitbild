@@ -1,0 +1,18 @@
+# Shape: what the shape is for, how it came about, and its file with a checksum.
+roots = ["core"]
+[[check]]
+ref = "cabinet"
+codes = []
+[[body]]
+ref = "cabinet"
+frames = 0
+joints = 0
+ports = 0
+shape = 1
+carried = {}
+[[check]]
+ref = "bad-shape"
+codes = ["needs-checksum", "unknown-key", "bad-shape", "bad-shape", "bad-shape"]
+[show]
+ref = "cabinet"
+contains = ["Shape mesh: display, generated, cabinet.glb, sha256:0123456789ab…."]

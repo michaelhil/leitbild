@@ -1,0 +1,10 @@
+label = "Safety Injection Block Logic"
+properties = { p11PressureMPa = { required = true }, reactorTripBreakers = { required = true } }
+ports = {}
+
+[origin]
+made = "generated"
+evidence = "The process-plant code registry: kind safetyInjectionBlockLogic in graph/instrumentation-component-definitions.ts. Generated; edit the code, not this file."
+
+[carried]
+process-plant = { kind = "safetyInjectionBlockLogic", solved-in = "runtime/behaviors/instrumentation-behaviors.ts" }

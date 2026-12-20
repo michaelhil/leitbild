@@ -1,0 +1,21 @@
+# A person in a scene: standing, or seated in the thing that holds them. Body, posture and reach are worked out by the app that draws people.
+label = "Person"
+
+[origin]
+made = "agent"
+class = "decided"
+evidence = "Who stands in a scene is decided by whoever arranges it; no real person is meant."
+
+[properties]
+function = { value = "Stands or sits in the scene, and sees and reaches what a body of that size can.", label = "What it does" }
+
+[offers]
+sex = { values = ["female", "male"], label = "Sex" }
+tone = { holds = "text", label = "Skin tone" }
+glasses = { holds = "truth", label = "Glasses" }
+headset = { holds = "truth", label = "Headset" }
+preset = { label = "Body size by name", holds = "text" }
+body = { holds = "table", label = "Body sizes" }
+posture = { holds = "text", label = "Posture" }
+reaches = { holds = "table", label = "What eyes, hands and feet are at" }
+drawn_by = { holds = "component", label = "The component whose bodies draw this person" }

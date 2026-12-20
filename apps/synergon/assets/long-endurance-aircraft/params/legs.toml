@@ -1,0 +1,33 @@
+# The main legs and the nose leg with their wheels. Lengths along the machine count back from the tip of the nose; heights count from the ground.
+
+[main]
+pin = { value = [0.235, 1.50], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where a leg turns, inside the body [from the middle, height]." }
+wheel = { value = [4.35, 1.25, 0.20], unit = "m", range = 0.05, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Middle of a wheel [from the nose, from the middle, height]: 0.40 across, 2.50 apart." }
+width = { value = 0.11, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: of the tyre." }
+leg = { value = [0.115, 0.034, 0.072, 0.026], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a flat leg [along the machine and across, above; the same, below]." }
+starts = { value = 0.1185, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where it comes out of the body, from its pin." }
+inside = { value = 0.085, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far inside the middle of the wheel it ends." }
+turns = { value = [17.84, 19.31], unit = "deg", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Worked out: which way the pin points, so that one turn about it lays the leg back and in and the wheel flat inside the body [round to the front edge, up]." }
+fold = { value = 103.7, unit = "deg", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Worked out with it: then the wheel lies 0.17 beside the middle, at a height of 1.72, inside the skin." }
+pipe = { value = [0.0055, 0.010, 0.30], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the brake pipe along a leg [radius, how far off the bar, share of the bar's width from its middle]." }
+
+[nose]
+pin = { value = [1.86, 1.24], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the nose leg turns, inside the belly [from the nose, height]. It is raked forward." }
+wheel = { value = [1.72, 0.175], unit = "m", range = 0.05, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Middle of the nose wheel [from the nose, height]: 0.35 across." }
+width = { value = 0.09, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: of the tyre." }
+leg = { value = [0.036, 0.113, 0.42], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own [radius, where it begins from its pin, where it ends from the middle of the wheel]." }
+fork = { value = [0.026, 0.065, 0.24, 0.018], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: what turns with the wheel [radius of the post, how far each side stands from the middle, height of the bridge over the wheel, half the thickness]." }
+lamp = { value = [0.045, 0.05, 0.62], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the landing lamp on the leg [radius, length, how far up from the middle of the wheel]." }
+fold = { value = 112, unit = "deg", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Worked out: back and up, until the wheel lies inside the body." }
+steers = { value = 30, unit = "deg", range = 5, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The component's text: to each side." }
+sleeve = { value = [1.35, 0.26, 0.42], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the outer tube of the spring [times the leg's radius, from, to, from the pin]." }
+
+[wheel]
+rim = { value = 0.56, unit = "ratio", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the rim as a share of the wheel's." }
+shoulder = { value = 0.35, unit = "ratio", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: rounding of the tyre as a share of its width." }
+disc = { value = 0.55, unit = "ratio", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width of the rim's disc as a share of the tyre's." }
+axle = { value = [0.028, 0.10], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the stub on which a main wheel turns [radius, how far inwards]." }
+corners = { value = 40, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+leg_corners = { value = 18, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+nut = { value = [0.55, 0.15, 0.06], unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the screws of a rim, as shares of its radius [their circle, across flats, height]." }
+nuts = { value = 6, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: on each side of a rim." }

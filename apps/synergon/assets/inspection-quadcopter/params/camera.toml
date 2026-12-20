@@ -1,0 +1,42 @@
+# What looks: the camera head under the nose with its mount, the pilot's nose camera, the small eyes that see obstacles.
+
+[mount]
+plate = { value = [0.090, 0.080, 0.003, 0.262], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: the flat frame under the belly [length, width, thickness, height of its underside]." }
+rubber = { value = [0.035, 0.030, 0.005], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the four rubbers it hangs on [from its middle ahead, aside, radius]." }
+ring = { value = [0.024, 0.2395], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the ring that lets the head go [radius, height of its underside, where the head begins]." }
+waist = { value = [0.6, 0.3], unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a rubber is thinner in the middle [its radius there, the height of each thick end]." }
+grip = { value = [0.0015, 0.002, 0.0012], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: ribs round the ring, for two fingers [width, free above and below, height]." }
+grip_count = { value = 24, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: ribs round the ring." }
+button = { value = [0.0045, 0.0025], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the button that lets the head go, in front on the ring [radius, how far it stands out]." }
+cable = { value = [0.036, 0.012, 0.0015, 0.006], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the thin cable from the plate to the ring, hanging to the left [behind the middle, aside, radius, how far it hangs under the plate]." }
+
+# the head, from the point where its two axes cross. A maker's head of this kind is 170 x 145 x 165 mm [component's facts, source 3]; ours fills the same room, 75 mm above the ground.
+[camera]
+at = { value = [0.130, 0.1275], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: where its upright axis crosses its tilting axis [ahead, height]." }
+pan = { value = [-320, 0, 320], unit = "deg", range = 10, class = "document", tier = "critical", evidence = "Farthest to the right, at rest, farthest to the left: the component's fact camera-pan." }
+tilt = { value = [-120, 0, 60], unit = "deg", range = 5, class = "document", tier = "critical", evidence = "Lowest, at rest, highest: the component's fact camera-tilt. -90 is straight down." }
+across = { value = 70, unit = "deg", range = 3, fact = "view-widest", class = "document", tier = "critical", evidence = "The component's fact: its widest picture, from side to side." }
+housing = { value = [0.024, 0.030], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: the motor that turns it, right under the ring [radius, height]." }
+arm = { value = [0.092, 0.008, 0.012], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: the one bent arm behind the head and the fork at its end [how far behind, radius, radius of its bends]." }
+fork = { value = [0.0625, 0.020, 0.0725], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the fork's two ends [from the middle to each side] and the round motors on them [radius, outer side]." }
+body = { value = [0.115, 0.098, 0.100, 0.010], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after pictures: what tilts [length, width, height, rounding]. Its corners pass 5 mm under the motor above, the rims of its lenses 2 mm." }
+lenses = { value = [[0.022, 0.022], [-0.022, 0.022]], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: the two large lenses on its face [aside, up]. The pilot sees through the left one." }
+lens = { value = [0.019, 0.012, 0.002, 0.007, 0.013, 0.003], unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own [radius, how far it stands out, width of the rim, depth of the steps, radius of the glass, its dome]." }
+small = { value = [0.010, 0.008, 0.0015, 0.004, 0.006, 0.0015], unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the small lens, its numbers in the same order." }
+small_at = { value = [-0.026, -0.022], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own [aside, up]." }
+window = { value = [0.016, -0.024, 0.034, 0.026, 0.004], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the window of the laser [aside, up, width, height, how far it stands out]." }
+fins = { value = [0.072, 0.0015, 0.0022, 0.0075], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: cooling fins on its top [length, width, height, from one to the next]." }
+fin_count = { value = 9, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: fins." }
+fork_screw = { value = [0.014, 0.0016, 0.0006], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the small screws on the fork's round covers [from their middle, radius, height]." }
+
+[eyes]
+mask = { value = [0.345, 0.086, 0.044, 0.008, 0.001], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: the dark plate on the nose [height of its middle, width, height, rounding, thickness]." }
+nose = { value = [12.5, 6, 1.5, 3.5, 8, 2.5], unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the pilot's nose camera, 25 mm across [radius, how far it stands out, width of the rim, depth of the steps, radius of the glass, its dome]." }
+beside = { value = 0.032, unit = "m", range = 0.004, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a small eye on each side of it, from the middle." }
+pill = { value = [0.295, 0.050, 0.014, 0.0015], unit = "m", range = 0.004, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own, after pictures: the long window under it, on the tray [height of its middle, width, height, thickness]." }
+small = { value = [5, 3, 0.8, 1.5, 3, 0.8], unit = "mm", range = 0.5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a small eye, its numbers in the order of the nose camera's." }
+pair = { value = [0.036, 0.016, 0.001, 0.010], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: two small eyes on one dark plate [length, width, thickness, from its middle to each eye]." }
+flank = { value = [0.070, 0.352], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the pair on each flank [ahead, height]." }
+belly = { value = 0.040, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the pair that looks down [ahead], between camera and load." }
+top = { value = 0.146, unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the pair that looks up [ahead], before the flash." }
+steps = { value = 3, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: steps down to the glass, in every lens of this machine." }

@@ -1,0 +1,94 @@
+# Run-time numbers of the rig binding (viewer/src/person/rig-binding.ts): how the seated person is put into the real rig.
+# Owner: MV-rig. Same record shape as runtime-person.toml (value, unit, range, class, basis for "assumed", tier, evidence;
+# units are not converted, the unit says how the code reads the number; validated by shared/runtime-params.ts).
+#
+# What is NOT here, and where it is instead:
+#   - every size and position of the rig (cushion, front roll, backrest, armrest pads, grip handles, pedal faces, heel rest,
+#     screens, the cushion's compression seat.eye_cushion_compression): the rig's own parameter records
+#     (assets/rig-b/params/*.toml), read through the rig's description file and its D_ / S_ points;
+#   - the body's own allowances against a backrest (back_clear, pelvis_press, back_press, back_behind_hip) and the knee radius
+#     fallback: runtime-person.toml [operator.targets], the numbers the lab's solver was tuned with;
+#   - the person's survey dimensions (eyeheightsitting, poplitealheight, buttockkneelength): the person's shape measures.
+# So the binding's own numbers are few: where on a pad the palm rests, which rig pedal each foot uses, and numerical devices.
+
+[rig_binding.seat]
+pan_rear_under_back = { value = 0.05, unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "How far the contact solid of the cushion runs behind the backrest surface, so the buttock that meets the backrest corner is still held by it. Lab operator.ts standInProps (RL round 6): the stand-in pan's rear ran 0.05 m under the backrest. The real cushion continues under the backrest bolster (seat.cushion_sections rows beyond 1.0)." }
+back_capsule_to_skin = { value = 0.009, unit = "m", range = 0.012, class = "measured", tier = "layout", evidence = "For a body that is not a baked person, the back's depth behind the hip (which sets where the hip sits against the backrest) is the rearmost back capsule (spine_03 to spine_05) in the reference posture less this: on the ten baked persons the capsules stood 2 to 21 mm (mean 9) behind their measured skin depth (motion.persons[*].seat.back_behind_hip_m, measured on the seated skinned mesh); the range covers them." }
+placement_iterations = { value = 6, unit = "count", range = 4, class = "invented", tier = "cosmetic", evidence = "Passes of the hip placement between the backrest contact (along the backrest normal) and the seat height (vertical): each pass moves the hip less than a millimetre after the third on the three test persons; a device of the method." }
+
+[rig_binding.armrest]
+palm_inset = { value = 0.05, unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "A hand laid flat on the armrest pad: its palm centre this far behind the pad's front end, along the pad, so the fingers rest on the pad's front edge rather than in the air. Chosen by eye: a palm centre lies about 0.07 m behind the fingertips' base for the median hand (hand length 0.19 m); the pad is 0.451 m long (pods.pad_size)." }
+elbow_above_pad_default = { value = 0.05, unit = "m", range = 0.015, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Height of the elbow joint above the armrest pad's top for the elbow pole when the body has no fit: the forearm's radius at the elbow end. The fit's own value (motion.persons[*].arm.fore[0], 0.041 to 0.060 m on F05 to M95H) is used whenever there is one." }
+
+[rig_binding.pedal]
+order = { value = [1, 3, 2], unit = "count", range = 0, class = "assumed", basis = "convention", tier = "layout", evidence = "Which rig pedal (D_pedal_face_<n>, 1 = the operator's left, 3 = the right) is the solver's pedals[0], [1] and [2]: the left foot rests on pedal 1, the right foot on pedal 3, and the right foot's reach in the scripted sequences (operator.ts demo30 presses pedals[2]) is the centre pedal. Feet 0.28 m apart (2 x pedalset.pitch) as in a car's footwell; the lab's stand-in had the two home pedals under the hips." }
+ball_on_face = { value = 0.0, unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Where the sole under the ball of the foot touches the pedal: this far up the face from its centre (D_pedal_face_<n>, along its z). 0 = the middle of the pad (pods pad height 0.10 m, pedals.pad_size): the heel then finds its place on the heel plate for the person's foot length." }
+search_iterations = { value = 40, unit = "count", range = 20, class = "invented", tier = "cosmetic", evidence = "Bisection steps that find the heel's place on the heel plate (0.6 m of support searched: under a micrometre); a device of the method." }
+
+[rig_binding.findings]
+clearance_samples = { value = 16, unit = "count", range = 8, class = "invented", tier = "cosmetic", evidence = "Points along each body capsule at which its clearance to a rig part is measured (a capsule is at most 0.3 m long: under 20 mm apart); a device of the method." }
+roll_samples = { value = 8, unit = "count", range = 4, class = "invented", tier = "cosmetic", evidence = "Points on the cushion's front roll, crest to foremost point, in the cushion profile handed to the contact layer and to the slab-error report (the rig's own mesh uses seat.cushion_lip_steps over a larger angle); a device of the method." }
+buttock_popliteal_share = { value = 0.81, unit = "ratio", range = 0.03, class = "assumed", basis = "literature", tier = "critical", evidence = "Survey cross-check of the seat depth finding only: the knee crease estimated as this share of the survey's buttock-knee length from the backrest surface (the person's measures have no buttock-popliteal length). Lab B4 round 6 depth rule (motion.persons[*].seat.depth_rule): 0.81, the buttock-popliteal / buttock-knee ratio of both sexes in ANSUR-type surveys, believed, not looked up; British adult tables quoted from memory give 0.83 to 0.85. The binding's own crease, from the solved knee joint and the thigh's radius, is the primary figure." }
+
+# The body's collision capsules for any shape (viewer/src/person/body-fit.ts, once fitted by tools/person-capsules.ts, in git at 90616467). The
+# stations and windows are the lab's own measurement definitions, so that a derived capsule means what a baked one means.
+[rig_binding.capsules]
+torso_below_hip = { value = 0.06, unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "layout", evidence = "The trunk sections start this far below the lower hip joint and end at the neck (lab mo_bodies.proxies: y0 = min(thigh y) - 0.06, y1 = neck_01 y)." }
+slice_step = { value = 0.05, unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "layout", evidence = "Height between trunk sections at the default body; the count is fixed from it, so on other bodies the sections stay at the same fractions of hip-to-neck (the lab measured every 0.025 m and kept every second section per spine joint, motion.py cmd_fit)." }
+slice_half_height = { value = 0.02, unit = "m", range = 0.005, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Skin within this height of a section counts for it (lab mo_bodies.proxies)." }
+slice_min_points = { value = 12, unit = "count", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "A trunk section needs at least this many skin points (lab mo_bodies.proxies); a section that lacks them on any fitting shape is left out of the model (below the waist the buttock's skin belongs to helper joints)." }
+radius_window = { value = 0.08, unit = "ratio", range = 0.02, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Skin within this share of the bone's length of a station counts for that station's radius (lab mo_bodies.proxies)." }
+thigh = { value = [0.25, 0.6, 0.95], unit = "ratio", range = 0.05, class = "assumed", basis = "convention", tier = "layout", evidence = "Stations of the thigh radii, hip to knee (lab mo_bodies.proxies)." }
+calf = { value = [0.1, 0.5, 0.9], unit = "ratio", range = 0.05, class = "assumed", basis = "convention", tier = "layout", evidence = "Stations of the shin radii, knee to ankle (lab mo_bodies.proxies)." }
+upperarm = { value = [0.3, 0.6, 0.95], unit = "ratio", range = 0.05, class = "assumed", basis = "convention", tier = "layout", evidence = "Stations of the upper-arm radii, shoulder to elbow (lab mo_bodies.proxies)." }
+lowerarm = { value = [0.1, 0.5, 0.92], unit = "ratio", range = 0.05, class = "assumed", basis = "convention", tier = "layout", evidence = "Stations of the forearm radii, elbow to wrist (lab mo_bodies.proxies)." }
+thigh_span = { value = [0.12, 0.6, 0.97], unit = "ratio", range = 0.05, class = "assumed", basis = "convention", tier = "layout", evidence = "The two tapered thigh capsules run between these shares of hip to knee, with the three thigh radii at their ends (lab motion.py cmd_fit)." }
+calf_span = { value = [0.0, 0.5, 0.95], unit = "ratio", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "The two shin capsules run between these shares of knee to ankle, so the first covers the knee where the thigh capsule ends (0.97); the lab had no shin capsules." }
+lowerarm_span = { value = [0.1, 0.92], unit = "ratio", range = 0.05, class = "assumed", basis = "convention", tier = "layout", evidence = "The forearm capsule runs between the first and last forearm stations (lab mo_bodies.proxies stations)." }
+hand_scale = { value = [1.2, 0.02], unit = "1", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "The fit's hand radius: the palm's half thickness times the first, at least the second in metres (lab motion.py cmd_fit: max(hand * 1.2, 0.02))." }
+sample_sd = { value = 1.5, unit = "1", range = 0.5, class = "invented", tier = "cosmetic", evidence = "The fitting shapes take the build-and-proportion controls within this many standard deviations (tools/person-capsules.ts); a device of the method." }
+sample_bmi = { value = [17, 40], unit = "1", range = 2, class = "invented", tier = "cosmetic", evidence = "The fitting shapes take stature over its whole range and weight from a body-mass index (kg/m2) between these bounds, within the weight control's range (tools/person-capsules.ts); a device of the method, so that the fit is spent on bodies people set." }
+
+# ---- the chair binding (viewer/src/person/chair-binding.ts; owner: the seat-at-desks work, 2026-12-01) ---------------------
+# How a person is seated in a plain chair (assets/task-chair/): the chair's own sizes come from its parameter records and
+# its D_ points, the seat rule and the body's allowances are the rig binding's ([rig_binding.seat], runtime-person.toml
+# [operator.targets]). Here: where the feet and the resting hands go, and which desk a chair stands at.
+
+[chair_binding.cushion]
+seam_dip = { value = 0.0015, unit = "m", range = 0.001, class = "invented", tier = "cosmetic", evidence = "A sample of the cushion's measured centre line (D_seat_ref surface) that lies more than this below the line between its neighbours is a sewn seam, not the cushion's top, and is lifted onto that line; the chair's seam is 3.9 mm deep and one sample wide. A device of the method." }
+crest_drop = { value = 0.004, unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "layout", evidence = "The cushion's front crest (the end of its bearing top, where the waterfall front begins to fall away) is the foremost sample no more than this below the top under the seat reference; ahead of it the contact layer sees the falling front." }
+
+[chair_binding.armrest]
+elbow_from_rear = { value = 0.035, unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "A forearm lying on a chair's short armrest pad: the elbow joint over the pad this far ahead of its rear end, the forearm along the pad, so the wrist lies on the pad and the hand at or beyond its front end (a 0.26 m pad is shorter than a forearm and hand)." }
+
+[chair_binding.feet]
+shank_forward = { value = 8, unit = "deg", range = 6, class = "assumed", basis = "by_eye", tier = "layout", evidence = "A person seated at rest with the feet flat on the floor: the shank leans this far forward of vertical (the ankle ahead of the knee, a knee angle of about 100 degrees with a level thigh)." }
+out = { value = 0.045, unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Each foot stands this much wider than its hip joint, so the knees fall a little apart as in relaxed sitting." }
+toe_out = { value = 0.0, unit = "deg", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Kept at 0: the solver places a foot flat with its toes straight ahead (operator.ts aim mode floor); a record so that the choice is written down." }
+
+[chair_binding.lap]
+along = { value = 0.52, unit = "ratio", range = 0.15, class = "assumed", basis = "by_eye", tier = "layout", evidence = "A hand resting in the lap: its palm centre at this share of the way from the hip joint to the knee joint, on top of the thigh." }
+inward = { value = 0.015, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "The lap hand's palm centre lies this far toward the body's centre line from the thigh's own line." }
+above_thigh_default = { value = 0.075, unit = "m", range = 0.015, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Top of the thigh above the hip-knee line where the palm rests when the body has no collision capsules: a median thigh's radius at mid-length. The body's own capsule radius is used whenever there is one." }
+clear = { value = 0.004, unit = "m", range = 0.004, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "The palm's pad lies this far above the thigh capsule's surface (cloth)." }
+
+[chair_binding.desk]
+edge_ahead = { value = [0.0, 0.75], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "A chair stands at a desk when the desk's user-side edge (D_desk_front_edge) lies between these distances ahead of the chair's seat reference, along the way the seat faces: from the hip touching the edge to an arm's length away." }
+edge_aside = { value = 0.6, unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "… and when the seat reference is no further than this to either side of the desk's centre line, measured along the desk's edge (the desks are 2.4 and 2.7 m wide; one chair's place is the middle)." }
+facing = { value = 50, unit = "deg", range = 15, class = "assumed", basis = "by_eye", tier = "layout", evidence = "… and when the seat faces the desk within this angle (a swivelled chair still counts until it is turned well away)." }
+keyboard_hands_apart = { value = 0.21, unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Hands resting at a keyboard: the palm centres this far apart, either side of the middle of the key field (D_keyboard)." }
+keyboard_palm_back = { value = 0.085, unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "… and this far toward the user from the middle of the key field, so the fingers lie on the keys (palm centre to the fingertips' base about 0.07 m on the median hand)." }
+keyboard_palm_above = { value = 0.05, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "… with the palm's pad this far above the tops of the keys: the hand is held over the keyboard with its part-relaxed fingers curling down onto the keys (at 0.012 m the fingertips were up to 18 mm inside the keys)." }
+worktop_palm_ahead = { value = 0.13, unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Hands resting on a worktop without a keyboard: the palm centres this far onto the worktop from its user-side edge." }
+worktop_palm_above = { value = 0.015, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "… with the palm's pad this far above the worktop: the heel of a part-relaxed hand lies lower than its palm (with the pad on the surface the wrist was up to 16 mm inside the worktop). Not reviewed in pictures: both desks of the library have a keyboard." }
+worktop_hands_share = { value = 0.85, unit = "ratio", range = 0.2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "… and apart by this share of the distance between the shoulder joints." }
+reach_share = { value = 0.93, unit = "ratio", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "A hand rests on the desk only when its place is within this share of the arm's length (shoulder to palm) from the shoulder; otherwise it stays on the armrest and the report says so." }
+elbow_pole = { value = [0.16, -0.30, -0.10], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "The elbow pole of a hand resting on a desk or in the lap, from the shoulder (x times the side's sign): the elbow hangs below and a little outside the shoulder, behind the hand." }
+
+forearm_clear = { value = 0.008, unit = "m", range = 0.006, class = "assumed", basis = "by_eye", tier = "layout", evidence = "A forearm reaching over a desk's user-side edge to a hand that rests on the desk lies on the worktop or above it: its underside (the forearm's own radius below its axis) at least this far above the worktop wherever it is over the desk. A seated elbow hangs below most worktops, so the elbow is swung outward and up about the shoulder-wrist line until this holds: the forearm then rests on the desk, as people sit at a desk that is high for them." }
+elbow_swing = { value = [12, 115, 4], unit = "deg", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "The elbow's swing about the shoulder-wrist line for a hand resting on a desk, from straight below that line: the least angle tried (elbows a little out, as at rest), the most (above it the upper arm would be raised past level), and the step of the search." }
+forearm_radius_default = { value = [0.05, 0.035], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "The forearm's radius at the elbow and at the wrist when the body has no collision capsules (median man 0.050 and 0.034 m in the baked fits); the body's own values are used whenever there are any." }
+
+[chair_binding.gaze]
+ahead = { value = 3.0, unit = "m", range = 2.0, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "With no gaze target and no desk screen, the person looks at a point this far straight ahead at eye height, so the head is level." }
+below_eye = { value = 0.0, unit = "m", range = 0.3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "… lowered by this (0: a level gaze)." }

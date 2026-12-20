@@ -1,0 +1,66 @@
+# What hangs on the rail, one at a time. Every load has the same plate on top; its node's origin is the middle of that plate's upper side, so that each hangs
+# right when it is put at D_load. Heights in here count from there, downward below nought.
+
+[plate]
+size = { value = [0.44, 0.34, 0.01], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: length, width, thickness." }
+stud = { value = [0.18, 0.14, 0.004, 0.005, 0.008, 0.009], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: four mushroom studs that go up into the rails [ahead or behind, aside, radius of the neck, where the head begins, radius of the head, where it ends]." }
+
+[tank]
+sections = { value = [[0.0, 0.22, -0.17, -0.01], [0.17, 0.22, -0.145, -0.01], [0.29, 0.19, -0.115, -0.025], [0.33, 0.15, -0.10, -0.05]], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: broad and low, deepest in the middle [aside, half its length, bottom, top]. Length and width as in the component's facts, tank-size. Worked out by hand it holds about 31 litres inside a wall of 4 mm, the component states 30." }
+ribs = { value = [0.10, 0.20, 0.012, 0.004], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: bands moulded round it, on each side of the middle [two places aside, width, how far they stand out]." }
+mark_count = { value = 5, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: lines that show how full it is." }
+marks = { value = [18, 34, 2.5, 0.6], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: on its front [from one to the next, length of the long ones, thickness, how far they stand out]." }
+knurl_count = { value = 20, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: round the lid." }
+knurl = { value = [6, 3, 26], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: grip round its screw lid [width, depth, height]." }
+corner = { value = 0.03, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of its rounded edges." }
+steps = { value = 3, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: steps in them." }
+neck = { value = [0.0, 0.26, 0.05, -0.04, 0.02], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the filling neck with its lid, beside the plate on the left [ahead, aside, radius, from, to]." }
+pump = { value = [0.0, 0.05, 0.035, -0.14, -0.29], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: two pumps side by side under the middle [ahead, aside, radius, from, to]." }
+hose = { value = [[0.0, 0.07, -0.26], [-0.02, 0.20, -0.20], [-0.15, 0.30, -0.135], [-0.18, 0.32, -0.085]], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the left hose from its pump to its rod." }
+hose_radius = { value = [0.007, 0.05], unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: of the hose, and of its bends." }
+ear = { value = [-0.175, 0.285, 0.328, 0.04, 0.03], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: what holds a rod's hinge [ahead, aside from and to, length, height]." }
+
+# a rod, from its upright hinge to the nozzle at its end
+picture = { value = [0.66, 0.18, 0.0], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: what its picture covers [round it, downwards, from which height]." }
+
+[rods]
+hinge = { value = [-0.18, 0.345, -0.09], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: at the tank's rear corners [ahead, aside, height]; folded, a rod lies 6 mm beside the tank." }
+apart = { value = 1.57, unit = "m", range = 0.01, fact = "nozzles-apart", class = "document", tier = "critical", evidence = "The component's fact: a maker's page of a sprayer, the rear pair." }
+back = { value = 0.44, unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: how far the nozzles lie behind the hinges, so that they come under the rear rotors." }
+fold = { value = 135, unit = "deg", range = 3, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: until a rod lies straight along the tank." }
+sag = { value = [1, 3], unit = "deg", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the left and the right rod hang down; no two are quite alike." }
+tube = { value = [0.009, 0.016, 0.03], unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own [radius of the rod, radius and height of its eye]." }
+nozzle = { value = [[0.0, 0.020], [0.020, 0.020], [0.020, -0.018], [0.026, -0.024], [0.045, -0.044], [0.045, -0.050], [0.038, -0.050], [0.038, -0.055], [0.045, -0.055], [0.045, -0.060], [0.0, -0.060]], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: a cone 0.09 across with the spinning disc under it [radius, height from the rod's axis]." }
+
+[box]
+size = { value = [0.70, 0.50, 0.34], unit = "m", range = 0.01, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Decided in the component's facts, box-size; the lower side of the plate is its top." }
+bar = { value = [0.022, 0.004], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the frame's bars [width, how far they stand out of the foam]." }
+cap = { value = [0.034, 0.002], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a cap on each corner of the frame [side, how far it stands out]." }
+latch = { value = [0.20, -0.07, 0.05, 0.012, 0.06], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: two latches of the flap on its left side [ahead or behind, height, length, thickness, height of one]." }
+
+[sack]
+size = { value = [0.55, 0.42, 0.30], unit = "m", range = 0.03, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Decided in the component's facts, sack-size [length, width, height], full." }
+corner = { value = 0.09, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how round its edges are." }
+strap = { value = [0.035, 0.003], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own [width, how far it stands out]." }
+straps = { value = [-0.165, -0.06, 0.06, 0.165], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: four straps, ahead and behind." }
+lean = { value = 4, unit = "deg", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: it hangs a little to one side." }
+places = { value = [56, 60], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: places round it and along it." }
+square = { value = 3.6, unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how square its section is; 2 is an ellipse." }
+canvas = { value = [0.016, 0.012, 0.005, 0.035, 13], unit = "1", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how the cloth lies, the first four in metres [how far it is drawn in under a band, how far it hangs between two below, how deep its folds are, how far from a band they run out, how many lie round it]." }
+
+[canister]
+bead = { value = [0.30, 0.014, 0.004], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: two rings pressed into the drum, which stiffen it [ahead and behind, width, how far they stand out]." }
+size = { value = [1.10, 0.24], unit = "m", range = 0.01, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Decided in the component's facts, canister-size [length with its handles, diameter]." }
+axis = { value = -0.15, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: height of its axis." }
+end = { value = [0.03, 0.05, 0.03, 0.127], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: flat ends with a clamp ring each, as on a drum [room for the handle, from the end to the ring, the ring's width, its radius]." }
+handle = { value = [0.06, 0.006, 0.012], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a carrying handle on each end [half its width, radius, radius of its bends]." }
+back = { value = 0.10, unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far it lies behind the middle of its plate, so that the pilot's camera sees straight down past its front end." }
+cradle = { value = [0.17, 0.05, 0.124, 0.13], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: two bands that hold it to the plate [ahead or behind, width, outer radius, width of the block between]." }
+corners = { value = 40, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+
+# what does not hang on the machine stands beside it, on its left, clear of the rotors [ahead, to the left]; its height follows from its own size
+[beside]
+box = { value = [0.95, 2.15], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+sack = { value = [0.20, 2.15, 0.33], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own; and the height of its plate, for it leans." }
+canister = { value = [-0.75, 2.15], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+aerial = { value = [-1.65, 2.15], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }

@@ -1,0 +1,114 @@
+# An unmanned scout on tracks: a low hull between two belts, two flippers that swing in front, and a mast that comes out of the closed hull and carries a head with
+# two unlike pods. It only looks and measures. Its facts are the shared component's (shared/components/src/common/scout-ground-vehicle); a size that is drawn too
+# names its fact (`fact` in params/).
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the ground under the middle; X points forward, Y to the left.
+# Names: the component's part "track-belt" is the node C_track_belt. Belts, frames, flippers, packs and cameras are one node for all of a kind.
+# simulations/ground moves the drive wheels (J_track_left, J_track_right), both flippers together (J_flipper: nought level ahead, half a turn laid back, as they lie
+# here), the mast's first tube (J_mast; the two others follow, each as far) and the head (J_head_pan, J_head_tilt). The belts are still.
+# The case it can carry is C_load_case, its origin the middle of its underside, the point that meets D_load; here it stands beside the machine.
+#
+# The fine detail of 2026-12-16 kept outline, names and joints. What is still left out, marks and dirt among it: work/drones/looks/scout-ground-vehicle.md.
+
+asset = "scout-ground-vehicle"
+title = "Scout ground vehicle"
+frame = "Metres, right-handed, Z up. The origin is on the ground under the middle; X points forward, Y to the left."
+groups = ["body", "tracks", "mast"]
+stage = { min = [-0.9, -1.4, -0.05], max = [1.1, 0.6, 1.6] }
+budget = { equal_once = true, primitives = 48 }   # the usual limit is 80
+
+[materials]
+# Warm light shell over near-black hull and belts; orange is what a hand moves.
+shell_paint  = { color = "#c9c5bb", metallic = 0.0, roughness = 0.62, texture = "shell_used.png", tile = 0.50, gain = 0.7840 }   # warm light grey, matt: shell, head, pods
+shell_soiled = { color = "#bfbfbf", metallic = 0.0, roughness = 0.64, texture = "shell_soiled.png", tile = 1.0, gain = 0.5218 }   # the shell over the tracks, with mud thrown up from below; the colours are in the picture
+hull_black   = { color = "#383a3c", metallic = 0.0, roughness = 0.58 }   # hull, door, frames, rails
+hull_used    = { color = "#3d3d3d", metallic = 0.0, roughness = 0.66, texture = "hull_used.png", tile = 1.0, gain = 0.0467 }   # hull, side frames, drums: black with mud low down; the colours are in the picture
+lug_rubber   = { color = "#3b3b3a", metallic = 0.0, roughness = 0.88 }   # tops and sides of the lugs, rubbed bare
+belt_rubber  = { color = "#4e4e4e", metallic = 0.0, roughness = 0.93, texture = "belt_used.png", tile = 0.18, gain = 0.0764 }   # dull black with dust and mud; the colours are in the picture
+wheel_dark   = { color = "#585858", metallic = 0.3, roughness = 0.58, texture = "wheel_used.png", tile = 0.16, gain = 0.0973 }   # worn metal: wheels and rollers
+mast_satin   = { color = "#3a3d40", metallic = 0.2, roughness = 0.42 }   # the outermost tube
+tube_satin   = { color = "#4f5457", metallic = 0.5, roughness = 0.34 }   # the tubes that slide, a little brighter
+gloss_black  = { color = "#0b0c0e", metallic = 0.0, roughness = 0.14 }   # windows, scanner drum, small cameras
+lens_glass   = { color = "#262c3f", metallic = 0.50, roughness = 0.10 }   # coated glass of the day camera
+screw_steel  = { color = "#a3a6a8", metallic = 0.8, roughness = 0.40 }   # small bright screws
+heat_window  = { color = "#4a4038", metallic = 0.6, roughness = 0.22 }   # dark bronze, never like clear glass
+hand_orange  = { color = "#dd6418", metallic = 0.0, roughness = 0.50 }   # latches, handles, flipper pins, the cassette's lever
+battery_dark = { color = "#414548", metallic = 0.0, roughness = 0.65 }
+case_dull    = { color = "#6d7468", metallic = 0.0, roughness = 0.70 }
+lamp_white   = { color = "#e8e6df", metallic = 0.0, roughness = 0.25, emissive = "#fff3df" }   # in front, and the spot lamp
+lamp_red     = { color = "#8e1512", metallic = 0.0, roughness = 0.25, emissive = "#ff2a1a" }   # behind
+lamp_amber   = { color = "#c97a12", metallic = 0.0, roughness = 0.25, emissive = "#ff9d1e" }   # on top
+
+[nodes]
+C_scout_ground_vehicle = { label = "Scout ground vehicle", assembly = true }
+D_floor = { parent = "C_scout_ground_vehicle", label = "Ground under the middle" }
+# ---- hull and deck
+C_hull = { parent = "C_scout_ground_vehicle", group = "body", label = "Hull", from = [30, 20] }
+C_door = { parent = "C_hull", group = "body", label = "Rear door", joints = ["J_door"], from = [200, 15] }
+C_battery_pack = { parent = "C_scout_ground_vehicle", group = "body", label = "Batteries", joints = ["J_battery_pack"], from = [200, 15] }
+C_rails = { parent = "C_scout_ground_vehicle", group = "body", label = "Rails, lamps and tow eyes", from = [30, 30] }
+D_load = { parent = "C_rails", label = "Where a load stands: middle of its underside", pos = ["case.stands", "0", "whole.deck + rails.line[1][1] + rails.tube[0]"] }
+D_lamp_front_left = { parent = "C_rails", label = "White lamp in front, left; x the way it shines", pos = ["shell.front + rails.lamp[3]", "rails.lamp[0]", "rails.lamp[1]"] }
+D_lamp_front_right = { parent = "C_rails", label = "White lamp in front, right; x the way it shines", pos = ["shell.front + rails.lamp[3]", "-rails.lamp[0]", "rails.lamp[1]"] }
+D_lamp_rear_left = { parent = "C_rails", label = "Red lamp behind, left; x the way it shines", pos = ["hull.rear - rails.lamp[3]", "rails.lamp[0]", "rails.lamp[1]"], rpy = ["0", "0", "pi"] }
+D_lamp_rear_right = { parent = "C_rails", label = "Red lamp behind, right; x the way it shines", pos = ["hull.rear - rails.lamp[3]", "-rails.lamp[0]", "rails.lamp[1]"], rpy = ["0", "0", "pi"] }
+C_driving_camera = { parent = "C_scout_ground_vehicle", group = "body", label = "Driving cameras" }
+C_aerials = { parent = "C_scout_ground_vehicle", group = "body", label = "Aerials", from = [150, 25] }
+C_loudspeaker = { parent = "C_scout_ground_vehicle", group = "body", label = "Loudspeaker", from = [80, 10] }
+C_cassette = { parent = "C_scout_ground_vehicle", group = "body", label = "Cassette", joints = ["J_cassette"], from = [-80, 10] }
+# ---- tracks and flippers
+C_drive_unit = { parent = "C_scout_ground_vehicle", group = "tracks", label = "Drive units" }
+C_drive_wheel_left = { parent = "C_drive_unit", group = "tracks", label = "Drive wheel, left", joints = ["J_track_left"] }
+C_drive_wheel_right = { parent = "C_drive_unit", group = "tracks", label = "Drive wheel, right", joints = ["J_track_right"], rpy = ["0", "0", "pi"] }
+C_track_belt = { parent = "C_scout_ground_vehicle", group = "tracks", label = "Tracks", from = [60, 10] }
+C_side_frame = { parent = "C_scout_ground_vehicle", group = "tracks", label = "Side frames with their wheels", from = [80, 5] }
+C_flipper = { parent = "C_scout_ground_vehicle", group = "tracks", label = "Flippers", joints = ["J_flipper"], from = [50, 10] }
+# ---- mast, head, scanner
+C_mast = { parent = "C_scout_ground_vehicle", group = "mast", label = "Mast", pos = ["mast.at", "0", "0"], from = [40, 15] }
+C_mast_first = { parent = "C_mast", group = "mast", label = "First sliding tube", joints = ["J_mast"] }
+C_mast_second = { parent = "C_mast_first", group = "mast", label = "Second sliding tube", joints = ["J_mast_second"] }
+C_mast_third = { parent = "C_mast_second", group = "mast", label = "Third sliding tube", joints = ["J_mast_third"] }
+C_camera_head = { parent = "C_mast_third", group = "mast", label = "Camera head", joints = ["J_head_pan"], from = [25, 5] }
+D_lamp_amber = { parent = "C_camera_head", label = "Amber lamp on top", pos = ["0", "0", "whole.height - head.height"] }
+C_camera_pods = { parent = "C_camera_head", group = "mast", label = "Pods that tilt together", joints = ["J_head_tilt"] }
+D_lamp_spot = { parent = "C_camera_pods", label = "Spot lamp; x the way it shines", pos = ["head.spot[0]", "head.pod[3]", "-head.pod[2] / 2 - head.spot[1]"] }
+C_laser_scanner = { parent = "C_scout_ground_vehicle", group = "mast", label = "Laser scanner", from = [30, 15] }
+# ---- places to look from; the first is the one a drive opens with
+D_camera = { parent = "C_camera_pods", label = "What the day camera looks from; x the way it looks, z up", pos = ["head.pod[0] / 2 + head.day[2]", "head.pod[3]", "head.day[0]"], view = { label = "Camera", across = "head.across", zoom = "zoom" } }
+D_camera_ahead = { parent = "C_driving_camera", label = "Driving camera in front; x the way it looks, z up", pos = ["low_cameras.out[0] + low_cameras.lens[1]", "0", "low_cameras.height"], rpy = ["0", "low_cameras.down", "0"], view = { label = "Ahead, low", across = "low_cameras.across" } }
+D_camera_behind = { parent = "C_driving_camera", label = "Driving camera behind; x the way it looks, z up", pos = ["low_cameras.out[1] - low_cameras.lens[1]", "0", "low_cameras.behind"], rpy = ["0", "low_cameras.down", "pi"], view = { label = "Behind, low", across = "low_cameras.across" } }
+D_camera_left = { parent = "C_driving_camera", label = "Driving camera on the left; x the way it looks, z up", pos = ["low_cameras.side[0]", "low_cameras.side[1] + low_cameras.lens[1]", "low_cameras.side[2]"], rpy = ["0", "low_cameras.down", "pi / 2"], view = { label = "Left, low", across = "low_cameras.across" } }
+D_camera_right = { parent = "C_driving_camera", label = "Driving camera on the right; x the way it looks, z up", pos = ["low_cameras.side[0]", "-low_cameras.side[1] - low_cameras.lens[1]", "low_cameras.side[2]"], rpy = ["0", "low_cameras.down", "-pi / 2"], view = { label = "Right, low", across = "low_cameras.across" } }
+# ---- what it carries, beside it
+C_load_case = { parent = "C_scout_ground_vehicle", group = "body", label = "Case for its rails", tags = ["load", "surroundings"], pos = ["case.beside[0]", "case.beside[1]", "0"] }
+
+[joints]
+# what a hand moves
+J_door = { type = "revolute", axis = [0, 0, -1], pos = ["hull.rear", "door.size[0] / 2", "whole.clearance + hull.line[2][1] / 2"], lower = "0", upper = "door.open", neutral = "0", kind = "adjustment", evidence = "inferred", locked = false, says = ["Shut", "Open"] }
+J_battery_pack = { type = "prismatic", axis = [-1, 0, 0], pos = ["pack.at[0]", "0", "pack.at[2]"], lower = "0", upper = "pack.out", neutral = "0", kind = "adjustment", evidence = "inferred", locked = false, says = ["In", "Out"] }
+J_cassette = { type = "prismatic", axis = [0, -1, 0], pos = ["(shell.opening[0] + shell.opening[1]) / 2", "-whole.width / 2", "whole.clearance + hull.line[2][1]"], lower = "0", upper = "cassette.out", neutral = "0", kind = "adjustment", evidence = "inferred", locked = false, says = ["In", "Out"] }
+# what a run moves: the flippers, nought level ahead, up is more; they start laid back (a millionth less, as the build rounds it up past the limit)
+J_flipper = { type = "revolute", axis = [0, -1, 0], pos = ["track.front[0]", "0", "track.front[1]"], lower = "flipper.swing[0]", upper = "flipper.swing[1]", neutral = "flipper.swing[1] - 0.000001", kind = "adjustment", evidence = "seen", locked = false, says = ["Pressed down", "Laid back"] }
+# the mast: each tube out of the one round it, all as far as the first
+J_mast = { type = "prismatic", axis = [0, 0, 1], lower = "0", upper = "mast.travel", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Down", "Up"] }
+J_mast_second = { type = "prismatic", axis = [0, 0, 1], lower = "0", upper = "mast.travel", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_mast", points = [["0", "0"], ["mast.travel", "mast.travel"]] } }
+J_mast_third = { type = "prismatic", axis = [0, 0, 1], lower = "0", upper = "mast.travel", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_mast", points = [["0", "0"], ["mast.travel", "mast.travel"]] } }
+# the head, nought straight ahead and level; left and up are more
+J_head_pan = { type = "revolute", axis = [0, 0, 1], pos = ["0", "0", "head.height"], lower = "-head.pan", upper = "head.pan", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Right", "Left"] }
+J_head_tilt = { type = "revolute", axis = [0, -1, 0], lower = "head.tilt[0]", upper = "head.tilt[1]", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Down", "Up"] }
+# and the drive wheels, rolling forward is more
+J_track_left = { type = "revolute", axis = [0, 1, 0], pos = ["track.drive[0]", "track.middle / 2", "track.drive[1]"], lower = "-drive.turn", upper = "drive.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_track_right = { type = "revolute", axis = [0, 1, 0], pos = ["track.drive[0]", "-track.middle / 2", "track.drive[1]"], lower = "-drive.turn", upper = "drive.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+
+[motion]
+J_door = ["C_door"]
+J_battery_pack = ["C_battery_pack"]
+J_cassette = ["C_cassette"]
+J_flipper = ["C_flipper"]
+J_mast = ["C_mast_first", "C_mast_second", "C_mast_third", "C_camera_head", "D_lamp_amber", "C_camera_pods", "D_lamp_spot", "D_camera"]
+J_mast_second = ["C_mast_second", "C_mast_third", "C_camera_head", "D_lamp_amber", "C_camera_pods", "D_lamp_spot", "D_camera"]
+J_mast_third = ["C_mast_third", "C_camera_head", "D_lamp_amber", "C_camera_pods", "D_lamp_spot", "D_camera"]
+J_head_pan = ["C_camera_head", "D_lamp_amber", "C_camera_pods", "D_lamp_spot", "D_camera"]
+J_head_tilt = ["C_camera_pods", "D_lamp_spot", "D_camera"]
+J_track_left = ["C_drive_wheel_left"]
+J_track_right = ["C_drive_wheel_right"]

@@ -1,0 +1,27 @@
+label = "Heat Exchanger"
+
+[origin]
+made = "generated"
+evidence = "The process-plant code registry: kind heatExchanger in graph/heat-exchanger-component-definitions.ts. Generated; edit the code, not this file."
+
+[properties]
+uaMwPerC = { required = true }
+hotSideDesignFlowKgPerS = { required = true }
+coldSideDesignFlowKgPerS = { required = true }
+effectivenessLimit = {}
+foulingFactor = {}
+bypassFraction = {}
+hotSideNominalPressureDropMPa = {}
+coldSideNominalPressureDropMPa = {}
+initialHotTemperatureC = {}
+initialColdTemperatureC = {}
+
+[ports]
+hotIn = { kind = "hydraulicThermal", dir = "in", carried = { process-plant = { circuit = "hot" } } }
+hotOut = { kind = "hydraulicThermal", dir = "out", carried = { process-plant = { circuit = "hot" } } }
+coldIn = { kind = "hydraulicThermal", dir = "in", carried = { process-plant = { circuit = "cold" } } }
+coldOut = { kind = "hydraulicThermal", dir = "out", carried = { process-plant = { circuit = "cold" } } }
+control = { kind = "controlSignal", dir = "in" }
+
+[carried]
+process-plant = { kind = "heatExchanger", solved-in = "runtime/behaviors/heat-exchanger-behaviors.ts" }

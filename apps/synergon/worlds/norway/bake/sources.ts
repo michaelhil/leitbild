@@ -1,0 +1,4 @@
+// bun worlds/norway/bake/sources.ts <work folder> "<source>" <day>
+// What an edition is made of, and of which day: every step that reads a source adds its line, and the last step writes them into the edition.
+export async function source(dir: string, name: string, day: string) { if (!/^\d{4}-\d\d-\d\d$/.test(day)) throw new Error(`${name}: of which day? Not "${day}"`); const f = Bun.file(dir + "/sources.json"), all: Record<string, string> = await f.exists() ? await f.json() : {}; all[name] = day; await Bun.write(f, JSON.stringify(Object.fromEntries(Object.entries(all).sort((a, b) => a[0] < b[0] ? -1 : 1)), null, 1)); }
+if (import.meta.main) { const [dir, name, day] = process.argv.slice(2); if (!dir || !name || !day) throw new Error("usage: bun sources.ts <work folder> \"<source>\" <day>"); await source(dir, name, day); }

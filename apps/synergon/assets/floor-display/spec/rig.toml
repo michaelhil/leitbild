@@ -1,0 +1,48 @@
+asset = "floor-display"
+title = "Freestanding display"
+frame = "Metres, right-handed, Z up. The screen faces -X. The origin is the floor projection of the mounting centre."
+groups = ["display"]
+
+[nodes.C_display]
+label = "Freestanding display"
+assembly = true
+
+[nodes.D_floor]
+parent = "C_display"
+label = "Floor anchor"
+
+[nodes.C_mount]
+parent = "C_display"
+group = "display"
+label = "Floor stand"
+
+[nodes.C_panel]
+parent = "C_display"
+group = "display"
+label = "Display housing"
+pos = ["-display.standoff", 0, "display.centre"]
+
+[nodes.S_screen]
+parent = "C_panel"
+group = "display"
+label = "Active screen"
+pos = ["-display.thickness / 2 - display.glass_lift", 0, 0]
+
+[nodes.D_screen_center]
+parent = "S_screen"
+label = "Screen centre"
+
+# Ports: where the cords leave the stand, at the foot of the post's rear face, above the base; z points out along the cord.
+[nodes.D_port_power]
+parent = "C_display"
+label = "Power inlet"
+pos = ["display.post_depth / 2", "ports.power_y", "display.base_height + ports.height"]
+rpy = ["0", "pi / 2", "0"]
+port = { class = "power.c14", dir = "in", wiring = "cord", load = "ports.power_load" }
+
+[nodes.D_port_video]
+parent = "C_display"
+label = "Video input"
+pos = ["display.post_depth / 2", "ports.video_y", "display.base_height + ports.height"]
+rpy = ["0", "pi / 2", "0"]
+port = { class = "video.hdmi", dir = "in", wiring = "cord" }

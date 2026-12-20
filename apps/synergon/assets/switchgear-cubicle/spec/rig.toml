@@ -1,0 +1,482 @@
+# One cubicle of a row of medium-voltage switchgear, with its vacuum breaker on a truck. Fictional: built from published sizes, not from
+# photographs or from any one maker's drawing. Its facts (ratings, masses, what must be off first, what stops a person) are those of the two
+# shared components (shared/components/src/common/switchgear-cubicle and medium-voltage-breaker); the build does not read them; a test
+# compares the sizes that are drawn too (`fact` in params/).
+#
+# Names: a part of the shared component called "breaker-door" is the node C_breaker_door here, and one of its connections called "cable" is
+# at D_cable.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the floor, below the middle of the doors' front face; X points out of the front
+# to the person, Y to that person's right. The parameters speak of across, depth and height (params/room.toml).
+#
+# It is drawn in the test position: the breaker 200 mm back from where it stands in service, the shutters shut, the cable not earthed, the doors
+# shut. J_breaker at 0 is the service position; what the truck moves on its way follows it.
+
+asset = "switchgear-cubicle"
+title = "Switchgear cubicle"
+frame = "Metres, right-handed, Z up. The origin is on the floor, below the middle of the doors' front face; X points out of the front to the person standing there, Y to that person's right."
+groups = ["room", "power", "breaker"]
+stage = { min = [-1.4, -0.5, 0], max = [0.1, 0.5, 2.25] }
+
+[materials]
+galvanised    = { color = "#a3aaae", metallic = 0.55, roughness = 0.46 }   # bare sheet coated with aluminium and zinc: frame, partitions, shutters
+bolt_steel    = { color = "#c9cdd0", metallic = 0.80, roughness = 0.32 }   # bolts, shafts, handles, rings
+paint_door    = { color = "#7f8a90", metallic = 0.0, roughness = 0.52 }    # doors: painted, a mid grey a little blue
+paint_mech    = { color = "#8d9497", metallic = 0.0, roughness = 0.55 }    # the breaker's box and its moulded front: grey
+shield_steel  = { color = "#5a6066", metallic = 0.0, roughness = 0.50 }   # shield over the breaker's box, darker field of its cover
+truck_steel   = { color = "#9b9f9d", metallic = 0.6, roughness = 0.5 }    # truck, carrier, levers: plated steel, dull
+copper        = { color = "#b2643a", metallic = 0.7, roughness = 0.4 }     # bars, stems, discs
+contact_silver = { color = "#d9d8d2", metallic = 0.85, roughness = 0.28 }  # silver-plated contacts and lugs
+resin_red     = { color = "#74302a", metallic = 0.0, roughness = 0.42 }    # cast resin: poles, sleeves, transformers, posts
+resin_wrap    = { color = "#a5392b", metallic = 0.0, roughness = 0.55 }    # shrunk-on plastic over the upper branches
+ceramic       = { color = "#ece9e0", metallic = 0.0, roughness = 0.35 }    # vacuum bottle
+insulation    = { color = "#d8c79a", metallic = 0.0, roughness = 0.55 }    # insulating rods
+plastic_grey  = { color = "#9aa0a3", metallic = 0.0, roughness = 0.60 }    # wiring ducts, terminals, cable clamps
+plastic_dark  = { color = "#25282b", metallic = 0.0, roughness = 0.50 }    # hinges, locks, handles, seals
+rubber        = { color = "#1d1e1f", metallic = 0.0, roughness = 0.70 }    # rings in the floor, seals round the doors, the hose of the control plug; the foot of the frame, painted black
+cable_grey    = { color = "#54595d", metallic = 0.0, roughness = 0.65 }    # sheath of the power cables
+sign_yellow   = { color = "#f0c419", metallic = 0.0, roughness = 0.50 }
+sign_white    = { color = "#eef0ee", metallic = 0.0, roughness = 0.50 }
+button_red    = { color = "#c5221f", metallic = 0.0, roughness = 0.40 }
+button_green  = { color = "#1f8a4c", metallic = 0.0, roughness = 0.40 }
+display_green = { color = "#93ad6c", metallic = 0.0, roughness = 0.35, emissive = "#33461c" }
+window_glass  = { color = "#b4cdc8", metallic = 0.0, roughness = 0.06, opacity = 0.36 }
+
+[nodes.C_switchgear_cubicle]
+label = "Switchgear cubicle"
+assembly = true
+[nodes.D_floor]
+parent = "C_switchgear_cubicle"
+label = "Floor, below the middle of the doors"
+
+# ---- the steel
+[nodes.C_frame]
+parent = "C_switchgear_cubicle"
+group = "room"
+label = "Frame with its partitions"
+[nodes.C_breaker_door]
+parent = "C_switchgear_cubicle"
+group = "room"
+label = "Door of the breaker room"
+joints = ["J_breaker_door"]
+[nodes.C_crank_slide]
+parent = "C_breaker_door"
+group = "room"
+label = "Slide over the crank hole"
+joints = ["J_crank_slide"]
+[nodes.C_position_pointer]
+parent = "C_breaker_door"
+group = "room"
+label = "Sign: where the breaker stands"
+joints = ["J_position_pointer"]
+[nodes.C_cable_door]
+parent = "C_switchgear_cubicle"
+group = "room"
+label = "Door of the cable room"
+joints = ["J_cable_door"]
+[nodes.C_shutters]
+parent = "C_switchgear_cubicle"
+group = "room"
+label = "Shutters"
+assembly = true
+[nodes.C_shutter_lower]
+parent = "C_shutters"
+group = "room"
+label = "Lower shutter, cable side"
+joints = ["J_shutter_lower"]
+[nodes.C_shutter_upper]
+parent = "C_shutters"
+group = "room"
+label = "Upper shutter, bus bar side"
+joints = ["J_shutter_upper"]
+[nodes.C_control_room]
+parent = "C_switchgear_cubicle"
+group = "room"
+label = "Control cabinet"
+[nodes.C_control_door]
+parent = "C_control_room"
+group = "room"
+label = "Door of the control cabinet"
+joints = ["J_control_door"]
+
+# ---- the copper, from the bus bars down to the cable
+[nodes.C_bus_bars]
+parent = "C_switchgear_cubicle"
+group = "power"
+label = "Bus bars"
+[nodes.C_branches]
+parent = "C_switchgear_cubicle"
+group = "power"
+label = "Branches, cable bars and earth bar"
+[nodes.C_fixed_contacts]
+parent = "C_switchgear_cubicle"
+group = "power"
+label = "Sleeves of the fixed contacts"
+[nodes.C_contact_studs]
+parent = "C_fixed_contacts"
+group = "power"
+label = "Fixed contacts"
+[nodes.C_insulators]
+parent = "C_switchgear_cubicle"
+group = "power"
+label = "Insulators"
+[nodes.C_current_transformers]
+parent = "C_switchgear_cubicle"
+group = "power"
+label = "Current transformers"
+[nodes.C_transformer_cores]
+parent = "C_current_transformers"
+group = "power"
+label = "Bar, iron rings and windings in them"
+[nodes.C_earthing_switch]
+parent = "C_switchgear_cubicle"
+group = "power"
+label = "Earthing switch"
+[nodes.C_earthing_blades]
+parent = "C_earthing_switch"
+group = "power"
+label = "Blades of the earthing switch"
+pos = ["0", "0", "0"]
+joints = ["J_earthing"]
+[nodes.C_earthing_shaft]
+parent = "C_earthing_switch"
+group = "power"
+label = "Shaft for the earthing lever"
+joints = ["J_earthing_shaft"]
+[nodes.C_earthing_slide]
+parent = "C_earthing_switch"
+group = "power"
+label = "Slide over the earthing shaft"
+joints = ["J_earthing_slide"]
+[nodes.C_cables]
+parent = "C_switchgear_cubicle"
+group = "power"
+label = "Power cables with their ends"
+[nodes.C_cable_cores]
+parent = "C_cables"
+group = "power"
+label = "Copper of the cables"
+
+# ---- the breaker on its truck
+[nodes.C_breaker]
+parent = "C_switchgear_cubicle"
+group = "breaker"
+label = "Breaker on its truck"
+assembly = true
+joints = ["J_breaker"]
+[nodes.C_truck]
+parent = "C_breaker"
+group = "breaker"
+label = "Truck with the carrier of the poles"
+[nodes.C_front_bar]
+parent = "C_breaker"
+group = "breaker"
+label = "Front bar with the screw"
+joints = ["J_front_bar"]
+[nodes.C_left_handle]
+parent = "C_front_bar"
+group = "breaker"
+label = "Left handle with its catch"
+[nodes.C_right_handle]
+parent = "C_front_bar"
+group = "breaker"
+label = "Right handle with its catch"
+[nodes.C_screw]
+parent = "C_front_bar"
+group = "breaker"
+label = "Screw the crank turns"
+joints = ["J_screw"]
+[nodes.C_spring_drive]
+parent = "C_breaker"
+group = "breaker"
+label = "Spring drive"
+[nodes.C_state_sign]
+parent = "C_spring_drive"
+group = "breaker"
+label = "Sign: open or closed"
+joints = ["J_state_sign"]
+[nodes.C_drive_shaft]
+parent = "C_spring_drive"
+group = "breaker"
+label = "Shaft with a lever for each pole"
+joints = ["J_drive_shaft"]
+[nodes.C_pole]
+parent = "C_breaker"
+group = "breaker"
+label = "Poles"
+[nodes.C_vacuum_bottle]
+parent = "C_pole"
+group = "breaker"
+label = "Vacuum bottles"
+[nodes.C_fixed_disc]
+parent = "C_pole"
+group = "breaker"
+label = "Fixed contacts in the bottles"
+[nodes.C_moving_contacts]
+parent = "C_pole"
+group = "breaker"
+label = "Moving contacts in the bottles"
+joints = ["J_contacts"]
+[nodes.C_contact_arm]
+parent = "C_breaker"
+group = "breaker"
+label = "Contact arms"
+[nodes.C_arm_sleeve]
+parent = "C_contact_arm"
+group = "breaker"
+label = "Sleeves of the contact arms"
+[nodes.C_control_plug]
+parent = "C_breaker"
+group = "breaker"
+label = "Control plug with its hose"
+
+# ---- where its connections are; z points out of the cubicle
+[nodes.D_bus]
+parent = "C_bus_bars"
+label = "Bus bars, on to the next cubicle"
+pos = ["-bars.bus[1][1]", "bars.bus_half", "bars.bus[1][0]"]
+rpy = ["-pi / 2", "0", "0"]
+[nodes.D_cable]
+parent = "C_cables"
+label = "Cables to the motor"
+pos = ["power.cable_offset - power.cable_depths[0]", "0", "0"]
+rpy = ["pi", "0", "0"]
+[nodes.D_control_supply]
+parent = "C_control_room"
+label = "Control supply"
+pos = ["-control.entries[0][0]", "room.size[0] / 2", "room.size[2] - control.entries[1][0]"]
+rpy = ["-pi / 2", "0", "0"]
+[nodes.D_commands]
+parent = "C_control_room"
+label = "Commands from the control room"
+pos = ["-control.entries[0][0]", "-room.size[0] / 2", "room.size[2] - control.entries[1][0]"]
+rpy = ["pi / 2", "0", "0"]
+[nodes.D_position]
+parent = "C_control_room"
+label = "Position, told to the control room"
+pos = ["-control.entries[0][1]", "-room.size[0] / 2", "room.size[2] - control.entries[1][0]"]
+rpy = ["pi / 2", "0", "0"]
+
+# ---- what moves. The truck takes the shutters, its own front bar, the screw and the pointer on the door with it.
+[joints.J_breaker]
+type = "prismatic"
+axis = [1, 0, 0]
+pos = ["-breaker.service", "0", "breaker.underside"]
+lower = "0"
+upper = "breaker.travel"
+neutral = "breaker.travel"
+kind = "adjustment"
+evidence = "seen"
+locked = false
+[joints.J_front_bar]
+type = "prismatic"
+axis = [1, 0, 0]
+lower = "0"
+upper = "breaker.travel"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_breaker", points = [["0", "breaker.travel"], ["breaker.travel", "0"]] }
+[joints.J_screw]
+type = "revolute"
+axis = [1, 0, 0]
+pos = ["0", "0", "breaker.guide_pins[1]"]
+lower = "-2 * pi * breaker.travel / breaker.screw_lead"
+upper = "0"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_breaker", points = [["0", "-2 * pi * breaker.travel / breaker.screw_lead"], ["breaker.travel", "0"]] }
+[joints.J_shutter_lower]
+type = "prismatic"
+axis = [0, 0, -1]
+lower = "0"
+upper = "shutter.travel"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_breaker", points = [["0", "shutter.travel"], ["breaker.travel - shutter.open_after", "shutter.travel"], ["breaker.travel", "0"]] }
+[joints.J_shutter_upper]
+type = "prismatic"
+axis = [0, 0, 1]
+lower = "0"
+upper = "shutter.travel"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_breaker", points = [["0", "shutter.travel"], ["breaker.travel - shutter.open_after", "shutter.travel"], ["breaker.travel", "0"]] }
+[joints.J_contacts]
+type = "prismatic"
+axis = [0, 0, 1]
+lower = "0"
+upper = "pole.gap"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = false
+[joints.J_drive_shaft]
+type = "revolute"
+axis = [0, 1, 0]
+pos = ["-drive.shaft[2]", "0", "drive.shaft[3]"]
+lower = "0"
+upper = "drive.shaft_turn"
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_contacts", points = [["0", "0"], ["pole.gap", "drive.shaft_turn"]] }
+[joints.J_state_sign]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["-(drive.cover[3] + drive.cover[5] + 0.001)", "(drive.buttons[0][0] + drive.buttons[0][1]) / 2", "(drive.signs[0] + drive.signs[1]) / 2"]
+lower = "0"
+upper = "drive.signs[1] - drive.signs[0]"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_contacts", points = [["0", "0"], ["pole.gap", "drive.signs[1] - drive.signs[0]"]] }
+[joints.J_earthing]
+type = "revolute"
+axis = [0, -1, 0]
+pos = ["-earthing.shaft[2]", "0", "earthing.shaft[3]"]
+lower = "0"
+upper = "earthing.stroke"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = false
+[joints.J_earthing_shaft]
+type = "revolute"
+axis = [-1, 0, 0]
+pos = ["0", "earthing.drive[1]", "earthing.drive[2]"]
+lower = "0"
+upper = "earthing.lever_turn"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_earthing", points = [["0", "0"], ["earthing.stroke", "earthing.lever_turn"]] }
+[joints.J_earthing_slide]
+type = "prismatic"
+axis = [0, 0, -1]
+pos = ["-frame.fascia[2]", "earthing.drive[1]", "earthing.drive[2]"]
+lower = "0"
+upper = "earthing.slide[3]"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_earthing", points = [["0", "0"], ["earthing.slide_down_at", "earthing.slide[3]"]] }
+[joints.J_breaker_door]
+type = "revolute"
+axis = [0, 0, -1]
+pos = ["-door.hinge_axis[1]", "door.hinge_axis[0]", "0"]
+lower = "0"
+upper = "door.opening"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = false
+[joints.J_crank_slide]
+type = "revolute"
+axis = [-1, 0, 0]
+pos = ["door.hinge_axis[1]", "door.crank_slide[2] - door.hinge_axis[0]", "door.crank_hole[0]"]
+lower = "0"
+upper = "door.crank_slide_turn"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = false
+[joints.J_position_pointer]
+type = "prismatic"
+axis = [0, 1, 0]
+pos = ["door.hinge_axis[1]", "(door.sign[0] + door.sign[1] - door.sign[4]) / 2 - door.hinge_axis[0]", "(door.sign[2] + door.sign[3]) / 2"]
+lower = "0"
+upper = "door.sign[4]"
+neutral = "door.sign[4]"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_breaker", points = [["0", "0"], ["breaker.travel", "door.sign[4]"]] }
+[joints.J_cable_door]
+type = "revolute"
+axis = [0, 0, -1]
+pos = ["-door.hinge_axis[1]", "door.hinge_axis[0]", "0"]
+lower = "0"
+upper = "door.opening"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = false
+[joints.J_control_door]
+type = "revolute"
+axis = [0, 0, -1]
+pos = ["-door.hinge_axis[1]", "door.hinge_axis[0]", "0"]
+lower = "0"
+upper = "door.opening"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = false
+
+[motion]
+J_breaker = ["C_breaker", "C_truck", "C_front_bar", "C_left_handle", "C_right_handle", "C_screw", "C_spring_drive", "C_state_sign", "C_drive_shaft", "C_pole", "C_vacuum_bottle", "C_fixed_disc", "C_moving_contacts", "C_contact_arm", "C_arm_sleeve", "C_control_plug"]
+J_front_bar = ["C_front_bar", "C_left_handle", "C_right_handle", "C_screw"]
+J_screw = ["C_screw"]
+J_shutter_lower = ["C_shutter_lower"]
+J_shutter_upper = ["C_shutter_upper"]
+J_contacts = ["C_moving_contacts"]
+J_drive_shaft = ["C_drive_shaft"]
+J_state_sign = ["C_state_sign"]
+J_earthing = ["C_earthing_blades"]
+J_earthing_shaft = ["C_earthing_shaft"]
+J_earthing_slide = ["C_earthing_slide"]
+J_breaker_door = ["C_breaker_door", "C_crank_slide", "C_position_pointer"]
+J_crank_slide = ["C_crank_slide"]
+J_position_pointer = ["C_position_pointer"]
+J_cable_door = ["C_cable_door"]
+J_control_door = ["C_control_door"]
+
+# ---- taking it apart, in this order
+[ways]
+C_breaker_door = { moves = "ways.breaker_door" }
+C_cable_door = { moves = "ways.cable_door" }
+C_left_handle = { moves = "ways.left_handle" }
+C_right_handle = { moves = "ways.right_handle" }
+C_breaker = { moves = "ways.breaker" }
+C_control_plug = { moves = "ways.control_plug" }
+C_contact_arm = { moves = "ways.contact_arm" }
+C_pole = { moves = "ways.pole" }
+C_spring_drive = { moves = "ways.spring_drive" }
+C_truck = { moves = "ways.truck" }
+C_front_bar = { moves = "ways.front_bar" }
+C_shutter_upper = { moves = "ways.shutter_upper" }
+C_shutter_lower = { moves = "ways.shutter_lower" }
+
+# ---- work done from the floor before it: who can see and reach it (shared/reach.ts). Heights are the model's.
+[work.crank]
+node = "C_breaker_door"
+label = "Hole for the crank"
+things = "hole"
+points = [["4 * door.crank_hole[3]", "0", "door.crank_hole[0]"]]          # where the crank goes in, before the slide
+stand = ["0.5", "-0.12", "0"]        # an arm before the door, beside the hole: our own judgement
+on = "floor"
+[work.position_sign]
+node = "C_position_pointer"
+label = "Sign that shows where the breaker stands"
+things = "sign"
+points = [["2 * door.sign[5]", "(door.sign[0] + door.sign[1]) / 2", "(door.sign[2] + door.sign[3]) / 2"]]
+stand = ["0.5", "-0.12", "0"]        # an arm before the door, beside the hole: our own judgement
+on = "floor"
+[work.earthing_lever]
+node = "C_earthing_slide"
+label = "Slide over the shaft for the earthing lever"
+things = "slide"
+points = [["-frame.fascia[2] + earthing.slide[2]", "earthing.drive[1]", "earthing.drive[2]"]]   # its face, where the thumb presses it down
+stand = ["0.5", "0.24", "0"]         # the same before the lever
+on = "floor"

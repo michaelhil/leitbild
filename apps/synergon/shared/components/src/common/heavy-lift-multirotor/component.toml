@@ -1,0 +1,284 @@
+# A heavy lifter: eight rotors in four pairs, two batteries, and one rail under it for a spray tank, a box, a sack or a sealed canister.
+# Fictional: no real machine has all these values. Weights, times, speeds and battery are those of one cargo multirotor, whose maker's page is [1];
+# the sprayer [2] [3] stands on the same arms and rotors and gives what the page does not say. Shape, rail and loads are our own.
+#
+# Does the value set fit together? (own arithmetic)
+#   weight      42.5 kg and two batteries of 11.3 make 65.1 kg, stated 65; with 30 kg of load 95, stated 95. The parts below, without batteries and loads, come to 42.5.
+#   hovering    3.97 kWh in 29 min is 8.2 kW, in 18 min 13.2 kW. Power therefore grows with weight to the power 1.26, inside the 1.2 to 1.8 that hang together.
+#               The sprayer, held against it: 16.5 min at 52 kg, 7 at 92 and 5.5 at 103 [3] p. 33 give 1.50 and 1.61.
+#   flying      28 and 16 km at 15 m/s are 31 and 18 min: flying on costs no more than hovering. These two were not used to set anything.
+#   size        motors 1.50 m apart lengthwise and 1.65 across, rotors of 1.375: 2.88 by 3.03 m, and 2.23 m from motor to motor across the middle, stated 2.20.
+#   the tank    weighs 8 kg empty with pumps and rods, so 22 of its 30 litres may be filled. The real sprayer flies 40 litres on one battery.
+label = "Heavy lift multirotor"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own judgement. No maker publishes the weight of a single part; ours are set so that together they give the stated 42.5 kg without batteries."
+
+[properties]
+function = { value = "Lifts up to 30 kg and sets it down where no road goes, or sprays a field from three metres above it. The same machine does both: what hangs on the rail under its belly is changed, by hand, on the ground.", label = "What it does" }
+layout = { value = "Our own layout. Both batteries stand side by side in the top of the body, under a lid, so that the whole space below the rail is free for the load. Tank, box, sack and canister all have the same plate on top, hang on the same four studs and are held by the same two levers. The skids stand wider apart than the body, and the tank is broader than it.", label = "How it is laid out", class = "decided", evidence = "Real ones put the batteries behind the tank, or one behind the other on top, or outside the legs [1] [2] [6]. That one machine takes several loads is usual [7]; how those are fastened is published nowhere that we found." }
+not-drawn = { value = ["The parachute that real cargo machines carry", "A winch with cable and hook: a load that swings is not in our flight", "A hopper for seed and fertiliser", "The mist under the nozzles, and the dust on the ground", "Boards, cables and motor windings inside", "Controller, charger and spare batteries"], label = "Real ones have it, and it is not drawn", class = "decided", evidence = "Parachute and winch [1], hopper [2]." }
+# what people look up first
+length = { value = "2.88 m", range = 0.02, label = "Length over the turning rotors", class = "computed", evidence = "1.50 m between the motors and one rotor of 1.375. Real ones of this class 2.80 [1] to 3.25 m [8]." }
+width = { value = "3.03 m", range = 0.02, label = "Width over the turning rotors", class = "computed", evidence = "1.65 m between the motors and one rotor of 1.375. Real ones 3.09 [1] to 3.26 m [8]." }
+height = { value = "0.95 m", range = 0.03, label = "Height, standing", class = "decided", evidence = "The cargo multirotor has 0.947 m [1], the sprayer 0.82 [2]." }
+mass = { value = "65 kg", label = "Weight ready to fly, no load", class = "document", evidence = "[1] A web page without page numbers: with both batteries." }
+gross-mass = { value = "95 kg", label = "Highest weight at take-off", class = "document", evidence = "[1] With its load, at sea level. The sprayer may weigh 92 kg with liquid and 103 with granules [2]." }
+payload = { value = "30 kg", label = "Load, at most, with both batteries", class = "document", evidence = "[1] With one battery 40 kg. Ours always flies on two. The box, the tank or the sack itself counts as load." }
+battery-energy = { value = "3.97 kWh", range = 0.02, label = "Energy in both batteries, full", class = "computed", evidence = "Two of 1,984.4 Wh [1]." }
+link-range = { value = "8 km", unit = "km", label = "Reach of the radio link, in sight", class = "document", evidence = "[1] By European rules, nothing in the way. By those of the United States 20 km." }
+height-limit = { value = "6000 m", label = "Highest above the sea, without load", class = "document", evidence = "[1] With a load less. The sprayer's guide says 4,500 m, and weaker from 2,000 [4]." }
+wind-limit = { value = "12 m/s", label = "Strongest wind to fly in", class = "document", evidence = "[1] For spraying 6 m/s [2], and 3 for what drifts easily [4]." }
+temperature = { value = [253, 318], unit = "K", label = "Air it works in, −20 to +45 °C", class = "document", evidence = "[1] That ours does not spray below freezing is our own rule." }
+crew = { value = "2 count", label = "People at the landing place", class = "decided", evidence = "One flies, one loads and changes batteries. Two pilots at two places can hand it over to each other [9]." }
+# flight: the names every flyer shares
+rotors = { value = "8 count", label = "Rotors", class = "document", evidence = "[1] Two on each of four arms, one above the other." }
+rotors-per-arm = { value = "2 count", label = "Rotors on each arm, one above and one below", class = "document", evidence = "[5] Four axes, eight propellers." }
+rotor-diameter = { value = "1.375 m", label = "Diameter of a rotor", class = "document", evidence = "[1] Two folding blades, 54 inches." }
+time-empty = { value = "29 min", label = "Time in the air, no load", class = "document", evidence = "[1] Hovering, both batteries, until they are empty, in still air at sea level. Count on less." }
+time-empty-speed = { value = "0 m/s", label = "Flown at, no load", class = "document", evidence = "[1] The page calls it hover time." }
+time-loaded = { value = "18 min", label = "Time in the air, full load", class = "document", evidence = "[1] Hovering with 30 kg, both batteries." }
+time-loaded-mass = { value = "95 kg", label = "Weight at which that holds", class = "document", evidence = "[1] 65 kg and 30 of load." }
+time-loaded-speed = { value = "0 m/s", label = "Flown at, full load", class = "document", evidence = "[1] The page calls it hover time." }
+top-speed = { value = "20 m/s", label = "Top speed, no load", class = "decided", evidence = "The page states 20 m/s with a load of 30 kg and no other figure [1]; the maker sets the limit, not the air. Its bigger sister has 20 as well [6]." }
+top-speed-loaded = { value = "20 m/s", label = "Top speed, full load", class = "document", evidence = "[1] With 30 kg, no wind, at sea level. On a planned route 15 m/s at most [5]." }
+cruise-speed = { value = "15 m/s", label = "Usual speed on the way", class = "document", evidence = "[1] The speed at which its distances were measured." }
+climb-speed = { value = "5 m/s", label = "Climbs at, at most", class = "document", evidence = "[1] With 30 kg." }
+sink-speed = { value = "3 m/s", label = "Comes straight down at, at most", class = "document", evidence = "[1] With 30 kg; 5 m/s while it also flies forward." }
+touch-speed = { value = "1.5 m/s", range = 0.5, label = "Hardest touch-down it stands", evidence = "Own estimate for tube skids without springs. Not published. It comes down the last three metres at 0.5 m/s." }
+greatest-lean = { value = "30 deg", label = "Leans at most", class = "document", evidence = "[1] As stated there." }
+turn-rate = { value = "10 rpm", range = 3, label = "Turns on the spot at, at most (10 rpm is 60 degrees a second)", evidence = "Own estimate: slower than the 100 degrees a second of small ones, for its weight sits far out. Not published." }
+greatest-thrust = { value = "1600 N", range = 150, label = "Greatest lift of all rotors together", class = "computed", evidence = "Not published for it. A bigger sprayer's motors pull 56 kg each, 1.65 times its highest weight [8]; for 95 kg that is 1,540 N. From 32 kW of motor power against 13.2 in hover, by the power 1.5, 1,680 N. The sprayer with the same motors lifts 103 kg." }
+# camera
+view-widest = { value = "110 deg", range = 10, label = "The pilot's camera sees across", class = "decided", evidence = "The real one sees 149 degrees from corner to corner through a lens that bends straight lines [1]. Ours shows them straight, and so sees less." }
+zoom = { value = 1, label = "Zoom of the pilot's camera, times", class = "decided", evidence = "No zoom and no heat camera stands on any sheet of a farm or cargo machine that we read." }
+camera-tilt = { value = [-90, 20], unit = "deg", label = "The pilot's camera tilts, lowest and highest", class = "decided", evidence = "That it only tilts is stated [1], how far is not. It looks straight down to set a load on its mark. To look aside the machine turns." }
+# what it does by itself
+when-link-lost = { value = "home", label = "By itself when the link is lost", class = "decided", evidence = "The sprayer's manual, [3] p. 65: it flies home or hovers, as set beforehand; home is our choice. It goes on home when the link comes back, until the pilot stops it, and only with good satellites. At home it hovers for 5 seconds and lands." }
+link-wait = { value = "3 s", label = "Waits that long first, holding its place", class = "decided", evidence = "The sprayer acts when the link has been gone for more than three seconds [3] p. 65. What it does until then is not written there: that ours holds its place is our own rule." }
+when-battery-low = { value = "home", label = "By itself when the battery is low", class = "decided", evidence = "Our choice. The sprayer flies home only on planned routes and in orchards, and only if that was set; flown by hand it only warns [3] p. 86. The pilot can stop it." }
+battery-low = { value = "30 %", unit = "%", label = "Battery is low at", evidence = "Own choice. The real pilot sets it in the app [3] p. 87; no figure is printed. With a full load and 8 km out, the way home alone takes half the battery: the minutes until it must turn back count, not the per cent." }
+when-battery-critical = { value = "land", label = "By itself when the battery is nearly empty", class = "document", evidence = "[3] p. 87, the sprayer: it comes down where it is, and that cannot be stopped. That the pilot can still shift it aside is our own." }
+battery-critical = { value = "15 %", unit = "%", label = "Battery is nearly empty at", evidence = "Own choice: two and a half minutes of hovering with a full load. The real one goes by the battery's voltage, below 47.6 V [3] p. 87." }
+when-position-lost = { value = "warn", label = "By itself without satellites", class = "document", evidence = "[4] The sprayer cannot hold its place any more and drifts; the pilot steers by hand and lands soon. Flying home does not work either. That it still holds its height is our reading." }
+when-fence = { value = "stop", label = "By itself at the fence", class = "decided", evidence = "Height and distance can be limited to an upright cylinder round the start [3] p. 39. What it does at the edge is not written there; ours stops before it." }
+# held against the flight, not put into it
+range-empty = { value = "28 km", unit = "km", label = "Farthest it flies, no load", class = "document", evidence = "[1] One way, at 15 m/s, until the batteries are empty." }
+range-loaded = { value = "16 km", unit = "km", label = "Farthest it flies, full load", class = "document", evidence = "[1] One way, at 15 m/s, with 30 kg." }
+# sizes and drive
+motor-spacing = { value = [1.5, 1.65], unit = "m", label = "Between the motors, lengthwise and across", class = "decided", evidence = "A little squarer than the real one, whose outer sizes [1] leave 1.43 and 1.71 m." }
+size-folded = { value = [1.13, 0.83, 0.95], unit = "m", label = "Folded: length, width, height", class = "computed", evidence = "Four arms of 0.74 m folded beside the body; the width is that of the skids. The real one 1.12 x 0.76 x 1.03 m [1]." }
+mass-without-batteries = { value = "42.5 kg", label = "Weight without batteries", class = "document", evidence = "[1] As stated there." }
+rotor-power = { value = "4 kW", label = "Power of each of the eight motors, at most", class = "document", evidence = "[1] As stated for one motor." }
+battery-size = { value = [316, 152, 279], unit = "mm", label = "A battery: length, width, height", class = "document", evidence = "[1] As stated." }
+voltage = { value = "52.2 V", label = "Voltage", class = "document", evidence = "[1] 52.22 V, 38 Ah, each battery." }
+charge-time = { value = [27, 37], unit = "min", label = "Charging from empty: one battery, both at once", class = "document", evidence = "[9] 26.5 and 36.6 min on the maker's own charger. A battery takes 5.7 kW at most [1], so less than 21 min is not possible." }
+change-time = { value = "2 min", range = 1, label = "New batteries and the next load", evidence = "Own estimate. How long it takes to change a load is not published." }
+# flying it
+return-height = { value = "15 m", label = "Climbs at least to this height to fly home", class = "document", evidence = "[3] p. 65, the sprayer: above the start; higher up it stays where it is. It can be set. That it has to be is our advice: wires and trees are higher." }
+safe-gap = { value = "3.5 m", label = "Stops this far from what it sees, from the blade tips", class = "document", evidence = "[1] Once it has braked and hovers. The sprayer 2.5 m [2]. Wires and thin branches it may not see." }
+hover-accuracy = { value = [0.1, 0.6], unit = "m", label = "Holds its place to within, with and without a correction station", class = "document", evidence = "[1] Sideways, with good satellites." }
+one-motor-out = { value = "Flies on for a short time and can land safely", label = "When one motor fails", class = "document", evidence = "[5] On the other seven. With how much load is not said." }
+load-lost-by-height = { value = "10 kg", label = "Load less for each 1,000 m above the sea", class = "document", evidence = "[2] The sprayer, with 40 kg at sea level." }
+# the loads on the rail
+tank-volume = { value = "30 l", label = "Spray tank holds", class = "decided", evidence = "The sprayer has 40 l [2] and flies on one battery." }
+tank-fill = { value = "22 l", label = "Of that, filled at most", class = "computed", evidence = "30 kg less the 8 kg of the empty tank with pumps and rods; water." }
+nozzles-apart = { value = "1.57 m", label = "Between the two nozzles", class = "document", evidence = "[2] The rear pair. They hang under the rear rotors, whose wind, as we understand it, presses the mist down." }
+spray-flow = { value = "16 l/min", unit = "l/min", label = "Sprays, at most", class = "document", evidence = "[2] With two nozzles. So 22 l last 1.4 min at full flow." }
+spray-height = { value = "3 m", label = "Flies above the crop when spraying", class = "document", evidence = "[2] The height for which the strip below is stated." }
+spray-width = { value = [4, 11], unit = "m", label = "Strip sprayed in one pass", class = "document", evidence = "[2] At that height. How wide depends, as we see it, on wind, crop and how even it must be." }
+spray-speed = { value = "10 m/s", label = "Fastest when spraying", class = "document", evidence = "[3] p. 33: the sprayer's top speed." }
+box-size = { value = [0.7, 0.5, 0.34], unit = "m", label = "Cargo box, outside: length, width, height", class = "decided", evidence = "The real one 0.754 x 0.472 x 0.385 m for 70 l [1]. Inside ours 76 l, 0.64 x 0.44 x 0.27." }
+tank-size = { value = [0.44, 0.66, 0.18], unit = "m", range = 0.03, label = "Spray tank, outside: length, width, height", class = "decided", evidence = "Own shape, a saddle broader than the body; drawn from pictures of real ones." }
+sack-size = { value = [0.55, 0.42, 0.3], unit = "m", range = 0.05, label = "Sack, filled: length, width, height", class = "decided", evidence = "Own shape." }
+canister-size = { value = [1.1, 0.24], unit = "m", label = "Supply canister: length, diameter", class = "decided", evidence = "Own shape, 42 l inside. No picture of one was looked at." }
+# dress and lamps
+lamps = { value = "Red on the left arms, green on the right, white behind, one white flash on top; two small work lamps beside the camera", label = "Lamps", class = "decided", evidence = "The same rule for all our flyers. The sprayer has red in front and green behind [3] p. 89; the bigger cargo one a work lamp of 46 W [6]." }
+night-dress = { value = "Dark grey-green shell and canister, a flat satellite aerial on the lid, all lamps off. For supply at night; nothing else changes", label = "Second dress", class = "decided", evidence = "Own design. With the aerial the link no longer ends where sight ends; its weight counts as load." }
+before-running = { value = ["Four arms out, four levers closed", "Blades spread, none chipped", "Two batteries in, lid latched", "Load on its four studs, both levers across", "Weight read, and not over 30 kg", "Home point and return height set", "Nobody within 10 metres, no wire above"], label = "Before it takes off, in this order", evidence = "Arms, blades and battery in the order of [3] p. 42; it refuses to start with an arm not out [5]. The rest and the 10 metres are our own." }
+# looked for on every page listed below, and not found
+noise = { unit = "dB(A)", label = "Noise" }
+sources = { value = [
+  "[1] Maker's page of a cargo multirotor of 95 kg, https://www.dji.com/flycart-30/specs, read",
+  "[2] The same maker's page of a sprayer on the same arms and rotors, https://ag.dji.com/t50/specs, read",
+  "[3] Flight manual of that sprayer, single pages, https://www.manualslib.com/manual/3347751/Dji-Agras-T50.html, read",
+  "[4] Safety guide of that sprayer, page 9, https://www.manualslib.com/manual/3264268/Dji-Agras-T50.html?page=9, read",
+  "[5] Maker's questions and answers on the cargo multirotor, https://www.dji.com/flycart-30/faq, read",
+  "[6] Maker's page of a bigger cargo multirotor, https://www.dji.com/flycart-100/specs, read",
+  "[7] Maker's page of a farm multirotor sold with spraying, spreading and lifting systems, https://ag.dji.com/t100/specs, read",
+  "[8] Another maker's page of a sprayer of 136 kg with four rotors, https://www.xa.com/en/p150max/p150maxspecs, read",
+  "[9] Maker's article on the cargo multirotor, https://enterprise-insights.dji.com/blog/30-things-to-know-about-dji-flycart30, read",
+  "[10] Supplier's sheet of a small flat satellite terminal, https://www.samax.com/wp-content/uploads/2026/02/MINI.pdf, extract",
+], label = "Sources" }
+
+[carried.synergon]   # the heading it stands under
+group = "Drones and ground vehicles"
+
+# ---- the machine
+[types.nose-shell]
+is = "machine-part"
+label = "Nose"
+[types.nose-shell.properties]
+function = { value = "The front of the body, low and blunt. Behind one dark window across its whole width sit two pairs of small cameras and the radar that see what is in the way." }
+material = "Moulded plastic, dark window"
+mass = { value = "2.6 kg", range = 0.8 }
+density = { value = "1290 kg/m3", class = "computed", evidence = "2.6 kg over the 2.0 l its closed shape holds as drawn." }
+removable = false
+
+[types.lid]
+is = "machine-part"
+label = "Lid over the batteries"
+[types.lid.properties]
+function = { value = "Keeps rain off the batteries. Two latches at the rear, hinged in front: it stands open by itself while the batteries are changed." }
+material = "Moulded plastic"
+mass = { value = "1.2 kg", range = 0.4 }
+density = { value = "520 kg/m3", class = "computed", evidence = "1.2 kg over the 2.3 l its closed shape holds as drawn; really it is hollow." }
+removable = false
+
+[types.centre-frame]
+is = "machine-part"
+label = "Centre frame with the load rail"
+[types.centre-frame.properties]
+function = { value = "Carries everything. Under it run two short rails with four keyholes: every load has four studs that go up into them and forward, then a lever on each side is turned across behind the studs. Sensors in the rails weigh the load. Flight computer and cables lie inside." }
+material = "Aluminium and carbon plate"
+mass = { value = "8.5 kg", range = 2 }
+density = { value = "1230 kg/m3", class = "computed", evidence = "8.5 kg over the 6.9 l its closed shape holds as drawn." }
+removable = false
+
+[types.arm]
+is = "machine-part"
+label = "Arm"
+[types.arm.properties]
+function = { value = "Holds a pair of motors out. Folds back beside the body for the road, the front ones backwards, the rear ones forwards and just below them. A lever at its root locks it." }
+material = "Carbon tube, aluminium hinge"
+count = "4 count"
+mass = { value = "1.5 kg", range = 0.4, evidence = "With hinge and lock." }
+density = { value = "660 kg/m3", class = "computed", evidence = "1.5 kg over the 2.3 l its closed shape holds as drawn." }
+removable = false
+
+[types.motor-pod]
+is = "machine-part"
+label = "Motor pod"
+[types.motor-pod.properties]
+function = { value = "Two motors back to back at the end of an arm, with what drives them. The upper and the lower rotor turn opposite ways, so that the arm is not twisted." }
+material = "Aluminium, copper and steel"
+count = "4 count"
+mass = { value = "4.6 kg", range = 1, evidence = "What the other parts leave of 42.5 kg, shared by four." }
+density = { value = "1150 kg/m3", class = "computed", evidence = "4.6 kg over the 4.0 l its closed shape holds as drawn." }
+removable = false
+
+[types.blade]
+is = "machine-part"
+label = "Rotor blade"
+[types.blade.properties]
+function = { value = "Two to a rotor, each on a bolt of its own, so that it folds and swings straight by itself when it turns. The yellow tip shows how wide the circle is. A chipped one is not flown." }
+material = { value = "Carbon fibre and plastic", class = "document", evidence = "[1] [2]" }
+count = "16 count"
+mass = { value = "0.16 kg", range = 0.06 }
+density = { value = "410 kg/m3", class = "computed", evidence = "0.16 kg over the 0.39 l its closed shape holds as drawn, with its share of the clamp and of the motor's spoked bell; really it is hollow." }
+removable = false
+
+[types.battery]
+is = "machine-part"
+label = "Battery"
+[types.battery.properties]
+function = { value = "Two side by side, pushed in from above until they click. Both together last 18 minutes with a full load. Below +10 °C they warm themselves first." }
+material = "Lithium cells in a ribbed plastic case"
+count = "2 count"
+mass = { value = "11.3 kg", range = 0.2, class = "document", evidence = "[1] As stated for one battery." }
+density = { value = "870 kg/m3", class = "computed", evidence = "11.3 kg over the 12.9 l its closed shape holds as drawn." }
+removable = true
+before-lifting = { value = ["Motors still, machine switched off", "Lid open"], evidence = "The first after [3] p. 42." }
+
+[types.skids]
+is = "machine-part"
+label = "Skids"
+[types.skids.properties]
+function = { value = "Two straight runners on four legs that stand out wider than the body, so that it does not tip and a load passes between them from the side." }
+material = "Aluminium tube, rubber shoes"
+mass = { value = "2.9 kg", range = 0.8, evidence = "Both, with their legs." }
+density = { value = "790 kg/m3", class = "computed", evidence = "2.9 kg over the 3.7 l its closed shape holds as drawn." }
+removable = false
+
+[types.pilot-camera]
+is = "machine-part"
+label = "Pilot's camera"
+[types.pilot-camera.properties]
+function = { value = "What the pilot sees. It only tilts: ahead on the way, straight down for setting a load on its mark." }
+material = "Aluminium, glass"
+mass = { value = "0.3 kg", range = 0.1 }
+density = { value = "1290 kg/m3", class = "computed", evidence = "0.3 kg over the 0.23 l its closed shape holds as drawn." }
+removable = false
+
+[types.satellite-aerial]
+is = "machine-part"
+label = "Satellite aerial"
+[types.satellite-aerial.properties]
+function = { value = "A flat plate on the lid, only with the dark dress. Carries the link over a satellite when the place lies behind a hill." }
+material = "Plastic and aluminium"
+mass = { value = "1.1 kg", range = 0.2, class = "decided", evidence = "A small one on the market, 299 x 259 x 39 mm, weighs 1.1 kg [10]; seen in a search extract only." }
+density = { value = "470 kg/m3", class = "computed", evidence = "1.1 kg over the 2.3 l its closed shape holds as drawn; really it is hollow." }
+removable = false
+
+# ---- what hangs on the rail, one at a time
+[types.load-tank]
+is = "machine-part"
+label = "Spray tank"
+[types.load-tank.properties]
+function = { value = "A broad, low tank that fills the space between the skids. Two pumps under it press the liquid to a spinning disc at the end of each rod, under the rear rotors. Filled through the neck on its left side while it hangs on the machine." }
+material = { value = "Milky polyethylene", class = "document", evidence = "[2] The sprayer's: HDPE. That it looks milky is from pictures." }
+mass = { value = "8 kg", range = 2, evidence = "Empty, with plate 1.0, tank 3.5, two pumps 2.0 and two rods 1.5." }
+density = { value = "207 kg/m3", class = "computed", evidence = "8 kg over the 38.7 l its closed shape holds as drawn; really it is hollow." }
+removable = true
+before-lifting = { value = ["Tank empty and rinsed, gloves on", "Both rods folded, plug out", "Both load levers open"], evidence = "Hose and plug come off first on the sprayer too [3] p. 69." }
+
+[types.load-box]
+is = "machine-part"
+label = "Cargo box"
+[types.load-box.properties]
+function = { value = "A foam box in an aluminium frame for parcels, tools, medicine or food. Its left side is a flap, so it can be emptied while it hangs on the machine." }
+material = { value = "Hard foam, aluminium frame", class = "document", evidence = "[1] As stated there." }
+mass = { value = "4.5 kg", range = 1, class = "decided", evidence = "Empty, with its plate. The real one 3 kg [1]. That leaves 25.5 kg for the goods." }
+density = { value = "38 kg/m3", class = "computed", evidence = "4.5 kg over the 117.5 l its closed shape holds as drawn; really it is hollow." }
+removable = true
+before-lifting = { value = ["Rotors still, box steadied by two people", "Both levers of the box open"] }
+
+[types.load-sack]
+is = "machine-part"
+label = "Cargo sack"
+[types.load-sack.properties]
+function = { value = "A cloth sack in four straps under the same plate, for rope, hose, feed or blankets. It takes the shape of what is in it." }
+material = "Coated cloth, straps, aluminium plate"
+mass = { value = "1.5 kg", range = 0.5, evidence = "Empty. Up to 28.5 kg go in." }
+density = { value = "24 kg/m3", class = "computed", evidence = "1.5 kg over the 62.7 l its closed shape holds as drawn; really it is hollow." }
+removable = true
+before-lifting = { value = ["Rotors still, sack steadied by two people", "Both levers of the sack open"] }
+
+[types.load-canister]
+is = "machine-part"
+label = "Supply canister"
+[types.load-canister.properties]
+function = { value = "A long round container, closed against water, for medicine, blood, batteries or spare parts. A lid with a clamp ring at each end, two carrying handles. Opened by hand on the ground." }
+material = "Dark plastic, aluminium clamp rings"
+mass = { value = "5 kg", range = 1.5, evidence = "Empty, with its plate and two cradles. With the satellite aerial on board 23.9 kg go in." }
+density = { value = "99 kg/m3", class = "computed", evidence = "5 kg over the 50.3 l its closed shape holds as drawn; really it is hollow." }
+removable = true
+before-lifting = { value = ["Rotors still, canister steadied by two people", "Both levers of the canister open"] }
+
+[parts]
+nose-shell = { is = "./nose-shell" }
+lid = { is = "./lid" }
+centre-frame = { is = "./centre-frame" }
+arm = { is = "./arm" }
+motor-pod = { is = "./motor-pod" }
+blade = { is = "./blade" }
+battery = { is = "./battery" }
+skids = { is = "./skids" }
+pilot-camera = { is = "./pilot-camera" }
+satellite-aerial = { is = "./satellite-aerial" }
+load-tank = { is = "./load-tank" }
+load-box = { is = "./load-box" }
+load-sack = { is = "./load-sack" }
+load-canister = { is = "./load-canister" }

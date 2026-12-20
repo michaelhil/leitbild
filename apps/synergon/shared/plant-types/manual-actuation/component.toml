@@ -1,0 +1,10 @@
+label = "Manual Actuation"
+properties = { actedWhen = { required = true } }
+ports = {}
+
+[origin]
+made = "generated"
+evidence = "The process-plant code registry: kind manualActuation in graph/instrumentation-component-definitions.ts. Generated; edit the code, not this file."
+
+[carried]
+process-plant = { kind = "manualActuation", solved-in = "runtime/behaviors/instrumentation-behaviors.ts" }

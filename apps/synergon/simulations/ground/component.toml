@@ -1,0 +1,36 @@
+# What the run of a ground vehicle needs beside the vehicle: how its drive answers, and the ground it drives on.
+label = "Drive and ground for one unmanned ground vehicle"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+# the ground, in this order: road, firm gravel, field, mud or sand
+ground-resistance = { value = [0.04, 0.07, 0.12, 0.2], label = "Resistance of the ground, as a share of the weight: road, firm gravel, field, mud or sand", evidence = "The same four in the fact sheets of both vehicles. Three real carriers fit anything from 0.05 to 0.19, as their makers do not say how they were loaded." }
+ground-grip = { value = [0.8, 0.65, 0.45, 0.25], label = "Push the ground takes beyond its own resistance, as a share of the weight: road, firm gravel, field, mud or sand", evidence = "Own estimate. It is also the steepest slope that can be climbed there, whatever the motors give: 39, 33, 24 and 14 degrees. The carrier's sheet has 13 to 18 on wet grass or snow, and 31 on dry, firm ground." }
+# how the drive answers
+start-up = { value = "1.2 m/s2", range = 0.4, label = "Gathers speed by, when the lever is pushed right over", evidence = "Own estimate: gentle enough for a load that is only strapped. Slowing down follows from the stopping distance of the vehicle." }
+turn-rate = { value = "6 rpm", range = 2, label = "Turns at most", evidence = "Own estimate, 36 degrees a second: a whole turn on the spot in 10 s. No maker states one." }
+turn-delay = { value = "0.25 s", range = 0.1, label = "Time in which a turn has built up to two thirds", evidence = "Own estimate." }
+scrubbing-track = { value = 1.7, allowed = [1.5, 2], label = "How much wider its track seems while it turns, because its wheels or belts scrub sideways", evidence = "Own estimate, inside what is usual for machines that turn by two speeds. So much faster the sides have to run for the same turn." }
+sliding-angle = { value = "12 deg", range = 4, label = "Angle between where a wheel or belt points and where it goes, from which it scrubs with all its grip", evidence = "Own estimate. On the spot it is always passed; in a wide bend it is small, and turning costs little." }
+step-without-flippers = { value = "0.18 m", range = 0.05, label = "Highest step of a tracked one whose flippers lie back or that has none", class = "document", evidence = "What the maker of a tracked platform without flippers states, as the scout's fact sheet has it under its own step." }
+flipper-rate = { value = "10 rpm", range = 4, label = "The flippers swing by", evidence = "Own estimate, 60 degrees a second." }
+body-delay = { value = "0.12 s", range = 0.06, label = "Time in which the body has followed the ground to two thirds", evidence = "Own estimate: soft tyres or rubber wheels, no springs." }
+flipper-climb = { value = "35 deg", range = 10, label = "The flippers stand at, when they are put to climb", evidence = "Own choice: up and forward, higher than the highest step it climbs." }
+# where it may go, and how it goes when it knows less
+fence = { value = "96 m", label = "Fence: from the pad to each of its four sides", class = "decided", evidence = "Our practice place, a field of 200 by 200 m." }
+fence-gap = { value = "3 m", label = "Stops so far before the fence", class = "decided", evidence = "Own choice, as the carrier's fact sheet has it." }
+lost-speed = { value = "5 km/h", unit = "km/h", label = "Fastest while it does not know where it is", class = "decided", evidence = "Own choice, as the carrier's fact sheet has it." }
+# its camera and its loads: the same four names as in the flight simulation
+camera-turn = { value = "10 rpm", range = 5, label = "The camera turns at most", evidence = "Own estimate, 60 degrees a second at its widest view, slower the nearer it has drawn." }
+zoom-time = { value = "4 s", range = 2, label = "From the widest to the nearest view in", evidence = "Own estimate." }
+load-density = { value = "700 kg/m3", allowed = [300, 1000], label = "Weight of a cubic metre of load: says how large its plain box is", class = "decided", evidence = "Between boxes of food and tools and cans of water." }
+load-reach = { value = "10 m", label = "A load is brought over from so far", class = "decided", evidence = "Own choice: two people or a fork-lift bring it. It cannot load itself." }
+overload = { value = "1200 kg", label = "A load that is too heavy", class = "decided", evidence = "More than any carrier of this size may take on our sheet; it stands there to be refused." }
+slow-gear = { value = 0.1, label = "What is left of the levers in the slow gear", class = "decided", evidence = "Our choice: a tenth, as in the flight simulation." }
+# where the camera stands ahead of the middle of the vehicle: it belongs on the fact sheets, which do not state it yet
+camera-ahead-front = { value = "1.08 m", label = "A camera on a head across the front stands ahead of the middle by", class = "decided", evidence = "Where the mast has its foot on the sheet for the look of the carrier." }
+camera-ahead-mast = { value = "-0.215 m", label = "A camera on a mast behind the middle stands ahead of it by", class = "decided", evidence = "The axis of the mast on the sheet for the look of the scout." }

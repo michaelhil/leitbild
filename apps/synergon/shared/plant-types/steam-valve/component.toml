@@ -1,0 +1,31 @@
+label = "Steam Valve"
+
+[origin]
+made = "generated"
+evidence = "The process-plant code registry: kind steamValve in graph/junction-component-definitions.ts. Generated; edit the code, not this file."
+
+[properties]
+initialPositionFraction = {}
+powerLossBehavior = {}
+strokeTimeConstantS = {}
+strokeOpenTimeS = {}
+strokeCloseTimeS = {}
+valveMode = {}
+cvKgPerSPerSqrtMPa = {}
+failPositionFraction = {}
+leakageFractionClosed = {}
+initialPressureMPa = {}
+reverseFlowAllowed = {}
+setpointMPa = {}
+reseatMPa = {}
+fullLiftMPa = {}
+controller = {}
+
+[ports]
+inlet = { kind = "steam", dir = "in", carried = { process-plant = { circuit = "flow" } } }
+outlet = { kind = "steam", dir = "out", carried = { process-plant = { circuit = "flow" } } }
+demand = { kind = "controlSignal", dir = "in" }
+motorPower = { kind = "electricalAc", dir = "in" }
+
+[carried]
+process-plant = { kind = "steamValve", solved-in = "runtime/behaviors/junction/valve-behaviors.ts" }

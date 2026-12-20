@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asset renderer</title>
+<link rel="icon" href="data:,">
+<!-- The page of the render tools (viewer/src/app.ts, tools/render.ts): one asset on a plain stage. Not in the release. -->
+<style>
+  :root { font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: #1b1e23; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { background: #8d939c; }
+  #stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse 90% 80% at 50% 38%, #d3d7dd 0%, #b4b9c1 48%, #8e949d 100%); }
+  #frame { position: relative; width: 100%; height: 100%; overflow: hidden; }
+  #frame > canvas, #frame > img, #frame > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #frame > img { object-fit: fill; }
+  #gl { touch-action: none; outline: none; cursor: grab; }
+  #overlay, #hud { pointer-events: none; }
+  #status { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: #fafbfc; padding: 10px 16px; border-radius: 8px; }
+  #status.error { color: #a11; max-width: 70%; white-space: pre-wrap; }
+  #caption { position: absolute; left: 12px; top: 10px; font-size: 15px; font-weight: 600; color: #1b1e23; background: rgba(255,255,255,.72); padding: 2px 8px; border-radius: 4px; }
+  #legend { position: absolute; right: 8px; top: 8px; bottom: 8px; display: flex; flex-direction: column; flex-wrap: wrap-reverse; align-content: flex-start; gap: 1px 10px; font-size: 11px; pointer-events: none; }
+  #legend span { display: flex; align-items: center; gap: 5px; background: rgba(255,255,255,.8); padding: 0 5px; border-radius: 3px; white-space: nowrap; }
+  #legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; flex: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="frame">
+    <img id="photo" alt="" hidden>
+    <canvas id="gl"></canvas>
+    <canvas id="overlay" hidden></canvas>
+    <svg id="hud" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="legend" hidden></div>
+    <div id="caption" hidden></div>
+  </div>
+  <div id="status">Loading…</div>
+</div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

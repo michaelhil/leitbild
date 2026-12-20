@@ -1,0 +1,35 @@
+label = "Reactor Vessel"
+carried = { process-plant = { kind = "reactorVessel", solved-in = "runtime/behaviors/reactor-behaviors.ts" } }
+
+[origin]
+made = "generated"
+evidence = "The process-plant code registry: kind reactorVessel in graph/reactor-component-definitions.ts. Generated; edit the code, not this file."
+
+[properties]
+nominalPrimaryCoolantInventoryKg = { required = true }
+initialPrimaryCoolantInventoryFraction = { required = true }
+primaryCoolantVolumeM3 = { required = true }
+effectiveBulkModulusMPa = { required = true }
+referencePrimaryCoolantTemperatureC = { required = true }
+flashingTimeConstantS = { required = true }
+condensationTimeConstantS = { required = true }
+surgeLineTimeConstantS = { required = true }
+normalLetdownFlowKgPerS = {}
+letdownBackpressureMPa = { required = true }
+primaryReleaseRadiationIntactMSvPerH = {}
+primaryReleaseRadiationLeakingMSvPerH = {}
+initialBoronConcentrationPpm = {}
+collapsedLevelReferenceInventoryFraction = {}
+
+[ports]
+coreThermal = { kind = "thermal", dir = "in" }
+lowerPlenum = { kind = "hydraulicThermal", dir = "out", carried = { process-plant = { circuit = "coolant" } } }
+upperPlenum = { kind = "hydraulicThermal", dir = "in", carried = { process-plant = { circuit = "coolant" } } }
+pressurizerSurge = { kind = "hydraulicThermal", dir = "both", carried = { process-plant = { circuit = "coolant" } } }
+releaseOutlet = { kind = "hydraulicThermal", dir = "out", carried = { process-plant = { circuit = "coolant" } } }
+letdownOutlet = { kind = "hydraulicThermal", dir = "out", carried = { process-plant = { circuit = "coolant" } } }
+
+[ports.shutdownCoolingOutlet]
+kind = "hydraulicThermal"
+dir = "out"
+carried = { process-plant = { circuit = "shutdownCoolingSupply" } }

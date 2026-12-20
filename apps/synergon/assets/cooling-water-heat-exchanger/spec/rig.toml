@@ -1,0 +1,222 @@
+# A plate heat exchanger between the plant's closed cooling circuit and the water from outside. Fictional: built from one maker's
+# published frame drawing and data sheet, not from photographs. Its facts (duty, masses, what must be off first) are the shared
+# component's (shared/components/src/common/cooling-water-heat-exchanger); a test compares the sizes that are drawn too (`fact` in params/).
+#
+# Names: the part "movable-cover" is the node C_movable_cover; the connection "cooling-water-in" is at D_cooling_water_in.
+# The 185 plates are one part: 183 of them are one node (C_plate_pack); the last one, against the movable cover, is an end plate without
+# holes (C_end_plate); the one before it is drawn whole and comes out (C_plate), with its gasket (C_plate_gasket).
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the floor under the axis of the two cooling water connections, in the
+# plane of the fixed cover's front face; X points out of that face along the connections, Y towards the service water connections.
+# params/ are in millimetres in the trade's terms: "back" from the front face of the fixed cover (x = -back), "across" from the
+# axis of the cooling water connections (y), height above the floor (z).
+
+asset = "cooling-water-heat-exchanger"
+title = "Cooling water heat exchanger"
+frame = "Metres, right-handed, Z up. The origin is on the floor under the axis of the two cooling water connections, in the plane of the fixed cover's front face; X points out of that face along the connections, Y towards the service water connections."
+groups = ["frame", "pack"]
+stage = { min = [-2.6, -1.0, 0], max = [0.7, 1.7, 4.5] }
+
+[materials]
+paint_frame   = { color = "#5f7a8a", metallic = 0.0, roughness = 0.52 }   # covers, column, carrying bar, guide bar: painted steel, a mid blue-grey
+paint_edge    = { color = "#4f6573", metallic = 0.0, roughness = 0.55 }   # the hangers of the movable cover, the column's foot: the same paint, darker
+titanium      = { color = "#adb0b0", metallic = 0.80, roughness = 0.32 }  # the plates: pressed titanium, a shade darker than steel
+gasket        = { color = "#121314", metallic = 0.0, roughness = 0.80 }   # rubber: gaskets, the linings of the connections; black
+bolt_steel    = { color = "#8e9396", metallic = 0.70, roughness = 0.46 }  # tightening bolts: plated, dull
+thread        = { color = "#c3c6c4", metallic = 0.85, roughness = 0.30 }  # the greased threads where they stand out, nuts' faces
+washer        = { color = "#b3b6b5", metallic = 0.80, roughness = 0.36 }  # hardened washers, studs
+stainless     = { color = "#cfd3d4", metallic = 0.85, roughness = 0.22 }  # the strips the plates hang on and are guided by
+aluminium     = { color = "#a3a7a7", metallic = 0.60, roughness = 0.40 }  # splash guards: satin sheet
+stud          = { color = "#4b4f53", metallic = 0.60, roughness = 0.45 }  # the studs round the connections: dark zinc
+pipe_closed   = { color = "#75877b", metallic = 0.0, roughness = 0.5 }    # the pipes of the plant's closed cooling circuit: a grey green
+pipe_open     = { color = "#4d6a86", metallic = 0.0, roughness = 0.5 }    # the pipes of the service water from outside: a dull blue
+wheel_steel   = { color = "#3f4347", metallic = 0.55, roughness = 0.50 }  # wheels of the hangers
+# the signs: one picture with the faces of them all (textures/signs.png, two points a millimetre, drawn by a few lines of code from the shared
+# component's facts; where each lies in it is in params/frame.toml [signs]). "gain" is its mean brightness, "color" the same as a grey
+signs         = { color = "#b6b6b6", metallic = 0.0, roughness = 0.45, texture = "signs.png", gain = 0.4685 }
+
+[nodes.C_cooling_water_heat_exchanger]
+label = "Cooling water heat exchanger"
+assembly = true
+[nodes.D_floor]
+parent = "C_cooling_water_heat_exchanger"
+label = "Floor, under the axis of the cooling water connections, at the fixed cover's front face"
+
+# ---- the frame: what stays
+[nodes.C_fixed_cover]
+parent = "C_cooling_water_heat_exchanger"
+group = "frame"
+label = "Fixed cover"
+[nodes.C_cooling_water_pipes]
+parent = "C_cooling_water_heat_exchanger"
+group = "frame"
+label = "Ends of the cooling water pipes"
+[nodes.C_service_water_pipes]
+parent = "C_cooling_water_heat_exchanger"
+group = "frame"
+label = "Ends of the service water pipes"
+[nodes.C_carrying_bar]
+parent = "C_cooling_water_heat_exchanger"
+group = "frame"
+label = "Carrying bar"
+[nodes.C_guide_bar]
+parent = "C_cooling_water_heat_exchanger"
+group = "frame"
+label = "Lower guide bar"
+[nodes.C_column]
+parent = "C_cooling_water_heat_exchanger"
+group = "frame"
+label = "Rear column"
+[nodes.C_movable_cover]
+parent = "C_cooling_water_heat_exchanger"
+group = "frame"
+label = "Movable cover"
+
+# ---- what comes off, side 1 is the side of the cooling water connections, side 2 that of the service water ones
+[nodes.C_splash_guards]
+parent = "C_cooling_water_heat_exchanger"
+group = "frame"
+label = "Splash guards"
+assembly = true
+[nodes.C_splash_guard_1]
+parent = "C_splash_guards"
+group = "frame"
+label = "Splash guard on the cooling water side"
+[nodes.C_splash_guard_2]
+parent = "C_splash_guards"
+group = "frame"
+label = "Splash guard on the service water side"
+[nodes.C_short_bolts]
+parent = "C_cooling_water_heat_exchanger"
+group = "frame"
+label = "Short tightening bolts"
+assembly = true
+[nodes.C_short_bolts_1]
+parent = "C_short_bolts"
+group = "frame"
+label = "Short bolts on the cooling water side"
+[nodes.C_short_bolts_2]
+parent = "C_short_bolts"
+group = "frame"
+label = "Short bolts on the service water side"
+[nodes.C_long_bolts]
+parent = "C_cooling_water_heat_exchanger"
+group = "frame"
+label = "Long tightening bolts"
+assembly = true
+[nodes.C_long_bolts_1]
+parent = "C_long_bolts"
+group = "frame"
+label = "Long bolts on the cooling water side"
+[nodes.C_long_bolts_2]
+parent = "C_long_bolts"
+group = "frame"
+label = "Long bolts on the service water side"
+
+# ---- the plates
+[nodes.C_plates]
+parent = "C_cooling_water_heat_exchanger"
+group = "pack"
+label = "Plates with gaskets"
+assembly = true
+[nodes.C_plate_pack]
+parent = "C_plates"
+group = "pack"
+label = "Pack of 183 plates"
+[nodes.C_end_plate]
+parent = "C_plates"
+group = "pack"
+label = "End plate, without holes"
+[nodes.C_plate]
+parent = "C_plates"
+group = "pack"
+label = "Plate next to the end plate"
+[nodes.C_plate_gasket]
+parent = "C_plate"
+group = "pack"
+label = "Gasket of that plate"
+
+# ---- where its connections are; z points out of the fixed cover
+[nodes.D_cooling_water_in]
+parent = "C_fixed_cover"
+label = "Cooling water in, upper left seen from the front"
+pos = ["connections.lining[2]", "0", "connections.heights[1]"]
+rpy = ["0", "pi / 2", "0"]
+[nodes.D_cooling_water_out]
+parent = "C_fixed_cover"
+label = "Cooling water out, lower left"
+pos = ["connections.lining[2]", "0", "connections.heights[0]"]
+rpy = ["0", "pi / 2", "0"]
+[nodes.D_service_water_in]
+parent = "C_fixed_cover"
+label = "Service water in, lower right"
+pos = ["connections.lining[2]", "connections.apart", "connections.heights[0]"]
+rpy = ["0", "pi / 2", "0"]
+[nodes.D_service_water_out]
+parent = "C_fixed_cover"
+label = "Service water out, upper right"
+pos = ["connections.lining[2]", "connections.apart", "connections.heights[1]"]
+rpy = ["0", "pi / 2", "0"]
+
+# ---- taking it apart, in this order: guards, bolts, the cover rolled back on the bar, the end plate and the plate before it slid back on the
+# bars into the room the cover left, that plate's gasket off its face. A plate leaves the bars only by being tilted, which straight moves cannot show.
+[ways]
+C_splash_guard_1 = { moves = "ways.splash_guard_1" }
+C_splash_guard_2 = { moves = "ways.splash_guard_2" }
+C_short_bolts_1 = { moves = "ways.short_bolts_1" }
+C_short_bolts_2 = { moves = "ways.short_bolts_2" }
+C_long_bolts_1 = { moves = "ways.long_bolts_1" }
+C_long_bolts_2 = { moves = "ways.long_bolts_2" }
+C_movable_cover = { moves = "ways.movable_cover" }
+C_end_plate = { moves = "ways.end_plate" }
+C_plate = { moves = "ways.plate" }
+C_plate_gasket = { moves = "ways.plate_gasket" }
+
+
+
+# ---- work in the open: who sees and reaches it (shared/reach.ts). The bolts are turned at the movable cover, as the pipes stand before the
+# fixed one: the ends of the short bolts behind it, where the wrench goes on, from beside the cover's back face (our own), the lowest from the
+# floor, the next from the lower platform, the top ones from the upper platform of the job. And the plate that comes out near its top, where
+# it is held to come off the bar, from the stand beside the gap that the cover left, once the end plate is back.
+[work.nut_bottom]
+node = "C_short_bolts_2"
+label = "Bottom nut at the movable cover, from the floor"
+things = "nuts"
+points = [["bolts.front - bolts.length[0]", "connections.apart / 2 + bolts.apart[1] / 2", "bolts.heights[0]"]]
+stand = ["bolts.front - bolts.length[0] - 0.1", "connections.apart / 2 + frame.size[1] / 2 + 0.1", "0"]
+on = "floor"
+[work.nuts_floor]
+node = "C_short_bolts_2"
+label = "Next three nuts, from the floor"
+things = "nuts"
+points = [["bolts.front - bolts.length[0]", "connections.apart / 2 + bolts.apart[0] / 2", "bolts.heights[2]"],
+          ["bolts.front - bolts.length[0]", "connections.apart / 2 + bolts.apart[0] / 2", "bolts.heights[3]"],
+          ["bolts.front - bolts.length[0]", "connections.apart / 2 + bolts.apart[0] / 2", "bolts.heights[4]"]]
+stand = ["bolts.front - bolts.length[0] - 0.1", "connections.apart / 2 + frame.size[1] / 2 + 0.1", "0"]
+on = "floor"
+[work.nuts_low_deck]
+node = "C_short_bolts_2"
+label = "Next three nuts, from the lower platform"
+things = "nuts"
+points = [["bolts.front - bolts.length[0]", "connections.apart / 2 + bolts.apart[0] / 2", "bolts.heights[5]"],
+          ["bolts.front - bolts.length[0]", "connections.apart / 2 + bolts.apart[0] / 2", "bolts.heights[6]"],
+          ["bolts.front - bolts.length[0]", "connections.apart / 2 + bolts.apart[0] / 2", "bolts.heights[7]"]]
+stand = ["bolts.front - bolts.length[0] - 0.1", "connections.apart / 2 + frame.size[1] / 2 + 0.1", "people.decks[0]"]
+on = "platform"
+[work.nuts_high_deck]
+node = "C_short_bolts_2"
+label = "Top three nuts, from the upper platform"
+things = "nuts"
+points = [["bolts.front - bolts.length[0]", "connections.apart / 2 + bolts.apart[0] / 2", "bolts.heights[8]"],
+          ["bolts.front - bolts.length[0]", "connections.apart / 2 + bolts.apart[0] / 2", "bolts.heights[9]"],
+          ["bolts.front - bolts.length[0]", "connections.apart / 2 + bolts.apart[1] / 2", "bolts.heights[11]"]]
+stand = ["bolts.front - bolts.length[0] - 0.1", "connections.apart / 2 + frame.size[1] / 2 + 0.1", "people.decks[1]"]
+on = "platform"
+[work.plate_top]
+node = "C_plate"
+label = "Plate's near edge below its top, where it is held to come off the bar"
+things = "places on its face"
+points = [["-covers.thickness - (plates.count - 1.5) * plates.pitch - plates.thickness / 2", "connections.apart / 2 + 0.6", "plates.size[2] + plates.size[1] - 0.1"],
+          ["-covers.thickness - (plates.count - 1.5) * plates.pitch - plates.thickness / 2", "connections.apart / 2 + 0.6", "plates.size[2] + plates.size[1] - 0.4"]]
+stand = ["-covers.thickness - plates.pack - 0.25", "connections.apart / 2 + frame.size[1] / 2 + 0.1", "people.decks[2]"]   # on the stand beside the open gap
+on = "platform"

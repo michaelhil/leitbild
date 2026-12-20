@@ -1,0 +1,434 @@
+# House types of Norway for buildings made by rule from a map outline. Numbers only; no place names.
+# Corrected 17 December 2026 from ../../looks/HOUSE-TYPES.md, which says for every number whether it has a source or is an estimate. Metres and degrees.
+# Sourced: storeys, outlines of most types, the shares by building year. Estimated: window, overhang and foundation sizes, pitches, regional shares of colours and coverings.
+# floors: full storeys; knee: wall above the upper floor (0: none); pitch: [least, most]; hip: share with a hipped roof; half: share half-hipped
+# roof: covering by weight (tile, slate, metal, turf, felt); out: [eaves, gable] overhang; boards: lying, upright, log, plaster by weight
+# window: [width, height]; gap: from window to window; panes: plain, two, cross, six; casing: width of the board round a window
+# plinth: [least, most]; stone: plinth of stone (else concrete); ark: share with a wall gable in the middle of the front; kvist: share with roof dormers
+# porch: open, shut, veranda, none by weight; chimneys; rafters: 1 shows rafter ends and a truss in the gable; small: share of small windows
+# paint "region": the region's wall colours (a type with old = 1: those of its old houses); else a list; trim: white, dark, same or a list
+
+[types.empire]   # white or coloured timber house, about 1750-1900, coast towns and lowland farms
+floors = 2
+knee = 0.0
+pitch = [32, 41]
+hip = 0.22
+half = 0.10
+out = [0.28, 0.1]
+boards = { lying = 8, upright = 2 }
+window = [1.05, 1.45]
+gap = 2.0
+panes = "six"
+casing = 0.13
+plinth = [0.35, 1.0]
+stone = 1
+ark = 0.2
+porch = { none = 5, open = 2, shut = 3 }
+chimneys = 1
+small = 0.0
+roof = { region = 1 }
+paint = "region"
+trim = "white"
+old = 1
+
+[types.low_old]   # the same house one and a half storeys high: fishermen's, craftsmen's and smallholders' houses
+floors = 1
+knee = 0.9
+pitch = [37, 42]
+hip = 0.0
+half = 0.06
+out = [0.22, 0.08]
+boards = { lying = 7, upright = 3 }
+window = [1.0, 1.25]
+gap = 2.0
+panes = "six"
+casing = 0.12
+plinth = [0.3, 0.9]
+stone = 1
+ark = 0.18
+porch = { none = 4, shut = 5, open = 1 }
+chimneys = 1
+small = 0.05
+roof = { region = 1 }
+paint = "region"
+trim = "white"
+old = 1
+
+[types.swiss]   # the Swiss-style villa, about 1860-1915, all over the country
+floors = 2
+knee = 0.5
+pitch = [30, 40]
+hip = 0.0
+half = 0.0
+out = [0.8, 0.8]
+boards = { lying = 8, upright = 2 }   # lying below, standing above [S16]
+window = [1.1, 1.7]
+gap = 2.2
+panes = "cross"
+casing = 0.16
+plinth = [0.6, 1.2]
+stone = 1
+ark = 0.5   # often a cross wing [S16, E]
+porch = { veranda = 6, open = 3, shut = 1 }
+chimneys = 2
+small = 0.0
+rafters = 1
+roof = { region = 1 }
+paint = "region"
+trim = "contrast"
+old = 1
+
+[types.longhouse]   # the long narrow farmhouse of middle Norway: one room deep, two full storeys, windows in a row
+floors = 2
+knee = 0.0
+pitch = [28, 35]
+hip = 0.0
+half = 0.0
+out = [0.3, 0.18]
+boards = { upright = 7, lying = 3 }
+window = [1.0, 1.4]
+gap = 2.0
+panes = "six"
+casing = 0.13
+plinth = [0.3, 0.8]
+stone = 1
+ark = 0.0
+porch = { open = 3, shut = 4, none = 3 }
+chimneys = 3
+small = 0.0
+roof = { region = 1 }
+paint = [["#e2dfd5", 60], ["#c9ad66", 20], ["#7a2e24", 15], ["#cfc9b8", 5]]
+trim = "white"
+
+[types.fjord]   # west coast: one and a half to two storeys on a high stone cellar, steep slate roof
+floors = 1
+knee = 1.0
+pitch = [38, 45]
+hip = 0.0
+half = 0.05
+out = [0.08, 0.04]
+boards = { lying = 8, upright = 2 }
+window = [1.0, 1.3]
+gap = 1.9
+panes = "six"
+casing = 0.12
+plinth = [0.8, 1.8]
+stone = 1
+ark = 0.5
+porch = { shut = 6, open = 2, none = 2 }
+chimneys = 1
+small = 0.0
+roof = { slate = 5, region = 5 }
+paint = "region"
+trim = "white"
+old = 1
+
+[types.north]   # the house of the northern coast: low walls, steep roof, a gable in the middle of the front
+floors = 1
+knee = 0.9
+pitch = [31, 39]
+hip = 0.0
+half = 0.0
+out = [0.25, 0.16]
+boards = { lying = 7, upright = 3 }
+window = [0.95, 1.2]
+gap = 1.9
+panes = "cross"
+casing = 0.12
+plinth = [0.3, 0.8]
+stone = 1
+ark = 0.35
+porch = { shut = 7, none = 3 }
+chimneys = 1
+small = 0.05
+roof = { region = 1 }
+paint = "region"
+trim = "white"
+old = 1
+
+[types.log]   # inland valleys: round or hewn logs, dark, low pitch, slate or turf
+floors = 1
+knee = 0.9
+pitch = [22, 30]
+hip = 0.0
+half = 0.0
+out = [0.5, 0.55]
+boards = { log = 8, upright = 2 }
+window = [0.9, 1.05]
+gap = 2.6
+panes = "six"
+casing = 0.14
+plinth = [0.2, 0.5]
+stone = 1
+ark = 0.0
+porch = { open = 6, none = 4 }
+chimneys = 1
+small = 0.1
+roof = { slate = 4, turf = 4, tile = 2 }
+paint = [["#3b2a1e", 40], ["#4a3323", 30], ["#5a4532", 18], ["#6a5844", 12]]
+trim = [["#d8d4c8", 70], ["#33402f", 15], ["#6b1f1c", 10], ["#4a3323", 5]]   # white frames in dark walls [S2]
+
+[types.postwar]   # the small house of 1945-1965, one and a half storeys and near square: the State Housing Bank's and, in the far north, the rebuilding's
+floors = 1
+knee = 0.9
+pitch = [38, 45]
+hip = 0.0
+half = 0.0
+out = [0.3, 0.2]
+boards = { upright = 6, lying = 4 }
+window = [1.2, 1.2]
+gap = 2.7
+panes = "two"
+casing = 0.10
+plinth = [0.5, 1.0]
+stone = 0
+ark = 0.03
+porch = { open = 4, shut = 4, none = 2 }
+chimneys = 1
+small = 0.35
+roof = { region = 1 }
+paint = "region"
+trim = "white"
+
+[types.funkis]   # between the wars: plain box under a low hipped roof, windows drawn to the corners
+floors = 2
+knee = 0.0
+pitch = [15, 25]
+hip = 0.85
+half = 0.0
+out = [0.3, 0.3]
+boards = { lying = 5, plaster = 4 }
+window = [1.8, 1.3]
+gap = 3.0
+panes = "two"
+casing = 0.09
+plinth = [0.6, 1.0]
+stone = 0
+ark = 0.0
+porch = { none = 5, open = 5 }
+chimneys = 1
+small = 0.2
+roof = { region = 1 }
+paint = [["#dedacd", 45], ["#cbb274", 20], ["#878886", 15], ["#7a2e24", 10], ["#93a09a", 6], ["#6c7565", 4]]
+trim = "white"
+
+[types.long70]   # the long low house of 1965-1983: flat pitch, wide eaves, a band of big panes, the cellar a storey of its own on a slope
+floors = 1
+knee = 0.0
+pitch = [15, 25]
+hip = 0.0
+half = 0.0
+out = [0.65, 0.6]
+boards = { upright = 7, lying = 3 }
+window = [2.0, 1.3]
+gap = 3.0
+panes = "two"
+casing = 0.08
+plinth = [0.35, 0.9]
+stone = 0
+ark = 0.0
+porch = { open = 4, none = 6 }
+chimneys = 1
+small = 0.25
+roof = { region = 1 }
+paint = [["#4a3324", 17], ["#5d4630", 8], ["#dcd8cd", 25], ["#74332a", 12], ["#878886", 9], ["#5c6061", 6], ["#c3a763", 12], ["#6c7565", 6], ["#b9b1a0", 5]]
+trim = "mixed"
+
+[types.eighties]   # 1983-2007: one and a half storeys, steep again, wide eaves, dormers, a balcony in the gable
+floors = 1
+knee = 1.2
+pitch = [35, 42]
+hip = 0.0
+half = 0.08
+out = [0.5, 0.5]
+boards = { lying = 6, upright = 4 }
+window = [1.2, 1.2]
+gap = 2.6
+panes = "cross"
+casing = 0.11
+plinth = [0.3, 0.6]
+stone = 0
+ark = 0.35
+kvist = 0.3
+porch = { open = 8, none = 2 }
+chimneys = 1
+small = 0.2
+balcony = 0.5
+roof = { region = 1 }
+paint = "region"
+trim = "mixed"
+
+[types.modern]   # after 2007: plain boxes, dark or white, flat or bare-edged roofs, tall panes
+floors = 2
+knee = 0.0
+pitch = [25, 35]
+flat = 0.45
+hip = 0.0
+half = 0.0
+out = [0.12, 0.08]
+boards = { lying = 5, upright = 5 }
+window = [2.2, 2.1]
+gap = 3.2
+panes = "plain"
+casing = 0.05
+plinth = [0.1, 0.3]
+stone = 0
+ark = 0.0
+porch = { none = 1 }
+chimneys = 0.5
+small = 0.45
+roof = { felt = 5, metal = 2, dark = 5 }
+paint = [["#e0ddd4", 45], ["#6d6f6e", 14], ["#8b8c89", 11], ["#2e3032", 12], ["#3d4041", 8], ["#8d7a61", 10]]
+trim = "dark"
+
+# ---- which type: weights by region for each age band of the building register; a region without its own row reads that of the region it is like
+# old: flagged as from before 1900; mid: stood there when the register was set up (1901 to about 1983); late: registered 1983 to about 2007; new: after
+# mid follows Statistics Norway's detached houses by building year and county: built to 1940 | 1941-60 and half of 1961-70 | the rest to 1983
+[like]
+jaeren = "west"
+[pick.old]
+southcoast = { low_old = 6, empire = 4 }
+east = { empire = 5, low_old = 3, swiss = 2 }
+inland = { log = 6, empire = 2, swiss = 2 }
+west = { fjord = 8, empire = 1, swiss = 1 }
+jaeren = { low_old = 8, empire = 2 }
+trondelag = { longhouse = 6, empire = 3, swiss = 1 }
+north = { north = 8, low_old = 1, swiss = 1 }
+finnmark = { north = 1 }
+[pick.mid]
+southcoast = { low_old = 0.6, empire = 0.3, swiss = 0.3, funkis = 0.3, postwar = 3.5, long70 = 5 }        # 15 | 35 | 50
+east = { swiss = 0.8, empire = 0.4, low_old = 0.3, funkis = 0.5, postwar = 3.4, long70 = 4.6 }             # 20 | 34 | 46
+inland = { swiss = 0.6, log = 0.6, empire = 0.3, funkis = 0.3, postwar = 3.8, long70 = 4.4 }               # 18 | 38 | 44
+west = { fjord = 1, swiss = 0.4, funkis = 0.4, postwar = 3.2, long70 = 5 }                                 # 18 | 32 | 50
+jaeren = { low_old = 0.7, swiss = 0.4, funkis = 0.4, postwar = 3.2, long70 = 5.3 }                         # 15 | 32 | 53
+trondelag = { swiss = 0.5, longhouse = 0.3, empire = 0.3, funkis = 0.3, postwar = 3.5, long70 = 5.1 }      # 14 | 35 | 51
+north = { north = 0.9, swiss = 0.2, funkis = 0.25, postwar = 3.8, long70 = 4.85 }                          # 14 | 38 | 48
+finnmark = { funkis = 0.3, postwar = 4.8, long70 = 4.9 }                                                   # 3 | 48 | 49
+[pick.late]
+any = { eighties = 8, long70 = 2 }
+[pick.new]
+any = { modern = 6, eighties = 4 }
+# a farmhouse of 1901 to 1983: the old types about half the time, as farms keep their main house
+[pick.farm]
+southcoast = { empire = 3, low_old = 2, postwar = 2.5, long70 = 2.5 }
+east = { empire = 3.5, swiss = 1.8, postwar = 2.3, long70 = 2.4 }
+inland = { log = 2.5, empire = 1.5, swiss = 1.2, postwar = 2.4, long70 = 2.4 }
+west = { fjord = 4.5, swiss = 0.5, postwar = 2.5, long70 = 2.5 }
+jaeren = { low_old = 4, empire = 1, postwar = 2.5, long70 = 2.5 }
+trondelag = { longhouse = 4.5, empire = 0.7, postwar = 2.3, long70 = 2.5 }
+north = { north = 4.5, postwar = 2.8, long70 = 2.7 }
+finnmark = { postwar = 6, long70 = 4 }
+# a small pitched building that is no one-family house: flats, shops, offices, schools of village size
+[pick.block]
+any = { empire = 4, swiss = 2, funkis = 2, postwar = 2 }
+inland = { swiss = 4, empire = 2, log = 1.5, funkis = 1, postwar = 2 }
+trondelag = { empire = 3, longhouse = 2, swiss = 2, funkis = 2, postwar = 2 }
+north = { empire = 2, swiss = 1.5, funkis = 3, postwar = 3 }
+finnmark = { postwar = 5, funkis = 3 }
+late = { eighties = 6, modern = 4 }
+
+# how well a footprint fits a type: area [least, most] m2 and length over width [least, most]; outside it the weight falls off
+[fit]
+empire = { area = [80, 220], long = [1.15, 2.2] }
+low_old = { area = [55, 115], long = [1.2, 2.0] }
+swiss = { area = [80, 165], long = [1.0, 1.6] }
+longhouse = { area = [85, 230], long = [2.3, 6] }
+fjord = { area = [60, 110], long = [1.25, 1.9] }
+north = { area = [36, 90], long = [1.5, 2.6] }
+log = { area = [45, 150], long = [1.2, 2.6] }
+postwar = { area = [36, 85], long = [1.0, 1.5] }
+funkis = { area = [62, 95], long = [1.0, 1.3] }
+long70 = { area = [92, 180], long = [1.35, 2.4] }
+eighties = { area = [80, 170], long = [1.1, 1.8] }
+modern = { area = [75, 200], long = [1.0, 1.9] }
+
+# ---- regions: painted walls, roof coverings and colours; counties by the first two figures of the municipality number
+# walls and tiles: today's shares of all houses and, as old, of the houses from before about 1930; cover: what lies on the roof
+[regions.southcoast]
+walls = [["#e4e1d8", 29], ["#d8d4c8", 16], ["#7a2e24", 12], ["#c9b27c", 6], ["#bf9c58", 4], ["#878886", 9], ["#5c6061", 6], ["#3a3d3f", 3], ["#4a3b30", 7], ["#6a5440", 5], ["#7f97a3", 2], ["#6f8a72", 1]]
+old = [["#e4e1d8", 51], ["#d8d4c8", 27], ["#7a2e24", 5], ["#c9b27c", 4], ["#bf9c58", 3], ["#878886", 3], ["#5c6061", 2], ["#3a3d3f", 1], ["#4a3b30", 1], ["#6a5440", 1], ["#7f97a3", 1], ["#6f8a72", 1]]
+cover = { tile = 85, slate = 5, metal = 3, felt = 7 }
+tiles = [["#8a4a36", 22], ["#7b4434", 23], ["#3a3c3e", 22], ["#2b2d2f", 12], ["#4d4a48", 6]]
+[regions.east]
+walls = [["#e4e1d8", 18], ["#d8d4c8", 10], ["#7a2e24", 18], ["#c9b27c", 10], ["#bf9c58", 8], ["#878886", 10], ["#5c6061", 7], ["#3a3d3f", 3], ["#4a3b30", 7], ["#6a5440", 5], ["#7f97a3", 2], ["#6f8a72", 2]]
+old = [["#e4e1d8", 36], ["#d8d4c8", 19], ["#7a2e24", 10], ["#c9b27c", 14], ["#bf9c58", 11], ["#878886", 2], ["#5c6061", 2], ["#3a3d3f", 1], ["#4a3b30", 1], ["#6a5440", 1], ["#7f97a3", 2], ["#6f8a72", 1]]
+cover = { tile = 80, slate = 5, metal = 7, felt = 8 }
+tiles = [["#8a4a36", 18], ["#7b4434", 17], ["#3a3c3e", 25], ["#2b2d2f", 14], ["#4d4a48", 6]]
+[regions.inland]
+walls = [["#e4e1d8", 10], ["#d8d4c8", 5], ["#7a2e24", 18], ["#c9b27c", 6], ["#bf9c58", 4], ["#878886", 7], ["#5c6061", 5], ["#3a3d3f", 2], ["#4a3b30", 24], ["#6a5440", 16], ["#7f97a3", 2], ["#6f8a72", 1]]
+old = [["#e4e1d8", 26], ["#d8d4c8", 14], ["#7a2e24", 20], ["#c9b27c", 11], ["#bf9c58", 9], ["#878886", 2], ["#5c6061", 2], ["#3a3d3f", 1], ["#4a3b30", 8], ["#6a5440", 5], ["#7f97a3", 1], ["#6f8a72", 1]]
+cover = { tile = 55, slate = 18, metal = 12, felt = 8, turf = 7 }
+tiles = [["#8a4a36", 8], ["#7b4434", 7], ["#3a3c3e", 22], ["#2b2d2f", 12], ["#4d4a48", 6]]
+[regions.west]
+walls = [["#e4e1d8", 27], ["#d8d4c8", 15], ["#7a2e24", 16], ["#c9b27c", 7], ["#bf9c58", 5], ["#878886", 9], ["#5c6061", 6], ["#3a3d3f", 3], ["#4a3b30", 5], ["#6a5440", 3], ["#7f97a3", 2], ["#6f8a72", 2]]
+old = [["#e4e1d8", 42], ["#d8d4c8", 23], ["#7a2e24", 10], ["#c9b27c", 7], ["#bf9c58", 5], ["#878886", 4], ["#5c6061", 3], ["#3a3d3f", 1], ["#4a3b30", 1], ["#6a5440", 1], ["#7f97a3", 2], ["#6f8a72", 1]]
+cover = { tile = 65, slate = 22, metal = 5, felt = 7, turf = 1 }
+tiles = [["#8a4a36", 10], ["#7b4434", 10], ["#3a3c3e", 25], ["#2b2d2f", 14], ["#4d4a48", 6]]
+[regions.jaeren]
+walls = [["#e4e1d8", 29], ["#d8d4c8", 16], ["#7a2e24", 10], ["#c9b27c", 4], ["#bf9c58", 4], ["#878886", 12], ["#5c6061", 9], ["#3a3d3f", 4], ["#4a3b30", 6], ["#6a5440", 4], ["#7f97a3", 1], ["#6f8a72", 1]]
+old = [["#e4e1d8", 51], ["#d8d4c8", 27], ["#7a2e24", 6], ["#c9b27c", 3], ["#bf9c58", 3], ["#878886", 3], ["#5c6061", 2], ["#3a3d3f", 1], ["#4a3b30", 2], ["#6a5440", 1], ["#6f8a72", 1]]
+cover = { tile = 80, slate = 8, metal = 4, felt = 8 }
+tiles = [["#8a4a36", 15], ["#7b4434", 15], ["#3a3c3e", 28], ["#2b2d2f", 15], ["#4d4a48", 7]]
+silo = 2.2     # times the usual share of barns with tower silos
+[regions.trondelag]
+walls = [["#e4e1d8", 18], ["#d8d4c8", 10], ["#7a2e24", 25], ["#c9b27c", 10], ["#bf9c58", 8], ["#878886", 8], ["#5c6061", 5], ["#3a3d3f", 2], ["#4a3b30", 6], ["#6a5440", 4], ["#7f97a3", 2], ["#6f8a72", 2]]
+old = [["#e4e1d8", 38], ["#d8d4c8", 20], ["#7a2e24", 15], ["#c9b27c", 11], ["#bf9c58", 9], ["#878886", 2], ["#5c6061", 1], ["#4a3b30", 1], ["#6a5440", 1], ["#7f97a3", 1], ["#6f8a72", 1]]
+cover = { tile = 65, slate = 12, metal = 13, felt = 9, turf = 1 }
+tiles = [["#8a4a36", 11], ["#7b4434", 11], ["#3a3c3e", 24], ["#2b2d2f", 13], ["#4d4a48", 6]]
+[regions.north]
+walls = [["#e4e1d8", 18], ["#d8d4c8", 10], ["#7a2e24", 20], ["#c9b27c", 9], ["#bf9c58", 8], ["#878886", 8], ["#5c6061", 6], ["#3a3d3f", 2], ["#4a3b30", 5], ["#6a5440", 3], ["#7f97a3", 6], ["#6f8a72", 5]]
+old = [["#e4e1d8", 26], ["#d8d4c8", 14], ["#7a2e24", 20], ["#c9b27c", 11], ["#bf9c58", 9], ["#878886", 3], ["#5c6061", 2], ["#3a3d3f", 1], ["#4a3b30", 2], ["#6a5440", 2], ["#7f97a3", 5], ["#6f8a72", 5]]
+cover = { tile = 53, slate = 12, metal = 22, felt = 12, turf = 1 }
+tiles = [["#8a4a36", 8], ["#7b4434", 7], ["#3a3c3e", 21], ["#2b2d2f", 11], ["#4d4a48", 6]]
+[regions.finnmark]
+walls = [["#e4e1d8", 14], ["#d8d4c8", 8], ["#7a2e24", 18], ["#c9b27c", 11], ["#bf9c58", 9], ["#878886", 8], ["#5c6061", 5], ["#3a3d3f", 2], ["#4a3b30", 5], ["#6a5440", 3], ["#7f97a3", 8], ["#6f8a72", 9]]
+old = [["#e4e1d8", 14], ["#d8d4c8", 8], ["#7a2e24", 18], ["#c9b27c", 11], ["#bf9c58", 9], ["#878886", 8], ["#5c6061", 5], ["#3a3d3f", 2], ["#4a3b30", 5], ["#6a5440", 3], ["#7f97a3", 8], ["#6f8a72", 9]]
+cover = { tile = 45, slate = 15, metal = 27, felt = 13 }
+tiles = [["#8a4a36", 6], ["#7b4434", 6], ["#3a3c3e", 18], ["#2b2d2f", 10], ["#4d4a48", 5]]
+
+[covers]   # colours of the other coverings
+slate = [["#5d6164", 5], ["#6b6d6c", 3], ["#54585c", 2]]
+metal = [["#3b3e40", 4], ["#6f7476", 2], ["#6a2f26", 1]]
+turf = [["#6f7a3c", 1]]
+felt = [["#35373a", 3], ["#4a4b4d", 1]]
+dark = [["#232527", 4], ["#2f3133", 3]]
+
+[counties]
+"03" = "east"
+"31" = "east"
+"32" = "east"
+"33" = "east"
+"34" = "east"
+"39" = "east"
+"40" = "east"
+"42" = "southcoast"
+"11" = "west"
+"46" = "west"
+"15" = "west"
+"50" = "trondelag"
+"18" = "north"
+"55" = "north"
+"56" = "finnmark"
+[towns]   # municipalities that belong to another region than their county
+"4001" = "southcoast"
+"4012" = "southcoast"
+"4014" = "southcoast"
+"1108" = "jaeren"
+"1119" = "jaeren"
+"1120" = "jaeren"
+"1121" = "jaeren"
+"1124" = "jaeren"
+"1127" = "jaeren"
+"5536" = "finnmark"   # this and the next five: burnt down in 1944 and rebuilt like the far county
+"5538" = "finnmark"
+"5540" = "finnmark"
+"5542" = "finnmark"
+"5544" = "finnmark"
+"5546" = "finnmark"
+[inland]  # metres above the sea where a county's valley and mountain villages begin
+east = 250
+southcoast = 150
+line = 40                # how much that limit varies from one estate to the next, so that it is no line across a hillside
+[estate]
+size = 130        # metres: houses of one time stand together
+share = 0.7       # share of houses that follow their estate's draw

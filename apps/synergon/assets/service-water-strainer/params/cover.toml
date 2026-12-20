@@ -1,0 +1,90 @@
+# The cover of the service water strainer with everything that hangs from it (shared component service-water-strainer-cover):
+# dome, drive, shaft seal, rinsing arm with its shaft, screen, the ring under the screen, its bolts and the lower bush.
+# Heights in millimetres above the floor, as the strainer stands; the dome's diameter, wall and ends are the body's (body.toml).
+# "[1]" is the data sheet of this strainer, "[2]" its manual, "[3]" another maker's catalogue. "The drawing" is [1] p. 2, scaled.
+# "Own" means engineering judgement with no source behind it. Lists name their numbers in the evidence, in order.
+
+[dome]
+wall = { value = 660, unit = "mm", range = 40, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The drawing, scaled: from the joint to where the dished top begins; with it the top of the dome lies at 2,577 mm." }
+boss = { value = [150, 25], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the round boss on top of the dome that the shaft seal stands on: diameter and height." }
+gap = { value = 2, unit = "mm", range = 1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: gap drawn round a shaft or bolt where it passes through a plate; the real ones are smaller." }
+blocks = { value = [50, 60, 45], unit = "mm", range = 10, class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "The drawing: the four blocks inside the dome's edge that the ring's bolts go into: height, width, depth from the wall." }
+
+[lugs]
+count = { value = 3, unit = "count", class = "document", tier = "layout", evidence = "[1] p. 2, drawing: three lifting lugs on the dome." }
+first = { value = 90, unit = "deg", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The drawing: one lug towards the back, away from the rinsing flange, the others a third of a turn on; from the inlet's direction." }
+place = { value = 360, unit = "mm", range = 30, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The drawing, scaled: radius of the lugs from the axis." }
+plate = { value = [20, 150, 95, 42], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "The photograph [1] p. 1: thickness and width of a lug, the height of its hole above the dome, the hole." }
+
+[plate]
+size = { value = [835, 6, 2412], unit = "mm", range = 10, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The drawing, scaled: the plate under the dome that closes the screen from above: diameter, thickness, height of its underside, just above the screen." }
+webs = { value = [10, 150], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the plate hangs from the dome on webs (count.webs) this thick, beginning this far from the axis. Fixed to the screen it would trap the arm." }
+
+[stool]
+size = { value = [250, 170, 10], unit = "mm", range = 20, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The drawing, scaled: the stool on top of the dome that carries the gear: diameter, height above the top of the dome, wall." }
+top = { value = [16, 136], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the stool's top plate and the hole in it, wide enough for the shaft seal to come out upwards." }
+windows = { value = [110, 95], unit = "mm", range = 15, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: openings in the stool (count.windows) to see and reach the shaft seal and the flats of the shaft: width, height." }
+
+[drive]
+gear = { value = [280, 220, 40, 210, 170, 160], unit = "mm", range = 20, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The drawing, scaled: the right-angled gear, its foot (length along the motor, width, height) and the housing above it (length, width, height)." }
+motor = { value = [160, 300, 50, 60], unit = "mm", range = 20, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The drawing, scaled: the motor lying on its side towards the outlet: diameter, length, how far its axis lies to the back (+Y) of the shaft's, and below the top of the gear." }
+flange = { value = [200, 14], unit = "mm", range = 10, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "The flange the motor is bolted to the gear by: diameter and thickness, as for a motor of 0.19 kW (IEC frame 63 to 71)." }
+terminal = { value = [100, 90], unit = "mm", range = 15, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "The motor's terminal box on top: length and width; it reaches up to the top of the drive." }
+ribs = { value = [6, 4, 5], unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the motor's cooling ribs, how high and how thick, and the corner of the gear housing's casting (a radius)." }
+hub = { value = [90, 42, 12], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the gear's hollow output that reaches down over the shaft's end: diameter, length below the gear, and the pin through both ([2] p. 6: pulled, it frees the arm)." }
+gland = { value = [22, 18, 25], unit = "mm", range = 5, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Own: the cable gland on top of the terminal box (M20): diameter, height, and its nut across the flats. Its top is the top of the strainer." }
+
+[shaft]
+size = { value = [60, 1580], unit = "mm", range = 10, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The drawing, scaled: diameter of the arm's solid upper part, and the height of the shaft's lower end, 10 mm below the bearing housing that closes the cup of the body. The cover rises only 76 mm before it goes sideways, so nothing of it may hang lower than 1,575." }
+reach = { value = 35, unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far the shaft goes up into the gear's hollow output." }
+hollow = { value = [100, 78], unit = "mm", range = 6, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: outside and inside diameter of the shaft below the arm, the way the dirt goes down: about as wide inside as the 3 inch rinsing pipe (77.9 mm), so that 64 m3/h pass at 3.7 m/s." }
+flats = { value = [50, 2660, 35], unit = "mm", range = 6, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "[2] p. 6 turns the arm by hand with a wrench on the flats of the shaft: across flats, height of their lower end, length: between the seal and the gear, seen through the stool. The sizes are own." }
+
+[arm]
+angle = { value = 0, unit = "deg", class = "invented", tier = "cosmetic", evidence = "Where the arm stands as drawn: towards the inlet, so that the usual cut, through both pipes, goes through the channel, its ducts and the shaft, down to the cup and the mouth of the rinsing pipe." }
+edge = { value = [400, 1735, 2405], unit = "mm", range = 10, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The shape sheet's scaled drawing: the face of the channel, 5 mm short of the wires, and its lower and upper end, as high as the screen." }
+channel = { value = [60, 50, 15], unit = "mm", range = 5, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "[3] p. 2, a cut through another maker's arm, scaled: width and depth of the suction channel, and the slot along its face." }
+ducts = { value = [1790, 2340, 50], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the two ducts from the channel into the shaft: the heights of their middles, near either end of the screen, and their height (as wide as the channel)." }
+plate = { value = 4, unit = "mm", range = 1, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The shape sheet: stainless plate of the channel and the ducts." }
+
+[screen]
+size = { value = [835, 1730, 2410], unit = "mm", range = 40, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The drawing, scaled: diameter of the screen, and the height of the wires' lower and the end ring's upper edge." }
+wires = { value = [405, 2.2], unit = "mm", range = 1, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the inner radius of the wires, 5 mm outside the arm's edge, and the thickness of a solid sheet that weighs what the wires of 2.4 mm with slots of 1.6 mm weigh." }
+rods = { value = [5, 8], unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the upright rods the wires are welded to, on the outside (count.rods): width and depth." }
+rims = { value = [80, 5, 40, 10], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "The shape sheet: the plain lower rim the screen stands on (height, thickness) and the end ring at the top (height, thickness), thin enough for the arm to pass." }
+bands = { value = [16, 8], unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: rings round the outside of the rods that keep the drum round (count.bands): height, thickness." }
+
+[ring]
+size = { value = [900, 790, 20, 1630], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "The shape sheet: outside and inside diameter, thickness and the height of its underside, just under the edge of the cover. Between it and the body 0.21 m2 stay free: the clean water passes at 2 m/s." }
+lugs = { value = [100, 1030], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "The shape sheet: the lugs for the bolts (count.ring_lugs), their width, the diameter they reach out to." }
+spokes = { value = 70, unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "The shape sheet: the spokes to the hub (count.spokes), their width." }
+hub = { value = [160, 60, 124], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "The shape sheet, widened for the hollow shaft: the hub's diameter and height, and the hole the bush sits in." }
+
+[ring_bolts]
+size = { value = [16, 490, 24, 8, 13], unit = "mm", range = 3, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Own: M16 studs in the blocks of the dome, on a radius of 490 mm, with a locking nut under each lug of the ring (ISO 7040): bolt, radius, across flats, thread below the nut, nut height." }
+start = { value = 45, unit = "deg", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the four bolts between the arm's positions at the pipes." }
+
+[bush]
+size = { value = [124, 101, 60], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the plastic bush in the ring's hub that guides the shaft's hollow lower part: outside, inside, height." }
+
+[seal]
+size = { value = [112, 50, 130, 12], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "[2] p. 11 and 14: four-lipped rings in a housing on top of the dome. Own sizes: the housing's diameter and height, its flange's diameter and thickness; the flange small enough to pass the hole in the stool's top." }
+
+[count]
+webs = { value = 3, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: webs the plate under the dome hangs on." }
+windows = { value = 2, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: openings in the stool, front and back." }
+rods = { value = 48, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: upright rods behind the wires, one every 55 mm round the screen." }
+bands = { value = 2, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: rings round the rods, at a third and two thirds of the height." }
+ring_lugs = { value = 4, unit = "count", class = "document", tier = "layout", evidence = "[2] p. 7: four bolts hold the ring with the screen under the dome." }
+spokes = { value = 3, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "The shape sheet: three spokes." }
+
+# How each part of the cover comes out, once the cover stands on its trestles (body.toml, ways.cover): straight moves [x, y, z], metres.
+[ways]
+ring_bolts = { value = [[0, 0, -0.12]], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Unscrewed downwards out of the blocks in the dome, with their locking nuts." }
+dome = { value = [[0, 0, 0.9], [1.2, 0, 0]], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "critical", evidence = "Job notes: the dome with drive and arm goes straight up off the screen by 0.9 m, until the end of the shaft is above the screen; then aside, away from the strainer (own)." }
+drive = { value = [[0, 0, 0.3], [0.3, 0, 0]], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up off the shaft and the stool, and a little aside, along its motor." }
+shaft_seal = { value = [[0, 0, 0.2]], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up off the shaft through the stool, once the gear is off ([2] p. 11)." }
+vent_valve = { value = [[0, 0, 0.08], [-0.12, -0.03, 0]], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Unscrewed upwards from its coupling on the dome with its pipe and laid aside, once the dome is off the screen; until then it goes with the cover and the dome." }
+screen = { value = [[0, 0, 0.95]], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Lifted off the ring, once the dome is aside; the manual cleans it on the ring and takes it off only to replace it ([2] p. 5 and 7)." }
+arm_bush = { value = [[0, 0, 0.12]], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up out of the ring's hub." }
+backwash_arm = { value = [[0, 0, -1.3]], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Down out of the dome, its shaft through the plate, once the drive and the seal are off." }

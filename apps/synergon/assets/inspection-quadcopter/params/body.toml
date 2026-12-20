@@ -1,0 +1,72 @@
+# Hull with the roots of the arms, lid with its handle, batteries in the tail, aerials, legs, and the parcel it can carry.
+# "Pictures" in all files of this machine: square-on photographs of folding quadcopters of this class, looked at, none kept; sizes good to about 3 %. The shape is
+# our own and no maker's. Places: x ahead, y to the left, z up, from the ground under the middle. Where a record holds several numbers, its evidence names them.
+
+[fine]
+edge = { value = 0.6, unit = "mm", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the edge broken on moulded and milled parts of this size." }
+corners = { value = [4, 24], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: facets to a quarter turn of a rounded corner, corners round a turned part." }
+
+[hull]
+outline = { value = [[-0.190, 0.060], [0.050, 0.080], [0.140, 0.080], [0.170, 0.050]], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after pictures: its left half seen from above [ahead, aside], from the tail to the nose: 0.16 wide at the shoulders, 0.12 at the tail, the corners of the nose cut off." }
+tray = { value = [0.275, 0.285, 0.315], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after pictures: height of its underside, of its floor, of its upper rim." }
+bay = { value = [-0.024, 0.0575], unit = "m", range = 0.003, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Own: the room for the two batteries, open behind [how far ahead it goes, half its width]: half a millimetre round them." }
+
+# the roots of the arms: an ear over and one under the arm's eye, joined by a web beside the hull
+[root]
+half = { value = [[0.030, -0.020], [0.016, 0.010], [0.008, 0.018]], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: a wedge 60 mm long, half of it seen from above [along the hull, outward], from the arm's pin." }
+low = { value = [0.305, 0.268], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: underside of the front ones and of the rear ones. The rear arms fold under the front ones, 7 mm below them." }
+high = { value = [0.360, 0.315], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: their upper side, front and rear." }
+gap = { value = 13.5, unit = "mm", range = 1, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Own: from the arm's axis to each ear, half a millimetre more than the arm's eye needs." }
+web = { value = [0.0835, 0.0745], unit = "m", range = 0.002, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Own: how far from the middle the inner side of a root lies, front and rear: just clear of the lid." }
+tongue = { value = [0.3105, 0.014], unit = "m", range = 0.002, class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Own: what joins a root to the tray under the lid's edge [its upper side, how far it goes in]." }
+pin = { value = [0.0075, 0.0015], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the head of the pin an arm turns on, on the upper ear [radius, height]." }
+screw = { value = [0.019, -0.010, 0.0028, 0.001], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: two screws beside it [along the hull, outward, radius, height]." }
+
+[lid]
+over = { value = 3, unit = "mm", range = 0.5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: it stands out over the tray by this, all round." }
+wall = { value = 2.5, unit = "mm", range = 0.5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: moulded plastic of this size; half a millimetre is left between it and the tray." }
+low = { value = 0.311, unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its lower edge, 4 mm below the rim of the tray: one even shut line." }
+roof = { value = [0.050, 0.395, -0.190, 0.370], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after pictures: level before the shoulders, then falling to the tail [shoulders ahead, height there, tail ahead, height there]." }
+edge = { value = 4, unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how much of the roof's rim is cut off." }
+screw = { value = [2.4, 0.5], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a screw's head on the lid [radius, how far it stands out]." }
+screws = { value = [[-0.178, 0.050], [-0.100, 0.0635], [-0.020, 0.067], [0.060, 0.0705], [0.134, 0.070]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: five along each side of the lid [ahead, aside]." }
+slot = { value = [0.024, 0.0026, 0.0003], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a cooling slot in the lid, drawn as a dark line [length, width, height]." }
+slot_row = { value = [-0.092, 0.0085, 0.040], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: slots on each side of the handle [the last one, from one to the next, aside]." }
+slot_count = { value = 6, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: slots on each side." }
+slot_lean = { value = 28, unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far they slant." }
+
+[handle]
+top = { value = 0.46, unit = "m", range = 0.03, fact = "height", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Decided in the component's facts: the top of the handle is the highest point of the machine on its legs." }
+ends = { value = [0.060, -0.090], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where it stands on the lid, before and behind, on the middle line." }
+grip = { value = [0.010, 0.015, 0.025], unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of the orange rubber, of its bends, and how far it comes down at each end. A hand has 45 mm of air under it." }
+post = { value = 8, unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the two posts." }
+foot = { value = [0.013, 0.002], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the round foot of each post on the lid [radius, height]." }
+
+[battery]
+size = { value = [0.166, 0.055, 0.080], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after pictures: length, width, height of one; 1.35 kg in it makes 1.8 kg to a litre, as such packs weigh." }
+apart = { value = 4, unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: between the two." }
+out = { value = [1, 2.5], unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the left one and the right one stand out of the tail. No two are pushed in alike." }
+corner = { value = 4, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+pull = { value = [0.008, 0.035, 0.010, 0.060], unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the bar to pull at [how far it stands out, width, height, its middle above the battery's underside]." }
+lamps = { value = [0.018, 0.012, 0.008, 0.0034, 0.0004], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its small lamps in an upright row [aside, the lowest, from one to the next, side of one, how far it stands out]." }
+lamp_count = { value = [5, 4], unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how many lamps, how many of them are lit." }
+button = { value = [-0.010, 0.028, 0.006, 0.0008], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its button [aside, up, radius, how far it stands out]." }
+groove = { value = [0.003, 0.0006], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: two raised lines round its end [width, height]." }
+
+[aerial]
+at = { value = [-0.130, 0.035], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the two caps on the rear deck [ahead, to each side]." }
+size = { value = [0.0225, 0.025, 0.003], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures [radius, height, how much of the rim is cut off]." }
+
+[leg]
+top = { value = [[0.120, 0.115], [-0.090, 0.100]], unit = "m", range = 0.003, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Own: where a leg goes into the root of its arm, front and rear [ahead, aside]: right under the arm's pin." }
+foot = { value = [[0.130, 0.210], [-0.120, 0.200]], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: where it stands, front and rear [ahead, aside]. The rear leg passes the edge of its rotor with 10 mm: keep it." }
+tube = { value = [0.010, 0.012], unit = "m", range = 0.001, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures [radius, how high above the ground it ends in its foot]." }
+rubber = { value = [[0, 0], [0.014, 0], [0.014, 0.004], [0.011, 0.025], [0, 0.025]], unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the foot, 28 mm across on the ground, 25 high [radius, height]." }
+socket = { value = [0.006, 0.016, 0.0128], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the ring that locks a leg in its root [how far under it, height, radius]." }
+picture = { value = [0.32, 0.04], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the picture of dust and splashes on the legs [how high above the ground it reaches, how much of a leg's quarter of it is left free at each side, as a share]." }
+
+[load]
+at = { value = -0.080, unit = "m", label = "Load hangs behind the middle", range = 0.01, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Own: a load hangs under the belly, so far behind the middle that the camera turns clear of it, by 12 mm." }
+parcel = { value = [0.150, 0.140, 0.140], unit = "m", range = 0.02, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Own: length, width, height. The practice place's parcel of 1 kg makes 340 kg to a cubic metre in it, and 13 cm stay free below." }
+strap = { value = [0.020, 0.0015], unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the band round it [width, thickness]." }
+beside = { value = [0.0, 0.85], unit = "m", range = 0.2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: where it stands on the page, left of the machine." }

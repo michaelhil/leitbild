@@ -1,0 +1,50 @@
+# Every push, to any branch including main: the quick checks (types, unit and server tests, the model's checks, wiki
+# lint, banned names) without the headless-browser checks (`bun run check --fast --run-on`: every row, so a push that breaks two things shows both). GitHub's runner has no GPU and
+# draws WebGL in software, many times slower than a desktop, so the browser checks are run where releases are made:
+# the full `bun run check` runs locally before a release, and `bun run deploy` ships against its receipt (decision D-62,
+# wiki/50-implementation/deployment.md).
+# No environment, no secret, no key: this workflow cannot reach the server and deploys nothing.
+#
+# Each action is pinned to the commit its tag pointed to on 2026-11-24 (the tag kept as a comment). To update:
+# `git ls-remote https://github.com/<action> 'refs/tags/<tag>' 'refs/tags/<tag>^{}'` (the ^{} line is the commit
+# of an annotated tag).
+
+name: Check
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SYNERGON_AGENT: github-actions
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: "1.4.0"
+
+      - name: Check the Bun build
+        run: test "$(bun --revision)" = "1.4.0+34cbb9a40" || { echo "unexpected Bun build $(bun --revision)"; exit 1; }
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build the model
+        run: bun run build
+
+      - name: Quick checks
+        run: bun run check --fast --run-on

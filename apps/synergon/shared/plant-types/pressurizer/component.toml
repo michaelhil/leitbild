@@ -1,0 +1,40 @@
+label = "Pressurizer"
+
+[origin]
+made = "generated"
+evidence = "The process-plant code registry: kind pressurizer in graph/pressurizer-component-definitions.ts. Generated; edit the code, not this file."
+
+[properties]
+nominalPressureMPa = { required = true }
+nominalLevelPercent = { required = true }
+volumeM3 = { required = true }
+reliefSetpointMPa = { required = true }
+reliefCapacityKgPerS = { required = true }
+reliefRatedPressureMPa = { required = true }
+flashingTimeConstantS = { required = true }
+condensationTimeConstantS = { required = true }
+blockValveStrokeTimeS = { required = true }
+safetyValveSetpointMPa = { required = true }
+safetyValvesCapacityKgPerS = { required = true }
+safetyValveAccumulationFraction = { required = true }
+safetyValveBlowdownFraction = { required = true }
+heaterCutoffLevelPercent = { required = true }
+backupHeaterCapacityMw = { required = true }
+reliefFlowMonitorThresholdKgPerS = { required = true }
+levelControl = { required = true }
+
+[ports]
+surgeLine = { kind = "hydraulicThermal", dir = "both", carried = { process-plant = { circuit = "coolant" } } }
+sprayInlet = { kind = "hydraulicThermal", dir = "in", carried = { process-plant = { circuit = "coolant" } } }
+reliefOutlet = { kind = "hydraulicThermal", dir = "out", carried = { process-plant = { circuit = "coolant" } } }
+safetyOutlet = { kind = "hydraulicThermal", dir = "out", carried = { process-plant = { circuit = "coolant" } } }
+heaterPower = { kind = "electricalAc", dir = "in", carried = { process-plant = { demand = "demandMw" } } }
+blockValvePower = { kind = "electricalAc", dir = "in" }
+
+[ports.backupHeaterPower]
+kind = "electricalAc"
+dir = "in"
+carried = { process-plant = { demand = "backupHeaterDemandMw" } }
+
+[carried]
+process-plant = { kind = "pressurizer", solved-in = "runtime/behaviors/pressurizer-behaviors.ts" }

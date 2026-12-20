@@ -1,0 +1,58 @@
+# The two rear doors and the sliding side door, each with its window. The holes they fill are the body's (body.rear_opening, body.side_door).
+# Depths are metres inward from the body's skin, unless a line says otherwise. Rear doors: y from the middle of the vehicle, for the left leaf; the right one is its mirror image.
+
+[doors]
+# painted sheet from the skin to here; rubber seal from, to; painted inner frame from, to
+layers = { value = [0.020, 0.008, 0.030, 0.012, 0.047], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: with the raised panel a door is 55 mm thick; the sheet of sizes does not give it." }
+edges = { value = [0.002, 0.018], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the seal stands out past the painted sheet, and how far the inner frame stays inside it." }
+bevel = { value = 0.003, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: folded sheet has a small round edge." }
+step = { value = 0.15, unit = "m", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of the drawing: how far apart up the door its pieces bend." }
+columns = { value = 0.7, unit = "m", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of the drawing: how far apart along the door, where the skin is nearly straight." }
+turn = { value = [2.53, 2.555, 2.58], unit = "m", class = "invented", tier = "cosmetic", evidence = "Fineness of the drawing: heights at which the rear doors turn towards the roof." }
+facets = { value = 4, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of the drawing: facets to a quarter turn." }
+glass = { value = 0.002, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: bonded glass lies almost level with the sheet." }
+gasket = { value = [0.012, 0.005], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width of the rubber edge round a window, and how far it stands out." }
+panel = { value = 0.008, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the two lining panels stand out of the painted inner frame." }
+film = { value = 0.001, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: reflective film, drawn thicker than it is." }
+# width, thickness, how far it stands out, length of the bend at each end
+handle = { value = [0.020, 0.010, 0.024, 0.026], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: outer door handle, a slim grip with room for a gloved hand behind it." }
+grip = { value = [0.020, 0.014, -0.036, 0.030], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: handles on the inside; below zero means inward." }
+dish = { value = [0.003, 0.024], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness of the plate behind an outer handle, and how far it reaches round it." }
+
+[rear_door]
+# the two lining panels inside, below and above the window; corners as [y, height, radius]
+panels = { value = [[[0.085, 0.72, 0.04], [0.732, 0.72, 0.04], [0.692, 1.385, 0.04], [0.085, 1.385, 0.04]], [[0.085, 2.295, 0.04], [0.624, 2.295, 0.04], [0.610, 2.50, 0.04], [0.085, 2.50, 0.04]]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: inset panels, so that 60 to 80 mm of the painted frame show all round and round the window." }
+gap = { value = [0.005, 0.007], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: gap to the body all round, and between the two leaves; usual on vans." }
+window = { value = [[0.035, 1.465, 0.06], [0.60, 1.465, 0.09], [0.705, 1.60, 0.09], [0.655, 2.225, 0.09], [0.035, 2.225, 0.06]], unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Corners as [y, height, radius]. Height and shape from the rear view in an ambulance supplier's technical sheet, p. 5 (1,465 to 2,225 mm, lower outer corner cut off); the outer side follows our door." }
+handle = { value = [[0.09, 1.19], [0.32, 1.19]], unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "On the right door, 80 to 330 mm from the middle at 1,190 mm: rear view in the same sheet, p. 5." }
+grab = { value = [[0.20, 1.27], [0.52, 1.27]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: grab handle inside, where a person standing on the ground reaches it." }
+release = { value = [[0.12, 1.02], [0.12, 1.14]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lever that opens the right door from the inside." }
+
+# the axis of the hinges: x from the body's rear end, y from the middle
+hinge = { value = [-0.013, 0.834], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: upright, beside the leaf's lower edge and just behind the rear face, so that an open door stands close to the corner. The rear view in the same sheet, p. 5, shows the hinges at about 880 mm." }
+hinge_z = { value = [0.77, 1.857], unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Two hinges a door, at 838 and 1,857 mm in the same view; the lower one moved down, clear of the tail lamp." }
+open = { value = [90, 180], unit = "deg", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Stop at 90 degrees: English ambulance specification, p. 56. Such vans can fold the doors back to 270 degrees on special hinges; ours open to 180." }
+# radius, height of the strap and its knuckle, height of the body's knuckles above and below, gap between them
+knuckle = { value = [0.011, 0.030, 0.017, 0.001], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a van's door hinge, about 65 mm high." }
+# the strap from the leaf to the pin: thickness; how far from the hole's edge it starts, inside the leaf's sheet
+strap = { value = [0.005, 0.016], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: as the knuckle." }
+# the body's arm: how far it reaches round the corner, how thin it ends, what it leaves free round the pin for the strap
+arm = { value = [0.085, 0.004, 0.032], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: as the knuckle." }
+knuckle_faces = { value = 12, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of the hinges' knuckles." }
+arm_steps = { value = 4, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Fineness of the arm's bend along the corner." }
+
+[side_door]
+gap = { value = 0.005, unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: gap to the body all round; usual on vans." }
+travel = { value = [0.11, 1.30], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: first out to clear the body's side and its rail, then back by the opening's length and a little more." }
+window = { value = [0.085, 1.48, 0.085, 2.15, 0.08], unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "From the rear and the front edge of the hole, and heights: side view in the ambulance supplier's technical sheet, p. 5 (1,480 to 2,150 mm), fitted to our door. Corner radius ours." }
+# the upright between the two panes: from the window's front edge, width, how far it stands out
+pane = { value = [0.555, 0.020, 0.005], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the front half of the window slides open for air." }
+panels = { value = [[0.092, 0.745, 0.092, 1.40, 0.05], [0.092, 2.215, 0.092, 2.42, 0.05]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the two lining panels inside, below and above the window: from the hole's rear edge, height, from its front edge, height, corner radius." }
+# these three: [from the hole's front edge, height]
+handle = { value = [[0.10, 1.318], [0.33, 1.318]], unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "By the front edge at 1,318 mm: side view in the same sheet, p. 5." }
+grab = { value = [[0.16, 0.86], [0.16, 1.19]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: pull handle inside, at the height of an elbow of somebody standing on the ground." }
+release = { value = [[0.28, 1.28], [0.40, 1.28]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lever that opens the door from the inside." }
+# what grips the rail: from, to (from the hole's rear edge), lower and upper edge
+carriage = { value = [0.02, 0.14, 1.4125, 1.4975], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: round the rail at 1,432 to 1,481 mm in the same side view." }
+carriage_depth = { value = [0.04, 0.082, 0.088, 0.108], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: block on the door from; plate from, to; the lips reach to here." }
+carriage_wall = { value = [0.0125, 0.02], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: height of a lip; how much narrower the block is than the plate." }

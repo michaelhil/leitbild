@@ -1,0 +1,55 @@
+// A square's roads as the street engine takes them (drive.ts parcelOf).
+import { expect, test } from "bun:test"; import { endsOf, leanOf, noseAlong, parcelOf, partsOf, seated, startOf } from "./drive.ts"; import { addRoads, network, street, type Parcel } from "../../shared/street/src/index.ts"; import { ALONE, ENDS_A, YIELD_B } from "./facts.ts"; import type { Way } from "./ways.ts";
+const way = (id: number, from: number, line: number[], more: Partial<Way> = {}): Way => ({ id, from, long: 0, kind: "residential", surface: "asphalt", width: 0, lanes: 0, speed: 0, oneway: 0, layer: 0, bridge: false, tunnel: false, lit: false, round: false, closed: false, low: true, line: Int32Array.from(line), ...more } as Way);
+
+test("roads cars may use and traffic keeps, whole, in the order of id and from; nodes only of the square itself; signs and ends per direction", () => {
+  const p = parcelOf(3, 7, [
+    way(9, 0, [350000, 750000, 399990, 750000, 400000, 750000], { street: YIELD_B | ENDS_A, speed: 60 }),   // its last point on the next square's west edge
+    way(4, 2500, [320000, 720000, 350000, 750000], { bridge: true, layer: 2 }),
+    way(4, 0, [310000, 710000, 320000, 720000], { tunnel: true, layer: 0 }),
+    way(5, 0, [330000, 730000, 340000, 740000], { closed: true }),
+    way(6, 0, [330000, 730000, 340000, 740000], { street: ALONE }),
+  ]);
+  expect(p.roads.map((r) => r.id)).toEqual([[4, 0], [4, 2500], [9, 0]]);
+  const [t, b, r] = p.roads;
+  expect(t!.level).toBe(-1); expect(b!.level).toBe(2); expect(r!.level).toBe(0);
+  expect(r!.line).toEqual([[3500, 7500], [3999.9, 7500], [4000, 7500]]); expect([r!.a, r!.b]).toEqual(["350000,750000", "400000,750000"]);
+  expect(r!.signs).toEqual(["give_way", undefined]); expect(r!.ends).toEqual([false, true]); expect(r!.speed).toBe(60); expect(t!.speed).toBeUndefined();
+  expect(new Set(p.nodes)).toEqual(new Set(["350000,750000", "320000,720000", "310000,710000"]));   // 400000,750000 lies in square 4/7
+});
+test("the car starts on the nearest street rather than in a car park, however far, and on the nearest service road where there is no street", () => {
+  const p = parcelOf(0, 0, [way(1, 0, [0, 0, 2000, 0], { kind: "service" }), way(2, 0, [0, 3000, 10000, 3000]), way(3, 0, [0, 9000, 10000, 9000], { kind: "primary" })]);
+  expect(startOf([p], 10, 1)).toEqual({ east: 10, north: 30 }); expect(startOf([p], 10, 85)).toEqual({ east: 10, north: 90 });
+  const far = parcelOf(0, 0, [way(1, 0, [0, 0, 2000, 0], { kind: "service" }), way(2, 0, [0, 8000, 10000, 8000])]); expect(startOf([far], 10, 1)).toEqual({ east: 10, north: 80 });
+  expect(startOf([parcelOf(0, 0, [way(1, 0, [0, 0, 2000, 0], { kind: "service" })])], 10, 1)).toEqual({ east: 10, north: 0 }); expect(startOf([parcelOf(0, 0, [])], 10, 1)).toBeUndefined();
+});
+test("only roads the engine drives go into a square's parcel, so a car never starts from a footway", () => {
+  const p = parcelOf(0, 0, [way(1, 0, [0, 500, 10000, 500], { kind: "footway" }), way(2, 0, [0, 3000, 10000, 3000])]); expect(p.roads.map((r) => r.id[0])).toEqual([2]);
+  expect(startOf([p], 10, 1)).toEqual({ east: 10, north: 30 });
+});
+test("a road that ends squares away: the engine starts on it once the square of its end is read, and not before", () => {
+  const long = way(1, 0, [50000, 50000, 350000, 50000]), here = parcelOf(0, 0, [long]), there = parcelOf(3, 0, [long, way(2, 0, [350000, 50000, 360000, 50000])]), nodes = (...p: Parcel[]) => new Set(p.flatMap((q) => q.nodes));
+  expect(endsOf(here, 0, 0)).toEqual([[3, 0]]); expect(startOf([here], 600, 510, nodes(here))).toBeUndefined(); expect(startOf([here], 600, 510, nodes(here, there))).toEqual({ east: 600, north: 500 });
+  const starts = (...p: Parcel[]) => { const R = network(); for (const q of p) addRoads(R, q); street.begin({ roads: R, seed: "test", cars: 0, things: [{ id: "me", at: { east: 600, north: 500, yaw: 0 }, length: 5 }] }); };
+  expect(() => starts(here)).toThrow("no open road"); expect(() => starts(here, there)).not.toThrow();
+});
+test("which way a standing car faces along its road is read from the road's line, however the line was drawn", () => {
+  const east = [0, 0, 10000, 0, 10000, 10000], west = [10000, 10000, 10000, 0, 0, 0]; expect([noseAlong(east, 50, 0), noseAlong(east, 50, Math.PI), noseAlong(west, 150, 0), noseAlong(west, 150, Math.PI)]).toEqual([1, -1, -1, 1]);
+  expect([noseAlong(east, 150, Math.PI / 2), noseAlong(west, 50, Math.PI / 2)]).toEqual([1, -1]);   // round the bend: north
+});
+test("a square's roads in parts give the engine the network the whole square gives it", () => {
+  // two squares of a street grid, 100 m apart, with roads across their common edge and one that only passes through
+  const ways: Way[] = []; let id = 1; for (let a = 1; a < 20; a++) for (let b = 1; b < 10; b++) { const x = a * 10000, y = b * 10000; if (a < 19) ways.push(way(id++, 0, [x, y, x + 10000, y])); if (b < 9) ways.push(way(id++, 0, [x, y, x, y + 10000])); }
+  const squares = [0, 1].map((i) => parcelOf(i, 0, ways.filter((w) => [0, 2].some((k) => Math.floor(w.line[k]! / 100000) === i)))), whole = network(), parts = network(); for (const p of squares) addRoads(whole, p);
+  for (const p of squares) { const some = partsOf(p, 5); expect(some.length).toBeGreaterThan(10); expect(some.flatMap((q) => [...q.nodes])).toEqual([...p.nodes]); expect(some.flatMap((q) => q.roads.map((r) => r.id[0]!)).sort((a, b) => a - b)).toEqual(p.roads.map((r) => r.id[0]!)); for (const q of some) addRoads(parts, q); }
+  const of = (R: typeof whole) => [new Set(R.byKey.keys()), R.complete, R.known, R.edges.length, R.nodes.length]; expect(of(parts)).toEqual(of(whole)); expect(whole.complete.size).toBe(19 * 9);
+});
+test("a vehicle stands on its four wheels: level, nose up, leaning, and with one wheel out it misses each by the same", () => {
+  expect(seated({ rl: 5, rr: 5, fl: 5, fr: 5 }, 4, 1)).toEqual({ low: 5, pitch: 0, roll: 0 });
+  const up = seated({ rl: 5, rr: 5, fl: 5.4, fr: 5.4 }, 4, 1); expect(up.low).toBe(5); expect(up.pitch).toBeCloseTo(Math.atan(.1), 9); expect(up.roll).toBe(0);
+  const right = seated({ rl: 5.2, rr: 5, fl: 5.2, fr: 5 }, 4, 1); expect(right.low).toBeCloseTo(5.1, 9); expect(right.roll).toBeCloseTo(Math.atan(.1), 9); expect(right.pitch).toBe(0);   // the left side higher: it leans to the right
+  const w = { rl: 5, rr: 5, fl: 5.08, fr: 5 }, s = seated(w, 4, 1), at = (o: number, left: number) => s.low + Math.tan(s.pitch) * o + Math.tan(s.roll) * left; for (const [h, o, l] of [[w.rl, 0, 1], [w.rr, 0, -1], [w.fl, 4, 1], [w.fr, 4, -1]] as const) expect(Math.abs(at(o, l) - h)).toBeCloseTo(.02, 9);
+});
+test("the picture from the seat leans with the cab: fully looking ahead, not at all looking out to the side", () => {
+  const a = .1, top: [number, number, number] = [0, Math.cos(a), Math.sin(a)]; expect(leanOf([0, 0, 0], [30, 0, 0], top)).toBeCloseTo(a, 9); expect(leanOf([0, 0, 0], [-30, 0, 0], top)).toBeCloseTo(-a, 9); expect(leanOf([0, 0, 0], [0, -30 * Math.sin(a), 30 * Math.cos(a)], top)).toBeCloseTo(0, 9);
+});

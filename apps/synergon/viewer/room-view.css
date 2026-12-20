@@ -1,0 +1,219 @@
+.rv-stage { --rv-paper: #eeeee8; --rv-floor: #fbfbf5; --rv-line: #39473f; --rv-teal: #12695c; --rv-cable-power: #d55e00; --rv-cable-data: #0072b2; --rv-cable-video: #cc79a7; --rv-cable-other: #8a7a55; --rv-path: #6d7e73; --rv-path-3d: #5d6e64; position: absolute; inset: 0; overflow: hidden; isolation: isolate; background: var(--rv-paper); color: var(--rv-line); }
+.rv-stage svg.rv-plan, .rv-orbit, .rv-orbit canvas { display: block; width: 100%; height: 100%; }
+.rv-stage [hidden] { display: none !important; }
+.rv-plan { touch-action: none; user-select: none; cursor: grab; }
+.rv-plan text { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+.rv-floor { fill: var(--rv-floor); }
+.rv-minor, .rv-major, .rv-swing, .rv-threshold, .rv-leaf, .rv-scale, .rv-window-mid { fill: none; }
+.rv-minor { stroke: #e8eae2; stroke-width: .6; }
+.rv-major { stroke: #dbe0d5; stroke-width: .85; }
+/* each wall at its true thickness (a filled shape); a hairline of the same colour closes the joins between its pieces */
+.rv-wall { fill: var(--rv-line); stroke: var(--rv-line); stroke-width: .5; stroke-linejoin: miter; }
+.rv-window { fill: #ecf4ed; stroke: #54746b; stroke-width: 1.2; }
+.rv-window-mid { stroke: #738e83; stroke-width: 1.15; }
+.rv-leaf { stroke: #657b6e; stroke-width: 2.4; }
+.rv-swing { stroke: #8f9f8f; stroke-width: 1; }
+.rv-threshold { stroke: #a9b6a7; stroke-width: 1; stroke-dasharray: 3 3; }
+.rv-feature { fill: #67756c; font-size: 10.5px; }
+.rv-dim-line { stroke: #68756b; stroke-width: 1.1; }
+.rv-extension { stroke: #97a196; stroke-width: .8; }
+.rv-dim-label { font-size: 12px; fill: #45574f; font-variant-numeric: tabular-nums; font-weight: 600; paint-order: stroke; stroke: var(--rv-paper); stroke-width: 10px; }
+.rv-area-title { fill: #758579; font-size: 9.5px; letter-spacing: 1.5px; font-weight: 650; }
+.rv-room-name { fill: #758579; font-size: 10px; letter-spacing: 1.4px; font-weight: 650; pointer-events: none; }
+.rv-room-chosen { fill: rgba(18, 105, 92, .045); stroke: var(--rv-teal); stroke-width: 2; stroke-dasharray: 7 4; pointer-events: none; }
+.rv-area { fill: #4c655a; font: 500 23px Georgia, serif !important; }
+.rv-plan .rv-object, .rv-object-label { cursor: grab; }
+.rv-footprint { fill: transparent; stroke: none; }
+.rv-loading-shape { fill: #d2d9ce; stroke: #698276; stroke-dasharray: 4 3; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.rv-part { vector-effect: non-scaling-stroke; stroke: #55665b; stroke-width: .7; stroke-linejoin: round; }
+.rv-part:hover { stroke: var(--rv-teal); stroke-width: 1.4; }
+.rv-part.rv-chosen { fill: #96c8b6; stroke: #0e6956; stroke-width: 1.35; }
+.rv-object-label { fill: #39483d; font-size: 11px; font-weight: 590; paint-order: stroke; stroke: var(--rv-floor); stroke-width: 3.5; stroke-linejoin: round; }
+.rv-active-label { fill: #076050; }
+.rv-selected-bounds { fill: none; stroke: var(--rv-teal); stroke-width: 1.4; stroke-dasharray: 5 3; vector-effect: non-scaling-stroke; pointer-events: none; }
+/* a workstation (desk, chair and the person in it) while a part of it is picked or dragged; the part itself faintly */
+.rv-group-bounds { fill: none; stroke: var(--rv-teal); stroke-width: 1.5; stroke-dasharray: 6 3; pointer-events: none; }
+.rv-member-bounds { fill: none; stroke: var(--rv-teal); stroke-opacity: .45; stroke-width: 1; stroke-dasharray: 2 3; vector-effect: non-scaling-stroke; pointer-events: none; }
+.rv-stem { stroke: var(--rv-teal); stroke-width: 1; vector-effect: non-scaling-stroke; pointer-events: none; }
+.rv-rotation { cursor: crosshair; }
+.rv-handle { fill: white; stroke: var(--rv-teal); stroke-width: 1.8; vector-effect: non-scaling-stroke; }
+.rv-plan.rv-dragging, .rv-plan.rv-dragging * { cursor: grabbing; }
+.rv-measure { pointer-events: none; }
+.rv-measure-line { stroke: var(--rv-teal); stroke-width: 1.25; stroke-dasharray: 4 3; }
+.rv-endpoint { fill: #fffef8; stroke: var(--rv-teal); stroke-width: 1.5; }
+.rv-measure-label { font-size: 11px; font-weight: 650; font-variant-numeric: tabular-nums; fill: #096353; paint-order: stroke; stroke: var(--rv-floor); stroke-width: 4.5px; stroke-linejoin: round; }
+.rv-legend { pointer-events: none; }
+.rv-scale { stroke: #536357; stroke-width: 1.2; }
+.rv-scale-label { font-size: 10px; fill: #536357; font-weight: 550; }
+.rv-north { fill: #536357; }
+.rv-orbit { position: absolute; inset: 0; touch-action: none; }
+.rv-orbit canvas { touch-action: none; }
+.rv-orbit-tags { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.rv-orbit-tag { position: absolute; transform: translate(-50%,-100%); padding: 2px 5px; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 550 11px/1.4 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; color: #34453d; background: rgb(251 251 245 / 92%); border-radius: 2px; }
+.rv-orbit-tag[data-active] { color: #0b6252; box-shadow: inset 0 -1px #37917a; }
+.rv-status { position: absolute; z-index: 4; inset: auto auto var(--rm-above-tools) 50%; transform: translateX(-50%); max-width: min(75%,520px); padding: 6px 12px; border: 1px solid #d6ddd2; border-radius: 5px; background: #fdfdf8; font-size: 12px; color: #465a4e; text-align: center; pointer-events: none; }
+
+/* Bottom-rail tools and drawing controls occupy separate landmarks on desktop and touch layouts. */
+.rw-toolbar { width:100%; display:flex; align-items:center; gap:5px; }
+.rw-toolbar .rw-cog { margin-left:auto; }
+.rw-tool { flex:none; }
+/* the view tools float over the drawing, half see-through so they do not stand out. Every message at the lower edge (the
+   progress card, .rv-status, .rm-notice) stands above them, at any width: whether one fits beside them depends on the
+   window, the panel, the tools and the message. */
+.rm-drawing { --rm-above-tools: 64px; }
+.rw-cameras { position:absolute; bottom:14px; right:14px; display:flex; align-items:center; gap:3px; padding:4px; border:1px solid #c6d0c466; border-radius:7px; background:#fbfcf68c; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); z-index:3; transition:background .15s; }
+.rw-cameras:hover, .rw-cameras:focus-within { background:#fbfcf6e6; }
+.rw-cameras .rw-tool { border-color:transparent; background:transparent; }
+.rm-mode-toggle { min-width:36px; height:32px; padding:0 8px; border:1px solid transparent; border-radius:5px; background:transparent; color:#4a584e; font:650 13px/1 system-ui,sans-serif; cursor:pointer; }
+.rm-mode-toggle:hover { background:#dfe7de; }
+.rm-mode-toggle[aria-pressed=true] { background:#dce9df; color:#23534d; }
+.rm-mode-toggle:focus-visible { outline:2px solid #2f6a5f; outline-offset:1px; }
+.rw-cameras .rw-tool[aria-pressed=true],.rw-tool[aria-expanded=true] { background:#dce9df; }
+.rw-pop { position:fixed; z-index:30; width:min(300px,calc(100vw - 16px)); max-height:min(66vh,540px); overflow:auto; padding:13px; border:1px solid #c6d0c4; border-radius:7px; box-shadow:0 5px 22px #253b282e; background:#fafbf5; color:#304438; font:13px/1.4 Inter,system-ui,sans-serif; }
+.rw-pop header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.rw-pop h2 { font:600 16px/1.3 Inter,system-ui,sans-serif; margin:0; }
+.rw-pop .rw-content { display:grid; gap:5px; }
+.rw-pop p { margin:6px 0; }
+/* game controller: what a button did (room-workspace-tools.ts), and its controls under Settings › Controls and shortcuts */
+.rw-pad-flash { position:absolute; top:14px; left:50%; transform:translateX(-50%); z-index:4; max-width:calc(100% - 28px); padding:6px 12px; border:1px solid #c6d0c466; border-radius:7px; background:#fbfcf6e6; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); box-shadow:0 3px 12px #253b281f; color:#304438; font:600 13px/1.3 Inter,system-ui,sans-serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none; }
+.rw-pad-flash[hidden] { display:none; }
+.rw-pop .rw-pad-title { font:600 13px/1.3 Inter,system-ui,sans-serif; margin:12px 0 0; }
+.rw-pop .rw-pad-note { margin:2px 0 4px; font-size:12px; color:#5f7066; }
+.rw-pop .rw-pad-list { display:grid; grid-template-columns:minmax(0,36%) 1fr; gap:4px 10px; margin:6px 0 2px; }
+.rw-pop .rw-pad-list dt { font-weight:600; }
+.rw-pop .rw-pad-list dd { margin:0; }
+.rw-section { border-top:1px solid #d6dfd3; padding:8px 0; }
+.rw-section summary { cursor:pointer; font-weight:550; margin-bottom:4px; }
+.rw-section .rw-section { margin-left:8px; }
+.rw-check { display:flex; align-items:center; gap:8px; min-height:28px; }
+.room-app .rw-check input { width:16px; min-height:16px; height:16px; accent-color:#12695c; }
+.rw-choice { text-align:left; border:0; border-radius:3px; padding:6px 9px; color:inherit; background:transparent; cursor:pointer; font:inherit; }
+.rw-choice:hover,.rw-choice:focus-visible { background:#deeadf; }
+.rw-event { display:grid; grid-template-columns:40px 1fr; padding:5px 0; border-top:1px solid #d6dfd3; }
+.rw-restored { margin:0 0 6px; font-weight:600; }
+.rw-event small { display:block; overflow-wrap:anywhere; }.rw-guide { margin-left:8px; color:inherit; }
+.rv-no-labels :is(.rv-object-label,.rv-orbit-tags,.rv-feature,.rv-area-title,.rv-area) { display:none; }
+.rv-operator-marker {cursor:pointer}
+/* A standing person in the plan: shoulders, head and a nose tick toward the heading; dragged to move it. */
+.rv-person { cursor: grab; }
+.rv-person-body { fill: #dfe9e4; stroke: var(--rv-teal); stroke-width: .018; }
+.rv-person-head { fill: var(--rv-teal); }
+.rv-person-nose { fill: none; stroke: var(--rv-teal); stroke-width: .022; stroke-linecap: round; stroke-linejoin: round; }
+.rv-person:hover .rv-person-body, .rv-person:focus-visible .rv-person-body { fill: #c9ded5; }
+.rv-person-active .rv-person-body { fill: #b7d6ca; stroke-width: .03; }
+.rv-dragging .rv-person { cursor: grabbing; }
+.rv-no-grid .rv-minor,.rv-no-grid .rv-major { stroke:none; }
+@media(max-width:600px){.rw-cameras { bottom:8px; right:8px; }.rw-pop { max-height:58dvh; }}
+
+/* The central progress card (loading, seating the operator, preparing the lighting). The view stays movable. */
+.rv-progress { position: absolute; z-index: 7; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 12px; width: max-content; max-width: min(86%, 480px); padding: 12px 10px 12px 16px; border: 1px solid #d3dbd0; border-radius: 10px; background: #fdfdf8f2; box-shadow: 0 8px 28px #233b2722; font-size: 13px; color: #2f4238; pointer-events: auto; }
+/* once the room is drawn the card would cover what it talks about: it goes to the lower edge, and a message that shows
+   meanwhile stands above it (72px: the card on two lines, and a gap). The lasting error line waits for the notice, which says the same first. */
+.rv-stage[data-drawn] .rv-progress { top: auto; bottom: var(--rm-above-tools); transform: translateX(-50%); }
+.rm-drawing:has(.rv-stage[data-drawn] .rv-progress:not([hidden])) :is(.rv-status, .rm-notice:not(.rm-notice-top)) { bottom: calc(var(--rm-above-tools) + 72px); }
+.rm-drawing:has(.rm-notice:not([hidden], .rm-notice-top)) .rv-status { visibility: hidden; }
+.rv-spinner { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #c9d4c9; border-top-color: #12695c; animation: rv-spin .8s linear infinite; }
+@keyframes rv-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .rv-spinner { animation-duration: 2.4s; } }
+.rv-progress-close { flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin-left: 4px; border: 0; border-radius: 6px; background: transparent; color: #5b6b61; cursor: pointer; }
+.rv-progress-count { flex: none; color: #6b7a70; font-variant-numeric: tabular-nums; }
+.rv-progress-close:hover { background: #eef2ec; }
+.rv-progress-close:focus-visible { outline: 2px solid #12695c; outline-offset: 1px; }
+
+/* Live screen content (room-frames.ts). The frames lie under the canvas (z-index 1) in a layer that must not form a
+   stacking context (no z-index, transform, opacity or filter on it, nor on .rv-orbit); the frames in sight take negative
+   z-indexes, the nearest screen's on top, inside .rv-stage (isolated, so they stay above its background); one frame is
+   raised to 2 while it is used, the dim between them, the Use bar above all three. */
+.rv-orbit canvas { position: relative; z-index: 1; }
+/* clip, not hidden: a hidden box can still be scrolled (a page scrolling itself into view did, in Firefox), and the
+   frames parked at full size at its origin overflow it, so every frame slid away from its screen */
+.rv-frames { position: absolute; inset: 0; overflow: hidden; overflow: clip; pointer-events: none; }
+/* a page that paints no background of its own would let the page of a screen behind it through */
+.rv-frames iframe { background: var(--rv-paper); }
+.rv-use-dim { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: rgb(14 20 18 / 42%); }
+.rv-use-bar { position: absolute; z-index: 3; top: 12px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; max-width: calc(100% - 32px); padding: 5px 5px 5px 15px; border: 1px solid #d3dbd0; border-radius: 999px; background: #fdfdf8f5; box-shadow: 0 6px 22px #10201a33; font: 550 13px/1.3 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #2f4238; }
+.rv-use-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rv-use-bar .rv-use-done { flex: none; min-height: 30px; padding: 0 14px; border: 0; border-radius: 999px; background: #23534d; color: #fff; font: 600 13px/1 Inter, system-ui, sans-serif; cursor: pointer; }
+.rv-use-bar .rv-use-done:hover { background: #1b443f; }
+.rv-use-done:focus-visible { outline: 2px solid #12695c; outline-offset: 2px; }
+/* Nobody here (room-frames.ts, FRAMES.idleRestMs): the live screens rest until the next input; as the Use bar, no button,
+   and clicks pass through it to the view */
+.rv-rest-note { position: absolute; z-index: 3; top: 12px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 7px 15px; border: 1px solid #d3dbd0; border-radius: 999px; background: #fdfdf8f5; box-shadow: 0 6px 22px #10201a33; font: 550 13px/1.3 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #2f4238; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+
+/* The cabling layer (room-cabling.ts), shown by the Cabling switch. Colours from the Okabe–Ito set (told apart with any
+   colour vision), and a second cue by line: power solid, data dashed, video dotted. The 3D view reads the same colours. */
+.rv-cabling { pointer-events: none; }
+.rv-path { fill: none; stroke: var(--rv-path); stroke-opacity: .2; stroke-linejoin: miter; }
+.rv-path-axis { fill: none; stroke: var(--rv-path); stroke-opacity: .45; stroke-width: .8; stroke-dasharray: 5 4; }
+.rv-path-label { font-size: 10px; font-weight: 600; fill: #46574d; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--rv-floor); stroke-width: 3.5px; stroke-linejoin: round; }
+.rv-path-label.rv-path-over { fill: #a3400a; }
+.rv-cable-halo { fill: none; stroke: var(--rv-floor); stroke-opacity: .8; stroke-width: 4.5; stroke-linejoin: round; stroke-linecap: round; }
+.rv-cable { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.rv-cable-power { stroke: var(--rv-cable-power); }
+.rv-cable-data { stroke: var(--rv-cable-data); stroke-dasharray: 7 3.5; }
+.rv-cable-video { stroke: var(--rv-cable-video); stroke-width: 3; stroke-dasharray: 0 5; stroke-linecap: round; }
+.rv-cable-other { stroke: var(--rv-cable-other); stroke-dasharray: 10 3 2 3; }
+.rv-cabling-legend { position: absolute; z-index: 3; top: 12px; right: 12px; min-width: 150px; padding: 7px 10px 8px; border: 1px solid #c6d0c466; border-radius: 7px; background: #fbfcf6e6; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font: 12px/1.35 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #304438; }
+.rv-cabling-title { display: block; margin-bottom: 3px; font-weight: 600; }
+.rv-cabling-rows { display: grid; grid-template-columns: 22px auto auto auto; align-items: center; column-gap: 9px; row-gap: 2px; }
+.rv-cabling-head { font-size: 10.5px; color: #69786e; text-align: right; }
+.rv-cabling-num { text-align: right; font-variant-numeric: tabular-nums; }
+.rv-cabling-note { display: block; color: #5b6b61; }
+.rv-cabling-problems { display: block; margin-top: 4px; color: #a3400a; cursor: help; }
+@media (max-width: 600px) { .rv-cabling-legend { top: 8px; right: 8px; } }
+/* Design mode (room-design-look.ts, the floor plan, the panel): each object shaded by its look (its own colours when all is
+   settled; red deficient, orange changed, white unchecked, white with grey stripes partly settled, amber waiting), and a badge
+   over each says its status: the worst of its decisions. Red ✕: something deficient; orange !: changed since checked; white
+   with a number: that many unchecked; amber with a clock: waiting on someone; a small green tick: all settled; a red ring:
+   overdue. The three warm colours differ in lightness too (dark red, mid orange, light amber), so that they stay apart in
+   greyscale and for red-green colour blindness. The room shows only what needs attention, on its walls. The 3D view reads the
+   outline colour once. */
+:root { --dm-outline: #2563eb; --dm-check: #1f9d55; --dm-amber: #f3bd4f; --dm-amber-ink: #3d2b00; --dm-cross: #c0352b; --dm-changed: #e8590c; --dm-na: #8a9199;
+  --dm-edge: #4b4f56; --dm-open-ring: #6d766f; --dm-open: #f7f7f4; --dm-stripe: #bfc5cc; --dm-delegated: #f3bd4f; --dm-deficient: #d9473d; --dm-changed-fill: #f2945a;
+  --dm-clock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5.5V12l4 2.7' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.rv-dm-base.rv-dm-deficient, .rv-dm-stripe.rv-dm-deficient { fill: var(--dm-deficient); }
+.rv-dm-base.rv-dm-changed, .rv-dm-stripe.rv-dm-changed { fill: var(--dm-changed-fill); }
+.rv-dm-base.rv-dm-open, .rv-dm-stripe.rv-dm-open, .rv-dm-base.rv-dm-partly, .rv-dm-stripe.rv-dm-waiting-partly { fill: var(--dm-open); }
+.rv-dm-stripe.rv-dm-partly { fill: var(--dm-stripe); }
+.rv-dm-base.rv-dm-waiting, .rv-dm-stripe.rv-dm-waiting, .rv-dm-base.rv-dm-waiting-partly { fill: var(--dm-delegated); }
+.rv-wall.rv-dm-wall-deficient { fill: var(--dm-deficient); stroke: var(--dm-deficient); }
+.rv-wall.rv-dm-wall-changed { fill: var(--dm-changed-fill); stroke: var(--dm-changed-fill); }
+.rv-wall.rv-dm-wall-waiting { fill: var(--dm-delegated); stroke: var(--dm-delegated); }
+/* twice the outline's width (runtime-lighting.toml [design] outline_width): the parts drawn over it hide the inner half */
+.rv-dm-outline { fill: none; stroke: var(--dm-outline); stroke-width: 6; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.rv-dm-badges { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+span.rv-dm-badge, g.rv-dm-badge { pointer-events: auto; cursor: pointer; }
+span.rv-dm-badge { position: absolute; transform: translate(-50%,-100%); min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 10px; display: grid; place-items: center;
+  font: 700 11px/1 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; color: #fff; border: 2px solid #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 35%); font-variant-numeric: tabular-nums; }
+.rv-dm-badges[data-labels] span.rv-dm-badge { margin-top: -21px; }
+span.rv-dm-badge[data-status=open] { color: #2f3833; background: #fff; border-color: var(--dm-open-ring); }
+span.rv-dm-badge[data-status=deficient] { background: var(--dm-cross); }
+span.rv-dm-badge[data-status=deficient]::after { content: '✕'; }
+span.rv-dm-badge[data-status=changed] { background: var(--dm-changed); }
+span.rv-dm-badge[data-status=changed]::after { content: '!'; }
+span.rv-dm-badge[data-status=waiting] { background: var(--dm-amber); color: var(--dm-amber-ink); }
+span.rv-dm-badge[data-status=waiting]::after { content: ''; width: 11px; height: 11px; background: currentColor; -webkit-mask: var(--dm-clock) center / contain no-repeat; mask: var(--dm-clock) center / contain no-repeat; }
+span.rv-dm-badge[data-status=done] { min-width: 14px; height: 14px; padding: 0; border-width: 1.5px; background: var(--dm-check); font-size: 8px; opacity: .9; }
+span.rv-dm-badge[data-status=done]::after { content: '✓'; }
+span.rv-dm-badge[data-active] { outline: 2px solid #13705f; outline-offset: 1px; }
+span.rv-dm-badge[data-late] { box-shadow: 0 0 0 2px var(--dm-cross), 0 1px 3px rgb(0 0 0 / 35%); }
+g.rv-dm-badge circle { stroke: #fff; stroke-width: 2; filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 35%)); }
+g.rv-dm-badge path { fill: none; stroke: #fff; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+g.rv-dm-badge[data-status=open] circle { fill: #fff; stroke: var(--dm-open-ring); stroke-width: 1.5; }
+g.rv-dm-badge[data-status=deficient] circle { fill: var(--dm-cross); }
+g.rv-dm-badge[data-status=changed] circle { fill: var(--dm-changed); }
+g.rv-dm-badge[data-status=waiting] circle { fill: var(--dm-amber); }
+g.rv-dm-badge[data-status=waiting] path { stroke: var(--dm-amber-ink); }
+g.rv-dm-badge[data-status=done] circle { fill: var(--dm-check); stroke-width: 1.5; }
+g.rv-dm-badge[data-status=done] path { stroke-width: 1.5; }
+g.rv-dm-badge[data-active] circle { stroke: #13705f; }
+g.rv-dm-badge circle.rv-dm-late { fill: none; stroke: var(--dm-cross); stroke-width: 2; filter: none; }
+.rv-dm-count { font-size: 10px; font-weight: 700; fill: #2f3833; font-variant-numeric: tabular-nums; }
+span.rv-dm-badge.rv-dm-room { gap: 3px; grid-auto-flow: column; padding: 0 7px; font-weight: 650; }
+span.rv-dm-badge.rv-dm-room[data-status=done] { min-width: 0; height: 18px; padding: 0 6px; font-size: 10px; }
+.rv-dm-room-label { text-anchor: start; font-size: 11px; font-weight: 650; fill: #3d4d45; paint-order: stroke; stroke: var(--rv-floor); stroke-width: 3px; pointer-events: none; }
+/* a placement's gaps: in the selection's teal, on a light casing that keeps them readable on any fill */
+.rv-dm-gap { pointer-events: none; }
+.rv-dm-gap-casing { stroke: var(--rv-floor); stroke-width: 4.5; stroke-linecap: round; }
+.rv-dm-gap-line { stroke: var(--rv-teal); stroke-width: 1.5; stroke-linecap: round; }
+.rv-dm-gap-label { font-size: 11.5px; font-weight: 650; fill: #0d4f45; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--rv-floor); stroke-width: 4px; stroke-linejoin: round; }

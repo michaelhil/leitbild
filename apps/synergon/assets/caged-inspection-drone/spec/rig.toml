@@ -1,0 +1,90 @@
+# A caged inspection drone: four small rotors in rings, inside a ball of thin rods that takes every bump. Made for tanks and tunnels. Its facts are the shared component's
+# (shared/components/src/common/caged-inspection-drone); a size that is drawn too names its fact (`fact` in params/).
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the ground under the middle of the cage; X points forward, Y to the left.
+# Names: the component's part "camera-drum" is the node C_camera_drum. What turns at four places is one node for the kind (C_propeller) with one node a place right under it.
+# The cage is one node: 108 rods as nodes of their own would be 108 draws. It carries no load.
+#
+# The fine detail of 2026-12-16 kept outline, names and joints. What is still left out stands at the top of work/drones/looks/caged-inspection-drone.md.
+
+asset = "caged-inspection-drone"
+title = "Caged inspection drone"
+frame = "Metres, right-handed, Z up. The origin is on the ground under the middle; X points forward, Y to the left."
+groups = ["cage", "body", "rotors"]
+stage = { min = [-0.3, -0.3, -0.02], max = [0.3, 0.3, 0.45] }
+budget = { equal_once = true }
+
+[materials]
+# The colours of the family, without its yellow: nothing here is meant to be seen from afar. Orange is where a hand takes hold.
+shell_paint  = { color = "#c9c5bb", metallic = 0.0, roughness = 0.62, texture = "shell_used.png", tile = 0.20, gain = 0.7637 }   # camera drum and deck, to stand out of the dark
+frame_black  = { color = "#26282a", metallic = 0.0, roughness = 0.60 }   # aerials
+carbon_black = { color = "#34373a", metallic = 0.1, roughness = 0.40, texture = "carbon.png", tile = 0.008, gain = 0.4763 }   # satin cloth, a tow 2 mm wide: rings, body
+cage_used    = { color = "#424242", metallic = 0.05, roughness = 0.55, texture = "cage_used.png", tile = 1.0, gain = 0.0549 }   # the cage's black with dust on what faces up and a smear of rust on the left; the colours are in the picture
+copper       = { color = "#a5623a", metallic = 0.65, roughness = 0.42 }   # windings, seen between the bells' spokes
+rotor_black  = { color = "#1f2123", metallic = 0.0, roughness = 0.52 }   # motors, propellers
+hand_orange  = { color = "#dd6418", metallic = 0.0, roughness = 0.50 }   # the battery's lever
+battery_dark = { color = "#414548", metallic = 0.0, roughness = 0.65 }
+gloss_black  = { color = "#0b0c0e", metallic = 0.0, roughness = 0.14 }   # lenses, the scanner's band
+lens_glass   = { color = "#262c3f", metallic = 0.50, roughness = 0.10 }   # coated glass
+bare_alu     = { color = "#aeb1b3", metallic = 0.8, roughness = 0.42 }   # scanner, work lamps
+lamp_warm    = { color = "#ece0c6", metallic = 0.0, roughness = 0.25, emissive = "#ffe3b4" }   # the work lamps' fields
+lamp_red     = { color = "#8e1512", metallic = 0.0, roughness = 0.25, emissive = "#ff2a1a" }   # left
+lamp_green   = { color = "#0f6e3a", metallic = 0.0, roughness = 0.25, emissive = "#19e070" }   # right
+lamp_white   = { color = "#e8e6df", metallic = 0.0, roughness = 0.25, emissive = "#fff3df" }   # behind
+
+[nodes]
+C_caged_inspection_drone = { label = "Caged inspection drone", assembly = true }
+D_floor = { parent = "C_caged_inspection_drone", label = "Ground under the middle" }
+C_cage = { parent = "C_caged_inspection_drone", group = "cage", label = "Cage" }
+C_frame = { parent = "C_caged_inspection_drone", group = "body", label = "Frame with four rings" }
+C_electronics = { parent = "C_caged_inspection_drone", group = "body", label = "Electronics under their cover", from = [35, 35] }
+C_battery = { parent = "C_caged_inspection_drone", group = "body", label = "Battery", from = [150, -10] }
+C_scanner = { parent = "C_caged_inspection_drone", group = "body", label = "Scanner" }
+# ---- what looks, and its light
+C_camera_drum = { parent = "C_caged_inspection_drone", group = "body", label = "Camera drum", joints = ["J_camera_tilt"], from = [20, 5] }
+D_camera = { parent = "C_camera_drum", label = "What the pilot sees through; x the way it looks, z up", pos = ["camera.lens_at[0] + camera.lens[1]", "camera.lens_at[1]", "0"], view = { label = "Camera", across = "camera.across" } }
+C_lamp = { parent = "C_caged_inspection_drone", group = "body", label = "Work lamps", from = [20, 5] }
+D_lamp_work_left = { parent = "C_lamp", label = "Work lamp, left; x the way it shines", pos = ["lamp.at[0] + lamp.field[3] * cos(lamp.turned)", "lamp.at[1] + lamp.field[3] * sin(lamp.turned)", "lamp.at[2]"], rpy = ["0", "0", "lamp.turned"] }
+D_lamp_work_right = { parent = "C_lamp", label = "Work lamp, right; x the way it shines", pos = ["lamp.at[0] + lamp.field[3] * cos(lamp.turned)", "-lamp.at[1] - lamp.field[3] * sin(lamp.turned)", "lamp.at[2]"], rpy = ["0", "0", "-lamp.turned"] }
+C_tail_lamp = { parent = "C_caged_inspection_drone", group = "body", label = "Lamps that show where it is", from = [130, 15] }
+D_lamp_tail = { parent = "C_tail_lamp", label = "White bar behind; x the way it shines", pos = ["body.size[0] - tail.bar[0]", "0", "tail.bar[3]"], rpy = ["0", "0", "pi"] }
+D_lamp_left = { parent = "C_tail_lamp", label = "Red window, left; x the way it shines", pos = ["ring.at[0]", "ring.at[1] + tail.window[3] + tail.window[1]", "ring.low + tail.window[4]"], rpy = ["0", "0", "pi / 2"] }
+D_lamp_right = { parent = "C_tail_lamp", label = "Green window, right; x the way it shines", pos = ["ring.at[0]", "-ring.at[1] - tail.window[3] - tail.window[1]", "ring.low + tail.window[4]"], rpy = ["0", "0", "-pi / 2"] }
+C_link_aerial = { parent = "C_caged_inspection_drone", group = "body", label = "Link aerials", from = [150, 15] }
+# ---- drive
+C_motor = { parent = "C_caged_inspection_drone", group = "rotors", label = "Motors", from = [30, 50] }
+# the outer bell of each belongs to its motor and turns with the propeller on it
+C_bell_front_left = { parent = "C_motor", group = "rotors", label = "Bell, front left", joints = ["J_bell_front_left"] }
+C_bell_front_right = { parent = "C_motor", group = "rotors", label = "Bell, front right", joints = ["J_bell_front_right"] }
+C_bell_rear_left = { parent = "C_motor", group = "rotors", label = "Bell, rear left", joints = ["J_bell_rear_left"] }
+C_bell_rear_right = { parent = "C_motor", group = "rotors", label = "Bell, rear right", joints = ["J_bell_rear_right"] }
+C_propeller = { parent = "C_caged_inspection_drone", group = "rotors", label = "Propellers", assembly = true, from = [30, 50] }
+C_rotor_front_left = { parent = "C_propeller", group = "rotors", label = "Propeller, front left", joints = ["J_rotor_front_left"] }
+C_rotor_front_right = { parent = "C_propeller", group = "rotors", label = "Propeller, front right", joints = ["J_rotor_front_right"] }
+C_rotor_rear_left = { parent = "C_propeller", group = "rotors", label = "Propeller, rear left", joints = ["J_rotor_rear_left"] }
+C_rotor_rear_right = { parent = "C_propeller", group = "rotors", label = "Propeller, rear right", joints = ["J_rotor_rear_right"] }
+
+[joints]
+# nought: level; up is more
+J_camera_tilt = { type = "revolute", axis = [0, -1, 0], pos = ["camera.at[0]", "0", "camera.at[1]"], lower = "camera.tilt[0]", upper = "camera.tilt[2]", neutral = "camera.tilt[1]", kind = "adjustment", evidence = "seen", locked = false, says = ["Down", "Up"] }
+# the propellers, each the way it works; neighbours turn opposite ways
+J_rotor_front_left = { type = "revolute", axis = [0, 0, 1], pos = ["ring.at[0]", "ring.at[1]", "rotor.plane"], rpy = ["0", "0", "rotor.rest[0]"], lower = "-rotor.turn", upper = "rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_rotor_front_right = { type = "revolute", axis = [0, 0, -1], pos = ["ring.at[0]", "-ring.at[1]", "rotor.plane"], rpy = ["0", "0", "rotor.rest[1]"], lower = "-rotor.turn", upper = "rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_rotor_rear_left = { type = "revolute", axis = [0, 0, -1], pos = ["-ring.at[0]", "ring.at[1]", "rotor.plane"], rpy = ["0", "0", "rotor.rest[2]"], lower = "-rotor.turn", upper = "rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_rotor_rear_right = { type = "revolute", axis = [0, 0, 1], pos = ["-ring.at[0]", "-ring.at[1]", "rotor.plane"], rpy = ["0", "0", "rotor.rest[3]"], lower = "-rotor.turn", upper = "rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+# a run turns a propeller on from nought through a whole turn, so what follows it is told of that too
+J_bell_front_left = { type = "revolute", axis = [0, 0, 1], pos = ["ring.at[0]", "ring.at[1]", "0"], rpy = ["0", "0", "rotor.rest[0]"], lower = "-rotor.turn", upper = "2 * rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_rotor_front_left", points = [["-rotor.turn", "-rotor.turn"], ["2 * rotor.turn", "2 * rotor.turn"]] } }
+J_bell_front_right = { type = "revolute", axis = [0, 0, -1], pos = ["ring.at[0]", "-ring.at[1]", "0"], rpy = ["0", "0", "rotor.rest[1]"], lower = "-rotor.turn", upper = "2 * rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_rotor_front_right", points = [["-rotor.turn", "-rotor.turn"], ["2 * rotor.turn", "2 * rotor.turn"]] } }
+J_bell_rear_left = { type = "revolute", axis = [0, 0, -1], pos = ["-ring.at[0]", "ring.at[1]", "0"], rpy = ["0", "0", "rotor.rest[2]"], lower = "-rotor.turn", upper = "2 * rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_rotor_rear_left", points = [["-rotor.turn", "-rotor.turn"], ["2 * rotor.turn", "2 * rotor.turn"]] } }
+J_bell_rear_right = { type = "revolute", axis = [0, 0, 1], pos = ["-ring.at[0]", "-ring.at[1]", "0"], rpy = ["0", "0", "rotor.rest[3]"], lower = "-rotor.turn", upper = "2 * rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_rotor_rear_right", points = [["-rotor.turn", "-rotor.turn"], ["2 * rotor.turn", "2 * rotor.turn"]] } }
+
+[motion]
+J_camera_tilt = ["C_camera_drum", "D_camera"]
+J_rotor_front_left = ["C_rotor_front_left"]
+J_rotor_front_right = ["C_rotor_front_right"]
+J_rotor_rear_left = ["C_rotor_rear_left"]
+J_rotor_rear_right = ["C_rotor_rear_right"]
+J_bell_front_left = ["C_bell_front_left"]
+J_bell_front_right = ["C_bell_front_right"]
+J_bell_rear_left = ["C_bell_rear_left"]
+J_bell_rear_right = ["C_bell_rear_right"]

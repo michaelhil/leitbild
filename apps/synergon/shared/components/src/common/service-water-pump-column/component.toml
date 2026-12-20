@@ -1,0 +1,111 @@
+# One length of the pipe that a service water pump hangs on, with its piece of the long shaft inside.
+# Fictional: no real plant has exactly this one. For understanding and planning, not for carrying out work.
+# Chosen: one published set, pipe of 400 mm, shaft of 70 mm, 1,525 mm long. The booklet lists 1,525 and 1,800 mm as the lengths for this shaft; the sets up to 3,050 mm have weights too.
+# Page numbers are those printed on the pages. The materials of p. 6-37 belong to the parts list of a smaller size of the family, size 8.
+# The booklet disagrees with itself: sections of 1,525 mm with this shaft are allowed on p. 2-2 and greyed out on p. 3-14.
+#
+# Does the value set fit together? (own arithmetic)
+#   weight      312 kg for 1,525 mm and 454 for 3,050 ([1] p. 2-13): 93 kg a metre. The shaft is 30 of it, so the pipe is 63 kg a metre: 406.4 mm outside, 6.3 mm wall.
+#               The rest, 170 kg, is flanges, bearing star, sleeve, joint and studs. Flanges as wide as the bowls (600) and 48 thick weigh about 54 kg each,
+#               a cast star of this size about 27: 108 + 27 + 4 + 23 + 8 = 170. Parts: 204 + 27 + 46 + 4 + 23 + 16 x 0.52 = 312.
+#   passage     393.8 mm inside less the shaft: 0.118 m2, 3.8 m/s at 1,620 m3/h.
+label = "Service water pump column section"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+function = { value = "Leads the water up and holds the pump below it. In its upper joint sits a bearing that keeps the long shaft straight.", label = "What it does" }
+length = { value = "1525 mm", unit = "mm", label = "Length", class = "document", evidence = "[1] p. 2-2 and 2-13." }
+nominal-diameter = { value = "400 mm", unit = "mm", label = "Nominal diameter of the pipe", class = "document", evidence = "[1] p. 3-13: 400 or 500 for this pump size." }
+wall-thickness = { value = "6.3 mm", range = 0.5, unit = "mm", label = "Wall of the pipe", class = "computed", evidence = "From the published weights of two lengths ([1] p. 2-13)." }
+shaft-diameter = { value = "70 mm", unit = "mm", label = "Diameter of the shaft", class = "document", evidence = "[1] p. 2-13; the thickest for this pump size (p. 3-2)." }
+mass = { value = "312 kg", range = 15, unit = "kg", label = "Mass of the whole section", class = "document", evidence = "[1] p. 2-13: 312.46 kg with pipe, bearing star, shaft, joint and bolts." }
+mass-pipe = { value = "204 kg", range = 15, unit = "kg", label = "Mass of the pipe, the heaviest piece of it", class = "computed", evidence = "1.525 m of 63 kg a metre and two flanges of about 54 kg (600 across, 48 thick)." }
+bearing-clearance = { value = [0.35, 0.74], unit = "mm", label = "Play of the shaft in its rubber bearing, new", class = "document", evidence = "[1] p. 3-6, shaft of 70 mm." }
+highest-speed = { value = "1800 rpm", label = "Highest speed for this length and shaft", class = "document", evidence = "[1] p. 2-2." }
+straightness = { value = "0.06 mm", unit = "mm", label = "How far the shaft may run out, over its length", class = "computed", evidence = "[2] p. 13: 0.0005 in a foot." }
+off-first = { label = "Must be off first" }
+before-lifting = { label = "Before it is lifted" }
+before-refitting = { label = "Before it goes back" }
+# asked for, and not public
+joint-bolt-torque = { unit = "N.m", label = "Tightening torque of the joint bolts" }
+bearing-life = { unit = "h", label = "How long a rubber bearing lasts" }
+sources = { value = [
+  "[1] Type series booklet of vertical turbine pumps, revision 02, 2015, 71 pages, https://www.motralec.com/public/fichiers/docs/Ksb-B-PUMP-English.pdf, read",
+  "[2] Installation, operation and maintenance instructions of another maker's vertical turbine pumps, https://prod.xylem.com/siteassets/brand/bell-amp-gossett/resources/manual/vtp2006-iom.pdf, read",
+], label = "Sources" }
+
+[types.joint-bolts]
+is = "machine-part"
+label = "Joint studs"
+[types.joint-bolts.properties]
+function = { value = "Hold the lower flange to the section below: screwed into its top flange, a nut and a washer on top. Tightened a little at a time, always two opposite ones. They come out upwards." }
+material = { value = "Stainless steel", class = "document", evidence = "[1] p. 6-37, parts 902 and 920: A2-70." }
+count = { value = "16 count", evidence = "Own choice, M24, as usual for a flange of this size." }
+mass = { value = "0.52 kg", range = 0.12, class = "computed", evidence = "Stud M24 x 100 with nut and washer." }
+density = { value = "7900 kg/m3" }
+removable = true
+
+[types.pipe]
+is = "machine-part"
+label = "Pipe with flanges"
+[types.pipe.properties]
+function = { value = "Carries the water and everything that hangs below. It is drawn up over the standing shaft." }
+material = { value = "Steel", class = "document", evidence = "[1] p. 6-37, part 711: ASTM A53." }
+mass = { value = "204 kg", range = 15, class = "computed", evidence = "1.525 m of 63 kg a metre and two flanges of about 54 kg (600 across, 48 thick)." }
+density = { value = "7850 kg/m3" }
+removable = true
+off-first = ["bearing-star", "joint-bolts"]
+
+[types.bearing-star]
+is = "machine-part"
+label = "Bearing star with rubber bearing"
+[types.bearing-star.properties]
+function = { value = "A ring clamped in the joint on top of this section, three arms and a hub with a grooved rubber bearing. The water it stands in is its only lubricant: dry, it is ruined in moments." }
+material = { value = "Grey cast iron, rubber in a steel shell", class = "document", evidence = "[1] p. 6-37, parts 383 and 545." }
+mass = { value = "27 kg", range = 6, class = "computed", evidence = "Ring 440 x 26, three arms, hub 150 x 200 ([1] PDF p. 63 shows its shape), cast iron." }
+density = { value = "7000 kg/m3" }
+removable = true
+
+[types.shaft]
+is = "machine-part"
+label = "Shaft"
+[types.shaft.properties]
+function = { value = "Passes the turning force down. It stands free once the pipe is off, and is never used to lift anything." }
+material = { value = "Stainless chromium steel 1.4021", class = "document", evidence = "[1] p. 6-37, part 212." }
+mass = { value = "46 kg", range = 2, class = "computed", evidence = "1,525 mm of 70 mm." }
+density = { value = "7700 kg/m3" }
+removable = true
+off-first = ["pipe", "shaft-joint"]
+
+[types.shaft-sleeve]
+is = "machine-part"
+label = "Shaft sleeve"
+[types.shaft-sleeve.properties]
+function = { value = "Shrunk onto the shaft where it runs in the rubber, so the shaft itself does not wear." }
+material = { value = "Stainless steel 1.4301", class = "document", evidence = "[1] p. 3-11." }
+mass = { value = "4 kg", range = 1.5, class = "computed", evidence = "90 mm outside, 200 mm long." }
+density = { value = "7900 kg/m3" }
+removable = false
+
+[types.shaft-joint]
+is = "machine-part"
+label = "Shaft joint"
+[types.shaft-joint.properties]
+function = { value = "At the lower end of this piece of shaft, just above the bearing star of the section below: a sleeve gripping both shaft ends on cones. Screwed joints are not made for this thickness." }
+material = { value = "Stainless chromium steel 1.4021", class = "document", evidence = "[1] p. 6-37, part 852; that it is the cone kind: p. 3-9." }
+mass = { value = "23 kg", range = 6, class = "computed", evidence = "140 mm outside, 250 mm long; the size is assumed." }
+density = { value = "7700 kg/m3" }
+removable = true
+off-first = ["pipe"]
+
+[parts]
+joint-bolts = { is = "./joint-bolts" }
+pipe = { is = "./pipe" }
+bearing-star = { is = "./bearing-star" }
+shaft = { is = "./shaft" }
+shaft-sleeve = { is = "./shaft-sleeve" }
+shaft-joint = { is = "./shaft-joint" }

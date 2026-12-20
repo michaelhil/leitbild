@@ -1,0 +1,242 @@
+{
+ "what": "motion clips of the women, baked per packet person on the lab's rig, used by operator-f",
+ "sources": [
+  {
+   "what": "motion capture",
+   "source": "CMU Graphics Lab Motion Capture Database, http://mocap.cs.cmu.edu/",
+   "licence": "free for research; may be included in commercially sold products, not resold directly, even converted (http://mocap.cs.cmu.edu/, read 2026-11-24)",
+   "credit": "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.",
+   "takes": "subjects 07, 79, 86 and 143: takes 07_01, 79_22, 79_76, 79_85, 86_15, 143_18, 143_21 (as downloaded and named in the lab clip notes)"
+  },
+  {
+   "what": "retargeting, seated-operator layer, baking per body",
+   "source": "the avatar lab's motion builder (tools/manikin-build/pipeline/motion.py)",
+   "licence": "the project's own work"
+  }
+ ],
+ "built": {
+  "lab_commands": [
+   "$PY -I pipeline/motion.py build --package packages/body-clay-f",
+   "$PY -I pipeline/motion.py bake --package packages/body-clay-f",
+   "$PY -I pipeline/motion.py stand --package packages/body-clay-f --also packages/abstract-f",
+   "$PY -I pipeline/build_body.py --merge-motion"
+  ],
+  "pack": "bun tools/manikin-build/pack.ts",
+  "settings": {
+   "clips.rotation_bits": 16,
+   "clips.translation_bits": 20
+  }
+ },
+ "repository_revision": "67e22d92b57e21330a2862e012fcd7f79b9e9b3b",
+ "files": {
+  "clips/f/F05/demo30.glb": {
+   "from": "packages/body-clay-f/clips/F05/demo30.glb",
+   "bytes": 114816,
+   "sha256": "98034605d4134b7477843156d609a4df43ce321ca465e6f9f9a38e86a7f4032f",
+   "source_bytes": 892956,
+   "rotation_error": 3.1e-05,
+   "translation_error_m": 9.52e-07
+  },
+  "clips/f/F05/idle-stand.glb": {
+   "from": "packages/body-clay-f/clips/F05/idle-stand.glb",
+   "bytes": 59568,
+   "sha256": "f83f8d85b981855a09f0bee5fe9e90d37c46f4d2847a93803cf128d6d0aeb34d",
+   "source_bytes": 259280,
+   "rotation_error": 2.59e-05,
+   "translation_error_m": 9.54e-07
+  },
+  "clips/f/F05/move-stand.glb": {
+   "from": "packages/body-clay-f/clips/F05/move-stand.glb",
+   "bytes": 58800,
+   "sha256": "6660b624ed1a90e56ea8a4b583cd260ca41805770627885e6ca865567e132f89",
+   "source_bytes": 171068,
+   "rotation_error": 2.58e-05,
+   "translation_error_m": 7.54e-06
+  },
+  "clips/f/F05/operate8.glb": {
+   "from": "packages/body-clay-f/clips/F05/operate8.glb",
+   "bytes": 47416,
+   "sha256": "204072f2b5d70b560f4a4b096fa855a144e45b1a5b63d8d31455e445e10cf945",
+   "source_bytes": 259276,
+   "rotation_error": 2.84e-05,
+   "translation_error_m": 9.52e-07
+  },
+  "clips/f/F05/rom-a.glb": {
+   "from": "packages/body-clay-f/clips/F05/rom-a.glb",
+   "bytes": 147976,
+   "sha256": "60693119acee7d876f7d70675bf8df2fed088bc7b0969afe449ad3e7df76f011",
+   "source_bytes": 544116,
+   "rotation_error": 2.7e-05,
+   "translation_error_m": 9.54e-07
+  },
+  "clips/f/F05/rom-b.glb": {
+   "from": "packages/body-clay-f/clips/F05/rom-b.glb",
+   "bytes": 123780,
+   "sha256": "1831fc2118e813d0bca9ad0dadd0eaf2056bc1295315543b9576e6c4e3bde2f3",
+   "source_bytes": 450032,
+   "rotation_error": 2.78e-05,
+   "translation_error_m": 9.54e-07
+  },
+  "clips/f/F05/seated-base.glb": {
+   "from": "packages/body-clay-f/clips/F05/seated-base.glb",
+   "bytes": 408424,
+   "sha256": "7edcbc2e5e439cc0e198a0761ba00b755144e801e9df85c2c3eaf3135c5b58a6",
+   "source_bytes": 1729872,
+   "rotation_error": 2.84e-05,
+   "translation_error_m": 1.91e-06
+  },
+  "clips/f/F05/sit-down-get-up.glb": {
+   "from": "packages/body-clay-f/clips/F05/sit-down-get-up.glb",
+   "bytes": 67056,
+   "sha256": "1b83a82d4a1035965a191270c459089290c938412057a0d4a6cb90ba9cc0bc5e",
+   "source_bytes": 208096,
+   "rotation_error": 2.6e-05,
+   "translation_error_m": 9.54e-07
+  },
+  "clips/f/F05/walk-loop.glb": {
+   "from": "packages/body-clay-f/clips/F05/walk-loop.glb",
+   "bytes": 33340,
+   "sha256": "593c0f5dbf8dee7de084e8f66e5c985d2b157c0f7f011debe099a51cbe509a93",
+   "source_bytes": 60712,
+   "rotation_error": 2.58e-05,
+   "translation_error_m": 1.91e-06
+  },
+  "clips/f/F05/walk.glb": {
+   "from": "packages/body-clay-f/clips/F05/walk.glb",
+   "bytes": 43664,
+   "sha256": "beed6e2d84437b1c02d985ea1699174a176f81c046999ff945f587ae7f05ec7b",
+   "source_bytes": 103352,
+   "rotation_error": 2.6e-05,
+   "translation_error_m": 3.81e-06
+  },
+  "clips/f/F05_LONGARM/demo30.glb": {
+   "from": "packages/body-clay-f/clips/F05_LONGARM/demo30.glb",
+   "bytes": 95956,
+   "sha256": "57767c81e28e483b18344fffda245a461b0e5c0201e58b011ea67e3b0a8c5f28",
+   "source_bytes": 892972,
+   "rotation_error": 3.14e-05,
+   "translation_error_m": 9.52e-07
+  },
+  "clips/f/F05_LONGARM/idle-stand.glb": {
+   "from": "packages/body-clay-f/clips/F05_LONGARM/idle-stand.glb",
+   "bytes": 59456,
+   "sha256": "3ebabd10cdd9c00fa9f35fc39b2bafaafc27c3210a7d47b6553361cb1b3695ee",
+   "source_bytes": 259300,
+   "rotation_error": 2.59e-05,
+   "translation_error_m": 9.54e-07
+  },
+  "clips/f/F05_LONGARM/move-stand.glb": {
+   "from": "packages/body-clay-f/clips/F05_LONGARM/move-stand.glb",
+   "bytes": 58824,
+   "sha256": "44346505d5ec8fc7afe001e53f9d806f8aeb64af9ee7820c38290914211a07e0",
+   "source_bytes": 171084,
+   "rotation_error": 2.58e-05,
+   "translation_error_m": 7.63e-06
+  },
+  "clips/f/F05_LONGARM/operate8.glb": {
+   "from": "packages/body-clay-f/clips/F05_LONGARM/operate8.glb",
+   "bytes": 43500,
+   "sha256": "5c4968562dc3d739f7cbae2e5ccc5ab59b3179c88ba6ad0d32cb8a7dc65fce17",
+   "source_bytes": 259292,
+   "rotation_error": 2.73e-05,
+   "translation_error_m": 9.52e-07
+  },
+  "clips/f/F50_HEAVY/demo30.glb": {
+   "from": "packages/body-clay-f/clips/F50_HEAVY/demo30.glb",
+   "bytes": 95840,
+   "sha256": "88cb4d1fcfd6884620eadb2cd3b76e18784c65ef42f9246ac6a70187b904d7b3",
+   "source_bytes": 892936,
+   "rotation_error": 3.06e-05,
+   "translation_error_m": 9.52e-07
+  },
+  "clips/f/F50_HEAVY/idle-stand.glb": {
+   "from": "packages/body-clay-f/clips/F50_HEAVY/idle-stand.glb",
+   "bytes": 59940,
+   "sha256": "5b529fcaff33c229678e11b4dc106e87f20a2b94fb70b2b50badf2dc652457cc",
+   "source_bytes": 259268,
+   "rotation_error": 2.6e-05,
+   "translation_error_m": 9.54e-07
+  },
+  "clips/f/F50_HEAVY/move-stand.glb": {
+   "from": "packages/body-clay-f/clips/F50_HEAVY/move-stand.glb",
+   "bytes": 58816,
+   "sha256": "84567c0570ece715bb8a60194524e9d410a33f45e8a34b4d84f14e3714628344",
+   "source_bytes": 171048,
+   "rotation_error": 2.59e-05,
+   "translation_error_m": 7.63e-06
+  },
+  "clips/f/F50_HEAVY/operate8.glb": {
+   "from": "packages/body-clay-f/clips/F50_HEAVY/operate8.glb",
+   "bytes": 43464,
+   "sha256": "6baa24fd4b0015ffceb1cbe5b31779b9c47a3a3fd38c06fc772155eddc994704",
+   "source_bytes": 259252,
+   "rotation_error": 2.96e-05,
+   "translation_error_m": 9.52e-07
+  },
+  "clips/f/F50_MID/demo30.glb": {
+   "from": "packages/body-clay-f/clips/F50_MID/demo30.glb",
+   "bytes": 95792,
+   "sha256": "ec542aa5cfcffe218bf3ece1552c80f6b5c9aef688f507b3f40486d1eaa7bf3b",
+   "source_bytes": 892948,
+   "rotation_error": 3.26e-05,
+   "translation_error_m": 9.52e-07
+  },
+  "clips/f/F50_MID/idle-stand.glb": {
+   "from": "packages/body-clay-f/clips/F50_MID/idle-stand.glb",
+   "bytes": 59420,
+   "sha256": "07e8b6db34825e8ddf13d72119585aa0c9563d924f8f88a73860e7d2ab094c01",
+   "source_bytes": 259284,
+   "rotation_error": 2.6e-05,
+   "translation_error_m": 9.54e-07
+  },
+  "clips/f/F50_MID/move-stand.glb": {
+   "from": "packages/body-clay-f/clips/F50_MID/move-stand.glb",
+   "bytes": 58752,
+   "sha256": "1c2049984fb1e13e832a66452391c0d2b8d49830a0a5db79969bdd3c76845cfe",
+   "source_bytes": 171060,
+   "rotation_error": 2.58e-05,
+   "translation_error_m": 7.63e-06
+  },
+  "clips/f/F50_MID/operate8.glb": {
+   "from": "packages/body-clay-f/clips/F50_MID/operate8.glb",
+   "bytes": 43428,
+   "sha256": "94e9c1b5c771094003b7aa2b01c04fb5a18e7f1e2cb08838c9fa072dc7b4d565",
+   "source_bytes": 259268,
+   "rotation_error": 3.26e-05,
+   "translation_error_m": 9.52e-07
+  },
+  "clips/f/F50_THIN/demo30.glb": {
+   "from": "packages/body-clay-f/clips/F50_THIN/demo30.glb",
+   "bytes": 97184,
+   "sha256": "0e42b08c60d59e857adc1e327c0cbcda8482d2bdf2af4fc7864f758273f8baf7",
+   "source_bytes": 892948,
+   "rotation_error": 3.33e-05,
+   "translation_error_m": 9.52e-07
+  },
+  "clips/f/F50_THIN/idle-stand.glb": {
+   "from": "packages/body-clay-f/clips/F50_THIN/idle-stand.glb",
+   "bytes": 59184,
+   "sha256": "e56e4a1ace239f862639611e280050bcb56fedebc34066bb4e2d08aa48250d86",
+   "source_bytes": 259276,
+   "rotation_error": 2.6e-05,
+   "translation_error_m": 9.54e-07
+  },
+  "clips/f/F50_THIN/move-stand.glb": {
+   "from": "packages/body-clay-f/clips/F50_THIN/move-stand.glb",
+   "bytes": 58752,
+   "sha256": "8b724e7e9007e8eff662533609aac87069b75d83d7ddfc8dfabaef59a28ed821",
+   "source_bytes": 171060,
+   "rotation_error": 2.58e-05,
+   "translation_error_m": 7.63e-06
+  },
+  "clips/f/F50_THIN/operate8.glb": {
+   "from": "packages/body-clay-f/clips/F50_THIN/operate8.glb",
+   "bytes": 43408,
+   "sha256": "a1ec3eb8fffa31d27881253e20ee1d4bed4c2b5d6522216d0edc12e599c4502c",
+   "source_bytes": 259268,
+   "rotation_error": 2.93e-05,
+   "translation_error_m": 9.52e-07
+  }
+ },
+ "bytes": 2136528
+}

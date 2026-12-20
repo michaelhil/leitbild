@@ -1,0 +1,78 @@
+// What is being published: build time, source revision and the model's identity. `bun run dist` writes
+// this as dist/version.json; the viewer shows `short` in its More menu, the wiki shows it in its footer,
+// and `bun run deploy` compares the live file with the one it just built.
+import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { placeOf, uncommitted } from "./source.ts";
+import { ROOT } from "./timeline.ts";
+
+export interface Version {
+  name: string;
+  /** ISO time (UTC, whole seconds) at which the distribution was assembled */
+  built: string;
+  /** short source revision, or "uncommitted" when the folder is not a git repository */
+  revision: string;
+  /** true when the working tree had changes that are not in `revision` */
+  dirty: boolean;
+  model: { asset: string; sha256: string; triangles: number; bytes: number } | null;
+  /** what this release can read in stored data that an older release may not (READS) */
+  reads: string[];
+  /** what this release may write into stored data (WRITES); after a failed deploy the site never goes back to a release that
+   *  does not read one of these (a scene saved since could otherwise not be opened) */
+  writes: string[];
+  /** one line for people: date, revision, start of the model hash */
+  short: string;
+  /** Only where the Norway page was released by itself (tools/deploy.ts --page): the commit that page is of, and when it was built. All the
+   *  rest is the release `revision`, which stays as it is: the server reports it and the homepage compares it with its own. */
+  page?: { revision: string; built: string };
+}
+
+/** Everything in stored data that the release before could not read, one short name each: a new field of a scene, a new format of a
+ *  file or folder, a new kind of history entry or of library edition. Such a name says what and which version, for example `scene-3`
+ *  or `library-2`. Only the live release is kept on the server, and the one before it only until the live checks have passed
+ *  (tools/deploy.ts), so a name matters for exactly that moment.
+ *
+ *  A new name goes through two releases (decision D-61, the reader ships first):
+ *    1. the release that can read it: add the name to READS only. If that release fails its checks the site goes back, because
+ *       nothing has been written yet.
+ *    2. at least a day later, the release that writes it: add the name to WRITES. A failed deploy then goes back to release 1
+ *       and no further.
+ *  Both lists drop the name with the next release after that. (`content` and `layers` went on 2026-12-02: every release that can
+ *  still be live reads them.) No start converts a stored scene: one is written in the form of today only at its next change
+ *  (server/housekeeping.ts deletes only builds this release does not ship), so that a failed deploy can go back.
+ *
+ *  Not every new field needs a name. The releases a scene or a named version names (`pins` in its file, component library
+ *  step 4) are none: the release before reads such a file as one without them, opens and restores it, and writes a scene back
+ *  without them; it is then read by its builds' own pins and named again at the next round. One thing that release cannot do
+ *  with them: a package it exports of such a project carries its named versions' `pins`, which its own import refuses (step 4's
+ *  release imports it). Export is local only, and the public site has no named version (deployment.md, going back).
+ *
+ *  One exception without a name (step 5, rooms made of parts; decision D-61's notes): a release may keep its store in a folder the
+ *  release before never opens, named for what it holds (server/project-store.ts), made at its first start from the store before,
+ *  which it never writes; the release before then finds its own store as it left it. <data>/scene-4 is made so from
+ *  <data>/scene-3 (server/convert-store.ts), as that was on 17 December 2026 by release a49bb48 from scene-2. So a person without
+ *  `style`, the saved assessments of synergon-assessment/2, a thing named by its release, sources by their own id and
+ *  several rooms need no name. */
+export const READS: string[] = [];
+/** The names of READS that this release may write. */
+export const WRITES: string[] = [];
+
+/** The commit the program's own files are at, and whether one of them is changed since (tools/source.ts). Without a repository: "uncommitted". */
+export function sourceRevision(): { revision: string; dirty: boolean; repository: boolean } {
+  if (!placeOf()) return { revision: "uncommitted", dirty: false, repository: false };
+  const r = spawnSync("git", ["-C", ROOT, "rev-parse", "--short", "HEAD"], { encoding: "utf8" });
+  if (r.status !== 0) return { revision: "uncommitted", dirty: true, repository: true };   // a repository without a first commit
+  return { revision: r.stdout.trim(), dirty: uncommitted().length > 0, repository: true };
+}
+
+export function currentVersion(opts: { buildDir?: string; asset?: string; built?: Date; label?: string } = {}): Version {
+  const asset = opts.asset ?? "rig-b", dir = opts.buildDir ?? join(ROOT, "assets", asset, "build");
+  const { revision, dirty } = sourceRevision();
+  let model: Version["model"] = null;
+  try { const m = JSON.parse(readFileSync(join(dir, `${asset}.manifest.json`), "utf8")); model = { asset, sha256: m.glb.sha256, triangles: m.totals.triangles, bytes: m.glb.bytes }; } catch { /* no build yet */ }
+  const built = (opts.built ?? new Date()).toISOString().replace(/\.\d+Z$/, "Z");
+  const rev = revision + (dirty ? "+changes" : "");
+  const short = [opts.label ?? `${built.slice(0, 10)} ${built.slice(11, 16)} UTC`, rev, ...(model ? [`model ${model.sha256.slice(0, 8)}`] : [])].join(" · ");
+  return { name: "synergon", built, revision, dirty, model, reads: [...READS], writes: [...WRITES], short };
+}

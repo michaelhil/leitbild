@@ -1,0 +1,20 @@
+label = "Electrical Grid Source"
+ports = { outlet = { kind = "electricalAc", dir = "out" } }
+
+[origin]
+made = "generated"
+evidence = "The process-plant code registry: kind electricalGridSource in graph/electrical-component-definitions.ts. Generated; edit the code, not this file."
+
+[properties]
+nominalPowerMw = { required = true }
+initialAvailable = {}
+initialVoltageFraction = {}
+initialFrequencyHz = {}
+externalPortId = {}
+nominalVoltageKv = {}
+maximumExportMw = {}
+maximumImportMw = {}
+generatorInertiaSeconds = {}
+
+[carried]
+process-plant = { kind = "electricalGridSource", solved-in = "runtime/behaviors/electrical-behaviors.ts" }

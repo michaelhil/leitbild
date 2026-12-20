@@ -1,0 +1,150 @@
+# The valve and what works on it: sizes in millimetres in the model's frame (spec/rig.toml): x along the pipe towards the turbine, z up from
+# the middle of the pipe, the stem on x = y = 0; the front, seen first, is -y, the platform +y. Every part is drawn as it stands latched and
+# shut: the lever on the hook, the disc on its seat. "The bulletin": the maker's bulletin the facts call [1] (outline with sizes p. 4, the
+# pilot p. 1 and 2, the section with pivot, latching lever, nut, hook and coupling p. 3). "The drawing": the training drawing the facts call
+# [2] p. 16, read with heights and widths scaled apart, as the shape notes say; it is a scheme, and no length should be read off this model.
+# "Own": chosen so that it fits together, comes apart and moves through all its states without one part running into another.
+
+[place]
+floor = { value = 1100, unit = "mm", class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts state for the heights: the middle of the pipe 1.1 m above the floor; a plant's own layout decides it." }
+
+[fits]
+gap = { value = 1, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: room between a cast face and a part that rests on it or turns beside it; a cast skin stands up to 0.6 mm proud." }
+edge = { value = 1.5, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far a machined edge is broken." }
+
+[body]
+length = { value = 432, unit = "mm", fact = "length-over-flanges", class = "document", tier = "critical", evidence = "The bulletin p. 4: 17 inches over the flanges, approximate, 4 inch valve for up to 6.2 MPa." }
+under = { value = 138, unit = "mm", fact = "depth-below-pipe", class = "document", tier = "critical", evidence = "The bulletin p. 4: 5 7/16 inches from the middle of the pipe to the underside, approximate." }
+flange = { value = [292, 45, 157, 6], unit = "mm", class = "assumed", basis = "standard_default", tier = "layout", evidence = "Usual for a 4 inch flange of this pressure class, as the shape notes have it from memory: outside, thickness with the raised face, raised face and its height." }
+bolting = { value = [235, 32, 28], unit = "mm", class = "assumed", basis = "standard_default", tier = "layout", evidence = "The same flange: circle of the bolts, their holes, and the studs." }
+bolts = { value = 8, unit = "count", class = "assumed", basis = "standard_default", tier = "layout", evidence = "The same flange: eight bolts." }
+nuts = { value = [46, 28], unit = "mm", class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Usual heavy nuts on the flange's studs: across the flats and high." }
+pipe = { value = [114.3, 97], unit = "mm", class = "assumed", basis = "standard_default", tier = "layout", evidence = "A 4 inch pipe: outside, and the bore the shape notes give." }
+hub = { value = 150, unit = "mm", range = 15, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the neck of each flange where it grows out of the body." }
+belly = { value = [300, 236, 250], unit = "mm", range = 30, class = "assumed", basis = "by_eye", tier = "layout", evidence = "After the outline in the bulletin p. 4: the round cast body as an egg, along the pipe, across it and high; its underside is the published one." }
+wall = { value = 18, unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "critical", evidence = "As the shape notes: own, for a cast body of this size and class." }
+neck = { value = [220, 153], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: the neck 220 round, to the cover at 156; its top here 3 lower for the gasket." }
+neck_flange = { value = [280, 30], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the flange on the neck that the cover is bolted to, as wide as the cover's; its thickness." }
+chamber = { value = [30, 152, 160, -75, 90], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after the section in the drawing: the hollow under the seat that leads to the outlet, its middle along the pipe, its length, width, middle height and height." }
+walls = { value = [58, 78, 65], unit = "mm", range = 6, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the wall that keeps the steam above the seat from the outlet, from where along the pipe; the roof over the outlet; and where the inlet ends in the chamber above the seat." }
+drop = { value = [100, -50, 120, 32], unit = "mm", range = 8, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the way from the hollow under the seat up into the outlet, from where along the pipe and how low, to where, and its radius." }
+seat = { value = 56, unit = "mm", class = "assumed", basis = "convention", tier = "critical", evidence = "As the shape notes: own, so that 7.83 MPa on it gives the published pull of 19.3 kN." }
+seat_ring = { value = [84, 18, 4], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "The bulletin p. 2 names a seat ring shrunk into the body; its outside, depth and the bevel of its edge are own." }
+fillets = { value = [22, 8], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the roundings of the casting outside and inside." }
+gasket = { value = [3, 4.5], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the gasket under the cover and in each pipe flange." }
+
+[cover]
+flange = { value = [280, 33], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: the cover's flange 280 round, from 156 to 189." }
+studs = { value = [27, 41, 24, 30, 230], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the cover's studs, their nuts across the flats and high, how deep the studs are screwed into the neck's flange, and the circle they stand on." }
+stud_count = { value = 8, unit = "count", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: eight studs hold the cover." }
+spigot = { value = [182, 12], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the step of the cover that centres it in the neck, diameter and depth." }
+sleeve = { value = [92, 72.4, 22], unit = "mm", range = 6, class = "assumed", basis = "by_eye", tier = "critical", evidence = "The bulletin p. 1 and 2: the main disc slides in a balancing chamber. Own: the sleeve that makes it, outside, bore, and how low it reaches; the steam passes under it to the seat." }
+bush = { value = 28.6, unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the bore through the cover for the stem." }
+column = { value = [100, 78, 860], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: the column 100 outside, drawn; its bore 78, own; up to 860." }
+window = { value = [118, 98, 372, 515, 70], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: at the window the column is 118 outside and 98 inside; the window from 372 to 515, drawn, front and back, 70 wide." }
+pin_slot = { value = [14, 597.5, 657.5], unit = "mm", class = "assumed", basis = "convention", tier = "critical", evidence = "The shape notes: the slots for the nut's pins, their width and from where to where." }
+lug = { value = [106, 18], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the lug the latch lever turns on, as wide across as between the lever's plates, and the radius round its pin." }
+ears = { value = [15, 25, 17], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: two ears for the hook's pivot, either side of it; own, from and to how far out, and the radius round the pin." }
+arm = { value = [772, 800, 240, -14, 172], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: an arm from the column above the hook, from 772 to 800 high; own, how far it reaches towards the turbine, and across from where to where, so that the solenoid hangs on it too." }
+top = { value = [845, 871, 124, 40], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the spring bears under the column's top, the top of its flange, the flange's width, and the hole for the screw." }
+
+[stem]
+diameter = { value = 28, unit = "mm", class = "assumed", basis = "convention", tier = "critical", evidence = "The shape notes: 28 round, own." }
+top = { value = [426, 20, 412, 420], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the stem's top, and the groove the coupling grips: its diameter, from and to." }
+collar = { value = [36, 14, 22], unit = "mm", class = "assumed", basis = "convention", tier = "critical", evidence = "Own: the collar at the lower end that lifts the disc, diameter, from and to, shut." }
+pilot = { value = [3, 7.5, 9, 13.5], unit = "mm", class = "assumed", basis = "convention", tier = "critical", evidence = "The bulletin p. 1 and 2 publish the pilot; its sizes are own: a cone from radius 3 at 7.5 to radius 9 at 13.5, half a millimetre off its seat in the disc." }
+lift = { value = 4, unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: how far the stem rises with the pilot open before it takes the disc along." }
+travel = { value = 45, unit = "mm", fact = "valve-stroke", range = 15, class = "assumed", basis = "by_eye", tier = "critical", evidence = "As the facts state: own, after the proportions of the drawing." }
+washer = { value = [20, 37, 3], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "The shape notes: the washer between screw and stem, 20 inside and 37 outside; own, 3 thick." }
+
+[disc]
+size = { value = [72, 46, 6], unit = "mm", class = "assumed", basis = "convention", tier = "critical", evidence = "Own: the main disc, round as the bore of its sleeve, high, and how far its cone reaches into the seat." }
+cavity = { value = [42, 12, 26], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the room inside the disc for the stem's collar: diameter, from and to; the collar can rise the stem's lift in it before it lifts the disc." }
+port = { value = [12, 16, 10], unit = "mm", class = "assumed", basis = "convention", tier = "critical", evidence = "Own: the pilot's port through the disc and its seat, from diameter 12 at 10 to 16 at 12." }
+cap = { value = 29, unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the hole through the disc's cap for the stem." }
+rings = { value = [2.5, 1.5, 30, 40], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: two piston rings round the disc, wide, deep, and at what heights." }
+
+[coupling]
+size = { value = [64, 410, 446], unit = "mm", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The shape notes: 64 round, from 410 to 446, shut; own, after the bulletin p. 3." }
+bores = { value = [29, 21, 38, 31], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: inside the coupling, round the stem, its lip in the stem's groove, round washer and collar, round the screw's neck." }
+bolts = { value = [8, 13, 25, 428], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: its two bolts across: diameter, heads across the flats, how far to each side of the stem, and their height." }
+
+[screw]
+thread = { value = [38, 6.35, 575, 680], unit = "mm", class = "assumed", basis = "convention", tier = "critical", evidence = "The shape notes: own, a thread of 38 at a pitch of 6.35, from 575 to 680, shut." }
+neck = { value = [30, 437], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "The shape notes: a neck of 30 below the thread; own, from the collar." }
+collar = { value = [36, 429], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the collar at the screw's lower end, inside the coupling, and its underside." }
+shank = { value = [36, 925], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "The shape notes: a shank of 36 above the thread; own, up to 925 when shut, so that it stays under the wheel's hub when open." }
+
+[nut]
+size = { value = [74, 47, 626, 38.6], unit = "mm", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The shape notes: 74 round, 47 high, its underside at 626 when it is up, drawn; own, its bore." }
+pins = { value = [12, 650, 64], unit = "mm", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The shape notes: two pins 12 thick at 650, out to 64 each side." }
+
+[spring]
+size = { value = [70, 10], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "The shape notes: own, 70 outside, of wire 10." }
+turns = { value = 11, unit = "count", class = "assumed", basis = "convention", tier = "layout", evidence = "The shape notes: own, 11 turns, from the nut to 845." }
+
+[latch]
+pivot = { value = [-66, 639, 12], unit = "mm", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The shape notes: the pivot of the latch lever on a lug of the column, drawn, and its pin." }
+plates = { value = [54, 64, 26, 16, 13], unit = "mm", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The shape notes: two plates from 54 to 64 each side, 26 high; own, the radius round the pivot and round the bar." }
+slot = { value = [13, 59.5, 81], unit = "mm", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The shape notes: the slot for the nut's pin, 13 wide, from 59.5 to 81 from the pivot." }
+bar = { value = [12, 143, 5], unit = "mm", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The shape notes: the cross bar 12 thick, 143 from the pivot; own, how far it stands out of the plates." }
+
+[hook]
+outline = { value = [[62, 700], [66, 711], [72, 731], [186, 731], [186, 719], [98, 719], [97, 690], [97, 660], [104, 640], [106, 624], [102, 612], [86, 608], [71, 646], [71, 656], [85, 656], [86, 680], [68, 688]], unit = "mm", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The shape notes: the hook's outline, along the pipe and up, drawn after the bulletin p. 3 and the drawing; the bar lies on its nose at 656." }
+plate = { value = [24, 2], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: 24 thick; own, how much its edges are rounded." }
+pivot = { value = [75, 700, 12], unit = "mm", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The shape notes: the hook turns at 75, 700, right above the bar, on a pin 12 thick." }
+swing = { value = 20, unit = "deg", class = "assumed", basis = "convention", tier = "critical", evidence = "The shape notes: the hook swings 20 degrees when the rod pulls it." }
+stud = { value = [94, 624, 8], unit = "mm", class = "assumed", basis = "convention", tier = "critical", evidence = "The shape notes: the rod's pin in the hook at 94, 624, 8 thick. The rod's pin in the head lever is the same; both stand out of their lever as far as the rod's eye with a head." }
+cross_pin = { value = [180, 725, 12, 132], unit = "mm", class = "assumed", basis = "convention", tier = "critical", evidence = "The shape notes: the pin the solenoid pushes, at 180, 725, 12 thick; own, out to the solenoid at 132 behind." }
+spring = { value = [120, 16, 760, 812, 8, 24], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the hook's spring in a plunger screwed into the arm, at 120 from the stem: its body's diameter, from and to, the plunger, and the lock nut across the flats. The bulletin p. 3 draws a spring." }
+
+[solenoid]
+body = { value = [180, 120, 90, 573, 669], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: the solenoid from 573 to 669 under the cross pin, drawn; own, round, 90 across, and set behind the hook, so that the latch lever comes out past it." }
+plunger = { value = [16, 40, 715, 10], unit = "mm", class = "assumed", basis = "convention", tier = "critical", evidence = "The shape notes: a plunger 16 thick with a head 40 round under the cross pin; own, its top at 715 and the head 10 thick." }
+travel = { value = 35, unit = "mm", class = "assumed", basis = "convention", tier = "critical", evidence = "The shape notes: the knob is pushed up 35." }
+knob = { value = [40, 505, 533], unit = "mm", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The shape notes: the trip knob on the lower end of the plunger, 40 round, from 505 to 533." }
+holder = { value = [669, 677, 115, 125], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: it hangs on a shelf from 669 to 677 and a strip from 115 to 125 from the arm." }
+box = { value = [60, 48, 70], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the box where its cable comes in, wide, deep and high." }
+
+[switches]
+cover = { value = [76, 44, 920, 12], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the switches sit inside the drive and count its turns, as in the drives of such valves; drawn is their compartment on the drive's side away from the turbine, 76 round, standing out 44, its axis 920 up, and a cable gland 12 round under it." }
+
+[drive]
+box = { value = [124, 871, 970, 42, 8], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: the drive 124 square from 871 to 970, its bore 42, drawn; own, its wall." }
+motor = { value = [91, 62, 204, 937.5], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: a motor 91 round lying towards the turbine from 62 to 204, its axis at 937.5." }
+lever = { value = [62, 170, 902, 14], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: the lever that changes over to the wheel reaches from 62 to 170 at 902; own, on the platform's side, its knob 14 round." }
+
+[wheel]
+size = { value = [305, 22, 60], unit = "mm", fact = ["hand-wheel-diameter", "", ""], class = "document", tier = "critical", evidence = "The bulletin p. 4: a wheel of 12 inches. Own: its rim 22 thick and its hub 60 round." }
+top = { value = 1071, unit = "mm", fact = "height-above-pipe", range = 150, class = "assumed", basis = "by_eye", tier = "critical", evidence = "As the facts state: from the middle of the pipe to the top of the wheel, with room for a hand above the motor." }
+spokes = { value = 5, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: five spokes." }
+
+
+
+
+
+
+# How it comes apart, in the order of spec/rig.toml [ways]: the trip rod and its spring, the levers of the head with their pins, then the
+# hook and the latch, the coupling, the column with the cover, and the stem with its disc. The first move of each is its way out, which
+# tools/ways.ts checks against everything else; a later one only lays the part down where it can be seen.
+[ways]
+rod_spring = { value = [[0, 200, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Its loops slid off both studs, towards the platform; then it goes where the rod goes." }
+rod = { value = [[0, 45, 0], [0, 0, -100], [60, 0, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Its eyes slid off the studs of the hook and of the head lever, then lowered and moved clear of the cover." }
+head_lever_pin = { value = [[0, -150, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out of the ears of the arch, towards its head." }
+head_lever = { value = [[0, 0, 200]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up out of the ears." }
+overspeed_switch = { value = [[0, 0, 60], [0, -250, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up off its post, then aside." }
+trip_lever_pin = { value = [[0, -150, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out of the ears, towards its head." }
+trip_lever = { value = [[150, 0, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out of the ears, away from the valve." }
+tappet = { value = [[0, 0, 300]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up through the bush of the arch: its bore lets the ball through." }
+hook_pin = { value = [[0, -150, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out of the ears, towards its head." }
+hook = { value = [[150, 0, 0], [0, -250, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out of the ears, away from the column, then aside." }
+hook_spring = { value = [[0, 0, -200]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Unscrewed downwards out of the arm, once the hook is out." }
+nut_pin_front = { value = [[0, -150, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out of the nut, through the front slot." }
+nut_pin_back = { value = [[0, 150, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out of the nut, through the back slot." }
+latch_pin = { value = [[0, -150, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out of the lug, towards its head." }
+latch = { value = [[250, 0, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off the column, forwards under the arm." }
+coupling_front = { value = [[0, -200, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Once its bolts are out, out through the front window." }
+coupling_back = { value = [[0, 200, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out through the back window." }
+cover_nuts = { value = [[0, 0, 150]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off the studs; laid on the cover, they go with it." }
+yoke = { value = [[0, 0, 650], [0, -900, 0], [0, 0, -1850]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up by crane, with drive, wheel and spring in it, until the stem has left it; then down onto blocks on the floor beside the valve." }
+stem = { value = [[0, 0, 600], [0, -500, 0], [0, 0, -1600]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up out of the body with the disc on it, then down to the floor beside the valve." }

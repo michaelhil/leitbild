@@ -1,0 +1,151 @@
+# The pump: every size that is not a height of the stack (stack.toml). Metres unless the unit says otherwise.
+# "The drawing": the published longitudinal section described in stack.toml, read to about 5 % and multiplied by 0.90.
+# "Own" means engineering judgement with no source behind it. Lists name their numbers in the evidence, in order.
+
+[fits]
+edge = { value = 6, unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: broken edge on machined parts." }
+slide = { value = 0.5, unit = "mm", range = 0.4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: gap drawn between parts that fit closely." }
+running = { value = 2, unit = "mm", range = 1.5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: gap drawn between the shaft and what stands still round it; real running gaps are a few tenths of a millimetre." }
+thread = { value = 4, unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: gap drawn round a stud in its threaded hole." }
+bore = { value = 6, unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: gap between the casing bore and what hangs in it." }
+
+[casing]
+suction_bore = { value = 0.787, unit = "m", fact = "suction-bore", range = 0.01, class = "assumed", basis = "convention", tier = "critical", evidence = "31 inches, the opening the shared component states; the drawing has 0.78 m." }
+discharge_bore = { value = 0.699, unit = "m", fact = "discharge-bore", range = 0.01, class = "assumed", basis = "convention", tier = "critical", evidence = "27.5 inches, the opening the shared component states; published pumps have 0.70 to 0.78 m." }
+width = { value = 2.2, unit = "m", range = 0.11, class = "document", tier = "critical", evidence = "The drawing: width over the volute." }
+cavity_width = { value = 1.88, unit = "m", range = 0.1, class = "document", tier = "layout", evidence = "The drawing: inner width of the volute, twice 0.94 m." }
+bore = { value = 1.26, unit = "m", range = 0.06, class = "document", tier = "critical", evidence = "The drawing: bore under the main flange." }
+neck = { value = [0.98, 0.27], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius and height of the thick ring at the top that holds the main studs, a little wider than the stand on the flange." }
+shoulder_ease = { value = [0.46, 0.5], unit = "ratio", range = 0.2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how softly the neck runs into the bowl, above and below." }
+bowl_depth = { value = 0.74, unit = "m", range = 0.06, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: depth of the bowl's lower half, chosen for a wall of about 0.16 m." }
+bowl_to_nozzle = { value = 0.7, unit = "ratio", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where the bowl starts to run into the suction nozzle, as a part of the bowl's radius." }
+cavity_heights = { value = [0.58, 0.543], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half heights of the cavity above and below the discharge axis, so that the studs end in solid metal." }
+nozzle_walls = { value = [75, 70], unit = "mm", range = 8, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: wall at the suction and discharge weld, as a main loop pipe for 17 MPa needs." }
+nozzle_root = { value = 35, unit = "mm", range = 15, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: extra wall where a nozzle leaves the bowl." }
+weld_end = { value = [15, 35], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: weld preparation, flat land and length of the bevel." }
+suction_steps = { value = [0.25, 0.19, 0.08], unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: heights where the suction nozzle's root ends and its taper starts and ends." }
+discharge_steps = { value = [1.15, 1.42], unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: distances from the shaft axis where the discharge nozzle's taper starts and ends." }
+seat = { value = [0.45, 0.52, 0.6], unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius, bottom and top of the recess the diffuser's lower end sits in." }
+blends = { value = [0.2, 0.14, 0.08], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width of the cast blends at the nozzle, the feet and inside at the discharge opening." }
+edge = { value = 15, unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: broken edges of the casting." }
+foot = { value = [0.36, 0.26, 0.16, 0.15, 0.06], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a foot's width, height, extra height at its root, distance below the top face, and corner radius." }
+foot_reach = { value = 1.6, unit = "m", range = 0.08, class = "document", tier = "layout", evidence = "The drawing: shaft axis to the outer edge of a foot." }
+foot_angles = { value = [60, 180, 300], unit = "deg", range = 5, class = "document", tier = "layout", evidence = "Three feet about 120 degrees apart, the discharge passing between two of them, as in the published description." }
+haunch = { value = [1.0, 1.23], unit = "m", range = 0.06, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: distances between which the underside of a foot rises to its flat end." }
+
+[flange]
+diameter = { value = 1.75, unit = "m", range = 0.08, class = "document", tier = "critical", evidence = "The drawing: the upper flange, through which the main studs pass." }
+lower = { value = 0.7, unit = "m", range = 0.04, class = "document", tier = "layout", evidence = "The drawing: radius of the lower flange, which lies on the casing inside the circle of the studs; 0.716 there, a little less here so that the studs' holes stay whole." }
+well = { value = [0.57, 0.02], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of the well the seals stand in, and the round at its bottom. The drawing has 0.46 m, narrowing to 0.38; here the small pipes rise inside it." }
+spigot_bore = { value = 0.43, unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: inner radius of the skirt that reaches into the casing and clamps the thermal barrier." }
+bore = { value = [0.287, 0.262], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of the bore that takes the pump bearing, and of the lip it sits on." }
+stud_hole = { value = 116, unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: clearance hole for the 105 mm studs, the same in the flange and the stand's foot." }
+
+edge = { value = 14, unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: broken outer edges of the flange." }
+
+[studs]
+count = { value = 20, unit = "count", range = 4, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: 16 to 24 fit the published circle and size." }
+circle = { value = 1.56, unit = "m", range = 0.08, class = "document", tier = "critical", evidence = "The drawing: diameter of the stud circle." }
+size = { value = 105, unit = "mm", range = 6, class = "document", tier = "layout", evidence = "The drawing: diameter of the main studs." }
+nut = { value = [155, 110], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: nut across flats and height, as usual for this thread." }
+
+[stand]
+diameter = { value = 1.93, unit = "m", range = 0.1, class = "document", tier = "critical", evidence = "The drawing: width of the motor stand; here its foot ring and top ring." }
+ring_step = { value = 15, unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the two rings stand out from the drum between them." }
+wall = { value = 40, unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: plate of the drum, chosen with the rings for a stand of about 6 t." }
+rings = { value = [0.63, 0.7, 0.16], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: inner radius of the foot ring, inner radius and thickness of the top ring; the drawing has it about 0.24 m thick, here the openings reach higher." }
+openings = { value = [4, 0.95, 0.91, 2.8, 0.14], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: number, clear width, clear height, height of the lower edge, corner radius. Wide and high enough for the spool piece and the seals to leave sideways." }
+rim = { value = [35, 45, 30], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the welded rim round an opening, its width and how far it stands out outside and inside." }
+weld = { value = 12, unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: fillet welds." }
+gussets = { value = [0.71, 0.36, 0.03], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: inner radius, height and thickness of the plates that stiffen the foot ring between the openings." }
+snubber_angles = { value = [135, 225], unit = "deg", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Two snubbers hold the top of the stand, roughly at right angles, as published; which way they point is own." }
+snubber_pad = { value = [3.6, 0.26, 0.3, 0.03], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: height of its middle, width, height and thickness of the welded pad." }
+snubber_eyes = { value = [0.07, 0.033, 0.035, 0.055], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: eye radius, hole radius, plate thickness, distance of each plate from the middle." }
+
+[supports]
+radius = { value = 1.42, unit = "m", range = 0.08, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: shaft axis to a column, under the flat end of the foot." }
+base = { value = [0.34, 0.045, 0.042, 0.21], unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: side and thickness of the end plates, radius of the pin, height of the pin above the plate's far face." }
+eyes = { value = [0.19, 0.045, 0.075, 0.004], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width of the eye plates, thickness of the two outer ones and of the middle one, gap between them." }
+column = { value = [0.115, 0.022, 0.2], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius and wall of the column's tube, and the distance from a pin to the tube. A third of about 100 t on each." }
+bolts = { value = [0.05, 0.035], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width across flats and height of the nuts on the end plates." }
+foot_nut = { value = [0.11, 0.07, 0.085, 0.014, 0.037, 0.035], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "A vertical stud goes through each foot to its column, as published; the sizes are own: nut across flats and height, washer radius and thickness, radius of the stud and how far it stands out." }
+
+[impeller]
+diameter = { value = 0.75, unit = "m", fact = "impeller-diameter", range = 0.05, class = "document", tier = "critical", evidence = "Outlet diameter, worked out from a published model pump by flow, head and speed." }
+blades = { value = 5, unit = "count", range = 2, class = "document", tier = "layout", evidence = "Five in two published machines; 4 to 7 occur." }
+hub_line = { value = [[0.3, 0.2], [0.35, 0.45], [0.61, 0.76], [0.96, 0.88]], unit = "ratio", range = 0.1, class = "invented", tier = "layout", evidence = "Four points that draw the hub in half section, radius and height over half the diameter. No public source." }
+tip_line = { value = [[0.892, 0.01], [0.892, 0.21], [0.93, 0.45], [1.0, 0.6]], unit = "ratio", range = 0.05, class = "invented", tier = "layout", evidence = "The same for the blade tips; the eye, 0.67 m wide, is read from the drawing." }
+blade_angles = { value = [[40, 30], [20, 27]], unit = "deg", range = 8, class = "invented", tier = "cosmetic", evidence = "Blade angle at the leading and trailing edge, at the hub and at the tip; follows from speed, flow and head." }
+blade_thickness = { value = 20, unit = "mm", range = 6, class = "invented", tier = "cosmetic", evidence = "No public source." }
+boss = { value = [0.2, 0.05, 0.034], unit = "m", range = 0.02, class = "invented", tier = "cosmetic", evidence = "Radius of the boss above the hub, its fillet, and the thickness of the hub's rim." }
+nut = { value = 0.06, unit = "m", range = 0.01, class = "invented", tier = "cosmetic", evidence = "Radius of the thread at the shaft's end that the impeller nut runs on. No public source." }
+nose = { value = [[0.97, 0.86], [0.85, 0.5], [0.6, 0.22], [0.3, 0.07]], unit = "ratio", range = 0.1, class = "invented", tier = "cosmetic", evidence = "The rounded nut below the hub that holds the impeller on its taper, radius and height over those of the hub's lower end." }
+clearance = { value = 3, unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: gap drawn between the blade tips and the wall round them." }
+
+[diffuser]
+vanes = { value = 13, unit = "count", range = 4, class = "document", tier = "layout", evidence = "11 to 18 in published machines." }
+low_line = { value = [[0.643, 0.41], [0.7, 0.47], [0.825, 0.49], [0.976, 0.479]], unit = "ratio", range = 0.05, class = "invented", tier = "layout", evidence = "Lower wall of the passage in half section, radius and height over half the casing bore. No public source." }
+high_line = { value = [[0.635, 0.611], [0.675, 0.683], [0.794, 0.743], [0.976, 0.754]], unit = "ratio", range = 0.05, class = "invented", tier = "layout", evidence = "Upper wall of the passage, the same way. No public source." }
+lips = { value = [0.233, 0.36], unit = "m", range = 0.02, class = "invented", tier = "cosmetic", evidence = "Heights above the impeller's lower edge where the passage starts, below and above." }
+vane_angles = { value = [46, 64], unit = "deg", range = 10, class = "invented", tier = "cosmetic", evidence = "Vane angle where the water enters and leaves." }
+vane_thickness = { value = 22, unit = "mm", range = 6, class = "invented", tier = "cosmetic", evidence = "No public source." }
+wall = { value = 45, unit = "mm", range = 10, class = "invented", tier = "cosmetic", evidence = "Lower wall at its outer edge." }
+bell = { value = [[0.15, 0.14], [0.6, 0.45], [1.0, 0.8]], unit = "ratio", range = 0.1, class = "invented", tier = "cosmetic", evidence = "How the inlet narrows from the suction bore to the impeller's eye." }
+outside = { value = [[0.71, -0.45, 0], [0.635, -0.2, 0.3], [0.63, 0.12, 0.3], [0.7, 0.36, 0.25], [0.85, 0.415, 0.2]], unit = "ratio", range = 0.05, class = "invented", tier = "cosmetic", evidence = "Outside of the lower part, radius, height and corner radius over half the casing bore." }
+
+[barrier]
+body = { value = [0.1, 0.192, 0.415, 0.05], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thickness of the flange that closes the casing bore, radius of the inner sleeve, radius and thickness of the top plate." }
+openings = { value = [28, 7, 2, 0.015, 0.055], unit = "m", range = 0.02, class = "invented", tier = "cosmetic", evidence = "Openings low and high in the inner sleeve, through which water that rises along the shaft passes the coils: pieces the sleeve is divided into, every how many an opening comes, how many it takes, its distance from the plates and its height. No public source." }
+coil = { value = [6, 0.019, 0.029], unit = "m", range = 0.004, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: turns of each cooling coil radius of its tube, bend where it goes into the plates. The drawing shows a stack 0.3 m high." }
+coil_radii = { value = [0.365, 0.285], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radii of the coils, outermost first." }
+
+[bearing]
+rings = { value = [0.178, 0.226, 0.283], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outer radius of the carbon liner, radius of the ball seat, outer radius of the housing. The bore of 0.3 m is read from the drawing." }
+
+[shaft]
+journals = { value = [0.145, 0.149, 0.121], unit = "m", range = 0.01, class = "document", tier = "critical", evidence = "Radius at the thermal barrier (0.29 m across) and in the bearing (bore 0.3 m), from the drawing; through the seals it is own." }
+backseat = { value = [0.172, 0.006], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the collar that closes the pump when the shaft is lowered, and how far it stands above its seat: less than the way the impeller has above the diffuser's wall." }
+lower_taper = { value = [0.08, 0.11], unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius of the taper the impeller sits on, at the lower and the upper end of its hub." }
+upper_taper = { value = [0.112, 0.1], unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius at the lower end of the coupling half and at the shaft's top end." }
+
+[seals]
+housing = { value = 0.52, unit = "m", range = 0.03, class = "document", tier = "critical", evidence = "The drawing: diameter of the seal housings." }
+first_flange = { value = [0.345, 0.07, 0.303], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius and thickness of the first seal's lower flange, radius of its bolt circle." }
+first_cavity = { value = [0.195, 0.07, 0.07], unit = "m", range = 0.02, class = "invented", tier = "cosmetic", evidence = "Radius of the space for the rings, thickness of floor and lid. No public source." }
+first_rings = { value = [0.139, 0.18, 0.022], unit = "m", range = 0.02, class = "invented", tier = "cosmetic", evidence = "Inner and outer radius and height of the two face rings; published rings are 180 to 300 mm across." }
+first_heights = { value = [0.095, 0.17, 0.235], unit = "m", range = 0.02, class = "invented", tier = "cosmetic", evidence = "Underside of the turning collar, where the two faces meet, top of the standing ring's holder." }
+first_bolts = { value = [12, 0.046, 0.03], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: number, width across flats and height of the nuts; the studs they sit on are not drawn." }
+cartridge_body = { value = [0.215, 0.04, 0.045], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the cartridge above its flange, thickness of the flange and of the cover." }
+cartridge_cavity = { value = 0.178, unit = "m", range = 0.01, class = "invented", tier = "cosmetic", evidence = "Radius of the space for the rings. No public source." }
+cartridge_rings = { value = [0.139, 0.164, 0.014], unit = "m", range = 0.01, class = "invented", tier = "cosmetic", evidence = "Inner and outer radius and height of the face rings of the second and third seal. No public source." }
+cartridge_bolts = { value = [12, 0.03, 0.02, 0.2385], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: number, width across flats, height and circle radius of the bolts of its flange." }
+cover_bolts = { value = [8, 0.024, 0.016, 0.192], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the same for its cover." }
+
+[coupling]
+flange = { value = 0.63, unit = "m", range = 0.03, class = "document", tier = "critical", evidence = "The drawing: diameter of the spool piece's lower joint; the upper one is taken the same." }
+tube = { value = 0.36, unit = "m", range = 0.02, class = "document", tier = "critical", evidence = "The drawing: diameter of the spool piece." }
+spool = { value = [0.1, 0.075], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the hole through the spool piece, thickness of its flanges." }
+half = { value = [0.165, 0.075], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the coupling half's sleeve, thickness of its flange." }
+fillet = { value = 22, unit = "mm", range = 8, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: fillet between a flange and its tube." }
+bolts = { value = [12, 0.262, 0.05, 0.036], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: number, circle radius, width across flats and height of heads and nuts." }
+
+[guard]
+radius = { value = 0.375, unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: inside of the guard, 60 mm clear of the coupling." }
+sheet = { value = 4, unit = "mm", range = 1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: steel sheet." }
+heights = { value = [0.09, 0.85], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lower and upper end above the lower end of the coupling half, the lower one over the small pipes; each half must leave through an opening 0.91 m high." }
+slots = { value = [10, 3], unit = "count", range = 4, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: slots round one half and tiers of them." }
+bars = { value = [24, 40], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width of the upright and level strips between the slots." }
+rolled = { value = 14, unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the two ends are rolled outward." }
+joint = { value = [45, 8], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: depth of the lip along each edge, and half the gap between the two halves." }
+hangers = { value = [0.7854, 0.415, 0.008, 0.045, 0.006, 0.024], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: each half is bolted under a ring that hangs on four rods from the motor's lower bearing, two for each half: their angle from its middle (radians), distance from the axis, radius; side and thickness of the lug, nut across flats. Arms to the stand would keep the halves from coming out." }
+azimuth = { value = 0, unit = "deg", range = 45, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: middle of one half, in front of an opening no pipe passes through, so that it leaves straight out." }
+
+[pipes]
+cooling = { value = [38, 5], unit = "mm", range = 8, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius and wall of the two cooling-water lines, for 9 m3/h at about 1 m/s." }
+injection = { value = [30, 8], unit = "mm", range = 6, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius and wall of the injection line, thick because it holds the full pressure." }
+leak_off = { value = [24, 5], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius and wall of the leak-off line." }
+run = { value = [2.868, 0.33, 1.2, 1.45], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height of the level run just above an opening's lower edge, its distance from the opening's middle, distances of the valve and of the end flange from the shaft axis." }
+rise = { value = [2.36, 0.47], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height where the leak-off leaves the first seal, and distance of the upright pieces from the shaft axis." }
+bend = { value = 0.09, unit = "m", range = 0.03, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: bend radius." }
+flange = { value = [2.2, 0.022], unit = "ratio", range = 0.4, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of a flange over that of its pipe, and its thickness in metres." }
+valve = { value = [5.0, 2.1, 1.7, 0.95, 5.4, 2.3, 1.6, 2.5, 3.3], unit = "ratio", range = 0.5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a small valve over the pipe's radius: length, flange and body radius, neck radius, height of the stem, radius of the hand wheel, bonnet radius and its lower and upper face." }

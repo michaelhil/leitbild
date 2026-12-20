@@ -1,0 +1,311 @@
+# A representative reactor coolant pump, upright, with its motor. Fictional: built from published sizes, not from photographs or
+# from any one maker's drawing. Its facts (duty, masses, materials, what must be off first) are the shared component's
+# (shared/components/src/common/reactor-coolant-pump); the build does not read them; a test compares the sizes
+# that are drawn too (`fact` in params/).
+#
+# Names: a part of the shared component called "spool-piece" is the node C_spool_piece here, and one of its connections called
+# "seal-injection" is at D_seal_injection.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the shaft axis at the lower end of the suction nozzle; X points
+# out along the discharge nozzle. A part's own frame stands on the shaft axis at the part's lower end (stack.toml).
+
+asset = "reactor-coolant-pump"
+title = "Reactor coolant pump"
+frame = "Metres, right-handed, Z up. The origin is on the shaft axis at the lower end of the suction nozzle; X points out along the discharge nozzle."
+groups = ["stack", "pump", "motor"]
+stage = { min = [-2.2, -2.2, -1.7], max = [2.2, 2.2, 8.5] }
+
+[materials]
+cast_stainless = { color = "#a3a8ab", metallic = 0.55, roughness = 0.62 }   # casing, diffuser, impeller: cast, matt
+machined_steel = { color = "#c6cacd", metallic = 0.85, roughness = 0.30 }   # shafts, coupling faces, studs
+forged_steel   = { color = "#8d9398", metallic = 0.65, roughness = 0.45 }   # main flange, spool piece, flywheel
+seal_steel     = { color = "#b9c2c9", metallic = 0.75, roughness = 0.35 }   # seal housings
+seal_face      = { color = "#33363a", metallic = 0.0, roughness = 0.35 }    # carbon and ceramic faces, pump bearing
+paint_stand    = { color = "#6f8794", metallic = 0.0, roughness = 0.50 }    # motor stand, supports: painted steel
+paint_motor    = { color = "#7a8b92", metallic = 0.0, roughness = 0.48 }    # motor frame, lower oil pot: painted steel
+paint_pot      = { color = "#767571", metallic = 0.35, roughness = 0.50 }   # upper oil pot: bare metal, so that the openings of the frame round it read as openings
+paint_cooler   = { color = "#a6abaa", metallic = 0.0, roughness = 0.55 }    # air coolers and oil cooler: light grey
+paint_box      = { color = "#667178", metallic = 0.0, roughness = 0.50 }    # terminal box, junction box, water boxes: dark grey
+paint_cover    = { color = "#5f7986", metallic = 0.0, roughness = 0.42 }    # what is unbolted to look inside: flywheel cover, inspection covers, lids
+paint_guard    = { color = "#d8a21c", metallic = 0.0, roughness = 0.55 }    # coupling guard: safety yellow
+laminated_iron = { color = "#565b60", metallic = 0.5, roughness = 0.60 }    # stator and rotor iron
+copper         = { color = "#b06a3f", metallic = 0.7, roughness = 0.42 }    # windings
+bearing_metal  = { color = "#d3cdb9", metallic = 0.6, roughness = 0.38 }    # white metal pads
+pipe_steel     = { color = "#b3babf", metallic = 0.7, roughness = 0.38 }    # small pipes
+dark_fitting   = { color = "#3d4348", metallic = 0.3, roughness = 0.55 }    # valves, instruments, cable glands
+
+[nodes.C_reactor_coolant_pump]
+label = "Reactor coolant pump"
+assembly = true
+[nodes.D_floor]
+parent = "C_reactor_coolant_pump"
+label = "Floor under the support columns, on the shaft axis"
+pos = ["0", "0", "stack.floor"]
+
+# ---- the pump, from the bottom up
+[nodes.C_supports]
+parent = "C_reactor_coolant_pump"
+group = "pump"
+label = "Supports"
+pos = ["0", "0", "stack.floor"]
+[nodes.C_casing]
+parent = "C_reactor_coolant_pump"
+group = "pump"
+label = "Casing"
+[nodes.C_impeller]
+parent = "C_reactor_coolant_pump"
+group = "pump"
+label = "Impeller"
+pos = ["0", "0", "stack.impeller[0]"]
+[nodes.C_diffuser]
+parent = "C_reactor_coolant_pump"
+group = "pump"
+label = "Diffuser"
+pos = ["0", "0", "stack.impeller[0]"]
+[nodes.C_thermal_barrier]
+parent = "C_reactor_coolant_pump"
+group = "pump"
+label = "Thermal barrier"
+pos = ["0", "0", "stack.barrier[0]"]
+[nodes.C_pump_bearing]
+parent = "C_reactor_coolant_pump"
+group = "pump"
+label = "Pump bearing"
+pos = ["0", "0", "stack.bearing[0]"]
+[nodes.C_main_flange]
+parent = "C_reactor_coolant_pump"
+group = "pump"
+label = "Main flange"
+pos = ["0", "0", "stack.casing_top"]
+[nodes.C_main_studs]
+parent = "C_reactor_coolant_pump"
+group = "pump"
+label = "Main studs"
+pos = ["0", "0", "stack.studs[0]"]
+[nodes.C_pump_shaft]
+parent = "C_reactor_coolant_pump"
+group = "pump"
+label = "Pump shaft"
+pos = ["0", "0", "stack.shaft[0]"]
+[nodes.C_seal_package]
+parent = "C_reactor_coolant_pump"
+group = "pump"
+label = "Shaft seal package"
+assembly = true
+pos = ["0", "0", "stack.flange_top"]
+[nodes.C_stage_1]
+parent = "C_seal_package"
+group = "pump"
+label = "First seal"
+[nodes.C_cartridge]
+parent = "C_seal_package"
+group = "pump"
+label = "Second and third seal"
+pos = ["0", "0", "stack.cartridge[0] - stack.flange_top"]
+[nodes.C_pump_coupling_half]
+parent = "C_reactor_coolant_pump"
+group = "pump"
+label = "Pump half of the coupling"
+pos = ["0", "0", "stack.coupling_half[0]"]
+[nodes.C_spool_piece]
+parent = "C_reactor_coolant_pump"
+group = "pump"
+label = "Spool piece"
+pos = ["0", "0", "stack.spool[0]"]
+[nodes.C_coupling_guard]
+parent = "C_reactor_coolant_pump"
+group = "pump"
+label = "Coupling guard"
+assembly = true
+pos = ["0", "0", "stack.coupling_half[0]"]
+[nodes.C_guard_half_1]
+parent = "C_coupling_guard"
+group = "pump"
+label = "First half of the guard"
+[nodes.C_guard_half_2]
+parent = "C_coupling_guard"
+group = "pump"
+label = "Second half of the guard"
+[nodes.C_small_pipes]
+parent = "C_reactor_coolant_pump"
+group = "pump"
+label = "Small pipes to the seals"
+assembly = true
+pos = ["0", "0", "stack.flange_top"]
+[nodes.C_cooling_pipes]
+parent = "C_small_pipes"
+group = "pump"
+label = "Cooling water pipes"
+[nodes.C_seal_water_pipes]
+parent = "C_small_pipes"
+group = "pump"
+label = "Injection and leak-off pipes"
+[nodes.C_motor_stand]
+parent = "C_reactor_coolant_pump"
+group = "pump"
+label = "Motor stand"
+pos = ["0", "0", "stack.flange_rim"]
+
+# ---- the motor, one lift
+[nodes.C_motor]
+parent = "C_reactor_coolant_pump"
+group = "motor"
+label = "Motor"
+assembly = true
+pos = ["0", "0", "stack.motor_foot"]
+[nodes.C_stator]
+parent = "C_motor"
+group = "motor"
+label = "Stator and frame"
+[nodes.C_rotor]
+parent = "C_motor"
+group = "motor"
+label = "Motor rotor and shaft"
+pos = ["0", "0", "stack.spool[1] - stack.motor_foot"]
+[nodes.C_lower_bearing]
+parent = "C_motor"
+group = "motor"
+label = "Lower guide bearing"
+pos = ["0", "0", "stack.lower_bearing[0] - stack.motor_foot"]
+[nodes.C_thrust_bearing]
+parent = "C_motor"
+group = "motor"
+label = "Upper guide and thrust bearing"
+pos = ["0", "0", "stack.thrust_bearing[0] - stack.motor_foot"]
+[nodes.C_anti_reverse]
+parent = "C_motor"
+group = "motor"
+label = "Anti-reverse device"
+pos = ["0", "0", "stack.thrust_bearing[1] - stack.motor_foot"]
+[nodes.C_flywheel]
+parent = "C_motor"
+group = "motor"
+label = "Flywheel"
+pos = ["0", "0", "stack.flywheel[0] - stack.motor_foot"]
+[nodes.C_flywheel_cover]
+parent = "C_motor"
+group = "motor"
+label = "Flywheel cover"
+pos = ["0", "0", "stack.cover[0] - stack.motor_foot"]
+[nodes.C_oil_lift_pump]
+parent = "C_motor"
+group = "motor"
+label = "Oil lift pump"
+[nodes.C_oil_cooler]
+parent = "C_motor"
+group = "motor"
+label = "Oil cooler"
+pos = ["-stack.oil_cooler_axis", "0", "stack.oil_cooler[0] - stack.motor_foot"]
+[nodes.C_air_coolers]
+parent = "C_motor"
+group = "motor"
+label = "Air coolers"
+assembly = true
+[nodes.C_air_cooler_1]
+parent = "C_air_coolers"
+group = "motor"
+label = "First air cooler"
+[nodes.C_air_cooler_2]
+parent = "C_air_coolers"
+group = "motor"
+label = "Second air cooler"
+[nodes.C_terminal_box]
+parent = "C_motor"
+group = "motor"
+label = "Terminal box"
+
+# ---- where its connections are; z points out of the pump
+[nodes.D_suction]
+parent = "C_reactor_coolant_pump"
+label = "Suction nozzle"
+rpy = ["pi", "0", "0"]
+[nodes.D_discharge]
+parent = "C_reactor_coolant_pump"
+label = "Discharge nozzle"
+pos = ["stack.discharge[0]", "0", "stack.discharge[1]"]
+rpy = ["0", "pi / 2", "0"]
+[nodes.D_power]
+parent = "C_terminal_box"
+label = "Power cables"
+pos = ["(motor.duct[3] + motor.terminal_face - motor.terminal_box[4]) / 2", "0", "motor.terminal_box[1] - motor.gland_plate[2]"]
+rpy = ["pi", "0", "0"]
+[nodes.D_seal_injection]
+parent = "C_seal_water_pipes"
+label = "Water injected below the first seal"
+pos = ["pipes.run[1]", "-pipes.run[3]", "pipes.run[0] - stack.flange_top"]
+rpy = ["pi / 2", "0", "0"]
+[nodes.D_seal_leak_off]
+parent = "C_seal_water_pipes"
+label = "Leak-off above the first seal"
+pos = ["-pipes.run[1]", "-pipes.run[3]", "pipes.run[0] - stack.flange_top"]
+rpy = ["pi / 2", "0", "0"]
+[nodes.D_cooling_water_in]
+parent = "C_cooling_pipes"
+label = "Cooling water in"
+pos = ["pipes.run[1]", "pipes.run[3]", "pipes.run[0] - stack.flange_top"]
+rpy = ["-pi / 2", "0", "0"]
+[nodes.D_cooling_water_out]
+parent = "C_cooling_pipes"
+label = "Cooling water out"
+pos = ["-pipes.run[1]", "pipes.run[3]", "pipes.run[0] - stack.flange_top"]
+rpy = ["-pi / 2", "0", "0"]
+
+# ---- taking it apart, in this order: the seals first, with the motor in place; then the motor; then the pump below it.
+# `with`: the part that takes it along.
+[ways]
+C_guard_half_1 = { moves = "ways.guard_half_1" }
+C_guard_half_2 = { moves = "ways.guard_half_2" }
+C_spool_piece = { moves = "ways.spool_piece" }
+C_cooling_pipes = { moves = "ways.cooling_pipes" }
+C_seal_water_pipes = { moves = "ways.seal_water_pipes" }
+C_pump_coupling_half = { moves = "ways.pump_coupling_half" }
+C_cartridge = { moves = "ways.cartridge" }
+C_stage_1 = { moves = "ways.stage_1" }
+C_pump_bearing = { moves = "ways.pump_bearing" }
+C_motor = { moves = "ways.motor" }
+C_flywheel_cover = { moves = "ways.flywheel_cover" }
+C_flywheel = { moves = "ways.flywheel" }
+C_anti_reverse = { moves = "ways.anti_reverse" }
+C_air_cooler_1 = { moves = "ways.air_cooler_1" }
+C_air_cooler_2 = { moves = "ways.air_cooler_2" }
+C_terminal_box = { moves = "ways.terminal_box" }
+C_oil_lift_pump = { moves = "ways.oil_lift_pump" }
+C_oil_cooler = { moves = "ways.oil_cooler" }
+C_thrust_bearing = { moves = "ways.thrust_bearing" }
+C_main_studs = { moves = "ways.main_studs", with = "C_motor_stand" }
+C_motor_stand = { moves = "ways.motor_stand" }
+C_main_flange = { moves = "ways.main_flange" }
+C_diffuser = { moves = "ways.diffuser", with = "C_main_flange" }
+C_impeller = { moves = "ways.impeller", with = "C_main_flange" }
+C_pump_shaft = { moves = "ways.pump_shaft", with = "C_main_flange" }
+C_thermal_barrier = { moves = "ways.thermal_barrier", with = "C_main_flange" }
+
+# ---- work done through the openings of the motor stand: who can see and reach it (shared/reach.ts). Heights are the model's.
+[openings.stand]
+node = "C_motor_stand"
+label = "openings of the motor stand"
+count = "stand.openings[0]"
+outer = "stand.diameter / 2 - stand.ring_step + stand.rim[1]"
+inner = "stand.diameter / 2 - stand.ring_step - stand.wall - stand.rim[2]"
+width = "stand.openings[1]"
+low = "stand.openings[3]"
+high = "stand.openings[3] + stand.openings[2]"
+[work.first_seal_bolts]
+node = "C_stage_1"
+label = "Nuts of the first seal"
+things = "nuts"
+through = "stand"
+count = "seals.first_bolts[0]"
+radius = "seals.first_flange[2]"
+height = "stack.flange_top + seals.first_flange[1] + seals.first_bolts[2]"
+[work.upper_seal_bolts]
+node = "C_cartridge"
+label = "Bolts of the second and third seal"
+things = "bolts"
+through = "stand"
+count = "seals.cartridge_bolts[0]"
+radius = "seals.cartridge_bolts[3]"
+height = "stack.cartridge[0] + seals.cartridge_body[1] + seals.cartridge_bolts[2]"
+
+[joints]
+[motion]

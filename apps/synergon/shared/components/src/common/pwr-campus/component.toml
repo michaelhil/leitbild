@@ -1,0 +1,16 @@
+# The shared site of a four-unit pressurised water reactor station: the buildings the units share, the administration and
+# the 420 kV switchyard. It names the grid and the units it joins. Fictional: a design, not a real site.
+label = "Shared campus and switchyard of a four-unit station"
+roles = ["site-layout"]
+
+[origin]
+made = "agent"
+class = "decided"
+evidence = "A conceptual drawing of the site, its levels and its switchyard equipment sized by judgement."
+
+[properties]
+units = { value = "4 count", label = "Units the campus serves" }
+yard-voltage = { value = "420 kV", label = "Voltage of the switchyard" }
+
+[offers]
+joins = { holds = "table", label = "What its places join: the grid, and each unit by its number" }

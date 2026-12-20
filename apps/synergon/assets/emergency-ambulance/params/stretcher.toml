@@ -1,0 +1,119 @@
+# The stretcher, standing on its wheels with the legs folded, and the platform it stands and locks on. Each in its own frame: x toward the
+# patient's head (the front of the vehicle), y to the left, z up from where the stretcher's wheels stand and from the floor covering.
+# [8], [9], [10]: sources in facts/equipment.md, a user manual each of a powered stretcher and of its loading system, and another maker's
+# data sheet. "Own": our judgement of such equipment; no source gives the figure. A list's evidence says what its numbers are, in order.
+
+[stretcher]
+size = { value = [2.00, 0.60], unit = "m", fact = ["stretcher-length", "stretcher-width"], class = "document", tier = "critical", evidence = "User manual of a powered stretcher [8], p. 9: 2000 long, 600 wide without the push poles. These are folded in here." }
+deck = { value = 0.38, unit = "m", class = "document", tier = "critical", evidence = "The same page: patient surface 380 above ground at its lowest. The page does not say whether the mattress counts; read as the surface under it." }
+facets = { value = [16, 12, 8, 20], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: flat faces round the frame tubes and rims, thin tubes, pins, and tyres." }
+broken_edge = { value = 0.003, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far the edges of housings and plates are broken." }
+
+# ---- frame
+frame_tube = { value = [0.030, 0.050, 0.243, 0.335], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: width and height of the oval side tubes, their distance from the middle, height of their middle." }
+frame_reach = { value = [-0.885, 0.62], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: rear and front end of the side tubes." }
+frame_cross = { value = [-0.80, -0.36, 0.20, 0.58], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where cross tubes join the side tubes and carry the bed." }
+frame_cross_tube = { value = [0.0125, 0.3515], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius and height of their middle." }
+head_section = { value = [0.0135, 0.222, 0.42, 0.335, 0.085], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius, distance from the middle, rear end, height and corner radius of the tube that slides into the side tubes. [8] gives 1630 as the shortest length, so this part slides in." }
+head_collar = { value = [0.036, 0.056, 0.045], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width, height and length of the plastic collar where it slides in." }
+head_shelf = { value = [0.68, 0.93, 0.006], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: rear end, front end and thickness of the plate in the head section." }
+load_wheel = { value = [0.060, 0.026, 0.875, 0.165, 0.215], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius, width, distance ahead, distance from the middle and height of the two wheels that first stand on the platform when the stretcher is pushed in." }
+load_grip = { value = [0.0165, 0.10], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius and half length of the release grip at the front of the head section." }
+
+# ---- undercarriage, folded
+axles = { value = [-0.757, 0.474], unit = "m", class = "document", tier = "layout", evidence = "User manual of the loading system [9], p. 13: its locks stand 1231 apart, the rear one 243 from its rear edge. Our stretcher is held at the cross tubes of its wheels, so these stand over the locks." }
+axle_tube = { value = [0.016, 0.20], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius and height of the cross tubes between the wheels." }
+castor = { value = [0.075, 0.034, 0.20, 0.035, 0.051, 0.010], unit = "m", class = "document", tier = "layout", evidence = "Radius 75: wheels of 150 in [8], p. 9. Own: width, distance from the middle, how far the wheel trails behind its stem, radius of the rim, rounding of the tyre." }
+castor_turn = { value = [4, -7, -3, 9], unit = "deg", class = "invented", tier = "cosmetic", evidence = "How each wheel has turned about its stem: rear left, rear right, front left, front right." }
+castor_fork = { value = [0.0045, 0.0225, 0.160, 0.172, 0.023, 0.222], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness of a cheek, its distance from the wheel's middle, lower and upper side of the crown, radius and top of the bearing housing." }
+castor_cheek = { value = [[-0.049, 0.163], [-0.048, 0.072], [-0.043, 0.063], [-0.035, 0.060], [-0.027, 0.063], [-0.021, 0.072], [0.004, 0.130], [0.010, 0.163]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: outline of a fork's cheek from the side, x from the stem and height." }
+castor_brake = { value = [[-0.034, 0.170], [-0.092, 0.168], [-0.130, 0.140], [-0.134, 0.146], [-0.094, 0.176], [-0.034, 0.180]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: outline of the brake pedal from the side." }
+castor_brake_width = { value = 0.044, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+legs = { value = [0.022, 0.042, 0.208, 0.176, 0.312, 1.177], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: width and height of a leg's tube, distance of the outer and the inner pair from the middle, height of their upper ends, how far apart along the stretcher the two ends of a leg are when folded." }
+leg_joint = { value = [0.022, 0.007, 0.016], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the discs at the legs' joints, how far they stand out, radius of the shaft where the pairs cross." }
+slide = { value = [-0.73, -0.26, 0.026, 0.012, 0.222], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: rear and front end, height, thickness and distance from the middle of the rails under the frame in which the upper ends of one pair slide." }
+lift = { value = [0.027, 0.011, -0.66, -0.22, 0.10, 0.013], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of the cylinder that lifts the stretcher and of its rod; where it is held at the outer legs, where the rod leaves it, where that is held at the inner legs; radius of the cross tubes that hold it." }
+power_box = { value = [0.17, 0.30, 0.095, -0.865, 0.215], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: length, width, height of the housing of pump and motor, its middle and its underside. [8] has a battery of 36 V and 9 Ah." }
+battery = { value = [0.036, 0.135, 0.072], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the battery stands out of that housing, width, height." }
+lock_pin = { value = [0.045, 0.007, 0.045, 0.006, 0.014], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height, radius and half length of the pin under each cross tube that the platform's locks hold, thickness of the plates it sits in, half their width at the pin." }
+
+# ---- foot end
+console = { value = [0.075, 0.51, 0.058, -0.908, 0.302], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: length, width, height of the casting that closes the frame at the foot end, its middle and its underside." }
+push_loop = { value = [[-0.90, 0.205, 0.35], [-0.962, 0.205, 0.515]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from the casting up to the push handle. [8] has push poles that open to 698; here they are folded in." }
+push_tube = { value = [0.013, 0.045, 0.0175], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the push handle's tube, its bends, radius over the rubber grips." }
+push_grips = { value = [0.062, 0.148], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where the two rubber grips start and end, from the middle." }
+controls = { value = [0.034, 0.088, 0.030, 0.0085, 0.022], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: length, width and height of the switch box between the grips, radius and distance from the middle of its buttons for up and down." }
+lift_bar = { value = [0.0125, 0.175, 0.324, -0.9835, 0.03, 0.0165], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the lower handle for lifting: radius, half width, height, rear end, bends, radius over the grips." }
+pole = { value = [0.0105, 0.0075, 0.2825, 0.372, -0.86, -0.50, -0.36], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the folded infusion pole along the left side: radius of its outer and inner tube, distance from the middle, height, rear end, end of the outer tube, front end." }
+pole_clip = { value = [-0.43, 0.005], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where a clip holds it on the frame, and how much thicker the clip is." }
+pole_hooks = { value = [[0, 0, 0], [0.022, -0.010, 0.016], [0.018, -0.022, 0.036], [-0.004, -0.026, 0.044]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a hook for an infusion bag, from the end of the pole." }
+
+# ---- side rails
+rail = { value = [0.0125, 0.009, 0.0065, 0.2825, 0.28], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of the top tube, the posts and the middle bar, distance from the middle, length of a post. The rail ends 0.155 above the mattress." }
+rail_posts = { value = [-0.25, 0.07, 0.39], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the posts of a rail turn on the frame." }
+rail_over = { value = 0.055, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the tubes reach beyond the outer posts." }
+rail_angle = { value = [90, 192], unit = "deg", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how the posts stand, from pointing forward: the left rail up, the right one laid back and down, as when the crew works on that side." }
+rail_foot = { value = [0.013, 0.0035], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the head of the pin a post turns on, and how far it stands out." }
+
+# ---- bed
+bed_lengths = { value = [0.45, 0.34, 0.24, 0.78], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lower leg, thigh, seat and back sections, for a person of 1.80." }
+bed_hip = { value = 0.12, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the back section turns." }
+bed_back = { value = 30, unit = "deg", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the usual half-raised position. [8], p. 9: the back goes from 0 to 90." }
+bed_thigh = { value = 9, unit = "deg", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the knees raised a little, so that the patient does not slide down." }
+bed_plate = { value = [0.212, 0.012, 0.004, 0.020], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half width and thickness of the plates under the mattress, the gap to it, the radius of their corners." }
+bed_tube = { value = [0.0115, 0.200, 0.023, 0.07], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the tube round the raised sections: radius, distance from the middle, how far below the mattress, radius of its corners." }
+back_ribs = { value = [0.17, 0.46, 0.65], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: cross tubes behind the back, from the hip." }
+bed_hinge = { value = [0.009, 0.232, 0.020], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius and half length of the pins the thigh and back sections turn on, how far below the mattress." }
+bed_strut = { value = [0.011, 0.008, 0.13], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half width and thickness of the two links that hold the knees up, distance from the middle." }
+gas_spring = { value = [0.0115, 0.005, 0.025, 0.20], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the spring that carries the back: radius of its body and rod, distance from the middle, length of the body." }
+back_release = { value = [0.0085, 0.085, 0.70, 0.052], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the handle that frees it: radius, half width, distance from the hip, how far behind the back." }
+
+# ---- mattress
+mattress = { value = [0.080, 0.230, 0.018, 0.005, 0.0015], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thickness, half width, radius of its edges, how far the tops swell, half the gap where it folds. [8], p. 9: patient surface 460 wide." }
+mattress_corners = { value = [0.05, 0.012, 0.012, 0.012, 0.065], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of its corners, seen from above, from the foot end over the three folds to the head end." }
+mattress_seams = { value = [[0, 0.225], [1, 0.17], [3, 0.27], [3, 0.52]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: welded seams across: which section, counted from the feet, and how far from its lower end." }
+mattress_weld = { value = [0.007, 0.006], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half the width and the depth of a welded seam." }
+piping = { value = [0.0032, 4], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the piping along the mattress's upper edge, and its flat faces." }
+pillow = { value = [0.30, 0.45, 0.08, 0.06, 0.60, 0.005, 0.07], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: along the back, across, height, radius of its corners, its middle from the hip, how far it sinks in, longest straight piece of its outline." }
+pillow_shape = { value = [[0.10, 0], [0.03, 0.14], [0, 0.34], [0.035, 0.60], [0.13, 0.82], [0.32, 0.96], [0.62, 1], [1, 0.97]], unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its round side and top, from below: how much of the way to its middle, and how much of its height." }
+
+# ---- belts
+belt = { value = [0.050, 0.0025, 0.0015], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: width and thickness of the webbing, how far it sinks into what it lies on." }
+belt_at = { value = [0.21, 0.09, 0.28], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the belts across legs, hip and chest, each from the lower end of its section." }
+belt_down_frame = { value = [[0.243, -0.040], [0.2465, -0.018], [0.2335, 0.004]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how a belt comes up from its clip on the frame's side tube, as distance from the middle and height over the plate under the mattress." }
+belt_down_back = { value = [[0.203, -0.023], [0.217, -0.012], [0.2335, 0.004]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the same for the chest belt, from the tube of the back section." }
+belt_clip = { value = [0.064, 0.004], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: length of the plastic clips on the tubes that hold the belts' ends, and their thickness." }
+belt_shoulder = { value = [[0.66, 0.115], [0.50, 0.105], [0.40, 0.066], [0.295, 0.013]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the line of a shoulder belt from under the pillow to the buckle on the chest: distance from the hip and from the middle." }
+belt_tail = { value = [0.085, 0.0035], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: length of the loose end beyond the buckle, how far it lies over the belt." }
+buckle = { value = [0.060, 0.066, 0.017, 0.008], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: length along the stretcher, along the belt, height and corner radius of a buckle's housing." }
+buckle_button = { value = [0.030, 0.020, 0.003], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the push button in it: two sides and how far it stands out." }
+buckle_tongue = { value = [0.056, 0.036, 0.004], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the metal tongue: width, how far it shows, thickness." }
+buckle_side = { value = [0.05, 0.06, 0], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far to the left of the middle each belt's buckle lies: legs, hip, chest." }
+
+[platform]
+size = { value = [2.00, 0.57, 0.26], unit = "m", class = "document", tier = "critical", evidence = "User manual of a powered loading system [9], p. 9: 2000 x 570 x 260. The height is taken up to the tracks the wheels stand on; the tracks' lips and the locks stand above." }
+track = { value = [[0.145, 0.228], [0.145, 0.269], [0.148, 0.272], [0.152, 0.272], [0.155, 0.269], [0.155, 0.260], [0.256, 0.260], [0.261, 0.264], [0.263, 0.272], [0.268, 0.276], [0.279, 0.276], [0.285, 0.270], [0.285, 0.200], [0.279, 0.194], [0.272, 0.200], [0.272, 0.250], [0.155, 0.250], [0.152, 0.228]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: section of the left track, distance from the middle and height: a groove for the wheels between two lips, and a skirt outside." }
+rear_inset = { value = 0.036, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the rear cover's foot stands behind the release bar, which ends the 2.00." }
+track_ramp = { value = [[0, 0.243], [0.05, 0.260], [0.05, 0.236], [0, 0.233]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the ramp at the rear end of each track, from the side." }
+floor_rail = { value = [0.070, 0.036, 0.215, 1.90], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: width, height, distance from the middle and length of the two rails screwed to the floor." }
+floor_bolts = { value = [-0.80, 0, 0.80], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where the bolts are." }
+floor_bolt = { value = [0.011, 0.007], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius over the corners and height of a bolt's head." }
+cover = { value = [0.240, 0.268, 0.040, 0.205, 0.006, 0.012, 0.006], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the side covers: distance from the middle below and above, lower and upper edge, thickness, corner radius, gap between two." }
+cover_count = { value = 4, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: covers on each side." }
+portal = { value = [[0.145, 0.205], [0.150, 0.246], [0.270, 0.246], [0.270, 0.208], [0.260, 0.204], [0.234, 0.036], [0.185, 0.036], [0.185, 0.150], [0.145, 0.185]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: right half of the frames that carry the tracks on the rails, distance from the middle and height." }
+portals = { value = [-0.925, -0.46, 0, 0.46, 0.925], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where they stand." }
+portal_thickness = { value = 0.014, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+tray = { value = [0.150, 0.208, 0.218], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half width, lower and upper face of the plate between the tracks." }
+beam = { value = [[0.062, 0.200], [0.062, 0.228], [0.056, 0.234], [0.022, 0.234], [0.022, 0.222]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half of the section of the rail in the middle, along which the loading arms slide." }
+carriage = { value = [0.26, 0.23, 0.024, -0.42, 0.236, 0.020], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: length, width, height, middle, underside and corner radius of the sliding carriage. [9], p. 25: a carriage with two arms that reach out over the rear edge." }
+arms = { value = [0.026, 0.020, 0.102, -0.955, 0.246], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width, height, distance from the middle, rear end and underside of the two arms, drawn pushed in." }
+arm_pad = { value = [0.10, 0.030, 0.006], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: length, width and height of the thicker end of each arm, on which the stretcher lies while it is loaded." }
+lock_base = { value = [0.13, 0.072, 0.030], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: length, width and height of a lock's foot on the beam." }
+lock_jaw = { value = [[-0.050, 0], [-0.048, 0.040], [-0.034, 0.060], [-0.0145, 0.060], [-0.0085, 0.051], [-0.0085, 0.044], [-0.0060, 0.0385], [0, 0.0365], [0.0060, 0.0385], [0.0085, 0.044], [0.0085, 0.051], [0.0145, 0.060], [0.026, 0.056], [0.046, 0.020], [0.048, 0]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: outline of a lock's jaw from the side, from the stretcher's pin and from the tracks: the pin drops in from above." }
+lock_jaw_set = { value = [0.020, 0.008], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: distance of the two jaws from the middle, their thickness." }
+release = { value = [0.0105, 0.232, 0.204, 0.03], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the bar across the rear edge that opens the locks: radius, half width, height, bends. [9], p. 25: a red release handle at the foot end." }
+end_plate = { value = [[0.250, 0.172, 0.016], [0.236, 0.038, 0.014]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: right half of the cover at each end, distance from the middle, height, corner radius: low, so that rails, arms and lock are seen over it." }
+end_lean = { value = [0.045, 0.012], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far its upper edge leans in, its thickness." }
+
+[ways]
+stretcher = { value = [[0, 0, 0.06], [-4.4, 0, 0], [0, 0, -1.015]], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: lifted out of the locks, then straight out to the rear until it is clear of the open doors and of what stands behind them. Taken apart, it ends on the ground: behind the vehicle." }

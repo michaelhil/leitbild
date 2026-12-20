@@ -1,0 +1,79 @@
+# What every group needs: where the drawing's zero lies in the model, and the pins of the linkage.
+# "The guide" is the maker's current product guide (edition of 2026.01). Its side drawing on page 8 is to scale for this machine; its lines were
+# read as vectors and scaled by the wheelbase: 15 mm either way inside the machine, 30 in height above the ground.
+# Outlines in all files are written as read: [ahead of the front axle, above the ground]. `layout.drawn` puts them into the model.
+
+[layout]
+drawn = { value = [1.85, -0.01], unit = "m", range = 0.01, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The joint between the frames lies half the wheelbase (3.70) behind the front axle: with it the published turning radii come out within 6 mm. The axle stands 0.86 above the ground here and 0.87 in the drawing." }
+axle_height = { value = 0.86, unit = "m", range = 0.015, fact = "axle-height", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "From the roof's height in the drawing 0.877, from the clearance under the joint 0.85." }
+half_wheelbase = { value = 1.85, unit = "m", range = 0.01, fact = "axle-to-joint", class = "document", tier = "critical", evidence = "Half the wheelbase of 3,700 (the guide, p. 8); that the joint lies midway is worked out from the turning radii." }
+
+# The pins of the linkage [forward of the joint between the frames, above the ground], the bucket flat on the ground. They are OURS: fitted to the guide's
+# table (stroke 768, rollback 43, 47 and 56 degrees, dump 48, digging 65, breakout 241 kN, reaches and heights), the shapes taken from its drawing.
+# Nobody publishes them. The table's digging depth is missed by 64 mm.
+[pins]
+boom_pivot = { value = [890.0, 2335.0], unit = "mm", range = 30, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Fitted; agrees with the drawing and with a photograph of the next size down within 30 mm." }
+lift_foot = { value = [865.2, 1733.7], unit = "mm", range = 30, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Fitted; agrees with the drawing within 30 mm." }
+tilt_foot = { value = [920.5, 2099.3], unit = "mm", range = 85, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Fitted, so that a level bucket stays level on its way up (4.8 degrees one way, 3.4 the other); the guide's plan view shows it 84 mm further forward." }
+hinge = { value = [3496.14, 410.0], unit = "mm", range = 20, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Fitted: boom 3,240 from pin to pin; the drawing shows it about 80 shorter, but its whole front end is shorter than its own table. The height above a flat bucket is published (4,640 less 4,230)." }
+guide_on_boom = { value = [3200.57, 535.82], unit = "mm", range = 30, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Fitted, from the drawing." }
+lift_on_boom = { value = [2224.33, 1284.89], unit = "mm", range = 30, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Fitted; agrees with the drawing within 30 mm." }
+crank_pivot = { value = [2164.21, 1799.98], unit = "mm", range = 40, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Fitted, from the drawing." }
+crank_low = { value = [1942.57, 1420.69], unit = "mm", range = 40, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Fitted: where the tilt cylinder's rod pulls and pushes; hidden in the drawing." }
+crank_top = { value = [2489.76, 2626.47], unit = "mm", range = 40, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Fitted, from the drawing." }
+link_joint = { value = [3171.19, 1396.19], unit = "mm", range = 40, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Fitted, from the drawing: long link to front link." }
+guide_joint = { value = [3454.14, 1112.32], unit = "mm", range = 40, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Fitted, from the drawing: guide lever to front link." }
+bucket_link = { value = [3699.45, 864.5], unit = "mm", range = 30, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Fitted, from the drawing: front link to bucket." }
+# the steering cylinders, seen from above [forward of the joint, to the left], and their height
+steer_foot = { value = [-0.55, 0.38], unit = "m", range = 0.06, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Nothing published. Placed so that 37 degrees each way needs 507 of the published stroke of 525." }
+steer_ear = { value = [0.55, 0.42], unit = "m", range = 0.06, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Nothing published; goes with the other end." }
+steer_height = { value = 1.27, unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Between the two pins of the joint." }
+
+# which lane each part of the linkage takes, seen from above: distances from the middle [from, to]
+[lanes]
+middle = { value = 0.07, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half the width of what runs in the very middle: long link, guide lever, the tilt cylinder's eyes, the bucket's ear." }
+pair = { value = [0.09, 0.13], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: plates that stand on both sides of it: bell crank, front link, ears on frame and boom." }
+lift = { value = 0.545, unit = "m", range = 0.02, class = "document", tier = "layout", evidence = "The guide, p. 8, plan view: middle of the lift cylinder, right under the arm's plate." }
+lift_eye = { value = [0.49, 0.60], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: width of the eye at a lift cylinder's foot." }
+tower = { value = [0.355, 0.385, 0.70, 0.73], unit = "m", range = 0.02, class = "document", tier = "layout", evidence = "The guide, p. 8, plan view: two plates a side, 0.36 to 0.39 and 0.70 to 0.73 from the middle; the arm and the lift cylinder run between them." }
+arm = { value = [0.51, 0.58], unit = "m", range = 0.01, class = "document", tier = "layout", evidence = "The guide, p. 8, plan view: each arm is one plate 0.07 thick, 0.51 to 0.58 from the middle." }
+
+# The badge on the grille and on the steering wheel: a face of stones. One half; the other is its mirror image. 100 units are about half its height.
+[badge]
+stones = { value = [[[0, 100], [22, 62], [13, 50], [0, 54]], [[33, 84], [61, 44], [26, 48], [27, 62]], [[5, 44], [66, 38], [64, 20], [22, 9], [9, 15]], [[0, 8], [7, 8], [21, -22], [14, -34], [0, -36]], [[27, -14], [52, -8], [65, 10], [62, -24], [46, -37], [28, -30]], [[0, -43], [18, -41], [50, -44], [41, -57], [14, -55], [0, -58]], [[0, -65], [10, -63], [10, -94], [0, -106]], [[17, -62], [31, -63], [28, -88], [22, -95], [17, -91]], [[38, -64], [48, -56], [60, -36], [56, -62], [46, -80], [38, -84]]], unit = "1", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own drawing: outlines of the stones [aside, up]." }
+eye = { value = [[24, 1], [49, 10], [46, -3], [29, -6]], unit = "1", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own drawing: the eye, in the yellow of the machine." }
+grown = { value = [13.5, 10], unit = "1", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own drawing: how far the metal rim and the enamel stand out round the stones." }
+raised = { value = [0.4, 0.55, 1.0], unit = "1", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how high the rim, the enamel and the stones stand, as parts of the whole thickness." }
+
+# How the loader is taken apart, part by part: straight moves [ahead, to the left, up] in metres from where the part sits. The order is in spec/rig.toml
+# [ways]; tools/ways.ts checks each move against all that is still there. How far is ours, so that every part is seen; no shop does it in the air.
+[ways]
+cutting_edge = { value = [[2.9, 0, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off its bolts and forward." }
+wheel_front_left = { value = [[0, 1.6, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off its bolts, to the side." }
+wheel_front_right = { value = [[0, -1.6, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. The same on the right." }
+wheel_rear_left = { value = [[0, 1.6, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. The same at the rear." }
+wheel_rear_right = { value = [[0, -1.6, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. The same at the rear, right." }
+bucket_pins_left = { value = [[0, 0.5, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. To the side, with their keepers: hinge pin and half of the link's." }
+bucket_pins_right = { value = [[0, -0.5, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. The same on the right." }
+bucket = { value = [[1.9, 0, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Forward, once its pins are out." }
+long_link_pin = { value = [[0, 0.45, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. To the left: where the arms are lower there is room." }
+guide_lever_pin = { value = [[0, 0.45, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. The same." }
+front_link = { value = [[0.5, 0, 0.5], [0.7, 0, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up and forward, off the two bars between its cheeks." }
+arm_pins_left = { value = [[0, 0.28, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. To the side, as far as there is room between bracket and arm." }
+arm_pins_right = { value = [[0, -0.28, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. The same on the right." }
+guide_lever = { value = [[0.9, 0, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Forward." }
+bell_crank_pins = { value = [[0, 0.26, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. To the left, out of the bar and the rod; they stay in the crank's left plate." }
+long_link = { value = [[0, 0, 0.9], [1.5, 0, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up out of the crank, then forward." }
+bell_crank = { value = [[0, 0, 1.4], [0.8, 0, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up between its brackets." }
+tilt_cylinder = { value = [[0.5, 0, 0.5], [0, 0, 2]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Forward and up, out of its ears." }
+boom = { value = [[1.1, 0, 0], [0, 0, 0.35]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Forward out of the tower; the lift cylinders stay on the frame." }
+lift_cylinder_left = { value = [[1, 0, 0], [0, 0.7, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Forward out of the tower, and to the side." }
+lift_cylinder_right = { value = [[1, 0, 0], [0, -0.7, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. The same on the right." }
+counterweight = { value = [[-2.8, 0, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Backwards off the frame." }
+fuel_tank = { value = [[0, 0, -1.4], [0, 1.8, 0], [0, 0, 1.4]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Down, for the ladder stands before it, and out under it." }
+hydraulic_tank = { value = [[0, 0, -1.4], [0, -1.8, 0], [0, 0, 1.4]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. The same on the right." }
+ladders_and_decks = { value = [[0, 0, -0.38]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Down, until hood and cab are free of the rear mudguards." }
+hood = { value = [[-0.42, 0, 0], [0, 0, 2.2], [-1.4, 0, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. A little backwards, clear of the engine, then up." }
+cooler = { value = [[-1.6, 0, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Backwards, where the counterweight was." }
+cab = { value = [[0, 0, 2.2]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up off its four rubber feet." }
+engine = { value = [[0, 0, 1.7]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up out of the frame, last of all." }

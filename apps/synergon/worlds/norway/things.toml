@@ -1,0 +1,70 @@
+# The everyday things round a home where the map shows nothing round it (things.ts). Shares are of homes; lengths in metres.
+# Every value is an estimate from what Norwegian homes commonly have, to be sourced when a thing is promoted to a library component.
+# The shapes' own sizes and colours stay with their drawings in things.ts; what is here decides where and how often.
+
+[car]               # on the drive a home has (the lanes of item 7)
+share = 0.8
+cabin = 0.35
+second = 0.3
+from_wall = [3.2, 5.5]   # the car's middle from the house wall, along the drive
+gap = 5.4           # the second car's middle behind the first
+footprint = [2.2, 0.85]   # half length and half width: all four corners must stand on the drive's surface
+
+[edge]              # the garden's edge towards the road and the sides
+hedge = 0.35
+fence = 0.25
+low_wall = 0.05
+none = 0.35
+farm_open = 0.55    # a farmhouse's garden is more often open than a street's, but most have some edge
+light = 0.6         # share of fences painted light
+from_wall = [4.5, 8.0]
+beyond = 2.5        # how far the edge runs past the house's corners
+back = 7.0          # how far the sides run past the back wall; the garden things stay inside this too
+sides = 0.55        # share whose edge turns back along both sides
+piece = 1.6         # the edge is tested and drawn in pieces this long; three clear pieces in a row at least
+gate = 0.85         # no piece whose middle is this near the point straight in front of the house: the gate
+gate_drive = 4.0    # no gate where the drive already passes this near that point
+others = 3.0        # no piece this near another building's wall (a garage door, a shed)
+others_within = 40  # the other buildings looked at, by their middles
+hedge_high = [1.0, 1.6]
+hedge_wide = [0.6, 0.85]
+
+[garden]            # one of each at most; table, trampoline, flagpole and mailbox only off a street plot (a plot rolls its own)
+table = 0.45
+trampoline = 0.15
+flagpole = 0.3
+dryer = 0.25
+woodpile = 0.35
+playhouse = 0.1
+mailbox = 0.75
+bins = 0.6
+terrace = 0.55      # a paved terrace by a back or side wall
+near = [1.5, 6]     # table and dryer: this far out from the house's corners, inside the garden, never on a field
+far = [2.5, 8]      # trampoline, flagpole, playhouse
+front = 0.55        # none of them in front of the house: the cosine to the front side stays below this
+mailbox_off = 1.8   # beside the drive's mouth
+bins_at = [1.4, 2.1]   # out from the wall along the drive, and across it
+terrace_deep = 3.0
+terrace_wide = [3.0, 5.5]
+terrace_long = 1.6  # and no wider than this many times the wall's half length
+terrace_slope = 0.35   # the ground under its corners differs by less than this
+terrace_table = 0.75
+woodpile_off = 0.55    # a side wall's woodpile: its middle this far from the wall
+woodpile_long = [1.6, 3.2]
+woodpile_roofed = 0.6
+
+[shrubs]            # along the walls, where the survey measured no plant near the home
+count = [2, 4]
+high = [0.8, 1.5]
+wide = [0.9, 1.4]
+clear = 10          # no measured plant this near the home's middle
+off_wall = 1.1
+
+[farm]              # by the barn nearest the farm's dwelling; one set per barn
+woodpile = 0.5
+tank = 0.45
+heap = 0.35
+barn_within = 40    # a dwelling's barn is the nearest within this
+ring = 8            # out from the barn's walls, at most
+reach = 30          # and at most this far from the dwelling, so it stays inside the square's reading margin (34 m)
+track = 1.5         # clear of the line from the barn to the dwelling by this, besides the thing's own room

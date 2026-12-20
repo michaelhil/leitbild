@@ -1,0 +1,172 @@
+# The injector of one cylinder of the emergency diesel: a steel rod as long as a forearm that turns a shot of fuel into mist.
+# Fictional: no real plant has exactly this one. For understanding and planning, not for carrying out work.
+# A component of its own because it is carried out whole and taken apart only on a bench.
+#
+# Does the value set fit together? (own arithmetic)
+#   mass       body 60 mm thick and 200 long 4.4, flange 140 x 60 x 25 around it 1.1, arm for the pipe 0.4, lower end 38 mm thick and 130 long 1.2: 7.1 kg of solid steel, less 1.1 for the bores: 6.0.
+#              No source gives its length, thickness or weight: size assumed as drawn, weight computed from it.
+#   holes      nine of 0.4 mm are 1.13 mm2. 1.4 g of fuel at a mean of 60 MPa then take about 5 ms: 30 degrees of a turn at 1,000 rpm, as it should be.
+label = "Diesel injector"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+function = { value = "Holds the fuel back until the pressure lifts a needle, then sprays it as mist into the cylinder. Its values here are those of railway engines of this family, rated lower than the set it sits in; ours may be set otherwise.", label = "What it does" }
+length = { value = "344 mm", range = 50, unit = "mm", label = "Length", evidence = "Not published; the drawn size, assumed." }
+diameter = { value = "60 mm", range = 10, unit = "mm", label = "Thickness of the body", evidence = "Not published; drawn size assumed." }
+mass = { value = "6 kg", range = 1.5, unit = "kg", label = "Mass as it is lifted out", class = "computed", evidence = "Not published; computed from the drawn size, which is assumed." }
+opening-pressure = { value = [31.4, 31.9], unit = "MPa", label = "Pressure that lifts the needle, lowest and highest", class = "document", evidence = "[1] p. 5, section 1.2: 320 to 325 kgf/cm²; the same in [2] section 8.2.12.2." }
+closing-pressure = { value = "17.9 MPa", range = 2.2, unit = "MPa", label = "Pressure at which it closes again", class = "document", evidence = "[2] section 8.2.12.2 (no page numbers): 160 to 205 kgf/cm²." }
+drop-test-pressure = { value = "29.4 MPa", unit = "MPa", label = "Pressure of the drop test", class = "document", evidence = "[2] section 8.2.12.2 (no page numbers): 20 kgf/cm² below the opening pressure." }
+drop-test-time = { value = "15 s", unit = "s", label = "Time in which no drop may form in that test", class = "document", evidence = "[2] section 8.2.12.2 (no page numbers)." }
+leak-test-time = { value = "5 s", unit = "s", label = "Shortest time for a fall from 24.5 to 19.6 MPa", class = "document", evidence = "[2] section 8.2.12.2 (no page numbers), on a bench without a pressure store; 10 s with one." }
+needle-lift = { value = [0.75, 0.80], unit = "mm", label = "How far the needle lifts, least and most", class = "document", evidence = "[2] section 8.2.12.3 (no page numbers)." }
+hole-count = { value = "9 count", label = "Spray holes", class = "document", evidence = "[3] p. 1, all engines of the family but the one with 20 cylinders." }
+hole-diameter = { value = "0.4 mm", unit = "mm", label = "Diameter of a spray hole", class = "document", evidence = "[3] p. 1, for engines with a mean pressure above 1.09 MPa." }
+tilt = { value = 30, unit = "deg", label = "Tilt against the cylinder", class = "document", evidence = "[3] p. 1, degrees." }
+flange-torque = { value = "98 N.m", range = 19.5, unit = "N.m", label = "Torque at the two nuts that hold it", class = "document", evidence = "[3] p. 1: 78.5 to 117 N·m." }
+life = { value = "12500 h", range = 2500, unit = "h", label = "Running hours for which the wear of its holes stays within the limit", class = "document", evidence = "[3] p. 1: 10,000 to 15,000 h." }
+before-running = { value = ["Sprays as mist, with a clear chatter", "No drop in 15 seconds", "New ring on"], label = "Before it goes into the engine, in this order; the ring after the bench, whose clamp can nick it" }
+off-first = { label = "Must be off first" }
+before-lifting = { label = "Before it is lifted" }
+before-refitting = { label = "Before it goes back" }
+sources = { value = [
+  "[1] Textbook on finding and mending faults of this family of engines, a railway university, 2002 (in Russian), https://studfile.net/preview/7069136/, read",
+  "[2] Rules of a national railway ministry for maintaining locomotives with this engine, CT-468, 1997 (in Russian; out of force since 2018), https://meganorm.ru/mega_doc/norm/normy/6/pravila_tekhnicheskogo_obsluzhivaniya_i_tekushchego_remonta.html, read",
+  "[3] Railway workers' site, page on the injector of this family of engines (in Russian), https://myswitcher.ru/teplovoznye-dizeli-tipa-d49/forsunka.html, read",
+], label = "Sources" }
+
+[types.body]
+is = "machine-part"
+label = "Body with flange"
+[types.body.properties]
+function = { value = "Holds all the rest. Two nuts on its oval flange press it into the cylinder head." }
+material = "Steel"
+mass = { value = "3.7 kg", range = 1 }
+density = { value = "7850 kg/m3" }
+removable = false
+
+[types.nozzle-body]
+is = "machine-part"
+label = "Nozzle body with needle"
+[types.nozzle-body.properties]
+function = { value = "The fuel pushes the needle up from its seat. Both are ground to each other and are only changed as a pair." }
+material = "Steel, hardened"
+mass = { value = "0.35 kg", range = 0.1 }
+removable = true
+off-first = ["cap-nut"]
+
+[types.nozzle-tip]
+is = "machine-part"
+label = "Nozzle tip"
+[types.nozzle-tip.properties]
+function = { value = "The only part inside the cylinder. Its fine holes make the mist; soot and heat wear them." }
+material = "Steel, heat resistant"
+mass = { value = "0.12 kg", range = 0.04 }
+removable = true
+off-first = ["cap-nut"]
+
+[types.cap-nut]
+is = "machine-part"
+label = "Cap nut"
+[types.cap-nut.properties]
+function = { value = "Presses tip and nozzle body against the body." }
+material = "Steel"
+mass = { value = "0.5 kg", range = 0.15 }
+removable = true
+
+[types.spring]
+is = "machine-part"
+label = "Spring"
+[types.spring.properties]
+function = { value = "Holds the needle down. Its tension sets the opening pressure." }
+material = "Spring steel"
+mass = { value = "0.25 kg", range = 0.08 }
+removable = true
+off-first = ["adjusting-screw"]
+
+[types.push-rod]
+is = "machine-part"
+label = "Push rod"
+[types.push-rod.properties]
+function = { value = "Carries the push of the spring down to the needle." }
+material = "Steel"
+mass = { value = "0.2 kg", range = 0.07 }
+removable = true
+off-first = ["spring"]
+
+[types.spring-plate]
+is = "machine-part"
+label = "Spring plate"
+[types.spring-plate.properties]
+function = { value = "Seat of the spring under the adjusting screw." }
+material = "Steel"
+mass = { value = "0.08 kg", range = 0.03 }
+removable = true
+off-first = ["adjusting-screw"]
+
+[types.adjusting-screw]
+is = "machine-part"
+label = "Adjusting screw with lock nut"
+[types.adjusting-screw.properties]
+function = { value = "Sets the tension of the spring on the test bench." }
+material = "Steel"
+mass = { value = "0.3 kg", range = 0.1 }
+removable = true
+off-first = ["closing-nut"]
+
+[types.closing-nut]
+is = "machine-part"
+label = "Closing nut"
+[types.closing-nut.properties]
+function = { value = "Closes the top; fuel that leaks past the needle leaves through it." }
+material = "Steel"
+mass = { value = "0.2 kg", range = 0.07 }
+removable = true
+
+[types.slot-filter]
+is = "machine-part"
+label = "Slot filter"
+[types.slot-filter.properties]
+function = { value = "The last sieve: a rod in a sleeve with a gap too narrow for grit." }
+material = "Steel"
+mass = { value = "0.25 kg", range = 0.08 }
+removable = true
+
+[types.sealing-ring]
+is = "machine-part"
+label = "Rubber sealing ring"
+[types.sealing-ring.properties]
+function = { value = "Keeps oil and dirt out of the bore in the cylinder head; below it a cone seals against the gas. A new one each time." }
+material = { value = "Rubber", class = "document", evidence = "[1] p. 5; [3] p. 1: a cone below, one ring above." }
+mass = { value = "0.01 kg", range = 0.005 }
+density = { value = "1200 kg/m3", evidence = "Rubber." }
+removable = true
+
+[types.copper-washers]
+is = "machine-part"
+label = "Copper washers"
+[types.copper-washers.properties]
+function = { value = "One seals in the bore of the body, one under the adjusting screw." }
+material = { value = "Copper", class = "document", evidence = "[2] section 8.2.12.2 (no page numbers)." }
+count = "2 count"
+mass = { value = "0.015 kg", range = 0.005 }
+density = { value = "8900 kg/m3", evidence = "Copper." }
+removable = true
+
+[parts]
+body = { is = "./body" }
+nozzle-body = { is = "./nozzle-body" }
+nozzle-tip = { is = "./nozzle-tip" }
+cap-nut = { is = "./cap-nut" }
+spring = { is = "./spring" }
+push-rod = { is = "./push-rod" }
+spring-plate = { is = "./spring-plate" }
+adjusting-screw = { is = "./adjusting-screw" }
+closing-nut = { is = "./closing-nut" }
+slot-filter = { is = "./slot-filter" }
+sealing-ring = { is = "./sealing-ring" }
+copper-washers = { is = "./copper-washers" }

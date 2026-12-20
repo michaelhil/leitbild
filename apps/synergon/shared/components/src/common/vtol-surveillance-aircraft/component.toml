@@ -1,0 +1,300 @@
+# A fixed-wing aircraft of 40 kg without a pilot on board. It rises on four electric rotors, then flies on its wing with a small petrol engine behind, for about seven and a half hours.
+# Fictional: no real machine has all these values. For understanding, planning and practice; nothing here replaces the manual of a real one, and it does not allow anybody to fly.
+# DRAFT, 2026-12-15. Hardly any maker publishes how such an aircraft flies: no climb, no fuel flow with its speed, no weight of a part. Those are sums here, each given so that it can be done again.
+# Plausible, not proved: a sum that agrees with itself is not a measurement.
+#
+# Does the value set fit together? (own arithmetic; g = 9.81, air 1.225 kg/m3 near the ground, "push of the air" q = half the air's density times speed squared)
+#   weight      27.5 empty + 7.5 petrol + 5 camera = 40 kg. The parts below come to 27.5 without the camera ball. (The list in our own paper came to 30.5, not to the 27 it says.)
+#   wing        middle 1.50 m x 0.37, outside twice 1.35 m from 0.37 to 0.21: 1.34 m2. 4.2 x 4.2 / 1.34 = 13.2 long for its width; two published ones have 13.1 and 13.4 [2] [3].
+#   stall       392 N / (0.6125 x 1.34 x 1.35) = 354: root 18.8 m/s.
+#   drag        at 25 m/s: q 383, lift number 392 / (383 x 1.34) = 0.765, drag number 0.065 + 0.031 x 0.585 = 0.083, so 42.6 N. Lift over drag 9.2.
+#   cruise      42.6 N x 25 m/s = 1.07 kW; / 0.65 in the propeller = 1.64; + 0.3 for the generator = 1.94 kW at the engine; x 0.45 kg/kWh = 0.87 kg/h full, 0.82 nearly empty.
+#   time        from 7.5 kg, minute by minute with falling weight: 1.1 kg, 15 %, left after 7.5 h.
+#   top speed   (4.0 - 0.3) x 0.65 = 2.4 kW of push; at 35 m/s the drag of 70 N takes 2.45. So 34.8.
+#   climb       at 25 m/s: 2.40 - 1.07 = 1.34 kW / 392 N = 3.4 m/s. At 4,000 m, where the engine gives 63 %, 0.3 m/s is left at 25 on the instrument, 0.6 at 24.
+#   hover       discs 1.91 m2, ideal power 392 x root(392 / (2 x 1.225 x 1.91)) = 3.6 kW; real taken as twice that, 7.2; 0.5 kWh x 80 % / 7.2 = 200 s.
+# What set the drag, and so proves nothing: a published 4.72 m, 42 kg aircraft burns 10 l in 5 h, 1.48 kg/h [2]; with 0.065 and our propeller and engine it burns 1.49 at 30 m/s.
+# Held against what was not put in:
+#   a published 4.0 m, 25 kg aircraft at 22.5 m/s: 0.60 kg/h by our numbers; its maker's 5 l in 4.5 h are 0.82 [3]. It does not come out: that asks for a drag number of 0.10, and with that ours would fly 5.5 h.
+#   hours: two makers of this size state 8 h [1] [7], ours 7.5. So the hours lie between a good injected engine and a poor one, and 7.5 is nearer the good end.
+# Changed against our own paper, each the least certain number of its group: drag 0.050 to 0.065, hours 8 to 7.5 and best glide 12.5 to 10.2 (the fuel of a published one); highest lift 1.45 to 1.35 and wing 1.28 to 1.34 m2 (together the stall
+#   stays); engine 3.5 to 4.0 kW (else 33 m/s at most); steepest bank 45 to 35 degrees (else it flies too near its stall); hover 240 to 200 s; height 0.75 to 0.92 m (else the camera ball stands on the ground).
+# Units not in the table: kg/h is written in kg/s, degrees a second in rpm (1 rpm = 6 degrees a second), degrees Celsius in K.
+label = "Surveillance aircraft, vertical take-off"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own judgement. The weight of a part is published for the engine and the camera ball only; the others are set so that all together give the empty weight, which is itself judged."
+
+[properties]
+function = { value = "Looks for people, boats, smoke and leaks over sea, coast, border and lines, up to seven and a half hours at a time, and sends the picture home. It needs no runway: four rotors lift it and set it down, in between it flies on its wing.", label = "What it does" }
+layout = { value = "It cannot stop. With hands off it flies straight on; to stay at a place it flies a circle. It has two stores: petrol for hours, and a lift battery for about three minutes of hover in all. Rotors stand still in cruise, in line with their booms. Wind moves the circle and the time home.", label = "What to know before flying it", class = "decided", evidence = "Our own machine after several published ones [1] to [7]. Nobody flies one from stick to rudder: the stick asks for a bank and a climb, and the aircraft holds itself." }
+not-drawn = { value = ["The picture of the thermal camera", "Inside of the body: tank, computer, generator", "Parachute, which some have", "Radio mast, desk, cases and van"], label = "Belongs to it, and not drawn", class = "decided", evidence = "Never seen in a picture: the open battery bay, the inside of the body, the plug behind the ball." }
+# what people look up first
+span = { value = "4.2 m", label = "Span of the wing", class = "decided", evidence = "Real ones: 3.5 [4], 3.9 [7], 4.0 [3], 4.12 [6], 4.4 [1], 4.72 [2] and 4.8 m [5]." }
+length = { value = "2.5 m", label = "Length", class = "decided", evidence = "Real ones 2.07 to 2.9 m in the pages read; 2.45 with a span of 4.72 [2]. From the nose to the ridge of the tail; the front blades, parked, reach 0.09 m farther." }
+height = { value = "0.92 m", range = 0.06, label = "Height on the ground", class = "computed", evidence = "Boom 0.44 m up, so that the camera ball clears the ground by 0.14; the roof-shaped tail rises 0.75 x tan 32 degrees = 0.47 above it. Published for one only: 0.85 m [2]." }
+mass = { value = "35 kg", range = 3, label = "Weight ready, tank full, without camera", class = "computed", evidence = "27.5 empty and 7.5 of petrol." }
+mass-empty = { value = "27.5 kg", range = 3, label = "Weight empty, with its lift batteries", evidence = "Not published by anybody. What 40 kg leave after 7.5 kg of petrol and a camera of 5. One maker gives 7.8 kg for his whole drive [18], ours weighs 4.6: 3 kg more are possible, and petrol would pay for them." }
+payload = { value = "5 kg", label = "Load: the camera ball", class = "decided", evidence = "Real ones at most 5 to 6 [4], 6 [7], 8 [1] [2] and 10 kg [5]. Camera balls of this size weigh 4.3 to 5.4 kg [14]." }
+payload-most = { value = "8 kg", label = "Heaviest load, with less petrol", class = "decided", evidence = "8 kg also for a published one of 42 kg [2]." }
+gross-mass = { value = "40 kg", label = "Highest take-off weight", class = "decided", evidence = "Real ones: 24.9, 30, 38, 41, 42 and 53 kg [1] to [7]." }
+time-cruise = { value = "7.5 h", range = 2, label = "Time in the air", class = "computed", evidence = "At 25 m/s with 5 kg of load, low over the sea, until 1.1 kg of petrol, 15 %, are left; weight falling, sum above. Published: 8 h for two of this size [1] [7], 12 and more for two others [5] [6], but 5 h with 4 kg for one of 42 kg [2]. With the drag that [3] asks for it would be 5.5." }
+time-cruise-speed = { value = "25 m/s", label = "That time is flown at", class = "document", evidence = "[1] 90 km/h, the maker's cruise speed. As air speed." }
+time-most-payload = { value = "3.9 h", range = 1, label = "Time in the air with the heaviest load", class = "computed", evidence = "8 kg of load leave 4.5 kg of petrol; the same 1.1 kg kept. Same speed. A published one falls from 5 to 2 h between 4 and 8 kg [2], a bigger one from 10 to 4 h between 2 and 15 kg, seen in a search result only [21]." }
+cruise-speed = { value = "25 m/s", label = "Usual air speed", class = "document", evidence = "[1] 90 km/h. Others 20 to 32 m/s [2] [3] [4]." }
+top-speed = { value = "35 m/s", range = 2, label = "Top air speed, level", class = "computed", evidence = "Where the drag of 69 N takes all that 4.0 kW give, sum above: 34.8. Published 130 km/h, 36 m/s [7], and 120 km/h, 33 m/s [6], for two of this size; 35 and 30 m/s [2] [3]." }
+stall-speed = { value = "18.8 m/s", range = 3, label = "Stall speed, level, full weight", class = "computed", evidence = "Root of 2 x 392 N / (1.225 x 1.34 m² x 1.35). Not raised by any margin; times 1.2 the slowest it accepts is 22.6 m/s. It grows with 1 / root of cos(bank): 20.2 at 30 degrees, 20.8 at 35, 22.4 at 45. The two published aircraft with a wing area point higher: 18 m/s for 25 kg on 1.22 m² [3], 24 for 42 kg on 1.66 [2]. If those are true stalls, not the slowest they allow, ours is 22 to 26 and the operator has hardly any margin at 25 m/s: treat it as thin. Two battery ones state 18 to 19, without a wing area [20]." }
+link-range = { value = "100 km", unit = "km", label = "Radio link reaches", class = "decided", evidence = "Published 100 [5] [7], 180 [6] and 200 km [1]; one gives 40 Mbit/s at 60 km and 1 at 100 [5]. The earth hides it sooner: with a mast of 10 m it must fly 450 m up for 100 km, and 120 m up the link ends at 58 km (4.12 x the sum of the roots of both heights)." }
+height-limit = { value = "4000 m", label = "Highest height above the sea", class = "decided", evidence = "Published 1,500 [5], 3,000 [7], 4,000 [6], 6,000 [1] and 6,500 m [4]. With our engine 0.3 m/s of climb are left there at 25 m/s on the instrument, 0.6 at 24: the end, not a height to work at. Take-off up to 3,000 m, where 1.0 is left." }
+wind-limit = { value = "12 m/s", label = "Wind for take-off and landing, at most", class = "decided", evidence = "Published 8 to 10.7 m/s [4] and 15 [8]." }
+wind-limit-cruise = { value = "16 m/s", label = "Wind in cruise, at most", class = "decided", evidence = "Published 10.8 to 13.8 m/s [4], and 13.9 to 17.1 without a word for which part of the flight [1]. Against it the aircraft makes 9 m/s over the ground." }
+temperature = { value = [253, 318], unit = "K", label = "Works between", class = "decided", evidence = "-20 and 45 °C; published -20 to 50 [4] and -40 to 50 [8]. Light rain and snow are allowed, ice on the wing is not." }
+crew = { value = "2 count", label = "People who work it", class = "decided", evidence = "Published: a pilot and a maintainer [5], a crew of two [6]. That in the air one flies and one looks is our choice; alone only on a quiet search." }
+supervised = { value = "2 count", label = "Such aircraft one person can look after, pictures included", class = "decided", evidence = "Our choice. A study says that one trained operator can steer three at most, and aims at two; of ten who tried three, seven gave up before the end [15]." }
+ready-time = { value = "30 min", label = "From the van to the air", class = "decided", evidence = "Published from one minute, for a folding one, to an hour [4] [6]." }
+# the wing and its engine
+wing-area = { value = "1.34 m2", range = 0.08, label = "Wing area", class = "computed", evidence = "Our own outline, sum above. The drawing of a real one, counted in pixels, gives 1.26 m² for a span of 4.4 [1]; published are 1.22 m² for 4.0 and 1.66 for 4.72 m [2] [3]." }
+drag-still = { value = 0.065, range = 0.015, label = "Drag number without lift", evidence = "Drag = q x wing area x (this + the next number x lift number squared). Set so that the published fuel use of a 42 kg aircraft comes out [2], so that one is no check of it. The 25 kg one would need 0.10 [3]. Stopped rotors, motors, ball and legs make about half of it by our own count." }
+drag-lift = { value = 0.031, range = 0.004, label = "Drag number that grows with lift squared", class = "computed", evidence = "1 / (3.14 x 0.78 x 13.2). The 0.78 is the usual loss of a straight wing, our view." }
+lift-most = { value = 1.35, range = 0.35, label = "Highest lift number of the wing, no flaps", evidence = "1.3 is stated for the bare wing of a 3.3 m aircraft, seen in a search result only [22]. The published speeds of two whole aircraft would mean 1.0 [3] and 0.7 [2] if they were true stalls." }
+engine-power = { value = "4 kW", range = 0.3, label = "Engine, at the shaft", class = "decided", evidence = "Two published engines of this size give 3.8 kW from 75 cm³ [18] and 4.2 from 70 cm³ [19]. Less high up: 63 % at 4,000 m." }
+propeller-share = { value = 0.65, range = 0.06, label = "Of the shaft's power the propeller turns into push", evidence = "Usual for a propeller of 0.55 m at 25 m/s; not published for one of these." }
+standby-power = { value = "0.25 kW", range = 0.05, label = "Electric power for camera, radio and computer", evidence = "Costs 0.3 kW at the engine. What the generators of such engines give was not found on a page." }
+fuel = { value = "7.5 kg", label = "Petrol", class = "decided", evidence = "10 l. A published one of 42 kg holds 10 l too [2]." }
+fuel-flow = { value = "0.000236 kg/s", unit = "kg/s", range = 0.00004, label = "Petrol it burns in cruise", class = "computed", evidence = "0.85 kg/h, 1.15 l/h, the mean over the 7.5 hours; 0.87 at full weight, 0.83 at the end. 1.9 kW x 0.45 kg/kWh. Published engines burn 0.33 [19], 0.345 [18] and 0.40 kg/kWh in cruise [17]; ours turns slowly, so a little more." }
+climb-speed = { value = "3.4 m/s", range = 0.6, label = "Climbs on its wing", class = "computed", evidence = "At 25 m/s, full weight, near the ground: 1.34 kW to spare over 392 N are 3.4. Published by nobody for this size; 4.6 for a runway aircraft of 550 kg [16]." }
+sink-speed = { value = "3 m/s", label = "Comes down on its wing", class = "decided", evidence = "With the engine idling that is the way down at 26 m/s: lift over drag is 8.8 there. At 25 it sinks 2.7." }
+glide-ratio = { value = 10.2, range = 1.5, label = "Glides, for each metre of height, metres", class = "computed", evidence = "At 22.6 m/s, engine off, rotors still: lift number 0.94, drag number 0.092. It sinks 2.2 m/s; from 300 m it comes 3.0 km in two and a quarter minutes." }
+greatest-bank = { value = "35 deg", label = "Steepest bank", class = "decided", evidence = "At its usual 25 m/s; 30 in normal turns. At 35 degrees it stalls at 20.8, and 1.2 times that is 25. 45 degrees only from 27 m/s on: it stalls at 22.4 there." }
+roll-rate = { value = "6.7 rpm", range = 2, label = "Rolls by", evidence = "40 degrees a second, at most." }
+turn-radius = { value = "110 m", label = "Turning radius at 25 m/s", class = "computed", evidence = "25² / (9.81 x tan 30°). At 35 degrees, its steepest, 91 m; at 20 degrees 175. At 45 degrees and 27 m/s 74." }
+circle-radius = { value = "250 m", label = "Circle it flies to stay at a place", class = "computed", evidence = "So that it needs no more than 30 degrees of bank with 12 m/s of wind behind it: 37² / (9.81 x tan 30°) = 242. One round takes 63 s. In still air 120 m would do, with 28 degrees." }
+# the rotors
+rotors = { value = "4 count", label = "Lift rotors", class = "decided", evidence = "Two in front of the wing and two behind it. To be seen in the pictures of [1]; its text does not count them." }
+rotors-per-arm = { value = "1 count", label = "Rotors above each other", class = "decided", evidence = "One on each motor, as in the pictures of [1]." }
+rotor-diameter = { value = "0.78 m", label = "Diameter of a lift rotor", class = "decided", evidence = "A real one has 0.18 of its span, counted on its drawing: 0.79 m [1]. Ours fits between wing and tail." }
+greatest-thrust = { value = "630 N", range = 60, label = "Greatest push of the four rotors together", evidence = "1.6 times its full weight; published by nobody. At 3,000 m a quarter less, 1.2 times." }
+greatest-lean = { value = "15 deg", range = 5, label = "Greatest lean on its rotors", evidence = "It turns its nose into the wind instead of leaning far: a wing that leans is pushed over." }
+turn-rate = { value = "5 rpm", range = 2, label = "Turns on its rotors by", evidence = "30 degrees a second. Long booms turn slowly." }
+battery-energy = { value = "0.5 kWh", label = "Lift batteries, both together", class = "computed", evidence = "12 cells, 3 kg at about 170 Wh a kilogram. The generator fills them again in some hours of flight." }
+hover-time = { value = "200 s", range = 40, label = "Hover its lift batteries give in all", class = "computed", evidence = "Sum above, at full weight, real power taken as twice the ideal, a fifth of the battery kept. Rising to 40 m and away takes about 30 s of it, coming back and down from 60 m about 55: a second try at landing fits, a third does not." }
+hover-kept = { value = "20 %", unit = "%", label = "Kept in its lift batteries, beyond the stated time of hover", class = "computed", evidence = "The sum above: 200 s at 7.2 kW take 0.4 of 0.5 kWh." }
+hover-low = { value = "25 %", unit = "%", label = "Lift batteries are low at, of the stated time of hover", class = "decided", evidence = "Our choice: 50 s of hover are left; coming down from 60 m takes about 55." }
+return-height = { value = "60 m", range = 15, label = "Comes to this height on its wing, before its rotors take over and bring it down", class = "decided", evidence = "The sum for the time of hover: back and down from 60 m takes about 55 s of it. From higher up its lift batteries would not last, from lower down it may sink into what stands there." }
+side-area = { value = "0.8 m2", range = 0.3, label = "What the wind from the side meets while it hangs on its rotors, with its drag number", evidence = "A pilot's judgement for body, booms and tail of one of 40 kg: some 70 N in 12 m/s." }
+hover-at-once = { value = "90 s", label = "Longest hover at one time", class = "document", evidence = "[9] A smaller one: after 90 s it lands by itself." }
+hover-climb-speed = { value = "3 m/s", label = "Rises on its rotors by", evidence = "Costs 1.2 kW on top of the hover's 7.2." }
+hover-sink-speed = { value = "2 m/s", label = "Comes down on its rotors by", evidence = "The last 5 m at 0.5 m/s." }
+touch-speed = { value = "1.5 m/s", label = "Hardest touch its legs take", evidence = "Published by nobody." }
+transition-time = { value = [16, 17], unit = "s", range = 4, label = "From rotors to wing, and back", class = "computed", evidence = "To 22.6 m/s at 2 m/s², then 5 s in which the rotors fade, the figure of an open autopilot [12]. Back from 25 m/s at 1.5 m/s². Both rates are our view. Not at speed after 25 s: it gives up and comes back on its rotors." }
+transition-length = { value = [250, 210], unit = "m", range = 60, label = "Way over the ground for it, still air", class = "computed", evidence = "128 + 119 m, and 25² / (2 x 1.5). Plan a clear strip of 300 m into the wind." }
+transition-height = { value = "30 m", label = "Height above everything near, before it changes to its wing", class = "decided", evidence = "Published: 20 m [10], at least 20 above the ground [13], 15 m above what stands there [11]. It may sink by some 5 m; by 10 m it should come home [9]." }
+rotor-rescue-height = { value = "300 m", label = "Below this height the rotors start by themselves when it sinks too fast", class = "document", evidence = "[9] A smaller one. That they would be empty before the ground from higher up is our reading." }
+# the camera
+view-widest = { value = "50 deg", label = "Widest view of the day camera", class = "decided", evidence = "52.6 degrees published for one ball, seen in a search result only." }
+zoom = { value = 25, label = "Zoom", class = "decided", evidence = "Down to 2.1 degrees. 30 times is published for the day camera of another [7]." }
+thermal-view = { value = [25, 2], unit = "deg", label = "Thermal camera, widest and narrowest view", class = "decided", evidence = "29.8 to 2.0 degrees published [7]; 28 to 1.9 and 25.9 to 2.7 in search results. The main sensor at night." }
+camera-tilt = { value = [-100, 20], unit = "deg", label = "Camera looks down and up by", class = "decided", evidence = "From level. Two makers' balls: -90 to +30 and -110 to +90 degrees, seen in search results only [23] [24]." }
+camera-pan = { value = [-180, 180], unit = "deg", label = "Camera looks round by", class = "decided", evidence = "Without end, also from 180 on. Seen in search results for two balls [23] [24]." }
+camera-turn-speed = { value = "10 rpm", range = 5, label = "Camera turns by", evidence = "60 degrees a second by hand. 120 at most for one ball, seen in a search result only [23]." }
+picture-width = { value = "75 m", label = "Ground across the narrowest picture from 2 km", class = "computed", evidence = "2 x 2,000 m x tan(2.14 / 2 degrees). Over 1,920 points that is 4 cm each: enough to say that it is a person, not who." }
+# what it does by itself
+when-link-lost = { value = "home", label = "When the link is lost", class = "decided", evidence = "It flies on for a while, circles, then flies home and lands. Published: circles at a place set before, after a time [10]; waits in a circle, then back to base [5]." }
+link-wait = { value = "30 s", range = 20, label = "Flies on without the link for", evidence = "Can be set on real ones; what is usual was not found." }
+link-circle-time = { value = "120 s", range = 60, label = "Then circles before it turns home for", evidence = "Can be set on real ones; what is usual was not found." }
+when-battery-low = { value = "home", label = "When petrol is low", class = "decided", evidence = "The petrol, not the battery. The share alone is no safe guide: the way home against the wind decides." }
+battery-low = { value = "15 %", unit = "%", range = 5, label = "Petrol is low at", evidence = "1.1 kg, 82 minutes. From 100 km the way home takes 67 minutes in still air and 111 against 10 m/s: to come home with 5 % it must then turn at 26 %." }
+when-battery-critical = { value = "land", label = "When petrol is nearly gone", class = "decided", evidence = "On its rotors where it is, as long as the lift battery has one landing left." }
+battery-critical = { value = "5 %", unit = "%", range = 2, label = "Petrol is nearly gone at", evidence = "0.4 kg, 27 minutes." }
+when-position-lost = { value = "warn", label = "When it does not know where it is", class = "decided", evidence = "Keeps heading, height and air speed, our view, and waits for the operator. A published one shows him a guessed place in a circle that grows, and he steers by the picture [10]. It does not stop, and the wind carries it. With the link lost as well it cannot come home." }
+when-fence = { value = "circle", label = "At the fence", class = "decided", evidence = "Own view: it cannot stop, so it turns inside. With 30 degrees of bank and 12 m/s behind it has to begin 220 m before it: 110 x (1 + 2 x 12 / 25)." }
+# looked for in makers' pages, manuals and trade press, and not found
+noise = { unit = "dB(A)", label = "Noise in cruise from 300 m" }
+sources = { value = [
+  "[1] Maker's page of an aircraft of 4.4 m span, with a drawing, https://www.jouav.com/products/cw-30e.html, read",
+  "[2] Maker's page of an aircraft of 4.72 m span, with time for three loads, https://muginuav.com/product/mugin-4720mm-h-tail-pro-carbon-fiber, read",
+  "[3] Maker's page of an aircraft of 4 m span, https://www.muginuav.com/?p=785, read",
+  "[4] Maker's page of an aircraft of 3.5 m span, https://www.jouav.com/products/cw-25e.html, read",
+  "[5] Trade page of an aircraft of 4.8 m width, https://www.airforce-technology.com/projects/fvr-90-vtol-unmanned-aerial-system/, read",
+  "[6] Maker's page of an aircraft of 4.12 m span, https://rdw.com/product-archive/uncrewed-systems/penguin-mk2-5-vtol/, read",
+  "[7] Trade page of an aircraft of 3.9 m span, https://www.airforce-technology.com/projects/stream-c-unmanned-aircraft-system/, read",
+  "[8] Magazine on an earlier version of [6], https://newatlas.com/aircraft/penguin-c-drone-boom-hoods-sheld-rotors-horizontal-flight, read",
+  "[9] Manual of a small one: emergencies on the wing, https://docs.deltaquad.com/gov/flight/executing-and-monitoring-a-mission/emergency-procedures/during-fixed-wing-flight, read",
+  "[10] Manual of a 7 kg one, https://www.manualslib.com/manual/3447494/Quantum-Systems-Vector.html, read",
+  "[11] Manual of a small one: start and end of a flight, https://docs.deltaquad.com/gov/flight/planning-a-mission/mission-start-action.md, read",
+  "[12] Open autopilot: flying an aircraft with lift rotors, https://ardupilot.org/plane/docs/quadplane-flying.html, read",
+  "[13] Another open autopilot: its settings, https://docs.px4.io/main/en/config_vtol/vtol_quad_configuration.html, read",
+  "[14] Maker's table of camera balls, https://www.trilliumeng.com/gimbals/all-gimbals, read",
+  "[15] Study of one operator with several aircraft, 2016, https://pmc.ncbi.nlm.nih.gov/articles/PMC4878290, read",
+  "[16] Encyclopedia on a runway aircraft of 550 kg, https://en.wikipedia.org/wiki/Elbit_Hermes_450, read",
+  "[17] Trade magazine on the engine of a 3.3 m aircraft, https://www.ust-media.com/ust-magazine/UST001/25/, read",
+  "[18] Maker's page of an engine of 75 cm³, https://orbitaluav.com/products-75hfe, read",
+  "[19] Maker's page of an engine of 70 cm³, https://rcvengines.com/?p=459, read",
+  "[20] Forum of an open autopilot, on cruise speed, https://discuss.ardupilot.org/t/maximise-range-for-available-battery-mass-selection-of-vtol-cruise-speed/80260, read",
+  "[21] Maker's page of an aircraft of 65 kg, https://www.yangdaonline.com/yangda-sky-whale-max-hybrid-heavy-lift-long-endurance-vtol-drone, extract",
+  "[22] Data sheet of an aircraft of 3.3 m span, https://www.unmannedsystemstechnology.com/wp-content/uploads/2014/11/Penguin-BE-Datasheet.pdf, extract",
+  "[23] Page of a camera ball of 175 mm, https://www.aeroexpo.online/prod/uav-factory-ltd-europe/product-174156-63794.html, extract",
+  "[24] Page of a camera ball under 1 kg, https://www.unmannedsystemstechnology.com/company/caci-international/cm102/, extract",
+], label = "Sources" }
+
+[carried.synergon]   # the heading it stands under
+group = "Drones and ground vehicles"
+
+# Masses are of one piece. Without the camera ball they come to 27.5 kg.
+[types.pod]
+is = "machine-part"
+label = "Body"
+[types.pod.properties]
+function = { value = "A short egg-shaped body under the middle of the wing. It holds tank, computer, radio and power box. A cap in front and a hatch on top come off with latches; the orange filler cap sits behind the hatch." }
+material = "Glass and carbon fibre, painted"
+mass = { value = "7.3 kg", range = 1.5, evidence = "Shell 3.5, cap and hatch 0.6, tank 0.6, computer and radio 1.6, wiring 1." }
+density = { value = "117 kg/m3", class = "computed", evidence = "7.3 kg over the 62.3 l its closed shape holds as drawn; really it is hollow." }
+removable = false
+
+[types.centre-wing]
+is = "machine-part"
+label = "Middle of the wing"
+[types.centre-wing.properties]
+function = { value = "1.5 m wide. It carries the body in its middle and a boom at each end." }
+material = "Carbon fibre, painted"
+mass = { value = "2.3 kg", range = 0.5 }
+density = { value = "132 kg/m3", class = "computed", evidence = "2.3 kg over the 17.4 l its closed shape holds as drawn; really it is hollow." }
+removable = false
+
+[types.outer-wing]
+is = "machine-part"
+label = "Outer wing"
+[types.outer-wing.properties]
+function = { value = "Gives most of the lift. Its aileron rolls the aircraft. It slides onto a tube and is held by one bolt with an orange knob; at the end a tip that is raked back, with a lamp." }
+material = "Carbon fibre over foam, painted"
+mass = { value = "1.4 kg", range = 0.3 }
+density = { value = "149 kg/m3", class = "computed", evidence = "1.4 kg over the 9.4 l its closed shape holds as drawn; really it is hollow." }
+count = "2 count"
+removable = true
+
+[types.boom]
+is = "machine-part"
+label = "Boom"
+[types.boom.properties]
+function = { value = "A straight tube under the wing. It carries two lift motors, one lift battery, the tail's foot and a pair of legs. For the road it comes off whole, with all that." }
+material = "Carbon tube, 60 mm"
+mass = { value = "1.2 kg", range = 0.3, evidence = "With the two controllers of its motors." }
+density = { value = "207 kg/m3", class = "computed", evidence = "1.2 kg over the 5.8 l its closed shape holds as drawn; really it is hollow." }
+count = "2 count"
+removable = true
+off-first = ["tail", "outer-wing", "lift-battery"]
+
+[types.lift-motor]
+is = "machine-part"
+label = "Lift motor"
+[types.lift-motor.properties]
+function = { value = "Turns a lift rotor for the minute and a half of a start and a landing, and stands still for the hours between." }
+material = "Aluminium, copper and steel"
+mass = { value = "0.55 kg", range = 0.15 }
+density = { value = "3130 kg/m3", class = "computed", evidence = "0.55 kg over the 0.18 l of foot and windings as drawn; its bell is drawn with the rotor." }
+count = "4 count"
+removable = false
+
+[types.lift-rotor]
+is = "machine-part"
+label = "Lift rotor"
+[types.lift-rotor.properties]
+function = { value = "Two blades. In cruise it stops in line with the boom, where it costs least. Its tips are yellow. Stand clear by 30 m when it starts." }
+material = "Carbon fibre"
+mass = { value = "0.08 kg", range = 0.02 }
+density = { value = "467 kg/m3", class = "computed", evidence = "0.08 kg over the 0.17 l its closed shape holds as drawn, with the motor's spoked bell; really it is hollow." }
+count = "4 count"
+removable = true
+daily-check = "Nicks, cracks, loose screws. A damaged blade is changed, never filed."
+
+[types.lift-battery]
+is = "machine-part"
+label = "Lift battery"
+[types.lift-battery.properties]
+function = { value = "Power for the rotors, one in each boom. Changed before every flight in under two minutes." }
+material = "Lithium cells in a plastic case"
+mass = { value = "1.5 kg", range = 0.3, evidence = "The time is published [8], the weight is ours." }
+density = { value = "1870 kg/m3", class = "computed", evidence = "1.5 kg over the 0.80 l its closed shape holds as drawn." }
+count = "2 count"
+removable = true
+
+[types.tail]
+is = "machine-part"
+label = "Tail"
+[types.tail.properties]
+function = { value = "Two panels that meet in a ridge, like a roof over the booms' ends. Their flaps work as rudder and elevator at once. On the ridge sits the white flash." }
+material = "Carbon fibre over foam, painted"
+mass = { value = "1.2 kg", range = 0.3, evidence = "Both panels, joined." }
+density = { value = "190 kg/m3", class = "computed", evidence = "1.2 kg over the 6.3 l its closed shape holds as drawn; really it is hollow." }
+removable = true
+
+[types.engine]
+is = "machine-part"
+label = "Engine"
+[types.engine.properties]
+function = { value = "One small petrol engine behind the body, bare in the wind that cools it. On its shaft sits the generator, beside it the silencer. Its drone is heard for about a kilometre." }
+material = "Aluminium, steel"
+mass = { value = "4.4 kg", range = 2.5, evidence = "One engine of this size weighs 3.0 kg without generator and propeller [19]; generator 0.8, silencer 0.5, mount 0.1 are our view. Another maker gives 7.8 kg for the whole set with propeller [18]." }
+density = { value = "1640 kg/m3", class = "computed", evidence = "4.4 kg over the 2.7 l its closed shape holds as drawn." }
+removable = false
+daily-check = "Screws, hoses, soot where none should be."
+
+[types.propeller]
+is = "machine-part"
+label = "Propeller"
+[types.propeller.properties]
+function = { value = "Two blades behind the engine push the aircraft in cruise. It turns on the ground too while the engine runs: nobody behind the wing." }
+material = "Wood, yellow tips"
+mass = { value = "0.2 kg", range = 0.05, evidence = "With its spinner." }
+density = { value = "670 kg/m3", class = "computed", evidence = "0.2 kg over the 0.30 l its closed shape holds as drawn." }
+removable = true
+
+[types.legs]
+is = "machine-part"
+label = "Legs"
+[types.legs.properties]
+function = { value = "Two slim legs and a skid tube under each boom; the body hangs free. They give a little." }
+material = "Carbon and spring steel"
+mass = { value = "0.5 kg", range = 0.15, evidence = "One side." }
+density = { value = "1040 kg/m3", class = "computed", evidence = "0.5 kg over the 0.48 l its closed shape holds as drawn." }
+count = "2 count"
+removable = false
+
+[types.camera-ball]
+is = "machine-part"
+label = "Camera ball"
+[types.camera-ball.properties]
+function = { value = "Day camera, thermal camera and distance meter in one ball that stays still while the aircraft moves. It looks all round; behind, the aircraft's own legs come into the picture." }
+material = "Aluminium, dark glass"
+mass = { value = "5 kg", range = 0.6, class = "decided", evidence = "Balls of this size weigh 4.3 to 5.4 kg [14]. It is the load, not part of the empty weight." }
+density = { value = "1180 kg/m3", class = "computed", evidence = "5 kg over the 4.2 l its closed shape holds as drawn." }
+removable = true
+daily-check = "Glass clean and whole, turns freely."
+
+[types.aerials]
+is = "machine-part"
+label = "Aerials, lamps and air speed tube"
+[types.aerials.properties]
+function = { value = "Two whips under the wing for the link, two flat discs on top for the place. The thin tube on the nose measures air speed: its cover must be off before the start." }
+material = "Plastic and steel"
+mass = { value = "0.4 kg", range = 0.15, evidence = "All together." }
+density = { value = "6810 kg/m3", class = "computed", evidence = "0.4 kg over the 0.06 l its closed shape holds as drawn." }
+removable = false
+daily-check = "Cover of the air speed tube off, its hole open."
+
+[parts]
+pod = { is = "./pod" }
+centre-wing = { is = "./centre-wing" }
+outer-wing = { is = "./outer-wing" }
+boom = { is = "./boom" }
+lift-motor = { is = "./lift-motor" }
+lift-rotor = { is = "./lift-rotor" }
+lift-battery = { is = "./lift-battery" }
+tail = { is = "./tail" }
+engine = { is = "./engine" }
+propeller = { is = "./propeller" }
+legs = { is = "./legs" }
+camera-ball = { is = "./camera-ball" }
+aerials = { is = "./aerials" }

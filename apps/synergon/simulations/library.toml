@@ -1,0 +1,9 @@
+# Units the simulations need beside the library's own.
+[units]
+turn = { of = "angle", factor = 6.283185307179586 }
+"1/m" = { of = "length over area", factor = 1 }
+"J/kg" = { of = "heat in a kilogram", factor = 1 }
+"kJ/kg" = { of = "heat in a kilogram", factor = 1000 }
+"N/m" = { of = "force for a length", factor = 1 }
+"kN/mm" = { of = "force for a length", factor = 1000000 }
+"m/s2" = { of = "acceleration", factor = 1 }

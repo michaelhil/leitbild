@@ -1,0 +1,49 @@
+# The gap is what nobody can judge from the seat: the run says when the edge is over the lorry.
+job = "Lesson 5: over the lorry and tip"
+about = "A full bucket stands before the lorry. Raise it, drive in slowly, tip, and back out."
+basis = "The order is that of two makers' manuals and a training body. How far in and how high follow from this lorry and this machine, tried in the run."
+note = "Only the real machine teaches distance: in a picture everybody stops too early or too late at first."
+begin = "lorry"
+start = ["The driver sits in the lorry's cab, brakes on", "Nobody stands between the loader and the lorry"]
+score = { on-lorry = "at least 90 % of bucket-load", spill = "at most 100 kg", touches = "at most 0 count" }
+
+[[step]]
+id = "raise"
+do = "Stand still and raise the bucket until its edge is {edge} up."
+say = "That is nearly the top. Tipped, the edge hangs much lower, {dump-height} at the most, and the lorry's side is {body-side} high. With the accelerator pressed it goes faster."
+show = ["lift"]
+until = { edge = "at least 5.3 m" }
+
+[[step]]
+id = "in"
+do = "Choose forward, drive in slowly, and brake with the edge over the middle of the lorry."
+say = "Look from outside: from the seat nobody sees the gap. Go straight in. With the bucket up, a bend or hard braking can tip the machine over."
+show = ["throttle", "brake", "brake-left"]
+until = { over-lorry = "0.6 to 1.5 m", speed = "at most 0.2 km/h" }
+wrong = "Too fast for this near. Go at a walking pace, the foot on the brake."
+wrong-when = { speed = "at least 6 km/h" }
+
+[[step]]
+id = "tip"
+do = "Choose neutral and tip the bucket out slowly."
+say = "Over the middle, so that the lorry stands evenly."
+show = ["tilt"]
+until = { direction = "neutral", load = "at most 0.3 t" }
+wrong = "It falls beside the lorry. Stop tipping and drive a little closer."
+wrong-when = { spill = "at least 300 kg" }
+
+[[step]]
+id = "out"
+do = "Roll the bucket back, look back, choose reverse and back straight out."
+say = "Hanging down, its edge is hardly higher than the lorry's side. The arms stay up until it is clear."
+show = ["tilt", "throttle"]
+until = { view = "rear", direction = "reverse", over-lorry = "at most -1.5 m" }
+wrong = "You were moving without looking back. Stop, look, then drive."
+wrong-when = { view = "cab", direction = "reverse", speed = "at least 1 km/h" }
+
+[[step]]
+id = "down"
+do = "Brake, choose neutral and switch on Return to dig."
+say = "Arms down before you drive on. The bucket is then flat and ready for the heap."
+show = ["brake", "brake-left", "return-to-dig"]
+until = { speed = "at most 0.2 km/h", direction = "neutral", edge = "at most 0.1 m" }

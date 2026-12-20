@@ -1,0 +1,17 @@
+// The simulations there are, each by the component it runs. The code is fetched only when somebody opens one.
+import type { Simulation } from "../shared/simulation.ts";
+
+export const SIMULATIONS: Readonly<Record<string, { name: string; load(): Promise<{ simulation: Simulation }> }>> = {
+  "motor-operated-gate-valve": { name: "valve-stroke", load: () => import("./valve-stroke/model.ts") },
+  "reactor-coolant-pump": { name: "coolant-pump", load: () => import("./coolant-pump/model.ts") },
+  "vital-battery": { name: "blackout", load: () => import("./blackout/model.ts") },
+  "wheel-loader": { name: "wheel-loading", load: () => import("./wheel-loading/model.ts") },
+  "heavy-lift-multirotor": { name: "flight", load: async () => ({ simulation: (await import("./flight/model.ts")).flight((await import("./flight/rows.ts")).lifter) }) },
+  "inspection-quadcopter": { name: "flight", load: async () => ({ simulation: (await import("./flight/model.ts")).flight((await import("./flight/rows.ts")).quadcopter) }) },
+  "supply-ground-vehicle": { name: "ground", load: async () => ({ simulation: (await import("./ground/rows.ts")).carrier.simulation }) },
+  "vtol-surveillance-aircraft": { name: "flight", load: async () => ({ simulation: (await import("./flight/model.ts")).flight((await import("./flight/rows.ts")).vtol) }) },
+  "caged-inspection-drone": { name: "flight", load: async () => ({ simulation: (await import("./flight/model.ts")).flight((await import("./flight/rows.ts")).caged) }) },
+  "first-person-view-drone": { name: "flight", load: async () => ({ simulation: (await import("./flight/model.ts")).flight((await import("./flight/rows.ts")).viewed) }) },
+  "scout-ground-vehicle": { name: "ground", load: async () => ({ simulation: (await import("./ground/rows.ts")).scout.simulation }) },
+  "long-endurance-aircraft": { name: "flight", load: async () => ({ simulation: (await import("./flight/model.ts")).flight((await import("./flight/rows.ts")).endurance) }) },
+};

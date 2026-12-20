@@ -1,0 +1,52 @@
+# What the run of a flying machine needs beside the machine: the air, what rotors and engines lose, how quickly it answers, its fence, and the loads and winds of our practice place.
+label = "Flight of one unmanned aircraft, on rotors or on a wing"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+# air and rotors
+air-density = { value = "1.225 kg/m3", label = "Air at the sea", class = "document", evidence = "The standard atmosphere, 15 °C. Higher up it thins as that standard says." }
+rotor-loss = { value = 1.15, range = 0.05, label = "Power to push the air down, as a share of the least that physics allows", evidence = "A usual figure in textbooks on helicopters: the air does not go down evenly." }
+motor-share = { value = 0.8, range = 0.05, label = "Share of the battery's power that motors and their drives pass on to the rotors", evidence = "Own estimate. It changes little: the time in the air is stated, and what the blades lose is set so that it comes out." }
+rotor-drag = { value = 0.02, range = 0.007, label = "A rotor drags, as a share of its pull for each m/s of air that comes from the side", evidence = "A pilot's judgement who read the first version: let go, such a machine loses 0.15 to 0.3 of its speed a second, and that is 0.015 to 0.03 of its weight for each m/s. Taken out of the drag of the body, so that the top speed stays; what flying costs is left as it was, for if that part cost nothing one published time in the air would be 31 % off. The same share of pull goes when the air comes from above." }
+thrust-number = { value = 0.1, range = 0.03, label = "How hard a rotor pulls for its size and speed, as a bare number", evidence = "Usual for rotors of small machines. Only the speed at which they are seen to turn follows from it." }
+load-drag = { value = 1.0, range = 0.2, label = "Drag number of a load, for its width times its height", evidence = "Own estimate: a blunt box. This rule came in after the first one, drag from the top speed with a load, had failed on paper for the first-person drone. So that line is no independent proof." }
+# how it answers
+lean-time = { value = "0.3 s", range = 0.1, label = "Time in which a machine of 1 m has come two thirds of the way to a new lean", evidence = "Own estimate. For others it goes with the root of the size, as all swinging does; and it comes to a new speed in two and a half times as long, back to its place in six times: the steps a steering of steps inside steps needs to be calm. Both were a little longer (3 and 7.5) before the first run." }
+slow-gear = { value = 0.1, label = "What is left of a lever in the slow gear", class = "decided", evidence = "Our choice: a tenth." }
+landing-speed = { value = "0.5 m/s", label = "Comes down by at the end", class = "decided", evidence = "The fact sheets of three of the machines say so of the last 3 to 5 m." }
+landing-from = { value = "3 m", label = "Height above the ground from which it comes down so slowly", class = "decided", evidence = "As the line before. Above it, faster by 1 m/s for each metre." }
+take-off-height = { value = "5 m", label = "Rises to this height by itself", class = "decided", evidence = "Our choice: above people and loads." }
+landing-slope = { value = "12 deg", range = 4, label = "Steepest ground it can stand on", evidence = "Own estimate. The mildest side of our bank has 15 degrees." }
+hover-pace = { value = "8 m/s", range = 2, label = "Speed over the ground that a full lever asks of a winged machine on its rotors", class = "decided", evidence = "Our choice: such a hover is for the last hundred metres." }
+# the wing
+slowest = { value = 1.2, label = "Slowest it accepts on its wing, times the stall speed", class = "decided", evidence = "The usual margin, and the one in the fact sheets of both winged machines. In a bank more, for the wing then has to carry more." }
+rotors-help = { value = 1.1, range = 0.05, label = "Lift rotors help below so many times the stall speed", evidence = "Own estimate, chosen before the first run: between the stall and the slowest it accepts, so that a gust does not start them." }
+bank-kept = { value = "20 deg", label = "Never flies so slowly that it could not bank by this much", class = "decided", evidence = "Our choice: without it, at its slowest it could not turn away from a fence." }
+bank-usual = { value = 0.85, label = "Share of its steepest bank that it plans its own turns with", class = "decided", evidence = "Our choice: 30 of 35 degrees, as both fact sheets say of normal turns and circles. The rest is for gusts." }
+run-up = { value = "2 m/s2", range = 0.5, label = "Gathers speed by on its wing, at most", evidence = "The fact sheet of the vertical take-off aircraft, there also an own view." }
+slow-down = { value = "1.5 m/s2", range = 0.5, label = "Loses speed by, where it is not in a hurry", evidence = "As the line before." }
+generator-share = { value = 0.85, range = 0.05, label = "Share of the engine's power that its generator passes on", evidence = "Own estimate; 0.3 kW at the engine for 0.25 in the fact sheet of the one, 7 for 6 in that of the other." }
+engine-fades = { value = 1.15, range = 0.1, label = "How the power of an engine without a turbo falls with thinner air, as a power of the density", class = "computed", evidence = "63 % at 4,000 m, where the air has 67 % of its density: the fact sheet of the vertical take-off aircraft." }
+propeller-small = { value = "6500 rpm", range = 1500, label = "The small propeller turns by, at full power", evidence = "Own estimate: the tip of one of 0.55 m then goes at 190 m/s, which is usual. Only how it is seen to turn follows from it." }
+propeller-large = { value = "2300 rpm", range = 300, label = "The large propeller turns by, at full power", evidence = "Own estimate: the tip of one of 2 m then goes at 240 m/s." }
+# wind and fence
+gust-share = { value = 0.3, range = 0.1, label = "How far gusts go above and below the wind, at most", evidence = "Own estimate for open country by day." }
+gust-periods = { value = [5, 13, 31], unit = "s", label = "The gusts are three waves in time, as long as this", class = "decided", evidence = "Our choice: they hardly ever come together, and every run has the same." }
+wind-low = { value = 0.14, range = 0.04, label = "The wind grows with height up to 10 m, as this power of it", class = "document", evidence = "The usual seventh root for open country. At 1 m some 70 % are left. Above 10 m it stays the same here; really it goes on growing." }
+wind-builds = { value = "1 m/s2", label = "The wind goes to its new strength by", class = "decided", evidence = "Our choice: somebody changes it while the machine flies." }
+fence-near = { value = [500, 120], unit = "m", label = "Fence of the small ones: how far from home to each of its four sides, and how high above home", class = "decided", evidence = "Our practice place. 120 m above the ground is the usual limit in Europe." }
+fence-far = { value = [10000, 8000], unit = "m", label = "The same for the winged ones", class = "decided", evidence = "Our practice place: a circle of 4 km fits in, and their own highest height comes first." }
+# the camera and the loads, as for ground vehicles
+camera-turn = { value = "10 rpm", range = 5, label = "Camera turns by, at its widest view", evidence = "60 degrees a second, as the fact sheets of both winged machines say. Slower the nearer it has drawn." }
+zoom-time = { value = "4 s", range = 1, label = "From the widest view to the nearest", evidence = "Own estimate." }
+load-density = { value = "250 kg/m3", range = 100, label = "Weight of a load for its size, where no size is stated", evidence = "Own estimate: boxes, not stones." }
+load-reach = { value = "12 m", label = "People carry a load this far to the machine", class = "decided", evidence = "Our practice place: from where the loads stand to the pad." }
+load-parcel = { value = "1 kg", label = "A parcel", class = "decided", evidence = "Our practice place." }
+load-box = { value = "15 kg", label = "A box with tools in it", class = "decided", evidence = "Our practice place: half of what the lifter carries." }
+load-sack = { value = "10 kg", label = "A sack with rope and blankets", class = "decided", evidence = "Our practice place." }
+load-canister = { value = "25 kg", label = "A sealed canister, filled", class = "decided", evidence = "Our practice place." }
+load-heavy = { value = "40 kg", label = "A load that is too heavy", class = "decided", evidence = "Our practice place: there to be refused." }

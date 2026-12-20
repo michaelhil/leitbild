@@ -1,0 +1,19 @@
+{
+ "made": "2026-12-19T01:42:52.001Z",
+ "trial": false,
+ "sources": {
+  "Matrikkelen building points, Kartverket": "2026-12-13",
+  "N50 Kartdata land cover, Kartverket": "2026-12-11",
+  "NVDB tunnel tubes, Statens vegvesen": "2026-12-17",
+  "OpenStreetMap, through Geofabrik": "2026-10-08",
+  "SR16 forest survey, NIBIO": "2026-08-31"
+ },
+ "west": 20,
+ "form": 5,
+ "squares": 9,
+ "files": {},
+ "middle": [
+  295500,
+  6660500
+ ]
+}

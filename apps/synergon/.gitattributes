@@ -1,0 +1,2 @@
+# Every branch adds its entries at the end of the log: a merge or a rebase keeps both sides' new lines.
+wiki/log.md merge=union

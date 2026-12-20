@@ -1,0 +1,158 @@
+// The local installation publishes exact asset releases. The same bytes supply the viewer, the
+// numeric command solver and the digest. A changed dependency produces a different release pin.
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { build } from "../generator/build.ts";
+import { componentCards, type BuiltEdition } from "../generator/component-cards.ts";
+import { addSimulations } from "../generator/simulations.ts";
+import { ROOT } from "../tools/timeline.ts";
+import { writeFolder } from "./durable.ts";
+import { body, read, release, type Release } from "../shared/components/src/index.ts";
+import { releaseId } from "../shared/room.ts";
+import { createRoomLibrary, releaseInventory, type Roles } from "./room-installed.ts";
+import { openEditions, releasesFolder } from "./room-releases.ts";
+
+/** The editions this installation builds: the one place in general code that names an asset. What each one is comes from its
+ *  asset's roles, never from its name. Each row is an asset and a version; where its sources lie follows from them
+ *  (editionSources). The order is the order the library lists them in, so the first edition that states a role is the one a
+ *  furnished scene takes (server/room-model.ts). Each build is frozen as a release when it is built (editionRelease). */
+export const editions = [
+  { asset: "rig-b", version: "1" },
+  { asset: "floor-display", version: "1" },
+  { asset: "floor-display", version: "2" },
+  { asset: "wall-display", version: "1" },
+  { asset: "wall-display", version: "2" },
+  { asset: "operator-desk", version: "1" },
+  { asset: "supervisor-desk", version: "1" },
+  { asset: "video-wall", version: "1" },
+  { asset: "task-chair", version: "1" },
+  { asset: "floor-box", version: "1" },
+  { asset: "distribution-board", version: "1" },
+  { asset: "equipment-rack", version: "1" },
+  { asset: "wall-display", version: "3" },
+  { asset: "sit-stand-desk", version: "1" },
+  { asset: "sit-stand-desk", version: "2" },
+  { asset: "bookcase", version: "1" },
+  { asset: "reactor-coolant-pump", version: "1" },
+  { asset: "switchgear-cubicle", version: "1" },
+  { asset: "motor-operated-gate-valve", version: "1" },
+  { asset: "vital-battery", version: "1" },
+  { asset: "service-water-strainer", version: "1" },
+  { asset: "main-steam-safety-valve", version: "1" },
+  { asset: "cooling-water-heat-exchanger", version: "1" },
+  { asset: "cooling-water-pump", version: "1" },
+  { asset: "trip-throttle-valve", version: "1" },
+  { asset: "emergency-diesel-generator", version: "1" },
+  { asset: "service-water-pump", version: "1" },
+  { asset: "emergency-ambulance", version: "1" },
+  { asset: "wheel-loader", version: "1" },
+  { asset: "heavy-lift-multirotor", version: "1" },
+  { asset: "inspection-quadcopter", version: "1" },
+  { asset: "supply-ground-vehicle", version: "1" },
+  { asset: "vtol-surveillance-aircraft", version: "1" },
+  { asset: "caged-inspection-drone", version: "1" },
+  { asset: "first-person-view-drone", version: "1" },
+  { asset: "scout-ground-vehicle", version: "1" },
+  { asset: "long-endurance-aircraft", version: "1" },
+] as const;
+/** The one asset a part check is about (tools/check.ts --asset names it for its own tools), and the editions a run builds: that asset's,
+ *  and without one all of them. */
+export const PART = process.env.SYNERGON_ASSET, toBuild = editions.filter((e) => !PART || e.asset === PART);
+
+/** Where an edition is built from: assets/<asset>/releases/<version>/params and /spec where those folders exist, else the
+ *  asset's own params and spec. Both paths are absolute. */
+export function editionSources({ asset, version }: { asset: string; version: string }) {
+  const from = (what: "params" | "spec") => { const kept = join(ROOT, "assets", asset, "releases", version, what); return existsSync(kept) ? kept : join(ROOT, "assets", asset, what); };
+  return { paramsDir: from("params"), specDir: from("spec") };
+}
+
+/** What each asset is, from its component.toml (shared/components): its roles, and what Synergon reads of it beside them
+ *  (its [carried.synergon] table). Keyed by asset, not by edition, so that kept builds of an edition dropped from the table
+ *  still open. One file carries it beside the built files (room-roles.json, tools/room-dist.ts), since the public server
+ *  never reads assets/. */
+export function assetRoles(): Roles {
+  const lib = read([join(ROOT, "assets")]);
+  return Object.fromEntries([...lib.comps].map(([id, c]) => {
+    const own = body(lib, id).carried.filter(x => x.owner === "synergon").map(x => x.data);
+    return [id, { roles: c.roles, ...(own.length ? { carried: Object.assign({}, ...own) } : {}) }];
+  }));
+}
+
+/** An edition's build frozen as a release (component library step 4): the asset's component.toml and the build's lifted view
+ *  (`lifted`, generator/lift.ts), read as one library; its id is the release id ("desk", "wall-display@3", shared/room.ts
+ *  releaseId), its second key the build's own pin ("desk@1#<digest>"). A build the package finds an error in is not released,
+ *  and not installed either. */
+export function editionRelease(o: { asset: string; version: string; lifted: string; build: string; assets?: string }): Release {
+  const id = releaseId(o.asset, o.version), lib = read([o.assets ?? join(ROOT, "assets"), o.lifted]);
+  const r = release(lib, o.asset, { id, build: o.asset + "@" + o.version + "#" + o.build });
+  if (Array.isArray(r)) throw new Error(id + " cannot be released: " + r.map(f => f.where + " " + f.text).join("; "));
+  return r;
+}
+
+function collect(dir: string, prefix: string, files: Map<string, Buffer>) {
+  for (const item of readdirSync(dir, { withFileTypes: true })) {
+    if (item.name.startsWith(".")) continue;
+    const name = prefix + item.name, path = join(dir, item.name);
+    if (item.isDirectory()) collect(path, name + "/", files);
+    else if (item.isFile()) files.set(name, readFileSync(path));
+  }
+}
+
+/** The person packages an asset's editions carry: those of the person model (its folder below) when its roles include station, else none. */
+export function peopleFiles(asset: string, roles: Roles) {
+  const files = new Map<string, Buffer>();
+  if (Object.hasOwn(roles, asset) && roles[asset]!.roles.includes("station")) collect(join(ROOT, "assets", "manikin"), "manikin/", files);
+  return files;
+}
+
+/** Builds an edition from source into `dir`; or, inside a run of the check, copies it from the folder that run has built all of them
+ *  into (tools/check.ts names it in SYNERGON_EDITIONS for its own tools, and removes it at its end). */
+export async function buildEdition(edition: { asset: string; version: string }, dir: string, shared = process.env.SYNERGON_EDITIONS) {
+  const name = edition.asset + "@" + edition.version, ready = shared && join(shared, name);
+  if (ready && existsSync(ready)) { cpSync(ready, dir, { recursive: true }); return; }
+  const built = await build({ asset: edition.asset, ...editionSources(edition), outDir: dir, quiet: true });
+  if (!built.ok) throw new Error(name + ": " + built.messages.join("\n"));
+}
+
+/** Builds the current editions from source (buildEdition); the library holds them alone. Each build is also kept in
+ *  <data>/library-archive with its release, so that the start of the scene API after a rebuild deletes it there with its
+ *  release, when the archive lies in its data folder (server/housekeeping.ts). */
+export async function loadRoomLibrary(buildDir: string) {
+  const roles = assetRoles(), library = createRoomLibrary({ roles });
+  const archive = join(dirname(buildDir), "library-archive"), current = new Set<string>(), frozen: Release[] = [], made: BuiltEdition[] = [];
+  mkdirSync(archive, { recursive: true });
+  const keep = (id: string, digest: string, payload: Map<string, Buffer>) => {
+    if (existsSync(join(archive, digest))) return;
+    const stage = mkdtempSync(join(archive, ".stage-"));
+    try {
+      writeFolder(stage, [...payload, [".pin", Buffer.from(id)]]);
+      renameSync(stage, join(archive, digest));
+    } finally { rmSync(stage, { recursive: true, force: true }); }
+  };
+  for (const edition of toBuild) {
+    const { asset, version } = edition, name = asset + "@" + version, dir = join(buildDir, name);
+    await buildEdition(edition, dir);
+    const payload = new Map([["model.glb", readFileSync(join(dir, asset + ".glb"))], ["manifest.json", readFileSync(join(dir, asset + ".manifest.json"))], ...peopleFiles(asset, roles)]);
+    const { digest } = releaseInventory(payload), id = name + "#" + digest;
+    frozen.push(editionRelease({ asset, version, lifted: join(dir, "lifted"), build: digest }));
+    made.push({ asset, release: id, lifted: join(dir, "lifted"), manifest: JSON.parse(payload.get("manifest.json")!.toString()) });
+    library.install(id, payload);
+    current.add(id);
+    keep(id, digest, payload);
+  }
+  const shipped = new Set([...current].map(id => id.slice(-64)));
+  library.catalog.archive = {
+    folder: archive,
+    old: () => readdirSync(archive).filter(d => /^[0-9a-f]{64}$/.test(d) && !shipped.has(d)),
+    discard(digest) {
+      if (shipped.has(digest)) throw new Error("A current edition is never discarded");
+      // its releases go with it
+      store.drop(digest);
+      rmSync(join(archive, digest), { recursive: true, force: true });
+    },
+  };
+  const store = openEditions(releasesFolder(archive), frozen);
+  library.catalog.editions = store.editions;
+  const cards = componentCards(made, PART); if (cards.length) await addSimulations(cards, made, PART);
+  return Object.assign(library, { shipped: frozen, cards });
+}

@@ -1,0 +1,3 @@
+# Findings of the sweep (./sweep.ts) that were looked at and accepted, each with where, its value then (metres), the reason and the date.
+# The sweep reports them apart; one that got worse than its value here by more than a tenth is a finding again. See ./README.md, "The sweep".
+

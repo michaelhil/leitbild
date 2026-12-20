@@ -1,0 +1,1154 @@
+{
+ "package": "operator-f",
+ "what": "the dressed operator (woman), three skin tones on one geometry; passed by the visual designer in VD/REVIEW-10 (L4- at 1.5-4 m, L3 head at 1.2 m)",
+ "from": {
+  "lab": "work/avatar-lab/packages/operator-f (tones: operator-f, operator-f-medium, operator-f-dark)",
+  "lab_built": "pipeline/build_operator.py",
+  "lab_files": {
+   "packages/operator-f/maps/cover_top_shirt.png": {
+    "bytes": 20151,
+    "sha256": "c6fcf199a42c623a8da3bd591c6ca6416d9b4465474abab888aebb951ea7ce3c"
+   },
+   "packages/operator-f/maps/mask_hair_low_bun.png": {
+    "bytes": 17462,
+    "sha256": "b4de01dc1e0b7c9b79c2d46d5230c88da490afe39a6dc5df7d28bfe73a7463db"
+   },
+   "packages/operator-f/maps/mask_trousers_work.png": {
+    "bytes": 19375,
+    "sha256": "1bba46a60d45754b230fb2c7fc8960af14cf031a7f8f03b5bb78bbe2384d3685"
+   },
+   "packages/operator-f/maps/fabric_linen_n.jpg": {
+    "bytes": 916843,
+    "sha256": "e2402166d1a489f7414814e69e1836ab672aa24e30bec2d41fea356f81687e53"
+   },
+   "packages/operator-f/maps/garment_trousers_work_fold_seat_n.jpg": {
+    "bytes": 131982,
+    "sha256": "966c4b938c8ce7602bd58e1e608d4dc838a63cab3f498e7a4533fd8da3df1f75"
+   },
+   "packages/operator-f/maps/mask_shoes_safety_trainer.png": {
+    "bytes": 5590,
+    "sha256": "37e207d474a33d95c0b1578c5363dda5c7360cfdc8b5e9a0a1b1e8653b7b4dfa"
+   },
+   "packages/operator-f/maps/fabric_denim_n.jpg": {
+    "bytes": 948018,
+    "sha256": "d042e595687ae08f3c8e1188d3ea8cd45dbbf5f7777d2538671d41f08e3d1f15"
+   },
+   "packages/operator-f/maps/cover_hair_low_bun.png": {
+    "bytes": 19206,
+    "sha256": "8f4c52bcbb2b80ba7549c0fe40d38cc8898cd66cd6960dfd0bd7a740065e31df"
+   },
+   "packages/operator-f/maps/cover_shoes_safety_trainer.png": {
+    "bytes": 4506,
+    "sha256": "a1a55476d13d18e5b509bdcfa66cf5516cc49da295277761becdfafaf9a85955"
+   },
+   "packages/operator-f/maps/mask_top_shirt.png": {
+    "bytes": 26652,
+    "sha256": "81c7685b4f1b2c8f945bffbb8abc61c13c441516fd5188c6bfff266a1d73b167"
+   },
+   "packages/operator-f/maps/cover_trousers_work.png": {
+    "bytes": 14893,
+    "sha256": "43a61e98bd50d9fa40506ab6913d68040c1782559d85e4bf6e7184d0733bd556"
+   },
+   "packages/operator-f/penetration.json": {
+    "bytes": 42136,
+    "sha256": "af02838896e53c3eb184af43be97baafbcd3bfe737debc52205682bcc8e345ab"
+   },
+   "packages/operator-f/operator-f.avatar.json": {
+    "bytes": 315705,
+    "sha256": "64a174ab1b6c842864b1244d79b59b45a66f48f796f8f3036c7bd1797890bff9"
+   },
+   "packages/operator-f/CREDITS.md": {
+    "bytes": 2409,
+    "sha256": "970e5f338856d18abef9275fa3c893fa7bdbe7b65cc8ff6ab8eb11806eb84245"
+   },
+   "packages/operator-f/operator-f.glb": {
+    "bytes": 19761168,
+    "sha256": "d1f3b04dc6c7bc487de6135cfe4c4ac09cdf006ef382a8ee99dbecc30ebbacd5"
+   },
+   "packages/operator-f/poses.json": {
+    "bytes": 39549,
+    "sha256": "3584e550a59616c4d1a05b9c13e73ebaefcab1bf8ea169337e2d2d8fc1e510d8"
+   },
+   "packages/operator-f/operator-f.wear.shape.bin": {
+    "bytes": 7458948,
+    "sha256": "1394bd7513a7db33aae8766fb4ce37b242adc357233d70c76f218b0b27647219"
+   },
+   "packages/operator-f/operator-f.shape.bin": {
+    "bytes": 3371760,
+    "sha256": "d571bc65f3d22d6f33d08c5dc12f9c2a36160cb423305cd9c4363d5d47f3b814"
+   },
+   "packages/operator-f/operator-f.clay.shape.bin": {
+    "bytes": 3073896,
+    "sha256": "e8be3ed146d80c58779e28e9b90cac7df0186c3cdb71101a4d2621db48aa1a47"
+   },
+   "packages/operator-f-medium/maps/cover_top_shirt.png": {
+    "bytes": 20151,
+    "sha256": "c6fcf199a42c623a8da3bd591c6ca6416d9b4465474abab888aebb951ea7ce3c"
+   },
+   "packages/operator-f-medium/maps/mask_hair_low_bun.png": {
+    "bytes": 17462,
+    "sha256": "b4de01dc1e0b7c9b79c2d46d5230c88da490afe39a6dc5df7d28bfe73a7463db"
+   },
+   "packages/operator-f-medium/maps/mask_trousers_work.png": {
+    "bytes": 19375,
+    "sha256": "1bba46a60d45754b230fb2c7fc8960af14cf031a7f8f03b5bb78bbe2384d3685"
+   },
+   "packages/operator-f-medium/maps/fabric_linen_n.jpg": {
+    "bytes": 916843,
+    "sha256": "e2402166d1a489f7414814e69e1836ab672aa24e30bec2d41fea356f81687e53"
+   },
+   "packages/operator-f-medium/maps/garment_trousers_work_fold_seat_n.jpg": {
+    "bytes": 131982,
+    "sha256": "966c4b938c8ce7602bd58e1e608d4dc838a63cab3f498e7a4533fd8da3df1f75"
+   },
+   "packages/operator-f-medium/maps/mask_shoes_safety_trainer.png": {
+    "bytes": 5590,
+    "sha256": "37e207d474a33d95c0b1578c5363dda5c7360cfdc8b5e9a0a1b1e8653b7b4dfa"
+   },
+   "packages/operator-f-medium/maps/fabric_denim_n.jpg": {
+    "bytes": 948018,
+    "sha256": "d042e595687ae08f3c8e1188d3ea8cd45dbbf5f7777d2538671d41f08e3d1f15"
+   },
+   "packages/operator-f-medium/maps/cover_hair_low_bun.png": {
+    "bytes": 19206,
+    "sha256": "8f4c52bcbb2b80ba7549c0fe40d38cc8898cd66cd6960dfd0bd7a740065e31df"
+   },
+   "packages/operator-f-medium/maps/cover_shoes_safety_trainer.png": {
+    "bytes": 4506,
+    "sha256": "a1a55476d13d18e5b509bdcfa66cf5516cc49da295277761becdfafaf9a85955"
+   },
+   "packages/operator-f-medium/maps/mask_top_shirt.png": {
+    "bytes": 26652,
+    "sha256": "81c7685b4f1b2c8f945bffbb8abc61c13c441516fd5188c6bfff266a1d73b167"
+   },
+   "packages/operator-f-medium/maps/cover_trousers_work.png": {
+    "bytes": 14893,
+    "sha256": "43a61e98bd50d9fa40506ab6913d68040c1782559d85e4bf6e7184d0733bd556"
+   },
+   "packages/operator-f-medium/operator-f-medium.shape.bin": {
+    "bytes": 3371760,
+    "sha256": "d571bc65f3d22d6f33d08c5dc12f9c2a36160cb423305cd9c4363d5d47f3b814"
+   },
+   "packages/operator-f-medium/operator-f-medium.wear.shape.bin": {
+    "bytes": 7458948,
+    "sha256": "1394bd7513a7db33aae8766fb4ce37b242adc357233d70c76f218b0b27647219"
+   },
+   "packages/operator-f-medium/operator-f-medium.avatar.json": {
+    "bytes": 315775,
+    "sha256": "d40e408e1c3ae8e153487477bcb8ab9c2cb23dd177d54da269914d89d7a967a2"
+   },
+   "packages/operator-f-medium/operator-f-medium.clay.shape.bin": {
+    "bytes": 3073896,
+    "sha256": "e8be3ed146d80c58779e28e9b90cac7df0186c3cdb71101a4d2621db48aa1a47"
+   },
+   "packages/operator-f-medium/CREDITS.md": {
+    "bytes": 2427,
+    "sha256": "7f4b760e84ba3026e41413d712106d9690ca69c3773e0fb51161e1a89dc9948e"
+   },
+   "packages/operator-f-medium/poses.json": {
+    "bytes": 39549,
+    "sha256": "3584e550a59616c4d1a05b9c13e73ebaefcab1bf8ea169337e2d2d8fc1e510d8"
+   },
+   "packages/operator-f-medium/operator-f-medium.glb": {
+    "bytes": 19692112,
+    "sha256": "f9c224bb9dfafc68496b4f6fa20ca891922975dd8ce4ed5c90338f9ee990073f"
+   },
+   "packages/operator-f-dark/maps/cover_top_shirt.png": {
+    "bytes": 20151,
+    "sha256": "c6fcf199a42c623a8da3bd591c6ca6416d9b4465474abab888aebb951ea7ce3c"
+   },
+   "packages/operator-f-dark/maps/mask_hair_low_bun.png": {
+    "bytes": 17462,
+    "sha256": "b4de01dc1e0b7c9b79c2d46d5230c88da490afe39a6dc5df7d28bfe73a7463db"
+   },
+   "packages/operator-f-dark/maps/mask_trousers_work.png": {
+    "bytes": 19375,
+    "sha256": "1bba46a60d45754b230fb2c7fc8960af14cf031a7f8f03b5bb78bbe2384d3685"
+   },
+   "packages/operator-f-dark/maps/fabric_linen_n.jpg": {
+    "bytes": 916843,
+    "sha256": "e2402166d1a489f7414814e69e1836ab672aa24e30bec2d41fea356f81687e53"
+   },
+   "packages/operator-f-dark/maps/garment_trousers_work_fold_seat_n.jpg": {
+    "bytes": 131982,
+    "sha256": "966c4b938c8ce7602bd58e1e608d4dc838a63cab3f498e7a4533fd8da3df1f75"
+   },
+   "packages/operator-f-dark/maps/mask_shoes_safety_trainer.png": {
+    "bytes": 5590,
+    "sha256": "37e207d474a33d95c0b1578c5363dda5c7360cfdc8b5e9a0a1b1e8653b7b4dfa"
+   },
+   "packages/operator-f-dark/maps/fabric_denim_n.jpg": {
+    "bytes": 948018,
+    "sha256": "d042e595687ae08f3c8e1188d3ea8cd45dbbf5f7777d2538671d41f08e3d1f15"
+   },
+   "packages/operator-f-dark/maps/cover_hair_low_bun.png": {
+    "bytes": 19206,
+    "sha256": "8f4c52bcbb2b80ba7549c0fe40d38cc8898cd66cd6960dfd0bd7a740065e31df"
+   },
+   "packages/operator-f-dark/maps/cover_shoes_safety_trainer.png": {
+    "bytes": 4506,
+    "sha256": "a1a55476d13d18e5b509bdcfa66cf5516cc49da295277761becdfafaf9a85955"
+   },
+   "packages/operator-f-dark/maps/mask_top_shirt.png": {
+    "bytes": 26652,
+    "sha256": "81c7685b4f1b2c8f945bffbb8abc61c13c441516fd5188c6bfff266a1d73b167"
+   },
+   "packages/operator-f-dark/maps/cover_trousers_work.png": {
+    "bytes": 14893,
+    "sha256": "43a61e98bd50d9fa40506ab6913d68040c1782559d85e4bf6e7184d0733bd556"
+   },
+   "packages/operator-f-dark/operator-f-dark.glb": {
+    "bytes": 19724704,
+    "sha256": "1b31fde4981a108a37a1f2fc89a0db47b8ddc58bb47329683425e69a5a8ba8f9"
+   },
+   "packages/operator-f-dark/operator-f-dark.avatar.json": {
+    "bytes": 315778,
+    "sha256": "1d4bf38508a031072d6261f69c8cb0386da26056497938e28fcf5e097a9f02b4"
+   },
+   "packages/operator-f-dark/operator-f-dark.shape.bin": {
+    "bytes": 3371760,
+    "sha256": "d571bc65f3d22d6f33d08c5dc12f9c2a36160cb423305cd9c4363d5d47f3b814"
+   },
+   "packages/operator-f-dark/CREDITS.md": {
+    "bytes": 2412,
+    "sha256": "179a25fb3792253db8ffca085ebc2041790f53e89150a2d9d5f8b2f28bed8c1c"
+   },
+   "packages/operator-f-dark/poses.json": {
+    "bytes": 39549,
+    "sha256": "3584e550a59616c4d1a05b9c13e73ebaefcab1bf8ea169337e2d2d8fc1e510d8"
+   },
+   "packages/operator-f-dark/operator-f-dark.clay.shape.bin": {
+    "bytes": 3073896,
+    "sha256": "e8be3ed146d80c58779e28e9b90cac7df0186c3cdb71101a4d2621db48aa1a47"
+   },
+   "packages/operator-f-dark/operator-f-dark.wear.shape.bin": {
+    "bytes": 7458948,
+    "sha256": "1394bd7513a7db33aae8766fb4ce37b242adc357233d70c76f218b0b27647219"
+   }
+  },
+  "repository_revision": "c85e5e867282316c66a631b11538d2cc613dff03",
+  "note": "The lab is the project's working folder (work/, never committed); the SHA-256 of every lab file read identifies the version packed. The lab build code is in tools/manikin-build/pipeline/."
+ },
+ "sources": [
+  {
+   "what": "body mesh, UVs, shape targets, rig, weights",
+   "source": "MPFB2 2.0.18 data (MakeHuman hm08)",
+   "licence": "CC0-1.0",
+   "verified": "2026-11-24 by RA (RA/REPORT.md); CC0 header read in base.obj and weights.default.json by B1"
+  },
+  {
+   "what": "shape space (fit to ANSUR II measurements; no survey data in the package)",
+   "source": "RP (work/avatar-lab/RP), on Anny 0.6.2 phenotypes and MakeHuman targets",
+   "licence": "Apache-2.0 (Anny code), CC0-1.0 (targets)",
+   "verified": "see RP/REPORT.md"
+  },
+  {
+   "what": "head kit: brows",
+   "title": "eyebrow001 (its texture painted into the skin albedo; no card mesh)",
+   "author": "MakeHuman team",
+   "source": "downloads/makehuman-assets/extracted/makehuman_system_assets_cc0/eyebrows/eyebrow001/eyebrow001.mhclo",
+   "licence": "CC0-1.0"
+  },
+  {
+   "what": "head kit: hair",
+   "title": "short04 (used only as the painted hairline's shape)",
+   "author": "MakeHuman team",
+   "source": "downloads/makehuman-assets/extracted/makehuman_system_assets_cc0/hair/short04/short04.mhclo",
+   "licence": "CC0-1.0"
+  },
+  {
+   "what": "garment trousers.work",
+   "title": "Male trousers 2",
+   "author": "Mindfront",
+   "source": "downloads/makehuman-assets/extracted/pants02_ccby/clothes/mindfront_male_trousers_2/mindfront_male_trousers_2.mhclo",
+   "url": "http://www.makehumancommunity.org",
+   "licence": "CC-BY-4.0",
+   "changes": "re-fitted to the body shapes, edges given thickness, texture reduced to a neutral detail map and re-coloured"
+  },
+  {
+   "what": "garment top.shirt",
+   "title": "Male shirt untucked BD1",
+   "author": "Elvaerwyn",
+   "source": "downloads/makehuman-assets/extracted/shirts02_ccby/clothes/elvs_male_shirt_untucked_bd1/elvs_male_shirt_untucked_bd1.mhclo",
+   "url": "http://www.makehumancommunity.org",
+   "licence": "CC-BY-4.0",
+   "changes": "re-fitted to the body shapes, edges given thickness, texture reduced to a neutral detail map and re-coloured"
+  },
+  {
+   "what": "garment cap.work_cap",
+   "title": "Cap (mesh)",
+   "author": "toigo",
+   "source": "downloads/makehuman-assets/extracted/hats01_cc0/clothes/toigo_maga_hat/toigo_maga_hat.mhclo",
+   "url": "http://www.makehumancommunity.org",
+   "licence": "CC0-1.0 (mesh only; its slogan texture is not used)",
+   "changes": "re-fitted to the body shapes, edges given thickness, texture reduced to a neutral detail map and re-coloured"
+  },
+  {
+   "what": "garment glasses.safety_clear",
+   "title": "Sagerfrog's glasses 03",
+   "author": "spamrakuen",
+   "source": "downloads/makehuman-assets/extracted/glasses01_cc0/clothes/spamrakuen_sagerfrogs_glasses_03/spamrakuen_sagerfrogs_glasses_03.mhclo",
+   "url": "http://www.makehumancommunity.org",
+   "licence": "CC0-1.0",
+   "changes": "re-fitted to the body shapes, edges given thickness, texture reduced to a neutral detail map and re-coloured"
+  },
+  {
+   "what": "skin albedo (f, light)",
+   "source": "makehuman_system_assets_cc0/skins/young_caucasian_female/young_lightskinned_female_diffuse.png",
+   "licence": "CC0-1.0",
+   "changes": "baked shading reduced; cropped hair painted in"
+  },
+  {
+   "what": "skin roughness zones",
+   "source": "skins02_cc0/skins/mindfront_aksel_skin (SPEC)",
+   "licence": "CC0-1.0",
+   "author": "Mindfront"
+  },
+  {
+   "what": "eyeballs, tear line, lid joints, iris structure texture",
+   "source": "pipeline/eyes.py (B5), generated",
+   "licence": "own work"
+  },
+  {
+   "what": "hair (woman): low bun under the cap",
+   "source": "pipeline/hair_cap.py (B9): modelled on the body and the cap, textures generated",
+   "licence": "own work"
+  },
+  {
+   "what": "skin albedo (f, medium)",
+   "source": "skins01_cc0/skins/callharvey3d_midtoned_female/harvey_midtoned_female_diffuse.png",
+   "licence": "CC0-1.0",
+   "changes": "baked shading reduced; cropped hair painted in"
+  },
+  {
+   "what": "skin albedo (f, dark)",
+   "source": "makehuman_system_assets_cc0/skins/young_african_female/young_darkskinned_female_diffuse.png",
+   "licence": "CC0-1.0",
+   "changes": "baked shading reduced; cropped hair painted in"
+  },
+  {
+   "what": "fabric weave detail normal maps (shared/maps/)",
+   "source": "Poly Haven: denim_fabric_04, rough_linen (nor_gl, 1k)",
+   "licence": "CC0-1.0",
+   "verified": "All assets on Poly Haven are CC0 (polyhaven.com/license)"
+  },
+  {
+   "what": "headset, collar band, safety trainer (props)",
+   "source": "the avatar lab's prop builder (pipeline/props.py)",
+   "licence": "the project's own work"
+  },
+  {
+   "what": "motion clips",
+   "source": "../clips/f/PROVENANCE.json",
+   "licence": "CMU motion capture terms"
+  }
+ ],
+ "credits": "../CREDITS.md",
+ "built": {
+  "lab_commands": [
+   "$PY -I pipeline/build_body.py",
+   "$PY -I pipeline/build_operator.py f light",
+   "$PY -I pipeline/build_operator.py f medium --name operator-f-medium --out packages/operator-f-medium",
+   "$PY -I pipeline/build_operator.py f dark --name operator-f-dark --out packages/operator-f-dark"
+  ],
+  "pack": "bun tools/manikin-build/pack.ts --only operator-f",
+  "tools": {
+   "@gltf-transform/core": "4.5.1",
+   "@gltf-transform/functions": "4.5.1",
+   "@gltf-transform/extensions": "4.5.1",
+   "meshoptimizer": "1.1.1",
+   "toktx": ""
+  },
+  "settings": {
+   "geometry.position_grid_bits": 16,
+   "geometry.normal_grid_bits": 12,
+   "geometry.baked_normal_grid_bits": 8,
+   "geometry.uv_grid_bits": 16,
+   "geometry.weight_grid_bits": 12,
+   "geometry.weight4_grid_bits": 10,
+   "geometry.dqs_grid_bits": 8,
+   "geometry.color_grid_bits": 10,
+   "geometry.morph_position_grid_bits": 15,
+   "geometry.morph_normal_grid_bits": 10,
+   "shape.delta_step": 0.02,
+   "shape.wear_delta_step": 0.04,
+   "shape.base_grid_bits": 16,
+   "clips.rotation_bits": 16,
+   "clips.translation_bits": 20,
+   "texture.etc1s_quality": 255,
+   "texture.etc1s_level": 4,
+   "texture.uastc_quality": 2,
+   "texture.uastc_rdo_lambda": 2,
+   "texture.zstd_level": 19,
+   "texture.first_drop_levels": 1,
+   "texture.split_min_bytes": 65536
+  },
+  "textures": [
+   {
+    "name": "skin8_f_light.ktx2",
+    "codec": "etc1s",
+    "keys": [
+     "skin_body.baseColor"
+    ]
+   },
+   {
+    "name": "skin_orm_f_light_1k.ktx2",
+    "codec": "etc1s",
+    "keys": [
+     "skin_body.metallicRoughness"
+    ]
+   },
+   {
+    "name": "w7_f_trousers_work_base.ktx2",
+    "codec": "etc1s",
+    "keys": [
+     "cloth_trousers_work.baseColor"
+    ]
+   },
+   {
+    "name": "b8_trousers_fold_stand_hemflat_operator-f.ktx2",
+    "codec": "uastc",
+    "keys": [
+     "cloth_trousers_work.normal"
+    ]
+   },
+   {
+    "name": "w13_f_top_shirt_base.ktx2",
+    "codec": "etc1s",
+    "keys": [
+     "cloth_top_shirt.baseColor"
+    ]
+   },
+   {
+    "name": "garment_top_shirt_fold_stand_n.ktx2",
+    "codec": "uastc",
+    "keys": [
+     "cloth_top_shirt.normal"
+    ]
+   },
+   {
+    "name": "w7_f_cap_work_cap_base.ktx2",
+    "codec": "etc1s",
+    "keys": [
+     "cloth_cap_work_cap.baseColor"
+    ]
+   },
+   {
+    "name": "w7_f_cap_work_cap_normal.ktx2",
+    "codec": "uastc",
+    "keys": [
+     "cloth_cap_work_cap.normal"
+    ]
+   },
+   {
+    "name": "atlas_operator-f_prop_shoes_baseColor_1024__operator-f_prop_collar_baseColor.ktx2",
+    "codec": "etc1s",
+    "keys": [
+     "prop_shoes.baseColor"
+    ]
+   },
+   {
+    "name": "atlas_operator-f_prop_shoes_normal_1024__operator-f_prop_collar_normal.ktx2",
+    "codec": "uastc",
+    "keys": [
+     "prop_shoes.normal"
+    ]
+   },
+   {
+    "name": "atlas_operator-f_prop_shoes_orm_1024__operator-f_prop_collar_orm.ktx2",
+    "codec": "uastc",
+    "keys": [
+     "prop_shoes.metallicRoughness",
+     "prop_shoes.occlusion"
+    ]
+   },
+   {
+    "name": "eye_iris_struct.ktx2",
+    "codec": "etc1s",
+    "keys": [
+     "eye_ball.baseColor"
+    ]
+   },
+   {
+    "name": "eye_hair_f.ktx2",
+    "codec": "uastc",
+    "keys": [
+     "lashes_soft.baseColor"
+    ]
+   },
+   {
+    "name": "operator-f_prop_headset_baseColor.ktx2",
+    "codec": "etc1s",
+    "keys": [
+     "prop_headset.baseColor"
+    ]
+   },
+   {
+    "name": "operator-f_prop_headset_normal.ktx2",
+    "codec": "uastc",
+    "keys": [
+     "prop_headset.normal"
+    ]
+   },
+   {
+    "name": "operator-f_prop_headset_orm.ktx2",
+    "codec": "uastc",
+    "keys": [
+     "prop_headset.metallicRoughness",
+     "prop_headset.occlusion"
+    ]
+   },
+   {
+    "name": "hair_cap_base_78f725e9db.ktx2",
+    "codec": "etc1s",
+    "keys": [
+     "hair_cap_low_bun.baseColor"
+    ]
+   },
+   {
+    "name": "hair_cap_normal_78f725e9db.ktx2",
+    "codec": "uastc",
+    "keys": [
+     "hair_cap_low_bun.normal"
+    ]
+   },
+   {
+    "name": "hair_cap_orm_78f725e9db.ktx2",
+    "codec": "etc1s",
+    "keys": [
+     "hair_cap_low_bun.metallicRoughness",
+     "hair_cap_low_bun.occlusion"
+    ]
+   }
+  ],
+  "log": [
+   "left out the lab's copy of the clay style (body_clay, clay_eyeball_l, clay_eyeball_r, shoe_last); the clay figure is clay-f",
+   "clothCorrectives.girth.probe: 355 vertex indices of garment_trousers_work renumbered",
+   "vertices of 12 meshes in fetch order (opaque triangles in vertex-cache order)",
+   "operator-f.shape.bin: 3371760 -> 853184 bytes; worst delta rounding 0.00001 m per unit weight; GLB positions within 7.6e-6 m of the base",
+   "operator-f.wear.shape.bin: 7458948 -> 1510958 bytes; worst delta rounding 0.00002 m per unit weight; GLB positions within 7.6e-6 m of the base"
+  ],
+  "progressive": {
+   "command": "bun tools/manikin-build/progressive.ts --only operator-f",
+   "settings": {
+    "texture.first_drop_levels": 1,
+    "texture.split_min_bytes": 65536
+   },
+   "log": [
+    "19 images moved out of the GLB into textures/ byte for byte (6558048 -> 2086848 bytes; every accessor and image decodes the same)",
+    "24 KTX2 files split before their 1 largest mip level(s) into a first part (a KTX2 of the smaller levels) and a top part (*.top.bin); 4 under 65536 bytes kept whole; every pair joins to the original byte for byte"
+   ]
+  },
+  "shared_maps": {
+   "command": "bun tools/manikin-build/pack.ts --shared-maps",
+   "repository_revision": "26f3a8d0fd49e32cb9f55fb86db8fc737da9c780",
+   "toktx": "toktx v4.4.2",
+   "why": "whole 4 x 4 blocks at both parts' largest level (pack.ts blockAlign): Firefox on a Mac transcodes Basis to BC1 and refused the 1024 x 1011 and 1024 x 1026 levels, so the weave sampled black",
+   "log": [
+    "../shared/maps/fabric_denim_n.ktx2: 1024 x 1011 -> 1024 x 1008 (217650 bytes, first part 74385)",
+    "../shared/maps/fabric_linen_n.ktx2: 1024 x 1026 -> 1024 x 1024 (217224 bytes, first part 70831)"
+   ]
+  }
+ },
+ "validator": {
+  "accepted": [
+   "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE /meshes/1/primitives/0/material",
+   "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE /meshes/10/primitives/0/material",
+   "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE /meshes/2/primitives/0/material",
+   "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE /meshes/3/primitives/0/material",
+   "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE /meshes/4/primitives/0/material",
+   "MESH_PRIMITIVE_TOO_FEW_TEXCOORDS /meshes/5/primitives/0/material",
+   "MESH_PRIMITIVE_TOO_FEW_TEXCOORDS /meshes/6/primitives/0/material"
+  ],
+  "lab": [
+   "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE /meshes/1/primitives/0/material",
+   "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE /meshes/10/primitives/0/material",
+   "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE /meshes/2/primitives/0/material",
+   "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE /meshes/3/primitives/0/material",
+   "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE /meshes/4/primitives/0/material",
+   "MESH_PRIMITIVE_TOO_FEW_TEXCOORDS /meshes/5/primitives/0/material",
+   "MESH_PRIMITIVE_TOO_FEW_TEXCOORDS /meshes/6/primitives/0/material"
+  ],
+  "note": "Khronos glTF validator 2.0.0-dev.3.10 errors and warnings (less 'cannot read meshopt / KTX2'). The lab GLB has the same ones (eyeballs: a base-colour texture the eye recipe maps itself, without TEXCOORD_0; normal maps without tangents, which three.js generates); `bun run check` fails on any other."
+ },
+ "files": {
+  "maps/cover_top_shirt.png": {
+   "bytes": 20151,
+   "sha256": "c6fcf199a42c623a8da3bd591c6ca6416d9b4465474abab888aebb951ea7ce3c"
+  },
+  "maps/mask_hair_low_bun.png": {
+   "bytes": 17462,
+   "sha256": "b4de01dc1e0b7c9b79c2d46d5230c88da490afe39a6dc5df7d28bfe73a7463db"
+  },
+  "maps/mask_trousers_work.png": {
+   "bytes": 19375,
+   "sha256": "1bba46a60d45754b230fb2c7fc8960af14cf031a7f8f03b5bb78bbe2384d3685"
+  },
+  "maps/garment_trousers_work_fold_seat_n.ktx2": {
+   "bytes": 68896,
+   "sha256": "bb0f834aee0bbf40f5c37fca7d4f5e65ec8f13c7da8536cf3bc1f203205ee898"
+  },
+  "maps/garment_trousers_work_fold_seat_n.top.bin": {
+   "bytes": 90604,
+   "sha256": "fbe6cda83274bb278123b4af5a922cbc4de8c11c4ba5d2adc5806fe1be7c280a"
+  },
+  "maps/mask_shoes_safety_trainer.png": {
+   "bytes": 5590,
+   "sha256": "37e207d474a33d95c0b1578c5363dda5c7360cfdc8b5e9a0a1b1e8653b7b4dfa"
+  },
+  "maps/cover_hair_low_bun.png": {
+   "bytes": 19206,
+   "sha256": "8f4c52bcbb2b80ba7549c0fe40d38cc8898cd66cd6960dfd0bd7a740065e31df"
+  },
+  "maps/cover_shoes_safety_trainer.png": {
+   "bytes": 4506,
+   "sha256": "a1a55476d13d18e5b509bdcfa66cf5516cc49da295277761becdfafaf9a85955"
+  },
+  "maps/mask_top_shirt.png": {
+   "bytes": 26652,
+   "sha256": "81c7685b4f1b2c8f945bffbb8abc61c13c441516fd5188c6bfff266a1d73b167"
+  },
+  "maps/cover_trousers_work.png": {
+   "bytes": 14893,
+   "sha256": "43a61e98bd50d9fa40506ab6913d68040c1782559d85e4bf6e7184d0733bd556"
+  },
+  "textures/w7_f_trousers_work_base.ktx2": {
+   "bytes": 59734,
+   "sha256": "1345916b76e67b06e3196827689ec54173207a811fce0ffa6ecd48c8cc048840"
+  },
+  "textures/eye_iris_struct.ktx2": {
+   "bytes": 75349,
+   "sha256": "9f4bd3256ed03f8196ccce5bb032c2525139de1c80e35d745fad718fff916520"
+  },
+  "textures/b8_trousers_fold_stand_hemflat_operator-f.ktx2": {
+   "bytes": 129786,
+   "sha256": "1a815a2ba9aaadbfc3973472dccbba02eb926727e5505dc44f1433e68096f1c1"
+  },
+  "textures/w7_f_cap_work_cap_normal.ktx2": {
+   "bytes": 43360,
+   "sha256": "37e9897e223bc5f9899d244ea53b0f2f2da21c2aff4efffe2750800e0043cae6"
+  },
+  "textures/garment_top_shirt_fold_stand_n.top.bin": {
+   "bytes": 245165,
+   "sha256": "a3340bba562a604063f04724b4b2235772d686d7faef38613386724dcb01c4b2"
+  },
+  "textures/atlas_operator-f_prop_shoes_baseColor_1024__operator-f_prop_collar_baseColor.top.bin": {
+   "bytes": 72335,
+   "sha256": "14ea04778741af6e75c8e86f03437c1641ebde577815bda87bcb73387f54cc70"
+  },
+  "textures/hair_cap_base_78f725e9db.ktx2": {
+   "bytes": 44174,
+   "sha256": "40960bc85882d80fd57950e27a707bf64ba0d7482e2dbf12915c6c5da1146f7b"
+  },
+  "textures/operator-f_prop_headset_baseColor.ktx2": {
+   "bytes": 63120,
+   "sha256": "2cbdefd6a54e398187e993e13d5a3f15f91e5f9112f562a1484b23288b98dd18"
+  },
+  "textures/eye_iris_struct.top.bin": {
+   "bytes": 104775,
+   "sha256": "fa3201d6e96d7ce4ff3a33acea0edb8ab1e6c612f0ccf0bef3f0709630581219"
+  },
+  "textures/garment_top_shirt_fold_stand_n.ktx2": {
+   "bytes": 102505,
+   "sha256": "1b50109b58b462c27f3b11598698000f222f93ca8c2981e11719404b2b88a46f"
+  },
+  "textures/hair_cap_normal_78f725e9db.ktx2": {
+   "bytes": 50927,
+   "sha256": "adc07572d525deaf6f96108741cd6757afa89f737060ad93b9faf47f4d411a90"
+  },
+  "textures/w13_f_top_shirt_base.ktx2": {
+   "bytes": 62433,
+   "sha256": "ed48092df5bf03b83a2ab6bf67759149affe58f326ddb48b53e2a43f488a8720"
+  },
+  "textures/operator-f_prop_headset_orm.ktx2": {
+   "bytes": 179279,
+   "sha256": "b0a62411b547081daa5772a45edd109c3f2deda1a041864589fa4ee3f92de77d"
+  },
+  "textures/atlas_operator-f_prop_shoes_baseColor_1024__operator-f_prop_collar_baseColor.ktx2": {
+   "bytes": 66869,
+   "sha256": "bfd0ca2b2117fc0c224a4970437b237e8beb72768199dfbcfc8babf3af1abc99"
+  },
+  "textures/b8_trousers_fold_stand_hemflat_operator-f.top.bin": {
+   "bytes": 333769,
+   "sha256": "b11db9a36ba0f3e91c50c655ee66e99521a3c4fe1a96177f6716311b9610fd42"
+  },
+  "textures/atlas_operator-f_prop_shoes_normal_1024__operator-f_prop_collar_normal.ktx2": {
+   "bytes": 65226,
+   "sha256": "8b23ce867fe6c48143c520b30bf2667c497c0868f58b37551f2607c1522b5080"
+  },
+  "textures/w7_f_cap_work_cap_base.ktx2": {
+   "bytes": 36810,
+   "sha256": "571cb037c8f201c703ccba756897554d81bbb4a11514f52b7d7569430aa4a81d"
+  },
+  "textures/skin_orm_f_light_1k.top.bin": {
+   "bytes": 59453,
+   "sha256": "87e47dc7b0994d04367469159f2c9439db2cca04f1f73e4c50b0f957b3cf8d84"
+  },
+  "textures/hair_cap_orm_78f725e9db.ktx2": {
+   "bytes": 11072,
+   "sha256": "b4e06e5c8a8cd03f35c3830bf82abdf6cc10daca30bc83aa42e4f8a283a14480"
+  },
+  "textures/w13_f_top_shirt_base.top.bin": {
+   "bytes": 89272,
+   "sha256": "71c20614dc579ec1932f29c88a5d65988cca1630f1db808e03efc10d08cc4782"
+  },
+  "textures/operator-f_prop_headset_orm.top.bin": {
+   "bytes": 461628,
+   "sha256": "7776d46cad3a4f6929acdff3caa7871ba38e95cedea2fdf0a20fa990eb890cd2"
+  },
+  "textures/eye_hair_f.ktx2": {
+   "bytes": 47203,
+   "sha256": "5d135006f34635b9579d2d480acc9a72a1de13caf509ddc8764bac9a48f8af73"
+  },
+  "textures/eye_hair_f.top.bin": {
+   "bytes": 80580,
+   "sha256": "fc37a8866b7f5d077fc151a07418c3f6e3e5e6b460acd503e6869fca872ee0a0"
+  },
+  "textures/atlas_operator-f_prop_shoes_orm_1024__operator-f_prop_collar_orm.top.bin": {
+   "bytes": 537748,
+   "sha256": "8ea4b100b043e38024a7de67c60585a753718046529728802e2a7d52f0028cb5"
+  },
+  "textures/atlas_operator-f_prop_shoes_normal_1024__operator-f_prop_collar_normal.top.bin": {
+   "bytes": 186689,
+   "sha256": "9abf2734008eeb107eea89a2498bc3dd9bde474c77eec50a400a2b22d20aeccb"
+  },
+  "textures/operator-f_prop_headset_normal.top.bin": {
+   "bytes": 142939,
+   "sha256": "9dc37ba0556b394f06240ca4a367b2504f4b9fc9f94598a8685e395dd8c615e9"
+  },
+  "textures/skin_orm_f_light_1k.ktx2": {
+   "bytes": 55987,
+   "sha256": "61827861e141ebd8a2df094d41e11aacb89660924253a62fa79032f7d7acd839"
+  },
+  "textures/skin8_f_light.top.bin": {
+   "bytes": 389971,
+   "sha256": "9ce1f62c511bd09c9c9f9a880214e40db9f052611980896a503fd9bc37d154fb"
+  },
+  "textures/operator-f_prop_headset_baseColor.top.bin": {
+   "bytes": 62116,
+   "sha256": "d39b50e7e51230ee6ed2d6586668635b4f56023c2aaa5258bd407f242d00f231"
+  },
+  "textures/atlas_operator-f_prop_shoes_orm_1024__operator-f_prop_collar_orm.ktx2": {
+   "bytes": 222916,
+   "sha256": "aec2bc7a017feb1eb37e9aaa6fc8108a272a303811889cc0f0dde741838bea82"
+  },
+  "textures/w7_f_trousers_work_base.top.bin": {
+   "bytes": 91075,
+   "sha256": "35e04771d337bda31a1530932c2a1b6d12086168fa3a44f74a3dc0c3684a96ba"
+  },
+  "textures/skin8_f_light.ktx2": {
+   "bytes": 188338,
+   "sha256": "6d42f1bb7557b84fb8495b95147847bace6df3d7c394ea6bbb80d605b9e6e1cc"
+  },
+  "textures/operator-f_prop_headset_normal.ktx2": {
+   "bytes": 47821,
+   "sha256": "40a029ea6df55da6422ab3a9c398a7b07cdf821296980a9379f6eb883e98f25c"
+  },
+  "textures/hair_cap_base_78f725e9db.top.bin": {
+   "bytes": 60726,
+   "sha256": "082e0a93e7f75f9623fb8802e301712d3ec59852bce9d1ff127a4e8b145a486e"
+  },
+  "operator-f.avatar.json": {
+   "bytes": 295764,
+   "sha256": "015ff9709e5e1ba05b9b24ce392d810d9f90aa55b649befb3402273a1057a00e"
+  },
+  "operator-f.glb": {
+   "bytes": 2086848,
+   "sha256": "fdf131928a0341967d17f7abc862a931095519fe98808344ce4a33f69b1ca7cb"
+  },
+  "poses.json": {
+   "bytes": 39549,
+   "sha256": "3584e550a59616c4d1a05b9c13e73ebaefcab1bf8ea169337e2d2d8fc1e510d8"
+  },
+  "operator-f.wear.shape.bin": {
+   "bytes": 1510958,
+   "sha256": "2dddbd1d7f8f81e716d1128e85fa2cd7700c581c00643e7a6bfbe97c014340dd"
+  },
+  "tones/medium/skin_body_metallicRoughness.top.bin": {
+   "bytes": 54696,
+   "sha256": "25556624ad55ff61f5d6c4a0c82ff2905050c05c6b64b7de1121450f8fdd46d1"
+  },
+  "tones/medium/skin_body_baseColor.ktx2": {
+   "bytes": 150463,
+   "sha256": "ccd850b64fef505ac9d43fbdb1400141dd43e7db8bc559928ef42bf2dc79fc40"
+  },
+  "tones/medium/skin_body_metallicRoughness.ktx2": {
+   "bytes": 53026,
+   "sha256": "80b05643b16880c7b6d928011ca8573744ce7f914ecc6df7cf8a002b4da7a15d"
+  },
+  "tones/medium/skin_body_baseColor.top.bin": {
+   "bytes": 319938,
+   "sha256": "107ab9dc840896b8e09abbf2df00fcf16c19afb666e6800b46145a39f3701091"
+  },
+  "tones/medium/lashes_soft_baseColor.ktx2": {
+   "bytes": 46865,
+   "sha256": "b63a93bc4dfdc0751720f97cc7c86327945b719fa9271c80e1e126d3d92e5c8e"
+  },
+  "tones/medium/lashes_soft_baseColor.top.bin": {
+   "bytes": 79488,
+   "sha256": "ffb6793eaf7d07371d7c8b25742300b6a8367cf9d0aa622d6243f3f6374cc4b7"
+  },
+  "tones/dark/skin_body_metallicRoughness.top.bin": {
+   "bytes": 56382,
+   "sha256": "0a048be97faa889b5867a1115c5f67d4bf0d98729e49b8ba147ce5d61ca524be"
+  },
+  "tones/dark/skin_body_baseColor.ktx2": {
+   "bytes": 144601,
+   "sha256": "77d4d979b8430047de641bc2295b5b80e04d5b0c882898e8a22148a51d9920d7"
+  },
+  "tones/dark/skin_body_metallicRoughness.ktx2": {
+   "bytes": 51708,
+   "sha256": "7a0319583f8df2df55ac3a721aba4afda9054f1b2f02d10b3fc9a9e29381e02b"
+  },
+  "tones/dark/skin_body_baseColor.top.bin": {
+   "bytes": 343396,
+   "sha256": "2d257dabb377b183295a9c8632bb3a89de666b56ada304c817175d8214f2ecc4"
+  },
+  "tones/dark/lashes_soft_baseColor.ktx2": {
+   "bytes": 46498,
+   "sha256": "3069b714dabdba95628bdfd75ebe252e46b3c70c2115fae133192a14c34f3839"
+  },
+  "tones/dark/lashes_soft_baseColor.top.bin": {
+   "bytes": 78151,
+   "sha256": "06e522a89f658584c9d038d0e6363ae250dab4d3cca4598e8c682212b8287930"
+  },
+  "operator-f.shape.bin": {
+   "bytes": 853184,
+   "sha256": "7257598a3bfe2164614bccf015e620198d076277d0bffb7f69ae8ffc33a79739"
+  },
+  "../shared/maps/fabric_denim_n.ktx2": {
+   "bytes": 74385,
+   "sha256": "4b01332282f11354e32b4871be14a13c9a8111a408815564d1f110f76dd5cdbd"
+  },
+  "../shared/maps/fabric_linen_n.ktx2": {
+   "bytes": 70831,
+   "sha256": "ededc0ac4d0daa8df3d95c2b787aeef31ebcb8149d88b76803c18bc11f6e952c"
+  },
+  "../shared/maps/fabric_denim_n.top.bin": {
+   "bytes": 143289,
+   "sha256": "ffa1d2dea5d4dd4daa8119156856664aabd0bb6c81b26fe45eaa092d1d9a52d2"
+  },
+  "../shared/maps/fabric_linen_n.top.bin": {
+   "bytes": 146417,
+   "sha256": "9c61743480fee74e5efac337eb53234465bc5372f8acaafa6fed957dcaeaf1ac"
+  }
+ },
+ "budget": {
+  "transfer_bytes": 9705597,
+  "core_bytes": 9979710,
+  "core": [
+   {
+    "path": "operator-f.avatar.json",
+    "bytes": 295764,
+    "sha256": "015ff9709e5e1ba05b9b24ce392d810d9f90aa55b649befb3402273a1057a00e"
+   },
+   {
+    "path": "operator-f.glb",
+    "bytes": 2086848,
+    "sha256": "fdf131928a0341967d17f7abc862a931095519fe98808344ce4a33f69b1ca7cb"
+   },
+   {
+    "path": "operator-f.shape.bin",
+    "bytes": 853184,
+    "sha256": "7257598a3bfe2164614bccf015e620198d076277d0bffb7f69ae8ffc33a79739"
+   },
+   {
+    "path": "operator-f.wear.shape.bin",
+    "bytes": 1510958,
+    "sha256": "2dddbd1d7f8f81e716d1128e85fa2cd7700c581c00643e7a6bfbe97c014340dd"
+   },
+   {
+    "path": "poses.json",
+    "bytes": 39549,
+    "sha256": "3584e550a59616c4d1a05b9c13e73ebaefcab1bf8ea169337e2d2d8fc1e510d8"
+   },
+   {
+    "path": "maps/mask_trousers_work.png",
+    "bytes": 19375,
+    "sha256": "1bba46a60d45754b230fb2c7fc8960af14cf031a7f8f03b5bb78bbe2384d3685"
+   },
+   {
+    "path": "maps/cover_trousers_work.png",
+    "bytes": 14893,
+    "sha256": "43a61e98bd50d9fa40506ab6913d68040c1782559d85e4bf6e7184d0733bd556"
+   },
+   {
+    "path": "maps/mask_top_shirt.png",
+    "bytes": 26652,
+    "sha256": "81c7685b4f1b2c8f945bffbb8abc61c13c441516fd5188c6bfff266a1d73b167"
+   },
+   {
+    "path": "maps/cover_top_shirt.png",
+    "bytes": 20151,
+    "sha256": "c6fcf199a42c623a8da3bd591c6ca6416d9b4465474abab888aebb951ea7ce3c"
+   },
+   {
+    "path": "maps/mask_shoes_safety_trainer.png",
+    "bytes": 5590,
+    "sha256": "37e207d474a33d95c0b1578c5363dda5c7360cfdc8b5e9a0a1b1e8653b7b4dfa"
+   },
+   {
+    "path": "maps/cover_shoes_safety_trainer.png",
+    "bytes": 4506,
+    "sha256": "a1a55476d13d18e5b509bdcfa66cf5516cc49da295277761becdfafaf9a85955"
+   },
+   {
+    "path": "maps/mask_hair_low_bun.png",
+    "bytes": 17462,
+    "sha256": "b4de01dc1e0b7c9b79c2d46d5230c88da490afe39a6dc5df7d28bfe73a7463db"
+   },
+   {
+    "path": "maps/cover_hair_low_bun.png",
+    "bytes": 19206,
+    "sha256": "8f4c52bcbb2b80ba7549c0fe40d38cc8898cd66cd6960dfd0bd7a740065e31df"
+   },
+   {
+    "path": "../shared/maps/fabric_denim_n.ktx2",
+    "bytes": 74385,
+    "sha256": "4b01332282f11354e32b4871be14a13c9a8111a408815564d1f110f76dd5cdbd"
+   },
+   {
+    "path": "maps/garment_trousers_work_fold_seat_n.ktx2",
+    "bytes": 68896,
+    "sha256": "bb0f834aee0bbf40f5c37fca7d4f5e65ec8f13c7da8536cf3bc1f203205ee898"
+   },
+   {
+    "path": "../shared/maps/fabric_linen_n.ktx2",
+    "bytes": 70831,
+    "sha256": "ededc0ac4d0daa8df3d95c2b787aeef31ebcb8149d88b76803c18bc11f6e952c"
+   },
+   {
+    "path": "textures/skin8_f_light.ktx2",
+    "bytes": 188338,
+    "sha256": "6d42f1bb7557b84fb8495b95147847bace6df3d7c394ea6bbb80d605b9e6e1cc"
+   },
+   {
+    "path": "textures/skin_orm_f_light_1k.ktx2",
+    "bytes": 55987,
+    "sha256": "61827861e141ebd8a2df094d41e11aacb89660924253a62fa79032f7d7acd839"
+   },
+   {
+    "path": "textures/w7_f_trousers_work_base.ktx2",
+    "bytes": 59734,
+    "sha256": "1345916b76e67b06e3196827689ec54173207a811fce0ffa6ecd48c8cc048840"
+   },
+   {
+    "path": "textures/b8_trousers_fold_stand_hemflat_operator-f.ktx2",
+    "bytes": 129786,
+    "sha256": "1a815a2ba9aaadbfc3973472dccbba02eb926727e5505dc44f1433e68096f1c1"
+   },
+   {
+    "path": "textures/w13_f_top_shirt_base.ktx2",
+    "bytes": 62433,
+    "sha256": "ed48092df5bf03b83a2ab6bf67759149affe58f326ddb48b53e2a43f488a8720"
+   },
+   {
+    "path": "textures/w7_f_cap_work_cap_base.ktx2",
+    "bytes": 36810,
+    "sha256": "571cb037c8f201c703ccba756897554d81bbb4a11514f52b7d7569430aa4a81d"
+   },
+   {
+    "path": "textures/w7_f_cap_work_cap_normal.ktx2",
+    "bytes": 43360,
+    "sha256": "37e9897e223bc5f9899d244ea53b0f2f2da21c2aff4efffe2750800e0043cae6"
+   },
+   {
+    "path": "textures/atlas_operator-f_prop_shoes_baseColor_1024__operator-f_prop_collar_baseColor.ktx2",
+    "bytes": 66869,
+    "sha256": "bfd0ca2b2117fc0c224a4970437b237e8beb72768199dfbcfc8babf3af1abc99"
+   },
+   {
+    "path": "textures/atlas_operator-f_prop_shoes_orm_1024__operator-f_prop_collar_orm.ktx2",
+    "bytes": 222916,
+    "sha256": "aec2bc7a017feb1eb37e9aaa6fc8108a272a303811889cc0f0dde741838bea82"
+   },
+   {
+    "path": "textures/atlas_operator-f_prop_shoes_normal_1024__operator-f_prop_collar_normal.ktx2",
+    "bytes": 65226,
+    "sha256": "8b23ce867fe6c48143c520b30bf2667c497c0868f58b37551f2607c1522b5080"
+   },
+   {
+    "path": "textures/eye_iris_struct.ktx2",
+    "bytes": 75349,
+    "sha256": "9f4bd3256ed03f8196ccce5bb032c2525139de1c80e35d745fad718fff916520"
+   },
+   {
+    "path": "textures/eye_hair_f.ktx2",
+    "bytes": 47203,
+    "sha256": "5d135006f34635b9579d2d480acc9a72a1de13caf509ddc8764bac9a48f8af73"
+   },
+   {
+    "path": "textures/operator-f_prop_headset_baseColor.ktx2",
+    "bytes": 63120,
+    "sha256": "2cbdefd6a54e398187e993e13d5a3f15f91e5f9112f562a1484b23288b98dd18"
+   },
+   {
+    "path": "textures/operator-f_prop_headset_orm.ktx2",
+    "bytes": 179279,
+    "sha256": "b0a62411b547081daa5772a45edd109c3f2deda1a041864589fa4ee3f92de77d"
+   },
+   {
+    "path": "textures/operator-f_prop_headset_normal.ktx2",
+    "bytes": 47821,
+    "sha256": "40a029ea6df55da6422ab3a9c398a7b07cdf821296980a9379f6eb883e98f25c"
+   },
+   {
+    "path": "textures/hair_cap_base_78f725e9db.ktx2",
+    "bytes": 44174,
+    "sha256": "40960bc85882d80fd57950e27a707bf64ba0d7482e2dbf12915c6c5da1146f7b"
+   },
+   {
+    "path": "textures/hair_cap_normal_78f725e9db.ktx2",
+    "bytes": 50927,
+    "sha256": "adc07572d525deaf6f96108741cd6757afa89f737060ad93b9faf47f4d411a90"
+   },
+   {
+    "path": "textures/hair_cap_orm_78f725e9db.ktx2",
+    "bytes": 11072,
+    "sha256": "b4e06e5c8a8cd03f35c3830bf82abdf6cc10daca30bc83aa42e4f8a283a14480"
+   },
+   {
+    "path": "textures/garment_top_shirt_fold_stand_n.ktx2",
+    "bytes": 102505,
+    "sha256": "1b50109b58b462c27f3b11598698000f222f93ca8c2981e11719404b2b88a46f"
+   },
+   {
+    "path": "textures/skin8_f_light.top.bin",
+    "bytes": 389971,
+    "sha256": "9ce1f62c511bd09c9c9f9a880214e40db9f052611980896a503fd9bc37d154fb"
+   },
+   {
+    "path": "textures/skin_orm_f_light_1k.top.bin",
+    "bytes": 59453,
+    "sha256": "87e47dc7b0994d04367469159f2c9439db2cca04f1f73e4c50b0f957b3cf8d84"
+   },
+   {
+    "path": "textures/w7_f_trousers_work_base.top.bin",
+    "bytes": 91075,
+    "sha256": "35e04771d337bda31a1530932c2a1b6d12086168fa3a44f74a3dc0c3684a96ba"
+   },
+   {
+    "path": "textures/b8_trousers_fold_stand_hemflat_operator-f.top.bin",
+    "bytes": 333769,
+    "sha256": "b11db9a36ba0f3e91c50c655ee66e99521a3c4fe1a96177f6716311b9610fd42"
+   },
+   {
+    "path": "textures/w13_f_top_shirt_base.top.bin",
+    "bytes": 89272,
+    "sha256": "71c20614dc579ec1932f29c88a5d65988cca1630f1db808e03efc10d08cc4782"
+   },
+   {
+    "path": "textures/atlas_operator-f_prop_shoes_baseColor_1024__operator-f_prop_collar_baseColor.top.bin",
+    "bytes": 72335,
+    "sha256": "14ea04778741af6e75c8e86f03437c1641ebde577815bda87bcb73387f54cc70"
+   },
+   {
+    "path": "textures/atlas_operator-f_prop_shoes_orm_1024__operator-f_prop_collar_orm.top.bin",
+    "bytes": 537748,
+    "sha256": "8ea4b100b043e38024a7de67c60585a753718046529728802e2a7d52f0028cb5"
+   },
+   {
+    "path": "textures/atlas_operator-f_prop_shoes_normal_1024__operator-f_prop_collar_normal.top.bin",
+    "bytes": 186689,
+    "sha256": "9abf2734008eeb107eea89a2498bc3dd9bde474c77eec50a400a2b22d20aeccb"
+   },
+   {
+    "path": "textures/eye_iris_struct.top.bin",
+    "bytes": 104775,
+    "sha256": "fa3201d6e96d7ce4ff3a33acea0edb8ab1e6c612f0ccf0bef3f0709630581219"
+   },
+   {
+    "path": "textures/eye_hair_f.top.bin",
+    "bytes": 80580,
+    "sha256": "fc37a8866b7f5d077fc151a07418c3f6e3e5e6b460acd503e6869fca872ee0a0"
+   },
+   {
+    "path": "textures/operator-f_prop_headset_baseColor.top.bin",
+    "bytes": 62116,
+    "sha256": "d39b50e7e51230ee6ed2d6586668635b4f56023c2aaa5258bd407f242d00f231"
+   },
+   {
+    "path": "textures/operator-f_prop_headset_orm.top.bin",
+    "bytes": 461628,
+    "sha256": "7776d46cad3a4f6929acdff3caa7871ba38e95cedea2fdf0a20fa990eb890cd2"
+   },
+   {
+    "path": "textures/operator-f_prop_headset_normal.top.bin",
+    "bytes": 142939,
+    "sha256": "9dc37ba0556b394f06240ca4a367b2504f4b9fc9f94598a8685e395dd8c615e9"
+   },
+   {
+    "path": "textures/hair_cap_base_78f725e9db.top.bin",
+    "bytes": 60726,
+    "sha256": "082e0a93e7f75f9623fb8802e301712d3ec59852bce9d1ff127a4e8b145a486e"
+   },
+   {
+    "path": "textures/garment_top_shirt_fold_stand_n.top.bin",
+    "bytes": 245165,
+    "sha256": "a3340bba562a604063f04724b4b2235772d686d7faef38613386724dcb01c4b2"
+   },
+   {
+    "path": "../shared/maps/fabric_denim_n.top.bin",
+    "bytes": 143289,
+    "sha256": "ffa1d2dea5d4dd4daa8119156856664aabd0bb6c81b26fe45eaa092d1d9a52d2"
+   },
+   {
+    "path": "maps/garment_trousers_work_fold_seat_n.top.bin",
+    "bytes": 90604,
+    "sha256": "fbe6cda83274bb278123b4af5a922cbc4de8c11c4ba5d2adc5806fe1be7c280a"
+   },
+   {
+    "path": "../shared/maps/fabric_linen_n.top.bin",
+    "bytes": 146417,
+    "sha256": "9c61743480fee74e5efac337eb53234465bc5372f8acaafa6fed957dcaeaf1ac"
+   }
+  ],
+  "tones": {
+   "medium": 704476,
+   "dark": 720736
+  },
+  "styles": {
+   "dressed": {
+    "triangles": 74544,
+    "drawCalls": 12,
+    "meshes": [
+     "body",
+     "garment_trousers_work",
+     "garment_top_shirt",
+     "garment_cap_work_cap",
+     "shoe_safety_trainer",
+     "eyeball_l",
+     "eyeball_r",
+     "eye_wetline",
+     "lashes",
+     "glasses",
+     "prop_headset",
+     "hair_low_bun"
+    ],
+    "gpuTextureBytes": 43763042
+   }
+  },
+  "totals": {
+   "triangles": 74544,
+   "primitives": 12,
+   "joints": 102,
+   "textures": 19,
+   "extensionsUsed": [
+    "EXT_meshopt_compression",
+    "KHR_texture_basisu"
+   ],
+   "extensionsRequired": [
+    "EXT_meshopt_compression",
+    "KHR_texture_basisu"
+   ]
+  },
+  "limits": {
+   "bytes": 10000000,
+   "tone": 2000000,
+   "tris": 120000,
+   "calls": 12,
+   "gpu": 128000000
+  },
+  "problems": []
+ }
+}

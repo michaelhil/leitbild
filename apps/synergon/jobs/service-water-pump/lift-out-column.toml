@@ -1,0 +1,445 @@
+# Lift the column and the bowls of the service water pump out of the pit and put them back. Written for understanding and planning. Checked
+# against the pump's facts (shared/job.ts) and its 3-D model (tools/ways.ts).
+job = "Lift out the column"
+about = "The whole pump below the floor comes up out of the pit, section by section, to look at its shafts, rubber bearings and wear rings, and goes back the same way. Between two lifts it stands in a clamp on two beams over the hole. The motor, half of what it all weighs, comes off first."
+basis = "The order is that of a pump maker's manual, read backwards as the manual says (installation, operation and maintenance instructions of a maker of vertical turbine pumps, pages 12, 13, 15 and 30); a second maker's manual sets the sections the same way, on two beams over the hole, with a clamp of two halves round the pipe (page 25). The stuffing box before the hold-down bolts, where the thrust bearing comes in the order, the star under the head and the top shaft before the top piece, the cover, the fence, the hold points, the people and the hours are our own estimates; nobody has published hours for this job that we could compare them with. Ours come to about three working days."
+note = "Fictional pump. Nobody who does this work has read this job yet. For understanding and planning, not for carrying out work. The pictures show which part comes off, not the height it is worked at, nor beams, clamp, slings or a cover split round the shaft."
+start = ["The other two pumps carry the plant", "Crane, beams, clamps, spreader bar and eye bolts on site and inspected"]
+
+[gear.crane]
+label = "Overhead crane of 6.3 t, with a spreader beam wider than the motor's cap; a spreader bar with two eye bolts M30 for the column's flanges, each good for at least 2 t in a straight pull; a lifting eye nut for the top shaft's thread, a split clamp for the section shafts"
+carries = "6300 kg"
+
+[gear.hoist]
+label = "Chain hoist of 500 kg on the crane's hook, worked from a platform"
+carries = "500 kg"
+
+[gear.tail]
+label = "Second hoist of 1 t on a support of its own, for the lower end of the bowls as they are laid down"
+carries = "1000 kg"
+
+[things.cover]
+label = "Cover over the open pipe or the hole, that cannot slide"
+over = "discharge-head"
+
+[[step]]
+id = "stop"
+do = "Stop the pump and isolate the motor"
+say = "Stop the pump, shut and lock its outlet valve. Rack the motor's breaker out and lock it out, its shutters locked. Prove the cable dead at its end in the switchgear with a tester for high voltage, then close and lock the earth switch. Cut the supply of the motor's heater and prove it dead. Only then, under the permit, may the terminal box be opened. Mark every joint across its edge before it is opened, so that each piece goes back as it was."
+show = ["motor"]
+hold = { ask = "May this pump stop and stay out of service until the work is handed back?", by = "the control room", then = ["Motor locked off"] }
+wrong = "The other pumps push water back through a leaking valve and turn this one backwards."
+who = ["1 operator", "1 electrician"]
+hours = [0.5, 1]
+
+[[step]]
+id = "drain"
+do = "Empty the head"
+say = "Open the head's vent and drain and watch the gauge fall to zero. The water in the column runs back down into the pit: wait until it has."
+show = ["discharge-head"]
+hold = { ask = "Once the column has drained: does the shaft stand still, and does no water run from the vent and drain?", by = "the operator", then = ["Outlet valve locked shut, head empty"] }
+wrong = "A valve that leaks fills the column again: the water runs back down it and turns the shaft backwards under the hands of the fitters at the coupling and the nut."
+who = ["1 operator", "1 fitter"]
+hours = [0.5, 0.5]
+
+[[step]]
+id = "fence"
+do = "Fence the area"
+say = "Fence the area round the pump and clear it of everything loose. Once the hole is open, nobody comes inside the fence without a harness clipped to a fixed anchor."
+show = ["sole-plate"]
+who = ["1 rigger"]
+hours = [0.5, 0.5]
+
+[[step]]
+id = "leads-off"
+do = "Take the motor's leads off"
+say = "At the terminal box, its middle about 2.3 m up, take the leads off and mark each one."
+show = ["motor"]
+hold = { ask = "Has every lead been proved dead at the box?", by = "the electrician", then = ["Cables off and marked"] }
+wrong = "Leads put back the wrong way round turn the pump backwards."
+who = ["1 electrician"]
+hours = [0.5, 1]
+
+[[step]]
+id = "guards-off"
+do = "Take off the coupling guards and part the coupling"
+say = "Unscrew the two guards from the windows of the head. Through a window take the rubber blocks out between the two halves of the coupling."
+off = ["coupling-guard"]
+then = ["Coupling halves apart"]
+who = ["1 fitter"]
+hours = [0.5, 0.5]
+
+[[step]]
+id = "motor-off"
+do = "Lift off the motor"
+say = "From a platform about 0.6 m high take out the motor's flange bolts, 2.0 m above the floor. Lift the motor by its own two eye bolts on the spreader beam, straight up until its half of the coupling is clear of the head, and set it down beside the pump on wooden blocks higher than its shaft end. Nobody stands under it."
+off = ["motor"]
+lift = "crane"
+wrong = "Its eye bolts are for the motor alone: the whole pump must never hang on them."
+facts = ["hook-height"]
+who = ["2 fitters", "1 rigger", "1 crane driver"]
+hours = [1, 1]
+
+[[step]]
+id = "coupling-off"
+do = "Pull the pump's half of the coupling"
+say = "Pull it off the end of the shaft with a puller and lift it out through the top of the head."
+off = ["coupling-pump-half"]
+lift = "hoist"
+who = ["2 fitters"]
+hours = [0.5, 0.5]
+
+[[step]]
+id = "shaft-down"
+do = "Let the shaft down onto its seats"
+say = "Loosen the locking screw and turn the adjusting nut back until the impellers rest on their seats and the nut turns freely. The nut is worked through the window, from the floor at the foot of the head: a tall man sees all its flats and reaches them leaning forward; a small woman sees none of them from the floor, and her arm is 4 cm short, so she stands on a step."
+show = ["thrust-bearing"]
+hold = { ask = "Does the nut turn freely, with the shaft resting on its seats?", by = "the engineer", then = ["Shaft let down onto its lower seats"] }
+critical = "Taken off with the weight still on it, the nut lets about 670 kg of shafts and impellers drop by the height of the setting."
+facts = ["impeller-lift"]
+who = ["2 fitters", "1 engineer"]
+hours = [0.5, 1]
+
+[[step]]
+id = "bearing-off"
+do = "Lift off the thrust bearing"
+say = "Take the nut off, unbolt the bearing's housing from its stool and lift it, with the nut, up over the end of the shaft and out through the top of the head."
+off = ["thrust-bearing"]
+lift = "hoist"
+who = ["2 fitters"]
+hours = [0.5, 1]
+
+[[step]]
+id = "box-off"
+do = "Lift off the stuffing box"
+say = "Undo the gland's two nuts, the union of the leak-off pipe under the bearing plate and the box's bolts, and lift the box with its cup up over the shaft, through the stool."
+off = ["stuffing-box"]
+lift = "hoist"
+who = ["2 fitters"]
+hours = [0.5, 0.5]
+
+[[step]]
+id = "free-head"
+do = "Free the head from the building"
+say = "Take out the bolts of the outlet flange, and fit a blind flange on the outlet pipe as soon as they are out. Take off the four nuts that hold the head down and the small pipe that wets the rubber bearings."
+show = ["discharge-head", "sole-plate"]
+wrong = "One bolt forgotten, and the crane pulls at the floor or at the outlet pipe. The outlet pipe left open in front of a valve that two running pumps press on."
+who = ["2 fitters"]
+hours = [1, 1]
+
+[[step]]
+id = "on-beams"
+do = "Set the pump on the beams"
+say = "Sling the head by its two lugs and raise the whole pump 0.6 m. Lay the two beams beside the hole, 640 mm apart, and tie them together. Bolt the clamp round the pipe right under the top flange of the column, its ears over the beams, and let the pump down until the ears rest on them."
+show = ["top-column", "sole-plate"]
+lift = "crane"
+hold = { ask = "Does nothing tie the head to the building any more, and once it is down, is the hook slack and do the beams bear on both sides?", by = "the rigger", then = ["Pump stands on the beams"] }
+critical = "From here until the head is back the pump hangs in a clamp over a hole ten metres deep."
+wrong = "Hands between clamp and beam. A clamp not tight lets the pipe slide through it; beams without tie rods spread."
+facts = ["mass-on-hook", "opening"]
+who = ["2 fitters", "1 rigger", "1 crane driver"]
+hours = [0.5, 0.5]
+
+[[step]]
+id = "head-off"
+do = "Lift off the head and cover the pipe"
+say = "Take out the screws between head and column, from below: they sit 0.38 m in under the foot plate, about 0.45 m above the floor, so the fitters lie or kneel. Lift the head straight up 1.8 m over the standing shaft and away. Cover the open pipe at once."
+off = ["discharge-head"]
+on = ["cover"]
+lift = "crane"
+hold = { ask = "Are all the screws out, the hook slack over the beams, and somebody at the head to guide it clear of the shaft?", by = "the rigger", then = ["Head guided clear of the shaft"] }
+critical = "The pipe is open: what falls into it goes ten metres down into the pump."
+wrong = "The head swings against the shaft: a bent shaft is scrap."
+who = ["2 fitters", "1 rigger", "1 crane driver"]
+hours = [0.5, 1]
+
+[[step]]
+id = "top-star-off"
+do = "Lift out the bearing star under the head"
+say = "Cover off. With the head gone the star lies loose in the top piece's upper flange: on the hoist, up over the end of the top shaft and away. Cover back on."
+off = ["cover", "top-star"]
+on = ["cover"]
+lift = "hoist"
+hold = { ask = "Does the pump still stand on the beams, and is the cover ready?", by = "the rigger", then = ["Pump stands on the beams"] }
+critical = "The pipe is open while the star comes out."
+who = ["2 fitters"]
+hours = [0.25, 0.5]
+
+[[step]]
+id = "top-shaft-off"
+do = "Free the top shaft and take it out"
+say = "Cover off. Two eye bolts in the top piece's upper flange, fully home, on the spreader bar so that they pull straight. Take the weight, clamp off, raise the pump 0.9 m, clamp right under the first section's upper flange and let it down again. Kneeling beside the beams, the joint at 0.5 m, take out the joint's studs. Raise the top piece 0.6 m up the shaft, so that the shaft's sleeve shows in the gap; loosen the sleeve's screws and drive it off the lower shaft's cone as the maker says; set the top piece back down. Then a lifting eye nut on the shaft's thread, 3.2 m up, from the platform, and the shaft on the hoist up out through the top piece and away. Cover back on."
+off = ["cover", "top-shaft"]
+on = ["cover"]
+lift = "crane"
+hold = { ask = "Do both eye bolts sit fully home and pull straight, and once the pump is down again, do the beams bear on both sides with the hook slack?", by = "the rigger", then = ["Pump stands on the beams"] }
+critical = "The pump hangs on the crane while the clamp changes flange: let go, it falls ten metres."
+wrong = "A sleeve driven off without the maker's tool scores the cones. The pump is never lifted by its shaft."
+facts = ["hook-height"]
+who = ["2 fitters", "1 rigger", "1 crane driver"]
+hours = [1, 1.5]
+
+[[step]]
+id = "top-column-off"
+do = "Lift out the top piece of the column"
+say = "Cover off. The top piece, its studs out, on its eye bolts on a tag line straight up off the end of the first section's shaft and away. Cover back on."
+off = ["cover", "top-column"]
+on = ["cover"]
+lift = "crane"
+hold = { ask = "Do both eye bolts sit fully home and pull straight, with the pump standing on the beams?", by = "the rigger", then = ["Pump stands on the beams"] }
+critical = "The pipe is open while the top piece comes off."
+wrong = "The hole is 700 mm, the pipe 406: a gap of 150 mm all round, enough for a tool or a foot."
+who = ["2 fitters", "1 rigger", "1 crane driver"]
+hours = [0.5, 0.5]
+
+[[step]]
+id = "section-1-off"
+do = "Lift out the first section"
+say = "Cover off. The bearing star off over the shaft's end on the hoist. Eye bolts in the flange, fully home, on the spreader bar; take the weight, clamp off, raise the pump 1.53 m, clamp right under the next flange, let down. Kneeling beside the beams take out the 16 studs of the joint; the pipe on a tag line up 1.8 m over the shaft and away. The shaft's sleeve now shows above the clamp: loosen its screws and drive it off the lower shaft's cone as the maker says. A split clamp on the shaft, the hoist's sling under it, and the shaft away with its sleeve. Cover back on."
+off = ["cover", "column-1"]
+on = ["cover"]
+lift = "crane"
+hold = { ask = "Do both eye bolts sit fully home and pull straight, and once down, do the beams bear on both sides with the hook slack?", by = "the rigger", then = ["Pump stands on the beams"] }
+critical = "With up to 3 t below it, a pump let go here falls ten metres."
+facts = ["joint-bolt-torque"]
+who = ["2 fitters", "1 rigger", "1 crane driver"]
+hours = [1, 1.5]
+
+[[step]]
+id = "section-2-off"
+do = "Lift out the second section"
+say = "The same: cover off, star, raise and clamp, studs, pipe, sleeve, shaft, cover back on."
+off = ["cover", "column-2"]
+on = ["cover"]
+lift = "crane"
+hold = { ask = "Do both eye bolts sit fully home and pull straight, and once down, do the beams bear on both sides with the hook slack?", by = "the rigger", then = ["Pump stands on the beams"] }
+critical = "A pump let go here falls ten metres."
+who = ["2 fitters", "1 rigger", "1 crane driver"]
+hours = [1, 1.5]
+
+[[step]]
+id = "section-3-off"
+do = "Lift out the third section"
+say = "The same again."
+off = ["cover", "column-3"]
+on = ["cover"]
+lift = "crane"
+hold = { ask = "Do both eye bolts sit fully home and pull straight, and once down, do the beams bear on both sides with the hook slack?", by = "the rigger", then = ["Pump stands on the beams"] }
+critical = "A pump let go here falls ten metres."
+who = ["2 fitters", "1 rigger", "1 crane driver"]
+hours = [1, 1.5]
+
+[[step]]
+id = "section-4-off"
+do = "Lift out the fourth section"
+say = "The same again; now only the bowls hang in the clamp."
+off = ["cover", "column-4"]
+on = ["cover"]
+lift = "crane"
+hold = { ask = "Do both eye bolts sit fully home and pull straight, and once down, do the beams bear on both sides with the hook slack?", by = "the rigger", then = ["Pump stands on the beams"] }
+critical = "A pump let go here falls ten metres."
+who = ["2 fitters", "1 rigger", "1 crane driver"]
+hours = [1, 1.5]
+
+[[step]]
+id = "bowls-off"
+do = "Lift out the bowls and cover the hole"
+say = "Cover off. Two eye bolts in the bowls' top flange; take the weight, clamp off, lift all 3.0 m of them out of the hole. Cover the hole at once with a plate that cannot slide. To lay them down, the crane on a sling or a lifting clamp under the top flange and the lower end on the second hoist; never tip them on the eye bolts. On blocks, take the strainer off."
+off = ["cover", "bowls"]
+on = ["cover"]
+lift = "crane"
+hold = { ask = "Do both eye bolts sit fully home and pull straight, and is the plate for the hole ready?", by = "the rigger", then = ["Two eye bolts in the top flange"] }
+critical = "An open hole of 700 mm above ten metres of drop and water."
+wrong = "The strainer catches the edge of the hole. Tipped on their eye bolts, the bolts bend."
+facts = ["opening", "bowl-diameter"]
+who = ["2 fitters", "1 rigger", "1 crane driver"]
+hours = [0.5, 0.5]
+
+[[step]]
+id = "look"
+do = "Look at the parts that turn and their bearings"
+say = "Shafts: at most 0.06 mm out of true over a section. Sleeves, rubber bearings, wear rings. Change what is worn, or the whole bowl assembly."
+show = ["bowls/pump-shaft", "bowls/stage-sleeves", "bowls/bowl-bearings", "bowls/wear-rings"]
+cut = true
+hold = { ask = "What is changed, and does the pump shaft turn freely by hand once it is done?", by = "the engineer", then = ["Pump shaft turns freely by hand"] }
+who = ["1 fitter", "1 engineer"]
+hours = [2, 4]
+
+[[step]]
+id = "bowls-in"
+do = "Set the bowls back on the beams"
+say = "Cover off, the bowls in and down until their flange rests in the clamp on the beams. Eye bolts out, cover back on."
+off = ["cover"]
+on = ["bowls", "cover"]
+lift = "crane"
+hold = { ask = "Is the opening fenced and nobody inside without a harness?", by = "the rigger", then = ["Floor opening fenced"] }
+critical = "The hole is open while the bowls go down."
+ends = ["Two eye bolts in the top flange"]
+who = ["2 fitters", "1 rigger", "1 crane driver"]
+hours = [0.5, 1]
+
+[[step]]
+id = "section-4-in"
+do = "Put back the fourth section"
+say = "Shaft first: on the hoist by its split clamp, down onto the shaft below; clean and dry both cones, push the sleeve on and tighten its screws to the maker's torque (asked for, not public). Then its pipe over it, the faces clean, the studs tightened crosswise, the star on top. Eye bolts fully home, raise the pump, clamp right under the new top flange, let down."
+off = ["cover"]
+on = ["column-4", "cover"]
+lift = "crane"
+hold = { ask = "Seen with lamp and mirror: is nothing left in the pipe below?", by = "a second fitter", then = ["Nothing left in the pipe"] }
+critical = "The pump hangs on the crane while the clamp changes flange."
+wrong = "A grain on a flange face leans the pump: at ten metres a tenth of a millimetre grows tenfold."
+who = ["2 fitters", "1 rigger", "1 crane driver"]
+hours = [1.5, 2]
+
+[[step]]
+id = "section-3-in"
+do = "Put back the third section"
+say = "The same: shaft and sleeve, pipe, star."
+off = ["cover"]
+on = ["column-3", "cover"]
+lift = "crane"
+hold = { ask = "Seen with lamp and mirror: is nothing left in the pipe below?", by = "a second fitter", then = ["Nothing left in the pipe"] }
+critical = "The pump hangs on the crane while the clamp changes flange."
+who = ["2 fitters", "1 rigger", "1 crane driver"]
+hours = [1.5, 2]
+
+[[step]]
+id = "section-2-in"
+do = "Put back the second section"
+say = "The same."
+off = ["cover"]
+on = ["column-2", "cover"]
+lift = "crane"
+hold = { ask = "Seen with lamp and mirror: is nothing left in the pipe below?", by = "a second fitter", then = ["Nothing left in the pipe"] }
+critical = "The pump hangs on the crane while the clamp changes flange."
+who = ["2 fitters", "1 rigger", "1 crane driver"]
+hours = [1.5, 2]
+
+[[step]]
+id = "section-1-in"
+do = "Put back the first section"
+say = "The same."
+off = ["cover"]
+on = ["column-1", "cover"]
+lift = "crane"
+hold = { ask = "Seen with lamp and mirror: is nothing left in the pipe below?", by = "a second fitter", then = ["Nothing left in the pipe"] }
+critical = "The pump hangs on the crane while the clamp changes flange."
+who = ["2 fitters", "1 rigger", "1 crane driver"]
+hours = [1.5, 2]
+
+[[step]]
+id = "top-column-in"
+do = "Put back the top piece of the column"
+say = "Cover off. The top piece on its eye bolts down over the first section's shaft end onto the section, its studs in but not yet tight. Cover back on."
+off = ["cover"]
+on = ["top-column", "cover"]
+lift = "crane"
+hold = { ask = "Seen with lamp and mirror: is nothing left in the pipe below?", by = "a second fitter", then = ["Nothing left in the pipe"] }
+critical = "The pipe is open while the top piece goes on."
+who = ["2 fitters", "1 rigger", "1 crane driver"]
+hours = [0.5, 0.5]
+
+[[step]]
+id = "top-shaft-in"
+do = "Put back the top shaft and join it"
+say = "Cover off. The shaft on the hoist by its lifting eye nut, from the platform, down through the top piece onto the first section's shaft. Raise the top piece 0.6 m up the shaft, so that the joint shows in the gap; clean and dry both cones, push the sleeve on and tighten its screws to the maker's torque (asked for, not public). The top piece back down, its studs tightened crosswise. Eye bolts fully home; raise the pump, clamp right under the top piece's upper flange, let down. Cover back on."
+off = ["cover"]
+on = ["top-shaft", "cover"]
+lift = "crane"
+hold = { ask = "Seen with lamp and mirror: is nothing left in the pipe below?", by = "a second fitter", then = ["Nothing left in the pipe"] }
+critical = "The pump hangs on the crane while the clamp changes flange."
+who = ["2 fitters", "1 rigger", "1 crane driver"]
+hours = [1, 1.5]
+
+[[step]]
+id = "top-star-in"
+do = "Put back the bearing star under the head"
+say = "Cover off. The star on the hoist down over the end of the top shaft into the top piece's upper flange, where the head's foot will clamp it."
+off = ["cover"]
+on = ["top-star", "cover"]
+lift = "hoist"
+hold = { ask = "Seen with lamp and mirror: is nothing left in the pipe below?", by = "a second fitter", then = ["Nothing left in the pipe"] }
+critical = "The pipe is open while the star goes in."
+who = ["2 fitters"]
+hours = [0.25, 0.5]
+
+[[step]]
+id = "head-on"
+do = "Put back the head and stand the pump on its plate"
+say = "Cover off, the head over the shaft and onto the column, its screws in from below. Raise the whole pump, beams and clamp out, down onto the floor plate. The four hold-down nuts on; the blind flange off the outlet pipe, then the outlet flange, without pulling the pump towards the pipe. Close the head's drain and vent: the air leaves through the air-release valve."
+off = ["cover"]
+on = ["discharge-head"]
+lift = "crane"
+hold = { ask = "Is everybody clear of the hole, and the head guided clear of the shaft?", by = "the rigger", then = ["Pump stands on the beams", "Head guided clear of the shaft"] }
+critical = "The pipe is open until the head sits on it."
+wrong = "A pump pulled to its pipe runs its shaft crooked."
+then = ["Drain and vent of the head shut"]
+ends = ["Pump stands on the beams", "Head guided clear of the shaft"]
+who = ["2 fitters", "1 rigger", "1 crane driver"]
+hours = [2, 2]
+
+[[step]]
+id = "box-in"
+do = "Put back the stuffing box, the bearing and the pump's half of the coupling"
+say = "The stuffing box with new packing, its gland finger tight, its spout into the union of the leak-off pipe; check that the shaft stands in its middle, and again after a quarter turn. Then the thrust bearing on its stool with its nut, and the coupling's half warmed onto the shaft. The shaft stays on its seats."
+on = ["stuffing-box", "thrust-bearing", "coupling-pump-half"]
+lift = "hoist"
+wrong = "A shaft off the middle of the box burns the new packing."
+who = ["2 fitters"]
+hours = [1, 2]
+
+[[step]]
+id = "motor-on"
+do = "Put back the motor and its leads"
+say = "The motor down onto the head by its eye bolts, its flange bolts in. Under the permit, the leads on by their marks. The coupling stays apart."
+on = ["motor"]
+lift = "crane"
+ends = ["Cables off and marked"]
+who = ["2 fitters", "1 electrician", "1 rigger", "1 crane driver"]
+hours = [1, 1.5]
+
+[[step]]
+id = "test-turn"
+do = "Start the motor once, uncoupled"
+say = "The electrician measures the insulation of motor and cable, takes off the earths, racks the breaker in and cancels the permit. The guards are still off and the motor's half of the coupling turns bare: everybody clear of the head. Unlock the motor and start it for a moment: it must turn counter-clockwise, seen from above."
+show = ["motor"]
+hold = { ask = "Is the coupling apart and everybody clear of the head?", by = "the control room and the electrician", then = ["Motor seen to turn the right way, uncoupled"] }
+critical = "Turned backwards it pumps nothing."
+ends = ["Motor locked off"]
+facts = ["rated-speed"]
+who = ["1 electrician", "1 operator", "1 fitter"]
+hours = [0.5, 0.5]
+
+[[step]]
+id = "couple"
+do = "Isolate again, raise the shaft and join the coupling"
+say = "The electrician racks the breaker out and locks it out again, proves the cable dead with the tester and closes and locks the earth switch, under a new permit; nobody reaches into the head before that. Through the window turn the adjusting nut up until the impellers stand at the maker's height above their seats, and lock it. Put the rubber blocks back between the halves of the coupling; its rim stands 1.8 m up, and both a small woman and a tall man see it from the floor; the tall man reaches it without leaning, the small woman's arm is 6 cm short, so she stands on the step. Then the guards back on."
+on = ["coupling-guard"]
+then = ["Impellers raised off their seats", "Coupling joined, guards on"]
+ends = ["Shaft let down onto its lower seats", "Coupling halves apart"]
+wrong = "Forgotten, the impellers grind on their seats from the first turn."
+facts = ["impeller-lift", "coupling-height"]
+who = ["2 fitters", "1 electrician"]
+hours = [1, 1]
+
+[[step]]
+id = "start"
+do = "Wet the rubber bearings and start the pump"
+say = "Through the small pipe, run water onto the rubber bearings above the water level. The electrician takes off the earths, racks the breaker in and cancels the permit. Unlock the motor, open the outlet valve against the running pump as the plant's rule for this pump says, and watch it come up to its pressure. Take the fence away."
+show = ["discharge-head"]
+hold = { ask = "Are drain and vent shut, the bearings wet, everybody clear and the outlet free to open?", by = "the control room", then = ["Rubber bearings wetted"] }
+critical = "Dry rubber on a turning shaft is ruined in moments."
+ends = ["Outlet valve locked shut, head empty", "Floor opening fenced"]
+facts = ["lowest-water"]
+who = ["1 operator", "1 fitter", "1 electrician"]
+hours = [0.5, 0.5]
+
+[[step]]
+id = "packing"
+do = "Set the packing"
+say = "Tighten the gland a little at a time while the pump runs, through the window under the guard: a tall man sees both its nuts and reaches them leaning forward; whether a small woman sees them both is too close to call, and she reaches them leaning forward. It must leak: at least 6 litres an hour, a thin steady trickle into the cup, which drains through the leak-off pipe. Watch the thrust bearing's housing: at most 70 °C."
+show = ["stuffing-box", "thrust-bearing"]
+wrong = "A gland tightened dry burns packing and shaft."
+facts = ["packing-leak", "bearing-limit"]
+who = ["1 fitter"]
+hours = [1, 2]
