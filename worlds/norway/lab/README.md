@@ -29,13 +29,14 @@ promise (`await` it in the console). The commands:
 | `lab.state()` | Place, mode, position and heading, speed, eye height, squares built and coming, late pieces, builders busy, frames per second over the last 5 s, the bar's words, the settings changed. | `await lab.state()` |
 | `lab.errors(all?)` | Console errors and warnings, uncaught errors and failed requests of the page and its builders, since last asked (`true`: since the page opened). | `await lab.errors()` |
 | `lab.picture({ width?, type?, quality? })` | The 3-D view as a data address, JPEG (default) or PNG, 960 dots wide unless told. | `(await lab.picture({ width: 640 })).data` |
-| `lab.keys(key or [keys], ms?, times?)` | Presses the page's own keys (`KeyW`, `ArrowUp`, `Space`, `ShiftLeft` …) and holds them for `ms` (0: a tap), `times` over; says how far the visitor went. | `await lab.keys("KeyW", 4000)` |
+| `lab.keys(key or [keys], ms?, times?)` | Presses the page's own keys (`KeyW`, `ArrowUp`, `Space`, `ShiftLeft` …; any other name is refused with the list) and holds them for `ms` (0: a tap), `times` over; says how far the visitor went. | `await lab.keys("KeyW", 4000)` |
 | `lab.wait(ms)` | Waits, so that a batch can let the page go on by itself. | `await lab.wait(2000)` |
 | `lab.log()` | Every command given so far, as a list `lab.play` takes. | `copy(JSON.stringify(lab.log()))` |
-| `lab.play(list)` | Runs such a list again, one after the other; stops at the first that fails and skips a `rebuild` (settings set are kept already). | `await lab.play(list)` |
+| `lab.play(list)` | Runs such a list again, one after the other; stops at the first that fails. A `rebuild` in it is skipped where the world was made with the settings of now; where a setting marked "after rebuild" differs, it stops there and gives the rest (`rest`) to play after `lab.rebuild()`. | `await lab.play(list)` |
 
 Settings changed with `lab.set` are kept for the browser tab and taken again when the page loads. To repeat a session after a reload:
-copy `lab.log()` before, and give it to `lab.play` after.
+copy `lab.log()` before, and give it to `lab.play` after. A command that failed is not in the log. A setting marked "after rebuild" set before
+the first `go` needs no rebuild.
 
 ## A batch from a script: `run.ts`
 

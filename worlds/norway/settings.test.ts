@@ -1,7 +1,8 @@
 import { expect, test } from "bun:test";
 import { adopt, change, defaults, settings, SETTINGS } from "./settings.ts";
 
-/** The constants the settings replaced, as they stood at ba2bd201 (where, and the value): the released page uses the defaults, so it behaves as before. */
+/** The constants the settings replaced, as they stood at ba2bd201 (where, and the value), typed again by hand from that commit (a reviewer checked all
+ *  28 against it). So this guards against a later change of a default, not against a wrong copy of the old code. */
 const BEFORE: Record<string, [where: string, value: number | boolean]> = {
   builders: ["world.ts crew: Math.min(2, cores - 2)", 2], heightLevel: ["page.ts level: 15", 15], heightTiles: ["builder.ts new Heights(…, 16)", 16],
   reach: ["country.ts REACH", 1000], slack: ["country.ts SLACK", 100], ahead: ["country.ts AHEAD", 5],

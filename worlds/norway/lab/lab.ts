@@ -1,11 +1,11 @@
 // window.lab: the drive lab's commands in the lab's page, for an agent or for the owner in the browser's console. `lab.help()` lists them.
 // Only the lab's page has it (./page.ts, built by ./serve.ts in place of ../page.ts); the released page never includes this file.
 // Every command returns plain data; those that take time return a promise that settles when the thing is done. Every command but help, log
-// and play is written to `lab.log()`, which `lab.play(list)` runs again: how a session is repeated after a reload.
+// and play that did not fail is written to `lab.log()`, which `lab.play(list)` runs again: how a session is repeated after a reload.
 // Settings changed here are kept for this browser tab (sessionStorage) and taken again when the page loads, before the world is made.
 import { change, defaults, settings, SETTINGS, type Name } from "../settings.ts";
 import type { Found } from "../names.ts"; import type { World } from "../world.ts";
-import { CHANNEL, type Heard } from "./watch.ts";
+import { keysOf, logged, textOf, turns, type Entry } from "./rules.ts"; import { CHANNEL, type Heard } from "./watch.ts";
 
 /** What the page itself offers (../visit.ts sets it once the map's names have come). */
 interface Visiting { go(e: number, n: number, title: string): Promise<void>; find(name: string): Found; readonly world?: World; readonly live: boolean; readonly at: { east: number; north: number; turn: number }; readonly way: string }
@@ -18,7 +18,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms)), round = (v:
 const all: Heard[] = []; let fresh: Heard[] = [];
 const hear = (h: Heard) => { all.push(h); fresh.push(h); if (all.length > 500) all.shift(); if (fresh.length > 500) fresh.shift(); };
 new BroadcastChannel(CHANNEL).onmessage = ({ data }: MessageEvent<Heard>) => hear({ ...data, from: "builder" });
-for (const kind of ["error", "warn"] as const) { const was = console[kind].bind(console); console[kind] = (...a: unknown[]) => { hear({ kind: "console " + kind, text: a.map((x) => x instanceof Error ? x.message : typeof x === "string" ? x : JSON.stringify(x)).join(" ").slice(0, 500), from: "page" }); was(...a); }; }
+for (const kind of ["error", "warn"] as const) { const was = console[kind].bind(console); console[kind] = (...a: unknown[]) => { hear({ kind: "console " + kind, text: a.map(textOf).join(" ").slice(0, 500), from: "page" }); was(...a); }; }
 addEventListener("error", (e: ErrorEvent) => hear({ kind: "error", text: `${e.message} (${e.filename}:${e.lineno})`, from: "page" }));
 addEventListener("unhandledrejection", (e: PromiseRejectionEvent) => hear({ kind: "unhandled rejection", text: String((e.reason as Error)?.message ?? e.reason), from: "page" }));
 { const was = fetch.bind(window); window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => { const url = String(input instanceof Request ? input.url : input); try { const r = await was(input, init); if (r.status >= 400) hear({ kind: "request", text: `${r.status} ${url}`, from: "page" }); return r; } catch (e) { if ((e as Error).name !== "AbortError") hear({ kind: "request", text: `failed ${url}: ${(e as Error).message}`, from: "page" }); throw e; } }) as typeof fetch; }
@@ -36,9 +36,21 @@ try { for (const [k, v] of Object.entries(JSON.parse(sessionStorage.getItem(KEEP
 /** The page, once it has its names and its picture (waits for both). */
 async function ready(ms = 60_000) { const t0 = performance.now(); for (;;) { const v = page(); if (v) return v; if (performance.now() - t0 > ms) throw new Error("the page has not started (no map?): " + text("wait")); await sleep(50); } }
 const wayOf = (mode: string) => { const w = WAYS.find((t) => t.toLowerCase() === String(mode).toLowerCase()); if (!w) throw new Error(`mode is ${WAYS.join(", ").toLowerCase()}`); return w; };
-const where = (v: Visiting) => ({ east: round(v.at.east), north: round(v.at.north), heading: round(((v.at.turn * 180 / Math.PI) % 360 + 360) % 360) });
+type Spot = { east: number; north: number; turn: number };
+const where = (at: Spot) => ({ east: round(at.east), north: round(at.north), heading: round(((at.turn * 180 / Math.PI) % 360 + 360) % 360) });
+/** The last place that stood, and its mode: what mode, state and rebuild go by while no place is shown (a go runs, or the last one failed). */
+let last: Spot & { mode: string } | undefined;
+const here = (v: Visiting) => v.live ? { east: v.at.east, north: v.at.north, turn: v.at.turn, mode: v.way } : last;
+/** The settings marked "rebuild" as the world was made with them; those that differ now show only after lab.rebuild(). */
+const REBUILT = Object.keys(SETTINGS).filter((k) => SETTINGS[k as Name].shows === "rebuild") as Name[]; const snapshot = () => Object.fromEntries(REBUILT.map((k) => [k, settings[k]])) as Partial<Record<Name, unknown>>;
+let made = snapshot();   // until the world is made (by a go of the lab or of the page), the settings of now are what it will be made with
+const stale = () => page()?.world ? REBUILT.filter((k) => settings[k] !== made[k]) : [];
+const nextGo = turns();
 /** Goes, and settles when the first picture stands. */
-async function travel(v: Visiting, e: number, n: number, mode: string) { const t0 = performance.now(); await v.go(e, n, mode); if (!v.live) throw new Error(`the place did not open: ${text("wait") || "another go came first"}`); return { mode: v.way, place: text("here"), ...where(v), seconds: round((performance.now() - t0) / 1000, 2) }; }
+async function travel(v: Visiting, e: number, n: number, mode: string) {
+  const t0 = performance.now(), mine = nextGo(); if (!v.world) made = snapshot(); await v.go(e, n, mode);
+  if (!mine()) throw new Error("replaced by a later go"); if (!v.live) throw new Error(`the place did not open: ${text("wait") || "no picture came"}`); last = { ...v.at, mode: v.way };
+  return { mode: v.way, place: text("here"), ...where(v.at), seconds: round((performance.now() - t0) / 1000, 2) }; }
 
 type Command = { args: string; what: string; example: string; run: (...a: never[]) => unknown };
 const commands: Record<string, Command> = {
@@ -51,24 +63,24 @@ const commands: Record<string, Command> = {
       if (!Number.isFinite(e) || !Number.isFinite(n)) throw new Error("go takes a name, [east, north] or { east, north }"); return { asked: to, ...(found ? { found } : {}), ...await travel(v, e, n, way) };
     } },
   mode: { args: "walk | drive | fly", what: "Walks, drives or flies on from where the visitor is now; settles when the picture stands.", example: "await lab.mode(\"fly\")",
-    run: async (mode: string) => { const v = await ready(); if (!v.world) throw new Error("go somewhere first"); return travel(v, v.at.east, v.at.north, wayOf(mode)); } },
+    run: async (mode: string) => { const way = wayOf(mode), v = await ready(), at = here(v); if (!at) throw new Error("no place has stood yet: go somewhere first"); return travel(v, at.east, at.north, way); } },
   set: { args: "name?, value?", what: "Sets one setting (lab.settings() lists them); without a value sets it back to its default, without a name sets all back. Says whether the change shows now or after lab.rebuild().", example: "await lab.set(\"fog\", 0.001)",
     run: async (name?: string, value?: number | boolean) => {
-      if (name === undefined) { const before = kept(); for (const [k, s] of Object.entries(SETTINGS)) change(k, s.value); keep(); return { reset: Object.keys(before), shows: Object.keys(before).some((k) => SETTINGS[k as Name].shows === "rebuild") ? "rebuild" : "now" }; }
-      const r = change(name, value === undefined && Object.hasOwn(SETTINGS, name) ? SETTINGS[name as Name].value : value); keep(); return { ...r, ...(r.shows === "rebuild" ? { note: "shows after lab.rebuild()" } : {}) };
+      if (name === undefined) { const before = kept(); for (const [k, s] of Object.entries(SETTINGS)) change(k, s.value); keep(); if (!page()?.world) made = snapshot(); return { reset: Object.keys(before), shows: Object.keys(before).some((k) => SETTINGS[k as Name].shows === "rebuild") ? "rebuild" : "now" }; }
+      const r = change(name, value === undefined && Object.hasOwn(SETTINGS, name) ? SETTINGS[name as Name].value : value); keep(); if (!page()?.world) made = snapshot(); return { ...r, ...(r.shows === "rebuild" ? { note: page()?.world ? "shows after lab.rebuild()" : "shows with the first go" } : {}) };
     } },
   settings: { args: "", what: "Every setting: its value now, default, range, what it does and when a change shows.", example: "lab.settings()",
     run: () => Object.fromEntries(Object.entries(SETTINGS).map(([k, s]) => [k, { value: settings[k as Name], ...(settings[k as Name] !== s.value ? { changed: true } : {}), default: s.value, ...("min" in s ? { min: s.min, max: s.max } : {}), ...("whole" in s ? { whole: true } : {}), what: s.what, shows: s.shows }])) },
   rebuild: { args: "", what: "Loads the page again with the settings of now and comes back to the same spot and mode: how a setting marked \"rebuild\" shows. Then lab.ready settles with what the go back says.", example: "lab.rebuild()",
-    run: () => { const v = page(); keep(); sessionStorage.setItem(RESUME, JSON.stringify({ log, heard: { all, fresh }, ...(v?.world ? { east: v.at.east, north: v.at.north, mode: v.way } : {}) })); setTimeout(() => location.reload(), 50); return { reloading: true, settings: kept() }; } },
+    run: () => { const v = page(), at = v && here(v); keep(); sessionStorage.setItem(RESUME, JSON.stringify({ log, heard: { all, fresh }, ...(at ? { east: at.east, north: at.north, mode: at.mode } : {}) })); setTimeout(() => location.reload(), 50); return { reloading: true, settings: kept(), back: at ? { mode: at.mode, ...where(at) } : "no place has stood yet: the page opens at its map" }; } },
   state: { args: "", what: "What the page is doing: place, mode, position and heading, speed, height, squares built and waited for, builders busy, frames per second over the last 5 s, the bar's words, settings changed.", example: "await lab.state()",
     run: async () => {
-      const v = page(), w = v?.world, c = w?.country, gaps = frames.slice(1).map((t, k) => t - frames[k]!), span = (frames.at(-1)! - frames[0]!) / 1000, a = track[0], b = track.at(-1);
+      const v = page(), at = v && here(v), w = v?.world, c = w?.country, gaps = frames.slice(1).map((t, k) => t - frames[k]!), span = (frames.at(-1)! - frames[0]!) / 1000, a = track[0], b = track.at(-1);
       const eye = w?.camera.position, s = c?.state;
-      return { live: !!v?.live, mode: v?.way, place: text("here"), ...(v?.world ? where(v) : {}), speedKmh: a && b && b[0] > a[0] ? round(Math.hypot(b[1] - a[1], b[2] - a[2]) / ((b[0] - a[0]) / 1000) * 3.6) : 0,
+      return { live: !!v?.live, ...(v?.live ? {} : { note: at ? "no place is shown now (a go runs, or the last failed): mode and position are of the last place that stood" : "no place has stood yet" }), mode: at?.mode, place: text("here"), ...(at ? where(at) : {}), speedKmh: a && b && b[0] > a[0] ? round(Math.hypot(b[1] - a[1], b[2] - a[2]) / ((b[0] - a[0]) / 1000) * 3.6) : 0,
         ...(eye && w ? { eyeAboveSea: round(eye.y), eyeAboveGround: round(eye.y - w.ground(eye.x, eye.z, eye.y)) } : {}), bar: text("help"), waiting: text("wait"), lost: text("gone"),
         squares: s ? { built: s.squares.length, coming: s.coming.length, settled: c!.settled, latePieces: w!.pieces.late } : undefined, builders: w ? { busy: c!.working, of: w.pieces.working.length } : undefined,
-        fps: span > 0 ? round((frames.length - 1) / span) : 0, slowestFrameMs: gaps.length ? round(Math.max(...gaps)) : 0, ...(c?.failed ? { failed: c.failed } : {}), settingsChanged: kept() };
+        fps: span > 0 ? round((frames.length - 1) / span) : 0, slowestFrameMs: gaps.length ? round(Math.max(...gaps)) : 0, ...(c?.failed ? { failed: c.failed } : {}), settingsChanged: kept(), ...(stale().length ? { needRebuild: stale() } : {}) };
     } },
   errors: { args: "all?", what: "Console errors and warnings, uncaught errors and failed requests (of the page and its builders) since last asked; lab.errors(true): since the page opened (across lab.rebuild: the first page).", example: "await lab.errors()",
     run: async (everything?: boolean) => { const out = everything ? [...all] : fresh; fresh = []; return out; } },
@@ -79,21 +91,23 @@ const commands: Record<string, Command> = {
       w.draw(true); out.getContext("2d")!.drawImage(from, 0, 0, out.width, out.height);   // read in the same task as it was drawn: the page keeps no drawing buffer
       return { width: out.width, height: out.height, type: "image/" + type, data: out.toDataURL("image/" + type, quality) };
     } },
-  keys: { args: "key | [keys], ms?, times?", what: "Presses the page's own keys (as KeyboardEvent.code names them: KeyW, ArrowUp, Space, ShiftLeft) and holds them for ms (0: a tap), `times` over; says how far the visitor went.", example: "await lab.keys(\"KeyW\", 4000)",
+  keys: { args: "key | [keys], ms?, times?", what: "Presses the page's own keys (as KeyboardEvent.code names them: KeyW, ArrowUp, Space, ShiftLeft) and holds them for ms (0: a tap), `times` over; says how far the visitor went. Any other key name is refused with the list.", example: "await lab.keys(\"KeyW\", 4000)",
     run: async (keys: string | string[], ms = 0, times = 1) => {
-      const v = await ready(); if (!v.live) throw new Error("the page takes keys only while a place is shown: go somewhere first"); const list = Array.isArray(keys) ? keys : [keys], from = where(v), t0 = performance.now();
+      const list = keysOf(keys), v = await ready(); if (!v.live) throw new Error("the page takes keys only while a place is shown: go somewhere first"); const from = where(v.at), t0 = performance.now();
       const send = (type: string, code: string) => dispatchEvent(new KeyboardEvent(type, { code, key: code === "Space" ? " " : code.replace(/^Key/, "").toLowerCase(), bubbles: true }));
       for (let k = 0; k < times; k++) { for (const code of list) send("keydown", code); await sleep(ms); for (const code of [...list].reverse()) send("keyup", code); if (k < times - 1) await sleep(120); }
-      await new Promise((r) => requestAnimationFrame(r)); const to = where(v); return { keys: list, ms, times, seconds: round((performance.now() - t0) / 1000, 2), from, to, metres: round(Math.hypot(to.east - from.east, to.north - from.north)) };
+      await new Promise((r) => requestAnimationFrame(r)); const to = where(v.at); return { keys: list, ms, times, seconds: round((performance.now() - t0) / 1000, 2), from, to, metres: round(Math.hypot(to.east - from.east, to.north - from.north)) };
     } },
   wait: { args: "ms", what: "Waits so long: for a batch that wants the page to go on by itself for a while.", example: "await lab.wait(2000)", run: async (ms: number) => { await sleep(ms); return { waited: ms }; } },
   log: { args: "", what: "Every command given since the page opened (across lab.rebuild: since the first page), as a list lab.play takes.", example: "copy(JSON.stringify(lab.log()))", run: () => log.map((c) => [...c]) },
-  play: { args: "list", what: "Runs a list of commands again, one after the other, as lab.log() gave it ([[\"go\", \"Voss\"], [\"keys\", \"KeyW\", 3000]]); stops at the first that fails, and skips a rebuild (the page cannot go on across a reload). Says what each returned.", example: "await lab.play(list)",
-    run: async (list: [string, ...unknown[]][]) => { const out: unknown[] = []; for (const [name, ...a] of list) { if (name === "rebuild") { out.push({ command: name, skipped: "the settings given are kept already; a setting that needs a rebuild shows after lab.rebuild()" }); continue; } try { out.push({ command: name, result: await call(name, a) }); } catch (e) { out.push({ command: name, failed: (e as Error).message }); break; } } return out; } },
+  play: { args: "list", what: "Runs a list of commands again, one after the other, as lab.log() gave it ([[\"go\", \"Voss\"], [\"keys\", \"KeyW\", 3000]]); stops at the first that fails. A rebuild in it is skipped where the world was made with the settings of now; where a setting marked rebuild differs, play stops there and gives the rest to play after lab.rebuild(). Says what each returned.", example: "await lab.play(list)",
+    run: async (list: Entry[]) => { const out: unknown[] = []; for (const [k, [name, ...a]] of list.entries()) {
+      if (name === "rebuild") { const differ = stale(); if (differ.length) { out.push({ command: name, failed: `${differ.join(", ")} differ from what the world was made with: run lab.rebuild(), then play the rest`, rest: list.slice(k + 1) }); break; } out.push({ command: name, skipped: "the world was made with the settings of now" }); continue; }
+      try { out.push({ command: name, result: await call(name, a) }); } catch (e) { out.push({ command: name, failed: (e as Error).message }); break; } } return out; } },
 };
 const UNLOGGED = new Set(["help", "log", "play"]);
-let log: [string, ...unknown[]][] = [];
-function call(name: string, a: unknown[]) { const c = commands[name]; if (!c) throw new Error(`no command "${name}"; lab.help() lists them`); if (!UNLOGGED.has(name)) log.push([name, ...a]); return (c.run as (...x: unknown[]) => unknown)(...a); }
+let log: Entry[] = [];
+function call(name: string, a: unknown[]) { const c = commands[name]; if (!c) throw new Error(`no command "${name}"; lab.help() lists them`); const run = () => (c.run as (...x: unknown[]) => unknown)(...a); return UNLOGGED.has(name) ? run() : logged(log, [name, ...a], run); }
 
 /** After lab.rebuild: the log of before, and back to the same spot and mode. */
 const resume = (() => { const r = sessionStorage.getItem(RESUME); if (!r) return undefined; sessionStorage.removeItem(RESUME); try { return JSON.parse(r) as { log: [string, ...unknown[]][]; heard?: { all: Heard[]; fresh: Heard[] }; east?: number; north?: number; mode?: string }; } catch { return undefined; } })();
