@@ -56,7 +56,7 @@ test('real Run controller discovery, shared faceplate, stale proposal and fresh-
     expect(discovery.signals.find(value => value.signal.tagId === 'MFW-A-CTRL-AUTO')).toMatchObject({ plantId, signal: { writable: true, unit: 'boolean', quantity: 'boolean' } })
     expect(discovery.signals.find(value => value.signal.tagId === 'MFW-A-CTRL-SP')).toMatchObject({ plantId, signal: { writable: true, unit: 'percent', quantity: 'ratio' } })
     expect(discovery.signals.every(value => value.plantId === plantId)).toBe(true)
-    const declaration = await declarationOf(await displayRunOf(registry, runtime, person, new Set()), plantId, [item])
+    const declaration = await declarationOf(await displayRunOf(registry, runtime, person), plantId, [item])
     for (const [tag, unit] of [['MFW-A-CTRL-AUTO', ''], ['MFW-A-CTRL-SP', '%']]) {
       expect(declaration!.observables.find(value => value.tag === tag)).toMatchObject({ basis: 'command', unit })
     }

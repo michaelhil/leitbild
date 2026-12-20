@@ -90,7 +90,7 @@ const setup = (options: { readonly skills?: ReadonlyArray<string> } = {}) => {
       host.signal = init.signal ?? undefined
       if (host.delay) await host.delay
       if (host.down) throw new Error('connect ECONNREFUSED 127.0.0.1:4000')
-      if (host.refusal !== undefined) return Response.json({ error: { code: 'agent_access_restricted', message: host.refusal } }, { status: 403 })
+      if (host.refusal !== undefined) return Response.json({ error: { code: 'ai_role_run_unsupported', message: host.refusal } }, { status: 403 })
       host.bodies.push(JSON.parse(String(init.body)))
       return Response.json({ result: { plantId: PLANT, plantElapsedMs: 70_000, proposals: [...world].map(([id, entry]) => ({ proposal: {
         id, plantId: PLANT, write: { path: 'reactor.tripDemand', value: true }, item: 'reactor.trip', word: 'TRIP', reason: 'x', evidence: [],
@@ -507,7 +507,7 @@ describe('resuming a procedure once its proposal is approved', () => {
     const refused = setup()
     refused.turn('turn-1', [propose('call_0_0', 'command:trip')])
     refused.answered('turn-1')
-    refused.host.refusal = 'AI inspect access is restricted for: plant:unit-2'
+    refused.host.refusal = 'AI is not supported in Runs that declare roles'
     await refused.tick()
     expect(refused.resumes.watching()).toEqual([])
 

@@ -10,7 +10,6 @@ import { unitOrderInputSchema, unitRecallInputSchema, unitStopRemoveInputSchema,
 import { einsatzPlanningCapability } from './planning-source.ts'
 import { recommendAnswerSchema } from './recommendation-schema.ts'
 import { situationInputSchema, situationSchema, unitOptionsInputSchema, unitOptionsSchema } from './situation/schema.ts'
-import { stepTargetId } from './steps.ts'
 
 /**
  * The Einsatz Capabilities: six queries and eleven commands. Commands are
@@ -90,14 +89,6 @@ const command = <K extends EinsatzCommandId>(config: {
   output: commandResultSchema,
   idempotent: config.idempotent,
   schedulable: true,
-  historyObjectIds: raw => {
-    if (config.id === einsatzCommandIds.order) {
-      const payload = commandInputSchemas[einsatzCommandIds.order].parse(raw)
-      return objectIds(...payload.stops.flatMap(stop => [stepTargetId(stop)].filter((id): id is string => id !== undefined)), ...(payload.drops === undefined ? [] : [payload.drops]))
-    }
-    if (config.id === einsatzCommandIds.engage) return objectIds(commandInputSchemas[einsatzCommandIds.engage].parse(raw).trackId)
-    return [] // The remaining commands name only their mutation target.
-  },
   buildCommand: raw => {
     const payload = commandInputSchemas[config.id].parse(raw) as CommandInput<K>
     return { targetObjectIds: config.targets(payload), payload }

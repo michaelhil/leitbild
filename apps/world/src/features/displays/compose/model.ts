@@ -235,7 +235,7 @@ export interface VignetteSample {
   readonly leads?: Readonly<Record<number, ReadonlyArray<VignetteValue>>>
 }
 
-export type ComposeIssueCode = 'unknown_name' | 'pack_is_not_an_object' | 'agent_access_restricted' | 'not_observed' | 'not_fitted'
+export type ComposeIssueCode = 'unknown_name' | 'pack_is_not_an_object' | 'not_observed' | 'not_fitted'
 export interface ComposeIssue {
   readonly path: string; readonly code: ComposeIssueCode; readonly message: string
   readonly didYouMean?: ReadonlyArray<{ readonly pack: string; readonly suggestions: ReadonlyArray<string> }>

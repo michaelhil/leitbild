@@ -1,8 +1,8 @@
 /**
  * Reads Pack observation content as the caller (architecture A1), the way
  * procedure observations do: every call runs the Pack's system-audience
- * Capability through the Run's gates, so the caller's restrictions, role and
- * viewer apply. The Run's output parse is the core schema itself (assembly
+ * Capability through the Run's gates, so the caller's role and viewer
+ * apply. The Run's output parse is the core schema itself (assembly
  * accepts only those instances). Validated declarations and topology are
  * cached per Run by revision; a warm call still passes the gates and the Pack
  * answers `unchanged`.
@@ -16,7 +16,7 @@ import type { TopologyGraph } from '../../../core/observation/topology.ts'
 import type { PackObservationContribution, WorldPack } from '../../../core/packs/protocol.ts'
 import { isRoleGateRefusal } from '../../../core/simulation-runs/role-gates.ts'
 
-/** `unknown_object`, `not_observed`, `agent_access_restricted`, or the Run's role-gate code (e.g. `ai_role_run_unsupported`, `role_view_not_supported`). */
+/** `unknown_object`, `not_observed`, or the Run's role-gate code (e.g. `ai_role_run_unsupported`, `role_view_not_supported`). */
 export interface ObservationRefusal {
   readonly objectId: ObjectId
   readonly refused: { readonly code: string; readonly message: string }
@@ -86,8 +86,7 @@ export const createObservationPort = (config: {
   const asCaller = async <T>(objectId: ObjectId, capabilityId: string, input: unknown): Promise<T | ObservationRefusal> => {
     try { return await config.query(capabilityId, input) as T }
     catch (error) {
-      const code = (error as { readonly code?: unknown }).code
-      if (isRoleGateRefusal(error) || code === 'agent_access_restricted') return refusal(objectId, String(code), (error as Error).message)
+      if (isRoleGateRefusal(error)) return refusal(objectId, error.code, error.message)
       throw error
     }
   }

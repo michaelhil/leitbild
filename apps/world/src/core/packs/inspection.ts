@@ -4,7 +4,7 @@ import { createQueryReadPolicy, type QueryReadPolicy } from '../../simulation/qu
 import { refObjectId } from '../model/alerts.ts'
 
 /** Typed references owned by World itself, plus those in the Pack's data. */
-export const objectInspectionReferences = (object: OperationalObject, owner: WorldPack): ReadonlyArray<string> => [
+const objectInspectionReferences = (object: OperationalObject, owner: WorldPack): ReadonlyArray<string> => [
   ...owner.inspectionReferences(object),
   ...(object.tasking?.currentTaskId === undefined ? [] : [object.tasking.currentTaskId]),
   ...(object.spatial.route?.impacts ?? []).flatMap(impact => impact.source.kind === 'object' ? [impact.source.id] : []),
@@ -30,8 +30,6 @@ export const rawObjectReadPolicy = (policy: QueryReadPolicy, objects: ReadonlyAr
       const list = dependents.get(reference) ?? []
       list.push(object.id)
       dependents.set(reference, list)
-      // Restrictions may name a deleted object not present in this snapshot.
-      if (!policy.canInspect(reference) && !denied.has(reference)) { denied.add(reference); pending.push(reference) }
     }
   }
   for (let at = 0; at < pending.length; at++) {

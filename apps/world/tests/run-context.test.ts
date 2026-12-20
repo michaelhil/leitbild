@@ -13,8 +13,8 @@ import { weatherItemSchema, weatherPackConfigSchema, weatherPackDataSchema } fro
 import { weatherPack } from '../src/packs/weather/pack.ts'
 import { createWeatherObject } from '../src/packs/weather/scenario.ts'
 
-// The Run context (plan v3.1 §2.4, architecture A4): its line rules and caps, the count of what AI restrictions hide,
-// and one number, one source: nothing from a presentation summary or field reaches it.
+// The Run context (plan v3.1 §2.4, architecture A4): its line rules and caps, and
+// one number, one source: nothing from a presentation summary or field reaches it.
 
 const scene = sceneOf({ id: 'context-run', label: 'Context drill', parts: {
   'site:base': { is: 'fixture-site', label: 'Base', at: { lon: 10.7387, lat: 59.9365 } },
@@ -35,10 +35,10 @@ beforeAll(async () => {
 })
 afterAll(async () => { await registry.shutdown() })
 
-const contextFor = async (change: { objects?: (objects: ReadonlyArray<OperationalObject>) => ReadonlyArray<OperationalObject>; denied?: ReadonlyArray<string>; packs?: ReadonlyArray<WorldPack>; dashboards?: ReadonlyArray<{ scope: string; pins: number }> } = {}) => {
+const contextFor = async (change: { objects?: (objects: ReadonlyArray<OperationalObject>) => ReadonlyArray<OperationalObject>; packs?: ReadonlyArray<WorldPack>; dashboards?: ReadonlyArray<{ scope: string; pins: number }> } = {}) => {
   const objects = run.snapshot().objects
   return await assembleRunContext({
-    title: 'Context drill', objects: change.objects?.(objects) ?? objects, denied: new Set(change.denied ?? []),
+    title: 'Context drill', objects: change.objects?.(objects) ?? objects,
     clock: run.snapshot().clock, packs: change.packs ?? run.packs(), port: run.observations(person), dashboards: change.dashboards ?? [],
   })
 }
@@ -78,13 +78,6 @@ describe('Run context', () => {
     expect(text).not.toContain('m/s')
   })
 
-  test('counts what the AI may not see and never names it', async () => {
-    const { text } = await contextFor({ denied: ['unit:u3', 'task:north'] })
-    expect(text).toContain('2 objects hidden by this Run\'s AI restrictions')
-    expect(text).not.toContain('unit:u3')
-    expect(text).not.toContain('North pickup')
-  })
-
   test('adds one fenced guidance line per Pack and a line per record-only Pack', async () => {
     const records = { ...fixturePack, descriptor: { ...fixturePack.descriptor, id: 'records', name: 'Records' }, presentation: { ...fixturePack.presentation, categories: [] } } as WorldPack
     const guided = { ...fixturePack, knowledge: { wikiRefs: [], guidance: 'Read the unit\'s status before its speed.' } }
@@ -103,7 +96,7 @@ describe('Run context', () => {
       },
     }
     const objects = Array.from({ length: 60 }, (_, index) => ({ ...createFixtureObject({ type: 'site', id: `site:${index}` as never, label: `Site ${index}`, position: [10, 59] }, { at, objectById: () => undefined }), packId: 'many' as never }))
-    const { text } = await assembleRunContext({ title: 'Many', objects, denied: new Set(), clock: run.snapshot().clock, packs: [many], port: run.observations(person), dashboards: [] })
+    const { text } = await assembleRunContext({ title: 'Many', objects, clock: run.snapshot().clock, packs: [many], port: run.observations(person), dashboards: [] })
     const lines = text.split('\n')
     expect(lines.length).toBeLessThanOrEqual(40)
     expect(text.length).toBeLessThanOrEqual(8_000)
@@ -119,7 +112,7 @@ describe('Run context', () => {
     expect(advisories.map(alert => [alert.advisory, alert.acknowledged, alert.priority])).toEqual([[true, false, 'warning'], [true, false, 'caution']])
     const calm = { ...probe, id: 'weather-probe:calm' as never, label: 'Calm probe' }
     const port = { declarations: async () => [], read: async () => ({ observations: [], unknown: [], refused: [], leads: [[]] }), topology: async () => { throw new Error('unused') } }
-    const { text } = await assembleRunContext({ title: 'Fog', objects: [calm, { ...probe, alerts: advisories }], denied: new Set(), clock: run.snapshot().clock, packs: [weatherPack], port: port as never, dashboards: [] })
+    const { text } = await assembleRunContext({ title: 'Fog', objects: [calm, { ...probe, alerts: advisories }], clock: run.snapshot().clock, packs: [weatherPack], port: port as never, dashboards: [] })
     const assets = text.split('\n').filter(line => line.startsWith('- weather-probe:'))
     expect(assets[0]).toStartWith('- weather-probe:halden · Halden probe · ')
     expect(assets[0]).toContain(`· 2 advisories in force (worst warning): ${advisories[0]!.message} ·`)

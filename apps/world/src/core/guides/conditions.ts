@@ -52,6 +52,6 @@ export const evaluateGuideCondition = async (input: {
   return { ...evidence, status: met ? 'satisfied' : 'contradicted', reason: met ? 'The acquired observation satisfies the stated comparison' : 'The acquired observation contradicts the stated comparison' }
   } catch (error) {
     if (!isQueryReadRefusal(error)) throw error
-    return { ...base, status: error.code === 'query_policy_superseded' ? 'stale' : 'refused', reason: 'The deciding evidence is unavailable in the current inspection picture; acquire it again before continuing' }
+    return { ...base, status: 'refused', reason: 'The deciding evidence is unavailable in the current inspection picture; acquire it again before continuing' }
   }
 }

@@ -224,12 +224,12 @@ describe('object and event audience in a sided Run', () => {
     for (const type of ['clock.updated', 'simulationRun.reset', 'scenario.guidance.shown']) {
       expect({ type, reach: eventReach(event({ type }), audienceOf).kind }).toEqual({ type, reach: 'public' })
     }
-    for (const type of ['command.issued', 'command.result', 'interaction.signal.received', 'notification.emitted', 'scenario.cue.started', 'scenario.agent-restrictions.set', 'procedure.run.started', 'procedure.observation.updated']) {
+    for (const type of ['command.issued', 'command.result', 'interaction.signal.received', 'notification.emitted', 'scenario.cue.started', 'procedure.run.started', 'procedure.observation.updated']) {
       expect({ type, visible: visible({ type }, ['red', 'blue']) }).toEqual({ type, visible: false })
       expect(eventVisibleTo(event({ type }), 'all', audienceOf)).toBe(true)
     }
     // A type the filter does not know reaches no side: it is refused, so removing a type never widens what a side sees.
-    for (const type of ['scenario.objects.highlighted', 'scenario.guidance.hidden', 'a.new.event'])
+    for (const type of ['scenario.objects.highlighted', 'scenario.guidance.hidden', 'scenario.agent-restrictions.set', 'a.new.event'])
       expect(() => visible({ type }, ['red', 'blue'])).toThrow(`Unclassified Simulation Run event: ${type}`)
   })
 })
@@ -259,7 +259,6 @@ describe('side views on World-direct routes', () => {
       expect(Object.keys(red.body.snapshot).sort()).toEqual(['clock', 'objects', 'scenario', 'seq'])
       expect(red.body.snapshot.scenario).toEqual({
         scenarioId: 'sided-run',
-        agentRestrictions: { operationIds: [], objects: [], revision: 0 },
         guidance: expect.objectContaining({ id: 'brief', objectIds: [names.depot.id] }),
       })
       expect(red.body.scenario).toMatchObject({ id: 'sided-run', roles: [...sidedRoles], sides: [...sides], initialObjects: [], connections: [] })

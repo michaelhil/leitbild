@@ -1,8 +1,8 @@
 /**
  * A vignette state drawn and sampled (architecture A5, A6). Both read only what the state names, as the caller: refs it
- * may not read have no declaration, objects it may not inspect are absent, so a forged state shows no more than the
- * caller may see. The view comes from declarations, layouts and presentation words; the sample from observation reads,
- * the alert slot, object state and recorded series.
+ * may not read have no declaration, so a forged state shows no more than the caller may see. The view comes from
+ * declarations, layouts and presentation words; the sample from observation reads, the alert slot, object state and
+ * recorded series.
  */
 import { refObjectId } from '../../../core/model/alerts.ts'
 import { pausedAsShown, type ObjectId, type OperationalObject } from '../../../core/model/index.ts'
@@ -185,7 +185,7 @@ export const membersOf = (run: ComposeRun, of: Collection): ReadonlyArray<Operat
     return a === undefined || b === undefined ? Number(a === undefined) - Number(b === undefined) : worstFirst(a, b)
   }
   return run.objects.filter(object => {
-    const presented = run.denied.has(object.id) || object.packId !== of.packId ? null : presentedOf(run, object)
+    const presented = object.packId !== of.packId ? null : presentedOf(run, object)
     if (presented?.categoryId !== of.categoryId) return false
     if (!of.closed && (object.lifecycle === 'resolved' || object.lifecycle === 'removed')) return false
     if (words !== undefined && !words.includes((presented.status?.label ?? object.operational.status).toLowerCase())) return false
@@ -207,7 +207,7 @@ export const framedBy = (run: ComposeRun, view: Extract<ResolvedView, { kind: 'm
   if (view.of !== undefined) return membersOf(run, view.of)
   if (view.objectIds !== undefined) return view.objectIds.flatMap(id => visibleObject(run, id) ?? [])
   const around = view.around === undefined ? undefined : visibleObject(run, view.around)?.spatial.position?.point
-  return around === undefined ? [] : run.objects.filter(object => !run.denied.has(object.id) && object.spatial.position !== undefined
+  return around === undefined ? [] : run.objects.filter(object => object.spatial.position !== undefined
     && routeDistanceMeters(around, object.spatial.position.point) <= distanceBands[view.within ?? '5km'])
 }
 
@@ -306,12 +306,12 @@ export const contextOrder = (run: Pick<ComposeRun, 'objects'>, rows: ReadonlyArr
 }
 
 /**
- * The alert rows an alerts view shows, in the context's order: the Run's (every object the caller may see) or these
+ * The alert rows an alerts view shows, in the context's order: the Run's (every object) or these
  * objects', or only those on its elements or observables (an element's own: its object's first-outs are its trip
  * line's). `leading`: the rows it shows before any other (each object's worst and first-out).
  */
 const alertList = (run: ComposeRun, view: Extract<ResolvedView, { kind: 'alerts' }>): { readonly rows: ReadonlyArray<AlertRow>; readonly leading: number } => {
-  const objects = view.objectIds === 'run' ? run.objects.filter(object => !run.denied.has(object.id)) : view.objectIds.flatMap(id => visibleObject(run, id) ?? [])
+  const objects = view.objectIds === 'run' ? run.objects : view.objectIds.flatMap(id => visibleObject(run, id) ?? [])
   const all = alertRows(objects, object => ({ label: object.label, categoryId: presentedOf(run, object)?.categoryId ?? '' }))
   const filtered = view.elements !== undefined || view.refs !== undefined
   // A row on an element, or on a group its Pack declares as an element (a Grid island), is that element's.

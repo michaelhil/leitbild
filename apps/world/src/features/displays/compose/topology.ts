@@ -150,7 +150,6 @@ export const drawingOf = (run: SearchRun, scoped: ScopedTopology): Promise<Drawi
 })
 
 export const topologyOf = async (run: SearchRun, objectId: ObjectId): Promise<TopologyGraph | null> => {
-  if (run.denied.has(objectId)) return null
   const graph = await run.port.topology(objectId)
   return 'refused' in graph ? null : graph
 }

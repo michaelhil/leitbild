@@ -176,8 +176,6 @@ export interface SimulationCapability {
   readonly readScope?: 'catalog' | 'object' | 'collection'
   /** Exact input targets, checked before entering the owner. Collection projections also apply readPolicy to derived targets. */
   readonly inspectObjectIds?: (input: unknown) => ReadonlyArray<ObjectId>
-  /** Non-mutating object references in an accepted command payload, needed when projecting its history. Mutation targets are always included separately. */
-  readonly historyObjectIds?: (input: unknown) => ReadonlyArray<ObjectId>
   readonly buildCommand?: (input: unknown) => {
     readonly targetObjectIds: ReadonlyArray<ObjectId>
     readonly payload: unknown

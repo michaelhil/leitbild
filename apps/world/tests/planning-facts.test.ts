@@ -16,13 +16,11 @@ import { createSimulationRunRegistry } from '../src/core/simulation-runs/registr
 import { createPlanningFactsPort, planningFactsPageBytes } from '../src/core/simulation-runs/planning-facts.ts'
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
 import type { PackRuntimeQuery } from '../src/simulation/protocol.ts'
-import { actorIdSchema, objectIdSchema } from '../src/core/model/ids.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()
 const cleanup: Array<() => Promise<void>> = []
 afterEach(async () => { for (const close of cleanup.splice(0).reverse()) await close() })
-const controller = { id: actorIdSchema.parse('actor:planning-facts-test'), label: 'Planner', role: 'controller' as const }
 const supplyRun = builtinScene('supply-run'), trainA = builtinScene('nuclear-maintenance-planning')
 const { guide: _guide, ...supplyRunTextsWithoutGuide } = supplyRun.told
 const workspaceId = newWorkspaceId()
@@ -70,7 +68,7 @@ const spiedPort = (run: SimulationRunRuntime, answer?: (query: PackRuntimeQuery,
   const calls: Array<{ readonly query: PackRuntimeQuery; readonly answer: unknown }> = []
   const projections = new Set(run.packs().map(pack => `world.${pack.descriptor.id}.planning-basis`))
   const port = createPlanningFactsPort({
-    snapshot: () => run.snapshot(), roles: () => run.roles(), packs: () => run.packs(),
+    roles: () => run.roles(), packs: () => run.packs(),
     active: id => projections.has(id) && ['world.einsatz.planning-basis', 'world.process-plant.planning-basis'].includes(id),
     invoke: async query => {
       const real = await run.readAtBoundary(query)
@@ -222,18 +220,6 @@ describe('World planning facts', () => {
     }
   })
 
-  test('a restriction change during the read refuses it with 409', async () => {
-    const registry = await setup()
-    const run = await registry.create({ scenarioId: 'supply-run' })
-    const changing = spiedPort(run, async (_query, real) => {
-      await run.setAgentRestrictions(controller, { operationIds: [], objects: [] }, run.snapshot().scenario!.agentRestrictions.revision)
-      return real
-    })
-    await expect(changing.read({ subjects: caseSubjects })).rejects.toMatchObject({ status: 409, code: 'query_policy_superseded' })
-    await expect(changing.read({ text: 'truck' })).rejects.toMatchObject({ status: 409, code: 'query_policy_superseded' })
-    expect((await read(run, { text: 'truck' })).items).toHaveLength(3)
-  })
-
   test('an answer outside the contract is refused with 500 naming the Pack', async () => {
     const registry = await setup()
     const run = await registry.create({ scenarioId: 'supply-run' })
@@ -271,18 +257,11 @@ describe('World planning facts', () => {
     await expect(read(run, { subjects: [caseSubjects[0], caseSubjects[0]] })).rejects.toMatchObject({ status: 400, code: 'invalid_request' })
   })
 
-  test('Runs with roles and restricted owners are refused; denied items refuse the owner\'s facts', async () => {
+  test('Runs with roles are refused', async () => {
     const registry = await setup()
     const roleRun = await registry.create({ scenarioId: 'planning-facts-roles' })
     await expect(read(roleRun, {})).rejects.toMatchObject({ status: 403, message: expect.stringContaining('without roles') })
     await expect(read(roleRun, { subjects: caseSubjects })).rejects.toMatchObject({ status: 403 })
-    const run = await registry.create({ scenarioId: 'supply-run' })
-    await run.setAgentRestrictions(controller, { operationIds: ['world.einsatz.unit.order'], objects: [] }, 0)
-    await expect(read(run, { subjects: caseSubjects })).rejects.toMatchObject({ status: 403, message: expect.stringContaining('einsatz operations are restricted') })
-    await run.setAgentRestrictions(controller, { operationIds: [], objects: [{ objectId: objectIdSchema.parse('unit:truck-1'), deny: ['inspect'] }] }, 1)
-    await expect(read(run, {})).rejects.toMatchObject({ status: 403 })
-    await run.setAgentRestrictions(controller, { operationIds: [], objects: [] }, 2)
-    expect((await read(run, {})).items.length).toBeGreaterThan(0)
   })
 
   test('a moving Run is read without a pause or refusal, each fact at its own time, and nothing is journalled', async () => {

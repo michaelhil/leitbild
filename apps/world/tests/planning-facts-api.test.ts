@@ -11,7 +11,6 @@ import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-res
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScene, builtinScenes } from '../src/scenarios/definitions.ts'
-import { actorIdSchema, objectIdSchema } from '../src/core/model/ids.ts'
 
 const cleanups: Array<() => Promise<void>> = []
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup() })
@@ -95,11 +94,6 @@ test('planning facts are one published Run query: lazy, read-only, paged within 
   expect((await facts(run.id, { text: 'truck', cursor: '0.0000000000000000.0000000000000000' })).body.error?.code).toBe('invalid_cursor')
   expect((await facts(run.id, { subjects, text: 'truck' })).status).toBe(400)
   expect((await invoke(run.id, 'world.einsatz.planning-basis', { detail: 'index' })).status).toBe(404)
-
-  await registry.get(run.id)!.setAgentRestrictions({ id: actorIdSchema.parse('actor:controller'), label: 'Controller', role: 'controller' }, {
-    operationIds: [], objects: [{ objectId: objectIdSchema.parse('unit:truck-1'), deny: ['inspect'] }],
-  }, 0)
-  expect((await facts(run.id, { text: 'truck' })).status).toBe(403)
 
   const roleRun = await registry.create({ scenarioId: 'planning-facts-roles' })
   expect((await facts(roleRun.id, {})).status).toBe(403)

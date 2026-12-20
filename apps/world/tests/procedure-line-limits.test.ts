@@ -150,7 +150,7 @@ const checks = async (stepId: string, observations: ProcedureObservationPort, fr
   return await readProcedureChecks({
     input: { runId: run.runId, stepId, sourceId: run.sourceId, sourceRevision: run.sourceRevision, sourcePath: run.sourcePath },
     snapshot: () => ({ procedures: { runs: [run] }, clock: { currentTime: time, paused: true, updatedAt: time, speed: 1 }, seq: 1 } as never),
-    canInspect: () => true, document: async () => document(front), observations: () => observations,
+    document: async () => document(front), observations: () => observations,
   })
 }
 const unbound = (tagId: string): ProcedureObservationPort => {

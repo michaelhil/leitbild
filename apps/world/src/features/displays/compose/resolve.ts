@@ -28,8 +28,6 @@ export type Subject =
 
 export const isIssue = (value: unknown): value is ComposeIssue => typeof value === 'object' && value !== null && 'code' in value && 'path' in value
 
-const restricted = (path: string, objectId: string): ComposeIssue => ({ path, code: 'agent_access_restricted', message: `AI inspection access is restricted for: ${objectId}` })
-
 const objectSubject = (run: ComposeRun, objectId: ObjectId): Subject => {
   const object = run.objects.find(candidate => candidate.id === objectId)!
   return { kind: 'object', objectId, observed: observationProviderFor(run.packs)(object) !== undefined }
@@ -44,15 +42,11 @@ export const resolveSubject = async (run: ComposeRun, name: string | { readonly 
       didYouMean: [{ pack: name, suggestions: pack.presentation.categories.map(category => category.id) }] }
   }
   const connection = run.connections.find(candidate => candidate.id === name)
-  if (connection !== undefined) {
-    const hidden = [connection.system.objectId, connection.network.objectId].find(objectId => run.denied.has(objectId))
-    return hidden === undefined ? { kind: 'connection', connection } : restricted(path, hidden)
-  }
-  if (run.objects.some(object => object.id === name)) return run.denied.has(name) ? restricted(path, name) : objectSubject(run, name as ObjectId)
+  if (connection !== undefined) return { kind: 'connection', connection }
+  if (run.objects.some(object => object.id === name)) return objectSubject(run, name as ObjectId)
   const hash = name.indexOf('#')
   const objectId = hash > 0 ? name.slice(0, hash) : undefined
   if (objectId !== undefined && run.objects.some(object => object.id === objectId)) {
-    if (run.denied.has(objectId)) return restricted(path, objectId)
     const id = objectId as ObjectId
     if (observableRefSchema.safeParse(name).success && (await run.port.read({ refs: [name] })).observations.some(observation => observation.ref === name)) return { kind: 'observable', objectId: id, ref: name }
     const part = name.slice(hash + 1)

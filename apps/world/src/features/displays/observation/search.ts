@@ -29,7 +29,7 @@ export const observablesSearchOutputSchema = z.object({
   results: z.array(z.object({
     query: z.number().int(), matches: z.array(matchSchema).max(8),
     didYouMean: z.array(z.object({ pack: z.string(), suggestions: z.array(z.string()).max(SUGGESTION_COUNT) }).strict()).optional(),
-    refused: z.object({ code: z.enum(['pack_is_not_an_object', 'agent_access_restricted', 'unknown_object']), message: z.string(), categories: z.array(z.string()).optional() }).strict().optional(),
+    refused: z.object({ code: z.enum(['pack_is_not_an_object', 'unknown_object']), message: z.string(), categories: z.array(z.string()).optional() }).strict().optional(),
   }).strict()),
 }).strict()
 export type SearchMatch = z.output<typeof matchSchema>
@@ -39,8 +39,6 @@ type Result = z.output<typeof observablesSearchOutputSchema>['results'][number]
 export interface SearchRun {
   /** The Run's objects in Run order. */
   readonly objects: ReadonlyArray<OperationalObject>
-  /** Objects the caller may not inspect: absent from every answer. */
-  readonly denied: ReadonlySet<string>
   readonly packs: ReadonlyArray<WorldPack>
   readonly port: ObservationPort
 }
@@ -162,10 +160,9 @@ const scored = (entry: Entry, text: string, words: ReadonlyArray<string>, claims
 }
 
 export const searchObservables = async (run: SearchRun, queries: ReadonlyArray<Query>): Promise<ReadonlyArray<Result>> => {
-  const visible = run.objects.filter(object => !run.denied.has(object.id))
-  const presented = presentObjects(run.packs, visible)
+  const presented = presentObjects(run.packs, run.objects)
   const order = new Map<string, number>(run.objects.map((object, index) => [object.id, index * 100_000]))
-  const objectWords = new Map<string, ReadonlyArray<EntryWord>>(visible.map(object => [object.id, wordsOf(object.label, 'name')]))
+  const objectWords = new Map<string, ReadonlyArray<EntryWord>>(run.objects.map(object => [object.id, wordsOf(object.label, 'name')]))
   const results: Result[] = []
   for (const [index, query] of queries.entries()) {
     const refusal = (code: NonNullable<Result['refused']>['code'], message: string, categories?: ReadonlyArray<string>): Result =>
@@ -173,8 +170,7 @@ export const searchObservables = async (run: SearchRun, queries: ReadonlyArray<Q
     const pack = run.packs.find(candidate => candidate.descriptor.id === query.objectId)
     if (pack) { results.push(refusal('pack_is_not_an_object', `${query.objectId} is a Pack; name one of its objects, or a category with "category"`, pack.presentation.categories.map(category => category.id))); continue }
     if (query.objectId !== undefined && !run.objects.some(object => object.id === query.objectId)) { results.push(refusal('unknown_object', `No object ${query.objectId} in this Run`)); continue }
-    if (query.objectId !== undefined && run.denied.has(query.objectId)) { results.push(refusal('agent_access_restricted', `AI inspection access is restricted for: ${query.objectId}`)); continue }
-    const candidates = visible.filter(object => (query.objectId === undefined || object.id === query.objectId) && (query.pack === undefined || object.packId === query.pack)
+    const candidates = run.objects.filter(object => (query.objectId === undefined || object.id === query.objectId) && (query.pack === undefined || object.packId === query.pack)
       && (query.category === undefined || presented.get(object.id)?.category?.id === query.category))
     const declared = await run.port.declarations(candidates.map(object => object.id))
     const entries = candidates.flatMap((object, at): Entry[] => {
@@ -253,12 +249,12 @@ const suggestionsFor = (entries: ReadonlyArray<Entry>, text: string) => {
  * resolve to none.
  */
 export const resolveName = async (run: SearchRun, text: string, within?: ReadonlyArray<string>): Promise<ReadonlyArray<string>> => {
-  const object = run.objects.find(candidate => key(candidate.id) === key(text) && !run.denied.has(candidate.id) && (within === undefined || within.includes(candidate.id)))
+  const object = run.objects.find(candidate => key(candidate.id) === key(text) && (within === undefined || within.includes(candidate.id)))
   if (object) {
     return (await run.port.read({ leads: [{ objectId: object.id, count: 16 }] })).leads[0]!
   }
   const objectId = text.includes('#') ? refObjectId(text) : undefined
-  const reachable = objectId !== undefined && run.objects.some(candidate => candidate.id === objectId) && !run.denied.has(objectId) && (within === undefined || within.includes(objectId))
+  const reachable = objectId !== undefined && run.objects.some(candidate => candidate.id === objectId) && (within === undefined || within.includes(objectId))
   // An exact ref resolves to itself wherever its Pack reads it, values declared only on request (a grid element's) included.
   if (reachable && observableRefSchema.safeParse(text).success && (await run.port.read({ refs: [text] })).observations.some(observation => observation.ref === text)) return [text]
   const [result] = await searchObservables(run, [{ text, ...(reachable ? { objectId } : {}) }])

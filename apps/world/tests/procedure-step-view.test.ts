@@ -116,7 +116,6 @@ describe('current procedure checks', () => {
   const config = {
     input,
     snapshot: () => ({ seq: 42, clock, procedures: { runs: [current] } }),
-    canInspect: () => true,
     document: async () => doc,
   }
 
@@ -196,14 +195,12 @@ describe('current procedure checks', () => {
       validThrough: '2026-10-13T08:01:01.000Z' as IsoTimestamp }])
   })
 
-  test('refuses a mismatched pin, inaccessible scope, or superseded observation', async () => {
+  test('refuses a mismatched pin or a superseded observation', async () => {
     const observations = () => { throw new Error('Must check the requested scope before acquiring') }
     await expect(readProcedureChecks({ ...config, input: { ...input, sourceRevision: 'd'.repeat(40) }, observations }))
       .rejects.toMatchObject({ status: 409, code: 'procedure_checks_superseded' })
     await expect(readProcedureChecks({ ...config, input: { ...input, stepId: 'verify-turbine-trip' }, observations }))
       .rejects.toMatchObject({ status: 409, code: 'procedure_checks_superseded' })
-    await expect(readProcedureChecks({ ...config, canInspect: () => false, observations }))
-      .rejects.toMatchObject({ status: 403, code: 'agent_access_restricted' })
 
     let sequence = 42
     await expect(readProcedureChecks({

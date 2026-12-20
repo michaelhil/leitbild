@@ -28,8 +28,8 @@ export const workspaceResourceReferenceSchema = z.object({
 export type WorkspaceResourceReference = z.infer<typeof workspaceResourceReferenceSchema>
 
 // A Room Scope is the only durable boundary on what an Assistant Room may
-// discover and invoke. Access is open inside it; narrower run-owned
-// restrictions are enforced by the target Module itself.
+// discover and invoke. Access is open inside it; the target Module enforces
+// its own limits, such as a Run's roles.
 export const workspaceRoomScopeSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('workspace') }).strict(),
   z.object({ kind: z.literal('resource'), resource: workspaceResourceReferenceSchema }).strict(),

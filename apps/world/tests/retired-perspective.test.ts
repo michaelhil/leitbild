@@ -5,14 +5,13 @@ import { join } from 'node:path'
 import { accessContextSchema, newRequestId, newWorkspaceId, workspaceResourceReferenceSchema, type WorkspaceResourceReference } from '@leitbild/contracts'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
-import { actorIdSchema, objectIdSchema } from '../src/core/model/ids.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { worldWorkspacePaths } from '../src/core/workspaces/paths.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { givenSceneOf, storedSceneSchema } from '../src/core/scenes/stored.ts'
+import { givenSceneOf } from '../src/core/scenes/stored.ts'
 import { builtinScene } from '../src/scenarios/definitions.ts'
 
 const border = givenSceneOf(builtinScene('halden-border'))
@@ -64,10 +63,6 @@ test('retired Perspective operations are absent and guessed private references n
     }
     const runRef = f.ref('world.simulation-run', f.run.id)
     expect(await f.invoke('world.simulation-run.inspect', runRef, {}, 'ai')).toMatchObject({ status: 403, body: { error: { code: 'ai_role_run_unsupported' } } })
-
-    const restrictions = { operationIds: [], objects: [{ objectId: objectIdSchema.parse('unit:blue-recce-1'), deny: ['inspect' as const] }] }
-    expect(storedSceneSchema.safeParse({ ...border, arranged: { ...border.arranged, agentRestrictions: restrictions }, told: { ...border.told, version: 0 } }).success).toBe(false)
-    await expect(f.run.setAgentRestrictions({ id: actorIdSchema.parse('actor:controller'), label: 'Controller', role: 'controller', roleIds: ['controller'] }, restrictions, 0)).rejects.toMatchObject({ code: 'agent_restrictions_in_role_run' })
   } finally { await f.close() }
 })
 

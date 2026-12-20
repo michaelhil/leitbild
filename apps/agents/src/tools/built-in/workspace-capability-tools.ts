@@ -599,7 +599,7 @@ export interface ContextPublisher {
 /**
  * The context publishers within a Room's Scope (the descriptor's `publishes:
  * ['context']` marker, never a known operation id) and their read, invoked
- * through the Host broker as the Agent, so its restrictions apply
+ * through the Host broker as the Agent
  * (agents/run-context.ts chooses one, never by guessing).
  */
 export const createContextPublisherLookup = (deps: WorkspaceCapabilityToolsDeps) => {
@@ -808,8 +808,8 @@ export const createWorkspaceCapabilityTools = (deps: WorkspaceCapabilityToolsDep
   const call: Tool = {
     name: 'workspace_call',
     description: 'Call discovered operations; batch only independent reads. A missing Resource or Definition target resolves only when exactly one eligible target is in scope; otherwise choose an exact discovered target.',
-    usage: 'Use exact operation IDs and targets returned by workspace_explore. Reads and changes use the same call shape. Batch only independent reads; issue changes separately. Supply idempotencyKey only when the discovered operation advertises acceptsIdempotencyKey. A change may carry `say`: once it succeeds, that line is posted to the Room as the Agent\'s own progress message while its turn continues; a read carrying it is refused. A target Module enforces current run restrictions and safety checks.',
-    returns: 'Results in request order. Each result contains either data or a structured error such as out-of-scope, restricted, stale, or invalid input.',
+    usage: 'Use exact operation IDs and targets returned by workspace_explore. Reads and changes use the same call shape. Batch only independent reads; issue changes separately. Supply idempotencyKey only when the discovered operation advertises acceptsIdempotencyKey. A change may carry `say`: once it succeeds, that line is posted to the Room as the Agent\'s own progress message while its turn continues; a read carrying it is refused. A target Module enforces a Run\'s roles and its own safety checks.',
+    returns: 'Results in request order. Each result contains either data or a structured error such as out-of-scope, refused, stale, or invalid input.',
     parameters: z.toJSONSchema(callInputSchema, { io: 'input' }),
     execute: async (rawParams, context) => {
       const validated = callInputSchema.safeParse(rawParams)

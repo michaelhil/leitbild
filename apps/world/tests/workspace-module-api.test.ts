@@ -23,7 +23,7 @@ import {
 import { builtinScene } from '../src/scenarios/definitions.ts'
 import { sceneWith, testScene } from './fixtures/scene.ts'
 import { createTestPackRuntimeAdapters,createTestScenarioRuntimeResolver,testScenarioAuthoring } from './helpers.ts'
-import { actorIdSchema, objectIdSchema, simulationRunIdSchema } from '../src/core/model/ids.ts'
+import { actorIdSchema, simulationRunIdSchema } from '../src/core/model/ids.ts'
 import { procedureTestDocument } from './procedure-fixtures.ts'
 import type { ProcedureDocument } from '../src/core/model/procedures.ts'
 import { parseProcedureMarkdown } from '../src/features/procedures/procmd.ts'
@@ -98,7 +98,7 @@ describe('World Module API', () => {
     }
   })
 
-  test('procedure evidence and historical decisions obey exact-subject AI restrictions without hiding human evidence', async () => {
+  test('a list of procedure runs leaves evidence out unless asked, and the history keeps it after a reset', async () => {
     const retention = await mkdtemp(join(tmpdir(), 'world-procedure-access-'))
     temporaryDirectories.push(retention)
     const revision = 'a'.repeat(40)
@@ -108,16 +108,7 @@ describe('World Module API', () => {
       sources: [{ sourceId: 'access-test', label: 'Access integration fixture', repository: 'test', ref: 'publication', procedurePath: 'procedures' }],
       retentionDirectory: retention, loadKnowledge: async () => knowledge,
     })
-    let nextPreparation: { readonly entered: () => void; readonly released: Promise<void> } | undefined
-    const registry = await createRegistry({ ...sources, readDocument: async request => {
-      const preparation = nextPreparation
-      if (preparation) {
-        nextPreparation = undefined
-        preparation.entered()
-        await preparation.released
-      }
-      return await sources.readDocument(request)
-    } })
+    const registry = await createRegistry(sources)
     const workspaceId = newWorkspaceId()
     await provision(registry, workspaceId)
     const run = await registry.getLoaded(workspaceId)!.simulationRuns.create({ scenarioId: 'test-plant' })
@@ -128,7 +119,7 @@ describe('World Module API', () => {
     const plant = (plants.result as { plants: Array<{ id: string; modelRef: string; modelDigest: string }> }).plants[0]!
     const conditionInput = {
       condition: { type: 'comparison', signal: { path: 'rcpA.runningState' }, operator: '==', value: true, unit: 'boolean' },
-      basis: { modelRef: plant.modelRef, modelDigest: plant.modelDigest, source: 'test:api-access', description: 'restricted-physical-evidence-canary' },
+      basis: { modelRef: plant.modelRef, modelDigest: plant.modelDigest, source: 'test:api-access', description: 'physical-evidence-canary' },
     }
     knowledge = createKnowledge({ revision, documents: [{ path: sourcePath, content: `---
 type: procedure
@@ -159,78 +150,21 @@ Action: Test-only handover.
     expect((await invoke('world.procedure.run.start', start, human)).status).toBe(200)
     const procedureRun = run.snapshot().procedures!.runs[0]!
     expect(procedureRun.observations?.[0]?.result.status).toBe('satisfied')
-    expect((await invoke('world.procedure.step.update', { runId: procedureRun.runId, stepId: 'pump', comment: 'restricted-comment-canary' }, human)).status).toBe(200)
+    expect((await invoke('world.procedure.step.update', { runId: procedureRun.runId, stepId: 'pump', comment: 'comment-canary' }, human)).status).toBe(200)
     expect((await invoke('world.procedure.run.transition', { runId: procedureRun.runId, stepId: 'pump', branchIndex: 0 }, human)).status).toBe(200)
     const open = await invoke('world.procedure.runs.list', {})
     expect(open.body!.result.runs).toHaveLength(1)
     expect(open.body!.result.evidenceIncluded).toBe(false)
-    expect(JSON.stringify(open.body)).not.toContain('restricted-physical-evidence-canary')
-    expect(JSON.stringify(open.body)).toContain('restricted-comment-canary')
+    expect(JSON.stringify(open.body)).not.toContain('physical-evidence-canary')
+    expect(JSON.stringify(open.body)).toContain('comment-canary')
     const complete = await invoke('world.procedure.runs.list', { includeEvidence: true })
     expect(complete.body!.result.evidenceIncluded).toBe(true)
-    expect(JSON.stringify(complete.body)).toContain('restricted-physical-evidence-canary')
-    const journalBeforeRestriction = run.snapshot().seq
-    await run.setAgentRestrictions(operator, { operationIds: [], objects: [{ objectId: objectIdSchema.parse(plant.id), deny: ['inspect', 'change'] }] }, 0)
-    expect((await invoke('world.process-plant.procedure-condition.evaluate', { ...conditionInput, targetObjectId: plant.id })).status).toBe(403)
-    const context = await invoke('world.simulation-run.context', {})
-    expect(context.status).toBe(200)
-    expect(context.body!.result.context.text).not.toContain(plant.id)
-    expect(context.body!.result.context.text).toContain('1 objects hidden by this Run\'s AI restrictions')
-    expect((await invoke('world.procedure.runs.list', {})).body!.result.runs).toEqual([])
-    expect((await invoke('world.procedure.runs.list', { includeEvidence: true })).body!.result.runs).toEqual([])
-    expect(JSON.stringify((await invoke('world.procedure.runs.list', { includeEvidence: true }, human)).body)).toContain('restricted-physical-evidence-canary')
-    const historical = await invoke('world.simulation-run.changes', { afterSequence: 0, limit: 200 })
-    expect(historical.status).toBe(200)
-    expect(JSON.stringify(historical.body)).not.toContain('restricted-physical-evidence-canary')
-    expect(JSON.stringify(historical.body)).not.toContain('restricted-comment-canary')
-    expect(historical.body!.result.events.some((event: { type: string }) => event.type.startsWith('procedure.'))).toBe(false)
-    expect(historical.body!.result.nextSequence).toBe(run.snapshot().seq)
-    // A page containing only denied evidence still advances its journal cursor.
-    const firstProcedureSequence = run.events().find(event => event.type === 'procedure.run.started')!.seq
-    const hiddenPage = await invoke('world.simulation-run.changes', { afterSequence: firstProcedureSequence - 1, limit: 1 })
-    expect(hiddenPage.body!.result.events).toEqual([])
-    expect(hiddenPage.body!.result.nextSequence).toBe(firstProcedureSequence)
-    expect(hiddenPage.body!.result.hasMore).toBe(true)
-    for (const [capabilityId, input] of [
-      ['world.procedure.run.transition', { runId: procedureRun.runId, stepId: 'handover', branchIndex: 0 }],
-      ['world.procedure.step.update', { runId: procedureRun.runId, stepId: 'handover', comment: 'denied change' }],
-      ['world.procedure.run.close', { runId: procedureRun.runId, status: 'abandoned' }],
-      ['world.procedure.run.start', start],
-      ['world.procedure.run.reset', start],
-    ] as const) {
-      const denied = await invoke(capabilityId, input)
-      expect(denied.status).toBe(403)
-      expect(denied.body?.error?.code).toBe('agent_access_restricted')
-    }
-    expect(run.snapshot().procedures!.runs[0]!.status).toBe('active')
-    // Admission is not a permit to commit after the human changes the live
-    // policy while the exact pinned source is still being prepared.
-    await run.setAgentRestrictions(operator, { operationIds: [], objects: [] }, 1)
-    let preparationEntered!: () => void
-    let releasePreparation!: () => void
-    const entered = new Promise<void>(resolve => { preparationEntered = resolve })
-    const released = new Promise<void>(resolve => { releasePreparation = resolve })
-    nextPreparation = { entered: preparationEntered, released }
-    const inFlight = invoke('world.procedure.step.update', { runId: procedureRun.runId, stepId: 'handover', comment: 'revoked-in-flight-canary' })
-    await entered
-    try {
-      await run.setAgentRestrictions(operator, { operationIds: [], objects: [{ objectId: objectIdSchema.parse(plant.id), deny: ['inspect', 'change'] }] }, 2)
-    } finally { releasePreparation() }
-    const revoked = await inFlight
-    expect([403, 409]).toContain(revoked.status)
-    expect(revoked.body!.error).toBeDefined()
-    expect(JSON.stringify(revoked.body)).toContain('restricted')
-    expect(JSON.stringify(run.snapshot().procedures)).not.toContain('revoked-in-flight-canary')
+    expect(JSON.stringify(complete.body)).toContain('physical-evidence-canary')
     expect((await invoke('world.procedure.run.reset', start, human)).status).toBe(200)
     expect(run.snapshot().procedures!.runs).toEqual([])
-    // Removing the live projection must not re-expose retained decision evidence.
-    const afterReset = await invoke('world.simulation-run.changes', { afterSequence: 0, limit: 200 })
-    expect(JSON.stringify(afterReset.body)).not.toContain('restricted-physical-evidence-canary')
-    expect(JSON.stringify(afterReset.body)).not.toContain('restricted-comment-canary')
-    expect(afterReset.body!.result.events.some((event: { type: string }) => event.type.startsWith('procedure.'))).toBe(false)
-    const humanHistory = await invoke('world.simulation-run.changes', { afterSequence: 0, limit: 200 }, human)
-    expect(JSON.stringify(humanHistory.body)).toContain('restricted-physical-evidence-canary')
-    expect(humanHistory.body!.result.nextSequence).toBeGreaterThan(journalBeforeRestriction)
+    const history = JSON.stringify((await invoke('world.simulation-run.changes', { afterSequence: 0, limit: 200 })).body)
+    expect(history).toContain('physical-evidence-canary')
+    expect(history).toContain('comment-canary')
   })
 
   test('native procedure selectors return client-domain errors and recover through the same handler', async () => {
@@ -520,11 +454,6 @@ Action: Inspect «OTHER-STEP».
     }
     const observed = await read({ ...series, timeAxis: 'observed', to: '2026-01-02T00:00:00Z', limit: 2 })
     expect(observed.body!.result.samples).toEqual([])
-    // Exact historian subject reads obey the same live Run restriction.
-    await run.setAgentRestrictions({id:actorIdSchema.parse('actor:operator'),label:'Operator',role:'operator'}, {
-      operationIds:[],objects:[{objectId:objectIdSchema.parse(selectedSeries.subjectId),deny:['inspect']}],
-    },0)
-    expect((await read({...series,limit:1})).status).toBe(403)
     expect(runs.leaseSummary(run.id).leasesByKind.api).toBe(0)
   // About 2.5–3 s alone (it records a Run's history); a loaded machine needs more wall time, so the bound is sized for
   // load and measures nothing. The file's other cases take 0.2 s or less alone.

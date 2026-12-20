@@ -162,7 +162,7 @@ describe('the needle in the haystack (plan v5 §5.2) on a Run like C', () => {
       if (outcome.kind === 'command' && !outcome.result.ok) throw new Error(JSON.stringify(outcome.result))
     }
     await play(240)
-    return { run: await displayRunOf(registry, runtime, person, new Set()), runtime }
+    return { run: await displayRunOf(registry, runtime, person), runtime }
   }
 
   test('MD AFW A framed in its drawing by a new alarm on it, not expected after the reactor trip; without the fault, none', async () => {
@@ -204,7 +204,7 @@ describe('the needle in the haystack (plan v5 §5.2) on a Run like C', () => {
     expect(alertIcon(needleRow)).toMatchObject({ kind: 'icon', acknowledged: false })
     const acked = await runtime.invokeCapability(person, { capabilityId: needleRow.acknowledge!.capabilityId, input: needleRow.acknowledge!.input })
     expect(acked.kind === 'command' && acked.result.ok).toBe(true)
-    const after = await sampleVignette(await displayRunOf(registry, runtime, person, new Set()), overview.state)
+    const after = await sampleVignette(await displayRunOf(registry, runtime, person), overview.state)
     const ackedRow = after.alerts.find(entry => entry.alert.id === alert!.id)!
     expect([ackedRow.state, ackedRow.alert.acknowledgedBy, ackedRow.acknowledge]).toEqual(['active-ack', 'person', undefined])
     expect(alertIcon(ackedRow)).toMatchObject({ kind: 'icon', acknowledged: true })

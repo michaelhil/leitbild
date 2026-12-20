@@ -9,7 +9,7 @@ test('request-local observation reuse retains exact refusals for leads and refs 
     declarations: async () => [], topology: async () => { throw Error('not used') },
     read: async request => {
       reads++
-      return { observations: [], unknown: [], refused: [{ objectId: hidden, refused: { code: 'agent_access_restricted', message: 'Hidden to this caller' } }], leads: (request.leads ?? []).map(() => []) }
+      return { observations: [], unknown: [], refused: [{ objectId: hidden, refused: { code: 'role_view_not_supported', message: 'Hidden to this caller' } }], leads: (request.leads ?? []).map(() => []) }
     },
   }
   const cached = requestPort(port)

@@ -268,15 +268,6 @@ describe('Workspace Host with real Modules', () => {
       calls: [{ key: 'enable', operationId: 'world.weather.set-enabled', target: { kind: 'resource', ref: worldRun.ref }, input: { objectId: 'weather:halden-shower', enabled: true } }],
     }, runAssistantContext)).toMatchObject({ success: true, data: { results: [{ key: 'enable', success: true }] } })
 
-    const restrictDelete = await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/world.simulation-run.agent-restrictions.set/invoke`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ resource: worldRun.ref, input: { restrictions: { operationIds: ['world.simulation-run.delete'], objects: [] }, expectedRevision: 0 }, actor: { kind: 'human', id: 'operator' } }),
-    })
-    expect(restrictDelete.status).toBe(200)
-    expect(await agentsRuntime.toolRegistry.get('workspace_call')!.execute({
-      calls: [{ key: 'delete', operationId: 'world.simulation-run.delete', target: { kind: 'resource', ref: worldRun.ref }, input: {} }],
-    }, runAssistantContext)).toMatchObject({ success: true, data: { results: [{ key: 'delete', success: false, error: expect.stringContaining('agent_access_restricted') }] } })
-
     // The Host launcher is only a generic Capability call. Agents owns the
     // reusable Room lifecycle and carries the current World Resource as
     // transient focus on the triggering message.

@@ -11,12 +11,11 @@ import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-res
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenes } from '../src/scenarios/definitions.ts'
-import { actorIdSchema, objectIdSchema } from '../src/core/model/ids.ts'
 
 const cleanups: Array<() => Promise<void>> = []
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup() })
 
-test('published World capture and job capabilities validate Run scope, keyed retries, read-only views and changed source policy', async () => {
+test('published World capture and job capabilities validate Run scope, keyed retries, read-only views and a changed source', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'engineering-api-'))
   const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing })
   const workspaces = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, moduleState: createWorldModuleState({ dataDir }),
@@ -50,8 +49,8 @@ test('published World capture and job capabilities validate Run scope, keyed ret
   expect((await invoke('continuation.submit', request, 'one')).body.result.jobId).toBe(parsed.jobId)
   expect((await invoke('continuation.inspect', { jobId: parsed.jobId })).status).toBe(200)
   expect((await invoke('continuation.cancel', { jobId: parsed.jobId })).body.result.status).toBe('cancelled')
-  await run.setAgentRestrictions({ id: actorIdSchema.parse('actor:test'), label: 'Controller', role: 'controller' }, { operationIds: [], objects: [{ objectId: objectIdSchema.parse(selection.subjectId), deny: ['inspect'] }] }, 0)
+  await registry.reset(run.id)
   expect((await invoke('continuation.inspect', { jobId: parsed.jobId })).status).toBe(409)
-  const { epoch, scenarioDigest, restrictionRevision } = basis.frame
-  expect((await invoke('inputs.qualify', { ...selection, profileRevision: basis.profileRevision, frame: { epoch, scenarioDigest, restrictionRevision } })).body.result.allowed).toBe(false)
+  const { epoch, scenarioDigest } = basis.frame
+  expect((await invoke('inputs.qualify', { ...selection, profileRevision: basis.profileRevision, frame: { epoch, scenarioDigest } })).body.result.allowed).toBe(false)
 }, 120_000)

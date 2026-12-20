@@ -6,7 +6,6 @@ import { accessContextSchema, moduleCapabilityCollectionSchema, newRequestId, ne
 import { createKnowledge } from '@leitbild/knowledge'
 import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
 import { handleSimulationRunApi } from '../src/core/api/simulation-run-routes.ts'
-import { actorIdSchema, objectIdSchema } from '../src/core/model/ids.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { createProcedureSourceService } from '../src/features/procedures/source.ts'
@@ -506,10 +505,6 @@ describe('the AI procedure runner through the World Module API', () => {
       expect(wrong.body.error.code).toBe('procedure_decision_unavailable')
     }
 
-    const restrictions = (await invoke('world.simulation-run.agent-restrictions.read', {}, human)).body.result
-    expect((await invoke('world.simulation-run.agent-restrictions.set', { expectedRevision: restrictions.revision,
-      restrictions: { operationIds: restrictions.operationIds, objects: [{ objectId: plantId, deny: ['inspect'] }] } }, human)).status).toBe(200)
-    expect((await invoke('world.procedure.decision.read', locator, ai)).status).toBe(403)
     expect((await invoke('world.procedure.decision.read', locator, human)).body.result.event).toEqual(recorded)
     expect((await invoke('world.procedure.run.reset', { sourceId: 'runner-test', procedureId: 'E-0', scope: { plantId, label: 'Unit A1' } }, human)).status).toBe(200)
     expect(run.snapshot().procedures!.runs.some(run => run.runId === runId)).toBe(false)
@@ -552,19 +547,13 @@ describe('the AI procedure runner through the World Module API', () => {
     for (const tag of structuredClone(view.tags)) expect(tag.reading).toMatchObject({ formatted: expect.any(String), quality: expect.any(String) })
     expect(view.csfs.map((csf: { id: string }) => csf.id)).toEqual(['subcriticality', 'core-cooling', 'heat-sink', 'rcs-integrity', 'containment', 'rcs-inventory'])
 
-    // A driver's precise human-input request is canonical state and remains inside Plant access rules.
+    // A driver's precise human-input request is canonical state.
     const requested = await invoke('world.procedure.run.request-input', { runId, stepId: 'verify-reactor-trip', issue: 'Confirm local rod indication.' }, ai)
     expect(requested.status).toBe(200)
     expect(requested.body.result.ok).toBe(true)
     expect((await invoke('world.procedure.run.step.read', { runId }, ai)).body.result.run.inputRequest).toMatchObject({
       stepId: 'verify-reactor-trip', issue: 'Confirm local rod indication.', requestedBy: 'actor:ai:assistant',
     })
-    const restrictingOperator = { id: actorIdSchema.parse('operator:runner'), label: 'Runner operator', role: 'operator' as const }
-    await run.setAgentRestrictions(restrictingOperator, { operationIds: [], objects: [{ objectId: objectIdSchema.parse(plantId), deny: ['change'] }] }, 0)
-    expect((await invoke('world.procedure.run.request-input', { runId, stepId: 'verify-reactor-trip', issue: 'A different issue.' }, ai)).status).toBe(403)
-    expect(run.snapshot().procedures!.runs[0]!.inputRequest?.issue).toBe('Confirm local rod indication.')
-    await run.setAgentRestrictions(restrictingOperator, { operationIds: [], objects: [] }, 1)
-
     const basis = 'Test-only selection of the authored normal branch on the readings World takes; no plant judgement.'
     const beforeMalformedTransition = run.snapshot().seq
     // Progress belongs beside input in workspace_call. Silently stripping it
@@ -601,15 +590,9 @@ describe('the AI procedure runner through the World Module API', () => {
     expect(refused.body.error.message).toContain('A person drives E-0 on Unit A1')
     expect((await invoke('world.procedure.run.reset', { sourceId: 'runner-test', procedureId: 'E-0', scope: { plantId } }, ai)).body.error.message).toContain('A person drives')
 
-    // The step read keeps the AI inspection boundary, and reports unknown steps and runs as such.
+    // The step read reports unknown steps and runs as such.
     expect((await invoke('world.procedure.run.step.read', { runId, stepId: 'no-such-step' }, ai)).body.error.code).toBe('procedure_step_not_found')
     expect((await invoke('world.procedure.run.step.read', { runId: 'procedure-run:missing' }, ai)).body.error.code).toBe('procedure_run_not_found')
-    const operator = { id: actorIdSchema.parse('operator:runner'), label: 'Runner operator', role: 'operator' as const }
-    await run.setAgentRestrictions(operator, { operationIds: [], objects: [{ objectId: objectIdSchema.parse(plantId), deny: ['inspect'] }] }, 2)
-    const denied = await invoke('world.procedure.run.step.read', { runId }, ai)
-    expect(denied.status).toBe(403)
-    expect(denied.body.error.code).toBe('agent_access_restricted')
-    expect((await invoke('world.procedure.run.step.read', { runId }, human)).status).toBe(200)
   })
 
   test('explicit AI placekeeping and reset use the same validated capability and retain the actor', async () => {
@@ -788,15 +771,5 @@ describe('the AI procedure runner through the World Module API', () => {
     const changed = (await waiting).body.result
     expect(changed).toMatchObject({ reason: 'driver-changed', driverChanged: { runId, procedureId: 'E-0', change: 'procedure.run.driver.changed', by: 'actor:operator', driver: { kind: 'person' } } })
     expect(changed.waitedMs).toBeLessThan(5_000)
-
-    // Events of a plant the AI agent may not inspect never answer its wait.
-    const operator = { id: actorIdSchema.parse('operator:runner'), label: 'Runner operator', role: 'operator' as const }
-    const hiddenFrom = run.snapshot().seq
-    await invoke('world.procedure.run.transition', { runId, stepId: 'verify-turbine-trip', branchIndex: 0 }, human)
-    await run.setAgentRestrictions(operator, { operationIds: [], objects: [{ objectId: objectIdSchema.parse(plantId), deny: ['inspect'] }] }, 0)
-    const hidden = await invoke('world.simulation-run.wait', { afterSequence: hiddenFrom, events: [{ type: 'procedure.branch.selected' }], maxWaitMs: 1_000 }, ai)
-    expect(hidden.body.result).toMatchObject({ reason: 'timeout', fromSequence: hiddenFrom })
-    expect(hidden.body.result.events).toBeUndefined()
-    expect((await invoke('world.simulation-run.wait', { afterSequence: hiddenFrom, events: [{ type: 'procedure.branch.selected' }], maxWaitMs: 1_000 }, human)).body.result.reason).toBe('event')
   })
 })

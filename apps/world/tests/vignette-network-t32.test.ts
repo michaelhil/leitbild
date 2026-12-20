@@ -42,7 +42,7 @@ beforeAll(async () => {
   const runtime = await registry.create({ scenarioId: 'halden-normal-operation' })
   await runtime.setClock({ paused: true })
   await runtime.runMaximumPace(new Date(Date.parse(runtime.snapshot().clock!.currentTime) + 10_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
-  run = await displayRunOf(registry, runtime, person, new Set())
+  run = await displayRunOf(registry, runtime, person)
 })
 afterAll(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
 

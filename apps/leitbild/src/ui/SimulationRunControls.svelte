@@ -35,14 +35,6 @@
     readonly result: T
     readonly createdResources?: ReadonlyArray<ModuleResourceDescriptor['ref']>
   }
-  interface AgentRestrictionsState {
-    readonly operationIds: ReadonlyArray<string>
-    readonly objects: ReadonlyArray<{ readonly objectId: string; readonly deny: ReadonlyArray<'inspect' | 'change'> }>
-    readonly revision: number
-  }
-  interface ObjectSearchResult {
-    readonly objects: ReadonlyArray<{ readonly id: string; readonly label: string; readonly kind: string; readonly packId: string }>
-  }
 
   interface Props {
     readonly workspaceId: string
@@ -73,12 +65,6 @@
   let copyDialog = $state<HTMLDialogElement | null>(null)
   let timerDialog = $state<HTMLDialogElement | null>(null)
   let paceDialog = $state<HTMLDialogElement | null>(null)
-  let restrictionsDialog = $state<HTMLDialogElement | null>(null)
-  let restrictions = $state<AgentRestrictionsState | null>(null)
-  let restrictionObjects = $state<ReadonlyArray<ObjectSearchResult['objects'][number]>>([])
-  let restrictedOperationIds = $state('')
-  let restrictionBusy = $state(false)
-  let restrictionError = $state('')
   let notice = $state('')
   let noticeTimer: ReturnType<typeof setTimeout> | null = null
   let refreshToken = 0
@@ -183,51 +169,6 @@
     })
   }
   const advanceByDuration = (): void => advanceBy(minutes)
-  const openRestrictions = (): void => {
-    if (restrictionBusy) return
-    restrictionBusy = true
-    restrictionError = ''
-    void Promise.all([
-      invoke<AgentRestrictionsState>(resource.ref, 'world.simulation-run.agent-restrictions.read', {}),
-      invoke<ObjectSearchResult>(resource.ref, 'world.simulation-run.objects.search', { offset: 0, limit: 200 }),
-    ]).then(([policy, objects]) => {
-      restrictions = policy.result
-      restrictedOperationIds = policy.result.operationIds.join('\n')
-      restrictionObjects = objects.result.objects
-      restrictionsDialog?.showModal()
-    }).catch(cause => {
-      restrictionError = cause instanceof Error ? cause.message : String(cause)
-      reportError(restrictionError)
-    }).finally(() => { restrictionBusy = false })
-  }
-  const objectDenies = (objectId: string): ReadonlyArray<'inspect' | 'change'> =>
-    restrictions?.objects.find(entry => entry.objectId === objectId)?.deny ?? []
-  const setObjectRestriction = (objectId: string, effect: 'inspect' | 'change', denied: boolean): void => {
-    if (!restrictions) return
-    const current = objectDenies(objectId)
-    const deny = denied ? [...new Set([...current, effect])] : current.filter(value => value !== effect)
-    restrictions = {
-      ...restrictions,
-      objects: deny.length === 0
-        ? restrictions.objects.filter(entry => entry.objectId !== objectId)
-        : [...restrictions.objects.filter(entry => entry.objectId !== objectId), { objectId, deny }],
-    }
-  }
-  const saveRestrictions = (): void => {
-    if (!restrictions || restrictionBusy) return
-    restrictionBusy = true
-    restrictionError = ''
-    const operationIds = [...new Set(restrictedOperationIds.split('\n').map(value => value.trim()).filter(Boolean))]
-    void invoke<AgentRestrictionsState>(resource.ref, 'world.simulation-run.agent-restrictions.set', {
-      restrictions: { operationIds, objects: restrictions.objects },
-      expectedRevision: restrictions.revision,
-    }).then(response => {
-      restrictions = response.result
-      restrictionsDialog?.close()
-    }).catch(cause => {
-      restrictionError = cause instanceof Error ? cause.message : String(cause)
-    }).finally(() => { restrictionBusy = false })
-  }
   // Each Run is deleted through the delete Capability its own descriptor names.
   const removeRun = $derived(createCatalogRemover(workspaceId))
   const deletableRun = (member: ModuleResourceDescriptor): CatalogDeleteItem | null => catalogDeleteItem(member, capabilities)
@@ -274,7 +215,6 @@
   <div class="run-more"><MoreMenu bind:this={moreMenu} label="More Run actions" trigger={moreTrigger} tone="dark" triggerClass="run-more-trigger" items={[
     { label: 'Copy this Run', disabled: actionBusy || !capabilityAvailable('world.simulation-run.copy'), onselect: openCopyDialog },
     { label: execution?.pace === 'maximum' ? 'Switch to realtime pace' : 'Run at maximum pace', title: execution?.pace === 'maximum' ? 'Resume realtime pace' : execution?.maximumPace.available === false ? execution.maximumPace.reason ?? 'Maximum pace unavailable' : 'Run continuously as fast as the simulation allows', disabled: !execution || actionBusy || !capabilityAvailable('world.simulation-run.execution.set') || !execution.maximumPace.available && execution.pace !== 'maximum', onselect: togglePace },
-    { label: 'AI restrictions for this Run', disabled: restrictionBusy || !capabilityAvailable('world.simulation-run.agent-restrictions.read') || !capabilityAvailable('world.simulation-run.agent-restrictions.set'), onselect: openRestrictions },
     ...moreItems,
     { label: 'Delete this Run', danger: true, disabled: deletableRun(resource) === null, onselect: () => askDelete(resource) },
   ]} /></div>
@@ -313,23 +253,6 @@
   <div class="actions"><button type="button" disabled={actionBusy} onclick={armMaximumPace}>Run at maximum pace</button><button class="primary" type="button" onclick={chooseDuration}>Fast-forward by a duration</button></div>
 </dialog>
 
-<dialog class="control-dialog restrictions-dialog" bind:this={restrictionsDialog}>
-  <header><div><small>Current Run</small><h2>AI restrictions</h2></div><button class="close" type="button" onclick={() => restrictionsDialog?.close()} aria-label="Close">×</button></header>
-  <p class="hint">Agents can use every operation in their Room Scope except what is listed here. Object limits block targeted detailed reads and changes; catalogs and aggregate results may still reveal that an object exists. This replaces the current Run policy and does not edit the source scenario.</p>
-  <label>Blocked operation IDs <span>(one per line)</span><textarea rows="4" bind:value={restrictedOperationIds} placeholder="world.simulation-run.scenario-source"></textarea></label>
-  <fieldset class="object-restrictions"><legend>Object restrictions</legend>
-    {#if restrictionObjects.length === 0}<p>No operational objects found.</p>{/if}
-    {#each restrictionObjects as object (object.id)}
-      <div><span title={object.id}><strong>{object.label}</strong><small>{object.packId} · {object.kind}</small></span>
-        <label><input type="checkbox" checked={objectDenies(object.id).includes('inspect')} onchange={event => setObjectRestriction(object.id, 'inspect', event.currentTarget.checked)} /> Details</label>
-        <label><input type="checkbox" checked={objectDenies(object.id).includes('change')} onchange={event => setObjectRestriction(object.id, 'change', event.currentTarget.checked)} /> Change</label>
-      </div>
-    {/each}
-  </fieldset>
-  {#if restrictionError}<p class="restriction-error" role="alert">{restrictionError}</p>{/if}
-  <div class="actions"><button type="button" onclick={() => restrictionsDialog?.close()}>Cancel</button><button class="primary" type="button" disabled={restrictionBusy} onclick={saveRestrictions}>{restrictionBusy ? 'Saving…' : 'Save restrictions'}</button></div>
-</dialog>
-
 <style>
   .run-controls { min-width: 0; margin-left: auto; display: flex; align-items: center; gap: .35rem; color: #dfe8dc; }
   .run-more { display: flex; }
@@ -350,7 +273,6 @@
   .control-dialog header small, .hint, .progress span, .control-dialog label span { color: #687269; } .control-dialog > :not(header) { margin-left: 1.1rem; margin-right: 1.1rem; } .control-dialog > :last-child { margin-bottom: 1.1rem; }
   .control-dialog .close { min-width: 32px; min-height: 32px; padding: 0; border-color: #b8c1b6; color: #334139; background: #fff; font-size: 1.2rem; }
   .control-dialog > label { margin-top: 1rem; display: grid; gap: .35rem; color: #4c584e; font-size: .82rem; font-weight: 650; } .control-dialog > label input { width: 100%; min-height: 38px; padding: .55rem .65rem; border: 1px solid #bdc7bb; border-radius: 7px; background: #fff; font: inherit; }
-  .control-dialog textarea { width: 100%; padding: .55rem .65rem; resize: vertical; border: 1px solid #bdc7bb; border-radius: 7px; background: #fff; font: .72rem/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }
   fieldset { margin-top: 1rem !important; padding: .7rem .8rem; display: flex; gap: 1rem; border: 1px solid #cbd5c9; border-radius: 8px; } fieldset legend { padding: 0 .25rem; color: #4c584e; font-size: .78rem; font-weight: 650; } label.choice { display: flex; align-items: center; gap: .35rem; font-size: .8rem; }
   .progress { margin-top: 1rem; padding: .8rem; display: grid; gap: .25rem; border: 1px solid #65a9ea; border-radius: 8px; background: #fff; box-shadow: inset 3px 0 #3988d1; font-size: .8rem; }
   .actions { margin-top: .85rem; display: flex; justify-content: flex-end; gap: .5rem; } .control-dialog .actions button { min-height: 38px; padding: .5rem .8rem; border-color: #aeb9ad; color: #213026; background: #fff; } .control-dialog .actions button.primary { border-color: #263c2b; color: #f5fff2; background: #263c2b; }
@@ -368,8 +290,4 @@
     .run-controls > * { flex: none; }
   }
   @media (max-width: 520px) { .more-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
-  .restrictions-dialog { width: min(680px, calc(100vw - 2rem)); } .object-restrictions { max-height: min(42vh, 420px); overflow: auto; display: grid; gap: .25rem; }
-  .object-restrictions > div { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: .8rem; padding: .4rem 0; border-bottom: 1px solid #e1e7df; }
-  .object-restrictions > div > span { min-width: 0; display: grid; } .object-restrictions strong, .object-restrictions small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .object-restrictions small { color: #6b746c; }
-  .object-restrictions label { display: flex; align-items: center; gap: .3rem; font-size: .75rem; } .restriction-error { color: #9b2f2a; font-size: .78rem; }
 </style>

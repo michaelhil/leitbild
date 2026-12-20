@@ -213,7 +213,7 @@ describe('Role Run gates on World-direct REST', () => {
     } finally { await registry.shutdown() }
   })
 
-  test('the Run itself refuses AI and restrictions, and lets the Scenario timeline act', async () => {
+  test('the Run itself refuses AI, and lets the Scenario timeline act', async () => {
     const registry = await createRoleRunRegistry()
     try {
       const run = await registry.create({ scenarioId: 'role-run' })
@@ -223,7 +223,6 @@ describe('Role Run gates on World-direct REST', () => {
       await expect(run.invokeCapability(actor('ai_agent', ['control']), assign)).rejects.toMatchObject({ code: 'ai_role_run_unsupported' })
       await expect(run.invokeCapability(actor('operator'), assign)).rejects.toMatchObject({ code: 'role_required' })
       await expect(run.invokeCapability(actor('operator', ['ghost']), assign)).rejects.toMatchObject({ code: 'unknown_role' })
-      await expect(run.setAgentRestrictions(actor('controller', ['control']), { operationIds: [], objects: [] }, 0)).rejects.toMatchObject({ code: 'agent_restrictions_in_role_run' })
       // The timeline acts as the system actor: no role, and no roles journaled.
       const timeline = await run.invokeCapability(actor('system'), assign)
       expect(timeline).toMatchObject({ kind: 'command', result: { ok: true } })
@@ -301,7 +300,7 @@ describe('Role Run gates on World-direct REST', () => {
       const run = await registry.create({ scenarioId: 'open-run' })
       const joined = await callRoute<{ snapshot: { objects: unknown[]; scenario: Record<string, unknown> }; scenario: Record<string, unknown> }>(registry, runPath(run.id))
       expect(joined.status).toBe(200)
-      expect(Object.keys(joined.body.snapshot.scenario).sort()).toEqual(['agentRestrictions', 'scenarioId'])
+      expect(Object.keys(joined.body.snapshot.scenario).sort()).toEqual(['scenarioId'])
       expect('roles' in joined.body.scenario || 'rolePresets' in joined.body.scenario).toBe(false)
       const presence = await callRoute<Record<string, unknown>>(registry, runPath(run.id, '/presence'))
       expect(Object.keys(presence.body).sort()).toEqual(['displayEpoch', 'execution', 'loaded', 'simulationRunId', 'snapshotSeq', 'title'])

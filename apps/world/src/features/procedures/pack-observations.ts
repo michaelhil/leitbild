@@ -255,7 +255,7 @@ export interface ProcedureObservationPort {
   readonly evaluateCsfs: (assessmentIds: ReadonlyArray<string>) => Promise<ReadonlyMap<string, ProcedureCsfEvaluation>>
 }
 
-/** `query` invokes the Pack's declared read Capability as the caller, so the caller's restrictions apply. */
+/** `query` invokes the Pack's declared read Capability as the caller. */
 export const createProcedureObservationPort = (config: {
   readonly scopeId: string
   readonly provider: PackProcedureContribution

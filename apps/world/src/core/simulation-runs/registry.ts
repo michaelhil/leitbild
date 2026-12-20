@@ -894,7 +894,7 @@ export const createSimulationRunRegistry = (config: {
     }
     simulationRuns.set(id, runtime)
     runtime.subscribe(notification => {
-      if (notification.events.some(event => event.type === 'scenario.agent-restrictions.set' || event.type === 'object.deleted')) {
+      if (notification.events.some(event => event.type === 'object.deleted')) {
         void engineering?.invalidateSource(id, false).catch(error => console.error('Engineering source invalidation failed', id, error))
       }
     })

@@ -4,7 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
-import { objectIdSchema, type ActorId, type ObjectId } from '../src/core/model/index.ts'
+import { objectIdSchema, type ActorId } from '../src/core/model/index.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import type { Actor } from '../src/core/simulation-runs/actors.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
@@ -17,12 +17,11 @@ import { compileWithRolePacks, createRoleRunRegistry, createRoleRunWorkspaces, s
 
 // T25 (public half) and T06 for the observation port (plan v3.1 Appendix F, R10): a Pack's observation
 // Capabilities are World's own, never in a catalog or on the public path, and World reads them only as the
-// original caller, so that caller's restrictions, role and picture apply.
+// original caller, so that caller's role and picture apply.
 
 const person: Actor = { id: 'actor:human:observer' as ActorId, label: 'Observer', role: 'operator' }
 const ai: Actor = { id: 'actor:ai:assistant' as ActorId, label: 'Assistant', role: 'ai_agent' }
 const unitOne = objectIdSchema.parse('unit:one')
-const unitTwo = objectIdSchema.parse('unit:two')
 const cleanups: Array<() => Promise<void>> = []
 afterAll(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup() })
 
@@ -91,29 +90,6 @@ describe('the observation port', () => {
 })
 
 describe('T06: the port reads only what its caller may', () => {
-  test('an object the AI may not inspect is refused for it alone, and for nobody else', async () => {
-    const run = await (await roleRegistry()).create({ scenarioId: 'open-run' })
-    await run.setAgentRestrictions(person, { operationIds: [], objects: [{ objectId: unitOne, deny: ['inspect'] }] }, 0)
-    const port = run.observations(ai)
-    const [one, two] = await port.declarations([unitOne, unitTwo])
-    expect([codeOf(one), (two as { objectId: string }).objectId]).toEqual(['agent_access_restricted', 'unit:two'])
-    const read = await port.read({ refs: ['unit:one#speed', 'unit:two#speed'] })
-    expect([read.observations.map(observation => observation.ref), read.refused.map(entry => [entry.objectId, entry.refused.code])])
-      .toEqual([['unit:two#speed'], [['unit:one', 'agent_access_restricted']]])
-    expect(codeOf(await port.topology(unitOne))).toBe('agent_access_restricted')
-    const lead = await port.read({ refs: ['unit:two#speed'], leads: [{ objectId: unitOne, count: 2 }] })
-    expect([codeOf(lead.refused[0]), lead.leads, lead.observations.map(observation => observation.ref)]).toEqual(['agent_access_restricted', [[]], ['unit:two#speed']])
-    expect((await run.observations(person).declarations([unitOne]))[0]).toMatchObject({ objectId: 'unit:one' })
-  })
-
-  test('a restricted operation is refused for the AI on every object', async () => {
-    const run = await (await roleRegistry()).create({ scenarioId: 'open-run' })
-    await run.setAgentRestrictions(person, { operationIds: [fixtureObservationIds.read], objects: [] }, 0)
-    const read = await run.observations(ai).read({ refs: ['unit:one#speed', 'unit:two#speed'] })
-    expect([read.observations, read.refused.map(entry => entry.refused.code)]).toEqual([[], ['agent_access_restricted', 'agent_access_restricted']])
-    expect((await run.observations(ai).declarations([unitOne]))[0]).toMatchObject({ objectId: 'unit:one' })
-  })
-
   test('the AI is refused in a Run that declares roles', async () => {
     const run = await (await roleRegistry()).create({ scenarioId: 'role-run' })
     expect(codeOf((await run.observations(ai).declarations([unitOne]))[0])).toBe('ai_role_run_unsupported')
@@ -141,27 +117,5 @@ describe('T06: the port reads only what its caller may', () => {
     const unaware: SimulationRunRuntime = await registry.create({ scenarioId: 'sided-run' })
     expect(codeOf((await unaware.observations(red).declarations([redUnit]))[0])).toBe('role_view_not_supported')
     expect(codeOf((await unaware.observations(red).read({ refs: [`${redUnit}#speed`] })).refused[0])).toBe('role_view_not_supported')
-  })
-
-  test('the AI cannot read an object it may not inspect through read-object either', async () => {
-    const { workspaces, dataDir } = await createRoleRunWorkspaces()
-    cleanups.push(async () => { await workspaces.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
-    const workspaceId = newWorkspaceId() as WorkspaceId
-    const call = async (path: string, init?: RequestInit) => {
-      const request = new Request(`http://world.test${path}`, init)
-      const response = (await handleWorldModuleApi(request, new URL(request.url), workspaces))!
-      return { status: response.status, body: await response.json() as any }
-    }
-    await call(`/internal/workspaces/${workspaceId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workspaceId }) })
-    const run = await workspaces.getLoaded(workspaceId)!.simulationRuns.create({ scenarioId: 'open-run' })
-    await run.setAgentRestrictions(person, { operationIds: [], objects: [{ objectId: unitOne as ObjectId, deny: ['inspect'] }] }, 0)
-    const readObject = (objectId: string, kind: 'ai' | 'human') => call(`/internal/workspaces/${workspaceId}/capabilities/world.simulation-run.read-object/invoke`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ workspaceId, capabilityId: 'world.simulation-run.read-object', resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: run.id },
-        input: { objectId }, access: accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind, id: `${kind}-reader` } }) }),
-    })
-    expect((await readObject('unit:one', 'ai')).body.error?.code).toBe('agent_access_restricted')
-    expect((await readObject('unit:two', 'ai')).status).toBe(200)
-    expect((await readObject('unit:one', 'human')).status).toBe(200)
   })
 })

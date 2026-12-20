@@ -10,7 +10,7 @@ test('actual owner transport refuses revoked reads and results revoked during co
   const workspaceId=newWorkspaceId()
   const source={workspaceId,moduleId:'world',type:'world.simulation-run',id:'run'}
   const now='2026-11-08T12:00:00.000Z'
-  const basis=engineeringInputBasisSchema.parse({source,profile:'plant-thermal',subjectId:'plant:unit',profileRevision:'engineering-research-1',frame:{epoch:crypto.randomUUID(),scenarioDigest:'a'.repeat(64),restrictionRevision:0,sequence:1,simulationAt:now,observedAt:now},quantities:[{id:'TAVG',label:'Temperature',quantity:'temperature',unit:'degC',value:180,quality:'good'}],digest:'b'.repeat(64)})
+  const basis=engineeringInputBasisSchema.parse({source,profile:'plant-thermal',subjectId:'plant:unit',profileRevision:'engineering-research-1',frame:{epoch:crypto.randomUUID(),scenarioDigest:'a'.repeat(64),sequence:1,simulationAt:now,observedAt:now},quantities:[{id:'TAVG',label:'Temperature',quantity:'temperature',unit:'degC',value:180,quality:'good'}],digest:'b'.repeat(64)})
   const ids=['world.engineering.inputs.capture','world.engineering.inputs.qualify']
   let qualificationCalls=0,refuseAt=Infinity
   const actors:unknown[]=[]

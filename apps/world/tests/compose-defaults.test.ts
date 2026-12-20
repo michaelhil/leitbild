@@ -50,7 +50,7 @@ beforeAll(async () => {
   const runtime = await registry.create({ scenarioId: integrated.arranged.id })
   await runtime.setClock({ paused: true })
   await runtime.runMaximumPace(new Date(Date.parse(runtime.snapshot().clock!.currentTime) + 60_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
-  run = await displayRunOf(registry, runtime, person, new Set())
+  run = await displayRunOf(registry, runtime, person)
 })
 afterAll(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
 
@@ -76,7 +76,7 @@ const runOf = async (scenarioId: string, seconds: number): Promise<ViewRun> => {
   const runtime = await registry.create({ scenarioId })
   await runtime.setClock({ paused: true })
   await runtime.runMaximumPace(new Date(Date.parse(runtime.snapshot().clock!.currentTime) + seconds * 1_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
-  return displayRunOf(registry, runtime, person, new Set())
+  return displayRunOf(registry, runtime, person)
 }
 
 test('a four-unit PWR and grid default compares every owner instead of taking the first unit drawing and values', async () => {
@@ -261,11 +261,9 @@ describe('a run-wide alerts view', () => {
     }
   })
 
-  test('needs no subject, covers every subject named, and shows nothing of what the caller may not inspect', async () => {
+  test('needs no subject and covers every subject named', async () => {
     expect((await drawn(run, ['plant:halden-1', 'grid:halden-four-unit', 'weather-probe:halden-complex'])).state.views.map(view => view.kind)).toEqual(['alerts'])
     expect(displaySpecSchema.safeParse({ title: 't', question: 'q', subjects: [], views: [{ kind: 'alerts' }] }).error?.issues[0]?.message).toBe('name 1 to 6 subjects; only a run-wide alerts view (scope run) needs none')
-    const hidden = (await drawn({ ...run, denied: new Set(['grid:halden-four-unit']) })).sample
-    expect(hidden.alerts.some(row => row.objectId === 'grid:halden-four-unit')).toBe(false)
   })
 })
 
@@ -298,7 +296,7 @@ describe('no card drops a row silently (Q15)', () => {
     await play(60)
     await invoke('world.process-plant.action.invoke', { plantId: 'plant:halden-2', actionId: 'turbine-trip', parameters: {} })
     await play(240)
-    const gate = await displayRunOf(registry, runtime, person, new Set())
+    const gate = await displayRunOf(registry, runtime, person)
     const outcome = await composeVignette(gate, displaySpecSchema.parse({ title: 'Run-wide alerts', question: 'What needs attention?', subjects: [], views: [{ kind: 'alerts', scope: 'run' }] }))
     if (!outcome.ok) throw new Error(JSON.stringify(outcome.issues))
     const alerted = new Set(gate.objects.filter(object => alertRows([object], () => ({ label: '', categoryId: '' })).length > 0).map(object => object.id))

@@ -12,8 +12,8 @@ import { createProcedureObservationPort,type ProcedureObservationPort } from '..
 import { createObservationCache, createObservationPort, observationProviderFor, type ObservationPort } from '../../features/displays/observation/port.ts'
 import { createProcedureSourceService,type ProcedureSourceService, type ProcedureDocumentRequest, type ProcedureEvidenceRequest, type ProcedureEvidence } from '../../features/procedures/source.ts'
 import type { CommandOrigin,PackRuntimeConnection,PackRuntimeEmission,PackRuntimeEvent,PackRuntimeHealth,PackRuntimeRealtimeInput,PackRuntimeRealtimeMessage,SimulationCapability } from '../../simulation/protocol.ts'
-import type { AgentRestrictions,RunRoles,ScenarioSide,CommandEnvelope,CommandResult,EventId,InteractionEffect,InteractionHandler,InteractionSignal,IsoTimestamp,ObjectId,OperationalObject,ProcedureCatalog,ProcedureDocument,ProcedureId,ProcedureSourceId,Provenance,RecordedSample,RecordingProfileDescriptor,RecordingSeriesDescriptor,RecordingSeriesQuery,ScenarioExecutionState,ScenarioRecordingSelection,ScenarioTimeline,ScenarioTimelineCue,SimulationClockState,SimulationClockUpdate,SimulationRunEvent,SimulationRunId } from '../model/index.ts'
-import { procedureObservationUpdatedEventSchema, objectIdSchema, actorIdSchema,agentRestrictionsSchema,commandEnvelopeSchema,deleteObjectCommandKind,deleteObjectPayloadSchema,interactionEffectSchema,interactionSignalSchema,isSideView,notificationIdSchema,nowIso,sidedObjectAudienceIssue,simulationClockUpdateSchema,type AudienceIssue } from '../model/index.ts'
+import type { RunRoles,ScenarioSide,CommandEnvelope,CommandResult,EventId,InteractionEffect,InteractionHandler,InteractionSignal,IsoTimestamp,ObjectId,OperationalObject,ProcedureCatalog,ProcedureDocument,ProcedureId,ProcedureSourceId,Provenance,RecordedSample,RecordingProfileDescriptor,RecordingSeriesDescriptor,RecordingSeriesQuery,ScenarioExecutionState,ScenarioRecordingSelection,ScenarioTimeline,ScenarioTimelineCue,SimulationClockState,SimulationClockUpdate,SimulationRunEvent,SimulationRunId } from '../model/index.ts'
+import { procedureObservationUpdatedEventSchema, objectIdSchema, actorIdSchema,commandEnvelopeSchema,deleteObjectCommandKind,deleteObjectPayloadSchema,interactionEffectSchema,interactionSignalSchema,isSideView,notificationIdSchema,nowIso,sidedObjectAudienceIssue,simulationClockUpdateSchema,type AudienceIssue } from '../model/index.ts'
 import { createSimulationClock,type SimulationClock } from '../model/time.ts'
 import type { PackProcedureContribution,PackWikiRef,WorldPack } from '../packs/protocol.ts'
 import { canIssueCommand,type Actor } from './actors.ts'
@@ -78,7 +78,6 @@ export interface SimulationRunRuntime {
    * paused, or one already playing, is left as it is. The clock's own answer for a shared-screens Run (registry `watching`).
    */
   readonly holdUnwatched: (hold: boolean) => Promise<SimulationClockState>
-  readonly setAgentRestrictions: (actor: Actor, restrictions: AgentRestrictions, expectedRevision: number) => Promise<ScenarioExecutionState['agentRestrictions']>
   readonly checkpointForCopy: (reads?: ReadonlyArray<PackRuntimeQuery>) => Promise<SimulationRunCopyCheckpoint>
   /** World-owned bounded owner projection; never exposed as arbitrary public query dispatch. */
   readonly readAtBoundary: (query: PackRuntimeQuery) => Promise<unknown>
@@ -104,7 +103,7 @@ export interface SimulationRunRuntime {
   readonly procedureEvidence: (config: ProcedureEvidenceRequest) => Promise<ProcedureEvidence>
   /**
    * A procedure scope's live observations through its owning Pack's procedure
-   * contribution, read as `actor` so that actor's restrictions apply.
+   * contribution, read as `actor`.
    */
   readonly procedureObservations: (actor: Actor, plantId: string) => ProcedureObservationPort
   /** Pack observation content (declarations, values, topology), read lazily as `actor`. */
@@ -871,18 +870,6 @@ export const createSimulationRunRuntime = async (config: {
           await evaluateProcedureObservationsNow()
           const snapshot = state.snapshot()
           const evidenceBudget = { deadline: performance.now() + observationAcquisitionTimeoutMs, exhausted: false }
-          // Document preparation may outlive a controller's restriction change.
-          // Recheck current AI authority at the serialized procedure commit,
-          // including the actual live Run scope rather than just caller targets.
-          const restrictions = snapshot.scenario?.agentRestrictions
-          if (actor.role === 'ai_agent' && restrictions) {
-            if (restrictions.operationIds.includes(command.kind)) throw new Error(`AI access to operation ${command.kind} is restricted for this Run`)
-            const payload = command.payload as { readonly runId?: string; readonly scope?: { readonly plantId?: string } }
-            const plantId = payload.scope?.plantId ?? snapshot.procedures?.runs.find(run => run.runId === payload.runId)?.scope.plantId
-            const targets = plantId === undefined ? command.targetObjectIds : [...new Set([...command.targetObjectIds, objectIdSchema.parse(plantId)])]
-            const denied = targets.filter(objectId => restrictions.objects.some(entry => entry.objectId === objectId && entry.deny.includes('change')))
-            if (denied.length > 0) throw new Error(`AI change access is restricted for: ${denied.join(', ')}`)
-          }
           const events = await commit({
             simulationRunId: config.id, at: nowIso(), procedures: snapshot.procedures,
             simulationTime: runClock.read().currentTime,
@@ -1071,8 +1058,6 @@ export const createSimulationRunRuntime = async (config: {
 
   const initialScenarioState = (): ScenarioExecutionState => ({
     scenarioId: config.scenario.id,
-    // A Run begins open to AI; its operator may restrict it while it runs (setAgentRestrictions).
-    agentRestrictions: { operationIds: [], objects: [], revision: 0 },
     ...(config.scenario.roles === undefined ? {} : { roles: config.scenario.roles }),
     ...(config.scenario.timeline === undefined
       ? {}
@@ -1191,33 +1176,16 @@ export const createSimulationRunRuntime = async (config: {
       throw new Error(`Simulation Capability is not schedulable: ${invocation.capabilityId}`)
     }
     const input = active.capability.input.parse(invocation.input)
-    const currentRestrictions = state.snapshot().scenario?.agentRestrictions
-    const assertAllowed = (effect: 'inspect' | 'change', objectIds: ReadonlyArray<ObjectId>): void => {
-      if (actor.role !== 'ai_agent' || !currentRestrictions) return
-      if (currentRestrictions.operationIds.includes(active.capability.id)) {
-        throw Object.assign(new Error(`AI access to operation ${active.capability.id} is restricted for this Run`), { code: 'agent_access_restricted' })
-      }
-      const denied = objectIds.filter(objectId => currentRestrictions.objects.some(entry => entry.objectId === objectId && entry.deny.includes(effect)))
-      if (denied.length > 0) {
-        throw Object.assign(new Error(`AI ${effect} access is restricted for: ${denied.join(', ')}`), { code: 'agent_access_restricted', objectIds: denied })
-      }
-    }
     if (active.capability.kind === 'query') {
       if (!active.capability.readScope) throw new Error(`Query Capability ${active.capability.id} has no read scope`)
       const inspected = active.capability.inspectObjectIds?.(input) ?? []
       if (active.capability.readScope === 'object' && inspected.length === 0) throw new Error(`Object query ${active.capability.id} resolved no inspection target`)
-      assertAllowed('inspect', inspected)
-      const readPolicy = createQueryReadPolicy(`${config.id}:${actor.id}:${actor.role}:${currentRestrictions?.revision ?? 0}`,
-        actor.role === 'ai_agent' ? currentRestrictions?.objects.filter(entry => entry.deny.includes('inspect')).map(entry => entry.objectId) ?? [] : [])
       const viewer = viewerForActor(runRoles, actor)
       const result = await config.runtimeConnection.invokeQuery({
         capabilityId: active.capability.id,
-        input, readPolicy,
+        input, readPolicy: unrestrictedQueryReadPolicy,
         ...(viewer === undefined ? {} : { viewer }),
       })
-      if (actor.role === 'ai_agent' && state.snapshot().scenario?.agentRestrictions.revision !== currentRestrictions?.revision) {
-        throw Object.assign(new Error('AI inspection policy changed while the query ran; acquire a new result'), { code: 'query_policy_superseded', status: 409 })
-      }
       return { kind: 'query', result: active.capability.output.parse(result) }
     }
     const built = active.capability.buildCommand?.(input)
@@ -1227,7 +1195,6 @@ export const createSimulationRunRuntime = async (config: {
     const procedureScope = procedureRunId === undefined ? undefined
       : state.snapshot().procedures?.runs.find(run => run.runId === procedureRunId)?.scope.plantId
     const targetObjectIds = procedureScope === undefined ? built.targetObjectIds : [...new Set([...built.targetObjectIds, objectIdSchema.parse(procedureScope)])]
-    assertAllowed('change', targetObjectIds)
     const command = commandEnvelopeSchema.parse({
       id: `command:${randomUUID()}`,
       simulationRunId: config.id,
@@ -1441,49 +1408,11 @@ export const createSimulationRunRuntime = async (config: {
     return await pending
   })
 
-  const setAgentRestrictions = async (
-    actor: Actor,
-    rawRestrictions: AgentRestrictions,
-    expectedRevision: number,
-  ): Promise<ScenarioExecutionState['agentRestrictions']> => {
-    if (!['operator', 'supervisor', 'controller', 'system'].includes(actor.role)) {
-      throw Object.assign(new Error('Only a human operator or system actor may replace Run AI restrictions'), { code: 'agent_restrictions_human_required' })
-    }
-    if (runRoles !== null) throw roleGateRefusal('agent_restrictions_in_role_run', 'A Run that declares roles has no AI restrictions, because AI is refused on it')
-    const restrictions = agentRestrictionsSchema.parse(rawRestrictions) as AgentRestrictions
-    return await enqueueOperation(async () => {
-      const snapshot = state.snapshot()
-      const current = snapshot.scenario?.agentRestrictions
-      if (!current) throw new Error('Simulation Run scenario state is unavailable')
-      if (current.revision !== expectedRevision) {
-        throw Object.assign(new Error(`Agent Restrictions changed: expected ${expectedRevision}, current ${current.revision}`), { code: 'agent_restrictions_revision_conflict' })
-      }
-      const knownObjectIds = new Set(snapshot.objects.map(object => object.id))
-      const unknownObjectIds = restrictions.objects.map(entry => entry.objectId).filter(objectId => !knownObjectIds.has(objectId))
-      if (unknownObjectIds.length > 0) {
-        throw Object.assign(new Error(`AI restrictions reference unknown current objects: ${unknownObjectIds.join(', ')}`), { code: 'agent_restrictions_object_not_found' })
-      }
-      const revision = current.revision + 1
-      await publishOneGenerated(() => ({
-        id: eventId(),
-        simulationRunId: config.id,
-        seq: ++seq,
-        at: runClock.read().currentTime,
-        provenance: { source: 'operator' },
-        type: 'scenario.agent-restrictions.set',
-        restrictions,
-        revision,
-        updatedBy: actor.id,
-      }))
-      return { ...restrictions, revision }
-    })
-  }
-
   // An AI agent's command is journaled as the AI's, not as an operator's (plan-final S3).
   const commandSourceOf = (actor: Actor): Provenance['source'] => actor.role === 'ai_agent' ? 'ai' : 'operator'
 
   // The gates every caller passes before a Capability runs, public or as
-  // admitted by World core; restrictions and the viewer stamp follow in
+  // admitted by World core; the viewer stamp follows in
   // invokeCapabilityThroughRuntime.
   const admit = (actor: Actor, capabilityId: string): void => {
     assertRunCapabilityAllowed(runRoles, actor, capabilityId)
@@ -1500,13 +1429,9 @@ export const createSimulationRunRuntime = async (config: {
   const inspectionPolicy = (actor: Actor): QueryReadPolicy => {
     assertRunCapabilityAllowed(runRoles, actor, 'world.simulation-run.read-object')
     const snapshot = committedState.snapshot()
-    const restrictions = snapshot.scenario?.agentRestrictions
     const viewer = viewerForActor(runRoles, actor)
-    const denied = [
-      ...(actor.role === 'ai_agent' ? restrictions?.objects.filter(entry => entry.deny.includes('inspect')).map(entry => String(entry.objectId)) ?? [] : []),
-      ...snapshot.objects.filter(object => !audienceVisibleTo(object.audience, viewer?.sees ?? 'all')).map(object => String(object.id)),
-    ]
-    const key = `${config.id}:${actor.id}:${actor.role}:${actor.roleIds?.join(',') ?? ''}:${restrictions?.revision ?? 0}:${snapshot.seq}`
+    const denied = snapshot.objects.filter(object => !audienceVisibleTo(object.audience, viewer?.sees ?? 'all')).map(object => String(object.id))
+    const key = `${config.id}:${actor.id}:${actor.role}:${actor.roleIds?.join(',') ?? ''}:${snapshot.seq}`
     const policy = rawObjectReadPolicy(createQueryReadPolicy(key, denied), snapshot.objects, config.packs ?? [])
     const present = new Set(snapshot.objects.map(object => String(object.id)))
     return Object.freeze({ ...policy, canInspect: (id: string) => present.has(id) && policy.canInspect(id) })
@@ -1751,7 +1676,6 @@ export const createSimulationRunRuntime = async (config: {
     inspectionPolicy,
     roles: () => runRoles,
     planningFacts: createPlanningFactsPort({
-      snapshot: () => snapshotWithCurrentClock(),
       roles: () => runRoles,
       packs: () => config.packs ?? [],
       active: id => runtimeCapabilities.get(id)?.capability.audience === 'system',
@@ -1759,7 +1683,6 @@ export const createSimulationRunRuntime = async (config: {
     }),
     setClock,
     holdUnwatched,
-    setAgentRestrictions,
     checkpointForCopy,
     readAtBoundary: query => enqueueOperation(async () => {
       assertCommitAvailable()

@@ -119,7 +119,7 @@ describe('a whole unit after a loss of offsite power, through the route', () => 
   let registry: SimulationRunRegistry
   let dataDir: string
   let runtime: SimulationRunRuntime
-  const runNow = (): Promise<ViewRun> => displayRunOf(registry, runtime, person, new Set())
+  const runNow = (): Promise<ViewRun> => displayRunOf(registry, runtime, person)
   beforeAll(async () => {
     dataDir = await mkdtemp(join(tmpdir(), 'leitbild-sample-wire-'))
     registry = createSimulationRunRegistry({

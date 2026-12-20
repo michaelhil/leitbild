@@ -14,8 +14,8 @@ export const fixtureComposeRun = async (scene?: StoredScene, seconds = 2) => {
   const runtime = await registry.create({ scenarioId: scene?.arranged.id ?? 'open-run' })
   await runtime.setClock({ paused: true })
   await runtime.runMaximumPace(new Date(Date.parse(runtime.snapshot().clock!.currentTime) + seconds * 1_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
-  /** The Run as this caller reads it; a test may hide objects or stand in their state and connections. */
-  const runOf = async (overrides: Partial<Pick<ViewRun, 'denied' | 'objects' | 'connections' | 'port'>> = {}): Promise<ViewRun> =>
-    ({ ...await displayRunOf(registry, runtime, person, new Set()), ...overrides })
+  /** The Run as this caller reads it; a test may stand in its objects, their state and the connections. */
+  const runOf = async (overrides: Partial<Pick<ViewRun, 'objects' | 'connections' | 'port'>> = {}): Promise<ViewRun> =>
+    ({ ...await displayRunOf(registry, runtime, person), ...overrides })
   return { registry, runtime, runOf, close: async () => { await registry.shutdown() } }
 }

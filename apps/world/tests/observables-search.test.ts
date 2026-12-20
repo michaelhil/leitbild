@@ -2,7 +2,7 @@ import { accessContextSchema, newRequestId, newWorkspaceId, type WorkspaceId } f
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { rm } from 'node:fs/promises'
 import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
-import { objectIdSchema, type ActorId } from '../src/core/model/index.ts'
+import { type ActorId } from '../src/core/model/index.ts'
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
 import { resolveName, searchObservables } from '../src/features/displays/observation/search.ts'
 import type { ObservationDeclaration } from '../src/core/observation/capabilities.ts'
@@ -105,24 +105,9 @@ describe('observables search', () => {
     expect((await top('speed', { objectId: 'unit:nowhere' })).refused).toMatchObject({ code: 'unknown_object' })
   })
 
-  test('T06: an object the AI may not inspect is absent, and refused when named', async () => {
-    const person = { id: 'actor:human:restrict' as ActorId, label: 'Restrict', role: 'operator' as const }
-    const revision = run.snapshot().scenario!.agentRestrictions.revision
-    await run.setAgentRestrictions(person, { operationIds: [], objects: [{ objectId: objectIdSchema.parse('unit:kjolberg'), deny: ['inspect'] }] }, revision)
-    try {
-      const ai = (await search([{ text: 'Kjølberg speed' }, { text: 'speed', objectId: 'unit:kjolberg' }])).result.results
-      expect(ai[0].matches.some((entry: { objectId: string }) => entry.objectId === 'unit:kjolberg')).toBe(false)
-      expect(JSON.stringify(ai[0])).not.toContain('Kjølberg')
-      expect(ai[1].refused).toMatchObject({ code: 'agent_access_restricted' })
-      expect((await search([{ text: 'Kjølberg speed' }], 'human')).result.results[0].matches[0].ref).toBe('unit:kjolberg#speed')
-    } finally {
-      await run.setAgentRestrictions(person, { operationIds: [], objects: [] }, revision + 1)
-    }
-  })
-
   test('resolveName gives compose one ref for a qualified name and the lead for a bare object id, within its subjects', async () => {
     const person = { id: 'actor:human:resolve' as ActorId, label: 'Resolve', role: 'operator' as const }
-    const searchRun = { objects: run.snapshot().objects, denied: new Set<string>(), packs: run.packs(), port: run.observations(person) }
+    const searchRun = { objects: run.snapshot().objects, packs: run.packs(), port: run.observations(person) }
     expect(await resolveName(searchRun, 'unit:kjolberg#SPD')).toEqual(['unit:kjolberg#speed'])
     expect(await resolveName(searchRun, 'Åsgård#status')).toEqual(['unit:asgard#status'])
     expect(await resolveName(searchRun, 'unit:aeroy')).toEqual(['unit:aeroy#speed', 'unit:aeroy#status'])
@@ -165,7 +150,7 @@ describe('ranking against a grid and a plant', () => {
     read: async () => ({ observations: [], unknown: [], refused: [], leads: [] }),
     topology: async objectId => ({ objectId, refused: { code: 'not_observed', message: 'none' } }),
   }
-  const searchRun = { objects: [object('plant:unit-4', 'Halden Unit 4', 'plant'), object('grid:test', 'Grid', 'grid')], denied: new Set<string>(), packs: [pack('plant'), pack('grid')], port }
+  const searchRun = { objects: [object('plant:unit-4', 'Halden Unit 4', 'plant'), object('grid:test', 'Grid', 'grid')], packs: [pack('plant'), pack('grid')], port }
   const first = async (text: string) => (await searchObservables(searchRun, [{ text }]))[0]!.matches[0]
   // What matched every query word: the false matches the T11 run found were full matches.
   const full = async (text: string) => (await searchObservables(searchRun, [{ text }]))[0]!.matches.filter(match => match.score >= 2).map(match => match.ref ?? match.element?.id ?? match.objectId)

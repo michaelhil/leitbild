@@ -24,15 +24,13 @@ describe('compose resolution, in rule order', () => {
     expect(await resolveSubject(run, 'fixture', 'subjects.0')).toMatchObject({ code: 'pack_is_not_an_object', path: 'subjects.0', didYouMean: [{ pack: 'fixture', suggestions: ['units', 'tasks', 'sites'] }] })
   })
 
-  test('2. a Scenario connection id is a connection; one end hidden from the caller refuses it', async () => {
+  test('2. a Scenario connection id is a connection', async () => {
     expect(await resolveSubject(run, 'tie-1', 'subjects.0')).toEqual({ kind: 'connection', connection: tie })
-    expect(await resolveSubject({ ...run, denied: new Set(['unit:two']) }, 'tie-1', 'subjects.0')).toMatchObject({ code: 'agent_access_restricted' })
   })
 
-  test('3. an object id is an object, observed or on the entity floor; a denied one is refused', async () => {
+  test('3. an object id is an object, observed or on the entity floor', async () => {
     expect(await resolveSubject(run, 'unit:one', 's')).toEqual({ kind: 'object', objectId: 'unit:one', observed: true })
     expect(await resolveSubject(run, 'site:base', 's')).toEqual({ kind: 'object', objectId: 'site:base', observed: false })
-    expect(await resolveSubject({ ...run, denied: new Set(['unit:one']) }, 'unit:one', 's')).toMatchObject({ code: 'agent_access_restricted', message: expect.stringContaining('unit:one') })
   })
 
   test('4. objectId#x: an exact ref, else an element by id or label, else a qualified name (a tag)', async () => {
@@ -40,7 +38,6 @@ describe('compose resolution, in rule order', () => {
     expect(await resolveSubject(run, 'unit:one#engine', 's')).toEqual({ kind: 'element', objectId: 'unit:one', elementId: 'engine' })
     expect(await resolveSubject(run, 'unit:one#unit one TANK', 's')).toEqual({ kind: 'element', objectId: 'unit:one', elementId: 'tank' })
     expect(await resolveSubject(run, 'unit:one#SPD', 's')).toEqual({ kind: 'observable', objectId: 'unit:one', ref: 'unit:one#speed' })
-    expect(await resolveSubject({ ...run, denied: new Set(['unit:one']) }, 'unit:one#speed', 's')).toMatchObject({ code: 'agent_access_restricted' })
   })
 
   test('5. any other name is a search match of class 3 or better; a looser one is refused with the nearest names', async () => {
@@ -51,9 +48,8 @@ describe('compose resolution, in rule order', () => {
     expect(typo).toMatchObject({ code: 'unknown_name', path: 'views.0.signals.1', didYouMean: [{ pack: 'fixture', suggestions: expect.arrayContaining(['Unit One speed']) }] })
   })
 
-  test('a free name is searched in the given subjects first, and never finds what the caller may not see', async () => {
+  test('a free name is searched in the given subjects first', async () => {
     expect(await resolveSubject(run, 'SPD', 's', ['unit:two' as ObjectId])).toEqual({ kind: 'observable', objectId: 'unit:two', ref: 'unit:two#speed' })
-    expect(await resolveSubject({ ...run, denied: new Set(['unit:two']) }, 'Unit Two#speed', 's')).toMatchObject({ code: 'unknown_name' })
   })
 
   test('a collection names one category by id, label or "Label (pack)"; anything else is refused with the categories', async () => {
@@ -75,6 +71,6 @@ test('equal free-name matches require owner qualification rather than choosing t
       didYouMean: [{ pack: 'fixture', suggestions: expect.arrayContaining(['unit:one#speed', 'unit:two#speed']) }] })
   }
   expect(await resolveSubject(run, 'unit:two#SPD', 's', ['unit:one' as ObjectId, 'unit:two' as ObjectId])).toEqual({ kind: 'observable', objectId: 'unit:two', ref: 'unit:two#speed' })
-  const allowed = await resolveSubject({ ...run, denied: new Set(['unit:one']) }, 'SPD', 's', ['unit:one' as ObjectId, 'unit:two' as ObjectId])
-  expect(allowed).toEqual({ kind: 'observable', objectId: 'unit:two', ref: 'unit:two#speed' })
+  const alone = await resolveSubject({ ...run, objects: run.objects.filter(object => object.id !== 'unit:one') }, 'SPD', 's', ['unit:one' as ObjectId, 'unit:two' as ObjectId])
+  expect(alone).toEqual({ kind: 'observable', objectId: 'unit:two', ref: 'unit:two#speed' })
 })

@@ -85,7 +85,7 @@
   <form onsubmit={submit}>
     <header><div><span>Run Assistant</span><h2>Create a Room</h2></div><button type="button" aria-label="Close" onclick={() => dialog?.close()}>×</button></header>
     <label>Room name<input bind:value={name} required maxlength="128" /></label>
-    <p class="scope-note">This Run is open to the Room's Agents. The Run may apply narrower restrictions.</p>
+    <p class="scope-note">This Run is open to the Room's Agents.</p>
     {#if error}<p class="assistant-error" role="alert">{error}</p>{/if}
     <footer><button type="button" onclick={() => dialog?.close()}>Cancel</button><button class="primary" type="submit" disabled={busy || name.trim().length === 0}>{busy ? 'Saving…' : 'Create Room'}</button></footer>
   </form>

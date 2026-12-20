@@ -7,7 +7,7 @@ import { assertEngineeringSeries, assertSnapshotRefresh, bindEngineeringInputs, 
 const workspaceId='6f1c4b8e-3a2d-4c1b-9f0e-1a2b3c4d5e6f'
 const source={workspaceId,moduleId:'world',type:'world.simulation-run',id:'run-1'}
 const basis=engineeringInputBasisSchema.parse({source,profile:'plant-thermal',subjectId:'plant:unit-1',profileRevision:'engineering-research-1',
-  frame:{epoch:'ddc967e1-5ce7-4acb-ad0e-a95c945210a2',scenarioDigest:'a'.repeat(64),restrictionRevision:0,sequence:10,simulationAt:'2026-11-08T10:00:00.000Z',observedAt:'2026-11-08T12:00:00.000Z'},
+  frame:{epoch:'ddc967e1-5ce7-4acb-ad0e-a95c945210a2',scenarioDigest:'a'.repeat(64),sequence:10,simulationAt:'2026-11-08T10:00:00.000Z',observedAt:'2026-11-08T12:00:00.000Z'},
   quantities:[{id:'temperature',label:'Temperature',quantity:'temperature',unit:'K',value:450,quality:'good'}],digest:'b'.repeat(64)})
 const stores:ReturnType<typeof createExecutionStore>[]=[]
 afterEach(()=>{for(const store of stores.splice(0))store.close()})
@@ -30,7 +30,7 @@ test('binds original retained quantities and acquisition times, requalifying eac
   const deps={...state,workspaceId}
   const result=await bindEngineeringInputs(deps,context,[state.binding,{kind:'assumption',name:'C',value:120,quantity:'heat-capacity',unit:'MJ/K',note:'Reduced model assumption'}])
   expect(result.inputs).toMatchObject([{name:'T',value:450,origin:'observation',simulationAt:basis.frame.simulationAt},{name:'C',value:120,origin:'assumption'}])
-  expect(state.invocations).toMatchObject([{calls:[{operationId:'world.engineering.inputs.qualify',input:{frame:{epoch:basis.frame.epoch,restrictionRevision:0}}}]}])
+  expect(state.invocations).toMatchObject([{calls:[{operationId:'world.engineering.inputs.qualify',input:{frame:{epoch:basis.frame.epoch,scenarioDigest:basis.frame.scenarioDigest}}}]}])
   state.revoke()
   await expect(bindEngineeringInputs(deps,context,[state.binding])).rejects.toThrow('Run reset')
 })

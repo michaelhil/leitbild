@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from 'bun:test'
+import { afterEach, expect, spyOn, test } from 'bun:test'
 import { mkdtemp, rm, readdir, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -10,7 +10,7 @@ import { plantAt, sceneWith } from './fixtures/scene.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
-import { actorIdSchema, objectIdSchema } from '../src/core/model/ids.ts'
+import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
 import { worldWorkspacePaths } from '../src/core/workspaces/paths.ts'
 import { givenSceneOf, compiledScenarioDigest, type StoredScene } from '../src/core/scenes/stored.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
@@ -18,7 +18,11 @@ import { guardPlantTests } from './plant-hang-guard.ts'
 guardPlantTests()
 const cleanups: Array<() => Promise<void>> = []
 afterEach(async () => { for (const close of cleanups.splice(0).reverse()) await close() })
-const controller = { id: actorIdSchema.parse('actor:engineering-test'), label: 'Researcher', role: 'controller' as const }
+/** The Run as if a person had begun a procedure in it, which no engineering profile admits. */
+const procedureBegun = (run: SimulationRunRuntime) => {
+  const now = run.snapshot()
+  return spyOn(run, 'snapshot').mockReturnValue({ ...now, procedures: { runs: [{ status: 'active' }] } } as never)
+}
 const thermal = { profile: 'plant-thermal' as const, subjectId: 'plant:engineering-thermal' }
 const research = builtinScene('engineering-thermal')
 const coupled = sceneWith(research, {
@@ -27,7 +31,7 @@ const coupled = sceneWith(research, {
   connections: { 'engineering-coupling': { by: 'electrical', a: { part: thermal.subjectId, port: 'grid-420kv' }, b: { part: 'grid:engineering-coupled', port: 'unit-1-420kv' } } },
 })
 const qualify = (basis: EngineeringInputBasis) => ({ profile: basis.profile, profileRevision: basis.profileRevision, subjectId: basis.subjectId,
-  frame: { epoch: basis.frame.epoch, scenarioDigest: basis.frame.scenarioDigest, restrictionRevision: basis.frame.restrictionRevision } })
+  frame: { epoch: basis.frame.epoch, scenarioDigest: basis.frame.scenarioDigest } })
 // Today's prepared scenes, one of them replaced by a changed copy when a test gives one, and the coupled fixture.
 const preparedWith = (changed?: StoredScene) => [...builtinScenes.map(scene => scene.arranged.id === changed?.arranged.id ? changed : scene), coupled]
 const setup = async (changed?: StoredScene) => {
@@ -41,7 +45,7 @@ const setup = async (changed?: StoredScene) => {
   cleanups.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
   return { registry, config, dataDir }
 }
-test('named research fixtures capture finite owner quantities with original qualification, and refuse later restriction/reset', async () => {
+test('named research fixtures capture finite owner quantities with original qualification, and refuse a procedure begun later and a reset', async () => {
   const { registry } = await setup(), run = await registry.create({ scenarioId: 'engineering-thermal' })
   const basis = await registry.engineering.capture(run.id, thermal)
   expect(basis.quantities.map(row => [row.id, row.quantity, row.unit, row.quality])).toEqual([
@@ -49,9 +53,10 @@ test('named research fixtures capture finite owner quantities with original qual
   ])
   expect(basis.quantities.every(row => Number.isFinite(row.value))).toBe(true)
   expect(await registry.engineering.qualify(run.id, qualify(basis))).toEqual({ allowed: true })
-  await run.setAgentRestrictions(controller, { operationIds: [], objects: [{ objectId: objectIdSchema.parse(thermal.subjectId), deny: ['inspect'] }] }, 0)
+  const begun = procedureBegun(run)
   expect((await registry.engineering.qualify(run.id, qualify(basis))).allowed).toBe(false)
   await expect(registry.engineering.capture(run.id, thermal)).rejects.toThrow('shared engineering')
+  begun.mockRestore()
   const reset = await registry.reset(run.id)
   expect((await registry.engineering.qualify(reset.id, qualify(basis))).allowed).toBe(false)
   const grid = await registry.create({ scenarioId: 'engineering-grid' })
@@ -90,8 +95,6 @@ test('the maintenance profile captures only actual pump flows and keeps its admi
   await expect(registry.engineering.capture(run.id, { ...selection, profile: 'plant-thermal' })).rejects.toThrow('shared engineering')
   const trainA = await registry.create({ scenarioId: 'nuclear-maintenance-planning' })
   await expect(registry.engineering.capture(trainA.id, { ...selection, subjectId: 'plant:train-a' })).rejects.toThrow('shared engineering')
-  await run.setAgentRestrictions(controller, { operationIds: [], objects: [{ objectId: objectIdSchema.parse(selection.subjectId), deny: ['inspect'] }] }, 0)
-  expect((await registry.engineering.qualify(run.id, qualify(basis))).allowed).toBe(false)
 }, 120_000)
 
 test('maintenance capture admits the current Plant configuration independently of presentation and preserves a retained Run clock and digest', async () => {
@@ -222,13 +225,14 @@ test('expired keys retain no physics and cannot reexecute until the source epoch
   await restored.engineering.cancel(run.id, { jobId: fresh.jobId })
 }, 120_000)
 
-test('revocation still permits safe cancellation; source reset/delete stop active and queued workers and remove deleted-source evidence', async () => {
+test('a procedure begun later still permits safe cancellation; source reset/delete stop active and queued workers and remove deleted-source evidence', async () => {
   const { registry, dataDir } = await setup(), run = await registry.create({ scenarioId: 'engineering-thermal' })
   const request = { ...thermal, horizonSeconds: 600, sampleEverySeconds: 1,
     variant: { label: 'Trip later', actions: [{ atSeconds: 100, path: 'manualReactorTrip.pushbutton', value: true }] } }
   const first = await registry.engineering.submit(run.id, 'test', 'revoked', request)
-  await run.setAgentRestrictions(controller, { operationIds: [], objects: [{ objectId: objectIdSchema.parse(thermal.subjectId), deny: ['inspect'] }] }, 0)
+  const begun = procedureBegun(run)
   expect(await registry.engineering.cancel(run.id, { jobId: first.jobId })).toEqual({ jobId: first.jobId, status: 'cancelled', evidenceAvailable: false })
+  begun.mockRestore()
   await registry.reset(run.id)
   const second = await registry.engineering.submit(run.id, 'test', 'delete-active', request)
   let current = second

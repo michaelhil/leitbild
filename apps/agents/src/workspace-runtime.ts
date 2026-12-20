@@ -704,7 +704,7 @@ export const createAgentsWorkspaceRuntime = (options: CreateAgentsWorkspaceRunti
     ])
 
     // Cross-Module interaction is Host-routed. Room Scope is the durable access
-    // boundary; target Modules enforce their own current run restrictions.
+    // boundary; target Modules enforce their own limits, such as a Run's roles.
     let engineering: EngineeringService | undefined
     if (options.workspaceId !== undefined && options.workspaceHostUrl !== undefined) {
       const workspaceTools = createWorkspaceCapabilityTools({

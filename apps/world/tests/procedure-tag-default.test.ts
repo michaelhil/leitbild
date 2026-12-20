@@ -44,7 +44,7 @@ beforeAll(async () => {
   })
   const runtime = await registry.create({ scenarioId: 'halden-normal-operation' })
   await runtime.setClock({ paused: true })
-  run = await displayRunOf(registry, runtime, person, new Set())
+  run = await displayRunOf(registry, runtime, person)
   const validated = await runtime.invokeCapability(person, { capabilityId: 'world.process-plant.procedure-tags.validate', input: { plantId, tags: PROCEDURE_TAGS.map(id => ({ id })) } })
   if (validated.kind !== 'query') throw new Error('procedure-tags.validate is a query')
   for (const tag of (validated.result as { readonly tags: ReadonlyArray<any> }).tags) {

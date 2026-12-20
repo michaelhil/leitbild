@@ -4,10 +4,9 @@
  * observations, worst declared alert priority first, then Run order) with the
  * refs of their lead values, one line per presentation category for every
  * other object, one per record-only Pack, the dashboards line (the scopes
- * that hold pins), each Pack's fenced guidance, and how many objects the
- * caller may not see. Words come from presentation, alerts from the core
- * slot, refs from the Pack's lead read; never a presentation summary or
- * field, so no number has two sources.
+ * that hold pins) and each Pack's fenced guidance. Words come from
+ * presentation, alerts from the core slot, refs from the Pack's lead read;
+ * never a presentation summary or field, so no number has two sources.
  */
 import { priorityLevels, type AlertState } from '../../../core/model/alerts.ts'
 import type { OperationalObject, SimulationClockState } from '../../../core/model/index.ts'
@@ -43,16 +42,13 @@ export const assembleRunContext = async (run: {
   readonly title: string
   /** The Run's objects in Run order. */
   readonly objects: ReadonlyArray<OperationalObject>
-  /** Objects the caller may not inspect: counted, never named. */
-  readonly denied: ReadonlySet<string>
   readonly clock: SimulationClockState | undefined
   readonly packs: ReadonlyArray<WorldPack>
   readonly port: ObservationPort
   /** Each stored dashboard's scope that holds pins, and how many (dashboards.ts storedDashboards). */
   readonly dashboards: ReadonlyArray<{ readonly scope: string; readonly pins: number }>
 }): Promise<{ readonly text: string; readonly at: string; readonly clock: 'simulation' | 'wall' }> => {
-  const visible = run.objects.filter(object => !run.denied.has(object.id))
-  const presented = presentObjects(run.packs, visible)
+  const presented = presentObjects(run.packs, run.objects)
   const observed = observationProviderFor(run.packs)
   const statusOf = (object: OperationalObject): string => presented.get(object.id)?.status ?? object.operational.status
   const byWorst = (objects: ReadonlyArray<OperationalObject>) => objects
@@ -62,7 +58,7 @@ export const assembleRunContext = async (run: {
   const header = run.clock === undefined
     ? `${run.title} · no simulation clock`
     : `${run.title} · simulation time ${run.clock.currentTime} · ${run.clock.paused ? 'PAUSED' : 'LIVE'}`
-  const assets = byWorst(visible.filter(object => observed(object) !== undefined)).slice(0, maxAssets)
+  const assets = byWorst(run.objects.filter(object => observed(object) !== undefined)).slice(0, maxAssets)
   const assetLines = await Promise.all(assets.map(async object => {
     // Each part names its worst alert's message (G1: counts without text read as handled). An advisory never asks
     // attention (R43): it counts apart as in force, never as unacknowledged; ranking still weighs it.
@@ -86,7 +82,7 @@ export const assembleRunContext = async (run: {
       : kept.length + dropped === 0 ? 'lead: none declared' : `lead: ${[...kept, ...(dropped > 0 ? [`+${dropped} refs`] : [])].join(', ')}`)
   }))
 
-  const others = visible.filter(object => !assets.includes(object))
+  const others = run.objects.filter(object => !assets.includes(object))
   const categories = new Map<string, { readonly label: string; readonly objects: OperationalObject[] }>()
   for (const object of others) {
     const shown = presented.get(object.id)
@@ -106,14 +102,12 @@ export const assembleRunContext = async (run: {
   const recordLines = run.packs.filter(pack => pack.presentation.categories.length === 0)
     .map(pack => line(`- ${pack.descriptor.name} (${pack.descriptor.id}): records, no operational objects`))
   const guidanceLines = run.packs.flatMap(pack => pack.knowledge?.guidance === undefined ? [] : [`\`\`\`guidance ${pack.descriptor.id}: ${pack.knowledge.guidance}\`\`\``])
-  const hidden = run.objects.length - visible.length
   const tail = [
     run.dashboards.length === 0 ? 'Dashboards: none stored (each scope shows World\'s default)'
       : line(`Dashboards stored: ${run.dashboards.map(entry => `${entry.scope} (${entry.pins} ${entry.pins === 1 ? 'pin' : 'pins'})`).join(', ')}; other scopes show World's default`),
     ...guidanceLines,
-    ...(hidden > 0 ? [`${hidden} objects hidden by this Run's AI restrictions`] : []),
   ]
-  // Categories give way first, named by count, so assets, guidance and the hidden count always fit.
+  // Categories give way first, named by count, so assets and guidance always fit.
   let kept = categoryLines.length
   const compose = (): string => {
     const dropped = categoryLines.length - kept

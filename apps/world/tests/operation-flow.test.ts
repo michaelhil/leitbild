@@ -73,7 +73,7 @@ beforeAll(async () => {
   await runtime.setClock({ paused: true })
   const start = Date.parse(runtime.snapshot().clock!.currentTime)
   await runtime.runMaximumPace(new Date(start + 10_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
-  run = await displayRunOf(registry, runtime, person, new Set())
+  run = await displayRunOf(registry, runtime, person)
 })
 afterAll(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
 

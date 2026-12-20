@@ -105,20 +105,20 @@ describe('Role Runs through the Host broker', () => {
     expect((await invoke(workspaces, workspaceId, 'world.simulation-run.delete', { actor: 'human', run: copied.body.result.id })).status).toBe(200)
   })
 
-  test('a role Run lists no AI restrictions or Inspect; a Run without roles keeps them', async () => {
+  test('a role Run lists no Inspect; a Run without roles keeps it', async () => {
     const { workspaces, workspaceId } = await setup()
     const roleRun = await createRun(workspaces, workspaceId, 'role-run')
     const openRun = await createRun(workspaces, workspaceId, 'open-run')
     const { resources } = moduleResourceCollectionSchema.parse((await call(workspaces, `/internal/workspaces/${workspaceId}/resources`)).body)
     const role = resources.find(resource => resource.ref.type === 'world.simulation-run' && String(resource.ref.id) === roleRun)!
     const open = resources.find(resource => resource.ref.type === 'world.simulation-run' && String(resource.ref.id) === openRun)!
-    expect(role.capabilityIds.filter(id => id.includes('agent-restrictions') || id === 'world.simulation-run.inspect')).toEqual([])
+    expect(role.capabilityIds.filter(id => id === 'world.simulation-run.inspect')).toEqual([])
     expect('inspectionCapabilityId' in role).toBe(false)
     expect(role.summary).toContainEqual({ key: 'roles', label: 'Roles', kind: 'count', value: 3 })
-    expect(open.capabilityIds.map(String)).toEqual(expect.arrayContaining(['world.simulation-run.agent-restrictions.read', 'world.simulation-run.agent-restrictions.set', 'world.simulation-run.inspect']))
+    expect(open.capabilityIds.map(String)).toEqual(expect.arrayContaining(['world.simulation-run.inspect']))
     expect(String(open.inspectionCapabilityId)).toBe('world.simulation-run.inspect')
     expect(open.summary.some(item => item.key === 'roles')).toBe(false)
-    expect(role.capabilityIds).toEqual(open.capabilityIds.filter(id => !id.includes('agent-restrictions') && id !== 'world.simulation-run.inspect'))
+    expect(role.capabilityIds).toEqual(open.capabilityIds.filter(id => id !== 'world.simulation-run.inspect'))
   })
 
   test('saving a role Scenario names the refusal code of a non-role-aware Pack; AI restrictions have no place in a scene', async () => {

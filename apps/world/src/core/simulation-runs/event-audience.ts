@@ -42,7 +42,6 @@ export const eventReach = (
     case 'scenario.cue.started':
     case 'scenario.cue.action':
     case 'scenario.cue.finished':
-    case 'scenario.agent-restrictions.set':
     case 'procedure.run.started':
     case 'procedure.step.updated':
     case 'procedure.run.closed':

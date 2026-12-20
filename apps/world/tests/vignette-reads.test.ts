@@ -5,7 +5,7 @@ import { displayRunOf } from '../src/core/api/display-capabilities.ts'
 import { handleSimulationRunApi } from '../src/core/api/simulation-run-routes.ts'
 import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
 import { refObjectId } from '../src/core/model/alerts.ts'
-import { objectIdSchema, type ActorId, type SimulationRunId } from '../src/core/model/index.ts'
+import { type ActorId, type SimulationRunId } from '../src/core/model/index.ts'
 import { displaySpecSchema } from '../src/core/observation/spec.ts'
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
 import type { WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
@@ -82,26 +82,24 @@ describe('T06: the view and the sample read only what the state names', () => {
       id: 'run-stub', snapshot: () => ({ objects: [], clock: undefined }), packs: () => [], observations: () => run.port,
       recordedSeriesSamples: (query: Record<string, unknown>) => { queries.push(query); return [{ ...at('00:11:00'), value: 2 }, { ...at('00:09:20'), value: 1 }] },
     }
-    const stubbed = await displayRunOf({ get: () => runtime, loadedCompiledScenario: () => ({ connections: [] }) } as never, runtime as never, person, new Set())
+    const stubbed = await displayRunOf({ get: () => runtime, loadedCompiledScenario: () => ({ connections: [] }) } as never, runtime as never, person)
     expect(stubbed.series('series:x', '2026-01-01T00:10:00.000Z', '2026-01-01T00:20:00.000Z')).toEqual({
       holdMs: recordedHoldMs, points: [{ t: Date.parse('2026-01-01T00:09:20.000Z'), v: 1 }, { t: Date.parse('2026-01-01T00:11:00.000Z'), v: 2 }],
     })
     expect(queries).toEqual([{ seriesId: 'series:x', from: '2026-01-01T00:08:30.000Z', to: '2026-01-01T00:20:00.000Z', limit: 2_000 }])
   })
 
-  test('a forged state naming what the caller may not inspect shows none of it and never asks for it', async () => {
-    const run = await fixture.runOf({ denied: new Set(['unit:two']) })
+  test('a forged state naming what is not in the Run shows none of it', async () => {
+    const run = await fixture.runOf()
     const forged = vignetteStateSchema.parse({ title: 'Forged', at: { at: '2026-01-01T08:00:00.000Z', clock: 'simulation' }, views: [
-      { kind: 'values', refs: ['unit:two#speed', 'unit:one#speed'], rows: 2 },
-      { kind: 'slots', objectId: 'unit:two', rows: 3 },
-      { kind: 'alerts', objectIds: ['unit:two'], rows: 2 },
-      { kind: 'topology', objectId: 'unit:two', request: { around: ['engine'] }, rows: 5 },
+      { kind: 'values', refs: ['unit:nine#speed', 'unit:one#speed'], rows: 2 },
+      { kind: 'slots', objectId: 'unit:nine', rows: 3 },
+      { kind: 'alerts', objectIds: ['unit:nine'], rows: 2 },
+      { kind: 'topology', objectId: 'unit:nine', request: { around: ['engine'] }, rows: 5 },
     ] })
-    const { asked, wrapped } = recording(run.port)
-    const view = await compileVignette({ ...run, port: wrapped }, forged)
-    const sample = await sampleVignette({ ...run, port: wrapped }, forged)
-    expect(asked.objects.has('unit:two')).toBe(false)
-    expect(JSON.stringify(view)).not.toContain('unit:two')
+    const view = await compileVignette(run, forged)
+    const sample = await sampleVignette(run, forged)
+    expect(JSON.stringify(view)).not.toContain('unit:nine')
     expect(sample.observations.map(observation => observation.ref)).toEqual(['unit:one#speed'])
     expect(sample.slots).toEqual({})
     expect(view.sections.map(section => section.kind)).toEqual(['values'])
@@ -160,12 +158,12 @@ describe('the person routes and the Assistant\'s Capability', () => {
   test('a display reads the Scenario its Run was loaded with, never the stored file again, and not a reloaded Run\'s', async () => {
     const registry = workspaces.getLoaded(workspaceId)!.simulationRuns
     const rereads = { ...registry, compiledScenarioForRun: async () => { throw new Error('read from disk again') } }
-    expect((await displayRunOf(rereads, runtime, { id: 'actor:human:x' as ActorId, label: 'x', role: 'operator' }, new Set())).connections).toEqual([])
+    expect((await displayRunOf(rereads, runtime, { id: 'actor:human:x' as ActorId, label: 'x', role: 'operator' })).connections).toEqual([])
     const copy = await registry.create({ scenarioId: 'open-run' })
     await registry.close(copy.id)
     const reloaded = await registry.load(copy.id)
-    await expect(displayRunOf(registry, copy, { id: 'actor:human:x' as ActorId, label: 'x', role: 'operator' }, new Set())).rejects.toThrow('was reloaded')
-    expect((await displayRunOf(registry, reloaded, { id: 'actor:human:x' as ActorId, label: 'x', role: 'operator' }, new Set())).objects.length).toBeGreaterThan(0)
+    await expect(displayRunOf(registry, copy, { id: 'actor:human:x' as ActorId, label: 'x', role: 'operator' })).rejects.toThrow('was reloaded')
+    expect((await displayRunOf(registry, reloaded, { id: 'actor:human:x' as ActorId, label: 'x', role: 'operator' })).objects.length).toBeGreaterThan(0)
   })
 
   test('a display of a Run that is not loaded waits: the route reports it and never loads the Run', async () => {
@@ -179,7 +177,7 @@ describe('the person routes and the Assistant\'s Capability', () => {
     expect(registry.get(idle.id)).toBeUndefined()
   })
 
-  test('the Assistant composes through one embedded-view Capability, refused on what it may not inspect', async () => {
+  test('the Assistant composes through one embedded-view Capability', async () => {
     const catalog = (await call(`/internal/workspaces/${workspaceId}/capabilities`)).body.capabilities
     expect(catalog.find((entry: { id: string }) => entry.id === 'world.simulation-run.display.compose')).toMatchObject({ kind: 'query', risk: 'read', publishes: ['embedded-view'] })
     const composedVignette = await compose({ title: 'Unit One speed', question: 'How fast is Unit One?', subjects: ['unit:one#speed'], views: [] })
@@ -187,15 +185,6 @@ describe('the person routes and the Assistant\'s Capability', () => {
     expect(composedVignette.body.result.view).toMatchObject({ viewType: 'display.vignette', height: expect.any(Number) })
     expect(JSON.parse(composedVignette.body.result.view.state)).toMatchObject({ by: 'assistant' })
     expect(await compose({ title: 'x', question: 'y', subjects: ['unit:one'], views: [{ kind: 'values', signals: ['unit:one#speed'], limits: { high: 3 } }] })).toMatchObject({ status: 400 })
-    const person = { id: 'actor:human:restrict' as ActorId, label: 'Restrict', role: 'operator' as const }
-    const revision = runtime.snapshot().scenario!.agentRestrictions.revision
-    await runtime.setAgentRestrictions(person, { operationIds: [], objects: [{ objectId: objectIdSchema.parse('unit:two'), deny: ['inspect'] }] }, revision)
-    try {
-      const refused = await compose({ title: 'Unit Two', question: 'And Unit Two?', subjects: ['unit:two'], views: [] })
-      expect(refused).toMatchObject({ status: 422, body: { error: { code: 'agent_access_restricted' } } })
-    } finally {
-      await runtime.setAgentRestrictions(person, { operationIds: [], objects: [] }, revision + 1)
-    }
   })
 })
 

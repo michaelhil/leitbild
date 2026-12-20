@@ -1,4 +1,3 @@
-import { objectInspectionReferences } from '../packs/inspection.ts'
 import { sharedScreensStatus } from '../simulation-runs/shared-screens.ts'
 import { isQueryReadRefusal } from '../../simulation/query-read-policy.ts'
 import { procedureRunsListInputSchema, procedureRunsListResultSchema, projectProcedureRuns } from '../../features/procedures/run-list.ts'
@@ -44,8 +43,6 @@ import { isCapabilityRejection } from '../../simulation/capability-rejection.ts'
 import {
   isoTimestampSchema,
   matchesLiteralSearch,
-  agentRestrictionsSchema,
-  agentRestrictionsStateSchema,
   operationalObjectSchema,
   procedureCatalogSchema,
   procedureDocumentSchema,
@@ -287,10 +284,6 @@ const readHistorySamplesInputSchema = recordingSeriesQuerySchema.safeExtend({
 const seenSchema = z.string().regex(/^[a-f0-9]{64}$/)
 const sceneWriteInputSchema = z.object({ scene: givenScene }).strict()
 const arrangeInputSchema = z.object({ scene: givenScene, seen: seenSchema }).strict()
-const setAgentRestrictionsInputSchema = z.object({
-  restrictions: agentRestrictionsSchema,
-  expectedRevision: z.number().int().nonnegative(),
-}).strict()
 
 import { sceneArrangedSchema, scenarioPreviewSchema, sceneMadeSchema } from '../scenarios/authoring-preview.ts'
 
@@ -479,8 +472,8 @@ const resourcesFor = async (registry: SimulationRunRegistry): Promise<ReadonlyAr
             .map(candidate => ({ rel: 'copy', ref: runRef(candidate.id), title: candidate.title })),
         ],
         uiPath: runUiPath(registry.workspaceId, simulationRun.id),
-        // A role Run offers no AI restrictions and no Inspect: AI is refused on
-        // it, and the Host renders those controls only from these fields.
+        // A role Run offers no Inspect: the Host renders that control only
+        // from these fields.
         capabilityIds: [
           ...worldCapabilities.idsForResourceType('world.simulation-run'),
           ...simulationRun.activeCapabilityIds,
@@ -656,20 +649,7 @@ const scenarioSections = (definition: {
 type ApiRunRuntime = Awaited<ReturnType<SimulationRunRegistry['load']>>
 type ApiInvocation = z.infer<typeof moduleCapabilityInvocationSchema>
 
-// Projections must respect the same exact-subject inspection boundary as live
-// queries. A procedure's comments and branch evidence can contain plant readings.
-const deniedInspectionSubjects = (runtime: ApiRunRuntime, invocation: ApiInvocation): ReadonlySet<string> => {
-  const snapshot = runtime.snapshot()
-  const policy = runtime.inspectionPolicy(buildSimulationRunActorForAccess(invocation.access))
-  const direct = invocation.access.actor.kind === 'ai' ? snapshot.scenario?.agentRestrictions.objects.filter(entry => entry.deny.includes('inspect')).map(entry => String(entry.objectId)) ?? [] : []
-  return new Set([...direct, ...snapshot.objects.filter(object => !policy.canInspect(object.id)).map(object => String(object.id))])
-}
-
-const visibleProcedureState = (runtime: ApiRunRuntime, invocation: ApiInvocation) => {
-  const procedures = runtime.snapshot().procedures ?? { runs: [] }
-  const denied = deniedInspectionSubjects(runtime, invocation)
-  return denied.size === 0 ? procedures : { runs: procedures.runs.filter(run => !denied.has(run.scope.plantId)) }
-}
+const proceduresOf = (runtime: ApiRunRuntime) => runtime.snapshot().procedures ?? { runs: [] }
 
 const procedureStepViewError = (status: number, code: string, message: string): Error =>
   Object.assign(new Error(message), { status, code })
@@ -677,7 +657,7 @@ const procedureStepViewError = (status: number, code: string, message: string): 
 // "Continue" names no Run: the one active Run its caller drives, if exactly one.
 const drivenActiveRun = (runtime: ApiRunRuntime, invocation: ApiInvocation) => {
   const caller = buildSimulationRunActorForAccess(invocation.access).id
-  const runs = visibleProcedureState(runtime, invocation).runs
+  const runs = proceduresOf(runtime).runs
   const driven = runs.filter(run => run.status === 'active' && run.driver?.actorId === caller)
   if (driven.length === 1) return driven[0]!
   const name = (run: typeof runs[number]) => `${run.procedureId} on ${run.scope.label ?? run.scope.plantId} (${run.runId})`
@@ -699,9 +679,6 @@ const procedureStepViewFor = async (
 ): Promise<ProcedureStepView> => {
   const run = input.runId === undefined ? drivenActiveRun(runtime, invocation) : runtime.snapshot().procedures?.runs.find(candidate => candidate.runId === input.runId)
   if (!run) throw procedureStepViewError(404, 'procedure_run_not_found', `No procedure run ${input.runId} in this Simulation Run; world.procedure.runs.list lists them.`)
-  if (deniedInspectionSubjects(runtime, invocation).has(run.scope.plantId)) {
-    throw procedureStepViewError(403, 'agent_access_restricted', `AI inspection access is restricted for: ${run.scope.plantId}`)
-  }
   const document = await runtime.procedureDocument({
     sourceId: run.sourceId, procedureId: run.procedureId, sourceRevision: run.sourceRevision, sourcePath: run.sourcePath,
   })
@@ -736,9 +713,6 @@ const procedureRunReadViewFor = async (
   if (!initial) throw procedureStepViewError(404, 'procedure_run_not_found', `No procedure run ${input.runId} in this Simulation Run; world.procedure.runs.list lists them.`)
   const pin = { runId: initial.runId, sourceId: initial.sourceId, procedureId: initial.procedureId,
     sourceRevision: initial.sourceRevision, sourcePath: initial.sourcePath }
-  if (deniedInspectionSubjects(runtime, invocation).has(initial.scope.plantId)) {
-    throw procedureStepViewError(403, 'agent_access_restricted', `AI inspection access is restricted for: ${initial.scope.plantId}`)
-  }
   const { runId: _runId, ...definitionPin } = pin
   const document = await runtime.procedureDocument(definitionPin)
   const snapshot = runtime.snapshot()
@@ -749,9 +723,6 @@ const procedureRunReadViewFor = async (
     || run.sourceRevision !== pin.sourceRevision || run.sourcePath !== pin.sourcePath) {
     throw procedureStepViewError(409, 'procedure_run_changed', 'The selected procedure or pinned source changed during the read. Resolve and read its current state again.')
   }
-  if (deniedInspectionSubjects(runtime, invocation).has(run.scope.plantId)) {
-    throw procedureStepViewError(403, 'agent_access_restricted', `AI inspection access is restricted for: ${run.scope.plantId}`)
-  }
   if (!snapshot.clock) throw new Error('Simulation Run clock is not initialized')
   const clock = { currentTime: snapshot.clock.currentTime, paused: !registry.isAdvancing(runtime.id) }, events = runtime.events()
   return composeProcedureRunReadView({ run, document, ports: { sequence: () => snapshot.seq, clock: () => clock, events: () => events } })
@@ -760,7 +731,7 @@ const procedureRunReadViewFor = async (
 // A transfer hands the work on with its driver: the destination Run its
 // caller now drives, where the transferred step's branch led; else the Run.
 const procedureRunWorkedAfter = (runtime: ApiRunRuntime, invocation: ApiInvocation, runId: string): string => {
-  const runs = visibleProcedureState(runtime, invocation).runs
+  const runs = proceduresOf(runtime).runs
   const run = runs.find(candidate => candidate.runId === runId)
   if (run?.status !== 'transferred') return runId
   const decision = run.stepStates.find(state => state.stepId === run.currentStepId)?.decision
@@ -819,55 +790,7 @@ const readableChangeEvents = (
 ): { readonly events: ReturnType<ApiRunRuntime['events']>; readonly withheld: number } => {
   const withheld = withheldCommands(registry, runtime, invocation)
   const kept = withheld.size === 0 ? page : page.filter(event => !(event.type === 'command.issued' && withheld.has(event.command.id)) && !(event.type === 'command.result' && withheld.has(event.result.commandId)))
-  return { events: visibleChangeEvents(registry, runtime, invocation, kept), withheld: page.length - kept.length }
-}
-
-const visibleChangeEvents = (
-  registry: SimulationRunRegistry, runtime: ApiRunRuntime, invocation: ApiInvocation,
-  page: ReturnType<ApiRunRuntime['events']>,
-): ReturnType<ApiRunRuntime['events']> => {
-  const denied = deniedInspectionSubjects(runtime, invocation)
-  if (denied.size === 0) return page
-  // Resolve historical run ids from the committed journal, not only the live
-  // projection: reset and object deletion remove runs, but not their evidence.
-  const scopes = new Map(runtime.snapshot().procedures?.runs.map(run => [run.runId, run.scope.plantId]) ?? [])
-  const journal = runtime.events()
-  for (const event of journal) {
-    if (event.type === 'procedure.run.started') scopes.set(event.run.runId, event.run.scope.plantId)
-  }
-  const deniedCommands = new Set(journal.filter(event => {
-    if (event.type !== 'command.issued') return false
-    const capability = registry.installedCapabilities.find(active => active.capability.id === event.command.kind)?.capability
-    if ([...event.command.targetObjectIds, ...capability?.historyObjectIds?.(event.command.payload) ?? []].some(id => denied.has(id))) return true
-    // Older procedure command envelopes did not declare their plant target.
-    if (!event.command.kind.startsWith('world.procedure.') || typeof event.command.payload !== 'object' || event.command.payload === null) return false
-    const payload = event.command.payload as { runId?: string; scope?: { plantId?: string } }
-    const scope = payload.scope?.plantId ?? (payload.runId === undefined ? undefined : scopes.get(payload.runId))
-    return scope !== undefined && denied.has(scope)
-  }).flatMap(event => event.type === 'command.issued' ? [event.command.id] : []))
-  return page.filter(event => {
-    if (event.type === 'scenario.agent-restrictions.set') return false // Administrative subjects are not observation history.
-    if (event.type === 'scenario.guidance.shown') return event.guidance.objectIds.every(id => !denied.has(id))
-    if (event.type === 'procedure.run.started') return !denied.has(event.run.scope.plantId)
-    if (event.type === 'procedure.run.reset') return !denied.has(event.scope.plantId)
-    if (event.type.startsWith('procedure.') && 'runId' in event) {
-      const scope = scopes.get(event.runId)
-      return scope !== undefined && !denied.has(scope)
-    }
-    if (event.type === 'object.upserted') {
-      const owner = runtime.packs().find(pack => pack.descriptor.id === event.object.packId)
-      if (!owner) throw new Error(`No inspection owner for Pack ${event.object.packId}`)
-      return !denied.has(event.object.id) && objectInspectionReferences(event.object, owner).every(id => !denied.has(id))
-    }
-    if (event.type === 'object.deleted' || event.type === 'telemetry.sampled') return !denied.has(event.objectId)
-    if (event.type === 'command.issued') return !deniedCommands.has(event.command.id)
-    if (event.type === 'command.result') return !deniedCommands.has(event.result.commandId)
-    if (event.type === 'interaction.signal.received' || event.type === 'notification.emitted') {
-      const interaction = event.type === 'interaction.signal.received' ? event.signal : event.notification
-      return ![interaction.source, ...interaction.targets].some(endpoint => endpoint.kind === 'object' && denied.has(endpoint.id))
-    }
-    return true
-  })
+  return { events: kept, withheld: page.length - kept.length }
 }
 
 const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, Response>(WORLD_MODULE_ID, [
@@ -1065,8 +988,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       ])
       const snapshot = runtime.snapshot()
       const leaseSummary = registry.leaseSummary(simulationRunId)
-      const denied = deniedInspectionSubjects(runtime, invocation)
-      const assetSummaries = snapshot.objects.filter(object => !denied.has(object.id)).map(object => ({
+      const assetSummaries = snapshot.objects.map(object => ({
         id: object.id,
         label: object.label,
         kind: object.kind,
@@ -1112,7 +1034,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
             byKind: countBy(assetSummaries.map(object => String(object.kind))),
             objects: assetSummaries,
           },
-        }, ...scenarioSections({ ...definition, initialObjects: definition.initialObjects.filter(object => !denied.has(object.id)), connections: definition.connections.filter(connection => !denied.has(connection.system.objectId) && !denied.has(connection.network.objectId)) })],
+        }, ...scenarioSections(definition)],
       }) })
     },
   },
@@ -1205,42 +1127,6 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
   },
   {
     descriptor: {
-      id: 'world.simulation-run.agent-restrictions.read', moduleId: WORLD_MODULE_ID, kind: 'query',
-      scope: { kind: 'resource', resourceType: 'world.simulation-run' },
-      title: 'Read AI restrictions', description: 'Reads the current AI restrictions for this Run. A Run begins open to AI; this current state is authoritative.',
-      risk: 'read', idempotent: true, inputSchema: capabilityJsonSchema(emptyInputSchema), outputSchema: capabilityJsonSchema(agentRestrictionsStateSchema),
-    },
-    invoke: async (registry, invocation) => {
-      emptyInputSchema.parse(invocation.input)
-      const runtime = await registry.load(requireSimulationRunResource(invocation))
-      const restrictions = runtime.snapshot().scenario?.agentRestrictions
-      if (!restrictions) return apiError(409, 'scenario_state_unavailable', 'Simulation Run scenario state is unavailable')
-      return json({ result: restrictions })
-    },
-  },
-  {
-    descriptor: {
-      id: 'world.simulation-run.agent-restrictions.set', moduleId: WORLD_MODULE_ID, kind: 'command',
-      scope: { kind: 'resource', resourceType: 'world.simulation-run' },
-      title: 'Set AI restrictions', description: 'Replaces the current AI restrictions for this Run. Human or system callers may grant or remove access without changing the source Scenario.',
-      risk: 'write', idempotent: false, inputSchema: capabilityJsonSchema(setAgentRestrictionsInputSchema), outputSchema: capabilityJsonSchema(agentRestrictionsStateSchema),
-    },
-    invoke: async (registry, invocation) => {
-      const input = setAgentRestrictionsInputSchema.parse(invocation.input)
-      const runtime = await registry.load(requireSimulationRunResource(invocation))
-      try {
-        return json({ result: await runtime.setAgentRestrictions(buildSimulationRunActorForAccess(invocation.access), input.restrictions, input.expectedRevision) })
-      } catch (error) {
-        const code = error instanceof Error ? (error as Error & { code?: string }).code : undefined
-        if (code === 'agent_restrictions_human_required') return apiError(403, code, error instanceof Error ? error.message : String(error))
-        if (code === 'agent_restrictions_revision_conflict') return apiError(409, code, error instanceof Error ? error.message : String(error))
-        if (code === 'agent_restrictions_object_not_found') return apiError(409, code, error instanceof Error ? error.message : String(error))
-        throw error
-      }
-    },
-  },
-  {
-    descriptor: {
       id: 'world.simulation-run.execution.advance', moduleId: WORLD_MODULE_ID, kind: 'command',
       scope: { kind: 'resource', resourceType: 'world.simulation-run' },
       title: 'Advance Run by duration', description: 'Plays this Run at maximum pace for a fixed simulated duration, then pauses or plays in realtime. Playback can pause and resume the active target.',
@@ -1316,7 +1202,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       kind: 'query',
       scope: { kind: 'resource', resourceType: 'world.simulation-run' },
       title: 'Read Run Context',
-      description: 'The Run as the Assistant sees it: title, simulation time and whether it plays; up to 8 assets with their alerts and the refs of their lead values; each presentation category\'s objects counted by status word with the worst three; record-only Packs; dashboards; each Pack\'s guidance; and how many objects AI restrictions hide. Agents pre-fetch it each turn.',
+      description: 'The Run as the Assistant sees it: title, simulation time and whether it plays; up to 8 assets with their alerts and the refs of their lead values; each presentation category\'s objects counted by status word with the worst three; record-only Packs; dashboards; and each Pack\'s guidance. Agents pre-fetch it each turn.',
       risk: 'read',
       idempotent: true,
       publishes: ['context'],
@@ -1328,11 +1214,10 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       const simulationRunId = requireSimulationRunResource(invocation)
       const runtime = await registry.load(simulationRunId)
       const snapshot = runtime.snapshot()
-      const denied = deniedInspectionSubjects(runtime, invocation)
       const context = await assembleRunContext({
-        title: (await registry.summary(simulationRunId)).title, objects: snapshot.objects, denied,
+        title: (await registry.summary(simulationRunId)).title, objects: snapshot.objects,
         clock: snapshot.clock === undefined ? undefined : { ...snapshot.clock, paused: !registry.isAdvancing(runtime.id) }, packs: runtime.packs(), port: runtime.observations(buildSimulationRunActorForAccess(invocation.access)),
-        dashboards: storedDashboards(await registry.dashboards(simulationRunId).read(), denied),
+        dashboards: storedDashboards(await registry.dashboards(simulationRunId).read()),
       })
       return json({ result: publishedContextSchema.parse({ context }) })
     },
@@ -1353,9 +1238,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
     invoke: async (registry, invocation) => {
       const runtime = await registry.load(requireSimulationRunResource(invocation))
       const input = searchObjectsInputSchema.parse(invocation.input)
-      const denied = deniedInspectionSubjects(runtime, invocation)
       const objects = runtime.snapshot().objects
-        .filter(object => !denied.has(object.id))
         .filter(object => input.packId === undefined || object.packId === input.packId)
         .filter(object => input.kind === undefined || object.kind === input.kind)
         .filter(object => input.status === undefined || object.operational.status === input.status)
@@ -1390,13 +1273,13 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       const runtime = await registry.load(requireSimulationRunResource(invocation))
       const input = observablesSearchInputSchema.parse(invocation.input)
       const results = await searchObservables({
-        objects: runtime.snapshot().objects, denied: deniedInspectionSubjects(runtime, invocation), packs: runtime.packs(),
+        objects: runtime.snapshot().objects, packs: runtime.packs(),
         port: runtime.observations(buildSimulationRunActorForAccess(invocation.access)),
       }, input.queries)
       return json({ result: observablesSearchOutputSchema.parse({ results }) })
     },
   },
-  ...displayCapabilities({ runOf: async (registry, invocation) => { const runtime = await registry.load(requireSimulationRunResource(invocation)); return { runtime, actor: buildSimulationRunActorForAccess(invocation.access), denied: deniedInspectionSubjects(runtime, invocation) } } }),
+  ...displayCapabilities({ runOf: async (registry, invocation) => { const runtime = await registry.load(requireSimulationRunResource(invocation)); return { runtime, actor: buildSimulationRunActorForAccess(invocation.access) } } }),
   {
     descriptor: {
       id: 'world.simulation-run.read-object',
@@ -1413,8 +1296,6 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
     invoke: async (registry, invocation) => {
       const runtime = await registry.load(requireSimulationRunResource(invocation))
       const input = readObjectInputSchema.parse(invocation.input)
-      const denied = deniedInspectionSubjects(runtime, invocation)
-      if (denied.has(input.objectId)) return apiError(403, 'agent_access_restricted', 'This object contains restricted evidence for this caller')
       const object = runtime.snapshot().objects.find(candidate => candidate.id === input.objectId)
       return object
         ? json({ result: object })
@@ -1524,7 +1405,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
     invoke: async (registry, invocation) => {
       const input = procedureRunsListInputSchema.parse(invocation.input)
       const runtime = await registry.load(requireSimulationRunResource(invocation))
-      return json({ result: projectProcedureRuns(visibleProcedureState(runtime, invocation), input.includeEvidence) })
+      return json({ result: projectProcedureRuns(proceduresOf(runtime), input.includeEvidence) })
     },
   },
   {
@@ -1563,9 +1444,6 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       const runtime = await registry.load(requireSimulationRunResource(invocation))
       const decision = retainedProcedureDecision(runtime.events(), input)
       if (!decision) return apiError(404, 'procedure_decision_unavailable', 'The exact recorded decision and pinned source are unavailable; current state is not substituted')
-      if (deniedInspectionSubjects(runtime, invocation).has(decision.run.scope.plantId)) {
-        return apiError(403, 'agent_access_restricted', `AI inspection access is restricted for: ${decision.run.scope.plantId}`)
-      }
       return json({ result: decision })
     },
   },
@@ -1590,7 +1468,6 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
         return json({ result: await readProcedureChecks({
           events: () => runtime.events(),
           input, snapshot: runtime.snapshot,
-          canInspect: plantId => runtime.inspectionPolicy(actor).canInspect(plantId),
           document: ({ sourceId, sourceRevision, sourcePath, procedureId }) => runtime.procedureDocument({ sourceId, sourceRevision, sourcePath, procedureId }),
           observations: plantId => runtime.procedureObservations(actor, plantId),
         }) })
@@ -1720,9 +1597,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
     invoke: async (registry, invocation) => {
       const runtime = await registry.load(requireSimulationRunResource(invocation))
       const input = listHistorySeriesInputSchema.parse(invocation.input)
-      const denied = deniedInspectionSubjects(runtime, invocation)
       const series = runtime.recordingSeries()
-        .filter(item => !denied.has(item.subjectId))
         .filter(item => input.runtimeId === undefined || item.runtimeId === input.runtimeId)
         .filter(item => input.subjectId === undefined || item.subjectId === input.subjectId)
         .filter(item => input.signalId === undefined || item.signalId === input.signalId)
@@ -1839,37 +1714,8 @@ const invokeCapability = async (
         if (await registry.runRoles(requireSimulationRunResource(invocation)) !== null) throw ai ? aiRoleRunRefusal() : roleRequiredRefusal()
       }
     }
-    if (invocation.access.actor.kind === 'ai' && invocation.resource?.type === 'world.simulation-run') {
-      const runtime = await registry.load(requireSimulationRunResource(invocation))
-      const restrictions = runtime.snapshot().scenario?.agentRestrictions
-      if (restrictions && capabilityId !== 'world.simulation-run.agent-restrictions.read') {
-        if (restrictions.operationIds.includes(capabilityId)) {
-          return apiError(403, 'agent_access_restricted', `AI access to operation ${capabilityId} is restricted for this Run`)
-        }
-        // Historian identity already carries subject provenance. Apply the same
-        // exact-subject restriction as live inspection; no Pack-specific parsing.
-        let objectId: string | undefined
-        if (capabilityId === 'world.simulation-run.read-object') {
-          objectId = readObjectInputSchema.parse(invocation.input).objectId
-        } else if (capabilityId === 'world.simulation-run.history-series.list') {
-          objectId = listHistorySeriesInputSchema.parse(invocation.input).subjectId
-        } else if (capabilityId === 'world.simulation-run.history-samples.read') {
-          const input = readHistorySamplesInputSchema.parse(invocation.input)
-          objectId = runtime.recordingSeries().find(series => series.runtimeId === input.runtimeId && series.id === input.seriesId)?.subjectId
-        }
-        if (objectId !== undefined) {
-          if (restrictions.objects.some(entry => entry.objectId === objectId && entry.deny.includes('inspect'))) {
-            return apiError(403, 'agent_access_restricted', `AI inspection access is restricted for: ${objectId}`)
-          }
-        }
-      }
-    }
-
     const ai = invocation.access.actor.kind === 'ai'
-    const readRuntime = ai && invocation.resource?.type === 'world.simulation-run' && worldCapabilities.descriptors.find(descriptor => descriptor.id === capabilityId)?.kind === 'query' ? await registry.load(requireSimulationRunResource(invocation)) : undefined
-    const readRevision = readRuntime?.snapshot().scenario?.agentRestrictions.revision
     const response = await worldCapabilities.invoke(capabilityId, registry, invocation)
-    if (response && readRuntime && readRuntime.snapshot().scenario?.agentRestrictions.revision !== readRevision) return apiError(409, 'query_policy_superseded', 'AI inspection policy changed while the query ran; acquire a new result')
     if (response) return ai && scriptRedacted.has(capabilityId) ? await resultWithoutScript(response) : response
 
     const workspaceCapability = registry.workspaceCapabilities.find(capability => capability.id === capabilityId)
@@ -1893,20 +1739,12 @@ const invokeCapability = async (
       const { nextDetail: _nextDetail, ...canonical } = transitionRequest
       return canonical
     })()
-    let outcome
-    try {
-      outcome = await runtime.invokeCapability(actor, {
-        capabilityId,
-        input: transitionPayload === undefined ? invocation.input : transitionPayload,
-        ...(invocation.expectedRevision === undefined ? {} : { expectedRevision: invocation.expectedRevision }),
-        ...(invocation.idempotencyKey === undefined ? {} : { idempotencyKey: invocation.idempotencyKey }),
-      })
-    } catch (error) {
-      if (error instanceof Error && (error as Error & { code?: string }).code === 'agent_access_restricted') {
-        return apiError(403, 'agent_access_restricted', error.message)
-      }
-      throw error
-    }
+    const outcome = await runtime.invokeCapability(actor, {
+      capabilityId,
+      input: transitionPayload === undefined ? invocation.input : transitionPayload,
+      ...(invocation.expectedRevision === undefined ? {} : { expectedRevision: invocation.expectedRevision }),
+      ...(invocation.idempotencyKey === undefined ? {} : { idempotencyKey: invocation.idempotencyKey }),
+    })
     if (outcome.kind === 'command' && !outcome.result.ok) {
       return apiError(409, outcome.result.code ?? 'simulation_command_rejected', outcome.result.reason, outcome.result.details)
     }

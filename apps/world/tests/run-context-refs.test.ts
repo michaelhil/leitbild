@@ -49,7 +49,7 @@ const runOf = async (scenarioId: string, seconds = 5): Promise<SimulationRunRunt
   await run.runMaximumPace(new Date(Date.parse(run.snapshot().clock!.currentTime) + seconds * 1_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
   return run
 }
-const searchRunOf = (run: SimulationRunRuntime): SearchRun => ({ objects: run.snapshot().objects, denied: new Set(), packs: run.packs(), port: run.observations(person) })
+const searchRunOf = (run: SimulationRunRuntime): SearchRun => ({ objects: run.snapshot().objects, packs: run.packs(), port: run.observations(person) })
 
 describe('T08: the Run context never cuts a ref', () => {
   // The loss of offsite power after its switchyard fault (2 min), when trips and long lead refs fill the asset lines.
@@ -57,7 +57,7 @@ describe('T08: the Run context never cuts a ref', () => {
     test(`${scenarioId}: every ref in the context is whole, and dropped refs are counted`, async () => {
       const run = await runOf(scenarioId, seconds)
       const snapshot = run.snapshot()
-      const { text } = await assembleRunContext({ title: scenarioId, objects: snapshot.objects, denied: new Set(), clock: snapshot.clock, packs: run.packs(), port: run.observations(person), dashboards: [] })
+      const { text } = await assembleRunContext({ title: scenarioId, objects: snapshot.objects, clock: snapshot.clock, packs: run.packs(), port: run.observations(person), dashboards: [] })
       const leads = text.split('\n').flatMap(line => line.includes(' · lead: ') ? [line.slice(line.indexOf(' · lead: ') + ' · lead: '.length).split(', ')] : [])
       expect(leads.length).toBeGreaterThan(0)
       const refs = leads.flat().filter(entry => !/^\+\d+ refs$/.test(entry) && entry !== 'none declared')

@@ -8,7 +8,6 @@
 import { randomUUID } from 'node:crypto'
 import type { DisplayCard } from '@leitbild/contracts'
 import { z } from 'zod'
-import { refObjectId } from '../../../core/model/alerts.ts'
 import type { ObjectId, OperationalObject } from '../../../core/model/index.ts'
 import { selectorSchema, type DisplaySpec } from '../../../core/observation/spec.ts'
 import { assembleCard } from '../compose/card.ts'
@@ -103,7 +102,7 @@ const defaultsOf = async (run: ComposeRun, scope: DashboardScope, input: ScopeIn
   if (scope !== 'run' && 'objectId' in scope) return { sections: [sectionOf(visibleObject(run, scope.objectId)!.label, await composeDefault(run, scope.objectId))], more: 0 }
   const observed = observationProviderFor(run.packs)
   const members = scope === 'run' ? null : new Set(membersOf(run, scope.of).map(object => object.id))
-  const objects = run.objects.filter(object => visibleObject(run, object.id) !== undefined && (members === null ? observed(object) !== undefined : members.has(object.id)))
+  const objects = run.objects.filter(object => members === null ? observed(object) !== undefined : members.has(object.id))
   const shown = objects.filter(object => observed(object) !== undefined)
   if (members !== null && shown.length === 0 && input !== 'run' && 'of' in input) return { sections: [sectionOf(input.of.category, await composeDefault(run, { of: input.of }))], more: 0 }
   const sections: Built[] = []
@@ -112,13 +111,11 @@ const defaultsOf = async (run: ComposeRun, scope: DashboardScope, input: ScopeIn
 }
 
 /**
- * Why a stored state no longer reads for this caller, or null: an object it names gone or hidden from the caller, a value
+ * Why a stored state no longer reads for this caller, or null: an object it names gone, a value
  * no longer declared, a category no Pack presents, a drawing that cannot be scoped.
  */
 export const unresolved = async (run: ComposeRun, state: VignetteState): Promise<ComposeIssue | null> => {
   const { refs, objectIds } = readsOf(state)
-  const hidden = [...objectIds, ...refs.map(refObjectId)].find(id => run.denied.has(id))
-  if (hidden !== undefined) return { path: 'spec', code: 'agent_access_restricted', message: `AI inspection access is restricted for: ${hidden}` }
   const gone = objectIds.find(id => visibleObject(run, id) === undefined)
   if (gone !== undefined) return { path: 'spec', code: 'unknown_name', message: `${gone} is no longer in this Run` }
   const declared = await declaredRefs(run, refs)
@@ -227,7 +224,7 @@ export const changeDashboard = async (run: ComposeRun, file: DashboardFile, by: 
   })
 }
 
-/** The stored dashboards as the Run context names them: each scope holding pins, by id or category, never one naming an object hidden from the caller. */
-export const storedDashboards = (file: DashboardsFile, denied: ReadonlySet<string>): ReadonlyArray<{ readonly scope: string; readonly pins: number }> =>
-  file.dashboards.flatMap(({ scope, pins }) => pins.length === 0 || (scope !== 'run' && 'objectId' in scope && denied.has(scope.objectId)) ? []
+/** The stored dashboards as the Run context names them: each scope holding pins, by id or category. */
+export const storedDashboards = (file: DashboardsFile): ReadonlyArray<{ readonly scope: string; readonly pins: number }> =>
+  file.dashboards.flatMap(({ scope, pins }) => pins.length === 0 ? []
     : [{ scope: scope === 'run' ? 'run' : 'objectId' in scope ? scope.objectId : `${scope.of.categoryId} (${scope.of.packId})`, pins: pins.length }])

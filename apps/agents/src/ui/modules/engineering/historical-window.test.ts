@@ -5,7 +5,7 @@ import { renderCalculation } from './render.ts'
 
 const source = { workspaceId: '11111111-1111-4111-8111-111111111111', moduleId: 'world', type: 'world.simulation-run', id: 'run-thermal' } as EngineeringInputBasis['source']
 const first: EngineeringInputBasis = { source, profile: 'plant-thermal', profileRevision: 'engineering-research-1', subjectId: 'plant:thermal', digest: 'a'.repeat(64),
-  frame: { epoch: '22222222-2222-4222-8222-222222222222', scenarioDigest: 'c'.repeat(64), restrictionRevision: 0, sequence: 1, simulationAt: '2026-11-08T12:00:00.000Z', observedAt: '2026-11-08T12:00:01.000Z' },
+  frame: { epoch: '22222222-2222-4222-8222-222222222222', scenarioDigest: 'c'.repeat(64), sequence: 1, simulationAt: '2026-11-08T12:00:00.000Z', observedAt: '2026-11-08T12:00:01.000Z' },
   quantities: [{ id: 'temperature', label: 'Temperature', quantity: 'temperature', unit: 'degC', value: 180, quality: 'good' }],
 }
 const later: EngineeringInputBasis = { ...first, digest: 'b'.repeat(64), frame: { ...first.frame, sequence: 2, simulationAt: '2026-11-08T12:01:00.000Z' }, quantities: [{ ...first.quantities[0]!, value: 177 }] }

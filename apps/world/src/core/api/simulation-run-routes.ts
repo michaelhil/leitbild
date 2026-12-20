@@ -173,7 +173,7 @@ const declarationsOnly = (url: URL): boolean => scenarioReadSchema.parse(url.sea
 /**
  * The Run read. A side view's is built key by key from the allow-list: its
  * objects by audience, the sequence and clock, redacted scenario state, and
- * the Compiled Scenario without initial objects, timeline or restrictions.
+ * the Compiled Scenario without initial objects or timeline.
  * The snapshot's objects are in their page form (pageObjectsOf): a physical
  * layout without its scene source, which its scene reads when it loads.
  */
@@ -425,7 +425,6 @@ const handleSimulationRunApiInner = async (
     } catch (error) {
       const reason = error instanceof z.ZodError ? zodReason(error) : error instanceof Error ? error.message : String(error)
       if (isQueryReadRefusal(error)) return apiError(error.status, error.code, reason)
-      if (error instanceof Error && 'code' in error && error.code === 'agent_access_restricted') return apiError(403, 'agent_access_restricted', reason)
       if (isRoleGateRefusal(error)) return apiError(error.status, error.code, reason, error.details)
       if (error instanceof CommandIdempotencyConflictError) {
         return apiError(error.status, error.code, reason)
@@ -444,7 +443,7 @@ const handleSimulationRunApiInner = async (
     if (runtime === undefined) return apiError(409, 'simulation_run_not_loaded', 'The Run is not loaded; a display shows it once someone opens it')
     const actor = actorForPerspective(buildSimulationRunActorForAccess(config.accessContext), perspective)
     if (displayMatch[2] === 'layout') return await handleLayoutDisplay(config.registry, runtime, actor, await readJson(req))
-    const run = await displayRunOf(config.registry, runtime, actor, new Set())
+    const run = await displayRunOf(config.registry, runtime, actor)
     const dashboard = displayMatch[2] === 'dashboard/read' ? 'read' : displayMatch[2] === 'dashboard/update' ? 'update' : null
     if (dashboard !== null) return await handleDashboard(dashboard, await readJson(req), { registry: config.registry, runtime, run, by: 'person' })
     return (await handleDisplayRoute(displayMatch[2]!, await readJson(req), run))!

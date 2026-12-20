@@ -58,7 +58,6 @@ const changed = () => Object.assign(
 export const readProcedureChecks = async (config: {
   readonly input: z.infer<typeof procedureChecksReadInputSchema>
   readonly snapshot: () => Pick<SimulationRunStateSnapshot, 'procedures' | 'clock' | 'seq'>
-  readonly canInspect: (plantId: string) => boolean
   readonly document: (run: ProcedureRunState) => Promise<ProcedureDocument>
   readonly observations: (plantId: string) => ProcedureObservationPort
   readonly events?: () => ReadonlyArray<SimulationRunEvent>
@@ -69,15 +68,10 @@ export const readProcedureChecks = async (config: {
   const run = selectedRun(config.snapshot())
   if (run === undefined) throw Object.assign(new Error('This procedure Run was not found.'), { status: 404, code: 'procedure_run_not_found' })
   const plantId = run.scope.plantId
-  const assertInspection = () => {
-    if (!config.canInspect(plantId)) throw Object.assign(new Error('This procedure scope is not available to inspect.'), { status: 403, code: 'agent_access_restricted' })
-  }
-  assertInspection()
   if (run.status !== 'active' || run.currentStepId !== input.stepId || run.sourceId !== input.sourceId ||
       run.sourceRevision !== input.sourceRevision || run.sourcePath !== input.sourcePath) throw changed()
   const document = await config.document(run)
   const before = config.snapshot()
-  assertInspection()
   if (selectedRun(before) !== run || document.source.sourceId !== input.sourceId || document.source.revision !== input.sourceRevision ||
       document.sourcePath !== input.sourcePath || document.procedureId !== run.procedureId) throw changed()
   const step = document.steps.find(candidate => candidate.id === input.stepId)
@@ -104,7 +98,6 @@ export const readProcedureChecks = async (config: {
   }
 
   const after = config.snapshot()
-  assertInspection()
   if (selectedRun(after) !== run || after.seq !== before.seq) throw changed()
   if (after.clock === undefined) throw new Error('Simulation Run clock is not initialized')
   const simulationTime = after.clock.currentTime

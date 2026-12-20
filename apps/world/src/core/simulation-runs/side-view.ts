@@ -36,8 +36,6 @@ const buildSideView = <T extends object>(source: T, rules: SideViewRules<T>, see
 
 export const executionStateSideViewRules: SideViewRules<ScenarioExecutionState> = {
   scenarioId: 'pass',
-  // A role Run carries no AI restrictions; the view states that as empty.
-  agentRestrictions: { empty: () => ({ operationIds: [], objects: [], revision: 0 }) },
   roles: 'drop',
   // Compilation refuses guidance that names an object other than a public one.
   guidance: 'pass',
@@ -79,6 +77,6 @@ export const compiledScenarioSideViewRules: SideViewRules<CompiledScenario> = {
 export const sideViewOfSnapshot = (snapshot: SimulationRunStateSnapshot, sees: ReadonlyArray<string>): SimulationRunStateSnapshot =>
   buildSideView(snapshot, snapshotSideViewRules, sees)
 
-/** A side view's Compiled Scenario: declarations and authoring material, without initial objects, timeline or restrictions. */
+/** A side view's Compiled Scenario: declarations and authoring material, without initial objects or timeline. */
 export const sideViewOfCompiledScenario = (scenario: CompiledScenario, sees: ReadonlyArray<string>): CompiledScenario =>
   buildSideView(scenario, compiledScenarioSideViewRules, sees)

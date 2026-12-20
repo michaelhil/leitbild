@@ -125,8 +125,8 @@ export const createEngineeringService = ({ registry, root, storageBudget }: { re
   }
   const qualify = async (record: Record) => {
     const basis = record.receipt.origin
-    const { epoch, scenarioDigest, restrictionRevision } = basis.frame
-    const result = await qualifyEngineeringInputs(registry, simulationRunIdSchema.parse(record.receipt.source.id), { profile: basis.profile, subjectId: basis.subjectId, profileRevision: basis.profileRevision, frame: { epoch, scenarioDigest, restrictionRevision } })
+    const { epoch, scenarioDigest } = basis.frame
+    const result = await qualifyEngineeringInputs(registry, simulationRunIdSchema.parse(record.receipt.source.id), { profile: basis.profile, subjectId: basis.subjectId, profileRevision: basis.profileRevision, frame: { epoch, scenarioDigest } })
     if (!result.allowed) return unavailable(result.reason ?? 'Original source is unavailable')
   }
   const get = async (id: SimulationRunId, jobId: string) => {
@@ -240,7 +240,7 @@ export const createEngineeringService = ({ registry, root, storageBudget }: { re
         seed = continuationSeedSchema.parse(await registry.captureContinuation(id, [context.query('capture')]))
         captureMs = performance.now() - captureStarted
         const after = await engineeringSourceContext(registry, id, request.profile, request.subjectId)
-        if (after.epoch !== context.epoch || after.revision !== context.revision) return engineeringRefusal('engineering_source_changed', 'Source qualification changed during capture')
+        if (after.epoch !== context.epoch) return engineeringRefusal('engineering_source_changed', 'Source qualification changed during capture')
         origin = engineeringBasis(registry, id, request, context, seed.checkpoint.snapshot, seed.checkpoint.reads?.[0])
       }
       const encoded = JSON.stringify(seed)

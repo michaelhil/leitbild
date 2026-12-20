@@ -8,7 +8,7 @@ import { dashboardInputs, displayRunOf, handleDashboard } from '../src/core/api/
 import { handleSimulationRunApi } from '../src/core/api/simulation-run-routes.ts'
 import { ERROR_MESSAGE_MAX, issuesReason } from '../src/core/api/responses.ts'
 import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
-import { objectIdSchema, type ActorId, type IsoTimestamp, type SimulationRunId } from '../src/core/model/index.ts'
+import { type ActorId, type IsoTimestamp, type SimulationRunId } from '../src/core/model/index.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
@@ -146,29 +146,24 @@ describe('dashboards (A4)', () => {
     expect(file.dashboards.flatMap((dashboard: any) => dashboard.pins.map((pin: object) => Object.keys(pin).join()))).toEqual(Array(8).fill('id,by,spec'))
   })
 
-  test('a pin that no longer reads is refused alone, as the caller: hidden from the Assistant, or gone', async () => {
+  test('the Assistant reads titles, never states; a pin that no longer reads is refused alone', async () => {
     const run = await openRun()
     expect((await board(run.id, 'update', { scope: 'run', expectedRevision: 0, pin: [speedOf('one'), speedOf('two')] })).status).toBe(200)
-    const revision = run.snapshot().scenario!.agentRestrictions.revision
-    await run.setAgentRestrictions(person, { operationIds: [], objects: [{ objectId: objectIdSchema.parse('unit:two'), deny: ['inspect'] }] }, revision)
     // The Assistant reads the card and the sections' titles and refusals, never their states.
     const seen = await assistant(run.id, 'read', { scope: 'run' })
     expect(seen.status).toBe(200)
-    expect(seen.body.result.sections.map((section: any) => [section.title, section.refused?.code ?? 'live'])).toEqual([['Unit one speed', 'live'], ['Unit two speed', 'agent_access_restricted']])
+    expect(seen.body.result.sections.map((section: any) => [section.title, section.refused?.code ?? 'live'])).toEqual([['Unit one speed', 'live'], ['Unit two speed', 'live']])
     expect(seen.body.result.sections.every((section: any) => section.view === undefined)).toBe(true)
     expect(seen.body.result.card.items.length).toBeGreaterThan(0)
-    expect(JSON.stringify(seen.body.result.card)).not.toContain('unit:two')
     // R4 §2.6: each line names the section that draws it, by its pin's id, and the read names its board as a view, so
     // a key an answer cites opens the board at that section (the board's own state, its page's scope).
     const pinned = seen.body.result.card.items.map((item: any) => item.at)
-    expect(new Set(pinned)).toEqual(new Set([(await registry().dashboards(run.id).read()).dashboards[0]!.pins[0]!.id]))
+    expect(new Set(pinned)).toEqual(new Set((await registry().dashboards(run.id).read()).dashboards[0]!.pins.map(pin => pin.id)))
     expect(seen.body.result.view).toMatchObject({ viewType: 'display.dashboard', title: 'Whole Run · dashboard', height: 960, windowOnly: true })
     expect(dashboardStateSchema.parse(JSON.parse(seen.body.result.view.state))).toEqual({ scope: 'run' })
-    // Its pins are refused on what it may not inspect; a pin it makes is the Assistant's.
-    expect(await assistant(run.id, 'update', { scope: 'run', expectedRevision: 1, pin: [speedOf('two')] })).toMatchObject({ status: 422, body: { error: { code: 'agent_access_restricted' } } })
+    // A pin it makes is the Assistant's.
     expect((await assistant(run.id, 'update', { scope: 'run', expectedRevision: 1, pin: [speedOf('one')] })).body.result.pins.map((pin: any) => pin.by)).toEqual(['person', 'person', 'agent'])
     expect((await registry().dashboards(run.id).read()).dashboards[0]!.pins.map(pin => pin.spec.by)).toEqual([undefined, undefined, 'assistant'])
-    await run.setAgentRestrictions(person, { operationIds: [], objects: [] }, revision + 1)
     // A person reads every pin; once Unit Two is deleted its pin is refused, the others live.
     expect((await board(run.id, 'read', { scope: 'run' })).body.result.sections.every((section: any) => section.refused === undefined)).toBe(true)
     await run.invokeCapability(person, { capabilityId: 'world.object.delete', input: { objectId: 'unit:two' } })
@@ -297,7 +292,7 @@ describe('T5: the four units\' steam generator levels side by side, and a person
     const runtime = await plants.create({ scenarioId: 'halden-offsite-power-restoration' })
     await runtime.setClock({ paused: true })
     await runtime.runMaximumPace(new Date(Date.parse(runtime.snapshot().clock!.currentTime) + 30_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
-    const run = await displayRunOf(plants, runtime, person, new Set())
+    const run = await displayRunOf(plants, runtime, person)
     const dashboard = async (kind: 'read' | 'update', body: unknown) => (await (await handleDashboard(kind, body, { registry: plants, runtime, run, by: 'person' })).json() as any).result
     const units = await dashboard('read', { scope: { of: { category: 'process-plants' } } })
     expect(units.sections.map((section: any) => section.title)).toEqual(['Halden Unit 1', 'Halden Unit 2', 'Halden Unit 3', 'Halden Unit 4'])
@@ -328,7 +323,7 @@ describe('T5: the four units\' steam generator levels side by side, and a person
     // After the trip (5 min into the fault) each unit has alarms at caution and above: its section adds no alerts list, as
     // the dashboard's run frame shows them (744 px, 31 rows, before; 480 px, 20 rows, now).
     await runtime.runMaximumPace(new Date(Date.parse(runtime.snapshot().clock!.currentTime) + 270_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
-    const tripped = await displayRunOf(plants, runtime, person, new Set())
+    const tripped = await displayRunOf(plants, runtime, person)
     const after = async (kind: 'read' | 'update', body: unknown) => (await (await handleDashboard(kind, body, { registry: plants, runtime, run: tripped, by: 'person' })).json() as any).result
     expect(runtime.snapshot().objects.find(object => object.id === 'plant:halden-1')!.alerts.some(alert => ['caution', 'warning', 'alarm', 'emergency'].includes(alert.priority ?? ''))).toBe(true)
     for (const section of (await after('read', { scope: { of: { category: 'process-plants' } } })).sections) {

@@ -11,7 +11,6 @@ export const roleGateCodes = [
   'unknown_role',
   'role_controller_only',
   'ai_role_run_unsupported',
-  'agent_restrictions_in_role_run',
   'role_view_not_supported',
   ...audienceRefusalCodes,
 ] as const
@@ -25,7 +24,7 @@ export type RoleGateRefusal = Error & {
 
 const statusFor = (code: RoleGateCode): RoleGateRefusal['status'] =>
   code === 'unknown_role' || code === 'audience_required' || code === 'audience_undeclared_side' ? 400
-    : code === 'agent_restrictions_in_role_run' || code === 'audience_changed' ? 409
+    : code === 'audience_changed' ? 409
       : 403
 
 export const roleGateRefusal = (
@@ -144,7 +143,5 @@ export const roleRunOpenCapabilityIds: ReadonlySet<string> = new Set([
   'world.simulation-run.arrange',
 ])
 
-/** Run controls a role Run does not offer: AI restrictions and Inspect. */
-export const hiddenInRoleRun = (capabilityId: string): boolean =>
-  capabilityId.startsWith('world.simulation-run.agent-restrictions.')
-  || capabilityId === 'world.simulation-run.inspect'
+/** The Run control a role Run does not offer: Inspect. */
+export const hiddenInRoleRun = (capabilityId: string): boolean => capabilityId === 'world.simulation-run.inspect'

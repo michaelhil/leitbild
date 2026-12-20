@@ -40,7 +40,7 @@ let dataDir: string
 let runtime: SimulationRunRuntime
 let start: number
 const play = (seconds: number) => runtime.runMaximumPace(new Date(start + seconds * 1_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
-const runNow = (): Promise<ViewRun> => displayRunOf(registry, runtime, person, new Set())
+const runNow = (): Promise<ViewRun> => displayRunOf(registry, runtime, person)
 beforeAll(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'leitbild-criteria-'))
   registry = createSimulationRunRegistry({

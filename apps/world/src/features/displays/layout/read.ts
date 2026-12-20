@@ -47,7 +47,7 @@ export const layoutDescriptorOf = async (run: ViewRun, input: z.infer<typeof lay
   if (object === undefined) return refuse('layout_unavailable', 'This layout is not available in the current Run view')
   const scenes = run.packs.find(candidate => candidate.descriptor.id === object.packId)?.physicalScenes
   // The same description a Run page makes, from the same page forms.
-  const descriptor = scenes?.describe(scenes.pageObject(object), pageObjectsOf(run.packs, run.objects.filter(candidate => !run.denied.has(candidate.id))))
+  const descriptor = scenes?.describe(scenes.pageObject(object), pageObjectsOf(run.packs, run.objects))
   if (descriptor === null || descriptor === undefined) return refuse('layout_unavailable', 'This object supplies no physical layout')
   if (descriptor.revision !== input.expectedRevision) return refuse('layout_revision_mismatch', 'The layout read names a different retained revision')
   if (!descriptor.locationValid) return refuse('layout_location_mismatch', descriptor.reason ?? 'The layout no longer agrees with its owner location')

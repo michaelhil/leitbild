@@ -62,23 +62,10 @@ export interface ScenarioCueExecution {
 
 export interface ScenarioExecutionState {
   readonly scenarioId: string
-  readonly agentRestrictions: AgentRestrictionsState
   /** The Run's roles, copied from its Compiled Scenario; absent in open mode. */
   readonly roles?: RunRoles
   readonly guidance?: ScenarioGuidance
   readonly timeline?: ScenarioTimelineProgressState
-}
-
-export interface AgentRestrictions {
-  readonly operationIds: ReadonlyArray<string>
-  readonly objects: ReadonlyArray<{
-    readonly objectId: ObjectId
-    readonly deny: ReadonlyArray<'inspect' | 'change'>
-  }>
-}
-
-export interface AgentRestrictionsState extends AgentRestrictions {
-  readonly revision: number
 }
 
 export interface ScenarioTimeRef {
@@ -175,7 +162,6 @@ export const scenarioTimelineProgressStateSchema = z.object({
 
 export const scenarioExecutionStateSchema = z.object({
   scenarioId: idSchema,
-  agentRestrictions: z.lazy(() => agentRestrictionsStateSchema),
   roles: runRolesSchema.optional(),
   guidance: scenarioGuidanceSchema.optional(),
   timeline: scenarioTimelineProgressStateSchema.optional(),
@@ -185,52 +171,11 @@ export const scenarioExecutionStateSchema = z.object({
     const [field, ...rest] = issue.path
     ctx.addIssue({ code: 'custom', path: ['roles', field === 'rolePresets' ? 'presets' : field ?? 'roles', ...rest], message: issue.message, ...issueParams(issue) })
   }
-  if (!agentRestrictionsAreEmpty(state.agentRestrictions)) {
-    ctx.addIssue({ code: 'custom', path: ['agentRestrictions'], message: agentRestrictionsInRoleRunMessage })
-  }
 })
 
 /** A role-declaration issue's refusal code, as zod issue params callers read. */
 export const issueParams = (issue: Pick<RoleDeclarationIssue, 'code'>): { readonly params?: { readonly code: string } } =>
   issue.code === undefined ? {} : { params: { code: issue.code } }
-
-const operationIdSchema = z.string().regex(/^[a-z][a-z0-9-]*(?:[._-][a-z0-9-]+)+$/)
-
-const agentRestrictionsBaseSchema = z.object({
-  operationIds: z.array(operationIdSchema).default([]),
-  objects: z.array(z.object({
-    objectId: objectIdSchema,
-    deny: z.array(z.enum(['inspect', 'change'])).min(1),
-  }).strict()).default([]),
-}).strict()
-
-const validateAgentRestrictions = (restrictions: AgentRestrictions, ctx: z.RefinementCtx): void => {
-  const operations = new Set<string>()
-  restrictions.operationIds.forEach((id, index) => {
-    if (operations.has(id)) ctx.addIssue({ code: 'custom', path: ['operationIds', index], message: `duplicate operation restriction: ${id}` })
-    operations.add(id)
-  })
-  const objects = new Set<string>()
-  restrictions.objects.forEach((entry, index) => {
-    if (objects.has(entry.objectId)) ctx.addIssue({ code: 'custom', path: ['objects', index, 'objectId'], message: `duplicate object restriction: ${entry.objectId}` })
-    objects.add(entry.objectId)
-    if (new Set(entry.deny).size !== entry.deny.length) ctx.addIssue({ code: 'custom', path: ['objects', index, 'deny'], message: 'duplicate restriction effect' })
-  })
-}
-
-export const agentRestrictionsSchema = agentRestrictionsBaseSchema.superRefine(validateAgentRestrictions)
-
-export const agentRestrictionsAreEmpty = (restrictions: AgentRestrictions): boolean =>
-  restrictions.operationIds.length === 0 && restrictions.objects.length === 0
-
-/** A role Run carries no AI restrictions: AI is refused on role Runs, and the
- * restrictions' execution-state copy would carry object ids to every screen. */
-export const agentRestrictionsInRoleRunMessage =
-  'agent_restrictions_in_role_run: a Scenario that declares roles cannot restrict AI access, because AI is refused on role Runs'
-
-export const agentRestrictionsStateSchema = agentRestrictionsBaseSchema.extend({
-  revision: z.number().int().nonnegative(),
-}).strict().superRefine(validateAgentRestrictions)
 
 export const scenarioTimeRefSchema = z.object({
   kind: z.literal('after_scenario_start'),

@@ -319,7 +319,7 @@ export const defaultViews = async (run: ComposeRun, subject: Subject): Promise<R
       ...(seen.length > 0 ? [alertsView(seen)] : []),
     ]
   }
-  const members = run.objects.filter(object => !run.denied.has(object.id) && object.packId === subject.of.packId && presentedOf(run, object)?.categoryId === subject.of.categoryId
+  const members = run.objects.filter(object => object.packId === subject.of.packId && presentedOf(run, object)?.categoryId === subject.of.categoryId
     && (subject.of.closed || (object.lifecycle !== 'resolved' && object.lifecycle !== 'removed'))).map(object => object.id)
   return [
     { kind: 'collection', of: subject.of },

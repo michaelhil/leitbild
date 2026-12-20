@@ -55,7 +55,7 @@ beforeAll(async () => {
   const tripped = await runtime.invokeCapability(person, { capabilityId: 'world.process-plant.action.invoke', input: { plantId, actionId: 'turbine-trip', parameters: {} } })
   if (tripped.kind === 'command' && !tripped.result.ok) throw new Error(JSON.stringify(tripped.result))
   await runtime.runMaximumPace(new Date(start + 90_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
-  run = await displayRunOf(registry, runtime, person, new Set())
+  run = await displayRunOf(registry, runtime, person)
 })
 afterAll(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
 
@@ -275,7 +275,7 @@ describe('Q22: equipment defaults lead with today\'s detail key values', () => {
     const atPower = await registry.create({ scenarioId: 'halden-normal-operation' })
     await atPower.setClock({ paused: true })
     await atPower.runMaximumPace(new Date(Date.parse(atPower.snapshot().clock!.currentTime) + 30_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
-    const powerRun = await displayRunOf(registry, atPower, person, new Set())
+    const powerRun = await displayRunOf(registry, atPower, person)
     for (const [element, values] of Object.entries(recorded)) {
       const outcome = await composeDefault(powerRun, `${plantId}#${element}`)
       if (!outcome.ok) throw new Error(JSON.stringify(outcome.issues))

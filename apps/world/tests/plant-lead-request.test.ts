@@ -39,7 +39,7 @@ let dataDir: string
 let runtime: SimulationRunRuntime
 let start: number
 const play = (seconds: number) => runtime.runMaximumPace(new Date(start + seconds * 1_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
-const runNow = (): Promise<ViewRun> => displayRunOf(registry, runtime, person, new Set())
+const runNow = (): Promise<ViewRun> => displayRunOf(registry, runtime, person)
 beforeAll(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'leitbild-lead-request-'))
   registry = createSimulationRunRegistry({
@@ -99,11 +99,11 @@ test('whole-plant lead planning batches declarations without changing readings, 
   await expect(planElementLeads(refused, plantId, elements)).rejects.toThrow('did not admit')
   const changed: ViewRun = { ...current, port: { ...current.port, declarations: async (objects, ids) => (await current.port.declarations(objects, ids)).map(entry => ids !== undefined && !('refused' in entry) ? { ...entry, revision: 'changed' } : entry) } }
   await expect(planElementLeads(changed, plantId, elements)).rejects.toThrow('changed during')
-  let deniedCalls = 0
-  const denied: ViewRun = { ...current, denied: new Set([plantId]), port: { ...current.port, declarations: async () => { deniedCalls++; throw new Error('A denied owner must not be queried') } } }
-  const deniedPlans = await planElementLeads(denied, plantId, elements)
-  expect(deniedPlans.every(plan => plan.refs.length === 0)).toBe(true)
-  expect(deniedCalls).toBe(0)
+  let goneCalls = 0
+  const gone: ViewRun = { ...current, objects: current.objects.filter(object => object.id !== plantId), port: { ...current.port, declarations: async () => { goneCalls++; throw new Error('An owner that is not in the Run must not be queried') } } }
+  const gonePlans = await planElementLeads(gone, plantId, elements)
+  expect(gonePlans.every(plan => plan.refs.length === 0)).toBe(true)
+  expect(goneCalls).toBe(0)
 })
 
 describe('a display opened at power and left open through a trip (W0.5)', () => {

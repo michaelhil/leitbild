@@ -20,9 +20,9 @@ const captureInput = engineeringCaptureInputSchema.extend({
 })
 const operations = [
   { name: 'inputs.capture', title: 'Capture engineering inputs', input: captureInput, output: engineeringInputBasisSchema, command: false,
-    description: 'Capture a dated, typed evidence basis for a retained engineering calculation. Select an admitted profile and its exact subject; the input schema documents the supported pairs. Returns quantity identifiers, units, quality and the original model frame for binding without changing the source. Restricted, role-based, native and unqualified sources are refused.' },
+    description: 'Capture a dated, typed evidence basis for a retained engineering calculation. Select an admitted profile and its exact subject; the input schema documents the supported pairs. Returns quantity identifiers, units, quality and the original model frame for binding without changing the source. Role-based, native and unqualified sources are refused.' },
   { name: 'inputs.qualify', title: 'Check engineering input qualification', input: engineeringQualifyInputSchema, output: engineeringQualificationResultSchema, command: false,
-    description: 'Recheck the original source epoch, profile and restrictions without acquiring new readings. Qualification does not refresh the original values or timestamp.' },
+    description: 'Recheck the original source epoch and profile without acquiring new readings. Qualification does not refresh the original values or timestamp.' },
   { name: 'continuation.submit', title: 'Compare conditional plant continuations', input: engineeringContinuationSubmitSchema, output: receiptWithView, command: true,
     description: 'Capture the entire qualified research Run into a private bounded worker and compare an unchanged baseline with one timed owner-control alternative. Requires a submission key. New key with replayJobId reruns the pinned origin; without it captures current state. No action is applied to the source. Research-only; inspect reached time and refused commands.' },
   { name: 'continuation.inspect', title: 'Inspect engineering comparison', input: engineeringContinuationInspectSchema, output: receiptWithView, command: false,

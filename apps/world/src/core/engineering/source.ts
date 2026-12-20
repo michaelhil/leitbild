@@ -49,24 +49,22 @@ export const engineeringSourceContext = async (registry: SimulationRunRegistry, 
   const stored = await registry.storedScene(id)
   const epoch = await registry.sourceEpoch(id)
   const snapshot = runtime.snapshot()
-  const restrictions = snapshot.scenario?.agentRestrictions
   // Compared as both are stored: the scene and the profile's prepared scene.
   if (!stored || !Bun.deepEquals(engineeringConfiguration(stored, profile), engineeringConfiguration(selected.scene, profile)) || epoch === null || runtime.roles() !== null
     || subjectId !== selected.subjectId || !snapshot.objects.some(object => object.id === subjectId)
-    || restrictions?.operationIds.length || restrictions?.objects.some(item => item.deny.length > 0)
     || snapshot.procedures?.runs.some(run => run.status === 'active' || run.status === 'transferred')) return engineeringRefusal()
   const compiled = registry.loadedCompiledScenario(id)
   if (snapshot.objects.length !== compiled.initialObjects.length || snapshot.objects.some(object => !compiled.initialObjects.some(original => original.id === object.id))) return engineeringRefusal()
   const scenarioDigest = compiledScenarioDigest(compiled)
   const readPolicy = runtime.inspectionPolicy({ id: 'actor:engineering' as never, label: 'Engineering research', role: 'ai_agent' })
   const query = (purpose: 'capture' | 'qualify'): PackRuntimeQuery => ({ capabilityId: selected.capabilityId, input: { profile, subjectId, purpose }, readPolicy })
-  return { runtime, epoch, scenarioDigest, revision: restrictions?.revision ?? 0, query, snapshot, compiled }
+  return { runtime, epoch, scenarioDigest, query, snapshot, compiled }
 }
 
 export const engineeringBasis = (registry: SimulationRunRegistry, id: SimulationRunId, input: { profile: EngineeringProfile; subjectId: string }, context: Awaited<ReturnType<typeof engineeringSourceContext>>, snapshot: Pick<SimulationRunStateSnapshot, 'seq'>, rawOwner: unknown): EngineeringInputBasis => {
   const owner = engineeringOwnerBasisSchema.parse(rawOwner)
   const values = { profile: input.profile, subjectId: input.subjectId, source: engineeringSourceRef(registry, id), profileRevision: 'engineering-research-1' as const,
-    frame: { epoch: context.epoch, scenarioDigest: context.scenarioDigest, restrictionRevision: context.revision,
+    frame: { epoch: context.epoch, scenarioDigest: context.scenarioDigest,
       sequence: snapshot.seq, simulationAt: new Date(Date.parse(context.compiled.world.startsAt) + owner.modelElapsedMs).toISOString(), observedAt: new Date().toISOString() },
     quantities: owner.quantities,
   }
@@ -76,20 +74,20 @@ export const captureEngineeringInputs = async (registry: SimulationRunRegistry, 
   const input = engineeringCaptureInputSchema.parse(raw)
   const context = await engineeringSourceContext(registry, id, input.profile, input.subjectId)
   const owner = await context.runtime.readAtBoundary(context.query('capture'))
-  // Recheck the whole current profile, not only sequence: roles, restrictions,
+  // Recheck the whole current profile, not only sequence: roles,
   // active procedures and exact authored/runtime scope remain admissible.
   const after = await engineeringSourceContext(registry, id, input.profile, input.subjectId)
-  if (after.snapshot.seq !== context.snapshot.seq || after.epoch !== context.epoch || after.revision !== context.revision || after.scenarioDigest !== context.scenarioDigest) return engineeringRefusal('engineering_source_changed', 'Source changed during capture; pause or capture again')
+  if (after.snapshot.seq !== context.snapshot.seq || after.epoch !== context.epoch || after.scenarioDigest !== context.scenarioDigest) return engineeringRefusal('engineering_source_changed', 'Source changed during capture; pause or capture again')
   return engineeringBasis(registry, id, input, context, after.snapshot, owner)
 }
 export const qualifyEngineeringInputs = async (registry: SimulationRunRegistry, id: SimulationRunId, raw: unknown) => {
   const input = engineeringQualifyInputSchema.parse(raw)
   try {
     const context = await engineeringSourceContext(registry, id, input.profile, input.subjectId)
-    if (context.epoch !== input.frame.epoch || context.scenarioDigest !== input.frame.scenarioDigest || context.revision !== input.frame.restrictionRevision) return { allowed: false, code: 'engineering_source_changed', reason: 'The original source qualification has changed' }
+    if (context.epoch !== input.frame.epoch || context.scenarioDigest !== input.frame.scenarioDigest) return { allowed: false, code: 'engineering_source_changed', reason: 'The original source qualification has changed' }
     const owner = engineeringOwnerOutputSchema.parse(await context.runtime.readAtBoundary(context.query('qualify')))
     const after = await engineeringSourceContext(registry, id, input.profile, input.subjectId)
-    if (!('allowed' in owner) || !owner.allowed || after.epoch !== context.epoch || after.revision !== context.revision || after.scenarioDigest !== context.scenarioDigest) return { allowed: false, code: 'engineering_source_changed', reason: 'The original source qualification has changed' }
+    if (!('allowed' in owner) || !owner.allowed || after.epoch !== context.epoch || after.scenarioDigest !== context.scenarioDigest) return { allowed: false, code: 'engineering_source_changed', reason: 'The original source qualification has changed' }
     return { allowed: true }
   } catch {
     // No protected owner diagnostic is returned by qualification.

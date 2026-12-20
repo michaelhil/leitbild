@@ -10,7 +10,7 @@ export const engineeringQuantitySchema = z.object({
   value: z.number().finite(), quality: z.enum(['good', 'unknown']),
 }).strict()
 export const engineeringQualificationFrameSchema = z.object({
-  epoch: z.string().uuid(), scenarioDigest: digest, restrictionRevision: z.number().int().nonnegative(),
+  epoch: z.string().uuid(), scenarioDigest: digest,
 }).strict()
 export const engineeringInputFrameSchema = engineeringQualificationFrameSchema.extend({
   sequence: z.number().int().nonnegative(), simulationAt: z.string().datetime(), observedAt: z.string().datetime(),

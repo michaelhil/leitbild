@@ -102,9 +102,9 @@ export const freezeRun = async (spec: FrozenSpec, dataRoot: string): Promise<Fro
   await playTo(spec.peakSeconds)
   const snapshot = run.snapshot()
   const port = run.observations(replayAgent)
-  const searchRun: SearchRun = { objects: snapshot.objects, denied: new Set(), packs: run.packs(), port }
-  const context = await assembleRunContext({ title: (await registry.summary(run.id)).title, objects: snapshot.objects, denied: new Set(), clock: snapshot.clock, packs: run.packs(), port, dashboards: storedDashboards(await registry.dashboards(run.id).read(), new Set()) })
-  const displayRun = await displayRunOf(registry, run, replayAgent, new Set())
+  const searchRun: SearchRun = { objects: snapshot.objects, packs: run.packs(), port }
+  const context = await assembleRunContext({ title: (await registry.summary(run.id)).title, objects: snapshot.objects, clock: snapshot.clock, packs: run.packs(), port, dashboards: storedDashboards(await registry.dashboards(run.id).read()) })
+  const displayRun = await displayRunOf(registry, run, replayAgent)
   return {
     spec, runId: run.id, at: snapshot.clock!.currentTime, context, searchRun, displayRun,
     close: async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) },

@@ -84,7 +84,7 @@ const targetAllowed = (call: GuidanceCall, recipient: PresentationRecipient, tar
 export const runPresentationOperation = async (kind: keyof typeof presentationInputs, raw: unknown, call: GuidanceCall): Promise<unknown> => {
   const delivery = call.registry.presentation
   const runtime = await call.registry.load(call.runId)
-  // Applies the existing role/side and AI restriction boundary before any target metadata is returned.
+  // Applies the existing role/side boundary before any target metadata is returned.
   const policy = runtime.inspectionPolicy(call.actor)
   if (kind === 'register') {
     if (call.actor.role === 'ai_agent') throw guideFailure('presentation_receiver_for_people', 'Only a person opens a browser receiver', 403)

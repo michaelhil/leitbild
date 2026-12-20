@@ -27,7 +27,6 @@ import { capabilityJsonSchema } from '../../simulation/capabilities.ts'
 import { VIGNETTE_ROW_PX } from '../../ui/embed/vignette/grid.ts'
 import { DASHBOARD_VIEW_TYPE } from '../../ui/process-display/display-window-messages.ts'
 import { observableRefSchema } from '../model/alerts.ts'
-import type { ObjectId } from '../model/index.ts'
 import { OBSERVATION_READ_REFS } from '../observation/capabilities.ts'
 import { displaySpecSchema, subjectSchema } from '../observation/spec.ts'
 import type { Actor } from '../simulation-runs/actors.ts'
@@ -47,15 +46,15 @@ const composedSchema = z.object({ view: embeddedViewPublicationSchema, card: dis
 
 /**
  * A loaded Run as the composer reads it, as this caller, for one request: its objects, Packs and clock, the Scenario
- * connections the Run was loaded with (checked once at load, never re-read per call), what the caller may not inspect,
- * and a port that reads each value once for the request (requestPort).
+ * connections the Run was loaded with (checked once at load, never re-read per call), and a port that reads each value
+ * once for the request (requestPort).
  */
-export const displayRunOf = async (registry: SimulationRunRegistry, runtime: SimulationRunRuntime, actor: Actor, denied: ReadonlySet<string>): Promise<ViewRun> => {
+export const displayRunOf = async (registry: SimulationRunRegistry, runtime: SimulationRunRuntime, actor: Actor): Promise<ViewRun> => {
   // The Run and its Scenario are one load: after a reset or copy reload it, this runtime is not the one loaded.
   if (registry.get(runtime.id) !== runtime) throw Object.assign(new Error(`Simulation Run ${runtime.id} was reloaded; ask again`), { code: 'simulation_run_closed' })
   const snapshot = runtime.snapshot()
   return {
-    objects: snapshot.objects, denied, packs: runtime.packs(), port: requestPort(runtime.observations(actor)), clock: snapshot.clock === undefined ? undefined : { ...snapshot.clock, paused: !registry.isAdvancing(runtime.id) },
+    objects: snapshot.objects, packs: runtime.packs(), port: requestPort(runtime.observations(actor)), clock: snapshot.clock === undefined ? undefined : { ...snapshot.clock, paused: !registry.isAdvancing(runtime.id) },
     connections: registry.loadedCompiledScenario(runtime.id).connections,
     // The Historian's record, from one hold before `from`, so the value held into the window's start is drawn; with that
     // hold. Its rows only: a raw page's summaries would reach every retained sample of the series again (§5.8).
@@ -72,7 +71,7 @@ export const handleLayoutDisplay = async (registry: SimulationRunRegistry, runti
   try {
   const input = layoutReadInputSchema.parse(body)
   const identity = displayRuntimeIdentity(runtime)
-  const run = await displayRunOf(registry, runtime, actor, new Set())
+  const run = await displayRunOf(registry, runtime, actor)
   const descriptor = await layoutDescriptorOf(run, input)
   const reading = await readLayout(run, descriptor)
   if (registry.get(runtime.id) !== runtime || runtime.snapshot().seq !== identity.sequence) {
@@ -205,9 +204,9 @@ export const handleDashboard = async (kind: 'read' | 'update', body: unknown, ca
 }
 
 type Invocation = ModuleCapabilityInvocation
-/** The Assistant's display Capabilities; the API supplies how a Resource, an actor and the denied objects come from an invocation. */
+/** The Assistant's display Capabilities; the API supplies how a Resource and an actor come from an invocation. */
 export const displayCapabilities = (ports: {
-  readonly runOf: (registry: SimulationRunRegistry, invocation: Invocation) => Promise<{ readonly runtime: SimulationRunRuntime; readonly actor: Actor; readonly denied: ReadonlySet<ObjectId | string> }>
+  readonly runOf: (registry: SimulationRunRegistry, invocation: Invocation) => Promise<{ readonly runtime: SimulationRunRuntime; readonly actor: Actor }>
 }): ReadonlyArray<CapabilityRegistration<SimulationRunRegistry, Response>> => [{
   descriptor: {
     id: 'world.simulation-run.display.compose', moduleId: MODULE_ID, kind: 'query', scope: { kind: 'resource', resourceType: 'world.simulation-run' },
@@ -219,8 +218,8 @@ export const displayCapabilities = (ports: {
   },
   invoke: async (registry: SimulationRunRegistry, invocation: Invocation): Promise<Response> => {
     const spec = displaySpecSchema.parse(invocation.input)
-    const { runtime, actor, denied } = await ports.runOf(registry, invocation)
-    return composedResponse(await composeVignette(await displayRunOf(registry, runtime, actor, denied), spec))
+    const { runtime, actor } = await ports.runOf(registry, invocation)
+    return composedResponse(await composeVignette(await displayRunOf(registry, runtime, actor), spec))
   },
 }, ...(['read', 'update'] as const).map((kind): CapabilityRegistration<SimulationRunRegistry, Response> => ({
   descriptor: kind === 'read' ? {
@@ -239,8 +238,8 @@ export const displayCapabilities = (ports: {
     inputSchema: capabilityJsonSchema(dashboardInputs.update), outputSchema: capabilityJsonSchema(dashboardChangedSchema),
   },
   invoke: async (registry: SimulationRunRegistry, invocation: Invocation): Promise<Response> => {
-    const { runtime, actor, denied } = await ports.runOf(registry, invocation)
-    const run = await displayRunOf(registry, runtime, actor, denied)
+    const { runtime, actor } = await ports.runOf(registry, invocation)
+    const run = await displayRunOf(registry, runtime, actor)
     return handleDashboard(kind, invocation.input, { registry, runtime, run, by: invocation.access.actor.kind === 'ai' ? 'agent' : 'person' })
   },
 }))]

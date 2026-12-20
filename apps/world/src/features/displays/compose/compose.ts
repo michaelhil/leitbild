@@ -89,7 +89,7 @@ const topologyView = async (run: ComposeRun, view: Extract<View, { kind: 'topolo
   const owners = new Set<string>()
   const aroundOwner = view.around?.length === 1 ? view.around[0] : undefined
   const exactOwner = aroundOwner === undefined ? undefined : run.objects.find(object => object.id === aroundOwner)
-  const whole = exactOwner !== undefined ? [exactOwner] : aroundOwner === undefined ? [] : run.objects.filter(object => !run.denied.has(object.id) && same(object.label, aroundOwner))
+  const whole = exactOwner !== undefined ? [exactOwner] : aroundOwner === undefined ? [] : run.objects.filter(object => same(object.label, aroundOwner))
   const overviewOwner = whole.length === 1 ? whole[0]!.id : undefined
   if (overviewOwner !== undefined) {
     const subject = await resolveSubject(run, overviewOwner, `${path}.around.0`)

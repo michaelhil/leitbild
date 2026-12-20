@@ -3,12 +3,10 @@ import {
   planningFactsInputSchema, planningFactsOutputSchema, planningFactsRunSchema, planningProjectionOutputSchema,
   type PlanningFactsInput, type PlanningFactsOutput, type PlanningProjectionInput, type PlanningSubject, type WorkspaceResourceReference,
 } from '@leitbild/contracts'
-import { rawObjectReadPolicy } from '../packs/inspection.ts'
-import { createQueryReadPolicy, unavailableQueryReadScope } from '../../simulation/query-read-policy.ts'
+import { unavailableQueryReadScope, unrestrictedQueryReadPolicy } from '../../simulation/query-read-policy.ts'
 import type { PackRuntimeQuery } from '../../simulation/protocol.ts'
 import type { WorldPack } from '../packs/protocol.ts'
 import type { RunRoles } from '../model/roles.ts'
-import type { SimulationRunStateSnapshot } from './state-store.ts'
 
 /** Every answer page, as JSON, stays within this many bytes. */
 export const planningFactsPageBytes = 4_096
@@ -104,7 +102,6 @@ const page = (frame: Pick<PlanningFactsOutput, 'run' | 'observedAt'>, items: Rea
  * each fact keeps its own simulation `at`.
  */
 export const createPlanningFactsPort = (ports: {
-  readonly snapshot: () => SimulationRunStateSnapshot
   readonly roles: () => RunRoles | null
   readonly packs: () => ReadonlyArray<WorldPack>
   readonly invoke: (query: PackRuntimeQuery) => Promise<unknown>
@@ -112,16 +109,9 @@ export const createPlanningFactsPort = (ports: {
 }) => {
   const owners = () => ports.packs().map(pack => String(pack.descriptor.id)).filter(packId => ports.active(projectionId(packId))).sort()
   const project = async (requests: ReadonlyArray<readonly [string, PlanningProjectionInput]>) => {
-    const snapshot = ports.snapshot()
-    const restrictions = snapshot.scenario?.agentRestrictions
-    const restricted = requests.map(([packId]) => packId).filter(packId => restrictions?.operationIds.some(id => id.startsWith(`world.${packId}.`)))
-    if (restricted.length > 0) unavailableQueryReadScope(`Planning facts are unavailable while ${restricted.join(', ')} operations are restricted in this Run`)
-    const denied = restrictions?.objects.filter(entry => entry.deny.includes('inspect')).map(entry => String(entry.objectId)) ?? []
-    const revision = restrictions?.revision ?? 0
-    const readPolicy = rawObjectReadPolicy(createQueryReadPolicy(`planning:${revision}`, denied), snapshot.objects, ports.packs())
     const subjects: PlanningSubject[] = []
     for (const [packId, input] of requests) {
-      const answer = planningProjectionOutputSchema.safeParse(await ports.invoke({ capabilityId: projectionId(packId), input, readPolicy }))
+      const answer = planningProjectionOutputSchema.safeParse(await ports.invoke({ capabilityId: projectionId(packId), input, readPolicy: unrestrictedQueryReadPolicy }))
       if (!answer.success) throw invalidAnswer(packId, answer.error.issues.slice(0, 3).map(issue => `${issue.path.join('.') || 'answer'}: ${issue.message}`).join('; '))
       const seen = new Set<string>()
       for (const subject of answer.data.subjects) {
@@ -131,10 +121,6 @@ export const createPlanningFactsPort = (ports: {
         seen.add(subject.locator)
       }
       subjects.push(...answer.data.subjects)
-    }
-    // Run motion is read as it comes; a permission change during the read is not.
-    if ((ports.snapshot().scenario?.agentRestrictions.revision ?? 0) !== revision) {
-      throw refusal(409, 'query_policy_superseded', 'Restrictions on this Run changed while its planning facts were read; ask again')
     }
     return subjects
   }

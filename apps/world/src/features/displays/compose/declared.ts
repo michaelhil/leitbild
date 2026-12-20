@@ -1,9 +1,9 @@
 /**
  * What the caller may know of refs and objects (architecture A2): every read
- * goes through the observation port as the caller, so a ref of an object it
- * may not inspect has no declaration and no value. A Pack that declares an
- * element's observables only when asked (a grid's) is asked for the elements
- * whose id the ref carries; its answer confirms the exact ref, never a guess.
+ * goes through the observation port as the caller, so a ref it may not read
+ * has no declaration and no value. A Pack that declares an element's
+ * observables only when asked (a grid's) is asked for the elements whose id
+ * the ref carries; its answer confirms the exact ref, never a guess.
  */
 import { refObjectId } from '../../../core/model/alerts.ts'
 import type { ObjectId, OperationalObject } from '../../../core/model/index.ts'
@@ -26,7 +26,7 @@ export interface Declared {
 export const same = (left: string, right: string): boolean => normalized(fold(left)) === normalized(fold(right))
 
 export const visibleObject = (run: SearchRun, objectId: string): OperationalObject | undefined =>
-  run.denied.has(objectId) ? undefined : run.objects.find(object => object.id === objectId)
+  run.objects.find(object => object.id === objectId)
 
 /** An object's declaration as the caller reads it (with these elements' observables), or null where it declares none to the caller. */
 export const declarationOf = async (run: SearchRun, objectId: string, elementIds?: ReadonlyArray<string>): Promise<ObservationDeclaration | null> => {

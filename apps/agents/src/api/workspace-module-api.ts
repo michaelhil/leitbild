@@ -875,7 +875,7 @@ const agentsCapabilities = createModuleCapabilityRegistry<{ runtime: AgentsWorks
   {
     descriptor: {
       id: 'agents.agent.configuration.update', moduleId: AGENTS_MODULE_ID, kind: 'command', scope: { kind: 'resource', resourceType: 'agents.agent' },
-      title: 'Update Agent configuration', description: 'Validates and saves exact Profile changes against expectedRevision from configuration.read. Null clears optional reasoning, history-token budget or tool check-in. Changes apply next turn; every new tool dispatch still obeys live ownership, Room Pack and scope restrictions. This does not administer Room scope, World restrictions, credentials or codegen policy.',
+      title: 'Update Agent configuration', description: 'Validates and saves exact Profile changes against expectedRevision from configuration.read. Null clears optional reasoning, history-token budget or tool check-in. Changes apply next turn; every new tool dispatch still obeys live ownership, Room Pack and scope restrictions. This does not administer Room scope, credentials or codegen policy.',
       risk: 'write', idempotent: false, inputSchema: z.toJSONSchema(agentConfigurationUpdateSchema), outputSchema: { type: 'object' },
     },
     invoke: async ({ runtime }, invocation) => {
