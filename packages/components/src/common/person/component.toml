@@ -11,7 +11,6 @@ function = { value = "Stands or sits in the scene, and sees and reaches what a b
 
 [offers]
 sex = { values = ["female", "male"], label = "Sex" }
-style = { values = ["dressed"], label = "Drawn as" }
 tone = { holds = "text", label = "Skin tone" }
 glasses = { holds = "truth", label = "Glasses" }
 headset = { holds = "truth", label = "Headset" }
