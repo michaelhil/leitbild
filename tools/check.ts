@@ -95,7 +95,8 @@ const report = (ok: boolean | "warn", name: string, summary: string, details: st
 const TEST_MS = 60_000, TOOL_MS = 600_000, BROWSER_MS = process.env.CI ? 1_080_000 : 600_000;
 /** A machine with fewer than eight cores (a CI runner) runs one row at a time, as every machine did until 20 December 2026. */
 const wide = availableParallelism() >= 8;
-const bunTest = (...paths: string[]) => runTool(["bun", "test", `--timeout=${TEST_MS}`, ...(wide ? ["--parallel=3"] : []), ...paths], { limitMs: TOOL_MS });
+// Three processes a suite, each keeping what it has loaded from file to file, as the one process of a whole suite did before.
+const bunTest = (...paths: string[]) => runTool(["bun", "test", `--timeout=${TEST_MS}`, ...(wide ? ["--parallel=3", "--no-isolate"] : []), ...paths], { limitMs: TOOL_MS });
 const lines = (r: Ran) => r.out.split("\n").filter((l) => l.trim());
 /** What to print for a tool that failed: what hung first, if anything did. */
 const why = (r: Ran, rest: string[]) => [...(r.hung ? [r.hung] : []), ...rest];

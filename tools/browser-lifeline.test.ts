@@ -4,7 +4,7 @@
 import { expect, test } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 import { sweepProfiles } from "./chrome.ts";
 
 const TOOL = `
@@ -50,8 +50,8 @@ for (const [name, how, signal] of [["SIGTERM", "wait", "SIGTERM"], ["SIGINT", "w
   if (t.helper) process.kill(t.helper, "SIGKILL");
   if (ms < 0) { try { process.kill(-t.pid, "SIGKILL"); } catch { /* gone */ } rmSync(t.profile, { recursive: true, force: true }); }   // a failing case leaves no Chrome either
   expect(ms).toBeGreaterThanOrEqual(0);
-  // only a tool that is killed outright cannot remove the folder itself; the next launch does
-  if (signal === "SIGKILL") { expect(sweepProfiles()).toContain(basename(t.profile)); }
+  // only a tool that is killed outright cannot remove the folder itself; the next launch does: here, or of another tool running beside this test
+  if (signal === "SIGKILL") sweepProfiles();
   expect(existsSync(t.profile)).toBe(false);
 }, 60_000);
 
