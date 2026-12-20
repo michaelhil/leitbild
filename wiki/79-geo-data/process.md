@@ -139,4 +139,7 @@ Work on the page itself goes through the drive lab (`worlds/norway/lab/`, on the
   a line per finding with an address that opens the lab's page there (`?go=<east>,<north>`), a comparison with an earlier run, and accepted
   findings apart (`worlds/norway/lab/accepted.toml`). The bars were written before the first run (README, "The sweep"). It only measures.
   First run, 20 December: 36 squares in 113 s with two processes, at most 1.5 GB a process; Lillehammer's tree in a parked car and Halden's
-  frozen 36 cm bridge step are among its findings. Runs in `work/drive-lab/sweeps/`, never committed.
+  frozen 36 cm bridge step are among its findings. An independent review of 22 findings in the drawn world led to repairs the same day
+  (water at a wall, drives into buildings, one place counted once, holes named after the tunnel); not measured yet: sky through a tunnel's
+  roof, surfaces standing up beside a road, and what the page draws where pieces of different detail meet. Runs in `work/drive-lab/sweeps/`,
+  never committed.
