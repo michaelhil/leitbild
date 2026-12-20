@@ -3987,8 +3987,8 @@ The owner approved a release path for the page alone on 19 December 2026 ("Rule 
 The owner asked for the gains found while Leitbild's check was built. Until now the rows of `bun run check` ran one after another, on one of the Mac's eight cores most of the time. Detail: [the lanes](40-method/checks.md#side-by-side-and-the-stop-at-the-first-failure-2026-12-20).
 
 - **Side by side:** one row of tests beside one browser check. In `--short` and `--worlds` each suite's files run in three processes; the editions are built four at a time. What reads the clock runs at the end with nothing beside it: the live screens, the frame rates, and now the shader programs and the drive check. The set of rows is the same, with one added: a frame rate that fell short beside other work is measured once more alone.
-- **Measured:** `--short` 397 s beside another session's job (708 to 805 s before), all 24 rows, nothing failed. A whole run has not been timed yet; the next release's check is the first.
-- **Tried and taken back:** two browser checks at a time, and two suites. Four whole runs failed (1,413, 1,340, 382 and 650 s), each on rows that ran into a limit, none on a fault of the program but one (a test's example address, put right). The Mac has no fan and 16 GB: under that load everything took two to three times as long.
+- **Measured:** `--short` 397 s beside another session's job (708 to 805 s before), all 24 rows, nothing failed. A whole run 1,929 s (36 to 41 minutes before), all 104 rows, nothing failed.
+- **Tried and taken back:** two browser checks at a time, and two suites. Four whole runs failed (1,413, 1,340, 382 and 650 s). One failure was a fault (a test's example address, put right); the others came from rows two to four times as slow as usual, and those rows pass in the run above. The cause was not measured; the Mac had put 2 to 3 GB of memory on its disk.
 - **`--worlds` waits for nobody** and holds nobody up: it writes nothing that another check reads.
 - **A test that left itself out:** the one of the pump's seals skipped itself when the pump had not been built in the folder, and every `--short` run so far did so without a word. It now reads the editions of the run.
 - **`wiki/log.md` merges by itself** (`.gitattributes`): two branches that each add an entry at the end keep both.
@@ -4017,3 +4017,11 @@ Brief: `work/drive-lab/BUILD-4.md`. Detail: [From download to scene, section 10]
 - **Second review round, one more repair.** The warehouse in the sea (-36/6737) was still a false alarm: its flagged wall point lay 4.4 m into the neighbouring square, whose water the sweep never read (each square draws water over its own kilometre).
   Water is now read in the square a point lies in, and near a wall only as the sea over a sea bed (a pond 10 m up the slope had made a wall "buried" 6 m in a trial). A neighbour's cars and trees at a shared edge are measured too; a link never stands in water, and where all is water it flies (14 links).
   **Run 5** (089069f1): inside 577, houses 52, steps 77, seams 0, holes 33. Against run 3: the warehouse is gone; a floating industrial hall of 0.11 m in 294/6559 is back as in run 1 (run 3's looser water rule had hidden it). Summary: `work/drive-lab/evidence/build-4/summary-3.md`.
+
+## 2026-12-20 · Released: the faster check, Leitbild's new addresses, the drive lab's sweep (91ef5fce)
+
+Released on the owner's yes together with Leitbild 7f69afeea (wiki 10ac7518). Live since 15:29, and checked on the public site by the deploy's own 21 checks.
+
+- **In it:** the check's rows side by side, Leitbild's list of seven items at their new addresses, the sweep of the drive lab, and the release of the Norway page by itself (`--page`, not yet tried against a server; not to be used before its test has run).
+- **Leitbild:** its saved simulations of before are gone, as decided: they had the old form. A screen that shows Leitbild starts a new one.
+- **Seen:** this release's own viewer and server on the Mac with leitbild.app itself: *Halden: loss of offsite power* on the 14 screens of the control room demo, all showing after 19 s. The list of items on leitbild.app is the same as `server/live-apps.json`, item by item and view by view.

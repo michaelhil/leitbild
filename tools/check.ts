@@ -116,8 +116,8 @@ const row = (name: string, o: Omit<Row, "name">, work: () => Promise<void> | voi
 async function runAll(): Promise<never> {
   const known = lastSeconds();
   const seconds = (r: Row) => { const s = (r.reports ?? [r.name]).map((n) => known.get(n)).filter((x): x is number => Number.isFinite(x)); return s.length ? s.reduce((a, b) => a + b, 0) : r.estimate; };
-  // One suite beside one page. The Mac has no fan: what runs for a quarter of an hour on all cores gets slower and slower, and rows run into
-  // their limits. Four whole runs with two browser lanes, or two of tests, failed for that and gained next to nothing (20 December 2026).
+  // One suite beside one page. With two browser lanes, or two of tests, four whole runs failed: most rows took two to four times as long and some
+  // ran into their limits (20 December 2026). Why was not measured; the Mac has 16 GB and had put 2 to 3 GB of memory on its disk.
   const lanes = { tests: 1, browser: 1 };
   if (!wide) for (const r of rows) if (r.lane === "browser") r.lane = "tests";
   notRun.push(...await runRows(inOrder(rows, seconds), { runOn, failed: () => failures > 0, lanes: wide ? lanes : { tests: 1, browser: 0 }, stop: (names) => { for (const n of names) cut.add(n); endTools(); } }));

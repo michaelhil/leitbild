@@ -84,9 +84,11 @@ cores. Now they run side by side (`tools/gate.ts` `runRows`), each as soon as wh
 | tests | 1 | the rest. In a whole run each unit suite is one process; in `--short` and `--worlds` it is spread over three (`bun test --parallel=3 --no-isolate`: each keeps what it has loaded from file to file, as the one process of a suite did before; the server suite took 243 s with a fresh global object for every file and 150 s without. Each of the three loads the whole library: the server suite holds 5.6 GB then and the kit tests 6.7 GB), and the editions are built four at a time (`tools/edition.ts`) |
 | alone | 1, nothing beside it, after all others | the rows that judge by the clock: the live screen content (a second viewer follows within 2 s), the shader programs (a returning visitor never sees the first look), the drive check (a machine has moved so far half a second after a key), the first asset's frame rate, and the frame rates again |
 
-- **Why one and one:** four whole runs on 20 December with two browser lanes, two of them with more test processes as well, failed. The Mac
-  that releases has no fan and 16 GB: after some minutes on all cores every row took two to three times as long and some ran into their
-  limits, so the runs would have gained next to nothing even had they passed. Short runs go well with one and one.
+- **Why one and one:** four whole runs on 20 December with two browser lanes, two of them with more test processes as well, failed. Most rows
+  took two to four times as long, some ran into their limits, and checks that judge by the clock failed. The cause was not measured. The likeliest
+  is memory: the Mac has 16 GB and had put 2 to 3 GB on its disk. It had recorded no heat warning, and its cores were not slow right after a run.
+- **How long:** a whole run takes 32 minutes (1,929 s on 20 December, 104 rows, nothing else running) instead of 36 to 41. The rows that need a
+  browser decide that. `--short` takes 6.6 minutes instead of 12 to 13.
 - **Before the lanes** the asset's own model checks run (about 2 s; the suites and the browser checks read their build).
 - **Needs.** What a row needs is written beside it in `tools/check.ts`: the run's editions (C-129: the kit tests, the suites that reach the
   room library, the browser checks, every further asset, `dist/`) and `dist/` (its name scan, the deploy tests, the Norway page). A row

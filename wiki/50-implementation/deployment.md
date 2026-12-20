@@ -117,7 +117,7 @@ A release is about 77 MB in 520 files. Until 2026-12-02 five were kept (`keepRel
 `host` is an SSH alias from the deploying person's `~/.ssh/config`; no address, user name or key is
 stored in the repository.
 
-0. **Before the deploy: `bun run check`** on the clean commit to release (about 37 minutes on 19 December 2026), with the Mac
+0. **Before the deploy: `bun run check`** on the clean commit to release (32 minutes on 20 December 2026), with the Mac
    to itself. It builds `dist/` and tests that one, and leaves the receipt the deploy asks for. A release train's check adds
    `--run-on`, so that one run shows every failure ([the lanes and the stop](../40-method/checks.md#side-by-side-and-the-stop-at-the-first-failure-2026-12-20)).
 1. **Refuse early** (all reasons are listed at once):
