@@ -30,8 +30,8 @@ export function compare(now: Line[], was: Line[], measured: { now: string[]; was
   const both = new Set(measured.now.filter((s) => measured.was.includes(s))), a = now.filter((l) => both.has(l.square)), b = was.filter((l) => both.has(l.square));
   return { squares: both.size, new: a.filter((l) => !b.some((w) => same(l, w))), gone: b.filter((w) => !a.some((l) => same(l, w))), worse: a.flatMap((l) => { const w = b.find((x) => same(l, x)); return w && worse(l.value, w.value) ? [{ ...l, was: w.value }] : []; }) };
 }
-/** The lab's page on foot at a finding's look spot (open ground south of it, ./measure.ts lookFrom), facing north at it. */
-const link = (lab: string, f: Finding) => { const [e, n] = f.look ?? [f.e, f.n - 8]; return `${lab}/?facts=maps/national&heights=${encodeURIComponent(PUBLIC_HEIGHTS)}&go=${e.toFixed(1)},${n.toFixed(1)}&mode=walk`; };
+/** The lab's page at a finding's look spot (./measure.ts lookFrom: on foot on open ground south of it, or in the air where all is water), facing north at it. */
+const link = (lab: string, f: Finding) => { const [e, n] = f.look ?? [f.e, f.n - 8]; return `${lab}/?facts=maps/national&heights=${encodeURIComponent(PUBLIC_HEIGHTS)}&go=${e.toFixed(1)},${n.toFixed(1)}&mode=${f.lookMode ?? "walk"}`; };
 /** A square with no buildings and at most this many driven ways measures next to nothing; the summary names it so. */
 const EMPTY_WAYS = 2;
 

@@ -1,5 +1,5 @@
 // The sweep's own rules on made-up numbers: the step of a profile, findings near each other as one, a seam between two squares, and a run against an earlier one.
-import { expect, test } from "bun:test"; import { groundSeam, merged, stepsOf } from "./measure.ts"; import { SIDE, HALO } from "../facts.ts"; import { compare, type Line } from "./sweep.ts";
+import { expect, test } from "bun:test"; import { groundSeam, merged, stepsOf, waterAt, waterNet } from "./measure.ts"; import { SIDE, HALO } from "../facts.ts"; import { compare, type Line } from "./sweep.ts";
 
 test("a step is the second difference of a profile, at its middle point", () => {
   const even = [0, .01, .02, .03, .04], kink = [0, 0, 0, .06, .12];
@@ -29,4 +29,15 @@ test("a run against an earlier one: new, gone and worse, over the squares both m
   expect(compare([l("4/4", "a", .3, 0)], [], sq).new.map((x) => x.square)).toEqual(["4/4"]);   // a square clean before
   expect(compare([l("1/1", "a", .08, 0)], was, sq).worse.map((x) => x.was)).toEqual([.06]);
   expect(compare(was, was, { now: ["1/1", "2/2"], was: ["1/1", "2/2"] })).toEqual({ squares: 2, new: [], gone: [], worse: [] });
+});
+
+test("water is read in the square a place lies in, and near it across a square's edge", () => {
+  // square 9/20 has sea (surface 0.42) over its east 10 m, as a quad of two triangles in its own frame; square 10/20 has none
+  const sea = waterNet({ pos: [490, .42, -500, 500, .42, -500, 500, .42, 500, 490, .42, 500], idx: [0, 1, 2, 0, 2, 3] }), dry = waterNet({ pos: [], idx: [] });
+  const both = new Map([["9/20", sea], ["10/20", dry]]), alone = new Map([["10/20", dry]]);
+  expect(waterAt(both, 9995, 20500)).toBeCloseTo(.42, 6);            // over the water, in the square that draws it
+  expect(waterAt(alone, 9995, 20500, 10)).toBeUndefined();           // the blind spot: that square not read
+  expect(waterAt(both, 10004, 20500)).toBeUndefined();               // on dry ground, no reach asked
+  expect(waterAt(both, 10004, 20500, 10)).toBeCloseTo(.42, 6);       // 4 m from water drawn by the neighbour
+  expect(waterAt(both, 10012, 20500, 10)).toBeUndefined();           // farther than the reach
 });
