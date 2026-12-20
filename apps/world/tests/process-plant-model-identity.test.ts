@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test'
-import { compileProcessPlant, createProcessPlantRuntime, createPwrReferencePlantDefinition } from '../src/packs/process-plant/index.ts'
+import { compileProcessPlant, createProcessPlantRuntime, createPwrReferencePlantDefinition } from '../src/plugins/process-plant/index.ts'
 import { canonicalJson } from '../src/core/model/canonical-json.ts'
-import { processPlantModelDigest, processPlantSourceDigest, readableKindDefaults } from '../src/packs/process-plant/model-identity.ts'
-import { kindDefaultsOf } from '../src/packs/process-plant/runtime/kind-defaults.ts'
-import { processPlantAutomationDigest } from '../src/packs/process-plant/evidence-frame.ts'
-import type { CompiledPlantGraph } from '../src/packs/process-plant/graph/index.ts'
+import { processPlantModelDigest, processPlantSourceDigest, readableKindDefaults } from '../src/plugins/process-plant/model-identity.ts'
+import { kindDefaultsOf } from '../src/plugins/process-plant/runtime/kind-defaults.ts'
+import { processPlantAutomationDigest } from '../src/plugins/process-plant/evidence-frame.ts'
+import type { CompiledPlantGraph } from '../src/plugins/process-plant/graph/index.ts'
 
 const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'identity', loopCount: 4 }))
 const source = processPlantSourceDigest(plant.sourceGraph)

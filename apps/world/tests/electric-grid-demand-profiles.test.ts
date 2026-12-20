@@ -9,28 +9,28 @@ import {
   norwayGridModelRef,
   norwaySummerLowOperatingPointRef,
   norwayWinterPeakOperatingPointRef,
-} from '../src/packs/electric-grid/definition-refs.ts'
-import { compileGridDefinition, compileGridModelIndex, createGridDefinitionCompiler, gridAutomationFileReader, gridModelFileReader, gridModelV2, gridLoadProfiles } from '../src/packs/electric-grid/definitions.ts'
-import type { CompiledGridDefinition, GridDemandProfileDefinition } from '../src/packs/electric-grid/grid-model.ts'
-import { compileGridModelV2 } from '../src/packs/electric-grid/models/compile-v2.ts'
-import { gridAssetGetQuery } from '../src/packs/electric-grid/queries/assets.ts'
-import { answerElectricGridQuery } from '../src/packs/electric-grid/queries/index.ts'
-import { gridSummaryQuery } from '../src/packs/electric-grid/queries/summary.ts'
-import { applyGridDemand } from '../src/packs/electric-grid/runtime/demand.ts'
-import { evaluateDemandProfiles, osloLocalMs } from '../src/packs/electric-grid/runtime/demand-profiles.ts'
-import { createGridRuntimeInstance, type GridRuntimeInstance } from '../src/packs/electric-grid/runtime/instance.ts'
-import { advanceGrid } from '../src/packs/electric-grid/runtime/solver.ts'
-import { validateGridLoadProfiles, type GridLoadProfiles } from '../src/packs/electric-grid/schemas/grid-load-profile.ts'
-import { validateGridModel, type GridModelV2 } from '../src/packs/electric-grid/schemas/grid-model.ts'
-import type { PriceArea } from '../src/packs/electric-grid/schemas/grid-ids.ts'
-import { gridOperatingPointTargetsForModel, validateGridOperatingPoint, type GridOperatingPointV2 } from '../src/packs/electric-grid/schemas/grid-operating-point.ts'
+} from '../src/plugins/electric-grid/definition-refs.ts'
+import { compileGridDefinition, compileGridModelIndex, createGridDefinitionCompiler, gridAutomationFileReader, gridModelFileReader, gridModelV2, gridLoadProfiles } from '../src/plugins/electric-grid/definitions.ts'
+import type { CompiledGridDefinition, GridDemandProfileDefinition } from '../src/plugins/electric-grid/grid-model.ts'
+import { compileGridModelV2 } from '../src/plugins/electric-grid/models/compile-v2.ts'
+import { gridAssetGetQuery } from '../src/plugins/electric-grid/queries/assets.ts'
+import { answerElectricGridQuery } from '../src/plugins/electric-grid/queries/index.ts'
+import { gridSummaryQuery } from '../src/plugins/electric-grid/queries/summary.ts'
+import { applyGridDemand } from '../src/plugins/electric-grid/runtime/demand.ts'
+import { evaluateDemandProfiles, osloLocalMs } from '../src/plugins/electric-grid/runtime/demand-profiles.ts'
+import { createGridRuntimeInstance, type GridRuntimeInstance } from '../src/plugins/electric-grid/runtime/instance.ts'
+import { advanceGrid } from '../src/plugins/electric-grid/runtime/solver.ts'
+import { validateGridLoadProfiles, type GridLoadProfiles } from '../src/plugins/electric-grid/schemas/grid-load-profile.ts'
+import { validateGridModel, type GridModelV2 } from '../src/plugins/electric-grid/schemas/grid-model.ts'
+import type { PriceArea } from '../src/plugins/electric-grid/schemas/grid-ids.ts'
+import { gridOperatingPointTargetsForModel, validateGridOperatingPoint, type GridOperatingPointV2 } from '../src/plugins/electric-grid/schemas/grid-operating-point.ts'
 
 // The Grid's daily demand follows Elhub's measured price-area profiles (models/norway-load-profiles.json):
 // each load the series of its price area and municipality group (major sites: the industry group),
 // in the Operating Point's season, exactly 1 at the Operating Point's hour. The expectations below
 // are computed from the committed JSON files, independently of the compiler.
 
-const models = join(import.meta.dir, '../src/packs/electric-grid/models')
+const models = join(import.meta.dir, '../src/plugins/electric-grid/models')
 const readJson = async (file: string): Promise<unknown> => JSON.parse(await readFile(join(models, file), 'utf8')) as unknown
 const v2: GridModelV2 = validateGridModel(await readJson('norway-transmission.grid-model.json'), 'model')
 const profiles: GridLoadProfiles = validateGridLoadProfiles(await readJson('norway-load-profiles.json'), 'profiles')
@@ -257,7 +257,7 @@ describe('Electric Grid demand profiles', () => {
   })
 
   test('is deterministic: the same definition digest and demand trajectory from separate compilers and runs', () => {
-    const compiler = () => createGridDefinitionCompiler({ catalog: electricGridDefinitionCatalog, readModelFile: gridModelFileReader(new URL('../src/packs/electric-grid/models/', import.meta.url)), readAutomationFile: gridAutomationFileReader })
+    const compiler = () => createGridDefinitionCompiler({ catalog: electricGridDefinitionCatalog, readModelFile: gridModelFileReader(new URL('../src/plugins/electric-grid/models/', import.meta.url)), readAutomationFile: gridAutomationFileReader })
     const definition = { id: 'demand-profiles', model: { ref: norwayGridModelRef }, operatingPoint: { ref: norwayWinterPeakOperatingPointRef }, automation: { ref: nordicFrequencyAutomationRef } }
     const [first, second] = [compiler().compile(definition), compiler().compile(definition)]
     expect(second.definitionDigest).toBe(first.definitionDigest)

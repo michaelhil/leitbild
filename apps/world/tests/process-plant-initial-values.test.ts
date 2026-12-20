@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
-import { compileProcessPlant, compileResolvedProcessPlant, createProcessPlantRuntime, createPwrReferencePlantDefinition, type VariablePath } from '../src/packs/process-plant/index.ts'
-import { initialComponentValueFor } from '../src/packs/process-plant/runtime/component-behaviors.ts'
-import { createProcessPlantVariableTable } from '../src/packs/process-plant/runtime/variable-table.ts'
+import { compileProcessPlant, compileResolvedProcessPlant, createProcessPlantRuntime, createPwrReferencePlantDefinition, type VariablePath } from '../src/plugins/process-plant/index.ts'
+import { initialComponentValueFor } from '../src/plugins/process-plant/runtime/component-behaviors.ts'
+import { createProcessPlantVariableTable } from '../src/plugins/process-plant/runtime/variable-table.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

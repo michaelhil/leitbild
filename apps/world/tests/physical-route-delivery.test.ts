@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test'
 import type { PhysicalSceneObject } from '../src/core/plugins/scene.ts'
-import { compilePhysicalRoutes, physicalRouteTube, solvePhysicalRoutingNetwork } from '../src/packs/physical-layout/native/routing/compile.ts'
-import type { Source } from '../src/packs/physical-layout/native/architecture/source.ts'
-import type { PhysicalRouting } from '../src/packs/physical-layout/native/routing/source.ts'
+import { compilePhysicalRoutes, physicalRouteTube, solvePhysicalRoutingNetwork } from '../src/plugins/physical-layout/native/routing/compile.ts'
+import type { Source } from '../src/plugins/physical-layout/native/architecture/source.ts'
+import type { PhysicalRouting } from '../src/plugins/physical-layout/native/routing/source.ts'
 
 const source: Source & { routing?: PhysicalRouting } = {
   id: 'different-plant', title: 'A different plant', units: 'm', axes: 'Z-up', origin: [0, 0, 0], rootScope: { id: 'unit', label: 'Unit', kind: 'unit' }, evidence: { accuracy: 'illustrative', origin: 'Routing regression fixture only' },
@@ -36,7 +36,7 @@ test('a continuous pipe sweep has only terminal caps and no open internal seams;
 })
 
 test('analytic circular tangents give exact sweep frames and outer-torus chord accuracy', async () => {
-  const { roundedPhysicalRouteSamples, roundedPhysicalRoute } = await import('../src/packs/physical-layout/native/routing/round.ts')
+  const { roundedPhysicalRouteSamples, roundedPhysicalRoute } = await import('../src/plugins/physical-layout/native/routing/round.ts')
   const controls = [[0, 0, 0], [5, 0, 0], [5, 5, 0]] as const, radius = 1, tubeRadius = .8, tolerance = .01
   const samples = roundedPhysicalRouteSamples(controls, radius, tolerance / 2, radius + tubeRadius)
   expect(roundedPhysicalRouteSamples(controls, radius, tolerance / 2).points).toEqual(roundedPhysicalRoute(controls, radius, tolerance / 2))

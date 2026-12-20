@@ -9,7 +9,7 @@ import { actorIdSchema } from '../src/core/model/ids.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { createProcedureSourceService } from '../src/features/procedures/source.ts'
-import { compileProcessPlant, createPwrReferencePlantDefinition } from '../src/packs/process-plant/index.ts'
+import { compileProcessPlant, createPwrReferencePlantDefinition } from '../src/plugins/process-plant/index.ts'
 import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testPlugins, testSceneAuthoring } from './helpers.ts'
 import { steadyPlantScene } from './steady-plant-run.ts'
 

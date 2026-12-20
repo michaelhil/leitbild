@@ -1,4 +1,4 @@
-import { norwaySummerLowOperatingPointRef } from '../../src/packs/electric-grid/definition-refs.ts'
+import { norwaySummerLowOperatingPointRef } from '../../src/plugins/electric-grid/definition-refs.ts'
 
 /**
  * The Operating Point the Norway runtime tests start from: summer-night-low starts without an

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
-import { validateGridModel } from '../src/packs/electric-grid/schemas/grid-model.ts'
-import { gridOperatingPointTargetsForModel, validateGridOperatingPoint } from '../src/packs/electric-grid/schemas/grid-operating-point.ts'
+import { validateGridModel } from '../src/plugins/electric-grid/schemas/grid-model.ts'
+import { gridOperatingPointTargetsForModel, validateGridOperatingPoint } from '../src/plugins/electric-grid/schemas/grid-operating-point.ts'
 
 const model = validateGridModel(await Bun.file(new URL('./fixtures/grid-model-v2.fixture.json', import.meta.url)).json(), 'fixture')
 const targets = gridOperatingPointTargetsForModel(model)

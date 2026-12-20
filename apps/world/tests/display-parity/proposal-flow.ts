@@ -27,7 +27,7 @@ import type { Actor } from '../../src/core/scenes/actors.ts'
 import { createSceneRegistry } from '../../src/core/scenes/registry.ts'
 import type { SceneRuntime } from '../../src/core/scenes/runtime.ts'
 import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from '../helpers.ts'
-import { citedMargin } from '../../src/packs/process-plant/ui/displays/operation/cited-reading.ts'
+import { citedMargin } from '../../src/plugins/process-plant/ui/displays/operation/cited-reading.ts'
 
 const operator: Actor = { id: 'actor:human:characterization-operator' as ActorId, label: 'Characterization operator', role: 'operator' }
 const supervisor: Actor = { id: 'actor:human:characterization-supervisor' as ActorId, label: 'Characterization supervisor', role: 'operator' }

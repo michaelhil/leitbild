@@ -10,12 +10,12 @@ import {
   type ComponentKind,
   type CompiledPlantGraph,
   type PlantGraphSpec,
-} from '../src/packs/process-plant/index.ts'
-import { component, connect, plantGraph } from '../src/packs/process-plant/graph/builder.ts'
-import { fixedSemantics, aspect } from '../src/packs/process-plant/graph/semantics.ts'
-import { variable } from '../src/packs/process-plant/graph/component-definition-helpers.ts'
-import { processLinkFlowFidelityFor } from '../src/packs/process-plant/runtime/links/link-flow-fidelity.ts'
-import { processPlantSignalView } from '../src/packs/process-plant/signals.ts'
+} from '../src/plugins/process-plant/index.ts'
+import { component, connect, plantGraph } from '../src/plugins/process-plant/graph/builder.ts'
+import { fixedSemantics, aspect } from '../src/plugins/process-plant/graph/semantics.ts'
+import { variable } from '../src/plugins/process-plant/graph/component-definition-helpers.ts'
+import { processLinkFlowFidelityFor } from '../src/plugins/process-plant/runtime/links/link-flow-fidelity.ts'
+import { processPlantSignalView } from '../src/plugins/process-plant/signals.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

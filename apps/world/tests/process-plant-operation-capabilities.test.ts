@@ -12,11 +12,11 @@ import type { PluginRuntimeConnection, PluginRuntimeEmission, PluginRuntimeState
 import {
   createLocalProcessPlantPluginRuntimeAdapter,
   processPlantControlProposeCommandKind,
-} from '../src/packs/process-plant/index.ts'
-import type { ListedItem } from '../src/packs/process-plant/operations/instance-ports.ts'
-import type { ProcessPlantControlProposeResult } from '../src/packs/process-plant/capabilities.ts'
-import type { ProcessPlantProposal, ProposalReview } from '../src/packs/process-plant/operations/proposals.ts'
-import { processPlantRuntimeStateSchema } from '../src/packs/process-plant/sim/runtime-state.ts'
+} from '../src/plugins/process-plant/index.ts'
+import type { ListedItem } from '../src/plugins/process-plant/operations/instance-ports.ts'
+import type { ProcessPlantControlProposeResult } from '../src/plugins/process-plant/capabilities.ts'
+import type { ProcessPlantProposal, ProposalReview } from '../src/plugins/process-plant/operations/proposals.ts'
+import { processPlantRuntimeStateSchema } from '../src/plugins/process-plant/sim/runtime-state.ts'
 import { scenes } from './fixtures/scenes.ts'
 import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'

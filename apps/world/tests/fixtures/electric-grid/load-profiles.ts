@@ -1,5 +1,5 @@
-import { municipalityLoadGroups, priceAreas } from '../../../src/packs/electric-grid/schemas/grid-ids.ts'
-import { validateGridLoadProfiles, type GridLoadProfiles } from '../../../src/packs/electric-grid/schemas/grid-load-profile.ts'
+import { municipalityLoadGroups, priceAreas } from '../../../src/plugins/electric-grid/schemas/grid-ids.ts'
+import { validateGridLoadProfiles, type GridLoadProfiles } from '../../../src/plugins/electric-grid/schemas/grid-load-profile.ts'
 
 // A Grid Load Profiles set for test models, with declared (not measured) shapes: private demand
 // rising through the day, business peaking at noon, industry flat; weekends at 0.8, summer at 0.5,

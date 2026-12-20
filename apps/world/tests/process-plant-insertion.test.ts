@@ -7,7 +7,7 @@ import {
   type ComponentDefinition,
   type ComponentKind,
   type InsertionDeclaration,
-} from '../src/packs/process-plant/index.ts'
+} from '../src/plugins/process-plant/index.ts'
 
 // What equipment inserts, part by part, as its kind declares it: a core's
 // rod banks, which a drawing hangs into its core region.

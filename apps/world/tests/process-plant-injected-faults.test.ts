@@ -10,11 +10,11 @@ import {
   createPwrReferencePlantDefinition,
   isInjectedFault,
   recordedPlantVariables,
-} from '../src/packs/process-plant/index.ts'
-import { plantDeclaration } from '../src/packs/process-plant/observation/declarations.ts'
-import { proposalPortsFor } from '../src/packs/process-plant/operations/instance-ports.ts'
-import { createPlantOperations } from '../src/packs/process-plant/operations/plant-operations.ts'
-import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/packs/process-plant/runtime-instance.ts'
+} from '../src/plugins/process-plant/index.ts'
+import { plantDeclaration } from '../src/plugins/process-plant/observation/declarations.ts'
+import { proposalPortsFor } from '../src/plugins/process-plant/operations/instance-ports.ts'
+import { createPlantOperations } from '../src/plugins/process-plant/operations/plant-operations.ts'
+import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/plugins/process-plant/runtime-instance.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

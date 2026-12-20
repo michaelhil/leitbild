@@ -4,15 +4,15 @@ import { compile } from 'svelte/compiler'
 import { render } from 'svelte/server'
 import { componentPageHref } from '../src/core/external-screens.ts'
 import { builtinScene } from '../src/scenes/definitions.ts'
-import { openCardScreen } from '../src/packs/fieldwork/fixtures/card-harness.ts'
-import { openScene } from '../src/packs/fieldwork/fixtures/scene-harness.ts'
+import { openCardScreen } from '../src/plugins/fieldwork/fixtures/card-harness.ts'
+import { openScene } from '../src/plugins/fieldwork/fixtures/scene-harness.ts'
 
 /** The card as the browser gets it: drawn from a scene of a shipped exercise, its Svelte file rendered to HTML. */
 
 plugin({ name: 'svelte', setup: build => { build.onLoad({ filter: /\.svelte$/ }, async ({ path }) => ({ contents: compile(await Bun.file(path).text(), { filename: path, generate: 'server' }).js.code, loader: 'js' })) } })
 
 test('the card of a unit or a site links to the shared component its library type names, and only then', async () => {
-  const { default: SelectionCard } = await import('../src/packs/fieldwork/ui/SelectionCard.svelte')
+  const { default: SelectionCard } = await import('../src/plugins/fieldwork/ui/SelectionCard.svelte')
   const scene = await openScene({ scene: builtinScene('halden-emergency') })
   const screen = await openCardScreen(scene)
   const { units, sites } = screen.situation()

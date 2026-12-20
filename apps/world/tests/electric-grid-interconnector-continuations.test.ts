@@ -5,7 +5,7 @@ import {
   continueInterconnectors,
   type ContinuationSnapshot,
   type OverpassElement,
-} from '../src/packs/electric-grid/model-build/interconnector-continuations.ts'
+} from '../src/plugins/electric-grid/model-build/interconnector-continuations.ts'
 
 // A cable leaving the extract at node 1 (at sea), landing at a cable joint (transition station),
 // running past a small distribution substation as an overhead line, and ending in a converter

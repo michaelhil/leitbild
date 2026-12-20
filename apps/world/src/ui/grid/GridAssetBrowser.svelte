@@ -6,7 +6,7 @@
     gridCloseBranchCommandKind,
     gridDerateBranchCommandKind,
     gridOpenBranchCommandKind,
-  } from '../../packs/electric-grid/commands/branch.ts'
+  } from '../../plugins/electric-grid/commands/branch.ts'
   import {
     gridDispatchGeneratorCommandKind,
     gridResetGeneratorTripCommandKind,
@@ -14,22 +14,22 @@
     gridStartGeneratorCommandKind,
     gridStopGeneratorCommandKind,
     gridTripGeneratorCommandKind,
-  } from '../../packs/electric-grid/commands/generator.ts'
+  } from '../../plugins/electric-grid/commands/generator.ts'
   import {
     gridBlockHvdcCommandKind,
     gridDeblockHvdcCommandKind,
     gridResetHvdcTripCommandKind,
     gridSetHvdcSetpointCommandKind,
     gridTripHvdcCommandKind,
-  } from '../../packs/electric-grid/commands/hvdc.ts'
+  } from '../../plugins/electric-grid/commands/hvdc.ts'
   import {
     gridRestoreLoadCommandKind,
     gridSetEvChargingDemandCommandKind,
     gridShedLoadCommandKind,
-  } from '../../packs/electric-grid/commands/load.ts'
-  import { electricGridDestructiveCommandKinds } from '../../packs/electric-grid/commands/index.ts'
-  import { gridResetBranchProtectionCommandKind } from '../../packs/electric-grid/commands/protection.ts'
-  import { gridHvdcSetpointGuidance, gridShedLoadPlan, type GridShedLoadPlan } from '../../packs/electric-grid/ui/operator-commands.ts'
+  } from '../../plugins/electric-grid/commands/load.ts'
+  import { electricGridDestructiveCommandKinds } from '../../plugins/electric-grid/commands/index.ts'
+  import { gridResetBranchProtectionCommandKind } from '../../plugins/electric-grid/commands/protection.ts'
+  import { gridHvdcSetpointGuidance, gridShedLoadPlan, type GridShedLoadPlan } from '../../plugins/electric-grid/ui/operator-commands.ts'
   import { invokeSceneCapability, querySceneCapability } from '../scene-client.ts'
   import { untrack } from 'svelte'
   import { runOnMount } from '../svelte-lifecycle.svelte.ts'

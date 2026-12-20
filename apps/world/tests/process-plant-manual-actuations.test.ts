@@ -7,7 +7,7 @@ import {
   createProcessPlantRuntime,
   createPwrReferencePlantDefinition,
   type VariablePath,
-} from '../src/packs/process-plant/index.ts'
+} from '../src/plugins/process-plant/index.ts'
 import { guardPlantTests, PLANT_HANG_GUARD_MS } from './plant-hang-guard.ts'
 
 guardPlantTests()

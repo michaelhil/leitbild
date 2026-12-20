@@ -7,7 +7,7 @@ import {
   saturationPressureMPaFromTemperatureC,
   saturationPressureMPaFromVapourDensity,
   steamState,
-} from '../src/packs/process-plant/runtime/water-properties.ts'
+} from '../src/plugins/process-plant/runtime/water-properties.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

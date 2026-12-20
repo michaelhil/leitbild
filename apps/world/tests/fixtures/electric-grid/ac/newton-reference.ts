@@ -2,8 +2,8 @@
 // its own admittance assembly, a finite-difference Jacobian and the same slack semantics as
 // the fast-decoupled solver. It is independent of the runtime's sparse code paths, so the
 // FDLF fixed point can be checked against it to solver precision on small cases.
-import type { AcNetwork } from '../../../../src/packs/electric-grid/runtime/network/ac-network.ts'
-import { acBusControl, type AcPowerFlowSpecification, type AcSlack } from '../../../../src/packs/electric-grid/runtime/network/fdlf.ts'
+import type { AcNetwork } from '../../../../src/plugins/electric-grid/runtime/network/ac-network.ts'
+import { acBusControl, type AcPowerFlowSpecification, type AcSlack } from '../../../../src/plugins/electric-grid/runtime/network/fdlf.ts'
 
 export interface NewtonReferenceSolution {
   readonly voltagePu: Float64Array

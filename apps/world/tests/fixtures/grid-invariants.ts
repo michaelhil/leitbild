@@ -1,5 +1,5 @@
-import { gridDcFlowsMw } from '../../src/packs/electric-grid/runtime/power-flow.ts'
-import type { GridRuntimeInstance } from '../../src/packs/electric-grid/runtime/instance.ts'
+import { gridDcFlowsMw } from '../../src/plugins/electric-grid/runtime/power-flow.ts'
+import type { GridRuntimeInstance } from '../../src/plugins/electric-grid/runtime/instance.ts'
 
 // Invariants of a solved Grid on its DC solution, which the island balances and bus injections
 // close on (published branch flows are the AC ones where an island converged).

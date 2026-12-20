@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test'
-import { buildLoadProfiles } from '../src/packs/electric-grid/model-build/profiles.ts'
-import type { WeekProfileSnapshot } from '../src/packs/electric-grid/model-build/inputs.ts'
-import { dayOfDate, easterSunday, isNorwegianPublicHoliday, norwegianPublicHolidays, yearOfDay } from '../src/packs/electric-grid/runtime/norwegian-holidays.ts'
-import { priceAreas } from '../src/packs/electric-grid/schemas/grid-ids.ts'
+import { buildLoadProfiles } from '../src/plugins/electric-grid/model-build/profiles.ts'
+import type { WeekProfileSnapshot } from '../src/plugins/electric-grid/model-build/inputs.ts'
+import { dayOfDate, easterSunday, isNorwegianPublicHoliday, norwegianPublicHolidays, yearOfDay } from '../src/plugins/electric-grid/runtime/norwegian-holidays.ts'
+import { priceAreas } from '../src/plugins/electric-grid/schemas/grid-ids.ts'
 
 const isoDate = (dayNumber: number): string => new Date(dayNumber * 86_400_000).toISOString().slice(0, 10)
 

@@ -1,8 +1,8 @@
 import{test,expect}from'bun:test'
 import type{PluginPhysicalScene}from'../src/core/plugins/scene.ts'
-import{physicalContentHash,physicalSceneShapeFacts,physicalSceneShapeHash}from'../src/packs/physical-layout/source-validation.ts'
-import{canonicalPhysicalJson}from'../src/packs/physical-layout/model.ts'
-import{physicalShapeFacts}from'../src/packs/physical-layout/applicability.ts'
+import{physicalContentHash,physicalSceneShapeFacts,physicalSceneShapeHash}from'../src/plugins/physical-layout/source-validation.ts'
+import{canonicalPhysicalJson}from'../src/plugins/physical-layout/model.ts'
+import{physicalShapeFacts}from'../src/plugins/physical-layout/applicability.ts'
 const object=(positions:PluginPhysicalScene['objects'][number]['positions'],indices?:PluginPhysicalScene['objects'][number]['indices']):PluginPhysicalScene['objects'][number]=>({id:'part/"α🙂',label:'Physical body',kind:'equipment',levelId:'L1',subjectIds:['subject'],positions,...(indices?{indices}:{}),inspectionBoundary:{outward:[0,1,0]},planDisplay:'projection'})
 test('specialized shape hashing preserves the exact frozen canonical contract for typed/indexed and plain geometry',async()=>{
  const inputs:PluginPhysicalScene['objects'][]=[[],[object([0,-0,1e-7,.0000005,-.0000005,1e25,-1e-25,1.234567891,-5.000000001])],[object(new Float64Array([0,0,0,2,0,0,2,2,0,0,2,0]),new Uint32Array([2,0,3,0,1,2]))],[object([0,0,0,1,0,0,0,1,0]),{...object(new Float64Array([3,0,0,4,0,0,3,1,0])) ,id:'second'}]]

@@ -6,7 +6,7 @@ import {
   gridCloseBranchCommandKind,
   gridDerateBranchCommandKind,
   gridOpenBranchCommandKind,
-} from '../src/packs/electric-grid/commands/branch.ts'
+} from '../src/plugins/electric-grid/commands/branch.ts'
 import {
   gridDispatchGeneratorCommandKind,
   gridResetGeneratorTripCommandKind,
@@ -14,30 +14,30 @@ import {
   gridStartGeneratorCommandKind,
   gridStopGeneratorCommandKind,
   gridTripGeneratorCommandKind,
-} from '../src/packs/electric-grid/commands/generator.ts'
+} from '../src/plugins/electric-grid/commands/generator.ts'
 import {
   gridRestoreLoadCommandKind,
   gridSetEvChargingDemandCommandKind,
   gridShedLoadCommandKind,
-} from '../src/packs/electric-grid/commands/load.ts'
-import { gridBlockHvdcCommandKind, gridTripHvdcCommandKind } from '../src/packs/electric-grid/commands/hvdc.ts'
-import { gridDefinitionSchema } from '../src/packs/electric-grid/config.ts'
-import { norwayGridModelRef, nordicFrequencyAutomationRef } from '../src/packs/electric-grid/definition-refs.ts'
-import { compileGridDefinition, compileGridModelIndex, gridModelV2 } from '../src/packs/electric-grid/definitions.ts'
-import type { CompiledGridDefinition, GridGeneratorDefinition } from '../src/packs/electric-grid/grid-model.ts'
-import { answerElectricGridQuery, electricGridQueryCapabilities } from '../src/packs/electric-grid/queries/index.ts'
-import { applyGridCommand } from '../src/packs/electric-grid/runtime/apply-command.ts'
-import { createGridRuntimeInstance, type GridRuntimeInstance } from '../src/packs/electric-grid/runtime/instance.ts'
-import { advanceGrid } from '../src/packs/electric-grid/runtime/solver.ts'
-import { topologyPlanForGrid } from '../src/packs/electric-grid/runtime/topology.ts'
-import { generatorMinimumStableMw, generatorStartupSeconds } from '../src/packs/electric-grid/runtime/unit-commitment.ts'
-import { createLocalElectricGridPluginRuntimeAdapter } from '../src/packs/electric-grid/sim/adapter.ts'
-import { electricGridRuntimeId } from '../src/packs/electric-grid/sim/constants.ts'
+} from '../src/plugins/electric-grid/commands/load.ts'
+import { gridBlockHvdcCommandKind, gridTripHvdcCommandKind } from '../src/plugins/electric-grid/commands/hvdc.ts'
+import { gridDefinitionSchema } from '../src/plugins/electric-grid/config.ts'
+import { norwayGridModelRef, nordicFrequencyAutomationRef } from '../src/plugins/electric-grid/definition-refs.ts'
+import { compileGridDefinition, compileGridModelIndex, gridModelV2 } from '../src/plugins/electric-grid/definitions.ts'
+import type { CompiledGridDefinition, GridGeneratorDefinition } from '../src/plugins/electric-grid/grid-model.ts'
+import { answerElectricGridQuery, electricGridQueryCapabilities } from '../src/plugins/electric-grid/queries/index.ts'
+import { applyGridCommand } from '../src/plugins/electric-grid/runtime/apply-command.ts'
+import { createGridRuntimeInstance, type GridRuntimeInstance } from '../src/plugins/electric-grid/runtime/instance.ts'
+import { advanceGrid } from '../src/plugins/electric-grid/runtime/solver.ts'
+import { topologyPlanForGrid } from '../src/plugins/electric-grid/runtime/topology.ts'
+import { generatorMinimumStableMw, generatorStartupSeconds } from '../src/plugins/electric-grid/runtime/unit-commitment.ts'
+import { createLocalElectricGridPluginRuntimeAdapter } from '../src/plugins/electric-grid/sim/adapter.ts'
+import { electricGridRuntimeId } from '../src/plugins/electric-grid/sim/constants.ts'
 import {
   electricGridRuntimeStateSchema,
   restoredGridRuntimeStateFor,
   runtimeStateForElectricGrids,
-} from '../src/packs/electric-grid/sim/runtime-state.ts'
+} from '../src/plugins/electric-grid/sim/runtime-state.ts'
 import { capabilityJsonSchema } from '../src/simulation/capabilities.ts'
 import type { PluginRuntimeEvent } from '../src/simulation/protocol.ts'
 import { balanceSeparablePart, separableBranch } from './fixtures/grid-split.ts'

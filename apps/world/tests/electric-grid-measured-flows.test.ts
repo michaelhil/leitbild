@@ -2,12 +2,12 @@ import { describe, expect, test } from 'bun:test'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
-import { norwayGridModelRef } from '../src/packs/electric-grid/definition-refs.ts'
-import { gridLoadProfiles } from '../src/packs/electric-grid/definitions.ts'
-import { compileGridModelV2 } from '../src/packs/electric-grid/models/compile-v2.ts'
-import { validateGridModel } from '../src/packs/electric-grid/schemas/grid-model.ts'
-import { gridOperatingPointTargetsForModel, validateGridOperatingPoint } from '../src/packs/electric-grid/schemas/grid-operating-point.ts'
-import { solveOperatingPointFlow } from '../src/packs/electric-grid/model-build/operating-point-flow.ts'
+import { norwayGridModelRef } from '../src/plugins/electric-grid/definition-refs.ts'
+import { gridLoadProfiles } from '../src/plugins/electric-grid/definitions.ts'
+import { compileGridModelV2 } from '../src/plugins/electric-grid/models/compile-v2.ts'
+import { validateGridModel } from '../src/plugins/electric-grid/schemas/grid-model.ts'
+import { gridOperatingPointTargetsForModel, validateGridOperatingPoint } from '../src/plugins/electric-grid/schemas/grid-operating-point.ts'
+import { solveOperatingPointFlow } from '../src/plugins/electric-grid/model-build/operating-point-flow.ts'
 
 // Realism gate: the Norway model's AC load flow at each Operating Point against what was measured in
 // that hour (tests/fixtures/electric-grid/norway-measured-exchange.json: Svenska kraftnät, Energy-Charts
@@ -93,7 +93,7 @@ interface Comparison {
   readonly toleranceMw: number
 }
 
-const models = join(import.meta.dir, '../src/packs/electric-grid/models')
+const models = join(import.meta.dir, '../src/plugins/electric-grid/models')
 const loadJson = async (path: string): Promise<unknown> => JSON.parse(await readFile(path, 'utf8')) as unknown
 const model = validateGridModel(await loadJson(join(models, 'norway-transmission.grid-model.json')), 'norway-transmission.grid-model.json')
 const measured = measuredSchema.parse(await loadJson(join(import.meta.dir, 'fixtures/electric-grid/norway-measured-exchange.json')))

@@ -16,7 +16,7 @@
  * where they were mined; the plant's pair file holds these and, after them,
  * the hand-drafted pairs qualified by unit. */
 import { join } from 'node:path'
-import { compileProcessPlant, createPwrReferencePlantDefinition, signalMeasuredOn } from '../../apps/world/src/packs/process-plant/index.ts'
+import { compileProcessPlant, createPwrReferencePlantDefinition, signalMeasuredOn } from '../../apps/world/src/plugins/process-plant/index.ts'
 import type { RetrievalPair } from './retrieval.ts'
 
 interface MinedPair {

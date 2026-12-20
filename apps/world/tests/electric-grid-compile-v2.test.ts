@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { compileGridModelIndex } from '../src/packs/electric-grid/definitions.ts'
-import { nordicAreaParticipation } from '../src/packs/electric-grid/model-build/interconnectors.ts'
-import { interconnectorTableSchema } from '../src/packs/electric-grid/schemas/grid-interconnector.ts'
-import { compileGridModelV2 } from '../src/packs/electric-grid/models/compile-v2.ts'
-import { gridLoadProfiles } from '../src/packs/electric-grid/definitions.ts'
-import { norwayGridModelRef } from '../src/packs/electric-grid/definition-refs.ts'
+import { compileGridModelIndex } from '../src/plugins/electric-grid/definitions.ts'
+import { nordicAreaParticipation } from '../src/plugins/electric-grid/model-build/interconnectors.ts'
+import { interconnectorTableSchema } from '../src/plugins/electric-grid/schemas/grid-interconnector.ts'
+import { compileGridModelV2 } from '../src/plugins/electric-grid/models/compile-v2.ts'
+import { gridLoadProfiles } from '../src/plugins/electric-grid/definitions.ts'
+import { norwayGridModelRef } from '../src/plugins/electric-grid/definition-refs.ts'
 import { v2FixtureDemand, v2FixtureLoadProfiles } from './fixtures/electric-grid/load-profiles.ts'
-import { validateGridModel } from '../src/packs/electric-grid/schemas/grid-model.ts'
-import { gridOperatingPointTargetsForModel, validateGridOperatingPoint } from '../src/packs/electric-grid/schemas/grid-operating-point.ts'
+import { validateGridModel } from '../src/plugins/electric-grid/schemas/grid-model.ts'
+import { gridOperatingPointTargetsForModel, validateGridOperatingPoint } from '../src/plugins/electric-grid/schemas/grid-operating-point.ts'
 
 const fixture = validateGridModel(await Bun.file(new URL('./fixtures/grid-model-v2.fixture.json', import.meta.url)).json(), 'fixture')
 const fixturePoint = validateGridOperatingPoint({
@@ -57,8 +57,8 @@ describe('Grid Model v2 → runtime model', () => {
   })
 
   test('carries the synchronous Nordic equivalent with all its boundary buses and keeps the totals', async () => {
-    const generated = validateGridModel(JSON.parse(await readFile(join(import.meta.dir, '../src/packs/electric-grid/models/norway-transmission.grid-model.json'), 'utf8')), 'generated')
-    const winter = validateGridOperatingPoint(JSON.parse(await readFile(join(import.meta.dir, '../src/packs/electric-grid/models/norway-winter-weekday-peak.operating-point.json'), 'utf8')), 'winter', gridOperatingPointTargetsForModel(generated))
+    const generated = validateGridModel(JSON.parse(await readFile(join(import.meta.dir, '../src/plugins/electric-grid/models/norway-transmission.grid-model.json'), 'utf8')), 'generated')
+    const winter = validateGridOperatingPoint(JSON.parse(await readFile(join(import.meta.dir, '../src/plugins/electric-grid/models/norway-winter-weekday-peak.operating-point.json'), 'utf8')), 'winter', gridOperatingPointTargetsForModel(generated))
     const { model } = compileGridModelV2(generated, winter, gridLoadProfiles(norwayGridModelRef))
     const nordic = generated.externalSystems.find(system => system.synchronous)!
     const synchronous = model.externalSystems.filter(system => system.synchronous)
@@ -66,7 +66,7 @@ describe('Grid Model v2 → runtime model', () => {
     expect(nordic.boundaryBusIds.length).toBeGreaterThan(1)
     // The exchange enters by area as the build derives it from the interconnector table: the
     // remainder's kinetic energy routed towards Norway mostly reaches the SE3 border.
-    const table = interconnectorTableSchema.parse(JSON.parse(await readFile(join(import.meta.dir, '../src/packs/electric-grid/models/norway-interconnectors.json'), 'utf8')))
+    const table = interconnectorTableSchema.parse(JSON.parse(await readFile(join(import.meta.dir, '../src/plugins/electric-grid/models/norway-interconnectors.json'), 'utf8')))
     expect(nordic.areaParticipation).toEqual(nordicAreaParticipation(table).map(entry => ({ ...entry })))
     const share = new Map(nordic.areaParticipation!.map(entry => [entry.area, entry.share]))
     expect(share.get('SE3')!).toBeGreaterThan(0.85)
@@ -86,7 +86,7 @@ describe('Grid Model v2 → runtime model', () => {
   })
 
   test('takes the synchronous equivalent\'s inertia and load from each season\'s Operating Point', async () => {
-    const read = async (file: string) => JSON.parse(await readFile(join(import.meta.dir, '../src/packs/electric-grid/models', file), 'utf8')) as unknown
+    const read = async (file: string) => JSON.parse(await readFile(join(import.meta.dir, '../src/plugins/electric-grid/models', file), 'utf8')) as unknown
     const generated = validateGridModel(await read('norway-transmission.grid-model.json'), 'generated')
     const targets = gridOperatingPointTargetsForModel(generated)
     const winter = validateGridOperatingPoint(await read('norway-winter-weekday-peak.operating-point.json'), 'winter', targets)

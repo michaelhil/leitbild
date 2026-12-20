@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
-import { assertPwrReferenceProcedureTarget } from '../src/packs/process-plant/procedure-applicability.ts'
-import { createPwrReferencePlantDefinition } from '../src/packs/process-plant/plant-definitions.ts'
+import { assertPwrReferenceProcedureTarget } from '../src/plugins/process-plant/procedure-applicability.ts'
+import { createPwrReferencePlantDefinition } from '../src/plugins/process-plant/plant-definitions.ts'
 import { pluginIdSchema } from '../src/core/model/index.ts'
 import { procedureSources } from '../src/procedure-sources.ts'
 

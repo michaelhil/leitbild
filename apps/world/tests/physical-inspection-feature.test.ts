@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { physicalInspectionFeatureMetres } from '../src/packs/physical-layout/inspection-feature.ts'
+import { physicalInspectionFeatureMetres } from '../src/plugins/physical-layout/inspection-feature.ts'
 
 describe('authored automatic inspection scale', () => {
   test('follows actual filled openings, including type/occurrence edits and removed doors', () => {

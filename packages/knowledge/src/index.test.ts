@@ -59,13 +59,13 @@ describe('published knowledge', () => {
       { path: 'index.md', content: '# Leitbild\n\nHome.' },
       { path: 'world/index.md', content: '# World\n\nExplore [runs](runs.md)\nand **assets**.' },
       { path: 'world/scenes.md', content: '# Scenes\n\nRunning a simulation.' },
-      { path: 'world/packs/index.md', content: '# Plugins\n\nExtensions.' },
-      { path: 'world/packs/plant/index.md', content: '# Plant\n\nPlant models.' },
+      { path: 'world/plugins/index.md', content: '# Plugins\n\nExtensions.' },
+      { path: 'world/plugins/plant/index.md', content: '# Plant\n\nPlant models.' },
     ] })
     expect(knowledge.read('index.md').children.map(child => child.path)).toEqual(['world/index.md'])
     expect(knowledge.read('world/index.md').children.map(child => child.title)).toEqual(['Scenes', 'Plugins'])
     expect(knowledge.read('index.md').children.find(entry => entry.path === 'world/index.md')?.summary).toBe('Explore runs and assets.')
-    expect(knowledge.read('world/packs/plant/index.md').parent).toBe('world/packs/index.md')
+    expect(knowledge.read('world/plugins/plant/index.md').parent).toBe('world/plugins/index.md')
     expect(knowledge.read('world/index.md').content).toContain('**assets**')
   })
   test('headings ignore fenced code and have stable duplicate anchors', () => {
@@ -125,13 +125,13 @@ describe('published knowledge', () => {
   test('exact and scoped research finds designs, archive, and opted-in quality', () => {
     const procedure = (title: string) => `---\ntype: procedure\nprocedure-md: 0.7\nprocedure-id: ECA-0.0\ntitle: ${title}\n---\n# ${title}\n\n## Step 1 [id: check]\nAction: Check the evidence.\n- Continue → END`
     const knowledge = createKnowledge({ revision, documents: [
-      { path: 'world/packs/process-plant/procedures/ECA-0.0.md', content: procedure('Current PWR procedure') },
+      { path: 'world/plugins/process-plant/procedures/ECA-0.0.md', content: procedure('Current PWR procedure') },
       { path: 'archive/pwr/procedures/ECA-0.0.md', content: procedure('PWR reference procedure') },
       { path: 'world/packs/process-plant/reference-designs/ld-01/procedures/blackout.md', content: '# LD-01 blackout procedure\n\nAn operating task for LD-01.' },
       { path: 'quality/blackout.md', content: '# Blackout qualification\n\nReviewed ECA-0.0 and recorded the limits.' },
     ] })
     const firstPath = (query: string, options?: Parameters<typeof knowledge.search>[1]) => knowledge.search(query, options).matches[0]?.path
-    expect(firstPath('ECA-0.0')).toBe('world/packs/process-plant/procedures/ECA-0.0.md')
+    expect(firstPath('ECA-0.0')).toBe('world/plugins/process-plant/procedures/ECA-0.0.md')
     expect(firstPath('archived PWR ECA-0.0')).toBe('archive/pwr/procedures/ECA-0.0.md')
     expect(firstPath('knowledge/archive/pwr/procedures/ECA-0.0.md')).toBe('archive/pwr/procedures/ECA-0.0.md')
     expect(firstPath('LD-01 operating procedure')).toBe('world/packs/process-plant/reference-designs/ld-01/procedures/blackout.md')

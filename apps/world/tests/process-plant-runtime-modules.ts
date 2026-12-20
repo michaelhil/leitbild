@@ -11,12 +11,12 @@
 const runtimeModules: ReadonlyArray<string> = [
   'plant-definitions.ts', 'plant-compiler.ts', 'runtime-instance.ts', 'operating-point.ts',
   'specs/', 'assembly/', 'engine/', 'runtime/', 'sim/',
-].map(path => `packs/process-plant/${path}`)
+].map(path => `plugins/process-plant/${path}`)
 
 /** Leaves under those folders a page may load, each importing nothing of the runtime at run time. */
 export const pageLeaves: ReadonlyMap<string, string> = new Map([
-  ['packs/process-plant/runtime/variable-validation.ts', 'checks a value against its declared type, unit and range; imports types only'],
-  ['packs/process-plant/sim/constants.ts', 'the adapter id, a constant the plugin view names'],
+  ['plugins/process-plant/runtime/variable-validation.ts', 'checks a value against its declared type, unit and range; imports types only'],
+  ['plugins/process-plant/sim/constants.ts', 'the adapter id, a constant the plugin view names'],
 ])
 
 /** Whether a module, by its path under `apps/world/src`, is one no page may load. */

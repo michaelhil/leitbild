@@ -9,10 +9,10 @@ import {
   processPlantControlRampCommandKind,
   processPlantControlWriteCommandKind,
   type VariablePath,
-} from '../src/packs/process-plant/index.ts'
-import { OPERATIONS_KEPT, createPlantOperations, type OperationRecord } from '../src/packs/process-plant/operations/plant-operations.ts'
-import { proposeOperation, type ProposalPorts } from '../src/packs/process-plant/operations/proposals.ts'
-import { processPlantRuntimeStateSchema } from '../src/packs/process-plant/sim/runtime-state.ts'
+} from '../src/plugins/process-plant/index.ts'
+import { OPERATIONS_KEPT, createPlantOperations, type OperationRecord } from '../src/plugins/process-plant/operations/plant-operations.ts'
+import { proposeOperation, type ProposalPorts } from '../src/plugins/process-plant/operations/proposals.ts'
+import { processPlantRuntimeStateSchema } from '../src/plugins/process-plant/sim/runtime-state.ts'
 import { scenes } from './fixtures/scenes.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 

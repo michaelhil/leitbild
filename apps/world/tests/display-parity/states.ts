@@ -15,9 +15,9 @@ import {
   createProcessPlantRuntime,
   createPwrReferencePlantDefinition,
   type CompiledProcessPlant,
-} from '../../src/packs/process-plant/index.ts'
-import { createPlantOperations } from '../../src/packs/process-plant/operations/plant-operations.ts'
-import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../../src/packs/process-plant/runtime-instance.ts'
+} from '../../src/plugins/process-plant/index.ts'
+import { createPlantOperations } from '../../src/plugins/process-plant/operations/plant-operations.ts'
+import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../../src/plugins/process-plant/runtime-instance.ts'
 
 export const PLANT_ID = 'characterization'
 export const SIMULATION_TIME = '2026-10-20T10:00:00.000Z' as IsoTimestamp

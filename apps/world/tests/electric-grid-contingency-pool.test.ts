@@ -3,13 +3,13 @@ import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { IsoTimestamp } from '../src/core/model/index.ts'
-import { norwayGridModelRef } from '../src/packs/electric-grid/definition-refs.ts'
-import { gridLoadProfiles } from '../src/packs/electric-grid/definitions.ts'
-import type { CompiledGridDefinition } from '../src/packs/electric-grid/grid-model.ts'
-import { compileGridModelV2 } from '../src/packs/electric-grid/models/compile-v2.ts'
-import { answerElectricGridQuery } from '../src/packs/electric-grid/queries/index.ts'
-import { captureContingencySnapshot, type ContingencyRatingBasis } from '../src/packs/electric-grid/runtime/contingency-capture.ts'
-import { liveContingencyCase, type ContingencyCase } from '../src/packs/electric-grid/runtime/contingency-case.ts'
+import { norwayGridModelRef } from '../src/plugins/electric-grid/definition-refs.ts'
+import { gridLoadProfiles } from '../src/plugins/electric-grid/definitions.ts'
+import type { CompiledGridDefinition } from '../src/plugins/electric-grid/grid-model.ts'
+import { compileGridModelV2 } from '../src/plugins/electric-grid/models/compile-v2.ts'
+import { answerElectricGridQuery } from '../src/plugins/electric-grid/queries/index.ts'
+import { captureContingencySnapshot, type ContingencyRatingBasis } from '../src/plugins/electric-grid/runtime/contingency-capture.ts'
+import { liveContingencyCase, type ContingencyCase } from '../src/plugins/electric-grid/runtime/contingency-case.ts'
 import {
   contingencyExecution,
   inlineScreeningWorkUnits,
@@ -18,22 +18,22 @@ import {
   screenRecordsInline,
   screenRecordsOnPool,
   sizedContingencyScreen,
-} from '../src/packs/electric-grid/runtime/contingency-execution.ts'
-import { contingencyPoolConfigFromEnv, createContingencyPool, type ContingencyPool } from '../src/packs/electric-grid/runtime/contingency-pool.ts'
-import { currentHostCpus } from '../src/packs/electric-grid/runtime/contingency-pool-size.ts'
-import { screenContingencies, selectContingencies, type BranchOutageScope, type ContingencySelection, type ScreeningSummary } from '../src/packs/electric-grid/runtime/contingency-screen.ts'
-import { sharedScreeningRecords, type ContingencySnapshot, type GridContingency } from '../src/packs/electric-grid/runtime/contingency-snapshot.ts'
-import { createGridRuntimeInstance, type GridRuntimeInstance } from '../src/packs/electric-grid/runtime/instance.ts'
-import { advanceGrid } from '../src/packs/electric-grid/runtime/solver.ts'
-import { gridAutomationSchema } from '../src/packs/electric-grid/schemas/grid-automation.ts'
-import { validateGridModel } from '../src/packs/electric-grid/schemas/grid-model.ts'
-import { gridOperatingPointTargetsForModel, validateGridOperatingPoint } from '../src/packs/electric-grid/schemas/grid-operating-point.ts'
-import { runtimeStateForElectricGrids } from '../src/packs/electric-grid/sim/runtime-state.ts'
+} from '../src/plugins/electric-grid/runtime/contingency-execution.ts'
+import { contingencyPoolConfigFromEnv, createContingencyPool, type ContingencyPool } from '../src/plugins/electric-grid/runtime/contingency-pool.ts'
+import { currentHostCpus } from '../src/plugins/electric-grid/runtime/contingency-pool-size.ts'
+import { screenContingencies, selectContingencies, type BranchOutageScope, type ContingencySelection, type ScreeningSummary } from '../src/plugins/electric-grid/runtime/contingency-screen.ts'
+import { sharedScreeningRecords, type ContingencySnapshot, type GridContingency } from '../src/plugins/electric-grid/runtime/contingency-snapshot.ts'
+import { createGridRuntimeInstance, type GridRuntimeInstance } from '../src/plugins/electric-grid/runtime/instance.ts'
+import { advanceGrid } from '../src/plugins/electric-grid/runtime/solver.ts'
+import { gridAutomationSchema } from '../src/plugins/electric-grid/schemas/grid-automation.ts'
+import { validateGridModel } from '../src/plugins/electric-grid/schemas/grid-model.ts'
+import { gridOperatingPointTargetsForModel, validateGridOperatingPoint } from '../src/plugins/electric-grid/schemas/grid-operating-point.ts'
+import { runtimeStateForElectricGrids } from '../src/plugins/electric-grid/sim/runtime-state.ts'
 import { referenceComputation, threadCpuMs } from './cpu-cost.ts'
 import { corridorDefinition, steppedGrid } from './fixtures/grid-corridor.ts'
 import { gridDefinitionForModel, syntheticGridDefinition } from './fixtures/synthetic-grid.ts'
 
-const workerUrl = new URL('../src/packs/electric-grid/runtime/contingency-worker.ts', import.meta.url)
+const workerUrl = new URL('../src/plugins/electric-grid/runtime/contingency-worker.ts', import.meta.url)
 const pools: ContingencyPool[] = []
 const poolOf = (size: number, idleTimeoutMs = 60_000, url = workerUrl): ContingencyPool => {
   const pool = createContingencyPool({ size, sizeReason: `test pool of ${size}`, idleTimeoutMs, workerUrl: url })
@@ -53,7 +53,7 @@ const solved = (definition: CompiledGridDefinition): GridRuntimeInstance => {
 
 /** The v2 Norway model at the winter weekday peak, as the N-1 performance test screens it. */
 const v2Grid = async (): Promise<GridRuntimeInstance> => {
-  const directory = join(import.meta.dir, '../src/packs/electric-grid/models')
+  const directory = join(import.meta.dir, '../src/plugins/electric-grid/models')
   const generated = validateGridModel(JSON.parse(await readFile(join(directory, 'norway-transmission.grid-model.json'), 'utf8')), 'v2')
   const winter = validateGridOperatingPoint(JSON.parse(await readFile(join(directory, 'norway-winter-weekday-peak.operating-point.json'), 'utf8')), 'winter', gridOperatingPointTargetsForModel(generated))
   return solved(gridDefinitionForModel(compileGridModelV2(generated, winter, gridLoadProfiles(norwayGridModelRef)).model))

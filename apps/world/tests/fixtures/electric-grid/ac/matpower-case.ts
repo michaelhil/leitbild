@@ -1,8 +1,8 @@
 // MATPOWER case data (format version 2, columns as in MATPOWER's `idx_bus`, `idx_gen`,
 // `idx_brch`) and its conversion to the AC load-flow inputs. Only the columns the load flow
 // reads are transcribed. Bus numbers must be 1..n in order.
-import { createAcNetwork, type AcNetwork } from '../../../../src/packs/electric-grid/runtime/network/ac-network.ts'
-import type { AcPowerFlowSpecification } from '../../../../src/packs/electric-grid/runtime/network/fdlf.ts'
+import { createAcNetwork, type AcNetwork } from '../../../../src/plugins/electric-grid/runtime/network/ac-network.ts'
+import type { AcPowerFlowSpecification } from '../../../../src/plugins/electric-grid/runtime/network/fdlf.ts'
 
 /** BUS_I, BUS_TYPE (1 PQ, 2 PV, 3 reference), PD MW, QD Mvar, GS MW, BS Mvar (at 1 pu), VM pu, VA degrees. */
 export type MatpowerBusRow = readonly [number, 1 | 2 | 3, number, number, number, number, number, number]

@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { AuditBranch, AuditBus, AuditGraph, LonLat } from '../src/packs/electric-grid/audit/audit-graph.ts'
-import { nveLinesFromGeoJson, referenceGeometryFromSidecar } from '../src/packs/electric-grid/audit/audit-inputs.ts'
-import type { GridAuditReport } from '../src/packs/electric-grid/audit/audit-report.ts'
-import { auditGridTopology } from '../src/packs/electric-grid/audit/grid-audit.ts'
-import { bridgesAndArticulationPoints, createMultigraph, maximumCircuitFlow } from '../src/packs/electric-grid/audit/graph-metrics.ts'
-import { measureNveCoverage } from '../src/packs/electric-grid/audit/nve-coverage.ts'
-import { createReferenceGeometry } from '../src/packs/electric-grid/audit/reference-geometry.ts'
-import { auditGraphFromGridModelV2, type GridModelV2AuditInput } from '../src/packs/electric-grid/audit/v2-adapter.ts'
-import { gridCurationCollectionSchema, type GridCurationCollection } from '../src/packs/electric-grid/schemas/grid-curation.ts'
-import { gridGoldenSchema, type GridGolden } from '../src/packs/electric-grid/schemas/grid-golden.ts'
+import type { AuditBranch, AuditBus, AuditGraph, LonLat } from '../src/plugins/electric-grid/audit/audit-graph.ts'
+import { nveLinesFromGeoJson, referenceGeometryFromSidecar } from '../src/plugins/electric-grid/audit/audit-inputs.ts'
+import type { GridAuditReport } from '../src/plugins/electric-grid/audit/audit-report.ts'
+import { auditGridTopology } from '../src/plugins/electric-grid/audit/grid-audit.ts'
+import { bridgesAndArticulationPoints, createMultigraph, maximumCircuitFlow } from '../src/plugins/electric-grid/audit/graph-metrics.ts'
+import { measureNveCoverage } from '../src/plugins/electric-grid/audit/nve-coverage.ts'
+import { createReferenceGeometry } from '../src/plugins/electric-grid/audit/reference-geometry.ts'
+import { auditGraphFromGridModelV2, type GridModelV2AuditInput } from '../src/plugins/electric-grid/audit/v2-adapter.ts'
+import { gridCurationCollectionSchema, type GridCurationCollection } from '../src/plugins/electric-grid/schemas/grid-curation.ts'
+import { gridGoldenSchema, type GridGolden } from '../src/plugins/electric-grid/schemas/grid-golden.ts'
 import {
   fixtureCurations,
   fixtureCurationsInput,
@@ -514,7 +514,7 @@ describe('model adapters', () => {
 })
 
 describe('repository golden list and curations', () => {
-  const modelsDirectory = join(import.meta.dir, '../src/packs/electric-grid/models')
+  const modelsDirectory = join(import.meta.dir, '../src/plugins/electric-grid/models')
   const load = async (name: string): Promise<unknown> => JSON.parse(await readFile(join(modelsDirectory, name), 'utf8')) as unknown
 
   test('validate and cite a public source for every entry', async () => {

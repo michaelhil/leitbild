@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test'
 import { createSimulationClock, simulationClockUpdateSchema, type IsoTimestamp } from '../src/core/model/time.ts'
 import { sceneUsesSimulationTime } from '../src/ui/simulation-clock.ts'
-import { processPlantPluginView } from '../src/packs/process-plant/ui-plugin.ts'
-import { situationMonitorPluginView } from '../src/packs/situation-monitor/ui-plugin.ts'
+import { processPlantPluginView } from '../src/plugins/process-plant/ui-plugin.ts'
+import { situationMonitorPluginView } from '../src/plugins/situation-monitor/ui-plugin.ts'
 import { responseScene } from './fixtures/scenes.ts'
 
 test('clock-independent monitoring hides physics controls but timed orchestration retains them', () => {

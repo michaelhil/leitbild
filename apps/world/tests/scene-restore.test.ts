@@ -11,7 +11,7 @@ import { compileScene } from '../src/core/scenes/compile.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { builtinScenes } from '../src/scenes/definitions.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { processPlantRuntimeStateSchema } from '../src/packs/process-plant/sim/runtime-state.ts'
+import { processPlantRuntimeStateSchema } from '../src/plugins/process-plant/sim/runtime-state.ts'
 import { guardPlantTests, PLANT_HANG_GUARD_MS } from './plant-hang-guard.ts'
 import { worldWorkspacePaths } from '../src/core/workspaces/paths.ts'
 

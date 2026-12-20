@@ -12,8 +12,8 @@ test('technical basis links keep the selected knowledge revision and executable 
   expect(procedureBlockLabel('rno')).toBe('Response not obtained')
   expect(procedureBlockLabel('unknown')).toBe('Unknown or unreliable indication')
   expect(procedureBlockLabel('basis')).toBe('Technical basis')
-  expect(procedureTextSegments('[Code](source:apps/world/src/packs/process-plant/model.ts#L12)', [], source)).toEqual([
-    { kind: 'link', text: 'Code', href: '/api/knowledge/source?path=apps%2Fworld%2Fsrc%2Fpacks%2Fprocess-plant%2Fmodel.ts%23L12' },
+  expect(procedureTextSegments('[Code](source:apps/world/src/plugins/process-plant/model.ts#L12)', [], source)).toEqual([
+    { kind: 'link', text: 'Code', href: '/api/knowledge/source?path=apps%2Fworld%2Fsrc%2Fplugins%2Fprocess-plant%2Fmodel.ts%23L12' },
   ])
 })
 
@@ -538,8 +538,8 @@ test('a step with line limits ends with its boxes, whichever row its lights test
 })
 
 test('a rewritten document links its usage page at its own revision', () => {
-  const sourceUrl = '/wiki?path=world%2Fpacks%2Fprocess-plant%2Fprocedures%2FE-0.md&revision=abc'
-  expect(procedureUsageHref({ sourceUrl, annotations: { 'ai-workable': 'true' } })).toBe('/wiki?path=world%2Fpacks%2Fprocess-plant%2Fprocedures%2Fusage.md&revision=abc')
+  const sourceUrl = '/wiki?path=world%2Fplugins%2Fprocess-plant%2Fprocedures%2FE-0.md&revision=abc'
+  expect(procedureUsageHref({ sourceUrl, annotations: { 'ai-workable': 'true' } })).toBe('/wiki?path=world%2Fplugins%2Fprocess-plant%2Fprocedures%2Fusage.md&revision=abc')
   expect(procedureUsageHref({ sourceUrl })).toBeUndefined()
 })
 

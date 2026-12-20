@@ -63,9 +63,9 @@ describe('deploy source guards on a repository', () => {
       await expect(guard()).rejects.toThrow('Commit or move outstanding files')
       await git(work, 'checkout', '--', 'apps/world/src/ui/embed/embed.css')
       // An untracked one.
-      await put(work, 'apps/world/src/packs/new-panel.ts', 'export {}\n')
+      await put(work, 'apps/world/src/plugins/new-panel.ts', 'export {}\n')
       await expect(guard()).rejects.toThrow('Commit or move outstanding files')
-      await rm(join(work, 'apps/world/src/packs'), { recursive: true })
+      await rm(join(work, 'apps/world/src/plugins'), { recursive: true })
       await put(work, 'apps/agents/src/main.ts', 'export const changed = true\n')
       await expect(guard()).rejects.toThrow('Commit or move outstanding files')
       await git(work, 'checkout', '--', 'apps/agents/src/main.ts')

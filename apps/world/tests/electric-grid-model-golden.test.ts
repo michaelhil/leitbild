@@ -1,24 +1,24 @@
 import { describe, expect, test } from 'bun:test'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { AuditCheck, GridAuditReport } from '../src/packs/electric-grid/audit/audit-report.ts'
-import { auditGridTopology } from '../src/packs/electric-grid/audit/grid-audit.ts'
-import { auditGraphFromGridModelV2 } from '../src/packs/electric-grid/audit/v2-adapter.ts'
-import { compileGridModelV2 } from '../src/packs/electric-grid/models/compile-v2.ts'
-import { gridLoadProfiles } from '../src/packs/electric-grid/definitions.ts'
-import { norwayGridModelRef } from '../src/packs/electric-grid/definition-refs.ts'
-import { loadGridGeometryArtifact } from '../src/packs/electric-grid/queries/map-geometry.ts'
-import { gridCurationCollectionSchema } from '../src/packs/electric-grid/schemas/grid-curation.ts'
-import { gridGoldenSchema } from '../src/packs/electric-grid/schemas/grid-golden.ts'
-import { validateGridLoadProfiles } from '../src/packs/electric-grid/schemas/grid-load-profile.ts'
-import { composeGridModel, validateGridModelAddition } from '../src/packs/electric-grid/schemas/grid-model-addition.ts'
-import { validateGridModel } from '../src/packs/electric-grid/schemas/grid-model.ts'
-import { gridOperatingPointTargetsForModel, validateGridOperatingPoint } from '../src/packs/electric-grid/schemas/grid-operating-point.ts'
+import type { AuditCheck, GridAuditReport } from '../src/plugins/electric-grid/audit/audit-report.ts'
+import { auditGridTopology } from '../src/plugins/electric-grid/audit/grid-audit.ts'
+import { auditGraphFromGridModelV2 } from '../src/plugins/electric-grid/audit/v2-adapter.ts'
+import { compileGridModelV2 } from '../src/plugins/electric-grid/models/compile-v2.ts'
+import { gridLoadProfiles } from '../src/plugins/electric-grid/definitions.ts'
+import { norwayGridModelRef } from '../src/plugins/electric-grid/definition-refs.ts'
+import { loadGridGeometryArtifact } from '../src/plugins/electric-grid/queries/map-geometry.ts'
+import { gridCurationCollectionSchema } from '../src/plugins/electric-grid/schemas/grid-curation.ts'
+import { gridGoldenSchema } from '../src/plugins/electric-grid/schemas/grid-golden.ts'
+import { validateGridLoadProfiles } from '../src/plugins/electric-grid/schemas/grid-load-profile.ts'
+import { composeGridModel, validateGridModelAddition } from '../src/plugins/electric-grid/schemas/grid-model-addition.ts'
+import { validateGridModel } from '../src/plugins/electric-grid/schemas/grid-model.ts'
+import { gridOperatingPointTargetsForModel, validateGridOperatingPoint } from '../src/plugins/electric-grid/schemas/grid-operating-point.ts'
 
 // The committed generated Norway model against the golden list: the gate metrics must pass, and no
 // other audit check may report more failures than the committed audit report of the same build.
 
-const models = join(import.meta.dir, '../src/packs/electric-grid/models')
+const models = join(import.meta.dir, '../src/plugins/electric-grid/models')
 const load = async (name: string): Promise<unknown> => JSON.parse(await readFile(join(models, name), 'utf8')) as unknown
 const model = validateGridModel(await load('norway-transmission.grid-model.json'), 'norway-transmission.grid-model.json')
 const committed = await load('norway-transmission.audit.json') as GridAuditReport

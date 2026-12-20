@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 import type { SceneId } from '../src/core/model/index.ts'
-import { compileProcessPlant, createPwrReferencePlantDefinition } from '../src/packs/process-plant/index.ts'
-import { resolveProcessPlantSignalBinding } from '../src/packs/process-plant/signals.ts'
-import { createProcessPlantRuntimeInstances } from '../src/packs/process-plant/sim/runtime-instance-factory.ts'
+import { compileProcessPlant, createPwrReferencePlantDefinition } from '../src/plugins/process-plant/index.ts'
+import { resolveProcessPlantSignalBinding } from '../src/plugins/process-plant/signals.ts'
+import { createProcessPlantRuntimeInstances } from '../src/plugins/process-plant/sim/runtime-instance-factory.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

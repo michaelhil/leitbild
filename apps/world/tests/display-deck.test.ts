@@ -135,10 +135,10 @@ describe('display deck', () => {
 
 describe('the scene\'s observed assets (E2 item 1)', () => {
   test('a plugin observes where its descriptor declares the observation contribution: the plant, the grid and the weather do, dispatch does not', async () => {
-    const { processPlantPluginView } = await import('../src/packs/process-plant/ui-plugin.ts')
-    const { electricGridPluginView } = await import('../src/packs/electric-grid/ui-plugin.ts')
-    const { weatherPluginView } = await import('../src/packs/weather/ui-plugin.ts')
-    const { fieldworkPluginView } = await import('../src/packs/fieldwork/ui-plugin.ts')
+    const { processPlantPluginView } = await import('../src/plugins/process-plant/ui-plugin.ts')
+    const { electricGridPluginView } = await import('../src/plugins/electric-grid/ui-plugin.ts')
+    const { weatherPluginView } = await import('../src/plugins/weather/ui-plugin.ts')
+    const { fieldworkPluginView } = await import('../src/plugins/fieldwork/ui-plugin.ts')
     expect([processPlantPluginView, electricGridPluginView, weatherPluginView, fieldworkPluginView].map(plugin => pluginObserves(plugin.descriptor))).toEqual([true, true, true, false])
   })
 

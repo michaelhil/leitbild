@@ -4,10 +4,10 @@ import { parseProcedureTagValue } from '../src/features/procedures/plugin-observ
 import {
   answerProcessPlantQuery, compileProcessPlant, createProcessPlantRampRunner,
   createProcessPlantRuntime, createPwrReferencePlantDefinition,
-} from '../src/packs/process-plant/index.ts'
-import { processPlantCapabilities } from '../src/packs/process-plant/capabilities.ts'
-import { processPlantEvidenceFrame } from '../src/packs/process-plant/evidence-frame.ts'
-import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/packs/process-plant/runtime-instance.ts'
+} from '../src/plugins/process-plant/index.ts'
+import { processPlantCapabilities } from '../src/plugins/process-plant/capabilities.ts'
+import { processPlantEvidenceFrame } from '../src/plugins/process-plant/evidence-frame.ts'
+import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/plugins/process-plant/runtime-instance.ts'
 
 const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'batch-evidence', loopCount: 4 }))
 const at = isoTimestampSchema.parse('2026-10-31T04:00:21.000Z')

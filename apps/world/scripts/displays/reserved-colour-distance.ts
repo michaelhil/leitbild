@@ -188,7 +188,7 @@ export const colourLiterals = (path: string, text: string): ReadonlyArray<Colour
 
 /** Where a scanned path belongs, for the report. */
 export const areaOf = (path: string): string => {
-  const plugin = path.match(/^src\/packs\/([^/]+)\//)
+  const plugin = path.match(/^src\/plugins\/([^/]+)\//)
   if (plugin !== null) return `plugin ${plugin[1]}`
   if (path.startsWith('src/scenes/')) return 'scenes'
   if (path.startsWith('src/ui/map-runtime/')) return 'World map'
@@ -197,7 +197,7 @@ export const areaOf = (path: string): string => {
 }
 
 export const defaultScan: ReadonlyArray<string> = [
-  'src/packs/**/*.{ts,svelte,css,json}',
+  'src/plugins/**/*.{ts,svelte,css,json}',
   'src/scenes/**/*.json',
   'src/ui/map-runtime/**/*.ts',
   'src/ui/grid/**/*.{ts,svelte,css}',

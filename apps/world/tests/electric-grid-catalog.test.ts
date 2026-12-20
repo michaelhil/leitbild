@@ -4,19 +4,19 @@ import {
   electricGridDefinitionCatalog,
   type GridDefinitionCatalog,
   type GridModelCatalogEntry,
-} from '../src/packs/electric-grid/definition-refs.ts'
-import { compileGridDefinition, createGridDefinitionCompiler, gridAutomationFileReader, gridModelFileReader } from '../src/packs/electric-grid/definitions.ts'
+} from '../src/plugins/electric-grid/definition-refs.ts'
+import { compileGridDefinition, createGridDefinitionCompiler, gridAutomationFileReader, gridModelFileReader } from '../src/plugins/electric-grid/definitions.ts'
 import { v2FixtureLoadProfiles } from './fixtures/electric-grid/load-profiles.ts'
 
 const worldRoot = resolve(import.meta.dir, '..')
 
 /** Grid modules in Bun's registry after importing `entry` in a fresh process. */
 const gridModulesLoadedBy = async (entry: string): Promise<ReadonlyArray<string>> => {
-  const script = `await import(${JSON.stringify(entry)}); console.log(JSON.stringify(Object.keys(require.cache).filter(key => key.includes('/packs/electric-grid/'))))`
+  const script = `await import(${JSON.stringify(entry)}); console.log(JSON.stringify(Object.keys(require.cache).filter(key => key.includes('/plugins/electric-grid/'))))`
   const child = Bun.spawn([process.execPath, '-e', script], { cwd: worldRoot, stdout: 'pipe', stderr: 'pipe' })
   const [stdout, stderr, exitCode] = await Promise.all([new Response(child.stdout).text(), new Response(child.stderr).text(), child.exited])
   if (exitCode !== 0) throw new Error(`importing ${entry} failed: ${stderr}`)
-  return (JSON.parse(stdout.trim().split('\n').at(-1)!) as string[]).map(key => key.slice(key.indexOf('/packs/electric-grid/') + '/packs/electric-grid/'.length))
+  return (JSON.parse(stdout.trim().split('\n').at(-1)!) as string[]).map(key => key.slice(key.indexOf('/plugins/electric-grid/') + '/plugins/electric-grid/'.length))
 }
 
 const fixtureFidelity = electricGridDefinitionCatalog.models[0]!.fidelity

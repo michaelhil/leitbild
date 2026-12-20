@@ -6,12 +6,12 @@ import {
   createProcessPlantRuntime,
   createPwrReferencePlantDefinition,
   type ProcessPlantIcSnapshot,
-} from '../src/packs/process-plant/index.ts'
-import { resolveProcessPlantSignalBinding } from '../src/packs/process-plant/signals.ts'
-import { actuationHold, againstActuation, protectionHoldRefusal, throttledUnder, validateOperatorWrite } from '../src/packs/process-plant/operations/command-guard.ts'
-import { compileResolvedProcessPlant } from '../src/packs/process-plant/plant-compiler.ts'
-import { minimumFeedFlowKgPerS } from '../src/packs/process-plant/specs/reference-ic-safety-functions.ts'
-import { processPlantAutomationDigest } from '../src/packs/process-plant/evidence-frame.ts'
+} from '../src/plugins/process-plant/index.ts'
+import { resolveProcessPlantSignalBinding } from '../src/plugins/process-plant/signals.ts'
+import { actuationHold, againstActuation, protectionHoldRefusal, throttledUnder, validateOperatorWrite } from '../src/plugins/process-plant/operations/command-guard.ts'
+import { compileResolvedProcessPlant } from '../src/plugins/process-plant/plant-compiler.ts'
+import { minimumFeedFlowKgPerS } from '../src/plugins/process-plant/specs/reference-ic-safety-functions.ts'
+import { processPlantAutomationDigest } from '../src/plugins/process-plant/evidence-frame.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

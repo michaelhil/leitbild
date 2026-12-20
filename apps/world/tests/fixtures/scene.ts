@@ -5,7 +5,7 @@ import type { Texts } from '../../src/core/scenes/form.ts'
 import { compileScene, sceneCast } from '../../src/core/scenes/compile.ts'
 import { storedSceneSchema, type StoredScene } from '../../src/core/scenes/stored.ts'
 import type { WorldPlugin } from '../../src/core/plugins/protocol.ts'
-import { physicalLayoutPluginId } from '../../src/packs/physical-layout/model.ts'
+import { physicalLayoutPluginId } from '../../src/plugins/physical-layout/model.ts'
 import { createDirectRoutingAdapter } from '../../src/routing/direct-adapter.ts'
 import { discoverScenes, worldForm } from '../../src/scenes/definitions.ts'
 

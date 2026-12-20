@@ -171,10 +171,10 @@ Action: Test-only handover.
     const directory = await mkdtemp(join(tmpdir(), 'world-procedure-publication-'))
     temporaryDirectories.push(directory)
     const revision = 'a'.repeat(40)
-    const sourcePath = 'packs/process-plant/procedures/E-0.md'
+    const sourcePath = 'plugins/process-plant/procedures/E-0.md'
     const knowledge = createKnowledge({ revision, documents: [{ path: sourcePath, content: procedureTestDocument().rawMarkdown }] })
     const registry = await createRegistry(createProcedureSourceService({
-      sources: [{ sourceId: 'leitbild', label: 'Model-annotated reference', repository: 'Leitbild-wiki', ref: 'publication', procedurePath: 'packs/process-plant/procedures' }],
+      sources: [{ sourceId: 'leitbild', label: 'Model-annotated reference', repository: 'Leitbild-wiki', ref: 'publication', procedurePath: 'plugins/process-plant/procedures' }],
       retentionDirectory: directory, loadKnowledge: async () => knowledge,
     }))
     const workspaceId = newWorkspaceId()

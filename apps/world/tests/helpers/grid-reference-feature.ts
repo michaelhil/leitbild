@@ -1,4 +1,4 @@
-import type { GridReferenceFeatureProperties } from '../../src/packs/electric-grid/schemas/grid-reference.ts'
+import type { GridReferenceFeatureProperties } from '../../src/plugins/electric-grid/schemas/grid-reference.ts'
 import type { GeoJsonGeometry, NormalizedFeature } from '../../src/reference-data/types.ts'
 
 /** A schema-valid grid-norway sidecar feature with the given properties. */

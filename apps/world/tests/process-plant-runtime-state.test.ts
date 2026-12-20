@@ -19,7 +19,7 @@ import {
   processPlantControlWriteCommandKind,
   processPlantPwrReferenceModelRef,
   processPlantUnitPluginDataSchema,
-} from '../src/packs/process-plant/index.ts'
+} from '../src/plugins/process-plant/index.ts'
 import { scenes } from './fixtures/scenes.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 

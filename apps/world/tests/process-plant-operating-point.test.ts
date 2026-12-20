@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test'
-import { compileProcessPlant } from '../src/packs/process-plant/plant-compiler.ts'
-import { createPwrReferencePlantDefinition, processPlantDefinitionCatalog } from '../src/packs/process-plant/plant-definitions.ts'
-import { createProcessPlantRuntime } from '../src/packs/process-plant/runtime/runtime.ts'
-import type { VariablePath } from '../src/packs/process-plant/graph/index.ts'
-import { saturationTemperatureCFromPressureMPa } from '../src/packs/process-plant/runtime/thermophysics.ts'
-import { steamGeneratorFeedToSteamEnthalpyMjPerKg } from '../src/packs/process-plant/steam-generator-operating-level.ts'
+import { compileProcessPlant } from '../src/plugins/process-plant/plant-compiler.ts'
+import { createPwrReferencePlantDefinition, processPlantDefinitionCatalog } from '../src/plugins/process-plant/plant-definitions.ts'
+import { createProcessPlantRuntime } from '../src/plugins/process-plant/runtime/runtime.ts'
+import type { VariablePath } from '../src/plugins/process-plant/graph/index.ts'
+import { saturationTemperatureCFromPressureMPa } from '../src/plugins/process-plant/runtime/thermophysics.ts'
+import { steamGeneratorFeedToSteamEnthalpyMjPerKg } from '../src/plugins/process-plant/steam-generator-operating-level.ts'
 import { guardPlantTests, PLANT_HANG_GUARD_MS } from './plant-hang-guard.ts'
 
 guardPlantTests()

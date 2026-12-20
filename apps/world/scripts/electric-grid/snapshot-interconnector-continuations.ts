@@ -6,7 +6,7 @@
 //   bun run scripts/electric-grid/snapshot-interconnector-continuations.ts \
 //     --sidecar <builds/osm-YYYYMMDD/grid-norway.features.geojson> --sidecar-sha256 <hex> \
 //     --curations <norway-grid-curations.geojson> --interconnectors <norway-interconnectors.json> \
-//     --systems hvdc --out <src/packs/electric-grid/models/norway-interconnector-continuations.json>
+//     --systems hvdc --out <src/plugins/electric-grid/models/norway-interconnector-continuations.json>
 //
 // The free ends come from the same topology the model build compiles, so the build accepts the
 // snapshot only while they match. Refuses to overwrite a file whose seeds are the same; ODbL data.
@@ -14,7 +14,7 @@ import { createHash } from 'node:crypto'
 import { readFile, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import { buildFileSchemas, sidecarManifestSchema } from '../../src/packs/electric-grid/model-build/inputs.ts'
+import { buildFileSchemas, sidecarManifestSchema } from '../../src/plugins/electric-grid/model-build/inputs.ts'
 import {
   continuationQuery,
   continuationSnapshotSchema,
@@ -22,10 +22,10 @@ import {
   continueInterconnectors,
   overpassEndpoint,
   type ContinuationSnapshot,
-} from '../../src/packs/electric-grid/model-build/interconnector-continuations.ts'
-import { jsonLines } from '../../src/packs/electric-grid/model-build/json-lines.ts'
-import { norwayContinuationSeeds } from '../../src/packs/electric-grid/model-build/norway-model.ts'
-import { readSidecarFeatures } from '../../src/packs/electric-grid/model-build/sidecar-features.ts'
+} from '../../src/plugins/electric-grid/model-build/interconnector-continuations.ts'
+import { jsonLines } from '../../src/plugins/electric-grid/model-build/json-lines.ts'
+import { norwayContinuationSeeds } from '../../src/plugins/electric-grid/model-build/norway-model.ts'
+import { readSidecarFeatures } from '../../src/plugins/electric-grid/model-build/sidecar-features.ts'
 
 const sha256 = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex')
 

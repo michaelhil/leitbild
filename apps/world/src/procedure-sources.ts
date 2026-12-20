@@ -5,8 +5,8 @@ import {
 } from './features/procedures/source.ts'
 import { join, resolve } from 'node:path'
 import { loadKnowledge, knowledgeSnapshotPath } from '@leitbild/knowledge'
-import { assertLd01ProcedureTarget, assertPwrReferenceProcedureTarget } from './packs/process-plant/procedure-applicability.ts'
-import { resolveLd01UnitArtifact } from './packs/process-plant/engine/artifact.ts'
+import { assertLd01ProcedureTarget, assertPwrReferenceProcedureTarget } from './plugins/process-plant/procedure-applicability.ts'
+import { resolveLd01UnitArtifact } from './plugins/process-plant/engine/artifact.ts'
 
 /** Product-owned procedure catalogs. The generic World procedure engine does not choose content. */
 const pwrProcedureSource: ProcedureSourceConfig = {
@@ -14,16 +14,16 @@ const pwrProcedureSource: ProcedureSourceConfig = {
   label: 'Leitbild model-scoped PWR tasks and reference transfer procedures',
   repository: 'Leitbild-wiki',
   ref: 'publication',
-  procedurePath: 'world/packs/process-plant/procedures',
+  procedurePath: 'world/plugins/process-plant/procedures',
   // Explicit publication membership preserves each document's authored owner.
   // The original reference E-0 remains wiki evidence, not an implicit override.
   documentPaths: [
-    'world/packs/process-plant/procedures/E-0.md',
-    'world/packs/process-plant/procedures/ES-0.1.md',
-    'world/packs/process-plant/procedures/ES-1.3.md',
-    'world/packs/process-plant/procedures/RHR-1.md',
-    'world/packs/process-plant/procedures/ECA-0.0.md',
-    'world/packs/process-plant/procedures/FR-H.3.md',
+    'world/plugins/process-plant/procedures/E-0.md',
+    'world/plugins/process-plant/procedures/ES-0.1.md',
+    'world/plugins/process-plant/procedures/ES-1.3.md',
+    'world/plugins/process-plant/procedures/RHR-1.md',
+    'world/plugins/process-plant/procedures/ECA-0.0.md',
+    'world/plugins/process-plant/procedures/FR-H.3.md',
     ...[
       'E-1', 'E-2', 'E-3', 'ECA-1.1', 'ECA-1.2', 'ECA-2.1',
       'ECA-3.1', 'ECA-3.2', 'ECA-3.3', 'ES-0.0', 'ES-0.2',

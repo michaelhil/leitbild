@@ -4,12 +4,12 @@ import {
   type CompiledComponent,
   type CompiledProcessPlant,
   type VariablePath,
-} from '../../src/packs/process-plant/index.ts'
+} from '../../src/plugins/process-plant/index.ts'
 import {
   createProcessPlantMultiPlantTestbed,
   type ProcessPlantMultiPlantConfig,
   type ProcessPlantScheduledAction,
-} from '../../src/packs/process-plant/engineering/index.ts'
+} from '../../src/plugins/process-plant/engineering/index.ts'
 import {
   evaluateProcessPlantCredibilityTarget,
   processPlantCredibilityCaseResultSummaries,
@@ -102,7 +102,7 @@ const sourceRefs: Readonly<Record<SourceRefId, SourceRef>> = {
   'leitbild-pwr-scope': {
     id: 'leitbild-pwr-scope',
     title: 'Leitbild PWR operational-simulator scope',
-    url: 'wiki/world/packs/process-plant/displays/reference-plant-instrumentation.md',
+    url: 'wiki/world/plugins/process-plant/displays/reference-plant-instrumentation.md',
     note: 'Local scope boundary: deterministic lumped operational simulator, not a licensing-basis safety-analysis code. The page lists where the model departs from a real plant.',
   },
   'lanl-zion-lofw': {
@@ -126,7 +126,7 @@ const sourceRefs: Readonly<Record<SourceRefId, SourceRef>> = {
   'leitbild-es-0-1': {
     id: 'leitbild-es-0-1',
     title: 'Leitbild reference PWR procedures ES-0.1 and FR-H.3',
-    url: 'wiki/world/packs/process-plant/procedures/ES-0.1.md',
+    url: 'wiki/world/plugins/process-plant/procedures/ES-0.1.md',
     note: 'After a trip operators hold each narrow-range level between 40 and 70 % with the auxiliary feedwater valves, and go to FR-H.3 above 75 %.',
   },
 }

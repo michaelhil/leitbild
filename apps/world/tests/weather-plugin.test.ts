@@ -26,19 +26,19 @@ import {
   interveneGround,
   sampleWeather,
   setWeatherObjects,
-} from '../src/packs/weather/cell-field.ts'
-import { frameAt } from '../src/packs/weather/influence.ts'
+} from '../src/plugins/weather/cell-field.ts'
+import { frameAt } from '../src/plugins/weather/influence.ts'
 import {
   weatherItemSchema,
   weatherPluginConfigSchema,
   weatherPluginDataSchema,
   weatherSampleSchema,
-} from '../src/packs/weather/model.ts'
-import { weatherPlugin } from '../src/packs/weather/plugin.ts'
-import { formatWeatherQuantity } from '../src/packs/weather/quantities.ts'
-import { answerWeatherQuery,weatherQueryCapabilities } from '../src/packs/weather/query.ts'
-import { createWeatherObject } from '../src/packs/weather/scene.ts'
-import { createLocalWeatherPluginRuntimeAdapter } from '../src/packs/weather/sim/adapter.ts'
+} from '../src/plugins/weather/model.ts'
+import { weatherPlugin } from '../src/plugins/weather/plugin.ts'
+import { formatWeatherQuantity } from '../src/plugins/weather/quantities.ts'
+import { answerWeatherQuery,weatherQueryCapabilities } from '../src/plugins/weather/query.ts'
+import { createWeatherObject } from '../src/plugins/weather/scene.ts'
+import { createLocalWeatherPluginRuntimeAdapter } from '../src/plugins/weather/sim/adapter.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { testRuntimeConnectionConfig } from './helpers.ts'
 

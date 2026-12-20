@@ -15,8 +15,8 @@ import { givenSceneOf } from '../src/core/scenes/stored.ts'
 import type { Texts } from '../src/core/scenes/form.ts'
 import type { Scene } from '@shared/components'
 import { fixtureDataOf, fixturePluginId } from './fixtures/fixture-plugin.ts'
-import { physicalLayoutDataSchema, canonicalPhysicalJson } from '../src/packs/physical-layout/model.ts'
-import { pwrShutdownCoolingCampusPhysicalDesignRef, pwrShutdownCoolingUnitPhysicalDesignRef } from '../src/packs/physical-layout/design.ts'
+import { physicalLayoutDataSchema, canonicalPhysicalJson } from '../src/plugins/physical-layout/model.ts'
+import { pwrShutdownCoolingCampusPhysicalDesignRef, pwrShutdownCoolingUnitPhysicalDesignRef } from '../src/plugins/physical-layout/design.ts'
 
 const unitSettings = { speedMps: 15 }
 const taskDataOf = (object: Parameters<typeof fixtureDataOf>[0]) => {

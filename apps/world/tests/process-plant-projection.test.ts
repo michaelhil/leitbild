@@ -10,10 +10,10 @@ import {
   projectedProcessPlantUnit,
   type CompiledProcessPlant,
   type ProcessPlantIcLifecycleState,
-} from '../src/packs/process-plant/index.ts'
-import { formatQuantity } from '../src/packs/process-plant/quantity-text.ts'
-import { processPlantPresentation } from '../src/packs/process-plant/presentation.ts'
-import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/packs/process-plant/runtime-instance.ts'
+} from '../src/plugins/process-plant/index.ts'
+import { formatQuantity } from '../src/plugins/process-plant/quantity-text.ts'
+import { processPlantPresentation } from '../src/plugins/process-plant/presentation.ts'
+import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/plugins/process-plant/runtime-instance.ts'
 import { scenes } from './fixtures/scenes.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 

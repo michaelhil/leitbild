@@ -2,7 +2,7 @@
   import { LocateFixed, Play, Plus, X } from 'lucide-svelte'
   import { untrack } from 'svelte'
   import type { SceneId } from '../../core/model/index.ts'
-  import type { GridContingencyScreenResult, GridRemedialEvaluationResult } from '../../packs/electric-grid/queries/contingency.ts'
+  import type { GridContingencyScreenResult, GridRemedialEvaluationResult } from '../../plugins/electric-grid/queries/contingency.ts'
   import {
     gridBranchOutageOptions,
     gridCandidateAction,
@@ -16,7 +16,7 @@
     type GridBranchOutage,
     type GridCandidateAction,
     type GridCandidateKind,
-  } from '../../packs/electric-grid/ui/operator-contingency.ts'
+  } from '../../plugins/electric-grid/ui/operator-contingency.ts'
   import { querySceneCapability } from '../scene-client.ts'
 
   interface Props {

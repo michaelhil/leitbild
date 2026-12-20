@@ -4,32 +4,32 @@ import { existsSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { assembly, check, digest, read, show } from '@shared/components'
-import { processPlantComponentDefinitions } from '../src/packs/process-plant/graph/component-registry.ts'
-import { ld01UnitArtifactEnv } from '../src/packs/process-plant/engine/artifact.ts'
-import { builtinPlantDefinitions, handWrittenLibraryFile, plantFiles, plantFolder, plantLibraryFiles } from '../src/packs/process-plant/library.ts'
-import { kindDefaultsFile, libraryName, processPlantLibraryRoot } from '../src/packs/process-plant/runtime/kind-defaults.ts'
-import { processPlantReadRecord, readRecordFullText, readRecordText } from '../src/packs/process-plant/read-record.ts'
-import { helperCalls, pluginSourceScan, renamedHelperUses, unseenDefaults } from '../src/packs/process-plant/read-record-scan.ts'
-import { kindDefault, kindDefaultsOf } from '../src/packs/process-plant/runtime/kind-defaults.ts'
-import { compileResolvedProcessPlant } from '../src/packs/process-plant/plant-compiler.ts'
-import { createPwrReferencePlantDefinition } from '../src/packs/process-plant/plant-definitions.ts'
-import { componentBehaviorDefinitions, componentInitialReconciliationDefinitions } from '../src/packs/process-plant/runtime/behaviors/index.ts'
-import { componentInitialValueDefinitions } from '../src/packs/process-plant/runtime/component-initial-values.ts'
+import { processPlantComponentDefinitions } from '../src/plugins/process-plant/graph/component-registry.ts'
+import { ld01UnitArtifactEnv } from '../src/plugins/process-plant/engine/artifact.ts'
+import { builtinPlantDefinitions, handWrittenLibraryFile, plantFiles, plantFolder, plantLibraryFiles } from '../src/plugins/process-plant/library.ts'
+import { kindDefaultsFile, libraryName, processPlantLibraryRoot } from '../src/plugins/process-plant/runtime/kind-defaults.ts'
+import { processPlantReadRecord, readRecordFullText, readRecordText } from '../src/plugins/process-plant/read-record.ts'
+import { helperCalls, pluginSourceScan, renamedHelperUses, unseenDefaults } from '../src/plugins/process-plant/read-record-scan.ts'
+import { kindDefault, kindDefaultsOf } from '../src/plugins/process-plant/runtime/kind-defaults.ts'
+import { compileResolvedProcessPlant } from '../src/plugins/process-plant/plant-compiler.ts'
+import { createPwrReferencePlantDefinition } from '../src/plugins/process-plant/plant-definitions.ts'
+import { componentBehaviorDefinitions, componentInitialReconciliationDefinitions } from '../src/plugins/process-plant/runtime/behaviors/index.ts'
+import { componentInitialValueDefinitions } from '../src/plugins/process-plant/runtime/component-initial-values.ts'
 import { worldPlugins } from '../src/app-assembly.ts'
 import type { CompiledScene } from '../src/core/model/compiled-scene.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { processPlantIdForObject } from '../src/packs/process-plant/model.ts'
+import { processPlantIdForObject } from '../src/plugins/process-plant/model.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenes } from '../src/scenes/definitions.ts'
 import { compileOperatingGraph } from '../scripts/reference-design-operating-graph'
 import { elec, ic, packet } from '../scripts/reference-design-operating-graph.fixture'
 
-// The process-plant plugin's generated plant components and read records (src/packs/process-plant/library.ts): the
+// The process-plant plugin's generated plant components and read records (src/plugins/process-plant/library.ts): the
 // committed files are a fresh generation, the shared package checks them clean, every number has a source and a
 // class, an LD-01 Plant is described from its artifact and takes nothing from outside it, and a second root of hand
 // parts adds to a generated kind.
 
-const plugin = join(import.meta.dir, '../src/packs/process-plant')
+const plugin = join(import.meta.dir, '../src/plugins/process-plant')
 /** World's shipped scenes, compiled: the plants they play. */
 const shipped = await Promise.all(builtinScenes.map(scene => compileScene(scene, worldPlugins, { routing: createDirectRoutingAdapter() })))
 /** The shipped scenes with each plant's operating point changed. */

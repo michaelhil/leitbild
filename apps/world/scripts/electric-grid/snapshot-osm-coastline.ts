@@ -7,10 +7,10 @@
 import { mkdir, stat, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import { coastlineSnapshotSchema, type CoastlineSnapshot } from '../../src/packs/electric-grid/model-build/inputs.ts'
-import { roundLonLat, simplifyPath } from '../../src/packs/electric-grid/model-build/geo.ts'
-import { extractOsmCoastline, osmCoastlineSourceId } from '../../src/packs/electric-grid/sources/osm-pbf-coastline.ts'
-import { assertOsmPbfPin, inspectOsmPbf } from '../../src/packs/electric-grid/sources/osm-pbf-power.ts'
+import { coastlineSnapshotSchema, type CoastlineSnapshot } from '../../src/plugins/electric-grid/model-build/inputs.ts'
+import { roundLonLat, simplifyPath } from '../../src/plugins/electric-grid/model-build/geo.ts'
+import { extractOsmCoastline, osmCoastlineSourceId } from '../../src/plugins/electric-grid/sources/osm-pbf-coastline.ts'
+import { assertOsmPbfPin, inspectOsmPbf } from '../../src/plugins/electric-grid/sources/osm-pbf-power.ts'
 
 // Douglas–Peucker tolerance, m: well below the 1 km of open water the attachment rule tests for.
 const simplifyToleranceM = 50

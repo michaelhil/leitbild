@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
-import { assertControllerProtectionIsolation } from '../src/packs/process-plant/controller-protection.ts'
-import { compileProcessPlant, createPwrReferencePlantDefinition } from '../src/packs/process-plant/index.ts'
-import { comparison, rule, write } from '../src/packs/process-plant/specs/reference-ic-helpers.ts'
+import { assertControllerProtectionIsolation } from '../src/plugins/process-plant/controller-protection.ts'
+import { compileProcessPlant, createPwrReferencePlantDefinition } from '../src/plugins/process-plant/index.ts'
+import { comparison, rule, write } from '../src/plugins/process-plant/specs/reference-ic-helpers.ts'
 
 const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'controller-protection' }))
 const graph = plant.graph

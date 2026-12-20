@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test'
 import { annunciationSchema } from '../src/core/observation/annunciation.ts'
-import { compileProcessPlant, createPwrReferencePlantDefinition } from '../src/packs/process-plant/index.ts'
-import { expectedAfterGroup } from '../src/packs/process-plant/ic/alarm-philosophy.ts'
-import { processPlantIcLifecyclePayloadSchema } from '../src/packs/process-plant/commands.ts'
-import { plantAnnunciation } from '../src/packs/process-plant/observation/annunciation.ts'
-import { plantDeclaration } from '../src/packs/process-plant/observation/declarations.ts'
-import { processPlantIcLifecycleStateSchema, type ProcessPlantIcLifecycleState } from '../src/packs/process-plant/runtime/index.ts'
+import { compileProcessPlant, createPwrReferencePlantDefinition } from '../src/plugins/process-plant/index.ts'
+import { expectedAfterGroup } from '../src/plugins/process-plant/ic/alarm-philosophy.ts'
+import { processPlantIcLifecyclePayloadSchema } from '../src/plugins/process-plant/commands.ts'
+import { plantAnnunciation } from '../src/plugins/process-plant/observation/annunciation.ts'
+import { plantDeclaration } from '../src/plugins/process-plant/observation/declarations.ts'
+import { processPlantIcLifecycleStateSchema, type ProcessPlantIcLifecycleState } from '../src/plugins/process-plant/runtime/index.ts'
 
 // How the reference PWR annunciates its alarms and trips to World (plan v5
 // W2.3–W2.6, D-E: static, in its observation declaration), from what its I&C

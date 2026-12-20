@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { processPlantPlugin } from '../src/packs/process-plant/plugin.ts'
-import { describeProcessPlantPhysicalTargets } from '../src/packs/process-plant/physical-targets.ts'
-import { physicalDesignTargets } from '../src/packs/physical-layout/targets.ts'
+import { processPlantPlugin } from '../src/plugins/process-plant/plugin.ts'
+import { describeProcessPlantPhysicalTargets } from '../src/plugins/process-plant/physical-targets.ts'
+import { physicalDesignTargets } from '../src/plugins/physical-layout/targets.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { plantAt, sceneOf } from './fixtures/scene.ts'
 

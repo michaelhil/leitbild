@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import type { PluginReferenceDatasetStyle } from '../src/core/plugins/reference-style.ts'
-import { gridNorwayStyle } from '../src/packs/electric-grid/ui/grid-norway-style.ts'
+import { gridNorwayStyle } from '../src/plugins/electric-grid/ui/grid-norway-style.ts'
 import { createReferenceDataController } from '../src/ui/map/reference-data-controller.ts'
 import type { MapErrorClaim } from '../src/ui/map-runtime/types.ts'
 import { gridNorwayReferenceTileset } from './fixtures/grid-norway-reference-manifest.ts'

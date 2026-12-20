@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { validateGridModel, type GridModelV2 } from '../src/packs/electric-grid/schemas/grid-model.ts'
+import { validateGridModel, type GridModelV2 } from '../src/plugins/electric-grid/schemas/grid-model.ts'
 
 const fixturePath = new URL('./fixtures/grid-model-v2.fixture.json', import.meta.url)
 const fixture = await Bun.file(fixturePath).json() as GridModelV2

@@ -76,8 +76,8 @@ test('selected floor cuts reconstruct both real tube caps from closed source geo
 })
 
 test('every admitted PWR floor and the exploded whole unit retain closed true cuts without recapping source extrema', async () => {
-  const { resolvePhysicalDesign, pwrShutdownCoolingUnitPhysicalDesignRef } = await import('../src/packs/physical-layout/design.ts')
-  const { compilePhysicalScene } = await import('../src/packs/physical-layout/native/drafting/compile-scene.ts')
+  const { resolvePhysicalDesign, pwrShutdownCoolingUnitPhysicalDesignRef } = await import('../src/plugins/physical-layout/design.ts')
+  const { compilePhysicalScene } = await import('../src/plugins/physical-layout/native/drafting/compile-scene.ts')
   const { buildVisibleMeshes } = await import('../src/ui/map/physical-scene/geometry.ts')
   const { clipPhysicalMeshesToScope } = await import('../src/ui/map/physical-scene/scope-clipping.ts')
   const design = await resolvePhysicalDesign(pwrShutdownCoolingUnitPhysicalDesignRef)

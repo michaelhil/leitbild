@@ -12,12 +12,12 @@ import { createSceneRegistry } from '../src/core/scenes/registry.ts'
 import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
 import type { Actor } from '../src/core/scenes/actors.ts'
 import type { ActorId, IsoTimestamp, SceneId } from '../src/core/model/index.ts'
-import { createOperationClient } from '../src/packs/process-plant/ui/displays/operation/operation-client.ts'
-import { readElementOperation } from '../src/packs/process-plant/ui/displays/operation/element-operation.ts'
-import { commandPhase, faceplateControls, itemControlView, operationNow, optionOf, proposalCard } from '../src/packs/process-plant/ui/displays/operation/operation-presenter.ts'
+import { createOperationClient } from '../src/plugins/process-plant/ui/displays/operation/operation-client.ts'
+import { readElementOperation } from '../src/plugins/process-plant/ui/displays/operation/element-operation.ts'
+import { commandPhase, faceplateControls, itemControlView, operationNow, optionOf, proposalCard } from '../src/plugins/process-plant/ui/displays/operation/operation-presenter.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenes } from '../src/scenes/definitions.ts'
-import { followAllowanceMs } from '../src/packs/process-plant/operations/control-settings.ts'
+import { followAllowanceMs } from '../src/plugins/process-plant/operations/control-settings.ts'
 
 test('real scene controller discovery, shared faceplate, stale proposal and fresh-model restart preserve exact operator authority', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'leitbild-controller-flow-'))

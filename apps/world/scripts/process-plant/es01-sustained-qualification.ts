@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
-import { compileProcessPlant, createPwrReferencePlantDefinition, createProcessPlantRuntime, createProcessPlantProtectionRunner, type VariablePath } from '../../src/packs/process-plant/index.ts'
-import { validateProcessPlantControlWrite } from '../../src/packs/process-plant/control-write-validation.ts'
-import { processPlantAutomationDigest } from '../../src/packs/process-plant/evidence-frame.ts'
-import { evaluateSafetyFunctions } from '../../src/packs/process-plant/safety-functions.ts'
+import { compileProcessPlant, createPwrReferencePlantDefinition, createProcessPlantRuntime, createProcessPlantProtectionRunner, type VariablePath } from '../../src/plugins/process-plant/index.ts'
+import { validateProcessPlantControlWrite } from '../../src/plugins/process-plant/control-write-validation.ts'
+import { processPlantAutomationDigest } from '../../src/plugins/process-plant/evidence-frame.ts'
+import { evaluateSafetyFunctions } from '../../src/plugins/process-plant/safety-functions.ts'
 
 /** Numerical counterfactuals, not an installed controller, scene, procedure
  * runner, historian or Agent qualification. Ordinary full-power model and

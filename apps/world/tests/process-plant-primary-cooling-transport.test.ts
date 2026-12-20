@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test'
-import { compileProcessPlant, createProcessPlantRuntime, createPwrReferencePlantDefinition, type VariablePath } from '../src/packs/process-plant/index.ts'
-import { initialComponentValueFor } from '../src/packs/process-plant/runtime/component-initial-values.ts'
-import { primaryLiquidBoundaryCoolingMw } from '../src/packs/process-plant/runtime/primary-liquid-cooling.ts'
-import { createProcessPlantVariableTable } from '../src/packs/process-plant/runtime/variable-table.ts'
-import { liquidEnthalpyKjPerKg } from '../src/packs/process-plant/runtime/water-properties.ts'
+import { compileProcessPlant, createProcessPlantRuntime, createPwrReferencePlantDefinition, type VariablePath } from '../src/plugins/process-plant/index.ts'
+import { initialComponentValueFor } from '../src/plugins/process-plant/runtime/component-initial-values.ts'
+import { primaryLiquidBoundaryCoolingMw } from '../src/plugins/process-plant/runtime/primary-liquid-cooling.ts'
+import { createProcessPlantVariableTable } from '../src/plugins/process-plant/runtime/variable-table.ts'
+import { liquidEnthalpyKjPerKg } from '../src/plugins/process-plant/runtime/water-properties.ts'
 
 const system = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'cooling-transport', loopCount: 4 }))
 const core = system.graph.components.find(component => component.kind === 'reactorCore')!

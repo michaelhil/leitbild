@@ -202,7 +202,7 @@ if (import.meta.main) {
     await Bun.sleep(2_000)
   }
   const { objects } = await request(`/api/workspaces/${workspace.id}/world/scenes/${encodeURIComponent(resource.id)}/objects`)
-  const { weatherQuantities } = await import('../../apps/world/src/packs/weather/quantities.ts')
+  const { weatherQuantities } = await import('../../apps/world/src/plugins/weather/quantities.ts')
   const pairs = await loadPairs()
   // The grid assets the corpus names, as elements or inside its own refs, each asked of this scene's Grid.
   const assets = [...new Set(pairs.flatMap(pair => pair.expect.flatMap(expected => expected.kind === 'element' ? [expected.element]

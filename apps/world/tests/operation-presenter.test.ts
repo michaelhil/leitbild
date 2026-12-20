@@ -10,15 +10,15 @@ import {
   type ProcessSignalBinding,
   type ProcessVariableValue,
   type VariablePath,
-} from '../src/packs/process-plant/index.ts'
-import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/packs/process-plant/runtime-instance.ts'
-import { resolveProcessPlantSignalBinding } from '../src/packs/process-plant/signals.ts'
-import { formatQuantity } from '../src/packs/process-plant/quantity-text.ts'
-import { followAllowanceMs } from '../src/packs/process-plant/operations/control-settings.ts'
-import { offeredOption, plantControlsFor, type ItemControls, type PlantControls } from '../src/packs/process-plant/operations/controls.ts'
-import { listedControlsFor, listedResetsFor, proposalPortsFor } from '../src/packs/process-plant/operations/instance-ports.ts'
-import { decideProposal, emptyProposalBook, proposeOperation, reviewProposal, type ProposalPorts } from '../src/packs/process-plant/operations/proposals.ts'
-import { pushbuttonProtection } from '../src/packs/process-plant/operations/pushbutton-protection.ts'
+} from '../src/plugins/process-plant/index.ts'
+import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/plugins/process-plant/runtime-instance.ts'
+import { resolveProcessPlantSignalBinding } from '../src/plugins/process-plant/signals.ts'
+import { formatQuantity } from '../src/plugins/process-plant/quantity-text.ts'
+import { followAllowanceMs } from '../src/plugins/process-plant/operations/control-settings.ts'
+import { offeredOption, plantControlsFor, type ItemControls, type PlantControls } from '../src/plugins/process-plant/operations/controls.ts'
+import { listedControlsFor, listedResetsFor, proposalPortsFor } from '../src/plugins/process-plant/operations/instance-ports.ts'
+import { decideProposal, emptyProposalBook, proposeOperation, reviewProposal, type ProposalPorts } from '../src/plugins/process-plant/operations/proposals.ts'
+import { pushbuttonProtection } from '../src/plugins/process-plant/operations/pushbutton-protection.ts'
 import {
   actorName,
   ATTRIBUTION_MS,
@@ -40,7 +40,7 @@ import {
   type ListedItem,
   type OperationNow,
   type OperationRecord,
-} from '../src/packs/process-plant/ui/displays/operation/operation-presenter.ts'
+} from '../src/plugins/process-plant/ui/displays/operation/operation-presenter.ts'
 import { guardPlantTests, PLANT_HANG_GUARD_MS } from './plant-hang-guard.ts'
 
 guardPlantTests()

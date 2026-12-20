@@ -1,5 +1,5 @@
 import { expect, test, type FrameLocator, type Locator, type Page, type Request } from '@playwright/test'
-import { doubleClickMs } from '../../src/packs/fieldwork/ui/selection.ts'
+import { doubleClickMs } from '../../src/plugins/fieldwork/ui/selection.ts'
 
 const isUnitCommand = (request: Request, command: string): boolean => request.method() === 'POST'
   && new URL(request.url()).pathname.endsWith(`/capabilities/world.fieldwork.unit.${command}/invoke`)

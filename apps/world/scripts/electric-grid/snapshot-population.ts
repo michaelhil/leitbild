@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 import { parseArgs } from 'node:util'
-import { fetchSsbPopulationGrid, ssbPopulationGridSourceId } from '../../src/packs/electric-grid/sources/ssb-population-grid.ts'
-import { defaultFetchContext } from '../../src/packs/electric-grid/sources/registry-fetch.ts'
+import { fetchSsbPopulationGrid, ssbPopulationGridSourceId } from '../../src/plugins/electric-grid/sources/ssb-population-grid.ts'
+import { defaultFetchContext } from '../../src/plugins/electric-grid/sources/registry-fetch.ts'
 import { compactDate, createWriter } from './snapshot-registries.ts'
 
 // Fetches one year of SSB's 1 km population grid and writes the raw pages to

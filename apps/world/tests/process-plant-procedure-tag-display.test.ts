@@ -8,9 +8,9 @@ import {
   createProcessPlantRampRunner,
   createProcessPlantRuntime,
   createPwrReferencePlantDefinition,
-} from '../src/packs/process-plant/index.ts'
-import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/packs/process-plant/runtime-instance.ts'
-import { signalMeasuredOn } from '../src/packs/process-plant/signals.ts'
+} from '../src/plugins/process-plant/index.ts'
+import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/plugins/process-plant/runtime-instance.ts'
+import { signalMeasuredOn } from '../src/plugins/process-plant/signals.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

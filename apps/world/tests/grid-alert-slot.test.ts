@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test'
 import { alertStateSchema } from '../src/core/model/alerts.ts'
 import type { ObjectId, OperationalObject, Provenance } from '../src/core/model/index.ts'
-import { gridAlarmLifecycleCommandKind } from '../src/packs/electric-grid/commands/alarm.ts'
-import { gridCloseBranchCommandKind, gridOpenBranchCommandKind } from '../src/packs/electric-grid/commands/branch.ts'
-import { gridElementName } from '../src/packs/electric-grid/observation/declarations.ts'
-import { gridAlerts, gridProjectionEvents } from '../src/packs/electric-grid/sim/object-projection.ts'
+import { gridAlarmLifecycleCommandKind } from '../src/plugins/electric-grid/commands/alarm.ts'
+import { gridCloseBranchCommandKind, gridOpenBranchCommandKind } from '../src/plugins/electric-grid/commands/branch.ts'
+import { gridElementName } from '../src/plugins/electric-grid/observation/declarations.ts'
+import { gridAlerts, gridProjectionEvents } from '../src/plugins/electric-grid/sim/object-projection.ts'
 import { corridorDefinition, isoAt, steppedGrid, type SteppedGrid } from './fixtures/grid-corridor.ts'
 
 // N4 (plan v3.1 §2.2, architecture A2): every alarm record that is active, or returned and still

@@ -9,7 +9,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { addedEvidenceUse, displayEvidenceOf } from './decisive.ts'
 
-/** The kinds at bacf7a115 (apps/world/src/packs/process-plant/displays/composition.ts displayEvidenceKindSchema). */
+/** The kinds at bacf7a115 (apps/world/src/plugins/process-plant/displays/composition.ts displayEvidenceKindSchema). */
 export const EVIDENCE_KINDS = ['cause', 'hold', 'isolation', 'wider', 'delivers', 'trip', 'criterion', 'stabilize', 'program', 'isolates', 'reference', 'mode', 'flow'] as const
 
 interface Presented { readonly source: string; readonly input: unknown; readonly data: unknown; readonly answer: string }

@@ -2,8 +2,8 @@
   import { BellOff, Check, LocateFixed, RefreshCw } from 'lucide-svelte'
   import { untrack } from 'svelte'
   import type { SceneId } from '../../core/model/index.ts'
-  import { gridAlarmLifecycleCommandKind } from '../../packs/electric-grid/commands/alarm.ts'
-  import type { GridAlarmsListResult } from '../../packs/electric-grid/queries/alarms.ts'
+  import { gridAlarmLifecycleCommandKind } from '../../plugins/electric-grid/commands/alarm.ts'
+  import type { GridAlarmsListResult } from '../../plugins/electric-grid/queries/alarms.ts'
   import {
     gridAlarmFilterStates,
     gridAlarmIdsToAcknowledge,
@@ -11,7 +11,7 @@
     gridAlarmShelveDurations,
     type GridAlarmFilter,
     type GridAlarmLifecycleAction,
-  } from '../../packs/electric-grid/ui/operator-alarms.ts'
+  } from '../../plugins/electric-grid/ui/operator-alarms.ts'
   import { invokeSceneCapability, querySceneCapability } from '../scene-client.ts'
 
   interface Props {

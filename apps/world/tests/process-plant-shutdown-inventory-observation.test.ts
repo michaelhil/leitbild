@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test'
-import { compileProcessPlant, createProcessPlantRuntime, createPwrReferencePlantDefinition, type VariablePath } from '../src/packs/process-plant/index.ts'
-import { componentVariablePath, createBehaviorContext } from '../src/packs/process-plant/runtime/behavior-contract.ts'
-import { instrumentationBehaviorDefinitions } from '../src/packs/process-plant/runtime/behaviors/instrumentation-behaviors.ts'
-import { initialComponentValueFor } from '../src/packs/process-plant/runtime/component-initial-values.ts'
-import { createProcessPlantVariableTable } from '../src/packs/process-plant/runtime/variable-table.ts'
+import { compileProcessPlant, createProcessPlantRuntime, createPwrReferencePlantDefinition, type VariablePath } from '../src/plugins/process-plant/index.ts'
+import { componentVariablePath, createBehaviorContext } from '../src/plugins/process-plant/runtime/behavior-contract.ts'
+import { instrumentationBehaviorDefinitions } from '../src/plugins/process-plant/runtime/behaviors/instrumentation-behaviors.ts'
+import { initialComponentValueFor } from '../src/plugins/process-plant/runtime/component-initial-values.ts'
+import { createProcessPlantVariableTable } from '../src/plugins/process-plant/runtime/variable-table.ts'
 
 const system = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'shutdown-balance-observer', loopCount: 4 }))
 const balance = system.graph.components.find(component => component.kind === 'rcsInventoryBalance')!

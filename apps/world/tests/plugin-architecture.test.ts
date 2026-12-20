@@ -5,8 +5,8 @@ import { createPluginPresentationComposer } from '../src/core/plugins/presentati
 import { pluginField,pluginStatus } from '../src/core/plugins/presentation.ts'
 import { createWorldPluginDescriptor,emptyPluginSceneConfigSchema,type PluginObjectPresentation,type WorldPlugin } from '../src/core/plugins/protocol.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
-import { weatherPlugin } from '../src/packs/weather/plugin.ts'
-import { weatherSimRuntimeId } from '../src/packs/weather/sim/constants.ts'
+import { weatherPlugin } from '../src/plugins/weather/plugin.ts'
+import { weatherSimRuntimeId } from '../src/plugins/weather/sim/constants.ts'
 import { fixturePlugin,fixturePluginId,fixtureRuntimeId } from './fixtures/fixture-plugin.ts'
 import { responseScene } from './fixtures/scenes.ts'
 

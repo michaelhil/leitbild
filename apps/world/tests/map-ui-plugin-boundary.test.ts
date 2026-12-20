@@ -31,7 +31,7 @@ describe('generic map UI plugin boundary', () => {
   test('map UI modules import no plugin implementation', () => {
     const offenders = genericMapDirectories.flatMap(filesUnder).flatMap(file =>
       importSpecifiers(readFileSync(file, 'utf8'))
-        .filter(specifier => /(^|\/)packs\//.test(specifier))
+        .filter(specifier => /(^|(?<!core)\/)plugins\//.test(specifier))
         .map(specifier => `${relative(root, file)} -> ${specifier}`))
     expect(offenders).toEqual([])
   })

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
-import { component, connect, plantGraph, compileResolvedProcessPlant, createProcessPlantRuntime, processLinkVariableDescriptorSchema, compileProcessPlant, createPwrReferencePlantDefinition, createProcessPlantProtectionRunner, type PlantGraphSpec, type VariablePath } from '../src/packs/process-plant/index.ts'
+import { component, connect, plantGraph, compileResolvedProcessPlant, createProcessPlantRuntime, processLinkVariableDescriptorSchema, compileProcessPlant, createPwrReferencePlantDefinition, createProcessPlantProtectionRunner, type PlantGraphSpec, type VariablePath } from '../src/plugins/process-plant/index.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
-import { mixedLiquidTemperatureStep } from '../src/packs/process-plant/runtime/thermal-inventory.ts'
+import { mixedLiquidTemperatureStep } from '../src/plugins/process-plant/runtime/thermal-inventory.ts'
 
 guardPlantTests()
 

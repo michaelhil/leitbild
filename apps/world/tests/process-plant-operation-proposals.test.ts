@@ -8,10 +8,10 @@ import {
   createPwrReferencePlantDefinition,
   type ProcessSignalTagId,
   type VariablePath,
-} from '../src/packs/process-plant/index.ts'
-import { validateProcessPlantControlWrite } from '../src/packs/process-plant/control-write-validation.ts'
-import { resolveProcessPlantSignalBinding } from '../src/packs/process-plant/signals.ts'
-import { derivePlantControls, offeredOption } from '../src/packs/process-plant/operations/controls.ts'
+} from '../src/plugins/process-plant/index.ts'
+import { validateProcessPlantControlWrite } from '../src/plugins/process-plant/control-write-validation.ts'
+import { resolveProcessPlantSignalBinding } from '../src/plugins/process-plant/signals.ts'
+import { derivePlantControls, offeredOption } from '../src/plugins/process-plant/operations/controls.ts'
 import {
   CLOSED_PROPOSALS_KEPT,
   PROPOSAL_EXTENSION_MS,
@@ -29,7 +29,7 @@ import {
   type ProposalClock,
   type ProposalPorts,
   type ProposeRequest,
-} from '../src/packs/process-plant/operations/proposals.ts'
+} from '../src/plugins/process-plant/operations/proposals.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

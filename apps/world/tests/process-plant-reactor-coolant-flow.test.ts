@@ -8,8 +8,8 @@ import {
   createPwrReferencePlantDefinition,
   resolveProcessPlantSignalBinding,
   type VariablePath,
-} from '../src/packs/process-plant/index.ts'
-import { saturationTemperatureCFromPressureMPa } from '../src/packs/process-plant/runtime/thermophysics.ts'
+} from '../src/plugins/process-plant/index.ts'
+import { saturationTemperatureCFromPressureMPa } from '../src/plugins/process-plant/runtime/thermophysics.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

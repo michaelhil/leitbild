@@ -1,24 +1,24 @@
 import { describe, expect, test } from 'bun:test'
-import { withCuratedCircuits } from '../src/packs/electric-grid/model-build/curated-circuits.ts'
-import { buildGenerators, registeredWindUnits } from '../src/packs/electric-grid/model-build/generators.ts'
-import type { Station, StationIndex } from '../src/packs/electric-grid/model-build/stations.ts'
-import type { ModelSourceIds } from '../src/packs/electric-grid/model-build/sources.ts'
-import { curationSourceId, topologyCurationSet, withoutCuratedExclusions } from '../src/packs/electric-grid/model-build/curations.ts'
-import { ambientRatingRule, cableRules, lineParameters, networkEquivalentParameters, overheadRules, reactanceFloorPu, transformerParameters } from '../src/packs/electric-grid/model-build/electrical.ts'
-import { runOfRiverTurbineOf, runOfRiverTurbineRule } from '../src/packs/electric-grid/model-build/generator-rules.ts'
-import { simplifyPath, type LonLat } from '../src/packs/electric-grid/model-build/geo.ts'
-import { buildHvdcRampGroups } from '../src/packs/electric-grid/model-build/interconnectors.ts'
-import { jsonLines } from '../src/packs/electric-grid/model-build/json-lines.ts'
-import { createBuildLedger } from '../src/packs/electric-grid/model-build/ledger.ts'
-import { dispatchGenerators, referenceSchedules } from '../src/packs/electric-grid/model-build/operating-points.ts'
-import { corridorPath } from '../src/packs/electric-grid/model-build/paths.ts'
-import { sourceBuildId } from '../src/packs/electric-grid/model-build/sources.ts'
-import { gridCurationCollectionSchema } from '../src/packs/electric-grid/schemas/grid-curation.ts'
-import { interconnectorTableSchema } from '../src/packs/electric-grid/schemas/grid-interconnector.ts'
-import { validateGridModel } from '../src/packs/electric-grid/schemas/grid-model.ts'
-import type { GridReferenceHourDispatch } from '../src/packs/electric-grid/schemas/grid-reference-dispatch.ts'
-import type { TopologyInput } from '../src/packs/electric-grid/topology/input.ts'
-import type { TopologyBranch } from '../src/packs/electric-grid/topology/result.ts'
+import { withCuratedCircuits } from '../src/plugins/electric-grid/model-build/curated-circuits.ts'
+import { buildGenerators, registeredWindUnits } from '../src/plugins/electric-grid/model-build/generators.ts'
+import type { Station, StationIndex } from '../src/plugins/electric-grid/model-build/stations.ts'
+import type { ModelSourceIds } from '../src/plugins/electric-grid/model-build/sources.ts'
+import { curationSourceId, topologyCurationSet, withoutCuratedExclusions } from '../src/plugins/electric-grid/model-build/curations.ts'
+import { ambientRatingRule, cableRules, lineParameters, networkEquivalentParameters, overheadRules, reactanceFloorPu, transformerParameters } from '../src/plugins/electric-grid/model-build/electrical.ts'
+import { runOfRiverTurbineOf, runOfRiverTurbineRule } from '../src/plugins/electric-grid/model-build/generator-rules.ts'
+import { simplifyPath, type LonLat } from '../src/plugins/electric-grid/model-build/geo.ts'
+import { buildHvdcRampGroups } from '../src/plugins/electric-grid/model-build/interconnectors.ts'
+import { jsonLines } from '../src/plugins/electric-grid/model-build/json-lines.ts'
+import { createBuildLedger } from '../src/plugins/electric-grid/model-build/ledger.ts'
+import { dispatchGenerators, referenceSchedules } from '../src/plugins/electric-grid/model-build/operating-points.ts'
+import { corridorPath } from '../src/plugins/electric-grid/model-build/paths.ts'
+import { sourceBuildId } from '../src/plugins/electric-grid/model-build/sources.ts'
+import { gridCurationCollectionSchema } from '../src/plugins/electric-grid/schemas/grid-curation.ts'
+import { interconnectorTableSchema } from '../src/plugins/electric-grid/schemas/grid-interconnector.ts'
+import { validateGridModel } from '../src/plugins/electric-grid/schemas/grid-model.ts'
+import type { GridReferenceHourDispatch } from '../src/plugins/electric-grid/schemas/grid-reference-dispatch.ts'
+import type { TopologyInput } from '../src/plugins/electric-grid/topology/input.ts'
+import type { TopologyBranch } from '../src/plugins/electric-grid/topology/result.ts'
 
 const fixture = validateGridModel(await Bun.file(new URL('./fixtures/grid-model-v2.fixture.json', import.meta.url)).json(), 'fixture')
 
@@ -170,7 +170,7 @@ describe('model build: dispatch', () => {
   })
 })
 
-const modelsDirectory = new URL('../src/packs/electric-grid/models/', import.meta.url)
+const modelsDirectory = new URL('../src/plugins/electric-grid/models/', import.meta.url)
 const interconnectorTable = interconnectorTableSchema.parse(await Bun.file(new URL('norway-interconnectors.json', modelsDirectory)).json())
 const norwayModel = validateGridModel(await Bun.file(new URL('norway-transmission.grid-model.json', modelsDirectory)).json(), 'norway-transmission.grid-model.json')
 

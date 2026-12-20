@@ -22,10 +22,10 @@ import {
   createPwrReferencePlantDefinition,
   isInjectedFault,
   processPlantActionCatalog,
-} from '../src/packs/process-plant/index.ts'
-import { createProcessPlantProtectionRunner } from '../src/packs/process-plant/runtime/index.ts'
-import { plantDeclaration } from '../src/packs/process-plant/observation/declarations.ts'
-import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/packs/process-plant/runtime-instance.ts'
+} from '../src/plugins/process-plant/index.ts'
+import { createProcessPlantProtectionRunner } from '../src/plugins/process-plant/runtime/index.ts'
+import { plantDeclaration } from '../src/plugins/process-plant/observation/declarations.ts'
+import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/plugins/process-plant/runtime-instance.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenes } from '../src/scenes/definitions.ts'
 import { flowDrawing } from '../src/ui/embed/vignette/flow-symbols.ts'

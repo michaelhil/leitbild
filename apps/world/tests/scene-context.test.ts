@@ -8,10 +8,10 @@ import { createFixtureObject, fixturePlugin } from './fixtures/fixture-plugin.ts
 import { createRoleSceneRegistry } from './fixtures/role-scenes.ts'
 import { sceneOf } from './fixtures/scene.ts'
 import { geoPointFromLonLat } from '../src/core/model/index.ts'
-import { weatherAdvisories } from '../src/packs/weather/conditions.ts'
-import { weatherItemSchema, weatherPluginConfigSchema, weatherPluginDataSchema } from '../src/packs/weather/model.ts'
-import { weatherPlugin } from '../src/packs/weather/plugin.ts'
-import { createWeatherObject } from '../src/packs/weather/scene.ts'
+import { weatherAdvisories } from '../src/plugins/weather/conditions.ts'
+import { weatherItemSchema, weatherPluginConfigSchema, weatherPluginDataSchema } from '../src/plugins/weather/model.ts'
+import { weatherPlugin } from '../src/plugins/weather/plugin.ts'
+import { createWeatherObject } from '../src/plugins/weather/scene.ts'
 
 // The scene context (plan v3.1 §2.4, architecture A4): its line rules and caps, and
 // one number, one source: nothing from a presentation summary or field reaches it.

@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { SceneId } from '../../core/model/index.ts'
-  import { gridRearmLfddStageCommandKind, gridRestoreLfddStageCommandKind } from '../../packs/electric-grid/commands/frequency.ts'
-  import type { GridIslandsResult } from '../../packs/electric-grid/queries/islands.ts'
+  import { gridRearmLfddStageCommandKind, gridRestoreLfddStageCommandKind } from '../../plugins/electric-grid/commands/frequency.ts'
+  import type { GridIslandsResult } from '../../plugins/electric-grid/queries/islands.ts'
   import { invokeSceneCapability } from '../scene-client.ts'
 
   interface Props {

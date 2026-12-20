@@ -5,20 +5,20 @@ import type { ActorId, CommandEnvelope, CommandId, IsoTimestamp, ObjectId, Scene
 import { layerIdsMatching } from '../src/core/plugins/layer-id-glob.ts'
 import type { PluginLiveFeatureState, PluginLiveMapLayerSpec } from '../src/core/plugins/protocol.ts'
 import type { PluginMapTheme } from '../src/core/plugins/reference-style.ts'
-import { gridOpenBranchCommandKind } from '../src/packs/electric-grid/commands/branch.ts'
-import { gridTripGeneratorCommandKind } from '../src/packs/electric-grid/commands/generator.ts'
-import { gridTripHvdcCommandKind } from '../src/packs/electric-grid/commands/hvdc.ts'
-import { gridDefinitionSchema } from '../src/packs/electric-grid/config.ts'
-import { norwayGridModelRef, nordicFrequencyAutomationRef } from '../src/packs/electric-grid/definition-refs.ts'
-import { compileGridDefinition } from '../src/packs/electric-grid/definitions.ts'
-import { gridLoadingBands } from '../src/packs/electric-grid/loading-bands.ts'
-import { answerElectricGridQuery, electricGridQueryCapabilities } from '../src/packs/electric-grid/queries/index.ts'
-import { createGridMapGeometry, createGridMapGeometryQuery } from '../src/packs/electric-grid/queries/map-geometry.ts'
-import { createGridMapStateQuery } from '../src/packs/electric-grid/queries/map-state.ts'
-import { applyGridCommand } from '../src/packs/electric-grid/runtime/apply-command.ts'
-import { createGridRuntimeInstance, type GridRuntimeInstance } from '../src/packs/electric-grid/runtime/instance.ts'
-import { advanceGrid } from '../src/packs/electric-grid/runtime/solver.ts'
-import { electricGridPluginView } from '../src/packs/electric-grid/ui-plugin.ts'
+import { gridOpenBranchCommandKind } from '../src/plugins/electric-grid/commands/branch.ts'
+import { gridTripGeneratorCommandKind } from '../src/plugins/electric-grid/commands/generator.ts'
+import { gridTripHvdcCommandKind } from '../src/plugins/electric-grid/commands/hvdc.ts'
+import { gridDefinitionSchema } from '../src/plugins/electric-grid/config.ts'
+import { norwayGridModelRef, nordicFrequencyAutomationRef } from '../src/plugins/electric-grid/definition-refs.ts'
+import { compileGridDefinition } from '../src/plugins/electric-grid/definitions.ts'
+import { gridLoadingBands } from '../src/plugins/electric-grid/loading-bands.ts'
+import { answerElectricGridQuery, electricGridQueryCapabilities } from '../src/plugins/electric-grid/queries/index.ts'
+import { createGridMapGeometry, createGridMapGeometryQuery } from '../src/plugins/electric-grid/queries/map-geometry.ts'
+import { createGridMapStateQuery } from '../src/plugins/electric-grid/queries/map-state.ts'
+import { applyGridCommand } from '../src/plugins/electric-grid/runtime/apply-command.ts'
+import { createGridRuntimeInstance, type GridRuntimeInstance } from '../src/plugins/electric-grid/runtime/instance.ts'
+import { advanceGrid } from '../src/plugins/electric-grid/runtime/solver.ts'
+import { electricGridPluginView } from '../src/plugins/electric-grid/ui-plugin.ts'
 import {
   gridAssetItemId,
   gridLiveLayerGroupId,
@@ -28,9 +28,9 @@ import {
   gridOverviewPanelId,
   gridReferenceContextColor,
   parseGridAssetItemId,
-} from '../src/packs/electric-grid/ui/grid-live-layer.ts'
-import { gridMapPalette } from '../src/packs/electric-grid/ui/grid-map-palette.ts'
-import { gridNorwayStyle } from '../src/packs/electric-grid/ui/grid-norway-style.ts'
+} from '../src/plugins/electric-grid/ui/grid-live-layer.ts'
+import { gridMapPalette } from '../src/plugins/electric-grid/ui/grid-map-palette.ts'
+import { gridNorwayStyle } from '../src/plugins/electric-grid/ui/grid-norway-style.ts'
 import { featureStateChanges, liveFeatureTileBufferPx, recolorPaintValue } from '../src/ui/map-runtime/plugin-live-layer.ts'
 import { corridorDefinition, corridorModel, steppedGrid } from './fixtures/grid-corridor.ts'
 

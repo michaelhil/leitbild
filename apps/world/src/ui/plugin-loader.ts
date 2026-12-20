@@ -4,12 +4,12 @@ import type { WorldPluginView } from '../core/plugins/protocol.ts'
 type PluginLoader = () => Promise<WorldPluginView>
 
 const pluginLoaders = {
-  fieldwork: async () => (await import('../packs/fieldwork/ui-plugin.ts')).fieldworkPluginView,
-  weather: async () => (await import('../packs/weather/ui-plugin.ts')).weatherPluginView,
-  'situation-monitor': async () => (await import('../packs/situation-monitor/ui-plugin.ts')).situationMonitorPluginView,
-  'process-plant': async () => (await import('../packs/process-plant/ui-plugin.ts')).processPlantPluginView,
-  'physical-layout': async () => (await import('../packs/physical-layout/ui-plugin.ts')).physicalLayoutPluginView,
-  'electric-grid': async () => (await import('../packs/electric-grid/ui-plugin.ts')).electricGridPluginView,
+  fieldwork: async () => (await import('../plugins/fieldwork/ui-plugin.ts')).fieldworkPluginView,
+  weather: async () => (await import('../plugins/weather/ui-plugin.ts')).weatherPluginView,
+  'situation-monitor': async () => (await import('../plugins/situation-monitor/ui-plugin.ts')).situationMonitorPluginView,
+  'process-plant': async () => (await import('../plugins/process-plant/ui-plugin.ts')).processPlantPluginView,
+  'physical-layout': async () => (await import('../plugins/physical-layout/ui-plugin.ts')).physicalLayoutPluginView,
+  'electric-grid': async () => (await import('../plugins/electric-grid/ui-plugin.ts')).electricGridPluginView,
 } satisfies Record<string, PluginLoader>
 
 type KnownUiPluginId = keyof typeof pluginLoaders

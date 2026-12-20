@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { createAcNetwork, type AcNetwork } from '../src/packs/electric-grid/runtime/network/ac-network.ts'
+import { createAcNetwork, type AcNetwork } from '../src/plugins/electric-grid/runtime/network/ac-network.ts'
 import {
   acBusControl,
   createAcIslandSystem,
@@ -11,7 +11,7 @@ import {
   type AcPowerFlowOptions,
   type AcPowerFlowSpecification,
   type AcPowerFlowState,
-} from '../src/packs/electric-grid/runtime/network/fdlf.ts'
+} from '../src/plugins/electric-grid/runtime/network/fdlf.ts'
 import { matpowerAcCase, type MatpowerCase } from './fixtures/electric-grid/ac/matpower-case.ts'
 import { matpowerCase14, matpowerCase30, matpowerCaseIeee30 } from './fixtures/electric-grid/ac/matpower-cases.ts'
 import { solveNewtonReference } from './fixtures/electric-grid/ac/newton-reference.ts'

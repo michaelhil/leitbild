@@ -2,8 +2,8 @@
 // A random geometric graph over a Norway-sized box: a spatially local spanning
 // tree plus nearest-neighbour meshing up to about 1.4 branches per bus, so the
 // fill of a sparse factorisation resembles a real transmission network.
-import { nordicFrequencyAutomationRef } from '../../src/packs/electric-grid/definition-refs.ts'
-import { compileGridModelIndex, gridAutomationPreset } from '../../src/packs/electric-grid/definitions.ts'
+import { nordicFrequencyAutomationRef } from '../../src/plugins/electric-grid/definition-refs.ts'
+import { compileGridModelIndex, gridAutomationPreset } from '../../src/plugins/electric-grid/definitions.ts'
 import type {
   CompiledGridDefinition,
   GridBranchDefinition,
@@ -12,7 +12,7 @@ import type {
   GridGeneratorDefinition,
   GridLoadDefinition,
   GridModelDefinition,
-} from '../../src/packs/electric-grid/grid-model.ts'
+} from '../../src/plugins/electric-grid/grid-model.ts'
 
 const fixtureProvenance = (note: string): GridDemandProfileDefinition['provenance'] => ({ sources: ['test:hand-built'], method: 'curated', confidence: 'high', note })
 

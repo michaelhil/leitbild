@@ -158,7 +158,7 @@ export const processPlantPlugin: WorldPlugin = {
     }, 0),
   },
   knowledge: {
-    wikiRefs: [{ name: 'Process plant knowledge', url: '/wiki?path=world%2Fpacks%2Fprocess-plant%2Findex.md' }],
+    wikiRefs: [{ name: 'Process plant knowledge', url: '/wiki?path=world%2Fplugins%2Fprocess-plant%2Findex.md' }],
     // The identities of the one Plant the reference procedures apply to (procedure-applicability.ts).
     pinnedIdentities: pwrReferenceProcedureIdentities,
   },

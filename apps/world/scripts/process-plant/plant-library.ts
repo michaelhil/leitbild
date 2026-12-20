@@ -1,21 +1,21 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { processPlantDefinitionSchema, type ProcessPlantDefinition } from '../../src/packs/process-plant/config.ts'
-import { builtinPlantDefinitions, handWrittenLibraryFile, plantFiles, plantFolder, plantLibraryFiles } from '../../src/packs/process-plant/library.ts'
-import { processPlantReadRecord, readRecordFullText } from '../../src/packs/process-plant/read-record.ts'
+import { processPlantDefinitionSchema, type ProcessPlantDefinition } from '../../src/plugins/process-plant/config.ts'
+import { builtinPlantDefinitions, handWrittenLibraryFile, plantFiles, plantFolder, plantLibraryFiles } from '../../src/plugins/process-plant/library.ts'
+import { processPlantReadRecord, readRecordFullText } from '../../src/plugins/process-plant/read-record.ts'
 import { worldPlugins } from '../../src/app-assembly.ts'
 import { compileScene } from '../../src/core/scenes/compile.ts'
 import { createDirectRoutingAdapter } from '../../src/routing/direct-adapter.ts'
 import { builtinScenes } from '../../src/scenes/definitions.ts'
 
-// The process-plant plugin's generated plant components and read records (src/packs/process-plant/library.ts).
-//   bun scripts/process-plant/plant-library.ts             write them under src/packs/process-plant/{library,read-records}
+// The process-plant plugin's generated plant components and read records (src/plugins/process-plant/library.ts).
+//   bun scripts/process-plant/plant-library.ts             write them under src/plugins/process-plant/{library,read-records}
 //   bun scripts/process-plant/plant-library.ts --check     exit 1, naming each file, where a committed file differs
 //   bun scripts/process-plant/plant-library.ts --describe '<Plant definition JSON>'   print that Plant's files as JSON
 //   bun scripts/process-plant/plant-library.ts --record <plant folder | Plant definition JSON>
 //       print the full read record: every row as found, each site with its line
 
-const plugin = join(import.meta.dir, '../../src/packs/process-plant')
+const plugin = join(import.meta.dir, '../../src/plugins/process-plant')
 const [mode, argument] = process.argv.slice(2)
 /** World's shipped scenes, compiled: the plants they play. */
 const shipped = await Promise.all(builtinScenes.map(scene => compileScene(scene, worldPlugins, { routing: createDirectRoutingAdapter() })))
@@ -45,7 +45,7 @@ const files = plantLibraryFiles(shipped)
 const committed = [...new Bun.Glob('{library,read-records}/**/*').scanSync({ cwd: plugin, onlyFiles: true })].filter(path => !handWrittenLibraryFile(path)).sort()
 const stale = [...new Set([...committed, ...files.keys()])].filter(path => !existsSync(join(plugin, path)) || files.get(path) !== readFileSync(join(plugin, path), 'utf8')).sort()
 if (mode === '--check') {
-  for (const path of stale) console.log(`${files.has(path) ? (committed.includes(path) ? 'differs' : 'missing') : 'not generated'}: src/packs/process-plant/${path}`)
+  for (const path of stale) console.log(`${files.has(path) ? (committed.includes(path) ? 'differs' : 'missing') : 'not generated'}: src/plugins/process-plant/${path}`)
   if (stale.length > 0) console.log(`${stale.length} generated plant file(s) differ from a fresh generation; run: bun scripts/process-plant/plant-library.ts (in apps/world)`)
   process.exit(stale.length > 0 ? 1 : 0)
 }

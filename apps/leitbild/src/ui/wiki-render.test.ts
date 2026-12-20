@@ -3,17 +3,17 @@ import { headingsFor } from '@leitbild/knowledge'
 import { renderWiki } from './wiki-render.ts'
 const render = (content: string) =>
   renderWiki({
-    path: 'world/packs/index.md',
+    path: 'world/plugins/index.md',
     content,
     headings: headingsFor(content),
   })
 test('wiki renders safe source links, relative navigation and exact heading anchors', () => {
   const html = render(
-    '# Plugins\n\n[World](../index.md) [Code](source:apps/world/src/packs/process-plant/plugin.ts#L10)\n\n## More\nText',
+    '# Plugins\n\n[World](../index.md) [Code](source:apps/world/src/plugins/process-plant/plugin.ts#L10)\n\n## More\nText',
   )
   expect(html).toContain('path=world%2Findex.md')
   expect(html).toContain(
-    'data-source="apps/world/src/packs/process-plant/plugin.ts#L10"',
+    'data-source="apps/world/src/plugins/process-plant/plugin.ts#L10"',
   )
   expect(html).toContain('id="more"')
 })

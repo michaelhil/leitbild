@@ -6,7 +6,7 @@ import {
   placementCursorFor,
   selectedControllerObjectFor,
 } from '../src/ui/control-surface-selectors.ts'
-import { weatherPlugin } from '../src/packs/weather/plugin.ts'
+import { weatherPlugin } from '../src/plugins/weather/plugin.ts'
 import { createActivePluginViews } from '../src/core/plugins/active-views.ts'
 import { fixturePlugin, fixturePluginId } from './fixtures/fixture-plugin.ts'
 import { responseScene } from './fixtures/scenes.ts'

@@ -7,9 +7,9 @@ import {
   createProcessPlantRuntime,
   createPwrReferencePlantDefinition,
   type VariablePath,
-} from '../src/packs/process-plant/index.ts'
-import { notMeaningfulNow } from '../src/packs/process-plant/ic/key-values.ts'
-import { aspectStateWords } from '../src/packs/process-plant/operations/controls.ts'
+} from '../src/plugins/process-plant/index.ts'
+import { notMeaningfulNow } from '../src/plugins/process-plant/ic/key-values.ts'
+import { aspectStateWords } from '../src/plugins/process-plant/operations/controls.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

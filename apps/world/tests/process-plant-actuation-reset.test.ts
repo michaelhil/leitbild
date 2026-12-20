@@ -6,12 +6,12 @@ import {
   createProcessPlantRuntime,
   createPwrReferencePlantDefinition,
   evaluateProcessPlantIcCondition,
-} from '../src/packs/process-plant/index.ts'
-import { resolveProcessPlantSignalBinding } from '../src/packs/process-plant/signals.ts'
-import { actuationResets, resetRefusal, type ResetContext } from '../src/packs/process-plant/operations/actuation-reset.ts'
-import { validateOperatorWrite } from '../src/packs/process-plant/operations/command-guard.ts'
+} from '../src/plugins/process-plant/index.ts'
+import { resolveProcessPlantSignalBinding } from '../src/plugins/process-plant/signals.ts'
+import { actuationResets, resetRefusal, type ResetContext } from '../src/plugins/process-plant/operations/actuation-reset.ts'
+import { validateOperatorWrite } from '../src/plugins/process-plant/operations/command-guard.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
-import { processPlantOperatingMode } from '../src/packs/process-plant/runtime/ic/control-protection.ts'
+import { processPlantOperatingMode } from '../src/plugins/process-plant/runtime/ic/control-protection.ts'
 
 guardPlantTests()
 

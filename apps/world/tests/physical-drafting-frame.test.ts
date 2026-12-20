@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 import { pluginPhysicalSceneSchema, type PluginPhysicalScene } from '../src/core/plugins/scene.ts'
-import { normalizePhysicalDraftingScene, physicalDraftingAuthoringBounds } from '../src/packs/physical-layout/native/drafting/frame.ts'
+import { normalizePhysicalDraftingScene, physicalDraftingAuthoringBounds } from '../src/plugins/physical-layout/native/drafting/frame.ts'
 import { physicalPlanFrame, physicalPlanDrawingBounds, visiblePhysicalPlanDrawing } from '../src/ui/physical-layout/plan-drawing.ts'
 import { defaultPhysicalSceneView } from '../src/ui/map/physical-scene/types.ts'
 

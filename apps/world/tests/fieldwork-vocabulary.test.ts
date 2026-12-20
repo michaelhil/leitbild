@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test'
 import { join } from 'node:path'
 import type { StoredScene } from '../src/core/scenes/stored.ts'
-import { fieldworkQueryIds } from '../src/packs/fieldwork/capabilities.ts'
-import { configOf } from '../src/packs/fieldwork/fixtures/engine-harness.ts'
-import { renameScene } from '../src/packs/fieldwork/fixtures/renaming.ts'
-import { openScene } from '../src/packs/fieldwork/fixtures/scene-harness.ts'
-import type { Situation } from '../src/packs/fieldwork/situation/schema.ts'
+import { fieldworkQueryIds } from '../src/plugins/fieldwork/capabilities.ts'
+import { configOf } from '../src/plugins/fieldwork/fixtures/engine-harness.ts'
+import { renameScene } from '../src/plugins/fieldwork/fixtures/renaming.ts'
+import { openScene } from '../src/plugins/fieldwork/fixtures/scene-harness.ts'
+import type { Situation } from '../src/plugins/fieldwork/situation/schema.ts'
 import { builtinScene } from '../src/scenes/definitions.ts'
 
 // No asset type is built into Fieldwork: its code, tests included, never names a
@@ -16,14 +16,14 @@ import { builtinScene } from '../src/scenes/definitions.ts'
 // to ui/**, core/**, simulation/**, tests/helpers* and the integration tests.
 
 const worldRoot = join(import.meta.dir, '..')
-const scopeRoots: ReadonlyArray<string> = ['src/packs/fieldwork']
+const scopeRoots: ReadonlyArray<string> = ['src/plugins/fieldwork']
 /**
  * JSON and TOML (scene data, the library types and the icon catalogue),
  * the walkthrough observations written against a Definition in its own words,
  * and built UI output.
  */
 const exempt = (path: string): boolean => path.endsWith('.json') || path.endsWith('.toml')
-  || (path.startsWith('src/packs/fieldwork/fixtures/') && path.endsWith('.md'))
+  || (path.startsWith('src/plugins/fieldwork/fixtures/') && path.endsWith('.md'))
   || path.startsWith('src/ui/dist/')
 
 const demoWord = /^(?:ambulances?|patients?|hospitals?|police|firefighting|firefighters?|paramedics?|recces?|tanks?|armou?r(?:ed)?|casualt(?:y|ies)|ems|triage|helicopters?|patrol|trucks?|lorr(?:y|ies)|kitchens?|shelters?)$/

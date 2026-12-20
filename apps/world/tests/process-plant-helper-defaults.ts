@@ -3,13 +3,13 @@
 // list of { file, line, kind, key, value }, file under the process-plant plugin. It must run with
 // BUN_JSC_useTailCalls=0: a call in tail position otherwise loses its frame, and with it the line that asked.
 import { relative } from 'node:path'
-import { compileProcessPlant } from '../src/packs/process-plant/plant-compiler.ts'
-import { createPwrReferencePlantDefinition } from '../src/packs/process-plant/plant-definitions.ts'
-import { observeCodeDefaults } from '../src/packs/process-plant/runtime/component-helpers.ts'
-import { createProcessPlantRuntime } from '../src/packs/process-plant/runtime/runtime.ts'
+import { compileProcessPlant } from '../src/plugins/process-plant/plant-compiler.ts'
+import { createPwrReferencePlantDefinition } from '../src/plugins/process-plant/plant-definitions.ts'
+import { observeCodeDefaults } from '../src/plugins/process-plant/runtime/component-helpers.ts'
+import { createProcessPlantRuntime } from '../src/plugins/process-plant/runtime/runtime.ts'
 
 if (process.env.BUN_JSC_useTailCalls !== '0') throw new Error('run with BUN_JSC_useTailCalls=0, so every call keeps its frame')
-const plugin = `${import.meta.dir}/../src/packs/process-plant`
+const plugin = `${import.meta.dir}/../src/plugins/process-plant`
 const helpers = 'runtime/component-helpers.ts'
 const seen = new Map<string, { readonly file: string; readonly line: number; readonly kind: string; readonly key: string; readonly value: unknown }>()
 observeCodeDefaults((component, key, value) => {

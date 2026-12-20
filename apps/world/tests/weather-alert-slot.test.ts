@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test'
 import { alertStateSchema } from '../src/core/model/alerts.ts'
 import { geoPointFromLonLat, nowIso, type IsoTimestamp, type OperationalObject, type SceneId } from '../src/core/model/index.ts'
-import { weatherAdvisories } from '../src/packs/weather/conditions.ts'
-import { weatherItemSchema, weatherPluginConfigSchema, weatherPluginDataSchema, type WeatherState } from '../src/packs/weather/model.ts'
-import { createWeatherObject } from '../src/packs/weather/scene.ts'
-import { createLocalWeatherPluginRuntimeAdapter } from '../src/packs/weather/sim/adapter.ts'
+import { weatherAdvisories } from '../src/plugins/weather/conditions.ts'
+import { weatherItemSchema, weatherPluginConfigSchema, weatherPluginDataSchema, type WeatherState } from '../src/plugins/weather/model.ts'
+import { createWeatherObject } from '../src/plugins/weather/scene.ts'
+import { createLocalWeatherPluginRuntimeAdapter } from '../src/plugins/weather/sim/adapter.ts'
 import { testRuntimeConnectionConfig } from './helpers.ts'
 
 // R42(a), R43: a probe or area raises one advisory alert per adverse or hazard ladder condition that holds, with

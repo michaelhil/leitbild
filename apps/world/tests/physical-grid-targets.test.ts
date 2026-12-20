@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { sceneOf } from './fixtures/scene.ts'
-import { electricGridPlugin } from '../src/packs/electric-grid/plugin.ts'
-import { describeElectricGridPhysicalTargets } from '../src/packs/electric-grid/physical-targets.ts'
+import { electricGridPlugin } from '../src/plugins/electric-grid/plugin.ts'
+import { describeElectricGridPhysicalTargets } from '../src/plugins/electric-grid/physical-targets.ts'
 import { physicalTargetsDigest } from '../src/core/plugins/physical-targets.ts'
 
 const gridObject = async () => (await compileScene(sceneOf({ id: 'physical-grid-targets', parts: { 'physical-target-test': {

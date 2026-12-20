@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test'
 import { worldPlugins } from '../src/app-assembly.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { processPlantPluginId } from '../src/packs/process-plant/model.ts'
-import { atmosphereAt, weatherInfluences } from '../src/packs/weather/influence.ts'
-import { weatherPluginConfigSchema, weatherPluginId } from '../src/packs/weather/model.ts'
+import { processPlantPluginId } from '../src/plugins/process-plant/model.ts'
+import { atmosphereAt, weatherInfluences } from '../src/plugins/weather/influence.ts'
+import { weatherPluginConfigSchema, weatherPluginId } from '../src/plugins/weather/model.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScene } from '../src/scenes/definitions.ts'
 

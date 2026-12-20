@@ -1,7 +1,7 @@
 import{describe,test,expect}from'bun:test'
-import{resolvePhysicalDesign,pwrShutdownCoolingUnitPhysicalDesignRef}from'../src/packs/physical-layout/design.ts'
-import{compilePhysicalScene}from'../src/packs/physical-layout/native/drafting/compile-scene.ts'
-import{physicalSourceSchema,elementWorld,parameters}from'../src/packs/physical-layout/native/drafting/source.ts'
+import{resolvePhysicalDesign,pwrShutdownCoolingUnitPhysicalDesignRef}from'../src/plugins/physical-layout/design.ts'
+import{compilePhysicalScene}from'../src/plugins/physical-layout/native/drafting/compile-scene.ts'
+import{physicalSourceSchema,elementWorld,parameters}from'../src/plugins/physical-layout/native/drafting/source.ts'
 const unit=await resolvePhysicalDesign(pwrShutdownCoolingUnitPhysicalDesignRef)
 const a={source:unit.source,bindings:unit.bindings},compile=(source=a.source)=>compilePhysicalScene('test',{...a,source,design:{digest:'test'},owner:{objectId:'owner'},placement:{anchor:[0,0],bearing:0},bounds:{min:[-1000,-1000,-1000],max:[1000,1000,1000]}})
 describe('Restored architectural facts and exact retained physical routes',()=>{

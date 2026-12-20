@@ -19,10 +19,10 @@ import {
   processPlantUnitPluginDataSchema,
   variablePathSchema,
   type PlantGraphSpec,
-} from '../src/packs/process-plant/index.ts'
+} from '../src/plugins/process-plant/index.ts'
 import { scenes } from './fixtures/scenes.ts'
-import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/packs/process-plant/runtime-instance.ts'
-import { processPlantCapabilities } from '../src/packs/process-plant/capabilities.ts'
+import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/plugins/process-plant/runtime-instance.ts'
+import { processPlantCapabilities } from '../src/plugins/process-plant/capabilities.ts'
 import { capabilityJsonSchema } from '../src/simulation/capabilities.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
@@ -36,7 +36,7 @@ describe('process plant model composition', () => {
     // dual-barrier closed RHR suction and finite charger/battery support.
     // Resolved component variables, ports and semantics remain in identity.
     // Fresh sandbox scenes only; old checkpoints and proof are never rewritten.
-    // Scope and operating semantics: wiki world/packs/process-plant/signals-and-actions.md.
+    // Scope and operating semantics: wiki world/plugins/process-plant/signals-and-actions.md.
     expect(system.modelDigest).toBe('d881003041d25393b3fb241e280c62c5947c1251ebfe9ddba5bf3d6d4f54acfb')
     const running = createProcessPlantRuntime({ system })
     running.tick(1_300)
@@ -309,10 +309,10 @@ describe('process plant discovery', () => {
       readonly sourceFiles: ReadonlyArray<{ readonly path: string; readonly content: string }>
     }
     const core = result.components.find(component => component.id === 'core')
-    expect(core?.sourcePath).toBe('apps/world/src/packs/process-plant/runtime/behaviors/reactor-behaviors.ts')
+    expect(core?.sourcePath).toBe('apps/world/src/plugins/process-plant/runtime/behaviors/reactor-behaviors.ts')
     const kineticsLink = core?.sourceLinks.find(link => link.symbol === 'reactorKineticsPowerStep')
     expect(kineticsLink).toMatchObject({
-      targetPath: 'apps/world/src/packs/process-plant/runtime/physics.ts',
+      targetPath: 'apps/world/src/plugins/process-plant/runtime/physics.ts',
     })
     expect(kineticsLink?.targetLineIndex).toBeGreaterThanOrEqual(0)
     expect(result.sourceFiles.find(file => file.path === core?.sourcePath)?.content)

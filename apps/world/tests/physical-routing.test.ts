@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
-import { physicalRouteIntersects, routePhysicalConnection, roundedPhysicalRoute, validatePhysicalConnectionRoute, type PhysicalRouteRequest } from '../src/packs/physical-layout/native/routing/route.ts'
-import { physicalRoutingSchema } from '../src/packs/physical-layout/native/routing/source.ts'
+import { physicalRouteIntersects, routePhysicalConnection, roundedPhysicalRoute, validatePhysicalConnectionRoute, type PhysicalRouteRequest } from '../src/plugins/physical-layout/native/routing/route.ts'
+import { physicalRoutingSchema } from '../src/plugins/physical-layout/native/routing/source.ts'
 
 const request: PhysicalRouteRequest = {
   id: 'supply', from: { point: [1, 2, 2], outward: [1, 0, 0] }, to: { point: [9, 2, 2], outward: [-1, 0, 0] },

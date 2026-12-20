@@ -3,8 +3,8 @@
 // 2.8 µS/km charging. At 0.95 lagging power factor the end bus can draw at most about 167 MW
 // (a Newton solve converges at 165 MW with |V| = 0.586 pu and fails from 170 MW), so a larger
 // `endLoadMw` has no load-flow solution.
-import { createAcNetwork, type AcNetwork } from '../../../../src/packs/electric-grid/runtime/network/ac-network.ts'
-import type { AcPowerFlowSpecification } from '../../../../src/packs/electric-grid/runtime/network/fdlf.ts'
+import { createAcNetwork, type AcNetwork } from '../../../../src/plugins/electric-grid/runtime/network/ac-network.ts'
+import type { AcPowerFlowSpecification } from '../../../../src/plugins/electric-grid/runtime/network/fdlf.ts'
 
 const kv = 132
 const sBaseMva = 100

@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test'
 import { recordingSeriesIdFor, type ObjectId } from '../src/core/model/index.ts'
 import { observationDeclarationSchema, type ObservationDeclaration } from '../src/core/observation/capabilities.ts'
-import { compileProcessPlant, createProcessPlantRuntime, createPwrReferencePlantDefinition } from '../src/packs/process-plant/index.ts'
-import type { CompiledProcessPlant } from '../src/packs/process-plant/plant-compiler.ts'
-import { declarationRevision, lineStateProjectionRevision, plantDeclaration, type PlantRecording } from '../src/packs/process-plant/observation/declarations.ts'
-import { answerProcessPlantObservationQuery, processPlantObservationCapabilityIds } from '../src/packs/process-plant/observation/query.ts'
-import { recordedPlantVariables } from '../src/packs/process-plant/recording.ts'
-import type { ProcessPlantRuntimeInstance } from '../src/packs/process-plant/runtime-instance.ts'
+import { compileProcessPlant, createProcessPlantRuntime, createPwrReferencePlantDefinition } from '../src/plugins/process-plant/index.ts'
+import type { CompiledProcessPlant } from '../src/plugins/process-plant/plant-compiler.ts'
+import { declarationRevision, lineStateProjectionRevision, plantDeclaration, type PlantRecording } from '../src/plugins/process-plant/observation/declarations.ts'
+import { answerProcessPlantObservationQuery, processPlantObservationCapabilityIds } from '../src/plugins/process-plant/observation/query.ts'
+import { recordedPlantVariables } from '../src/plugins/process-plant/recording.ts'
+import type { ProcessPlantRuntimeInstance } from '../src/plugins/process-plant/runtime-instance.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

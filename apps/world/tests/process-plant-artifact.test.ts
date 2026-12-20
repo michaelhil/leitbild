@@ -3,13 +3,13 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { workspaceIdSchema } from '@leitbild/contracts'
 import type { SceneId } from '../src/core/model/index.ts'
-import { answerProcessPlantQuery, compileProcessPlant, createPwrReferencePlantDefinition, plantGraphToMermaid } from '../src/packs/process-plant/index.ts'
-import type { ProcessPlantRuntimeInstance } from '../src/packs/process-plant/runtime-instance.ts'
-import { processPlantCapabilities } from '../src/packs/process-plant/capabilities.ts'
-import { PROCESS_PLANT_SEARCH_DEFAULT_LIMIT } from '../src/packs/process-plant/queries/common.ts'
-import { artifactReadQuerySchema } from '../src/packs/process-plant/queries/graph-query.ts'
+import { answerProcessPlantQuery, compileProcessPlant, createPwrReferencePlantDefinition, plantGraphToMermaid } from '../src/plugins/process-plant/index.ts'
+import type { ProcessPlantRuntimeInstance } from '../src/plugins/process-plant/runtime-instance.ts'
+import { processPlantCapabilities } from '../src/plugins/process-plant/capabilities.ts'
+import { PROCESS_PLANT_SEARCH_DEFAULT_LIMIT } from '../src/plugins/process-plant/queries/common.ts'
+import { artifactReadQuerySchema } from '../src/plugins/process-plant/queries/graph-query.ts'
 import { configureActiveWorkspace } from '../src/ui/workspace-context.ts'
-import { readProcessPlantArtifact, type ProcessPlantArtifact } from '../src/packs/process-plant/ui/plant-client.ts'
+import { readProcessPlantArtifact, type ProcessPlantArtifact } from '../src/plugins/process-plant/ui/plant-client.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()
@@ -64,7 +64,7 @@ describe('selective Plant artifact evidence', () => {
     expect(full.content).toBe(JSON.stringify(plant.sourceGraph, null, 2))
     expect(full).toMatchObject({ plantId: plant.id, artifact: 'authored-spec', title: `${plant.graph.title} source specification`, language: 'json' })
     for (const file of full.sourceFiles) {
-      expect(file.path.startsWith('apps/world/src/packs/process-plant/')).toBe(true)
+      expect(file.path.startsWith('apps/world/src/plugins/process-plant/')).toBe(true)
       expect(file.content).toBe(readFileSync(new URL(`../../../${file.path}`, import.meta.url), 'utf8'))
     }
     const mermaid = read({ artifact: 'compiled-graph-mermaid', mode: 'full' }) as ProcessPlantArtifact
@@ -118,7 +118,7 @@ describe('selective Plant artifact evidence', () => {
 
   test('rejects unknown/outside source paths, stale pins and invalid mode selectors', () => {
     const file = (read({}) as ArtifactIndex).sourceFiles[0]!
-    for (const sourcePath of ['../../../../etc/passwd', 'src/packs/process-plant/queries/graph-query.ts', `${file.path}/../${file.path}`, 'file:///etc/passwd']) {
+    for (const sourcePath of ['../../../../etc/passwd', 'src/plugins/process-plant/queries/graph-query.ts', `${file.path}/../${file.path}`, 'file:///etc/passwd']) {
       expect(() => read({ mode: 'source', sourcePath })).toThrow('Select an exact sourceFiles path')
     }
     expect(() => read({ mode: 'source', sourcePath: file.path, expectedSha256: '0'.repeat(64) })).toThrow('source bytes changed')

@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test'
-import { compileProcessPlant, compileResolvedProcessPlant, createProcessPlantRuntime, createPwrReferencePlantDefinition } from '../src/packs/process-plant/index.ts'
-import type { ProcessPlantIcStatusTreeNode, ProcessPlantRuntime } from '../src/packs/process-plant/runtime/index.ts'
-import { processPlantAutomationDigest } from '../src/packs/process-plant/evidence-frame.ts'
-import { evaluateSafetyFunction } from '../src/packs/process-plant/safety-functions.ts'
+import { compileProcessPlant, compileResolvedProcessPlant, createProcessPlantRuntime, createPwrReferencePlantDefinition } from '../src/plugins/process-plant/index.ts'
+import type { ProcessPlantIcStatusTreeNode, ProcessPlantRuntime } from '../src/plugins/process-plant/runtime/index.ts'
+import { processPlantAutomationDigest } from '../src/plugins/process-plant/evidence-frame.ts'
+import { evaluateSafetyFunction } from '../src/plugins/process-plant/safety-functions.ts'
 
 const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'pressure-screen-guidance', loopCount: 4 }))
 const heatSink = plant.automation.safetyFunctions.find(row => row.id === 'heat-sink')!

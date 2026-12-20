@@ -11,7 +11,7 @@ import { pressurizedWaterReactorReferenceIc } from './specs/reference-ic.ts'
 // evidence: neither establishes instrument validity or the adequacy of a
 // safety function at a real plant.
 
-const source = 'source:apps/world/src/packs/process-plant/specs/reference-ic-safety-functions.ts'
+const source = 'source:apps/world/src/plugins/process-plant/specs/reference-ic-safety-functions.ts'
 const qualification = {
   qualification: 'reference-model-criteria',
   automaticCsfQualified: false,

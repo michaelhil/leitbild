@@ -2,9 +2,9 @@ import { describe, expect, test } from 'bun:test'
 import { z } from 'zod'
 import type { IsoTimestamp } from '../src/core/model/index.ts'
 import type { PluginSceneExpansionContext, PluginSceneItemSpec } from '../src/core/plugins/protocol.ts'
-import { gridOperatingPointOverridesSchema } from '../src/packs/electric-grid/config.ts'
-import { compileGridDefinition } from '../src/packs/electric-grid/definitions.ts'
-import { expandGridItem } from '../src/packs/electric-grid/scene.ts'
+import { gridOperatingPointOverridesSchema } from '../src/plugins/electric-grid/config.ts'
+import { compileGridDefinition } from '../src/plugins/electric-grid/definitions.ts'
+import { expandGridItem } from '../src/plugins/electric-grid/scene.ts'
 
 const gridItem = (overrides: unknown): PluginSceneItemSpec => ({
   plugin: 'electric-grid',

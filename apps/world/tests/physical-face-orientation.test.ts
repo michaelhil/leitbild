@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test'
-import data from '../src/packs/physical-layout/pwr-full-unit-shutdown-cooling.source.json'
-import { physicalSourceSchema } from '../src/packs/physical-layout/native/drafting/source.ts'
-import { solid } from '../src/packs/physical-layout/native/architecture/solid.ts'
-import { foundationSolid, type Foundation } from '../src/packs/physical-layout/native/drafting/foundation.ts'
-import { orientPhysicalFaces } from '../src/packs/physical-layout/native/drafting/orientation.ts'
-import type { Element } from '../src/packs/physical-layout/native/architecture/source.ts'
-import type { RenderObject } from '../src/packs/physical-layout/native/explorer/architecture.ts'
+import data from '../src/plugins/physical-layout/pwr-full-unit-shutdown-cooling.source.json'
+import { physicalSourceSchema } from '../src/plugins/physical-layout/native/drafting/source.ts'
+import { solid } from '../src/plugins/physical-layout/native/architecture/solid.ts'
+import { foundationSolid, type Foundation } from '../src/plugins/physical-layout/native/drafting/foundation.ts'
+import { orientPhysicalFaces } from '../src/plugins/physical-layout/native/drafting/orientation.ts'
+import type { Element } from '../src/plugins/physical-layout/native/architecture/source.ts'
+import type { RenderObject } from '../src/plugins/physical-layout/native/explorer/architecture.ts'
 
 const facing = (mesh: RenderObject) => {
   let positive = 0, negative = 0

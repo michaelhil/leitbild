@@ -105,7 +105,7 @@ export const customShapes: ReadonlyArray<CustomShape> = [
     id: 'sparkline',
     draws: 'A reading\'s recent trend as a hand-drawn sparkline, standing in for OpenBridge\'s mini graph: the last ten minutes of each values row\'s reading in a vignette (W4.2, D-C), of the readings a flow drawing traces (W6.6: a tank\'s level and the core-exit temperature under their readings, D-C; an exchanger\'s level in its tile, D-D) and of a proposal\'s cited reading beside its margin to its limit; one geometry (ui/sparkline.ts).',
     sites: [
-      { file: 'packs/process-plant/ui/displays/operation/ProposalSection.svelte', mark: '<svg class="spark"', drawn: 'svg' },
+      { file: 'plugins/process-plant/ui/displays/operation/ProposalSection.svelte', mark: '<svg class="spark"', drawn: 'svg' },
       { file: 'ui/embed/vignette/Sparkline.svelte', mark: "<svg class={['spark'", drawn: 'svg' },
     ],
     standsInFor: ['obc-graph-mini'],
@@ -213,7 +213,7 @@ export interface Internal {
 
 const part = (name: string): Internal => ({
   kind: 'part', name, element: 'obc-button',
-  used: { file: 'packs/process-plant/ui/displays/operation/ControlSection.svelte', mark: `.execute::part(${name})` },
+  used: { file: 'plugins/process-plant/ui/displays/operation/ControlSection.svelte', mark: `.execute::part(${name})` },
   defined: { file: 'dist/components/button/button.js', mark: `part="${name}"` },
   why: 'An execute button\'s label wraps onto a second line instead of being cut.',
 })

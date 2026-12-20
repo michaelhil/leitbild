@@ -29,8 +29,8 @@ import { responseScene } from './fixtures/scenes.ts'
 import { drawingsOf } from './fixtures/scene.ts'
 import { givenSceneOf, sceneDigest, type GivenScene } from '../src/core/scenes/stored.ts'
 import { playersOf, type Players } from '../src/core/scenes/components.ts'
-import { physicalLayoutDataSchema } from '../src/packs/physical-layout/model.ts'
-import { pwrShutdownCoolingCampusPhysicalDesignRef, pwrShutdownCoolingUnitPhysicalDesignRef } from '../src/packs/physical-layout/design.ts'
+import { physicalLayoutDataSchema } from '../src/plugins/physical-layout/model.ts'
+import { pwrShutdownCoolingCampusPhysicalDesignRef, pwrShutdownCoolingUnitPhysicalDesignRef } from '../src/plugins/physical-layout/design.ts'
 
 interface ApiResponse<T> {
   readonly status: number

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
-import { component, connect, plantGraph, plantGraphSpecSchema, compileResolvedProcessPlant, compileProcessPlant, createPwrReferencePlantDefinition, createProcessPlantRuntime, createProcessPlantProtectionRunner, commandsForProcessPlantAction, type PlantGraphSpec, type VariablePath } from '../src/packs/process-plant/index.ts'
-import { dcSupplyStep } from '../src/packs/process-plant/runtime/dc-supply.ts'
+import { component, connect, plantGraph, plantGraphSpecSchema, compileResolvedProcessPlant, compileProcessPlant, createPwrReferencePlantDefinition, createProcessPlantRuntime, createProcessPlantProtectionRunner, commandsForProcessPlantAction, type PlantGraphSpec, type VariablePath } from '../src/plugins/process-plant/index.ts'
+import { dcSupplyStep } from '../src/plugins/process-plant/runtime/dc-supply.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

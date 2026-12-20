@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { answerProcessPlantCatalogQuery } from '../src/packs/process-plant/queries/catalog-query.ts'
+import { answerProcessPlantCatalogQuery } from '../src/plugins/process-plant/queries/catalog-query.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

@@ -2,7 +2,7 @@
 // Island R starts dead: a power station bus with a black-start capable hydro unit and one that is
 // not, and a load bus whose demand is a 31 MW base feeder, just above the black-start unit's 30 MW
 // minimum stable output, and six 15 MW feeders, all flat over the day. The tie M–R is open.
-import type { CompiledGridDefinition, GridBranchDefinition, GridBusDefinition, GridModelDefinition } from '../../src/packs/electric-grid/grid-model.ts'
+import type { CompiledGridDefinition, GridBranchDefinition, GridBusDefinition, GridModelDefinition } from '../../src/plugins/electric-grid/grid-model.ts'
 import { gridDefinitionForModel, handBuiltModel, syntheticHydroUnit, testLine, testLoad } from './synthetic-grid.ts'
 
 const bus = (id: string, longitude: number): GridBusDefinition => ({ id, label: id, kind: 'substation', nominalKv: 132, location: [longitude, 61] })

@@ -38,7 +38,7 @@ export const fieldworkPlugin: WorldPlugin = {
     liveChanges: "While the scene plays, tell a unit (to) or the plugin (by: fieldwork) its commands: give units plans (unit.order), remove a stop, undo an order, return a unit to its base, adjust a unit's values (by property id), create and close calls and open or close sites; world.fieldwork.situation shows what is happening. A scene that declares no roles or sides is open: any caller, an AI agent among them, commands every unit. A scene that declares roles refuses AI callers.",
     needsArranging: "Changing a unit's or a call's type, the priorities, the groups, sides or roles changes the scene's arrangement and takes effect when it begins again; commands while it plays do not change them.",
   },
-  knowledge: { wikiRefs: [{ name: 'Fieldwork knowledge', url: '/wiki?path=world%2Fpacks%2Ffieldwork%2Findex.md' }], guidance: fieldworkGuidance },
+  knowledge: { wikiRefs: [{ name: 'Fieldwork knowledge', url: '/wiki?path=world%2Fplugins%2Ffieldwork%2Findex.md' }], guidance: fieldworkGuidance },
   roleAware: true,
   validateSceneConfig: validateFieldworkSceneConfig,
   sceneRoles: fieldworkSceneRoles,

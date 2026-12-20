@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test'
 import { geoPointFromLonLat, recordingSeriesIdFor, type IsoTimestamp, type OperationalObject } from '../src/core/model/index.ts'
 import { observationShapes, type ObservationDeclaration } from '../src/core/observation/capabilities.ts'
-import { weatherAdvisories, weatherPresentationSeverityForState, weatherSeverityLadder } from '../src/packs/weather/conditions.ts'
-import { weatherItemSchema, weatherPluginConfigSchema, weatherPluginDataSchema } from '../src/packs/weather/model.ts'
-import { weatherObservationDeclarations } from '../src/packs/weather/observation/declarations.ts'
-import { weatherObservationRead } from '../src/packs/weather/observation/read.ts'
-import { createWeatherObject } from '../src/packs/weather/scene.ts'
+import { weatherAdvisories, weatherPresentationSeverityForState, weatherSeverityLadder } from '../src/plugins/weather/conditions.ts'
+import { weatherItemSchema, weatherPluginConfigSchema, weatherPluginDataSchema } from '../src/plugins/weather/model.ts'
+import { weatherObservationDeclarations } from '../src/plugins/weather/observation/declarations.ts'
+import { weatherObservationRead } from '../src/plugins/weather/observation/read.ts'
+import { createWeatherObject } from '../src/plugins/weather/scene.ts'
 
 // N5 (plan v3.1 §2.2; T12 weather): probes and areas declare the weather quantities in core unit
 // codes; the severity ladder's rules are their thresholds (one source with the presentation severity).

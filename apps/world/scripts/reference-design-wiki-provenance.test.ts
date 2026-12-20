@@ -14,10 +14,10 @@ const git=(cwd:string,...args:string[])=>{
 
 // A test-only directory with every kind of git content; not wiki text.
 async function sample(root:string){
-  await mkdir(join(root,'world/packs/x'),{recursive:true})
+  await mkdir(join(root,'world/plugins/x'),{recursive:true})
   await mkdir(join(root,'empty'),{recursive:true})
   await writeFile(join(root,'index.md'),'# Index\n')
-  await writeFile(join(root,'world/packs/x/page.md'),'```ld01-block\n{"a":1}\n```\n')
+  await writeFile(join(root,'world/plugins/x/page.md'),'```ld01-block\n{"a":1}\n```\n')
   await writeFile(join(root,'world/a-b.md'),'sorted before the a directory\n')
   await mkdir(join(root,'world/a'),{recursive:true})
   await writeFile(join(root,'world/a/z.md'),'z\n')

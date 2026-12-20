@@ -12,7 +12,7 @@ import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { currentPhysicalDesignRef } from '../src/packs/physical-layout/design.ts'
+import { currentPhysicalDesignRef } from '../src/plugins/physical-layout/design.ts'
 import { allPluginAuthoringExample } from './fixtures/all-plugin-authoring.ts'
 
 test('all six owner selections survive discovered schema, preview, making a scene, the scene it stores, live changes and restore', async () => {

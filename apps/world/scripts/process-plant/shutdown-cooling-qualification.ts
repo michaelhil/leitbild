@@ -1,11 +1,11 @@
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { compileProcessPlant, createPwrReferencePlantDefinition, createProcessPlantRuntime, createProcessPlantProtectionRunner, type VariablePath } from '../../src/packs/process-plant/index.ts'
-import { validateProcessPlantControlWrite } from '../../src/packs/process-plant/control-write-validation.ts'
-import { rhrShutdownCoolingAdmission } from '../../src/packs/process-plant/specs/reference-ic-shutdown-cooling.ts'
-import { saturationPressureMPaFromTemperatureC } from '../../src/packs/process-plant/runtime/water-properties.ts'
-import { actuationResets } from '../../src/packs/process-plant/operations/actuation-reset.ts'
-import { evaluateProcessPlantIcCondition } from '../../src/packs/process-plant/runtime/ic/control-protection-conditions.ts'
+import { compileProcessPlant, createPwrReferencePlantDefinition, createProcessPlantRuntime, createProcessPlantProtectionRunner, type VariablePath } from '../../src/plugins/process-plant/index.ts'
+import { validateProcessPlantControlWrite } from '../../src/plugins/process-plant/control-write-validation.ts'
+import { rhrShutdownCoolingAdmission } from '../../src/plugins/process-plant/specs/reference-ic-shutdown-cooling.ts'
+import { saturationPressureMPaFromTemperatureC } from '../../src/plugins/process-plant/runtime/water-properties.ts'
+import { actuationResets } from '../../src/plugins/process-plant/operations/actuation-reset.ts'
+import { evaluateProcessPlantIcCondition } from '../../src/plugins/process-plant/runtime/ic/control-protection-conditions.ts'
 
 /** Standalone numerical qualification, not a scene, runtime controller,
  * operator procedure, continuous historian claim, or Agent execution proof.

@@ -8,8 +8,8 @@
  * Reads the scene's plant objects (their alerts, as displays read them) and each plant's I&C status (its alarm and
  * trip lifecycles, which carry the annunciator) through the published routes and Capabilities, and the reference
  * PWR's compiled I&C (its declared systems and first-out groups), which every Halden unit runs. Reads only. */
-import { compileProcessPlant, createPwrReferencePlantDefinition } from '../../apps/world/src/packs/process-plant/index.ts'
-import { expectedAfterGroup } from '../../apps/world/src/packs/process-plant/ic/alarm-philosophy.ts'
+import { compileProcessPlant, createPwrReferencePlantDefinition } from '../../apps/world/src/plugins/process-plant/index.ts'
+import { expectedAfterGroup } from '../../apps/world/src/plugins/process-plant/ic/alarm-philosophy.ts'
 import { loopbackOrigin, options } from './browser.ts'
 import { createStackApi } from './stack-api.ts'
 

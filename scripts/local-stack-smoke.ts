@@ -45,7 +45,7 @@ export const smokeLocalStack = async (origin: string, knowledgeRevision: string)
     if (before.playback !== 'paused' || !Number.isFinite(Date.parse(before.currentSimulationTime))) throw new Error('Scene execution unavailable')
     const procedureCatalog = (await invoke('world.procedure.catalog.list', { resource, input: { sourceId: 'leitbild' } })).result
     const entry = procedureCatalog.procedures.find((item: { procedureId: string }) => item.procedureId === 'E-0')
-    if (procedureCatalog.source.revision !== knowledgeRevision || entry?.sourcePath !== 'world/packs/process-plant/procedures/E-0.md') {
+    if (procedureCatalog.source.revision !== knowledgeRevision || entry?.sourcePath !== 'world/plugins/process-plant/procedures/E-0.md') {
       throw new Error('World procedure catalog does not match the prepared PWR publication')
     }
     const procedure = (await invoke('world.procedure.document.read', { resource, input: {

@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test'
-import { answerProcessPlantQuery, compileProcessPlant, createPwrReferencePlantDefinition, createProcessPlantRampRunner } from '../src/packs/process-plant/index.ts'
-import { createProcessPlantRuntime } from '../src/packs/process-plant/runtime/index.ts'
-import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/packs/process-plant/runtime-instance.ts'
-import { processPlantCapabilities } from '../src/packs/process-plant/capabilities.ts'
+import { answerProcessPlantQuery, compileProcessPlant, createPwrReferencePlantDefinition, createProcessPlantRampRunner } from '../src/plugins/process-plant/index.ts'
+import { createProcessPlantRuntime } from '../src/plugins/process-plant/runtime/index.ts'
+import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/plugins/process-plant/runtime-instance.ts'
+import { processPlantCapabilities } from '../src/plugins/process-plant/capabilities.ts'
 
 test('a refused control-item guess supplies canonical identities without accepting it or dumping every control', () => {
   const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'control-discovery', loopCount: 4 }))

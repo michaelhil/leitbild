@@ -1,11 +1,11 @@
 import {test,expect} from 'bun:test'
 import type {ObjectId} from '../src/core/model/index.ts'
-import {compileProcessPlant,createPwrReferencePlantDefinition,createProcessPlantRuntime} from '../src/packs/process-plant/index.ts'
-import {lineStateSignals} from '../src/packs/process-plant/observation/line-state.ts'
-import {plantDeclaration,lineStateProjectionRevision,declarationRevision} from '../src/packs/process-plant/observation/declarations.ts'
-import {servedPlantTopology} from '../src/packs/process-plant/observation/topology.ts'
-import {answerProcessPlantObservationQuery,processPlantObservationCapabilityIds} from '../src/packs/process-plant/observation/query.ts'
-import type {ProcessPlantRuntimeInstance} from '../src/packs/process-plant/runtime-instance.ts'
+import {compileProcessPlant,createPwrReferencePlantDefinition,createProcessPlantRuntime} from '../src/plugins/process-plant/index.ts'
+import {lineStateSignals} from '../src/plugins/process-plant/observation/line-state.ts'
+import {plantDeclaration,lineStateProjectionRevision,declarationRevision} from '../src/plugins/process-plant/observation/declarations.ts'
+import {servedPlantTopology} from '../src/plugins/process-plant/observation/topology.ts'
+import {answerProcessPlantObservationQuery,processPlantObservationCapabilityIds} from '../src/plugins/process-plant/observation/query.ts'
+import type {ProcessPlantRuntimeInstance} from '../src/plugins/process-plant/runtime-instance.ts'
 import {observationShapes,observationDeclarationSchema} from '../src/core/observation/capabilities.ts'
 
 const id='line-state' as ObjectId,plant=compileProcessPlant(createPwrReferencePlantDefinition({id,loopCount:4}))

@@ -16,9 +16,9 @@ import { createWorldModuleState } from '../../../apps/world/src/core/workspaces/
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from '../../../apps/world/src/core/workspaces/runtime-registry.ts'
 import { createProcedureSourceService } from '../../../apps/world/src/features/procedures/source.ts'
 import { procedureRunReadViewSchema, projectProcedureStepGuidance, type ProcedureStepView } from '../../../apps/world/src/features/procedures/step-view.ts'
-import { compileProcessPlant, createPwrReferencePlantDefinition } from '../../../apps/world/src/packs/process-plant/index.ts'
+import { compileProcessPlant, createPwrReferencePlantDefinition } from '../../../apps/world/src/plugins/process-plant/index.ts'
 import { decodeProcessPlantSampleTimeRuns, expandProcessPlantProcedureEvidence, readProcessPlantProcedureEvidence,
-  type ProcessPlantProcedureEvidenceFrame, type ProcessPlantSampleTimeRun } from '../../../apps/world/src/packs/process-plant/procedure-evidence-facts.ts'
+  type ProcessPlantProcedureEvidenceFrame, type ProcessPlantSampleTimeRun } from '../../../apps/world/src/plugins/process-plant/procedure-evidence-facts.ts'
 import { builtinScene } from '../../../apps/world/src/scenes/definitions.ts'
 import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testPlugins, testSceneAuthoring } from '../../../apps/world/tests/helpers.ts'
 

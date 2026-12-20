@@ -2,12 +2,12 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import type {
   VariablePath,
-} from '../../src/packs/process-plant/index.ts'
+} from '../../src/plugins/process-plant/index.ts'
 import type {
   ProcessPlantMultiPlantSnapshot,
   ProcessPlantTelemetrySeries,
-} from '../../src/packs/process-plant/engineering/index.ts'
-import { saturationTemperatureCFromPressureMPa } from '../../src/packs/process-plant/runtime/thermophysics.ts'
+} from '../../src/plugins/process-plant/engineering/index.ts'
+import { saturationTemperatureCFromPressureMPa } from '../../src/plugins/process-plant/runtime/thermophysics.ts'
 
 export type ProcessPlantCredibilityMeasurement =
   | {

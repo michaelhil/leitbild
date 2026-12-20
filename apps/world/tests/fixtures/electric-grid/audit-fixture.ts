@@ -2,12 +2,12 @@
 // A–B corridor, a radial 420 kV station Q teed off J, a 300 kV plant P behind a C transformer, a
 // 132 kV station E behind an A transformer, an SE3 AC boundary at A and a DK1 HVDC link at B.
 // Every check passes on the unmodified fixture; tests change one thing at a time.
-import type { AuditBranch, AuditBus, AuditFootprint, AuditGraph, LonLat } from '../../../src/packs/electric-grid/audit/audit-graph.ts'
-import type { NveLine } from '../../../src/packs/electric-grid/audit/nve-coverage.ts'
-import type { GridCurationCollection } from '../../../src/packs/electric-grid/schemas/grid-curation.ts'
-import { gridCurationCollectionSchema } from '../../../src/packs/electric-grid/schemas/grid-curation.ts'
-import { gridGoldenSchema, type GridGolden } from '../../../src/packs/electric-grid/schemas/grid-golden.ts'
-import { haversineKm } from '../../../src/packs/electric-grid/audit/geodesy.ts'
+import type { AuditBranch, AuditBus, AuditFootprint, AuditGraph, LonLat } from '../../../src/plugins/electric-grid/audit/audit-graph.ts'
+import type { NveLine } from '../../../src/plugins/electric-grid/audit/nve-coverage.ts'
+import type { GridCurationCollection } from '../../../src/plugins/electric-grid/schemas/grid-curation.ts'
+import { gridCurationCollectionSchema } from '../../../src/plugins/electric-grid/schemas/grid-curation.ts'
+import { gridGoldenSchema, type GridGolden } from '../../../src/plugins/electric-grid/schemas/grid-golden.ts'
+import { haversineKm } from '../../../src/plugins/electric-grid/audit/geodesy.ts'
 
 const square = (location: LonLat, half = 0.002): AuditFootprint => ({
   kind: 'polygon',

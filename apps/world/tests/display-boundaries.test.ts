@@ -18,7 +18,7 @@ import { dirname, join, relative, resolve } from 'node:path'
 
 const root = join(import.meta.dir, '..')
 const src = join(root, 'src')
-const plugins = join(src, 'packs')
+const plugins = join(src, 'plugins')
 
 const filesUnder = (dir: string): ReadonlyArray<string> => !existsSync(dir) ? [] : readdirSync(dir).flatMap(name => {
   const path = join(dir, name)
@@ -129,7 +129,7 @@ describe('display boundaries (plan v3.1 §2.10)', () => {
     const files = sourcesUnder('ui/embed')
     const offenders = files.flatMap(file => pluginImports(file).map(target => `${relative(src, file)} -> ${target}`))
     expect(offenders.filter(offender => !offender.startsWith('ui/embed/plugin-embed-loader.ts -> '))).toEqual([])
-    expect(pluginImports(join(src, 'ui/embed/plugin-embed-loader.ts')).every(target => /^packs\/[^/]+\/ui\/embed\.ts$/.test(target))).toBe(true)
+    expect(pluginImports(join(src, 'ui/embed/plugin-embed-loader.ts')).every(target => /^plugins\/[^/]+\/ui\/embed\.ts$/.test(target))).toBe(true)
   })
 
   test('6. the composer and the display Capability import no plugin and name no plugin', () => {

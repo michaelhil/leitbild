@@ -3,9 +3,9 @@
 // typical overhead-line capacitance per voltage class, generators as PV buses with
 // capability-curve reactive limits, loads at the fixture's power factor, and a slack
 // distributed over generator capacity.
-import type { GridModelDefinition } from '../../../../src/packs/electric-grid/grid-model.ts'
-import { createAcNetwork, type AcNetwork } from '../../../../src/packs/electric-grid/runtime/network/ac-network.ts'
-import type { AcPowerFlowSpecification, AcSlack } from '../../../../src/packs/electric-grid/runtime/network/fdlf.ts'
+import type { GridModelDefinition } from '../../../../src/plugins/electric-grid/grid-model.ts'
+import { createAcNetwork, type AcNetwork } from '../../../../src/plugins/electric-grid/runtime/network/ac-network.ts'
+import type { AcPowerFlowSpecification, AcSlack } from '../../../../src/plugins/electric-grid/runtime/network/fdlf.ts'
 
 // Positive-sequence shunt susceptance of overhead lines, µS/km: B = 2π·50 Hz·C with typical
 // capacitances C ≈ 12.7 nF/km at 420 kV (triplex), 12 nF/km at 300 kV (duplex), 9 nF/km at 132 kV.

@@ -12,19 +12,19 @@ import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.
 import { createSceneRegistry } from '../src/core/scenes/registry.ts'
 import { handleSceneApi } from '../src/core/api/scene-routes.ts'
 import { geoPointFromLonLat, objectIdSchema, type OperationalObject } from '../src/core/model/index.ts'
-import { expandPhysicalLayout, physicalLayoutPlugin } from '../src/packs/physical-layout/plugin.ts'
-import { pwrShutdownCoolingUnitPhysicalDesignRef, resolvePhysicalDesign } from '../src/packs/physical-layout/design.ts'
-import { canonicalPhysicalJson, physicalLayoutDataSchema } from '../src/packs/physical-layout/model.ts'
-import { describePhysicalLayoutScene, loadPhysicalLayoutScene } from '../src/packs/physical-layout/scene.ts'
-import { physicalSourceSchema } from '../src/packs/physical-layout/native/drafting/source.ts'
-import { processPlantPlugin } from '../src/packs/process-plant/plugin.ts'
-import { describeProcessPlantPhysicalTargets } from '../src/packs/process-plant/physical-targets.ts'
-import { compileProcessPlant } from '../src/packs/process-plant/plant-compiler.ts'
+import { expandPhysicalLayout, physicalLayoutPlugin } from '../src/plugins/physical-layout/plugin.ts'
+import { pwrShutdownCoolingUnitPhysicalDesignRef, resolvePhysicalDesign } from '../src/plugins/physical-layout/design.ts'
+import { canonicalPhysicalJson, physicalLayoutDataSchema } from '../src/plugins/physical-layout/model.ts'
+import { describePhysicalLayoutScene, loadPhysicalLayoutScene } from '../src/plugins/physical-layout/scene.ts'
+import { physicalSourceSchema } from '../src/plugins/physical-layout/native/drafting/source.ts'
+import { processPlantPlugin } from '../src/plugins/process-plant/plugin.ts'
+import { describeProcessPlantPhysicalTargets } from '../src/plugins/process-plant/physical-targets.ts'
+import { compileProcessPlant } from '../src/plugins/process-plant/plant-compiler.ts'
 import type { Thing } from '@shared/components'
 import type { PluginPhysicalTargetDescription, WorldPlugin } from '../src/core/plugins/protocol.ts'
-import { createLocalProcessPlantPluginRuntimeAdapter } from '../src/packs/process-plant/sim/adapter.ts'
+import { createLocalProcessPlantPluginRuntimeAdapter } from '../src/plugins/process-plant/sim/adapter.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { draftingPhysicalCompilerFiles, draftingPhysicalCompilerRef } from '../src/packs/physical-layout/compiler-identity.ts'
+import { draftingPhysicalCompilerFiles, draftingPhysicalCompilerRef } from '../src/plugins/physical-layout/compiler-identity.ts'
 import { sideViewOfSnapshot } from '../src/core/scenes/side-view.ts'
 import type { SceneStateSnapshot } from '../src/core/scenes/state-store.ts'
 
@@ -67,7 +67,7 @@ describe('Physical layout admission and retained scene', () => {
   test('pins the exact installed geometry compiler and rejects incompatible retained inputs', async () => {
     const hash = createHash('sha256')
     for (const name of draftingPhysicalCompilerFiles) {
-      hash.update(name).update('\0').update(new Uint8Array(await Bun.file(new URL(`../src/packs/physical-layout/native/${name}`, import.meta.url)).arrayBuffer()))
+      hash.update(name).update('\0').update(new Uint8Array(await Bun.file(new URL(`../src/plugins/physical-layout/native/${name}`, import.meta.url)).arrayBuffer()))
     }
     expect(hash.digest('hex')).toBe(draftingPhysicalCompilerRef.digest)
     const compiled = await compile(source()), object = find(compiled.initialObjects, 'layout-a')

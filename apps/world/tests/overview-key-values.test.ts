@@ -10,11 +10,11 @@ import {
   type CompiledProcessPlant,
   type PlantGraphSpec,
   type ProcessVariableLimits,
-} from '../src/packs/process-plant/index.ts'
-import { equipmentKeyValues, isDemand, overviewKeyValues, plantNowOf, readsAsMeasured, type PlantNow } from '../src/packs/process-plant/ic/key-values.ts'
-import { leadPaths } from '../src/packs/process-plant/observation/read.ts'
-import { createProcessPlantRuntimeInstances } from '../src/packs/process-plant/sim/runtime-instance-factory.ts'
-import { createProcessPlantProtectionRunner, createProcessPlantRuntime, processPlantIcConfigSchema, processPlantOperatingMode } from '../src/packs/process-plant/runtime/index.ts'
+} from '../src/plugins/process-plant/index.ts'
+import { equipmentKeyValues, isDemand, overviewKeyValues, plantNowOf, readsAsMeasured, type PlantNow } from '../src/plugins/process-plant/ic/key-values.ts'
+import { leadPaths } from '../src/plugins/process-plant/observation/read.ts'
+import { createProcessPlantRuntimeInstances } from '../src/plugins/process-plant/sim/runtime-instance-factory.ts'
+import { createProcessPlantProtectionRunner, createProcessPlantRuntime, processPlantIcConfigSchema, processPlantOperatingMode } from '../src/plugins/process-plant/runtime/index.ts'
 import type { SceneId } from '../src/core/model/index.ts'
 import { guardPlantTests, PLANT_HANG_GUARD_MS } from './plant-hang-guard.ts'
 

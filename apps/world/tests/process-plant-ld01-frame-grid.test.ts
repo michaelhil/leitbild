@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { ld01FrameGrid, type Ld01FramePosition } from '../src/packs/process-plant/engine/frame-grid.ts'
+import { ld01FrameGrid, type Ld01FramePosition } from '../src/plugins/process-plant/engine/frame-grid.ts'
 
 // R4-GRID's frame rule over 10^7 frames (11.6 days at 0.1 s): the World engine's frame grid (engine/frame-grid.ts)
 // against ld01-unit's own rules, transcribed operation for operation in f64 from operating src/ic/mod.rs `Frame`,

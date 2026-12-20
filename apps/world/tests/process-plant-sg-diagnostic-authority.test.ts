@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
-import { compileProcessPlant, createPwrReferencePlantDefinition, processPlantSignalView, type CompiledPlantGraph, type ProcessSignalBinding } from '../src/packs/process-plant/index.ts'
-import { processPlantModelDigest, processPlantSourceDigest } from '../src/packs/process-plant/model-identity.ts'
-import { declaredObservable, declarationRevision, lineStateProjectionRevision } from '../src/packs/process-plant/observation/declarations.ts'
+import { compileProcessPlant, createPwrReferencePlantDefinition, processPlantSignalView, type CompiledPlantGraph, type ProcessSignalBinding } from '../src/plugins/process-plant/index.ts'
+import { processPlantModelDigest, processPlantSourceDigest } from '../src/plugins/process-plant/model-identity.ts'
+import { declaredObservable, declarationRevision, lineStateProjectionRevision } from '../src/plugins/process-plant/observation/declarations.ts'
 import { objectIdSchema } from '../src/core/model/ids.ts'
 
 const objectId = objectIdSchema.parse('sg-authority')

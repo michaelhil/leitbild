@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
-import { electricGridPluginView } from '../src/packs/electric-grid/ui-plugin.ts'
-import { gridNorwayStyle } from '../src/packs/electric-grid/ui/grid-norway-style.ts'
+import { electricGridPluginView } from '../src/plugins/electric-grid/ui-plugin.ts'
+import { gridNorwayStyle } from '../src/plugins/electric-grid/ui/grid-norway-style.ts'
 import { createMapLayerRegistry } from '../src/ui/map-runtime/map-layer-registry.ts'
 import { orderedMapStyle, referenceLayerAnchorId } from '../src/ui/map-runtime/reference-layer-order.ts'
 import { gridNorwayReferenceTileset } from './fixtures/grid-norway-reference-manifest.ts'

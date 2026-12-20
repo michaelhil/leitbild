@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test'
-import { compileProcessPlant, compileResolvedProcessPlant, createProcessPlantProtectionRunner, createProcessPlantRuntime, createPwrReferencePlantDefinition, type VariablePath } from '../src/packs/process-plant/index.ts'
-import { valvePositionController, operatorControllerBindings } from '../src/packs/process-plant/graph/valve-controller.ts'
-import { validateOperatorWrite } from '../src/packs/process-plant/operations/command-guard.ts'
-import { createProcessPlantRuntimeInstances } from '../src/packs/process-plant/sim/runtime-instance-factory.ts'
+import { compileProcessPlant, compileResolvedProcessPlant, createProcessPlantProtectionRunner, createProcessPlantRuntime, createPwrReferencePlantDefinition, type VariablePath } from '../src/plugins/process-plant/index.ts'
+import { valvePositionController, operatorControllerBindings } from '../src/plugins/process-plant/graph/valve-controller.ts'
+import { validateOperatorWrite } from '../src/plugins/process-plant/operations/command-guard.ts'
+import { createProcessPlantRuntimeInstances } from '../src/plugins/process-plant/sim/runtime-instance-factory.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

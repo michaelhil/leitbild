@@ -2,7 +2,7 @@
  * every Halden unit runs (halden-2 in halden-normal-operation). Keys name
  * signals by tag or path; this resolves both to one signal and the component
  * it is measured on, so a mimic that draws that component can carry the key. */
-import { compileProcessPlant, createPwrReferencePlantDefinition, signalMeasuredOn } from '../../apps/world/src/packs/process-plant/index.ts'
+import { compileProcessPlant, createPwrReferencePlantDefinition, signalMeasuredOn } from '../../apps/world/src/plugins/process-plant/index.ts'
 
 export interface CatalogSignal {
   readonly path: string

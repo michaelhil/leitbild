@@ -4,10 +4,10 @@ import { isoTimestampSchema, objectIdSchema } from '../src/core/model/index.ts'
 import { assessProcedureBranches } from '../src/features/procedures/branch-assessment.ts'
 import { createProcedureObservationPort, readProcedureTags, type ProcedureTagRead } from '../src/features/procedures/plugin-observations.ts'
 import { parseProcedureMarkdown } from '../src/features/procedures/procmd.ts'
-import { answerProcessPlantQuery, compileProcessPlant, createProcessPlantRampRunner, createProcessPlantRuntime, createPwrReferencePlantDefinition } from '../src/packs/process-plant/index.ts'
-import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/packs/process-plant/runtime-instance.ts'
-import { resolveProcessPlantSignalBinding } from '../src/packs/process-plant/signals.ts'
-import { processPlantPluginView } from '../src/packs/process-plant/ui-plugin.ts'
+import { answerProcessPlantQuery, compileProcessPlant, createProcessPlantRampRunner, createProcessPlantRuntime, createPwrReferencePlantDefinition } from '../src/plugins/process-plant/index.ts'
+import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/plugins/process-plant/runtime-instance.ts'
+import { resolveProcessPlantSignalBinding } from '../src/plugins/process-plant/signals.ts'
+import { processPlantPluginView } from '../src/plugins/process-plant/ui-plugin.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()
@@ -18,7 +18,7 @@ guardPlantTests()
 const plantId = objectIdSchema.parse('e0-independent-evidence')
 const compiled = compileProcessPlant(createPwrReferencePlantDefinition({ id: plantId, loopCount: 4 }))
 const at = isoTimestampSchema.parse('2026-10-29T04:00:00.000Z')
-const owner = 'source:apps/world/src/packs/process-plant/specs/pwr-reference-template.graph.json'
+const owner = 'source:apps/world/src/plugins/process-plant/specs/pwr-reference-template.graph.json'
 
 const comparison = (tagId: string, value: number | boolean, operator: '<' | '>' | '==' = '==', unit?: string): ProcedureAssessmentCondition => ({
   type: 'comparison', tagId, operator, value, unit: unit ?? resolveProcessPlantSignalBinding(compiled.graph, { tagId: tagId as never }).unit,

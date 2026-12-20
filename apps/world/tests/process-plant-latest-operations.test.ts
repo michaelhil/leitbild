@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
-import { compileProcessPlant, createPwrReferencePlantDefinition, variablePathSchema } from '../src/packs/process-plant/index.ts'
-import { createPlantOperations, plantOperationsStateSchema, type OperationRecord } from '../src/packs/process-plant/operations/plant-operations.ts'
+import { compileProcessPlant, createPwrReferencePlantDefinition, variablePathSchema } from '../src/plugins/process-plant/index.ts'
+import { createPlantOperations, plantOperationsStateSchema, type OperationRecord } from '../src/plugins/process-plant/operations/plant-operations.ts'
 
 const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'latest-receipts', loopCount: 4 }))
 const first = variablePathSchema.parse('steamGeneratorReliefValveA.controllerSetpoint')

@@ -15,10 +15,10 @@ import { createVignetteSession, keptSample, type VignetteSnapshot } from '../src
 import { encodeSample } from '../src/features/displays/compose/wire.ts'
 import { valueLook } from '../src/ui/embed/vignette/readout.ts'
 import { recordingSeriesIdFor, type ObjectId } from '../src/core/model/index.ts'
-import { compileProcessPlant, createPwrReferencePlantDefinition } from '../src/packs/process-plant/index.ts'
-import { plantDeclaration } from '../src/packs/process-plant/observation/declarations.ts'
-import { recordedPlantVariables } from '../src/packs/process-plant/recording.ts'
-import { lineStateSignals } from '../src/packs/process-plant/observation/line-state.ts'
+import { compileProcessPlant, createPwrReferencePlantDefinition } from '../src/plugins/process-plant/index.ts'
+import { plantDeclaration } from '../src/plugins/process-plant/observation/declarations.ts'
+import { recordedPlantVariables } from '../src/plugins/process-plant/recording.ts'
+import { lineStateSignals } from '../src/plugins/process-plant/observation/line-state.ts'
 
 // The window's column (plan v5 W4.2, W8.5; owner finding 1; #47, #48): each
 // lead row its short label, value and unit, its 10-min sparkline (the

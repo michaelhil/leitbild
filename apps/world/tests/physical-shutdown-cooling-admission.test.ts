@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test'
-import { compileProcessPlant, createPwrReferencePlantDefinition } from '../src/packs/process-plant/index.ts'
-import { processPlantPhysicalTargets } from '../src/packs/process-plant/physical-targets.ts'
+import { compileProcessPlant, createPwrReferencePlantDefinition } from '../src/plugins/process-plant/index.ts'
+import { processPlantPhysicalTargets } from '../src/plugins/process-plant/physical-targets.ts'
 import { physicalTargetsDigest } from '../src/core/plugins/physical-targets.ts'
-import { currentPhysicalDesignRef, pwrShutdownCoolingUnitPhysicalDesignRef, pwrShutdownCoolingCampusPhysicalDesignRef, resolvePhysicalDesign } from '../src/packs/physical-layout/design.ts'
+import { currentPhysicalDesignRef, pwrShutdownCoolingUnitPhysicalDesignRef, pwrShutdownCoolingCampusPhysicalDesignRef, resolvePhysicalDesign } from '../src/plugins/physical-layout/design.ts'
 import { builtinScene } from '../src/scenes/definitions.ts'
 import { drawingsOf } from './fixtures/scene.ts'
-import { physicalCoverageIssues } from '../src/packs/physical-layout/coverage.ts'
-import { compilePhysicalScene, compilePhysicalObjects } from '../src/packs/physical-layout/native/drafting/compile-scene.ts'
-import { parameters, elementWorld, type V3 } from '../src/packs/physical-layout/native/drafting/source.ts'
-import { compilePhysicalRoutes } from '../src/packs/physical-layout/native/routing/compile.ts'
+import { physicalCoverageIssues } from '../src/plugins/physical-layout/coverage.ts'
+import { compilePhysicalScene, compilePhysicalObjects } from '../src/plugins/physical-layout/native/drafting/compile-scene.ts'
+import { parameters, elementWorld, type V3 } from '../src/plugins/physical-layout/native/drafting/source.ts'
+import { compilePhysicalRoutes } from '../src/plugins/physical-layout/native/routing/compile.ts'
 
 const drafting = async (ref: unknown) => { const design = await resolvePhysicalDesign(ref); if (design.profile !== 'drafting') throw Error('Expected exact drafting admission'); return design }
 

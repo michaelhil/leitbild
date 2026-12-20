@@ -6,9 +6,9 @@ import { join } from 'node:path'
 import { electricalPortFromObject, type ActorId, type ElectricalConnectionDefinition, type IsoTimestamp, type ObjectId } from '../src/core/model/index.ts'
 import { createSceneRegistry } from '../src/core/scenes/registry.ts'
 import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
-import type { VariablePath } from '../src/packs/process-plant/graph/index.ts'
-import { coupledBoundaryEffect, coupledBoundaryRampRefusal } from '../src/packs/process-plant/sim/offsite-isolation.ts'
-import { processPlantRuntimeStateSchema, restoredOffsiteIsolationsFor, type ProcessPlantRuntimeState } from '../src/packs/process-plant/sim/runtime-state.ts'
+import type { VariablePath } from '../src/plugins/process-plant/graph/index.ts'
+import { coupledBoundaryEffect, coupledBoundaryRampRefusal } from '../src/plugins/process-plant/sim/offsite-isolation.ts'
+import { processPlantRuntimeStateSchema, restoredOffsiteIsolationsFor, type ProcessPlantRuntimeState } from '../src/plugins/process-plant/sim/runtime-state.ts'
 import { createManualIdleTimer, createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 
 // A plant-side loss of offsite power on a Plant connected to a Grid holds against the Grid port:

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import type { SceneId } from '../src/core/model/index.ts'
-import { createMarksReader, elementMarks } from '../src/packs/process-plant/ui/displays/operation/element-marks.ts'
-import type { OperationClient } from '../src/packs/process-plant/ui/displays/operation/operation-client.ts'
+import { createMarksReader, elementMarks } from '../src/plugins/process-plant/ui/displays/operation/element-marks.ts'
+import type { OperationClient } from '../src/plugins/process-plant/ui/displays/operation/operation-client.ts'
 
 // What a drawing in the display window marks on the Plant's items (plan v5 W3.6): the items pending proposals wait
 // on, the one that lapses first first. Offered controls are not marked: with a mouse an item's magnifier shows on

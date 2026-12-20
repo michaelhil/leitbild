@@ -41,7 +41,7 @@ const runtimeReachedFrom = (entry: string): ReadonlyArray<string> =>
 
 describe('the plant simulator stays off the pages', () => {
   test('the walk finds the runtime where it is: World\'s derivation of a Plant\'s controls loads it', () => {
-    expect(runtimeReachedFrom('packs/process-plant/operations/controls.ts').length).toBeGreaterThan(0)
+    expect(runtimeReachedFrom('plugins/process-plant/operations/controls.ts').length).toBeGreaterThan(0)
   })
 
   for (const [page, entry] of Object.entries(pages)) {
@@ -51,7 +51,7 @@ describe('the plant simulator stays off the pages', () => {
   }
 
   test('both pages still load the operation presenter that draws a Plant\'s controls (World\'s window tools, the faceplate\'s actions)', () => {
-    for (const entry of Object.values(pages)) expect([...reached(join(src, entry)).keys()]).toContain('packs/process-plant/ui/displays/operation/operation-presenter.ts')
+    for (const entry of Object.values(pages)) expect([...reached(join(src, entry)).keys()]).toContain('plugins/process-plant/ui/displays/operation/operation-presenter.ts')
   })
 
   test('every leaf a page may load under the runtime\'s folders is loaded by one, and reaches no runtime module itself', () => {

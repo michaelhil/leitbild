@@ -710,7 +710,7 @@ export interface PluginSurfaceLayout {
 
 /**
  * What a plugin contributes to the embed bundle alone (panels drawn with OpenBridge): each plugin exports it from
- * packs/<plugin>/ui/embed.ts and ui/embed/plugin-embed-loader.ts loads it, so nothing the main app loads reaches it.
+ * plugins/<plugin>/ui/embed.ts and ui/embed/plugin-embed-loader.ts loads it, so nothing the main app loads reaches it.
  */
 export interface PluginEmbedContribution {
   /** The panel a display's element faceplate shows for this plugin's elements (proposal, controls, resets); World places it, the plugin implements it. */

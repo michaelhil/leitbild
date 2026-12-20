@@ -8,7 +8,7 @@ import { procedureSourceUrlSchema } from '../src/core/model/procedures.ts'
 import { newWorkspaceId } from '@leitbild/contracts'
 import { actorIdSchema } from '../src/core/model/index.ts'
 import { createSceneRegistry } from '../src/core/scenes/registry.ts'
-import { createLocalWeatherPluginRuntimeAdapter } from '../src/packs/weather/sim/adapter.ts'
+import { createLocalWeatherPluginRuntimeAdapter } from '../src/plugins/weather/sim/adapter.ts'
 import { createFixturePluginRuntimeAdapter } from './fixtures/fixture-runtime.ts'
 import { createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 import { procedureSources } from '../src/procedure-sources.ts'
@@ -32,7 +32,7 @@ Check: verify the initial condition
 
 const localSource: ProcedureSourceConfig = {
   sourceId: 'leitbild', label: 'Leitbild PWR reference procedures — model annotated',
-  repository: 'Leitbild-wiki', ref: 'publication', procedurePath: 'packs/process-plant/procedures',
+  repository: 'Leitbild-wiki', ref: 'publication', procedurePath: 'plugins/process-plant/procedures',
 }
 const localPath = (id: string) => `${localSource.procedurePath}/${id}.md`
 const publication = (revision: string, title = 'Reactor Trip') => createKnowledge({ revision, documents: [
@@ -45,7 +45,7 @@ describe('native local procedure publication', () => {
   test('validates distinct evidence sections even after repeated references retained their path, and retries a corrected publication', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'leitbild-procedure-section-validation-'))
     try {
-      const ownerPath = 'packs/process-plant/engineering/criteria.md'
+      const ownerPath = 'plugins/process-plant/engineering/criteria.md'
       const basis = 'Basis: [First](../engineering/criteria.md#level), [Repeated](../engineering/criteria.md#level), [Second](../engineering/criteria.md#missing)'
       const documents = [
         { path: localPath('E-0'), content: markdownFor('E-0', 'Evidence').replace('Check:', `${basis}\nCheck:`) },
@@ -93,7 +93,7 @@ describe('native local procedure publication', () => {
   test('retains branch criterion and applicability source sections at the exact procedure pin', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'leitbild-branch-evidence-'))
     try {
-      const ownerPath = 'packs/process-plant/engineering/criterion.md'
+      const ownerPath = 'plugins/process-plant/engineering/criterion.md'
       const decisions = [{ branchIndex: 0, condition: { type: 'comparison', tagId: 'POS', operator: '==', value: false, unit: 'boolean', evidence: 'engineering-diagnostic', source: '../engineering/criterion.md#position', maxAgeSeconds: 1 }, applicability: { description: 'This model only', source: '../engineering/criterion.md#scope' } }]
       const content = markdownFor('E-0', 'Guarded').replace('- Verified → END', `\`\`\`procedure-decisions\n${JSON.stringify(decisions)}\n\`\`\`\n- Verified → END`) + '\n## Tags\n- id: POS\n  units: boolean\n'
       const service = createProcedureSourceService({ sources: [localSource], retentionDirectory: directory, loadKnowledge: async () => createKnowledge({ revision: revisionA, documents: [
@@ -107,7 +107,7 @@ describe('native local procedure publication', () => {
   test('retains an observation decision owner independently of native tag criteria', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'leitbild-observation-source-'))
     try {
-      const ownerPath = 'packs/process-plant/engineering/observation.md'
+      const ownerPath = 'plugins/process-plant/engineering/observation.md'
       const decisions = [{ branchIndex: 0, observation: { capabilityId: 'world.test.read-only-observation', input: {}, source: '../engineering/observation.md#state', maxAgeSeconds: 2 } }]
       const content = markdownFor('E-0', 'Observed').replace('- Verified → END', `\`\`\`procedure-decisions\n${JSON.stringify(decisions)}\n\`\`\`\n- Verified → END`)
       const service = createProcedureSourceService({ sources: [localSource], retentionDirectory: directory, loadKnowledge: async () => createKnowledge({ revision: revisionA, documents: [
@@ -134,7 +134,7 @@ describe('native local procedure publication', () => {
     try {
       const assessment = { condition: { type: 'comparison', tagId: 'LD01.SG.A.NR1', operator: '>=', value: 1.1, unit: 'm', bound: 'lower', evidence: 'instrument', source: '../engineering/criteria.md#level', maxAgeSeconds: 2 } } as const
       const content = `${markdownFor('E-0', 'Evidence').replace('- Verified → END', `\`\`\`procedure-assessment\n${JSON.stringify(assessment)}\n\`\`\`\n- Verified → END`)}\n## Tags\n- id: LD01.SG.A.NR1\n  units: m`
-      const owner = { path: 'packs/process-plant/engineering/criteria.md', content: '# Criteria\n\n## Level\nAn owned acquired lower-bound criterion.' }
+      const owner = { path: 'plugins/process-plant/engineering/criteria.md', content: '# Criteria\n\n## Level\nAn owned acquired lower-bound criterion.' }
       const service = createProcedureSourceService({ sources: [localSource], retentionDirectory: directory,
         loadKnowledge: async () => createKnowledge({ revision: revisionA, documents: [{ path: localPath('E-0'), content }, owner] }) })
       const document = await service.readDocument({ procedureId: 'E-0' })
@@ -147,11 +147,11 @@ describe('native local procedure publication', () => {
   test('retains direct step Basis owners, supports exact sections offline, and never substitutes updated evidence', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'leitbild-procedure-basis-'))
     try {
-      const basisPath = 'packs/process-plant/engineering/criteria.md'
+      const basisPath = 'plugins/process-plant/engineering/criteria.md'
       let current = createKnowledge({ revision: revisionA, documents: [
         { path: localPath('E-0'), content: markdownFor('E-0', 'Evidence').replace('Check:', 'Basis: [Criteria](../engineering/criteria.md#level)\nCheck:') },
         { path: basisPath, content: '# Criteria\n\n## Level\nAn authored engineering bound.\n\n## Other\nNot selected.\n[Further](not-retained.md)' },
-        { path: 'packs/process-plant/engineering/not-retained.md', content: '# Unselected\nNot direct procedure evidence.' },
+        { path: 'plugins/process-plant/engineering/not-retained.md', content: '# Unselected\nNot direct procedure evidence.' },
       ] })
       const options = { sources: [localSource], retentionDirectory: directory, loadKnowledge: async () => current }
       const service = createProcedureSourceService(options)
@@ -165,7 +165,7 @@ describe('native local procedure publication', () => {
       expect(exact.content).toContain('An authored engineering bound.')
       expect(exact.content).not.toContain('Other')
       expect(exact.revision).toBe(revisionA)
-      await expect(offline.readEvidence({ sourceRevision: revisionA, sourcePath: 'packs/process-plant/engineering/not-retained.md' })).rejects.toThrow('not found')
+      await expect(offline.readEvidence({ sourceRevision: revisionA, sourcePath: 'plugins/process-plant/engineering/not-retained.md' })).rejects.toThrow('not found')
       await expect(offline.readEvidence({ sourceRevision: revisionB, sourcePath: basisPath })).rejects.toThrow('has no retained publication at revision')
       await expect(offline.readEvidence({ sourceRevision: revisionA, sourcePath: basisPath, section: 'missing' })).rejects.toMatchObject({ code: 'capability_input_rejected' })
       // With two sources, evidence names its source: never the first one by default (an LD01-E0 run found an HTTP 500 here).
@@ -211,7 +211,7 @@ describe('native local procedure publication', () => {
       expect(first.rawMarkdown).toBe(knowledge.read(localPath('E-0')).content)
       expect(second.rawMarkdown).toBe(first.rawMarkdown)
       expect(first.steps[0]!.branches[0]!.target).toBe('E-1')
-      expect(first.sourceUrl).toBe(`/wiki?path=packs%2Fprocess-plant%2Fprocedures%2FE-0.md&revision=${revisionA}`)
+      expect(first.sourceUrl).toBe(`/wiki?path=plugins%2Fprocess-plant%2Fprocedures%2FE-0.md&revision=${revisionA}`)
       expect(await readdir(directory)).toEqual([`leitbild-${revisionA}.json`])
       const saved = JSON.parse(await readFile(join(directory, `leitbild-${revisionA}.json`), 'utf8'))
       expect(saved).toEqual({ revision: revisionA, documents: ['E-0', 'E-1'].map(id => ({ path: localPath(id), content: knowledge.read(localPath(id)).content })) })

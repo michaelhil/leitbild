@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { weatherQuantities } from '../../apps/world/src/packs/weather/quantities.ts'
+import { weatherQuantities } from '../../apps/world/src/plugins/weather/quantities.ts'
 import { fixtureScene } from './cases.ts'
 import { hits, keyerHit, loadPairs, PLUGINS, scoreRecall, signalCatalog, stalePairs, type RetrievalPair, type SearchMatch } from './retrieval.ts'
 

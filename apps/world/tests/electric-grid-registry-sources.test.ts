@@ -16,21 +16,21 @@ import {
   parseElhubPriceAreaDocument,
   selectReferenceHour,
   type ElhubPriceAreaHour,
-} from '../src/packs/electric-grid/sources/elhub-consumption.ts'
-import { fetchKartverketMunicipalities, parseKommuneDetail } from '../src/packs/electric-grid/sources/geonorge-municipalities.ts'
-import { biddingZonesFromPages, parseBiddingZonePage, priceAreasContaining } from '../src/packs/electric-grid/sources/nve-bidding-zones.ts'
+} from '../src/plugins/electric-grid/sources/elhub-consumption.ts'
+import { fetchKartverketMunicipalities, parseKommuneDetail } from '../src/plugins/electric-grid/sources/geonorge-municipalities.ts'
+import { biddingZonesFromPages, parseBiddingZonePage, priceAreasContaining } from '../src/plugins/electric-grid/sources/nve-bidding-zones.ts'
 import {
   fetchNveProductionStats,
   joinHydroPlants,
   joinWindFarms,
   parseHydroStats,
   parseWindStats,
-} from '../src/packs/electric-grid/sources/nve-production-stats.ts'
-import { fetchNveVannkraft, groupVannkraftPlants, parseVannkraftPage } from '../src/packs/electric-grid/sources/nve-vannkraft.ts'
-import { fetchNveVindkraft, mergeVindkraftLayers, parseVindkraftPage } from '../src/packs/electric-grid/sources/nve-vindkraft.ts'
-import { registryUserAgent, sha256Hex, type FetchContext } from '../src/packs/electric-grid/sources/registry-fetch.ts'
-import { interconnectorTableSchema } from '../src/packs/electric-grid/schemas/grid-interconnector.ts'
-import { majorSiteTableSchema } from '../src/packs/electric-grid/schemas/grid-major-site.ts'
+} from '../src/plugins/electric-grid/sources/nve-production-stats.ts'
+import { fetchNveVannkraft, groupVannkraftPlants, parseVannkraftPage } from '../src/plugins/electric-grid/sources/nve-vannkraft.ts'
+import { fetchNveVindkraft, mergeVindkraftLayers, parseVindkraftPage } from '../src/plugins/electric-grid/sources/nve-vindkraft.ts'
+import { registryUserAgent, sha256Hex, type FetchContext } from '../src/plugins/electric-grid/sources/registry-fetch.ts'
+import { interconnectorTableSchema } from '../src/plugins/electric-grid/schemas/grid-interconnector.ts'
+import { majorSiteTableSchema } from '../src/plugins/electric-grid/schemas/grid-major-site.ts'
 
 // Recorded subsets of the 2026-10-10 responses (tests/fixtures/electric-grid); no network.
 const fixture = (name: string): Promise<string> => readFile(join(import.meta.dir, 'fixtures', 'electric-grid', name), 'utf8')
@@ -285,7 +285,7 @@ describe('Kartverket municipalities and NVE bidding zones', () => {
 })
 
 describe('curated interconnector and major-site tables', () => {
-  const modelPath = (name: string): string => join(import.meta.dir, '..', 'src', 'packs', 'electric-grid', 'models', name)
+  const modelPath = (name: string): string => join(import.meta.dir, '..', 'src', 'plugins', 'electric-grid', 'models', name)
   const interconnectors = async () => interconnectorTableSchema.parse(JSON.parse(await readFile(modelPath('norway-interconnectors.json'), 'utf8')))
   const majorSites = async () => majorSiteTableSchema.parse(JSON.parse(await readFile(modelPath('norway-major-sites.json'), 'utf8')))
 

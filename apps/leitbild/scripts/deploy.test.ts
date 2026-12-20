@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 import { resolve } from 'node:path'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { processPlantCatalog } from '../../world/src/packs/process-plant/catalog-contributions.ts'
+import { processPlantCatalog } from '../../world/src/plugins/process-plant/catalog-contributions.ts'
 import {
   INSTALL_MANIFEST_ONLY_WORKSPACE_PATHS,
   isProductKnowledgePath,

@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test'
-import { gridCloseBranchCommandKind, gridOpenBranchCommandKind } from '../src/packs/electric-grid/commands/branch.ts'
-import { gridDispatchGeneratorCommandKind, gridStartGeneratorCommandKind } from '../src/packs/electric-grid/commands/generator.ts'
-import { gridRestoreLoadCommandKind, gridShedLoadCommandKind } from '../src/packs/electric-grid/commands/load.ts'
-import type { GridGeneratorDefinition } from '../src/packs/electric-grid/grid-model.ts'
+import { gridCloseBranchCommandKind, gridOpenBranchCommandKind } from '../src/plugins/electric-grid/commands/branch.ts'
+import { gridDispatchGeneratorCommandKind, gridStartGeneratorCommandKind } from '../src/plugins/electric-grid/commands/generator.ts'
+import { gridRestoreLoadCommandKind, gridShedLoadCommandKind } from '../src/plugins/electric-grid/commands/load.ts'
+import type { GridGeneratorDefinition } from '../src/plugins/electric-grid/grid-model.ts'
 import { steppedGrid, type SteppedGrid } from './fixtures/grid-corridor.ts'
 import { restorationDefinition, restorationFeederIds } from './fixtures/grid-restoration.ts'
 

@@ -24,27 +24,27 @@ import {
   type ConnectionService,
   type PlantGraphSpec,
   type VariablePath,
-} from '../src/packs/process-plant/index.ts'
+} from '../src/plugins/process-plant/index.ts'
 import {
   createProcessPlantMultiPlantTestbed,
   createProcessPlantScheduleRunner,
   createProcessPlantTestbed,
-} from '../src/packs/process-plant/engineering/index.ts'
-import { answerProcessPlantQuery } from '../src/packs/process-plant/query.ts'
-import { componentBehaviorDefinitions, initialComponentValueFor } from '../src/packs/process-plant/runtime/component-behaviors.ts'
-import { componentInitialValueDefinitions } from '../src/packs/process-plant/runtime/component-initial-values.ts'
-import { componentInitialReconciliationDefinitions } from '../src/packs/process-plant/runtime/component-behaviors.ts'
-import { processLinkBehaviorDefinitions } from '../src/packs/process-plant/runtime/links/process-link-behaviors.ts'
-import { steamGeneratorFeedToSteamEnthalpyMjPerKg } from '../src/packs/process-plant/steam-generator-operating-level.ts'
-import { createProcessPlantVariableTable } from '../src/packs/process-plant/runtime/variable-table.ts'
-import { componentFlowBalanceForService } from '../src/packs/process-plant/runtime/links/link-flow-helpers.ts'
-import { createProcessPlantRuntimePerformance } from '../src/packs/process-plant/runtime-instance.ts'
-import { compileProcessPlant } from '../src/packs/process-plant/plant-compiler.ts'
-import { createPwrReferencePlantDefinition } from '../src/packs/process-plant/plant-definitions.ts'
-import { pwrFullPowerParameters } from '../src/packs/process-plant/assembly/pwr-operating-point.ts'
+} from '../src/plugins/process-plant/engineering/index.ts'
+import { answerProcessPlantQuery } from '../src/plugins/process-plant/query.ts'
+import { componentBehaviorDefinitions, initialComponentValueFor } from '../src/plugins/process-plant/runtime/component-behaviors.ts'
+import { componentInitialValueDefinitions } from '../src/plugins/process-plant/runtime/component-initial-values.ts'
+import { componentInitialReconciliationDefinitions } from '../src/plugins/process-plant/runtime/component-behaviors.ts'
+import { processLinkBehaviorDefinitions } from '../src/plugins/process-plant/runtime/links/process-link-behaviors.ts'
+import { steamGeneratorFeedToSteamEnthalpyMjPerKg } from '../src/plugins/process-plant/steam-generator-operating-level.ts'
+import { createProcessPlantVariableTable } from '../src/plugins/process-plant/runtime/variable-table.ts'
+import { componentFlowBalanceForService } from '../src/plugins/process-plant/runtime/links/link-flow-helpers.ts'
+import { createProcessPlantRuntimePerformance } from '../src/plugins/process-plant/runtime-instance.ts'
+import { compileProcessPlant } from '../src/plugins/process-plant/plant-compiler.ts'
+import { createPwrReferencePlantDefinition } from '../src/plugins/process-plant/plant-definitions.ts'
+import { pwrFullPowerParameters } from '../src/plugins/process-plant/assembly/pwr-operating-point.ts'
 import { guardPlantTests, PLANT_HANG_GUARD_MS } from './plant-hang-guard.ts'
-import { compressedWaterState, saturatedWaterSteam } from '../src/packs/process-plant/runtime/water-properties.ts'
-import { steamGeneratorDomeState } from '../src/packs/process-plant/runtime/steam-generator-dome.ts'
+import { compressedWaterState, saturatedWaterSteam } from '../src/plugins/process-plant/runtime/water-properties.ts'
+import { steamGeneratorDomeState } from '../src/plugins/process-plant/runtime/steam-generator-dome.ts'
 
 guardPlantTests()
 

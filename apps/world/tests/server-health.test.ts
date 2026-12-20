@@ -13,7 +13,7 @@ import { createWorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runt
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createSceneRealtimeManager, type RealtimeEventBatchMessage, type RealtimeOutboundMessage } from '../src/core/api/realtime.ts'
 import { createSceneRegistry, type SceneRegistry } from '../src/core/scenes/registry.ts'
-import { createLocalWeatherPluginRuntimeAdapter } from '../src/packs/weather/sim/adapter.ts'
+import { createLocalWeatherPluginRuntimeAdapter } from '../src/plugins/weather/sim/adapter.ts'
 import { createManualIdleTimer, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 import { fixtureCommandIds, createFixturePluginRuntimeAdapter } from './fixtures/fixture-runtime.ts'
 import { responseScene } from './fixtures/scenes.ts'

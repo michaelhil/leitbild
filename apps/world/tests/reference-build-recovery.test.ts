@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
-import { electricGridPluginView } from '../src/packs/electric-grid/ui-plugin.ts'
-import { gridNorwayStyle } from '../src/packs/electric-grid/ui/grid-norway-style.ts'
+import { electricGridPluginView } from '../src/plugins/electric-grid/ui-plugin.ts'
+import { gridNorwayStyle } from '../src/plugins/electric-grid/ui/grid-norway-style.ts'
 import { createReferenceDataController } from '../src/ui/map/reference-data-controller.ts'
 import { createReferenceLayerController } from '../src/ui/map-runtime/reference-layer-controller.ts'
 import type { MapRuntimeDiagnosticPhaseReport, MapRuntimeHandle } from '../src/ui/map-runtime/types.ts'

@@ -7,7 +7,7 @@ import { actorIdSchema, deleteObjectCommandKind, type SceneEvent } from '../src/
 import { createSceneRegistry } from '../src/core/scenes/registry.ts'
 import { createSceneStateStore } from '../src/core/scenes/state-store.ts'
 import { createSceneRealtimeManager, type RealtimeOutboundMessage } from '../src/core/api/realtime.ts'
-import { createLocalWeatherPluginRuntimeAdapter } from '../src/packs/weather/sim/adapter.ts'
+import { createLocalWeatherPluginRuntimeAdapter } from '../src/plugins/weather/sim/adapter.ts'
 import { createFixturePluginRuntimeAdapter } from './fixtures/fixture-runtime.ts'
 import { createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 import { deferred, procedureTestCatalog, procedureTestDocument, procedureTestSource } from './procedure-fixtures.ts'

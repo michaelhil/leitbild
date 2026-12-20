@@ -72,7 +72,7 @@ const kindComponent = (definition: ComponentDefinition): Table => {
       kind: port.kind, dir: direction(port.direction),
       ...(port.circuit === undefined && port.demand === undefined ? {} : { carried: { 'process-plant': { ...(port.circuit === undefined ? {} : { circuit: port.circuit }), ...(port.demand === undefined ? {} : { demand: port.demand }) } } }),
     }])),
-    carried: { 'process-plant': { kind, ...(solvedIn === undefined ? {} : { 'solved-in': solvedIn.replace(/^.*\/packs\/process-plant\//u, '') }) } },
+    carried: { 'process-plant': { kind, ...(solvedIn === undefined ? {} : { 'solved-in': solvedIn.replace(/^.*\/plugins\/process-plant\//u, '') }) } },
   }
 }
 

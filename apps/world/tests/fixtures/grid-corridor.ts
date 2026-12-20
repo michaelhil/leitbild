@@ -4,11 +4,11 @@
 // of 20–40 km keep the AC flows within 2 % of the DC ones (L's unit holds its voltage); twice
 // these, the A path's reactive losses take L to 0.8 pu and its relays trip at once.
 import type { ActorId, CommandId, IsoTimestamp, ObjectId, SceneId } from '../../src/core/model/index.ts'
-import type { CompiledGridDefinition, GridBranchDefinition, GridBusDefinition, GridModelDefinition } from '../../src/packs/electric-grid/grid-model.ts'
-import { applyGridCommand } from '../../src/packs/electric-grid/runtime/apply-command.ts'
-import { drainGridSignals, type GridRuntimeSignal } from '../../src/packs/electric-grid/runtime/grid-signals.ts'
-import { createGridRuntimeInstance, type GridRuntimeInstance } from '../../src/packs/electric-grid/runtime/instance.ts'
-import { advanceGrid } from '../../src/packs/electric-grid/runtime/solver.ts'
+import type { CompiledGridDefinition, GridBranchDefinition, GridBusDefinition, GridModelDefinition } from '../../src/plugins/electric-grid/grid-model.ts'
+import { applyGridCommand } from '../../src/plugins/electric-grid/runtime/apply-command.ts'
+import { drainGridSignals, type GridRuntimeSignal } from '../../src/plugins/electric-grid/runtime/grid-signals.ts'
+import { createGridRuntimeInstance, type GridRuntimeInstance } from '../../src/plugins/electric-grid/runtime/instance.ts'
+import { advanceGrid } from '../../src/plugins/electric-grid/runtime/solver.ts'
 import { gridDefinitionForModel, handBuiltModel, syntheticHydroUnit, testLine, testLoad } from './synthetic-grid.ts'
 
 const bus = (id: string, longitude: number): GridBusDefinition => ({ id, label: id, kind: 'substation', nominalKv: 300, location: [longitude, 60] })

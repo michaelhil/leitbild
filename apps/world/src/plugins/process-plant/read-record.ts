@@ -20,7 +20,7 @@ import { createProcessPlantRuntime } from './runtime/runtime.ts'
  * The read record of one compiled Plant (component library programme, step 7): the numbers of its model, its I&C and
  * its code defaults, each with its value, where it comes from, how it is known, and whether the solver read it in a
  * dry run. It describes and infers nothing, and nothing reads it back: the code stays the authority
- * (apps/world/AGENTS.md). The wiki page world/packs/process-plant/components.md says what it covers and what not.
+ * (apps/world/AGENTS.md). The wiki page world/plugins/process-plant/components.md says what it covers and what not.
  *
  * Sources: "graph", stated by the Plant Model's graph (an LD-01 unit's: its artifact's); "operating point", set by the
  * selected operating point, "(equal to the graph)" where the graph states the same; "scene override", a parameter

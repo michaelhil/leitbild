@@ -9,15 +9,15 @@ describe('product source references', () => {
     expect(parseProductSourceReference('apps/world/src/model.ts:5-18')).toEqual({
       path: 'apps/world/src/model.ts', lineRanges: [{ startLine: 5, endLine: 18 }],
     })
-    expect(parseProductSourceReference('apps/world/src/packs/process-plant/runtime/physics.ts:10')).toEqual({
-      path: 'apps/world/src/packs/process-plant/runtime/physics.ts',
+    expect(parseProductSourceReference('apps/world/src/plugins/process-plant/runtime/physics.ts:10')).toEqual({
+      path: 'apps/world/src/plugins/process-plant/runtime/physics.ts',
       lineRanges: [{ startLine: 10, endLine: 10 }],
     })
   })
 
   test('recognises and normalises non-contiguous line ranges', () => {
-    expect(parseProductSourceReference('apps/world/src/packs/process-plant/graph/reactor-component-definitions.ts:66-90,115-134')).toEqual({
-      path: 'apps/world/src/packs/process-plant/graph/reactor-component-definitions.ts',
+    expect(parseProductSourceReference('apps/world/src/plugins/process-plant/graph/reactor-component-definitions.ts:66-90,115-134')).toEqual({
+      path: 'apps/world/src/plugins/process-plant/graph/reactor-component-definitions.ts',
       lineRanges: [
         { startLine: 66, endLine: 90 },
         { startLine: 115, endLine: 134 },

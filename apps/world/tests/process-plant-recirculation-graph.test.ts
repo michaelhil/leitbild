@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test'
 import { recordingSeriesIdFor } from '../src/core/model/index.ts'
-import { processPlantAutomationDigest } from '../src/packs/process-plant/evidence-frame.ts'
-import { recordedPlantVariables } from '../src/packs/process-plant/recording.ts'
+import { processPlantAutomationDigest } from '../src/plugins/process-plant/evidence-frame.ts'
+import { recordedPlantVariables } from '../src/plugins/process-plant/recording.ts'
 import { observableSchema } from '../src/core/observation/model.ts'
-import { compileProcessPlant, createPwrReferencePlantDefinition } from '../src/packs/process-plant/index.ts'
-import { plantControlsFor } from '../src/packs/process-plant/operations/controls.ts'
-import { plantDeclaration } from '../src/packs/process-plant/observation/declarations.ts'
-import { servedPlantTopology } from '../src/packs/process-plant/observation/topology.ts'
+import { compileProcessPlant, createPwrReferencePlantDefinition } from '../src/plugins/process-plant/index.ts'
+import { plantControlsFor } from '../src/plugins/process-plant/operations/controls.ts'
+import { plantDeclaration } from '../src/plugins/process-plant/observation/declarations.ts'
+import { servedPlantTopology } from '../src/plugins/process-plant/observation/topology.ts'
 
 const plantOf = (loopCount = 4) => compileProcessPlant(createPwrReferencePlantDefinition({ id: 'recirculation-graph', loopCount }))
 const valves = [

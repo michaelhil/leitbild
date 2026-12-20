@@ -63,7 +63,7 @@ interface ArtifactSourceFileView {
 // Public artifact references use repository-relative paths, the same identity
 // as product source inspection. The behavior registry is World-local only.
 const sourceRoot = new URL('../../../../../..', import.meta.url)
-const processPlantSourceRoot = new URL('apps/world/src/packs/process-plant/', sourceRoot)
+const processPlantSourceRoot = new URL('apps/world/src/plugins/process-plant/', sourceRoot)
 const componentSourceCache = new Map<string, string>()
 const componentSourceImportCache = new Map<string, ReadonlyArray<ComponentSourceImportView>>()
 

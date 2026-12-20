@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import type { CompiledComponent } from '../src/packs/process-plant/graph/index.ts'
-import { pluginSourceScan } from '../src/packs/process-plant/read-record-scan.ts'
-import { kindDefault, kindDefaultsFile, kindDefaultsOf, libraryName, processPlantKindDefaults } from '../src/packs/process-plant/runtime/kind-defaults.ts'
-import { libraryParameterNumber } from '../src/packs/process-plant/runtime/component-helpers.ts'
+import type { CompiledComponent } from '../src/plugins/process-plant/graph/index.ts'
+import { pluginSourceScan } from '../src/plugins/process-plant/read-record-scan.ts'
+import { kindDefault, kindDefaultsFile, kindDefaultsOf, libraryName, processPlantKindDefaults } from '../src/plugins/process-plant/runtime/kind-defaults.ts'
+import { libraryParameterNumber } from '../src/plugins/process-plant/runtime/component-helpers.ts'
 
 // Component library programme, step 8: the kinds' code defaults that are one number per kind and key live in the
 // plant library (library/<kind>/defaults.toml), with class and evidence; the solver reads them there by kind.
 
-const plugin = join(import.meta.dir, '../src/packs/process-plant')
+const plugin = join(import.meta.dir, '../src/plugins/process-plant')
 
 describe('kind defaults in the plant library', () => {
   test('every default is one finite number in its kind\'s defaults file, with evidence', () => {

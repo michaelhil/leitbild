@@ -1,5 +1,5 @@
 import { givenSceneOf, type GivenScene } from '../../src/core/scenes/stored.ts'
-import { areaDefault } from '../../src/packs/weather/ui-plugin.ts'
+import { areaDefault } from '../../src/plugins/weather/ui-plugin.ts'
 import { builtinScene } from '../../src/scenes/definitions.ts'
 
 /**

@@ -14,18 +14,18 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { z } from 'zod'
-import { gridModelV2 } from '../../src/packs/electric-grid/definitions.ts'
-import { electricGridDefinitionCatalog, norwayGridModelRef } from '../../src/packs/electric-grid/definition-refs.ts'
-import { gridGoldenSchema } from '../../src/packs/electric-grid/schemas/grid-golden.ts'
-import { gridCurationCollectionSchema } from '../../src/packs/electric-grid/schemas/grid-curation.ts'
-import { nveLinesFromGeoJson, referenceGeometryFromSidecar } from '../../src/packs/electric-grid/audit/audit-inputs.ts'
-import { auditGridTopology } from '../../src/packs/electric-grid/audit/grid-audit.ts'
-import type { GridAuditReport } from '../../src/packs/electric-grid/audit/audit-report.ts'
-import type { NveLine } from '../../src/packs/electric-grid/audit/nve-coverage.ts'
-import { auditGraphFromGridModelV2, type StationTerminals } from '../../src/packs/electric-grid/audit/v2-adapter.ts'
-import { validateGridModel } from '../../src/packs/electric-grid/schemas/grid-model.ts'
+import { gridModelV2 } from '../../src/plugins/electric-grid/definitions.ts'
+import { electricGridDefinitionCatalog, norwayGridModelRef } from '../../src/plugins/electric-grid/definition-refs.ts'
+import { gridGoldenSchema } from '../../src/plugins/electric-grid/schemas/grid-golden.ts'
+import { gridCurationCollectionSchema } from '../../src/plugins/electric-grid/schemas/grid-curation.ts'
+import { nveLinesFromGeoJson, referenceGeometryFromSidecar } from '../../src/plugins/electric-grid/audit/audit-inputs.ts'
+import { auditGridTopology } from '../../src/plugins/electric-grid/audit/grid-audit.ts'
+import type { GridAuditReport } from '../../src/plugins/electric-grid/audit/audit-report.ts'
+import type { NveLine } from '../../src/plugins/electric-grid/audit/nve-coverage.ts'
+import { auditGraphFromGridModelV2, type StationTerminals } from '../../src/plugins/electric-grid/audit/v2-adapter.ts'
+import { validateGridModel } from '../../src/plugins/electric-grid/schemas/grid-model.ts'
 
-const modelsDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '../../src/packs/electric-grid/models')
+const modelsDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '../../src/plugins/electric-grid/models')
 
 const readJson = async (path: string): Promise<unknown> => JSON.parse(await readFile(resolve(path), 'utf8')) as unknown
 

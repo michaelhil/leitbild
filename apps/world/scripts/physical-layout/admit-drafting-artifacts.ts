@@ -1,16 +1,16 @@
 import { createHash } from 'node:crypto'
-import { draftingPhysicalCompilerFiles, draftingPhysicalCompilerRef } from '../../src/packs/physical-layout/compiler-identity.ts'
-import { canonicalPhysicalJson, physicalCorrespondenceSchema, physicalPresentationSchema } from '../../src/packs/physical-layout/model.ts'
-import { physicalCatalogContent, physicalCatalogManifestSchema, type PhysicalCatalogManifest } from '../../src/packs/physical-layout/catalog-manifest.ts'
-import { physicalCoverageEvidenceSchema, physicalCoverageIssues } from '../../src/packs/physical-layout/coverage.ts'
-import { physicalDesignRequirementsSchema } from '../../src/packs/physical-layout/requirements.ts'
-import { physicalSourceSchema, physicalSourceFacts, type V3 } from '../../src/packs/physical-layout/native/drafting/source.ts'
-import { compilePhysicalScene } from '../../src/packs/physical-layout/native/drafting/compile-scene.ts'
-import { physicalApplicabilityContent } from '../../src/packs/physical-layout/applicability.ts'
-import { physicalSceneShapeFacts } from '../../src/packs/physical-layout/source-validation.ts'
-import {physicalSourceDependencyFailure} from '../../src/packs/physical-layout/source-dependencies.ts'
+import { draftingPhysicalCompilerFiles, draftingPhysicalCompilerRef } from '../../src/plugins/physical-layout/compiler-identity.ts'
+import { canonicalPhysicalJson, physicalCorrespondenceSchema, physicalPresentationSchema } from '../../src/plugins/physical-layout/model.ts'
+import { physicalCatalogContent, physicalCatalogManifestSchema, type PhysicalCatalogManifest } from '../../src/plugins/physical-layout/catalog-manifest.ts'
+import { physicalCoverageEvidenceSchema, physicalCoverageIssues } from '../../src/plugins/physical-layout/coverage.ts'
+import { physicalDesignRequirementsSchema } from '../../src/plugins/physical-layout/requirements.ts'
+import { physicalSourceSchema, physicalSourceFacts, type V3 } from '../../src/plugins/physical-layout/native/drafting/source.ts'
+import { compilePhysicalScene } from '../../src/plugins/physical-layout/native/drafting/compile-scene.ts'
+import { physicalApplicabilityContent } from '../../src/plugins/physical-layout/applicability.ts'
+import { physicalSceneShapeFacts } from '../../src/plugins/physical-layout/source-validation.ts'
+import {physicalSourceDependencyFailure} from '../../src/plugins/physical-layout/source-dependencies.ts'
 
-const directory = new URL('../../src/packs/physical-layout/', import.meta.url)
+const directory = new URL('../../src/plugins/physical-layout/', import.meta.url)
 const read = (name: string): Promise<unknown> => Bun.file(new URL(name, directory)).json()
 const hash = (value: unknown): string => createHash('sha256').update(canonicalPhysicalJson(value)).digest('hex')
 const compiler = createHash('sha256')

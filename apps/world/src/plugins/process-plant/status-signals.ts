@@ -5,7 +5,7 @@ import type { ProcessPlantRuntimeInstance } from './runtime-instance.ts'
 // Read-only readings procedures name that the graph tags nowhere: I&C rule state, which is no variable,
 // and cold-leg delivery, a variable with no tag. A table rather than graph tags, because a graph tag
 // moves the model digest. Nothing here enters the graph or the I&C definition. Each row reads existing
-// state and nothing else. Design record: wiki world/packs/process-plant/status-signals.md.
+// state and nothing else. Design record: wiki world/plugins/process-plant/status-signals.md.
 type StatusSignal = { readonly label: string; readonly rules: ReadonlyArray<string> } | { readonly path: string }
 const statusSignals: Readonly<Record<string, StatusSignal>> = {
   'SI-ACTUATED': { label: 'Safety injection actuated', rules: ['safety-injection-low-pzr-pressure', 'safety-injection-containment-pressure-high-1', 'safety-injection-manual'] },

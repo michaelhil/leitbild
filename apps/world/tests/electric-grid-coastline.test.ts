@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { extractOsmCoastline } from '../src/packs/electric-grid/sources/osm-pbf-coastline.ts'
+import { extractOsmCoastline } from '../src/plugins/electric-grid/sources/osm-pbf-coastline.ts'
 import { writeOsmPbfFixture } from './helpers/osm-pbf-fixture.ts'
 
 // The coastline the load attachment measures open water against: natural=coastline ways of the

@@ -118,7 +118,7 @@ describe('OpenBridge usage against its Custom Elements Manifest', () => {
     const problems: string[] = []
     let checked = 0
     // The embed's own templates, and a plugin's display panels it loads.
-    for (const path of [...files(join(root, 'src/ui'), '.svelte'), ...files(join(root, 'src/packs'), '.svelte')]) {
+    for (const path of [...files(join(root, 'src/ui'), '.svelte'), ...files(join(root, 'src/plugins'), '.svelte')]) {
       const file = relative(root, path)
       for (const start of startTags(readFileSync(path, 'utf8'))) {
         const api = elements.get(start.tag)

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
-import { validateGridModel, type GridModelV2 } from '../src/packs/electric-grid/schemas/grid-model.ts'
-import { composeGridModel, validateGridModelAddition } from '../src/packs/electric-grid/schemas/grid-model-addition.ts'
-import { gridExchangeBordersOf, gridOperatingPointTargetsForModel, validateGridOperatingPoint } from '../src/packs/electric-grid/schemas/grid-operating-point.ts'
+import { validateGridModel, type GridModelV2 } from '../src/plugins/electric-grid/schemas/grid-model.ts'
+import { composeGridModel, validateGridModelAddition } from '../src/plugins/electric-grid/schemas/grid-model-addition.ts'
+import { gridExchangeBordersOf, gridOperatingPointTargetsForModel, validateGridOperatingPoint } from '../src/plugins/electric-grid/schemas/grid-operating-point.ts'
 
 const base = validateGridModel(await Bun.file(new URL('./fixtures/grid-model-v2.fixture.json', import.meta.url)).json(), 'fixture')
 const baseArtifact = { kind: 'model', model: base } as const

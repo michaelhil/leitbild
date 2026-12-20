@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test'
-import { gridAlarmLifecycleCommandKind } from '../src/packs/electric-grid/commands/alarm.ts'
-import { gridOpenBranchCommandKind } from '../src/packs/electric-grid/commands/branch.ts'
-import { gridShedLoadCommandKind } from '../src/packs/electric-grid/commands/load.ts'
-import type { GridLoadDefinition } from '../src/packs/electric-grid/grid-model.ts'
-import type { GridAlarmsListResult } from '../src/packs/electric-grid/queries/alarms.ts'
-import type { GridContingencyScreenResult, GridRemedialEvaluationResult } from '../src/packs/electric-grid/queries/contingency.ts'
-import type { GridIslandsResult } from '../src/packs/electric-grid/queries/islands.ts'
-import { answerElectricGridQuery, electricGridQueryCapabilities } from '../src/packs/electric-grid/queries/index.ts'
-import { manualShedRejection } from '../src/packs/electric-grid/runtime/load-shedding.ts'
+import { gridAlarmLifecycleCommandKind } from '../src/plugins/electric-grid/commands/alarm.ts'
+import { gridOpenBranchCommandKind } from '../src/plugins/electric-grid/commands/branch.ts'
+import { gridShedLoadCommandKind } from '../src/plugins/electric-grid/commands/load.ts'
+import type { GridLoadDefinition } from '../src/plugins/electric-grid/grid-model.ts'
+import type { GridAlarmsListResult } from '../src/plugins/electric-grid/queries/alarms.ts'
+import type { GridContingencyScreenResult, GridRemedialEvaluationResult } from '../src/plugins/electric-grid/queries/contingency.ts'
+import type { GridIslandsResult } from '../src/plugins/electric-grid/queries/islands.ts'
+import { answerElectricGridQuery, electricGridQueryCapabilities } from '../src/plugins/electric-grid/queries/index.ts'
+import { manualShedRejection } from '../src/plugins/electric-grid/runtime/load-shedding.ts'
 import {
   formatGridAlarmTime,
   gridAlarmIdsToAcknowledge,
@@ -15,8 +15,8 @@ import {
   gridAlarmRows,
   gridCount,
   gridLocalTimeZone,
-} from '../src/packs/electric-grid/ui/operator-alarms.ts'
-import { gridHvdcSetpointGuidance, gridShedLoadPlan, type GridShedLoadContext } from '../src/packs/electric-grid/ui/operator-commands.ts'
+} from '../src/plugins/electric-grid/ui/operator-alarms.ts'
+import { gridHvdcSetpointGuidance, gridShedLoadPlan, type GridShedLoadContext } from '../src/plugins/electric-grid/ui/operator-commands.ts'
 import {
   gridCandidateAction,
   gridCandidateActionText,
@@ -26,7 +26,7 @@ import {
   gridOutageText,
   gridRatingBasisLabel,
   gridRemedialComparison,
-} from '../src/packs/electric-grid/ui/operator-contingency.ts'
+} from '../src/plugins/electric-grid/ui/operator-contingency.ts'
 import { corridorDefinition, corridorModel, steppedGrid, type SteppedGrid } from './fixtures/grid-corridor.ts'
 import { gridDefinitionForModel, handBuiltModel } from './fixtures/synthetic-grid.ts'
 

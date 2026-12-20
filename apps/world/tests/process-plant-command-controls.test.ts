@@ -4,12 +4,12 @@ import {
   answerProcessPlantQuery, compileProcessPlant, createProcessPlantProtectionRunner,
   compilePlantGraph, createProcessPlantRampRunner, createProcessPlantRuntime, createPwrReferencePlantDefinition,
   processPlantComponentRegistry,
-} from '../src/packs/process-plant/index.ts'
-import { processPlantCapabilities } from '../src/packs/process-plant/capabilities.ts'
-import { plantControlsFor } from '../src/packs/process-plant/operations/controls.ts'
-import type { ListedItem, ListedReset } from '../src/packs/process-plant/operations/instance-ports.ts'
-import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/packs/process-plant/runtime-instance.ts'
-import { resolveProcessPlantSignalBinding } from '../src/packs/process-plant/signals.ts'
+} from '../src/plugins/process-plant/index.ts'
+import { processPlantCapabilities } from '../src/plugins/process-plant/capabilities.ts'
+import { plantControlsFor } from '../src/plugins/process-plant/operations/controls.ts'
+import type { ListedItem, ListedReset } from '../src/plugins/process-plant/operations/instance-ports.ts'
+import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/plugins/process-plant/runtime-instance.ts'
+import { resolveProcessPlantSignalBinding } from '../src/plugins/process-plant/signals.ts'
 
 const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'command-controls', loopCount: 4 }))
 const capability = processPlantCapabilities.find(row => row.id === 'world.process-plant.controls.list')!

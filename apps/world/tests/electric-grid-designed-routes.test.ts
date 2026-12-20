@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
-import { designedRoutes, type CorridorRoute } from '../src/packs/electric-grid/model-build/designed-routes.ts'
-import { haversineKm, type LonLat } from '../src/packs/electric-grid/model-build/geo.ts'
-import { createWaterCrossings } from '../src/packs/electric-grid/model-build/water-crossings.ts'
+import { designedRoutes, type CorridorRoute } from '../src/plugins/electric-grid/model-build/designed-routes.ts'
+import { haversineKm, type LonLat } from '../src/plugins/electric-grid/model-build/geo.ts'
+import { createWaterCrossings } from '../src/plugins/electric-grid/model-build/water-crossings.ts'
 
 // A small corridor network around 60° N: a 420 kV line A–B running north, a 300 kV line B–C
 // turning east, and a 132 kV line A–C straight across (too low for a 420 kV designed line).

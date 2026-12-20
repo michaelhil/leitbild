@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 import { pluginPhysicalSceneSchema } from '../src/core/plugins/scene.ts'
-import { physicalScopeManifest, type PhysicalScopeSource } from '../src/packs/physical-layout/scope-manifest.ts'
+import { physicalScopeManifest, type PhysicalScopeSource } from '../src/plugins/physical-layout/scope-manifest.ts'
 
 const source: PhysicalScopeSource = {
   id: 'fixture', title: 'Scope fixture', origin: [10, 20, 0], rootScope: { id: 'unit', label: 'Unit', kind: 'unit' },

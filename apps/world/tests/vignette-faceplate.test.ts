@@ -288,7 +288,7 @@ describe('what a faceplate reads', () => {
     expect(faceplate).toContain('card.focus({ preventScroll: true })')
     expect(faceplate).toContain('header?.focus({ preventScroll: true })')
     // A one-way `open={…}` is reassigned on every read (with the "Controls (n)" text) and closes what a person opened.
-    const actions = readFileSync(join(import.meta.dir, '../src/packs/process-plant/ui/displays/operation/ElementActions.svelte'), 'utf8')
+    const actions = readFileSync(join(import.meta.dir, '../src/plugins/process-plant/ui/displays/operation/ElementActions.svelte'), 'utf8')
     expect(actions).toContain('<details class="folded" bind:open={unfolded}>')
     expect(actions).toContain('draft = { write: proposal.write, at: Date.now() }; unfolded = true')
   })

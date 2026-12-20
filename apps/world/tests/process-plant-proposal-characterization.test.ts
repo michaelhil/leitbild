@@ -7,11 +7,11 @@ import type { ActorId, CommandResult, IsoTimestamp } from '../src/core/model/ind
 import type { Actor } from '../src/core/scenes/actors.ts'
 import { createSceneRegistry } from '../src/core/scenes/registry.ts'
 import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
-import { citedMargin } from '../src/packs/process-plant/ui/displays/operation/cited-reading.ts'
-import { operationNow, proposalCard, type ProposalCard } from '../src/packs/process-plant/ui/displays/operation/operation-presenter.ts'
+import { citedMargin } from '../src/plugins/process-plant/ui/displays/operation/cited-reading.ts'
+import { operationNow, proposalCard, type ProposalCard } from '../src/plugins/process-plant/ui/displays/operation/operation-presenter.ts'
 import { steadyPlantScene } from './steady-plant-run.ts'
 import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testPlugins, testSceneAuthoring } from './helpers.ts'
-import { processPlantUnitPluginDataSchema } from '../src/packs/process-plant/model.ts'
+import { processPlantUnitPluginDataSchema } from '../src/plugins/process-plant/model.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

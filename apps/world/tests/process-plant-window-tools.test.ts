@@ -2,9 +2,9 @@ import { describe, expect, test } from 'bun:test'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import type { IsoTimestamp, OperationalObject, ProcedureId } from '../src/core/model/index.ts'
-import { processPlantUnitPluginDataSchema, type ProcessPlantUnitProjection, type ProcessPlantUnitSafetyFunction } from '../src/packs/process-plant/model.ts'
-import { windowUnit } from '../src/packs/process-plant/ui/displays/window/window-unit.ts'
-import { appendPoint, HOLD_GAP_MS } from '../src/packs/process-plant/ui/recorded-sparkline.ts'
+import { processPlantUnitPluginDataSchema, type ProcessPlantUnitProjection, type ProcessPlantUnitSafetyFunction } from '../src/plugins/process-plant/model.ts'
+import { windowUnit } from '../src/plugins/process-plant/ui/displays/window/window-unit.ts'
+import { appendPoint, HOLD_GAP_MS } from '../src/plugins/process-plant/ui/recorded-sparkline.ts'
 import { scenes } from './fixtures/scenes.ts'
 
 // A press on a Plant's map icon or rail row opens its overview display (owner, 23 Oct): the small Plant card it
@@ -84,7 +84,7 @@ const source = (path: string): string => readFileSync(join(import.meta.dir, '..'
 const markupOf = (file: string): string => file.slice(file.lastIndexOf('</script>'))
 
 describe('the Plant\'s window tools offer what the card offered, each by the card\'s rule', () => {
-  const tools = source('packs/process-plant/ui/displays/WindowTools.svelte')
+  const tools = source('plugins/process-plant/ui/displays/WindowTools.svelte')
 
   test('the engineering views only for a Plant, the Plant catalog always, the Assistant where the Host offers it, the Instructor only where it is offered', () => {
     const engineering = tools.slice(tools.indexOf('{#snippet engineeringItems'), tools.indexOf('{/snippet}', tools.indexOf('{#snippet engineeringItems')))
@@ -148,7 +148,7 @@ describe('a press on a Plant opens its overview display', () => {
   })
 
   test('the card, its view model, its trends, its map anchor, its route state and its rail props are gone', () => {
-    for (const path of ['packs/process-plant/ui/PlantCard.svelte', 'packs/process-plant/ui/plant-card.ts', 'packs/process-plant/ui/plant-card-trends.ts', 'packs/process-plant/ui/plant-card-sparkline.ts', 'ui/map/object-card-anchor.ts']) {
+    for (const path of ['plugins/process-plant/ui/PlantCard.svelte', 'plugins/process-plant/ui/plant-card.ts', 'plugins/process-plant/ui/plant-card-trends.ts', 'plugins/process-plant/ui/plant-card-sparkline.ts', 'ui/map/object-card-anchor.ts']) {
       expect(existsSync(join(import.meta.dir, '..', 'src', path))).toBe(false)
     }
     const files = (dir: string): ReadonlyArray<string> => readdirSync(dir).flatMap(name => {

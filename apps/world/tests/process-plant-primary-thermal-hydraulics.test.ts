@@ -8,10 +8,10 @@ import {
   createPwrReferencePlantDefinition,
   type ProcessPlantIcConfig,
   type VariablePath,
-} from '../src/packs/process-plant/index.ts'
-import { validateProcessPlantControlWrite } from '../src/packs/process-plant/control-write-validation.ts'
-import { saturationTemperatureCFromPressureMPa } from '../src/packs/process-plant/runtime/thermophysics.ts'
-import { liquidEnthalpyKjPerKg, saturationPressureMPaFromTemperatureC } from '../src/packs/process-plant/runtime/water-properties.ts'
+} from '../src/plugins/process-plant/index.ts'
+import { validateProcessPlantControlWrite } from '../src/plugins/process-plant/control-write-validation.ts'
+import { saturationTemperatureCFromPressureMPa } from '../src/plugins/process-plant/runtime/thermophysics.ts'
+import { liquidEnthalpyKjPerKg, saturationPressureMPaFromTemperatureC } from '../src/plugins/process-plant/runtime/water-properties.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

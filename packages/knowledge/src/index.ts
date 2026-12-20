@@ -30,7 +30,7 @@ const wholeSearchTerm = (pattern: string): RegExp => new RegExp(`(?<!${searchWor
 const escapeSearchTerm = (term: string): string => term.replaceAll('.', '\\.')
 const isReferencePage = (path: string): boolean =>
   path.startsWith('archive/') || path.startsWith('engineering-analysis/') || path.startsWith('quality/')
-  || path.includes('/reference-designs/') || path.startsWith('world/packs/lfr-1/')
+  || path.includes('/reference-designs/') || path.startsWith('world/plugins/lfr-1/')
 
 export const createKnowledge = (input: unknown) => {
   const snapshot = snapshotSchema.parse(input)

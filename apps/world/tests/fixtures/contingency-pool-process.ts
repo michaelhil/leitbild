@@ -2,12 +2,12 @@
 // across a server-like lifetime, printed as one JSON line. A fresh process, so no other test's
 // screening has started the pool before.
 import type { IsoTimestamp } from '../../src/core/model/index.ts'
-import { answerElectricGridQuery } from '../../src/packs/electric-grid/queries/index.ts'
-import { processContingencyPool, processContingencyPoolStatus } from '../../src/packs/electric-grid/runtime/contingency-pool.ts'
-import { createGridRuntimeInstance, type GridRuntimeInstance } from '../../src/packs/electric-grid/runtime/instance.ts'
-import { advanceGrid } from '../../src/packs/electric-grid/runtime/solver.ts'
-import { gridAutomationSchema } from '../../src/packs/electric-grid/schemas/grid-automation.ts'
-import { createLocalElectricGridPluginRuntimeAdapter } from '../../src/packs/electric-grid/sim/adapter.ts'
+import { answerElectricGridQuery } from '../../src/plugins/electric-grid/queries/index.ts'
+import { processContingencyPool, processContingencyPoolStatus } from '../../src/plugins/electric-grid/runtime/contingency-pool.ts'
+import { createGridRuntimeInstance, type GridRuntimeInstance } from '../../src/plugins/electric-grid/runtime/instance.ts'
+import { advanceGrid } from '../../src/plugins/electric-grid/runtime/solver.ts'
+import { gridAutomationSchema } from '../../src/plugins/electric-grid/schemas/grid-automation.ts'
+import { createLocalElectricGridPluginRuntimeAdapter } from '../../src/plugins/electric-grid/sim/adapter.ts'
 import { corridorDefinition, steppedGrid } from './grid-corridor.ts'
 import { syntheticGridDefinition } from './synthetic-grid.ts'
 

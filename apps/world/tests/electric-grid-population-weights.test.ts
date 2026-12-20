@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
-import { allocateByPopulation, openWaterRule } from '../src/packs/electric-grid/model-build/population-weights.ts'
-import type { Station, StationIndex } from '../src/packs/electric-grid/model-build/stations.ts'
-import { createWaterCrossings } from '../src/packs/electric-grid/model-build/water-crossings.ts'
+import { allocateByPopulation, openWaterRule } from '../src/plugins/electric-grid/model-build/population-weights.ts'
+import type { Station, StationIndex } from '../src/plugins/electric-grid/model-build/stations.ts'
+import { createWaterCrossings } from '../src/plugins/electric-grid/model-build/water-crossings.ts'
 
 const station = (stationId: string, location: readonly [number, number], priceArea: Station['priceArea'], kind: Station['kind'] = 'substation', transitionOnly = false): Station => ({
   stationId, kind, label: stationId, location, priceArea, buses: [], featureIds: [], transitionOnly,
