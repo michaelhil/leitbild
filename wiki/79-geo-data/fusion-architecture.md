@@ -2,7 +2,7 @@
 title: How the data is fused
 tldr: The designed architecture of Norway-wide scenery data: every map source filtered and joined once into one archive, `facts`, with the ground's height pyramid, custom sites and regional layers beside it. The visitor's browser and the server would build everything from those bytes with the same functions.
 status: living
-updated: 2026-12-17
+updated: 2026-12-20
 order: 3
 tags: [geo-data, architecture, data-model, fusion]
 ---
@@ -98,6 +98,12 @@ Changed on 17 December. The design had z15 web-map tiles for storing and nationa
 1. **Every thing has one owner:** the tile that holds its anchor (a house's middle, a tree's cell, a parked car's slot). Neighbours compute it from the halo, but only the owner draws it.
 2. **Nothing depends on the frame.** Measuring and chance use national whole centimetres or metres, and move into the tile's frame only at the end.
 3. **A tile decides only what it fully sees.** Anything reaching past the halo is cut to a fixed reach: a wire runs at most 64 m back.
+
+**Parked cars give way** (20 December 2026, `worlds/norway/room.ts`; the owner had seen a tree growing through a parked car at Lillehammer):
+- **The rule.** A parked car stands only where its whole body, with a margin of 0.1 m (`rules.ts`, `REGION.parked.margin`), is clear of building walls as drawn, tree trunks (as thick as they are drawn at the foot), lamp posts and poles, and other parked cars. The car is a guess, so it gives way: the tree stays and the car is left out. A car park's bay keeps its painted lines.
+- **One test for every car:** car-park rows, paved yards in town and kerbs are decided once per square, in its plan; cars on drives and by homes are decided by the piece that draws them, after the plan's cars, to which they give way. Of two cars too near each other, the one with the higher lot stands (a chance taken from its place on the national grid).
+- **The same on both sides of a line.** A car gives way only to cars that are themselves clear of what stays, never along a chain of cars. So a car's fate depends only on what stands round it. A square weighs the cars 10 m past its edge, and a piece 6 m past its own, so both sides decide a car near a line alike. Only the piece that holds a car's middle draws it.
+- **What it cost** (*measured*, the 20 of the sweep's 36 squares that have cars, middle detail): 3,277 cars before, 3,125 after (4.6 % fewer). Car parks lost 0.8 %, paved yards 12 % (mostly to trees), cars on drives 21 % (mostly cars standing in garages and walls) and cars by homes 6 %. The test itself takes 4–6 ms a square, against 8–9 s to build one at middle detail (Lillehammer 255/6784, Oslo 261/6649). The whole build time did not change beyond the noise of a busy Mac.
 
 ## The class field: the kind of place
 
