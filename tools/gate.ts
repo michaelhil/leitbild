@@ -214,10 +214,13 @@ export function receiptRefusal(receipts: CheckReceipt[], want: ReleaseState): st
   return null;
 }
 
-// ------------------------------------------------------------------------------------------------ the order of the rows
+// ------------------------------------------------------------------------------------------------ the rows, side by side
+/** Where a row runs. "first": one at a time before all others, because it writes in the folder the others work in, or reads all of it;
+ *  "browser": it opens a page that draws in 3-D; "alone": it judges by the clock, so nothing runs beside it, after all others; "tests": the rest. */
+export type Lane = "first" | "tests" | "browser" | "alone";
 /** A row of a check run: its name, the rows it needs to have run before it (what they leave behind), an estimate of its seconds
- *  for when no receipt knows it, and the names its results are reported under (default: its name). */
-export interface Row { name: string; needs?: string[]; estimate: number; reports?: string[] }
+ *  for when no receipt knows it, the names its results are reported under (default: its name), and its lane (default "tests"). */
+export interface Row { name: string; needs?: string[]; estimate: number; reports?: string[]; lane?: Lane }
 /** The seconds each reported result took in the newest receipt of a whole run that has it (several results of one name in a run are added up);
  *  a partial run is left out, because a row of one name may run less there (one asset's editions and kit tests, the tools without the browser),
  *  and so are runs in which the Mac slept and a result without a finite time (a damaged receipt must not stop a run). */
@@ -233,39 +236,37 @@ export function lastSeconds(dir = RECEIPTS): Map<string, number> {
   }
   return out;
 }
-/** Cheapest first within the dependencies, so that a failure is known as early as it can be: again and again the row whose own
- *  seconds plus those of the rows it still needs (and they need) is least; those run first, in the same order. A need that is not
- *  among the rows (not part of this run) is no wait. Ties keep the order given. */
-export function cheapestFirst<R extends Row>(rows: R[], seconds: (r: R) => number): R[] {
+/** Under this many seconds a row is quick. */
+const QUICK_S = 15;
+/** The order in which the lanes take the rows: what other rows need; the quick ones, so that a cheap fault is known early; then the longest first, so that no long row is left to run by itself at the end. Ties keep the order given. */
+export function inOrder<R extends Row>(rows: R[], seconds: (r: R) => number): R[] {
   const by = new Map<string, R>();
   for (const r of rows) { if (by.has(r.name)) throw new Error(`two rows named ${r.name}`); by.set(r.name, r); }
   const cycle = (r: R, path: string[]): void => {
     for (const n of r.needs ?? []) { if (path.includes(n)) throw new Error(`the rows need each other: ${[...path, n].join(" → ")}`); const d = by.get(n); if (d) cycle(d, [...path, n]); }
   };
   for (const r of rows) cycle(r, [r.name]);
-  const done = new Set<string>(), out: R[] = [];
-  /** the rows r still needs, directly or through others, that have not run */
-  const missing = (r: R, acc = new Set<string>()): Set<string> => {
-    for (const n of r.needs ?? []) { const d = by.get(n); if (d && !done.has(n) && !acc.has(n)) { acc.add(n); missing(d, acc); } }
-    return acc;
-  };
+  const needed = new Set(rows.flatMap((r) => r.needs ?? []));
   // a time that is not a finite number counts as the row's own estimate
   const own = (r: R) => { const s = seconds(r); return Number.isFinite(s) ? s : Number.isFinite(r.estimate) ? r.estimate : 0; };
-  const reach = (r: R) => own(r) + [...missing(r)].reduce((s, n) => s + own(by.get(n)!), 0);
-  const take = (r: R) => { for (const n of r.needs ?? []) { const d = by.get(n); if (d && !done.has(n)) take(d); } if (!done.has(r.name)) { done.add(r.name); out.push(r); } };
-  while (out.length < rows.length) {
-    let best: R | null = null, bestS = Infinity;
-    for (const r of rows) if (!done.has(r.name)) { const s = reach(r); if (s < bestS) { best = r; bestS = s; } }
-    take(best!);
-  }
-  return out;
+  const rank = (r: R) => needed.has(r.name) ? 0 : own(r) < QUICK_S ? 1 : 2;
+  return [...rows].sort((a, b) => rank(a) - rank(b) || (rank(a) === 2 ? own(b) - own(a) : 0));
 }
-/** Runs the rows in the order given. Once a row has failed (`failed()`), the rest do not run and their names are returned for the
- *  receipt, unless `runOn`: then every row runs and every failure is reported in one run. No row is tried a second time. */
-export async function runRows(order: { name: string; run: () => Promise<void> }[], o: { runOn: boolean; failed: () => boolean }): Promise<string[]> {
-  for (const [i, r] of order.entries()) {
-    if (o.failed() && !o.runOn) return order.slice(i).map((x) => x.name);
-    await r.run();
+/** Runs the rows, each once what it needs has run (a need that is not among the rows is no wait): those of "first" one after another, then
+ *  as many of "tests" and of "browser" at a time as `lanes` says, then those of "alone" one after another. Once a row has failed no other
+ *  starts, `stop` is told which are under way, to end them, and all that did not run to their end are returned for the receipt; with `runOn`
+ *  every row runs and every failure is reported in one run. No row is tried a second time. */
+export async function runRows<R extends Row & { run: () => Promise<void> }>(order: R[], o: { runOn: boolean; failed: () => boolean; lanes: { tests: number; browser: number }; stop: (underWay: string[]) => void }): Promise<string[]> {
+  const left = new Set(order), ended = new Set<string>(), under = new Map<R, Promise<void>>(), names = new Set(order.map((r) => r.name));
+  const halted = () => o.failed() && !o.runOn, lane = (r: R) => r.lane ?? "tests", busy = (l: Lane) => [...under.keys()].filter((r) => lane(r) === l).length;
+  for (const part of [{ first: 1 }, o.lanes, { alone: 1 }] as Partial<Record<Lane, number>>[]) for (;;) {
+    for (const r of order) if (!halted() && left.has(r) && busy(lane(r)) < (part[lane(r)] ?? 0) && (r.needs ?? []).every((n) => !names.has(n) || ended.has(n))) {
+      left.delete(r); under.set(r, r.run().then(() => { under.delete(r); ended.add(r.name); }));
+    }
+    if (under.size) await Promise.race(under.values());
+    if (halted()) { const cut = [...under.keys()].map((r) => r.name); if (cut.length) o.stop(cut); return [...cut, ...[...left].map((r) => r.name)]; }
+    if (!under.size && ![...left].some((r) => part[lane(r)] && (r.needs ?? []).every((n) => !names.has(n) || ended.has(n)))) break;
   }
+  if (left.size) throw new Error(`rows that could never run, because they need one of a later lane: ${[...left].map((r) => r.name).join(", ")}`);
   return [];
 }

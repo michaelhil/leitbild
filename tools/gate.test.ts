@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { serveFolder } from "./dist.ts";
-import { cheapestFirst, distDigest, failedChecks, holdLock, lastSeconds, lockHolder, partialRun, receiptRefusal, receiptsFor, runRows, runTool, sleepsIn, workingTree, writeReceipt, type CheckReceipt, type ReleaseState, type Row } from "./gate.ts";
+import { distDigest, failedChecks, holdLock, inOrder, lastSeconds, lockHolder, partialRun, receiptRefusal, receiptsFor, runRows, runTool, sleepsIn, workingTree, writeReceipt, type CheckReceipt, type ReleaseState, type Row } from "./gate.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "gate-test-"));
 const base0 = (): CheckReceipt => ({ format: 1, result: "passed", complete: true, commit: "abc1234", tree: "t1", treeAtEnd: "t1", command: "check", started: "2026-12-02T18:00:00.000Z", finished: "2026-12-02T18:09:00.000Z", seconds: 540, versions: { bun: "1", chrome: "1", system: "1" },
@@ -130,7 +130,7 @@ describe("the receipt", () => {
   });
 });
 
-describe("the order of the rows and the stop at the first failure", () => {
+describe("the rows side by side: their order, their lanes and the stop at the first failure", () => {
   // the shape of tools/check.ts: the editions are needed by most rows, dist/ by a few, and both cost more than the cheap rows
   const rows: Row[] = [
     { name: "editions", estimate: 100 }, { name: "server", needs: ["editions"], estimate: 228 }, { name: "types", estimate: 12 },
@@ -138,18 +138,10 @@ describe("the order of the rows and the stop at the first failure", () => {
     { name: "releases", needs: ["editions"], estimate: 3 }, { name: "jobs", needs: ["editions"], estimate: 40 }, { name: "setup script", estimate: 24 },
   ];
   const names = (r: Row[]) => r.map((x) => x.name);
-  test("cheapest first, a row's needs before it, and a need counted at its cost while it has not run", () => {
-    expect(names(cheapestFirst(rows, (r) => r.estimate))).toEqual(["wiki lint", "types", "setup script", "editions", "releases", "dist", "deploy checks", "jobs", "server"]);
-    // every row after the rows it needs, whatever the times say
-    for (const times of [() => 1, (r: Row) => 1000 - r.estimate, (r: Row) => r.name.length]) {
-      const o = names(cheapestFirst(rows, times));
-      for (const r of rows) for (const n of r.needs ?? []) expect(o.indexOf(n)).toBeLessThan(o.indexOf(r.name));
-    }
-    // equal times keep the order given; a need that is not part of the run (a run without dist/) is no wait
-    expect(names(cheapestFirst([{ name: "b", estimate: 1 }, { name: "a", estimate: 1 }], (r) => r.estimate))).toEqual(["b", "a"]);
-    expect(names(cheapestFirst([{ name: "deploy checks", needs: ["dist"], estimate: 2 }, { name: "x", estimate: 3 }], (r) => r.estimate))).toEqual(["deploy checks", "x"]);
-    expect(() => cheapestFirst([{ name: "a", needs: ["b"], estimate: 1 }, { name: "b", needs: ["a"], estimate: 1 }], () => 1)).toThrow("need each other");
-    expect(() => cheapestFirst([{ name: "a", estimate: 1 }, { name: "a", estimate: 2 }], () => 1)).toThrow("two rows named a");
+  test("what others need, then the quick ones as given, then the longest first; two of a name and a circle are refused", () => {
+    expect(names(inOrder(rows, (r) => r.estimate))).toEqual(["editions", "dist", "types", "wiki lint", "releases", "server", "jobs", "deploy checks", "setup script"]);
+    expect(() => inOrder([{ name: "a", needs: ["b"], estimate: 1 }, { name: "b", needs: ["a"], estimate: 1 }], () => 1)).toThrow("need each other");
+    expect(() => inOrder([{ name: "a", estimate: 1 }, { name: "a", estimate: 2 }], () => 1)).toThrow("two rows named a");
   });
   test("the times come from the newest receipt of a whole run that has the row; a partial run, or one in which the Mac slept, does not count", () => {
     const d = join(dir, "times");
@@ -168,18 +160,38 @@ describe("the order of the rows and the stop at the first failure", () => {
     const t = lastSeconds(d);
     expect([t.get("types"), t.has("server"), t.has("jobs"), t.has("dist")]).toEqual([12, false, false, false]);
     // and a time function that gives no number falls back to the estimate in the order, too
-    const order = names(cheapestFirst(rows, (r) => (r.name === "server" ? NaN : r.name === "jobs" ? (undefined as any) : r.estimate)));
-    expect(order).toEqual(["wiki lint", "types", "setup script", "editions", "releases", "dist", "deploy checks", "jobs", "server"]);
+    expect(names(inOrder(rows, (r) => (r.name === "server" ? NaN : r.name === "jobs" ? (undefined as any) : r.estimate)))).toEqual(names(inOrder(rows, (r) => r.estimate)));
   });
-  test("the run stops at the first failure and names the rows that did not run; --run-on runs every row; nothing runs twice", async () => {
-    const ran: string[] = []; let failed = 0;
-    const stand = (name: string, fails = false) => ({ name, run: async () => { ran.push(name); if (fails) failed++; } });
-    const order = [stand("wiki lint"), stand("types", true), stand("editions"), stand("server", true), stand("dist")];
-    expect(await runRows(order, { runOn: false, failed: () => failed > 0 })).toEqual(["editions", "server", "dist"]);
-    expect(ran).toEqual(["wiki lint", "types"]);
-    ran.length = 0; failed = 0;
-    expect(await runRows(order, { runOn: true, failed: () => failed > 0 })).toEqual([]);
-    expect([ran, failed]).toEqual([["wiki lint", "types", "editions", "server", "dist"], 2]);
+  /** Rows that note when they begin and end; each takes as long as it is told (ms). */
+  const stands = (list: (Row & { ms?: number; fails?: boolean })[]) => {
+    const log: string[] = [], state = { failed: 0 }, at = new Map<string, number>(); let now: string[] = [], most: Record<string, number> = {};
+    const order = list.map((r) => ({ ...r, run: async () => {
+      log.push(r.name); now.push(r.name); at.set(r.name, log.length);
+      const lanes = now.map((n) => list.find((x) => x.name === n)!.lane ?? "tests"); for (const l of lanes) most[l] = Math.max(most[l] ?? 0, lanes.filter((x) => x === l).length);
+      if (now.length > 1 && lanes.some((l) => l === "first" || l === "alone")) throw new Error(`beside others: ${now.join(", ")}`);
+      await new Promise((ok) => setTimeout(ok, r.ms ?? 5)); now = now.filter((n) => n !== r.name); if (r.fails) state.failed++;
+    } }));
+    return { log, state, most, go: (runOn = false, stop = (_: string[]) => {}) => runRows(order, { runOn, failed: () => state.failed > 0, lanes: { tests: 2, browser: 2 }, stop }) };
+  };
+  test("every row once, after what it needs; two of a lane at a time; the first ones and the last ones with nothing beside them", async () => {
+    const s = stands([{ name: "clock", lane: "alone", estimate: 1 }, { name: "page", needs: ["dist"], lane: "browser", estimate: 1 }, { name: "dist", needs: ["editions"], lane: "browser", estimate: 1 }, { name: "editions", estimate: 1, ms: 30 },
+      ...["a", "b", "c", "d"].map((name) => ({ name, estimate: 1, ms: 15 })), ...["x", "y", "z"].map((name) => ({ name, lane: "browser" as const, estimate: 1, ms: 15 })), { name: "clock 2", lane: "alone", estimate: 1 }, { name: "scan", lane: "first", estimate: 1 }, { name: "files", lane: "first", estimate: 1 }, { name: "no such need", needs: ["not in this run"], estimate: 1 }]);
+    expect(await s.go()).toEqual([]);
+    expect([...s.log].sort()).toEqual(["a", "b", "c", "clock", "clock 2", "d", "dist", "editions", "files", "no such need", "page", "scan", "x", "y", "z"]);
+    expect([s.log.slice(0, 2), s.log.slice(-2)]).toEqual([["scan", "files"], ["clock", "clock 2"]]);
+    expect(s.log.indexOf("editions")).toBeLessThan(s.log.indexOf("dist")); expect(s.log.indexOf("dist")).toBeLessThan(s.log.indexOf("page"));
+    expect(s.most).toEqual({ first: 1, tests: 2, browser: 2, alone: 1 });
+  });
+  test("at the first failure no row starts, those under way are named to be ended, and all that did not end are returned; --run-on runs every row", async () => {
+    const list = [{ name: "types", estimate: 1, ms: 20, fails: true }, { name: "long", lane: "browser" as const, estimate: 1, ms: 500 }, { name: "server", estimate: 1, ms: 5 }, { name: "jobs", needs: ["long"], estimate: 1 }, { name: "clock", lane: "alone" as const, estimate: 1 }];
+    let told: string[] = []; const s = stands(list);
+    expect(await s.go(false, (n) => { told = n; })).toEqual(["long", "jobs", "clock"]);
+    expect([told, s.log]).toEqual([["long"], ["types", "long", "server"]]);
+    const all = stands(list.map((r) => ({ ...r, ms: 5 })));
+    expect(await all.go(true)).toEqual([]); expect([all.log.length, all.state.failed]).toEqual([5, 1]);
+  });
+  test("a row that needs one of a later lane could never run: the run says so instead of leaving it out", async () => {
+    expect(stands([{ name: "early", needs: ["late"], estimate: 1 }, { name: "late", lane: "alone", estimate: 1 }]).go()).rejects.toThrow("could never run");
   });
 });
 

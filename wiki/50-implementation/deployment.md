@@ -118,12 +118,12 @@ stored in the repository.
 
 0. **Before the deploy: `bun run check`** on the clean commit to release (about 37 minutes on 19 December 2026), with the Mac
    to itself. It builds `dist/` and tests that one, and leaves the receipt the deploy asks for. A release train's check adds
-   `--run-on`, so that one run shows every failure ([the order and the stop](../40-method/checks.md#cheapest-first-and-the-stop-at-the-first-failure-2026-12-19)).
+   `--run-on`, so that one run shows every failure ([the lanes and the stop](../40-method/checks.md#side-by-side-and-the-stop-at-the-first-failure-2026-12-20)).
 1. **Refuse early** (all reasons are listed at once):
    - the git working tree must be clean; a folder that is not a git repository yet counts as not clean (no override since
      2026-12-19: a release ships a commit, and a receipt is of the commit's tree);
    - `bun run wiki lint` must report no error (override: `--allow-lint`). A wiki lint error stops `bun run check` at its first
-     row (the cheapest), so `--allow-lint` needs a receipt of `bun run check --run-on`, in which every row ran.
+     row (one of the quick ones), so `--allow-lint` needs a receipt of `bun run check --run-on`, in which every row ran.
 2. **Make the generated files again, then read the receipt**; nothing has touched the server yet:
 
    ```sh

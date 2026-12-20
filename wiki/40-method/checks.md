@@ -16,7 +16,7 @@ tags: [checks, quality, method, viewer]
 - The host's load test `tools/deploy-tests/stream-load.ts` is run by hand on the production host (host check H14).
 - The ids between 21 and 75, and 82, 84 and 86, checked the single-station viewer; they were deleted with it on 2026-12-02 and are not given again.
 - **2026-12-02: the gate.** One check at a time on a Mac, limits that are safety nets, a receipt that a release asks for ([the gate](#the-gate-around-the-checks-2026-12-02)).
-- **2026-12-19: cheapest first, stop at the first failure, check once.** A run stops at its first failure (`--run-on` runs every row: a release train's check), runs the cheapest rows first within what each needs, and a release ships against its receipt without checking again ([the order and the stop](#cheapest-first-and-the-stop-at-the-first-failure-2026-12-19)).
+- **2026-12-20: side by side, stop at the first failure, check once.** The rows of a run go side by side in lanes; a run stops at its first failure (`--run-on` runs every row: a release train's check), and a release ships against its receipt without checking again ([the lanes and the stop](#side-by-side-and-the-stop-at-the-first-failure-2026-12-20)).
 - **2026-12-19: the short check of a commit on a branch.** `bun run check --short` runs one fixed list of 24 rows (708 to 805 s, 12 to 13½ minutes, as measured on 19 and 20 December 2026; [the short check](#the-short-check-of-a-commit-on-a-branch-2026-12-19)); the whole check runs once, before a push to main or a release. A whole run also makes the generated files again in its first minute (C-135).
 - **Not checked by any script:** parts cutting into each other, parts that tear when moved, agreement with the photos, and whether sizes are true. An independent reviewer and a tape cover those.
 
@@ -43,7 +43,8 @@ platform's checks (C-75 to C-83) are as of 2026-11-24.
 - `--worlds` is the short check of a commit on a branch that touches only `worlds/norway`, `packages/ground`, `shared/street`
   or `shared/pose.ts` (owner, 19 December 2026): the type check, the shared, ground and Norway tests, the digest of
   the copied libraries, the banned-names scan and the Norway page built afresh (the row "norway page (built alone)"), seven rows in about a minute. It is a fixed
-  list, not chosen from the changed files, and a partial run: its receipt never counts for a push to main or a release.
+  list, not chosen from the changed files, and a partial run: its receipt never counts for a push to main or a release. It runs
+  beside any other check (since 2026-12-20): it writes nothing that another one reads.
 - `--short` is the check of every other commit on a branch (owner, 19 December 2026): a fixed list of 24 rows, 708 to 805 s (12 to 13½ minutes) as measured on 19 and 20 December 2026
   ([below](#the-short-check-of-a-commit-on-a-branch-2026-12-19)); `--short --asset <id>` adds the row of that asset (given more than once, one row each). A
   partial run, like `--worlds`.
@@ -69,26 +70,33 @@ let a broken file pass in seven different ways (release review of the campaign).
 | No browser left | Every tool starts Chrome through `tools/chrome.ts`: a debugging pipe that the system closes with the tool, exit and signal handlers, and a note in the profile folder by which the next launch removes what a killed tool left | Five Chromes of 25 November were still running a week later |
 | A receipt | `work/check-receipts/<start>-<full or part>-<result>.json` (never committed; the last 40): commit, git tree of the files at the start and at the end, versions of Bun, Chrome and the system, power at both ends, sleeps, every check with its result and time, the rows that did not run (`notRun`, after a stop at the first failure) and whether it ran with `--run-on`, and the hash of the `dist/` it built | `bun run deploy` runs no check of its own (since 2026-12-19): it releases only with the receipt of a whole run on exactly the clean commit's tree, every row run and passed, this very `dist/` built from that commit, and the same Bun and Chrome ([deployment](../50-implementation/deployment.md#check-once-then-ship-2026-12-19)) |
 
-### Cheapest first, and the stop at the first failure (2026-12-19)
+### Side by side, and the stop at the first failure (2026-12-20)
 
-Of 59 whole runs from 10 to 19 December, 14 failed and 8 were stopped: a third of all the minutes of whole checks gave nothing,
-and a fault that takes 0.3 s to find (the wiki lint) once sat inside a 45-minute run. So:
+Of 59 whole runs from 10 to 19 December, 14 failed and 8 were stopped: a third of all the minutes of whole checks gave nothing. Since
+19 December a run stops at its first failure. Until 20 December its rows still ran one after another, 36 to 41 minutes on a Mac with eight
+cores. Now they run side by side (`tools/gate.ts` `runRows`), each as soon as what it needs has run:
 
-- **Order.** The asset's own model checks run first (about 2 s; the suites and browser checks read their build). Every other row
-  then runs **cheapest first within what it needs** (`tools/gate.ts` `cheapestFirst`): again and again the row whose own time,
-  plus the time of the rows it still needs, is least; those run first. What a row needs is written beside it in
-  `tools/check.ts`: the run's editions (C-129: the kit tests, the suites that reach the room library, the browser checks, every
-  further asset, `dist/`) and `dist/` (its name scan, the deploy tests, the Norway page). A row's time is the one in the
-  newest receipt of a whole run that has it (`lastSeconds`; runs with a sleep left out), else its estimate in `tools/check.ts` (the receipt
-  of 19 December 2026). A partial run is never read (since 2026-12-20): a row of the same name may run on less there (one asset's
-  editions and kit tests with `--asset`, the tools without the browser with `--fast`), and a whole row ordered by such a time
-  would run too early.
-- **Expected times to a failure** (derived from the receipt of 19 December 2026, 2,212 s in all): the wiki lint, the server
-  options, the component library and the run-time numbers within the first 3 s; the Norway, ground and viewer tests by about
-  13 s; the name scan of the repository by about 24 s; the type check by about 37 s; the setup script by
-  about 80 s. Then the editions (100 s), the 18 small assets and `releases` by about 250 s, `dist/` at about 9 min; the
-  longest rows (kit tests, component drive and links, the server suite) come last.
-- **Stop.** After a row that failed, the next does not start; the receipt names every row that did not run, and a release
+| Lane | At a time | What runs there |
+|---|---|---|
+| first | 1, nothing beside it | the two rows that write in the working folder or read all of it: the generated files (C-135), the name scan (C-15) |
+| browser | 2 | every row that opens a page drawing in 3-D, the further assets among them: two is what the memory and the graphics of the Mac carry |
+| tests | 2 | the rest; each unit suite is spread over three processes by Bun (`bun test --parallel=3`, every file in a global object of its own), and the editions are built four at a time (`tools/edition.ts`) |
+| alone | 1, nothing beside it, after all others | the rows that judge by the clock: the live screen content (a second viewer follows within 2 s), the first asset's frame rate, and the frame rates again |
+
+- **Before the lanes** the asset's own model checks run (about 2 s; the suites and the browser checks read their build).
+- **Needs.** What a row needs is written beside it in `tools/check.ts`: the run's editions (C-129: the kit tests, the suites that reach the
+  room library, the browser checks, every further asset, `dist/`) and `dist/` (its name scan, the deploy tests, the Norway page). A row
+  that needs one of a later lane could never run: the run ends with an error instead of leaving it out.
+- **Order within a lane** (`inOrder`): what other rows need, then the rows under 15 s, so that a cheap fault is known early, then the
+  longest first, so that no long row is left to run by itself at the end. A row's time is the one in the newest receipt of a whole run
+  that has it (`lastSeconds`; runs with a sleep and partial runs left out), else its estimate in `tools/check.ts`.
+- **Frame rates again.** An asset whose frame rate met its limit beside other work meets it alone as well. One that did not is measured
+  again at the end with nothing beside it, and only that result counts.
+- **`--short` and `--worlds`** use one lane of each kind, since they run beside other work. A machine with fewer than eight cores
+  (GitHub's runner) runs one row at a time, as before.
+- **A new row** belongs in "browser" if it draws, in "alone" if it expects something within a time a busy Mac could miss, in "first" if it
+  writes in the working folder; no row may use a fixed port or a fixed file outside its own temporary folder.
+- **Stop.** After a row that failed no other starts, and those under way are ended and count as not run; the receipt names every row that did not run to its end, and a release
   refuses such a receipt, also with `--force-check`. A row is a unit: the results inside one row (the asset's model checks,
   the three library copies) all run.
 - **`--run-on`** runs every row and reports every failure in one run: the check of a release train, where two changes may
@@ -110,7 +118,7 @@ and a fault that takes 0.3 s to find (the wiki lint) once sat inside a 45-minute
 The owner's decision of 19 December 2026: "The full check is required before a push to main or a release, not before every
 commit; every change gets the short fixed check." `bun run check --short` is that check, in `tools/check.ts` (`SHORT`), an
 ordinary job beside other work. It is a fixed list of rows that exist anyway: nothing in it is chosen from the files that
-changed, so the rule above, that no check is skipped because its inputs look unchanged, holds; its rows run cheapest first
+changed, so the rule above, that no check is skipped because its inputs look unchanged, holds; its rows run side by side
 and it stops at the first failure like any run (`--run-on` runs every row). It is a partial run: its receipt has
 `complete: false` (`partialRun` in `tools/gate.ts`, tested in `tools/gate.test.ts`) and never counts for a push to main or a
 release. Measured on 19 December 2026, beside other work on the Mac: 708 s for all 24 rows (a run with `--run-on` and three
@@ -132,8 +140,7 @@ another session's job): 805 s, the server suite 217 s, the kit tests 119 s, the 
   check the wheel loader. Such a row has a name of its own, the whole row's name with "(first component)" after it, and the
   Norway page built alone in `--short` and `--worlds` is "norway page (built alone)": the receipt says what ran, and the time
   of a sample is never taken for the whole row's. Each sample has its own estimate in `tools/check.ts` (links 28 s, move 10 s,
-  drive 71 s, from the passing run of 20 December 2026), since a partial run's receipt is never read for times: so `--short`
-  runs cheapest first too.
+  drive 71 s, from the passing run of 20 December 2026), since a partial run's receipt is never read for times.
 - **`--short --asset <id>`** adds the row `asset <id>`: that asset's whole part of the gate, exactly as in a whole run. `--asset` may
   be given once for each further asset a commit changes; a missing value, the first asset or an id without
   `assets/<id>/spec/rig.toml` is refused (exit code 2).

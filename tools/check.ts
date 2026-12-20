@@ -19,19 +19,22 @@
 // --run-on: run every row even after a failure, and report every failure in one run (a release train's check: if two changes
 // broke something, one run shows both). Without it the run stops at its first failure and its receipt names the rows not run.
 //
-// The order: the asset's own model checks first (parameters to light version and numbers in source, about 2 s: the build they
-// make is read by the suites and the browser checks); then every other row, cheapest first within what each needs to have run
-// before it (the editions, dist/), by its time in the newest receipt that has it, else by its estimate here (tools/gate.ts
-// cheapestFirst). A row is a unit: its own results all run; the next row does not start after a failure, unless --run-on.
+// Side by side: the asset's own model checks run first (parameters to light version and numbers in source, about 2 s: the build they make is
+// read by the suites and the browser checks). Then the rows, each as soon as what it needs has run (the editions, dist/), in lanes (tools/gate.ts
+// runRows): first, alone, the two that write in this folder or read all of it; then the browser checks in two lanes and the rest in two, each unit
+// suite spread over several processes by Bun; at the end, with nothing beside them, the rows that judge by the clock. Within a lane: what others
+// need, the quick ones, then the longest first (inOrder), by the times of the newest whole run. At the first failure no row
+// starts, those under way are ended and count as not run, unless --run-on. --short and --worlds use one lane of each, beside other work.
 //
-// Around the checks (tools/gate.ts): one check at a time on this Mac; `caffeinate -i` while it runs; every tool has a time limit
+// Around the checks (tools/gate.ts): one check at a time on this Mac (--worlds beside any); `caffeinate -i` while it runs; every tool has a time limit
 // that is a safety net and says what hung; a whole run builds dist/ and checks that one; and it leaves a receipt in
 // work/check-receipts/ (files, versions, every result and its time, power, sleeps, the rows not run), which `bun run deploy`
 // ships against: a release runs no check of its own.
 import { spawnSync } from "node:child_process";
 import { readFileSync, readdirSync, statSync, existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { tmpdir } from "node:os";
+import { AsyncLocalStorage } from "node:async_hooks";
+import { availableParallelism, tmpdir } from "node:os";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { COPIES, digested } from "./copy-library.ts";
@@ -43,7 +46,7 @@ import { nodesFromGlb, worldFrames } from "../shared/kinematics.ts";
 import { leaders, poseFromRest, withFollowers, type JointValue, type Trs } from "../shared/pose.ts";
 import { matFromQuat } from "../shared/math.ts";
 import type { Manifest } from "../shared/manifest.ts";
-import { cheapestFirst, distDigest, endTools, holdLock, lastSeconds, partialRun, powerSource, runRows, runTool, sleepsSince, stayAwake, versions, workingTree, writeReceipt, type CheckReceipt, type Ran, type Row } from "./gate.ts";
+import { distDigest, endTools, holdLock, inOrder, lastSeconds, partialRun, powerSource, runRows, runTool, sleepsSince, stayAwake, versions, workingTree, writeReceipt, type CheckReceipt, type Ran, type Row } from "./gate.ts";
 import { findChrome } from "./render.ts";
 
 const args = process.argv.slice(2), opt = (n: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
@@ -68,13 +71,20 @@ const SHORT = ["editions", "types", "kit tests", "server options", "shared", "to
 // read by server/room-library.ts when it is first imported: set before anything can import it (only that asset's editions)
 // (an asset's part of the default gate, --nested, keeps what its caller set)
 if (!nested) { if (own) process.env.SYNERGON_ASSET = asset; else delete process.env.SYNERGON_ASSET; }
+/** The row at the end that measures frame rates again (16). */
+const AGAIN = "frame rates again";
 const BUDGET = { triangles: 150000, bytes: 4_000_000, primitives: 80, fps: 55 };   // the toolkit's defaults; a spec's [budget] replaces them for its asset
 const t0 = performance.now();
-let failures = 0, warnings = 0, lastReport = performance.now(), lock: Awaited<ReturnType<typeof holdLock>> | null = null, editionsDir = "";
+/** Who reports: a row, several of which run side by side, or the run itself; `at`: its last result, from which the next one's seconds count. */
+const here = new AsyncLocalStorage<{ row: string; at: number }>(), run = { row: "", at: performance.now() };
+/** The rows ended before their end because another failed: what they still say is about the ending, not about the files. */
+const cut = new Set<string>();
+let failures = 0, warnings = 0, lock: Awaited<ReturnType<typeof holdLock>> | null = null, editionsDir = "";
 const results: CheckReceipt["checks"] = [];
 const report = (ok: boolean | "warn", name: string, summary: string, details: string[] = []) => {
+  const by = here.getStore() ?? run; if (cut.has(by.row)) return;
   if (ok === false) failures++; if (ok === "warn") warnings++;
-  results.push({ name, result: ok === true ? "ok" : ok === "warn" ? "warn" : "FAIL", summary, seconds: Math.round((performance.now() - lastReport) / 10) / 100 }); lastReport = performance.now();
+  results.push({ name, result: ok === true ? "ok" : ok === "warn" ? "warn" : "FAIL", summary, seconds: Math.round((performance.now() - by.at) / 10) / 100 }); by.at = performance.now();
   lock?.note(`after '${name}'`);
   console.log(`${ok === true ? "ok  " : ok === "warn" ? "warn" : "FAIL"} ${name}: ${summary}`);
   for (const d of details.slice(0, 15)) console.log("       " + d);
@@ -83,21 +93,25 @@ const report = (ok: boolean | "warn", name: string, summary: string, details: st
 /** Time limits: safety nets at several times the usual duration, never speed limits (the Mac may be busy). A single test: its own
  *  limit where the code gives one, else a minute instead of Bun's 5 s. */
 const TEST_MS = 60_000, TOOL_MS = 600_000, BROWSER_MS = process.env.CI ? 1_080_000 : 600_000;
-const bunTest = (...paths: string[]) => runTool(["bun", "test", `--timeout=${TEST_MS}`, ...paths], { limitMs: TOOL_MS });
+/** A machine with fewer than eight cores (a CI runner) runs one row at a time, as every machine did until 20 December 2026. */
+const wide = availableParallelism() >= 8;
+const bunTest = (...paths: string[]) => runTool(["bun", "test", `--timeout=${TEST_MS}`, ...(wide ? ["--parallel=3"] : []), ...paths], { limitMs: TOOL_MS });
 const lines = (r: Ran) => r.out.split("\n").filter((l) => l.trim());
 /** What to print for a tool that failed: what hung first, if anything did. */
 const why = (r: Ran, rest: string[]) => [...(r.hung ? [r.hung] : []), ...rest];
-/** The rows after the asset's own model checks, run at the end of this file in the order of tools/gate.ts cheapestFirst. `needs`:
- *  the rows whose results this one reads (the editions: SYNERGON_EDITIONS; dist: the dist/ of these files); `estimate`: seconds,
- *  used only while no receipt has the row's time; `reports`: the result names its time is found under (default its name). */
+/** The rows after the asset's own model checks, run at the end of this file (tools/gate.ts inOrder, runRows). `needs`: the rows whose
+ *  results this one reads (the editions: SYNERGON_EDITIONS; dist: the dist/ of these files); `estimate`: seconds, used only while no
+ *  receipt has the row's time; `reports`: the result names its time is found under (default its name); `lane`: where it runs. */
 const rows: (Row & { run: () => Promise<void> })[] = [], notRun: string[] = [];
-const row = (name: string, o: { needs?: string[]; estimate: number; reports?: string[] }, run: () => Promise<void> | void) => { if ((worlds && !WORLDS.includes(name)) || (short && !SHORT.includes(name) && !added.some((a) => name === `asset ${a}`))) return; rows.push({ name, ...o, run: async () => { await run(); } }); };
+const row = (name: string, o: Omit<Row, "name">, work: () => Promise<void> | void) => { if ((worlds && !WORLDS.includes(name)) || (short && !SHORT.includes(name) && !added.some((a) => name === `asset ${a}` || name === AGAIN))) return; rows.push({ name, ...o, run: () => here.run({ row: name, at: performance.now() }, async () => { await work(); }) }); };
 
-/** The end of every run: the rows, cheapest first within what each needs; at the first failure the rest do not run, unless --run-on. Then the last line. */
+/** The end of every run: the rows, side by side; at the first failure the rest do not run, unless --run-on. Then the last line. */
 async function runAll(): Promise<never> {
   const known = lastSeconds();
   const seconds = (r: Row) => { const s = (r.reports ?? [r.name]).map((n) => known.get(n)).filter((x): x is number => Number.isFinite(x)); return s.length ? s.reduce((a, b) => a + b, 0) : r.estimate; };
-  notRun.push(...await runRows(cheapestFirst(rows, seconds), { runOn, failed: () => failures > 0 }));
+  const lanes = { tests: complete ? 2 : 1, browser: complete ? 2 : 1 };   // two pages drawing in 3-D is what this Mac's memory and graphics carry
+  if (!wide) for (const r of rows) if (r.lane === "browser") r.lane = "tests";
+  notRun.push(...await runRows(inOrder(rows, seconds), { runOn, failed: () => failures > 0, lanes: wide ? lanes : { tests: 1, browser: 0 }, stop: (names) => { for (const n of names) cut.add(n); endTools(); } }));
   return finish();
 }
 
@@ -105,7 +119,8 @@ async function runAll(): Promise<never> {
 const complete = !own && !buildFolder && !partialRun(args);
 let receipt: CheckReceipt | null = null;
 if (!nested) {
-  try { lock = await holdLock({ command: `bun run check ${args.filter((a) => a !== "--no-wait").join(" ")}`.trim(), waitMs: args.includes("--no-wait") ? 0 : undefined }); }
+  // --worlds writes nothing that another check reads (the page is built into a folder of its own): it waits for nobody.
+  try { if (!worlds) lock = await holdLock({ command: `bun run check ${args.filter((a) => a !== "--no-wait").join(" ")}`.trim(), waitMs: args.includes("--no-wait") ? 0 : undefined }); }
   catch (e: any) { console.error(e.message); process.exit(75); }
   stayAwake();
   const power = powerSource(), started = Date.now();
@@ -113,7 +128,7 @@ if (!nested) {
   receipt = { format: 1, result: "aborted", complete, commit: spawnSync("git", ["-C", ROOT, "rev-parse", "--short", "HEAD"], { encoding: "utf8" }).stdout?.trim() || null, tree: workingTree(), treeAtEnd: null,
     command: ["check", ...args].join(" "), started: new Date(started).toISOString(), finished: "", seconds: 0, versions: versions(chrome), power: { start: power, end: "" }, sleeps: [], timingsVoid: false, checks: results, notRun, runOn, dist: null };
   console.log(`check of ${receipt.commit ?? "no commit"}, tree ${receipt.tree?.slice(0, 12) ?? "none"}; ${power}; ${receipt.versions.chrome}`);
-  lastReport = performance.now();
+  run.at = performance.now();
 }
 /** Ends the run: the sleeps, the receipt, the last line. */
 function finish(result?: "aborted"): never {
@@ -144,10 +159,12 @@ const glob = (pattern: string) => new RegExp("^" + pattern.replace(/[.+?^${}()|[
 // must be built afresh does not read it: the asset's own build, its second build (determinism) and generator/lift.test.ts.
 // With --asset only that asset's editions, here and in the kit tests (SYNERGON_ASSET, read by server/room-library.ts); never without.
 if (!nested) row("editions", { estimate: 100 }, async () => {
-  const { toBuild, buildEdition } = await import("../server/room-library.ts");
-  editionsDir = mkdtempSync(join(tmpdir(), "synergon-editions-"));
-  try { for (const e of toBuild) await buildEdition(e, join(editionsDir, e.asset + "@" + e.version), ""); }
-  catch (e: any) { report(false, "editions", String(e.message).split("\n")[0]!, String(e.message).split("\n").slice(1)); finish("aborted"); }
+  const { toBuild } = await import("../server/room-library.ts"), left = toBuild.map((e) => e.asset + "@" + e.version), wrong: string[] = [];
+  const dir = mkdtempSync(join(tmpdir(), "synergon-editions-")); editionsDir = dir;
+  await Promise.all(Array.from({ length: wide ? 4 : 1 }, async () => {
+    for (let e; !wrong.length && (e = left.shift());) { const r = await runTool(["bun", join(ROOT, "tools", "edition.ts"), e, join(dir, e)], { limitMs: TOOL_MS }); if (!r.ok) wrong.push(...why(r, lines(r))); }
+  }));
+  if (wrong.length) { report(false, "editions", wrong[0]!, wrong.slice(1)); finish("aborted"); }
   process.env.SYNERGON_EDITIONS = editionsDir;
   report(true, "editions", `${toBuild.length} built from source, for this run`);
 });
@@ -191,7 +208,7 @@ if (!own) for (const [name, dir, what, estimate, editions] of [
   ["ground", "packages/ground", "the ground of Norway: our reader of height tiles against the files' own contents, places to the last bit, heights across the edges of tiles; the module reads nothing but itself", 3, false],
   ["norway", "worlds/norway", "squares of Norway: what the maps know of one comes back as it was packed, an area cut into squares loses nothing, a place has one municipality whichever square asks; the kind of place by the frozen rules", 0.5, false],
   ["viewer", "viewer/src", "reconnect rules: backoff, one resync, wakes, no reconnect after disconnect (Leitbild's cases); the person's crease weights and pore pattern equal their reference implementations", 4.7, false],
-] as const) row(name, { needs: editions ? ["editions"] : [], estimate }, async () => {
+] as const) row(name, { needs: editions ? ["editions"] : [], estimate, lane: name === "tools" && !fast ? "browser" : "tests" }, async () => {
   const r = await bunTest(...dir.split(" ").map((d) => join(ROOT, d))), out = lines(r);
   report(r.ok, name, r.ok ? `${(out.find((l) => /^\s*\d+ pass\b/.test(l)) ?? "").trim()} (${what})` : `bun test ${dir} failed`, r.ok ? [] : why(r, out.filter((l) => /\(fail\)|error|expect/i.test(l))));
 });
@@ -205,7 +222,7 @@ const browser = (name: string, script: string, more: string[] = []) => async () 
 };
 // the Norway page opens dist/ in a whole run; --worlds and --short build it alone (check-page.ts --fresh), as no dist/ is built (it is in this place for --worlds, which runs here)
 const alone = worlds || short, page = alone ? "norway page (built alone)" : "norway page";
-if (!fast && !own) row(page, { needs: alone ? [] : ["editions", "dist"], estimate: 21 }, browser(page, "../worlds/norway/check-page.ts", alone ? ["--fresh"] : []));
+if (!fast && !own) row(page, { needs: alone ? [] : ["editions", "dist"], estimate: 21, lane: "browser" }, browser(page, "../worlds/norway/check-page.ts", alone ? ["--fresh"] : []));
 // ---- 2c. the component library. shared/components and shared/plant-types are copies (tools/copy-library.ts) of Leitbild's component
 // package and of its plant simulation's types, at the commit recorded in copied-from.json; Leitbild is the master, and the digest guards
 // against an accidental edit of a copy, nothing more. Then every asset's component.toml: no error from the package, and the role rules
@@ -268,7 +285,7 @@ const bannedWords = async (inDist: boolean) => {
   else if (!existsSync(join(ROOT, "dist"))) report(true, "banned words in dist/", "no dist/");
   else { walk(join(ROOT, "dist")); report(!hits.length, "banned words in dist/", hits.length ? `${hits.length} hit(s)` : `${files} files of ${distBuilt ? "the new" : "the existing"} dist/ scanned, none found`, hits); }
 };
-if (!nested) { row("banned words", { estimate: 12 }, () => bannedWords(false)); row("banned words in dist/", { needs: ["dist"], estimate: 3 }, () => bannedWords(true)); }
+if (!nested) { row("banned words", { estimate: 12, lane: "first" }, () => bannedWords(false)); row("banned words in dist/", { needs: ["dist"], estimate: 3 }, () => bannedWords(true)); }
 
 // --worlds: the rows above are all of it (types, shared, components, banned words, ground, norway, the Norway page); nothing of the asset below runs
 if (worlds) await runAll();
@@ -525,7 +542,7 @@ if (!own) row("wiki lint", { estimate: 0.1 }, async () => {
 // ---- 12b2. the committed files made from others (the documentation images, the wiki index) are what they make now. The deploy runs the same
 // three commands after the check and stops a release if a committed file changes (tools/deploy.ts (b), which keeps that comparison); here it
 // is found within the first minute, not after the whole run. In a whole run and --short only. A file it changed stays changed: commit it.
-if (complete || short) row("generated files", { estimate: 8 }, async () => {
+if (complete || short) row("generated files", { estimate: 8, lane: "first" }, async () => {
   const status = () => (spawnSync("git", ["-C", ROOT, "status", "--porcelain"], { encoding: "utf8" }).stdout ?? "").split("\n").filter(Boolean), before = status(), tree = workingTree();
   for (const cmd of [["bun", "run", "build"], ["bun", "run", "render", "--set", "wiki"], ["bun", "run", "wiki", "index"]]) {
     const r = await runTool(cmd, { limitMs: TOOL_MS });
@@ -538,7 +555,7 @@ if (complete || short) row("generated files", { estimate: 8 }, async () => {
 // ---- 12c. the distribution of these very files, built and opened in Chromium (tools/dist.ts), from the run's editions. Before the
 // rows that read it (the name scan of dist/, the deploy checks, the Norway page), which used to run on whatever dist/ the last
 // release had left (release review, 2026-12-02). The release ships exactly this dist/: its hash is in the receipt. --------
-if (complete) row("dist", { needs: ["editions"], estimate: 25 }, async () => {
+if (complete) row("dist", { needs: ["editions"], estimate: 25, lane: "browser" }, async () => {
   const r = await runTool(["bun", join(ROOT, "tools", "dist.ts")], { limitMs: TOOL_MS }), out = lines(r);
   const version = r.ok ? JSON.parse(readFileSync(join(ROOT, "dist", "version.json"), "utf8")) : null;
   distBuilt = r.ok;
@@ -577,7 +594,7 @@ if (!own) row("manikin packages", { estimate: 0.5 }, async () => { for (const r 
 }
 
 // ---- 15. browser checks: projection self-test and frame rate ------------------------------------------
-if (!fast) row("projection self-test", { estimate: 2, reports: ["projection self-test", "renderer takes followers along", "frame rate", "draw calls", "viewer console", "browser checks"] }, async () => {
+if (!fast) row("projection self-test", { estimate: 2, reports: ["projection self-test", "renderer takes followers along", "frame rate", "draw calls", "viewer console", "browser checks"], lane: "alone" }, async () => {
   try {
     const { openViewer } = await import("./render.ts");
     const v = await openViewer({ buildFolder, asset });
@@ -609,7 +626,7 @@ if (!fast) row("projection self-test", { estimate: 2, reports: ["projection self
 if (!fast && !own) for (const [name, cmd, summary, estimate] of [
   ["deploy checks", ["bun", join(ROOT, "tools", "deploy-tests", "deploy-checks.ts")], /deploy checks test: .*/, 35],
   ["deploy switch back", ["bash", join(ROOT, "tools", "deploy-tests", "switch-back.test.sh")], /switch back test: .*/, 11],
-] as [string, string[], RegExp, number][]) row(name, { needs: ["dist"], estimate }, async () => {
+] as [string, string[], RegExp, number][]) row(name, { needs: ["dist"], estimate, lane: "browser" }, async () => {
   if (complete && !distBuilt) report("warn", name, "skipped: the distribution could not be built (see dist above)");
   else if (!existsSync(join(ROOT, "dist", "version.json"))) report("warn", name, "skipped: no dist/ (a run with --build builds none)");
   // (a run with --build uses the dist/ it finds; one from before the frame-policy settings changed carries the old meta tag, which
@@ -643,18 +660,27 @@ if (!fast && !own) for (const [name, script, estimate, also] of [
   ["component move", "component-move-check.ts", 102],
   ["component drive", "component-drive-check.ts", 147],
   ["headset", "headset-check.ts", 19],
-] as [string, string, number, string?][]) { const one = short && name in FIRST, shown = one ? name + SAMPLED : name; row(shown, { needs: ["editions", ...(also ? [also] : [])], estimate: one ? FIRST[name]! : estimate }, browser(shown, script, one ? ["--first"] : [])); }
+] as [string, string, number, string?][]) { const one = short && name in FIRST, shown = one ? name + SAMPLED : name; row(shown, { needs: ["editions", ...(also ? [also] : [])], estimate: one ? FIRST[name]! : estimate, lane: name === "live screen content" ? "alone" : "browser" }, browser(shown, script, one ? ["--first"] : [])); }
 
 // ---- 16. every further asset (assets/<id>/spec/rig.toml): its own checks, as part of the default gate ---------------------
 // (its estimate, for an asset no receipt has yet, is about the mean of the 32 rows on 19 December 2026; it reads the run's editions)
+const slow: string[] = [], assetCheck = async (id: string) => {
+  // the longest, the task chair's clearance, takes a minute on a busy Mac
+  const r = await runTool(["bun", join(ROOT, "tools", "check.ts"), "--asset", id, "--nested", ...(fast ? ["--fast"] : []), ...(runOn ? ["--run-on"] : [])], { limitMs: TOOL_MS }), out = lines(r);
+  return { ok: r.ok, summary: (out.at(-1) ?? "no output").replace(/^(all checks passed|CHECK FAILED): /, "") + ` (bun run check --asset ${id})`, warnings: out.filter((l) => l.startsWith("warn")), failed: why(r, out.filter((l) => l.startsWith("FAIL") || l.startsWith("       "))) };
+};
 if (!own && !buildFolder) for (const id of readdirSync(join(ROOT, "assets")).sort()) {
   if (id === asset || !existsSync(join(ROOT, "assets", id, "spec", "rig.toml"))) continue;
-  row(`asset ${id}`, { needs: ["editions"], estimate: 16 }, async () => {
-  // the longest, the task chair's clearance, takes a minute on a busy Mac
-  const r = await runTool(["bun", join(ROOT, "tools", "check.ts"), "--asset", id, "--nested", ...(fast ? ["--fast"] : []), ...(runOn ? ["--run-on"] : [])], { limitMs: TOOL_MS }), out = lines(r), last = out.at(-1) ?? "no output";
-  report(r.ok, `asset ${id}`, last.replace(/^(all checks passed|CHECK FAILED): /, "") + ` (bun run check --asset ${id})`, r.ok ? out.filter((l) => l.startsWith("warn")) : why(r, out.filter((l) => l.startsWith("FAIL") || l.startsWith("       "))));
+  row(`asset ${id}`, { needs: ["editions"], estimate: 16, lane: "browser" }, async () => {
+    const r = await assetCheck(id), low = (l: string) => l.startsWith("warn frame rate:"); if (r.ok && r.warnings.some(low)) slow.push(id);
+    report(r.ok, `asset ${id}`, r.summary, r.ok ? r.warnings.filter((l) => !low(l)) : r.failed);
   });
 }
+// A frame rate that met its limit beside other work meets it alone as well; one that did not is measured again with nothing beside it.
+if (!fast && rows.some((r) => r.name.startsWith("asset "))) row(AGAIN, { estimate: 1, lane: "alone" }, async () => {
+  for (const id of slow) { const r = await assetCheck(id), w = r.warnings.filter((l) => l.startsWith("warn frame rate:")); report(r.ok ? w.length ? "warn" : true : false, AGAIN, `${id}: ${r.ok ? w[0]?.slice(5) ?? "as fast as it should be, measured alone" : r.summary}`, r.ok ? [] : r.failed); }
+  if (!slow.length) report(true, AGAIN, "every asset was fast enough beside the other rows");
+});
 
-// ---- 17. the rows, cheapest first within what each needs; at the first failure the rest do not run, unless --run-on -----------
+// ---- 17. the rows, side by side; at the first failure the rest do not run, unless --run-on -----------------------------------
 await runAll();
