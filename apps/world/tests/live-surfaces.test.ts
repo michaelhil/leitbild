@@ -97,9 +97,9 @@ describe('the curated list of external screens', () => {
     const served = servedLiveSurfaceList(liveSurfaceItems)
     expect(served).toEqual({
       format: 'live-surfaces/1', label: 'Leitbild',
-      items: liveSurfaceItems.map(item => ({ id: item.item, label: item.label, page: LIVE_SURFACE_PAGE, scenes: LIVE_SURFACE_SCENES, views: item.views.map(view => ({ id: view.id, label: view.label })) })),
+      items: liveSurfaceItems.map(item => ({ id: item.item, label: item.label, page: LIVE_SURFACE_PAGE, runs: LIVE_SURFACE_SCENES, views: item.views.map(view => ({ id: view.id, label: view.label })) })),
     })
-    expect(LIVE_SURFACE_PAGE).toBe(`/workspaces/${RESERVED_WORKSPACE.id}/world/scenes/scene-ext-{scene}?item={item}&view={view}&theme=dark`)
+    expect(LIVE_SURFACE_PAGE).toBe(`/workspaces/${RESERVED_WORKSPACE.id}/world/scenes/scene-ext-{run}?item={item}&view={view}&theme=dark`)
     expect(LIVE_SURFACE_SCENES).toBe(`/api/workspaces/${RESERVED_WORKSPACE.id}/world/live-surfaces/scenes`)
     const text = JSON.stringify(served)
     for (const item of liveSurfaceItems) for (const view of item.views) expect(text).not.toContain(view.surface)

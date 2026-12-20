@@ -50,7 +50,7 @@ export const fromLeitbildPage = (request: Request): boolean => {
 
 /** A scene a screen may join, as GET …/live-surfaces/scenes serves it. */
 export interface JoinableScene {
-  /** The name a screen's page address takes (`{scene}` of the item's page), without `scene-ext-`. */
+  /** The name a screen's page address takes (`{run}` of the item's page), without `scene-ext-`. */
   readonly name: string
   readonly item: string
   /** When the scene was made. */

@@ -34,7 +34,7 @@ describe('the greeting with the site that frames an external screen', () => {
     greeting.start()
     expect(posted).toEqual([{ message: { protocol: GREETING_PROTOCOL, type: 'ready', v: 1, pixels: false, operable: true }, origin: site }])
     send({ protocol: GREETING_PROTOCOL, type: 'hello', width: 1280, height: 720, fps: 30, use: false })
-    expect(posted.at(-1)).toEqual({ message: { protocol: GREETING_PROTOCOL, type: 'status', state: 'starting', scene, view: 'dashboard' }, origin: site })
+    expect(posted.at(-1)).toEqual({ message: { protocol: GREETING_PROTOCOL, type: 'status', state: 'starting', run: scene, view: 'dashboard' }, origin: site })
     greeting.status('live')
     greeting.status('live')
     expect(posted.filter(entry => entry.message.type === 'status').map(entry => entry.message.state)).toEqual(['starting', 'live'])
@@ -49,7 +49,7 @@ describe('the greeting with the site that frames an external screen', () => {
     greeting.leave()
     expect(posted.at(-1)).toEqual({ message: { protocol: GREETING_PROTOCOL, type: 'leave' }, origin: site })
     greeting.status('refused', SHARED_SCREENS_SENTENCES.realtimeOnly)
-    expect(posted.at(-1)?.message).toEqual({ protocol: GREETING_PROTOCOL, type: 'status', state: 'refused', scene, view: 'dashboard', text: SHARED_SCREENS_SENTENCES.realtimeOnly })
+    expect(posted.at(-1)?.message).toEqual({ protocol: GREETING_PROTOCOL, type: 'status', state: 'refused', run: scene, view: 'dashboard', text: SHARED_SCREENS_SENTENCES.realtimeOnly })
     const told = posted.length
     greeting.status('refused', 'A later failure of the same start')
     expect(posted).toHaveLength(told)
@@ -79,7 +79,7 @@ describe('the greeting with the site that frames an external screen', () => {
     expect(posted).toEqual([])
     // A screen whose address names no valid view says none in its status.
     send({ protocol: GREETING_PROTOCOL, type: 'hello', width: 1280, height: 720, fps: 30, use: false })
-    expect(posted).toEqual([{ message: { protocol: GREETING_PROTOCOL, type: 'status', state: 'starting', scene }, origin: site }])
+    expect(posted).toEqual([{ message: { protocol: GREETING_PROTOCOL, type: 'status', state: 'starting', run: scene }, origin: site }])
   })
 
   test('the site messages are read exactly; a hello that leaves out its rate or use is in sight at 30 and not operated', () => {

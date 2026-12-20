@@ -469,7 +469,7 @@ const agentsIsEmpty = (snapshot: AgentsSnapshot): boolean =>
 
 const inspectionsIsEmpty = (snapshot: GenerationInspectionSnapshot): boolean => snapshot.rooms.length === 0
 
-const committedSnapshotSchema = z.object({
+export const committedSnapshotSchema = z.object({
   rooms: roomsSnapshotSchema.nullable(),
   agents: agentsSnapshotSchema.nullable(),
   inspections: generationInspectionSnapshotSchema.nullable(),

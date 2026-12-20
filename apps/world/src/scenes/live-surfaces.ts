@@ -12,8 +12,11 @@ import generated from './live-surfaces.generated.json'
 
 export const LIVE_SURFACES_FORMAT = 'live-surfaces/1'
 
-/** Where a screen of an item shows one view: `{scene}` is the name the other site derived, `{item}` and `{view}` the neutral ids. */
-export const LIVE_SURFACE_PAGE = `/workspaces/${RESERVED_WORKSPACE.id}/world/scenes/scene-ext-{scene}?item={item}&view={view}&theme=dark`
+// `{run}` and `runs` are words of the protocol between the two sites (external-screen/greeting.ts): a run there is one session of
+// any app, and Leitbild's is a scene.
+
+/** Where a screen of an item shows one view: `{run}` is the name the other site derived, `{item}` and `{view}` the neutral ids. */
+export const LIVE_SURFACE_PAGE = `/workspaces/${RESERVED_WORKSPACE.id}/world/scenes/scene-ext-{run}?item={item}&view={view}&theme=dark`
 
 /** The scenes of every item a screen may join now (core/api/external-screens-api.ts). */
 export const LIVE_SURFACE_SCENES = `/api/workspaces/${RESERVED_WORKSPACE.id}/world/live-surfaces/scenes`
@@ -59,14 +62,14 @@ export const liveSurfaceItems: ReadonlyArray<LiveSurfaceItem> = liveSurfaceListS
 export interface ServedLiveSurfaceList {
   readonly format: typeof LIVE_SURFACES_FORMAT
   readonly label: string
-  readonly items: ReadonlyArray<{ readonly id: string; readonly label: string; readonly page: string; readonly scenes: string; readonly views: ReadonlyArray<{ readonly id: string; readonly label: string }> }>
+  readonly items: ReadonlyArray<{ readonly id: string; readonly label: string; readonly page: string; readonly runs: string; readonly views: ReadonlyArray<{ readonly id: string; readonly label: string }> }>
 }
 
 /** What other sites read: neutral ids, labels, the page template and where the scenes to join are; no scene id, surface or role. */
 export const servedLiveSurfaceList = (items: ReadonlyArray<LiveSurfaceItem>): ServedLiveSurfaceList => ({
   format: LIVE_SURFACES_FORMAT,
   label: 'Leitbild',
-  items: items.map(item => ({ id: item.item, label: item.label, page: LIVE_SURFACE_PAGE, scenes: LIVE_SURFACE_SCENES, views: item.views.map(view => ({ id: view.id, label: view.label })) })),
+  items: items.map(item => ({ id: item.item, label: item.label, page: LIVE_SURFACE_PAGE, runs: LIVE_SURFACE_SCENES, views: item.views.map(view => ({ id: view.id, label: view.label })) })),
 })
 
 export const liveSurfaceItem = (items: ReadonlyArray<LiveSurfaceItem>, id: string): LiveSurfaceItem | null =>

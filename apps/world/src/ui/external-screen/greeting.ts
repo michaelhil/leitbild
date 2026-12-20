@@ -1,7 +1,8 @@
 import { isScreenParentOrigin } from '../../core/external-screens.ts'
 
 // The greeting between an external screen's page and the site that frames it (`live-surfaces/1`). The protocol is
-// written once, in Synergon's repository: wiki/50-implementation/screen-protocol.md.
+// written once, in Synergon's repository: wiki/50-implementation/screen-protocol.md. Its word for one session of any app is
+// `run`; Leitbild's is a scene.
 //
 // The page reads of a hello only `fps` (its rate; 30 when left out) and `use` (false when left out); it draws at the
 // frame's own size. A hello whose `fps` or `use` is there but malformed is refused.
@@ -81,7 +82,7 @@ export const createScreenGreeting = (config: {
   let text: string | null = null
   let stop: (() => void) | null = null
   const post = (message: Record<string, unknown>): void => config.ports.parent.postMessage({ protocol: GREETING_PROTOCOL, ...message }, config.ports.parentOrigin)
-  const sendStatus = (): void => post({ type: 'status', state, scene: config.scene, ...(config.view === null ? {} : { view: config.view }), ...(text === null ? {} : { text }) })
+  const sendStatus = (): void => post({ type: 'status', state, run: config.scene, ...(config.view === null ? {} : { view: config.view }), ...(text === null ? {} : { text }) })
   const receive = (event: { readonly origin: string; readonly source: unknown; readonly data: unknown }): void => {
     if (event.source !== config.ports.parent || event.origin !== config.ports.parentOrigin) return
     const message = parseSiteMessage(event.data)
