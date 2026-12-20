@@ -95,7 +95,7 @@ describe('what a thing is told cannot name another thing', () => {
 
 describe('a refusal names the thing it is about', () => {
   type Word = { readonly holds?: string; readonly list?: boolean; readonly values?: readonly unknown[]; readonly count?: number; readonly shape?: z.core.JSONSchema.JSONSchema }
-  type Component = { readonly name: string; readonly needs?: readonly string[]; readonly settings?: Readonly<Record<string, Word>> }
+  type Component = { readonly name: string; readonly needs?: readonly string[]; readonly unfinished?: string; readonly settings?: Readonly<Record<string, Word>> }
   const roles = describeScenes(worldForm, 'authoring', undefined, []).plugins.flatMap(plugin =>
     Object.values((plugin.plays ?? {}) as Readonly<Record<string, { readonly at?: true; readonly components: readonly Component[] }>>))
   const components = roles.flatMap(({ at, components }) => components.map(c => ({ ...c, at })))
@@ -116,6 +116,15 @@ describe('a refusal names the thing it is about', () => {
     }
     expect(components.length).toBeGreaterThan(20)
     expect(began).toBeGreaterThan(5)
+  })
+
+  test('what describe says is unfinished in a component is the sentence that refuses a thing of it which sets nothing more', async () => {
+    const plain = components.filter(c => c.needs === undefined)
+    const refused = await Promise.all(plain.map(async ({ name, at: place }) => [name, await alone({ is: name, ...(place !== undefined && { at }) })] as const))
+    const said = new Map(plain.map(({ name, unfinished }) => [name, unfinished]))
+    for (const [name, why] of refused) if (said.get(name) !== undefined) expect([name, why]).toEqual([name, `parts.a-thing: ${said.get(name)}`])
+    expect(said.get('ambulance')).toMatch(/mobilize-time.*carry-classes/)
+    expect(said.get('fire-engine')).toBeDefined()
   })
 
   test('what describe says a thing needs, a word or a place, is refused when it is missing, all at once, at the thing', async () => {

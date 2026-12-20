@@ -13,7 +13,7 @@ import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenes, worldForm } from '../src/scenarios/definitions.ts'
 
 type Word = { readonly holds?: string; readonly list?: boolean; readonly shape?: z.core.JSONSchema.JSONSchema; readonly description?: string }
-type Component = { readonly name: string; readonly is?: string; readonly person?: true; readonly settings?: Readonly<Record<string, Word>>; readonly values?: Settings; readonly needs?: readonly string[]; readonly tells?: readonly string[] }
+type Component = { readonly name: string; readonly is?: string; readonly person?: true; readonly settings?: Readonly<Record<string, Word>>; readonly values?: Settings; readonly needs?: readonly string[]; readonly unfinished?: string; readonly tells?: readonly string[] }
 type Plugin = { readonly id: string; readonly plays?: Readonly<Record<string, { readonly as: string; readonly at?: string; readonly components: readonly Component[] }>>; readonly conditions?: Readonly<Record<string, Word>> | readonly string[]; readonly tells?: readonly string[]; readonly guide?: unknown; readonly records?: unknown }
 
 const installed = createWorldApplicationAssembly({ routing: createDirectRoutingAdapter() }).runtimeAdapters
@@ -118,10 +118,11 @@ describe('describe gives what there is at catalog, and every word at authoring',
     expect(catalog.map(plugin => plugin.id)).toEqual(plugins.map(plugin => plugin.id))
     for (const plugin of catalog) {
       expect(plugin).not.toHaveProperty('guide')
-      for (const role of Object.values(plugin.plays ?? {})) for (const c of role.components) expect(Object.keys(c).filter(key => ['settings', 'values', 'needs', 'tells'].includes(key))).toEqual([])
+      for (const role of Object.values(plugin.plays ?? {})) for (const c of role.components) expect(Object.keys(c).filter(key => ['settings', 'values', 'needs', 'unfinished', 'tells'].includes(key))).toEqual([])
       if (plugin.conditions !== undefined) expect(Array.isArray(plugin.conditions)).toBe(true)
     }
-    for (const plugin of plugins) expect(plugin.guide).toMatchObject({ beforeStart: expect.any(String), liveChanges: expect.any(String), needsArranging: expect.any(String) })
+    // Not with expect.any in toMatchObject: bun writes the matchers into the plugin's own guide, and the next test file reads it.
+    for (const { guide } of plugins) expect(Object.values(guide ?? {}).map(text => typeof text)).toEqual(['string', 'string', 'string'])
     // A component made from another of the same role gives only what differs: the dispatch library's types its values.
     const ambulance = components.get('ambulance')!
     expect(ambulance).toMatchObject({ is: 'dispatch-unit', values: { icon: 'ambulance' } })

@@ -4,6 +4,7 @@
 import type { UIMessage, AgentInfo } from '../render/render-types.ts'
 import { renderDiagramMarkdown } from './mermaid-markdown.ts'
 import DOMPurify from 'dompurify'
+import { aimLinks } from './answer-links.ts'
 // Import order matters: mermaid first, then map. Each module self-registers
 // its post-render processor at module-load (see ../mermaid/index.ts and
 // ../map/index.ts). Adding a new built-in inline-block type = create a new
@@ -42,6 +43,7 @@ const renderMarkdownContent = (el: HTMLElement, text: string): void => {
   el.className += ' msg-prose'
   el.innerHTML = DOMPurify.sanitize(renderDiagramMarkdown(text))
   decorateProductSourceReferences(el)
+  aimLinks(el)
   for (const proc of getPostRenderProcessors()) void proc(el)
 }
 
