@@ -22,7 +22,7 @@ export const outside = (b: Foot, p: P) => { const dx = p[0] - b.c[0], dz = p[1] 
  * where they are apart, never more than the true distance, so a gap below the margin is never missed. */
 export const apart = (a: Foot, b: Foot) => { let most = -Infinity; for (const ax of [a.u, [-a.u[1], a.u[0]], b.u, [-b.u[1], b.u[0]]] as P[]) { const r = (q: Foot) => q.hu * Math.abs(ax[0] * q.u[0] + ax[1] * q.u[1]) + q.hv * Math.abs(ax[1] * q.u[0] - ax[0] * q.u[1]); most = Math.max(most, Math.abs((b.c[0] - a.c[0]) * ax[0] + (b.c[1] - a.c[1]) * ax[1]) - r(a) - r(b)); } return most; };
 
-/** m: the cells things are kept in, to find what stands near a car. */
+/** m: the cells walls, trunks and posts are kept in, to find what stands near a car (any size works: a car looks into every cell its reach touches). */
 const CELL = 8;
 const key = (i: number, j: number) => (j + 4096) * 8192 + i + 4096;
 /** What stands on the ground and stays where it is: walls as boxes, trunks and posts as circles (middle and radius). */
@@ -55,7 +55,9 @@ const wins = (a: Stand, b: Stand) => a.tier !== b.tier ? a.tier > b.tier : a.lot
  * stays: the choice of each car depends on the cars round it alone, never on a chain of them, so any piece of the country that sees the cars
  * round one decides it alike. */
 export function standing<T extends Stand>(all: T[], room: Room, above: readonly Stand[] = []): T[] {
-  const m = room.margin, open = all.filter((s) => room.free(s.foot)), by = new Map<number, Stand[]>(), at = (s: Stand) => key(Math.floor(s.foot.c[0] / CELL), Math.floor(s.foot.c[1] / CELL));
+  const m = room.margin, open = all.filter((s) => room.free(s.foot)), by = new Map<number, Stand[]>();
+  // cells as wide as two cars' half diagonals and the margin: a car that could come within the margin of another has its middle in one of the 3 x 3 cells round it
+  const cell = 2 * Math.max(0, ...[...open, ...above].map((s) => Math.hypot(s.foot.hu, s.foot.hv))) + m || 1, at = (s: Stand) => key(Math.floor(s.foot.c[0] / cell), Math.floor(s.foot.c[1] / cell));
   for (const s of [...open, ...above]) { const k = at(s); (by.get(k) ?? by.set(k, []).get(k)!).push(s); }
-  return open.filter((s) => { const i = Math.floor(s.foot.c[0] / CELL), j = Math.floor(s.foot.c[1] / CELL); for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) for (const o of by.get(key(i + a, j + b)) ?? []) if (o !== s && wins(o, s) && apart(s.foot, o.foot) < m) return false; return true; });
+  return open.filter((s) => { const i = Math.floor(s.foot.c[0] / cell), j = Math.floor(s.foot.c[1] / cell); for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) for (const o of by.get(key(i + a, j + b)) ?? []) if (o !== s && wins(o, s) && apart(s.foot, o.foot) < m) return false; return true; });
 }

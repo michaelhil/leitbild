@@ -73,3 +73,8 @@ test("the bodies' footprints are the car generator's, the mirrors left to the ma
   expect(bodyOf(0, 0, true, frame)).toBe(0); const p: P = [3.21, -7.4]; expect([1, 2]).toContain(bodyOf(...p, false, frame));
   expect(outside(car(0, 0), [0, 0])).toBeCloseTo(-.95, 6);
 });
+test("two cars are weighed against each other however long their bodies: the cells they are found in grow with them", () => {
+  // two bodies 12 m long, their middles 8.2 m apart along a line, overlapping by 3.8 m: with cells of 8 m they lay two cells apart and both stood
+  const long = (z: number, lot: number): Stand & { name: string } => ({ foot: { c: [0, z], u: [1, 0], hu: 1, hv: 6 }, tier: 1, lot, name: String(z) });
+  expect(standing([long(7.9, .8), long(16.1, .3)], new Room(M)).map((s) => s.name)).toEqual(["7.9"]);
+});
