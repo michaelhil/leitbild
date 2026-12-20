@@ -65,8 +65,9 @@ const WORLDS = ["types", "shared", "components", "banned words", "ground", "norw
  *  times, so without these the sample would be ordered by the whole row's time and run near the end. */
 const FIRST: Record<string, number> = { "component links": 28, "component move": 10, "component drive": 71 }, SAMPLED = " (first component)";
 /** Browser checks that judge by the clock: a second viewer must follow within 2 s; a returning visitor must never see the first look, which is
- *  a matter of 0.1 s (of 56 runs the three on a busy Mac failed). */
-const CLOCK = ["live screen content", "shader programs"];
+ *  a matter of 0.1 s; a machine must have moved so far half a second after a key. Beside a second 3-D page they fail (20 December 2026). The one
+ *  machine of a short run, which has no second page beside it, is driven in its lane. */
+const CLOCK = ["live screen content", "shader programs", "component drive"];
 /** The rows of --short, by name (and `asset <id>` for --asset <id>). Every unit suite and every row under about 25 s that needs neither dist/
  *  nor the scene page; of the browser checks the first asset's own and the three above, on one component each. */
 const SHORT = ["editions", "types", "kit tests", "server options", "shared", "tools", "jobs", "simulations", "server", "ground", "norway", "viewer", "norway page (built alone)", "components", "banned words",
@@ -668,7 +669,7 @@ if (!fast && !own) for (const [name, script, estimate, also] of [
   ["component move", "component-move-check.ts", 102],
   ["component drive", "component-drive-check.ts", 147],
   ["headset", "headset-check.ts", 19],
-] as [string, string, number, string?][]) { const one = short && name in FIRST, shown = one ? name + SAMPLED : name; row(shown, { needs: ["editions", ...(also ? [also] : [])], estimate: one ? FIRST[name]! : estimate, lane: CLOCK.includes(name) ? "alone" : "browser" }, browser(shown, script, one ? ["--first"] : [])); }
+] as [string, string, number, string?][]) { const one = short && name in FIRST, shown = one ? name + SAMPLED : name; row(shown, { needs: ["editions", ...(also ? [also] : [])], estimate: one ? FIRST[name]! : estimate, lane: !one && CLOCK.includes(name) ? "alone" : "browser" }, browser(shown, script, one ? ["--first"] : [])); }
 
 // ---- 16. every further asset (assets/<id>/spec/rig.toml): its own checks, as part of the default gate ---------------------
 // (its estimate, for an asset no receipt has yet, is about the mean of the 32 rows on 19 December 2026; it reads the run's editions)
