@@ -3968,3 +3968,14 @@ Synergon de7f4822 released 20 December 2026, 02:45. One full check with the Mac 
 
 - **Seen on the public site:** W held 8 s from a standstill drove 46.8 m in Halden and 43.6 m in Aurland; walking and flying in Halden; the saved people as before; nothing of the lab in the page.
 - **From now on** every commit on a branch runs `bun run check --short`, or `--worlds` for the world's folders; the whole check once before a push to main or a release.
+
+## 2026-12-20 · The drive lab, step 4: a sweep for faults without a browser (branch, not released)
+
+Brief: `work/drive-lab/BUILD-4.md`. Detail: [From download to scene, section 10](79-geo-data/process.md#10-trying-a-change-in-the-page-the-drive-lab) and `worlds/norway/lab/README.md`, "The sweep".
+
+- **`bun worlds/norway/lab/sweep.ts`** builds squares of the national map in Bun with the page's own builder code, nothing copied, and measures five checks whose bars were committed before the first run: things in each other, floating and buried buildings, steps in the driving surface, seams, holes.
+  Squares by seed across ten kinds of place, or named. A run and its summary go to `work/drive-lab/sweeps/`; accepted findings live in `worlds/norway/lab/accepted.toml`. The lab's page goes to `?go=<east>,<north>`.
+- **First run** (seed 1, 30 drawn squares plus Lillehammer, Halden and the squares of the N10 bar): 36 squares in 113 s, at most 1.5 GB a process, 718 findings. Inside 530 (296 roads through buildings, 63 trunks in cars), houses 53, steps 103, seams 0, holes 32.
+  Lillehammer's tree in a parked car (1.0 m in, 12 m north of the view) and Halden's frozen bridge step (36 cm, way 705890708) are among them. A second run on the same code: nothing new, nothing gone.
+- **Not found:** the three steps the coordinator accepted after N10 lean. The wheel lines run through all three spots and bend by less than 2 cm there now; the code has had "roads lie level across" (bb14d2f4) since. They stay in `accepted.toml` and the summary lists them as not found.
+- **Five findings picked blind** (file order, index (k + 1/2) x N / 5) and judged from the built data: 5 of 5 real, two of them only just over 5 cm.

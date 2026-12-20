@@ -74,7 +74,11 @@ builder in the page does), and measures them for faults a visitor would see or d
   findings are those of the released page.
 - **What comes out:** `work/drive-lab/sweeps/<time>.jsonl` (never committed): a line per square and check (its measure, how many findings,
   the worst, where), a line per finding (check, what, value, east, north, and an address that opens the lab's page there), and the summary
-  (`<time>.md`: per check, squares, findings and the worst ten). `--compare` lists what is new, what is gone and what got worse.
+  (`<time>.md`: per check, squares, findings and the worst ten). `--compare` lists what is new, what is gone and what got worse, over the
+  squares both runs measured. The address is the lab's page with `go=<east>,<north>&mode=walk` (8 m south of the spot, looking north); the
+  lab's server must run (`serve.ts`, port 4181).
+- **Measured** (20 December, two processes, public heights): 36 squares in 113 s, 3 to 18 s a square with its two neighbours, at most
+  1.5 GB a process. A second run on the same code found the same 718 findings.
 - **Accepted findings:** `worlds/norway/lab/accepted.toml`, each with where, the value when it was looked at, the reason and the date.
   They are reported apart; one that got worse than its accepted value by more than a tenth is reported as a finding again. To accept one,
   copy its check, what, east, north and value from the run's line into a new `[[accepted]]` with `reason` and `date`.

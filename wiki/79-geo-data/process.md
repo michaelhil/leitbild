@@ -131,3 +131,12 @@ Work on the page itself goes through the drive lab (`worlds/norway/lab/`, on the
   take a picture, press the page's own keys; every command is logged and can be played again. `lab.help()` lists them.
 - **A batch from a script:** `bun worlds/norway/lab/run.ts` runs a list of those commands against one headless, muted browser and prints the
   results as JSON, pictures to a folder. An agent and the owner use the same commands.
+- **A sweep without a browser:** `bun worlds/norway/lab/sweep.ts` builds squares of the national map in Bun with the page's own builder code
+  (`make`, `prepare`, `square`) and measures what a visitor would see or drive into: things standing in each other (trunks, lamp posts and
+  poles in cars, buildings or roads; cars in cars and buildings; roads through buildings), floating and buried buildings, steps in the
+  driving surface (the page's own height function on wheel lines, the N10 bar of 5 cm), seams between squares and holes (open ground under
+  a road or building, a road under water). Squares are drawn by a seed across ten kinds of place, or named. One line per square and check,
+  a line per finding with an address that opens the lab's page there (`?go=<east>,<north>`), a comparison with an earlier run, and accepted
+  findings apart (`worlds/norway/lab/accepted.toml`). The bars were written before the first run (README, "The sweep"). It only measures.
+  First run, 20 December: 36 squares in 113 s with two processes, at most 1.5 GB a process; Lillehammer's tree in a parked car and Halden's
+  frozen 36 cm bridge step are among its findings. Runs in `work/drive-lab/sweeps/`, never committed.
