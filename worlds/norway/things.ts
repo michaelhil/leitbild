@@ -46,7 +46,20 @@ export function shrubs(homes: Map<any, Home>, measured: (p: P, r: number) => boo
 }
 
 export interface Here { b: Batch; level: number; g: (p: P, y?: number, turn?: number) => At; road: (p: P) => number; wall: (p: P) => number; hard: (p: P) => number; free: (p: P, room?: number) => boolean; wet: (p: P) => boolean; field: (p: P) => boolean;
-  parked: (at: At, suv: boolean, colour: string) => void; tuft: (p: C3, s: number) => void; fence: (a: P, e: P, style: number) => void; lowWall: (a: P, e: P) => void; cars: string[]; plotted: Set<any>; edged: Set<any> }
+  tuft: (p: C3, s: number) => void; fence: (a: P, e: P, style: number) => void; lowWall: (a: P, e: P) => void; cars: string[]; plotted: Set<any>; edged: Set<any> }
+
+/** m: how far along its drive from its house wall a home's car stands at most (its middle). */
+export const CAR_REACH: number = K.car.from_wall[1] + K.car.gap;
+/** The cars a home wants on its drive, nose in or out, sometimes a second one behind the first: each where all four corners stand on the
+ * drive's surface, clear of its walls, the road and its shrubs. `r`: the home's own chance, which the rest of its things draw on after them.
+ * Whether a car stands is the piece's to say (./room.ts), and the piece its middle lies in draws it. */
+export function kitCars(x: Here, h: Home, r = seed(...h.c, 90210)): { p: P; turn: number; suv: boolean; colour: string }[] {
+  const out: { p: P; turn: number; suv: boolean; colour: string }[] = [], lane = h.lane; if (!lane || r() >= (h.cabin ? K.car.cabin : K.car.share)) return out;
+  const len = Math.hypot(lane.a[0] - lane.e[0], lane.a[1] - lane.e[1]), w: P = [(lane.a[0] - lane.e[0]) / (len || 1), (lane.a[1] - lane.e[1]) / (len || 1)], across: P = [-w[1], w[0]], two = r() < K.car.second ? 2 : 1, [cl, cw] = K.car.footprint as number[];
+  for (let k = 0; k < two; k++) { const s = span(r, K.car.from_wall) + k * K.car.gap, p = add(lane.e, w, s); if (s > len - 2.6 || [-1, 1].some((i) => [-1, 1].some((j) => x.hard(add(add(p, w, i * cl!), across, j * cw!)) > .1)) || x.wall(p) < 1.1 || x.road(p) < 1.2 || [...h.shrubs, ...out.map((c): [P, number] => [c.p, 2.4])].some(([o, d]) => Math.hypot(o[0] - p[0], o[1] - p[1]) < d + 2.4)) continue;
+    out.push({ p, turn: Math.atan2(-w[0], w[1]) + (r() < .5 ? Math.PI : 0), suv: r() < .5, colour: x.cars[Math.floor(r() * x.cars.length)]! }); }
+  return out;
+}
 
 /** One square: the things round each of its homes. */
 export function kit(x: Here, homes: Home[]) { for (const h of homes) home(x, h); }
@@ -54,9 +67,8 @@ export function kit(x: Here, homes: Home[]) { for (const h of homes) home(x, h);
 function home(x: Here, h: Home) {
   const { b, g, level } = x, r = seed(...h.c, 90210), plot = x.plotted.has(h.q), taken: [P, number][] = [...h.shrubs], room = (p: P, need: number) => !taken.some(([o, d]) => Math.hypot(o[0] - p[0], o[1] - p[1]) < d + need);
   const lane = h.lane, w: P = lane ? (() => { const l = Math.hypot(lane.a[0] - lane.e[0], lane.a[1] - lane.e[1]) || 1; return [(lane.a[0] - lane.e[0]) / l, (lane.a[1] - lane.e[1]) / l] as P; })() : h.n, across: P = [-w[1], w[0]];
-  // a car on the drive, nose in or out; sometimes a second one behind it
-  if (lane && r() < (h.cabin ? K.car.cabin : K.car.share)) { const len = Math.hypot(lane.a[0] - lane.e[0], lane.a[1] - lane.e[1]), two = r() < K.car.second ? 2 : 1;
-    for (let k = 0; k < two; k++) { const s = span(r, K.car.from_wall) + k * K.car.gap, p = add(lane.e, w, s), [cl, cw] = K.car.footprint as number[]; if (s > len - 2.6 || [-1, 1].some((i) => [-1, 1].some((j) => x.hard(add(add(p, w, i * cl!), across, j * cw!)) > .1)) || x.wall(p) < 1.1 || x.road(p) < 1.2 || !room(p, 2.4)) continue; taken.push([p, 2.4]); x.parked(g(p, .01, Math.atan2(-w[0], w[1]) + (r() < .5 ? Math.PI : 0)), r() < .5, x.cars[Math.floor(r() * x.cars.length)]!); } }
+  // a car on the drive, nose in or out; sometimes a second one behind it (kitCars): its place is taken whether or not it stands
+  for (const c of kitCars(x, h, r)) taken.push([c.p, 2.4]);
   // the garden's edge to the road: a hedge, a fence, a low wall or nothing; with sides, it turns back along both sides. Its pieces are taken, so nothing below stands in it.
   const E = K.edge, open = h.barn ? E.farm_open : 0, wts = [E.hedge, E.fence, E.low_wall, E.none].map((v: number, i: number) => v * (1 - open) + (i === 3 ? open : 0)), tot = wts.reduce((a: number, v: number) => a + v, 0); let u = r() * tot, style = 0; while (style < 3 && (u -= wts[style]!) > 0) style++;
   const o = span(r, E.from_wall), sides = r() < E.sides, high = span(r, E.hedge_high), wide = span(r, E.hedge_wide), light = r() < E.light;

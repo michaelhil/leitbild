@@ -2,7 +2,7 @@
 // come from three.js's own city example (MIT); the paint, the panes, the lamps and the plates are ours. The builder only says where each car
 // stands, how the ground lies under it and its paint (`Parking`); the page holds each body once (`bodies`) and draws every car of a piece as
 // copies of it, the ground's slope and the paint given to each copy (`carLook`).
-import * as THREE from "three"; import { ground } from "./data.ts"; import { hash } from "./region.ts"; import { At, Batch, rgb, type C3 } from "./town.ts";
+import * as THREE from "three"; import { ground } from "./data.ts"; import { hash } from "./region.ts"; import type { Foot } from "./room.ts"; import { At, Batch, rgb, type C3 } from "./town.ts";
 /** A body as plain arrays: places, normals, which part each point belongs to, triangles. */
 export interface CarShape { p: Float32Array; n: Float32Array; id: Float32Array; ix: Uint32Array }
 /** What the lamps and plates need to know of a body: its ends, half its width, the height of its lamps, which end is the front. */
@@ -37,6 +37,14 @@ export const CAR = 11;
 /** Where each body's wheels touch the ground, m from its middle: half the track (at the middle of the tread, 0.12 m in from the tyre's outside)
  * and half the wheelbase, as the car generator builds them (off-roader, saloon, hatchback = the off-roader times .93 across and .91 along). */
 const WHEELS: readonly (readonly [number, number])[] = [[.867, 1.40], [.815, 1.38], [.867 * .93, 1.40 * .91]];
+/** Half the width and half the length of each body, m, as three.js's car generator builds them (off-roader, saloon, hatchback): the body
+ * itself, no wider than 0.95 as `ends` reads it; the mirrors reach 0.19 further at their height (room.test.ts). */
+export const FOOT: readonly (readonly [number, number])[] = [[.95, 2.3], [.95, 2.25], [.95 * .93, 2.3 * .91]];
+/** Which body a car takes: the off-roader where asked for one, else a saloon one time in three by its place in the national grid, else a
+ * hatchback. `frame`: the square it stands in. */
+export const bodyOf = (x: number, z: number, suv: boolean, frame: { e: number; n: number }) => suv ? 0 : hash(Math.round((x + frame.e) * 100), Math.round((frame.n - z) * 100), 41) < .34 ? 1 : 2;
+/** The ground a car covers (./room.ts): at x, z, turned as its `At` (its width along the turn, its length across it). */
+export const footOf = (x: number, z: number, turn: number, suv: boolean, frame: { e: number; n: number }): Foot => { const [hu, hv] = FOOT[bodyOf(x, z, suv, frame)]!; return { c: [x, z], u: [Math.cos(turn), Math.sin(turn)], hu, hv }; };
 /** m: no car is parked where the ground under its four wheels twists so that a wheel would stand further than this off it (a rigid body
  * touches four points only on ground that does not twist); the spot stays empty (coordinator, 18 December). */
 export const TWIST = .03;
@@ -49,8 +57,8 @@ export class Parking {
   constructor(private readonly frame: { e: number; n: number }) {}
   /** A car at a place; `up`: how far above the ground (less than nothing: standing a kerb lower). */
   park(at: At, suv: boolean, colour: string, up = 0) {
-    const saloon = !suv && hash(Math.round((at.x + this.frame.e) * 100), Math.round((this.frame.n - at.z) * 100), 41) < .34, paint = rgb(colour), lie = (x: number, z: number) => ground(at.x + x * at.C - z * at.S, at.z + x * at.S + z * at.C);
-    const body = suv ? 0 : saloon ? 1 : 2, [w, l] = WHEELS[body]!;
+    const paint = rgb(colour), lie = (x: number, z: number) => ground(at.x + x * at.C - z * at.S, at.z + x * at.S + z * at.C);
+    const body = bodyOf(at.x, at.z, suv, this.frame), [w, l] = WHEELS[body]!;
     let sum = 0, sx = 0, sz = 0, xx = 0, zz = 0, n = 0, twist = 0; for (const x of [-w, w]) for (const z of [-l, l]) { const h = lie(x, z); sum += h; sx += x * h; sz += z * h; xx += x * x; zz += z * z; twist += x * z > 0 ? h : -h; n++; }
     if (Math.abs(twist) / 4 > TWIST) { this.empty++; return; }   // each wheel would stand a quarter of the twist off the best plane
     this.list.push(body, at.x, sum / n + up, at.z, at.C, at.S, sx / xx, sz / zz, ...paint.map((c) => Math.sqrt(Math.max(0, c))));

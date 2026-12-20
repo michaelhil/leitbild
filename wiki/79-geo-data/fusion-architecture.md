@@ -2,7 +2,7 @@
 title: How the data is fused
 tldr: The designed architecture of Norway-wide scenery data: every map source filtered and joined once into one archive, `facts`, with the ground's height pyramid, custom sites and regional layers beside it. The visitor's browser and the server would build everything from those bytes with the same functions.
 status: living
-updated: 2026-12-17
+updated: 2026-12-20
 order: 3
 tags: [geo-data, architecture, data-model, fusion]
 ---
@@ -98,6 +98,29 @@ Changed on 17 December. The design had z15 web-map tiles for storing and nationa
 1. **Every thing has one owner:** the tile that holds its anchor (a house's middle, a tree's cell, a parked car's slot). Neighbours compute it from the halo, but only the owner draws it.
 2. **Nothing depends on the frame.** Measuring and chance use national whole centimetres or metres, and move into the tile's frame only at the end.
 3. **A tile decides only what it fully sees.** Anything reaching past the halo is cut to a fixed reach: a wire runs at most 64 m back.
+
+**Parked cars give way** (20 December 2026, `worlds/norway/room.ts`; the owner had seen a tree growing through a parked car at Lillehammer):
+- **The rule.** A parked car stands only where its whole body, with a margin of 0.1 m (`rules.ts`, `REGION.parked.margin`), is clear of building walls as drawn, tree trunks (as thick as they are drawn at the foot), lamp posts and poles, and other parked cars. The car is a guess, so it gives way: the tree stays and the car is left out. A car park's bay keeps its painted lines.
+- **One test for every car:** car-park rows, paved yards in town and kerbs are decided once per square, in its plan; cars on drives and by homes are decided by the piece that draws them, after the plan's cars, to which they give way. Of two cars too near each other, the one with the higher lot stands (a chance taken from its place on the national grid).
+- **The same on both sides of a line.** A car gives way only to cars that are themselves clear of what stays, never along a chain of cars. So a car's fate depends only on what stands round it. A square weighs the cars 10 m past its edge, and a piece 6 m past its own, so both sides decide a car near a line alike. Only the piece that holds a car's middle draws it.
+- **What it cost** (*measured*, the 20 of the sweep's 36 squares that have cars, middle detail): 3,277 cars before, 3,125 after (4.6 % fewer). Car parks lost 0.8 %, paved yards 12 % (mostly to trees), cars on drives 21 % (mostly cars standing in garages and walls) and cars by homes 6 %. The test itself takes 4–6 ms a square, against 8–9 s to build one at middle detail (Lillehammer 255/6784, Oslo 261/6649). The whole build time did not change beyond the noise of a busy Mac.
+
+**Tunnels: two rules, a third taken out** (20 December 2026; causes in `work/drive-lab/TUNNELS-1.md`, review in `work/drive-lab/review-batch-1.md`):
+- **At a bridge's end or a tunnel's mouth only the leading road's ground moves** (`worlds/norway/make.ts` `meet`). The ground is eased to the deck's or the floor's height only where it lies no nearer to another road's surface than to the leading road's. Easing reaches at most `REGION.ease` (40 m). A road passing beside the ramp keeps its level, with a bank between the two. Where roads meet, ground on both surfaces counts as the leading road's.
+- **A mouth's ground is opened by its cells' corners** (`worlds/norway/tunnel.ts` `opened`). Within 30 m of a mouth, a ground cell is opened where its middle or any corner lies inside the tube. Opened by the middle alone, a cell left beside the hole on a hillside hung down into the opening: the torn mouth, and the pale "sky" in the vault.
+  - At the Løvstakk south mouth, 8 of 575 lines from a walker's eye to the vault met ground first; none do now (*measured*).
+  - Lifting the ground onto the tube's outer shell was tried first and dropped: the cells across the mouth closed it (552 of 575 lines).
+- **Taken out: a tunnel under buildings drawn as an ordinary road.** It was built and reviewed, then taken out.
+  - It was decided per stretch, so a stretch inside a real tunnel under buildings became a road between tube stretches with no mouths. 265 of the 896 stretches it flipped have an end that is not a mouth (Marienborgtunnelen, Breiviktunnelen).
+  - A square can hold a stretch without every building over it at its halo's edge, so two squares could disagree, and the driving engine keeps whichever came first.
+  - The sound rule is one flag per tunnel, decided from all outlines when the map is next made. Until then such passages stay tubes.
+- **Measured on the sweep's 36 squares, against the code before the batch** (f01c76e8): steps 77 → 72. The steps at Lillehammer went from 73 to 8 cm (Jernbanetorg) and from 82 to 29 cm (Busmoen). Holes (33), houses, seams and inside are as before. Neither rule costs measurable builder time.
+- **Still wrong:**
+  - Short roads under buildings (gateways, drives under a wing, lanes under a canopy) are drawn as rock tubes standing on the street. A canopy (`roof`, `carport`) is drawn as a closed shed.
+  - Near some real mouths the tube's shell stands above the ground: 3 to 9 m of it, 23 m at Jernbanetorg. Opening by corners may widen the dark slot beside it by a cell, and at the far level leave a hole up to 6.25 m wide beside the wall (not looked at from outside).
+  - The pale, ragged ground in front of a mouth is still there: cells in front of a mouth are never opened.
+  - Busmoen keeps a step of 29 cm.
+  - At Halden a service road joins 15 m before a bridge's end. Its step moved onto the leading road's edge and grew from 14 to 19 cm. Side roads are not eased.
 
 ## The class field: the kind of place
 

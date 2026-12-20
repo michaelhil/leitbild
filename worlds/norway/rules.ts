@@ -17,6 +17,11 @@ export const REGION = {
   borders: [["hedge", 45], ["fence", 20], ["wall", 8], ["open", 27]] as [string, number][],
   road: { minor: 5.5, tertiary: 6.5, secondary: 7, primary: 8, trunk: 9, service: 3.6, track: 2.8, path: 1.8, rail: 3 } as Record<string, number>,
   kerb: { high: .13, wide: .14, lowered: .03 }, footway: 2.5, corner: 5, poles: 32, unknownHeight: 5,
+  /** m: a parked car stands only where nothing that stays (walls as drawn, trunks, lamp posts and poles) and no other parked car comes this near
+   * its body (./room.ts). Small: two facing rows of a car park lie at least 0.11 apart, and the mirrors reach 0.19 out at their height. */
+  parked: { margin: .1 },
+  /** m: the farthest the ground and the wheels are eased from a bridge's end or a tunnel's mouth onto the road that leads on (./make.ts deckEnds, meet). */
+  ease: 40,
   cars: ["#8e9192", "#c4c4c0", "#d6d6d1", "#d2d2ce", "#25282b", "#1d1f22", "#4c5054", "#9ba0a3", "#2c4468", "#6b1f1b", "#6f7477", "#3a3d40"],
 };
 
