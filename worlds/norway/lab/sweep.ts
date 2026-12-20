@@ -25,8 +25,9 @@ export const same = (a: { check: string; what: string; east: number; north: numb
 /** Worse: by more than a tenth (and more than a millimetre). */
 export const worse = (now: number, was: number) => now > was * 1.1 && now - was > .001;
 /** What is new, gone and worse in `now` against `was`, over the squares both runs measured. */
-export function compare(now: Line[], was: Line[]) {
-  const both = new Set(now.map((l) => l.square).filter((s) => was.some((w) => w.square === s))), a = now.filter((l) => both.has(l.square)), b = was.filter((l) => both.has(l.square));
+/** Findings of this run against an earlier one, over the squares both measured (a square measured without findings counts too). */
+export function compare(now: Line[], was: Line[], measured: { now: string[]; was: string[] }) {
+  const both = new Set(measured.now.filter((s) => measured.was.includes(s))), a = now.filter((l) => both.has(l.square)), b = was.filter((l) => both.has(l.square));
   return { squares: both.size, new: a.filter((l) => !b.some((w) => same(l, w))), gone: b.filter((w) => !a.some((l) => same(l, w))), worse: a.flatMap((l) => { const w = b.find((x) => same(l, x)); return w && worse(l.value, w.value) ? [{ ...l, was: w.value }] : []; }) };
 }
 const link = (lab: string, e: number, n: number) => `${lab}/?facts=maps/national&heights=${encodeURIComponent(PUBLIC_HEIGHTS)}&go=${e.toFixed(1)},${(n - 8).toFixed(1)}&mode=walk`;   // on foot, 8 m south of it, looking north at it
@@ -53,7 +54,7 @@ if (import.meta.main) {
       for (const m of mine) { const a = accepted.find((x) => same(m, x)); if (a) { if (worse(m.value, a.value)) m.worse = a.value; else m.accepted = `${a.reason} (${a.date})`; } }
       lines.push(...mine); out.push({ type: "square", square: l.square, kind: l.kind, check: c.check, measured: c.measured, of: c.of, findings: mine.filter((m) => !m.accepted).length, accepted: mine.filter((m) => m.accepted).length, worst: worst ? +worst.value.toFixed(3) : null, where: worst ? [+worst.e.toFixed(1), +worst.n.toFixed(1)] : null, link: worst ? link(lab, worst.e, worst.n) : null, ...c.extra }); } }
   out.push(...lines);
-  const cmp = against ? compare(lines, (await Bun.file(against).text()).trim().split("\n").map((s) => JSON.parse(s)).filter((o) => o.type === "finding")) : undefined;
+  const earlier: any[] = against ? (await Bun.file(against).text()).trim().split("\n").map((s) => JSON.parse(s)) : [], cmp = against ? compare(lines, earlier.filter((o) => o.type === "finding"), { now: (out as any[]).filter((o) => o.type === "time").map((o) => o.square), was: earlier.filter((o) => o.type === "time").map((o) => o.square) }) : undefined;
   const seconds = (performance.now() - t0) / 1000, times = [...results.values()].filter((r): r is Result => !("error" in r)), peak = Math.max(0, ...times.map((r) => r.rssMB));
   out.push({ type: "end", seconds: +seconds.toFixed(1), squares: times.length, failed: results.size - times.length, perSquare: { mean: +(times.reduce((s, r) => s + r.seconds, 0) / (times.length || 1)).toFixed(1), most: +Math.max(0, ...times.map((r) => r.seconds)).toFixed(1) }, peakMBperProcess: peak, ...(cmp ? { compared: basename(against!), new: cmp.new.length, gone: cmp.gone.length, worse: cmp.worse.length } : {}) });
   // the summary

@@ -16,7 +16,8 @@ test("findings of one check and kind within 3 m are one, the largest", () => {
 test("a run against an earlier one: new, gone and worse, over the squares both measured", () => {
   const l = (square: string, what: string, value: number, east: number): Line => ({ type: "finding", square, kind: "town", check: "steps", what, value, east, north: 0, link: "" });
   const was = [l("1/1", "a", .06, 0), l("1/1", "b", .06, 50), l("2/2", "a", .06, 0)], now = [l("1/1", "a", .061, 1), l("1/1", "c", .06, 80), l("3/3", "a", .2, 0)];
-  const c = compare(now, was); expect(c.squares).toBe(1); expect(c.new.map((x) => x.what)).toEqual(["c"]); expect(c.gone.map((x) => x.what)).toEqual(["b"]); expect(c.worse).toEqual([]);
-  expect(compare([l("1/1", "a", .08, 0)], was).worse.map((x) => x.was)).toEqual([.06]);
-  expect(compare(was, was)).toEqual({ squares: 2, new: [], gone: [], worse: [] });
+  const sq = { now: ["1/1", "3/3", "4/4"], was: ["1/1", "2/2", "4/4"] }, c = compare(now, was, sq); expect(c.squares).toBe(2); expect(c.new.map((x) => x.what)).toEqual(["c"]); expect(c.gone.map((x) => x.what)).toEqual(["b"]); expect(c.worse).toEqual([]);
+  expect(compare([l("4/4", "a", .3, 0)], [], sq).new.map((x) => x.square)).toEqual(["4/4"]);   // a square clean before
+  expect(compare([l("1/1", "a", .08, 0)], was, sq).worse.map((x) => x.was)).toEqual([.06]);
+  expect(compare(was, was, { now: ["1/1", "2/2"], was: ["1/1", "2/2"] })).toEqual({ squares: 2, new: [], gone: [], worse: [] });
 });
