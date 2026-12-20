@@ -55,7 +55,8 @@ export const runJobs = async (jobs: ReadonlyArray<Job>, options: {
     setTimeout(() => { if (running.has(child)) signal(child, 'SIGKILL') }, GRACE_MS).unref()
   }
   const stop = (): void => { stopped = true; for (const child of running) end(child) }
-  const interrupt = (): void => { stoppedBy ??= 130; stop() }, terminate = (): void => { stoppedBy ??= 143; stop() }
+  // Also when the terminal is closed (SIGHUP): the jobs are no longer in its group.
+  const calls = ([['SIGHUP', 129], ['SIGINT', 130], ['SIGTERM', 143]] as const).map(([name, code]) => [name, (): void => { stoppedBy ??= code; stop() }] as const)
 
   const run = async (job: Job): Promise<void> => {
     const at = performance.now(), log = join(logs, String(made++)), out = openSync(log, 'w')
@@ -85,14 +86,12 @@ export const runJobs = async (jobs: ReadonlyArray<Job>, options: {
   }
   const worker = async (): Promise<void> => { while (!stopped && waiting.length > 0) await run(waiting.shift()!) }
 
-  process.on('SIGINT', interrupt)
-  process.on('SIGTERM', terminate)
+  for (const [name, call] of calls) process.on(name, call)
   try {
     await Promise.all(Array.from({ length: Math.max(1, Math.min(workers, jobs.length)) }, worker))
   } finally {
     stop()
-    process.off('SIGINT', interrupt)
-    process.off('SIGTERM', terminate)
+    for (const [name, call] of calls) process.off(name, call)
     await rm(logs, { recursive: true, force: true })
   }
   return { done, notRun: waiting.map(job => job.name), stoppedBy }

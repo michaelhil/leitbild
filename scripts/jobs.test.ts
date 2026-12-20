@@ -68,18 +68,18 @@ test('a test file that runs no test has failed, even where it ends well', async 
   expect([done[0]!.ok, done[0]!.said]).toEqual([false, 'nothing here\n(it ran no test)'])
 }))
 
-test('calling the run off ends what is under way, starts nothing more and says who called', async () => withFolder(async root => {
+test.each([['SIGTERM', 143], ['SIGHUP', 129]] as const)('%s ends what is under way, starts nothing more and says who called', async (name, code) => withFolder(async root => {
   const marker = join(root, 'pid')
-  const code = `import { runJobs } from ${JSON.stringify(join(import.meta.dir, 'jobs.ts'))}
+  const program = `import { runJobs } from ${JSON.stringify(join(import.meta.dir, 'jobs.ts'))}
     const ran = await runJobs([
       { name: 'stubborn', cwd: '.', seconds: 2, tests: false, command: [process.execPath, '-e', ${JSON.stringify(`process.on('SIGTERM', () => {}); await Bun.write(${JSON.stringify(marker)}, String(process.pid)); await Bun.sleep(60000)`)}] },
       { name: 'next', cwd: '.', seconds: 1, tests: false, command: [process.execPath, '-e', ${JSON.stringify(`await Bun.write(${JSON.stringify(join(root, 'unreached'))}, '')`)}] },
     ], { workers: 1 }); process.exit(ran.stoppedBy ?? 0)`
-  const child = Bun.spawn([process.execPath, '-e', code], { stdout: 'ignore', stderr: 'inherit' }), until = Date.now() + 10_000
+  const child = Bun.spawn([process.execPath, '-e', program], { stdout: 'ignore', stderr: 'inherit' }), until = Date.now() + 10_000
   while (!await Bun.file(marker).exists() && Date.now() < until) await Bun.sleep(20)
   const pid = Number(await Bun.file(marker).text())
-  child.kill('SIGTERM')
-  expect(await child.exited).toBe(143)
+  child.kill(name)
+  expect(await child.exited).toBe(code)
   expect(() => process.kill(pid, 0)).toThrow()
   expect(await Bun.file(join(root, 'unreached')).exists()).toBe(false)
 }), 20_000)
