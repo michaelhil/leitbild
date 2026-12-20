@@ -136,13 +136,14 @@ export const createRoleRunRegistry = async (extraScenes: ReadonlyArray<StoredSce
   })
 
 /** Workspaces whose Packs are the role-aware fixture Pack, plus any a test adds to compile against and the runtimes those run on
- *  (a fixture runtime among them replaces the plain one). */
+ *  (a fixture runtime among them replaces the plain one). `left`: the data folder of Workspaces before these, as World reads it when it starts again. */
 export const createRoleRunWorkspaces = async (
   packs: ReadonlyArray<WorldPack> = roleRunPacks,
   extraScenes: ReadonlyArray<StoredScene> = [],
   runtimeAdapters: ReadonlyArray<PackRuntimeAdapter> = [],
+  left?: string,
 ): Promise<{ readonly workspaces: WorldWorkspaceRuntimeRegistry; readonly dataDir: string }> => {
-  const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-role-workspaces-'))
+  const dataDir = left ?? await mkdtemp(join(tmpdir(), 'leitbild-role-workspaces-'))
   return {
     dataDir,
     workspaces: createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, moduleState: createWorldModuleState({ dataDir }), ...authoring(packs, extraScenes, runtimeAdapters) }),

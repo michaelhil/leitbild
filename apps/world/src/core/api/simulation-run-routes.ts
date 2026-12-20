@@ -243,8 +243,9 @@ const handleSimulationRunApiInner = async (
     return json({ scenario })
   }
 
-  // Presence never loads a Run or extends its lease. Embedded views poll it to
-  // decide whether a Run is live without keeping an unattended Run alive.
+  // Presence extends no lease and loads no Run but one with no beginning (one
+  // cut short), which has no clock and no roles to tell until it begins. Embedded views
+  // poll it to decide whether a Run is live without keeping an unattended Run alive.
   const presenceMatch = pathname.match(/^\/simulation-runs\/([^/]+)\/presence$/)
   if (presenceMatch && req.method === 'GET') {
     const simulationRunId = simulationRunIdSchema.parse(decodeURIComponent(presenceMatch[1] ?? ''))
@@ -253,6 +254,7 @@ const handleSimulationRunApiInner = async (
       return apiError(404, 'simulation_run_not_found', summary.loadError ?? 'simulation run not found')
     }
     const execution = await config.registry.executionOverview(simulationRunId)
+    const roles = await config.registry.runRoles(simulationRunId)
     const loaded = config.registry.get(simulationRunId)
     const displayIdentity = loaded === undefined ? null : displayRuntimeIdentity(loaded)
     return json({
@@ -261,11 +263,11 @@ const handleSimulationRunApiInner = async (
       loaded: loaded !== undefined,
       ...(displayIdentity === null ? {} : { displayEpoch: displayIdentity.epoch, snapshotSeq: displayIdentity.sequence }),
       execution,
-      ...(summary.roles === null ? {} : {
+      ...(roles === null ? {} : {
         roles: {
-          roles: summary.roles.roles,
-          presets: summary.roles.presets,
-          ...(summary.roles.sides === undefined ? {} : { sides: summary.roles.sides }),
+          roles: roles.roles,
+          presets: roles.presets,
+          ...(roles.sides === undefined ? {} : { sides: roles.sides }),
           holders: config.roleHolders(simulationRunId),
         },
       }),
@@ -325,7 +327,9 @@ const handleSimulationRunApiInner = async (
     const simulationRunId = simulationRunIdSchema.parse(decodeURIComponent(resetMatch[1] ?? ''))
     assertControllerRole(perspective, 'Resetting the Run')
     const runtime = await config.registry.reset(simulationRunId)
-    return json(await simulationRunResponse(config.registry, runtime, sees, declarationsOnly(url)))
+    // Arranged while it was under way, it may have roles only now: who sees its new now is asked anew.
+    const now = await runRouteView(req, url, pathname, config.registry)
+    return json(await simulationRunResponse(config.registry, runtime, now.sees, declarationsOnly(url)))
   }
 
   const copiesMatch = pathname.match(/^\/simulation-runs\/([^/]+)\/copies$/)

@@ -236,10 +236,11 @@ export interface SimulationRunRegistry {
    * Arranges scene `id` anew from a scene given at a door (readGivenScene), over the stored record whose digest the writer
    * read (`seen`, sceneDigest): a record written since is refused (scene_changed), and so is another id. The scene is read
    * and compiled as at making; the stored `from` is kept. A scene made from another as that one stood begins from its own
-   * arrangement from now on. A scene that has not started (notStarted) begins again at once (`began`); one under way plays
-   * on. Returns the new record's `digest`. `keepsScript`: the scene was given without its script (stored.ts), which stays
-   * as stored, and so does each text it leaves out (D13, an AI caller); a refusal its own words do not bring then names
-   * none of what was kept (scriptNeedsIt).
+   * arrangement from now on. A scene that has not started (notStarted) begins again at once (`began`), its clock
+   * standing there, and is refused as busy under requests in flight; one under way plays on. Returns the new
+   * record's `digest`. `keepsScript`: the scene was given without its script (stored.ts), which stays as stored, and so
+   * does each text it leaves out (D13, an AI caller); a refusal its own words do not bring then names none of what was
+   * kept (scriptNeedsIt).
    */
   readonly arrange: (id: SimulationRunId, scene: unknown, seen: string, options?: { readonly keepsScript?: boolean }) => Promise<{ readonly digest: string; readonly began: boolean }>
   readonly delete: (id: SimulationRunId) => Promise<boolean>
@@ -255,7 +256,10 @@ export interface SimulationRunRegistry {
   readonly list: () => ReadonlyArray<SimulationRunRuntime>
   readonly listKnown: () => Promise<ReadonlyArray<SimulationRunSummary>>
   readonly summary: (id: SimulationRunId) => Promise<SimulationRunSummary>
-  /** The roles a Run declares, read from what its now began from without loading it. */
+  /**
+   * The roles a Run declares, read from what its now began from, once a change of it under way is over. A Run whose
+   * beginning was cut short or no longer reads is loaded for them, which begins it.
+   */
   readonly runRoles: (id: SimulationRunId) => Promise<RunRoles | null>
   readonly status: () => Promise<SimulationRunRegistryStatus>
   /**
@@ -592,7 +596,7 @@ export const createSimulationRunRegistry = (config: {
     await writeStoredScene(pathsOf(id).scene, stored)
     storedScenes.set(id, { stored, digest: sceneDigest(stored) })
   }
-  /** What scene `id`'s now began from, as a summary needs it; null for a scene at its beginning, with no now. */
+  /** What scene `id`'s now began from, as a summary needs it; null for a scene with no beginning (one cut short). */
   const beganOf = async (id: SimulationRunId): Promise<BeganFacts | null> => {
     const known = beganFacts.get(id)
     if (known !== undefined) return known
@@ -675,6 +679,7 @@ export const createSimulationRunRegistry = (config: {
     const began = beganFrom(stored, compiled, scenarioRuntime)
     beganFacts.set(id, null)
     executionStates.delete(id)
+    awaitingFirstScreen.delete(id)
     await rm(paths.now, { recursive: true, force: true })
     await mkdir(paths.now, { recursive: true })
     const fromMoment = options.fromArrangement !== true && await exists(paths.beginsSnapshot)
@@ -1002,7 +1007,8 @@ export const createSimulationRunRegistry = (config: {
   }
 
   const executionOverview = async (id: SimulationRunId): Promise<RunExecutionState> => {
-    if (simulationRuns.has(id)) return await executionStatus(id)
+    // A Run with no beginning (one cut short) has no clock until it is loaded, which begins it.
+    if (simulationRuns.has(id) || await beganOf(id) === null) return await executionStatus(id)
     const summary = await summaryFor(id)
     if (!summary.clock) throw new Error(`Simulation Run clock is unavailable: ${id}`)
     const cached = executionStates.get(id) ?? await executionStoreFor(id).load()
@@ -1294,7 +1300,7 @@ export const createSimulationRunRegistry = (config: {
       let began: Began | null
       try { began = await readBegan(pathsOf(id).began) }
       catch (error) { return await again(error) }
-      // A scene with no now is at its beginning: it begins when it is opened.
+      // A scene whose beginning was cut short begins now.
       if (began === null) return await begin(id, stored)
       let saved
       try { saved = await checkSaved(id, began) }
@@ -1355,13 +1361,13 @@ export const createSimulationRunRegistry = (config: {
     if (leases['maximum-pace'] > 0) throw Object.assign(new Error(`Simulation Run is playing at maximum pace; pause it before ${doing}`), { code: 'simulation_run_busy' })
   }
   /** Under scene `id`'s lifecycle: a loaded, healthy now publishes its reset boundary first, then the scene begins again. */
-  const beginAgain = async (id: SimulationRunId, stored: StoredScene): Promise<SimulationRunRuntime> => {
+  const beginAgain = async (id: SimulationRunId, stored: StoredScene, options: { readonly paused?: boolean } = {}): Promise<SimulationRunRuntime> => {
     const existing = simulationRuns.get(id)
     const resetEvent = existing && existing.failure() === null
       ? await existing.publishResetBoundary({ scenarioId: stored.arranged.id })
       : undefined
     await closeLoaded(id)
-    return await begin(id, stored, resetEvent === undefined ? {} : { initialSeq: resetEvent.seq + 1 })
+    return await begin(id, stored, { ...options, ...(resetEvent === undefined ? {} : { initialSeq: resetEvent.seq + 1 }) })
   }
 
   const arrange = async (id: SimulationRunId, rawScene: unknown, seen: string, options: { readonly keepsScript?: boolean } = {}): Promise<{ readonly digest: string; readonly began: boolean }> => {
@@ -1386,18 +1392,11 @@ export const createSimulationRunRegistry = (config: {
           throw sceneFormRefusal(scriptNeedsIt)
         }
         const atBeginning = await notStarted(id)
-        const loaded = simulationRuns.get(id)
-        if (atBeginning && loaded !== undefined) await refuseBusy(id, 'arranging it')
+        if (atBeginning) await refuseBusy(id, 'arranging it')
         await writeScene(id, next)
         await rm(pathsOf(id).begins, { recursive: true, force: true })
-        if (atBeginning) {
-          if (loaded !== undefined) await beginAgain(id, next)
-          else {
-            // Not awake: its now goes, and it begins from the new arrangement when it is opened.
-            await rm(pathsOf(id).now, { recursive: true, force: true })
-            forget(id)
-          }
-        }
+        // A scene always has a beginning, which says its roles: loaded or not it begins now, and its clock stands there.
+        if (atBeginning) await beginAgain(id, next, { paused: true })
         return { digest: sceneDigest(next), began: atBeginning }
       })
     } finally { registry.engineering.releaseSource(id) }
@@ -1405,7 +1404,7 @@ export const createSimulationRunRegistry = (config: {
 
   /**
    * Forgets what memory holds of scene `id` beside its files (its record, what its now began from, where it stands, its
-   * execution, a wait for its first screen), once its now is removed or it is deleted. Each is read again when needed.
+   * execution, a wait for its first screen), once it is deleted.
    */
   const forget = (id: SimulationRunId): void => {
     storedScenes.delete(id)
@@ -1452,13 +1451,14 @@ export const createSimulationRunRegistry = (config: {
   })
 
   const runRoles = async (id: SimulationRunId): Promise<RunRoles | null> => {
-    const loaded = simulationRuns.get(id)
-    if (loaded) return loaded.roles()
     // A Run still being made has no now yet: its roles are known once it is built.
     const creating = creatingSimulationRuns.get(id)
     if (creating) return (await creating).roles()
     await sceneOrRefuse(id)
-    return (await beganOf(id))?.roles ?? null
+    // In the scene's turn, so a change of it under way is over: these are the roles of the now its caller then reads.
+    // A beginning that no longer reads is begun again by `load`, like one cut short.
+    const began = await lifecycle.run(id, () => beganOf(id).catch(() => null))
+    return began === null ? (await load(id)).roles() : began.roles
   }
 
   /** Where Run `id`, not loaded now, stands (`standingRuns`); its stored snapshot is read for it only the first time. */
@@ -1481,10 +1481,11 @@ export const createSimulationRunRegistry = (config: {
     if (stored === null) return unavailableSummary(id, 'This scene has no scene.json')
     const loaded = simulationRuns.get(id)
     const began = await beganOf(id)
+    // A now with no beginning (one cut short) says nothing of where the scene stands.
     let standing: StandingRun = { snapshotSeq: null, objectCount: null, clock: null }
     let loadError: string | undefined
     if (loaded) standing = standingOf(loaded.snapshot())
-    else {
+    else if (began !== null) {
       try { standing = await standingRunOf(id) } catch (err) {
         if (!isUnreadableSnapshotError(err)) throw err
         loadError = unreadableSnapshotMessage(err)
