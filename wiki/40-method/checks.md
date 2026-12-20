@@ -17,7 +17,7 @@ tags: [checks, quality, method, viewer]
 - The ids between 21 and 75, and 82, 84 and 86, checked the single-station viewer; they were deleted with it on 2026-12-02 and are not given again.
 - **2026-12-02: the gate.** One check at a time on a Mac, limits that are safety nets, a receipt that a release asks for ([the gate](#the-gate-around-the-checks-2026-12-02)).
 - **2026-12-19: cheapest first, stop at the first failure, check once.** A run stops at its first failure (`--run-on` runs every row: a release train's check), runs the cheapest rows first within what each needs, and a release ships against its receipt without checking again ([the order and the stop](#cheapest-first-and-the-stop-at-the-first-failure-2026-12-19)).
-- **2026-12-19: the short check of a commit on a branch.** `bun run check --short` runs one fixed list of 24 rows (708 s, 12 minutes, measured on 19 December 2026; [the short check](#the-short-check-of-a-commit-on-a-branch-2026-12-19)); the whole check runs once, before a push to main or a release. A whole run also makes the generated files again in its first minute (C-135).
+- **2026-12-19: the short check of a commit on a branch.** `bun run check --short` runs one fixed list of 24 rows (708 to 805 s, 12 to 13½ minutes, as measured on 19 and 20 December 2026; [the short check](#the-short-check-of-a-commit-on-a-branch-2026-12-19)); the whole check runs once, before a push to main or a release. A whole run also makes the generated files again in its first minute (C-135).
 - **Not checked by any script:** parts cutting into each other, parts that tear when moved, agreement with the photos, and whether sizes are true. An independent reviewer and a tape cover those.
 
 Ids `C-01 …` are stable; refer to them from other pages. Commands and options are in the
@@ -44,7 +44,7 @@ platform's checks (C-75 to C-83) are as of 2026-11-24.
   or `shared/pose.ts` (owner, 19 December 2026): the type check, the shared, ground and Norway tests, the digest of
   the copied libraries, the banned-names scan and the Norway page built afresh (the row "norway page (built alone)"), seven rows in about a minute. It is a fixed
   list, not chosen from the changed files, and a partial run: its receipt never counts for a push to main or a release.
-- `--short` is the check of every other commit on a branch (owner, 19 December 2026): a fixed list of 24 rows, 708 s (12 minutes) as measured on 19 December 2026
+- `--short` is the check of every other commit on a branch (owner, 19 December 2026): a fixed list of 24 rows, 708 to 805 s (12 to 13½ minutes) as measured on 19 and 20 December 2026
   ([below](#the-short-check-of-a-commit-on-a-branch-2026-12-19)); `--short --asset <id>` adds the row of that asset. A
   partial run, like `--worlds`.
 - **The Norway page's row** (`worlds/norway/check-page.ts`, 19 December 2026) opens the page as a release holds it, without the internet. Without a
@@ -116,7 +116,8 @@ and it stops at the first failure like any run (`--run-on` runs every row). It i
 release. Measured on 19 December 2026, beside other work on the Mac: 708 s for all 24 rows (a run with `--run-on` and three
 planted faults, each found: a broken wiki link 2 s from the start, a failing unit test of `shared` at 10 s, a type error at
 39 s). The server suite (217 s), the kit tests (94 s), the editions (89 s), the simulations (73 s) and the drive check on
-its one machine (71 s) are most of it.
+its one machine (71 s) are most of it. The first run in which all 24 passed (20 December 2026, commit d9f4211f, beside
+another session's job): 805 s, the server suite 217 s, the kit tests 119 s, the editions 114 s, the simulations 99 s.
 
 - **What it runs (24 rows):** the first asset's own model checks and its browser check (C-03 to C-20); the editions (C-129);
   the type check; every unit suite (kit tests, shared, tools, jobs, simulations, server, ground, Norway, viewer); the cheap
