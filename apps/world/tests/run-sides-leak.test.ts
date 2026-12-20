@@ -1,6 +1,6 @@
 // The wire oracle on a sided fixture Run: Red, Blue and Controller screens,
 // each driven by the real World client modules, play one scripted sided Run
-// over a real server: the fixture Pack's objects and Einsatz units, tasks and
+// over a real server: the fixture Pack's objects and Fieldwork units, tasks and
 // a public site side by side. Every id and label carries a per-run nonce.
 // After each step the oracle deep-scans every HTTP body and WebSocket message
 // a side screen received, and every store it built, for any id or label of an
@@ -9,13 +9,13 @@
 import { afterAll, beforeAll, describe, expect, spyOn, test } from 'bun:test'
 import type { OperationalObject, RunRoles } from '../src/core/model/index.ts'
 import { querySimulationRunCapability, resetSimulationRun } from '../src/ui/simulation-run-client.ts'
-import { einsatzCommandIds } from '../src/packs/einsatz/capabilities.ts'
-import { roeWords } from '../src/packs/einsatz/lexicon.ts'
-import { createEinsatzSidedRuntimeAdapter, einsatzCrossSideEvent, einsatzSided, einsatzSidedCombat, einsatzSidedNames, einsatzSidedThings } from '../src/packs/einsatz/fixtures/sided-run.ts'
-import { einsatzConfigSchema } from '../src/packs/einsatz/config-validation.ts'
-import { config as engineConfig, types as engineTypes } from '../src/packs/einsatz/fixtures/engine-harness.ts'
-import { groupRoleId } from '../src/packs/einsatz/ids.ts'
-import { einsatzPack } from '../src/packs/einsatz/pack.ts'
+import { fieldworkCommandIds } from '../src/packs/fieldwork/capabilities.ts'
+import { roeWords } from '../src/packs/fieldwork/lexicon.ts'
+import { createFieldworkSidedRuntimeAdapter, fieldworkCrossSideEvent, fieldworkSided, fieldworkSidedCombat, fieldworkSidedNames, fieldworkSidedThings } from '../src/packs/fieldwork/fixtures/sided-run.ts'
+import { fieldworkConfigSchema } from '../src/packs/fieldwork/config-validation.ts'
+import { config as engineConfig, types as engineTypes } from '../src/packs/fieldwork/fixtures/engine-harness.ts'
+import { groupRoleId } from '../src/packs/fieldwork/ids.ts'
+import { fieldworkPack } from '../src/packs/fieldwork/pack.ts'
 import { sceneConfigs } from '../src/core/scenes/compile.ts'
 import { formGiven } from '../src/core/scenes/components.ts'
 import { storedSceneSchema, textsOf } from '../src/core/scenes/stored.ts'
@@ -26,34 +26,34 @@ import { createWireOracle, sideVisibleEventTypes, type Screen } from './fixtures
 import { waitForCondition } from './helpers.ts'
 
 const nonce = crypto.randomUUID().slice(0, 8)
-/** Each side's Einsatz crew group; its role (`group:<crew>`) is held beside the side's lead. */
-const einsatzCrews = { blue: { side: 'blue', crew: `bcrew${nonce}` }, red: { side: 'red', crew: `rcrew${nonce}` } }
+/** Each side's Fieldwork crew group; its role (`group:<crew>`) is held beside the side's lead. */
+const fieldworkCrews = { blue: { side: 'blue', crew: `bcrew${nonce}` }, red: { side: 'red', crew: `rcrew${nonce}` } }
 const names = sidedNames(nonce)
-/** Einsatz plays Blue as its first side: Red's carrier, tagged like Blue's, lies nearer Blue's task. */
-const einsatz = (() => {
-  const named = einsatzSidedNames(nonce)
+/** Fieldwork plays Blue as its first side: Red's carrier, tagged like Blue's, lies nearer Blue's task. */
+const fieldwork = (() => {
+  const named = fieldworkSidedNames(nonce)
   return { blueCarrier: named.firstCarrier, redCarrier: named.secondCarrier, blueTask: named.firstTask, redTask: named.secondTask, site: named.site }
 })()
 /** The fixture's sided scene made sided for dispatch too: its kinds kept as the scene's own, its crews, things and cross-side event. */
 const scene = (() => {
-  const sided = einsatzSided(sidedScene(nonce), einsatzCrews.blue, einsatzCrews.red)
+  const sided = fieldworkSided(sidedScene(nonce), fieldworkCrews.blue, fieldworkCrews.red)
   return {
     ...sided,
     arranged: {
       ...sided.arranged,
-      parts: { ...sided.arranged.parts, ...einsatzSidedThings(nonce, einsatzCrews.blue, einsatzCrews.red) },
-      events: { ...sided.arranged.events, ...einsatzCrossSideEvent(nonce) },
+      parts: { ...sided.arranged.parts, ...fieldworkSidedThings(nonce, fieldworkCrews.blue, fieldworkCrews.red) },
+      events: { ...sided.arranged.events, ...fieldworkCrossSideEvent(nonce) },
     },
   }
 })()
-const leakPacks = [roleAwareFixturePack, einsatzPack]
-/** The declared roles and, after them, the Einsatz crew groups' roles, as compile merges them. */
-const crewRoles = (['blue', 'red'] as const).map(side => ({ id: groupRoleId(einsatzCrews[side].crew), label: `Crew ${side}`, class: 'operator' as const, category: 'Crews', sees: [side] }))
+const leakPacks = [roleAwareFixturePack, fieldworkPack]
+/** The declared roles and, after them, the Fieldwork crew groups' roles, as compile merges them. */
+const crewRoles = (['blue', 'red'] as const).map(side => ({ id: groupRoleId(fieldworkCrews[side].crew), label: `Crew ${side}`, class: 'operator' as const, category: 'Crews', sees: [side] }))
 const declaration: RunRoles = { roles: [...sidedRoles, ...crewRoles], presets: [], sides: [...sides] }
 
 const oracle = createWireOracle(declaration)
 const {
-  registry, liveRun, asScreen, createScreen, readRun, join, objectIds, einsatzIds, attributions, storeText, einsatzType,
+  registry, liveRun, asScreen, createScreen, readRun, join, objectIds, fieldworkIds, attributions, storeText, fieldworkType,
   attempt, sideCommands, takeInventory, forbiddenFor, holds, expectNoLeak, barrier, eventsReceived, command, refusalOf, recommendAs,
   surfaceText, recommended, screens,
 } = oracle
@@ -66,7 +66,7 @@ beforeAll(async () => {
   await oracle.open({
     packs: leakPacks,
     scenes: [scene, sidedScene(nonce, { sided: false })],
-    runtimeAdapters: [createEinsatzSidedRuntimeAdapter()],
+    runtimeAdapters: [createFieldworkSidedRuntimeAdapter()],
     scenarioId: 'sided-run',
   })
 })
@@ -75,16 +75,16 @@ afterAll(async () => { await oracle.close() })
 
 describe('the wire oracle on a sided fixture Run', () => {
   test('Red, Blue and Controller screens join, each with its own picture', async () => {
-    red = createScreen('red', ['red-lead', groupRoleId(einsatzCrews.red.crew)])
-    blue = createScreen('blue', ['blue-lead', groupRoleId(einsatzCrews.blue.crew)])
+    red = createScreen('red', ['red-lead', groupRoleId(fieldworkCrews.red.crew)])
+    blue = createScreen('blue', ['blue-lead', groupRoleId(fieldworkCrews.blue.crew)])
     controller = createScreen('controller', ['control'])
     for (const screen of [red, blue, controller]) await join(screen)
     expect(objectIds(red)).toEqual([names.depot.id, names.redTask.id, names.redUnit.id].sort())
     expect(objectIds(blue)).toEqual([names.depot.id, names.blueTask.id, names.blueUnit.id].sort())
     expect(objectIds(controller)).toHaveLength(6)
-    expect(einsatzIds(red)).toEqual([einsatz.redCarrier.id, einsatz.redTask.id, einsatz.site.id].sort())
-    expect(einsatzIds(blue)).toEqual([einsatz.blueCarrier.id, einsatz.blueTask.id, einsatz.site.id].sort())
-    expect(einsatzIds(controller)).toHaveLength(5)
+    expect(fieldworkIds(red)).toEqual([fieldwork.redCarrier.id, fieldwork.redTask.id, fieldwork.site.id].sort())
+    expect(fieldworkIds(blue)).toEqual([fieldwork.blueCarrier.id, fieldwork.blueTask.id, fieldwork.site.id].sort())
+    expect(fieldworkIds(controller)).toHaveLength(5)
     // The opening's guidance names the public depot for all.
     for (const side of [red, blue]) {
       expect(side.stores?.scenarioState?.guidance?.objectIds as ReadonlyArray<string> | undefined).toEqual([names.depot.id])
@@ -190,26 +190,26 @@ describe('the wire oracle on a sided fixture Run', () => {
 
   test('case 5: a Red unit tagged like Blue\'s is absent from Blue\'s recommendation, a Blue send naming it is refused as not in the picture, and only a truth view sets the public site, which both sides then see', async () => {
     const marks = { http: blue.http.length, ws: blue.ws.length }
-    const asBlue = await recommendAs(blue, einsatz.blueTask.id)
-    expect(asBlue.proposal?.units.map(entry => entry.unitId)).toEqual([einsatz.blueCarrier.id])
-    expect(recommended(asBlue)).toEqual([einsatz.blueCarrier.id])
-    expect(recommended(await recommendAs(red, einsatz.redTask.id))).toEqual([einsatz.redCarrier.id])
-    const send = { units: [einsatz.redCarrier.id], stops: [{ taskId: einsatz.blueTask.id }] }
-    expect(refusalOf(await command(blue, einsatzCommandIds.order, send))).toBe('not_in_picture: Not in your picture')
+    const asBlue = await recommendAs(blue, fieldwork.blueTask.id)
+    expect(asBlue.proposal?.units.map(entry => entry.unitId)).toEqual([fieldwork.blueCarrier.id])
+    expect(recommended(asBlue)).toEqual([fieldwork.blueCarrier.id])
+    expect(recommended(await recommendAs(red, fieldwork.redTask.id))).toEqual([fieldwork.redCarrier.id])
+    const send = { units: [fieldwork.redCarrier.id], stops: [{ taskId: fieldwork.blueTask.id }] }
+    expect(refusalOf(await command(blue, fieldworkCommandIds.order, send))).toBe('not_in_picture: Not in your picture')
     // A side role commands no public unit: Blue's command on the public site is refused within Blue's picture.
-    const refused = await command(blue, einsatzCommandIds.siteSet, { siteId: einsatz.site.id, accepting: false })
+    const refused = await command(blue, fieldworkCommandIds.siteSet, { siteId: fieldwork.site.id, accepting: false })
     if (refused.kind !== 'command' || refused.result.ok) throw new Error(`Expected Blue's command on the public site to be refused: ${JSON.stringify(refused)}`)
-    expect(refused.result.reason).toBe(`unit_not_authorized: Blue lead and Crew blue do not command ${einsatz.site.label}, and no operator role does`)
+    expect(refused.result.reason).toBe(`unit_not_authorized: Blue lead and Crew blue do not command ${fieldwork.site.label}, and no operator role does`)
     // The Controller closes and reopens it, and each side sees each change.
     for (const accepting of [false, true]) {
-      const outcome = await command(controller, einsatzCommandIds.siteSet, { siteId: einsatz.site.id, accepting })
+      const outcome = await command(controller, fieldworkCommandIds.siteSet, { siteId: fieldwork.site.id, accepting })
       if (outcome.kind !== 'command' || !outcome.result.ok) throw new Error(`The Controller could not set the public site: ${JSON.stringify(outcome)}`)
       await barrier(red, blue, controller)
       for (const side of [red, blue]) {
-        expect(side.stores?.objects.find(object => object.id === einsatz.site.id)?.packData).toMatchObject({ accepting, lastAction: { verb: 'set', by: 'Controller' } })
+        expect(side.stores?.objects.find(object => object.id === fieldwork.site.id)?.packData).toMatchObject({ accepting, lastAction: { verb: 'set', by: 'Controller' } })
       }
     }
-    // No Einsatz object a side holds names the other side's role as the one that gave its last order.
+    // No Fieldwork object a side holds names the other side's role as the one that gave its last order.
     for (const side of [red, blue]) expect(attributions(side)).toContain('Controller')
     expect(attributions(red).filter(by => by.includes('Blue lead'))).toEqual([])
     expect(attributions(blue).filter(by => by.includes('Red lead'))).toEqual([])
@@ -221,29 +221,29 @@ describe('the wire oracle on a sided fixture Run', () => {
   })
 
   test('case 6: the Controller\'s recommendation for a Blue task lists no Red unit, and cross-side sends by the Controller or a cue are refused', async () => {
-    expect(recommended(await recommendAs(controller, einsatz.blueTask.id))).toEqual([einsatz.blueCarrier.id])
-    const send = { units: [einsatz.redCarrier.id], stops: [{ taskId: einsatz.blueTask.id }] }
-    expect(refusalOf(await command(controller, einsatzCommandIds.order, send))).toBe(`cross_side_reference: ${einsatz.redCarrier.label} cannot serve another side's ${einsatz.blueTask.label}`)
+    expect(recommended(await recommendAs(controller, fieldwork.blueTask.id))).toEqual([fieldwork.blueCarrier.id])
+    const send = { units: [fieldwork.redCarrier.id], stops: [{ taskId: fieldwork.blueTask.id }] }
+    expect(refusalOf(await command(controller, fieldworkCommandIds.order, send))).toBe(`cross_side_reference: ${fieldwork.redCarrier.label} cannot serve another side's ${fieldwork.blueTask.label}`)
     // The cue a minute in, fired by case 2's advance, was refused alike, and only truth views heard of it.
     const events = (await liveRun()).events()
-    const cued = events.find(event => event.type === 'command.issued' && event.command.kind === einsatzCommandIds.order && event.command.roleIds === undefined)
+    const cued = events.find(event => event.type === 'command.issued' && event.command.kind === fieldworkCommandIds.order && event.command.roleIds === undefined)
     if (cued?.type !== 'command.issued') throw new Error('expected the cross-side cue to issue its send')
     expect(cued.command.payload).toEqual(send)
     const result = events.find(event => event.type === 'command.result' && event.result.commandId === cued.command.id)
     expect(result?.type === 'command.result' && !result.result.ok ? result.result.reason : null).toMatch(/^cross_side_reference: /)
     await barrier(red, blue, controller)
-    expect(red.stores?.objects.find(object => object.id === einsatz.redCarrier.id)?.packData).toMatchObject({ phase: 'available' })
-    expect(controller.stores?.objects.find(object => object.id === einsatz.blueTask.id)?.packData).toMatchObject({ coverage: { loads: [expect.objectContaining({ covered: 0 })] } })
+    expect(red.stores?.objects.find(object => object.id === fieldwork.redCarrier.id)?.packData).toMatchObject({ phase: 'available' })
+    expect(controller.stores?.objects.find(object => object.id === fieldwork.blueTask.id)?.packData).toMatchObject({ coverage: { loads: [expect.objectContaining({ covered: 0 })] } })
     await expectNoLeak(red, 'red')
     await expectNoLeak(blue, 'blue')
   })
 
-  test('cases 2 and 4 on Einsatz: in a fight, a Blue step-loss task and Red\'s orders reach only their own side, and every track a side receives is whitelisted', async () => {
-    const combat = einsatzSidedCombat(nonce, einsatzCrews.blue, einsatzCrews.red)
-    const named = einsatzSidedNames(nonce)
+  test('cases 2 and 4 on Fieldwork: in a fight, a Blue step-loss task and Red\'s orders reach only their own side, and every track a side receives is whitelisted', async () => {
+    const combat = fieldworkSidedCombat(nonce, fieldworkCrews.blue, fieldworkCrews.red)
+    const named = fieldworkSidedNames(nonce)
     const marks = { red: red.ws.length, blue: blue.ws.length }
     for (const input of [combat.scout, combat.nearGun, combat.farGun]) {
-      const outcome = await command(controller, einsatzCommandIds.unitCreate, input)
+      const outcome = await command(controller, fieldworkCommandIds.unitCreate, input)
       if (outcome.kind !== 'command' || !outcome.result.ok) throw new Error(`The Controller could not create ${input.label}: ${JSON.stringify(outcome)}`)
     }
     await barrier(red, blue, controller)
@@ -256,14 +256,14 @@ describe('the wire oracle on a sided fixture Run', () => {
     const farGun = idOf(named.farGun.label)
     // Each side gives its carrier a job chain: a long move, then its own task queued behind it, so steps naming each side's ids ride through the fight.
     const away = { type: 'Point', coordinates: [10.40, 59.91] }
-    for (const [screen, carrier, task] of [[red, einsatz.redCarrier.id, einsatz.redTask.id], [blue, einsatz.blueCarrier.id, einsatz.blueTask.id]] as const) {
-      for (const [capabilityId, input] of [[einsatzCommandIds.order, { units: [carrier], stops: [{ point: away }] }], [einsatzCommandIds.order, { units: [carrier], stops: [{ taskId: task }], when: 'after' }]] as const) {
+    for (const [screen, carrier, task] of [[red, fieldwork.redCarrier.id, fieldwork.redTask.id], [blue, fieldwork.blueCarrier.id, fieldwork.blueTask.id]] as const) {
+      for (const [capabilityId, input] of [[fieldworkCommandIds.order, { units: [carrier], stops: [{ point: away }] }], [fieldworkCommandIds.order, { units: [carrier], stops: [{ taskId: task }], when: 'after' }]] as const) {
         const outcome = await command(screen, capabilityId, input)
         if (outcome.kind !== 'command' || !outcome.result.ok) throw new Error(`${screen.name} could not chain ${carrier}: ${JSON.stringify(outcome)}`)
       }
     }
     // Red orders its far shooter to hold fire: a side's order, which only Red and truth views hear of.
-    const held = await command(red, einsatzCommandIds.setRoe, { unitId: farGun, roe: 'hold' })
+    const held = await command(red, fieldworkCommandIds.setRoe, { unitId: farGun, roe: 'hold' })
     if (held.kind !== 'command' || !held.result.ok) throw new Error(`Red could not order its shooter: ${JSON.stringify(held)}`)
     const reg = await registry()
     await reg.advanceExecution(oracle.runId(), { minutes: 2 })
@@ -271,12 +271,12 @@ describe('the wire oracle on a sided fixture Run', () => {
     await barrier(red, blue, controller)
 
     // Case 2: the scout's step-loss tasks are Blue's alone; Red's order shows on Red's shooter only.
-    const lossTasks = (screen: Screen) => einsatzIds(screen).filter(id => id.startsWith(`${scout}:loss-`))
+    const lossTasks = (screen: Screen) => fieldworkIds(screen).filter(id => id.startsWith(`${scout}:loss-`))
     expect(lossTasks(blue).length).toBeGreaterThan(0)
     expect(lossTasks(controller)).toEqual(lossTasks(blue))
     expect(lossTasks(red)).toEqual([])
     expect(red.stores?.objects.find(object => object.id === farGun)?.packData).toMatchObject({ roe: 'hold', lastAction: { by: 'Red lead and Crew red' } })
-    expect(einsatzIds(blue)).not.toContain(farGun)
+    expect(fieldworkIds(blue)).not.toContain(farGun)
     // Each side's dispatch surface shows the step-loss work to Blue alone, and Red's shooter, with Red's order, to Red alone.
     const boards = { red: await surfaceText(red), blue: await surfaceText(blue) }
     expect(lossTasks(blue).every(id => boards.blue.includes(id))).toBe(true)
@@ -286,8 +286,8 @@ describe('the wire oracle on a sided fixture Run', () => {
     expect(boards.blue).not.toContain(roeWords.hold)
     // Each side's carrier holds its queued step on its side's screen alone.
     const queuedTask = (screen: Screen, carrier: string) => (screen.stores?.objects.find(object => object.id === carrier)?.packData as { readonly orders?: ReadonlyArray<{ readonly target: unknown; readonly state: string }> } | undefined)?.orders?.find(step => step.state === 'queued')?.target
-    expect(queuedTask(red, einsatz.redCarrier.id)).toEqual({ taskId: einsatz.redTask.id })
-    expect(queuedTask(blue, einsatz.blueCarrier.id)).toEqual({ taskId: einsatz.blueTask.id })
+    expect(queuedTask(red, fieldwork.redCarrier.id)).toEqual({ taskId: fieldwork.redTask.id })
+    expect(queuedTask(blue, fieldwork.blueCarrier.id)).toEqual({ taskId: fieldwork.blueTask.id })
     await expectNoLeak(red, 'red', {}, [boards.red])
     await expectNoLeak(blue, 'blue', {}, [boards.blue])
     expect(sideCommands.get(held.result.commandId)).toEqual(['red'])
@@ -296,7 +296,7 @@ describe('the wire oracle on a sided fixture Run', () => {
     const tracksOf = (screen: Screen, since: number): ReadonlyArray<OperationalObject> => [
       ...eventsReceived(screen, since).flatMap(event => event.type === 'object.upserted' && event.object !== undefined ? [event.object as OperationalObject] : []),
       ...(screen.stores?.objects ?? []),
-    ].filter(object => einsatzType(object) === 'track')
+    ].filter(object => fieldworkType(object) === 'track')
     const tiers = new Set<string>()
     for (const [screen, side, since] of [[blue, 'blue', marks.blue], [red, 'red', marks.red]] as const) {
       const received = tracksOf(screen, since)
@@ -312,7 +312,7 @@ describe('the wire oracle on a sided fixture Run', () => {
         if (data.tier === 'contact') expect([track.id, data.identity, JSON.stringify(track).includes(side === 'blue' ? '"red"' : '"blue"')]).toEqual([track.id, undefined, false])
       }
       // The per-side index of which unit each track follows reaches no side screen.
-      expect((screen.stores?.objects ?? []).filter(object => einsatzType(object) === 'track-index')).toEqual([])
+      expect((screen.stores?.objects ?? []).filter(object => fieldworkType(object) === 'track-index')).toEqual([])
     }
     // Blue's scout held the far shooter as a contact and the near one identified; Red watched its kill of the scout.
     expect([...tiers].sort()).toEqual(expect.arrayContaining(['blue:contact', 'blue:identified', 'red:destroyed']))
@@ -350,7 +350,7 @@ describe('the wire oracle on a sided fixture Run', () => {
     const readyIndex = controller.ws.findIndex(entry => entry.type === 'realtime.ready' && entry.epoch === 2)
     expect(controller.roleIds).toEqual(['blue-lead'])
     expect(objectIds(controller)).toEqual(objectIds(blue))
-    expect(einsatzIds(controller)).toEqual(einsatzIds(blue))
+    expect(fieldworkIds(controller)).toEqual(fieldworkIds(blue))
     expect(controller.stores?.compiledScenario.initialObjects).toEqual([])
     // A late message of the old epoch is dropped at the gate.
     const socket = controller.socket!
@@ -375,14 +375,14 @@ describe('the wire oracle on a sided fixture Run', () => {
     await (await liveRun()).setClock({ paused: true })
     await waitForCondition('Blue adopts the reset Run', () => blue.applied.filter(entry => entry.kind === 'ready').length > readies)
     expect(objectIds(blue)).toEqual([names.depot.id, names.blueTask.id, names.blueUnit.id].sort())
-    expect(einsatzIds(blue)).toEqual([einsatz.blueCarrier.id, einsatz.blueTask.id, einsatz.site.id].sort())
+    expect(fieldworkIds(blue)).toEqual([fieldwork.blueCarrier.id, fieldwork.blueTask.id, fieldwork.site.id].sort())
     // A screen re-joining reads the Run, never the Scenario fetch.
     const reread = await readRun(blue)
-    expect(reread.snapshot.objects.map(object => String(object.id)).sort()).toEqual([names.depot.id, names.blueTask.id, names.blueUnit.id, einsatz.blueCarrier.id, einsatz.blueTask.id, einsatz.site.id].sort())
+    expect(reread.snapshot.objects.map(object => String(object.id)).sort()).toEqual([names.depot.id, names.blueTask.id, names.blueUnit.id, fieldwork.blueCarrier.id, fieldwork.blueTask.id, fieldwork.site.id].sort())
     // This proves the requests the client modules made for the steps scripted
     // here, not every request a full World screen could make.
     const runPath = `/api/workspaces/${oracle.workspaceId()}/world/simulation-runs/${oracle.runId()}`
-    const allowed = (screen: Screen) => new RegExp(`^${runPath.replaceAll('.', '\\.')}((/snapshot)?\\?scenario=declarations&|(/presence|/capabilities/world\\.(fixture|einsatz)\\.[a-z.-]+/invoke)?\\?)roles=${encodeURIComponent(screen.roleIds.join(','))}$`)
+    const allowed = (screen: Screen) => new RegExp(`^${runPath.replaceAll('.', '\\.')}((/snapshot)?\\?scenario=declarations&|(/presence|/capabilities/world\\.(fixture|fieldwork)\\.[a-z.-]+/invoke)?\\?)roles=${encodeURIComponent(screen.roleIds.join(','))}$`)
     for (const screen of [red, blue]) {
       const probe = `${runPath}/capabilities/world.object.delete/invoke?roles=${encodeURIComponent(screen.roleIds.join(','))}`
       const refused = (entry: typeof screen.http[number]) => entry.url === probe && entry.status === 403
@@ -448,8 +448,8 @@ describe('the wire oracle itself', () => {
   })
 
   test('its scene keeps the engine scene\'s unit types as the fixture plugin\'s scene reads them, the road carrier tagged as a crew\'s, and the scout and shooter a fight creates', () => {
-    const { unitTypes } = einsatzConfigSchema.parse(sceneConfigs(scene.arranged, textsOf(scene), formGiven(leakPacks)).packConfigs.einsatz)
-    const { scout, nearGun } = einsatzSidedCombat(nonce, einsatzCrews.blue, einsatzCrews.red)
+    const { unitTypes } = fieldworkConfigSchema.parse(sceneConfigs(scene.arranged, textsOf(scene), formGiven(leakPacks)).packConfigs.fieldwork)
+    const { scout, nearGun } = fieldworkSidedCombat(nonce, fieldworkCrews.blue, fieldworkCrews.red)
     expect(unitTypes.slice(0, engineConfig.unitTypes.length)).toEqual(engineConfig.unitTypes.map(type => type.id === engineTypes.roadCarrier ? { ...type, tags: ['crew'] } : type))
     expect(unitTypes.slice(engineConfig.unitTypes.length).map(type => [type.id, type.tags])).toEqual([[scout.type, ['crew', 'scout']], [nearGun.type, ['crew']]])
   })

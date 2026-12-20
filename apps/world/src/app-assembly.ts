@@ -1,5 +1,5 @@
 import type { WorldPack } from './core/packs/protocol.ts'
-import { einsatzPack } from './packs/einsatz/pack.ts'
+import { fieldworkPack } from './packs/fieldwork/pack.ts'
 import { electricGridPack } from './packs/electric-grid/pack.ts'
 import { electricGridReferenceDatasetBuilders } from './packs/electric-grid/reference-datasets.ts'
 import { processPlantPack } from './packs/process-plant/pack.ts'
@@ -11,7 +11,7 @@ import type { RoutingAdapter } from './routing/protocol.ts'
 import type { PackRuntimeAdapter } from './simulation/protocol.ts'
 import { validateWorldAssembly } from './core/packs/assembly.ts'
 import { createLocalElectricGridPackRuntimeAdapter } from './packs/electric-grid/sim/adapter.ts'
-import { createEinsatzPackRuntimeAdapter } from './packs/einsatz/runtime/adapter.ts'
+import { createFieldworkPackRuntimeAdapter } from './packs/fieldwork/runtime/adapter.ts'
 import { createLocalProcessPlantPackRuntimeAdapter } from './packs/process-plant/sim/adapter.ts'
 import { createLocalWeatherPackRuntimeAdapter } from './packs/weather/sim/adapter.ts'
 
@@ -27,7 +27,7 @@ const withReferenceDatasetBuilders = (
 })
 
 export const worldPacks: ReadonlyArray<WorldPack> = [
-  einsatzPack,
+  fieldworkPack,
   weatherPack,
   situationMonitorPack,
   processPlantPack,
@@ -44,7 +44,7 @@ export const createWorldApplicationAssembly = (config: {
   readonly routing: RoutingAdapter
 }): WorldApplicationAssembly => {
   const runtimeAdapters: ReadonlyArray<PackRuntimeAdapter> = [
-      createEinsatzPackRuntimeAdapter({ routing: config.routing }),
+      createFieldworkPackRuntimeAdapter({ routing: config.routing }),
       createLocalWeatherPackRuntimeAdapter(),
       createSituationMonitorRuntimeAdapter(),
       createLocalProcessPlantPackRuntimeAdapter(),

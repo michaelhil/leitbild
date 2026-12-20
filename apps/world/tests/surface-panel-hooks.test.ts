@@ -54,15 +54,15 @@ describe('display-window tools', () => {
 })
 
 describe('World surface hooks among the built-in Packs', () => {
-  test('no built-in Pack but Einsatz declares a map-target panel, a keymap, map gestures, a layout hint or opt-in targeting, and the others leave camera, rail and targeting as they were', async () => {
-    expect(knownUiPackIds).toContain('einsatz')
+  test('no built-in Pack but Fieldwork declares a map-target panel, a keymap, map gestures, a layout hint or opt-in targeting, and the others leave camera, rail and targeting as they were', async () => {
+    expect(knownUiPackIds).toContain('fieldwork')
     const views = await Promise.all(knownUiPackIds.map(loadUiPack))
     const declaring = views.filter(view => (view.ui?.surfacePanels ?? []).some(panel => panel.mapTargets !== undefined || panel.keymap !== undefined)
       || view.ui?.mapInteraction !== undefined || view.ui?.surfaceLayout !== undefined
       || view.targeting?.describeTarget !== undefined || view.targeting?.pointTargets !== undefined || view.targeting?.mutedOnMap !== undefined)
-    expect(declaring.map(view => view.descriptor.id)).toEqual(['einsatz'])
-    // Without Einsatz active, every other Pack's view set is as inert as before the hooks existed.
-    const others = views.filter(view => view.descriptor.id !== 'einsatz')
+    expect(declaring.map(view => view.descriptor.id)).toEqual(['fieldwork'])
+    // Without Fieldwork active, every other Pack's view set is as inert as before the hooks existed.
+    const others = views.filter(view => view.descriptor.id !== 'fieldwork')
     expect(others.length).toBeGreaterThan(0)
     const panels = others.flatMap(view => view.ui?.surfacePanels ?? [])
     expect(openPanelDeclaring(panels, () => true, 'mapTargets')).toBeNull()

@@ -233,10 +233,10 @@ describe('a run-wide alerts view', () => {
       id, kind: 'test', severity: priority === 'alarm' ? 'critical' : 'warning', message: `${id} raised`, raisedAt: run.clock!.currentTime as AlertState['raisedAt'], acknowledged: false, priority, clock: 'simulation', ...facets,
     })
     const weather = run.objects.find(object => object.packId === 'weather')!
-    const einsatz = run.objects.find(object => object.packId === 'einsatz')!
+    const fieldwork = run.objects.find(object => object.packId === 'fieldwork')!
     const extra: Readonly<Record<string, ReadonlyArray<AlertState>>> = {
       [weather.id]: [raised('fog', 'warning', { advisory: true }), raised('ice', 'caution', { advisory: true })],
-      [einsatz.id]: [raised('late', 'caution')],
+      [fieldwork.id]: [raised('late', 'caution')],
     }
     const busy: ViewRun = { ...run, objects: run.objects.map(object => ({ ...object, alerts: [...object.alerts, ...extra[object.id] ?? []] })) }
     const tilesOf = async (state: VignetteState, objectIds: ReadonlyArray<string> | 'run') => {
@@ -247,10 +247,10 @@ describe('a run-wide alerts view', () => {
     // The Run's alerts: a tile per object (and named subject group), labelled by name, never an id.
     const { sample: wide } = await drawn(busy)
     const runWideTiles = alertTiles(wide.alerts)
-    expect(runWideTiles.map(tile => tile.label)).toEqual(expect.arrayContaining([weather.label, einsatz.label]))
+    expect(runWideTiles.map(tile => tile.label)).toEqual(expect.arrayContaining([weather.label, fieldwork.label]))
     for (const tile of runWideTiles) expect(tile.label).not.toMatch(/^[a-z-]+:[\w:@.-]+$/)
     // Each object's own default: its own alerts in one group, so its counts head them and no tile repeats them.
-    for (const [object, apart] of [[weather, 2], [einsatz, 0]] as const) {
+    for (const [object, apart] of [[weather, 2], [fieldwork, 0]] as const) {
       const outcome = await composeDefault(busy, object.id)
       if (!outcome.ok) throw new Error(JSON.stringify(outcome.issues))
       const section = outcome.state.views.find(view => view.kind === 'alerts')
@@ -270,7 +270,7 @@ describe('a run-wide alerts view', () => {
 describe('no card drops a row silently (Q15)', () => {
   test('xp7: the open requests of supply-run at 22 min are all counted: 12 rows on the card, the rest in `more` and said', async () => {
     const supply = await runOf('supply-run', 22 * 60)
-    const of = { category: 'einsatz-tasks', status: ['open'], closed: false }
+    const of = { category: 'fieldwork-tasks', status: ['open'], closed: false }
     const outcome = await composeVignette(supply, displaySpecSchema.parse({ title: 'Open supply requests', question: 'Which are open?', subjects: [{ of }], views: [{ kind: 'values', of }] }))
     if (!outcome.ok) throw new Error(JSON.stringify(outcome.issues))
     const open = (await sampleVignette(supply, outcome.state)).entities[0]!
@@ -340,7 +340,7 @@ describe('World defaults of every subject kind', () => {
     expect(drawn?.kind === 'topology' && Math.ceil(drawn.layout.height) + 1).toBe(view!.rows)
   })
 
-  test('entity-floor objects show their core slots and a map focus (Einsatz units and sites)', async () => {
+  test('entity-floor objects show their core slots and a map focus (Fieldwork units and sites)', async () => {
     for (const objectId of ['unit:truck-3', 'unit:truck-1', 'site:brekke-depot']) {
       const { view, card, sample } = await opened(run, objectId)
       expect(kinds(view.sections)).toEqual(['slots', 'alerts', 'map'])

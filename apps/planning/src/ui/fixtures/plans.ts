@@ -95,7 +95,7 @@ export const trainAPlanned = (): PlanModel => {
  */
 export const supplyRunFacts = (): readonly WorldFactCopy[] => {
   const at = '2026-09-03T08:00:00Z'
-  const unit = (truck: number) => `einsatz/unit/unit%3Atruck-${truck}`
+  const unit = (truck: number) => `fieldwork/unit/unit%3Atruck-${truck}`
   return [
     { locator: unit(1), id: 'unit:truck-1/property/payloadKg', label: 'Payload', quantity: 'mass', unit: 'kg', value: 300, basis: 'configured', at },
     { locator: unit(3), id: 'unit:truck-3/property/payloadKg', label: 'Payload', quantity: 'mass', unit: 'kg', value: 800, basis: 'configured', at },

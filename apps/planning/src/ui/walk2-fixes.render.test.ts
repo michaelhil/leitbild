@@ -32,7 +32,7 @@ describe("maint's second walk, screen defects", () => {
   test('D2-01, D2-02, D2-03 (R2-1): adding a World truck is not refused; what Generate still needs is listed, by name', () => {
     const inputs = supplyRunInputs()
     const model = modelOf({ ...inputs, settings: { ...inputs.settings, run: { id: 'run-1', linkedAt: '2026-09-03T08:00:00Z' } } })
-    const pending = [{ edit: 'resource' as const, key: 'Truck-9', label: 'Truck 9', kind: 'tool' as const, count: 1, calendar: 'exercise', attributes: [], locator: 'einsatz/unit/unit%3Atruck-9', source: { by: 'planner' as const } }]
+    const pending = [{ edit: 'resource' as const, key: 'Truck-9', label: 'Truck 9', kind: 'tool' as const, count: 1, calendar: 'exercise', attributes: [], locator: 'fieldwork/unit/unit%3Atruck-9', source: { by: 'planner' as const } }]
     const preview: Preview = {
       label: 'Add Truck 9 as a tool', refusal: null, asks: null,
       result: { ...writeOf(model), problems: [{ about: ['Truck-9'], code: 'world-unread', text: 'Truck 9: 2 World values are not read yet; refresh.' }], preview: { saved: false, consequence: 'Adds Truck 9.', violations: [], weakens: [] } },

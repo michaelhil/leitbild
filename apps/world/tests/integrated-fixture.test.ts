@@ -47,7 +47,7 @@ describe('the integrated all-pack fixture', () => {
   test('is no product Scenario, holds four packs in open mode, plays two simulated minutes with its source cues and restores', async () => {
     const fixture = testScene('integrated-all-packs')
     expect(builtinScenes.some(scene => scene.arranged.id === fixture.arranged.id)).toBe(false)
-    // Einsatz runs in open mode: the fixture declares no roles, so the Assistant is not refused.
+    // Fieldwork runs in open mode: the fixture declares no roles, so the Assistant is not refused.
     expect('roles' in fixture.arranged).toBe(false)
 
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-integrated-fixture-'))
@@ -56,9 +56,9 @@ describe('the integrated all-pack fixture', () => {
     cleanups.push(async () => { await first.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
     const run = await first.create({ scenarioId: fixture.arranged.id })
     await run.setClock({ paused: true })
-    expect([...first.loadedCompiledScenario(run.id).packs].sort()).toEqual(['einsatz', 'electric-grid', 'process-plant', 'weather'])
+    expect([...first.loadedCompiledScenario(run.id).packs].sort()).toEqual(['electric-grid', 'fieldwork', 'process-plant', 'weather'])
     const packsPresent = new Set(run.snapshot().objects.map(object => String(object.packId)))
-    expect([...packsPresent].sort()).toEqual(['einsatz', 'electric-grid', 'process-plant', 'weather'])
+    expect([...packsPresent].sort()).toEqual(['electric-grid', 'fieldwork', 'process-plant', 'weather'])
     // No live pack (situation-monitor is left out), so the Run fast-forwards: plan §6's realtime budget came from it (architecture E15).
     expect((await first.executionStatus(run.id)).maximumPace).toEqual({ available: true })
 

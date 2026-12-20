@@ -50,7 +50,7 @@ describe('Run Assistant', () => {
   test('a Run whose summary publishes roles offers no Run Assistant; a Run without roles does', () => {
     const roleRun = moduleResourceDescriptorSchema.parse({ ...run, summary: [{ key: 'roles', label: 'Roles', kind: 'count', value: 6 }] })
     expect(runDeclaresRoles(roleRun)).toBe(true)
-    // A Controller and four groups: World counts the roles derived from groups (einsatz-registration.test.ts).
+    // A Controller and four groups: World counts the roles derived from groups (fieldwork-registration.test.ts).
     const groupRun = moduleResourceDescriptorSchema.parse({ ...run, summary: [{ key: 'viewer-count', label: 'Viewers', kind: 'count', value: 0 }, { key: 'roles', label: 'Roles', kind: 'count', value: 5 }] })
     expect(runDeclaresRoles(groupRun)).toBe(true)
     expect(runDeclaresRoles(run)).toBe(false)

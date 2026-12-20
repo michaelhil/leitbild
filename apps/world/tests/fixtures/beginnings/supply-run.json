@@ -8,11 +8,11 @@
     "Let no request wait more than 10 minutes for a truck."
   ],
   "packs": [
-    "einsatz"
+    "fieldwork"
   ],
   "packRuntimes": {},
   "packConfigs": {
-    "einsatz": {
+    "fieldwork": {
       "hostility": {},
       "lexicon": {
         "calls": "Supply requests",
@@ -162,7 +162,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.unit.create",
+            "capabilityId": "world.fieldwork.unit.create",
             "input": {
               "type": "payload-truck",
               "label": "Truck 2",
@@ -190,7 +190,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "supply",
               "label": "R-2 Shelter",
@@ -215,7 +215,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "bulk",
               "label": "U-2 Pumping station fuel",
@@ -240,7 +240,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.unit.adjust",
+            "capabilityId": "world.fieldwork.unit.adjust",
             "input": {
               "unitId": "unit:truck-1",
               "values": {
@@ -261,7 +261,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.unit.create",
+            "capabilityId": "world.fieldwork.unit.create",
             "input": {
               "type": "payload-truck",
               "label": "Truck 5",
@@ -289,7 +289,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "supply",
               "label": "R-3 Ferry quay",
@@ -314,7 +314,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "supply",
               "label": "R-4 Church hall",
@@ -339,7 +339,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "supply",
               "label": "R-5 Scout camp",
@@ -364,7 +364,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "supply",
               "label": "R-6 Farm shop",
@@ -389,7 +389,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "bulk",
               "label": "U-3 Clinic generator",
@@ -414,7 +414,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "supply",
               "label": "R-7 Care home",
@@ -439,7 +439,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "supply",
               "label": "R-8 Library",
@@ -464,7 +464,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "supply",
               "label": "R-9 School",
@@ -489,7 +489,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "supply",
               "label": "R-10 Guest harbour",
@@ -514,7 +514,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "supply",
               "label": "R-11 Marina",
@@ -539,7 +539,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "bulk",
               "label": "U-4 Community centre water tank",
@@ -564,7 +564,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "supply",
               "label": "R-12 Youth club",
@@ -589,7 +589,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "supply",
               "label": "R-13 Allotments",
@@ -614,7 +614,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "supply",
               "label": "R-14 Bus depot",
@@ -671,7 +671,7 @@
             "id": "board",
             "target": {
               "kind": "panel",
-              "panelId": "einsatz.dispatch"
+              "panelId": "fieldwork.dispatch"
             },
             "action": {
               "kind": "reveal"

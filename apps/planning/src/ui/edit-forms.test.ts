@@ -68,7 +68,7 @@ describe('form to edits', () => {
 
   test('World items become equipment or tools by locator; numbers that are not times are attributes taken from World', () => {
     const truck: PlanningSubject = {
-      locator: 'einsatz/unit/unit%3Atruck-9', label: 'Truck 9', kind: 'vehicle',
+      locator: 'fieldwork/unit/unit%3Atruck-9', label: 'Truck 9', kind: 'vehicle',
       facts: [
         { id: 'unit:truck-9/property/payloadKg', label: 'Payload', quantity: 'mass', unit: 'kg', value: 900, basis: 'configured', at: '2026-09-03T08:00:00Z' },
         { id: 'unit:truck-9/service-seconds', label: 'On-scene time', quantity: 'duration', unit: 's', value: 180, basis: 'design', at: '2026-09-03T08:00:00Z' },

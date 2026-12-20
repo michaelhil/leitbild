@@ -96,7 +96,7 @@ describe('maint walk defects on the plan screen', () => {
     const facts = [
       { locator: swb.locator!, id: 'digest', label: 'Plant model revision', quantity: 'digest', value: 'b7d6924f768f44bf2b7c965b85aae723386c7e47dff6908b95bb1ae581425cb5', basis: 'design' as const, at },
       { locator: swb.locator!, id: 'steps', label: 'Committed job steps', quantity: 'list', value: '0 1', basis: 'observed' as const, at },
-      { locator: swb.locator!, id: 'where', label: 'Task', quantity: 'item', value: 'einsatz/task/task%3Afield-kitchen', basis: 'observed' as const, at },
+      { locator: swb.locator!, id: 'where', label: 'Task', quantity: 'item', value: 'fieldwork/task/task%3Afield-kitchen', basis: 'observed' as const, at },
       { locator: swb.locator!, id: 'running', label: 'Running', quantity: 'state', value: true, basis: 'observed' as const, at },
     ]
     const model = modelOf({ ...inputs, settings: { ...inputs.settings, run: { id: 'run-1', linkedAt: at } }, world: { refreshedAt: at, facts } })
@@ -107,7 +107,7 @@ describe('maint walk defects on the plan screen', () => {
     expect(screen(model, 'equipment')).toContain('Running: yes · observed · read Thu 12 Nov 10:00 (simulation time)')
     // The checker itself catches each of them.
     expect(routineBreaches('Plant model revision: b7d6924f768f44bf2b7c965b85aae723386c7e47dff6908b95bb1ae581425cb5', [], [])).toContain('hex digest')
-    expect(routineBreaches('Read einsatz/task/task%3Afield-kitchen: Priority', [], [])).toContain('World locator')
+    expect(routineBreaches('Read fieldwork/task/task%3Afield-kitchen: Priority', [], [])).toContain('World locator')
     expect(routineBreaches('Truck 1: Committed job steps 0 1 (observed)', [], [])).toContain('bare step numbers')
   })
 

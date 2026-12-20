@@ -12,7 +12,7 @@
  *   LEITBILD_PROBE_ORIGIN=http://127.0.0.1:<port> bun scripts/display-eval/retrieval.ts <absolute-output-dir> [--seconds=240] [--keys=<keyer sets>]
  *
  * Runs on a loopback local stack only: saves the integrated fixture in its own
- * Workspace, plays it `--seconds` at maximum pace (the Einsatz cues create
+ * Workspace, plays it `--seconds` at maximum pace (the Fieldwork cues create
  * Truck 2 and tasks R-2 and U-2 by then), checks every pair's expected
  * identity exists in that Run, then asks the search in batches of 8 queries. */
 import { mkdir } from 'node:fs/promises'
@@ -62,7 +62,7 @@ export interface SearchMatch {
 }
 export interface SearchResult { readonly matches: ReadonlyArray<SearchMatch>; readonly refused?: { readonly code: string; readonly message: string } }
 
-export const PACKS = ['process-plant', 'electric-grid', 'weather', 'einsatz'] as const
+export const PACKS = ['process-plant', 'electric-grid', 'weather', 'fieldwork'] as const
 export const pairFile = (pack: string): string => new URL(`../../apps/world/tests/fixtures/retrieval/${pack}-pairs.json`, import.meta.url).pathname
 export const loadPairs = async (): Promise<ReadonlyArray<RetrievalPair>> =>
   (await Promise.all(PACKS.map(async pack => (await Bun.file(pairFile(pack)).json() as { pairs: ReadonlyArray<RetrievalPair> }).pairs))).flat()

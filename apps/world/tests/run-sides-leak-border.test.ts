@@ -15,15 +15,15 @@ import type { Thing } from '@shared/components'
 import type { OperationalObject, RunRoles } from '../src/core/model/index.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import type { StoredScene } from '../src/core/scenes/stored.ts'
-import { einsatzCommandIds } from '../src/packs/einsatz/capabilities.ts'
-import { createEinsatzSidedRuntimeAdapter } from '../src/packs/einsatz/fixtures/sided-run.ts'
-import { einsatzPack } from '../src/packs/einsatz/pack.ts'
+import { fieldworkCommandIds } from '../src/packs/fieldwork/capabilities.ts'
+import { createFieldworkSidedRuntimeAdapter } from '../src/packs/fieldwork/fixtures/sided-run.ts'
+import { fieldworkPack } from '../src/packs/fieldwork/pack.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScene } from '../src/scenarios/definitions.ts'
 import { createWireOracle, sideVisibleEventTypes, type Screen } from './fixtures/wire-oracle.ts'
 import { waitForCondition } from './helpers.ts'
 
-const borderPacks = [einsatzPack]
+const borderPacks = [fieldworkPack]
 
 /** A group is configuration in the engine's words: it keeps its id. */
 const isGroup = (thing: Thing): boolean => thing.is === 'group'
@@ -91,7 +91,7 @@ const oracleRun = async (source: StoredScene, minutes: number, redOrders: boolea
   }
 
   const oracle = createWireOracle(declaration)
-  const { registry, createScreen, join, einsatzIds, einsatzType, sideCommands, takeInventory, forbiddenFor, expectNoLeak, barrier, eventsReceived, command, recommendAs, surfaceText, screens } = oracle
+  const { registry, createScreen, join, fieldworkIds, fieldworkType, sideCommands, takeInventory, forbiddenFor, expectNoLeak, barrier, eventsReceived, command, recommendAs, surfaceText, screens } = oracle
 
   let red: Screen
   let blue: Screen
@@ -104,11 +104,11 @@ const oracleRun = async (source: StoredScene, minutes: number, redOrders: boolea
   const dispatchAs = async (screen: Screen): Promise<number> => {
     let sent = 0
     for (const object of screen.stores?.objects ?? []) {
-      if (einsatzType(object) !== 'task' || object.operational.status !== 'open') continue
+      if (fieldworkType(object) !== 'task' || object.operational.status !== 'open') continue
       const recommendation = await recommendAs(screen, object.id)
       const proposal = recommendation.proposal
       if (proposal === null || proposal.covers.covered < proposal.covers.needed) continue
-      const outcome = await command(screen, einsatzCommandIds.order, proposal.order)
+      const outcome = await command(screen, fieldworkCommandIds.order, proposal.order)
       if (outcome.kind === 'command' && outcome.result.ok) sent++
     }
     return sent
@@ -120,19 +120,19 @@ const oracleRun = async (source: StoredScene, minutes: number, redOrders: boolea
     await barrier(red, blue, controller)
     const busy = new Set((red.stores?.objects ?? []).flatMap(object => {
       const data = object.packData as { readonly type?: string; readonly taskId?: string }
-      return einsatzType(object) === 'unit' && data.taskId !== undefined ? [object.id] : []
+      return fieldworkType(object) === 'unit' && data.taskId !== undefined ? [object.id] : []
     }))
-    const shooter = (red.stores?.objects ?? []).find(object => einsatzType(object) === 'unit' && !busy.has(object.id) && object.id.startsWith('unit:red-tank'))
+    const shooter = (red.stores?.objects ?? []).find(object => fieldworkType(object) === 'unit' && !busy.has(object.id) && object.id.startsWith('unit:red-tank'))
     expect(shooter).toBeDefined()
     const knut = item('site:knut').position
-    const moved = await command(red, einsatzCommandIds.order, { units: [shooter!.id], stops: [{ point: { type: 'Point', coordinates: [knut[0] + 0.01, knut[1] + 0.01] } }] })
+    const moved = await command(red, fieldworkCommandIds.order, { units: [shooter!.id], stops: [{ point: { type: 'Point', coordinates: [knut[0] + 0.01, knut[1] + 0.01] } }] })
     expect(moved).toMatchObject({ kind: 'command', result: { ok: true } })
     return sent + 1
   }
 
   describe(`the wire oracle on ${source.arranged.id}`, () => {
     beforeAll(async () => {
-      await oracle.open({ packs: borderPacks, scenes: [scene], runtimeAdapters: [createEinsatzSidedRuntimeAdapter()], scenarioId: scene.arranged.id })
+      await oracle.open({ packs: borderPacks, scenes: [scene], runtimeAdapters: [createFieldworkSidedRuntimeAdapter()], scenarioId: scene.arranged.id })
     })
 
     afterAll(async () => { await oracle.close() })
@@ -161,7 +161,7 @@ const oracleRun = async (source: StoredScene, minutes: number, redOrders: boolea
       expect(blue.roleIds).toEqual(sideRoles(blueSide))
       if (redOrders) expect(compiled.rolePresets!.some(preset => [...preset.roles].sort().join() === [...red.roleIds].sort().join())).toBe(true)
       for (const screen of [red, blue, controller]) await join(screen)
-      expect(einsatzIds(controller).length).toBeGreaterThan(einsatzIds(blue).length)
+      expect(fieldworkIds(controller).length).toBeGreaterThan(fieldworkIds(blue).length)
       // The oracle watches each side's units and tasks by id and by label, and a public site by neither.
       await takeInventory()
       expect(forbiddenFor(blueSide)).toEqual(expect.arrayContaining([item('unit:red-tank-2').id, item('unit:red-tank-2').label]))
@@ -207,7 +207,7 @@ const oracleRun = async (source: StoredScene, minutes: number, redOrders: boolea
     }, 300_000)
 
     test('every track a side holds or received is whitelisted, side sockets get only side-visible events, and Blue\'s step-loss tasks reach Blue alone', async () => {
-      const lossTasks = (screen: Screen) => einsatzIds(screen).filter(id => id.includes(':loss-'))
+      const lossTasks = (screen: Screen) => fieldworkIds(screen).filter(id => id.includes(':loss-'))
       if (!redOrders) expect(lossTasks(blue).length).toBeGreaterThan(0)
       expect(lossTasks(controller)).toEqual(expect.arrayContaining(lossTasks(blue)))
       expect(lossTasks(red)).toEqual([])
@@ -215,14 +215,14 @@ const oracleRun = async (source: StoredScene, minutes: number, redOrders: boolea
         const tracks = [
           ...eventsReceived(screen).flatMap(event => event.type === 'object.upserted' && event.object !== undefined ? [event.object as OperationalObject] : []),
           ...(screen.stores?.objects ?? []),
-        ].filter(object => einsatzType(object) === 'track')
+        ].filter(object => fieldworkType(object) === 'track')
         expect(tracks.length).toBeGreaterThan(0)
         for (const track of tracks) {
           expect({ id: track.id, audience: track.audience, provenance: track.provenance, alerts: track.alerts }).toEqual({ id: track.id, audience: [side], provenance: { source: 'simulator' }, alerts: [] })
           expect([track.id, Object.keys(track.packData as object).filter(key => !['type', 'tier', 'fix', 'identity'].includes(key))]).toEqual([track.id, []])
           expect([track.id, ['tasking', 'telemetry', 'context'].filter(key => key in track)]).toEqual([track.id, []])
         }
-        expect((screen.stores?.objects ?? []).filter(object => einsatzType(object) === 'track-index')).toEqual([])
+        expect((screen.stores?.objects ?? []).filter(object => fieldworkType(object) === 'track-index')).toEqual([])
         expect(screen.realtime).toEqual([])
         expect([...new Set(eventsReceived(screen).map(event => event.type))].filter(type => !sideVisibleEventTypes.has(type))).toEqual([])
       }
@@ -238,7 +238,7 @@ const oracleRun = async (source: StoredScene, minutes: number, redOrders: boolea
       const readyIndex = controller.ws.findIndex(entry => entry.type === 'realtime.ready' && entry.epoch === controller.epoch)
       expect(readyIndex).toBeGreaterThan(0)
       await barrier(controller, blue)
-      expect(einsatzIds(controller)).toEqual(einsatzIds(blue))
+      expect(fieldworkIds(controller)).toEqual(fieldworkIds(blue))
       await expectNoLeak(controller, blueSide, { http, ws: readyIndex })
       for (const screen of screens) expect({ screen: screen.name, errors: screen.errors }).toEqual({ screen: screen.name, errors: [] })
     })

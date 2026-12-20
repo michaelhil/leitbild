@@ -1,8 +1,8 @@
 import { expect, test, type FrameLocator, type Locator, type Page, type Request } from '@playwright/test'
-import { doubleClickMs } from '../../src/packs/einsatz/ui/selection.ts'
+import { doubleClickMs } from '../../src/packs/fieldwork/ui/selection.ts'
 
 const isUnitCommand = (request: Request, command: string): boolean => request.method() === 'POST'
-  && new URL(request.url()).pathname.endsWith(`/capabilities/world.einsatz.unit.${command}/invoke`)
+  && new URL(request.url()).pathname.endsWith(`/capabilities/world.fieldwork.unit.${command}/invoke`)
 
 const unitCommand = async (page: Page, command: string, click: () => Promise<void>, accepted = true) => {
   const [response] = await Promise.all([
@@ -123,7 +123,7 @@ test('selecting a unit allows direct dispatch and editing its assigned stops', a
     const removal = world.getByRole('dialog', { name: 'Remove stop?' })
     await expect(removal).toBeVisible()
     const inFlight = Promise.withResolvers<void>()
-    await page.route('**/capabilities/world.einsatz.unit.stop.remove/invoke', async route => {
+    await page.route('**/capabilities/world.fieldwork.unit.stop.remove/invoke', async route => {
       await inFlight.promise
       await route.continue()
     }, { times: 1 })

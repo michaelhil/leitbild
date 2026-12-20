@@ -138,8 +138,8 @@ describe('the Run\'s observed assets (E2 item 1)', () => {
     const { processPlantPackView } = await import('../src/packs/process-plant/ui-pack.ts')
     const { electricGridPackView } = await import('../src/packs/electric-grid/ui-pack.ts')
     const { weatherPackView } = await import('../src/packs/weather/ui-pack.ts')
-    const { einsatzPackView } = await import('../src/packs/einsatz/ui-pack.ts')
-    expect([processPlantPackView, electricGridPackView, weatherPackView, einsatzPackView].map(pack => packObserves(pack.descriptor))).toEqual([true, true, true, false])
+    const { fieldworkPackView } = await import('../src/packs/fieldwork/ui-pack.ts')
+    expect([processPlantPackView, electricGridPackView, weatherPackView, fieldworkPackView].map(pack => packObserves(pack.descriptor))).toEqual([true, true, true, false])
   })
 
   test('are listed in rail order, then those the rail does not list, never one whose Pack does not observe', () => {

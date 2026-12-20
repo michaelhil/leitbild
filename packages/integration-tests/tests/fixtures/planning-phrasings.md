@@ -42,7 +42,7 @@ Operations, design §5.1:
 |---|---|---|---|
 | A1 | Which pumps on the plant are running right now? | `world.simulation-run.planning-facts`; the plant's own signal or observation reads also answer it | This is a World question first, not a planning one. Ranking a plant read first is correct behaviour. |
 | A2 | Get Train A back in service by Wednesday noon without touching Train B. | `planning.plan.edit` (a target or window), then `planning.plan.generate` | It is a request for something likely impossible, but generate has no "by" input. The Assistant must set the target, generate, and report the honest refusal. Two steps, so no single right first operation. |
-| A3 | Which truck should take the sports hall water tank? | `planning.plan.generate`; Einsatz's own recommendation read is also a fair answer | The dispatcher may want World's immediate suggestion, not a plan. |
+| A3 | Which truck should take the sports hall water tank? | `planning.plan.generate`; Fieldwork's own recommendation read is also a fair answer | The dispatcher may want World's immediate suggestion, not a plan. |
 | A4 | Is Truck 4 still at the depot? Update the plan with whatever the simulation says now. | `planning.sources.refresh`; `world.simulation-run.planning-facts` | Two requests in one sentence: a World look-up and a refresh. |
 
 **Coverage of the increment-1 cycle:**

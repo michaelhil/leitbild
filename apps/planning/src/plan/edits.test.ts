@@ -70,7 +70,7 @@ describe('field-level edits (S1)', () => {
   })
 
   test('linking a Run stores only its reference and clears copies of another Run', () => {
-    const read = { ...supplyRun, settings: { ...supplyRun.settings, run: { id: 'run-1', linkedAt: '2026-09-03T08:00:00Z' } }, world: { refreshedAt: '2026-09-03T08:00:05Z', facts: [{ id: 'f', label: 'f', quantity: 'state', value: true, basis: 'observed' as const, at: '2026-09-03T08:00:00Z', locator: 'einsatz/unit/x' }] } }
+    const read = { ...supplyRun, settings: { ...supplyRun.settings, run: { id: 'run-1', linkedAt: '2026-09-03T08:00:00Z' } }, world: { refreshedAt: '2026-09-03T08:00:05Z', facts: [{ id: 'f', label: 'f', quantity: 'state', value: true, basis: 'observed' as const, at: '2026-09-03T08:00:00Z', locator: 'fieldwork/unit/x' }] } }
     const linked = apply(read, { edit: 'plan', run: 'run-2' })
     expect(linked.inputs.settings.run).toEqual({ id: 'run-2', linkedAt: '2026-11-12T09:02:00Z' })
     expect(linked.inputs.world).toEqual({ refreshedAt: null, facts: [] })

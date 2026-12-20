@@ -6,7 +6,7 @@ import { describe, expect, test } from 'bun:test'
 const root = new URL('..', import.meta.url).pathname
 const folders = ['solve', 'check', 'plan', 'time']
 const domain: ReadonlyArray<readonly [string, RegExp]> = [
-  ['a Pack id', /process-plant|einsatz/i],
+  ['a Pack id', /process-plant|fieldwork/i],
   ['a flagship item', /\bpwr\b|train-?a\b|\bpumps?\b|\bSW[AB]\b|\bCCW|\bRHR|\bHHSI|\bAFW|cooling|crane|eddy|\bECT\b|contractor|reactor|\bplant\b|feedwater|heat exchanger/i],
   ['a Supply-run item', /\btrucks?\b|payload|depot|sports-hall|field-kitchen|supply-run|\bvehicle/i],
 ]

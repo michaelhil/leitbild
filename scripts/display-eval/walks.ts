@@ -609,7 +609,7 @@ const t9 = async (ctx: Ctx): Promise<TaskResult> => {
 
 const t10 = async (ctx: Ctx, t8Result: TaskResult | undefined, t6Result: TaskResult | undefined): Promise<TaskResult> => {
   // The plant side: every drawn item and alert row a person presses opens content (the E-0 sweep counts them all;
-  // here the overview's items and rows once each), then the other Packs (grid: T6; Einsatz tables: no such Run here).
+  // here the overview's items and rows once each), then the other Packs (grid: T6; Fieldwork tables: no such Run here).
   const { home, reopen } = await session(ctx, 'T10', sizeSpec('1920x1080'))
   const targets = (await targetsOf(ctx.page)).filter(target => ['item', 'label', 'row', 'more'].includes(target.kind) && !OPERATES.test(target.name))
   let opened = 0, dead = 0
@@ -623,7 +623,7 @@ const t10 = async (ctx: Ctx, t8Result: TaskResult | undefined, t6Result: TaskRes
   const plantOk = dead === 0
   return {
     id: 'T10', title: 'The same gesture everywhere: drawn items, labels, alert rows; grid elements', verdict: plantOk ? (t6Result?.verdict === '✔' ? '✔' : '◐') : '✖', budget: 1, clicks: 1, path: [], deadEnds: dead, searched: targets.length,
-    detail: `plant overview: ${opened} of ${targets.length} items, labels and rows open content${latencies.length === 0 ? '' : ` (first change ${[...latencies].sort((a, b) => a - b)[Math.floor(latencies.length / 2)]} ms median, ${Math.max(...latencies)} ms most)`}${dead > 0 ? `; open nothing: ${nothing.slice(0, 12).join(', ')}${nothing.length > 12 ? ` (+${nothing.length - 12})` : ''}` : ''}; alert row → ${t8Result?.detail.split(';')[0] ?? '(T8 not run)'}; grid: ${t6Result?.detail ?? '(T6 not run)'} (W9.1, R3); Einsatz table rows: no Einsatz Run on this stack (W9.2, R3)`,
+    detail: `plant overview: ${opened} of ${targets.length} items, labels and rows open content${latencies.length === 0 ? '' : ` (first change ${[...latencies].sort((a, b) => a - b)[Math.floor(latencies.length / 2)]} ms median, ${Math.max(...latencies)} ms most)`}${dead > 0 ? `; open nothing: ${nothing.slice(0, 12).join(', ')}${nothing.length > 12 ? ` (+${nothing.length - 12})` : ''}` : ''}; alert row → ${t8Result?.detail.split(';')[0] ?? '(T8 not run)'}; grid: ${t6Result?.detail ?? '(T6 not run)'} (W9.1, R3); Fieldwork table rows: no Fieldwork Run on this stack (W9.2, R3)`,
     shots: [],
   }
 }

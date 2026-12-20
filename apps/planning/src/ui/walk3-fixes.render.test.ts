@@ -32,7 +32,7 @@ const contextOf = (model: PlanModel): Context => ({ inputs: model.inputs, names:
 const none = () => {}
 const at = '2026-09-03T08:00:00Z'
 const truck: PlanningSubject = {
-  locator: 'einsatz/unit/unit%3Atruck-9', label: 'Truck 9', kind: 'vehicle',
+  locator: 'fieldwork/unit/unit%3Atruck-9', label: 'Truck 9', kind: 'vehicle',
   facts: [
     { id: 'unit:truck-9/property/payloadKg', label: 'Payload', quantity: 'mass', unit: 'kg', value: 900, basis: 'configured', at },
     { id: 'unit:truck-9/queued-steps', label: 'Committed job steps', quantity: 'count', unit: '1', value: 0, basis: 'observed', at },
@@ -54,7 +54,7 @@ describe("maint's third walk, screen defects", () => {
       ...inputs,
       settings: { ...inputs.settings, window: november, dataDate: null, run: { id: 'run-1', linkedAt: at } },
       calendars: inputs.calendars.map(calendar => calendar.key === 'exercise' ? { ...calendar, periods: [november] } : calendar),
-      world: { refreshedAt: at, facts: [{ locator: 'einsatz/unit/unit%3Atruck-1', id: 'unit:truck-1/property/payloadKg', label: 'Payload', quantity: 'mass', unit: 'kg', value: 300, basis: 'configured', at }] },
+      world: { refreshedAt: at, facts: [{ locator: 'fieldwork/unit/unit%3Atruck-1', id: 'unit:truck-1/property/payloadKg', label: 'Payload', quantity: 'mass', unit: 'kg', value: 300, basis: 'configured', at }] },
     })
     expect(wholeWindowCalendars(moved.inputs).map(calendar => calendar.key)).toEqual(['exercise'])
     const aligned = alignWindowEdit(moved.inputs, simulationNow(moved.inputs)!)

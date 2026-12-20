@@ -3,7 +3,7 @@
     "format": "scene/1",
     "id": "integrated-all-packs",
     "label": "Halden integrated: all packs (evaluation fixture)",
-    "about": "Evaluation fixture for the display work (plan v3.1 §6, V14), never a product Scenario: the Halden four-unit power complex with its Grid and weather and the Einsatz supply run in open mode (supply-run), composed into one Run as proto-universal did on 19 Oct 2026, without situation-monitor, whose live external feeds are national, wall-clock and not reproducible. It adds nothing of its own: each evaluation scenario declares its disturbances as setup steps. Weather is observable context; it does not change Plant or Grid physics.",
+    "about": "Evaluation fixture for the display work (plan v3.1 §6, V14), never a product Scenario: the Halden four-unit power complex with its Grid and weather and the Fieldwork supply run in open mode (supply-run), composed into one Run as proto-universal did on 19 Oct 2026, without situation-monitor, whose live external feeds are national, wall-clock and not reproducible. It adds nothing of its own: each evaluation scenario declares its disturbances as setup steps. Weather is observable context; it does not change Plant or Grid physics.",
     "conditions": {
       "date": "2026-01-01T10:00:00.000Z",
       "gridResolution": 8,
@@ -74,7 +74,7 @@
       "weather": {"profileId": "probes", "intervalMs": 5000}
     },
     "wording": {
-      "einsatz": {"calls": "Supply requests", "units": "Vehicles", "noCalls": "No requests waiting", "close": "Close request", "send": "Send", "on-task": "Unloading"}
+      "fieldwork": {"calls": "Supply requests", "units": "Vehicles", "noCalls": "No requests waiting", "close": "Close request", "send": "Send", "on-task": "Unloading"}
     },
     "version": 0
   }

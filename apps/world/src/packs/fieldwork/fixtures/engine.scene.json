@@ -1,0 +1,36 @@
+{
+  "arranged": {
+    "format": "scene/1",
+    "id": "engine",
+    "label": "Engine fixture",
+    "conditions": {
+      "date": "2026-01-01T09:00:00.000Z",
+      "priorities": [
+        {"id": "Q1", "label": "First", "code": "Q1"},
+        {"id": "Q2", "label": "Second", "code": "Q2"},
+        {"id": "Q3", "label": "Third", "code": "Q3"}
+      ]
+    },
+    "parts": {},
+    "types": {
+      "carrier": {"is": "dispatch-unit", "label": "Carrier", "set": {"icon": "car", "tags": [], "public": false, "mobility-mode": "road", "speed-factor": 1, "mobilize-time": 2, "provides": ["aid"], "on-scene-time": 3, "carry-capacity": 1, "carry-classes": ["L1", "L2", "L3"], "properties": [{"id": "liftKg", "label": "Lift", "kind": "number", "unit": "kg", "min": 0, "max": 1000, "default": 400, "show": true}], "deliver-rule": "nearest-accepting", "return-after-idle": 60}},
+      "flyer": {"is": "dispatch-unit", "label": "Flyer", "set": {"icon": "plane", "tags": [], "public": false, "mobility-mode": "direct", "speed": 50, "mobilize-time": 0, "provides": ["aid"], "on-scene-time": 3, "carry-capacity": 2, "carry-classes": ["L1", "L2", "L3"]}},
+      "runner": {"is": "dispatch-unit", "label": "Runner", "set": {"icon": "bike", "tags": [], "public": false, "mobility-mode": "direct", "speed": 50, "mobilize-time": 0, "provides": ["aid"], "on-scene-time": 3, "carry-capacity": 1, "carry-classes": ["L1"]}},
+      "hauler": {"is": "dispatch-unit", "label": "Hauler", "set": {"icon": "forklift", "tags": [], "public": false, "mobility-mode": "road", "speed-factor": 1, "mobilize-time": 0, "provides": ["haul"], "on-scene-time": 5, "properties": [{"id": "payloadKg", "label": "Payload", "kind": "number", "unit": "kg", "min": 0, "max": 20000, "default": 300, "show": true}], "return-after-idle": 30}},
+      "guard": {"is": "dispatch-unit", "label": "Guard", "set": {"icon": "shield", "tags": [], "public": false, "mobility-mode": "road", "speed-factor": 1, "mobilize-time": 0, "provides": ["guard"], "on-scene-time": 4, "return-after-idle": 30}},
+      "public-clinic": {"is": "dispatch-unit", "label": "Clinic", "set": {"icon": "house-plus", "tags": [], "public": true, "accepts": ["L1", "L2", "L3"], "slots": 1, "handover-time": 4, "accepting": true}},
+      "camp": {"is": "dispatch-unit", "label": "Camp", "set": {"icon": "tent", "tags": [], "public": false, "accepts": ["L1", "L2"], "slots": 1, "handover-time": 4, "accepting": true}},
+      "store": {"is": "dispatch-unit", "label": "Store", "set": {"icon": "warehouse", "tags": [], "public": true}},
+      "plain-call": {"is": "call", "label": "Call", "set": {"icon": "heart-pulse"}},
+      "rescue": {"is": "call", "label": "Rescue", "set": {"icon": "life-buoy", "priority": "Q2", "requires": [{"provides": "aid", "count": 1, "label": {"one": "lifting carrier", "other": "lifting carriers"}, "where": [{"property": "liftKg", "atLeast": 500}]}]}},
+      "haul": {"is": "call", "label": "Haul", "set": {"icon": "package", "priority": "Q2", "requires": [{"provides": "haul", "count": 1, "label": {"one": "hauler", "other": "haulers"}, "where": [{"property": "payloadKg", "atLeast": 500}]}]}},
+      "watch": {"is": "call", "label": "Watch", "set": {"icon": "eye", "priority": "Q2", "requires": [{"provides": "guard", "count": 2, "label": {"one": "guard", "other": "guards"}}]}},
+      "note": {"is": "call", "label": "Note", "set": {"icon": "message-square", "priority": "Q3"}},
+      "L1": {"is": "load-class", "label": "Critical", "set": {"code": "C1", "noun": {"one": "person", "other": "people"}}},
+      "L2": {"is": "load-class", "label": "Serious", "set": {"code": "C2", "noun": {"one": "person", "other": "people"}}},
+      "L3": {"is": "load-class", "label": "Minor", "set": {"code": "C3", "noun": {"one": "person", "other": "people"}}}
+    },
+    "opens": {"lon": 11, "lat": 59, "zoom": 12}
+  },
+  "told": {"wording": {"fieldwork": {"calls": "Jobs", "on-task": "Working"}}, "version": 0}
+}

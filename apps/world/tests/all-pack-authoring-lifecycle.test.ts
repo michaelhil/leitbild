@@ -63,7 +63,7 @@ test('all six owner selections survive discovered schema, preview, making a scen
     }
     for (const [packId, parts, status, reason] of [
       ['weather', { ...scene.arranged.parts, [weatherId]: { ...weather, set: { ...weather.set, atmosphere: { ...(weather.set?.atmosphere as object), precipitation: { type: 'none', intensityMmPerHour: 1 } } } } }, 422, `parts.${weatherId}.set.atmosphere.`],
-      ...['einsatz', 'process-plant', 'electric-grid', 'physical-layout'].map(unknownTo),
+      ...['fieldwork', 'process-plant', 'electric-grid', 'physical-layout'].map(unknownTo),
     ] as const) {
       const rejected = await invoke('world.scenario.preview', { scene: { ...scene, arranged: { ...scene.arranged, parts } } }, 'ai')
       expect([packId, rejected.status]).toEqual([packId, status])
@@ -86,7 +86,7 @@ test('all six owner selections survive discovered schema, preview, making a scen
     const { thing: layout } = cast.things.find(({ pack }) => pack.descriptor.id === 'physical-layout')!
     const reads = [
       ['weather', 'world.weather.describe', {}], ['situation-monitor', 'world.situation-monitor.status', {}],
-      ['einsatz', 'world.einsatz.configuration', {}], ['process-plant', 'world.process-plant.plants.list', {}],
+      ['fieldwork', 'world.fieldwork.configuration', {}], ['process-plant', 'world.process-plant.plants.list', {}],
       ['electric-grid', 'world.electric-grid.catalog.list', {}], ['physical-layout', 'world.simulation-run.read-object', { objectId: layout.id }],
     ] as const
     for (const [plugin, capabilityId, input] of reads) for (const actor of ['human', 'ai'] as const) {
@@ -96,7 +96,7 @@ test('all six owner selections survive discovered schema, preview, making a scen
     for (const [capabilityId, input] of [
       ['world.weather.set-enabled', { objectId: 'example:weather', enabled: false }],
       ['world.situation-monitor.configuration.replace', { expectedRevision: 0, config: { sources: [], areas: [] } }],
-      ['world.einsatz.unit.order', { units: ['unit:truck-3'], stops: [{ point: { type: 'Point', coordinates: [11.36, 59.14] } }] }],
+      ['world.fieldwork.unit.order', { units: ['unit:truck-3'], stops: [{ point: { type: 'Point', coordinates: [11.36, 59.14] } }] }],
       ['world.process-plant.control.write', { plantId: 'plant:halden-1', tagId: 'MOV-8000A', value: 0 }],
     ] as const) {
       const answer = await invoke(capabilityId, input, 'human', { resource })

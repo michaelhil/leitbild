@@ -35,9 +35,9 @@ import {
 } from '../../src/ui/simulation-run-client.ts'
 import { applySimulationRunEventBatchMessage } from '../../src/ui/simulation-run-events.ts'
 import { configureActiveWorkspace } from '../../src/ui/workspace-context.ts'
-import { einsatzQueryIds } from '../../src/packs/einsatz/capabilities.ts'
-import type { RecommendAnswer as Recommendation } from '../../src/packs/einsatz/recommendation-schema.ts'
-import type { Situation } from '../../src/packs/einsatz/situation/schema.ts'
+import { fieldworkQueryIds } from '../../src/packs/fieldwork/capabilities.ts'
+import type { RecommendAnswer as Recommendation } from '../../src/packs/fieldwork/recommendation-schema.ts'
+import type { Situation } from '../../src/packs/fieldwork/situation/schema.ts'
 import { createRoleRunWorkspaces } from './role-runs.ts'
 import { waitForCondition } from '../helpers.ts'
 
@@ -197,11 +197,11 @@ export const createWireOracle = (declaration: RunRoles) => {
   /** The ids of one Pack's objects a screen holds: the fixture Pack's unless named. */
   const objectIds = (screen: Screen, packId = 'fixture'): ReadonlyArray<string> =>
     (screen.stores?.objects ?? []).filter(object => object.packId === packId).map(object => object.id).sort()
-  const einsatzIds = (screen: Screen): ReadonlyArray<string> => objectIds(screen, 'einsatz')
+  const fieldworkIds = (screen: Screen): ReadonlyArray<string> => objectIds(screen, 'fieldwork')
 
-  /** Whom the Einsatz objects a screen holds name as giving their last order. */
+  /** Whom the Fieldwork objects a screen holds name as giving their last order. */
   const attributions = (screen: Screen): ReadonlyArray<string> => [...new Set((screen.stores?.objects ?? [])
-    .filter(object => object.packId === 'einsatz')
+    .filter(object => object.packId === 'fieldwork')
     .flatMap(object => {
       const by = (object.packData as { readonly lastAction?: { readonly by?: unknown } } | undefined)?.lastAction?.by
       return typeof by === 'string' ? [by] : []
@@ -211,9 +211,9 @@ export const createWireOracle = (declaration: RunRoles) => {
   const storeText = (stores: RunScopedStores | null): string =>
     JSON.stringify(stores, (_key, value: unknown) => value instanceof Map ? [...value.entries()] : value)
 
-  /** An Einsatz object's record type, or undefined for any other object. */
-  const einsatzType = (object: { readonly packId: string; readonly packData?: unknown }): unknown =>
-    object.packId === 'einsatz' ? (object.packData as { readonly type?: unknown } | undefined)?.type : undefined
+  /** A Fieldwork object's record type, or undefined for any other object. */
+  const fieldworkType = (object: { readonly packId: string; readonly packData?: unknown }): unknown =>
+    object.packId === 'fieldwork' ? (object.packData as { readonly type?: unknown } | undefined)?.type : undefined
 
   /**
    * Every object the Run has held, with its audience: initial ones, every
@@ -231,7 +231,7 @@ export const createWireOracle = (declaration: RunRoles) => {
   const sideCommands = new Map<string, ReadonlyArray<string>>()
   const takeInventory = async (): Promise<void> => {
     const run = await liveRun()
-    const record = (object: OperationalObject) => { inventory.set(object.id, { label: einsatzType(object) === 'track' ? null : object.label, audience: object.audience }) }
+    const record = (object: OperationalObject) => { inventory.set(object.id, { label: fieldworkType(object) === 'track' ? null : object.label, audience: object.audience }) }
     for (const object of (await (await registry()).compiledScenarioForRun(opened().runId)).initialObjects) record(object)
     for (const event of run.events()) {
       if (event.type === 'object.upserted') record(event.object)
@@ -295,21 +295,21 @@ export const createWireOracle = (declaration: RunRoles) => {
   const refusalOf = (outcome: Awaited<ReturnType<typeof command>>): string | null => outcome.kind === 'command' && !outcome.result.ok ? outcome.result.reason : null
 
   const recommendAs = async (screen: Screen, taskId: string): Promise<Recommendation> =>
-    await asScreen(screen, async () => await querySimulationRunCapability<Recommendation>(opened().runId, einsatzQueryIds.recommend, { taskId }))
+    await asScreen(screen, async () => await querySimulationRunCapability<Recommendation>(opened().runId, fieldworkQueryIds.recommend, { taskId }))
 
   /**
-   * What the Einsatz dispatch surface would hold on a screen: the situation
+   * What the Fieldwork dispatch surface would hold on a screen: the situation
    * the screen reads, and the recommendation for each of its calls, answered
    * as that screen, as text to search.
    */
   const surfaceText = async (screen: Screen): Promise<string> => {
     if (screen.stores?.clock?.currentTime === undefined) throw new Error(`${screen.name} holds no Run`)
-    const situation = await asScreen(screen, async () => await querySimulationRunCapability<Situation>(opened().runId, einsatzQueryIds.situation, {}))
+    const situation = await asScreen(screen, async () => await querySimulationRunCapability<Situation>(opened().runId, fieldworkQueryIds.situation, {}))
     const answers: unknown[] = []
     for (const call of situation.calls) {
       // A call outside the screen's queue has no recommendation for it; the surface shows the refusal.
       try {
-        answers.push(await asScreen(screen, async () => await querySimulationRunCapability<unknown>(opened().runId, einsatzQueryIds.recommend, { taskId: call.id })))
+        answers.push(await asScreen(screen, async () => await querySimulationRunCapability<unknown>(opened().runId, fieldworkQueryIds.recommend, { taskId: call.id })))
       } catch (error) {
         answers.push(error instanceof Error ? error.message : String(error))
       }
@@ -368,10 +368,10 @@ export const createWireOracle = (declaration: RunRoles) => {
     readRun,
     join,
     objectIds,
-    einsatzIds,
+    fieldworkIds,
     attributions,
     storeText,
-    einsatzType,
+    fieldworkType,
     attempt,
     sideCommands,
     takeInventory,

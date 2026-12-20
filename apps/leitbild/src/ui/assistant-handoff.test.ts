@@ -37,8 +37,8 @@ describe('Getting started guide context', () => {
 
   test('names a new conversation after the question, within the 80 characters Agents allows', () => {
     expect(guideConversationTitle('  Where does the grid data   come from? ')).toBe('Getting started: Where does the grid data come from?')
-    const long = guideConversationTitle('How do I run an Einsatz exercise with several people on their own iPads, and what does each person see?')
-    expect(long).toBe('Getting started: How do I run an Einsatz exercise with several people on their…')
+    const long = guideConversationTitle('How do I run a Fieldwork exercise with several people on their own iPads, and what does each person see?')
+    expect(long).toBe('Getting started: How do I run a Fieldwork exercise with several people on…')
     expect(long.length).toBeLessThanOrEqual(80)
     expect(guideConversationTitle('x'.repeat(200)).length).toBeLessThanOrEqual(80)
   })

@@ -22,8 +22,8 @@ const editedFiles = [
   'packs/weather/projection.ts',
   'packs/weather/pack.ts',
   'packs/situation-monitor/map.ts',
-  'packs/einsatz/colors.ts',
-  'packs/einsatz/chain-path.ts',
+  'packs/fieldwork/colors.ts',
+  'packs/fieldwork/chain-path.ts',
   'packs/electric-grid/ui-pack.ts',
   'packs/process-plant/presentation.ts',
 ] as const

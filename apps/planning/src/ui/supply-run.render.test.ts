@@ -29,7 +29,7 @@ const views: readonly PlanView[] = ['schedule', 'add', 'equipment', 'crews', 'ru
 describe('Supply run on the generic screen', () => {
   test('there are no Supply-run components: every component is generic', () => {
     const components = readdirSync(import.meta.dir).filter(name => name.endsWith('.svelte'))
-    expect(components.filter(name => /supply|truck|einsatz|request|dispatch/i.test(name))).toEqual([])
+    expect(components.filter(name => /supply|truck|fieldwork|request|dispatch/i.test(name))).toEqual([])
   })
 
   test('before a Run is linked, the first card guides start, link and read; World durations are not read yet', () => {

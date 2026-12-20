@@ -55,7 +55,7 @@ test('all bundled guides compile with exact owner targets and perspective-compat
       expect(attempt.completed.every(record => record.outcome === 'skipped')).toBe(true)
     }
   }
-  // halden-emergency's guide is one optional card (Einsatz plan S4), so it holds no state task.
+  // halden-emergency's guide is one optional card (Fieldwork plan S4), so it holds no state task.
   expect(stateTasks).toBeGreaterThanOrEqual(4)
   expect(promptTasks).toBeGreaterThanOrEqual(5)
 })
@@ -77,7 +77,7 @@ test('the novice dispatch guide chooses an eligible real unit and its actual arr
       if (condition.kind !== 'condition') throw new Error('The arrival step must read actual World evidence')
       const evidence = () => evaluateGuideCondition({ condition: condition.condition, runtime: run, actor, startsAt: source.world.startsAt, canInspect: id => run.inspectionPolicy(actor).canInspect(id) })
       expect((await evidence()).status).toBe('contradicted')
-      const dispatched = await run.invokeCapability(actor, { capabilityId: 'world.einsatz.unit.order', input: { units: [unitId], stops: [{ taskId }] } })
+      const dispatched = await run.invokeCapability(actor, { capabilityId: 'world.fieldwork.unit.order', input: { units: [unitId], stops: [{ taskId }] } })
       expect(dispatched.kind === 'command' && dispatched.result.ok, scenarioId).toBe(true)
       // Stop at the model's observed arrival, not an authored ETA or click receipt.
       await run.runMaximumPace(new Date(Date.parse(source.world.startsAt) + 15 * 60_000).toISOString() as never, {

@@ -29,7 +29,7 @@ test('a scene takes its library\'s values each time it begins: every unit type i
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
   })
   cleanups.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
-  const began = async (id: SimulationRunId) => (await registry.compiledScenarioForRun(id)).packConfigs.einsatz as { readonly unitTypes: ReadonlyArray<Record<string, unknown>> }
+  const began = async (id: SimulationRunId) => (await registry.compiledScenarioForRun(id)).packConfigs.fieldwork as { readonly unitTypes: ReadonlyArray<Record<string, unknown>> }
   const written = (types: ReadonlyArray<Record<string, unknown>>) => types.map(type => [type.id, type.is, type.label])
 
   // A prepared scene keeps no order of its types: they are a set.

@@ -90,7 +90,7 @@
       {"event": "exercise-end", "at": 1800, "label": "Scheduled call sequence complete", "guidance": {"id": "exercise-end", "title": "End of the exercise", "message": "The authored 30-minute call sequence has ended; existing work and the simulation may continue. Derive actual arrival times from history and compare with the authored objectives: P1 within 8 min, the guest harbour car fire within 4 min and P2 within 12 min. This card is not a completion score.", "tone": "update"}}
     ],
     "wording": {
-      "einsatz": {"calls": "Calls", "units": "Units", "noCalls": "No calls waiting", "close": "Close call", "send": "Dispatch", "on-task": "On scene", "at-site": "Handing over"}
+      "fieldwork": {"calls": "Calls", "units": "Units", "noCalls": "No calls waiting", "close": "Close call", "send": "Dispatch", "on-task": "On scene", "at-site": "Handing over"}
     },
     "version": 0
   }

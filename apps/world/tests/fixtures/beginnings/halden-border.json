@@ -123,11 +123,11 @@
     }
   ],
   "packs": [
-    "einsatz"
+    "fieldwork"
   ],
   "packRuntimes": {},
   "packConfigs": {
-    "einsatz": {
+    "fieldwork": {
       "hostility": {
         "blue": [
           "red"
@@ -830,7 +830,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
               "label": "C-1 Brekke",
@@ -860,7 +860,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "accident",
               "label": "C-2 Rv21 Tistedal",
@@ -889,7 +889,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "screen",
               "label": "Screen the Ystehede road",
@@ -915,7 +915,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
               "label": "C-3 Busterud",
@@ -944,7 +944,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.unit.order",
+            "capabilityId": "world.fieldwork.unit.order",
             "input": {
               "units": [
                 "unit:red-tank-1"
@@ -974,7 +974,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.unit.order",
+            "capabilityId": "world.fieldwork.unit.order",
             "input": {
               "units": [
                 "unit:red-tank-2"
@@ -1004,7 +1004,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.unit.order",
+            "capabilityId": "world.fieldwork.unit.order",
             "input": {
               "units": [
                 "unit:red-tank-3"
@@ -1034,7 +1034,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.unit.order",
+            "capabilityId": "world.fieldwork.unit.order",
             "input": {
               "units": [
                 "unit:red-recce-1"
@@ -1064,7 +1064,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.unit.create",
+            "capabilityId": "world.fieldwork.unit.create",
             "input": {
               "type": "blue-tank",
               "label": "B-Tank 4",
@@ -1091,7 +1091,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "hold",
               "label": "Hold Objective KNUT",
@@ -1117,7 +1117,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "building-fire",
               "label": "C-4 Rød",
@@ -1146,7 +1146,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.unit.create",
+            "capabilityId": "world.fieldwork.unit.create",
             "input": {
               "type": "blue-tank",
               "label": "B-Tank 5",
@@ -1173,7 +1173,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "hold",
               "label": "Guard the Ystehede road",
@@ -1199,7 +1199,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
               "label": "C-5 Idd",
@@ -1229,7 +1229,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "police-call",
               "label": "C-6 Sentrum",
@@ -1255,7 +1255,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.unit.order",
+            "capabilityId": "world.fieldwork.unit.order",
             "input": {
               "units": [
                 "unit:red-tank-1"
@@ -1285,7 +1285,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.unit.order",
+            "capabilityId": "world.fieldwork.unit.order",
             "input": {
               "units": [
                 "unit:red-tank-2"
@@ -1315,7 +1315,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.unit.order",
+            "capabilityId": "world.fieldwork.unit.order",
             "input": {
               "units": [
                 "unit:red-tank-3"
@@ -1345,7 +1345,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.unit.order",
+            "capabilityId": "world.fieldwork.unit.order",
             "input": {
               "units": [
                 "unit:red-recce-1"
@@ -1375,7 +1375,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
               "label": "C-7 Gimle",
@@ -1405,7 +1405,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
               "label": "C-8 Hollenderhaven",
@@ -1434,7 +1434,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "hold",
               "label": "Block the Tistedal bridge",
@@ -1460,7 +1460,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.unit.order",
+            "capabilityId": "world.fieldwork.unit.order",
             "input": {
               "units": [
                 "unit:red-tank-1"
@@ -1490,7 +1490,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.unit.order",
+            "capabilityId": "world.fieldwork.unit.order",
             "input": {
               "units": [
                 "unit:red-tank-2"
@@ -1520,7 +1520,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.unit.order",
+            "capabilityId": "world.fieldwork.unit.order",
             "input": {
               "units": [
                 "unit:red-tank-3"
@@ -1550,7 +1550,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
               "label": "C-9 KNUT farm",
@@ -1580,7 +1580,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "police-call",
               "label": "C-10 Torpum",
@@ -1606,7 +1606,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "accident",
               "label": "C-11 E6 Svingen",
@@ -1635,7 +1635,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "grass-fire",
               "label": "C-12 Svinesund road",
@@ -1661,7 +1661,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "screen",
               "label": "Screen the Tistedal heights",
@@ -1687,7 +1687,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
               "label": "C-13 Remmen",
@@ -1716,7 +1716,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.site.set",
+            "capabilityId": "world.fieldwork.site.set",
             "input": {
               "siteId": "site:halden-clinic",
               "accepting": false
@@ -1734,7 +1734,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "police-call",
               "label": "C-14 Brattås",
@@ -1760,7 +1760,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "screen",
               "label": "Screen the border road",
@@ -1786,7 +1786,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
               "label": "C-15 Tistedal school",
@@ -1816,7 +1816,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "screen",
               "label": "Screen east of Tistedal again",
@@ -1842,7 +1842,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
               "label": "C-16 Ørbekk",
@@ -1871,7 +1871,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.unit.order",
+            "capabilityId": "world.fieldwork.unit.order",
             "input": {
               "units": [
                 "unit:red-tank-4"
@@ -1901,7 +1901,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
               "label": "C-17 Bakke",
@@ -1931,7 +1931,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "block",
               "label": "Block Rv21 north of KNUT",
@@ -1957,7 +1957,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.unit.create",
+            "capabilityId": "world.fieldwork.unit.create",
             "input": {
               "type": "blue-tank",
               "label": "B-Tank 6",
@@ -1984,7 +1984,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.unit.create",
+            "capabilityId": "world.fieldwork.unit.create",
             "input": {
               "type": "blue-recce",
               "label": "B-Recce 3",
@@ -2011,7 +2011,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
               "label": "C-18 Ystehede road",
@@ -2040,7 +2040,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "hold",
               "label": "Relieve Objective KNUT",
@@ -2066,7 +2066,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
               "label": "C-19 Ystehede school",
@@ -2095,7 +2095,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "screen",
               "label": "Screen the Tistedal heights again",
@@ -2144,7 +2144,7 @@
             "id": "board",
             "target": {
               "kind": "panel",
-              "panelId": "einsatz.dispatch"
+              "panelId": "fieldwork.dispatch"
             },
             "action": {
               "kind": "reveal"
@@ -2169,7 +2169,7 @@
             "id": "board",
             "target": {
               "kind": "panel",
-              "panelId": "einsatz.dispatch"
+              "panelId": "fieldwork.dispatch"
             },
             "action": {
               "kind": "reveal"

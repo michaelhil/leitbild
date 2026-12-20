@@ -69,7 +69,7 @@ const spiedPort = (run: SimulationRunRuntime, answer?: (query: PackRuntimeQuery,
   const projections = new Set(run.packs().map(pack => `world.${pack.descriptor.id}.planning-basis`))
   const port = createPlanningFactsPort({
     roles: () => run.roles(), packs: () => run.packs(),
-    active: id => projections.has(id) && ['world.einsatz.planning-basis', 'world.process-plant.planning-basis'].includes(id),
+    active: id => projections.has(id) && ['world.fieldwork.planning-basis', 'world.process-plant.planning-basis'].includes(id),
     invoke: async query => {
       const real = await run.readAtBoundary(query)
       const given = answer === undefined ? real : await answer(query, real)
@@ -79,7 +79,7 @@ const spiedPort = (run: SimulationRunRuntime, answer?: (query: PackRuntimeQuery,
   })
   return { calls, read: (input: unknown) => port.read(source(run), input) }
 }
-const caseSubjects = ['einsatz/unit/unit%3Atruck-1', 'einsatz/unit/unit%3Atruck-3', 'einsatz/unit/unit%3Atruck-4', 'einsatz/task/task%3Asports-hall-tank', 'einsatz/task/task%3Afield-kitchen']
+const caseSubjects = ['fieldwork/unit/unit%3Atruck-1', 'fieldwork/unit/unit%3Atruck-3', 'fieldwork/unit/unit%3Atruck-4', 'fieldwork/task/task%3Asports-hall-tank', 'fieldwork/task/task%3Afield-kitchen']
 
 describe('World planning facts', () => {
   test('case2\'s five subjects are read in one projection request, with arrivals between the trucks and both requests', async () => {
@@ -88,7 +88,7 @@ describe('World planning facts', () => {
     const spied = spiedPort(run)
     const first = await spied.read({ subjects: caseSubjects })
     expect(spied.calls).toHaveLength(1)
-    expect(spied.calls[0]!.query.capabilityId).toBe('world.einsatz.planning-basis')
+    expect(spied.calls[0]!.query.capabilityId).toBe('world.fieldwork.planning-basis')
     expect(spied.calls[0]!.query.input).toEqual({ subjects: caseSubjects, detail: 'facts' })
     expect(first.items[0]!.locator).toBe(caseSubjects[0]!)
     const pages = await allPages(cursor => read(run, { subjects: caseSubjects, ...(cursor === undefined ? {} : { cursor }) }))
@@ -151,17 +151,17 @@ describe('World planning facts', () => {
     const run = await registry.create({ scenarioId: 'planning-facts-both' })
     const spied = spiedPort(run)
     const first = await spied.read({ limit: 20 })
-    expect(spied.calls.map(call => call.query.capabilityId)).toEqual(['world.einsatz.planning-basis', 'world.process-plant.planning-basis'])
+    expect(spied.calls.map(call => call.query.capabilityId)).toEqual(['world.fieldwork.planning-basis', 'world.process-plant.planning-basis'])
     expect(spied.calls.every(call => JSON.stringify(call.query.input) === '{"detail":"index"}')).toBe(true)
-    const einsatzIndex = planningProjectionOutputSchema.parse(spied.calls[0]!.answer)
-    expect(einsatzIndex.subjects.flatMap(subject => subject.facts).some(fact => /\/(arrival|eligible|transfer)/.test(fact.id))).toBe(false)
+    const fieldworkIndex = planningProjectionOutputSchema.parse(spied.calls[0]!.answer)
+    expect(fieldworkIndex.subjects.flatMap(subject => subject.facts).some(fact => /\/(arrival|eligible|transfer)/.test(fact.id))).toBe(false)
     expect(first.more).toBeDefined()
     const pages = await allPages(cursor => read(run, { limit: 20, ...(cursor === undefined ? {} : { cursor }) }))
     expect(pages.length).toBeGreaterThan(1)
     const locators = pages.flatMap(page => page.items.map(item => item.locator))
     expect(new Set(locators).size).toBe(locators.length)
     // Supply run: two depots, three trucks, two requests. The plant has 24 pumps and four heat exchangers.
-    expect(locators.filter(locator => locator.startsWith('einsatz/'))).toHaveLength(7)
+    expect(locators.filter(locator => locator.startsWith('fieldwork/'))).toHaveLength(7)
     expect(locators.filter(locator => locator.startsWith('process-plant/'))).toHaveLength(24 + 4)
     for (const item of pages.flatMap(page => page.items)) {
       expect(item.facts.length).toBeLessThanOrEqual(2)
@@ -228,13 +228,13 @@ describe('World planning facts', () => {
       return { ...answer, subjects: answer.subjects.map(subject => ({ ...subject, facts: subject.facts.map(fact => ({ ...fact, basis })) })) }
     })
     await expect(withBasis('observation').read({ subjects: caseSubjects })).rejects.toMatchObject({
-      status: 500, code: 'invalid_pack_answer', details: { packId: 'einsatz' }, message: expect.stringContaining('The einsatz Pack answered planning facts outside the contract'),
+      status: 500, code: 'invalid_pack_answer', details: { packId: 'fieldwork' }, message: expect.stringContaining('The fieldwork Pack answered planning facts outside the contract'),
     })
     const unitless = spiedPort(run, (_query, real) => {
       const answer = real as PlanningProjectionOutput
       return { ...answer, subjects: answer.subjects.map(subject => ({ ...subject, facts: subject.facts.map(({ unit: _unit, ...fact }) => fact) })) }
     })
-    await expect(unitless.read({ text: 'truck' })).rejects.toMatchObject({ status: 500, code: 'invalid_pack_answer', details: { packId: 'einsatz' } })
+    await expect(unitless.read({ text: 'truck' })).rejects.toMatchObject({ status: 500, code: 'invalid_pack_answer', details: { packId: 'fieldwork' } })
     const foreign = spiedPort(run, (_query, real) => {
       const answer = real as PlanningProjectionOutput
       return { ...answer, subjects: [...answer.subjects, { ...answer.subjects[0]!, locator: 'process-plant/plant%3Ax/pump' }] }
@@ -251,8 +251,8 @@ describe('World planning facts', () => {
   test('unknown subjects answer 404 naming each; repeated subjects are refused', async () => {
     const registry = await setup()
     const run = await registry.create({ scenarioId: 'supply-run' })
-    await expect(read(run, { subjects: [caseSubjects[0], 'einsatz/unit/unit%3Anone', 'process-plant/plant%3Ax/pump', 'nopack/x'] })).rejects.toMatchObject({
-      status: 404, code: 'unknown_subject', details: { subjects: ['einsatz/unit/unit%3Anone', 'process-plant/plant%3Ax/pump', 'nopack/x'] },
+    await expect(read(run, { subjects: [caseSubjects[0], 'fieldwork/unit/unit%3Anone', 'process-plant/plant%3Ax/pump', 'nopack/x'] })).rejects.toMatchObject({
+      status: 404, code: 'unknown_subject', details: { subjects: ['fieldwork/unit/unit%3Anone', 'process-plant/plant%3Ax/pump', 'nopack/x'] },
     })
     await expect(read(run, { subjects: [caseSubjects[0], caseSubjects[0]] })).rejects.toMatchObject({ status: 400, code: 'invalid_request' })
   })

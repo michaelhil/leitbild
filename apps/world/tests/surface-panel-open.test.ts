@@ -56,7 +56,7 @@ describe('surface panel open state', () => {
   })
 
   test('the Packs whose panel is their working surface open it by default', async () => {
-    for (const packId of ['einsatz', 'situation-monitor', 'electric-grid']) {
+    for (const packId of ['fieldwork', 'situation-monitor', 'electric-grid']) {
       const view = await loadUiPack(packId)
       const panels = view.ui?.surfacePanels ?? []
       expect(panels.length).toBeGreaterThan(0)
@@ -80,7 +80,7 @@ describe('surface panel open state', () => {
   })
 
   test('the World surface reads panel open state only through surfacePanelIsOpen', () => {
-    // fff1009a0 replaced `?? panel.defaultOpen` with `?? false` at six reads and hid the Einsatz Board in every Run.
+    // fff1009a0 replaced `?? panel.defaultOpen` with `?? false` at six reads and hid the Fieldwork Board in every Run.
     const route = readFileSync(new URL('../src/ui/routes/ControlSurfaceRoute.svelte', import.meta.url), 'utf8')
     expect(route.match(/surfacePanelOpen\[[^\]]+\]\s*\?\?/g) ?? []).toEqual([])
   })

@@ -9,7 +9,7 @@ export type GuidePageId = typeof GUIDE_PAGE_IDS[number]
 
 /** Screenshot ids; `assets/guide/<id>-720.webp` and `<id>-1200.webp` exist for each. */
 export const GUIDE_SHOT_IDS = [
-  'guide-what', 'guide-maps', 'guide-grid', 'guide-einsatz', 'guide-time', 'guide-pwr', 'guide-graphs',
+  'guide-what', 'guide-maps', 'guide-grid', 'guide-fieldwork', 'guide-time', 'guide-pwr', 'guide-graphs',
   'guide-displays', 'guide-assistant', 'guide-agents', 'guide-proposals', 'guide-inspect', 'guide-packs', 'guide-wiki',
 ] as const
 export type GuideShotId = typeof GUIDE_SHOT_IDS[number]
@@ -149,13 +149,13 @@ export const GUIDE_PAGES: ReadonlyArray<GuidePage> = [
         wiki: [wiki('world/packs/electric-grid/index.md', 'Electric grid'), wiki('world/packs/electric-grid/model-and-data.md', 'Model and data')],
       },
       {
-        id: 'einsatz', title: 'Einsatz',
-        body: 'Einsatz (German for a call-out) is Leitbild’s dispatch and command engine. Ambulances, patrol cars, fire engines, trucks or tanks: every unit type, call and role comes from the scenario, not from code. Tap a call, then Dispatch. The Dispatch panel lists every call and unit, so one person can run the demo.',
+        id: 'fieldwork', title: 'Fieldwork',
+        body: 'Fieldwork is Leitbild’s dispatch and command engine. Ambulances, patrol cars, fire engines, trucks or tanks: every unit type, call and role comes from the scenario, not from code. Tap a call, then Dispatch. The Dispatch panel lists every call and unit, so one person can run the demo.',
         why: 'One engine for emergency-service, logistics and military exercises, built for teams.',
         limits: 'The exercises are fictional, and the Assistant is not available in exercises with roles.',
-        media: { kind: 'shot', shot: 'guide-einsatz', alt: 'The Dispatch panel over Halden: open calls ranked by priority with waiting times, free units first below them, and units on the map.' },
+        media: { kind: 'shot', shot: 'guide-fieldwork', alt: 'The Dispatch panel over Halden: open calls ranked by priority with waiting times, free units first below them, and units on the map.' },
         action: { kind: 'demo', label: 'Try the dispatch demo', demo: 'world:halden-emergency' },
-        wiki: [wiki('world/packs/einsatz/index.md', 'Einsatz'), wiki('world/roles-and-sides.md', 'Roles and sides')],
+        wiki: [wiki('world/packs/fieldwork/index.md', 'Fieldwork'), wiki('world/roles-and-sides.md', 'Roles and sides')],
       },
       {
         id: 'time', title: 'Faster than realtime, and what-if copies',
@@ -255,7 +255,7 @@ export const GUIDE_PAGES: ReadonlyArray<GuidePage> = [
       },
       {
         id: 'packs', title: 'Packs and scenarios',
-        body: 'Leitbild is modular. Each domain (process plant, electric grid, Einsatz dispatch, weather) is a Pack that adds its own equipment, models and operations. A scenario combines Packs into a situation with a starting state and a timeline; describe one of your own to the Assistant, or start one and copy it.',
+        body: 'Leitbild is modular. Each domain (process plant, electric grid, Fieldwork dispatch, weather) is a Pack that adds its own equipment, models and operations. A scenario combines Packs into a situation with a starting state and a timeline; describe one of your own to the Assistant, or start one and copy it.',
         why: 'New domains plug in without rebuilding the platform, and the AI discovers them as it works.',
         media: { kind: 'shot', shot: 'guide-packs', alt: 'The side rail of a running simulation: its process plants and electric grid listed by Pack, with the map layers, beside the map.' },
         wiki: [wiki('world/packs/index.md', 'World packs'), wiki('world/scenarios.md', 'Composing scenarios')],
@@ -292,8 +292,8 @@ export const GUIDE_PAGES: ReadonlyArray<GuidePage> = [
         prompt: 'How can I see exactly what went into one of your answers?',
       },
       {
-        label: 'How do I run Einsatz on several iPads?',
-        prompt: 'How do I run an Einsatz exercise with several people on their own iPads?',
+        label: 'How do I run Fieldwork on several iPads?',
+        prompt: 'How do I run a Fieldwork exercise with several people on their own iPads?',
       },
     ],
   },

@@ -10,7 +10,7 @@ const GONE = '0b4b9a52-2f7e-4c1a-9d3e-0000000000ff'
 const workspaces = [
   { id: A, name: 'Grid study', createdAt: '2026-10-02T10:00:00.000Z' },
   { id: B, name: null, createdAt: '2026-10-12T21:00:00.000Z' },
-  { id: C, name: 'einsatz trial', createdAt: '2026-09-30T10:00:00.000Z' },
+  { id: C, name: 'fieldwork trial', createdAt: '2026-09-30T10:00:00.000Z' },
 ]
 
 describe('switcher rows', () => {
@@ -18,7 +18,7 @@ describe('switcher rows', () => {
     const row = switcherRow(workspaces[1]!, null)
     expect(row).toMatchObject({ label: 'Untitled · b56b1d', untitled: true, initial: 'U' })
     expect(row.label).not.toContain(B)
-    expect(switcherRow(workspaces[2]!, null).initial).toBe('E')
+    expect(switcherRow(workspaces[2]!, null).initial).toBe('F')
   })
 
   test('says when a Workspace was created, in the copy style', () => {

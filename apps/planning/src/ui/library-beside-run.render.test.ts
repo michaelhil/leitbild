@@ -69,7 +69,7 @@ describe('the Library beside a Run', () => {
     expect(readableText(grid)).toContain('No plan is linked to this Run yet.')
     // No unlinked plans: no folded group.
     expect(grid).not.toContain('Unlinked plans')
-    const roles = render([runResource('run-1', 'Exercise with roles', 'einsatz-exercise')], { state: 'not-read', text: 'Planning facts are read only from Runs without roles' })
+    const roles = render([runResource('run-1', 'Exercise with roles', 'fieldwork-exercise')], { state: 'not-read', text: 'Planning facts are read only from Runs without roles' })
     expect(readableText(roles)).toContain('Planning facts are read only from Runs without roles. A plan can still use the planner\'s own figures.')
     expect(buttons(roles)).toEqual(['New plan'])
   })

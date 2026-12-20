@@ -259,7 +259,7 @@ describe('demo layout pass', () => {
     // The World picker marks what is already in the plan.
     const inPlan = supply.inputs.resources.find(resource => resource.locator !== undefined)!
     expect(addedAs(supply.inputs, inPlan.locator!)).toBe('a crew or tool')
-    expect(addedAs(supply.inputs, 'einsatz/unit/unit%3Atruck-9')).toBeNull()
+    expect(addedAs(supply.inputs, 'fieldwork/unit/unit%3Atruck-9')).toBeNull()
     expect(source('EquipmentPicker.svelte')).toContain(`{#if addedAs(context.inputs, subject.locator)}{' '}<MarkTag mark={{ shape: '✓', word: 'added' }} tone="good" />`)
   })
 

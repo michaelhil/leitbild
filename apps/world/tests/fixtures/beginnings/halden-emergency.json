@@ -9,12 +9,12 @@
     "Get a unit on scene at every P2 call within 12 minutes of the call."
   ],
   "packs": [
-    "einsatz",
+    "fieldwork",
     "weather"
   ],
   "packRuntimes": {},
   "packConfigs": {
-    "einsatz": {
+    "fieldwork": {
       "hostility": {},
       "lexicon": {
         "calls": "Calls",
@@ -417,7 +417,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "road-accident",
               "label": "C-2 Busterud crash",
@@ -445,7 +445,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "building-fire",
               "label": "C-3 Guest harbour kitchen fire",
@@ -470,7 +470,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
               "label": "C-4 Rødsberg ankle",
@@ -499,7 +499,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
               "label": "C-5 Fortress chest pain",
@@ -528,7 +528,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "road-hazard",
               "label": "C-6 Tree on the road",
@@ -553,7 +553,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "public-order",
               "label": "C-7 Torget fight",
@@ -578,7 +578,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
               "label": "C-8 Os fall",
@@ -607,7 +607,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "outdoor-fire",
               "label": "C-9 Guest harbour car fire",
@@ -632,7 +632,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "police-call",
               "label": "C-10 Mall shoplifter",
@@ -657,7 +657,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "outdoor-fire",
               "label": "C-11 Tosterød grass fire",
@@ -682,7 +682,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
               "label": "C-12 Sauøy cut hand",
@@ -711,7 +711,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
               "label": "C-13 Tistedal cardiac arrest",
@@ -740,7 +740,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "road-accident",
               "label": "C-14 Tistedal road collision",
@@ -768,7 +768,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
               "label": "C-15 Gimle fever",
@@ -796,7 +796,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "road-hazard",
               "label": "C-16 Cows on the road",
@@ -821,7 +821,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "police-call",
               "label": "C-17 Kiosk break-in",
@@ -846,7 +846,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
               "label": "C-18 Station allergic reaction",
@@ -874,7 +874,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "medical",
               "label": "C-19 Harbour steps fall",
@@ -903,7 +903,7 @@
         "actions": [
           {
             "type": "invoke_capability",
-            "capabilityId": "world.einsatz.task.create",
+            "capabilityId": "world.fieldwork.task.create",
             "input": {
               "template": "outdoor-fire",
               "label": "C-20 Allotment shed fire",

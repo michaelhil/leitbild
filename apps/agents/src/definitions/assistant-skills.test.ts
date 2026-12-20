@@ -58,7 +58,7 @@ describe('Leitbild Assistant skills', () => {
     expect(displays.body).toContain('Change one only when asked: read, then')
     expect(displays.body).toContain('pin only what is missing; never re-send; claim a change only from its result.')
     // The skill names no pack.
-    expect(`${displays.description}\n${displays.body}`).not.toMatch(/plant|grid|weather|einsatz|ambulance|drone|reactor|halden/i)
+    expect(`${displays.description}\n${displays.body}`).not.toMatch(/plant|grid|weather|fieldwork|ambulance|drone|reactor|halden/i)
     const assistance = store.get('leitbild-assistance')!
     expect(assistance.body.length).toBeLessThanOrEqual(LEITBILD_ASSISTANCE_BODY_MAX_CHARS)
   })

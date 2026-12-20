@@ -76,7 +76,7 @@ describe('the Supply run solves on the same core', () => {
 
   test('the solver has no domain branch', async () => {
     // Job kinds ('tag-out', 'work', 'test') are the plan schema's own vocabulary, not a domain.
-    const words = /\b(truck|payload|pump|reactor|nuclear|einsatz|process-plant|crane|eddy|PWR|SWA|COOL-A|cooling)\b/i
+    const words = /\b(truck|payload|pump|reactor|nuclear|fieldwork|process-plant|crane|eddy|PWR|SWA|COOL-A|cooling)\b/i
     const offenders: string[] = []
     for await (const file of new Glob('*.ts').scan({ cwd: new URL('.', import.meta.url).pathname })) {
       if (file.endsWith('.test.ts')) continue

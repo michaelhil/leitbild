@@ -4,7 +4,7 @@ import type { WorldPackView } from '../core/packs/protocol.ts'
 type PackLoader = () => Promise<WorldPackView>
 
 const packLoaders = {
-  einsatz: async () => (await import('../packs/einsatz/ui-pack.ts')).einsatzPackView,
+  fieldwork: async () => (await import('../packs/fieldwork/ui-pack.ts')).fieldworkPackView,
   weather: async () => (await import('../packs/weather/ui-pack.ts')).weatherPackView,
   'situation-monitor': async () => (await import('../packs/situation-monitor/ui-pack.ts')).situationMonitorPackView,
   'process-plant': async () => (await import('../packs/process-plant/ui-pack.ts')).processPlantPackView,

@@ -144,7 +144,7 @@ export const createPlanningFactsPort = (ports: {
       const active = new Set(owners())
       const byPack = new Map<string, string[]>()
       for (const locator of input.subjects) if (active.has(packOf(locator))) byPack.set(packOf(locator), [...byPack.get(packOf(locator)) ?? [], locator])
-      // Each Pack gets all of its locators in one request: some facts (Einsatz arrivals) exist only for subjects read together.
+      // Each Pack gets all of its locators in one request: some facts (Fieldwork arrivals) exist only for subjects read together.
       const subjects = await project([...byPack].sort(([a], [b]) => a.localeCompare(b)).map(([packId, locators]) => [packId, { subjects: locators, detail: 'facts' }] as const))
       const found = new Map(subjects.map(subject => [subject.locator, subject]))
       const missing = input.subjects.filter(locator => !found.has(locator))

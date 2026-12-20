@@ -43,11 +43,11 @@ describe('alert rows', () => {
   })
 
   test('an alert without a priority keeps priority null ("priority not declared"); a critical one never protects a group', () => {
-    const rows = alertRows([object('einsatz:call', [alert('c1', null)]), object('plant:a', [alert('a1', 'caution')]), object('plant:b', [alert('b1', 'caution')])], present)
+    const rows = alertRows([object('fieldwork:call', [alert('c1', null)]), object('plant:a', [alert('a1', 'caution')]), object('plant:b', [alert('b1', 'caution')])], present)
     expect(rows[0]!.priority).toBeNull()
     expect(rows[0]!.alert.severity).toBe('critical')
     const strip = alertStrip(rows, { maxRows: 2 })
-    expect(strip.groups.find(group => group.key === 'einsatz:call')).toMatchObject({ worst: null, collapsed: true })
+    expect(strip.groups.find(group => group.key === 'fieldwork:call')).toMatchObject({ worst: null, collapsed: true })
   })
 
   test('a wall or absent clock reads "time unknown"; simulation time is the caller\'s to word', () => {
@@ -161,7 +161,7 @@ describe('the strip over 200 random transitions', () => {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
-  const objectIds = ['plant:halden-1', 'plant:halden-2', 'plant:halden-3', 'plant:halden-4', 'grid:halden', 'einsatz:call-7', 'weather:probe-1'] as const
+  const objectIds = ['plant:halden-1', 'plant:halden-2', 'plant:halden-3', 'plant:halden-4', 'grid:halden', 'fieldwork:call-7', 'weather:probe-1'] as const
   const priorities: ReadonlyArray<Priority | null> = [null, 'notice', 'caution', 'warning', 'alarm', 'emergency']
 
   for (const [seed, maxRows] of [[1, 6], [2, 4], [3, 8], [4, 3]] as const) {

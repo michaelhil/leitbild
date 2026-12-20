@@ -7,7 +7,7 @@ export const planningLocatorSchema = z.string().min(3).max(512)
 
 /**
  * How a value is known. design: a declared model or type value. configured: set by the Scenario or an
- * operator and changeable during a Run (Einsatz typed properties). observed: a reading at `at`.
+ * operator and changeable during a Run (Fieldwork typed properties). observed: a reading at `at`.
  * owner-estimate: the owning Pack's prediction.
  */
 export const planningFactBasisSchema = z.enum(['design', 'configured', 'observed', 'owner-estimate'])

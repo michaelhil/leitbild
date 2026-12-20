@@ -10,8 +10,8 @@ import guideMaps720 from './assets/guide/guide-maps-720.webp'
 import guideMaps1200 from './assets/guide/guide-maps-1200.webp'
 import guideGrid720 from './assets/guide/guide-grid-720.webp'
 import guideGrid1200 from './assets/guide/guide-grid-1200.webp'
-import guideEinsatz720 from './assets/guide/guide-einsatz-720.webp'
-import guideEinsatz1200 from './assets/guide/guide-einsatz-1200.webp'
+import guideFieldwork720 from './assets/guide/guide-fieldwork-720.webp'
+import guideFieldwork1200 from './assets/guide/guide-fieldwork-1200.webp'
 import guideTime720 from './assets/guide/guide-time-720.webp'
 import guideTime1200 from './assets/guide/guide-time-1200.webp'
 import guidePwr720 from './assets/guide/guide-pwr-720.webp'
@@ -46,7 +46,7 @@ export const GUIDE_SHOTS: Readonly<Record<GuideShotId, GuideShotSources>> = {
   'guide-what': { small: guideWhat720, large: guideWhat1200 },
   'guide-maps': { small: guideMaps720, large: guideMaps1200 },
   'guide-grid': { small: guideGrid720, large: guideGrid1200 },
-  'guide-einsatz': { small: guideEinsatz720, large: guideEinsatz1200 },
+  'guide-fieldwork': { small: guideFieldwork720, large: guideFieldwork1200 },
   'guide-time': { small: guideTime720, large: guideTime1200 },
   'guide-pwr': { small: guidePwr720, large: guidePwr1200 },
   'guide-graphs': { small: guideGraphs720, large: guideGraphs1200 },

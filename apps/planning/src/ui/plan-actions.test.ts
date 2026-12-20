@@ -52,7 +52,7 @@ const host = (start: PlanModel, refusal?: { status: number; code: string; messag
       }
       case 'planning.sources.refresh':
         // The read copies the linked Run's values; a test input stands in for World's answer.
-        save(inputs => ({ ...inputs, world: { refreshedAt: '2026-11-12T09:01:00.000Z', facts: [{ locator: 'einsatz/unit/unit%3Atruck-9', id: 'unit:truck-9/property/payloadKg', label: 'Payload', quantity: 'mass', unit: 'kg', value: 900, basis: 'configured', at: '2026-09-03T08:00:00Z' }] } }))
+        save(inputs => ({ ...inputs, world: { refreshedAt: '2026-11-12T09:01:00.000Z', facts: [{ locator: 'fieldwork/unit/unit%3Atruck-9', id: 'unit:truck-9/property/payloadKg', label: 'Payload', quantity: 'mass', unit: 'kg', value: 900, basis: 'configured', at: '2026-09-03T08:00:00Z' }] } }))
         return Response.json({ result: { ...write(), changed: ['Read 3 World values.'] } })
       case 'planning.plan.explain':
         return Response.json({ result: { lines: [`Not possible: ${String(body.input.option)} needs 37 h of work, but only 32 h exist.`], items: [] } })
@@ -61,7 +61,7 @@ const host = (start: PlanModel, refusal?: { status: number; code: string; messag
       case 'world.simulation-run.planning-facts': {
         const subjects = body.input.subjects as string[] | undefined
         const item = (locator: string) => ({ locator, label: 'Truck 9', kind: 'vehicle', facts: [{ id: 'unit:truck-9/property/payloadKg', label: 'Payload', quantity: 'mass', unit: 'kg', value: 900, basis: 'configured', at: '2026-09-03T08:00:00Z' }] })
-        return Response.json({ result: { run: { workspaceId: workspace, moduleId: 'world', type: 'world.simulation-run', id: 'run-1' }, observedAt: '2026-09-03T08:00:00Z', items: (subjects ?? ['einsatz/unit/unit%3Atruck-9']).map(item) } })
+        return Response.json({ result: { run: { workspaceId: workspace, moduleId: 'world', type: 'world.simulation-run', id: 'run-1' }, observedAt: '2026-09-03T08:00:00Z', items: (subjects ?? ['fieldwork/unit/unit%3Atruck-9']).map(item) } })
       }
       default:
         return Response.json({ result: write() })
@@ -108,7 +108,7 @@ describe('plan screen actions', () => {
     const inputs = supplyRunInputs()
     const start = modelOf({ ...inputs, settings: { ...inputs.settings, run: { id: 'run-1', linkedAt: '2026-09-03T08:00:00Z' } } })
     const double = host(start)
-    const truck = await double.actions.detail(start, 'einsatz/unit/unit%3Atruck-9')
+    const truck = await double.actions.detail(start, 'fieldwork/unit/unit%3Atruck-9')
     expect(truck.facts[0]!.label).toBe('Payload')
     const shown = await double.actions.apply(start, [{ edit: 'resource', key: 'Truck-9', label: 'Truck 9', kind: 'tool', count: 1, calendar: 'exercise', attributes: [], locator: truck.locator, source: { by: 'planner' } }], null, null, 'Add Truck 9 as a tool')
     expect(double.calls.map(call => call.capability).filter(capability => capability !== 'planning.plan.read')).toEqual(['world.simulation-run.planning-facts', 'planning.plan.edit', 'planning.sources.refresh'])

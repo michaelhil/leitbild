@@ -86,7 +86,7 @@ describe('hero slides', () => {
 
   test('uses the final image names and ships both widths of each', () => {
     expect(HERO_SLIDES.map(slide => slide.image)).toEqual([
-      'hero-ask-plant', 'hero-two-futures', 'hero-generated', 'hero-einsatz', 'hero-proposes', 'hero-inspect',
+      'hero-ask-plant', 'hero-two-futures', 'hero-generated', 'hero-fieldwork', 'hero-proposes', 'hero-inspect',
     ])
     for (const slide of HERO_SLIDES) {
       for (const width of HERO_IMAGE_WIDTHS) {

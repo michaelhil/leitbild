@@ -388,8 +388,8 @@ export const createPlanningOperations = (ports: PlanningOperationsPorts) => {
 
   /**
    * Reads every World value the plan names from its linked Run: at most 32 subjects per request, per Pack,
-   * every page followed, all within `deadline`. Einsatz projects arrival facts only for units and tasks read
-   * together, so an Einsatz plan with more than 32 Einsatz items is refused, never truncated.
+   * every page followed, all within `deadline`. Fieldwork projects arrival facts only for units and tasks read
+   * together, so a Fieldwork plan with more than 32 Fieldwork items is refused, never truncated.
    */
   const readWorld = async (reference: WorkspaceResourceReference, subjects: readonly string[], access: AccessContext, deadline: AbortSignal, late: () => Error): Promise<{ readonly facts: WorldFactCopy[]; readonly observedAt: string }> => {
     const byPack = new Map<string, string[]>()
@@ -397,8 +397,8 @@ export const createPlanningOperations = (ports: PlanningOperationsPorts) => {
       const pack = locator.slice(0, locator.indexOf('/'))
       byPack.set(pack, [...(byPack.get(pack) ?? []), locator])
     }
-    const einsatz = byPack.get('einsatz')?.length ?? 0
-    if (einsatz > 32) throw planningError(400, 'world_read_limit', `This plan names ${einsatz} Einsatz items; their arrival times are read together, at most 32 at once. Remove the items the plan does not need.`, { about: [] })
+    const fieldwork = byPack.get('fieldwork')?.length ?? 0
+    if (fieldwork > 32) throw planningError(400, 'world_read_limit', `This plan names ${fieldwork} Fieldwork items; their arrival times are read together, at most 32 at once. Remove the items the plan does not need.`, { about: [] })
     const batches = [...byPack.values()].flatMap(locators => Array.from({ length: Math.ceil(locators.length / 32) }, (_, index) => locators.slice(index * 32, index * 32 + 32)))
     const facts: WorldFactCopy[] = []
     let oldestRead: string | undefined

@@ -88,12 +88,12 @@ test('planning facts are one published Run query: lazy, read-only, paged within 
   expect(pages).toBeGreaterThan(1)
   expect(registry.get(run.id)!.events()).toHaveLength(events)
 
-  const unknown = await facts(run.id, { subjects: ['einsatz/unit/unit%3Anone'] })
+  const unknown = await facts(run.id, { subjects: ['fieldwork/unit/unit%3Anone'] })
   expect(unknown.status).toBe(404)
-  expect(unknown.body.error).toMatchObject({ code: 'unknown_subject', details: { subjects: ['einsatz/unit/unit%3Anone'] } })
+  expect(unknown.body.error).toMatchObject({ code: 'unknown_subject', details: { subjects: ['fieldwork/unit/unit%3Anone'] } })
   expect((await facts(run.id, { text: 'truck', cursor: '0.0000000000000000.0000000000000000' })).body.error?.code).toBe('invalid_cursor')
   expect((await facts(run.id, { subjects, text: 'truck' })).status).toBe(400)
-  expect((await invoke(run.id, 'world.einsatz.planning-basis', { detail: 'index' })).status).toBe(404)
+  expect((await invoke(run.id, 'world.fieldwork.planning-basis', { detail: 'index' })).status).toBe(404)
 
   const roleRun = await registry.create({ scenarioId: 'planning-facts-roles' })
   expect((await facts(roleRun.id, {})).status).toBe(403)

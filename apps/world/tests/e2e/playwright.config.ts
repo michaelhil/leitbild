@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { defineConfig, devices } from '@playwright/test'
 
 /**
- * Browser smoke tests (Einsatz plan F.1 V.6, owner decision 9). They drive a
+ * Browser smoke tests (Fieldwork plan F.1 V.6, owner decision 9). They drive a
  * real Chromium against a Leitbild that is already running, so they are not
  * part of `bun run test`: the deploying machine runs them in deploy validation
  * with `bun run test:e2e` in apps/world, naming the origin to test.

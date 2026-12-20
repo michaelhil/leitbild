@@ -77,7 +77,7 @@ describe('the T11 corpus', () => {
 
   test('every plant ref names a variable path and every tag an I&C tag, every weather ref a quantity id, and every object is one of the fixture\'s or one its cues create by 240 s', async () => {
     const fixture = (await fixtureScene('fixture:integrated-all-packs'))!
-    // The Einsatz cues create Truck 2 (120 s), R-2 Shelter (150 s) and U-2 Pumping station fuel (180 s) with these ids;
+    // The Fieldwork cues create Truck 2 (120 s), R-2 Shelter (150 s) and U-2 Pumping station fuel (180 s) with these ids;
     // retrieval.ts checks them, and the grid elements, in the Run it asks.
     const objects = new Set([...Object.keys(fixture.arranged.parts), 'unit:1', 'task:1', 'task:2'])
     const catalog = signalCatalog(weatherQuantities.map(quantity => quantity.id))

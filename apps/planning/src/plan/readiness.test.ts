@@ -96,7 +96,7 @@ describe('readiness: warnings only, never a score (T2)', () => {
   })
 
   test('only World values the plan uses are required; an unusable one is named with what to do (walk 3, R3-2, N-B-01)', () => {
-    const locator = 'einsatz/unit/unit%3Atruck-1'
+    const locator = 'fieldwork/unit/unit%3Atruck-1'
     const at = '2026-09-03T08:00:00Z'
     const fact = (id: string, label: string, value: number, unit: string) => ({ id, label, quantity: id, unit, value, basis: 'observed' as const, at, locator })
     const inputs = (needs: PlanInputs['jobs'][number]['needs']): PlanInputs => planInputsSchema.parse({
