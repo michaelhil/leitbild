@@ -91,7 +91,7 @@ export interface Car {
   /** How many ways it has chosen: the key of its next choice. */ chose: number;
   /** Where the places it was last given begin: its wait ends when it drives in there, not when it is given them. */ enter: number | undefined;
   /** A unit's: the pieces of its route still to come after its path, the place it is to end at, and where on its way it stands (its own
-   *  metres; Infinity: it drives on); and the place it was sent to, as asked (the spot is found again each time it routes). */
+   *  metres; Infinity: it drives on); and the place it was sent to, as asked, until it arrives there (the spot is found again each time it routes). */
   route: number[]; goal: Spot | undefined; stop: number; aim: XY | Spot | undefined;
   /** Sent where the roads known do not reach yet: the place, the way it was given, and the point it drives to meanwhile. */ beyond?: { to: XY; way: readonly XY[] | undefined; at: XY } | undefined;
   /** Told to stand at a place on the road until told to go on. */ hold: { piece: number; m: number } | undefined;
@@ -100,7 +100,8 @@ export interface Car {
   /** Sideways from its lane, m, right positive: wanted, and as it is; and whether it makes way for blue lights. */ side: number; lat: number; making: boolean;
   /** Seconds left of a turn round on the spot; it stands while it turns. */ turning: number;
   /** Held by hand: off the road, driven by levers (each -1 to 1). */ free: { v: number; steer: number } | undefined; levers: { steer: number; go: number };
-  /** A person drives it: without a goal it chooses its own ways and drives while it has a set speed; it never stands aside by itself. */ driven: boolean;
+  /** A person drives it (nobody sent it, and it was started by a set speed above nought): it chooses its own ways and drives while it
+   *  has a set speed; it never stands aside by itself. */ driven: boolean;
   /** The speed it was told to keep, m/s (Infinity: as the road allows); none: a vehicle a person drives without a goal stands. */ set: number | undefined;
   /** The side chosen for the next road on that side (1 left, -1 right); once found, where that junction begins and where the road out
    *  begins (its own metres). */ choice: { side: 1 | -1; at?: number | undefined; out?: number | undefined } | undefined;
@@ -159,7 +160,8 @@ export interface Traffic {
   /** Only the roads near these rings are awake, from the next whole second on: told again whenever they move. */ wake(rings: readonly Ring[]): void;
   /** The road a vehicle is on, as the map names it (`Stretch.id` joined by ":"), and how far along that road's line, m; off the road, undefined. */
   where(id: string): { road: string; along: number } | undefined;
-  /** Levers (each -1 to 1), from whoever holds it. On its lane, going on and braking are a wished speed on its own way, with all its rules;
+  /** Levers (each -1 to 1), from whoever holds it. On its lane, going on and braking are a wished speed on its own way, with all its rules
+   *  (a unit not sent somewhere goes by its own ways while go is held, and is given back when the levers are let go);
    *  steering, or backing up from standing, takes it off the road. Without levers nobody holds it: off the road it steers itself back onto
    *  the nearest lane going its way within 8 m and drives on (to where it was sent, by its own ways, or it stands); far from any, or
    *  standing, it stays where it is. */
@@ -213,13 +215,19 @@ export function traffic(setup: TrafficSetup): Traffic {
     if (c.unit) facts.push({ t: +now().toFixed(1), car: c.id, what, ...(because ? { because } : {}), ...(left ? { metres: Math.round(left.metres), seconds: Math.round(left.seconds) } : {}) });
   };
 
+  /** Sent somewhere and not arrived yet: then the place it is to end at is where it goes, and nothing else is. Any other place to stand
+   *  the engine gave it (where it was put, where it stands with nowhere to go, where it arrived) holds it only until somebody drives it. */
+  const sent = (c: Car) => c.aim !== undefined;
+  /** A person drives it: started by a set speed above nought (`driven`), or, nobody having sent it, while a hand holds its go lever on
+   *  its lane. Nothing else starts a unit nobody sent or moves it from where it stands (Space, a side, turning round do not). */
+  const driven = (c: Car) => c.driven || !sent(c) && !c.free && c.levers.go !== 0;
   // ---- a vehicle's way: pieces added as it goes, from its route, or chosen by chance (more likely onto bigger roads, a service road
   // only when there is nothing else, never onto a closed road)
   const choose = (c: Car, from: Piece): number | undefined => {
     if (c.route.length) { const nx = c.route[0]!; if (!from.next.includes(nx)) { c.route = []; return undefined; } c.route.shift(); return nx; }
-    if (c.unit && !c.driven) return undefined;
+    if (c.unit && !driven(c)) return undefined;
     if (from.kind === "turn") return from.next[0]!;
-    if (c.driven) { const x = ownWay(exitsOpen(c, from.id), rankOf(R.edges[from.edge]!)); if (!x) return undefined; c.route = x.pieces.slice(1); return x.pieces[0]!; }
+    if (driven(c)) { const x = ownWay(exitsOpen(c, from.id), rankOf(R.edges[from.edge]!)); if (!x) return undefined; c.route = x.pieces.slice(1); return x.pieces[0]!; }
     const ways = closed.size ? from.next.filter((t) => !W.shut(t, closed, W.road(c.path[0]!))) : from.next; if (!ways.length) return undefined;
     const w = ways.map((t) => { const into = R.edges[P[t]!.to]!; return into.minor ? 0.02 : (1 + rankOf(into)) ** 2; });
     return ways[pick(w, draw(seed, 1, c.n, c.chose++))]!;
@@ -230,7 +238,7 @@ export function traffic(setup: TrafficSetup): Traffic {
   const extend = (c: Car, to: number): boolean => {
     for (;;) {
       const last = P[c.path.at(-1)!]!, end = c.off.at(-1)! + last.len; if (end - c.s >= to) return true;
-      if (!c.route.length && (c.goal ? last.id === c.goal.piece : c.unit && !c.driven)) return true;
+      if (!c.route.length && (c.goal ? last.id === c.goal.piece : c.unit && !driven(c))) return true;
       const nx = choose(c, last);
       if (nx === undefined) {
         if (!c.blocked) { c.blocked = coming(last) ? WAITING : c.unit ? "no way on" : "the roads on are closed"; say(c, "blocked", c.blocked); }
@@ -428,11 +436,18 @@ export function traffic(setup: TrafficSetup): Traffic {
     if (!c.route.length) c.stop = c.off.at(-1)! + c.goal.m;
     extend(c, AHEAD); setNext(c); say(c, "route", because, left(c)); return undefined;
   };
-  /** Nowhere to go: it stands at the first place it can brake for, straight on (onto a closed road only where there is no other). */
+  /** Nowhere to go: it stands at the first place it can brake for, straight on (onto a closed road only where there is no other; at the
+   *  end of the roads known, at that end). */
   const standAhead = (c: Car) => {
     const off = (x: number) => Math.abs(P[x]!.bend) + (W.shut(x, closed) ? 10 : 0), way = [c.path[0]!]; let m = c.s - c.off[0]! + firm(c), p = P[way[0]!]!;
-    while (p.kind === "turn" || m > p.len) { m = Math.max(0, m - p.len); p = P[p.next.reduce((x, y) => off(y) < off(x) ? y : x)]!; way.push(p.id); }
+    while ((p.kind === "turn" || m > p.len) && p.next.length) { m = Math.max(0, m - p.len); p = P[p.next.reduce((x, y) => off(y) < off(x) ? y : x)]!; way.push(p.id); }
     c.route = way.slice(1); c.goal = settle(p.id, m, c.half, c); c.stop = way.length > 1 ? Infinity : c.off[0]! + c.goal.m; extend(c, AHEAD); setNext(c);
+  };
+  /** A place to stand that the engine gave it (not one it was sent to): it never holds back whoever drives it. */
+  const stands = (c: Car) => !sent(c) && !c.free && (c.goal !== undefined || c.stop < Infinity);
+  const unstand = (c: Car) => {
+    if (c.goal) { c.goal = undefined; c.route = []; c.arrived = undefined; }
+    c.stop = Infinity; c.blocked = undefined; c.retry = 0; extend(c, AHEAD); if (!c.next) setNext(c);
   };
   const get = (id: string) => byId.get(id);
   const remove = (c: Car) => { dropAll(c); cars.splice(cars.indexOf(c), 1); byId.delete(c.id); };
@@ -445,14 +460,15 @@ export function traffic(setup: TrafficSetup): Traffic {
     const other = L.laneOf[rev]!;
     const s = W.near([c.x, c.y], 15).find((x) => x.piece === other); if (!s) return "no lane the other way";
     turnOn(c, other, s.m);
-    if (c.goal && c.arrived === undefined) { if (reroute(c, c.aim ?? c.goal, "turned round", 0, false)) { c.blocked = "no way there"; say(c, "blocked", c.blocked); } }
-    else if (c.unit && !c.driven) standAhead(c); else { extend(c, AHEAD); setNext(c); }
+    if (sent(c)) { if (reroute(c, c.aim!, "turned round", 0, false)) { c.blocked = "no way there"; say(c, "blocked", c.blocked); } }
+    else if (c.unit && !driven(c)) standAhead(c); else { extend(c, AHEAD); setNext(c); }
     return undefined;
   };
   /** A side chosen: of the junctions it can still brake for, the first with a road on that side gets its way laid through it, and that
    *  place is kept. With a goal, it finds its way on from the road it turns into. */
   const choiceFound = (c: Car) => {
-    const ch = c.choice; if (!ch || ch.at !== undefined || c.free || c.turning) return;
+    // one that nobody drives and nobody sent only remembers the side, until it drives
+    const ch = c.choice; if (!ch || ch.at !== undefined || c.free || c.turning || !driven(c) && !sent(c)) return;
     for (let i = keep(c); i < c.path.length; i++) {
       const p = P[c.path[i]!]!; if (p.kind !== "lane") continue;
       const ex = exitsOpen(c, p.id); if (!ex.length) continue;
@@ -462,7 +478,7 @@ export function traffic(setup: TrafficSetup): Traffic {
       if (!x) continue;
       if (x !== laid) { cut(c, i); c.route = [...x.pieces]; extend(c, AHEAD); }
       const k = c.path.indexOf(x.lane, i + 1), at = c.off[i]! + p.len, out = k >= 0 ? c.off[k]! : at;
-      if (x !== laid && c.goal && c.arrived === undefined && k >= 0) reroute(c, c.aim ?? c.goal, "a side chosen", k, false);
+      if (x !== laid && sent(c) && k >= 0) reroute(c, c.aim!, "a side chosen", k, false);
       if (!c.next) setNext(c);
       ch.at = at; ch.out = out; return;
     }
@@ -470,14 +486,14 @@ export function traffic(setup: TrafficSetup): Traffic {
   /** Its way through the junctions ahead as it would take it by itself again: what a choice laid is given back. */
   const unchoose = (c: Car) => {
     if (c.choice?.at === undefined) return; const j = keep(c); cut(c, j);
-    if (c.goal && c.arrived === undefined) reroute(c, c.aim ?? c.goal, "taken back", j); else { extend(c, AHEAD); setNext(c); }
+    if (sent(c)) reroute(c, c.aim!, "taken back", j); else { extend(c, AHEAD); setNext(c); }
   };
   /** Back on a lane after being held by hand, on its way again. */
   const putBack = (c: Car, s: Spot) => {
     const q = onPiece(P[s.piece]!, s.m); c.lat = (c.x - q.x) * Math.sin(q.h) - (c.y - q.y) * Math.cos(q.h);
     c.path = [s.piece]; c.off = [0]; c.s = s.m; c.v = Math.max(0, c.free!.v); c.free = undefined; c.levers = { steer: 0, go: 0 }; entriesFrom(c, s.piece, s.m);
-    if (c.aim) { if (reroute(c, c.aim, "put back on the road", 0, false)) { c.blocked = "no way there from here"; c.retry = 0; say(c, "blocked", c.blocked); } }
-    else if (c.driven) { extend(c, AHEAD); setNext(c); } else standAhead(c);
+    if (sent(c)) { if (reroute(c, c.aim!, "put back on the road", 0, false)) { c.blocked = "no way there from here"; c.retry = 0; say(c, "blocked", c.blocked); } }
+    else if (driven(c)) { extend(c, AHEAD); setNext(c); } else standAhead(c);
     spot(c);
   };
 
@@ -528,7 +544,7 @@ export function traffic(setup: TrafficSetup): Traffic {
 
     // who makes way: whoever is ahead of blue lights on their way; a unit standing with nowhere to go (arrived, never sent, or with no
     // way on) stands at the road's edge
-    for (const c of cars) { c.making = false; c.side = c.unit && !c.free && !c.driven && c.v < 0.5 && (c.arrived !== undefined || !c.goal || !!c.blocked) ? ASIDE : 0; }
+    for (const c of cars) { c.making = false; c.side = c.unit && !c.free && !driven(c) && c.v < 0.5 && (c.arrived !== undefined || !c.goal || !!c.blocked) ? ASIDE : 0; }
     for (const b of cars) {
       if (!calling(b) || b.free || b.turning) continue;
       for (let i = 0; i < b.path.length; i++) { const d0 = b.off[i]! - b.s; if (d0 > BLUE_REACH) break; for (const o of onIt.get(b.path[i]!) ?? []) { if (o === b || o.blue) continue; const d = d0 + o.s - o.off[0]!; if (d > 0 && d < BLUE_REACH) { o.making = true; o.side = ASIDE; } }
@@ -651,7 +667,7 @@ export function traffic(setup: TrafficSetup): Traffic {
         else {
           // nobody holds it: it steers itself back onto the nearest lane going its way within 8 m, at the speed it has (one a person
           // drives that was told a speed, at least at walking pace); far from one, or rolling back, it comes to a stand where it is
-          const s = f.v > -0.1 ? W.near([a.x, a.y], 8, a.h, closed)[0] : undefined, vt = Math.max(Math.abs(f.v), a.driven && a.set !== undefined ? 3 : 0);
+          const s = f.v > -0.1 ? W.near([a.x, a.y], 8, a.h, closed)[0] : undefined, vt = Math.max(Math.abs(f.v), driven(a) && a.set !== undefined ? 3 : 0);
           if (s && vt >= 0.5) {
             const p = P[s.piece]!, on = onPiece(p, s.m);
             if (s.d < 0.4 && Math.abs(turn(a.h, on.h)) < 0.06) { putBack(a, s); continue; }
@@ -670,7 +686,7 @@ export function traffic(setup: TrafficSetup): Traffic {
       const to = (gap: number, v: number) => { const s = 1.8 + Math.max(0, a.v * 1.1 + a.v * (a.v - v) / (2 * Math.sqrt(1.5 * 2))); return -1.5 * (s / Math.max(0.3, gap)) ** 2; };
       // a hand on it on its lane: going on wants what the road allows, braking brakes; a person's vehicle with no goal and no set speed stands
       const go = a.levers.go; let w = Math.max(0.5, want(a, a.s + a.v * 0.4, go <= 0)); if (a.making) w = Math.min(w, P[a.path[0]!]!.kind === "lane" ? 0 : MAKE_WAY);
-      if (a.driven && !a.goal && a.set === undefined && go <= 0) w = 0;
+      if (driven(a) && !a.goal && a.set === undefined && go <= 0) w = 0;
       const cruise = a.v < w ? L.ease * (go > 0 ? go : 1) * (1 - (a.v / w) ** 4) : -Math.min(2.6 * L.grip, (a.v - w) * 2);
       let acc = go < 0 ? Math.min(cruise, go * 6 * L.grip) : cruise; if (a.gap < 1e8) acc = Math.min(acc, a.v < w ? cruise + to(a.gap, a.lv) : Math.min(cruise, to(a.gap, a.lv)));
       // never past the end of the way it knows
@@ -699,10 +715,10 @@ export function traffic(setup: TrafficSetup): Traffic {
       extend(a, Math.max(AHEAD, a.v * a.v / (2 * L.ease) + 30)); if (!a.next) setNext(a); spot(a);
       const tp = P[a.path[0]!]!; if (a.choice && (a.choice.out !== undefined && a.s >= a.choice.out || tp.kind === "turn" && tp.bend === Math.PI)) a.choice = undefined;
       // arrived; and one that cannot go on tries again: a unit for a way round (turning round if need be), a background car turns round
-      if (a.goal && !a.route.length && !a.blocked && a.path.at(-1) === a.goal.piece && a.arrived === undefined && a.v < 0.3 && a.stop - a.s < 3) { if (a.beyond) { a.blocked = WAITING; say(a, "blocked", WAITING); } else { a.arrived = t; a.blue = false; if (a.aim) say(a, "arrived"); } }
+      if (a.goal && !a.route.length && !a.blocked && a.path.at(-1) === a.goal.piece && a.arrived === undefined && a.v < 0.3 && a.stop - a.s < 3) { if (a.beyond) { a.blocked = WAITING; say(a, "blocked", WAITING); } else { a.arrived = t; a.blue = false; if (a.aim) say(a, "arrived"); a.aim = undefined; } }
       if (a.blocked && a.still > GIVE_BACK && a.retry <= t) {
         a.retry = t + 10;
-        if (a.blocked === WAITING) { /* it waits for the road ahead to come */ } else if (a.goal && a.arrived === undefined) again(a, "a way round"); else if (a.driven) { a.blocked = undefined; a.stop = Infinity; extend(a, AHEAD); if (!a.next) setNext(a); } else if (!a.unit) turnRound(a);
+        if (a.blocked === WAITING) { /* it waits for the road ahead to come */ } else if (sent(a)) again(a, "a way round"); else if (driven(a)) { a.blocked = undefined; a.stop = Infinity; extend(a, AHEAD); if (!a.next) setNext(a); } else if (!a.unit) turnRound(a);
       }
     }
     // two vehicles closer than 2 m on the same level touch (counted once until they part)
@@ -749,11 +765,11 @@ export function traffic(setup: TrafficSetup): Traffic {
     // units sent beyond the roads known drive on as far as they now reach; those that found no way try again at once
     for (const c of cars) {
       if (c.beyond) { const b = c.beyond, there = reachOf(b.to, b.way); if (there && there !== b.at) sendTo(c, b.to, b.way, "the road ahead came"); }
-      else if (c.unit && c.goal && c.arrived === undefined && c.blocked && c.blocked !== WAITING) c.retry = 0;
+      else if (c.unit && sent(c) && c.blocked && c.blocked !== WAITING) c.retry = 0;
     }
   };
   /** A unit on its way, again from the piece at index j: to where it was sent, or as far as the roads known reach towards it. */
-  const again = (c: Car, because: string, j = keep(c)) => c.beyond ? sendTo(c, c.beyond.to, c.beyond.way, because, j) : reroute(c, c.aim ?? c.goal!, because, j);
+  const again = (c: Car, because: string, j = keep(c)) => c.beyond ? sendTo(c, c.beyond.to, c.beyond.way, because, j) : reroute(c, c.aim!, because, j);
   /** How far the nearest end of the roads known is (a node not every road of which has come yet). */
   const openEnd = (p: XY) => { let d = Infinity; for (const n of R.nodes) if (!R.complete.has(n.key)) d = Math.min(d, Math.hypot(n.at[0] - p[0], n.at[1] - p[1])); return d; };
   /** The roads known do not reach a point yet: an end of them still to come is nearer to it than any known road. */
@@ -803,20 +819,20 @@ export function traffic(setup: TrafficSetup): Traffic {
     },
     speed(id, kmh) {
       const c = need(id); if (typeof c === "string") return c; if (kmh !== undefined && kmh !== "road" && !(kmh >= 0)) return "how fast? km/h, or road";
-      c.set = kmh === undefined ? undefined : kmh === "road" ? Infinity : kmh / 3.6; if (!c.goal) c.driven = true;
-      if (c.set !== undefined) { c.hold = undefined; if (c.driven && !c.goal && !c.free) { c.stop = Infinity; c.blocked = undefined; c.retry = 0; extend(c, AHEAD); if (!c.next) setNext(c); } }
+      c.set = kmh === undefined ? undefined : kmh === "road" ? Infinity : kmh / 3.6; if (c.set && !sent(c)) c.driven = true;
+      if (c.set !== undefined) { c.hold = undefined; if (c.driven && !sent(c) && !c.free) unstand(c); }
       return undefined;
     },
     turn(id, side) {
       const c = need(id); if (typeof c === "string") return c; if (side !== undefined && side !== "left" && side !== "right") return "left or right";
-      if (!c.goal) c.driven = true; unchoose(c); c.choice = side ? { side: side === "left" ? 1 : -1 } : undefined;
-      if (c.choice && !c.free) { if (c.driven && !c.goal && c.stop !== Infinity) { c.stop = Infinity; extend(c, AHEAD); if (!c.next) setNext(c); } choiceFound(c); }
+      unchoose(c); c.choice = side ? { side: side === "left" ? 1 : -1 } : undefined;
+      if (c.choice && !c.free) choiceFound(c);
       return undefined;
     },
     signals(c) {
       // parked: a unit the scene put somewhere and has not sent, or one that has arrived, that nobody drives and that is not turning round;
       // it lights its blue lights if it has them on, and nothing else
-      if (c.unit && !c.driven && !c.free && !c.round && c.turning === 0 && (c.arrived !== undefined || !c.goal)) return c.blue ? BLUE : 0;
+      if (c.unit && !driven(c) && !c.free && !c.round && c.turning === 0 && (c.arrived !== undefined || !c.goal)) return c.blue ? BLUE : 0;
       const f = c.free, side = indicates(c);
       return (c.braking > 1e-6 || c.v < 0.05 ? BRAKE : 0) | (f && (f.v < -0.01 || (c.levers.go < 0 && f.v <= 0.2)) ? REVERSE : 0)
         | (side > 0 ? LEFT : side < 0 ? RIGHT : 0) | (c.blue ? BLUE : 0) | HEAD;
@@ -835,24 +851,25 @@ export function traffic(setup: TrafficSetup): Traffic {
         if (k >= 1 && P[c.path[k - 1]!]!.kind !== "lane") k = -1;
         if (k < 0 && !c.route.some((x) => W.shut(x, closed, here))) continue;
         const j = Math.min(keep(c), k >= 1 ? k - 1 : Infinity);
-        if (c.goal && c.arrived === undefined) {
+        if (sent(c)) {
           if (again(c, why, j)) { cut(c, j); c.blocked = `${why} ahead, and no way round${R.complete.size < R.nodes.length ? " on the roads known so far" : ""}`; c.retry = 0; say(c, "blocked", c.blocked); }
-        } else if (!c.unit || c.driven) { cut(c, j); extend(c, AHEAD); setNext(c); }
+        } else if (!c.unit || driven(c)) { cut(c, j); extend(c, AHEAD); setNext(c); }
       }
     },
     open(road) {
       if (!closed.delete(road)) return;
       for (const c of cars) {
         if (c.free) continue;
-        if (c.goal && c.arrived === undefined) reroute(c, c.aim ?? c.goal, "a road opened");
-        else if (c.blocked && (!c.unit || c.driven)) { c.blocked = undefined; c.stop = Infinity; extend(c, AHEAD); if (!c.next) setNext(c); }
+        if (sent(c)) reroute(c, c.aim!, "a road opened");
+        else if (c.blocked && (!c.unit || driven(c))) { c.blocked = undefined; c.stop = Infinity; extend(c, AHEAD); if (!c.next) setNext(c); }
       }
     },
     levers(id, to) {
       const c = need(id); if (typeof c === "string") return c;
-      if (!to) { c.levers = { steer: 0, go: 0 }; return undefined; }
+      // let go of a unit that only a hand drove: it is given back, and stands at the first place it can brake for
+      if (!to) { const hand = driven(c) && !c.driven; c.levers = { steer: 0, go: 0 }; if (hand) { cut(c, 0); standAhead(c); } return undefined; }
       const steer = Math.max(-1, Math.min(1, to.steer)), go = Math.max(-1, Math.min(1, to.go));
-      if (!c.free && steer === 0 && !(go < 0 && c.v < 0.3)) { c.levers = { steer: 0, go }; if (go > 0) c.hold = undefined; return undefined; }
+      if (!c.free && steer === 0 && !(go < 0 && c.v < 0.3)) { c.levers = { steer: 0, go }; if (go > 0) { c.hold = undefined; if (stands(c)) unstand(c); } return undefined; }
       if (!c.free) {
         c.level = P[c.path[0]!]!.level; dropAll(c); c.free = { v: c.v, steer: 0 }; c.entries = []; c.zi = 0; c.next = undefined; c.base = Infinity; c.route = []; c.hold = undefined;
         c.turning = 0; c.round = false; c.blocked = undefined; c.stop = Infinity; c.enter = undefined; c.lat = 0; c.arrived = undefined; if (c.choice) c.choice = { side: c.choice.side };

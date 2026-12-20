@@ -1,0 +1,410 @@
+{
+ "commit": "d0bcf21925021a316737ad688a2291da5aca695c",
+ "cells": {
+  "placed | go held": {
+   "end": "edge",
+   "waited": 0,
+   "digest": "a9894080b84d49a4"
+  },
+  "placed | let go": {
+   "end": "edge",
+   "waited": 0,
+   "digest": "a9894080b84d49a4"
+  },
+  "placed | speed": {
+   "end": "drives",
+   "waited": 0,
+   "digest": "d3aa5c3baa2cb579"
+  },
+  "placed | no speed": {
+   "end": "lane",
+   "waited": 27,
+   "digest": "8891ecb62b2d813d"
+  },
+  "placed | side": {
+   "end": "lane",
+   "waited": 27,
+   "digest": "8891ecb62b2d813d"
+  },
+  "placed | Space": {
+   "end": "lane",
+   "waited": 27,
+   "digest": "8891ecb62b2d813d"
+  },
+  "placed | T": {
+   "end": "→edge",
+   "waited": 0,
+   "digest": "35ca356b2d127bbe"
+  },
+  "placed | send": {
+   "end": "sent",
+   "waited": 0,
+   "digest": "366a9e53ccab7901"
+  },
+  "placed | steer": {
+   "end": "hand",
+   "waited": 0,
+   "digest": "499bb22cab248a40"
+  },
+  "let go | go held": {
+   "end": "edge",
+   "waited": 0,
+   "digest": "a9894080b84d49a4"
+  },
+  "let go | let go": {
+   "end": "edge",
+   "waited": 0,
+   "digest": "a9894080b84d49a4"
+  },
+  "let go | speed": {
+   "end": "drives",
+   "waited": 0,
+   "digest": "d3aa5c3baa2cb579"
+  },
+  "let go | no speed": {
+   "end": "lane",
+   "waited": 19,
+   "digest": "8891ecb62b2d813d"
+  },
+  "let go | side": {
+   "end": "lane",
+   "waited": 19,
+   "digest": "8891ecb62b2d813d"
+  },
+  "let go | Space": {
+   "end": "lane",
+   "waited": 19,
+   "digest": "8891ecb62b2d813d"
+  },
+  "let go | T": {
+   "end": "→edge",
+   "waited": 0,
+   "digest": "35ca356b2d127bbe"
+  },
+  "let go | send": {
+   "end": "sent",
+   "waited": 0,
+   "digest": "366a9e53ccab7901"
+  },
+  "let go | steer": {
+   "end": "hand",
+   "waited": 0,
+   "digest": "499bb22cab248a40"
+  },
+  "turned | go held": {
+   "end": "edge",
+   "waited": 0,
+   "digest": "de5caf9c75b95b57"
+  },
+  "turned | let go": {
+   "end": "edge",
+   "waited": 0,
+   "digest": "de5caf9c75b95b57"
+  },
+  "turned | speed": {
+   "end": "edge",
+   "waited": 0,
+   "digest": "de5caf9c75b95b57"
+  },
+  "turned | no speed": {
+   "end": "edge",
+   "waited": 0,
+   "digest": "de5caf9c75b95b57"
+  },
+  "turned | side": {
+   "end": "edge",
+   "waited": 0,
+   "digest": "de5caf9c75b95b57"
+  },
+  "turned | Space": {
+   "end": "edge",
+   "waited": 0,
+   "digest": "de5caf9c75b95b57"
+  },
+  "turned | T": {
+   "end": "→edge",
+   "waited": 0,
+   "digest": "0a4bbc205b8bdf35"
+  },
+  "turned | send": {
+   "end": "sent",
+   "waited": 0,
+   "digest": "ad53549e4e0599ff"
+  },
+  "turned | steer": {
+   "end": "hand",
+   "waited": 0,
+   "digest": "8ec43c4d0997ae42"
+  },
+  "arrived | go held": {
+   "end": "edge",
+   "waited": 0,
+   "digest": "bd2918c211a35a04"
+  },
+  "arrived | let go": {
+   "end": "edge",
+   "waited": 0,
+   "digest": "bd2918c211a35a04"
+  },
+  "arrived | speed": {
+   "end": "edge",
+   "waited": 0,
+   "digest": "bd2918c211a35a04"
+  },
+  "arrived | no speed": {
+   "end": "edge",
+   "waited": 0,
+   "digest": "bd2918c211a35a04"
+  },
+  "arrived | side": {
+   "end": "drives",
+   "waited": 0,
+   "digest": "539c6f5a62857218"
+  },
+  "arrived | Space": {
+   "end": "edge",
+   "waited": 0,
+   "digest": "bd2918c211a35a04"
+  },
+  "arrived | T": {
+   "end": "→edge",
+   "waited": 0,
+   "digest": "2de1f712f22c09de"
+  },
+  "arrived | send": {
+   "end": "sent",
+   "waited": 0,
+   "digest": "98323b0fdb04efe5"
+  },
+  "arrived | steer": {
+   "end": "hand",
+   "waited": 0,
+   "digest": "0f2871fb85675d13"
+  },
+  "stopped | go held": {
+   "end": "lever",
+   "waited": 0,
+   "digest": "1ae59d417152e46f"
+  },
+  "stopped | let go": {
+   "end": "lane",
+   "waited": 39,
+   "digest": "ad166032dcfae45e"
+  },
+  "stopped | speed": {
+   "end": "drives",
+   "waited": 0,
+   "digest": "1ae59d417152e46f"
+  },
+  "stopped | no speed": {
+   "end": "lane",
+   "waited": 39,
+   "digest": "ad166032dcfae45e"
+  },
+  "stopped | side": {
+   "end": "lane",
+   "waited": 39,
+   "digest": "ad166032dcfae45e"
+  },
+  "stopped | Space": {
+   "end": "lane",
+   "waited": 39,
+   "digest": "ad166032dcfae45e"
+  },
+  "stopped | T": {
+   "end": "lane",
+   "waited": 39,
+   "digest": "918c0e681d747846"
+  },
+  "stopped | send": {
+   "end": "sent",
+   "waited": 39,
+   "digest": "a3331011fa09196d"
+  },
+  "stopped | steer": {
+   "end": "hand",
+   "waited": 1,
+   "digest": "053424dc54d5d968"
+  },
+  "speed | go held": {
+   "end": "lever",
+   "waited": 0,
+   "digest": "9252d6f4a6f78b9f"
+  },
+  "speed | let go": {
+   "end": "drives",
+   "waited": 0,
+   "digest": "9252d6f4a6f78b9f"
+  },
+  "speed | speed": {
+   "end": "drives",
+   "waited": 0,
+   "digest": "9252d6f4a6f78b9f"
+  },
+  "speed | no speed": {
+   "end": "→lane",
+   "waited": 24,
+   "digest": "ad6704cd223322e8"
+  },
+  "speed | side": {
+   "end": "drives",
+   "waited": 0,
+   "digest": "9252d6f4a6f78b9f"
+  },
+  "speed | Space": {
+   "end": "→lane",
+   "waited": 24,
+   "digest": "0043a383f5cba5b8"
+  },
+  "speed | T": {
+   "end": "drives",
+   "waited": 0,
+   "digest": "3d99006eef9fdb64"
+  },
+  "speed | send": {
+   "end": "sent",
+   "waited": 0,
+   "digest": "ca17b33a0db7bdf2"
+  },
+  "speed | steer": {
+   "end": "hand",
+   "waited": 0,
+   "digest": "7be23fb36300fd7a"
+  },
+  "lever | go held": {
+   "end": "edge",
+   "waited": 0,
+   "digest": "a9894080b84d49a4"
+  },
+  "lever | let go": {
+   "end": "edge",
+   "waited": 0,
+   "digest": "a9894080b84d49a4"
+  },
+  "lever | speed": {
+   "end": "lever",
+   "waited": 0,
+   "digest": "d3aa5c3baa2cb579"
+  },
+  "lever | no speed": {
+   "end": "lane",
+   "waited": 27,
+   "digest": "8891ecb62b2d813d"
+  },
+  "lever | side": {
+   "end": "lever",
+   "waited": 0,
+   "digest": "d3aa5c3baa2cb579"
+  },
+  "lever | Space": {
+   "end": "lane",
+   "waited": 27,
+   "digest": "8891ecb62b2d813d"
+  },
+  "lever | T": {
+   "end": "→edge",
+   "waited": 0,
+   "digest": "35ca356b2d127bbe"
+  },
+  "lever | send": {
+   "end": "sent",
+   "waited": 0,
+   "digest": "366a9e53ccab7901"
+  },
+  "lever | steer": {
+   "end": "hand",
+   "waited": 0,
+   "digest": "499bb22cab248a40"
+  },
+  "sent | go held": {
+   "end": "sent",
+   "waited": 0,
+   "digest": "ca17b33a0db7bdf2"
+  },
+  "sent | let go": {
+   "end": "sent",
+   "waited": 0,
+   "digest": "ca17b33a0db7bdf2"
+  },
+  "sent | speed": {
+   "end": "sent",
+   "waited": 0,
+   "digest": "ca17b33a0db7bdf2"
+  },
+  "sent | no speed": {
+   "end": "sent",
+   "waited": 0,
+   "digest": "ca17b33a0db7bdf2"
+  },
+  "sent | side": {
+   "end": "sent",
+   "waited": 0,
+   "digest": "ca17b33a0db7bdf2"
+  },
+  "sent | Space": {
+   "end": "sent",
+   "waited": 24,
+   "digest": "79c4ce3b7701756d"
+  },
+  "sent | T": {
+   "end": "sent",
+   "waited": 0,
+   "digest": "b924ead785a22c2f"
+  },
+  "sent | send": {
+   "end": "sent",
+   "waited": 0,
+   "digest": "a271ca7a6c1c2edd"
+  },
+  "sent | steer": {
+   "end": "hand",
+   "waited": 0,
+   "digest": "b1b596684d8a7bfd"
+  },
+  "steered | go held": {
+   "end": "hand",
+   "waited": 0,
+   "digest": "f6f7402ca75b4a00"
+  },
+  "steered | let go": {
+   "end": "sent",
+   "waited": 0,
+   "digest": "f420882efaba365a"
+  },
+  "steered | speed": {
+   "end": "hand",
+   "waited": 0,
+   "digest": "ae5779ac55b7e8b1"
+  },
+  "steered | no speed": {
+   "end": "hand",
+   "waited": 0,
+   "digest": "ae5779ac55b7e8b1"
+  },
+  "steered | side": {
+   "end": "hand",
+   "waited": 0,
+   "digest": "ae5779ac55b7e8b1"
+  },
+  "steered | Space": {
+   "end": "hand",
+   "waited": 0,
+   "digest": "ae5779ac55b7e8b1"
+  },
+  "steered | T": {
+   "end": "hand",
+   "waited": 0,
+   "digest": "ae5779ac55b7e8b1"
+  },
+  "steered | send": {
+   "end": "hand",
+   "waited": 0,
+   "digest": "ae5779ac55b7e8b1"
+  },
+  "steered | steer": {
+   "end": "hand",
+   "waited": 0,
+   "digest": "ae5779ac55b7e8b1"
+  }
+ }
+}
