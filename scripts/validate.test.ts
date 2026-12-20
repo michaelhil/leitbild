@@ -9,10 +9,10 @@ import { READS_THE_CLOCK, readsTheClock, shortWork, testFiles, wholeWork } from 
 
 const root = resolve(import.meta.dir, '..'), files = testFiles(root)
 
-test('the whole check runs every test file once, and those that read the clock alone at the end', async () => {
+test('the whole check runs every test file once, and those that read the clock at the end', async () => {
   const work = await wholeWork(root, 6), ran = work.flatMap(({ jobs }) => jobs.filter(job => job.tests).map(job => job.name))
   expect([...ran].sort()).toEqual(files)
-  expect(work.at(-1)!.workers).toBe(1)
+  expect(work.at(-1)!.workers).toBe(2)
   expect(work.at(-1)!.jobs.map(job => job.name)).toEqual(files.filter(readsTheClock))
   expect(files.some(file => file.startsWith('scripts/display-eval/')) && files.some(file => file.startsWith('apps/leitbild/scripts/'))).toBe(true)
 })
@@ -37,7 +37,7 @@ test('both lists name files that are there', () => {
 })
 
 // Side by side with others, a limit on the clock fails for the machine's reasons. A file that holds the clock to one belongs in READS_THE_CLOCK.
-test('a test file that expects something to be quick stands in the list of those that run alone', async () => {
+test('a test file that expects something to be quick stands in the list of those that run at the end', async () => {
   const quick = /expect\((?:performance|Date)\.now\(\)[^\n]*\)\.toBeLessThan|expect\([^\n]*\b(?:medianMs|wallMs|wallS|tookMs|elapsedMs)\b[^\n]*\)\.toBeLessThan/
   const found = (await Promise.all(files.map(async file => quick.test(await Bun.file(resolve(root, file)).text()) && !readsTheClock(file) ? [file] : []))).flat()
   expect(found).toEqual([])

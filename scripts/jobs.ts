@@ -22,7 +22,7 @@ export interface Done {
   readonly pass: number
   readonly fail: number
   readonly skip: number
-  /** The end of what it said, kept for a failure only. */
+  /** What it said about each failed test, and the end; kept for a failure only. */
   readonly said?: string
 }
 
@@ -32,6 +32,13 @@ export interface Ran { readonly done: ReadonlyArray<Done>; readonly notRun: Read
 const LIMIT_MS = 15 * 60_000
 const GRACE_MS = 5_000
 const KEPT_LINES = 150
+const LINES_BEFORE_A_FAILURE = 40
+
+/** The end of a text, and what stands before each line in which Bun names a failed test: later tests may have said much since. */
+const worthKeeping = (text: string): string => {
+  const lines = text.trimEnd().split('\n'), named = lines.flatMap((line, at) => line.startsWith('(fail) ') ? [at] : []).slice(0, 10)
+  return lines.filter((_, at) => at >= lines.length - KEPT_LINES || named.some(end => at <= end && at > end - LINES_BEFORE_A_FAILURE)).join('\n')
+}
 
 /** From the summary Bun ends with; a test may print such a line of its own before it. */
 const counted = (text: string, what: string): number => Number([...text.matchAll(new RegExp(`^\\s*(\\d+) ${what}$`, 'gm'))].at(-1)?.[1] ?? 0)
@@ -74,7 +81,7 @@ export const runJobs = async (jobs: ReadonlyArray<Job>, options: {
     const none = job.tests && pass + fail + skip + counted(text, 'todo') === 0
     const ok = code === 0 && !hung && fail === 0 && !none, seconds = Math.round((performance.now() - at) / 100) / 10
     const why = hung ? `stopped: no end after ${LIMIT_MS / 60_000} minutes` : none ? 'it ran no test' : `exit code ${code}`
-    done.push({ name: job.name, ok, seconds, pass, fail, skip, ...(ok ? {} : { said: `${text.trimEnd().split('\n').slice(-KEPT_LINES).join('\n')}\n(${why})` }) })
+    done.push({ name: job.name, ok, seconds, pass, fail, skip, ...(ok ? {} : { said: `${worthKeeping(text)}\n(${why})` }) })
     await rm(log, { force: true })
     if (!ok) {
       say(`\nFAILED ${job.name} (${seconds} s)\n${done.at(-1)!.said}\n`)

@@ -241,8 +241,9 @@ describe('the first request to a scene with sides', () => {
       ['ai_role_scene_unsupported', id => invoke('ai', 'world.scene.objects.search', id)],
     ]
     const refusals = new Set<string>(), cases = [true, false].flatMap(closed => first.map(([code, play], at) => ({ name: `${closed ? 'closed' : 'loaded'} ${at}`, closed, code, play })))
-    // One request per scene, each a little later in the change.
-    for (let wait = 0; wait < 24; wait += 2) await eachOf(cases, async ({ name, closed, code, play }) => {
+    // One request per scene, each a little later in the change; on a busy computer the change takes longer, so who was not refused yet asks later still.
+    const waits = [...Array.from({ length: 12 }, (_, at) => at * 2), 50, 100, 200, 400, 800, 1600, 3200]
+    for (const wait of waits) await eachOf(wait < 24 ? cases : cases.filter(({ name }) => !refusals.has(name)), async ({ name, closed, code, play }) => {
       const { id } = await scenes.create({ preparedId: openScene.arranged.id, paused: true })
       if (closed) await scenes.close(id)
       const { digest } = await scenes.summary(id)

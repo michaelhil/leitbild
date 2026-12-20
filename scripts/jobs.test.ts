@@ -62,6 +62,14 @@ test('with runOn every job runs and every failure is kept', async () => withFold
   expect([ran.done.filter(job => !job.ok).map(job => job.name), ran.notRun]).toEqual([['one', 'two'], []])
 }))
 
+test('a failed test is named, however much the tests after it say', async () => withFolder(async root => {
+  const { done } = await runJobs([await testFile(root, 'talks', `test('the one that fails', () => { expect('one').toBe('two') })
+test('the one that talks', () => { for (let at = 0; at < 400; at++) console.log('line', at); expect(1).toBe(1) })`)], { workers: 1, say: () => {} })
+  expect(done[0]!.said).toContain('(fail) the one that fails')
+  expect(done[0]!.said).toContain('Expected: "two"')
+  expect(done[0]!.said!.split('\n').length).toBeLessThan(220)
+}))
+
 test('a test file that runs no test has failed, even where it ends well', async () => withFolder(async root => {
   const empty: Job = { name: 'empty', cwd: root, seconds: 1, tests: true, command: [process.execPath, '-e', 'console.log("nothing here")'] }
   const { done } = await runJobs([empty], { workers: 1, ...quiet })

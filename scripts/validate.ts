@@ -21,7 +21,7 @@ const repository = resolve(import.meta.dir, '..')
 
 // ---- what there is to run: found, never listed, so that a new package or test file cannot be forgotten -----------------------------
 
-/** Test files that hold the clock to a limit, or whose answer depends on how fast the machine is: alone, after everything else. */
+/** Test files that hold the clock to a limit, or whose answer depends on how fast the machine is: after everything else, two at a time, so each has a fast core to itself. */
 export const READS_THE_CLOCK: ReadonlyArray<string> = [
   'apps/agents/src/api/people-capabilities.test.ts',
   'apps/agents/src/core/calculations/script-runner.test.ts',
@@ -71,7 +71,7 @@ export const wholeWork = async (root: string, workers: number): Promise<Work[]> 
   return [
     { name: 'types and tests', workers, jobs: [...await typeJobs(root), ...files.filter(({ name }) => !readsTheClock(name))] },
     { name: 'page bundles', workers, jobs: await buildJobs(root) },
-    { name: 'tests that read the clock, one at a time', workers: 1, jobs: files.filter(({ name }) => readsTheClock(name)) },
+    { name: 'tests that read the clock, two at a time', workers: Math.min(2, workers), jobs: files.filter(({ name }) => readsTheClock(name)) },
   ]
 }
 export const shortWork = async (root: string, workers: number, named: ReadonlyArray<string>): Promise<Work[]> => {
