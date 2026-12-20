@@ -3968,3 +3968,11 @@ Synergon de7f4822 released 20 December 2026, 02:45. One full check with the Mac 
 
 - **Seen on the public site:** W held 8 s from a standstill drove 46.8 m in Halden and 43.6 m in Aurland; walking and flying in Halden; the saved people as before; nothing of the lab in the page.
 - **From now on** every commit on a branch runs `bun run check --short`, or `--worlds` for the world's folders; the whole check once before a push to main or a release.
+
+## 2026-12-20 · Leitbild's list for its next release (not released)
+
+Leitbild's next release calls what it plays a scene, and its screens' addresses say so. `server/live-apps.json` was read again from a local copy of that release. **It must go out together with that release:** with the list of before, Leitbild's screens stay dark after it, and with this one they stay dark before it.
+
+- **Addresses:** a screen's page is `/workspaces/…/world/scenes/scene-ext-{run}?…`, what plays now is read at `…/world/live-surfaces/scenes`. `run` stays Synergon's own word for what a screen plays.
+- **Items:** seven, with the same views as before. Leitbild has given up *RHR cooling chain*. No scene in the repository and no screen of the demo uses it.
+- **Tried:** one screen page of the local copy opened at the new address. The examples in the tests, the guide and two wiki pages name the new addresses.

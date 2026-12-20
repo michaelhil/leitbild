@@ -195,7 +195,7 @@ export function appPage(app: LiveApp, item: LiveItem, view: string, runName: str
 
 /**
  * The app-side run id (§3.6): the item's page template filled, then the path segment or query value that contained
- * `{run}` (for Leitbild `run-ext-<name>`). Null when the template has no `{run}`, the segment also depends on the
+ * `{run}` (for Leitbild `scene-ext-<name>`). Null when the template has no `{run}`, the segment also depends on the
  * view, or the result is not a valid run id.
  */
 export function appRunId(item: LiveItem, runName: string): string | null {

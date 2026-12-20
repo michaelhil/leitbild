@@ -1,6 +1,6 @@
 // A fake app for live screen content (live-surfaces/1), for the browser check and local tests: a Bun server on
 // localhost:<port> (a different site from Synergon's 127.0.0.1) whose pages speak the greeting.
-//   /app?run=&item=&view=  the contract page: ready {operable}, hello, status starting then live ("run-ext-" + run),
+//   /app?run=&item=&view=  the contract page: ready {operable}, hello, status starting then live ("scene-ext-" + run),
 //                          rate (its animation stops at 0), use (shows its controls), leave on an Esc it did not use,
 //                          a button and a "map" that pans on drag and zooms on the wheel (drags end on leave, cancel,
 //                          lost capture and blur). Every input event is recorded.
@@ -55,10 +55,10 @@ const PAGE = String.raw`<!doctype html><html lang="en"><head><meta charset="utf-
       // like Leitbild: "live" is said only once the page has drawn, and a page told rate 0 does not draw
       if (m.type === "hello" || m.type === "rate") fps = typeof m.fps === "number" ? m.fps : fps;
       // /refused: an app page whose view cannot start, with the kind of raw text a real app may send
-      if (page === "/refused" && m.type === "hello") { send({ type: "status", state: "refused", run: "run-ext-" + run, view, text: "AJAXError: Service Unavailable (503): /map/tiles/current/9/272/150.mvt" }); return; }
-      const goLive = () => { if (live) return; if (fps > 0) { live = true; document.getElementById("state").textContent = "Live"; send({ type: "status", state: "live", run: "run-ext-" + run, view }); } else pending = true; };
-      if (m.type === "hello" && !live && !started) { started = true; send({ type: "status", state: "starting", run: "run-ext-" + run, view }); setTimeout(goLive, 300); }
-      else if (m.type === "hello" && live) send({ type: "status", state: "live", run: "run-ext-" + run, view });
+      if (page === "/refused" && m.type === "hello") { send({ type: "status", state: "refused", run: "scene-ext-" + run, view, text: "AJAXError: Service Unavailable (503): /map/tiles/current/9/272/150.mvt" }); return; }
+      const goLive = () => { if (live) return; if (fps > 0) { live = true; document.getElementById("state").textContent = "Live"; send({ type: "status", state: "live", run: "scene-ext-" + run, view }); } else pending = true; };
+      if (m.type === "hello" && !live && !started) { started = true; send({ type: "status", state: "starting", run: "scene-ext-" + run, view }); setTimeout(goLive, 300); }
+      else if (m.type === "hello" && live) send({ type: "status", state: "live", run: "scene-ext-" + run, view });
       if (m.type === "rate" && fps > 0 && pending) { pending = false; goLive(); }
       if (m.type === "use") { using = !!m.active; document.body.classList.toggle("use", using); }
     });
