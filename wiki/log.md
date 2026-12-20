@@ -3929,3 +3929,11 @@ The fault found in the drive lab's step 1: on the Norway page, holding W did not
   figure in one plain material. The fact is Leitbild's (one line of `person/component.toml`, on its local branch `person-one-look`, baf62fa30; it goes onto Leitbild's main with the scene format). A saved scene still says `"style": "dressed"`; a data folder written by the version before opens
   unchanged, and housekeeping puts the rig's new build in place of the old. A scene that said `clay` would not open; the live server had none. The deploy opens every stored
   scene and named version and would go back if one had come since; it does not look at undo histories and saved assessments, so those are counted by hand before the release.
+
+## 2026-12-20 · Released: holding W drives, and the old Halden page is gone
+
+Synergon ba2bd201 released 20 December 2026, 01:08, with Leitbild's main at 1876ef5a4 (the street engine only; nothing deployed there). One full check with the Mac alone: 0 failures, the one known warning, 2,448 s.
+
+- **Seen on the public site:** W held 8 s from a standstill drove 48.5 m in Halden and 45.7 m in Aurland (before: 0 m); walking and flying in Halden; the room with seven people, no console errors; `/worlds/halden/` answers 404 and nothing on the homepage leads there.
+- **Saved scenes:** every one opens (the deploy's own check). 117 stored styles of people, all "dressed", none "clay", counted on the server before the release.
+- **Left for later:** W, then S held past the stop, leaves the van standing in its lane.
