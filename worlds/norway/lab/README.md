@@ -6,12 +6,18 @@ browser's console or by an agent in a script. Nothing in this folder is part of 
 ## Start it
 
 ```
-bun worlds/norway/lab/serve.ts [--port 4180] [--map national|nine] [--heights public|local]
+bun worlds/norway/lab/serve.ts [--port 4180] [--map national|nine] [--heights public|kept] [--kept <folder>]
 ```
 
 It prints its address; open it in a browser. Edit a file of the page and load the page again: it is built anew on the first request after
 a change. Two worktrees side by side: give each its own `--port`. After a change to the lab's own server files (`serve.ts`, `paths.ts`),
 stop the server and start it again.
+
+**Heights kept on this Mac** (`--heights kept`): the page's height tiles, the public height service's own at the same levels, come from a
+folder of this Mac (`--kept`; left out: the drive lab's work folder, `work/drive-lab/measure/heights/`, never committed, which holds the tiles of
+Oslo, Lillehammer, Lom and Hjerkinn). The lab's server fetches a tile that is not there from the public service once and keeps it (one the
+service has none of as an empty `<tile>.404`); the browser itself then reaches only this Mac. Without it the page asks the public service
+itself, as the released page does. Timings are taken with the heights kept.
 
 ## Commands: `window.lab`
 
@@ -31,6 +37,8 @@ promise (`await` it in the console). The commands:
 | `lab.errors(all?)` | Console errors and warnings, uncaught errors and failed requests of the page and its builders, since last asked (`true`: since the page opened). | `await lab.errors()` |
 | `lab.picture({ width?, type?, quality? })` | The 3-D view as a data address, JPEG (default) or PNG, 960 dots wide unless told. | `(await lab.picture({ width: 640 })).data` |
 | `lab.keys(key or [keys], ms?, times?)` | Presses the page's own keys (`KeyW`, `ArrowUp`, `Space`, `ShiftLeft` …; any other name is refused with the list) and holds them for `ms` (0: a tap), `times` over; says how far the visitor went. | `await lab.keys("KeyW", 4000)` |
+| `lab.timing(ms?)` | Where the seconds of the last go went (below, "Start-up and frame rate"): waits until the place has settled (every square within reach stands at its detail), `ms` at most (120 s left out), and gives seconds to the first picture and to settled, the steps before the first picture, and the parts of both stretches. | `await lab.timing()` |
+| `lab.frames({ seconds?, move? })` | Runs the page for `seconds` (10 left out, 120 at most) standing still (`move` `"still"`, left out), driving with W held (`"drive"`) or flying straight on (`"fly"`; both from where the visitor is, in that mode) and gives the frame times and what was drawn (below). | `await lab.frames({ seconds: 10, move: "drive" })` |
 | `lab.wait(ms)` | Waits, so that a batch can let the page go on by itself. | `await lab.wait(2000)` |
 | `lab.log()` | Every command given so far, as a list `lab.play` takes. | `copy(JSON.stringify(lab.log()))` |
 | `lab.play(list)` | Runs such a list again, one after the other; stops at the first that fails. A `rebuild` in it is skipped where the world was made with the settings of now; where a setting marked "after rebuild" differs, it stops there and gives the rest (`rest`) to play after `lab.rebuild()`. | `await lab.play(list)` |
@@ -42,11 +50,11 @@ the first `go` needs no rebuild.
 ## A batch from a script: `run.ts`
 
 ```
-bun worlds/norway/lab/run.ts <commands.json | '[["go","Voss"]]' | script.ts> [--out <folder>] [--url <lab address>] [--map national|nine] [--heights public|local] [--size 1280x800]
+bun worlds/norway/lab/run.ts <commands.json | '[["go","Voss"]]' | script.ts> [--out <folder>] [--url <lab address>] [--map national|nine] [--heights public|kept] [--kept <folder>] [--size 1280x800]
 ```
 
 It starts a lab server of its own on a free port (or uses the one at `--url`), opens the page in one headless, muted browser that never
-takes the screen and reaches only this Mac and the public height service, runs the commands and prints the results as JSON. Pictures go to
+takes the screen and reaches only this Mac and the public height service (only this Mac with `--heights kept`), runs the commands and prints the results as JSON. Pictures go to
 `--out` (`<number>-<name>.jpg`; give `name` in the picture's options). A list of commands is what `lab.log()` gives:
 
 ```json
@@ -59,7 +67,7 @@ Heavy: start it through the Mac's gate (`nice -n 15 bun work/wheel-loader/slot.t
 ## Before and after from the same eye: `pair.ts`
 
 ```
-bun worlds/norway/lab/pair.ts <batch as for run.ts> --before <git ref> --out <folder> [--map national|nine] [--heights public|local] [--size 1280x800]
+bun worlds/norway/lab/pair.ts <batch as for run.ts> --before <git ref> --out <folder> [--map national|nine] [--heights public|kept] [--size 1280x800]
 ```
 
 Runs one batch against two versions of the page, one after the other (one browser at a time): "before" is the ref, served from a detached worktree of
@@ -69,6 +77,58 @@ pictures in the batch; one made by only one run is written alone) and `pairs.jso
 anything is made. The worktree, its git entry and the folder are removed when it ends, also when it fails or is stopped; it makes no branch and keeps no
 server. A change not yet committed shows in "after" only; to see a commit against its parent, `--before HEAD~1` after committing.
 Heavy (two page loads of about 15 s): start it through the Mac's gate (`nice -n 15 bun work/wheel-loader/slot.ts bun worlds/norway/lab/pair.ts …`).
+
+## Start-up and frame rate: `time.ts`, `lab.timing`, `lab.frames`
+
+```
+bun worlds/norway/lab/time.ts [--place Oslo|Lillehammer|Lom|Hjerkinn|<east,north>] [--mode drive|walk|fly] [--runs 3] [--seconds 10] [--kept <folder>] [--out <file.json>] [--alone]
+```
+
+One command for an experiment: change a line of the page, run it, read the table. It starts a lab server of its own with the heights kept on
+this Mac, opens the place `--runs` times (Lillehammer by car, three times, left out), each in a new headless, muted browser (`run.ts`), and
+runs `go`, `lab.timing()`, `lab.frames({ seconds })` (by car with W held, in the air straight on, on foot standing still) and `lab.errors()`.
+It prints one line per run and the middle: first picture, settled, the three biggest parts of the first picture (of: making squares and
+making pieces in builder thread-seconds, the world, the street engine, the first draw, taking squares and pieces), frame time middle and
+95th percentile; above the table the tiles served and fetched and the graphics card. The full figures go to
+`work/drive-lab/timings/<time>-<place>-<mode>.json` (or `--out`). It goes through the Mac's gate by itself: as a job ended after 3 minutes, or with
+`--alone` as the only job on the Mac (figures to compare with care; more than three runs need it). The places are those of the first
+measure (`work/drive-lab/measure/first-picture.md`): a city, a town, a village, open country.
+
+**Timing marks** (`worlds/norway/trace.ts`): the page and its builders mark the steps of a go, the world's start, each square's facts, heights,
+making (in laps), plan and send, each piece (in laps), each height tile fetched, the street engine's start, each word taken and each draw, on
+one clock. They are on only in the lab's page (`lab.ts` switches them on before the page starts; a builder is told with its start): in the
+released page a mark is a call that checks one flag and returns. The builders send theirs four times a second.
+
+**What `lab.timing()` gives** (seconds; for the last go):
+- `firstPicture`: from the pick (the go starts) to the first picture (the first whole draw has returned): what `lab.go` says.
+- `settled`: from the pick until the page says every square within reach stands and every piece is at its detail, as the lab sees it once a frame.
+- `steps`: the go's stretches before the first picture, one after the other: make the world (the first go of a page only); the square under the
+  spot stands (on foot) or the road's square stands and the road is found (by car); the way begins (by car: waits for the car and its roads and
+  starts the street engine); everything in view stands at its detail; the first draw (shaders compiled, buffers sent).
+- `toFirst`, `firstToSettled`: where the seconds of the stretch from the pick to the first picture, and from there to settled, went. Each event
+  counts for the part of it inside the stretch.
+  - `builders`, thread-seconds of all builders added up: `squares: make` (making a square, less its waits for heights), `make: <lap>` (its laps:
+    roads-in, roads+houses (the house shapes), sheets, lay+water, homes+streets, plants, shore, decks, roads, tunnels; a lap may hold a wait),
+    `squares: plan`, `squares: pack and send` (from the end of the plan to the square's message sent), `pieces: level 0|1|2` (far, middle, full
+    detail), `piece: <lap>` (houses, ways+parking, close-sheet, drives+lamps+fences, gardens, things, kerbs+lids, land, ground-maps, pack),
+    `pieces: send`. `busy`: each builder's share of the stretch spent on those.
+  - `wall`, seconds in which at least one builder waited: `squares: facts` (a square's facts fetched, inflated and unpacked), `squares: heights`
+    (its heights: tiles fetched and decoded), `height tiles: fetch`. They overlap with work.
+  - `page`, seconds of the page's own thread: `world` (making the world), `world: textures` (drawing the surface textures and the leaf sheet),
+    `drive: wait for the car and its roads`, `street engine` (the road network and the engine's start), `take squares`, `take pieces` (a
+    builder's word made into three.js objects), `draw` (the draw calls, on the page's thread; the graphics card's own time is not measured).
+- `squares` and `pieces` (far, middle, full) made before the first picture and until settled; `heightTiles`: tiles fetched by the builders
+  (each builder fetches its own).
+
+**What `lab.frames()` gives:** `frames`: milliseconds between pictures (middle, 95th percentile, worst, how many); `fps`; `drawMs`: the page's
+draw call's own milliseconds on its thread, the same figures; `drawCalls` and `triangles`: the renderer's counters per picture, middle and
+most (the sun's shadow map is drawn in every second picture); `gpu`: the graphics card as the browser names it; `hidden`, `focused`: whether
+the page was hidden or without focus (a browser may slow such a page); `metres` moved.
+
+**What the frame figures are worth headless** (`run.ts`, 20 December, Apple M2): the page counts as shown and focused and is not slowed,
+but pictures come at most 60 a second, as on a 60 Hz screen: the frame time stands at 16.7 ms whenever a picture takes less, so it shows only
+frames that take longer (a hitch, a slow place). How much room is left below 16.7 ms is in `drawMs` (the page's own work per picture; the
+graphics card's time is not in it).
 
 ## The sweep: faults found without a browser
 

@@ -12,10 +12,14 @@ const main = () => { const r = spawnSync("git", ["-C", ROOT, "rev-parse", "--git
 export const NORWAY_WORK = process.env.SYNERGON_NORWAY_WORK ?? join(main(), "work/anywhere-norway");
 /** The maps the lab serves by name: the national map and the nine-place map (the same form, 146 MB), each a folder of `<region>.facts`, `.forest`, `edition.json`, `names.json`, `roads.bin`. */
 export const MAPS: Record<string, string> = { national: join(NORWAY_WORK, "bake/norway"), nine: join(NORWAY_WORK, "bake/facts") };
-/** The coarse height tiles (z0 to z12 of Norway, `z/x/y.webp`), for the page that wants no network. Near ground is then 9 m cells. */
+/** The coarse height tiles (z0 to z12 of Norway, `z/x/y.webp`), for the sweep's sample (./sample.ts): 9 m cells near the ground. */
 export const COARSE_HEIGHTS = join(NORWAY_WORK, "downloads/22-coarse-norway"), COARSE_LEVEL = 12;
 /** The public height service the released page uses (worlds/norway/public.json): the only address outside this Mac the page may reach. */
 export const PUBLIC_HEIGHTS = "https://tiles.mapterhorn.com";
+/** Where the lab keeps the public service's height tiles it has fetched, for `--heights kept` (./serve.ts keptHeights): the drive lab's work folder, never committed. */
+export const KEPT_HEIGHTS = join(dirname(NORWAY_WORK), "drive-lab/measure/heights");
+/** Where ./time.ts writes its figures: the drive lab's work folder, never committed. */
+export const TIMINGS = join(dirname(NORWAY_WORK), "drive-lab/timings");
 /** What the lab serves first: a map by name, and the heights from the public service. */
 export const DEFAULT_MAP = "national", DEFAULT_PORT = 4180;
 /** The library of this worktree, where the vehicle's asset is found by its role. */
@@ -26,3 +30,5 @@ export const KINDS = join(NORWAY_WORK, "bake/kinds.bin");
 export const SWEEPS = join(dirname(NORWAY_WORK), "drive-lab/sweeps");
 /** The address of the lab's page the owner keeps open, for the sweep's links. */
 export const LAB = "http://localhost:4181";
+/** The Mac's one gate for heavy jobs (work/wheel-loader/slot.ts of the main checkout), which ./time.ts goes through by itself. */
+export const GATE = join(dirname(NORWAY_WORK), "wheel-loader/slot.ts");

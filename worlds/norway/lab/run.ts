@@ -1,5 +1,5 @@
 // The lab's script client: one batch of window.lab commands (./lab.ts) against the lab's page in one headless, muted browser, results as JSON.
-//   bun worlds/norway/lab/run.ts <batch> [--out <folder>] [--url <lab address>] [--map national|nine] [--heights public|local] [--size 1280x800]
+//   bun worlds/norway/lab/run.ts <batch> [--out <folder>] [--url <lab address>] [--map national|nine] [--heights public|kept] [--kept <folder>] [--size 1280x800]
 // <batch> is a JSON file or a JSON text with a list of commands, each [name, ...arguments] as lab.log() gives them, or a script (.ts, .js) whose
 // default export is given the lab and awaits its commands. Example, as a JSON file:
 //   [["go", "Lillehammer", "drive"], ["keys", "KeyW", 4000], ["state"], ["picture", { "width": 800, "name": "lillehammer" }], ["errors"]]
@@ -7,23 +7,23 @@
 //   export default async (lab) => { await lab.go("Voss", "walk"); await lab.set("fog", 0.001); await lab.picture({ name: "haze" }); };
 // It starts a lab server of its own on a free port (or uses the one at --url, such as the owner's), opens the page and waits for window.lab,
 // runs the commands one after the other (a failed one is reported, and the rest still run), and prints
-//   { lab, started, seconds, commands: [{ command, args, result | failed, seconds }], browser: [console errors the browser saw] }.
+//   { lab, started, seconds, commands: [{ command, args, result | failed, seconds }], browser: [console errors the browser saw] } (with --heights kept and a server of its own also keptTiles: served, fetched).
 // A picture's data address is written to --out as <number>-<name>.<jpg|png> and its path stands in its place. `rebuild` waits for the page
-// to load again and come back to its spot. The browser never takes the screen; it reaches this Mac and, for the heights, the public height service only.
+// to load again and come back to its spot. The browser never takes the screen; it reaches this Mac and, for the heights, the public height service only (none with --heights kept).
 import { mkdirSync, writeFileSync } from "node:fs"; import { join, resolve } from "node:path";
-import { Browser } from "../../../tools/render.ts"; import { PUBLIC_HEIGHTS } from "./paths.ts"; import { serveLab } from "./serve.ts";
+import { Browser } from "../../../tools/render.ts"; import { KEPT_HEIGHTS, PUBLIC_HEIGHTS } from "./paths.ts"; import { serveLab, type HeightsFrom } from "./serve.ts";
 
 type Step = { command: string; args: unknown[]; result?: unknown; failed?: string; seconds: number };
 const args = process.argv.slice(2), opt = (n: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; }, batch = args.find((a, i) => !a.startsWith("--") && !args[i - 1]?.startsWith("--"));
-if (!batch || args.includes("--help")) { console.error("bun worlds/norway/lab/run.ts <commands.json | '[[\"go\",\"Voss\"]]' | script.ts> [--out <folder>] [--url <lab address>] [--map national|nine] [--heights public|local] [--size 1280x800]"); process.exit(2); }
-const out = opt("--out") && resolve(opt("--out")!), [width, height] = (opt("--size") ?? "1280x800").split("x").map(Number) as [number, number], heights = (opt("--heights") ?? "public") as "public" | "local";
-if (heights !== "public" && heights !== "local") throw new Error("--heights is public or local");
+if (!batch || args.includes("--help")) { console.error("bun worlds/norway/lab/run.ts <commands.json | '[[\"go\",\"Voss\"]]' | script.ts> [--out <folder>] [--url <lab address>] [--map national|nine] [--heights public|kept] [--kept <folder>] [--size 1280x800]"); process.exit(2); }
+const out = opt("--out") && resolve(opt("--out")!), [width, height] = (opt("--size") ?? "1280x800").split("x").map(Number) as [number, number], heights = (opt("--heights") ?? "public") as HeightsFrom;
+if (heights !== "public" && heights !== "kept") throw new Error("--heights is public or kept");
 const t0 = performance.now(), started = new Date().toISOString(), steps: Step[] = [];
 
 // the server: the one asked for, or one of this run's own
-const own = opt("--url") ? undefined : await serveLab({ port: 0, map: opt("--map") ?? "national", heights }), base = (opt("--url") ?? own!.url).replace(/\/$/, "");
-// the browser reaches this Mac only (tools/chrome.ts); the public height service is let through for the page's heights
-process.env.SYNERGON_CHROME_FLAGS = [process.env.SYNERGON_CHROME_FLAGS, `--proxy-bypass-list=${new URL(PUBLIC_HEIGHTS).host}`].filter(Boolean).join(" ");
+const own = opt("--url") ? undefined : await serveLab({ port: 0, map: opt("--map") ?? "national", heights, kept: opt("--kept") ?? KEPT_HEIGHTS }), base = (opt("--url") ?? own!.url).replace(/\/$/, "");
+// the browser reaches this Mac only (tools/chrome.ts); the public height service is let through for the page's heights, unless they are kept on this Mac
+if (heights === "public") process.env.SYNERGON_CHROME_FLAGS = [process.env.SYNERGON_CHROME_FLAGS, `--proxy-bypass-list=${new URL(PUBLIC_HEIGHTS).host}`].filter(Boolean).join(" ");
 const browser = await Browser.launch();
 try {
   const p = await browser.page("about:blank"); await p.viewport(width, height); await p.call("Page.navigate", { url: base + "/" });
@@ -41,7 +41,7 @@ try {
   };
   if (/\.(ts|js|mjs)$/.test(batch)) { const lab = new Proxy({}, { get: (_, name) => (...a: unknown[]) => run(String(name), a) }); await (await import(resolve(batch))).default(lab); }
   else { const list = (batch.trim().startsWith("[") ? JSON.parse(batch) : await Bun.file(batch).json()) as [string, ...unknown[]][]; for (const [name, ...a] of list) await run(name, a); }
-  const report = { lab: base, started, seconds: Math.round(performance.now() - t0) / 1000, commands: steps, browser: p.errors }, text = JSON.stringify(report, null, 2);
+  const report = { lab: base, started, seconds: Math.round(performance.now() - t0) / 1000, commands: steps, browser: p.errors, ...(own && heights === "kept" ? { keptTiles: own.kept } : {}) }, text = JSON.stringify(report, null, 2);
   if (out) { mkdirSync(out, { recursive: true }); writeFileSync(join(out, "run.json"), text + "\n"); } console.log(text);
   await p.close(); if (steps.some((s) => s.failed)) process.exitCode = 1;
 } finally { await browser.close().catch(() => {}); own?.close(); }

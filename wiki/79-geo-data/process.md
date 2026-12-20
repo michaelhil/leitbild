@@ -134,6 +134,12 @@ Work on the page itself goes through the drive lab (`worlds/norway/lab/`, on the
 - **Before and after from one eye:** `bun worlds/norway/lab/pair.ts <batch> --before <git ref> --out <folder>` runs one batch against a ref (a detached
   temporary worktree, removed again) and the working copy and writes `<n>-<name>-before.jpg` and `-after.jpg` and one `pairs.json`; with `lab.eye` in the
   batch both pictures come from the same eye. It exists because a look fix once reached the owner unseen from outside.
+- **Start-up and frame rate:** `bun worlds/norway/lab/time.ts [--place Lillehammer] [--mode drive] [--runs 3]` opens a place a few times, each in a new
+  headless browser, and prints seconds to the first picture and to settled, the three biggest parts of the first picture and the frame times;
+  the full figures go to `work/drive-lab/timings/`. It reads the page's timing marks (`worlds/norway/trace.ts`: on only in the lab's page; in the
+  released page a mark checks one flag and returns) through `lab.timing()`, and the frame times through `lab.frames()`. Height tiles are kept on
+  this Mac (`--heights kept`; fetched once from the public service when missing), so a timing depends on no network. A start-up experiment is a
+  changed line and one command; it goes through the Mac's gate by itself.
 - **A sweep without a browser:** `bun worlds/norway/lab/sweep.ts` builds squares of the national map in Bun with the page's own builder code
   (`make`, `prepare`, `square`) and measures what a visitor would see or drive into: things standing in each other (trunks, lamp posts and
   poles in cars, buildings or roads; cars in cars and buildings; roads through buildings), floating and buried buildings, steps in the

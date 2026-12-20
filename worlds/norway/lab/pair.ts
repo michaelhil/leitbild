@@ -1,5 +1,5 @@
 // The lab's pairs: one batch of lab commands (./run.ts) against two versions of the page, and the pictures side by side by name.
-//   bun worlds/norway/lab/pair.ts <batch> --before <git ref> --out <folder> [--map national|nine] [--heights public|local] [--size 1280x800]
+//   bun worlds/norway/lab/pair.ts <batch> --before <git ref> --out <folder> [--map national|nine] [--heights public|kept] [--size 1280x800]
 // <batch> is as for ./run.ts; "after" is this working copy, "before" is the ref, served from a detached worktree of it in a folder of its own with this
 // checkout's dependencies linked. The two runs follow each other (one browser at a time), each by its own version of ./run.ts. Writes <n>-<name>-before.jpg,
 // <n>-<name>-after.jpg (a picture only one run made is written alone) and pairs.json with both runs' results. The worktree and its folder are gone again
@@ -8,7 +8,7 @@ import { spawn, spawnSync } from "node:child_process"; import { copyFileSync, ex
 import { ROOT } from "./paths.ts";
 
 const args = process.argv.slice(2), opt = (n: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; }, batch = args.find((a, i) => !a.startsWith("--") && !args[i - 1]?.startsWith("--")), ref = opt("--before"), out = opt("--out") && resolve(opt("--out")!);
-if (!batch || !ref || !out || args.includes("--help")) { console.error("bun worlds/norway/lab/pair.ts <batch as for run.ts> --before <git ref> --out <folder> [--map national|nine] [--heights public|local] [--size 1280x800]"); process.exit(2); }
+if (!batch || !ref || !out || args.includes("--help")) { console.error("bun worlds/norway/lab/pair.ts <batch as for run.ts> --before <git ref> --out <folder> [--map national|nine] [--heights public|kept] [--size 1280x800]"); process.exit(2); }
 const git = (...a: string[]) => spawnSync("git", ["-C", ROOT, ...a], { encoding: "utf8" }), sure = (r: ReturnType<typeof git>, what: string) => { if (r.status !== 0) throw new Error(`${what}: ${r.stderr.trim() || r.stdout.trim()}`); return r.stdout.trim(); };
 const commit = sure(git("rev-parse", "--verify", ref + "^{commit}"), `no such version "${ref}"`), has = /^ {2}eye: \{/m.test(git("show", `${commit}:worlds/norway/lab/lab.ts`).stdout);
 if (!has) { console.error(`${ref} (${commit.slice(0, 8)}) has no lab.eye: it is older than the command a pair needs, so nothing was run. Use a version from the commit that brought lab.eye on.`); process.exit(1); }
