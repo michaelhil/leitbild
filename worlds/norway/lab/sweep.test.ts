@@ -1,5 +1,5 @@
-// The sweep's own rules on made-up numbers: the step of a profile, findings near each other as one, and a run against an earlier one.
-import { expect, test } from "bun:test"; import { merged, stepsOf } from "./measure.ts"; import { compare, type Line } from "./sweep.ts";
+// The sweep's own rules on made-up numbers: the step of a profile, findings near each other as one, a seam between two squares, and a run against an earlier one.
+import { expect, test } from "bun:test"; import { groundSeam, merged, stepsOf } from "./measure.ts"; import { SIDE, HALO } from "../facts.ts"; import { compare, type Line } from "./sweep.ts";
 
 test("a step is the second difference of a profile, at its middle point", () => {
   const even = [0, .01, .02, .03, .04], kink = [0, 0, 0, .06, .12];
@@ -8,9 +8,18 @@ test("a step is the second difference of a profile, at its middle point", () => 
   expect(stepsOf([0, undefined, 0, 0])).toEqual([undefined, undefined, undefined, undefined]);
 });
 
-test("findings of one check and kind within 3 m are one, the largest", () => {
-  const f = (what: string, value: number, e: number) => ({ check: "steps", what, value, e, n: 0 });
-  expect(merged([f("a", .06, 0), f("a", .09, 2), f("a", .07, 10), f("b", .08, 1)]).map((x) => [x.what, x.value])).toEqual([["a", .09], ["b", .08], ["a", .07]]);
+test("findings of one check within 3 m, one to the next, are one place, the largest; inside keeps its kinds apart", () => {
+  const f = (check: string, what: string, value: number, e: number) => ({ check, what, value, e, n: 0 });
+  expect(merged([f("steps", "a", .06, 0), f("steps", "a", .09, 2), f("steps", "a", .07, 10), f("steps", "b", .08, 1), f("steps", "a", .06, 4.5)]).map((x) => [x.what, x.value, x.note])).toEqual([["a", .09, "also b here"], ["a", .07, undefined]]);
+  expect(merged([f("inside", "a", .06, 0), f("inside", "b", .08, 1)]).map((x) => x.what)).toEqual(["b", "a"]);
+});
+
+test("a seam: two squares whose ground differs at their shared edge", () => {
+  const S = SIDE + 2 * HALO, bed = (base: number) => ({ steps: new Int16Array(S * S), base }), a = { i: 10, j: 20, bed: bed(5) };
+  expect(groundSeam(a, { i: 11, j: 20, bed: bed(5) }, true)).toEqual({ n: 1001, largest: 0, findings: [] });
+  const east = groundSeam(a, { i: 11, j: 20, bed: bed(5.1) }, true), north = groundSeam(a, { i: 10, j: 21, bed: bed(4.97) }, false);
+  expect(east.findings.length).toBe(1001); expect(east.largest).toBeCloseTo(.1, 6); expect(east.findings[0]).toMatchObject({ what: "ground", e: 11000, n: 20000 });
+  expect(north.largest).toBeCloseTo(.03, 6); expect(north.findings).toEqual([]);   // under the bar
 });
 
 test("a run against an earlier one: new, gone and worse, over the squares both measured", () => {

@@ -75,32 +75,45 @@ builder in the page does), and measures them for faults a visitor would see or d
 - **What comes out:** `work/drive-lab/sweeps/<time>.jsonl` (never committed): a line per square and check (its measure, how many findings,
   the worst, where), a line per finding (check, what, value, east, north, and an address that opens the lab's page there), and the summary
   (`<time>.md`: per check, squares, findings and the worst ten). `--compare` lists what is new, what is gone and what got worse, over the
-  squares both runs measured. The address is the lab's page with `go=<east>,<north>&mode=walk` (8 m south of the spot, looking north); the
-  lab's server must run (`serve.ts`, port 4181).
+  squares both runs measured (a finding whose worst point moved more than 3 m shows as new and gone). The address is the lab's page with
+  `go=<east>,<north>&mode=walk` at the finding's look spot: on foot south of it, facing north at it (the page faces north after a go), the
+  nearest of 8, 12, 16, 20, 25 or 30 m back and up to 6 m to either side that lies 1 m clear of every building as drawn, else 8 m south. The
+  lab's server must run (`serve.ts`, port 4181). The summary names the squares that measure next to nothing (no buildings, at most two
+  driven ways): most drawn coast, mountain, forest and open squares.
 - **Measured** (20 December, two processes, public heights): 36 squares in 113 s, 3 to 18 s a square with its two neighbours, at most
   1.5 GB a process. A second run on the same code found the same 718 findings.
 - **Accepted findings:** `worlds/norway/lab/accepted.toml`, each with where, the value when it was looked at, the reason and the date.
-  They are reported apart; one that got worse than its accepted value by more than a tenth is reported as a finding again. To accept one,
-  copy its check, what, east, north and value from the run's line into a new `[[accepted]]` with `reason` and `date`.
+  They are reported apart; one that got worse than its accepted value by more than a tenth is reported as a finding again. An entry covers
+  any finding of the same check and kind within 3 m. To accept one, copy its check, what, east, north and value from the run's line into a
+  new `[[accepted]]` with `reason` and `date`. It is empty: the three N10 steps it held at first step at most 0.8 cm now and were dropped.
 
 ### The checks and their bars (written 20 December 2026, before the first run)
-Positions are those the builder gives the page; distances in metres; one rule for every place.
+Positions are those the builder gives the page; distances in metres; one rule for every place. Findings of one check within 3 m of each
+other, one to the next, are one place (the largest; its note names the other kinds found there); only `inside` keeps its kinds apart.
 
 | Check | What is measured | A finding where |
 |---|---|---|
-| `inside` | Things standing in each other: the trunks of the square's own trees (a circle at the foot, 1.35 x trunk thickness x crown width, the thinnest the page draws) and the middles of its bushes, its parked cars (body boxes of the page's own car shapes), steel lamp posts (0.075) and wooden poles (0.13), buildings as drawn (their boxes), and the driving surface (a driven way's drawn half-width, not bridges or tunnels). | a trunk, lamp post or pole reaches more than 0.05 into a car, a building or a driving surface; a bush's middle is in a car or a building; two cars overlap by more than 0.05; a car reaches more than 0.05 into a building; a wheel line (below) of a road, not of a drive into a yard or garage, runs more than 0.1 inside a building |
-| `houses` | Every 0.5 along each outer wall of every building as drawn, the ground 0.1 outside it, against the wall's foot as drawn (`town.ts`: 0.4 under the lowest of the ground at the outline's corners and at the wall's ends and middle) and the eaves (`house.ts`: ground + eave). Earthworks and buildings on posts are left out. | floating: the ground (or the water over it, where the page draws water) lies more than 0.1 below the wall's foot; buried: it stands more than 0.1 above the eaves |
-| `steps` | The driving surface by the page's own height function (`ways.ts` heightOn, the ground and decks read as the page reads them) on every way the engine drives, bridges and open tunnels included, and on across each way's end onto the straightest way that leads on (a turn of 70 degrees at most), 15 either side. Wheel lines 0.7 either side of the middle and 0.35 inside each edge; a height every 0.23 (a picture at 50 km/h). A step is \|h(k) - 2 h(k-1) + h(k-2)\|; across: the same, every metre along, between the outer wheel lines. | a step over 0.05 along or across (the N10 bar for wheels, 19 December); steps within 3 of each other, one to the next, are one finding (so are findings of any check). The share of places over 0.02 is given per square (N10's bar: 0.05 %), not as a finding |
-| `seams` | Along the square's east and north edges, every metre: the ground as this square draws it against the neighbour's at the same place; where a driven way crosses an edge, its wheel lines read from either side. | they differ by more than 0.05 |
-| `holes` | Ground missing under a road or a building: a wheel line on a way that is no tunnel, or a wall's foot, over ground the page leaves open at a tunnel's mouth (`tunnel.ts` zone); a wheel line under the surface of water (`water.ts`) on a way that is no bridge or tunnel. | any such place (under water: deeper than 0.05) |
+| `inside` | Things standing in each other: the trunks of the square's own trees (a circle at the foot, 1.35 x trunk thickness x crown width, the thinnest the page draws) and the middles of its bushes, its parked cars (body boxes of the page's own car shapes), steel lamp posts (0.075) and wooden poles (0.13), buildings as drawn (their boxes), and the driving surface (a driven way's drawn half-width, not bridges or tunnels). | a trunk, lamp post or pole reaches more than 0.05 into a car, a building or a driving surface; a bush's middle lies more than 0.05 inside a car or a building; two cars overlap by more than 0.05; a car reaches more than 0.05 into a building; a wheel line (below) of any way that is no bridge or tunnel runs more than 0.1 inside a building, except a drive (a driveway, parking aisle or the like) within 6 m of an end of it that lies inside that same building: the drive into it |
+| `houses` | Every 0.5 along each outer wall of every building as drawn, the ground at a point 0.1 outside it, against the wall's foot as drawn (`town.ts`: 0.4 under the lowest of the ground at the outline's corners and at the wall's ends and middle) and the eaves (`house.ts`: ground + eave). Earthworks and buildings on posts are left out. Ground lower than the surface of water drawn within 10 m of the point counts as that surface (a wall standing in the sea or a lake). | floating: what is seen there lies more than 0.1 below the wall's foot; buried: it stands more than 0.1 above the eaves |
+| `steps` | The driving surface by the page's own height function (`ways.ts` heightOn, the ground and decks read as the page reads them) on every way the engine drives, bridges and open tunnels included, and on across each way's end onto the straightest way that leads on (a turn of 70 degrees at most), 15 either side. Wheel lines 0.7 either side of the middle and 0.35 inside each edge; a height every 0.23 (a picture at 50 km/h). A step is \|h(k) - 2 h(k-1) + h(k-2)\|; across: the same, every metre along, between the outer wheel lines. | a step over 0.05 along or across (the N10 bar for wheels, 19 December). The share of places over 0.02 is given per square (N10's bar: 0.05 %), not as a finding |
+| `seams` | Along the square's east and north edges, every metre: the ground as this square reads it against the neighbour's at the same place; where a driven way crosses an edge, its wheel lines read a centimetre either side. The largest difference is given per square and run. | they differ by more than 0.05 |
+| `holes` | A tunnel's mouth and water: a wheel line on a way that is no bridge or tunnel, or a point 0.1 outside a wall, over the ground the page leaves open at a tunnel's mouth (`tunnel.ts` zone: in the pictures a torn mouth, a shell on the surface or a portal in the wrong place); a tunnel's mouth (where a road comes in from outside) inside a building as drawn; a wheel line under the surface of water (`water.ts`) on a way that is no bridge or tunnel. | any such place. Its value: metres of wheel line or of wall over the open ground; how far inside the building the mouth lies (more than 0.1); how deep under water (more than 0.05) |
 
 Three corrections of the measure after a trial on three squares (20 December, before the first run; no bar changed): the foot of a wall
 standing in water is judged against the water, not against the sea bed under it; a drive that runs into a garage is no road through a building; a
 run of findings is one finding, not one every 3 m.
 
-Left out, with the reason: everyday things round houses (bins, mailboxes, flagpoles, tables), bales, boats and fences, because the builder
-returns them only as geometry, not as places; tree crowns, which overhang cars and roofs on purpose; cars and trees of a neighbour near a
-square's edge (each square measures its own); looks of any kind.
+Repairs after an independent review of 22 findings in the drawn world (20 December, `work/drive-lab/review-build-4.md`; no bar changed): water
+is read within 10 m of a wall, not at one exact point (a warehouse in the sea was reported floating 9.3 m); the drive exemption is only a
+drive's end inside its own building (it had exempted every drive and parking aisle over its whole length); a place counts once per check,
+not once per kind; holes are named after the tunnel and measured in metres; a tunnel's mouth inside a building is new; the seams check gives
+its largest difference and a test shows it fires; the link spot stands on open ground.
+
+Not measured, with the reason: everyday things round houses (bins, mailboxes, flagpoles, tables), bales, boats and fences, because the
+builder returns them only as geometry, not as places; tree crowns, which overhang cars and roofs on purpose; cars and trees of a neighbour
+near a square's edge (each square measures its own); sky through a tunnel's roof and tunnel shells or asphalt standing up beside a road,
+which would need the drawn tube and land meshes, not the places the builder gives; what the page draws at an edge between pieces of
+different detail (the seams check reads the ground as the page reads it, equal on both sides by construction so far); looks of any kind.
 
 ## Settings
 

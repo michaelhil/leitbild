@@ -1,30 +1,3 @@
 # Findings of the sweep (./sweep.ts) that were looked at and accepted, each with where, its value then (metres), the reason and the date.
 # The sweep reports them apart; one that got worse than its value here by more than a tenth is a finding again. See ./README.md, "The sweep".
 
-# The three wheel steps over 5 cm accepted by the coordinator on 19 December after the van-lean result (work/anywhere-norway/proofs/N10-lean/BAR.md, end).
-[[accepted]]
-check = "steps"
-what = "step along"
-east = 294581
-north = 6559542
-value = 0.159
-reason = "N10 lean, bridge 231959158 on way 739522793: read in the picture in which the van turns round (its wheels in other places), not a step of the road; accepted by the coordinator"
-date = "2026-12-19"
-
-[[accepted]]
-check = "steps"
-what = "step along"
-east = 294753
-north = 6559538
-value = 0.066
-reason = "N10 lean, unclassified 231959138, 12 m past the end of bridge 231959158, 2.4 m left of the middle: a jagged verge; accepted by the coordinator"
-date = "2026-12-19"
-
-[[accepted]]
-check = "steps"
-what = "step along"
-east = 257223
-north = 6797803
-value = 0.075
-reason = "N10 lean, unclassified 256123766, 22 m past the mouth of tunnel 256123714, 2.4 m right of the middle: a jagged verge; accepted by the coordinator"
-date = "2026-12-19"

@@ -11,10 +11,15 @@ import { Heights, tilesAt } from "../../../packages/ground/heights.ts";
 export const BARS = { into: .05, roadInHouse: .1, gap: .1, buried: .1, step: .05, stepSmall: .02, seam: .05, drowned: .05, merge: 3 } as const;
 /** Wheel lines: this far either side of a way's middle, and this far inside its drawn edge; heights this far apart along (a picture at 50 km/h). */
 const INNER = .7, EDGE_IN = .35, DS = .23, ONWARD = 15, TURN = 70;
+/** m: a drive's wheel places this near an end of it that lies inside a building are the drive into that building, no road through it;
+ * water drawn this near a wall's foot stands at the wall. */
+const DRIVE_END = 6, WATER_NEAR = 10;
+/** The look spot of a finding: this far south of it (m), this far to either side, and this far clear of every building as drawn. */
+const LOOK_BACK = [8, 12, 16, 20, 25, 30], LOOK_SIDE = [0, 3, -3, 6, -6], LOOK_CLEAR = 1;
 /** How much lower a road is drawn than the ground beside it: as the page reads it (../country.ts), before any square sets its region. */
 const KERB = REGION.kerb.high;
 
-export interface Finding { check: string; what: string; value: number; e: number; n: number; /** what it is, for a person looking into it */ note?: string }
+export interface Finding { check: string; what: string; value: number; e: number; n: number; /** what it is, for a person looking into it */ note?: string; /** where a person stands to look at it, east and north: open ground south of it (lookFrom) */ look?: [number, number] }
 export interface Measured { check: string; measured: number; /** what `measured` counts */ of: string; findings: Finding[]; extra?: Record<string, number> }
 export interface Result { square: string; checks: Measured[]; seconds: number; rssMB: number; counts: Record<string, number> }
 
@@ -71,12 +76,21 @@ export function route(list: { w: Way; dir: 1 | -1; from?: number; to?: number }[
   return { T, at: (s: number) => { const p = on(s), a = on(s - 2), b = on(s + 2), dx = b.e - a.e, dy = b.n - a.n, l = Math.hypot(dx, dy) || 1; return { ...p, right: (d: number) => ({ e: p.e + dy / l * d, n: p.n - dx / l * d }) }; } };
 }
 
-/** Findings of one check and kind that lie within `merge` metres of each other, one to the next, are one: the largest of them. */
+/** Findings of one check that lie within `merge` metres of each other, one to the next, are one place: the largest of them, its note naming the
+ * other kinds found there. Only `inside` keeps its kinds apart (a tree in a car and a car in a building at one place are two faults). */
 export function merged(all: Finding[], merge: number = BARS.merge): Finding[] {
-  const up = all.map((_, k) => k), root = (k: number): number => up[k] === k ? k : (up[k] = root(up[k]!)), cells = new Map<string, number[]>(), key = (f: Finding, a: number, b: number) => `${f.check}|${f.what}|${Math.floor(f.e / merge) + a}|${Math.floor(f.n / merge) + b}`;
+  const up = all.map((_, k) => k), root = (k: number): number => up[k] === k ? k : (up[k] = root(up[k]!)), cells = new Map<string, number[]>(), key = (f: Finding, a: number, b: number) => `${f.check}|${f.check === "inside" ? f.what : ""}|${Math.floor(f.e / merge) + a}|${Math.floor(f.n / merge) + b}`;
   all.forEach((f, k) => { for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) for (const o of cells.get(key(f, a, b)) ?? []) if (Math.hypot(all[o]!.e - f.e, all[o]!.n - f.n) < merge) up[root(o)] = root(k); const own = key(f, 0, 0); (cells.get(own) ?? cells.set(own, []).get(own)!).push(k); });
   const best = new Map<number, Finding>(); all.forEach((f, k) => { const r = root(k), b = best.get(r); if (!b || f.value > b.value || f.value === b.value && (f.e < b.e || f.e === b.e && f.n < b.n)) best.set(r, f); });
-  return [...best.values()].sort((a, b) => b.value - a.value || a.e - b.e || a.n - b.n);
+  const kinds = new Map<number, Set<string>>(); all.forEach((f, k) => { const r = root(k); (kinds.get(r) ?? kinds.set(r, new Set()).get(r)!).add(f.what); });
+  return [...best.entries()].map(([r, f]) => { const also = [...kinds.get(r)!].filter((w) => w !== f.what).sort(); return also.length ? { ...f, note: `${f.note ? f.note + "; " : ""}also ${also.join(", ")} here` } : f; }).sort((a, b) => b.value - a.value || a.e - b.e || a.n - b.n);
+}
+/** The seam at one edge of square `a` (east or north) against its neighbour `b`: the ground as each draws it, every metre along the edge. */
+export function groundSeam(a: { i: number; j: number; bed: Bed }, b: { i: number; j: number; bed: Bed }, eastward: boolean) {
+  const f: Finding[] = []; let n = 0, largest = 0;
+  for (let t = 0; t <= 1000; t += 1) { const e = eastward ? (a.i + 1) * 1000 : a.i * 1000 + t, nn = eastward ? a.j * 1000 + t : (a.j + 1) * 1000, ha = bedHeight(a.bed, e - a.i * 1000 - 500, a.j * 1000 + 500 - nn), hb = bedHeight(b.bed, e - b.i * 1000 - 500, b.j * 1000 + 500 - nn), d = Math.abs(ha - hb); n++; largest = Math.max(largest, d);
+    if (d > BARS.seam) f.push({ check: "seams", what: "ground", value: d, e, n: nn, note: `this square ${ha.toFixed(2)} m, its neighbour ${hb.toFixed(2)} m` }); }
+  return { n, largest, findings: f };
 }
 /** |h(k) - 2 h(k-1) + h(k-2)|: the step of a profile at its middle point, for each point that has two before it. */
 export function stepsOf(h: (number | undefined)[]): (number | undefined)[] { return h.map((x, k) => k < 2 || x === undefined || h[k - 1] === undefined || h[k - 2] === undefined ? undefined : Math.abs(x - 2 * h[k - 1]! + h[k - 2]!)); }
@@ -95,13 +109,23 @@ export async function measure(src: Src, i: number, j: number): Promise<Result> {
   // water as the page draws it (../water.ts), and what is seen at a place: the ground or the water over it
   const water = plan.water, tri = new Near<number>((k) => { const xs = [0, 1, 2].map((m) => water.pos[water.idx[k + m]! * 3]!), zs = [0, 1, 2].map((m) => water.pos[water.idx[k + m]! * 3 + 2]!); return [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)]; }); for (let k = 0; k < water.idx.length; k += 3) tri.add(k);
   const surface = (x: number, z: number) => { for (const k of tri.at(x, z)) { const a = water.idx[k]! * 3, b = water.idx[k + 1]! * 3, c = water.idx[k + 2]! * 3, pos = water.pos, side = (p: number, q: number) => (pos[q]! - pos[p]!) * (z - pos[p + 2]!) - (pos[q + 2]! - pos[p + 2]!) * (x - pos[p]!), s = side(a, b), t = side(b, c), u = side(c, a); if (s >= 0 && t >= 0 && u >= 0 || s <= 0 && t <= 0 && u <= 0) return pos[a + 1]!; } return undefined; };
-  const seen = (p: P) => Math.max(g(p), surface(...p) ?? -Infinity);
+  // the surface of the water drawn nearest a place, within WATER_NEAR: ground lower than it stands under that water (a wall's foot in the sea)
+  const nearWater = (x: number, z: number) => { const at = surface(x, z); if (at !== undefined) return at; let best: number | undefined, bd = WATER_NEAR; const pos = water.pos, done = new Set<number>();
+    for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) for (const k of tri.at(x + a * WATER_NEAR, z + b * WATER_NEAR)) { if (done.has(k)) continue; done.add(k);
+      for (let m = 0; m < 3; m++) { const p = water.idx[k + m]! * 3, q = water.idx[k + (m + 1) % 3]! * 3, dx = pos[q]! - pos[p]!, dz = pos[q + 2]! - pos[p + 2]!, t = Math.max(0, Math.min(1, ((x - pos[p]!) * dx + (z - pos[p + 2]!) * dz) / (dx * dx + dz * dz || 1))), d = Math.hypot(pos[p]! + dx * t - x, pos[p + 2]! + dz * t - z); if (d < bd) { bd = d; best = pos[p + 1]!; } } }
+    return best; };
+  const seen = (p: P) => { const gp = g(p), s = nearWater(...p); return s !== undefined && s > gp ? s : gp; };
   // buildings as drawn (../town.ts building: the shape's boxes and its wings'; none for an earthwork)
   type Home = { h: any; boxes: Box[]; mine: boolean }; const homes: Home[] = [];
   for (const q of plan.houses) { const h = q.h as any; if (h.earth || !h.shape?.boxes?.length || h.shape.area < 5) continue; const boxes: Box[] = []; for (const part of [h.shape, ...h.shape.wings ?? []]) { const C = Math.cos(part.turn), T = Math.sin(part.turn); for (const b of part.boxes) { const mu = (b.x0 + b.x1) / 2, mv = (b.z0 + b.z1) / 2; boxes.push({ c: [part.at[0] + mu * C - mv * T, part.at[1] + mu * T + mv * C], u: [C, T], hu: (b.x1 - b.x0) / 2, hv: (b.z1 - b.z0) / 2 }); } } homes.push({ h, boxes, mine: !h.halo }); }
   const houseNear = new Near<{ home: Home; b: Box }>((x) => reachOf(x.b)); for (const home of homes) for (const b of home.boxes) houseNear.add({ home, b });
   const inHouse = (p: P) => { let deepest = Infinity, of: Home | undefined; for (const { home, b } of houseNear.at(...p)) { const d = outside(b, p); if (d < deepest) { deepest = d; of = home; } } return { d: deepest, of }; };
   const named = (h?: Home) => h ? `building (${h.h.kind})` : "building";
+  /** Where to stand to look at a place: on open ground south of it, looking north (the lab's page faces north after a go), the first of LOOK_BACK
+   * metres back and LOOK_SIDE to the side that lies LOOK_CLEAR clear of every building as drawn; else 8 m south. */
+  const lookFrom = (p: P): P => { for (const back of LOOK_BACK) for (const s of LOOK_SIDE) { const c: P = [p[0] + s, p[1] + back]; if (inHouse(c).d >= LOOK_CLEAR) return c; } return [p[0], p[1] + LOOK_BACK[0]!]; };
+  // tunnels as the facts have them, for naming the tunnel at an open mouth
+  const tunnelWays = A.facts.roads.map((r, k) => ({ r, w: A.ways[k]! })).filter(({ r }) => r.tunnel), tunnelNear = (e: number, n: number) => { let best = "", bd = Infinity; for (const { r, w } of tunnelWays) for (let k = 0; k < w.line.length; k += 2) { const d = Math.hypot(w.line[k]! / 100 - e, w.line[k + 1]! / 100 - n); if (d < bd) { bd = d; best = `tunnel ${r.kind} ${r.id}`; } } return best ? `${best}, ${bd.toFixed(0)} m away` : "no tunnel way near"; };
   // the driving surface: ways the engine drives, as far as they lie in this square
   const driven = A.facts.roads.map((r, k) => ({ r, w: A.ways[k]! })).filter(({ r, w }) => DRIVEN.test(r.kind) && !w.closed), surfaceRoads = driven.filter(({ w }) => !w.bridge && !w.tunnel).map(({ r, w }) => ({ r, half: halfOf(r), line: Array.from({ length: w.line.length / 2 }, (_, k) => loc(w.line[k * 2]! / 100, w.line[k * 2 + 1]! / 100)) }));
   const roadNear = new Near<{ a: P; b: P; half: number; r: (typeof surfaceRoads)[number]["r"] }>((s) => { const r = s.half + 1; return [Math.min(s.a[0], s.b[0]) - r, Math.max(s.a[0], s.b[0]) + r, Math.min(s.a[1], s.b[1]) - r, Math.max(s.a[1], s.b[1]) + r]; }); for (const s of surfaceRoads) for (let k = 1; k < s.line.length; k++) roadNear.add({ a: s.line[k - 1]!, b: s.line[k]!, half: s.half, r: s.r });
@@ -137,38 +161,46 @@ export async function measure(src: Src, i: number, j: number): Promise<Result> {
   { const f: Finding[] = [...stepFound]; for (const q of acrossLines) { if (!own(q.e, q.n)) continue; stepsOf(q.h).forEach((x, k) => { if (x !== undefined && x > BARS.step) f.push({ check: "steps", what: "step across", value: x, e: q.e, n: q.n, note: `${wayNote(q.w)}, ${r1(q.s)} m along, ${r1((k - 1) * DS - (q.h.length - 1) * DS / 2)} m from the middle` }); }); }
     checks.push({ check: "steps", measured: places, of: "wheel places", findings: f, extra: { "share over 0.02, %": places ? +(100 * small / places).toFixed(3) : 0 } }); }
 
-  // houses: floating and buried, along every outer wall as drawn
+  // houses: floating and buried, along every outer wall as drawn; and how much of a wall stands over a tunnel's open ground
   const tubes = plan.tubes, open = (p: P) => { if (!tubes.length) return false; const c: P = [Math.floor(p[0]) + .5, Math.floor(p[1]) + .5]; return zone(tubes, ...c, g(c)) === 1; };
-  const holes: Finding[] = [];
+  const holes: Finding[] = [], MOUTH = "tunnel mouth: ";
   { const f: Finding[] = []; let walls = 0;
-    for (const home of homes) { const h = home.h; if (!home.mine || h.posts) continue; const low = Math.min(...(h.ring as P[]).map(g)), eaves = h.ground + h.eave; let gap = { v: -Infinity, p: [0, 0] as P }, up = { v: -Infinity, p: [0, 0] as P }, hole: P | undefined;
+    for (const home of homes) { const h = home.h; if (!home.mine || h.posts) continue; const low = Math.min(...(h.ring as P[]).map(g)), eaves = h.ground + h.eave; let gap = { v: -Infinity, p: [0, 0] as P }, up = { v: -Infinity, p: [0, 0] as P }, hole: P | undefined, openWall = 0;
       for (const b of home.boxes) { const vv = v(b.u); for (const [ax, ay, half, len] of [[b.u, vv, b.hv, b.hu], [b.u, vv, -b.hv, b.hu], [vv, b.u, b.hu, b.hv], [vv, b.u, -b.hu, b.hv]] as const) {
         const side: P = [ay[0] * half, ay[1] * half], out: P = [ay[0] * Math.sign(half) * .1, ay[1] * Math.sign(half) * .1], at = (t: number): P => [b.c[0] + side[0] + ax[0] * t, b.c[1] + side[1] + ax[1] * t], foot = Math.min(g(at(-len)), g(at(0)), g(at(len)), low) - .4;
-        for (let t = -len; t <= len + 1e-6; t += .5) { const w = at(t), p: P = [w[0] + out[0], w[1] + out[1]]; if (home.boxes.some((o) => o !== b && outside(o, p) < -.05)) continue; walls++; const gp = seen(p); if (foot - gp > gap.v) gap = { v: foot - gp, p }; if (gp - eaves > up.v) up = { v: gp - eaves, p }; if (!hole && open(p)) hole = p; } } }
+        for (let t = -len; t <= len + 1e-6; t += .5) { const w = at(t), p: P = [w[0] + out[0], w[1] + out[1]]; if (home.boxes.some((o) => o !== b && outside(o, p) < -.05)) continue; walls++; const gp = seen(p); if (foot - gp > gap.v) gap = { v: foot - gp, p }; if (gp - eaves > up.v) up = { v: gp - eaves, p }; if (open(p)) { openWall += .5; hole ??= p; } } } }
       const me = `${h.kind}, ${Math.round(h.size ?? 0)} m², eaves ${r1(h.eave)} m over its ground`;
-      if (gap.v > BARS.gap) f.push({ check: "houses", what: "floating", value: gap.v, e: nat(gap.p)[0], n: nat(gap.p)[1], note: me }); if (up.v > BARS.buried) f.push({ check: "houses", what: "buried", value: up.v, e: nat(up.p)[0], n: nat(up.p)[1], note: me }); if (hole) holes.push({ check: "holes", what: "building over open ground", value: 1, e: nat(hole)[0], n: nat(hole)[1], note: me }); }
+      if (gap.v > BARS.gap) f.push({ check: "houses", what: "floating", value: gap.v, e: nat(gap.p)[0], n: nat(gap.p)[1], note: me }); if (up.v > BARS.buried) f.push({ check: "houses", what: "buried", value: up.v, e: nat(up.p)[0], n: nat(up.p)[1], note: me });
+      if (hole) holes.push({ check: "holes", what: MOUTH + "a building's wall over the tunnel's open ground", value: openWall, e: nat(hole)[0], n: nat(hole)[1], note: `${me}; metres of wall; ${tunnelNear(...nat(hole))}` }); }
     checks.push({ check: "houses", measured: walls, of: "wall places", findings: f }); }
 
-  // a road through a building, ground open under a road, a road under water: on the wheel lines of roads (not drives, bridges or tunnels)
+  // a road through a building, a road over a tunnel's open ground, a road under water: on the wheel lines of every way that is no bridge or tunnel
   { const fIn: Finding[] = []; let n = 0;
-    for (const prof of wheels) for (const q of prof) { const w = q.w; if (w.bridge || w.tunnel || !own(q.at.e, q.at.n) || q.h === undefined) continue; const p = loc(q.at.e, q.at.n); n++;
-      if (w.low) { const h = inHouse(p); if (-h.d > BARS.roadInHouse) fIn.push({ check: "inside", what: "road through a building", value: -h.d, e: q.at.e, n: q.at.n, note: `${wayNote(w)}; ${named(h.of)}` }); }
-      if (open(p)) holes.push({ check: "holes", what: "road over open ground", value: 1, e: q.at.e, n: q.at.n, note: wayNote(w) });
-      const s = surface(...p); if (s !== undefined && s - q.h > BARS.drowned) holes.push({ check: "holes", what: "road under water", value: s - q.h, e: q.at.e, n: q.at.n, note: wayNote(w) }); }
-    checks.find((c) => c.check === "inside")!.findings.push(...fIn); checks.push({ check: "holes", measured: n, of: "wheel places", findings: holes }); }
+    // a drive's end inside a building: the drive into it (DRIVE_END), not a road through it
+    const intoHouse = new Map<Way, { s: number; of: Home }[]>(); for (const { w } of driven) { if (w.low || w.bridge || w.tunnel) continue; const L = lengthOf(w.line), ends: { s: number; of: Home }[] = []; for (const [s, k] of [[0, 0], [L, w.line.length - 2]] as const) { const h = inHouse(loc(w.line[k]! / 100, w.line[k + 1]! / 100)); if (h.d < 0 && h.of) ends.push({ s, of: h.of }); } if (ends.length) intoHouse.set(w, ends); }
+    for (const prof of wheels) { let run: Wheel[] = [];
+      const close = () => { if (run.length) { const m = run[run.length >> 1]!; holes.push({ check: "holes", what: MOUTH + "road over the tunnel's open ground", value: run.length * DS, e: m.at.e, n: m.at.n, note: `${wayNote(m.w)}, metres of wheel line; ${tunnelNear(m.at.e, m.at.n)}` }); } run = []; };
+      for (const q of prof) { const w = q.w; if (w.bridge || w.tunnel || !own(q.at.e, q.at.n) || q.h === undefined) { close(); continue; } const p = loc(q.at.e, q.at.n); n++;
+        const h = inHouse(p); if (-h.d > BARS.roadInHouse && !intoHouse.get(w)?.some((x) => x.of === h.of && Math.abs(q.s - x.s) <= DRIVE_END)) fIn.push({ check: "inside", what: "road through a building", value: -h.d, e: q.at.e, n: q.at.n, note: `${wayNote(w)}${w.low ? "" : " (a drive)"}; ${named(h.of)}` });
+        if (open(p)) run.push(q); else close();
+        const s = surface(...p); if (s !== undefined && s - q.h > BARS.drowned) holes.push({ check: "holes", what: "road under water", value: s - q.h, e: q.at.e, n: q.at.n, note: wayNote(w) }); }
+      close(); }
+    // a tunnel's mouth where a building stands
+    for (const { r, w } of tunnelWays) for (const [m, k] of [[0, 0], [1, w.line.length - 2]] as const) { if (!((r.mouths ?? 0) & (m ? 2 : 1))) continue; const e = w.line[k]! / 100, nn = w.line[k + 1]! / 100; if (!own(e, nn)) continue; n++; const h = inHouse(loc(e, nn)); if (-h.d > BARS.roadInHouse) holes.push({ check: "holes", what: MOUTH + "inside a building", value: -h.d, e, n: nn, note: `tunnel ${r.kind} ${r.id}; ${named(h.of)}; metres inside` }); }
+    checks.find((c) => c.check === "inside")!.findings.push(...fIn); checks.push({ check: "holes", measured: n, of: "wheel places and tunnel mouths", findings: holes }); }
 
   // seams: the ground at the east and north edges as each side draws it, and the roads that cross them, read just before and just after the edge
-  { const f: Finding[] = []; let n = 0;
-    for (const [nb, eastward] of [[east, true], [north, false]] as const) { for (let t = 0; t <= 1000; t += 1) { const e = eastward ? (i + 1) * 1000 : i * 1000 + t, nn = eastward ? j * 1000 + t : (j + 1) * 1000, a = bedHeight(A.bed, ...loc(e, nn)), b = bedHeight(nb.bed, e - nb.i * 1000 - 500, nb.j * 1000 + 500 - nn); n++; if (Math.abs(a - b) > BARS.seam) f.push({ check: "seams", what: "ground", value: Math.abs(a - b), e, n: nn, note: `this square ${a.toFixed(2)} m, its neighbour ${b.toFixed(2)} m` }); }
+  { const f: Finding[] = []; let n = 0, largest = 0;
+    for (const [nb, eastward] of [[east, true], [north, false]] as const) { const gs = groundSeam(A, nb, eastward); n += gs.n; largest = Math.max(largest, gs.largest); f.push(...gs.findings);
       const here = underOf([A]), there = underOf([nb]), line = eastward ? (i + 1) * 1000 : (j + 1) * 1000, coord = (q: { e: number; n: number }) => eastward ? q.e : q.n, across = (q: { e: number; n: number }) => eastward ? Math.floor(q.n / 1000) === j : Math.floor(q.e / 1000) === i;
       for (const prof of wheels) for (let k = 1; k < prof.length; k++) { const p = prof[k - 1]!, q = prof[k]!; if (p.w !== q.w || (coord(p.at) - line) * (coord(q.at) - line) > 0 || !across(p.at)) continue;
         // the way's own along where the wheel line meets the edge, then a centimetre either side of it
         const d = p.w.bridge || p.w.tunnel ? 0 : p.d, side = (s: number) => coord(beside(p.w, s, d)) < line, first = side(p.s); if (side(q.s) === first) continue; let lo = p.s, hi = q.s; for (let m = 0; m < 30; m++) { const mid = (lo + hi) / 2; if (side(mid) === first) lo = mid; else hi = mid; }
         const sP = lo - .01, sQ = hi + .01, [sA, sB] = first ? [sP, sQ] : [sQ, sP];   // west of an east edge, south of a north edge: this square
-        const ha = wayHeight(p.w, sA, undefined, here, beside(p.w, sA, d)), hb = wayHeight(p.w, sB, undefined, there, beside(p.w, sB, d)); n++;
+        const ha = wayHeight(p.w, sA, undefined, here, beside(p.w, sA, d)), hb = wayHeight(p.w, sB, undefined, there, beside(p.w, sB, d)); n++; if (ha !== undefined && hb !== undefined) largest = Math.max(largest, Math.abs(ha - hb));
         if (ha !== undefined && hb !== undefined && Math.abs(ha - hb) > BARS.seam) { const at = beside(p.w, (lo + hi) / 2, d); f.push({ check: "seams", what: p.w.bridge ? "bridge" : p.w.tunnel ? "tunnel" : "road", value: Math.abs(ha - hb), e: at.e, n: at.n, note: `${wayNote(p.w)}, wheel ${r1(Math.abs(p.d))} m ${p.d > 0 ? "right" : "left"}: this square ${ha.toFixed(2)} m, its neighbour ${hb.toFixed(2)} m` }); } } }
-    checks.push({ check: "seams", measured: n, of: "edge places", findings: f }); }
+    checks.push({ check: "seams", measured: n, of: "edge places", findings: f, extra: { "largest difference, m": +largest.toFixed(4) } }); }
 
-  for (const c of checks) c.findings = merged(c.findings);
+  for (const c of checks) c.findings = merged(c.findings).map((x) => ({ ...x, look: nat(lookFrom(loc(x.e, x.n))) }));
   return { square: i + "/" + j, checks, seconds: (performance.now() - t0) / 1000, rssMB: Math.round(process.memoryUsage().rss / 1e6), counts: { houses: homes.filter((h) => h.mine).length, cars: cars.length, trees: plants.trees, ways: driven.length } };
 }
