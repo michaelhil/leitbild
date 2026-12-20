@@ -55,6 +55,45 @@ takes the screen and reaches only this Mac and the public height service, runs t
 A script's default export is given the lab: `export default async (lab) => { await lab.go("Voss", "walk"); await lab.picture({ name: "voss" }); };`
 Heavy: start it through the Mac's gate (`nice -n 15 bun work/wheel-loader/slot.ts bun worlds/norway/lab/run.ts …`).
 
+## The sweep: faults found without a browser
+
+```
+bun worlds/norway/lab/sweep.ts [--sample 30] [--seed 1] [--jobs 2] [--compare <earlier run.jsonl>] [place | east,north | i/j ...]
+```
+
+It builds squares of the national map in Bun with the page's own builder code (`make`, `prepare`, `square` at the middle detail, as a
+builder in the page does), and measures them for faults a visitor would see or drive into. Heavy: start it through the Mac's gate
+(`nice -n 15 bun work/wheel-loader/slot.ts bun worlds/norway/lab/sweep.ts …`).
+
+- **Which squares.** `--sample n` squares drawn by `--seed` across kinds of place, as many of each: city, town, village, fishing village,
+  farmland and cabin area by the map's own kind of place (`kinds.bin` of the bake, the kind most of a square's cells have); open country split
+  by one rule: *coast* where at least 5 % of the square lies at the sea's edge or below it (local coarse heights) and 5 % above; else
+  *mountain* where at least 30 % is bare rock, heath or glacier on the map; else *forest* where at least 50 % is forest or wood; else *open*.
+  Squares named on the command line come on top: a place name (as the page's search finds it), east,north, or i/j.
+- **Heights:** the public height service at level 15, as the page asks for them (the local coarse tiles only to sort open country): the
+  findings are those of the released page.
+- **What comes out:** `work/drive-lab/sweeps/<time>.jsonl` (never committed): a line per square and check (its measure, how many findings,
+  the worst, where), a line per finding (check, what, value, east, north, and an address that opens the lab's page there), and the summary
+  (`<time>.md`: per check, squares, findings and the worst ten). `--compare` lists what is new, what is gone and what got worse.
+- **Accepted findings:** `worlds/norway/lab/accepted.toml`, each with where, the value when it was looked at, the reason and the date.
+  They are reported apart; one that got worse than its accepted value by more than a tenth is reported as a finding again. To accept one,
+  copy its check, what, east, north and value from the run's line into a new `[[accepted]]` with `reason` and `date`.
+
+### The checks and their bars (written 20 December 2026, before the first run)
+Positions are those the builder gives the page; distances in metres; one rule for every place.
+
+| Check | What is measured | A finding where |
+|---|---|---|
+| `inside` | Things standing in each other: the trunks of the square's own trees (a circle at the foot, 1.35 x trunk thickness x crown width, the thinnest the page draws) and the middles of its bushes, its parked cars (body boxes of the page's own car shapes), steel lamp posts (0.075) and wooden poles (0.13), buildings as drawn (their boxes), and the driving surface (a driven way's drawn half-width, not bridges or tunnels). | a trunk, lamp post or pole reaches more than 0.05 into a car, a building or a driving surface; a bush's middle is in a car or a building; two cars overlap by more than 0.05; a car reaches more than 0.05 into a building; a wheel line (below) runs more than 0.1 inside a building |
+| `houses` | Every 0.5 along each outer wall of every building as drawn, the ground 0.1 outside it, against the wall's foot as drawn (`town.ts`: 0.4 under the lowest of the ground at the outline's corners and at the wall's ends and middle) and the eaves (`house.ts`: ground + eave). Earthworks and buildings on posts are left out. | floating: the ground lies more than 0.1 below the wall's foot; buried: the ground stands more than 0.1 above the eaves |
+| `steps` | The driving surface by the page's own height function (`ways.ts` heightOn, the ground and decks read as the page reads them) on every way the engine drives, bridges and open tunnels included, and on across each way's end onto the straightest way that leads on (a turn of 70 degrees at most), 15 either side. Wheel lines 0.7 either side of the middle and 0.35 inside each edge; a height every 0.23 (a picture at 50 km/h). A step is \|h(k) - 2 h(k-1) + h(k-2)\|; across: the same, every metre along, between the outer wheel lines. | a step over 0.05 along or across (the N10 bar for wheels, 19 December); steps within 3 of each other are one finding. The share of places over 0.02 is given per square (N10's bar: 0.05 %), not as a finding |
+| `seams` | Along the square's east and north edges, every metre: the ground as this square draws it against the neighbour's at the same place; where a driven way crosses an edge, its wheel lines read from either side. | they differ by more than 0.05 |
+| `holes` | Ground missing under a road or a building: a wheel line on a way that is no tunnel, or a wall's foot, over ground the page leaves open at a tunnel's mouth (`tunnel.ts` zone); a wheel line under the surface of water (`water.ts`) on a way that is no bridge or tunnel. | any such place (under water: deeper than 0.05) |
+
+Left out, with the reason: everyday things round houses (bins, mailboxes, flagpoles, tables), bales, boats and fences, because the builder
+returns them only as geometry, not as places; tree crowns, which overhang cars and roofs on purpose; cars and trees of a neighbour near a
+square's edge (each square measures its own); looks of any kind.
+
 ## Settings
 
 One object of the page (`worlds/norway/settings.ts`): every switch the page had as a constant that one may want to try another value of. The
