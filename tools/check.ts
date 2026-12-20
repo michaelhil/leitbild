@@ -21,7 +21,7 @@
 //
 // Side by side: the asset's own model checks run first (parameters to light version and numbers in source, about 2 s: the build they make is
 // read by the suites and the browser checks). Then the rows, each as soon as what it needs has run (the editions, dist/), in lanes (tools/gate.ts
-// runRows): first, alone, the two that write in this folder or read all of it; then the browser checks in two lanes and the rest in two, each unit
+// runRows): first, alone, the two that write in this folder or read all of it; then the browser checks in two lanes and the rest in one, each unit
 // suite spread over several processes by Bun; at the end, with nothing beside them, the rows that judge by the clock. Within a lane: what others
 // need, the quick ones, then the longest first (inOrder), by the times of the newest whole run. At the first failure no row
 // starts, those under way are ended and count as not run, unless --run-on. --short and --worlds use one lane of each, beside other work.
@@ -64,6 +64,9 @@ const WORLDS = ["types", "shared", "components", "banned words", "ground", "norw
  *  and with an estimate of its own, in seconds (the passing --short receipt of 20 December 2026): a partial run's receipt is never read for
  *  times, so without these the sample would be ordered by the whole row's time and run near the end. */
 const FIRST: Record<string, number> = { "component links": 28, "component move": 10, "component drive": 71 }, SAMPLED = " (first component)";
+/** Browser checks that judge by the clock: a second viewer must follow within 2 s; a returning visitor must never see the first look, which is
+ *  a matter of 0.1 s (of 56 runs the three on a busy Mac failed). */
+const CLOCK = ["live screen content", "shader programs"];
 /** The rows of --short, by name (and `asset <id>` for --asset <id>). Every unit suite and every row under about 25 s that needs neither dist/
  *  nor the scene page; of the browser checks the first asset's own and the three above, on one component each. */
 const SHORT = ["editions", "types", "kit tests", "server options", "shared", "tools", "jobs", "simulations", "server", "ground", "norway", "viewer", "norway page (built alone)", "components", "banned words",
@@ -110,7 +113,9 @@ const row = (name: string, o: Omit<Row, "name">, work: () => Promise<void> | voi
 async function runAll(): Promise<never> {
   const known = lastSeconds();
   const seconds = (r: Row) => { const s = (r.reports ?? [r.name]).map((n) => known.get(n)).filter((x): x is number => Number.isFinite(x)); return s.length ? s.reduce((a, b) => a + b, 0) : r.estimate; };
-  const lanes = { tests: complete ? 2 : 1, browser: complete ? 2 : 1 };   // two pages drawing in 3-D is what this Mac's memory and graphics carry
+  // Two pages drawing in 3-D is what this Mac's memory and graphics carry. One lane of tests: a suite is three processes by itself, and all of
+  // them end long before the browser rows of a whole run do. With two the Mac wrote memory to its disk (20 December 2026).
+  const lanes = { tests: 1, browser: complete ? 2 : 1 };
   if (!wide) for (const r of rows) if (r.lane === "browser") r.lane = "tests";
   notRun.push(...await runRows(inOrder(rows, seconds), { runOn, failed: () => failures > 0, lanes: wide ? lanes : { tests: 1, browser: 0 }, stop: (names) => { for (const n of names) cut.add(n); endTools(); } }));
   return finish();
@@ -661,7 +666,7 @@ if (!fast && !own) for (const [name, script, estimate, also] of [
   ["component move", "component-move-check.ts", 102],
   ["component drive", "component-drive-check.ts", 147],
   ["headset", "headset-check.ts", 19],
-] as [string, string, number, string?][]) { const one = short && name in FIRST, shown = one ? name + SAMPLED : name; row(shown, { needs: ["editions", ...(also ? [also] : [])], estimate: one ? FIRST[name]! : estimate, lane: name === "live screen content" ? "alone" : "browser" }, browser(shown, script, one ? ["--first"] : [])); }
+] as [string, string, number, string?][]) { const one = short && name in FIRST, shown = one ? name + SAMPLED : name; row(shown, { needs: ["editions", ...(also ? [also] : [])], estimate: one ? FIRST[name]! : estimate, lane: CLOCK.includes(name) ? "alone" : "browser" }, browser(shown, script, one ? ["--first"] : [])); }
 
 // ---- 16. every further asset (assets/<id>/spec/rig.toml): its own checks, as part of the default gate ---------------------
 // (its estimate, for an asset no receipt has yet, is about the mean of the 32 rows on 19 December 2026; it reads the run's editions)

@@ -81,8 +81,8 @@ cores. Now they run side by side (`tools/gate.ts` `runRows`), each as soon as wh
 |---|---|---|
 | first | 1, nothing beside it | the two rows that write in the working folder or read all of it: the generated files (C-135), the name scan (C-15) |
 | browser | 2 | every row that opens a page drawing in 3-D, the further assets among them: two is what the memory and the graphics of the Mac carry |
-| tests | 2 | the rest; each unit suite is spread over three processes by Bun (`bun test --parallel=3 --no-isolate`: each keeps what it has loaded from file to file, as the one process of a suite did before; the server suite took 243 s with a fresh global object for every file and 150 s without), and the editions are built four at a time (`tools/edition.ts`) |
-| alone | 1, nothing beside it, after all others | the rows that judge by the clock: the live screen content (a second viewer follows within 2 s), the first asset's frame rate, and the frame rates again |
+| tests | 1 | the rest; each unit suite is spread over three processes by Bun (`bun test --parallel=3 --no-isolate`: each keeps what it has loaded from file to file, as the one process of a suite did before; the server suite took 243 s with a fresh global object for every file and 150 s without), and the editions are built four at a time (`tools/edition.ts`) |
+| alone | 1, nothing beside it, after all others | the rows that judge by the clock: the live screen content (a second viewer follows within 2 s), the shader programs (a returning visitor never sees the first look), the first asset's frame rate, and the frame rates again |
 
 - **Before the lanes** the asset's own model checks run (about 2 s; the suites and the browser checks read their build).
 - **Needs.** What a row needs is written beside it in `tools/check.ts`: the run's editions (C-129: the kit tests, the suites that reach the
