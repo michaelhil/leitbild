@@ -43,7 +43,7 @@ export interface SchedulerDeps {
   // signal; production might surface a "trigger fired" log line. Best-effort.
   readonly onFired?: (agentId: string, triggerId: string) => void
   // Narrow capability for the start-script trigger mode. Wired in workspace-runtime.ts
-  // where scriptRunner exists. Optional so tests + headless boots that never
+  // where scriptRunner exists. Optional so tests that never
   // use this mode can omit it.
   readonly startScript?: (roomId: string, name: string) => Promise<{ ok: boolean; reason?: string }>
   readonly isScriptRunningInRoom?: (roomId: string) => boolean

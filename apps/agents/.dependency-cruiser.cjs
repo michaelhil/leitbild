@@ -46,7 +46,7 @@ module.exports = {
     {
       name: 'mcp-must-not-import-ui',
       severity: 'error',
-      comment: 'MCP server is host-facing; it shares core but never UI.',
+      comment: 'The MCP client shares core but never UI.',
       from: { path: '^src/integrations/mcp/' },
       to: { path: '^src/ui/' },
     },
@@ -59,11 +59,8 @@ module.exports = {
         pathNot: [
           '\\.test\\.ts$',
           '\\.d\\.ts$',
-          '^src/index\\.ts$',
           '^src/main\\.ts$',
           '^src/bootstrap\\.ts$',
-          '^src/integrations/mcp/server\\.ts$',
-          '^src/integrations/mcp/tools/',
           '^src/tools/built-in/',
           '^src/api/__fixtures__/',
           '^src/api/ws-types\\.ts$',

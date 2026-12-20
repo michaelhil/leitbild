@@ -23,13 +23,15 @@ const validSystem = (overrides: Record<string, unknown> = {}): Parameters<typeof
   ...overrides,
 } as unknown as Parameters<typeof validateBootstrap>[0])
 
+const wired = { isWsWired: () => true }
+
 describe('validateBootstrap', () => {
   test('passes with a fully-wired system', () => {
-    expect(() => validateBootstrap(validSystem())).not.toThrow()
+    expect(() => validateBootstrap(validSystem(), wired)).not.toThrow()
   })
 
   test('throws when providerKeys is missing', () => {
-    expect(() => validateBootstrap(validSystem({ providerKeys: undefined as never })))
+    expect(() => validateBootstrap(validSystem({ providerKeys: undefined as never }), wired))
       .toThrow(/providerKeys is missing/)
   })
 
@@ -41,7 +43,7 @@ describe('validateBootstrap', () => {
         } as never,
       } as never,
     })
-    expect(() => validateBootstrap(sys)).toThrow(/maxConcurrent.*undefined/)
+    expect(() => validateBootstrap(sys, wired)).toThrow(/maxConcurrent.*undefined/)
   })
 
   test('throws when a gateway has zero maxConcurrent', () => {
@@ -52,7 +54,7 @@ describe('validateBootstrap', () => {
         } as never,
       } as never,
     })
-    expect(() => validateBootstrap(sys)).toThrow(/maxConcurrent.*0/)
+    expect(() => validateBootstrap(sys, wired)).toThrow(/maxConcurrent.*0/)
   })
 
   test('skips gateways not in the configured order (allowed missing)', () => {
@@ -62,11 +64,11 @@ describe('validateBootstrap', () => {
     const sys = validSystem({
       providerConfig: { order: ['gemini', 'ollama'] } as never,
     })
-    expect(() => validateBootstrap(sys)).not.toThrow()
+    expect(() => validateBootstrap(sys, wired)).not.toThrow()
   })
 
   test('throws when llm is missing', () => {
-    expect(() => validateBootstrap(validSystem({ llm: undefined as never })))
+    expect(() => validateBootstrap(validSystem({ llm: undefined as never }), wired))
       .toThrow(/llm.*missing/)
   })
 
@@ -74,15 +76,5 @@ describe('validateBootstrap', () => {
   test('throws when isWsWired returns false', () => {
     expect(() => validateBootstrap(validSystem(), { isWsWired: () => false }))
       .toThrow(/wsManager\.isWired returned false/)
-  })
-
-  test('passes when isWsWired returns true', () => {
-    expect(() => validateBootstrap(validSystem(), { isWsWired: () => true }))
-      .not.toThrow()
-  })
-
-  test('skips wsManager contract when isWsWired is undefined (headless mode)', () => {
-    // Headless supplies no ctx — N/A because no WS clients exist.
-    expect(() => validateBootstrap(validSystem(), {})).not.toThrow()
   })
 })

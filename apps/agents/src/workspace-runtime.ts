@@ -181,14 +181,6 @@ export interface AgentsWorkspaceRuntime {
   readonly removeRoom: (roomId: string) => boolean
   readonly setRoomPacks: (roomId: string, packIds: ReadonlyArray<string>) => RoomPacksResult
   readonly setOnRoomPacksChanged: (callback: (roomId: string, activePacks: ReadonlyArray<string>) => void) => void
-  // Clear every room and agent from the running Workspace. Used by the
-  // `reset_system` MCP tool in the experiment runner's persistent-process
-  // mode so a single subprocess can serve many independent runs. Leaves the
-  // tool registry, skill store, provider router, and snapshot wiring alone —
-  // only the per-conversation state is reset. In-flight AI generations get a
-  // bounded `whenIdle(5000)` + `cancelGeneration()` before the agent is
-  // removed so results from cancelled runs don't post into the next run.
-  readonly resetState: () => Promise<{ readonly rooms: number; readonly agents: number }>
   readonly addAgentToRoom: (agentId: string, roomId: string, invitedBy?: string) => Promise<void>
   readonly removeAgentFromRoom: (agentId: string, roomId: string, removedBy?: string, options?: RemoveAgentFromRoomOptions) => void
   readonly spawnAIAgent: (config: AIAgentConfig, options?: SpawnOptions) => Promise<Agent>
@@ -283,7 +275,7 @@ export interface CreateAgentsWorkspaceRuntimeOptions {
   readonly providerConfig?: ProviderConfig
   readonly providerSetup?: ProviderSetupResult
   // Diagnostic label used in unsubscribed-callback warnings (lateBinding).
-  // Threaded by the registry; tests/headless paths can omit (becomes "?").
+  // Threaded by the registry; tests can omit (becomes "?").
   readonly workspaceLabel?: string
   // Host context is configured as one pair. Focused tests may omit both.
   readonly workspaceId?: WorkspaceId
@@ -466,7 +458,7 @@ export const createAgentsWorkspaceRuntime = (options: CreateAgentsWorkspaceRunti
       // Reserve initial metadata headroom; ongoing conversations remain authoritative
       // and are never silently discarded by optional-observation retention.
       const work = () => agentsStorageBudget().withGrowth(root, 64 * 1024 + Buffer.byteLength(JSON.stringify(config)), async () => rooms.createRoomSafe(config))
-      // Standalone/headless runtimes have no evicting Workspace registry.
+      // A runtime of a test has no evicting Workspace registry.
       return options.runWorkspaceOperation ? options.runWorkspaceOperation(work) : work()
     }
     const settings = createWorkspaceSettings()
@@ -600,33 +592,6 @@ export const createAgentsWorkspaceRuntime = (options: CreateAgentsWorkspaceRunti
       const queued = agent.state.get() === 'generating' && agent.state.getContext() !== roomId
       ai.forceEvaluate(roomId)
       return { ok: true, queued }
-    }
-
-    // Reset all per-conversation state. See interface doc for what's preserved.
-    // For each AI agent: bounded whenIdle(5000) + cancelGeneration so in-flight
-    // tool loops or streams don't later post into a freshly-reset room. Human
-    // agents have no generation loop so they're removed directly.
-    const resetState = async (): Promise<{ rooms: number; agents: number }> => {
-      const agents = team.listAgents()
-      let agentCount = 0
-      for (const agent of agents) {
-        const ai = asAIAgent(agent)
-        if (ai) {
-          try {
-            await ai.whenIdle(5000)
-          } catch {
-            // whenIdle rejects on timeout — proceed with a forced cancel.
-          }
-          try { ai.cancelGeneration() } catch { /* best-effort */ }
-        }
-        if (removeAgent(agent.id)) agentCount++
-      }
-      const roomProfiles = rooms.listAllRooms()
-      let roomCount = 0
-      for (const profile of roomProfiles) {
-        if (systemRemoveRoom(profile.id)) roomCount++
-      }
-      return { rooms: roomCount, agents: agentCount }
     }
 
     const removeAgent = (id: string): boolean => {
@@ -1085,7 +1050,6 @@ export const createAgentsWorkspaceRuntime = (options: CreateAgentsWorkspaceRunti
         return { ok: true, activePacks: room.getActivePacks() }
       },
       setOnRoomPacksChanged: roomPacksChanged.set,
-      resetState,
       addAgentToRoom: systemAddAgentToRoom,
       removeAgentFromRoom: systemRemoveAgentFromRoom,
       spawnAIAgent: boundSpawnAIAgent,

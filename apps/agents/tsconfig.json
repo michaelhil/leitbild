@@ -21,6 +21,6 @@
     "noUnusedParameters": true,
     "noPropertyAccessFromIndexSignature": false
   },
-  "include": ["src/**/*.ts", "tools/**/*.ts", "experiments/**/*.ts"],
-  "exclude": ["src/ui/**/*.ts", "experiments/out/**"]
+  "include": ["src/**/*.ts", "tools/**/*.ts"],
+  "exclude": ["src/ui/**/*.ts"]
 }

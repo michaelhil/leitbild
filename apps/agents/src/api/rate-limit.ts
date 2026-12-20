@@ -43,7 +43,7 @@ export const createRateLimiter = (opts: RateLimiterOptions): RateLimiter => {
   const stamps = new Map<string, number[]>()
 
   const check = (key: string | undefined, now: number = Date.now()): RateLimitResult => {
-    // No key available (test/headless boundary) — fail open. Production
+    // No key available (tests) — fail open. Production
     // traffic always supplies one via Bun.serve.requestIP().
     if (!key) return { ok: true }
     const arr = stamps.get(key) ?? []

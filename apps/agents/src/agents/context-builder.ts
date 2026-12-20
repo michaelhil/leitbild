@@ -548,7 +548,7 @@ export const estimateTokens = (text: string): number => Math.ceil(text.length / 
 // === Build full LLM context ===
 
 // Fallback context budget — only used when `deps.contextTokenBudget` is
-// unset (tests, headless callers). Runtime always sets contextTokenBudget
+// unset (tests). Runtime always sets contextTokenBudget
 // from the resolved model window in ai-agent.ts. 64K is a safe modern
 // floor; tiny-context models (qwen3 4b @ 8K) self-clip when num_ctx fills.
 const DEFAULT_MAX_CONTEXT_TOKENS = 64_000

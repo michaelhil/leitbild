@@ -56,7 +56,7 @@ export const createConversationReadTool = (rooms: RoomDirectory, executions?: Ex
     if (!messageId) {
       if (toolCallId || callIndex !== undefined) return {success:false,error:'messageId or turnId is required with a tool-call selector'}
       const ordered = [...messages].reverse()
-      // Tests/headless readers may have no execution store. This represents
+      // Tests may have no execution store. This represents
       // absence of execution recording, not inferred execution from requests.
       const turns = context.comparison
         ? context.comparison.turnIds.map(id => executions?.getTurn(room.profile.id, id)).filter((turn): turn is NonNullable<typeof turn> => turn !== undefined)

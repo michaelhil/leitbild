@@ -20,8 +20,6 @@ import { agentRoutes } from './agents.ts'
 import type { RouteContext } from './types.ts'
 import { validateWSInbound } from '../ws-commands/validate.ts'
 import { roomDefinitionSchema, getBundledRoomDefinition } from '../../core/definitions/room-definition-catalog.ts'
-import { registerAgentTools } from '../../integrations/mcp/tools/agent-tools.ts'
-import { z } from 'zod'
 
 const servers: Array<ReturnType<typeof Bun.serve>> = []
 afterEach(() => { for (const server of servers.splice(0)) server.stop(true) })
@@ -69,18 +67,6 @@ describe('Agent model settings API', () => {
     expect(roomDefinitionSchema.parse(definition).room.agents[0]).toMatchObject({ reasoningEffort: 'high', historyTokenBudget: 20_000 })
     expect(roomDefinitionSchema.safeParse({ ...definition, room: { ...definition.room, agents: [{ ...definition.room.agents[0], reasoningEffort: 'invented' }] } }).success).toBe(false)
     expect(base.room.agents[0]).not.toHaveProperty('reasoningEffort')
-  })
-
-  test('MCP creation validates and forwards settings to the live Agent', async () => {
-    const { system } = setup({ chat: async () => ({ content: '', generationMs: 0, tokensUsed: { prompt: 0, completion: 0 } }), models: async () => [] })
-    const registered = new Map<string, { shape: z.ZodRawShape; run: (args: unknown) => Promise<unknown> }>()
-    registerAgentTools({ tool: (name: string, _description: string, shape: z.ZodRawShape, run: (args: unknown) => Promise<unknown>) => registered.set(name, { shape, run }) } as never, system)
-    const create = registered.get('create_agent')!
-    const args = z.object(create.shape).parse({ name: 'MCP Helper', model: 'fixture', persona: 'Help', reasoningEffort: 'low', historyTokenBudget: 10_000, thinking: true })
-    await create.run(args)
-    const agent = system.team.getAgent('MCP Helper') as ReturnType<typeof createAIAgent>
-    expect(agent.getConfig()).toMatchObject({ reasoningEffort: 'low', historyTokenBudget: 10_000, thinking: true })
-    expect(z.object(create.shape).safeParse({ ...args, historyTokenBudget: 0 }).success).toBe(false)
   })
 
   test('create/edit/reset reaches real adapter request and exact generation query', async () => {

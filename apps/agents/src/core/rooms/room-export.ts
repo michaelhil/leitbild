@@ -1,13 +1,12 @@
 // ============================================================================
-// Room export — structured conversation snapshot for scripted runs.
+// Room export — structured conversation snapshot.
 //
 // Returns every message in a room with its full telemetry (tokens, provider,
 // model, generationMs, etc.) in a deterministic JSON shape. Used by the
-// `export_room` MCP tool and the Workspace-scoped Room export REST route.
+// Workspace-scoped Room export REST route.
 //
 // Deliberately minimal: messages are passed through unchanged. Any future
-// fields added to Message flow into exports automatically — experiments want
-// that, not a frozen schema.
+// fields added to Message flow into exports automatically.
 // ============================================================================
 
 import type { Message } from '../types/messaging.ts'

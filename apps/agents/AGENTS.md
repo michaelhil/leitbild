@@ -11,14 +11,14 @@ Rules for working in this repo. Architecture overview is in [README.md](README.m
   - `bun run test` — full deterministic suite, including Ollama adapter/fallback fixtures; external Ollama integration and soaks are explicitly skipped unless enabled
   - `bun run test:ollama` — opts into real Ollama integration (`OLLAMA_INTEGRATION=1`); requires the configured endpoint and `llama3.2:latest`
   - `bun test path/to/file.test.ts` — one file; `bun test -t "pattern"` filters by name
-  - `bun run start` / `dev` / `headless` (MCP only). Set `OLLAMA_URL` explicitly when using a remote Ollama endpoint.
+  - `bun run start` / `dev`. Set `OLLAMA_URL` explicitly when using a remote Ollama endpoint.
   - `bun run health` — strict typecheck, type coverage, and dependency-boundary audit
 - **Runtime**: Bun 1.4.0 is pinned locally and in production. Some code uses `Bun.serve`, `Bun.file`, `bun:test`; do not assume Node.
 - **TypeScript toolchain**: `@typescript/native` supplies the TypeScript 7 `tsc` used by `bun run check`. Standard `typescript` supplies the TypeScript 6 compiler API required by analysis tools. Keep both until those tools support the native compiler API.
 
 ## Stable invariants (would not be obvious from reading the code)
 
-- **One HTTP server** at `src/api/server.ts`, one MCP stdio server at `src/integrations/mcp/server.ts`. New routes go in `src/api/routes/`; new WS commands in `src/api/ws-commands/`. Never new servers.
+- **One HTTP server** at `src/api/server.ts`. New routes go in `src/api/routes/`; new WS commands in `src/api/ws-commands/`. Never new servers.
 - **`System.llm` is the `ProviderRouter`, always.** All agent spawn / eval / `callSystemLLM` calls go through `system.llm.chat(...)`. `System.ollama` is `LLMGateway | undefined` — present only when ollama is in the order; used by the Ollama dashboard UI.
 - **Provider stack assembly canonically lives in `src/boot/provider-stack.ts`** — `buildProviderStack()` orders load → env-merge → providerKeys → setup → DeploymentRuntime. The `src/llm/providers-*.ts` files are pieces; preserve this assembly order.
 - **Two delivery modes**: `broadcast` and `manual` (`src/core/rooms/delivery-modes.ts`). Plug new behavior into the mode switch; do not branch around it. Multi-agent orchestration belongs to the script engine, not the room.

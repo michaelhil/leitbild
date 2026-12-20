@@ -551,7 +551,7 @@ export const evaluate = async (
   let effectiveMaxIterations = maxToolIterations
 
   // Accumulates one entry per tool call across every loop iteration. Attached
-  // to the final Decision — lets downstream consumers (export_room, UI)
+  // to the final Decision — lets downstream consumers (the Room's export, UI)
   // reconstruct what the agent actually did before answering.
   const toolTrace: Array<ToolTraceEntry> = []
   const viewRefs = new Set<string>()

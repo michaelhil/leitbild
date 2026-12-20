@@ -32,7 +32,7 @@
 import type { ProviderConfig } from '../llm/providers-config.ts'
 import type { ProviderSetupResult } from '../llm/providers-setup.ts'
 import type { ProviderKeys } from '../llm/provider-keys.ts'
-import type { Tool, ToolRegistry } from '../core/types/tool.ts'
+import type { ToolRegistry } from '../core/types/tool.ts'
 import type { ProviderRoutingEvent } from '../llm/router.ts'
 import type { SkillStore } from '../skills/loader.ts'
 import { parseProviderConfig } from '../llm/providers-config.ts'
@@ -53,12 +53,6 @@ export interface DeploymentRuntime {
   readonly providerConfig: ProviderConfig
   readonly providerKeys: ProviderKeys
   readonly providerSetup: ProviderSetupResult
-  // MCP-backed tools loaded ONCE per process at boot (each MCP server is
-  // a stdio child process; we do not want one child per Workspace).
-  // Each Workspace runtime registers these definitions into its
-  // own ToolRegistry — the underlying connection is shared.
-  // Mutable list so bootstrap can populate after construction.
-  mcpTools: Tool[]
   // Provider routing events fan out via a single listener on the shared
   // router. The dispatcher is set once by the WorkspaceRuntimeRegistry, which has
   // the agentId → workspaceId reverse index. Default: noop.
@@ -98,7 +92,7 @@ export interface CreateDeploymentRuntimeOptions {
   readonly providerSetup?: ProviderSetupResult
   // Optional pre-built metrics handle. Bootstrap supplies one so the same
   // object can be passed to buildProvidersFromConfig before DeploymentRuntime
-  // exists. Tests/headless paths omit and we lazy-create.
+  // exists. Tests omit and we lazy-create.
   readonly limitMetrics?: LimitMetrics
   // Optional pre-built provider keys store. Bootstrap supplies this so the
   // SAME ProviderKeys object flows into both `buildProvidersFromConfig`
@@ -143,7 +137,6 @@ export const createDeploymentRuntime = (
     }
   })
 
-  const mcpTools: Tool[] = []
   const limitMetrics = opts.limitMetrics ?? createLimitMetrics()
   // Empty at construction — bootstrap.ts populates with external tools,
   // skills (which register their bundled tools), packs, MCP tools, and the
@@ -165,7 +158,6 @@ export const createDeploymentRuntime = (
     providerConfig,
     providerKeys,
     providerSetup,
-    mcpTools,
     setProviderEventDispatcher: (fn) => { dispatcher = fn },
     limitMetrics,
     sharedToolRegistry,

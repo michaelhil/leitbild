@@ -31,12 +31,11 @@ const fail = (message: string): never => {
 export interface ValidateBootstrapContext {
   // Closure that reports whether wsManager has wired this system's
   // broadcasts (via wireWorkspaceRuntimeEvents → markWired). Bootstrap supplies
-  // `() => wsManager.isWired(id)`. Headless mode supplies undefined
-  // (no WS clients, so the contract is N/A).
-  readonly isWsWired?: () => boolean
+  // `() => wsManager.isWired(id)`.
+  readonly isWsWired: () => boolean
 }
 
-export const validateBootstrap = (system: AgentsWorkspaceRuntime, ctx: ValidateBootstrapContext = {}): void => {
+export const validateBootstrap = (system: AgentsWorkspaceRuntime, ctx: ValidateBootstrapContext): void => {
   // === Provider stack contracts ===
 
   // Contract 1: providerKeys must be wired into the AgentsWorkspaceRuntime.
@@ -74,9 +73,8 @@ export const validateBootstrap = (system: AgentsWorkspaceRuntime, ctx: ValidateB
   // which fires BEFORE onFirstLoad (where this validator is called from).
   // If wsManager was undefined when onWorkspaceRuntimeCreated fired, wireWorkspaceRuntimeEvents
   // was silently skipped — the bug pattern that made lazily loaded Workspaces
-  // broadcast nothing for three days unnoticed. Headless mode supplies
-  // isWsWired=undefined (no WS clients to wire).
-  if (ctx.isWsWired !== undefined && !ctx.isWsWired()) {
+  // broadcast nothing for three days unnoticed.
+  if (!ctx.isWsWired()) {
     fail('wsManager.isWired returned false at first-load — wireWorkspaceRuntimeEvents was not called for this system')
   }
 }

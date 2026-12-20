@@ -52,7 +52,7 @@ describe('rate-limit', () => {
     expect(a.ok).toBe(true)
   })
 
-  test('no key returns ok (test/headless boundary)', () => {
+  test('no key returns ok', () => {
     const r = createRateLimiter({ windowMs: 60_000, max: 1 })
     expect(r.check(undefined).ok).toBe(true)
     expect(r.check(undefined).ok).toBe(true)

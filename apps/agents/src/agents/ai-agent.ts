@@ -249,7 +249,7 @@ export const createAIAgent = (
   // without another quota; false stops after user cancellation or abandonment.
   //
   // Set LEITBILD_TOOL_CHECKIN_ABANDON_MS=0 to disable the pause entirely
-  // (headless / batch / test mode): evaluation stops at maxToolIterations.
+  // (tests): evaluation stops at maxToolIterations.
   const pendingCheckins = new Map<string, (continueTurn: boolean) => void>()
   // Requested turns (requestTurn): waiting for their room's next evaluation,
   // and rooms whose requested turn is running. At most one of either per

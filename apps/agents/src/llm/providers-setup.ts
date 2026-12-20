@@ -47,7 +47,7 @@ export interface BuildProvidersOptions {
   readonly baseUrlOverrides?: Partial<Record<string, string>>
   // Returns true when the system has at least one connected client. Heartbeats
   // pause when this returns false, so an idle Leitbild (no open tab) consumes
-  // zero requests. Defaults to "always active" for tests and headless mode.
+  // zero requests. Defaults to "always active" for tests.
   readonly isActive?: () => boolean
 }
 

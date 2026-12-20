@@ -2,7 +2,7 @@
 // Bootstrap — Startup logic for direct execution.
 //
 // Builds the shared runtime, the WorkspaceRuntimeRegistry, the WS manager, the
-// janitor, and either the HTTP+WS server or the headless MCP stdio server.
+// janitor, and the HTTP+WS server.
 //
 // Multi-Workspace: WorkspaceRuntimeRegistry holds N URL-scoped runtimes. Each one is
 // lazy-loaded on first request, evicted after LEITBILD_IDLE_MS (default
@@ -41,7 +41,6 @@ import { loadExternalTools } from './tools/loader.ts'
 import { sharedChangesOpen } from './core/shared-changes.ts'
 import { loadSkills } from './skills/loader.ts'
 import { loadAllPacks } from './packs/loader.ts'
-import { asAIAgent } from './agents/shared.ts'
 import { warmProviderModels } from './llm/providers-setup.ts'
 import { parseLogConfigFromEnv } from './logging/config.ts'
 import { sharedPaths } from './core/paths.ts'
@@ -61,24 +60,14 @@ import {
   createProductKnowledgeTools,
 } from './tools/built-in/index.ts'
 import { createAgentsModuleState } from './core/workspaces/module-state.ts'
-import { newWorkspaceId, type WorkspaceId } from '@leitbild/contracts'
+import type { WorkspaceId } from '@leitbild/contracts'
 import { createPackManager, type PackManager } from './packs/manager.ts'
 import { createWorkspacePackScrubber } from './packs/workspace-pack-scrubber.ts'
 
-const DRAIN_TIMEOUT_MS = 5_000
-
 export const bootstrap = async (): Promise<void> => {
-  const headless = process.argv.includes('--headless')
-  const ephemeral = process.env.LEITBILD_EPHEMERAL === '1'
   const workspaceHostUrl = process.env.WORKSPACE_HOST_URL
-  if (!headless && workspaceHostUrl === undefined) {
+  if (workspaceHostUrl === undefined) {
     throw new Error('WORKSPACE_HOST_URL is required: Leitbild is entered through the Workspace Host')
-  }
-
-  if (headless) {
-    const stderrLog = (...args: unknown[]) => console.error(...args)
-    console.log = stderrLog
-    console.info = stderrLog
   }
 
   // === Provider stack ===
@@ -91,8 +80,7 @@ export const bootstrap = async (): Promise<void> => {
   const providerSetup = deployment.providerSetup
 
   const pkg = await Bun.file(`${import.meta.dir}/../package.json`).json() as { version: string }
-  console.log(`Leitbild v${pkg.version}${headless ? ' (headless)' : ''}`)
-  if (ephemeral) console.log('[bootstrap] ephemeral mode — snapshot disabled')
+  console.log(`Leitbild v${pkg.version}`)
   console.log(summariseProviders(providerConfig))
 
   // === Boot logging template ===
@@ -102,14 +90,12 @@ export const bootstrap = async (): Promise<void> => {
   // === MCP tools — load once at boot ===
   // Each MCP server is a stdio child process. We register the Tool[]
   // definitions directly into deployment.sharedToolRegistry so every per-Workspace
-  // overlay can resolve them; the underlying connection is deployment. Also kept
-  // on deployment.mcpTools as a list for any consumer that needs the raw set.
+  // overlay can resolve them; the underlying connection is deployment.
   const mcpConfig = await loadMCPConfig(process.env.LEITBILD_MCP_CONFIG)
   let mcpDisconnect = async (): Promise<void> => {}
   if (Object.keys(mcpConfig.mcpServers ?? {}).length > 0) {
     const tempRegistry = createToolRegistry()
     const result = await registerAllMCPServers(tempRegistry, mcpConfig)
-    deployment.mcpTools.push(...tempRegistry.list())
     for (const tool of tempRegistry.list()) {
       deployment.sharedToolRegistry.register(tool)
     }
@@ -241,8 +227,7 @@ export const bootstrap = async (): Promise<void> => {
   // === WorkspaceRuntimeRegistry ===
   // The onWorkspaceRuntimeCreated hook closes over `wsManager` (assigned right after
   // createWorkspaceRuntimeRegistry returns, before any `registry.getOrLoad()` call).
-  // The hook always sees a defined value. In headless mode the wsManager is
-  // constructed but never accepts upgrades — no WS clients connect.
+  // The hook always sees a defined value.
   // Definite-assignment assertion (`!`) is fine: the assignment site below
   // runs synchronously before any registry consumer code.
   let wsManager!: ReturnType<typeof createWSManager>
@@ -252,7 +237,7 @@ export const bootstrap = async (): Promise<void> => {
   const registry = createWorkspaceRuntimeRegistry({
     deployment,
     moduleState,
-    ...(workspaceHostUrl === undefined ? {} : { workspaceHostUrl }),
+    workspaceHostUrl,
     // Lazy validateBootstrap: fires once on the first successful getOrLoad.
     // Replaces the boot-time call against a throwaway boot system. Contract
     // still runs before any traffic actually reaches a System; we just
@@ -438,54 +423,6 @@ export const bootstrap = async (): Promise<void> => {
     try { sys.dispatchProviderEvent(event) } catch { /* drop */ }
   })
 
-  // === Boot the appropriate runtime ===
-  if (headless) {
-    // Headless: fresh Workspace per process boot. No janitor or eviction.
-    const headlessId = newWorkspaceId()
-    await moduleState.provision(headlessId)
-    const system = await registry.getOrLoad(headlessId)
-
-    // The same Workspace event wiring runs in headless mode. There are no
-    // WebSocket sessions to receive its broadcasts, while MCP notifications
-    // use their own runtime subscriptions below.
-
-    // Warm provider model caches (best-effort).
-    const warmResults = await warmProviderModels(providerSetup.gateways, providerSetup.isDiscoveryEnabled)
-    for (const [name, result] of Object.entries(warmResults)) {
-      if (result.status === 'ok') console.log(`  ${name}: ${result.count} models available`)
-      else if (result.status === 'skipped') console.log(`  ${name}: discovery skipped — ${result.message}`)
-      else console.warn(`  ${name}: warm-up failed — ${result.message}`)
-    }
-
-    // Single contract check — every wiring invariant a bug has uncovered
-    // gets a line in src/boot/validate.ts. Throwing here fails the boot
-    // loud and clear instead of running with broken wiring.
-    validateBootstrap(system)
-
-    const { createMCPServer, wireEventNotifications, startMCPServerStdio } = await import('./integrations/mcp/server.ts')
-    const mcpServer = createMCPServer(system, pkg.version)
-    wireEventNotifications(system, mcpServer)
-    await startMCPServerStdio(mcpServer)
-    console.log('MCP server running on stdio')
-
-    // Headless graceful shutdown.
-    const shutdown = async (): Promise<void> => {
-      const timeout = new Promise<void>(res => setTimeout(res, DRAIN_TIMEOUT_MS))
-      const aiAgents = system.team.listAgents().flatMap(a => { const ai = asAIAgent(a); return ai ? [ai] : [] })
-      await Promise.all(aiAgents.map(a => Promise.race([a.whenIdle(), timeout])))
-      if (!ephemeral) {
-        try { await registry.shutdown() } catch (err) { console.error('shutdown flush:', err) }
-      }
-      try { await system.logging.configure({ enabled: false }) } catch { /* noop */ }
-      await mcpDisconnect()
-      process.exit(0)
-    }
-    process.on('SIGINT', shutdown)
-    process.on('SIGTERM', shutdown)
-    return
-  }
-
-  // === HTTP mode ===
   // No boot Workspace. The Leitbild Host provisions Module state;
   // the first URL-scoped application request loads that state. validateBootstrap
   // runs on the first getOrLoad via onFirstLoad above.
@@ -614,9 +551,7 @@ export const bootstrap = async (): Promise<void> => {
     console.log('Shutting down, saving snapshots...')
     clearInterval(evictTimer)
     clearInterval(sessionSweepTimer)
-    if (!ephemeral) {
-      try { await registry.shutdown() } catch (err) { console.error('Failed to flush snapshots:', err) }
-    }
+    try { await registry.shutdown() } catch (err) { console.error('Failed to flush snapshots:', err) }
     // Disable logging on every still-live Workspace. Process exit would close
     // the JSONL sinks anyway, but explicit configure({enabled:false}) lets
     // each Workspace flush a clean shutdown line first.
