@@ -51,7 +51,7 @@ test('planning facts are one published scene query: lazy, read-only, paged withi
   const listed = moduleCapabilityCollectionSchema.parse(JSON.parse((await call(`/internal/workspaces/${workspaceId}/capabilities`)).text)).capabilities
   const descriptor = listed.find(capability => capability.id === 'world.scene.planning-facts')!
   expect(descriptor).toMatchObject({ kind: 'query', risk: 'read', scope: { kind: 'resource', resourceType: 'world.scene' } })
-  expect(descriptor.searchTerms).toEqual(['equipment', 'pump', 'crew', 'vehicle', 'truck', 'asset', 'find', 'availability', 'estimate', 'planning', 'state'])
+  expect(descriptor.searchTerms).toEqual(['simulation', 'equipment', 'pump', 'crew', 'vehicle', 'truck', 'asset', 'find', 'availability', 'estimate', 'planning', 'state'])
   expect(descriptor.description.length).toBeGreaterThanOrEqual(300)
   expect(descriptor.description.length).toBeLessThanOrEqual(700)
   expect(descriptor.description).not.toMatch(/study|qualif|digest|epoch|profile|production ready/i)
