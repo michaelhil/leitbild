@@ -26,7 +26,7 @@ const git = async (args: string[]) => {
   return text.trim()
 }
 const sourceCommit = await git(['rev-parse', 'HEAD']), dirty = (await git(['status', '--porcelain'])).length > 0
-const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:shutdown-cooling-numerical-qualification' }))
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'shutdown-cooling-numerical-qualification' }))
 type Runtime = ReturnType<typeof createProcessPlantRuntime>
 type Protection = ReturnType<typeof createProcessPlantProtectionRunner>
 const read = (runtime: Runtime, path: string) => Number(runtime.readVariable(path as VariablePath))

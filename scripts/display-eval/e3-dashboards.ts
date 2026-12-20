@@ -11,7 +11,7 @@
  * Setup pins go through the same Capability the Assistant uses, as the probe's person, on the item's own scene copy.
  */
 const UPDATE = 'world.scene.dashboard.update'
-const unit = (n: number) => `plant:halden-${n}`
+const unit = (n: number) => `halden-${n}`
 /** One setup update on the scene scope: pins by value (a compose spec), at the revision the copy stands at. */
 const pinScene = (expectedRevision: number, ...specs: ReadonlyArray<{ readonly title: string; readonly question: string; readonly subjects: ReadonlyArray<string>; readonly views: ReadonlyArray<Record<string, unknown>> }>) =>
   ({ operationId: UPDATE, input: { scope: 'scene', expectedRevision, pin: specs.map(spec => ({ spec })) } })

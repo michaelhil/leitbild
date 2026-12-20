@@ -1,5 +1,5 @@
 /** The signal names of the probe's Plant: the 4-loop PWR reference model
- * every Halden unit runs (plant:halden-2 in halden-normal-operation). Keys name
+ * every Halden unit runs (halden-2 in halden-normal-operation). Keys name
  * signals by tag or path; this resolves both to one signal and the component
  * it is measured on, so a mimic that draws that component can carry the key. */
 import { compileProcessPlant, createPwrReferencePlantDefinition, signalMeasuredOn } from '../../apps/world/src/packs/process-plant/index.ts'
@@ -20,7 +20,7 @@ export interface PlantCatalog {
 }
 
 export const referencePlantCatalog = (loopCount = 4): PlantCatalog => {
-  const { graph } = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:halden-2', loopCount }))
+  const { graph } = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'halden-2', loopCount }))
   const byName = new Map<string, CatalogSignal>()
   for (const binding of graph.signalBindingByPath.values()) {
     const component = signalMeasuredOn(graph, binding.owner).id

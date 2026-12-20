@@ -60,9 +60,9 @@ describe('flow layout', () => {
     expect(drawnIds(drawn.layout)).toEqual(['engine', 'tank'])
   })
 
-  const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:flow', loopCount: 4 }))
-  const graph = servedPlantTopology('plant:flow' as never, plant)
-  const plantDeclared = declaredBy('plant:flow', plant)
+  const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'flow', loopCount: 4 }))
+  const graph = servedPlantTopology('flow' as never, plant)
+  const plantDeclared = declaredBy('flow', plant)
   const media = (ids: ReadonlyArray<string>): ReadonlyArray<string> => graph.media.filter(medium => ids.includes(medium.id)).map(medium => medium.id)
   const layoutOf = (request: TopologyRequest) => {
     const scoped = scopeTopology(graph, request)
@@ -72,11 +72,11 @@ describe('flow layout', () => {
 
   test('the whole Plant\'s declared overview at two to four loops: within the overview\'s twelve crossings, no overlap, in its room', () => {
     for (const loops of [2, 3, 4]) {
-      const model = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:overview', loopCount: loops }))
-      const served = servedPlantTopology('plant:overview' as never, model)
+      const model = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'overview', loopCount: loops }))
+      const served = servedPlantTopology('overview' as never, model)
       expect(served.overview).toBeDefined()
       const scoped = overviewOf(served)!
-      const drawn = flowLayout(scoped, ROOM, declaredBy('plant:overview', model))!
+      const drawn = flowLayout(scoped, ROOM, declaredBy('overview', model))!
       expect(drawn.layout.crossings).toBeLessThanOrEqual(12)
       expect(overlapping(drawn.layout)).toEqual([])
       expect(drawn.layout.width).toBeLessThanOrEqual(ROOM.columns)
@@ -125,7 +125,7 @@ const observation = (ref: string, value: Observation['value'], quality: Observat
 const runWords = [{ value: 'on', label: 'RUN', active: true as const }, { value: 'off', label: 'STOP' }]
 // A tank feeding two alike movers into a valve and a header: the layout as the engine would give it, in grid units.
 const section: Topology = {
-  kind: 'topology', rows: 8, objectId: 'unit:x', packId: 'fixture', family: 'flow',
+  kind: 'topology', rows: 8, objectId: 'unit-x', packId: 'fixture', family: 'flow',
   layout: {
     family: 'flow', unit: 'grid', width: 20, height: 6, crossings: 0, hash: 'h',
     nodes: [
@@ -141,19 +141,19 @@ const section: Topology = {
     ],
   },
   nodes: [
-    { id: 'tank', class: 'store', label: 'Supply tank', shortLabel: 'Tank', bindings: [{ role: 'level', ref: 'unit:x#level', quantity: 'level', unit: '%', word: 'LVL' }] },
-    { id: 'mover', class: 'mover', label: 'Mover A', bindings: [{ role: 'running', ref: 'unit:x#runA', quantity: 'state', unit: '', states: runWords, commanded: true }] },
-    { id: 'moverB', class: 'mover', label: 'Mover B', bindings: [{ role: 'running', ref: 'unit:x#runB', quantity: 'state', unit: '', states: runWords, commanded: true }] },
-    { id: 'valve', class: 'switch', label: 'Valve', bindings: [{ role: 'position', ref: 'unit:x#open', quantity: 'fraction', unit: '1' }] },
+    { id: 'tank', class: 'store', label: 'Supply tank', shortLabel: 'Tank', bindings: [{ role: 'level', ref: 'unit-x#level', quantity: 'level', unit: '%', word: 'LVL' }] },
+    { id: 'mover', class: 'mover', label: 'Mover A', bindings: [{ role: 'running', ref: 'unit-x#runA', quantity: 'state', unit: '', states: runWords, commanded: true }] },
+    { id: 'moverB', class: 'mover', label: 'Mover B', bindings: [{ role: 'running', ref: 'unit-x#runB', quantity: 'state', unit: '', states: runWords, commanded: true }] },
+    { id: 'valve', class: 'switch', label: 'Valve', bindings: [{ role: 'position', ref: 'unit-x#open', quantity: 'fraction', unit: '1' }] },
     { id: 's0', class: 'stop', label: 'Header', bindings: [] },
   ],
   edges: [
-    { id: 'a', mediumKind: 'fluid', bindings: [{ role: 'flow', ref: 'unit:x#flowA', quantity: 'flow', unit: 'kg/s' }] },
+    { id: 'a', mediumKind: 'fluid', bindings: [{ role: 'flow', ref: 'unit-x#flowA', quantity: 'flow', unit: 'kg/s' }] },
     { id: 'b', mediumKind: 'fluid', bindings: [] },
     { id: 's0.edge', mediumKind: 'fluid', bindings: [] },
   ],
 }
-const live = [observation('unit:x#level', 62), observation('unit:x#runA', 'on'), observation('unit:x#runB', 'off'), observation('unit:x#open', 0.4), observation('unit:x#flowA', 12.5)]
+const live = [observation('unit-x#level', 62), observation('unit-x#runA', 'on'), observation('unit-x#runB', 'off'), observation('unit-x#open', 0.4), observation('unit-x#flowA', 12.5)]
 
 describe('flow symbols', () => {
   test('OpenBridge equipment by class first, then the drawn lines: a mover generates only where a power line leaves it', () => {
@@ -180,13 +180,13 @@ describe('flow symbols', () => {
   })
 
   test('four loops: around a bus, the movers it drives draw as movers and only its diesel generator as a generator', () => {
-    const model = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:flow', loopCount: 4 }))
-    const graph = servedPlantTopology('plant:flow' as never, model)
+    const model = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'flow', loopCount: 4 }))
+    const graph = servedPlantTopology('flow' as never, model)
     for (const around of ['safetyBusA', 'unitBusA']) {
       const scoped = scopeTopology(graph, { around: [around], reach: 1 })
       if (!scoped.ok) throw new Error(scoped.refusal.code)
-      const drawn = flowLayout(scoped.scoped, ROOM, declaredBy('plant:flow', model))!
-      const drawing = flowDrawing(topologySection('plant:flow', 'process-plant', scoped.scoped, drawn, 30, () => undefined) as Topology, [], [], false)
+      const drawn = flowLayout(scoped.scoped, ROOM, declaredBy('flow', model))!
+      const drawing = flowDrawing(topologySection('flow', 'process-plant', scoped.scoped, drawn, 30, () => undefined) as Topology, [], [], false)
       const generators = drawing.devices.filter(device => device.glyph?.tag.startsWith('obi-electric-generator') === true).map(device => device.id)
       expect(generators).toEqual(around === 'safetyBusA' ? ['dieselGeneratorA'] : [])
       expect(drawing.devices.filter(device => device.glyph?.tag.startsWith('obi-pump') === true).length).toBeGreaterThan(0)
@@ -220,42 +220,42 @@ describe('flow symbols', () => {
     const lone: Topology = {
       ...section,
       layout: { ...section.layout, nodes: section.layout.nodes.map(node => (node.id === 'mover' ? { id: 'mover', x: 5, y: 2, width: 2, height: 2, ports: node.ports, text: { x: 7, y: 2, width: 4, height: 2, lines: 3, side: 'right' as const } } : node)) },
-      nodes: section.nodes.map(node => (node.id === 'mover' ? { ...node, bindings: [{ role: 'running' as const, ref: 'unit:x#runA', quantity: 'state' as const, unit: '', states: runWords, commanded: true as const }] } : node)),
+      nodes: section.nodes.map(node => (node.id === 'mover' ? { ...node, bindings: [{ role: 'running' as const, ref: 'unit-x#runA', quantity: 'state' as const, unit: '', states: runWords, commanded: true as const }] } : node)),
     }
     const drawn = (observations: ReadonlyArray<Observation>) => flowDrawing(lone, observations, [], false).texts.find(text => text.id === 'mover')!
     const words = (observations: ReadonlyArray<Observation>) => drawn(observations).lines.map(line => `${line.kind}:${line.text}`)
     // A pump told to run that stopped reads STOP, then CMD RUN, outlined as abnormal: never as running.
-    expect(words([{ ...observation('unit:x#runA', 'off'), why: 'CMD RUN' }])).toEqual(['name:Mover A', 'word:STOP', 'command:CMD RUN'])
-    expect(drawn([{ ...observation('unit:x#runA', 'off'), why: 'CMD RUN' }]).outline).toBe('abnormal')
-    expect(flowDrawing(lone, [{ ...observation('unit:x#runA', 'off'), why: 'CMD RUN' }], [], false).devices.find(device => device.id === 'mover')!.on).toBe(false)
-    expect(words([observation('unit:x#runA', 'off')])).toEqual(['name:Mover A', 'word:STOP'])
-    expect(drawn([observation('unit:x#runA', 'off')]).outline).toBeNull()
-    expect(words([observation('unit:x#runA', 'on')])).toEqual(['name:Mover A', 'word:RUN'])
-    expect(words([observation('unit:x#runA', 'on', 'bad')])).toEqual(['name:Mover A', 'word:?'])
+    expect(words([{ ...observation('unit-x#runA', 'off'), why: 'CMD RUN' }])).toEqual(['name:Mover A', 'word:STOP', 'command:CMD RUN'])
+    expect(drawn([{ ...observation('unit-x#runA', 'off'), why: 'CMD RUN' }]).outline).toBe('abnormal')
+    expect(flowDrawing(lone, [{ ...observation('unit-x#runA', 'off'), why: 'CMD RUN' }], [], false).devices.find(device => device.id === 'mover')!.on).toBe(false)
+    expect(words([observation('unit-x#runA', 'off')])).toEqual(['name:Mover A', 'word:STOP'])
+    expect(drawn([observation('unit-x#runA', 'off')]).outline).toBeNull()
+    expect(words([observation('unit-x#runA', 'on')])).toEqual(['name:Mover A', 'word:RUN'])
+    expect(words([observation('unit-x#runA', 'on', 'bad')])).toEqual(['name:Mover A', 'word:?'])
     // Outside the validity its observable declares, a state reads "—" and draws as not known.
-    expect(words([observation('unit:x#runA', null, 'not-applicable')])).toEqual(['name:Mover A', 'word:—'])
-    expect(flowDrawing(lone, [observation('unit:x#runA', null, 'not-applicable')], [], false).devices.find(device => device.id === 'mover')!.unknown).toBe(true)
+    expect(words([observation('unit-x#runA', null, 'not-applicable')])).toEqual(['name:Mover A', 'word:—'])
+    expect(flowDrawing(lone, [observation('unit-x#runA', null, 'not-applicable')], [], false).devices.find(device => device.id === 'mover')!.unknown).toBe(true)
   })
 
   test('a group writes its members\' word and how many say it, and the command they do not follow under it: STOP 2/2 · CMD RUN (W1.3)', () => {
     const group = (observations: ReadonlyArray<Observation>) => flowDrawing(section, observations, [], false).texts.find(text => text.id === 'mover')!
-    expect(group([observation('unit:x#runA', 'on'), observation('unit:x#runB', 'off')]).lines.map(line => line.text)).toEqual([groupName(['Mover A', 'Mover B']), 'RUN 1/2'])
-    expect(group([observation('unit:x#runA', 'on'), observation('unit:x#runB', 'on')]).lines.map(line => line.text)).toEqual([groupName(['Mover A', 'Mover B']), 'RUN 2/2'])
-    const stopped = group([{ ...observation('unit:x#runA', 'off'), why: 'CMD RUN' }, { ...observation('unit:x#runB', 'off'), why: 'CMD RUN' }])
+    expect(group([observation('unit-x#runA', 'on'), observation('unit-x#runB', 'off')]).lines.map(line => line.text)).toEqual([groupName(['Mover A', 'Mover B']), 'RUN 1/2'])
+    expect(group([observation('unit-x#runA', 'on'), observation('unit-x#runB', 'on')]).lines.map(line => line.text)).toEqual([groupName(['Mover A', 'Mover B']), 'RUN 2/2'])
+    const stopped = group([{ ...observation('unit-x#runA', 'off'), why: 'CMD RUN' }, { ...observation('unit-x#runB', 'off'), why: 'CMD RUN' }])
     expect(stopped.lines.map(line => `${line.kind}:${line.text}`)).toEqual([`name:${groupName(['Mover A', 'Mover B'])}`, 'word:STOP 2/2', 'command:CMD RUN'])
     expect(stopped.outline).toBe('abnormal')
     // An alarm frames it instead: the frame says more, so no outline.
-    const row = { key: 'unit:x|a', objectId: 'unit:x', objectLabel: 'Unit', packId: 'fixture', categoryId: 'unit', group: { objectId: 'unit:x' }, priority: 'alarm', state: 'active-unack', raised: null,
+    const row = { key: 'unit-x|a', objectId: 'unit-x', objectLabel: 'Unit', packId: 'fixture', categoryId: 'unit', group: { objectId: 'unit-x' }, priority: 'alarm', state: 'active-unack', raised: null,
       alert: { id: 'a', kind: 'alarm', severity: 'critical', message: 'm', raisedAt: at, acknowledged: false, priority: 'alarm', subject: { element: 'mover' } } } as never
-    expect(flowDrawing(section, [{ ...observation('unit:x#runA', 'off'), why: 'CMD RUN' }, observation('unit:x#runB', 'off')], [row], false).texts.find(text => text.id === 'mover')!.outline).toBeNull()
+    expect(flowDrawing(section, [{ ...observation('unit-x#runA', 'off'), why: 'CMD RUN' }, observation('unit-x#runB', 'off')], [row], false).texts.find(text => text.id === 'mover')!.outline).toBeNull()
   })
 
   test('a demand never reads as a filled state, in a drawing or a values view, AI vignettes included (W1.3, H14): "CMD yes", hollow', () => {
     const demand = { label: 'Unit · scene command · Mover A', valueType: 'boolean' as const, unit: '', quantity: 'state' as const, thresholds: [], basis: 'command' as const }
     const running = { ...demand, label: 'Unit · Running · Mover A', basis: 'instrument' as const }
-    const looks = [demand, running].map(value => valueLook(value, [observation('unit:x#v', true)], 'unit:x#v'))
+    const looks = [demand, running].map(value => valueLook(value, [observation('unit-x#v', true)], 'unit-x#v'))
     expect(looks.map(look => [look.text, look.fill])).toEqual([['CMD yes', 'hollow'], ['yes', 'filled']])
-    expect(valueLook(demand, [observation('unit:x#v', true, 'bad')], 'unit:x#v').text).toBe('?')
+    expect(valueLook(demand, [observation('unit-x#v', true, 'bad')], 'unit-x#v').text).toBe('?')
   })
 
   test('an active alert on an item\'s element frames it at its priority; a returned one, or one on another object, does not', () => {
@@ -263,19 +263,19 @@ describe('flow symbols', () => {
       key: `${objectId}|a`, objectId, objectLabel: 'Unit', packId: 'fixture', categoryId: 'unit', group: { objectId }, priority, state, raised: null,
       alert: { id: 'a', kind: 'alarm', severity: priority === 'alarm' ? 'critical' : 'warning', message: 'm', raisedAt: at, acknowledged: false, priority, subject: { element } },
     }) as never
-    const drawing = flowDrawing(section, live, [row('unit:x', 'valve', 'alarm', 'active-unack'), row('unit:x', 'tank', 'caution', 'returned-unack'), row('unit:y', 'mover', 'alarm', 'active-unack')], false)
+    const drawing = flowDrawing(section, live, [row('unit-x', 'valve', 'alarm', 'active-unack'), row('unit-x', 'tank', 'caution', 'returned-unack'), row('unit-y', 'mover', 'alarm', 'active-unack')], false)
     expect(drawing.devices.map(device => [device.id, device.tone])).toEqual([['mover', null], ['valve', 'alarm']])
     expect(drawing.vessels[0]!.tone).toBeNull()
   })
 
   test('missing, bad or stale readings and a frozen sample read as unknown, never as off or empty', () => {
-    const stale = flowDrawing(section, [observation('unit:x#level', 62, 'stale'), observation('unit:x#runA', 'on', 'bad'), observation('unit:x#flowA', 0)], [], false)
+    const stale = flowDrawing(section, [observation('unit-x#level', 62, 'stale'), observation('unit-x#runA', 'on', 'bad'), observation('unit-x#flowA', 0)], [], false)
     expect(stale.vessels[0]).toMatchObject({ level: null, unknown: true })
     expect(stale.devices.map(device => [device.id, device.unknown])).toEqual([['mover', true], ['valve', true]])
     expect(stale.texts[1]!.lines[1]!.text).toBe('RUN ?/2')
     expect(stale.segments.filter(segment => 'connectionId' in segment && segment.connectionId === 'a.0').every(segment => segment.value === 'empty')).toBe(true)
     // A reading outside its declared validity writes "—", never its value.
-    const invalid = flowDrawing(section, [observation('unit:x#level', 62, 'not-applicable')], [], false)
+    const invalid = flowDrawing(section, [observation('unit-x#level', 62, 'not-applicable')], [], false)
     expect(invalid.texts[0]!.lines.map(line => line.text)).toEqual(['Tank', 'LVL —'])
     expect(invalid.vessels[0]).toMatchObject({ level: null, unknown: true })
     const frozen = flowDrawing(section, live, [], true)
@@ -286,7 +286,7 @@ describe('flow symbols', () => {
 
 describe('text room (UX audit #68; plan §5.5, containment)', () => {
   test('a temperature difference keeps its declared name and measured text room in a real equipment detail', () => {
-    const objectId = 'plant:margin-detail'
+    const objectId = 'margin-detail'
     const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: objectId, loopCount: 4 }))
     const graph = servedPlantTopology(objectId as never, plant)
     const declaredOf = declaredBy(objectId, plant)
@@ -372,19 +372,19 @@ describe('text room (UX audit #68; plan §5.5, containment)', () => {
   }
 
   test('every line an item writes fits its box: names, state words and the command not followed, and readings with their word, at their longest', () => {
-    for (const loops of [2, 3, 4]) expect(outside(`plant:room-${loops}`, 'overview', loops)).toEqual([])
+    for (const loops of [2, 3, 4]) expect(outside(`room-${loops}`, 'overview', loops)).toEqual([])
     const around: ReadonlyArray<readonly [string, number]> = [['sgA', 1], ['pressurizer', 1], ['condenser', 2], ['turbine', 2], ['safetyBusA', 2], ['feedwaterTank', 3], ['rcpA', 2], ['rhrShutdownSuctionValveA1', 3]]
     for (const [element, reach] of around) {
       const request = { around: [element], reach }
-      expect(outside('plant:room', request, 4)).toEqual([])
+      expect(outside('room', request, 4)).toEqual([])
     }
   })
 })
 
 describe('scaled drawings', () => {
   test('a drawing the composer scaled to fit shows at the scale its card says, within its rows, its attribution under it, never below its text floor', () => {
-    const model = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:overview', loopCount: 4 }))
-    const { layout } = flowLayout(overviewOf(servedPlantTopology('plant:overview' as never, model))!, ROOM, declaredBy('plant:overview', model))!
+    const model = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'overview', loopCount: 4 }))
+    const { layout } = flowLayout(overviewOf(servedPlantTopology('overview' as never, model))!, ROOM, declaredBy('overview', model))!
     // The composer's rows (compose.ts): the grid rows the layout reaches into and its attribution.
     const natural = Math.ceil(layout.height) + 1
     expect(drawingScale({ rows: natural, layout })).toBe(1)
@@ -448,12 +448,12 @@ describe('a part an item inserts, from the plant\'s reading to the drawn bar', (
     // The plant declares where its parts are fully in (insertedAt): rods are in at zero steps withdrawn.
     expect([insertedShare(228, { min: 0, max: 228 }, 'min'), insertedShare(0, { min: 0, max: 228 }, 'min'), insertedShare(114, { min: 0, max: 228 }, 'min')]).toEqual([0, 1, 0.5])
     expect([insertedShare(57, { min: 0, max: 228 }, 'max'), insertedShare(300, { min: 0, max: 228 }, 'min'), insertedShare(Number.NaN, { min: 0, max: 228 }, 'min')]).toEqual([0.25, 0, null])
-    const objectId = 'plant:rods' as never
-    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:rods', loopCount: 4 }))
+    const objectId = 'rods' as never
+    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'rods', loopCount: 4 }))
     // The unit's declared overview, the drawing the core stands in at the top of every unit's display.
     const scoped = overviewOf(servedPlantTopology(objectId, plant))!
     const declared = new Map(derivedObservables(objectId, plant).map(observable => [observable.ref, observable]))
-    const section = topologySection('plant:rods', 'process-plant', scoped, flowLayout(scoped, ROOM, declaredBy('plant:rods', plant))!, 37, ref => declared.get(ref)) as Topology
+    const section = topologySection('rods', 'process-plant', scoped, flowLayout(scoped, ROOM, declaredBy('rods', plant))!, 37, ref => declared.get(ref)) as Topology
     const core = section.nodes.find(node => node.id === 'core')!
     const banks = core.bindings.filter(binding => binding.role === 'position')
     expect(banks).toHaveLength(8)

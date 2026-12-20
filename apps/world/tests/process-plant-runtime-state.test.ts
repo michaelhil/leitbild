@@ -105,9 +105,9 @@ describe('process plant Pack runtime lifecycle', () => {
   test('keeps commands isolated by Plant identity', async () => {
     const secondPlant: OperationalObject = {
       ...structuredClone(basePlant),
-      id: 'plant:test-second' as ObjectId,
+      id: 'test-second' as ObjectId,
       label: 'Second test Plant',
-      provenance: { ...basePlant.provenance, externalId: 'plant:test-second' },
+      provenance: { ...basePlant.provenance, externalId: 'test-second' },
     }
     const sceneClock = pausedSceneClock()
     const connection = await createLocalProcessPlantPackRuntimeAdapter().connect({

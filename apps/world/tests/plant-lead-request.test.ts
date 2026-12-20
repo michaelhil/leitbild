@@ -31,7 +31,7 @@ guardPlantTests()
 const routing = createDirectRoutingAdapter()
 const assembly = createWorldApplicationAssembly({ routing })
 const person = { id: 'actor:human:leads' as ActorId, label: 'Leads', role: 'operator' as const }
-const plantId = 'plant:halden-1' as ObjectId
+const plantId = 'halden-1' as ObjectId
 const path = (ref: string) => ref.slice(ref.indexOf('#') + 1)
 
 let registry: SceneRegistry

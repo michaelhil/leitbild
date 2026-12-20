@@ -3,7 +3,7 @@ import { answerProcessPlantQuery, compileProcessPlant, createPwrReferencePlantDe
 import { processPlantCapabilities } from '../capabilities.ts'
 import type { ProcessPlantRuntimeInstance } from '../runtime-instance.ts'
 
-const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:graph-read' }))
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'graph-read' }))
 const plants = new Map([[plant.id, { plant } as ProcessPlantRuntimeInstance]])
 const capability = processPlantCapabilities.find(item => item.id === 'world.process-plant.graph.read')!
 

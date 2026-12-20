@@ -13,7 +13,7 @@ const at = '2026-01-01T00:00:00.000Z' as IsoTimestamp
 const later = (seconds: number) => new Date(Date.parse(at) + seconds * 1000).toISOString() as IsoTimestamp
 const point = geoPointFromLonLat(10.7522, 59.9139).coordinates
 const settings = weatherPackConfigSchema.parse({})
-const probe = createWeatherObject(weatherItemSchema.parse({ pack: 'weather', type: 'weather_probe', id: 'weather-probe:oslo', label: 'Oslo probe', point }), at, settings, at)
+const probe = createWeatherObject(weatherItemSchema.parse({ pack: 'weather', type: 'weather_probe', id: 'oslo', label: 'Oslo probe', point }), at, settings, at)
 const state = weatherPackDataSchema.parse(probe.packData).sample.state
 const withState = (patch: { readonly visibilityM?: number; readonly ice?: number; readonly wetness?: number }): WeatherState => ({
   ...state,
@@ -25,9 +25,9 @@ describe('weather advisories in the core alert slot', () => {
   test('one advisory per adverse or hazard condition, with facets, a stable message and priority agreeing with severity', () => {
     const alerts = weatherAdvisories(probe, withState({ visibilityM: 500, ice: 0.3 }), at).map(alert => alertStateSchema.parse(alert))
     expect(alerts.map(alert => [alert.id, alert.priority, alert.severity, alert.threshold, alert.observable, alert.message])).toEqual([
-      ['weather-probe:oslo:advisory:hazard-visibilityM', 'warning', 'warning', 'hazard-visibilityM', 'weather-probe:oslo#visibilityM', 'Visibility low (hazard): Oslo probe'],
-      ['weather-probe:oslo:advisory:adverse-ice', 'caution', 'warning', 'adverse-ice', 'weather-probe:oslo#ice', 'Ice high (adverse): Oslo probe'],
-      ['weather-probe:oslo:advisory:adverse-visibilityM', 'caution', 'warning', 'adverse-visibilityM', 'weather-probe:oslo#visibilityM', 'Visibility low (adverse): Oslo probe'],
+      ['oslo:advisory:hazard-visibilityM', 'warning', 'warning', 'hazard-visibilityM', 'oslo#visibilityM', 'Visibility low (hazard): Oslo probe'],
+      ['oslo:advisory:adverse-ice', 'caution', 'warning', 'adverse-ice', 'oslo#ice', 'Ice high (adverse): Oslo probe'],
+      ['oslo:advisory:adverse-visibilityM', 'caution', 'warning', 'adverse-visibilityM', 'oslo#visibilityM', 'Visibility low (adverse): Oslo probe'],
     ])
     expect(alerts.every(alert => alert.advisory === true && alert.acknowledged === false && alert.clock === 'simulation' && alert.raisedAt === at && alert.returned === undefined)).toBe(true)
     // Notice-level wetness is routine weather and raises nothing.
@@ -50,7 +50,7 @@ describe('weather advisories in the core alert slot', () => {
 
   test('the runtime projects them onto its objects: a probe in a fog area carries its advisories from the start, unchanged while the fog holds', async () => {
     const fog = createWeatherObject(weatherItemSchema.parse({
-      pack: 'weather', type: 'weather_area', id: 'weather:fog', label: 'Fog bank', center: point, semiMajorAxisM: 3000, semiMinorAxisM: 3000, falloff: 'uniform', atmosphere: { visibilityM: 400 },
+      pack: 'weather', type: 'weather_area', id: 'fog', label: 'Fog bank', center: point, semiMajorAxisM: 3000, semiMinorAxisM: 3000, falloff: 'uniform', atmosphere: { visibilityM: 400 },
     }), at, settings, at)
     const config = testRuntimeConnectionConfig({ sceneId: 'scene-weather-advisories' as SceneId, runtimeIds: ['weather.local'] })
     const connection = await createLocalWeatherPackRuntimeAdapter().connect({ ...config, scene: { ...config.scene, initialObjects: [probe, fog] } })

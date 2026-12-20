@@ -97,11 +97,9 @@ describe('Fieldwork group declarations', () => {
     expect(await compileIssues(withGroup(groupThing('g', 'G', 'C', 'north'), false))).toEqual([{ path: 'parts.g.set.side', message: 'group_side_not_declared: Group "g" names side "north", but the scene declares no sides' }])
   })
 
-  test('only a declared group\'s own role takes the form group:<id>', async () => {
-    const imitating = sceneWith(written, { roles: { ...groupDeclaredRoles, 'group:ghost': { label: 'Ghost', class: 'operator', sees: ['north'] } } })
-    expect(await compileIssues(imitating)).toEqual([{ path: 'packs.fieldwork.config', message: 'reserved_role_id: Role "group:ghost" takes the form of a group\'s role, but no group "ghost" makes one: rename the role' }])
-    const taken = sceneWith(written, { roles: { ...groupDeclaredRoles, 'group:guards': { label: 'Guards', class: 'operator', sees: ['north'] } } })
-    expect((await compileIssues(taken))[0]?.message).toStartWith('duplicate_role: Pack fieldwork derives the role group:guards')
+  test('nobody writes a role of the form group:<id>: the form refuses a colon in a name', async () => {
+    const imitating = sceneWith(written, { roles: { ...groupDeclaredRoles, 'group:guards': { label: 'Guards', class: 'operator', sees: ['north'] } } })
+    await expect(compileIssues(imitating)).rejects.toThrow('roles.group:guards: name it with a letter or digit')
   })
 
   test('a declared preset may bundle group roles, which compile checks against the groups declared', async () => {
@@ -202,10 +200,10 @@ describe('Fieldwork group roles in a role scene', () => {
       expect((await scene.refusal(ids.unitCreate, { type: types.roadCarrier, side: 'north', at }, screens.control)).reason).toBe('group_required: Name a group: haul-a, haul-b, guards, raid')
       expect((await scene.refusal(ids.unitCreate, { type: types.roadCarrier, side: 'north', group: 'raid', at }, screens.control)).code).toBe('group_side_mismatch')
       expect(await scene.invoke(ids.unitCreate, { type: types.roadCarrier, side: 'north', group: 'guards', at, label: 'Spare' }, screens.control)).toMatchObject({ ok: true })
-      expect(scene.object('unit:1')).toMatchObject({ label: 'Spare', packData: { group: 'guards', side: 'north' } })
+      expect(scene.object('unit-1')).toMatchObject({ label: 'Spare', packData: { group: 'guards', side: 'north' } })
       // Guards now hold a carrier too, so the carriage task is in their queue.
-      expect((await recommendation(scene, 'load', screens.guards)).proposal?.units.map(entry => entry.unitId)).toEqual(['unit:1'])
-      expect(await scene.invoke(ids.order, { units: ['unit:1'], stops: [{ point: at }] }, screens.guards)).toMatchObject({ ok: true })
+      expect((await recommendation(scene, 'load', screens.guards)).proposal?.units.map(entry => entry.unitId)).toEqual(['unit-1'])
+      expect(await scene.invoke(ids.order, { units: ['unit-1'], stops: [{ point: at }] }, screens.guards)).toMatchObject({ ok: true })
     })
   })
 

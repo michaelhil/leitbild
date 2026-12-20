@@ -12,8 +12,8 @@ import { createWeatherObject } from '../src/packs/weather/scene.ts'
 const at = '2026-01-01T00:00:00.000Z' as IsoTimestamp
 const point = geoPointFromLonLat(10.7522, 59.9139).coordinates
 const settings = weatherPackConfigSchema.parse({})
-const probe = createWeatherObject(weatherItemSchema.parse({ pack: 'weather', type: 'weather_probe', id: 'weather-probe:oslo', label: 'Oslo probe', point }), at, settings, at)
-const area = createWeatherObject(weatherItemSchema.parse({ pack: 'weather', type: 'weather_area', id: 'weather:front', label: 'Front', center: point, semiMajorAxisM: 1500, semiMinorAxisM: 1500 }), at, settings, at)
+const probe = createWeatherObject(weatherItemSchema.parse({ pack: 'weather', type: 'weather_probe', id: 'oslo', label: 'Oslo probe', point }), at, settings, at)
+const area = createWeatherObject(weatherItemSchema.parse({ pack: 'weather', type: 'weather_area', id: 'front', label: 'Front', center: point, semiMajorAxisM: 1500, semiMinorAxisM: 1500 }), at, settings, at)
 /** The probe in fog: visibility 500 m is past both visibility rules, and its advisories are raised as the projection raises them. */
 const foggy = (object: OperationalObject): OperationalObject => {
   const data = weatherPackDataSchema.parse(object.packData)
@@ -80,7 +80,7 @@ describe('weather observation declarations (N5)', () => {
     expect(lead.lead!.map(ref => ref.split('#')[1])).toEqual(['visibilityM', 'windSpeedMps', 'precipitationType'])
     // The refs' values first, then the lead's others, each once.
     expect(lead.observations.map(observation => observation.ref.split('#')[1])).toEqual(['windSpeedMps', 'visibilityM', 'precipitationType'])
-    expect(() => weatherObservationRead.answer({ refs: [], lead: { objectId: 'weather-probe:nowhere', count: 3 } }, objects)).toThrow(/No weather probe or area/)
+    expect(() => weatherObservationRead.answer({ refs: [], lead: { objectId: 'weather-probe-nowhere', count: 3 } }, objects)).toThrow(/No weather probe or area/)
   })
 
   test('lead ranks are declared beside the quantities; the lead reads advised values, then by those ranks', () => {

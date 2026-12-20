@@ -14,7 +14,7 @@ import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()
 
-const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:artifact' }))
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'artifact' }))
 const plants = new Map([[plant.id, { plant } as ProcessPlantRuntimeInstance]])
 const identity = { plantId: plant.id, artifact: 'authored-spec' }
 const output = processPlantCapabilities.find(item => item.id === 'world.process-plant.artifact.read')!.output

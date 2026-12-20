@@ -12,7 +12,7 @@ import { fixtureComposeScene } from './fixtures/compose-scenes.ts'
 // trip's readings within one sample and nothing else in it moves. The fixture Pack, which World knows nothing of,
 // stands in for a Plant: a "trip" changes its lead read and sets the command its engine's stop is declared by.
 
-const ref = (signal: string) => `unit:one#${signal}`
+const ref = (signal: string) => `unit-one#${signal}`
 const reading = (signal: string, label: string, basis: 'instrument' | 'command', quantity: 'speed' | 'state' = 'speed') => ({
   ref: ref(signal), label, quantity, unit: quantity === 'state' ? '' : 'm/s', valueType: quantity === 'state' ? 'boolean' : 'number', thresholds: [], series: null, element: 'engine', basis,
 })
@@ -25,7 +25,7 @@ const added = new Set(extra.map(entry => entry.ref))
 /** The fixture's port with the Plant-like engine: its lead read and trip command follow `tripped`. */
 const plantLike = (base: ViewScene['port'], tripped: () => boolean): ViewScene['port'] => ({
   ...base,
-  declarations: async (objectIds, elementIds) => (await base.declarations(objectIds, elementIds)).map(declaration => 'refused' in declaration || declaration.objectId !== 'unit:one' ? declaration : {
+  declarations: async (objectIds, elementIds) => (await base.declarations(objectIds, elementIds)).map(declaration => 'refused' in declaration || declaration.objectId !== 'unit-one' ? declaration : {
     ...declaration,
     elements: declaration.elements.map(element => element.id !== 'engine' ? element : {
       ...element, lead: [ref('power'), ref('output')], stopped: { when: [[{ ref: ref('tripCommand'), value: true }]], lead: [ref('rodsIn'), ref('flux')] },
@@ -39,7 +39,7 @@ const plantLike = (base: ViewScene['port'], tripped: () => boolean): ViewScene['
     const read = await base.read({ ...request, refs: (request.refs ?? []).filter(entry => !added.has(entry)) })
     // At power the engine's power and output lead the unit; tripped, its flux, then power; then the fixture's own lead.
     const engine = (tripped() ? ['flux', 'power'] : ['power', 'output']).map(ref)
-    const leads = (request.leads ?? []).map((lead, at_) => lead.objectId === 'unit:one' ? [...engine, ...read.leads[at_]!] : read.leads[at_]!)
+    const leads = (request.leads ?? []).map((lead, at_) => lead.objectId === 'unit-one' ? [...engine, ...read.leads[at_]!] : read.leads[at_]!)
     const extra = [...new Set([...request.refs ?? [], ...leads.flat()])].filter(entry => added.has(entry))
     return { ...read, observations: [...read.observations, ...extra.map(value)], leads }
   },
@@ -70,9 +70,9 @@ const rowsOf = (view: VignetteView) => view.sections.map(section => `${section.k
 
 describe('a default holds a lead request, read again each sample (W0.5)', () => {
   test('an object default: its state names the request and the rows it reserves, never refs; each sample leads as the Pack does now', async () => {
-    const { state, view } = await opened('unit:one')
+    const { state, view } = await opened('unit-one')
     // Its own state (status) is a chip, so its lead is the engine's two and its speed: three rows reserved.
-    expect<unknown>(state.views[0]).toEqual({ kind: 'values', lead: { objectId: 'unit:one' }, zones: true, rows: 3 + zoneRows({ zones: true }) })
+    expect<unknown>(state.views[0]).toEqual({ kind: 'values', lead: { objectId: 'unit-one' }, zones: true, rows: 3 + zoneRows({ zones: true }) })
     expect(JSON.stringify(state)).not.toContain(ref('power'))
     expect(shown(view)).toEqual([ref('power'), ref('output'), ref('speed')])
     const atPower = await sampleVignette(scene, state)
@@ -94,8 +94,8 @@ describe('a default holds a lead request, read again each sample (W0.5)', () => 
   })
 
   test('an element default: its declared lead at power; once its stop\'s commands read as written, what verifies the stop first, in the same rows', async () => {
-    const { state, view } = await opened('unit:one#engine')
-    expect<unknown>(state.views[0]).toEqual({ kind: 'values', lead: { objectId: 'unit:one', element: 'engine' }, zones: true, rows: 5 + zoneRows({ zones: true }) })
+    const { state, view } = await opened('unit-one#engine')
+    expect<unknown>(state.views[0]).toEqual({ kind: 'values', lead: { objectId: 'unit-one', element: 'engine' }, zones: true, rows: 5 + zoneRows({ zones: true }) })
     // At power: its declared lead, then its readings (instruments and states) by rank, then the rest; never its command.
     expect(shown(view)).toEqual([ref('power'), ref('output'), ref('flux'), ref('rodsIn'), ref('speed')])
     expect(led(await sampleVignette(scene, state))).toEqual(shown(view))
@@ -113,7 +113,7 @@ describe('a default holds a lead request, read again each sample (W0.5)', () => 
 
   test('an unrecorded observable reads beside three of its element\'s lead values, as they lead each sample', async () => {
     const { state } = await opened(ref('flux'))
-    expect<unknown>(state.views[0]).toEqual({ kind: 'values', refs: [ref('flux')], lead: { objectId: 'unit:one', element: 'engine' }, rows: 4 })
+    expect<unknown>(state.views[0]).toEqual({ kind: 'values', refs: [ref('flux')], lead: { objectId: 'unit-one', element: 'engine' }, rows: 4 })
     expect(led(await sampleVignette(scene, state))).toEqual([ref('flux'), ref('power'), ref('output'), ref('rodsIn')])
     tripped = true
     expect(led(await sampleVignette(scene, state))).toEqual([ref('flux'), ref('rodsIn'), ref('power'), ref('output')])
@@ -121,7 +121,7 @@ describe('a default holds a lead request, read again each sample (W0.5)', () => 
 
   test('an answer\'s default shows the values its subjects lead with as it answers: its card and its rows stay the values it cites', async () => {
     tripped = false
-    const outcome = await composeVignette(scene, displaySpecSchema.parse({ title: 'Unit one', question: 'How is unit one?', subjects: ['unit:one'], views: [] }))
+    const outcome = await composeVignette(scene, displaySpecSchema.parse({ title: 'Unit one', question: 'How is unit one?', subjects: ['unit-one'], views: [] }))
     if (!outcome.ok) throw new Error(JSON.stringify(outcome.issues))
     expect<unknown>(outcome.state.views[0]).toEqual({ kind: 'values', refs: [ref('power'), ref('output'), ref('speed')], rows: 3 })
     expect(outcome.card.items.filter(item => item.subject !== undefined && 'ref' in item.subject).map(item => (item.subject as { ref: string }).ref))

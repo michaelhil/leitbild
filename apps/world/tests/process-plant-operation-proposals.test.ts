@@ -205,7 +205,7 @@ describe('reviewing a pending proposal', () => {
 
 describe('the stuck-open PORV on the four-loop plant (demo beat 4)', () => {
   test('the AI proposes shutting the block valve, a person approves, the stored write shuts it and pressure recovers', () => {
-    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:proposals', loopCount: 4 }))
+    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'proposals', loopCount: 4 }))
     const graph = plant.graph
     const runtime = createProcessPlantRuntime({ system: plant })
     const protection = createProcessPlantProtectionRunner({ system: plant, protection: plant.automation })

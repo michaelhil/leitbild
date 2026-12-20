@@ -142,7 +142,7 @@ export const weatherPackView = {
         ...(parameters && typeof parameters === 'object' ? parameters : {}),
         pack: 'weather',
         type: typeId,
-        id: 'weather:' + crypto.randomUUID(),
+        id: 'weather-' + crypto.randomUUID(),
         label,
       })
       return { kind: 'world.weather.create', targetObjectIds: [], payload: item }

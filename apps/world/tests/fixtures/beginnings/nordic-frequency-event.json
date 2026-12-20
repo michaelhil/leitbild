@@ -70,7 +70,7 @@
               "title": "Winter peak before a unit trip",
               "message": "Use Guide or inspect the starting frequency, allocated reserves and generator state directly. The model schedules a Kvilldal trip at +2 min. Pause the clock if you need time to inspect the starting conditions.",
               "objectIds": [
-                "grid:norway"
+                "norway"
               ],
               "dismissible": true,
               "tone": "default"
@@ -91,7 +91,7 @@
             "capabilityId": "world.electric-grid.trip-generator",
             "input": {
               "assetId": "generator:nve-hydro-222",
-              "gridId": "grid:norway"
+              "gridId": "norway"
             }
           },
           {
@@ -101,7 +101,7 @@
               "title": "Inspect the generator-trip response",
               "message": "Inspect the actual Kvilldal state and cue outcome. Follow measured nadir and FCR-D, then aFRR and mFRR in the model. Check recovery, observation time and reserves remaining; the scheduled event does not establish that frequency reached 50 Hz.",
               "objectIds": [
-                "grid:norway"
+                "norway"
               ],
               "dismissible": true,
               "tone": "update"
@@ -173,7 +173,7 @@
           "kind": "condition",
           "condition": {
             "kind": "observation",
-            "ref": "grid:norway#grid.frequency",
+            "ref": "norway#grid.frequency",
             "operator": "gte",
             "value": 49.9,
             "quantity": "frequency",
@@ -204,8 +204,8 @@
   },
   "initialObjects": [
     [
-      "grid:norway",
-      "c0d1b1d82c812139590b596845b6ef449c1f21cc913cd0f5308ea568ecfcea1b"
+      "norway",
+      "28d1d76ab8f8b3b6fe6b6683422e551de9f74a5924d48247c4eb28e43ee14308"
     ]
   ]
 }

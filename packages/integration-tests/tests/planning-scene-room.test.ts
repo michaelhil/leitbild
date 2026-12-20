@@ -272,11 +272,11 @@ test('a Room scoped to the copy alone cannot name another scene in a call\'s inp
 }, TIMEOUT_MS)
 
 test('an open refused for a stopped backup pump returns the refusal and leaves the plan exactly as it was', async () => {
-  await invokeOnScene('world.process-plant.control.write', sceneId, { plantId: 'plant:maintenance', path: 'componentCoolingWaterPumpB.running', value: false })
+  await invokeOnScene('world.process-plant.control.write', sceneId, { plantId: 'maintenance', path: 'componentCoolingWaterPumpB.running', value: false })
   await invokeOnScene('world.scene.execution.advance', sceneId, { minutes: 1 / 60, onComplete: 'pause' })
   // World's step lands a moment after the advance is accepted: wait until its own facts say the pump stopped.
   for (let attempt = 0; ; attempt++) {
-    const facts = await invokeOnScene('world.scene.planning-facts', sceneId, { subjects: ['process-plant/plant%3Amaintenance/componentCoolingWaterPumpB'] }) as { items: Array<{ facts: Array<{ id: string; value: unknown }> }> }
+    const facts = await invokeOnScene('world.scene.planning-facts', sceneId, { subjects: ['process-plant/maintenance/componentCoolingWaterPumpB'] }) as { items: Array<{ facts: Array<{ id: string; value: unknown }> }> }
     if (facts.items[0]!.facts.find(fact => fact.id.endsWith('/runningState'))!.value === false) break
     if (attempt === 200) throw new Error('World never reported the stopped pump')
     await Bun.sleep(20)

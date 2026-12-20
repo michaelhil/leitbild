@@ -38,7 +38,7 @@ const handModel = (id: string, busIds: ReadonlyArray<string>, branches: Readonly
 const gridFor = (definition: CompiledGridDefinition): GridRuntimeInstance => createGridRuntimeInstance({ definition, at })
 
 const norwayDefinition = (): CompiledGridDefinition => compileGridDefinition(gridDefinitionSchema.parse({
-  id: 'grid:norway',
+  id: 'norway',
   model: { ref: 'electric-grid.norway.transmission' },
   operatingPoint: { ref: norwayRuntimeTestOperatingPointRef },
   automation: { ref: 'electric-grid.frequency.nordic-2025' },

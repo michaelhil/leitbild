@@ -96,8 +96,8 @@ describe('the wire oracle on a sided fixture scene', () => {
 
   test('case 7: a Pack write without an audience is refused whole and reaches no one, Blue\'s later commands are answered without it, and a public site reaches both sides', async () => {
     const marks = { red: red.ws.length, blue: blue.ws.length, blueHttp: blue.http.length }
-    const loose = attempt({ type: 'unit', id: `unit:loose-${nonce}`, label: `loose ${nonce}`, position: [10.74, 59.92], speedMps: 10 } as const)
-    const job = attempt({ type: 'task', id: `task:loosejob-${nonce}`, label: `loosejob ${nonce}`, position: [10.74, 59.92], priority: 'low', audience: [] } as const)
+    const loose = attempt({ type: 'unit', id: `loose-${nonce}`, label: `loose ${nonce}`, position: [10.74, 59.92], speedMps: 10 } as const)
+    const job = attempt({ type: 'task', id: `loosejob-${nonce}`, label: `loosejob ${nonce}`, position: [10.74, 59.92], priority: 'low', audience: [] } as const)
     const scene = await liveScene()
     const faults = () => scene.health().find(entry => entry.runtimeId === fixtureRuntimeId)?.failureCount ?? 0
     const logged = spyOn(console, 'error').mockImplementation(() => {})
@@ -138,11 +138,11 @@ describe('the wire oracle on a sided fixture scene', () => {
 
   test('case 1: the Controller creates a Red unit and Blue receives nothing about it', async () => {
     const marks = { red: red.ws.length, blue: blue.ws.length }
-    const created = await command(controller, fixtureCommandIds.createItem, { item: { type: 'unit', id: `unit:rednew-${nonce}`, label: `rednew ${nonce}`, position: [10.82, 59.95], speedMps: 10, crew: 'alpha', audience: ['red'] } })
+    const created = await command(controller, fixtureCommandIds.createItem, { item: { type: 'unit', id: `rednew-${nonce}`, label: `rednew ${nonce}`, position: [10.82, 59.95], speedMps: 10, crew: 'alpha', audience: ['red'] } })
     expect(created).toMatchObject({ kind: 'command', result: { ok: true } })
     await barrier(red, blue, controller)
-    expect(objectIds(red)).toContain(`unit:rednew-${nonce}`)
-    expect(objectIds(controller)).toContain(`unit:rednew-${nonce}`)
+    expect(objectIds(red)).toContain(`rednew-${nonce}`)
+    expect(objectIds(controller)).toContain(`rednew-${nonce}`)
     // Blue's only message since is the barrier itself.
     expect(blue.ws.slice(marks.blue).map(entry => entry.type)).toEqual(['events'])
     expect(eventsReceived(blue, marks.blue).map(event => event.type)).toEqual(['clock.updated'])
@@ -159,7 +159,7 @@ describe('the wire oracle on a sided fixture scene', () => {
     // An id taken by another side's object, or a place on one, is refused as not in the picture, never as taken.
     for (const item of [
       { type: 'unit', id: names.redUnit.id, label: `copy ${nonce}`, position: [10.70, 59.91], speedMps: 10, audience: ['blue'] },
-      attempt({ type: 'unit', id: `unit:bluenear-${nonce}`, label: `bluenear ${nonce}`, atObject: names.redTask.id, speedMps: 10, audience: ['blue'] }),
+      attempt({ type: 'unit', id: `bluenear-${nonce}`, label: `bluenear ${nonce}`, atObject: names.redTask.id, speedMps: 10, audience: ['blue'] }),
     ]) {
       const taken = await command(blue, fixtureCommandIds.createItem, { item })
       expect(taken.kind === 'command' && !taken.result.ok ? taken.result.reason : null).toMatch(/^not_in_picture: /)
@@ -342,7 +342,7 @@ describe('the wire oracle on a sided fixture scene', () => {
   test('case 3: the Controller switches to Blue in place, no store keeps a Red truth id, and nothing of the old epoch applies', async () => {
     expect(storeText(controller.stores)).toContain(names.redUnit.id)
     // An earlier truth batch naming a Red object, to replay late.
-    const late = controller.ws.find(entry => entry.type === 'events' && entry.epoch === 1 && entry.text.includes(`unit:rednew-${nonce}`))
+    const late = controller.ws.find(entry => entry.type === 'events' && entry.epoch === 1 && entry.text.includes(`rednew-${nonce}`))
     if (!late) throw new Error('expected a truth batch naming the new Red unit')
     const marks = { http: controller.http.length, applied: controller.applied.length }
     controller.connection.setRoles(oracle.runId(), ['blue-lead'])
@@ -426,7 +426,7 @@ describe('a scene without sides on the WebSocket', () => {
         expect(response.status).toBe(200)
         expect(await response.json()).toMatchObject({ result: { ok: true } })
       }
-      await invoke(fixtureCommandIds.createItem, { item: { type: 'unit', id: `unit:unsided-${nonce}`, label: `unsided ${nonce}`, position: [10.74, 59.92], speedMps: 10 } })
+      await invoke(fixtureCommandIds.createItem, { item: { type: 'unit', id: `unsided-${nonce}`, label: `unsided ${nonce}`, position: [10.74, 59.92], speedMps: 10 } })
       await invoke(fixtureCommandIds.announce, { text: 'all hear this' })
       await waitForCondition('unsided runtime message', () => received.some(message => message.type === 'runtime.realtime'))
       const types = () => received.filter(message => message.type === 'events').flatMap(message => (message.events as Array<{ type: string }>).map(event => event.type))
@@ -455,9 +455,9 @@ describe('the wire oracle itself', () => {
   })
 
   test('finds a token only as a whole id or label, never as the start of a longer id', () => {
-    expect(holds('{"objectId":"task:1"}', 'task:1')).toBe(true)
-    expect(holds('{"objectId":"task:12"}', 'task:1')).toBe(false)
-    expect(holds('{"objectId":"task:12","next":"task:1"}', 'task:1')).toBe(true)
+    expect(holds('{"objectId":"task-1"}', 'task-1')).toBe(true)
+    expect(holds('{"objectId":"task-12"}', 'task-1')).toBe(false)
+    expect(holds('{"objectId":"task-12","next":"task-1"}', 'task-1')).toBe(true)
     expect(holds(`${names.redUnit.label} · damaged`, names.redUnit.label)).toBe(true)
   })
 })

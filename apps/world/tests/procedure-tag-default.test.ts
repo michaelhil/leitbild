@@ -28,7 +28,7 @@ guardPlantTests()
 const routing = createDirectRoutingAdapter()
 const assembly = createWorldApplicationAssembly({ routing })
 const person = { id: 'actor:human:tags' as ActorId, label: 'Tags', role: 'operator' as const }
-const plantId = 'plant:halden-2'
+const plantId = 'halden-2'
 
 let registry: SceneRegistry
 let dataDir: string

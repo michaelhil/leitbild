@@ -159,7 +159,7 @@ const trippedCount = async (scene: StartedScene, kind: 'branch' | 'generator'): 
 
 describe('bundled Electric Grid scenes', () => {
   test('nordic-frequency-event: FCR-D arrests the Kvilldal trip above LFDD and aFRR and mFRR restore 50 Hz', async () => {
-    const scene = await startScene('nordic-frequency-event', 'grid:norway')
+    const scene = await startScene('nordic-frequency-event', 'norway')
     const kvilldal = 'generator:nve-hydro-222'
     const tripSeconds = 120
     try {
@@ -215,7 +215,7 @@ describe('bundled Electric Grid scenes', () => {
     result.overloadedBranches.filter(branch => branch.loadingPercent - branch.preContingencyLoadingPercent > 10)
 
   test('nordland-corridor-security: N-1 shows the Helgeland overload and sectionalising at Sjona removes it before the trip', async () => {
-    const scene = await startScene('nordland-corridor-security', 'grid:norway')
+    const scene = await startScene('nordland-corridor-security', 'norway')
     try {
       await scene.advanceTo(60)
       const corridor = (await scene.query<AssetGetResult>('world.electric-grid.asset.get', { assetId: svartisenRana })).asset.state
@@ -258,7 +258,7 @@ describe('bundled Electric Grid scenes', () => {
   }, sceneWatchdogMs)
 
   test('nordland-corridor-security: without a remedial action the trip overloads Helgeland and its protection disconnects load', async () => {
-    const scene = await startScene('nordland-corridor-security', 'grid:norway')
+    const scene = await startScene('nordland-corridor-security', 'norway')
     try {
       await scene.advanceTo(660)
       expectTimelineExecuted(scene, 'nordland-corridor-security')
@@ -272,9 +272,9 @@ describe('bundled Electric Grid scenes', () => {
   }, sceneWatchdogMs)
 
   test('halden-offsite-power-restoration: the busbar fault de-energises the bays and reclosing returns offsite power to the Plants', async () => {
-    const gridId = 'grid:halden-four-unit'
+    const gridId = 'halden-four-unit'
     const scene = await startScene('halden-offsite-power-restoration', gridId)
-    const plants = [1, 2, 3, 4].map(unit => ({ plantId: `plant:halden-${unit}`, bayId: `unit-${unit}-420kv` }))
+    const plants = [1, 2, 3, 4].map(unit => ({ plantId: `halden-${unit}`, bayId: `unit-${unit}-420kv` }))
     const ports = () => plants.map(({ plantId, bayId }) => ({
       bay: electricalPortFromObject(scene.object(gridId), bayId)!.state!,
       plant: electricalPortFromObject(scene.object(plantId), 'grid-420kv')!.state!,

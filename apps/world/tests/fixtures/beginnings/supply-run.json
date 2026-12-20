@@ -246,7 +246,7 @@
                 "payloadKg": 600
               },
               "reason": "Second axle fitted",
-              "unitId": "unit:truck-1"
+              "unitId": "truck-1"
             }
           }
         ]
@@ -692,7 +692,7 @@
             "id": "request",
             "target": {
               "kind": "object",
-              "objectId": "task:field-kitchen"
+              "objectId": "field-kitchen"
             },
             "action": {
               "kind": "focus"
@@ -712,7 +712,7 @@
             "id": "truck",
             "target": {
               "kind": "object",
-              "objectId": "unit:truck-3"
+              "objectId": "truck-3"
             },
             "action": {
               "kind": "reveal"
@@ -723,7 +723,7 @@
           "kind": "condition",
           "condition": {
             "kind": "object-status",
-            "objectId": "unit:truck-3",
+            "objectId": "truck-3",
             "status": "on-task"
           }
         }
@@ -759,32 +759,32 @@
   },
   "initialObjects": [
     [
-      "site:brekke-depot",
-      "9c2d8da1c00afe9124e20d52e221ead48d6be70f747aa0936caafabdb8c3173c"
+      "brekke-depot",
+      "57afde807c90c9cb44d4bf0c3e2b1f209cedb5594fdcae57796bc8c3efb819e7"
     ],
     [
-      "site:tosterod-depot",
-      "5b30c6f34affdda98d14739e76b827b291293ad3de6dd9f3f70432599adf04e4"
+      "tosterod-depot",
+      "0584423c5392464f7425067e99eb63399ffc20bff36bd2a564217ce93ffda399"
     ],
     [
-      "unit:truck-1",
-      "641b385307188e9b5be6062dda2fb6791441f1428f46dce2b850048fd639154c"
+      "truck-1",
+      "9a4f81879baa0280e2ae86ed9250fb269356b90faf0a6deee21112ba2503e5bf"
     ],
     [
-      "unit:truck-3",
-      "b1c3fa2d1caf46093c667635189cc2fd31b4117720ed4e1e1122d199abf583e7"
+      "truck-3",
+      "c46844c72b6c40fcf77ae602bcb0130168d4224ea75acd111db571bb250ca8e5"
     ],
     [
-      "unit:truck-4",
-      "bb3910c096a57c8ee43971d88f9b191d6c0ba49e4a2ba1e83e4e4dccae76ff25"
+      "truck-4",
+      "fa68e8a01a0ab9f89ae00d8b343ddcc8422f9744fb9181f997bdbb7c88ecf163"
     ],
     [
-      "task:field-kitchen",
-      "eb56aaba21eb0343a78a64c1365a349f404dc3117b5abc201482937a4a6982c6"
+      "field-kitchen",
+      "555b0ef9a9cfdd43ed5d06f44aca959be3221322f0f1527d9210ff4e60840e8e"
     ],
     [
-      "task:sports-hall-tank",
-      "10bf27aee85fc423a3bf30a4ca3ea5f3790d7a790af09c830b4753a1f05c8279"
+      "sports-hall-tank",
+      "929246202ba8b55bea90afa6055f605d842b728f589132432efb8335edf571e2"
     ]
   ]
 }

@@ -68,7 +68,7 @@ test('the novice dispatch guide chooses an eligible real unit and its actual arr
     runtimeAdapters: assembly.runtimeAdapters, sceneRuntimeResolver: createSceneRuntimeResolver({ packs: worldPacks }), idleRuntimeCloseTimer: createManualIdleTimer().arm })
   try {
     for (const [preparedId, unitId, taskId, roles] of [
-      ['supply-run', 'unit:truck-3', 'task:field-kitchen', []],
+      ['supply-run', 'truck-3', 'field-kitchen', []],
     ] as const) {
       const scene = await registry.create({ preparedId })
       const actor = { id: 'actor:guide-learner' as never, label: 'Guide learner', role: 'operator' as const, ...(roles.length === 0 ? {} : { roleIds: roles }) }

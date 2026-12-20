@@ -79,7 +79,7 @@ const spiedPort = (scene: SceneRuntime, answer?: (query: PackRuntimeQuery, real:
   })
   return { calls, read: (input: unknown) => port.read(source(scene), input) }
 }
-const caseSubjects = ['fieldwork/unit/unit%3Atruck-1', 'fieldwork/unit/unit%3Atruck-3', 'fieldwork/unit/unit%3Atruck-4', 'fieldwork/task/task%3Asports-hall-tank', 'fieldwork/task/task%3Afield-kitchen']
+const caseSubjects = ['fieldwork/unit/truck-1', 'fieldwork/unit/truck-3', 'fieldwork/unit/truck-4', 'fieldwork/task/sports-hall-tank', 'fieldwork/task/field-kitchen']
 
 describe('World planning facts', () => {
   test('case2\'s five subjects are read in one projection request, with arrivals between the trucks and both requests', async () => {
@@ -97,19 +97,19 @@ describe('World planning facts', () => {
     const ids = new Set([...items.values()].flat().map(fact => fact.id))
     // The World facts case2 refers to (planning fixture supply-run.case2.json), written out here.
     for (const id of [
-      'unit:truck-1/property/payloadKg', 'unit:truck-3/property/payloadKg', 'unit:truck-4/property/payloadKg',
-      'unit:truck-1/service-seconds', 'unit:truck-3/service-seconds', 'unit:truck-4/service-seconds',
-      'unit:truck-1/arrival-seconds/task:sports-hall-tank', 'unit:truck-4/arrival-seconds/task:sports-hall-tank',
-      'unit:truck-1/arrival-seconds/task:field-kitchen', 'unit:truck-3/arrival-seconds/task:field-kitchen', 'unit:truck-4/arrival-seconds/task:field-kitchen',
+      'truck-1/property/payloadKg', 'truck-3/property/payloadKg', 'truck-4/property/payloadKg',
+      'truck-1/service-seconds', 'truck-3/service-seconds', 'truck-4/service-seconds',
+      'truck-1/arrival-seconds/sports-hall-tank', 'truck-4/arrival-seconds/sports-hall-tank',
+      'truck-1/arrival-seconds/field-kitchen', 'truck-3/arrival-seconds/field-kitchen', 'truck-4/arrival-seconds/field-kitchen',
     ]) expect(ids.has(id), id).toBe(true)
     const facts = [...items.values()].flat()
     const byId = new Map(facts.map(fact => [fact.id, fact]))
-    expect(byId.get('unit:truck-4/property/payloadKg')).toMatchObject({ value: 1500, unit: 'kg', basis: 'configured' })
-    expect(byId.get('unit:truck-1/service-seconds')).toMatchObject({ value: 180, unit: 's', quantity: 'time', basis: 'design' })
-    expect(byId.get('unit:truck-4/arrival-seconds/task:sports-hall-tank')).toMatchObject({ unit: 's', quantity: 'time', basis: 'owner-estimate' })
-    expect(byId.get('unit:truck-4/eligible/task:sports-hall-tank')).toMatchObject({ value: true, basis: 'owner-estimate' })
-    expect(byId.get('task:sports-hall-tank/rank')).toMatchObject({ basis: 'observed' })
-    expect(byId.get('unit:truck-1/phase')).toMatchObject({ quantity: 'state', basis: 'observed' })
+    expect(byId.get('truck-4/property/payloadKg')).toMatchObject({ value: 1500, unit: 'kg', basis: 'configured' })
+    expect(byId.get('truck-1/service-seconds')).toMatchObject({ value: 180, unit: 's', quantity: 'time', basis: 'design' })
+    expect(byId.get('truck-4/arrival-seconds/sports-hall-tank')).toMatchObject({ unit: 's', quantity: 'time', basis: 'owner-estimate' })
+    expect(byId.get('truck-4/eligible/sports-hall-tank')).toMatchObject({ value: true, basis: 'owner-estimate' })
+    expect(byId.get('sports-hall-tank/rank')).toMatchObject({ basis: 'observed' })
+    expect(byId.get('truck-1/phase')).toMatchObject({ quantity: 'state', basis: 'observed' })
   })
 
   test('every fact has a basis and its own simulation time, every number its unit, and no design value is labelled observed', async () => {
@@ -117,8 +117,8 @@ describe('World planning facts', () => {
     const scene = await registry.create({ preparedId: 'planning-facts-both' })
     const startsAt = new Date(Date.parse(scene.snapshot().clock!.currentTime)).toISOString()
     const pumps = (await allPages(cursor => read(scene, { kind: 'pump', limit: 20, ...(cursor === undefined ? {} : { cursor }) }))).flatMap(page => page.items.map(item => item.locator))
-    const heatExchanger = 'process-plant/plant%3Amaintenance/componentCoolingHeatExchangerA'
-    const subjects = [...caseSubjects, 'process-plant/plant%3Amaintenance/serviceWaterPumpA', 'process-plant/plant%3Amaintenance/serviceWaterPumpB', 'process-plant/plant%3Amaintenance/auxFeedwaterPumpTurbine', heatExchanger]
+    const heatExchanger = 'process-plant/maintenance/componentCoolingHeatExchangerA'
+    const subjects = [...caseSubjects, 'process-plant/maintenance/serviceWaterPumpA', 'process-plant/maintenance/serviceWaterPumpB', 'process-plant/maintenance/auxFeedwaterPumpTurbine', heatExchanger]
     for (const locator of subjects.slice(caseSubjects.length, -1)) expect(pumps).toContain(locator)
     const facts = [...merged(await allPages(cursor => read(scene, { subjects, ...(cursor === undefined ? {} : { cursor }) }))).values()].flat()
     expect(facts.length).toBeGreaterThan(40)
@@ -134,16 +134,16 @@ describe('World planning facts', () => {
     for (const fact of facts.filter(fact => fact.id.includes('/property/'))) expect(fact.basis, fact.id).toBe('configured')
     for (const fact of facts.filter(fact => /\/(eligible|arrival-seconds|arrival-unavailable|transfer-seconds)\//.test(fact.id))) expect(fact.basis, fact.id).toBe('owner-estimate')
     const byId = new Map(facts.map(fact => [fact.id, fact]))
-    expect(byId.get('plant:maintenance/serviceWaterPumpA/nominal-flow')).toMatchObject({
+    expect(byId.get('maintenance/serviceWaterPumpA/nominal-flow')).toMatchObject({
       label: 'Nominal pump flow at full-power operating point', quantity: 'mass-flow', unit: 'kg/s', basis: 'design',
     })
-    expect(byId.get('plant:maintenance/auxFeedwaterPumpTurbine/runup-seconds')).toMatchObject({ quantity: 'time', unit: 's', basis: 'design' })
-    expect(byId.get('plant:maintenance/serviceWaterPumpB/runningState')).toMatchObject({ quantity: 'state', value: true, basis: 'observed' })
-    expect(byId.get('plant:maintenance/serviceWaterPumpB/flowKgPerS')).toMatchObject({ quantity: 'mass-flow', basis: 'observed' })
-    expect(byId.get('plant:maintenance/serviceWaterPumpB/model-digest')).toMatchObject({ quantity: 'state', basis: 'design' })
+    expect(byId.get('maintenance/auxFeedwaterPumpTurbine/runup-seconds')).toMatchObject({ quantity: 'time', unit: 's', basis: 'design' })
+    expect(byId.get('maintenance/serviceWaterPumpB/runningState')).toMatchObject({ quantity: 'state', value: true, basis: 'observed' })
+    expect(byId.get('maintenance/serviceWaterPumpB/flowKgPerS')).toMatchObject({ quantity: 'mass-flow', basis: 'observed' })
+    expect(byId.get('maintenance/serviceWaterPumpB/model-digest')).toMatchObject({ quantity: 'state', basis: 'design' })
     const exchanger = await read(scene, { subjects: [heatExchanger] })
     expect(exchanger.items[0]).toMatchObject({ locator: heatExchanger, kind: 'heat-exchanger', label: 'Component Cooling Heat Exchanger A' })
-    expect(exchanger.items[0]!.facts).toEqual([expect.objectContaining({ id: 'plant:maintenance/componentCoolingHeatExchangerA/model-digest', basis: 'design' })])
+    expect(exchanger.items[0]!.facts).toEqual([expect.objectContaining({ id: 'maintenance/componentCoolingHeatExchangerA/model-digest', basis: 'design' })])
   })
 
   test('a search fans out to every Pack projection, lists without estimates, and pages within 4 KB', async () => {
@@ -169,7 +169,7 @@ describe('World planning facts', () => {
     }
     const trucks = await read(scene, { text: 'TRUCK', kind: 'unit' })
     expect(trucks.items.map(item => item.label)).toEqual(['Truck 1', 'Truck 3', 'Truck 4'])
-    expect(trucks.items[0]!.facts.map(fact => fact.id)).toEqual(['unit:truck-1/phase', 'unit:truck-1/integrity'])
+    expect(trucks.items[0]!.facts.map(fact => fact.id)).toEqual(['truck-1/phase', 'truck-1/integrity'])
     expect((await read(scene, { text: 'service water pump' })).items.map(item => item.label)).toEqual(['Service Water Pump A', 'Service Water Pump B'])
     expect((await read(scene, { text: 'feed pump' })).items.map(item => item.label)).toContain('Main Feedwater Pump A')
     // Names holding the asked words exactly come before names where they only begin a word.
@@ -186,14 +186,14 @@ describe('World planning facts', () => {
     const large = spiedPort(scene, (query, real) => {
       const answer = real as PlanningProjectionOutput
       return { ...answer, subjects: answer.subjects.map(subject => subject.locator !== caseSubjects[1] ? subject : {
-        ...subject, facts: Array.from({ length: 60 }, (_, index) => ({ ...subject.facts[0]!, id: `unit:truck-3/test-fact/${index}`, label: `Test fact ${index}` })),
+        ...subject, facts: Array.from({ length: 60 }, (_, index) => ({ ...subject.facts[0]!, id: `truck-3/test-fact/${index}`, label: `Test fact ${index}` })),
       }) }
     })
     const subjects = [caseSubjects[4]!, caseSubjects[1]!, caseSubjects[0]!]
     const pages = await allPages(cursor => large.read({ subjects, ...(cursor === undefined ? {} : { cursor }) }))
     expect(pages.length).toBeGreaterThan(2)
     expect(pages.flatMap(page => page.items.map(item => item.locator)).filter((locator, index, all) => all[index - 1] !== locator)).toEqual(subjects)
-    expect(merged(pages).get(caseSubjects[1]!)!.map(fact => fact.id)).toEqual(Array.from({ length: 60 }, (_, index) => `unit:truck-3/test-fact/${index}`))
+    expect(merged(pages).get(caseSubjects[1]!)!.map(fact => fact.id)).toEqual(Array.from({ length: 60 }, (_, index) => `truck-3/test-fact/${index}`))
     expect(large.calls.every(call => (call.query.input as { subjects: string[] }).subjects.length === 3)).toBe(true)
   })
 
@@ -205,7 +205,7 @@ describe('World planning facts', () => {
       let call = 0
       return spiedPort(scene, (_query, real) => {
         const answer = real as PlanningProjectionOutput, ids = facts(call++)
-        return { ...answer, subjects: answer.subjects.map(subject => ({ ...subject, facts: ids.map(index => ({ ...subject.facts[0]!, id: `unit:truck-3/test-fact/${index}`, label: `Test fact ${index}`, value: `call ${call}` })) })) }
+        return { ...answer, subjects: answer.subjects.map(subject => ({ ...subject, facts: ids.map(index => ({ ...subject.facts[0]!, id: `truck-3/test-fact/${index}`, label: `Test fact ${index}`, value: `call ${call}` })) })) }
       })
     }
     const all = Array.from({ length: 60 }, (_, index) => index)
@@ -213,7 +213,7 @@ describe('World planning facts', () => {
     const steady = await ask(drifting(() => all))
     expect(steady.length).toBeGreaterThan(2)
     expect(merged(steady).get(caseSubjects[1]!)!.map(fact => fact.value)).toContain('call 2')
-    expect(merged(steady).get(caseSubjects[1]!)!.map(fact => fact.id)).toEqual(all.map(index => `unit:truck-3/test-fact/${index}`))
+    expect(merged(steady).get(caseSubjects[1]!)!.map(fact => fact.id)).toEqual(all.map(index => `truck-3/test-fact/${index}`))
     // Removed or added before the cursor, removed from a served page (fact 3), or cut short before the next fact.
     for (const drift of [all.slice(1), [-1, ...all], all.filter(index => index !== 3), all.slice(0, 5)]) {
       await expect(ask(drifting(call => call === 0 ? all : drift))).rejects.toMatchObject({ status: 400, code: 'invalid_cursor' })
@@ -237,7 +237,7 @@ describe('World planning facts', () => {
     await expect(unitless.read({ text: 'truck' })).rejects.toMatchObject({ status: 500, code: 'invalid_pack_answer', details: { packId: 'fieldwork' } })
     const foreign = spiedPort(scene, (_query, real) => {
       const answer = real as PlanningProjectionOutput
-      return { ...answer, subjects: [...answer.subjects, { ...answer.subjects[0]!, locator: 'process-plant/plant%3Ax/pump' }] }
+      return { ...answer, subjects: [...answer.subjects, { ...answer.subjects[0]!, locator: 'process-plant/plant-x/pump' }] }
     })
     await expect(foreign.read({})).rejects.toMatchObject({ status: 500, code: 'invalid_pack_answer', message: expect.stringContaining('another Pack owns') })
     const honest = spiedPort(scene, (_query, real) => real)
@@ -251,8 +251,8 @@ describe('World planning facts', () => {
   test('unknown subjects answer 404 naming each; repeated subjects are refused', async () => {
     const registry = await setup()
     const scene = await registry.create({ preparedId: 'supply-run' })
-    await expect(read(scene, { subjects: [caseSubjects[0], 'fieldwork/unit/unit%3Anone', 'process-plant/plant%3Ax/pump', 'nopack/x'] })).rejects.toMatchObject({
-      status: 404, code: 'unknown_subject', details: { subjects: ['fieldwork/unit/unit%3Anone', 'process-plant/plant%3Ax/pump', 'nopack/x'] },
+    await expect(read(scene, { subjects: [caseSubjects[0], 'fieldwork/unit/none', 'process-plant/plant-x/pump', 'nopack/x'] })).rejects.toMatchObject({
+      status: 404, code: 'unknown_subject', details: { subjects: ['fieldwork/unit/none', 'process-plant/plant-x/pump', 'nopack/x'] },
     })
     await expect(read(scene, { subjects: [caseSubjects[0], caseSubjects[0]] })).rejects.toMatchObject({ status: 400, code: 'invalid_request' })
   })

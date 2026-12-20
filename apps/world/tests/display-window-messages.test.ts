@@ -105,13 +105,13 @@ describe('display window messages from the Host', () => {
 
   test('opens a subject\'s default display on a scene of this Workspace, and refuses one of another Workspace or about no scene (Q23)', () => {
     const scene = { workspaceId, moduleId: 'world', type: 'world.scene', id: 'scene-1' }
-    const subjectOpen = (resource: Record<string, unknown>, subject = 'plant:halden-2#auxFeedwaterValveA') => fromHost({ type: 'leitbild:view-subject-open', resource, subject, title: 'Review: THROTTLE to 40 % AFW-A-CV' })
-    expect(readDisplayWindowHostMessage(subjectOpen(scene), expected)).toEqual({ kind: 'subject-open', sceneId: 'scene-1', subject: 'plant:halden-2#auxFeedwaterValveA', title: 'Review: THROTTLE to 40 % AFW-A-CV' })
+    const subjectOpen = (resource: Record<string, unknown>, subject = 'halden-2#auxFeedwaterValveA') => fromHost({ type: 'leitbild:view-subject-open', resource, subject, title: 'Review: THROTTLE to 40 % AFW-A-CV' })
+    expect(readDisplayWindowHostMessage(subjectOpen(scene), expected)).toEqual({ kind: 'subject-open', sceneId: 'scene-1', subject: 'halden-2#auxFeedwaterValveA', title: 'Review: THROTTLE to 40 % AFW-A-CV' })
     expect(readDisplayWindowHostMessage(subjectOpen({ ...scene, workspaceId: 'f1b1e5a8-9a43-4d4e-9d3a-1a7c4b1e2f00' }), expected))
-      .toEqual({ kind: 'rejected', reason: 'display request refused: plant:halden-2#auxFeedwaterValveA belongs to another Workspace' })
+      .toEqual({ kind: 'rejected', reason: 'display request refused: halden-2#auxFeedwaterValveA belongs to another Workspace' })
     expect(readDisplayWindowHostMessage(subjectOpen({ ...scene, type: 'world.prepared-scene', id: 'halden' }), expected))
-      .toEqual({ kind: 'rejected', reason: 'display request refused: plant:halden-2#auxFeedwaterValveA is on a world.prepared-scene, not a scene' })
-    expect(readDisplayWindowHostMessage(subjectOpen(scene, 'plant:halden-2'), expected)).toMatchObject({ kind: 'rejected', reason: expect.stringContaining('A subject is <objectId>#<item>') })
+      .toEqual({ kind: 'rejected', reason: 'display request refused: halden-2#auxFeedwaterValveA is on a world.prepared-scene, not a scene' })
+    expect(readDisplayWindowHostMessage(subjectOpen(scene, 'halden-2'), expected)).toMatchObject({ kind: 'rejected', reason: expect.stringContaining('A subject is <objectId>#<item>') })
     expect(readDisplayWindowHostMessage({ ...subjectOpen(scene), origin: 'https://elsewhere.test' }, expected)).toBeNull()
   })
 

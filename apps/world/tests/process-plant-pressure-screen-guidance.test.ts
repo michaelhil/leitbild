@@ -4,7 +4,7 @@ import type { ProcessPlantIcStatusTreeNode, ProcessPlantRuntime } from '../src/p
 import { processPlantAutomationDigest } from '../src/packs/process-plant/evidence-frame.ts'
 import { evaluateSafetyFunction } from '../src/packs/process-plant/safety-functions.ts'
 
-const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:pressure-screen-guidance', loopCount: 4 }))
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'pressure-screen-guidance', loopCount: 4 }))
 const heatSink = plant.automation.safetyFunctions.find(row => row.id === 'heat-sink')!
 const initial = createProcessPlantRuntime({ system: plant })
 

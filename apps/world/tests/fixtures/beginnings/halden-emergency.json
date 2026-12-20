@@ -960,64 +960,64 @@
   },
   "initialObjects": [
     [
-      "site:halden-clinic",
-      "3d4628c6362b5ec0f452f1cd7dc0aeb351c7f291db9c1fcaf01ecdf020bfce75"
+      "halden-clinic",
+      "46572c6c9b10257a6bb77e01a4b0db8b6277a083c5b38f0eee40decd5c1933d9"
     ],
     [
-      "site:remmen-triage",
-      "e3933f393c9328d6fbecc712f32fec9fe12447c72e3b73de3bf221e933cd3948"
+      "remmen-triage",
+      "f15a44322b5c249532a1d580d1a1863d68e260c341db808552f9090bfbc9dbb4"
     ],
     [
-      "unit:amb-1",
-      "b66b113cc42da45d1bba7ec91d838d87959474438ef44dc2d6e57eb9adbb1b31"
+      "amb-1",
+      "ef0e2cd71193bf9554eb486b937941a2d9e5294f40dac4c19bd76aa6fe59d37c"
     ],
     [
-      "unit:amb-2",
-      "8eae3f4da24024e24711d13c8aa02a9995e27c8915eef4dbea6bfff38b6702a6"
+      "amb-2",
+      "4d19189a79f2ffd3711cb7a4f07d8c87c5c8e8fc0358d393c5da27a7a5f23bae"
     ],
     [
-      "unit:amb-3",
-      "4582f62cd528e4ce7ea3ae6315a17abdc201ac36c5ea3ccc5ffef9c0d5f8cab8"
+      "amb-3",
+      "bd1cbdb0080ca7d809df865bc8e89bf28fa91d026f400d6560985d164f8b2d48"
     ],
     [
-      "unit:amb-4",
-      "2c41e322606c43f249d05f80aa6bef7513fe7353aab510f0fe00e51bc216c635"
+      "amb-4",
+      "b1100495818e33162200a1e0ae778b108e9896df2842f18e6f20e201b5c0c269"
     ],
     [
-      "unit:air-1",
-      "c35ff6a6dc11628b28e14ce26d51e3df37cb6121f1def21b9740e506ca3d3b03"
+      "air-1",
+      "5a8d8937589bdae04dfed1de29096ff025f87882e3f7a494aee8b5c9eb5e63e2"
     ],
     [
-      "unit:patrol-1",
-      "1ad0600751412477c506a5e876b6b3ccba8d8dcf87bd25d67a071022e5141aad"
+      "patrol-1",
+      "2035205b2be89934ceca36b0143da46206a43a0dba57c0852d0d47499551b19d"
     ],
     [
-      "unit:patrol-2",
-      "8453bcb175996940d91ec26e4f845fe543770a3b1cde7366bd96b45474615d4d"
+      "patrol-2",
+      "5f99c781a459d2d4a8fece44834e88cbee5f9b90fdaa601bad25be4da507edf4"
     ],
     [
-      "unit:patrol-3",
-      "68ab2abe722ac42e61a5ba608a7ddfddfdfa88d1f600d4e4084916e69fd621a5"
+      "patrol-3",
+      "041ceb0a7f0f0800eb45164a65112e2c46dd6821a52169ab3a29642fd8721a8d"
     ],
     [
-      "unit:engine-1",
-      "4cf965d409b41379ca3a9837cd7f7f50c57873126d52a930cec22a0ee3f3c69d"
+      "engine-1",
+      "9aea253784da7aca0a291266585adc8516624e1b1e76a0cad9610fb4d27c9351"
     ],
     [
-      "unit:engine-2",
-      "14d1833ded2782cab5b61f2b2281d782ffb1092acea54da69107ede475e6ad45"
+      "engine-2",
+      "86188d534d95f0eb0a7582b204fbe69bbb6c84d4ec025620ef6c9cd5736a6d0b"
     ],
     [
-      "task:tistedal-fall",
-      "613c4123bc1cd2bfa7a75a49f945254194b31d1952293ac05a9c9752a9989ba8"
+      "tistedal-fall",
+      "90eef70bd7035de207d3ba095d7b189872c721fc2a2098a9521a70dab1fe345a"
     ],
     [
-      "weather:halden-dispatch-shower",
-      "a2e60331c53e8258f26e299beaf3550123f03b8805d2716f8b0c0abeb4042822"
+      "halden-dispatch-shower",
+      "77b408d2d3e418ea28759296937448ecbb8d6c50796d1972307274746e203569"
     ],
     [
-      "weather-probe:tistedal",
-      "08997e417312870681987d7ee94d4e154054e5fe682414488dbf72408b362f31"
+      "tistedal",
+      "77b8990741c31c90e138af6f364f6173f86558b3562d6ecc9a7429a9f5c8bd3d"
     ]
   ]
 }

@@ -74,7 +74,7 @@ const journalUpserts = (journal: ReadonlyArray<SceneEvent>) =>
 describe('Fieldwork track publication in a sided scene', () => {
   test('records only at transitions, sightings snapshot-only, a deletion for the observing side on drop, and only the source named, a side command among them', async () => {
     // Two scouts 500 m apart: each identifies the other, halted or not, and neither carries a weapon.
-    const scene = await openScene({ scene: borderOver({ ...scout('unit:b1', blue, origin), ...scout('unit:r1', red, kmEast(origin, 0.5)) }) })
+    const scene = await openScene({ scene: borderOver({ ...scout('b1', blue, origin), ...scout('r1', red, kmEast(origin, 0.5)) }) })
     const emitted = emissionsOf(scene)
     try {
       await runFor(scene, 60_000)
@@ -92,7 +92,7 @@ describe('Fieldwork track publication in a sided scene', () => {
         .toEqual(journalUpserts(scene.journal).map(object => object.id).sort())
 
       // Blue's commander sends its scout away; once neither side has seen the other for 300 s, both tracks are dropped.
-      const sent = await scene.invoke(ids.order, { units: ['unit:b1'], stops: [{ point: geoPointFromLonLat(...kmEast(origin, -6)) }] }, blueCommander)
+      const sent = await scene.invoke(ids.order, { units: ['b1'], stops: [{ point: geoPointFromLonLat(...kmEast(origin, -6)) }] }, blueCommander)
       expect(sent.ok).toBe(true)
       for (let minute = 0; minute < 20 && scene.object('track:red:1') !== undefined; minute++) await runFor(scene, 60_000)
       expect([scene.object('track:blue:1'), scene.object('track:red:1')]).toEqual([undefined, undefined])
@@ -103,7 +103,7 @@ describe('Fieldwork track publication in a sided scene', () => {
       // The Blue unit names Blue's command; no track, sighting or index ever names one, and each is seen by its observing side alone.
       const named = emitted.events.flatMap(event => event.type === 'object.upserted' && event.object.provenance.causedByCommandId === sent.commandId ? [[event.object.id, event.object.audience]] : [])
       expect(named.length).toBeGreaterThan(0)
-      expect(named.every(([id, audience]) => id === 'unit:b1' && JSON.stringify(audience) === '["blue"]')).toBe(true)
+      expect(named.every(([id, audience]) => id === 'b1' && JSON.stringify(audience) === '["blue"]')).toBe(true)
       for (const event of emitted.tracks()) {
         expect([event.object.id, event.object.provenance]).toEqual([event.object.id, { source: 'simulator' }])
         expect([event.object.id, event.object.audience]).toEqual([event.object.id, observingAudience(event.object)])
@@ -117,7 +117,7 @@ describe('Fieldwork track publication in a sided scene', () => {
   test('a command that brings the first sensor into the scene at a 2 s boundary commits the tracks it opens there, naming no command', async () => {
     // A test-only type that can be seen but sees nothing, so no engagement runs until a sensor arrives.
     const beacon = { is: 'dispatch-unit', label: 'Beacon', set: { icon: 'radio-tower', tags: [], public: false, 'mobility-mode': 'road', 'speed-factor': 1, 'mobilize-time': 30, 'signature-factor': 1, 'halted-factor': 0.5, 'conceal-after': 30, 'fired-factor': 2 } }
-    const scene = await openScene({ scene: borderOver({ 'unit:beacon': { is: 'beacon', label: 'BEACON', at: { lon: origin[0], lat: origin[1] }, set: { side: blue, group: { to: scoutOf(blue).group } } } }, { beacon }) })
+    const scene = await openScene({ scene: borderOver({ 'beacon': { is: 'beacon', label: 'BEACON', at: { lon: origin[0], lat: origin[1] }, set: { side: blue, group: { to: scoutOf(blue).group } } } }, { beacon }) })
     const emitted = emissionsOf(scene)
     try {
       await runFor(scene, 10_000)

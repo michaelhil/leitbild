@@ -21,7 +21,7 @@ guardPlantTests()
 // text.
 
 type Topology = Extract<VignetteSection, { kind: 'topology' }>
-const objectId = 'plant:geometry' as ObjectId
+const objectId = 'geometry' as ObjectId
 const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: objectId, loopCount: 4 }))
 const graph = servedPlantTopology(objectId, plant)
 const declaration = plantDeclaration(objectId, plant, null)
@@ -78,7 +78,7 @@ describe('text (W6.5): clear of pipes, symbols and other text', () => {
   test('on the overview at two to four loops and the neighbourhoods element defaults draw, every text block keeps off every pipe, symbol and other text', () => {
     const cases: Array<readonly [string, Topology]> = REQUESTS.map(request => [JSON.stringify(request), sectionOf(request)] as const)
     for (const loops of [2, 3]) {
-      const id = `plant:geometry-${loops}` as ObjectId
+      const id = `geometry-${loops}` as ObjectId
       const model = compileProcessPlant(createPwrReferencePlantDefinition({ id, loopCount: loops }))
       const known = new Map(plantDeclaration(id, model, null).observables.map(observable => [observable.ref, observable]))
       const scoped = overviewOf(servedPlantTopology(id, model))!

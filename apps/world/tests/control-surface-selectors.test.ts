@@ -39,12 +39,12 @@ describe('control surface selectors', () => {
     if (!unit) throw new Error('scene fixture missing unit')
     const laterUnit = {
       ...unit,
-      id: 'unit:b2' as typeof unit.id,
+      id: 'b2' as typeof unit.id,
       label: 'Unit B-2',
     }
     const earlierUnit = {
       ...unit,
-      id: 'unit:a1' as typeof unit.id,
+      id: 'a1' as typeof unit.id,
       label: 'Unit A-1',
     }
 
@@ -63,7 +63,7 @@ describe('control surface selectors', () => {
   test('does not expose unvalidated point-and-click control on assets of a Pack without targeting', () => {
     const objects = sceneObjects()
     const unit = objects.find(object => object.kind === 'mobile_entity')
-    const site = objects.find(object => object.id === 'site:north')
+    const site = objects.find(object => object.id === 'site-north')
     if (!unit || !site) throw new Error('scene fixture missing expected objects')
 
     expect(fixturePack.targeting).toBeUndefined()

@@ -215,7 +215,7 @@ describe('Scene Historian', () => {
       historian.record('process-plant.local', {
         descriptors: [{
           id: 'series:power',
-          subjectId: 'plant:test',
+          subjectId: 'plant-test',
           signalId: 'core.totalThermalPowerMw',
           title: 'Test Plant · Thermal power',
           valueType: 'number',
@@ -223,7 +223,7 @@ describe('Scene Historian', () => {
           unit: 'MW',
         }, {
           id: 'series:trip',
-          subjectId: 'plant:test',
+          subjectId: 'plant-test',
           signalId: 'core.tripped',
           title: 'Test Plant · Reactor trip',
           valueType: 'boolean',
@@ -256,10 +256,10 @@ describe('Scene Historian', () => {
       expect(historian.listSeries()).toContainEqual(expect.objectContaining({
         runtimeId: 'process-plant.local',
         id: 'series:power',
-        subjectId: 'plant:test',
+        subjectId: 'plant-test',
         unit: 'MW',
       }))
-      expect(rawPage(historian, { subjectId: 'plant:test', signalId: 'core.tripped' }).samples).toEqual([expect.objectContaining({
+      expect(rawPage(historian, { subjectId: 'plant-test', signalId: 'core.tripped' }).samples).toEqual([expect.objectContaining({
         seriesId: 'series:trip',
         value: false,
         elapsedMs: 1_000,

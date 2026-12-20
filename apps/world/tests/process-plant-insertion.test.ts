@@ -12,7 +12,7 @@ import {
 // What equipment inserts, part by part, as its kind declares it: a core's
 // rod banks, which a drawing hangs into its core region.
 
-const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:insertion', loopCount: 4 }))
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'insertion', loopCount: 4 }))
 const banks = (prefix: string) => ['A', 'B', 'C', 'D'].map(bank => ({ path: `core.${prefix}Bank${bank}StepsWithdrawn`, range: { min: 0, max: 228 } }))
 
 describe('what a core inserts', () => {

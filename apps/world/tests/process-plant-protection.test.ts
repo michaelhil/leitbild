@@ -20,7 +20,7 @@ guardPlantTests()
 // read from the I&C's trips and alarms and the equipment's feedback. Each
 // test runs minutes of plant time, within World's 120 s test watchdog.
 
-const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:protection', loopCount: 4 }))
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'protection', loopCount: 4 }))
 const graph = plant.graph
 
 const opensTripBreakers = (rule: ProcessPlantIcConfig['rules'][number]): boolean =>
@@ -279,7 +279,7 @@ describe('a reactor coolant pump that stops at power', () => {
 
   test('between P-7 and P-8 one stopped pump leaves the reactor at power and a second trips it', () => {
     const partPower = compileProcessPlant(createPwrReferencePlantDefinition({
-      id: 'plant:between-p7-p8',
+      id: 'between-p7-p8',
       loopCount: 4,
       parameterOverrides: { core: { initialPowerFraction: 0.3 } },
     }))

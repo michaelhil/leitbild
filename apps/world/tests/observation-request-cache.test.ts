@@ -3,7 +3,7 @@ import { objectIdSchema } from '../src/core/model/ids.ts'
 import { requestPort, type ObservationPort } from '../src/features/displays/observation/port.ts'
 
 test('request-local observation reuse retains exact refusals for leads and refs without contaminating other objects', async () => {
-  const hidden = objectIdSchema.parse('unit:hidden'), other = objectIdSchema.parse('unit:other')
+  const hidden = objectIdSchema.parse('hidden'), other = objectIdSchema.parse('unit-other')
   let reads = 0
   const port: ObservationPort = {
     declarations: async () => [], topology: async () => { throw Error('not used') },
@@ -14,7 +14,7 @@ test('request-local observation reuse retains exact refusals for leads and refs 
   }
   const cached = requestPort(port)
   const first = await cached.read({ leads: [{ objectId: hidden, count: 1 }] })
-  const second = await cached.read({ refs: ['unit:hidden#speed'], leads: [{ objectId: hidden, count: 1 }] })
+  const second = await cached.read({ refs: ['hidden#speed'], leads: [{ objectId: hidden, count: 1 }] })
   expect(second.refused).toEqual(first.refused)
   expect(second.unknown).toEqual([])
   expect(reads).toBe(1)

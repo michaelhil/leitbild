@@ -12,7 +12,7 @@ import { expandProcessPlantProcedureEvidence } from '../src/packs/process-plant/
 
 guardPlantTests()
 
-const compiled = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:procedure-evidence', loopCount: 2 }))
+const compiled = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'procedure-evidence', loopCount: 2 }))
 const runtime = createProcessPlantRuntime({ system: compiled })
 const plant: ProcessPlantRuntimeInstance = { plant: compiled, runtime, ramps: createProcessPlantRampRunner({ runtime }), performance: createProcessPlantRuntimePerformance() }
 const basis = { modelRef: compiled.modelRef, modelDigest: compiled.modelDigest, source: 'source:apps/world/src/packs/process-plant/specs/pwr-reference-template.graph.json', description: 'A bounded model comparison; no CSF adequacy claim.' }
@@ -124,7 +124,7 @@ describe('read-only procedure condition evidence', () => {
     const input = { targetObjectId: compiled.id, condition: power(0), basis }
     expect(capability.input.parse(input)).toEqual(input)
     expect(capability.inspectObjectIds?.(capability.input.parse(input))).toEqual([objectIdSchema.parse(compiled.id)])
-    expect(capability.inspectObjectIds?.({ ...input, targetObjectId: objectIdSchema.parse('plant:other') })).toEqual([objectIdSchema.parse('plant:other')])
+    expect(capability.inspectObjectIds?.({ ...input, targetObjectId: objectIdSchema.parse('plant-other') })).toEqual([objectIdSchema.parse('plant-other')])
     expect(capability.input.safeParse({ ...input, condition: { ...power(0), unit: undefined } }).success).toBe(false)
     expect(processPlantProcedureConditionSchema.safeParse({ type: 'vote', required: 3, conditions: [power(0)] }).success).toBe(false)
     const result = answerProcessPlantQuery({ request: { capabilityId: capability.id, input }, plants: new Map([[compiled.id, plant]]), objects: new Map() })

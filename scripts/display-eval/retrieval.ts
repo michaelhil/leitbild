@@ -105,7 +105,7 @@ export const scoreRecall = (pairs: ReadonlyArray<RetrievalPair>, results: Readon
 
 /**
  * Lead ruling R37(b): an independent keyer's acceptable-target sets for the plant pairs, by index in the plant pair
- * file. An entry with '#' is a ref; plant:halden-N the object; any other id an element, answered by any of its
+ * file. An entry with '#' is a ref; halden-N the object; any other id an element, answered by any of its
  * signals on the pair's unit.
  */
 export type KeyerSets = Readonly<Record<string, { readonly accept: ReadonlyArray<string> }>>
@@ -116,7 +116,7 @@ const unitOf = (pair: RetrievalPair): string => {
 }
 export const keyerHit = (accept: ReadonlyArray<string>, unit: string, match: SearchMatch): boolean => accept.some(entry => entry.includes('#')
   ? match.ref === entry
-  : /^plant:halden-\d+$/.test(entry) ? match.kind === 'object' && match.objectId === entry : match.objectId === unit && match.element?.id === entry)
+  : /^halden-\d+$/.test(entry) ? match.kind === 'object' && match.objectId === entry : match.objectId === unit && match.element?.id === entry)
 
 /** Reviewed recall with the keyer's sets standing in for the plant pairs' own expectations (other packs unchanged). */
 export const scoreWithKeyer = (pairs: ReadonlyArray<RetrievalPair>, results: ReadonlyArray<SearchResult>, keys: KeyerSets) => {
@@ -159,15 +159,15 @@ export const stalePairs = (pairs: ReadonlyArray<RetrievalPair>, known: Known) =>
  * Signal ids as the packs declare them (R23): a plant's variable path (every Halden unit runs the reference plant), a
  * weather quantity id, a grid `<assetId>.<quantity>` on an existing asset or a grid-wide `grid.<name>`; and plant I&C tags.
  */
-export const signalCatalog = (weatherQuantityIds: ReadonlyArray<string>, gridAssetExists: (assetId: string) => boolean = () => true) => {
+export const signalCatalog = (packOf: (objectId: string) => string | undefined, weatherQuantityIds: ReadonlyArray<string>, gridAssetExists: (assetId: string) => boolean = () => true) => {
   const plant = referencePlantCatalog()
   const gridSignal = (signalId: string): boolean => /^grid\.[a-z-]+$/i.test(signalId)
     || (/^(.+)\.(loading|flow|voltage|energized|state|dispatch|served|exchange)$/.exec(signalId)?.slice(1, 2).every(gridAssetExists) ?? false)
   return {
-    signalExists: (objectId: string, signalId: string): boolean => objectId.startsWith('plant:') ? plant.signal(signalId)?.path === signalId
-      : objectId.startsWith('weather') ? weatherQuantityIds.includes(signalId)
-        : objectId.startsWith('grid:') ? gridSignal(signalId) : false,
-    tagExists: (objectId: string, tag: string): boolean => objectId.startsWith('plant:') && plant.signal(tag)?.tagId === tag,
+    signalExists: (objectId: string, signalId: string): boolean => packOf(objectId) === 'process-plant' ? plant.signal(signalId)?.path === signalId
+      : packOf(objectId) === 'weather' ? weatherQuantityIds.includes(signalId)
+        : packOf(objectId) === 'electric-grid' ? gridSignal(signalId) : false,
+    tagExists: (objectId: string, tag: string): boolean => packOf(objectId) === 'process-plant' && plant.signal(tag)?.tagId === tag,
   }
 }
 
@@ -206,12 +206,13 @@ if (import.meta.main) {
   const pairs = await loadPairs()
   // The grid assets the corpus names, as elements or inside its own refs, each asked of this scene's Grid.
   const assets = [...new Set(pairs.flatMap(pair => pair.expect.flatMap(expected => expected.kind === 'element' ? [expected.element]
-    : expected.kind === 'ref' && expected.ref.startsWith('grid:') ? [/#(.+)\.[a-z]+$/.exec(expected.ref)?.[1]].filter(id => id !== undefined && !id.startsWith('grid')) as string[] : [])))]
+    : expected.kind === 'ref' && expected.ref.startsWith('halden-four-unit#') ? [/#(.+)\.[a-z]+$/.exec(expected.ref)?.[1]].filter(id => id !== undefined && !id.startsWith('grid')) as string[] : [])))]
   const missing = new Set<string>()
-  for (const assetId of assets) await invoke(workspace.id, 'world.electric-grid.asset.get', { gridId: 'grid:halden-four-unit', assetId }, { resource }).catch(() => missing.add(assetId))
+  for (const assetId of assets) await invoke(workspace.id, 'world.electric-grid.asset.get', { gridId: 'halden-four-unit', assetId }, { resource }).catch(() => missing.add(assetId))
+  const packs = new Map((objects as ReadonlyArray<{ id: string; packId: string }>).map(object => [object.id, object.packId]))
   const known: Known = {
-    objects: new Set((objects as ReadonlyArray<{ id: string }>).map(object => object.id)),
-    ...signalCatalog(weatherQuantities.map(quantity => quantity.id), assetId => !missing.has(assetId)),
+    objects: new Set(packs.keys()),
+    ...signalCatalog(id => packs.get(id), weatherQuantities.map(quantity => quantity.id), assetId => !missing.has(assetId)),
     elementExists: (_objectId, element) => !missing.has(element),
   }
   const stale = stalePairs(pairs, known)

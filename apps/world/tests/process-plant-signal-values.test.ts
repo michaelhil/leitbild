@@ -7,7 +7,7 @@ import { processSignalTagIdSchema, variablePathSchema } from '../src/packs/proce
 import { createPlantOperations } from '../src/packs/process-plant/operations/plant-operations.ts'
 import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/packs/process-plant/runtime-instance.ts'
 
-const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:signal-values', loopCount: 4 }))
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'signal-values', loopCount: 4 }))
 const at = isoTimestampSchema.parse('2026-10-31T04:00:21.000Z')
 const capability = processPlantCapabilities.find(row => row.id === 'world.process-plant.signals.read')!
 const fixture = (): ProcessPlantRuntimeInstance => {

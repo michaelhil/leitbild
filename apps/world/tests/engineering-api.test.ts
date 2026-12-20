@@ -34,7 +34,7 @@ test('published World capture and job capabilities validate scene scope, keyed r
     if (!response) throw new Error('World did not answer engineering capability')
     return { status: response.status, body: await response.json() as { result?: any; error?: { code: string } } }
   }
-  const selection = { profile: 'plant-thermal', subjectId: 'plant:engineering-thermal' }
+  const selection = { profile: 'plant-thermal', subjectId: 'engineering-thermal' }
   const capture = await invoke('inputs.capture', selection)
   expect(capture.status).toBe(200)
   const basis = engineeringInputBasisSchema.parse(capture.body.result)

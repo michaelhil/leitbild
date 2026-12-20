@@ -86,8 +86,8 @@ describe('a thing has one player', () => {
   test('two plugins that would play one thing are refused with a sentence naming both', () => {
     const fixture = formGiven(testPacks), other = { id: 'other', plays: { 'fixture-unit': { as: 'unit' } } }
     const given = { ...fixture, plugins: [...fixture.plugins, other] }
-    const { arranged } = sceneOf({ id: 'players', parts: { 'unit:a': { is: 'fixture-unit', label: 'A', at: { lon: 11, lat: 59 }, set: { speedMps: 5 } } } })
+    const { arranged } = sceneOf({ id: 'players', parts: { 'unit-a': { is: 'fixture-unit', label: 'A', at: { lon: 11, lat: 59 }, set: { speedMps: 5 } } } })
     // The package's sentence (player), said where the scene names the thing.
-    expect(() => sceneCast(arranged, given)).toThrow('parts.unit:a: fixture-unit: fixture plays fixture-unit, other plays fixture-unit; a thing has one player')
+    expect(() => sceneCast(arranged, given)).toThrow('parts.unit-a: fixture-unit: fixture plays fixture-unit, other plays fixture-unit; a thing has one player')
   })
 })

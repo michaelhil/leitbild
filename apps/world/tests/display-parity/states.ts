@@ -19,7 +19,7 @@ import {
 import { createPlantOperations } from '../../src/packs/process-plant/operations/plant-operations.ts'
 import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../../src/packs/process-plant/runtime-instance.ts'
 
-export const PLANT_ID = 'plant:characterization'
+export const PLANT_ID = 'characterization'
 export const SIMULATION_TIME = '2026-10-20T10:00:00.000Z' as IsoTimestamp
 
 /** A Plant state the facts are read in: a fault (or none) played for a number of simulated seconds after a 5 s settle. */

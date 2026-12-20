@@ -10,7 +10,7 @@ test('continuations share exact request and resource evidence while preserving r
     moduleId: 'world', type: 'world.scene', id: 'scene-1' })
   const target = { kind: 'resource', ref: scene }
   const other = { kind: 'resource', ref: workspaceResourceReferenceSchema.parse({ ...scene, id: 'scene-2' }) }
-  const input = { plantId: 'plant:unit-1', tagId: 'RX-TRIP', value: true }
+  const input = { plantId: 'unit-1', tagId: 'RX-TRIP', value: true }
   const procedure = (key: string, destination = target) => ({ key, operationId: 'world.procedure.run.start', target: destination, input: { procedureId: 'E-0' } })
   const proposal = (key: string, destination = target) => ({ key, operationId: PROPOSE_OPERATION_ID, target: destination, input })
   const success = (key: string, destination = target) => ({ ...procedure(key, destination), success: true,

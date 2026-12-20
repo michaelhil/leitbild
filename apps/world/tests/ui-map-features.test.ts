@@ -19,13 +19,13 @@ const presentationFor = (object: OperationalObject): PackObjectPresentation => (
   color: object.operational.status === 'constrained' ? '#b45309' : '#16834f',
   summary: object.label,
   fields: [],
-  mapLineVisible: object.id === 'weather:line',
+  mapLineVisible: object.id === 'line',
   status: {
     tone: object.operational.status === 'constrained' ? 'working' : 'ready',
     label: object.operational.status,
     indicator: { shape: 'dot' },
   },
-  noteworthyUpdates: object.id === 'unit:1',
+  noteworthyUpdates: object.id === 'unit-1',
 })
 
 const makeObject = (
@@ -70,7 +70,7 @@ const updateStore = (
 
 describe('map feature store', () => {
   test('projects positioned operational objects into semantic point features', () => {
-    const unit = makeObject('unit:1', {
+    const unit = makeObject('unit-1', {
       kind: 'mobile_entity',
       packId: 'fixture' as PackId,
       spatial: {
@@ -107,7 +107,7 @@ describe('map feature store', () => {
         geoPointFromLonLat(10.85, 59.94).coordinates,
       ],
     }
-    const unit = makeObject('unit:route', {
+    const unit = makeObject('route', {
       kind: 'mobile_entity',
       packId: 'fixture' as PackId,
       spatial: {
@@ -136,7 +136,7 @@ describe('map feature store', () => {
   })
 
   test('projects weather line objects while leaving grid reference geometry out of operational paths', () => {
-    const weather = makeObject('weather:line', {
+    const weather = makeObject('line', {
       kind: 'zone',
       packId: 'weather' as PackId,
       spatial: {
@@ -150,7 +150,7 @@ describe('map feature store', () => {
         },
       },
     })
-    const grid = makeObject('grid:branch', {
+    const grid = makeObject('branch', {
       kind: 'zone',
       packId: 'electric-grid' as PackId,
       spatial: weather.spatial,
@@ -182,7 +182,7 @@ describe('map feature store', () => {
         summary: 'base cell',
       },
       {
-        id: 'weather:test-area',
+        id: 'test-area',
         categoryId: 'weather',
         layerId: 'weather',
         geometry: polygon,
@@ -202,7 +202,7 @@ describe('map feature store', () => {
   })
 
   test('keeps stable revisions when non-visual object revisions change', () => {
-    const grid = makeObject('grid:branch', {
+    const grid = makeObject('branch', {
       kind: 'zone',
       packId: 'electric-grid' as PackId,
       spatial: {
@@ -244,7 +244,7 @@ describe('map feature store', () => {
 
   test('keeps sub-meter display-motion updates visible to Deck layers', () => {
     const store = createMapFeatureStore()
-    const base = makeObject('unit:smooth', {
+    const base = makeObject('smooth', {
       kind: 'mobile_entity',
       packId: 'fixture' as PackId,
       spatial: {
@@ -287,7 +287,7 @@ describe('map feature store', () => {
   })
 
   test('filters hidden rail categories from operational map features only', () => {
-    const generator = makeObject('grid:generator', {
+    const generator = makeObject('generator', {
       packId: 'electric-grid' as PackId,
       spatial: {
         frame: { kind: 'wgs84' },
@@ -306,7 +306,7 @@ describe('map feature store', () => {
   })
 
   test('updates placement without re-projecting object presentations', () => {
-    const object = makeObject('unit:placement-selective', {
+    const object = makeObject('placement-selective', {
       spatial: {
         frame: { kind: 'wgs84' },
         position: {

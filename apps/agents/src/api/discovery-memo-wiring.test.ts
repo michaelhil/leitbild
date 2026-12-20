@@ -44,7 +44,7 @@ describe('discovery memo wiring', () => {
         if (path.endsWith('/capabilities')) return Response.json({ workspaceId, modules, capabilities: [
           { id: read, moduleId: 'world', kind: 'query', scope: { kind: 'resource', resourceType: scene.type }, title: 'plants · list', description: 'List the Plants of the scene.', risk: 'read', idempotent: true, inputSchema, outputSchema: { type: 'object' } },
         ] })
-        return Response.json({ result: { plants: [{ plantId: 'plant:halden-2' }] } })
+        return Response.json({ result: { plants: [{ plantId: 'halden-2' }] } })
       },
     })
     try {

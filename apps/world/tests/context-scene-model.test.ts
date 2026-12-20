@@ -30,7 +30,7 @@ const unitWithContext = () => {
         perspective: 'asset',
         fact: confirmedFact('Respond to Incident 77 via main entrance', at, 'radio', 0.95),
         relatedObjectIds: ['incident:77' as ObjectId],
-        relatedTaskIds: ['task:respond-incident-77'],
+        relatedTaskIds: ['respond-incident-77'],
       }],
       activity: [{
         id: 'activity:radio-1',
@@ -39,7 +39,7 @@ const unitWithContext = () => {
         perspective: 'asset',
         summary: 'Dispatch assigned Unit A-12 to Incident 77.',
         relatedObjectIds: ['incident:77' as ObjectId],
-        relatedTaskIds: ['task:respond-incident-77'],
+        relatedTaskIds: ['respond-incident-77'],
       }],
       references: [{
         kind: 'object',

@@ -95,21 +95,21 @@ describe('Fieldwork scene codec', () => {
     await expect(compile({}, { ...engineScene.arranged.types, job: { is: 'call', label: 'Job', set: { icon: 'not-a-symbol' } } })).rejects.toThrow('unknown_icon')
   })
 
-  test('a kind has one name, the scene\'s own, and the engine takes any a scene may give: one like a component beside a thing of that component, one with a colon and a dot', async () => {
+  test('a kind has one name, the scene\'s own, and the engine takes any a scene may give: one like a component beside a thing of that component, one with a hyphen and a dot', async () => {
     // A component that is a whole unit as it is and names no kind of load, found by its role and its values.
     const { players, answers } = formGiven(dispatchPacks), kept = engineScene.arranged.types!
     const component = Object.keys(players).find(is => {
       const { set } = answers.values!(is)
       return players[is]!.as === 'unit' && answers.whole!(is, set) === undefined && set['carry-classes'] === undefined && set.accepts === undefined
     })!
-    const own = `${component}-here`, unit = 'unit:long.range_2', task = 'task:by-night', load = 'load:on.foot'
+    const own = `${component}-here`, unit = 'long.range_2', task = 'by-night', load = 'load-on.foot'
     const written = engineSceneWith({ ...unitItem('w1', component, lonLat(0.02)), ...unitItem('w2', own, lonLat(0.03)), ...unitItem(unit, unit, lonLat(0)) }, {
       types: {
         ...kept, [own]: { is: component }, [task]: kept[templates.load]!,
         [unit]: { ...kept[types.roadCarrier]!, set: { ...kept[types.roadCarrier]!.set, 'carry-classes': [load] } },
         [load]: { ...kept[low]!, set: { ...kept[low]!.set, code: 'F' } },
       },
-      events: { night: { at: 1, do: [{ add: { 'task:1': { is: task, label: 'T1', at: { lon: 11.01, lat: 59 }, set: { loads: { [load]: 1 } } } } }] } },
+      events: { night: { at: 1, do: [{ add: { 'task-1': { is: task, label: 'T1', at: { lon: 11.01, lat: 59 }, set: { loads: { [load]: 1 } } } } }] } },
     })
     await withScene({ scene: written }, async scene => {
       const { unitTypes, taskTemplates, loadClasses } = scene.compiled.packConfigs[fieldworkPackId] as Record<'unitTypes' | 'taskTemplates' | 'loadClasses', ReadonlyArray<{ readonly id: string }>>
@@ -117,10 +117,10 @@ describe('Fieldwork scene codec', () => {
       expect(['w1', 'w2', unit].map(id => scene.unit(id).unitType)).toEqual([component, own, unit])
       scene.forward(2_000)
       await scene.settle()
-      expect(scene.task('task:1')).toMatchObject({ template: task, loads: { [load]: 1 } })
+      expect(scene.task('task-1')).toMatchObject({ template: task, loads: { [load]: 1 } })
       await accepted(scene, ids.unitCreate, { type: unit, at: point(0.005), label: 'U2' })
-      await accepted(scene, ids.order, send([unit], { taskId: 'task:1' }))
-      expect(scene.unit(unit)).toMatchObject({ taskId: 'task:1' })
+      await accepted(scene, ids.order, send([unit], { taskId: 'task-1' }))
+      expect(scene.unit(unit)).toMatchObject({ taskId: 'task-1' })
       healthy(scene)
     })
   })
@@ -179,8 +179,8 @@ describe('a thing that sets words of its kind is a kind of its own', () => {
       await scene.settle()
       // The scene numbers what its events bring.
       const own = `${types.roadCarrier}:2`
-      expect(scene.unit('unit:1')).toMatchObject({ unitType: own, values: { liftKg: 600 }, presentation: { typeLabel: kept[types.roadCarrier]!.label } })
-      expect(scene.task('task:1')).toMatchObject({ template: `${templates.load}:2`, loads: { crate: 2 } })
+      expect(scene.unit('unit-1')).toMatchObject({ unitType: own, values: { liftKg: 600 }, presentation: { typeLabel: kept[types.roadCarrier]!.label } })
+      expect(scene.task('task-1')).toMatchObject({ template: `${templates.load}:2`, loads: { crate: 2 } })
       expect(kindIn(scene, 'unitTypes', own)).toMatchObject({ 'carry-classes': ['crate'], 'mobility-mode': 'road' })
       healthy(scene)
     })
@@ -203,7 +203,7 @@ describe('a thing that sets words of its kind is a kind of its own', () => {
       scene.forward(3_000)
       await scene.settle()
       expect(scene.object('a')).toBeUndefined()
-      expect(scene.unit('unit:1').unitType).toBe(types.directCarrier)
+      expect(scene.unit('unit-1').unitType).toBe(types.directCarrier)
       healthy(scene)
     })
   })
@@ -498,17 +498,17 @@ describe('Fieldwork on the scene timeline', () => {
       // A unit an event adds without a label is named by its type, as unit.create names it.
       reinforce: { at: 5, do: [{ add: { reinforce: { is: unit.is, at: unit.at! } } }] },
       call: { at: 10, do: [{ add: { call: { ...call, label: 'Cue task' } } }] },
-      dispatch: { at: 15, do: [{ tell: 'unit.order', by: 'fieldwork', with: { units: ['unit:1'], stops: [{ taskId: 'task:1' }] } }] },
+      dispatch: { at: 15, do: [{ tell: 'unit.order', by: 'fieldwork', with: { units: ['unit-1'], stops: [{ taskId: 'task-1' }] } }] },
     }
     await withScene({ scene: engineSceneWith(unitItem('c1', types.roadCarrier, lonLat(0)), { events }), paused: true }, async scene => {
       expect(scene.compiled.timeline?.cues.flatMap(cue => cue.actions.map(action => action.type === 'invoke_capability' ? action.capabilityId : action.type))).toEqual([ids.unitCreate, ids.taskCreate, ids.order])
       await scene.scene.runMaximumPace(isoAt(start + 20_000), { shouldStop: () => false })
       expect(scene.journal.filter(event => event.type === 'notification.emitted').map(event => JSON.stringify(event))).toEqual([])
       const carrier = config.unitTypes.find(type => type.id === types.roadCarrier)!
-      expect(scene.object('unit:1')?.label).toBe(`${carrier.label} 2`)
-      expect(scene.unit('unit:1')).toMatchObject({ unitType: types.roadCarrier, phase: 'en-route', phaseSinceMs: start + 17_000, taskId: 'task:1', lastAction: { verb: 'send', by: 'actor:scene-timeline', atMs: start + 15_000 } })
-      expect(scene.object('task:1')?.label).toBe('Cue task')
-      expect(scene.task('task:1')).toMatchObject({ createdAtMs: start + 10_000, priority: config.priorities.at(-1)!.id, lastAction: { verb: 'create', by: 'actor:scene-timeline' } })
+      expect(scene.object('unit-1')?.label).toBe(`${carrier.label} 2`)
+      expect(scene.unit('unit-1')).toMatchObject({ unitType: types.roadCarrier, phase: 'en-route', phaseSinceMs: start + 17_000, taskId: 'task-1', lastAction: { verb: 'send', by: 'actor:scene-timeline', atMs: start + 15_000 } })
+      expect(scene.object('task-1')?.label).toBe('Cue task')
+      expect(scene.task('task-1')).toMatchObject({ createdAtMs: start + 10_000, priority: config.priorities.at(-1)!.id, lastAction: { verb: 'create', by: 'actor:scene-timeline' } })
       expect(scene.journal.filter(event => event.type === 'notification.emitted').map(event => JSON.stringify(event))).toEqual([])
     })
   })

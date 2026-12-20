@@ -20,7 +20,7 @@ import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()
 
-const reference = (loopCount: number) => compileProcessPlant(createPwrReferencePlantDefinition({ id: `plant:semantics-${loopCount}`, loopCount }))
+const reference = (loopCount: number) => compileProcessPlant(createPwrReferencePlantDefinition({ id: `semantics-${loopCount}`, loopCount }))
 const plant = reference(4)
 const graph = plant.graph
 const componentById = (graph: CompiledPlantGraph, id: string) => graph.components[graph.componentIndexById.get(id as never)!]!
@@ -298,7 +298,7 @@ describe('operator names', () => {
       ...spec,
       components: spec.components.map(entry => ({ ...entry, metadata: { ...entry.metadata, presentation: { shortLabel: `${entry.id} renamed` } } })),
     }
-    const definition = createPwrReferencePlantDefinition({ id: 'plant:renamed', loopCount: 4 })
+    const definition = createPwrReferencePlantDefinition({ id: 'renamed', loopCount: 4 })
     const original = compileProcessPlant(definition)
     const relabelled = compileProcessPlant({ ...definition, graph: renamed } as never)
     expect(relabelled.modelDigest).toBe(original.modelDigest)

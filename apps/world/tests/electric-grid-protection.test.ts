@@ -18,7 +18,7 @@ import { advanceGrid } from '../src/packs/electric-grid/runtime/solver.ts'
 import { corridorDefinition, isoAt, steppedGrid, tripSignals } from './fixtures/grid-corridor.ts'
 
 const norway = compileGridDefinition(gridDefinitionSchema.parse({
-  id: 'grid:norway',
+  id: 'norway',
   model: { ref: norwayGridModelRef },
   operatingPoint: { ref: norwayRuntimeTestOperatingPointRef },
   automation: { ref: nordicFrequencyAutomationRef },

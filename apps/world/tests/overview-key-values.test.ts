@@ -42,7 +42,7 @@ describe('the values a unit overview leads with', () => {
 
   test('at power: what protection trips on outside the loops, then the energy source and sink', () => {
     for (const loopCount of [4, 6]) {
-      const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: `plant:key-values-${loopCount}`, loopCount }))
+      const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: `key-values-${loopCount}`, loopCount }))
       const atPower = after(plant, null, 0)
       expect(atPower.mode).toBe('powerOperation')
       const paths = overviewKeyValues(plant, atPower)
@@ -72,7 +72,7 @@ describe('the values a unit overview leads with', () => {
     // low-low level into Hot standby, and its overview still led with "0 MW" fission power and the generator.
     // Run 22 QA: after a trip it led with pressurizer and containment pressure, containment at normal, and had no
     // room for the subcooling margin.
-    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:key-values-trip', loopCount: 4 }))
+    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'key-values-trip', loopCount: 4 }))
     const tripped = after(plant, { actionId: 'steam-generator-b-feedwater-runback', parameters: { positionPercent: 35 } }, 180)
     expect(tripped.mode).toBe('hotStandby')
     // The reactor trips have done all they can (breakers open, rods in), so fission power no longer leads; the
@@ -94,7 +94,7 @@ describe('the values a unit overview leads with', () => {
   }, PLANT_HANG_GUARD_MS)
 
   test('after a trip the heat sink leads before the feed has started, and the injection safety injection delivers once it has', () => {
-    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:key-values-pumps', loopCount: 4 }))
+    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'key-values-pumps', loopCount: 4 }))
     // Run 22 QA: a minute after every reactor coolant pump tripped, feedwater was isolated and no steam generator had
     // reached the low-low level that starts auxiliary feed; the overview showed no heat sink at all. The generators
     // now shrink to their low-low level some ten seconds after the trip; five seconds in, the feed has not started,
@@ -120,7 +120,7 @@ describe('the values a unit overview leads with', () => {
   test('its lead read gives, right after the overview\'s own values, the energy each source puts in and each sink takes out, in every mode', () => {
     // A press on a unit opens its overview, whose column leads with this read: the rates the Plant card showed
     // (owner, 23 Oct) are lead values at power and after a trip, the decay heat among them.
-    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:lead-energy', loopCount: 4 }))
+    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'lead-energy', loopCount: 4 }))
     const system = createProcessPlantRuntimeInstances({ compiledPlants: [plant], runtimeState: null }).get(plant.id)!
     const step = () => {
       system.runtime.tick(1_000)
@@ -142,7 +142,7 @@ describe('the values a unit overview leads with', () => {
 })
 
 describe('the values equipment opened from the overview leads with', () => {
-  const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:equipment-values', loopCount: 4 }))
+  const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'equipment-values', loopCount: 4 }))
   // The reference Plant at power: in power operation, its source range de-energized above P-6.
   const runtime = createProcessPlantRuntime({ system: plant })
   runtime.tick(1_000)
@@ -207,7 +207,7 @@ describe('the values equipment opened from the overview leads with', () => {
     const atPower = now(plant, runtime)
     expect(atPower.mode).toBe('powerOperation')
     expect(equipmentKeyValues(plant, core(plant), atPower).slice(0, 2)).toEqual(['core.powerRangePercent', 'core.averageTemperatureDeviationC'] as never)
-    const tripped = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:equipment-values-trip', valueOverrides: { 'pressurizer.pressureMPa': 10 } }))
+    const tripped = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'equipment-values-trip', valueOverrides: { 'pressurizer.pressureMPa': 10 } }))
     const run = createProcessPlantRuntime({ system: tripped })
     const protection = createProcessPlantProtectionRunner({ system: tripped, protection: tripped.automation })
     for (let second = 0; second < 10; second += 1) {
@@ -224,7 +224,7 @@ describe('the values equipment opened from the overview leads with', () => {
 // The four-loop reference Plant with more of its variables published, some with limits, as the model lane declares
 // them: a test graph, so these rules are proven before any such declaration ships.
 const publishedAlso = (declarations: Readonly<Record<string, { readonly tagId?: string; readonly limits?: ProcessVariableLimits }>>): CompiledProcessPlant => {
-  const definition = createPwrReferencePlantDefinition({ id: 'plant:published-also', loopCount: 4 })
+  const definition = createPwrReferencePlantDefinition({ id: 'published-also', loopCount: 4 })
   const source = resolveProcessPlantModel(definition.model)
   const graph: PlantGraphSpec = {
     ...source,
@@ -260,7 +260,7 @@ describe('what a display reads as measured, and what as a demand', () => {
   const index = (plant: CompiledProcessPlant, id: string) => plant.graph.componentIndexById.get(id as never)!
 
   test('a published condition outside the Plant reads as measured, and a command never leads', () => {
-    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:measured', loopCount: 4 }))
+    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'measured', loopCount: 4 }))
     // The grid's frequency is published, writable by a scene only (a boundary).
     const frequency = binding(plant, 'GRID-HZ')
     expect([frequency.writable, frequency.actuation, readsAsMeasured(frequency), isDemand(frequency)]).toEqual([true, 'boundary', true, false])
@@ -290,7 +290,7 @@ describe('what a display reads as measured, and what as a demand', () => {
   })
 
   test('a value only the simulator computes leads no overview and no detail, in any mode', () => {
-    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:simulator-only', loopCount: 4 }))
+    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'simulator-only', loopCount: 4 }))
     const atPower = atPowerOf(plant)
     const simulatorOnly = (path: unknown) => plant.graph.signalBindingByPath.get(path as never)?.simulatorOnly === true
     for (const mode of [...plant.automation.operatingModes.map(declared => declared.id), null]) {
@@ -319,7 +319,7 @@ describe('what equipment leads with after its trip, and beside its program', () 
     // E-0 verifies the reactor trip first: rod bottom lights, trip breakers open, neutron flux falling. The core
     // declares its shutdown readings; the breakers are the states every reactor trip moves. Before, the core's detail
     // after a trip led as at power and showed no rod position at all (HMI review of run 25).
-    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:stopped', loopCount: 4 }))
+    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'stopped', loopCount: 4 }))
     const core = plant.graph.componentIndexById.get('core' as never)!
     const after = tripped(plant, 150)
     expect([after.mode, after.read('core.rodsOnBottom' as never)]).toEqual(['hotStandby', true])
@@ -342,7 +342,7 @@ describe('what equipment leads with after its trip, and beside its program', () 
   test('a program leads only right after the reading it programs, never alone', () => {
     // HMI review of run 25: the core's detail showed Tref without Tavg. A rule judging Tref makes it a lead: Tavg,
     // which the core programs through its vessel, comes right before it. The pressurizer's level program follows its level.
-    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:programs', loopCount: 4 }))
+    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'programs', loopCount: 4 }))
     const runtime = createProcessPlantRuntime({ system: plant })
     runtime.tick(1_000)
     const atPower: PlantNow = { mode: 'powerOperation', read: path => runtime.readVariable(path) }
@@ -425,7 +425,7 @@ describe('first-out groups are declared once', () => {
   })
 
   test('the reference PWR declares every group its annunciators name, the reactor trip among them', () => {
-    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:first-out-groups', loopCount: 4 }))
+    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'first-out-groups', loopCount: 4 }))
     expect(processPlantIcConfigSchema.safeParse(plant.automation).success).toBe(true)
     expect(plant.automation.firstOutGroups.filter(group => group.reactorTrip).map(group => group.shortLabel)).toEqual(['RX TRIP'])
     expect(plant.automation.operatingModes.map(mode => mode.shortLabel)).toEqual(['1', '2', '3', '4', '5'])

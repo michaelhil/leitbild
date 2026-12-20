@@ -21,7 +21,7 @@ const emptySnapshot = (): OperationalRenderSnapshot => ({
       signature: 'route',
     },
     {
-      id: 'weather:a',
+      id: 'weather-a',
       kind: 'object-line',
       path: [
         [10, 59],

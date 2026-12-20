@@ -21,7 +21,7 @@ guardPlantTests()
 // control valve (COND-LCV-POS), which throttles them as the tank fills, and
 // the hotwell rejects what rises above 60 % to the condensate storage tank.
 
-const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:hotwell', loopCount: 4 }))
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'hotwell', loopCount: 4 }))
 const hotwellLow = 'alarm:condenser-hotwell-level-low:hotwell-level-low'
 
 const started = (system: CompiledProcessPlant = plant) => {

@@ -1,7 +1,7 @@
 import type { PackSceneConfigContext, PackSceneConfigIssue } from '../../core/packs/protocol.ts'
 import { fieldworkConfigShapeSchema } from './config-schema.ts'
 import { lastActionByMaxLength } from './engine/model.ts'
-import { groupOfRoleId, groupRoleId, isStandingOrderBy, standingOrderByPrefix } from './ids.ts'
+import { groupRoleId, isStandingOrderBy, standingOrderByPrefix } from './ids.ts'
 import { refusal, type SceneConfigRefusalCode } from './refusal.ts'
 import { rolesText } from './viewer.ts'
 
@@ -20,9 +20,7 @@ import { rolesText } from './viewer.ts'
  * - in a scene with sides groups become roles (core refuses sides
  *   without declared roles), and each names a declared side
  *   (`group_side_required`, `unknown_side`); without sides a group is a
- *   heading only and names no side (`group_side_not_declared`);
- * - only a declared group's own role has an id of the form `group:<id>`
- *   (`reserved_role_id`, at the configuration as a whole).
+ *   heading only and names no side (`group_side_not_declared`).
  *
  * The roles checked include those the groups derive (`groups.ts`), which core
  * adds before this check runs.
@@ -57,8 +55,5 @@ export const validateFieldworkSceneConfig = (raw: unknown, context: PackSceneCon
       if (group.side === undefined) return [issue(path, 'group_side_required', `Group "${group.id}" needs a side: ${context.sides.map(side => side.id).join(', ')}`)]
       return sides.has(group.side) ? [] : [issue(path, 'unknown_side', undeclaredSide(group.side))]
     })
-  const groupRoles = new Set(context.sides.length === 0 ? [] : config.groups.map(group => groupRoleId(group.id)))
-  const imitations = context.roles.filter(role => groupOfRoleId(role.id) !== undefined && !groupRoles.has(role.id)).map(role => issue([], 'reserved_role_id',
-    `Role "${role.id}" takes the form of a group's role, but no group "${groupOfRoleId(role.id)}" makes one: rename the role`))
-  return [...hostility, ...labels, ...reserved, ...groups, ...imitations]
+  return [...hostility, ...labels, ...reserved, ...groups]
 }

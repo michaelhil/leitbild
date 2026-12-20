@@ -15,7 +15,7 @@ export const pwrReferenceProcedureSelection = {
 
 /** The model and automation identities of that Plant as the Pack compiles it now: what the published procedures pin. */
 export const pwrReferenceProcedureIdentities = (): ReadonlyArray<{ readonly ref: string; readonly digest: string }> => {
-  const plant = compileProcessPlant({ id: 'plant:published-procedures', ...pwrReferenceProcedureSelection })
+  const plant = compileProcessPlant({ id: 'published-procedures', ...pwrReferenceProcedureSelection })
   return [{ ref: plant.modelRef, digest: plant.modelDigest }, { ref: plant.automationRef, digest: processPlantAutomationDigest(plant.automation) }]
 }
 

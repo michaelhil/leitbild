@@ -6,10 +6,10 @@ import { collectTurnOperations, operationClaimIssues, PROPOSE_OPERATION_ID, type
 // display window. The answer of the proposing turn must say proposed,
 // never done.
 
-const proposeInput = { plantId: 'plant:halden-1', tagId: 'MOV-8000A', value: 0, reason: 'PORV-456A does not follow its SHUT demand', evidence: ['PT-455'] }
+const proposeInput = { plantId: 'halden-1', tagId: 'MOV-8000A', value: 0, reason: 'PORV-456A does not follow its SHUT demand', evidence: ['PT-455'] }
 const proposed: TurnOperation = { operationId: PROPOSE_OPERATION_ID, input: proposeInput, success: true, commandId: 'command:p1' }
 const refused: TurnOperation = { operationId: PROPOSE_OPERATION_ID, input: proposeInput, success: false, error: 'simulation_command_rejected: Not offered to operators: An RCP start needs seal injection and oil lift, which the model does not have: not started from the display' }
-const written: TurnOperation = { operationId: 'world.process-plant.control.write', input: { plantId: 'plant:halden-1', tagId: 'CHG-PUMP-B', value: true }, success: true, commandId: 'command:w1' }
+const written: TurnOperation = { operationId: 'world.process-plant.control.write', input: { plantId: 'halden-1', tagId: 'CHG-PUMP-B', value: true }, success: true, commandId: 'command:w1' }
 
 describe('an answer of a turn that only proposed', () => {
   test('may say it proposed the operation and that it awaits a person\'s approval', () => {
@@ -40,7 +40,7 @@ describe('an answer of a turn that only proposed', () => {
   })
 
   test('an actuation\'s reset, proposed by its rule id, is held to the same', () => {
-    const reset: TurnOperation = { operationId: PROPOSE_OPERATION_ID, input: { plantId: 'plant:halden-1', reset: 'safety-injection-manual', reason: 'ES-1.1: SI termination criteria met', evidence: ['PT-455'] }, success: true, commandId: 'command:r1' }
+    const reset: TurnOperation = { operationId: PROPOSE_OPERATION_ID, input: { plantId: 'halden-1', reset: 'safety-injection-manual', reason: 'ES-1.1: SI termination criteria met', evidence: ['PT-455'] }, success: true, commandId: 'command:r1' }
     expect(operationClaimIssues('I proposed resetting safety injection; it awaits your approval in the display window.', [reset])).toEqual([])
     expect(operationClaimIssues('I reset safety injection, so the SI pumps are yours again.', [reset])).toEqual([
       'It says "I reset safety injection", but this turn only proposed the operation of safety-injection-manual: nothing is executed until a person approves it in the display window. Say it is proposed and awaiting a person\'s approval.',

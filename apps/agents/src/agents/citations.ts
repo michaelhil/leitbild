@@ -27,8 +27,8 @@ type CardNumber = DisplayCardItem['numbers'][number]
 export type Language = 'en' | 'nb'
 
 const KEY = /⟦k(\d+)⟧/g
-// Clock times, dates, refs and ids are no values: masked before numbers are read.
-const TIMES = /\b\d{4}-\d{2}-\d{2}(?:T[\d:.]+Z?)?\b|\b\d{1,2}:\d{2}(?::\d{2})?\b|[\w.@-]+:[\w.@:-]+(?:#[\w.@:-]+)?/g
+// Clock times, dates, refs (halden-2#AFW-1) and things' names, in small letters (halden-2), are no values: masked before numbers are read.
+const TIMES = /\b\d{4}-\d{2}-\d{2}(?:T[\d:.]+Z?)?\b|\b\d{1,2}:\d{2}(?::\d{2})?\b|[\w.@:-]+#[\w.@:-]+|[\w.@-]+:[\w.@:-]+|\b[a-z][a-z\d]*(?:-[a-z\d]+)*-\d+\b(?![.,]\d)/g
 // A number may carry its unit ("15.5MPa"); a letter or digit before it makes it part of a word. Thousands are grouped
 // by commas in English ("2,291") and by spaces in Norwegian ("2 291"), whose decimal mark is the comma ("15,5").
 // A reading over decades carries its power of ten as a card writes it ("4.4×10⁻⁸"), or as typed ("4.4×10^-8").

@@ -95,15 +95,15 @@ export const trainAPlanned = (): PlanModel => {
  */
 export const supplyRunFacts = (): readonly WorldFactCopy[] => {
   const at = '2026-09-03T08:00:00Z'
-  const unit = (truck: number) => `fieldwork/unit/unit%3Atruck-${truck}`
+  const unit = (truck: number) => `fieldwork/unit/truck-${truck}`
   return [
-    { locator: unit(1), id: 'unit:truck-1/property/payloadKg', label: 'Payload', quantity: 'mass', unit: 'kg', value: 300, basis: 'configured', at },
-    { locator: unit(3), id: 'unit:truck-3/property/payloadKg', label: 'Payload', quantity: 'mass', unit: 'kg', value: 800, basis: 'configured', at },
-    { locator: unit(4), id: 'unit:truck-4/property/payloadKg', label: 'Payload', quantity: 'mass', unit: 'kg', value: 1500, basis: 'configured', at },
-    { locator: unit(4), id: 'unit:truck-4/arrival-seconds/task:sports-hall-tank', label: 'Arrival at U-1', quantity: 'duration', unit: 's', value: 150, basis: 'owner-estimate', at },
-    { locator: unit(4), id: 'unit:truck-4/service-seconds', label: 'On-scene time', quantity: 'duration', unit: 's', value: 180, basis: 'design', at },
-    { locator: unit(3), id: 'unit:truck-3/arrival-seconds/task:field-kitchen', label: 'Arrival at R-1', quantity: 'duration', unit: 's', value: 240, basis: 'owner-estimate', at },
-    { locator: unit(3), id: 'unit:truck-3/service-seconds', label: 'On-scene time', quantity: 'duration', unit: 's', value: 180, basis: 'design', at },
+    { locator: unit(1), id: 'truck-1/property/payloadKg', label: 'Payload', quantity: 'mass', unit: 'kg', value: 300, basis: 'configured', at },
+    { locator: unit(3), id: 'truck-3/property/payloadKg', label: 'Payload', quantity: 'mass', unit: 'kg', value: 800, basis: 'configured', at },
+    { locator: unit(4), id: 'truck-4/property/payloadKg', label: 'Payload', quantity: 'mass', unit: 'kg', value: 1500, basis: 'configured', at },
+    { locator: unit(4), id: 'truck-4/arrival-seconds/sports-hall-tank', label: 'Arrival at U-1', quantity: 'duration', unit: 's', value: 150, basis: 'owner-estimate', at },
+    { locator: unit(4), id: 'truck-4/service-seconds', label: 'On-scene time', quantity: 'duration', unit: 's', value: 180, basis: 'design', at },
+    { locator: unit(3), id: 'truck-3/arrival-seconds/field-kitchen', label: 'Arrival at R-1', quantity: 'duration', unit: 's', value: 240, basis: 'owner-estimate', at },
+    { locator: unit(3), id: 'truck-3/service-seconds', label: 'On-scene time', quantity: 'duration', unit: 's', value: 180, basis: 'design', at },
   ]
 }
 
@@ -122,8 +122,8 @@ export const supplyRunPlanned = (): PlanModel => {
   const truck2Joins = Date.parse(inputs.calendars.find(calendar => calendar.key === 'joins-0802')!.periods[0]!.start)
   const windowStart = Date.parse(inputs.settings.window!.start)
   const windowEnd = Date.parse(inputs.settings.window!.end)
-  const u1Finish = truck2Joins + (value('unit:truck-4/arrival-seconds/task:sports-hall-tank') + value('unit:truck-4/service-seconds')) * 1_000
-  const r1Finish = windowStart + (value('unit:truck-3/arrival-seconds/task:field-kitchen') + value('unit:truck-3/service-seconds')) * 1_000
+  const u1Finish = truck2Joins + (value('truck-4/arrival-seconds/sports-hall-tank') + value('truck-4/service-seconds')) * 1_000
+  const r1Finish = windowStart + (value('truck-3/arrival-seconds/field-kitchen') + value('truck-3/service-seconds')) * 1_000
   const target = (key: string) => Date.parse(inputs.jobs.find(job => job.key === key)!.target!.finishBy)
   const lateMinutes = (finish: number, key: string) => Math.max(0, finish - target(key)) / timeUnitMs.min
   const float = (finish: number) => ({ workingHours: (windowEnd - finish) / hourMs, limitedBy: { kind: 'window-end' as const } })

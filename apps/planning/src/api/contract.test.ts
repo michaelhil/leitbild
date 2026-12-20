@@ -139,7 +139,7 @@ describe('read section data and option warnings', () => {
   const option = { key: 'swap', label: 'Swap in the spare', variant: { methods: [{ choice: 'SWA-method', option: 'swap' }], purchases: ['ot-mech'] },
     status: { word: 'unresolved', run }, metrics: [{ id: 'span-COOL-A', value: 56, unit: 'h' }], inputsRevision: 3 }
   const row = { job: 'SWA-TAG', start: '2026-11-17T06:00:00Z', finish: '2026-11-17T09:00:00Z', uses: [], float: { workingHours: 2, limitedBy: { kind: 'span-limit', rule: 'R2' } } }
-  const fact = { locator: 'process-plant/plant%3Atrain-a/serviceWaterPumpB', id: 'plant:train-a/serviceWaterPumpB/runningState', label: 'Running', quantity: 'state', value: true, basis: 'observed', at: '2026-11-12T09:00:00Z' }
+  const fact = { locator: 'process-plant/train-a/serviceWaterPumpB', id: 'train-a/serviceWaterPumpB/runningState', label: 'Running', quantity: 'state', value: true, basis: 'observed', at: '2026-11-12T09:00:00Z' }
   const change = { seq: 1, at: '2026-11-12T09:00:00Z', by: { kind: 'human' }, revision: 1, summary: 'Created from Train A work week', kinds: ['job'] }
 
   test('each section shape parses, and summary has no paging', () => {

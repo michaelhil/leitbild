@@ -15,7 +15,7 @@ test('playing timeline cues and command issues use simulation time, including a 
     const { arranged, told: { says: _says, ...told } } = testScene('test-response')
     const prioritised = (at: number, taskId: string) => ({ at, do: [{ tell: 'set-priority', by: 'fixture', with: { taskId, priority: 'normal' } }] })
     const written = givenSceneOf({ told, arranged: { ...arranged, id: 'cue-clock-domain', conditions: { ...arranged.conditions, date: '2000-01-01T00:00:00.000Z' },
-      events: { 'clock-success': prioritised(0.02, 'task:alpha'), 'clock-failure': prioritised(0.04, 'missing:target') } } })
+      events: { 'clock-success': prioritised(0.02, 'alpha'), 'clock-failure': prioritised(0.04, 'missing:target') } } })
     const scene = await registry.create({ scene: written })
     await waitForCondition('the playing cue and its failure notification finish', () => scene.events().some(event => event.type === 'notification.emitted' && event.notification.title === 'Scene cue failed'), { timeoutMs: 10_000 })
     await scene.setClock({ paused: true })

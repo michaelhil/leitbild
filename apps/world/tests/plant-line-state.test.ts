@@ -8,7 +8,7 @@ import {answerProcessPlantObservationQuery,processPlantObservationCapabilityIds}
 import type {ProcessPlantRuntimeInstance} from '../src/packs/process-plant/runtime-instance.ts'
 import {observationShapes,observationDeclarationSchema} from '../src/core/observation/capabilities.ts'
 
-const id='plant:line-state' as ObjectId,plant=compileProcessPlant(createPwrReferencePlantDefinition({id,loopCount:4}))
+const id='line-state' as ObjectId,plant=compileProcessPlant(createPwrReferencePlantDefinition({id,loopCount:4}))
 test('solved mass flow and energized reads are declared independently of the compact push selection',()=>{
   const index=lineStateSignals(plant.graph),topology=servedPlantTopology(id,plant),declaration=plantDeclaration(id,plant,null)
   const fluid=index.byLink.get('main-feedwater-pump-a-to-header')![0]!,electrical=index.byLink.get('unit-bus-a-to-mainFeedwaterPumpA')![0]!

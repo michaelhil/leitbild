@@ -17,7 +17,7 @@ const cleanups: Array<() => Promise<void>> = []
 afterAll(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup() })
 
 const plant = compileResolvedProcessPlant({
-  id: 'plant:ld01-test',
+  id: 'ld01-test',
   modelRef: 'process-plant.ld01',
   operatingPointRef: 'process-plant.ld01.s3-settled',
   automationRef: 'process-plant.ld01.kernel',
@@ -281,7 +281,7 @@ describe('the LD-01 native engine', () => {
       ['unrecognized_keys', '', ['requestedBits']],
     ])
     // The scene's saved state is refused whole: no branch of its union takes the old checkpoint.
-    const state = { schemaVersion: 1, plants: [{ plantId: 'plant:ld01-test', runtime: old, ramps: { active: [] } }] }
+    const state = { schemaVersion: 1, plants: [{ plantId: 'ld01-test', runtime: old, ramps: { active: [] } }] }
     expect(processPlantRuntimeStateSchema.safeParse(state).success).toBe(false)
     expect(processPlantRuntimeStateSchema.safeParse({ ...state, plants: [{ ...state.plants[0]!, runtime: checkpoint }] }).success).toBe(true)
   })
@@ -304,7 +304,7 @@ describe('the LD-01 native engine', () => {
   })
 
   const governedPlant = compileResolvedProcessPlant({
-    id: 'plant:ld01-governed',
+    id: 'ld01-governed',
     modelRef: 'process-plant.ld01',
     operatingPointRef: 'process-plant.ld01.s3-settled',
     automationRef: 'process-plant.ld01.kernel',

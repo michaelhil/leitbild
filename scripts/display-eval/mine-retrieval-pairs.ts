@@ -28,7 +28,7 @@ interface MinedPair {
   readonly review: 'AI-mined, pending review'
 }
 
-const { graph } = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:halden-2', loopCount: 4 }))
+const { graph } = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'halden-2', loopCount: 4 }))
 const resolve = (name: string) => {
   const binding = graph.signalBindingByTagId.get(name as never) ?? graph.signalBindingByExternalRef.get(name as never) ?? graph.signalBindingByPath.get(name as never)
   return binding === undefined ? undefined : {
@@ -115,8 +115,8 @@ if (import.meta.main) {
   }
   const list = [...pairs.values()]
   const shaped = list.map((pair): RetrievalPair => ({
-    pack: 'process-plant', query: { text: pair.query, objectId: 'plant:halden-2' },
-    expect: [{ kind: 'ref' as const, ref: `plant:halden-2#${pair.expect.path}` }, ...(pair.expect.tagId === undefined ? [] : [{ kind: 'tag' as const, objectId: 'plant:halden-2', tag: pair.expect.tagId }])],
+    pack: 'process-plant', query: { text: pair.query, objectId: 'halden-2' },
+    expect: [{ kind: 'ref' as const, ref: `halden-2#${pair.expect.path}` }, ...(pair.expect.tagId === undefined ? [] : [{ kind: 'tag' as const, objectId: 'halden-2', tag: pair.expect.tagId }])],
     form: pair.kind, source: pair.source, review: pair.review,
   }))
   await Bun.write(outPath, JSON.stringify({

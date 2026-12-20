@@ -6,7 +6,7 @@ import { guardPlantTests } from './plant-hang-guard.ts'
 guardPlantTests()
 
 const unit = {
-  id: objectIdSchema.parse('plant:halden-a1'),
+  id: objectIdSchema.parse('halden-a1'),
   packId: packIdSchema.parse('process-plant'),
   packData: {
     type: 'process-plant',
@@ -20,7 +20,7 @@ const unit = {
 
 describe('Process Plant object identity', () => {
   test('uses the canonical Operational Object id as the Plant id', () => {
-    expect(processPlantIdForObject(unit)).toBe('plant:halden-a1')
+    expect(processPlantIdForObject(unit)).toBe('halden-a1')
   })
 
   test('rejects objects that are not valid Process Plant units', () => {

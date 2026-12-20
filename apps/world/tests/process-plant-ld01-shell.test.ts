@@ -90,7 +90,7 @@ const artifactWith = async (fixture: Record<string, unknown>, compiled: { readon
 }
 
 const ld01Item = {
-  pack: 'process-plant', type: 'plant', id: 'plant:ld01', label: 'LD-01', location: [10.4, 59.9],
+  pack: 'process-plant', type: 'plant', id: 'ld01', label: 'LD-01', location: [10.4, 59.9],
   model: { ref: 'process-plant.ld01', parameters: {} },
   operatingPoint: { ref: 'process-plant.ld01.s3-settled' },
   automation: { ref: 'process-plant.ld01.kernel' },
@@ -120,11 +120,11 @@ const connect = async (object: OperationalObject, store: PackRuntimeStateStore, 
   return connection
 }
 const read = async (connection: PackRuntimeConnection, path: string): Promise<unknown> => {
-  const served = await connection.invokeQuery({ capabilityId: 'world.process-plant.signals.read', input: { plantId: 'plant:ld01', signals: [{ path }] } }) as { readonly signals: ReadonlyArray<{ readonly variable: { readonly value: unknown } }> }
+  const served = await connection.invokeQuery({ capabilityId: 'world.process-plant.signals.read', input: { plantId: 'ld01', signals: [{ path }] } }) as { readonly signals: ReadonlyArray<{ readonly variable: { readonly value: unknown } }> }
   return served.signals[0]!.variable.value
 }
 const projectionOf = async (connection: PackRuntimeConnection) => {
-  const projection = processPlantUnitPackDataSchema.parse((await connection.getSnapshot()).objects.find(object => String(object.id) === 'plant:ld01')!.packData).projection
+  const projection = processPlantUnitPackDataSchema.parse((await connection.getSnapshot()).objects.find(object => String(object.id) === 'ld01')!.packData).projection
   if (projection === undefined) throw new Error('the LD-01 Plant object carries no projection')
   return projection
 }
@@ -143,7 +143,7 @@ describe('an LD-01 Plant in a scene', () => {
     const first = await connect(object, store, clock)
     await advance(first, clock, 1_000)
     expect(await read(first, 'PROTECTION.pressure')).toBeCloseTo(15.0011, 12)
-    const command = { id: 'command:trip' as CommandId, sceneId, actorId: 'actor:human:op' as ActorId, kind: processPlantControlWriteCommandKind, targetObjectIds: [], issuedAt: world.startsAt, payload: { plantId: 'plant:ld01', path: 'PROTECTION.manualReactorTrip', value: true } } satisfies CommandEnvelope
+    const command = { id: 'command:trip' as CommandId, sceneId, actorId: 'actor:human:op' as ActorId, kind: processPlantControlWriteCommandKind, targetObjectIds: [], issuedAt: world.startsAt, payload: { plantId: 'ld01', path: 'PROTECTION.manualReactorTrip', value: true } } satisfies CommandEnvelope
     expect(await first.sendCommand(command, { origin: 'person' })).toMatchObject({ ok: true })
     await advance(first, clock, 1_000)
     expect(await read(first, 'PROTECTION.tripped')).toBe(true)
@@ -206,7 +206,7 @@ describe('an LD-01 Plant in a scene', () => {
 
   test('a Plant whose engine is missing says why when it is named; a list answers for those that run, and says why where none does', async () => {
     process.env[ld01UnitArtifactEnv] = await artifactWith({})
-    const running = expand('plant:running'), missing = expand('plant:missing'), store = memoryStore()
+    const running = expand('running'), missing = expand('plant-missing'), store = memoryStore()
     const first = await connect(running, store, pausedClock(), [missing])
     await first.close()
     const saved = processPlantRuntimeStateSchema.parse(store.state())
@@ -299,7 +299,7 @@ describe('an LD-01 Plant in a scene', () => {
     cleanups.push(async () => { await rm(join(claim, '..'), { recursive: true, force: true }) })
     process.env[ld01UnitArtifactEnv] = await artifactWith({ hangAdvanceAtS: 101.5, hangClaimPath: claim })
     const clock = pausedClock()
-    const connection = await connect(expand(), memoryStore(), clock, [expand('plant:ld01-b')])
+    const connection = await connect(expand(), memoryStore(), clock, [expand('ld01-b')])
     const events: PackRuntimeEvent[] = []
     connection.subscribe(event => { if (event.type === 'event.emission') events.push(...event.events) })
     const pressure = async (plantId: string): Promise<unknown> => (await connection.invokeQuery({ capabilityId: 'world.process-plant.signals.read', input: { plantId, signals: [{ path: 'PROTECTION.pressure' }] } }) as { readonly signals: ReadonlyArray<{ readonly variable: { readonly value: unknown } }> }).signals[0]!.variable.value
@@ -311,11 +311,11 @@ describe('an LD-01 Plant in a scene', () => {
       const failed = events.filter(event => event.type === 'interaction.signal' && event.signal.type === 'process-plant.engine.failed')
       expect(failed).toHaveLength(1)
       expect(failed[0]!.type === 'interaction.signal' && String((failed[0]!.signal.payload as { message: string }).message)).toMatch(/^LD-01 engine failed at t=1\.100 s: ld01-unit \(pid \d+\): ADVANCE \d+ to 10\d\.\d+ s went 10\.\d+ s without a reply, past the 10 s limit/u)
-      const read = await Promise.allSettled(['plant:ld01', 'plant:ld01-b'].map(pressure))
+      const read = await Promise.allSettled(['ld01', 'ld01-b'].map(pressure))
       const running = read.flatMap(outcome => outcome.status === 'fulfilled' ? [outcome.value as number] : [])
       expect(running).toHaveLength(1)
       await advance(connection, clock, 1_000)
-      const later = await Promise.allSettled(['plant:ld01', 'plant:ld01-b'].map(pressure))
+      const later = await Promise.allSettled(['ld01', 'ld01-b'].map(pressure))
       expect(later.flatMap(outcome => outcome.status === 'fulfilled' ? [outcome.value as number] : [])[0]).toBeGreaterThan(running[0]!)
     } finally {
       await connection.close()
@@ -333,10 +333,10 @@ describe('an LD-01 Plant in a scene', () => {
     const connection = await connect(object, memoryStore(), clock)
     try {
       await advance(connection, clock, 1_000)
-      const declarations = await connection.invokeQuery({ capabilityId: 'world.process-plant.observation.declarations', input: { objectIds: ['plant:ld01'] } }) as { readonly declarations: ReadonlyArray<{ readonly observables: ReadonlyArray<{ readonly ref: string; readonly tag?: string }> }> }
+      const declarations = await connection.invokeQuery({ capabilityId: 'world.process-plant.observation.declarations', input: { objectIds: ['ld01'] } }) as { readonly declarations: ReadonlyArray<{ readonly observables: ReadonlyArray<{ readonly ref: string; readonly tag?: string }> }> }
       const observables = declarations.declarations[0]!.observables
-      expect(observables.find(entry => entry.ref === 'plant:ld01#PZR.PT1')?.tag).toBe('LD01.PZR.PT1')
-      const topology = await connection.invokeQuery({ capabilityId: 'world.process-plant.observation.topology', input: { objectId: 'plant:ld01' } }) as { readonly nodes: ReadonlyArray<{ readonly id: string; readonly class: string; readonly group?: string }>; readonly groups: ReadonlyArray<{ readonly id: string }> }
+      expect(observables.find(entry => entry.ref === 'ld01#PZR.PT1')?.tag).toBe('LD01.PZR.PT1')
+      const topology = await connection.invokeQuery({ capabilityId: 'world.process-plant.observation.topology', input: { objectId: 'ld01' } }) as { readonly nodes: ReadonlyArray<{ readonly id: string; readonly class: string; readonly group?: string }>; readonly groups: ReadonlyArray<{ readonly id: string }> }
       // World core's own topology contract holds (node bindings, ports, media within its bounds).
       topologyGraphSchema.parse(topology)
       expect(topology.groups.map(group => group.id)).toEqual(['A', 'B'])
@@ -344,11 +344,11 @@ describe('an LD-01 Plant in a scene', () => {
       expect(topology.nodes.find(node => node.id === 'CORE')?.class).toBe('source')
       expect(topology.nodes.find(node => node.id === 'SG.A.PRIMARY')).toMatchObject({ class: 'transfer', group: 'A' })
       expect(topology.nodes.find(node => node.id === 'PUMP.B1')).toMatchObject({ class: 'mover', group: 'B' })
-      const read = await connection.invokeQuery({ capabilityId: 'world.process-plant.observation.read', input: { refs: ['plant:ld01#PZR.PT1', 'plant:ld01#PUMP.A1.speed'] } }) as { readonly observations: ReadonlyArray<{ readonly ref: string; readonly value: unknown }> }
-      expect(read.observations.find(entry => entry.ref === 'plant:ld01#PZR.PT1')?.value).toBeCloseTo(15.0011, 9)
-      expect(read.observations.find(entry => entry.ref === 'plant:ld01#PUMP.A1.speed')?.value).toBeCloseTo(15_001_100 * 60 / (2 * Math.PI), 3)
+      const read = await connection.invokeQuery({ capabilityId: 'world.process-plant.observation.read', input: { refs: ['ld01#PZR.PT1', 'ld01#PUMP.A1.speed'] } }) as { readonly observations: ReadonlyArray<{ readonly ref: string; readonly value: unknown }> }
+      expect(read.observations.find(entry => entry.ref === 'ld01#PZR.PT1')?.value).toBeCloseTo(15.0011, 9)
+      expect(read.observations.find(entry => entry.ref === 'ld01#PUMP.A1.speed')?.value).toBeCloseTo(15_001_100 * 60 / (2 * Math.PI), 3)
       // The kernel's latches (every '1' channel of this double reads 1: each function latched in one division) annunciate.
-      const alarms = await connection.invokeQuery({ capabilityId: 'world.process-plant.alarms.status', input: { plantId: 'plant:ld01' } }) as { readonly trips: ReadonlyArray<{ readonly ruleId: string; readonly active: boolean }>; readonly alarms: ReadonlyArray<{ readonly ruleId: string; readonly active: boolean }> }
+      const alarms = await connection.invokeQuery({ capabilityId: 'world.process-plant.alarms.status', input: { plantId: 'ld01' } }) as { readonly trips: ReadonlyArray<{ readonly ruleId: string; readonly active: boolean }>; readonly alarms: ReadonlyArray<{ readonly ruleId: string; readonly active: boolean }> }
       expect(alarms.trips.find(trip => trip.ruleId === 'LD01.PROT.PZR.HIGH_PRESSURE')?.active).toBe(true)
     } finally {
       await connection.close()

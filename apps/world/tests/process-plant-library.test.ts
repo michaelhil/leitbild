@@ -56,7 +56,7 @@ const rowsOf = (text: string): ReadonlyArray<Record<string, string>> => {
   return lines.map(line => Object.fromEntries(line.split('\t').map((cell, index) => [columns[index]!, cell])))
 }
 const reference = (loopCount: number, operatingPoint: Record<string, unknown> = {}) => {
-  const definition = createPwrReferencePlantDefinition({ id: 'plant:library-test', loopCount })
+  const definition = createPwrReferencePlantDefinition({ id: 'library-test', loopCount })
   return { ...definition, operatingPoint: { ...definition.operatingPoint, ...operatingPoint } }
 }
 
@@ -388,7 +388,7 @@ describe('the plant library', () => {
 })
 
 describe('an LD-01 Plant in the plant library', () => {
-  const ld01 = { id: 'plant:ld01', model: { ref: 'process-plant.ld01', parameters: {} }, operatingPoint: { ref: 'process-plant.ld01.s3-settled' }, automation: { ref: 'process-plant.ld01.kernel' } }
+  const ld01 = { id: 'ld01', model: { ref: 'process-plant.ld01', parameters: {} }, operatingPoint: { ref: 'process-plant.ld01.s3-settled' }, automation: { ref: 'process-plant.ld01.kernel' } }
   const sha256 = (text: string): string => new Bun.CryptoHasher('sha256').update(text).digest('hex')
   const artifact = async (): Promise<string> => {
     const compiled = compileOperatingGraph({ packet, ic, elec, sha8: 'abcdef12' })

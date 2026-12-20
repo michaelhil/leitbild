@@ -11,7 +11,7 @@ guardPlantTests()
 // once, on entering: before plan-final S2 a ramp on the turbine stop valves
 // reopened them one step after the turbine trip shut them.
 
-const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:ramp-protection', loopCount: 4 }))
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'ramp-protection', loopCount: 4 }))
 const tag = (tagId: string) => resolveProcessPlantSignalBinding(plant.graph, { tagId: tagId as never }).path
 
 const started = () => {

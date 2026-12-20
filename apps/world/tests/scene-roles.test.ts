@@ -81,7 +81,7 @@ describe('Scene roles', () => {
 
   test('compiling a role scene refuses every Pack that is not role-aware', async () => {
     for (const packs of [[fixturePack], [roleAwareFixturePack, weatherPack]]) {
-      const scene = packs.length === 1 ? roleScene : { ...roleScene, arranged: { ...roleScene.arranged, parts: { ...roleScene.arranged.parts, 'weather:role-scene': weatherOverTheScene } } }
+      const scene = packs.length === 1 ? roleScene : { ...roleScene, arranged: { ...roleScene.arranged, parts: { ...roleScene.arranged.parts, 'role-scene': weatherOverTheScene } } }
       let error: unknown
       try { await compileWithRolePacks(scene, packs) } catch (caught) { error = caught }
       const issue = issueOf(error)
@@ -180,11 +180,11 @@ describe('Role scene gates on World-direct REST', () => {
         ['/snapshot', undefined],
         ['/capabilities', undefined],
         ['/objects', undefined],
-        ['/objects/unit%3Aone', undefined],
+        ['/objects/unit-one', undefined],
         ['/events', undefined],
         ['/history', undefined],
         ['/procedure-runs', undefined],
-        ['/capabilities/world.fixture.assign/invoke', post({ input: { unitId: 'unit:one', taskId: 'task:one' } })],
+        ['/capabilities/world.fixture.assign/invoke', post({ input: { unitId: 'unit-one', taskId: 'task-one' } })],
         ['/reset', { method: 'POST' }],
         ['/signals', post({ type: 'note', payload: {} })],
       ] as const) {
@@ -226,7 +226,7 @@ describe('Role scene gates on World-direct REST', () => {
       expect(joined.status).toBe(200)
       expect(joined.body.snapshot.objects).toHaveLength(4)
       expect(joined.body.scene.roles).toEqual([...declaredRoles])
-      const assigned = await callRoute<{ kind: string; result: { ok: boolean } }>(registry, invokePath(scene.id, fixtureCommandIds.assign, 'field,dispatch'), post({ input: { unitId: 'unit:one', taskId: 'task:one' } }))
+      const assigned = await callRoute<{ kind: string; result: { ok: boolean } }>(registry, invokePath(scene.id, fixtureCommandIds.assign, 'field,dispatch'), post({ input: { unitId: 'unit-one', taskId: 'task-one' } }))
       expect(assigned.body).toMatchObject({ kind: 'command', result: { ok: true } })
       expect(issuedCommands(registry, scene.id).map(command => command.roleIds)).toEqual([['dispatch', 'field']])
       const journaled = (await registry.get(scene.id)!.events()).find((event): event is Extract<SceneEvent, { type: 'command.issued' }> => event.type === 'command.issued')
@@ -243,7 +243,7 @@ describe('Role scene gates on World-direct REST', () => {
     const registry = await createRoleSceneRegistry()
     try {
       const scene = await registry.create({ preparedId: 'role-scene' })
-      const deleteUnit = (roles: string) => callRoute<ErrorBody & { result?: { ok: boolean } }>(registry, invokePath(scene.id, deleteObjectCommandKind, roles), post({ input: { objectId: 'unit:two' } }))
+      const deleteUnit = (roles: string) => callRoute<ErrorBody & { result?: { ok: boolean } }>(registry, invokePath(scene.id, deleteObjectCommandKind, roles), post({ input: { objectId: 'unit-two' } }))
       for (const roles of ['dispatch', 'dispatch,field']) {
         const deleted = await deleteUnit(roles)
         expect({ roles, status: deleted.status, code: deleted.body.error?.code }).toEqual({ roles, status: 403, code: 'role_controller_only' })
@@ -252,7 +252,7 @@ describe('Role scene gates on World-direct REST', () => {
         const signal = await callRoute<ErrorBody>(registry, scenePath(scene.id, '/signals', roles), post({ type: 'note', payload: {} }))
         expect(signal.body.error.code).toBe('role_controller_only')
       }
-      expect(registry.get(scene.id)!.snapshot().objects.some(object => object.id === 'unit:two')).toBe(true)
+      expect(registry.get(scene.id)!.snapshot().objects.some(object => object.id === 'unit-two')).toBe(true)
       // The union counts: one controller-class role makes the screen a controller.
       const deleted = await deleteUnit('dispatch,control')
       expect(deleted.body.result?.ok).toBe(true)
@@ -267,7 +267,7 @@ describe('Role scene gates on World-direct REST', () => {
     try {
       const scene = await registry.create({ preparedId: 'role-scene' })
       const actor = (role: Actor['role'], roleIds?: ReadonlyArray<string>): Actor => ({ id: actorIdSchema.parse(`actor:${role}`), label: role, role, ...(roleIds === undefined ? {} : { roleIds }) })
-      const assign = { capabilityId: fixtureCommandIds.assign, input: { unitId: 'unit:one', taskId: 'task:one' } }
+      const assign = { capabilityId: fixtureCommandIds.assign, input: { unitId: 'unit-one', taskId: 'task-one' } }
       await expect(scene.invokeCapability(actor('ai_agent'), assign)).rejects.toMatchObject({ code: 'ai_role_scene_unsupported' })
       await expect(scene.invokeCapability(actor('ai_agent', ['control']), assign)).rejects.toMatchObject({ code: 'ai_role_scene_unsupported' })
       await expect(scene.invokeCapability(actor('operator'), assign)).rejects.toMatchObject({ code: 'role_required' })
@@ -360,9 +360,9 @@ describe('Role scene gates on World-direct REST', () => {
       expect(presence.body.displayEpoch).toBe(displayRuntimeIdentity(scene).epoch)
       expect(Number.isSafeInteger(presence.body.snapshotSeq)).toBe(true)
       expect(presence.body.snapshotSeq).toBe(scene.snapshot().seq)
-      const assigned = await callRoute<{ result: { ok: boolean } }>(registry, invokePath(scene.id, fixtureCommandIds.assign), post({ input: { unitId: 'unit:one', taskId: 'task:one' } }))
+      const assigned = await callRoute<{ result: { ok: boolean } }>(registry, invokePath(scene.id, fixtureCommandIds.assign), post({ input: { unitId: 'unit-one', taskId: 'task-one' } }))
       expect(assigned.body.result.ok).toBe(true)
-      const deleted = await callRoute<{ result: { ok: boolean } }>(registry, invokePath(scene.id, deleteObjectCommandKind), post({ input: { objectId: 'unit:two' } }))
+      const deleted = await callRoute<{ result: { ok: boolean } }>(registry, invokePath(scene.id, deleteObjectCommandKind), post({ input: { objectId: 'unit-two' } }))
       expect(deleted.body.result.ok).toBe(true)
       expect(issuedCommands(registry, scene.id).every(command => !('roleIds' in command))).toBe(true)
       expect((await callRoute(registry, scenePath(scene.id, '/signals'), post({ type: 'note', payload: {} }))).status).toBe(202)

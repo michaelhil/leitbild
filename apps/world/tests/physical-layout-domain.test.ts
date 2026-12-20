@@ -31,14 +31,14 @@ import type { SceneStateSnapshot } from '../src/core/scenes/state-store.ts'
 const packs = [physicalLayoutPack, processPlantPack]
 const layoutItem = (id: string, owner: string) => ({ type: 'site-layout', id, label: 'Current unit layout', members: { unit: owner }, design: { id: pwrShutdownCoolingUnitPhysicalDesignRef.id }, bearing: 0 })
 const source = () => sceneOf({ id: 'physical-layout-test', parts: {
-  'plant:a': plantAt('Same unit label', 11.47, 59.087, { 'layout:a': 'Current unit layout' }),
-  'plant:b': plantAt('Same unit label', 11.477, 59.085, { 'layout:b': 'Current unit layout' }),
+  'plant-a': plantAt('Same unit label', 11.47, 59.087, { 'layout-a': 'Current unit layout' }),
+  'plant-b': plantAt('Same unit label', 11.477, 59.085, { 'layout-b': 'Current unit layout' }),
 } })
 const compile = (scene: StoredScene, read: ReadonlyArray<WorldPack> = packs) => compileScene(scene, read, { routing: createDirectRoutingAdapter() })
 /** The scene with its first plant changed. */
 const withPlantA = (change: (plant: Thing) => Thing): StoredScene => {
   const scene = source()
-  return { ...scene, arranged: { ...scene.arranged, parts: { ...scene.arranged.parts, 'plant:a': change(scene.arranged.parts['plant:a']!) } } }
+  return { ...scene, arranged: { ...scene.arranged, parts: { ...scene.arranged.parts, 'plant-a': change(scene.arranged.parts['plant-a']!) } } }
 }
 const find = (objects: ReadonlyArray<OperationalObject>, id: string): OperationalObject => {
   const object = objects.find(object => object.id === id)
@@ -49,9 +49,9 @@ const find = (objects: ReadonlyArray<OperationalObject>, id: string): Operationa
 describe('Physical layout admission and retained scene', () => {
   test('retained physical source inherits its owner audience before any side-view delivery', async () => {
     const compiled = await compile(source())
-    const originalOwner = find(compiled.initialObjects, 'plant:a')
+    const originalOwner = find(compiled.initialObjects, 'plant-a')
     const owner = { ...originalOwner, audience: ['blue'] }
-    const expanded = await expandPhysicalLayout({ ...layoutItem('layout:audience', owner.id), pack: 'physical-layout' }, {
+    const expanded = await expandPhysicalLayout({ ...layoutItem('audience', owner.id), pack: 'physical-layout' }, {
       at: originalOwner.timestamps.createdAt, objects: [owner], objectById: id => id === owner.id ? owner : undefined,
       routing: createDirectRoutingAdapter(), packConfigs: {}, sides: [{ id: 'blue', label: 'Blue', colour: 'blue' }, { id: 'red', label: 'Red', colour: 'red' }],
       physicalTargetsFor: () => describeProcessPlantPhysicalTargets(owner),
@@ -70,7 +70,7 @@ describe('Physical layout admission and retained scene', () => {
       hash.update(name).update('\0').update(new Uint8Array(await Bun.file(new URL(`../src/packs/physical-layout/native/${name}`, import.meta.url)).arrayBuffer()))
     }
     expect(hash.digest('hex')).toBe(draftingPhysicalCompilerRef.digest)
-    const compiled = await compile(source()), object = find(compiled.initialObjects, 'layout:a')
+    const compiled = await compile(source()), object = find(compiled.initialObjects, 'layout-a')
     const data = physicalLayoutDataSchema.parse(object.packData)
     expect(data.compiler).toEqual(draftingPhysicalCompilerRef)
     const incompatible = { ...object, packData: { ...data, compiler: { id: draftingPhysicalCompilerRef.id, digest: '0'.repeat(64) } } }
@@ -78,27 +78,27 @@ describe('Physical layout admission and retained scene', () => {
   })
   test('compiles owner dependencies first and qualifies identical design identities by owner', async () => {
     const compiled = await compile(source())
-    const a = find(compiled.initialObjects, 'layout:a'), b = find(compiled.initialObjects, 'layout:b')
+    const a = find(compiled.initialObjects, 'layout-a'), b = find(compiled.initialObjects, 'layout-b')
     const da = describePhysicalLayoutScene(a, compiled.initialObjects)!, db = describePhysicalLayoutScene(b, compiled.initialObjects)!
     expect(da.locationValid).toBe(true)
     expect(da.id).not.toBe(db.id)
-    expect(da.targetObjectId).toBe('plant:a')
-    expect(db.targetObjectId).toBe('plant:b')
+    expect(da.targetObjectId).toBe('plant-a')
+    expect(db.targetObjectId).toBe('plant-b')
     expect(da.anchor).not.toEqual(db.anchor)
     expect(da.revision).toBe(db.revision)
     expect(da.subjectIds).toContain('condenser')
     expect(da.levels.map(level => level.elevation)).toEqual([0, 8, 15, 22])
     expect(physicalLayoutPack.runtime).toBeUndefined()
-    const owner = describeProcessPlantPhysicalTargets(find(compiled.initialObjects, 'plant:a'))
+    const owner = describeProcessPlantPhysicalTargets(find(compiled.initialObjects, 'plant-a'))
     const data = physicalLayoutDataSchema.parse(a.packData)
     expect(data.owner.targetsDigest).toBe(physicalTargetsDigest(owner))
     expect(data.coverageEvidence.dispositions).toHaveLength(data.coverage.totalSubjects)
   })
 
   test('refuses an unknown design, a pinned revision, changed owner model and missing correspondence', async () => {
-    const drawnAs = (is: string) => compile(withPlantA(plant => ({ ...plant, parts: { 'layout:a': { is, label: 'Current unit layout' } } })))
+    const drawnAs = (is: string) => compile(withPlantA(plant => ({ ...plant, parts: { 'layout-a': { is, label: 'Current unit layout' } } })))
     // A drawing is a component of the library, so one there is not is refused.
-    await expect(drawnAs('pwr-unknown')).rejects.toThrow('parts.plant:a.parts.layout:a: "pwr-unknown" is neither a component')
+    await expect(drawnAs('pwr-unknown')).rejects.toThrow('parts.plant-a.parts.layout-a: "pwr-unknown" is neither a component')
     // A scene names a drawing, not its release.
     await expect(drawnAs(`pwr-full-unit#${pwrShutdownCoolingUnitPhysicalDesignRef.digest}`)).rejects.toThrow()
     await expect(compile(withPlantA(plant => ({ ...plant, set: { ...plant.set, loops: 3 } })))).rejects.toThrow('owner model mismatch')
@@ -110,10 +110,10 @@ describe('Physical layout admission and retained scene', () => {
   test('a solver number the layout does not read admits it; a subject, connection end, kind or name it reads refuses it (step 8)', async () => {
     // Two solver numbers changed through the operating point: a pressurizer setpoint and a pump's coastdown.
     const compiled = await compile(withPlantA(plant => ({ ...plant, set: { ...plant.set, 'start-overrides': { parameterOverrides: { pressurizer: { reliefSetpointMPa: 16.3 }, rcpA: { coastdownTimeConstantS: 7 } } } } })))
-    const [plantA, plantB] = [find(compiled.initialObjects, 'plant:a'), find(compiled.initialObjects, 'plant:b')]
+    const [plantA, plantB] = [find(compiled.initialObjects, 'plant-a'), find(compiled.initialObjects, 'plant-b')]
     const digestOf = (object: OperationalObject) => { const data = object.packData as { model: never; operatingPoint: never; automation: never }; return compileProcessPlant({ id: object.id, model: data.model, operatingPoint: data.operatingPoint, automation: data.automation }).modelDigest }
     expect(digestOf(plantA)).not.toBe(digestOf(plantB))
-    const [a, b] = [physicalLayoutDataSchema.parse(find(compiled.initialObjects, 'layout:a').packData), physicalLayoutDataSchema.parse(find(compiled.initialObjects, 'layout:b').packData)]
+    const [a, b] = [physicalLayoutDataSchema.parse(find(compiled.initialObjects, 'layout-a').packData), physicalLayoutDataSchema.parse(find(compiled.initialObjects, 'layout-b').packData)]
     expect(a.owner.targetsDigest).toBe(b.owner.targetsDigest)
     expect(a.design).toEqual(b.design)
     // What the layout reads, changed one thing at a time, refuses it.
@@ -136,12 +136,12 @@ describe('Physical layout admission and retained scene', () => {
       return { ...description, subjects: description.subjects.map(subject => ({ ...subject, label: 'Another wording' })), connections: description.connections!.map(connection => ({ ...connection, label: 'Another wording' })) }
     } }
     const admitted = await compile(source(), [physicalLayoutPack, relabelled])
-    expect(physicalLayoutDataSchema.parse(find(admitted.initialObjects, 'layout:a').packData).owner.targetsDigest).toBe(a.owner.targetsDigest)
+    expect(physicalLayoutDataSchema.parse(find(admitted.initialObjects, 'layout-a').packData).owner.targetsDigest).toBe(a.owner.targetsDigest)
   }, 120_000)
 
   test('source-only scene retains shaped machinery, actual wall openings, plan lines and palette roles', async () => {
     const compiled = await compile(source())
-    const object = find(compiled.initialObjects, 'layout:a'), scene = await loadPhysicalLayoutScene(object)
+    const object = find(compiled.initialObjects, 'layout-a'), scene = await loadPhysicalLayoutScene(object)
     expect(scene.objects.length).toBeGreaterThan(800)
     expect(scene.objects.some(object => object.subjectIds.includes('mainFeedwaterPumpA'))).toBe(true)
     expect(scene.planDrawing?.views.map(view => view.levelId)).toEqual(scene.levels.map(level => level.id))
@@ -153,9 +153,9 @@ describe('Physical layout admission and retained scene', () => {
   })
 
   test('placement mismatch invalidates detail without moving the owner or source', async () => {
-    const compiled = await compile(source()), layout = find(compiled.initialObjects, 'layout:a')
+    const compiled = await compile(source()), layout = find(compiled.initialObjects, 'layout-a')
     const before = canonicalPhysicalJson(layout.packData)
-    const moved = compiled.initialObjects.map(object => object.id !== 'plant:a' ? object : { ...object, spatial: { ...object.spatial, position: { ...object.spatial.position!, point: geoPointFromLonLat(11.48, 59.087) } } })
+    const moved = compiled.initialObjects.map(object => object.id !== 'plant-a' ? object : { ...object, spatial: { ...object.spatial, position: { ...object.spatial.position!, point: geoPointFromLonLat(11.48, 59.087) } } })
     const descriptor = describePhysicalLayoutScene(layout, moved)!
     expect(descriptor.locationValid).toBe(false)
     expect(descriptor.reason).toContain('Location mismatch')
@@ -174,14 +174,14 @@ describe('Physical layout admission and retained scene', () => {
     try {
       const scene = await registry.create({ scene: givenSceneOf(source()) })
       await scene.setClock({ paused: true })
-      const first = find(scene.snapshot().objects, 'layout:a'), firstText = canonicalPhysicalJson(first.packData)
+      const first = find(scene.snapshot().objects, 'layout-a'), firstText = canonicalPhysicalJson(first.packData)
       await registry.close(scene.id)
       const restored = await registry.load(scene.id)
-      const after = find(restored.snapshot().objects, 'layout:a')
+      const after = find(restored.snapshot().objects, 'layout-a')
       expect(canonicalPhysicalJson(after.packData)).toBe(firstText)
       const drawing = await loadPhysicalLayoutScene(after)
       expect(drawing.revision).toBe(pwrShutdownCoolingUnitPhysicalDesignRef.digest)
-      expect(drawing.targetObjectId).toBe(objectIdSchema.parse('plant:a'))
+      expect(drawing.targetObjectId).toBe(objectIdSchema.parse('plant-a'))
       expect(drawing.bearing).toBe(0)
     } finally {
       await registry.shutdown()
@@ -192,7 +192,7 @@ describe('Physical layout admission and retained scene', () => {
   // Every read of a scene parses its layouts in full (page-object.ts), so the check of a stored scene before it loads does too:
   // a layout an older World compiled with another compiler is refused with the same advice as a retired Design.
   test('a stored layout of another compiler, or one this World cannot read, is refused with the advice to start a fresh scene', async () => {
-    const layout = find((await compile(source())).initialObjects, 'layout:a')
+    const layout = find((await compile(source())).initialObjects, 'layout-a')
     const data = physicalLayoutDataSchema.parse(layout.packData)
     const refused = (packData: unknown) => () => physicalLayoutPack.validateRetainedObjects!([{ ...layout, packData }])
     expect(refused(data)).not.toThrow()
@@ -210,7 +210,7 @@ describe('Physical layout admission and retained scene', () => {
       sceneRuntimeResolver: createSceneRuntimeResolver({ packs: oldPacks }), compileScene: async stored => {
         const compiled = await compile(stored)
         return { ...compiled, initialObjects: compiled.initialObjects.map(object => {
-          if (object.id !== 'layout:a') return object
+          if (object.id !== 'layout-a') return object
           const data = physicalLayoutDataSchema.parse(object.packData)
           return { ...object, packData: { ...data, design: { ...data.design, revision: 'pwr-full-unit-20261030-r9' } } }
         }) }
@@ -228,7 +228,7 @@ describe('Physical layout admission and retained scene', () => {
         const accessContext = accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind: 'anonymous' } })
         return (await handleSceneApi(req, new URL(req.url), { registry, accessContext, roleHolders: () => ({}) }))!
       }
-      const revision = () => physicalLayoutDataSchema.parse(find(registry.get(scene.id)!.snapshot().objects, 'layout:a').packData).design.revision
+      const revision = () => physicalLayoutDataSchema.parse(find(registry.get(scene.id)!.snapshot().objects, 'layout-a').packData).design.revision
       // The saved now no longer fits (the retired layout is refused): the scene begins again from what it is arranged
       // from, compiled today, and its first event says why.
       expect((await request('GET')).status).toBe(200)

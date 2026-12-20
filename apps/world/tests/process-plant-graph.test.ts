@@ -31,7 +31,7 @@ guardPlantTests()
 
 describe('process plant model composition', () => {
   test('the deployed PWR checkpoint identity changes only by decision', () => {
-    const system = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:checkpoint', loopCount: 4 }))
+    const system = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'checkpoint', loopCount: 4 }))
     // Owner-approved cooling/support tranche: finite SG metal/dome states,
     // dual-barrier closed RHR suction and finite charger/battery support.
     // Resolved component variables, ports and semantics remain in identity.
@@ -50,7 +50,7 @@ describe('process plant model composition', () => {
   })
 
   test('declares the span each steam generator level instrument indicates over, and the wide range as the narrow\'s wider', () => {
-    const system = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:spans', loopCount: 4 }))
+    const system = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'spans', loopCount: 4 }))
     const levels = system.graph.signalBindings.filter(binding => /^SG-[A-D]-LVL-(NR|WR)$/.test(String(binding.tagId)))
     expect(levels.map(binding => [String(binding.tagId), binding.limits?.instrumentSpan, binding.limits?.hardRange]).sort()).toEqual(['A', 'B', 'C', 'D']
       .flatMap(loop => ['NR', 'WR'].map(range => [`SG-${loop}-LVL-${range}`, { min: 0, max: 100 }, { min: 0, max: 100 }])).sort())
@@ -60,7 +60,7 @@ describe('process plant model composition', () => {
   })
 
   test('declares the span each nuclear instrument indicates over, where it pins', () => {
-    const system = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:nuclear-spans', loopCount: 4 }))
+    const system = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'nuclear-spans', loopCount: 4 }))
     const span = (tagId: string) => system.graph.signalBindingByTagId.get(tagId as never)!.limits?.instrumentSpan
     expect(['NIS-PR-AVG', 'NIS-IR', 'NIS-IR-SUR', 'NIS-SR'].map(span)).toEqual([
       { min: 0, max: 120 },
@@ -82,7 +82,7 @@ describe('process plant model composition', () => {
   test('builds and validates every supported PWR loop count from one model source', () => {
     for (let loopCount = 2; loopCount <= 6; loopCount += 1) {
       const system = compileProcessPlant(createPwrReferencePlantDefinition({
-        id: `plant:${loopCount}`,
+        id: `plant-${loopCount}`,
         loopCount,
       }))
       expect(system.modelRef).toBe(processPlantPwrReferenceModelRef)
@@ -95,9 +95,9 @@ describe('process plant model composition', () => {
   })
 
   test('applies sparse operating-point overrides without changing the shared model', () => {
-    const baseline = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:baseline' }))
+    const baseline = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'baseline' }))
     const tailored = compileProcessPlant(createPwrReferencePlantDefinition({
-      id: 'plant:tailored',
+      id: 'tailored',
       parameterOverrides: { core: { ratedPowerMw: 2_200 } },
       valueOverrides: { 'pressurizer.pressureMPa': 14.9 },
     }))
@@ -109,11 +109,11 @@ describe('process plant model composition', () => {
 
   test('rejects unknown components and invalid initial values at compile time', () => {
     expect(() => compileProcessPlant(createPwrReferencePlantDefinition({
-      id: 'plant:bad-component',
+      id: 'bad-component',
       parameterOverrides: { missingComponent: {} },
     }))).toThrow('unknown component')
     expect(() => compileProcessPlant(createPwrReferencePlantDefinition({
-      id: 'plant:bad-value',
+      id: 'bad-value',
       valueOverrides: { 'core.rodInsertionFraction': 2 },
     }))).toThrow('must be between 0 and 1')
   })
@@ -124,7 +124,7 @@ describe('process plant model composition', () => {
     invalid.publishedVariables = invalid.publishedVariables.filter(path => !String(path).startsWith('rcs-hot-leg-a.'))
 
     expect(() => compileResolvedProcessPlant({
-      id: 'plant:invalid-model',
+      id: 'invalid-model',
       modelRef: 'test.invalid-model',
       operatingPointRef: 'test.operating-point',
       automationRef: 'test.automation',
@@ -135,7 +135,7 @@ describe('process plant model composition', () => {
   })
 
   test('rejects duplicate Plant identities', () => {
-    const definition = createPwrReferencePlantDefinition({ id: 'plant:duplicate' })
+    const definition = createPwrReferencePlantDefinition({ id: 'duplicate' })
     expect(() => compileProcessPlants([definition, definition])).toThrow('duplicate process plant id')
   })
 })
@@ -171,7 +171,7 @@ describe('process plant discovery', () => {
   })
 
   test('lists the exact display profiles available on every live Plant', () => {
-    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:profiles' }))
+    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'profiles' }))
     const plantId = objectIdSchema.parse(plant.id)
     const runtime = createProcessPlantRuntime({ system: plant })
     const response = answerProcessPlantQuery({
@@ -196,7 +196,7 @@ describe('process plant discovery', () => {
   })
 
   test('capability descriptions name no equipment, tag or service of a particular Plant', () => {
-    const graph = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:descriptions', loopCount: 6 })).graph
+    const graph = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'descriptions', loopCount: 6 })).graph
     const names = new Set([
       ...graph.components.map(component => String(component.id)),
       ...graph.signalBindings.flatMap(binding => (binding.tagId === undefined ? [] : [String(binding.tagId)])),
@@ -223,7 +223,7 @@ describe('process plant discovery', () => {
   })
 
   test('makes unknown variable identities discoverable caller errors', () => {
-    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:missing-targets' }))
+    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'missing-targets' }))
     const runtime = createProcessPlantRuntime({ system: plant })
     const plants = new Map([[plant.id, {
       plant,
@@ -245,7 +245,7 @@ describe('process plant discovery', () => {
   })
 
   test('discovers compact component configuration and expands parameters only on request', () => {
-    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:component-discovery' }))
+    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'component-discovery' }))
     const plants = new Map([[plant.id, { plant } as ProcessPlantRuntimeInstance]])
     const compact = answerProcessPlantQuery({
       request: { capabilityId: 'world.process-plant.components.search', input: { plantId: plant.id, query: 'core' } },
@@ -288,7 +288,7 @@ describe('process plant discovery', () => {
   })
 
   test('links Plant specification components to their behavior and calculation source', () => {
-    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:source-inspection' }))
+    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'source-inspection' }))
     const request: PackRuntimeQuery = {
       capabilityId: 'world.process-plant.artifact.read',
       input: { plantId: plant.id, artifact: 'authored-spec', mode: 'full' },
@@ -323,7 +323,7 @@ describe('process plant discovery', () => {
   })
 
   test('validates procedure tags in one tolerant query', () => {
-    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:procedure-tags' }))
+    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'procedure-tags' }))
     const request: PackRuntimeQuery = {
       capabilityId: 'world.process-plant.procedure-tags.validate',
       input: {
@@ -372,7 +372,7 @@ describe('process plant discovery', () => {
   })
 
   test('paginates variable and signal discovery without losing Plant identity', () => {
-    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:paged-discovery' }))
+    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'paged-discovery' }))
     const runtime = createProcessPlantRuntime({ system: plant })
     const plants = new Map([[plant.id, {
       plant,

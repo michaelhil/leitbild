@@ -49,11 +49,11 @@
       "id": "halden-unit-1-grid",
       "type": "electrical",
       "system": {
-        "objectId": "plant:halden-1",
+        "objectId": "halden-1",
         "portId": "grid-420kv"
       },
       "network": {
-        "objectId": "grid:halden-four-unit",
+        "objectId": "halden-four-unit",
         "portId": "unit-1-420kv"
       },
       "nominalKv": 420,
@@ -65,11 +65,11 @@
       "id": "halden-unit-2-grid",
       "type": "electrical",
       "system": {
-        "objectId": "plant:halden-2",
+        "objectId": "halden-2",
         "portId": "grid-420kv"
       },
       "network": {
-        "objectId": "grid:halden-four-unit",
+        "objectId": "halden-four-unit",
         "portId": "unit-2-420kv"
       },
       "nominalKv": 420,
@@ -81,11 +81,11 @@
       "id": "halden-unit-3-grid",
       "type": "electrical",
       "system": {
-        "objectId": "plant:halden-3",
+        "objectId": "halden-3",
         "portId": "grid-420kv"
       },
       "network": {
-        "objectId": "grid:halden-four-unit",
+        "objectId": "halden-four-unit",
         "portId": "unit-3-420kv"
       },
       "nominalKv": 420,
@@ -97,11 +97,11 @@
       "id": "halden-unit-4-grid",
       "type": "electrical",
       "system": {
-        "objectId": "plant:halden-4",
+        "objectId": "halden-4",
         "portId": "grid-420kv"
       },
       "network": {
-        "objectId": "grid:halden-four-unit",
+        "objectId": "halden-four-unit",
         "portId": "unit-4-420kv"
       },
       "nominalKv": 420,
@@ -183,7 +183,7 @@
             "id": "location",
             "target": {
               "kind": "object",
-              "objectId": "plant:halden-1"
+              "objectId": "halden-1"
             },
             "action": {
               "kind": "focus"
@@ -203,7 +203,7 @@
             "id": "display",
             "target": {
               "kind": "object",
-              "objectId": "plant:halden-1"
+              "objectId": "halden-1"
             },
             "action": {
               "kind": "reveal"
@@ -224,7 +224,7 @@
             "id": "weather",
             "target": {
               "kind": "object",
-              "objectId": "weather-probe:halden-complex"
+              "objectId": "weather-probe-halden-complex"
             },
             "action": {
               "kind": "reveal"
@@ -299,52 +299,52 @@
   },
   "initialObjects": [
     [
-      "plant:halden-1",
-      "904623cbf20e6befbd4fa87d12b335ee8440623c0b4e78a3ab5df7c471171383"
+      "halden-1",
+      "45200af7b40a141e6fb69064e3bf1b88704d3bdf03a29586fcab92b6d519796b"
     ],
     [
-      "plant:halden-2",
-      "75665a184de01a403c458a5a50b9c1b64c0e7d2b510cfebd6444c2925d3f3fc9"
+      "halden-2",
+      "5dcf1a410bdc8dc2d720257ff651f1bbd12271c6d75135701732917634966b16"
     ],
     [
-      "plant:halden-3",
-      "7e03de1bf41cc7325ec96503ebce8be065e0c87e089e97154316cb49b0937c3b"
+      "halden-3",
+      "643f8a202d70bda6db3f8ffb79cc919c38f4b6ce14e24e503dd61e6fc2552516"
     ],
     [
-      "plant:halden-4",
-      "6889ab870cda2fbc7f8c0e9007b9139e6ee1d3c5cece5f3dabea782ba07aeb6d"
+      "halden-4",
+      "ce1742dd5b10647c5f91165a5e56c6787287c49747e05b39efe2b0bdfdafde44"
     ],
     [
-      "layout:halden-1",
-      "dc57c6ce7f08c7d95e8e19b533285925ed54f40c6118edbbd14965bb43f66679"
+      "layout-halden-1",
+      "97b7afb6c10665d338111e93ba36f4e9d795bbc167c1e3d694da0ee63049aefe"
     ],
     [
-      "layout:halden-2",
-      "0613b45812afad7b250f8ec89fc7346954b2f08075ff65dac59be13d880d3fb4"
+      "layout-halden-2",
+      "a1df1e645613132be8b3896b737766a39534d8e654d9bd0677e9bbe6bca6954c"
     ],
     [
-      "layout:halden-3",
-      "67c2a9ae2ee5e4a7be9295399d9f0f6120a7b6e9347c8c1cf46457266ec384ef"
+      "layout-halden-3",
+      "7f23988c402a5836ffe0e4d873f8dc6e0871f944bf72d5131f5fced4815d9c09"
     ],
     [
-      "layout:halden-4",
-      "915f039c8ea6331e737dcfeb7390a5dbc70e5007e5cd45c6f5556abd33162b14"
+      "layout-halden-4",
+      "c2345cedcf885472bbc4830199ca844bfcfffe3cf982237e7df0dc851ee1d2e2"
     ],
     [
-      "grid:halden-four-unit",
-      "b376b1311bd675cfe5f9e7dfe71afed5a8fb7b655fad444f9c795cae6f87059c"
+      "halden-four-unit",
+      "8d01bd78c25bc02061b44f51eb73671d8785a5c9604e578bf50fd0c397890346"
     ],
     [
-      "layout:halden-campus",
-      "056a0a95d2bdaa698b04d2ef57d10b39ceca0e5b2a8f0f4cd29199c840e73aa8"
+      "halden-campus",
+      "deb572caebe8f7c07ece17426e4fb32eaf7a9d78ffbbadc32decbcecaf205012"
     ],
     [
-      "weather:halden-shower",
-      "3fcd762b001347098b137e8eeb937e57efde3513579a3bf2c5d99cb1cf2675f0"
+      "halden-shower",
+      "5007bed52b504ff35a55f4b367d74140279479e0d687d6e96ec924d48eaa4939"
     ],
     [
-      "weather-probe:halden-complex",
-      "8c90fe17ed55bb85bde36fc797467f7badda350bcc1a83b30f5a760393a50f8d"
+      "weather-probe-halden-complex",
+      "eff610e7f9f7ea014488a12464dcdc3acbd22d94e4e47cca50b57b37677cb6e8"
     ]
   ]
 }

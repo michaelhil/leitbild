@@ -150,8 +150,8 @@ describe('a vignette answer card with real Modules', () => {
         // evaluate keeps appending to the same context array: keep what this call was sent.
         requests.push({ ...request, messages: [...request.messages] })
         const base = { generationMs: 1, tokensUsed: { prompt: 1, completion: 1 } }
-        if (requests.length === 1) return { ...base, content: '', toolCalls: [{ id: 'w0', function: { name: 'workspace_call', arguments: compose('first', 'unit:a12') } }] }
-        if (requests.length === 2) return { ...base, content: '', toolCalls: [{ id: 'w1', function: { name: 'workspace_call', arguments: compose('second', 'unit:a21') } }] }
+        if (requests.length === 1) return { ...base, content: '', toolCalls: [{ id: 'w0', function: { name: 'workspace_call', arguments: compose('first', 'a12') } }] }
+        if (requests.length === 2) return { ...base, content: '', toolCalls: [{ id: 'w1', function: { name: 'workspace_call', arguments: compose('second', 'a21') } }] }
         const shown = request.messages.filter(message => message.role === 'tool').map(message => message.content).join('\n')
         line = /k\d+ · Unit A-21 · [^"\\]*speed · [\d.]+ m\/s/.exec(shown)?.[0] ?? ''
         const [key, value] = [line.split(' · ')[0]!, Number(/([\d.]+) m\/s$/.exec(line)![1])]

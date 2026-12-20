@@ -76,7 +76,7 @@ const fixtureCompiler = () => {
   return { compiler, reads }
 }
 const definitionFor = (modelRef: string, operatingPointRef = fixturePeak) => ({
-  id: 'grid:catalog-test',
+  id: 'grid-catalog-test',
   model: { ref: modelRef },
   operatingPoint: { ref: operatingPointRef },
   automation: { ref: 'electric-grid.frequency.nordic-2025' },
@@ -105,7 +105,7 @@ describe('Electric Grid definition catalog', () => {
     const { compiler, reads } = fixtureCompiler()
     expect(reads).toEqual([])
     const first = compiler.compile(definitionFor('electric-grid.test.fixture-addition'))
-    const second = compiler.compile({ ...definitionFor('electric-grid.test.fixture-addition'), id: 'grid:second' })
+    const second = compiler.compile({ ...definitionFor('electric-grid.test.fixture-addition'), id: 'grid-second' })
     expect(reads).toEqual(['addition-valid.grid-model-addition.json', '../grid-model-v2.fixture.json', 'v2-fixture-peak.operating-point.json', fixtureProfilesFile])
     expect(second.model).toBe(first.model)
     expect(first.model.connectionPoints.map(point => point.id)).toEqual(['test-plant-unit-1', 'fixture-unit-420kv'])

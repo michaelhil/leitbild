@@ -8,7 +8,7 @@ import { plantControlsFor } from '../src/packs/process-plant/operations/controls
 import { plantDeclaration } from '../src/packs/process-plant/observation/declarations.ts'
 import { servedPlantTopology } from '../src/packs/process-plant/observation/topology.ts'
 
-const plantOf = (loopCount = 4) => compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:recirculation-graph', loopCount }))
+const plantOf = (loopCount = 4) => compileProcessPlant(createPwrReferencePlantDefinition({ id: 'recirculation-graph', loopCount }))
 const valves = [
   ['rhrRwstSuctionValve', 'RHR-RWST', 1],
   ['rhrSumpSuctionValve', 'RHR-SUMP', 0],

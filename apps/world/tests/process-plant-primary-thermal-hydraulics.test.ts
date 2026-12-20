@@ -19,7 +19,7 @@ guardPlantTests()
 // The deployed four-loop reference PWR at full power, run under its own I&C,
 // against what a Westinghouse-type four-loop plant does.
 
-const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:primary-th', loopCount: 4 }))
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'primary-th', loopCount: 4 }))
 const loops = ['A', 'B', 'C', 'D'] as const
 
 const started = (automation: ProcessPlantIcConfig = plant.automation) => {

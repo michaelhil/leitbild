@@ -68,7 +68,7 @@
             "capabilityId": "world.electric-grid.close-branch",
             "input": {
               "assetId": "branch:osm-0fb54dfbafcab6d8",
-              "gridId": "grid:norway"
+              "gridId": "norway"
             }
           }
         ]
@@ -88,7 +88,7 @@
               "title": "A corridor contingency is scheduled at ten minutes",
               "message": "Use Guide to compare two futures. Copy this scene and verify the distinct identity before changing it. In the copy, use the Grid operations panel to inspect a remedy such as opening Smibelg – Sjona. If you closed the panel, reopen it under Tools in the left sidebar (in a narrow window, press Menu first). Review and confirm the actual operation. Advance both scenes to the same exact simulation time for comparison.",
               "objectIds": [
-                "grid:norway"
+                "norway"
               ],
               "dismissible": true,
               "tone": "default"
@@ -109,7 +109,7 @@
             "capabilityId": "world.electric-grid.open-branch",
             "input": {
               "assetId": "branch:osm-ac345cb49df196e1",
-              "gridId": "grid:norway"
+              "gridId": "norway"
             }
           },
           {
@@ -119,7 +119,7 @@
               "title": "Inspect the contingency outcome",
               "message": "The scheduled Svartisen – Rana trip has been attempted. Compare actual topology, affected load, branch trips and observation times in the original and remedied scenes. The default model predicts a different cascade when Smibelg – Sjona is open; verify the result and any partial cue failure rather than assuming that prediction occurred.",
               "objectIds": [
-                "grid:norway"
+                "norway"
               ],
               "dismissible": true,
               "tone": "update"
@@ -234,8 +234,8 @@
   },
   "initialObjects": [
     [
-      "grid:norway",
-      "c0d1b1d82c812139590b596845b6ef449c1f21cc913cd0f5308ea568ecfcea1b"
+      "norway",
+      "28d1d76ab8f8b3b6fe6b6683422e551de9f74a5924d48247c4eb28e43ee14308"
     ]
   ]
 }

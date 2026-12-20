@@ -232,7 +232,7 @@ describe('a separated boundary bus of a synchronous external system', () => {
 describe('Norway separated from Sweden and Finland', () => {
   test('opening every AC tie leaves one Norwegian island on its own swing equation, the boundary buses held at nominal', () => {
     const definition = compileGridDefinition(gridDefinitionSchema.parse({
-      id: 'grid:norway', model: { ref: norwayGridModelRef }, automation: { ref: nordicFrequencyAutomationRef }, operatingPoint: { ref: norwayRuntimeTestOperatingPointRef },
+      id: 'norway', model: { ref: norwayGridModelRef }, automation: { ref: nordicFrequencyAutomationRef }, operatingPoint: { ref: norwayRuntimeTestOperatingPointRef },
     }))
     const nordic = definition.index.externalSystems.find(system => system.synchronous)!
     const ties = definition.model.branches.filter(branch => nordic.boundaryBusIds.includes(branch.fromBusId) || nordic.boundaryBusIds.includes(branch.toBusId))

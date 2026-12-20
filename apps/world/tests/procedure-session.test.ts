@@ -138,8 +138,8 @@ describe('route-owned procedure session', () => {
 
 test('view state is isolated by unit, document and revision; categories come from metadata, not ID prefixes', () => {
   const document = procedureTestDocument()
-  const scope = { plantId: 'plant:a' }
-  const keys = [procedureViewKey(document, scope), procedureViewKey(document, { plantId: 'plant:b' }),
+  const scope = { plantId: 'plant-a' }
+  const keys = [procedureViewKey(document, scope), procedureViewKey(document, { plantId: 'plant-b' }),
     procedureViewKey(procedureTestDocument('OTHER'), scope), procedureViewKey(procedureTestDocument('E-0', 'b'.repeat(40)), scope)]
   expect(new Set(keys).size).toBe(4)
   const groups = procedureCategories(procedureTestCatalog(['E-0', 'UNRELATED']).procedures)

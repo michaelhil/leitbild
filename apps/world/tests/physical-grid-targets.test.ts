@@ -6,7 +6,7 @@ import { electricGridPack } from '../src/packs/electric-grid/pack.ts'
 import { describeElectricGridPhysicalTargets } from '../src/packs/electric-grid/physical-targets.ts'
 import { physicalTargetsDigest } from '../src/core/packs/physical-targets.ts'
 
-const gridObject = async () => (await compileScene(sceneOf({ id: 'physical-grid-targets', parts: { 'grid:physical-target-test': {
+const gridObject = async () => (await compileScene(sceneOf({ id: 'physical-grid-targets', parts: { 'physical-target-test': {
   is: 'halden-four-unit-grid', label: 'Physical target owner', at: { lon: 11.48, lat: 59.08 }, set: { start: 'norway.summer-night-low', automation: 'frequency.nordic-2025' },
 } } }), [electricGridPack], { routing: createDirectRoutingAdapter() })).initialObjects[0]!
 

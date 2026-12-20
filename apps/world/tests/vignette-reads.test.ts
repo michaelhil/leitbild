@@ -52,7 +52,7 @@ const composed = async (scene: ViewScene, subjects: ReadonlyArray<unknown>, view
 describe('T06: the view and the sample read only what the state names', () => {
   test('a composed default reads its refs, its drawing\'s bindings and its objects, nothing else', async () => {
     const scene = await fixture.sceneOf()
-    const state = await composed(scene, ['unit:one', 'unit:one#engine'])
+    const state = await composed(scene, ['unit-one', 'unit-one#engine'])
     const { asked, wrapped } = recording(scene.port)
     const watched = { ...scene, port: wrapped }
     const view = await compileVignette(watched, state)
@@ -72,7 +72,7 @@ describe('T06: the view and the sample read only what the state names', () => {
 
   test('a trend\'s record is read from one hold before its window, so the value held into its start is drawn, and is served with that hold', async () => {
     const scene = await fixture.sceneOf()
-    const state = await composed(scene, ['unit:one'], [{ kind: 'trend', signals: ['unit:one#status'] }])
+    const state = await composed(scene, ['unit-one'], [{ kind: 'trend', signals: ['unit-one#status'] }])
     const sample = await sampleVignette(scene, state, { fromMs: 0 })
     expect(Object.values(sample.series ?? {}).map(series => series.holdMs)).toEqual([recordedHoldMs])
     // The port over the Historian: asked from 00:10, it reads from 00:08:30, newest first, and serves the points oldest first.
@@ -92,15 +92,15 @@ describe('T06: the view and the sample read only what the state names', () => {
   test('a forged state naming what is not in the scene shows none of it', async () => {
     const scene = await fixture.sceneOf()
     const forged = vignetteStateSchema.parse({ title: 'Forged', at: { at: '2026-01-01T08:00:00.000Z', clock: 'simulation' }, views: [
-      { kind: 'values', refs: ['unit:nine#speed', 'unit:one#speed'], rows: 2 },
-      { kind: 'slots', objectId: 'unit:nine', rows: 3 },
-      { kind: 'alerts', objectIds: ['unit:nine'], rows: 2 },
-      { kind: 'topology', objectId: 'unit:nine', request: { around: ['engine'] }, rows: 5 },
+      { kind: 'values', refs: ['nine#speed', 'unit-one#speed'], rows: 2 },
+      { kind: 'slots', objectId: 'nine', rows: 3 },
+      { kind: 'alerts', objectIds: ['nine'], rows: 2 },
+      { kind: 'topology', objectId: 'nine', request: { around: ['engine'] }, rows: 5 },
     ] })
     const view = await compileVignette(scene, forged)
     const sample = await sampleVignette(scene, forged)
-    expect(JSON.stringify(view)).not.toContain('unit:nine')
-    expect(sample.observations.map(observation => observation.ref)).toEqual(['unit:one#speed'])
+    expect(JSON.stringify(view)).not.toContain('nine')
+    expect(sample.observations.map(observation => observation.ref)).toEqual(['unit-one#speed'])
     expect(sample.slots).toEqual({})
     expect(view.sections.map(section => section.kind)).toEqual(['values'])
   })
@@ -135,23 +135,23 @@ describe('the person routes and the Assistant\'s Capability', () => {
   afterAll(async () => { await workspaces.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
 
   test('a person opens an object\'s World default, then its view and samples, from the state alone', async () => {
-    const opened = await route('default', { subject: 'unit:one' })
+    const opened = await route('default', { subject: 'unit-one' })
     expect(opened.status).toBe(200)
     expect(opened.body.result.view).toMatchObject({ viewType: 'display.vignette', title: 'Unit One' })
     // The unit's own state (declared on it, not on its engine) leads its values.
-    expect(opened.body.result.card.items[0]).toMatchObject({ key: 'k1', label: 'Unit One · Unit One status', subject: { ref: 'unit:one#status' } })
+    expect(opened.body.result.card.items[0]).toMatchObject({ key: 'k1', label: 'Unit One · Unit One status', subject: { ref: 'unit-one#status' } })
     const state = opened.body.result.view.state as string
     const view = await route('view', { state })
     expect(view.body.view.sections.map((section: { kind: string }) => section.kind)).toEqual(['values', 'alerts', 'topology'])
     const sample = await route('sample', { state })
-    expect(sample.body.sample.observations.map((observation: { ref: string }) => observation.ref)).toEqual(['unit:one#status', 'unit:one#speed'])
+    expect(sample.body.sample.observations.map((observation: { ref: string }) => observation.ref)).toEqual(['unit-one#status', 'unit-one#speed'])
     expect(sample.body.sample.at).toMatchObject({ clock: 'simulation', paused: expect.any(Boolean) })
   })
 
   test('the routes take a vignette state only, and serve people, never the Assistant', async () => {
-    expect((await route('view', { state: '{"refs":["unit:one#speed"]}' })).status).toBe(400)
-    expect((await route('sample', { refs: ['unit:one#speed'] })).status).toBe(400)
-    expect((await route('default', { subject: 'unit:one' }, 'ai')).body.error.code).toBe('display_route_for_people')
+    expect((await route('view', { state: '{"refs":["unit-one#speed"]}' })).status).toBe(400)
+    expect((await route('sample', { refs: ['unit-one#speed'] })).status).toBe(400)
+    expect((await route('default', { subject: 'unit-one' }, 'ai')).body.error.code).toBe('display_route_for_people')
     expect((await route('default', { subject: 'fixture' })).body.error.code).toBe('pack_is_not_an_object')
   })
 
@@ -169,7 +169,7 @@ describe('the person routes and the Assistant\'s Capability', () => {
   test('a display of a scene that is not loaded waits: the route reports it and never loads the scene', async () => {
     const registry = workspaces.getLoaded(workspaceId)!.scenes
     const idle = await registry.create({ preparedId: 'open-scene' })
-    const state = (await route('default', { subject: 'unit:one' })).body.result.view.state as string
+    const state = (await route('default', { subject: 'unit-one' })).body.result.view.state as string
     await registry.close(idle.id)
     const request = new Request(`http://world.test/api/workspaces/${workspaceId}/world/scenes/${encodeURIComponent(idle.id)}/displays/sample`, { method: 'POST', body: JSON.stringify({ state }) })
     const response = (await handleSceneApi(request, new URL(request.url), { registry, accessContext: access('human'), roleHolders: () => ({}) }))!
@@ -180,11 +180,11 @@ describe('the person routes and the Assistant\'s Capability', () => {
   test('the Assistant composes through one embedded-view Capability', async () => {
     const catalog = (await call(`/internal/workspaces/${workspaceId}/capabilities`)).body.capabilities
     expect(catalog.find((entry: { id: string }) => entry.id === 'world.scene.display.compose')).toMatchObject({ kind: 'query', risk: 'read', publishes: ['embedded-view'] })
-    const composedVignette = await compose({ title: 'Unit One speed', question: 'How fast is Unit One?', subjects: ['unit:one#speed'], views: [] })
+    const composedVignette = await compose({ title: 'Unit One speed', question: 'How fast is Unit One?', subjects: ['unit-one#speed'], views: [] })
     expect(composedVignette.status).toBe(200)
     expect(composedVignette.body.result.view).toMatchObject({ viewType: 'display.vignette', height: expect.any(Number) })
     expect(JSON.parse(composedVignette.body.result.view.state)).toMatchObject({ by: 'assistant' })
-    expect(await compose({ title: 'x', question: 'y', subjects: ['unit:one'], views: [{ kind: 'values', signals: ['unit:one#speed'], limits: { high: 3 } }] })).toMatchObject({ status: 400 })
+    expect(await compose({ title: 'x', question: 'y', subjects: ['unit-one'], views: [{ kind: 'values', signals: ['unit-one#speed'], limits: { high: 3 } }] })).toMatchObject({ status: 400 })
   })
 })
 

@@ -11,10 +11,10 @@ describe('a scene\'s simulation or its plans', () => {
   })
 
   test('Plans opens the Library for this scene and keeps the rest of the address, so the World frame keeps its document', () => {
-    const plans = sceneViewAddress(`${WORKSPACE}?world=scene-1&focus=unit%3Atruck&surface=display%3Aunit-1&agents=room-1`, 'plans')
+    const plans = sceneViewAddress(`${WORKSPACE}?world=scene-1&focus=truck&surface=display%3Aunit-1&agents=room-1`, 'plans')
     expect(plans.searchParams.get('planning')).toBe('library')
     expect([...plans.searchParams.keys()]).toEqual(['world', 'focus', 'surface', 'agents', 'planning'])
-    expect(plans.searchParams.get('focus')).toBe('unit:truck')
+    expect(plans.searchParams.get('focus')).toBe('truck')
     expect(plans.pathname).toBe('/workspaces/ws')
     // An open plan gives way to the Library.
     expect(sceneViewAddress(`${WORKSPACE}?world=scene-1&planning=plan-1`, 'plans').search).toBe('?world=scene-1&planning=library')
@@ -22,7 +22,7 @@ describe('a scene\'s simulation or its plans', () => {
 
   test('Simulation leaves Planning and only Planning', () => {
     expect(sceneViewAddress(`${WORKSPACE}?world=scene-1&planning=plan-1&agents=room-1`, 'simulation').search).toBe('?world=scene-1&agents=room-1')
-    expect(sceneViewAddress(`${WORKSPACE}?world=scene-1&focus=unit%3Atruck&planning=library`, 'simulation').search).toBe('?world=scene-1&focus=unit%3Atruck')
+    expect(sceneViewAddress(`${WORKSPACE}?world=scene-1&focus=truck&planning=library`, 'simulation').search).toBe('?world=scene-1&focus=truck')
   })
 
   test('at phone width the More menu offers the other view', () => {

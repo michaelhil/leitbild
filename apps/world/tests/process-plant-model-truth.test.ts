@@ -31,7 +31,7 @@ guardPlantTests()
 // The reference PWR reports what its equipment does, beside what it is told
 // to do: a feedback tag for each command tag, read from the solved state.
 
-const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:model-truth', loopCount: 4 }))
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'model-truth', loopCount: 4 }))
 const graph = plant.graph
 
 const started = (system = plant) => {
@@ -57,7 +57,7 @@ const started = (system = plant) => {
   }
   // What an item's state observable says, as a display writes it: its word, and the command it does not follow.
   const stateOf = (item: string) => {
-    const observable = derivedObservables('plant:model-truth' as never, system).find(entry => entry.ref.endsWith(`#${item}.state`))!
+    const observable = derivedObservables('model-truth' as never, system).find(entry => entry.ref.endsWith(`#${item}.state`))!
     const reading = readDerived({ plant: system, runtime } as unknown as ProcessPlantRuntimeInstance, `${item}.state`, () => [])
     return { word: observable.states!.find(state => state.value === reading.value)?.label ?? null, why: reading.why ?? null }
   }
@@ -217,7 +217,7 @@ describe('breakers', () => {
 
   test('a reactor trip opens both reactor trip breakers, read from their position feedback', () => {
     const tripped = compileProcessPlant(createPwrReferencePlantDefinition({
-      id: 'plant:reactor-trip',
+      id: 'reactor-trip',
       valueOverrides: { 'pressurizer.pressureMPa': 10 },
     }))
     const runtime = createProcessPlantRuntime({ system: tripped })
@@ -415,7 +415,7 @@ describe('emergency diesel ratings', () => {
   })
 
   test('a diesel loaded to its rating annunciates overload', () => {
-    const small = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:small-diesel', parameterOverrides: { dieselGeneratorA: { nominalPowerMw: 1.5 } } }))
+    const small = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'small-diesel', parameterOverrides: { dieselGeneratorA: { nominalPowerMw: 1.5 } } }))
     const plantRun = started(small)
     onDieselWithTrainALoads(plantRun, small)
     expect(Number(plantRun.tag('BUS-A-MARGIN'))).toBe(0)
@@ -522,7 +522,7 @@ describe('pumps', () => {
 
   test('each unit bus sheds every motor it feeds and nothing else, whatever the number of loops', () => {
     for (let loopCount = 2; loopCount <= 6; loopCount += 1) {
-      const system = compileProcessPlant(createPwrReferencePlantDefinition({ id: `plant:unit-bus-${loopCount}`, loopCount }))
+      const system = compileProcessPlant(createPwrReferencePlantDefinition({ id: `unit-bus-${loopCount}`, loopCount }))
       for (const bus of ['A', 'B'] as const) {
         const { index } = system.graph.components.find(component => component.id === `unitBus${bus}`)!
         const motors: ReadonlyArray<string> = system.graph.links.filter(link => link.fromComponentIndex === index).map(link => system.graph.components[link.toComponentIndex]!).filter(component => component.kind === 'centrifugalPump').map(component => `${component.id}.running`)
@@ -598,7 +598,7 @@ describe('pumps', () => {
 describe('annunciators', () => {
   test('every annunciator names a component of the Plant as its equipment', () => {
     for (let loopCount = 2; loopCount <= 6; loopCount += 1) {
-      const system = compileProcessPlant(createPwrReferencePlantDefinition({ id: `plant:annunciators-${loopCount}`, loopCount }))
+      const system = compileProcessPlant(createPwrReferencePlantDefinition({ id: `annunciators-${loopCount}`, loopCount }))
       const named = system.automation.rules.flatMap(rule => rule.effects.flatMap(effect => effect.type === 'writeSignal' || effect.annunciator?.equipmentId === undefined ? [] : [effect.annunciator.equipmentId]))
       expect(named.length).toBeGreaterThan(40)
       for (const equipmentId of named) expect(system.graph.componentIndexById.has(equipmentId as never), equipmentId).toBe(true)
@@ -619,7 +619,7 @@ describe('annunciators', () => {
     }
     const message = 'process plant I&C rule main-feedwater-pump-trip annunciates main-feedwater-pump-unavailable on equipment mainFeedwaterHeader, which is not a component of the Plant'
     expect(() => compileResolvedProcessPlant({
-      id: 'plant:misnamed',
+      id: 'misnamed',
       modelRef: 'test.model',
       operatingPointRef: 'test.operating-point',
       automationRef: 'test.automation',
@@ -795,7 +795,7 @@ describe('a turbine trip', () => {
 
   test('below P-9 leaves the reactor at power', () => {
     const halfPower = compileProcessPlant(createPwrReferencePlantDefinition({
-      id: 'plant:below-p9',
+      id: 'below-p9',
       parameterOverrides: { core: { initialPowerFraction: 0.4 } },
     }))
     const runtime = createProcessPlantRuntime({ system: halfPower })
@@ -869,7 +869,7 @@ describe('steam generator high level', () => {
   })
 
   test('high-high level isolates main feedwater and trips the turbine, and so the reactor', () => {
-    const overfilled = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:sg-high-high', valueOverrides: { 'sgA.secondaryInventoryKg': 70_000 } }))
+    const overfilled = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'sg-high-high', valueOverrides: { 'sgA.secondaryInventoryKg': 70_000 } }))
     const runtime = createProcessPlantRuntime({ system: overfilled })
     const protection = createProcessPlantProtectionRunner({ system: overfilled, protection: overfilled.automation })
     for (let second = 0; second < 10; second += 1) {
@@ -977,7 +977,7 @@ describe('main steam safety valves', () => {
 
     const nominal = createProcessPlantRuntime({ system: plant })
     const overpressured = compileProcessPlant(createPwrReferencePlantDefinition({
-      id: 'plant:mssv-lift',
+      id: 'mssv-lift',
       // Pressure is derived from finite steam mass and dome volume. Start with
       // the corresponding extra stock, not just a pressure indication that
       // the first physical step would correctly recompute at nominal stock.
@@ -1093,8 +1093,8 @@ describe('steam generator atmospheric relief valves as displays read them', () =
       for (const binding of [position, flow]) expect(binding.published, String(binding.path)).toBe(true)
       expect(String(flow.equipmentId)).toBe(`steamGeneratorReliefValve${loop}`)
       // A drawing reads the valve's position from that published feedback, never a value no instrument shows.
-      const node = servedPlantTopology('plant:model-truth' as never, plant).nodes.find(entry => entry.id === `steamGeneratorReliefValve${loop}`)!
-      expect(node.bindings).toContainEqual({ role: 'position', ref: `plant:model-truth#${position.path}` })
+      const node = servedPlantTopology('model-truth' as never, plant).nodes.find(entry => entry.id === `steamGeneratorReliefValve${loop}`)!
+      expect(node.bindings).toContainEqual({ role: 'position', ref: `model-truth#${position.path}` })
       // Declared at the end, so every variable published before keeps its place.
       expect(published.indexOf(String(position.path))).toBeGreaterThan(published.indexOf('core.controlBankDStepsWithdrawn'))
       expect(published.indexOf(String(flow.path))).toBeGreaterThan(published.indexOf('core.controlBankDStepsWithdrawn'))
@@ -1130,7 +1130,7 @@ describe('signal labels', () => {
   test('no label in the reference model begins with a kebab-case id; link labels name the link by its ends', () => {
     const kebab = /^[a-z0-9]+(-[a-z0-9]+){2,}\b/u
     for (let loopCount = 2; loopCount <= 6; loopCount += 1) {
-      const system = compileProcessPlant(createPwrReferencePlantDefinition({ id: `plant:labels-${loopCount}`, loopCount }))
+      const system = compileProcessPlant(createPwrReferencePlantDefinition({ id: `labels-${loopCount}`, loopCount }))
       const labels = [
         ...system.graph.variables.map(variable => variable.descriptor.label),
         ...system.graph.components.map(component => component.label),
@@ -1155,7 +1155,7 @@ describe('the condenser hotwell', () => {
     // fixed 12-point drawdown regardless of that arriving material.
     const initialLevel = 36
     const low = compileProcessPlant(createPwrReferencePlantDefinition({
-      id: 'plant:model-truth-hotwell',
+      id: 'model-truth-hotwell',
       loopCount: 4,
       valueOverrides: { 'condenser.condensateInventoryKg': initialLevel / 100 * 250_000, 'condenser.condensateLevelPercent': initialLevel },
     }))

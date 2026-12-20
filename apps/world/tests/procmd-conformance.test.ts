@@ -29,7 +29,7 @@ describe('World consumes the canonical format without semantic projection', () =
     // This is the pre-consolidation persisted scene shape: no parser AST or spans are stored.
     const persisted = JSON.stringify({ runId: 'procedure-run:pinned-before-parser-change', sourceId: 'pwr-ops',
       sourceRevision: revision, sourcePath: 'wiki/procedures/E-0.md', procedureId: 'E-0', title: 'Reactor Trip or Safety Injection',
-      scope: { plantId: 'plant:test' }, status: 'active', startedAt: at, startedBy: 'operator:test',
+      scope: { plantId: 'plant-test' }, status: 'active', startedAt: at, startedBy: 'operator:test',
       currentStepId: 'verify-reactor-trip', stepStates: [] })
     const run = procedureRunStateSchema.parse(JSON.parse(persisted))
     const store = createSceneStateStore()
@@ -48,7 +48,7 @@ describe('World consumes the canonical format without semantic projection', () =
     expect(commit).not.toBeNull()
     let seq = 0
     const events = await commit!({ sceneId, at, procedures: store.snapshot().procedures, actorKind: 'person',
-      objectIds: new Set(['plant:test']), factory: { eventId: () => `event:${++seq}` as EventId, nextSeq: () => seq } })
+      objectIds: new Set(['plant-test']), factory: { eventId: () => `event:${++seq}` as EventId, nextSeq: () => seq } })
     for (const event of events) store.apply(event)
     expect(requests[0]).toMatchObject({ sourceId: 'pwr-ops', sourceRevision: revision, sourcePath: 'wiki/procedures/E-0.md' })
     expect(requests[1]).toEqual({ sourceId: 'pwr-ops', sourceRevision: revision, procedureId: 'FR-S.1' })

@@ -22,17 +22,17 @@ import { createLocalProcessPlantPackRuntimeAdapter } from '../src/packs/process-
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { layoutLiveResponseSchema } from '../src/ui/physical-layout/read-model.ts'
 
-const at = isoTimestampSchema.parse('2026-10-27T21:50:00Z'), subject = { packId: 'process-plant', objectId: 'plant:one', elementId: 'pump', label: 'Pump' }
-const value = (id: string, extra: Partial<VignetteValue> = {}): VignetteValue => ({ ref: `plant:one#${id}`, label: id, quantity: 'state', unit: '', valueType: 'boolean', thresholds: [], series: null, states: [{ value: 'true', label: 'RUN' }, { value: 'false', label: 'STOP' }], ...extra })
+const at = isoTimestampSchema.parse('2026-10-27T21:50:00Z'), subject = { packId: 'process-plant', objectId: 'plant-one', elementId: 'pump', label: 'Pump' }
+const value = (id: string, extra: Partial<VignetteValue> = {}): VignetteValue => ({ ref: `plant-one#${id}`, label: id, quantity: 'state', unit: '', valueType: 'boolean', thresholds: [], series: null, states: [{ value: 'true', label: 'RUN' }, { value: 'false', label: 'STOP' }], ...extra })
 const observation = (ref: string, raw: Observation['value'] = true, quality: Observation['quality'] = 'good', priority: Observation['priority'] = 'none'): Observation => ({ ref, at, clock: 'simulation', value: raw, quality, priority })
-const alert = (id: string, state: AlertRow['state']): AlertRow => ({ key: `plant:one|${id}`, objectId: objectIdSchema.parse('plant:one'), objectLabel: 'Plant', packId: 'process-plant', categoryId: 'plants', group: { objectId: objectIdSchema.parse('plant:one') }, priority: 'alarm', state, raised: { at, clock: 'simulation' }, alert: { id, kind: 'process-alarm', message: 'Pump alarm', severity: 'critical', priority: 'alarm', raisedAt: at, acknowledged: state === 'active-ack', subject: { element: 'pump' }, ...(state === 'returned-unack' ? { returned: true as const } : {}) } })
+const alert = (id: string, state: AlertRow['state']): AlertRow => ({ key: `plant-one|${id}`, objectId: objectIdSchema.parse('plant-one'), objectLabel: 'Plant', packId: 'process-plant', categoryId: 'plants', group: { objectId: objectIdSchema.parse('plant-one') }, priority: 'alarm', state, raised: { at, clock: 'simulation' }, alert: { id, kind: 'process-alarm', message: 'Pump alarm', severity: 'critical', priority: 'alarm', raisedAt: at, acknowledged: state === 'active-ack', subject: { element: 'pump' }, ...(state === 'returned-unack' ? { returned: true as const } : {}) } })
 const compare = (reading: PhysicalSubjectReading, rows: ReadonlyArray<AlertRow> = []): void => {
   for (const frozen of [false, true]) expect(physicalSubjectStatus(reading, rows, frozen)).toEqual(priorStatus(reading, rows, frozen))
 }
 
 test('indexed selection retains original observation order and duplicate refs rather than lead order or last-value wins', () => {
   const a = value('a'), b = value('b', { states: [{ value: 'true', label: 'B ON' }] }), rows = [alert('raised', 'active-unack'), alert('returned', 'returned-unack')]
-  const readings = [observation('plant:other#unselected', true, 'good', 'alarm'), observation(b.ref, true, 'good', 'warning'), observation(a.ref, false, 'bad'), observation(a.ref, true, 'good', 'alarm'), observation(b.ref, false, 'uncertain')]
+  const readings = [observation('plant-other#unselected', true, 'good', 'alarm'), observation(b.ref, true, 'good', 'warning'), observation(a.ref, false, 'bad'), observation(a.ref, true, 'good', 'alarm'), observation(b.ref, false, 'uncertain')]
   compare({ subject, values: [a, b, a], observations: readings }, rows)
   expect(physicalSubjectStatus({ subject, values: [a, b, a], observations: readings }, rows, false)).toMatchObject({ quality: 'bad', word: 'B ON', priority: 'alarm', active: 1, returned: 1 })
   compare({ subject, values: [b, a, b], observations: [...readings].reverse() }, rows)
@@ -41,19 +41,19 @@ test('indexed selection retains original observation order and duplicate refs ra
 })
 
 test('owner/refusal and alert lifecycle semantics remain unchanged before and after an index is warm', () => {
-  const a = value('a'), observations = [observation(a.ref), observation('plant:other#unselected')], reading = { subject, values: [a], observations }
+  const a = value('a'), observations = [observation(a.ref), observation('plant-other#unselected')], reading = { subject, values: [a], observations }
   compare(reading)
-  for (const values of [[{ ...a, ref: 'plant:other#a' }], [a, { ...a, ref: 'plant:other#a' }]]) {
+  for (const values of [[{ ...a, ref: 'plant-other#a' }], [a, { ...a, ref: 'plant-other#a' }]]) {
     for (const status of [physicalSubjectStatus, priorStatus]) expect(() => status({ ...reading, values }, [], false)).toThrow('Layout readings belong to another operational owner')
   }
   const first = alert('same', 'active-unack'), conflicting = { ...first, state: 'active-ack' as const }
   for (const status of [physicalSubjectStatus, priorStatus]) expect(() => status(reading, [first, conflicting], false)).toThrow('Conflicting lifecycle rows')
-  compare(reading, [first, first]); compare(reading, [{ ...first, objectId: objectIdSchema.parse('plant:other'), key: 'plant:other|same' }])
+  compare(reading, [first, first]); compare(reading, [{ ...first, objectId: objectIdSchema.parse('plant-other'), key: 'plant-other|same' }])
 })
 
 test('one immutable sample index avoids rescanning unselected refs and a replacement array gets its own index', () => {
   let irrelevantRefReads = 0
-  const a = value('a'), irrelevant = Array.from({ length: 200 }, (_, index) => ({ ...observation(`plant:one#irrelevant-${index}`), get ref() { irrelevantRefReads++; return `plant:one#irrelevant-${index}` } })), observations = [...irrelevant, observation(a.ref)]
+  const a = value('a'), irrelevant = Array.from({ length: 200 }, (_, index) => ({ ...observation(`plant-one#irrelevant-${index}`), get ref() { irrelevantRefReads++; return `plant-one#irrelevant-${index}` } })), observations = [...irrelevant, observation(a.ref)]
   physicalSubjectStatus({ subject, values: [a], observations }, [], false)
   const once = irrelevantRefReads; expect(once).toBe(200)
   for (let index = 0; index < 20; index++) physicalSubjectStatus({ subject, values: [a, a], observations }, [], index % 2 === 0)
@@ -73,11 +73,11 @@ test('varied duplicate/missing/ref order, first state words and worst quality eq
 })
 
 test('actual acquired current source-transfer subjects retain all live/frozen statuses against the prior filter', async () => {
-  const packs = [processPlantPack, physicalLayoutPack], written = sceneOf({ id: 'status-index-proof', parts: { 'plant:proof': plantAt('PWR', 11.47, 59.087, { 'layout:proof': 'Full unit' }) } })
+  const packs = [processPlantPack, physicalLayoutPack], written = sceneOf({ id: 'status-index-proof', parts: { 'proof': plantAt('PWR', 11.47, 59.087, { 'layout-proof': 'Full unit' }) } })
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-status-index-')), workspaceId = newWorkspaceId(), registry = createSceneRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId, preparedScenes: [written], compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }), sceneRuntimeResolver: createSceneRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] })
   try {
     const scene = await registry.create({ preparedId: written.arranged.id }); await scene.setClock({ paused: true })
-    const request = new Request(`http://leitbild.test/api/workspaces/${workspaceId}/world/scenes/${scene.id}/displays/layout`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ layoutObjectId: 'layout:proof', expectedRevision: pwrShutdownCoolingUnitPhysicalDesignRef.digest }) })
+    const request = new Request(`http://leitbild.test/api/workspaces/${workspaceId}/world/scenes/${scene.id}/displays/layout`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ layoutObjectId: 'layout-proof', expectedRevision: pwrShutdownCoolingUnitPhysicalDesignRef.digest }) })
     const response = await handleSceneApi(request, new URL(request.url), { registry, accessContext: accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind: 'anonymous' } }), roleHolders: () => ({}) })
     expect(response?.status).toBe(200); const acquired = layoutLiveResponseSchema.parse(await response!.json())
     expect(acquired.subjects.length).toBeGreaterThan(100)

@@ -15,7 +15,7 @@ guardPlantTests()
 // Regressions from actual E-0 trials, acquired through the real four-loop
 // model and its public observation wire. These are deliberately incomplete
 // reference criteria: normal-looking available readings cannot fill the gaps.
-const plantId = objectIdSchema.parse('plant:e0-independent-evidence')
+const plantId = objectIdSchema.parse('e0-independent-evidence')
 const compiled = compileProcessPlant(createPwrReferencePlantDefinition({ id: plantId, loopCount: 4 }))
 const at = isoTimestampSchema.parse('2026-10-29T04:00:00.000Z')
 const owner = 'source:apps/world/src/packs/process-plant/specs/pwr-reference-template.graph.json'
@@ -94,7 +94,7 @@ describe('independent E-0 evidence acceptance', () => {
     expect(sample.result[0]?.status).toBe('supported')
     expect(sample.result[0]?.readings[0]).toMatchObject({ provenance: 'runtime-model', modelRef: compiled.modelRef, modelDigest: compiled.modelDigest, sampledAt: at })
     const observed = sample.reads[0]!
-    for (const patch of [{ scopeId: 'plant:other' }, { signalTagId: 'CTMT-PR' }, { unit: 'psig' }, { conversionStatus: 'unavailable' as const }]) {
+    for (const patch of [{ scopeId: 'plant-other' }, { signalTagId: 'CTMT-PR' }, { unit: 'psig' }, { conversionStatus: 'unavailable' as const }]) {
       expect(sample.assess([{ ...observed, value: { ...observed.value!, ...patch } }])[0]?.status).toBe('unknown')
     }
     for (const key of ['quality', 'writable', 'evidence'] as const) {
@@ -104,7 +104,7 @@ describe('independent E-0 evidence acceptance', () => {
     }
     expect(sample.assess(sample.reads, isoTimestampSchema.parse('2026-10-29T04:00:00.001Z'))[0]?.status).toBe('unknown')
     expect(sample.assess(sample.reads, isoTimestampSchema.parse('2026-10-29T03:59:59.999Z'))[0]?.status).toBe('unknown')
-    expect(sample.assess(sample.reads, at, objectIdSchema.parse('plant:other'))[0]?.status).toBe('unknown')
+    expect(sample.assess(sample.reads, at, objectIdSchema.parse('plant-other'))[0]?.status).toBe('unknown')
   })
 
   test('a model scalar does not establish instrument qualification, an interval bound, or continuous history', async () => {

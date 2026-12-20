@@ -12,7 +12,7 @@ import { guardPlantTests } from './plant-hang-guard.ts'
 guardPlantTests()
 
 describe('RHR graph and existing process-display boundary', () => {
-  const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:rhr-surfaces', loopCount: 4 }))
+  const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'rhr-surfaces', loopCount: 4 }))
   const graph = servedPlantTopology(plant.id as never, plant)
   const declared = new Map(plantDeclaration(plant.id as never, plant, null).observables.map(row => [row.ref, row]))
 

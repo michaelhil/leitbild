@@ -16,7 +16,7 @@ import { evaluateProcessPlantProcedureCondition } from '../src/packs/process-pla
 import { decodeProcessPlantSampleTimeRuns, expandProcessPlantProcedureEvidence, type ProcessPlantSampleTimeRun } from '../src/packs/process-plant/procedure-evidence-facts.ts'
 
 guardPlantTests()
-const compiled = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:sampled-response', loopCount: 2 }))
+const compiled = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'sampled-response', loopCount: 2 }))
 const epoch = Date.parse('2026-10-30T04:00:00.000Z')
 const at = (seconds: number) => new Date(epoch + seconds * 1000).toISOString() as IsoTimestamp
 const instance = (): ProcessPlantRuntimeInstance => {
@@ -105,7 +105,7 @@ describe('explicitly sampled Plant response', () => {
     expect(failed.reason).toContain('not accumulated')
     expect(expandProcessPlantProcedureEvidence(failed.current)[0]).toMatchObject({ reference: { tagId: 'SG-A-PRESS' }, variable: { value, unit: 'MPa' }, status: 'challenged' })
     expect(evaluateProcessPlantResponse({ plant, input: challenged, simulationTime: at(120) })).toMatchObject({ status: 'challenged', reason: expect.stringContaining('active Plant recording') })
-    const foreign = processPlantResponseQuerySchema.parse({ ...challenged, targetObjectId: 'plant:foreign-target' })
+    const foreign = processPlantResponseQuerySchema.parse({ ...challenged, targetObjectId: 'foreign-target' })
     expect(evaluateProcessPlantResponse({ ...config(), input: foreign })).toMatchObject({ status: 'unknown', reason: expect.stringContaining('does not match') })
   })
 

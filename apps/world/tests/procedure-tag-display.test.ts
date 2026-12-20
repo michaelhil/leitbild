@@ -24,19 +24,19 @@ const resolved: ProcedureTagValidation = {
 
 describe("a clicked procedure tag's display", () => {
   test('says a tag the unit model lacks, or one not yet checked, is not drawn', () => {
-    expect(procedureTagDisplayPlan('plant:a', 'SI-SIG', { id: 'SI-SIG', status: 'missing', warnings: [] }))
+    expect(procedureTagDisplayPlan('plant-a', 'SI-SIG', { id: 'SI-SIG', status: 'missing', warnings: [] }))
       .toEqual({ kind: 'not-in-model', message: "Not in this unit's plant model" })
-    expect(procedureTagDisplayPlan('plant:a', 'PT-455', undefined))
+    expect(procedureTagDisplayPlan('plant-a', 'PT-455', undefined))
       .toEqual({ kind: 'unchecked', message: "Not checked against this unit's plant model" })
   })
 
   test("draws World's default display of the element the tag is measured on (W3.1), else of the signal it names", () => {
-    expect(procedureTagDisplayPlan('plant:a', 'PT-455', resolved)).toEqual({ kind: 'display', subject: 'plant:a#pressurizer' })
-    expect(procedureTagDisplayPlan('plant:a', 'PORV-456A', { ...resolved, id: 'PORV-456A', measuredOn: 'pressurizer.reliefValve' })).toEqual({ kind: 'display', subject: 'plant:a#pressurizer.reliefValve' })
+    expect(procedureTagDisplayPlan('plant-a', 'PT-455', resolved)).toEqual({ kind: 'display', subject: 'plant-a#pressurizer' })
+    expect(procedureTagDisplayPlan('plant-a', 'PORV-456A', { ...resolved, id: 'PORV-456A', measuredOn: 'pressurizer.reliefValve' })).toEqual({ kind: 'display', subject: 'plant-a#pressurizer.reliefValve' })
     const { measuredOn: _measuredOn, ...nowhere } = resolved
-    expect(procedureTagDisplayPlan('plant:a', 'PT-455', nowhere)).toEqual({ kind: 'display', subject: 'plant:a#pressurizer.pressureMPa' })
+    expect(procedureTagDisplayPlan('plant-a', 'PT-455', nowhere)).toEqual({ kind: 'display', subject: 'plant-a#pressurizer.pressureMPa' })
     const { signal: _signal, ...unbound } = nowhere
-    expect(procedureTagDisplayPlan('plant:a', 'PT-455', unbound)).toEqual({ kind: 'display', subject: 'plant:a#PT-455' })
+    expect(procedureTagDisplayPlan('plant-a', 'PT-455', unbound)).toEqual({ kind: 'display', subject: 'plant-a#PT-455' })
   })
 
   test('frames the composed view as a read-only embedded view of the scene, at the height World gave it', () => {

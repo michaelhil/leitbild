@@ -17,7 +17,7 @@ import { edgesThroughNodes, measureCpu, overlaps } from './helpers/network-layou
 // ≥ 300 kV, one station hop per two edges (bus to line, line to bus), stopped where they leave the scope.
 const grid = (() => {
   const definition = compileGridDefinition(gridDefinitionSchema.parse({
-    id: 'grid:halden-four-unit', model: { ref: 'electric-grid.halden.four-unit' }, operatingPoint: { ref: 'electric-grid.norway.winter-weekday-peak' }, automation: { ref: 'electric-grid.frequency.nordic-2025' },
+    id: 'halden-four-unit', model: { ref: 'electric-grid.halden.four-unit' }, operatingPoint: { ref: 'electric-grid.norway.winter-weekday-peak' }, automation: { ref: 'electric-grid.frequency.nordic-2025' },
   }))
   const instance = createGridRuntimeInstance({ definition, at: '2026-01-15T17:00:00.000Z' as never })
   advanceGrid(instance, 0, '2026-01-15T17:00:00.000Z' as never)

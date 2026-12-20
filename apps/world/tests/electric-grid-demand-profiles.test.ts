@@ -38,7 +38,7 @@ const winterPoint = validateGridOperatingPoint(await readJson('norway-winter-wee
 const summerPoint = validateGridOperatingPoint(await readJson('norway-summer-night-low.operating-point.json'), 'summer', gridOperatingPointTargetsForModel(v2))
 
 const definitionFor = (operatingPointRef: string, modelRef = norwayGridModelRef): CompiledGridDefinition => compileGridDefinition({
-  id: 'grid:demand-profiles', model: { ref: modelRef }, operatingPoint: { ref: operatingPointRef }, automation: { ref: nordicFrequencyAutomationRef },
+  id: 'demand-profiles', model: { ref: modelRef }, operatingPoint: { ref: operatingPointRef }, automation: { ref: nordicFrequencyAutomationRef },
 })
 const winter = definitionFor(norwayWinterPeakOperatingPointRef)
 const summer = definitionFor(norwaySummerLowOperatingPointRef)
@@ -258,7 +258,7 @@ describe('Electric Grid demand profiles', () => {
 
   test('is deterministic: the same definition digest and demand trajectory from separate compilers and runs', () => {
     const compiler = () => createGridDefinitionCompiler({ catalog: electricGridDefinitionCatalog, readModelFile: gridModelFileReader(new URL('../src/packs/electric-grid/models/', import.meta.url)), readAutomationFile: gridAutomationFileReader })
-    const definition = { id: 'grid:demand-profiles', model: { ref: norwayGridModelRef }, operatingPoint: { ref: norwayWinterPeakOperatingPointRef }, automation: { ref: nordicFrequencyAutomationRef } }
+    const definition = { id: 'demand-profiles', model: { ref: norwayGridModelRef }, operatingPoint: { ref: norwayWinterPeakOperatingPointRef }, automation: { ref: nordicFrequencyAutomationRef } }
     const [first, second] = [compiler().compile(definition), compiler().compile(definition)]
     expect(second.definitionDigest).toBe(first.definitionDigest)
     expect(second.definitionDigest).not.toBe(summer.definitionDigest)

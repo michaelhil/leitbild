@@ -21,7 +21,7 @@ guardPlantTests()
 // what it wrote is refused, naming it (plan-final QA-2); once it is reset the
 // equipment is the operators' again. The scene itself is not held.
 
-const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:protection-hold', loopCount: 4 }))
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'protection-hold', loopCount: 4 }))
 const path = (tagId: string) => resolveProcessPlantSignalBinding(plant.graph, { tagId: tagId as never }).path
 
 const started = () => {

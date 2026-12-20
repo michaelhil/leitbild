@@ -128,9 +128,9 @@ export const runQualification = async (options: QualificationOptions): Promise<a
     await invoke('world.scene.execution.set', { playback: 'paused' })
     pauseOwnedScene = () => invoke('world.scene.execution.set', { playback: 'paused' })
     if (caseId === 'procedure-takeover') {
-      record.humanProcedureStart = await invoke('world.procedure.run.start', { procedureId: 'E-0', scope: { plantId: 'plant:halden-2' } })
+      record.humanProcedureStart = await invoke('world.procedure.run.start', { procedureId: 'E-0', scope: { plantId: 'halden-2' } })
       const before = (await invoke('world.procedure.runs.list', { includeEvidence: true })).result
-      record.originalProcedure = before.runs.find((run: any) => run.procedureId === 'E-0' && run.scope.plantId === 'plant:halden-2')
+      record.originalProcedure = before.runs.find((run: any) => run.procedureId === 'E-0' && run.scope.plantId === 'halden-2')
       if (!record.originalProcedure) throw Error('Human-started procedure absent')
       record.humanClaim = await invoke('world.procedure.run.drive', { runId: record.originalProcedure.runId, action: 'claim' })
       record.humanRelease = await invoke('world.procedure.run.drive', { runId: record.originalProcedure.runId, action: 'release' })

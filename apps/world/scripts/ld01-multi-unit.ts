@@ -1099,7 +1099,7 @@ const main = async (): Promise<void> => {
   const rodLine = config.rollupS === null ? null : rodLawOf(artifact)
   const law: RodLaw | null = rodLine === null ? null : { deadBandK: rodLine.dead_band_k, maximumSpeedErrorK: rodLine.maximum_speed_error_k }
   const spanFrames = Math.round(config.spanS * 1_000 / config.exchangeMs)
-  const records = config.units.map((spec, index) => newRecord(index, spec, config.via === 'adapter' ? `plant:halden-${index + 1}` : `plant:ld01-multi-${index}`, law, spanFrames))
+  const records = config.units.map((spec, index) => newRecord(index, spec, config.via === 'adapter' ? `halden-${index + 1}` : `ld01-multi-${index}`, law, spanFrames))
   const startedIso = new Date().toISOString()
   const loadAtStart = loadavg()
   const memoryAtStart = { totalBytes: totalmem(), freeBytes: freemem() }

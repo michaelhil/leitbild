@@ -16,7 +16,7 @@ guardPlantTests()
 // injection. Each springs back inside the step it is pressed in, while protection evaluates only after the step,
 // so a demand memory holds the press until the actuation has acted: every press is seen, and acted on once.
 
-const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:manual-actuations', loopCount: 4 }))
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'manual-actuations', loopCount: 4 }))
 
 const atPower = (tickMs: number) => {
   const runtime = createProcessPlantRuntime({ system: plant })
@@ -98,7 +98,7 @@ describe('a manual protective pushbutton', () => {
       expect(plant.graph.signalBindingByTagId.get(`${tagId}-DEMAND` as never)!.writable).toBe(false)
     }
     const misdeclared = compileProcessPlant(createPwrReferencePlantDefinition({
-      id: 'plant:manual-actuations-misdeclared',
+      id: 'manual-actuations-misdeclared',
       parameterOverrides: { manualReactorTrip: { actedWhen: [{ path: 'core.powerRangePercent', equals: false }] } },
     }))
     expect(() => createProcessPlantRuntime({ system: misdeclared })).toThrow('manual actuation manualReactorTrip is acted when core.powerRangePercent reads false, which is not an on/off reading')

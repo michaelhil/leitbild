@@ -142,7 +142,7 @@ describe('who issues a Plant command', () => {
     await withPlantConnection('propose', async (connection, plantId) => {
       const driving = new Set([plantId])
       expect((await send(connection, processPlantControlWriteCommandKind, { plantId, tagId: 'CHG-PUMP-B', value: true }, 'ai', driving)).ok).toBe(true)
-      expect(await send(connection, processPlantControlWriteCommandKind, { plantId, tagId: 'CHG-PUMP-B', value: false }, 'ai', new Set(['plant:another'])))
+      expect(await send(connection, processPlantControlWriteCommandKind, { plantId, tagId: 'CHG-PUMP-B', value: false }, 'ai', new Set(['another'])))
         .toMatchObject({ ok: false, reason: proposeOnly })
       const fault = await send(connection, processPlantControlWriteCommandKind, { plantId, path: 'pressurizer.reliefValveFailureActive', value: true }, 'ai', driving)
       expect(fault).toMatchObject({ ok: false, reason: 'pressurizer.reliefValveFailureActive is a fault the scene injects: only instructor actions and the scene set it' })

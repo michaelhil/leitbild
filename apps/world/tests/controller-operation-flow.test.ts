@@ -32,7 +32,7 @@ test('real scene controller discovery, shared faceplate, stale proposal and fres
   let registry = makeRegistry()
   const person: Actor = { id: 'actor:human:controller-test' as ActorId, role: 'operator', label: 'Controller operator' }
   const ai: Actor = { id: 'actor:ai:controller-test' as ActorId, role: 'ai_agent', label: 'Controller agent' }
-  const plantId = 'plant:halden-2', item = 'feedwaterControlValveA'
+  const plantId = 'halden-2', item = 'feedwaterControlValveA'
   let runtime: SceneRuntime
   try {
     runtime = await registry.create({ preparedId: 'halden-normal-operation' })
@@ -99,9 +99,9 @@ test('real scene controller discovery, shared faceplate, stale proposal and fres
     expect(nextTarget.now).toBe('Target 60 %')
     expect(optionOf(nextTarget, 60)?.current).toBe(true)
     expect(commandPhase(nextTarget, optionOf(nextTarget, 60)!, { path: nextTarget.path, value: 60, sentAtElapsedMs: changed.now.elapsedMs, result: { ok: true } }, changed.now).text).toStartWith('Target 60 %')
-    const other = await client.controls(runtime.id, 'plant:halden-1', [item])
+    const other = await client.controls(runtime.id, 'halden-1', [item])
     expect(other.items[0]!.offered.find(control => control.control.form === 'setpoint')?.control.path).toBe(target.path)
-    const untouched = await query<{ signals: Array<{ variable: { value: number } }> }>('world.process-plant.signals.read', { plantId: 'plant:halden-1', signals: [{ tagId: 'MFW-A-CTRL-SP' }] })
+    const untouched = await query<{ signals: Array<{ variable: { value: number } }> }>('world.process-plant.signals.read', { plantId: 'halden-1', signals: [{ tagId: 'MFW-A-CTRL-SP' }] })
     expect(untouched.signals[0]!.variable.value).toBe(55)
     await set('SG-A-ARV-SP', 7.425)
     const relief = await readElementOperation(client, runtime.id, plantId, 'steamGeneratorReliefValveA')

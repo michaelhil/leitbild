@@ -141,7 +141,7 @@ const claim = (key: string, rationale: string): EvidenceKey => ({ key, kind: 'cl
 const absence = (key: string, rationale: string): EvidenceKey => ({ key, kind: 'absence', rationale, status: KEY_STATUS, use: 'P0' })
 
 /** The scene every case here asks about: Unit 2 of halden-normal-operation, after a Plant action on it and minutes at maximum pace. */
-const UNIT_2 = 'plant:halden-2'
+const UNIT_2 = 'halden-2'
 const unit2 = (advanceMinutes?: number, actionId?: string, parameters?: Record<string, unknown>): CaseRun => ({
   scene: 'halden-normal-operation',
   setup: actionId === undefined ? [] : [plantAction(UNIT_2, actionId, parameters)],

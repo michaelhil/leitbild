@@ -21,7 +21,7 @@ guardPlantTests()
 // the trip's command under it, outlined. Read as World reads the Plant (read.ts), drawn as the window draws it.
 
 type Topology = Extract<VignetteSection, { kind: 'topology' }>
-const objectId = 'plant:core-trip' as ObjectId
+const objectId = 'core-trip' as ObjectId
 const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: objectId, loopCount: 4 }))
 const scoped = overviewOf(servedPlantTopology(objectId, plant))!
 const declared = new Map(plantDeclaration(objectId, plant, null).observables.map(observable => [observable.ref, observable]))

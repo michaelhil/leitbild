@@ -35,10 +35,10 @@ export const declaredPresets: ReadonlyArray<SceneRolePreset> = [{ id: 'solo', la
 
 /** The fixture's scene without roles: a base, a unit at it, another beside it, a task. */
 export const openScene = sceneOf({ id: 'open-scene', label: 'Open scene', parts: {
-  'site:base': { is: 'fixture-site', label: 'Base', at: { lon: 10.7387, lat: 59.9365 } },
-  'unit:one': { is: 'fixture-unit', label: 'Unit One', at: { lon: 10.7387, lat: 59.9365 }, set: { speedMps: 15 } },
-  'unit:two': { is: 'fixture-unit', label: 'Unit Two', at: { lon: 10.7707, lat: 59.9146 }, set: { speedMps: 15 } },
-  'task:one': { is: 'fixture-task', label: 'Task One', at: { lon: 10.7874, lat: 59.946 }, set: { priority: 'high' } },
+  'base': { is: 'fixture-site', label: 'Base', at: { lon: 10.7387, lat: 59.9365 } },
+  'unit-one': { is: 'fixture-unit', label: 'Unit One', at: { lon: 10.7387, lat: 59.9365 }, set: { speedMps: 15 } },
+  'unit-two': { is: 'fixture-unit', label: 'Unit Two', at: { lon: 10.7707, lat: 59.9146 }, set: { speedMps: 15 } },
+  'task-one': { is: 'fixture-task', label: 'Task One', at: { lon: 10.7874, lat: 59.946 }, set: { priority: 'high' } },
 } })
 /** The same scene with the roles declared above and a preset that plays two of them. */
 export const roleScene: StoredScene = sceneWith(openScene, { id: 'role-scene', label: 'Role scene', roles: {
@@ -69,16 +69,16 @@ export const sidedRoles: ReadonlyArray<SceneRole> = [
  * name no other name starts with, so finding one in a message is exact.
  */
 export const sidedNames = (nonce: string) => {
-  const object = (kind: string, name: string) => ({ id: `${kind}:${name}-${nonce}`, label: `${name} ${nonce}` })
+  const object = (name: string) => ({ id: `${name}-${nonce}`, label: `${name} ${nonce}` })
   return {
-    depot: object('site', 'depot'),
-    redUnit: object('unit', 'redunit'),
-    redTask: object('task', 'redtask'),
-    blueUnit: object('unit', 'blueunit'),
-    blueTask: object('task', 'bluetask'),
-    hidden: object('site', 'hiddensite'),
-    redCued: object('unit', 'redcued'),
-    blueCued: object('unit', 'bluecued'),
+    depot: object('depot'),
+    redUnit: object('redunit'),
+    redTask: object('redtask'),
+    blueUnit: object('blueunit'),
+    blueTask: object('bluetask'),
+    hidden: object('hiddensite'),
+    redCued: object('redcued'),
+    blueCued: object('bluecued'),
   }
 }
 

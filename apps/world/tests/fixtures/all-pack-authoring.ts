@@ -16,8 +16,8 @@ export const allPackAuthoringExample = (): GivenScene => {
       conditions: { ...supply.conditions, ...power.conditions },
       parts: {
         ...power.parts, ...supply.parts,
-        'example:weather': { is: 'weather-area', label: 'Example weather area', at: { lon: 11.4, lat: 59.1 }, set: { ...areaDefault, keyframes: [{ atSeconds: 120 }, { atSeconds: 300, atmosphere: { windSpeedMps: 8 } }] } },
-        'example:probe': { is: 'weather-probe', label: 'Example weather probe', at: { lon: 11.4, lat: 59.1 } },
+        'example-weather': { is: 'weather-area', label: 'Example weather area', at: { lon: 11.4, lat: 59.1 }, set: { ...areaDefault, keyframes: [{ atSeconds: 120 }, { atSeconds: 300, atmosphere: { windSpeedMps: 8 } }] } },
+        'example-probe': { is: 'weather-probe', label: 'Example weather probe', at: { lon: 11.4, lat: 59.1 } },
         'example-disabled': { is: 'feed', label: 'Explicitly disabled source', set: { adapter: 'rss', url: 'https://example.com/feed', enabled: false, intervalSeconds: 600, retentionHours: 12 } },
       },
       types: { ...power.types, ...supply.types },

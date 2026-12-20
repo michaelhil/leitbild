@@ -83,9 +83,9 @@ describe('messages Agents builds for the Host', () => {
 
   test('a proposal\'s review asks for its element\'s default on its scene, and passes the contract (Q23)', () => {
     const scene = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.scene', id: 'scene-1' })
-    const message = viewSubjectOpenMessage(scene, 'plant:halden-2#auxFeedwaterValveA', 'Review: THROTTLE to 40 % AFW-A-CV')
-    expect(embeddedViewSubjectOpenMessageSchema.parse(message)).toEqual({ type: 'leitbild:view-subject-open', resource: scene, subject: 'plant:halden-2#auxFeedwaterValveA', title: 'Review: THROTTLE to 40 % AFW-A-CV' })
-    expect(() => viewSubjectOpenMessage(scene, 'plant:halden-2', 'Review')).toThrow()
+    const message = viewSubjectOpenMessage(scene, 'halden-2#auxFeedwaterValveA', 'Review: THROTTLE to 40 % AFW-A-CV')
+    expect(embeddedViewSubjectOpenMessageSchema.parse(message)).toEqual({ type: 'leitbild:view-subject-open', resource: scene, subject: 'halden-2#auxFeedwaterValveA', title: 'Review: THROTTLE to 40 % AFW-A-CV' })
+    expect(() => viewSubjectOpenMessage(scene, 'halden-2', 'Review')).toThrow()
   })
 
   test('outside the Host a display links to the Workspace page with this room, never a scene', () => {

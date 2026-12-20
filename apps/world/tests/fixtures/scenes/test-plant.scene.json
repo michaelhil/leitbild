@@ -5,7 +5,7 @@
     "label": "Plant persistence fixture",
     "conditions": {"date": "2026-01-01T10:00:00.000Z"},
     "parts": {
-      "plant:halden-a1": {"is": "pwr", "label": "Halden Unit A1", "at": {"lon": 11.3714, "lat": 59.1198}, "set": {"start": "pwr.full-power", "start-overrides": {"parameterOverrides": {"core": {"initialPowerFraction": 0.992}, "turbine": {"initialLoadFraction": 0.992}}, "valueOverrides": {"pressurizer.pressureMPa": 15.47, "sgA.levelPercent": 54.8, "sgA.collapsedLevelPercent": 53, "sgA.secondaryInventoryKg": 29680, "sgA.steamMassKg": 11940, "feedwaterControlValveA.positionFraction": 0.905}}, "cooling-water": "Tista river / Halden harbor"}}
+      "halden-a1": {"is": "pwr", "label": "Halden Unit A1", "at": {"lon": 11.3714, "lat": 59.1198}, "set": {"start": "pwr.full-power", "start-overrides": {"parameterOverrides": {"core": {"initialPowerFraction": 0.992}, "turbine": {"initialLoadFraction": 0.992}}, "valueOverrides": {"pressurizer.pressureMPa": 15.47, "sgA.levelPercent": 54.8, "sgA.collapsedLevelPercent": 53, "sgA.secondaryInventoryKg": 29680, "sgA.steamMassKg": 11940, "feedwaterControlValveA.positionFraction": 0.905}}, "cooling-water": "Tista river / Halden harbor"}}
     },
     "opens": {"lon": 11.389, "lat": 59.1185, "zoom": 13}
   },

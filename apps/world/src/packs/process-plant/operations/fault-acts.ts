@@ -29,7 +29,7 @@ let faultActions: ReadonlySet<string> | undefined
  * same kinds on any Plant).
  */
 export const faultActionIds = (): ReadonlySet<string> => faultActions ??= (() => {
-  const graph = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:fault-acts', loopCount: 4 })).graph
+  const graph = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'fault-acts', loopCount: 4 })).graph
   const actuation = new Map(graph.signalBindings.map(binding => [String(binding.path), binding.actuation]))
   return new Set(processPlantActions.filter(action => action.commands(Object.fromEntries(action.parameters.map(parameter => [parameter.id, parameter.defaultValue])), graph)
     .some(command => actuation.get(String(command.path)) === 'faultInjection')).map(action => action.id))

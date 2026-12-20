@@ -21,7 +21,7 @@ import { compileWithRolePacks, createRoleSceneRegistry, createRoleSceneWorkspace
 
 const person: Actor = { id: 'actor:human:observer' as ActorId, label: 'Observer', role: 'operator' }
 const ai: Actor = { id: 'actor:ai:assistant' as ActorId, label: 'Assistant', role: 'ai_agent' }
-const unitOne = objectIdSchema.parse('unit:one')
+const unitOne = objectIdSchema.parse('unit-one')
 const cleanups: Array<() => Promise<void>> = []
 afterAll(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup() })
 
@@ -55,11 +55,11 @@ describe('T25: observation Capabilities are World\'s own', () => {
       const access = accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind, id: `${kind}-caller` } })
       const refused = await call(`/internal/workspaces/${workspaceId}/capabilities/${fixtureObservationIds.read}/invoke`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ workspaceId, capabilityId: fixtureObservationIds.read, resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: scene.id }, input: { refs: ['unit:one#speed'] }, access }),
+        body: JSON.stringify({ workspaceId, capabilityId: fixtureObservationIds.read, resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: scene.id }, input: { refs: ['unit-one#speed'] }, access }),
       })
       expect([refused.status, refused.body.error.code]).toEqual([404, 'capability_not_found'])
     }
-    await expect(scene.invokeCapability(person, { capabilityId: fixtureObservationIds.read, input: { refs: ['unit:one#speed'] } }))
+    await expect(scene.invokeCapability(person, { capabilityId: fixtureObservationIds.read, input: { refs: ['unit-one#speed'] } }))
       .rejects.toMatchObject({ code: 'capability_not_public' })
   })
 })
@@ -68,25 +68,25 @@ describe('the observation port', () => {
   test('reads declarations, values and topology as the caller; warm calls come back unchanged from the Pack', async () => {
     const scene = await (await roleRegistry()).create({ preparedId: 'open-scene' })
     const port = scene.observations(person)
-    const [declared, task, missing] = await port.declarations([unitOne, objectIdSchema.parse('task:one'), objectIdSchema.parse('unit:none')])
-    expect(declared).toMatchObject({ objectId: 'unit:one', revision: 'fixture-observation-1' })
-    expect((declared as { observables: Array<{ ref: string }> }).observables.map(observable => observable.ref)).toEqual(['unit:one#speed', 'unit:one#status'])
+    const [declared, task, missing] = await port.declarations([unitOne, objectIdSchema.parse('task-one'), objectIdSchema.parse('none')])
+    expect(declared).toMatchObject({ objectId: 'unit-one', revision: 'fixture-observation-1' })
+    expect((declared as { observables: Array<{ ref: string }> }).observables.map(observable => observable.ref)).toEqual(['unit-one#speed', 'unit-one#status'])
     expect([codeOf(task), codeOf(missing)]).toEqual(['not_observed', 'unknown_object'])
     expect((await port.declarations([unitOne]))[0]).toBe(declared)
 
-    const read = await port.read({ refs: ['unit:one#speed', 'unit:one#odometer', 'unit:two#status'] })
-    expect(read.observations.map(observation => [observation.ref, observation.clock])).toEqual([['unit:one#speed', 'simulation'], ['unit:two#status', 'simulation']])
-    expect([read.unknown, read.refused]).toEqual([['unit:one#odometer'], []])
+    const read = await port.read({ refs: ['unit-one#speed', 'unit-one#odometer', 'unit-two#status'] })
+    expect(read.observations.map(observation => [observation.ref, observation.clock])).toEqual([['unit-one#speed', 'simulation'], ['unit-two#status', 'simulation']])
+    expect([read.unknown, read.refused]).toEqual([['unit-one#odometer'], []])
     // One the port refuses takes nothing from the others.
-    const partly = await port.read({ refs: ['unit:one#speed', 'task:one#priority', 'unit:none#speed'] })
-    expect([partly.observations.map(observation => observation.ref), partly.refused.map(entry => [entry.objectId, codeOf(entry)] as unknown[])]).toEqual([['unit:one#speed'], [['task:one', 'not_observed'], ['unit:none', 'unknown_object']]])
+    const partly = await port.read({ refs: ['unit-one#speed', 'task-one#priority', 'none#speed'] })
+    expect([partly.observations.map(observation => observation.ref), partly.refused.map(entry => [entry.objectId, codeOf(entry)] as unknown[])]).toEqual([['unit-one#speed'], [['task-one', 'not_observed'], ['none', 'unknown_object']]])
     const lead = await port.read({ leads: [{ objectId: unitOne, count: 1 }] })
-    expect([lead.observations.map(observation => observation.ref), lead.leads]).toEqual([['unit:one#speed'], [['unit:one#speed']]])
+    expect([lead.observations.map(observation => observation.ref), lead.leads]).toEqual([['unit-one#speed'], [['unit-one#speed']]])
 
     const graph = await port.topology(unitOne)
-    expect(graph).toMatchObject({ objectId: 'unit:one', family: 'flow' })
+    expect(graph).toMatchObject({ objectId: 'unit-one', family: 'flow' })
     expect(await port.topology(unitOne)).toBe(graph)
-    expect(codeOf(await port.topology(objectIdSchema.parse('task:one')))).toBe('not_observed')
+    expect(codeOf(await port.topology(objectIdSchema.parse('task-one')))).toBe('not_observed')
     // The cache is the scene's: another caller's warm call still runs, and gets the same validated graph.
     expect(await scene.observations(ai).topology(unitOne)).toBe(graph)
   })

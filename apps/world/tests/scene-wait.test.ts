@@ -85,7 +85,7 @@ const proposalApproved = (type = 'process-plant.proposal.approved') => ({
   signal: { id: `signal:${type}`, sceneId: 'scene-wait', at: new Date(startTime).toISOString(), source: { kind: 'simulation', id: 'process-plant.sim' },
     targets: [{ kind: 'broadcast' }], type, payload: { proposalId: 'proposal:1' } },
 })
-const driven = [{ runId, procedureId: 'E-0', sourceId: 'leitbild', plantId: 'plant:unit-2' }]
+const driven = [{ runId, procedureId: 'E-0', sourceId: 'leitbild', plantId: 'unit-2' }]
 
 describe('waiting for a scene change', () => {
   test('returns at plant time, from now when no afterSequence is given, and cleans up its timers and subscription', async () => {
@@ -156,9 +156,9 @@ describe('waiting for a scene change', () => {
     const scene = fakeScene()
     const waiting = waitForSceneChange({ input: sceneWaitInputSchema.parse({ untilSimulationTime: new Date(startTime + 30_000).toISOString() }),
       caller: assistant, driven, ports: scene.ports })
-    const reset = { type: 'procedure.run.reset', sourceId: 'leitbild', procedureId: 'E-0', scope: { plantId: 'plant:unit-2' }, resetAt: new Date(startTime).toISOString(), resetBy: operator }
+    const reset = { type: 'procedure.run.reset', sourceId: 'leitbild', procedureId: 'E-0', scope: { plantId: 'unit-2' }, resetAt: new Date(startTime).toISOString(), resetBy: operator }
     // A reset outside the caller's driven scope must not terminate its wait.
-    scene.commit({ ...reset, scope: { plantId: 'plant:other-unit' } })
+    scene.commit({ ...reset, scope: { plantId: 'other-unit' } })
     scene.advance(500)
     const accepted = scene.commit(reset)
     expect(await waiting).toMatchObject({ reason: 'driver-changed', waitedMs: 500, events: [accepted],
@@ -207,8 +207,8 @@ describe('waiting for a scene change', () => {
   })
 
   test('the scenes a caller drives include those it drove before someone else took them', () => {
-    const runs = [{ runId, procedureId: 'E-0', sourceId: 'leitbild', scope: { plantId: 'plant:unit-2' }, driver: { kind: 'person', actorId: operator } },
-      { runId: 'procedure-run:other', procedureId: 'ES-0.1', sourceId: 'leitbild', scope: { plantId: 'plant:unit-2' } }] as never
+    const runs = [{ runId, procedureId: 'E-0', sourceId: 'leitbild', scope: { plantId: 'unit-2' }, driver: { kind: 'person', actorId: operator } },
+      { runId: 'procedure-run:other', procedureId: 'ES-0.1', sourceId: 'leitbild', scope: { plantId: 'unit-2' } }] as never
     const journal = [{ type: 'procedure.run.driver.changed', runId, driver: { kind: 'ai', actorId: assistant } }] as never
     expect(drivenRunsOf(assistant, runs, journal)).toEqual(driven)
   })

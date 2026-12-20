@@ -22,8 +22,8 @@ import { createRoleSceneRegistry } from './fixtures/role-scenes.ts'
 import { actorIdSchema, type IsoTimestamp } from '../src/core/model/index.ts'
 import type { WorldPack } from '../src/core/packs/protocol.ts'
 
-const written = sceneOf({ id: 'layout-api-proof', parts: { 'plant:proof': plantAt('Current PWR', 11.47, 59.087, { 'layout:proof': 'Current unit layout' }) } })
-const input = { layoutObjectId: 'layout:proof', expectedRevision: pwrShutdownCoolingUnitPhysicalDesignRef.digest }
+const written = sceneOf({ id: 'layout-api-proof', parts: { 'proof': plantAt('Current PWR', 11.47, 59.087, { 'layout-proof': 'Current unit layout' }) } })
+const input = { layoutObjectId: 'layout-proof', expectedRevision: pwrShutdownCoolingUnitPhysicalDesignRef.digest }
 const post = (body: unknown): RequestInit => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
 const route = async (registry: SceneRegistry, id: string, body: unknown = input, actor: 'anonymous' | 'ai' = 'anonymous', suffix = '') => {
   const request = new Request(`http://leitbild.test/api/workspaces/${registry.workspaceId}/world/scenes/${id}/displays/layout${suffix}`, post(body))
@@ -109,12 +109,12 @@ describe('Real PWR layout display boundary', () => {
       const response = await route(registry, scene.id)
       expect(response.status).toBe(200)
       const parsed = layoutLiveResponseSchema.parse(response.body)
-      expect(parsed.scope).toMatchObject({ sceneId: scene.id, layoutObjectId: 'layout:proof', revision: pwrShutdownCoolingUnitPhysicalDesignRef.digest, objectId: 'plant:proof', packId: 'process-plant', targetsDigest: '3671b7b5535cca495c0fd6a09dd4891c7020d6044569d6b27b24f5c1c5b8cba5', sequence: scene.snapshot().seq })
+      expect(parsed.scope).toMatchObject({ sceneId: scene.id, layoutObjectId: 'layout-proof', revision: pwrShutdownCoolingUnitPhysicalDesignRef.digest, objectId: 'proof', packId: 'process-plant', targetsDigest: '3671b7b5535cca495c0fd6a09dd4891c7020d6044569d6b27b24f5c1c5b8cba5', sequence: scene.snapshot().seq })
       expect(parsed.subjects.length).toBeGreaterThan(7)
       expect(parsed.sample.observations.length).toBeGreaterThan(0)
       expect(parsed.sample.at).toMatchObject({ at: scene.snapshot().clock!.currentTime, clock: 'simulation', paused: true })
       expect(reads).toBe(1)
-      expect(parsed.subjects.every(subject => subject.values.every(value => value.ref.startsWith('plant:proof#')))).toBe(true)
+      expect(parsed.subjects.every(subject => subject.values.every(value => value.ref.startsWith('proof#')))).toBe(true)
       const acquired = new Set(parsed.sample.observations.map(observation => observation.ref))
       expect(parsed.subjects.every(subject => subject.values.length <= 8 && subject.values.every(value => acquired.has(value.ref)))).toBe(true)
       const semantic = parsed.subjects.flatMap(subject => subject.topology ? [subject.topology] : [])
@@ -140,7 +140,7 @@ describe('Real PWR layout display boundary', () => {
       const ai = await route(registry, scene.id, input, 'ai')
       expect(ai.status).toBe(403)
       expect(errorCode(ai.body)).toBe('display_route_for_people')
-      const forged = await route(registry, scene.id, { ...input, objectId: 'plant:unbound', subjectIds: ['core'] })
+      const forged = await route(registry, scene.id, { ...input, objectId: 'unbound', subjectIds: ['core'] })
       expect(forged.status).toBe(400)
       await registry.close(scene.id)
       const load = spyOn(registry, 'load')
@@ -198,7 +198,7 @@ describe('Real PWR layout display boundary', () => {
     const operator = { id: actorIdSchema.parse('actor:layout-alarm-proof'), label: 'Layout alarm proof', role: 'operator' as const }
     const before = layoutLiveResponseSchema.parse((await route(registry, scene.id)).body)
     expect(before.sample.alerts).toHaveLength(0)
-    const outcome = await scene.invokeCapability(operator, { capabilityId: 'world.process-plant.action.invoke', input: { plantId: 'plant:proof', actionId: 'turbine-trip', parameters: {} } })
+    const outcome = await scene.invokeCapability(operator, { capabilityId: 'world.process-plant.action.invoke', input: { plantId: 'proof', actionId: 'turbine-trip', parameters: {} } })
     expect(outcome.kind).toBe('command')
     if (outcome.kind !== 'command') throw new Error('Turbine trip did not issue a command')
     expect(outcome.result.ok).toBe(true)
@@ -216,12 +216,12 @@ describe('Real PWR layout display boundary', () => {
     const after = layoutLiveResponseSchema.parse((await route(registry, scene.id)).body)
     expect(after.sample.alerts.find(candidate => candidate.key === row.key)?.state).toBe('active-ack')
     expect(after.sample.alerts).toHaveLength(tripped.sample.alerts.length)
-    const owner = scene.snapshot().objects.find(object => object.id === 'plant:proof')!
+    const owner = scene.snapshot().objects.find(object => object.id === 'proof')!
     expect(new Set(after.sample.alerts.map(row => row.alert.id))).toEqual(new Set(owner.alerts.map(alert => alert.id)))
   }))
 
   test('a mid-acquisition owner refusal does not become a successful partial status sample', async () => withScene(async (registry, scene) => {
-    const observations = wrapObservations(scene, original => ({ ...original, read: async () => ({ observations: [], unknown: [], refused: [{ objectId: 'plant:proof' as never, refused: { code: 'role_required', message: 'Owner read denied during acquisition' } }], leads: [] }) }))
+    const observations = wrapObservations(scene, original => ({ ...original, read: async () => ({ observations: [], unknown: [], refused: [{ objectId: 'proof' as never, refused: { code: 'role_required', message: 'Owner read denied during acquisition' } }], leads: [] }) }))
     try {
       const response = await route(registry, scene.id)
       expect(response.status).toBe(409)

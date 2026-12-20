@@ -28,7 +28,7 @@ const setup = async (readGuidePromptEvidence?: GuidePromptEvidenceReader) => {
     guide: { id: 'orientation', title: 'Learn the scene', startPaused: true,
       entry: { kind: 'clock', beforeSeconds: 1 }, steps: [
         { id: 'locate', title: 'Locate a unit', instruction: 'Observe the unit. Continue records acknowledgement, not understanding.',
-          effects: [{ id: 'focus-unit', target: { kind: 'object', objectId: 'unit:a12' }, action: { kind: 'focus' } }], completion: { kind: 'acknowledge' } },
+          effects: [{ id: 'focus-unit', target: { kind: 'object', objectId: 'a12' }, action: { kind: 'focus' } }], completion: { kind: 'acknowledge' } },
         { id: 'observe-time', title: 'Read actual simulation time', instruction: 'future-instructor-secret: advance the clock explicitly and inspect its result.',
           completion: { kind: 'condition', condition: { kind: 'clock', afterSeconds: 1 } } },
       ] },

@@ -207,9 +207,9 @@ test('failed preparation and GPU admission remain unavailable until an explicit 
 })
 
 test('the Plan shows every legible layout, all of one template from one prepared geometry, and a chosen one alone', async () => {
-  const values = Array.from({ length: 17 }, (_, index) => ({ ...scene(`unit:${index}`), anchor: [index * .00001, 0] as [number, number] }))
+  const values = Array.from({ length: 17 }, (_, index) => ({ ...scene(`unit-${index}`), anchor: [index * .00001, 0] as [number, number] }))
   const map = harness(); map.controller.setSources(values.map(map.source)); await settled(); expect(map.prepares()).toBe(1); expect(map.entries()).toHaveLength(17); expect(map.entries().every(entry => entry.view.mode === '2d' && entry.view.levelId === 'lower')).toBe(true)
-  map.controller.selectScope('unit:8', 'a'); await settled(); expect(map.entries().map(entry => entry.scene.id)).toEqual(['unit:8']); map.controller.fitAll(); expect(map.entries()).toHaveLength(17); map.controller.destroy()
+  map.controller.selectScope('unit-8', 'a'); await settled(); expect(map.entries().map(entry => entry.scene.id)).toEqual(['unit-8']); map.controller.fitAll(); expect(map.entries()).toHaveLength(17); map.controller.destroy()
 })
 
 test('regional overview error alone cannot load interiors; access-scale legibility restores zoom reveal and missing scale remains manual', async () => {

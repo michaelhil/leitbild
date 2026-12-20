@@ -7,11 +7,11 @@ import type { Observation } from '../src/core/observation/model.ts'
 import { responseScene } from './fixtures/scenes.ts'
 
 test('side-specific instructions require visible typed references and never enter the public compiled view', () => {
-  const guide = guideDefinitionSchema.parse({ id: 'side-guide', title: 'Orientation', steps: [{ id: 'blue-unit', title: 'Your unit', instruction: 'Inspect the unit in your picture', effects: [{ id: 'unit', target: { kind: 'object', objectId: 'unit:a12' }, action: { kind: 'highlight' } }], completion: { kind: 'acknowledge' } }] })
+  const guide = guideDefinitionSchema.parse({ id: 'side-guide', title: 'Orientation', steps: [{ id: 'blue-unit', title: 'Your unit', instruction: 'Inspect the unit in your picture', effects: [{ id: 'unit', target: { kind: 'object', objectId: 'a12' }, action: { kind: 'highlight' } }], completion: { kind: 'acknowledge' } }] })
   const scene = { ...responseScene, timeline: undefined,
     sides: [{ id: 'blue', label: 'Blue', colour: '#112233' }, { id: 'red', label: 'Red', colour: '#445566' }],
     roles: [{ id: 'blue-role', label: 'Blue', class: 'operator', sees: ['blue'] }, { id: 'red-role', label: 'Red', class: 'operator', sees: ['red'] }],
-    initialObjects: responseScene.initialObjects.map(object => ({ ...object, audience: object.id === 'unit:a12' ? ['blue'] : 'public' })), guide }
+    initialObjects: responseScene.initialObjects.map(object => ({ ...object, audience: object.id === 'a12' ? ['blue'] : 'public' })), guide }
   expect(compiledSceneSchema.safeParse(scene).success).toBe(false)
   const scoped = { ...scene, guide: { ...guide, steps: guide.steps.map(step => ({ ...step, roles: ['blue-role'] })) } }
   expect(compiledSceneSchema.safeParse(scoped).success).toBe(true)
@@ -24,15 +24,15 @@ test('guide numeric decisions use declared quantity, actual sample quality/time,
   const runtime = {
     snapshot: () => ({ seq: 7, objects: [], clock: { currentTime: now } }),
     observations: () => ({
-      declarations: async () => [{ objectId: 'plant:a', revision: 'test', elements: [], observables: [{ ref: 'plant:a#pressure', quantity: 'pressure', unit }] }],
+      declarations: async () => [{ objectId: 'plant-a', revision: 'test', elements: [], observables: [{ ref: 'plant-a#pressure', quantity: 'pressure', unit }] }],
       read: async () => {
         if (revokeDuringRead) allowed = false
-        return { observations: [{ ref: 'plant:a#pressure', at, clock: 'simulation', quality, value: 5 }], refused: [], unknown: [], leads: [] }
+        return { observations: [{ ref: 'plant-a#pressure', at, clock: 'simulation', quality, value: 5 }], refused: [], unknown: [], leads: [] }
       },
     }),
   } as unknown as SceneRuntime
   const evaluate = () => evaluateGuideCondition({ runtime, actor: { id: 'actor:learner' as never, label: 'Learner', role: 'operator' }, startsAt: now, canInspect: () => allowed,
-    condition: { kind: 'observation', ref: 'plant:a#pressure', operator: 'gt', value: 4, quantity: 'pressure', unit: 'MPa', maxAgeSeconds: 5 } })
+    condition: { kind: 'observation', ref: 'plant-a#pressure', operator: 'gt', value: 4, quantity: 'pressure', unit: 'MPa', maxAgeSeconds: 5 } })
   expect((await evaluate()).status).toBe('satisfied')
   quality = 'uncertain'; expect((await evaluate()).status).toBe('unknown')
   quality = 'good'; at = '2026-11-02T09:59:50.000Z'; expect((await evaluate()).status).toBe('stale')

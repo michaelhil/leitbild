@@ -140,7 +140,7 @@ describe('island naming', () => {
 
   test('the Norway Model names its main island and a separated part after station buses', () => {
     const definition = compileGridDefinition(gridDefinitionSchema.parse({
-      id: 'grid:norway', model: { ref: norwayGridModelRef }, automation: { ref: nordicFrequencyAutomationRef }, operatingPoint: { ref: norwayRuntimeTestOperatingPointRef },
+      id: 'norway', model: { ref: norwayGridModelRef }, automation: { ref: nordicFrequencyAutomationRef }, operatingPoint: { ref: norwayRuntimeTestOperatingPointRef },
     }))
     const { model } = definition
     const stationKinds: ReadonlyArray<GridBusDefinition['kind']> = ['substation', 'plant-terminal', 'connection-point']

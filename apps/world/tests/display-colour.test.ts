@@ -207,8 +207,8 @@ describe('T04a: Pack colour and tone never reach the alert read model, and a gro
   const alert = (id: string, priority: Priority, facets: Partial<AlertState> = {}): AlertState =>
     alertStateSchema.parse({ id, kind: 'test', severity: severityOf[priority], message: `${id} message`, raisedAt: at, acknowledged: false, clock: 'simulation', priority, ...facets })
   const objects: ReadonlyArray<AlertObject> = [
-    { id: 'plant:u2' as ObjectId, packId: 'plant' as PackId, lifecycle: 'active', alerts: [alert('trip', 'alarm', { firstOut: { group: 'rx-trip', rank: 1 } }), alert('sg-lo', 'caution')] },
-    { id: 'grid:no' as ObjectId, packId: 'grid' as PackId, lifecycle: 'active', alerts: [alert('island', 'warning', { subject: { group: 'island-2' } })] },
+    { id: 'plant-u2' as ObjectId, packId: 'plant' as PackId, lifecycle: 'active', alerts: [alert('trip', 'alarm', { firstOut: { group: 'rx-trip', rank: 1 } }), alert('sg-lo', 'caution')] },
+    { id: 'no' as ObjectId, packId: 'grid' as PackId, lifecycle: 'active', alerts: [alert('island', 'warning', { subject: { group: 'island-2' } })] },
   ]
   /** A Pack's whole presentation, as a host has it: the read model may take only its words. */
   const presentation = (color: string, tone: PackObjectStatusTone) => (subject: AlertObject): PackObjectPresentation & AlertPresentation => ({
@@ -243,16 +243,16 @@ describe('T04a: Pack colour and tone never reach the alert read model, and a gro
 
   test('a group has no colour of its own: its badge is its worst child\'s priority, through the severity table', () => {
     const { strip } = drawn(alertRows, presentation('#dc2626', 'error'))
-    const plant = strip.groups.find(group => group.key === 'plant:u2')!
+    const plant = strip.groups.find(group => group.key === 'plant-u2')!
     expect(colourCarriers(plant)).toEqual([])
     expect(plant.worst).toBe('alarm')
     expect(severityStyle(plant.worst, 'critical')).toEqual(severityTable.alarm)
-    expect(plant.label).toBe('Label of plant:u2')
+    expect(plant.label).toBe('Label of plant-u2')
   })
 
   test('planted: a group that carries a colour is caught', () => {
-    expect(colourCarriers({ key: 'plant:u2', label: 'Unit 2', worst: 'alarm', fill: 'rgb(227, 0, 25)' })).toEqual(['.fill'])
-    expect(colourCarriers({ key: 'plant:u2', label: 'Unit 2', worst: 'alarm', badge: { background: '#e30019' } })).toEqual(['.badge.background'])
+    expect(colourCarriers({ key: 'plant-u2', label: 'Unit 2', worst: 'alarm', fill: 'rgb(227, 0, 25)' })).toEqual(['.fill'])
+    expect(colourCarriers({ key: 'plant-u2', label: 'Unit 2', worst: 'alarm', badge: { background: '#e30019' } })).toEqual(['.badge.background'])
   })
 })
 

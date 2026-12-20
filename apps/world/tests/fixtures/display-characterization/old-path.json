@@ -581,7 +581,7 @@
           "title": "PT-455: Pressurizer pressure",
           "state": {
             "detail": {
-              "plantId": "plant:characterization",
+              "plantId": "characterization",
               "components": [
                 "pressurizer"
               ]
@@ -599,7 +599,7 @@
           "title": "NIS-PR-AVG: Power-range neutron flux",
           "state": {
             "detail": {
-              "plantId": "plant:characterization",
+              "plantId": "characterization",
               "components": [
                 "core"
               ]
@@ -617,7 +617,7 @@
           "title": "SG-B-LVL-NR: Steam generator narrow-range level",
           "state": {
             "detail": {
-              "plantId": "plant:characterization",
+              "plantId": "characterization",
               "components": [
                 "sgB"
               ]
@@ -635,7 +635,7 @@
           "title": "AFW-FLOW: Process header outlet flow",
           "state": {
             "detail": {
-              "plantId": "plant:characterization",
+              "plantId": "characterization",
               "components": [
                 "auxFeedwaterHeader"
               ]
@@ -653,7 +653,7 @@
           "title": "MSIV-A-POS: Steam valve effective position",
           "state": {
             "detail": {
-              "plantId": "plant:characterization",
+              "plantId": "characterization",
               "components": [
                 "mainSteamIsolationValveA"
               ]
@@ -671,7 +671,7 @@
           "title": "TRIP-BKR-A: Breaker close command",
           "state": {
             "detail": {
-              "plantId": "plant:characterization",
+              "plantId": "characterization",
               "components": [
                 "reactorTripBreakerA"
               ]
@@ -684,7 +684,7 @@
           "title": "DG-A: Diesel running",
           "state": {
             "detail": {
-              "plantId": "plant:characterization",
+              "plantId": "characterization",
               "components": [
                 "dieselGeneratorA"
               ]

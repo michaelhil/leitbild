@@ -35,7 +35,7 @@ guardPlantTests()
 // pushbuttons and "not offered" statements in the equipment's presentation,
 // declared controllers, and the I&C config.
 
-const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:controls', loopCount: 4 }))
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'controls', loopCount: 4 }))
 const tag = (tagId: string): ProcessSignalBinding => resolveProcessPlantSignalBinding(plant.graph, { tagId: tagId as never })
 const ownerIndex = (binding: ProcessSignalBinding): number => {
   if (binding.owner.type !== 'component') throw new Error(`${binding.path} is not a component variable`)
@@ -146,7 +146,7 @@ const demandControls = (result: ReturnType<typeof derivePlantControls>): Readonl
 describe('a modulating valve no controller drives is set to a %', () => {
   test('each opted-in valve exposes partial MAN position across model sizes, without offering a safety valve', () => {
     for (const loopCount of [2, 4, 6]) {
-      const system = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:manual-position', loopCount }))
+      const system = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'manual-position', loopCount }))
       const derived = derivePlantControls(system)
       const runtime = createProcessPlantRuntime({ system })
       runtime.tick(1_000)

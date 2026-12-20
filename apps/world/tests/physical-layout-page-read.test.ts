@@ -70,7 +70,7 @@ describe('A physical layout as a scene page reads it', () => {
       expect(descriptor).toMatchObject({ id: object.id, revision: retained.design.digest, targetObjectId: retained.owner.objectId, anchor: retained.placement.anchor, bounds: retained.bounds, subjectIds: retained.coverage.representedSubjectIds, locationValid: true })
     }
     // The campus depends on the four units' physical configurations; the page forms keep that check.
-    const campus = describePhysicalLayoutPage(pages.find(object => object.id === 'layout:halden-campus')!, pages.filter(object => object.id !== 'layout:halden-1'))!
+    const campus = describePhysicalLayoutPage(pages.find(object => object.id === 'halden-campus')!, pages.filter(object => object.id !== 'layout-halden-1'))!
     expect(campus.locationValid).toBe(false)
     expect(campus.reason).toContain('Physical layout dependency mismatch')
   }, 120_000)
@@ -85,10 +85,10 @@ describe('A physical layout as a scene page reads it', () => {
 
   test('loads its scene from the retained object, and only from the very layout it describes', async () => {
     const { initialObjects } = await compiled()
-    const object = initialObjects.find(candidate => candidate.id === 'layout:halden-2')!, page = wire(physicalLayoutPageObject(object))
+    const object = initialObjects.find(candidate => candidate.id === 'layout-halden-2')!, page = wire(physicalLayoutPageObject(object))
     const scene = await loadPhysicalLayoutPage(page, async () => object), direct = await loadPhysicalLayoutScene(object)
     expect({ id: scene.id, revision: scene.revision, anchor: scene.anchor, levels: scene.levels, objects: scene.objects.length }).toEqual({ id: direct.id, revision: direct.revision, anchor: direct.anchor, levels: direct.levels, objects: direct.objects.length })
-    const other = initialObjects.find(candidate => candidate.id === 'layout:halden-3')!
+    const other = initialObjects.find(candidate => candidate.id === 'layout-halden-3')!
     await expect(loadPhysicalLayoutPage(page, async () => other)).rejects.toThrow('is another object')
     const moved = { ...object, packData: { ...physicalLayoutDataSchema.parse(object.packData), placement: { anchor: [11.47, 59.087] as [number, number], bearing: 90 } } }
     await expect(loadPhysicalLayoutPage(page, async () => moved)).rejects.toThrow('changed since this page described it')
@@ -98,7 +98,7 @@ describe('A physical layout as a scene page reads it', () => {
     // Chromium's Math.sin differs from Bun's in the last digit for some angles, so a round building's outline in the
     // page form (computed on the server) need not equal one computed in the browser. Identity never rests on it.
     const { initialObjects } = await compiled()
-    const object = initialObjects.find(candidate => candidate.id === 'layout:halden-1')!, page = wire(physicalLayoutPageObject(object))
+    const object = initialObjects.find(candidate => candidate.id === 'layout-halden-1')!, page = wire(physicalLayoutPageObject(object))
     const footprints = (page.packData as { overview: { footprints: Array<{ ring: Array<[number, number]> }> } }).overview.footprints
     const nextUp = (value: number): number => { const bits = new DataView(new ArrayBuffer(8)); bits.setFloat64(0, value); bits.setBigUint64(0, bits.getBigUint64(0) + (value >= 0 ? 1n : -1n)); return bits.getFloat64(0) }
     const point = footprints.find(footprint => footprint.ring.length > 5)!.ring[3]!
@@ -112,7 +112,7 @@ describe('A physical layout as a scene page reads it', () => {
 
   test('the live channel carries an upserted layout in its page form and leaves every other event as it is', async () => {
     const { initialObjects } = await compiled()
-    const layout = initialObjects.find(candidate => candidate.id === 'layout:halden-1')!, plant = initialObjects.find(candidate => candidate.packId === 'process-plant')!
+    const layout = initialObjects.find(candidate => candidate.id === 'layout-halden-1')!, plant = initialObjects.find(candidate => candidate.packId === 'process-plant')!
     const base = { sceneId: 'scene-page', at: '2026-10-24T00:00:00.000Z', provenance: { source: 'scene' } }
     const events = [{ ...base, id: 'e1', seq: 1, type: 'object.upserted', object: layout }, { ...base, id: 'e2', seq: 2, type: 'object.upserted', object: plant }, { ...base, id: 'e3', seq: 3, type: 'object.deleted', objectId: plant.id }] as unknown as ReadonlyArray<SceneEvent>
     const paged = pageEventsOf(packs, events)
@@ -155,8 +155,8 @@ describe('The map explorer\'s scene sources', () => {
     })
     expect(sources.map(source => source.descriptor.id).sort()).toEqual(layoutsOf(initialObjects).map(object => object.id).sort())
     expect(reads).toEqual([])
-    const source = sources.find(candidate => candidate.descriptor.id === 'layout:halden-4')!, scene = await source.load()
-    expect(reads).toEqual(['layout:halden-4'])
-    expect({ id: scene.id, revision: scene.revision, levels: scene.levels }).toEqual({ id: 'layout:halden-4', revision: source.descriptor.revision, levels: source.descriptor.levels })
+    const source = sources.find(candidate => candidate.descriptor.id === 'layout-halden-4')!, scene = await source.load()
+    expect(reads).toEqual(['layout-halden-4'])
+    expect({ id: scene.id, revision: scene.revision, levels: scene.levels }).toEqual({ id: 'layout-halden-4', revision: source.descriptor.revision, levels: source.descriptor.levels })
   }, 120_000)
 })

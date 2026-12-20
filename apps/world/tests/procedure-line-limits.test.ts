@@ -9,7 +9,7 @@ import { procedureTestRun, procedureTestSource } from './procedure-fixtures.ts'
 
 const time = isoTimestampSchema.parse('2026-11-08T08:00:10.000Z')
 const old = isoTimestampSchema.parse('2026-11-08T08:00:05.000Z')
-const plantId = 'plant:test'
+const plantId = 'plant-test'
 const ai = actorIdSchema.parse('actor:ai:limits')
 const person = actorIdSchema.parse('actor:limits')
 const markdown = (front: string) => `---
@@ -195,7 +195,7 @@ test('the checks read reports each limit, and every way a reading can fail is gr
     port({ POWER: Number.NaN }),
   ]) expect(await statuses(failure)).toEqual(['unknown', 'supported,supported,unknown'])
   // Another unit's value is not shown at all, so its line has no reading to match.
-  expect(await statuses(port({}, { POWER: { scopeId: 'plant:other' } }))).toEqual(['unknown', 'supported,supported'])
+  expect(await statuses(port({}, { POWER: { scopeId: 'plant-other' } }))).toEqual(['unknown', 'supported,supported'])
 })
 
 test('a band, an any line and two pairs test one branch; each row keeps its operator and expected value', async () => {

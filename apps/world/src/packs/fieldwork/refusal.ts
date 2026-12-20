@@ -51,7 +51,6 @@ export const sceneConfigRefusalCodes = [
   'role_label_reserved',
   'group_side_required',
   'group_side_not_declared',
-  'reserved_role_id',
 ] as const
 export type SceneConfigRefusalCode = typeof sceneConfigRefusalCodes[number]
 

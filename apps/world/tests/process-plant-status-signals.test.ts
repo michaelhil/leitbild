@@ -26,7 +26,7 @@ const read = (plant: ProcessPlantRuntimeInstance, id: string, units: string) => 
 
 describe('read-only status signals', () => {
   test('SI-ACTUATED reads the existing rule state: false on a healthy plant, true from actuation, latched afterwards, and never writable', () => {
-    const plant = instance('plant:status-si')
+    const plant = instance('status-si')
     const manual = String(resolveProcessPlantSignalBinding(plant.plant.graph, { tagId: 'SI-MAN' as never }).path)
     plant.step(5)
     expect(read(plant, 'SI-ACTUATED', 'boolean')).toMatchObject({ value: false, unit: 'boolean', writable: false, quality: 'good', signalTagId: 'SI-ACTUATED', conversionStatus: 'native' })
@@ -41,32 +41,32 @@ describe('read-only status signals', () => {
   })
 
   test('with no protection runner it is unavailable, not false', () => {
-    const plant = instance('plant:status-no-ic')
+    const plant = instance('status-no-ic')
     const { protection: _protection, ...without } = plant
     expect(read(without as ProcessPlantRuntimeInstance, 'SI-ACTUATED', 'boolean')).toMatchObject({ quality: 'unavailable' })
   })
 
   test('a cold-leg row is the existing flow variable under the row\'s tag', () => {
-    const plant = instance('plant:status-cold-leg')
+    const plant = instance('status-cold-leg')
     const path = 'safety-injection-header-to-cold-leg-c.flowKgPerS'
     plant.step(1)
     expect(read(plant, 'SI-CL-C-FLOW', 'kg/s')).toMatchObject({ value: plant.runtime.readVariable(path as never), unit: 'kg/s', writable: false, path, signalTagId: 'SI-CL-C-FLOW', quality: 'good' })
   })
 
   test('tag validation resolves the table, and a model without what a row reads reports it missing', () => {
-    const plant = instance('plant:status-validate')
+    const plant = instance('status-validate')
     const validations = parseProcedureTagValidations(query(plant, 'world.process-plant.procedure-tags.validate', { plantId: plant.plant.id, tags: [tag('SI-ACTUATED', 'boolean'), tag('SI-CL-A-FLOW', 'kg/s'), tag('NOT-A-TAG', 'kg/s')] }))
     expect(validations.get('SI-ACTUATED')).toMatchObject({ status: 'resolved', warnings: [] })
     expect(validations.get('SI-CL-A-FLOW')).toMatchObject({ status: 'resolved', warnings: [] })
     expect(validations.get('NOT-A-TAG')).toMatchObject({ status: 'missing' })
-    const two = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:status-two-loop', loopCount: 2 }))
+    const two = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'status-two-loop', loopCount: 2 }))
     const runtime = createProcessPlantRuntime({ system: two })
     const small = { plant: two, runtime, ramps: createProcessPlantRampRunner({ runtime }), performance: createProcessPlantRuntimePerformance() } as ProcessPlantRuntimeInstance
     expect(parseProcedureTagValidations(query(small, 'world.process-plant.procedure-tags.validate', { plantId: two.id, tags: [tag('SI-CL-D-FLOW', 'kg/s')] })).get('SI-CL-D-FLOW')).toMatchObject({ status: 'missing' })
   })
 
   test('compiled limits on these tags pass the evaluator\'s whole guard chain', async () => {
-    const plant = instance('plant:status-limits')
+    const plant = instance('status-limits')
     const document = parseProcedureMarkdown({ source: procedureTestSource, sourcePath: 'p/T.md', sourceUrl: '/wiki?path=p%2FT.md', rawMarkdown: `---
 type: procedure
 procedure-md: 0.7
@@ -107,7 +107,7 @@ Check: Is SI actuated? «SI-ACTUATED» «SI-CL-A-FLOW»
   })
 
   test('the table moves neither digest', () => {
-    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:status-digests', loopCount: 4 }))
+    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'status-digests', loopCount: 4 }))
     expect(plant.modelDigest.startsWith('d881003041d2')).toBe(true)
     expect(processPlantAutomationDigest(plant.automation).startsWith('89f04f9888c9')).toBe(true)
   })

@@ -73,8 +73,8 @@
   },
   "initialObjects": [
     [
-      "plant:engineering-thermal",
-      "6dd4e66822be8803200d744126c894497805ffef57c118441c1be29a8377c7ed"
+      "engineering-thermal",
+      "2e5a66be5ad15c92c7b6e053d302d1e3fb268719a5d491bc7426f91d95032f3c"
     ]
   ]
 }

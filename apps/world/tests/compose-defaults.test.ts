@@ -80,7 +80,7 @@ const sceneOf = async (preparedId: string, seconds: number): Promise<ViewScene> 
 }
 
 test('a four-unit PWR and grid default compares every owner instead of taking the first unit drawing and values', async () => {
-  const subjects = ['plant:halden-1', 'plant:halden-2', 'plant:halden-3', 'plant:halden-4', 'grid:halden-four-unit']
+  const subjects = ['halden-1', 'halden-2', 'halden-3', 'halden-4', 'halden-four-unit']
   for (const views of [[], [{ kind: 'values' }, { kind: 'alerts', scope: 'scene' }]]) {
     const outcome = await composeVignette(scene, displaySpecSchema.parse({ title: 'Whole-site comparison', question: 'How are all four units and their grid?', subjects, views }))
     if (!outcome.ok) throw Error(JSON.stringify(outcome.issues))
@@ -102,30 +102,30 @@ test('a four-unit PWR and grid default compares every owner instead of taking th
 })
 
 test('owner-qualified repeated PWR tags keep all four units beside shared grid alerts', async () => {
-  const plants = ['plant:halden-1', 'plant:halden-2', 'plant:halden-3', 'plant:halden-4']
+  const plants = ['halden-1', 'halden-2', 'halden-3', 'halden-4']
   const outcome = await composeVignette(scene, displaySpecSchema.parse({ title: 'All four units and grid', question: 'Compare each unit’s power and electrical output with grid alarms.',
-    subjects: [...plants, 'grid:halden-four-unit'], views: [
+    subjects: [...plants, 'halden-four-unit'], views: [
       { kind: 'values', signals: plants.flatMap(id => [`${id}#NIS-PR-AVG`, `${id}#GEN-MW`]) }, { kind: 'alerts', scope: 'scene' },
     ] }))
   if (!outcome.ok) throw Error(JSON.stringify(outcome.issues))
   const refs = outcome.state.views.flatMap(view => view.kind === 'values' ? view.refs ?? [] : [])
   expect(refs).toEqual(plants.flatMap(id => [`${id}#core.powerRangePercent`, `${id}#turbine.electricMw`]))
   for (const owner of plants) expect(outcome.card.items.filter(item => item.subject && 'ref' in item.subject && item.subject.ref.startsWith(`${owner}#`))).toHaveLength(2)
-  expect(outcome.card.items.some(item => item.subject && 'objectId' in item.subject && item.subject.objectId === 'grid:halden-four-unit')).toBe(true)
+  expect(outcome.card.items.some(item => item.subject && 'objectId' in item.subject && item.subject.objectId === 'halden-four-unit')).toBe(true)
 })
 
 test('an explicit grid drawing accompanies measured values of all four PWR units, regardless of subject order', async () => {
-  const subjects = ['plant:halden-1', 'plant:halden-2', 'plant:halden-3', 'plant:halden-4', 'grid:halden-four-unit']
+  const subjects = ['halden-1', 'halden-2', 'halden-3', 'halden-4', 'halden-four-unit']
   const signals = await Promise.all(subjects.map(async id => (await leadRefs(scene, id as ObjectId))[0]!))
   const outcome = await composeVignette(scene, displaySpecSchema.parse({ title: 'Units and offsite supply', question: 'Compare all units with their offsite electrical supply.', subjects, views: [
     { kind: 'values', signals },
-    { kind: 'topology', around: ['grid:halden-four-unit#bus:curated-halden-pwr-switchyard@420'], reach: 1 },
+    { kind: 'topology', around: ['halden-four-unit#bus:curated-halden-pwr-switchyard@420'], reach: 1 },
   ] }))
   if (!outcome.ok) throw Error(JSON.stringify(outcome.issues))
-  expect(outcome.state.views.find(view => view.kind === 'topology')).toMatchObject({ objectId: 'grid:halden-four-unit' })
+  expect(outcome.state.views.find(view => view.kind === 'topology')).toMatchObject({ objectId: 'halden-four-unit' })
   expect(outcome.state.views.flatMap(view => view.kind === 'values' ? view.refs ?? [] : [])).toEqual(signals)
   const view = await compileVignette(scene, outcome.state)
-  expect(view.sections.find(section => section.kind === 'topology')).toMatchObject({ objectId: 'grid:halden-four-unit', family: 'network' })
+  expect(view.sections.find(section => section.kind === 'topology')).toMatchObject({ objectId: 'halden-four-unit', family: 'network' })
   // Explicit content retains its measured owner headings beyond a compact
   // viewport, instead of dropping identity or one of the requested readings.
   const values = view.sections.find(section => section.kind === 'values')
@@ -136,11 +136,11 @@ test('an explicit grid drawing accompanies measured values of all four PWR units
 })
 
 test('explicit process drawings from two units and their grid are all honored or explicitly refused by fit', async () => {
-  const subjects = ['plant:halden-1', 'plant:halden-2', 'grid:halden-four-unit']
+  const subjects = ['halden-1', 'halden-2', 'halden-four-unit']
   const outcome = await composeVignette(scene, displaySpecSchema.parse({ title: 'Two turbines and grid', question: 'Show both turbines and their offsite grid.', subjects, views: [
-    { kind: 'topology', around: ['plant:halden-1#turbine'], reach: 1 },
-    { kind: 'topology', around: ['plant:halden-2#turbine'], reach: 1 },
-    { kind: 'topology', around: ['grid:halden-four-unit#bus:curated-halden-pwr-switchyard@420'], reach: 1 },
+    { kind: 'topology', around: ['halden-1#turbine'], reach: 1 },
+    { kind: 'topology', around: ['halden-2#turbine'], reach: 1 },
+    { kind: 'topology', around: ['halden-four-unit#bus:curated-halden-pwr-switchyard@420'], reach: 1 },
   ] }))
   if (outcome.ok) {
     expect(outcome.state.views.filter(view => view.kind === 'topology').map(view => String(view.objectId))).toEqual(subjects)
@@ -155,7 +155,7 @@ test('explicit process drawings from two units and their grid are all honored or
 })
 
 test('two whole-unit drawings and requested grid readings form a readable document beyond its viewport hint', async () => {
-  const owners = ['plant:halden-1', 'plant:halden-2'], grid = 'grid:halden-four-unit'
+  const owners = ['halden-1', 'halden-2'], grid = 'halden-four-unit'
   const refs = [...owners.map(id => `${id}#turbine.electricMw`), `${grid}#grid.frequency`]
   const outcome = await composeVignette(scene, displaySpecSchema.parse({ title: 'Two whole units and grid', question: 'Show both whole process diagrams and grid frequency.', subjects: [...owners, grid], views: [
     { kind: 'values', signals: refs },
@@ -180,7 +180,7 @@ test('two whole-unit drawings and requested grid readings form a readable docume
 })
 
 test('one explicit whole-unit drawing keeps its decisive readings instead of refusing aggregate height', async () => {
-  const owner = 'plant:halden-1', refs = await leadRefs(scene, owner as ObjectId)
+  const owner = 'halden-1', refs = await leadRefs(scene, owner as ObjectId)
   const outcome = await composeVignette(scene, displaySpecSchema.parse({ title: 'Unit condition', question: 'Show the process diagram and its current leading readings.', subjects: [owner], views: [
     { kind: 'values', signals: refs }, { kind: 'topology', around: [owner] },
   ] }))
@@ -206,9 +206,9 @@ describe('a scene-wide alerts view', () => {
       id, kind: 'test', severity: priority === 'alarm' ? 'critical' : 'warning', message: `${id} raised`, raisedAt: scene.clock!.currentTime as AlertState['raisedAt'], acknowledged: false, priority, clock: 'simulation', ...facets,
     })
     const extra: Readonly<Record<string, ReadonlyArray<AlertState>>> = {
-      'weather-probe:halden-complex': [raised('fog', 'warning', { advisory: true })],
-      'plant:halden-2': [raised('sg-level', 'caution', { acknowledged: true }), raised('pzr-pressure', 'alarm', { acknowledged: true })],
-      'unit:truck-1': [raised('late', 'caution')],
+      'weather-probe-halden-complex': [raised('fog', 'warning', { advisory: true })],
+      'halden-2': [raised('sg-level', 'caution', { acknowledged: true }), raised('pzr-pressure', 'alarm', { acknowledged: true })],
+      'truck-1': [raised('late', 'caution')],
     }
     const busy: ViewScene = { ...scene, objects: scene.objects.map(object => ({ ...object, alerts: [...object.alerts, ...extra[object.id] ?? []] })) }
     for (const viewScene of [scene, await sceneOf('halden-normal-operation', 120), busy]) {
@@ -225,7 +225,7 @@ describe('a scene-wide alerts view', () => {
       console.log(`scene-wide alerts: ${open.length} alerts of ${[...new Set(open.map(row => row.packId))].join(', ')}; heads ${heads.map(row => `${row.packId}:${row.priority}`).join(' ')}`)
     }
     const { sample } = await drawn(busy)
-    expect(sample.alerts.slice(0, 3).map(row => [row.objectId, row.alert.id])).toEqual([['plant:halden-2', 'pzr-pressure'], ['weather-probe:halden-complex', 'fog'], ['unit:truck-1', 'late']])
+    expect(sample.alerts.slice(0, 3).map(row => [row.objectId, row.alert.id])).toEqual([['halden-2', 'pzr-pressure'], ['weather-probe-halden-complex', 'fog'], ['truck-1', 'late']])
   })
 
   test('W9.3 tiles on other Packs: a list of several objects has a tile per object, by its name; one object\'s own alerts in one group have none, its counts heading them', async () => {
@@ -262,7 +262,7 @@ describe('a scene-wide alerts view', () => {
   })
 
   test('needs no subject and covers every subject named', async () => {
-    expect((await drawn(scene, ['plant:halden-1', 'grid:halden-four-unit', 'weather-probe:halden-complex'])).state.views.map(view => view.kind)).toEqual(['alerts'])
+    expect((await drawn(scene, ['halden-1', 'halden-four-unit', 'weather-probe-halden-complex'])).state.views.map(view => view.kind)).toEqual(['alerts'])
     expect(displaySpecSchema.safeParse({ title: 't', question: 'q', subjects: [], views: [{ kind: 'alerts' }] }).error?.issues[0]?.message).toBe('name 1 to 6 subjects; only a scene-wide alerts view (scope run) needs none')
   })
 })
@@ -291,10 +291,10 @@ describe('no card drops a row silently (Q15)', () => {
       const outcome = await runtime.invokeCapability(person, { capabilityId, input })
       if (outcome.kind === 'command' && !outcome.result.ok) throw new Error(JSON.stringify(outcome.result))
     }
-    for (const assetId of ['branch:osm-1022cbf125eebbb4', 'branch:osm-50a77b48767677b0']) await invoke('world.electric-grid.open-branch', { gridId: 'grid:halden-four-unit', assetId })
+    for (const assetId of ['branch:osm-1022cbf125eebbb4', 'branch:osm-50a77b48767677b0']) await invoke('world.electric-grid.open-branch', { gridId: 'halden-four-unit', assetId })
     await invoke('world.weather.intervene-ground', { area: { type: 'Polygon', coordinates: [[[11.2, 59.0], [11.65, 59.0], [11.65, 59.3], [11.2, 59.3], [11.2, 59.0]]] }, surface: { ice: 0.85 } })
     await play(60)
-    await invoke('world.process-plant.action.invoke', { plantId: 'plant:halden-2', actionId: 'turbine-trip', parameters: {} })
+    await invoke('world.process-plant.action.invoke', { plantId: 'halden-2', actionId: 'turbine-trip', parameters: {} })
     await play(240)
     const gate = await displaySceneOf(registry, runtime, person)
     const outcome = await composeVignette(gate, displaySpecSchema.parse({ title: 'Scene-wide alerts', question: 'What needs attention?', subjects: [], views: [{ kind: 'alerts', scope: 'scene' }] }))
@@ -311,7 +311,7 @@ describe('no card drops a row silently (Q15)', () => {
 
 describe('World defaults of every subject kind', () => {
   test('declared objects lead with their own states, then their Pack\'s lead values (plant, grid, weather)', async () => {
-    for (const objectId of ['plant:halden-1', 'grid:halden-four-unit', 'weather-probe:halden-complex']) {
+    for (const objectId of ['halden-1', 'halden-four-unit', 'weather-probe-halden-complex']) {
       const { view, card, sample } = await opened(scene, objectId)
       expect(kinds(view.sections)[0]).toBe('values')
       expect(card.items.length).toBeGreaterThan(0)
@@ -321,18 +321,18 @@ describe('World defaults of every subject kind', () => {
       const expected = [...new Set([...own.slice(0, 8), ...await leadRefs(scene, objectId as ObjectId)])].slice(0, 2)
       expect(card.items.slice(0, 2).map(item => item.subject)).toEqual(expected.map(ref => ({ ref })))
     }
-    const grid = await opened(scene, 'grid:halden-four-unit')
+    const grid = await opened(scene, 'halden-four-unit')
     const drawing = grid.view.sections.find(section => section.kind === 'topology')
     expect(drawing?.kind === 'topology' && [drawing.family, drawing.nodes.length > 0]).toEqual(['network', true])
   })
 
   test('a wider network view takes whole rows though its layout ends on a half grid unit', async () => {
-    const [declaration] = await scene.port.declarations(['grid:halden-four-unit' as ObjectId])
-    const graph = await scene.port.topology('grid:halden-four-unit' as ObjectId)
+    const [declaration] = await scene.port.declarations(['halden-four-unit' as ObjectId])
+    const graph = await scene.port.topology('halden-four-unit' as ObjectId)
     if (declaration === undefined || 'refused' in declaration || 'refused' in graph) throw new Error('the grid declares nothing')
     const media = graph.media.filter(medium => (medium.level?.value ?? 0) >= 300).map(medium => medium.id)
-    const outcome = await composeVignette(scene, displaySpecSchema.parse({ title: 'Switchyard', question: 'What feeds the switchyard?', subjects: ['grid:halden-four-unit'],
-      views: [{ kind: 'topology', around: ['grid:halden-four-unit#bus:curated-halden-pwr-switchyard@420'], media, reach: 4 }] }))
+    const outcome = await composeVignette(scene, displaySpecSchema.parse({ title: 'Switchyard', question: 'What feeds the switchyard?', subjects: ['halden-four-unit'],
+      views: [{ kind: 'topology', around: ['halden-four-unit#bus:curated-halden-pwr-switchyard@420'], media, reach: 4 }] }))
     if (!outcome.ok) throw new Error(JSON.stringify(outcome.issues))
     const [view] = outcome.state.views
     expect(view?.kind === 'topology' && Number.isInteger(view.rows)).toBe(true)
@@ -341,7 +341,7 @@ describe('World defaults of every subject kind', () => {
   })
 
   test('entity-floor objects show their core slots and a map focus (Fieldwork units and sites)', async () => {
-    for (const objectId of ['unit:truck-3', 'unit:truck-1', 'site:brekke-depot']) {
+    for (const objectId of ['truck-3', 'truck-1', 'brekke-depot']) {
       const { view, card, sample } = await opened(scene, objectId)
       expect(kinds(view.sections)).toEqual(['slots', 'alerts', 'map'])
       expect(card.items.length).toBeGreaterThan(0)
@@ -350,7 +350,7 @@ describe('World defaults of every subject kind', () => {
   })
 
   test('an answer on three entity objects keeps their map: an alerts view with nothing to list gives way past four views', async () => {
-    const subjects = ['unit:truck-3', 'unit:truck-1', 'site:brekke-depot']
+    const subjects = ['truck-3', 'truck-1', 'brekke-depot']
     expect(subjects.flatMap(id => scene.objects.find(object => object.id === id)!.alerts)).toEqual([])
     const outcome = await composeVignette(scene, displaySpecSchema.parse({ title: 'Assets', question: 'Where are the two trucks and the depot?', subjects, views: [] }))
     if (!outcome.ok) throw new Error(JSON.stringify(outcome.issues))
@@ -358,10 +358,10 @@ describe('World defaults of every subject kind', () => {
   })
 
   test('elements and observables show what is measured on them (plant, grid, weather)', async () => {
-    const bus = await opened(scene, `grid:halden-four-unit#${await firstElement('grid:halden-four-unit', 'bus')}`)
+    const bus = await opened(scene, `halden-four-unit#${await firstElement('halden-four-unit', 'bus')}`)
     expect(kinds(bus.view.sections)).toEqual(expect.arrayContaining(['values', 'topology']))
-    expect(kinds((await opened(scene, `plant:halden-1#${await firstElement('plant:halden-1')}`)).view.sections)[0]).toBe('values')
-    for (const objectId of ['plant:halden-1', 'grid:halden-four-unit', 'weather-probe:halden-complex']) {
+    expect(kinds((await opened(scene, `halden-1#${await firstElement('halden-1')}`)).view.sections)[0]).toBe('values')
+    for (const objectId of ['halden-1', 'halden-four-unit', 'weather-probe-halden-complex']) {
       const [ref] = await leadRefs(scene, objectId as ObjectId)
       const { card } = await opened(scene, ref!)
       expect(card.items[0]?.subject).toEqual({ ref: ref! })
@@ -371,8 +371,8 @@ describe('World defaults of every subject kind', () => {
   test('a connection shows both ends\' electric values and its alerts; its title comes from its ends', async () => {
     const tie = await opened(scene, 'halden-unit-1-grid')
     expect(kinds(tie.view.sections)[0]).toBe('values')
-    expect(new Set(tie.card.items.flatMap(item => item.subject !== undefined && 'ref' in item.subject ? [item.subject.ref.split('#')[0]] : []))).toEqual(new Set(['plant:halden-1', 'grid:halden-four-unit']))
-    expect(tie.state.title).toBe(`${scene.objects.find(object => object.id === 'plant:halden-1')!.label} – ${scene.objects.find(object => object.id === 'grid:halden-four-unit')!.label}`)
+    expect(new Set(tie.card.items.flatMap(item => item.subject !== undefined && 'ref' in item.subject ? [item.subject.ref.split('#')[0]] : []))).toEqual(new Set(['halden-1', 'halden-four-unit']))
+    expect(tie.state.title).toBe(`${scene.objects.find(object => object.id === 'halden-1')!.label} – ${scene.objects.find(object => object.id === 'halden-four-unit')!.label}`)
   })
 
   test('every presentation category of every Pack opens as a table with its map', async () => {
@@ -389,9 +389,9 @@ describe('World defaults of every subject kind', () => {
     const fixture = await fixtureComposeScene()
     try {
       const fixtureScene = await fixture.sceneOf()
-      expect(kinds((await opened(fixtureScene, 'unit:one')).view.sections)).toEqual(['values', 'alerts', 'topology'])
-      expect(kinds((await opened(fixtureScene, 'site:base')).view.sections)).toEqual(['slots', 'alerts', 'map'])
-      expect(kinds((await opened(fixtureScene, 'unit:one#engine')).view.sections)).toEqual(['values', 'alerts', 'topology'])
+      expect(kinds((await opened(fixtureScene, 'unit-one')).view.sections)).toEqual(['values', 'alerts', 'topology'])
+      expect(kinds((await opened(fixtureScene, 'base')).view.sections)).toEqual(['slots', 'alerts', 'map'])
+      expect(kinds((await opened(fixtureScene, 'unit-one#engine')).view.sections)).toEqual(['values', 'alerts', 'topology'])
       expect(kinds((await opened(fixtureScene, { of: { category: 'tasks', closed: false } })).view.sections)).toEqual(['entity', 'alerts', 'map'])
     } finally { await fixture.close() }
   })
@@ -405,8 +405,8 @@ describe('a default opened before an upset', () => {
     const fixture = await fixtureComposeScene()
     try {
       const quiet = await fixture.sceneOf()
-      expect(quiet.objects.find(object => object.id === 'unit:one')!.alerts).toEqual([])
-      const outcome = await composeDefault(quiet, 'unit:one')
+      expect(quiet.objects.find(object => object.id === 'unit-one')!.alerts).toEqual([])
+      const outcome = await composeDefault(quiet, 'unit-one')
       if (!outcome.ok) throw new Error(JSON.stringify(outcome.issues))
       expect(outcome.state.views.map(view => view.kind)).toEqual(['values', 'alerts', 'topology'])
       // Its alerts keep a head and four lines though none are raised yet: the first to come show, not only their count.
@@ -414,10 +414,10 @@ describe('a default opened before an upset', () => {
       expect((await sampleVignette(quiet, outcome.state)).alerts).toEqual([])
       // The same state, sampled once the engine alarms.
       const raised: AlertState = { id: 'overspeed', kind: 'test', severity: 'critical', message: 'Engine overspeed', raisedAt: quiet.clock!.currentTime as AlertState['raisedAt'], acknowledged: false, priority: 'alarm', clock: 'simulation', subject: { element: 'engine' } }
-      const alarmed = await fixture.sceneOf({ objects: quiet.objects.map(object => (object.id === 'unit:one' ? { ...object, alerts: [raised] } : object)) })
-      expect((await sampleVignette(alarmed, outcome.state)).alerts.map(row => [row.objectId, row.alert.message, row.priority])).toEqual([['unit:one', 'Engine overspeed', 'alarm']])
+      const alarmed = await fixture.sceneOf({ objects: quiet.objects.map(object => (object.id === 'unit-one' ? { ...object, alerts: [raised] } : object)) })
+      expect((await sampleVignette(alarmed, outcome.state)).alerts.map(row => [row.objectId, row.alert.message, row.priority])).toEqual([['unit-one', 'Engine overspeed', 'alarm']])
       // A drawing alone, with no alerts view, still carries its object's rows: its item frames and the worst chip read them.
-      const drawn = await composeVignette(quiet, displaySpecSchema.parse({ title: 'Engine', question: 'What feeds the engine?', subjects: ['unit:one'], views: [{ kind: 'topology', around: ['unit:one#engine'], reach: 1 }] }))
+      const drawn = await composeVignette(quiet, displaySpecSchema.parse({ title: 'Engine', question: 'What feeds the engine?', subjects: ['unit-one'], views: [{ kind: 'topology', around: ['unit-one#engine'], reach: 1 }] }))
       if (!drawn.ok) throw new Error(JSON.stringify(drawn.issues))
       expect(drawn.state.views.map(view => view.kind)).toEqual(['topology'])
       expect((await sampleVignette(alarmed, drawn.state)).alerts.map(row => row.alert.message)).toEqual(['Engine overspeed'])
@@ -431,7 +431,7 @@ describe('a default opened before an upset', () => {
     try {
       const quiet = await fixture.sceneOf()
       expect(quiet.objects.flatMap(object => object.alerts)).toEqual([])
-      const subjects = { element: 'unit:one#engine', observable: 'unit:one#speed', entity: 'site:base', collection: { of: { category: 'units', closed: false } } } as const
+      const subjects = { element: 'unit-one#engine', observable: 'unit-one#speed', entity: 'base', collection: { of: { category: 'units', closed: false } } } as const
       const composed = Object.fromEntries(await Promise.all(Object.entries(subjects).map(async ([kind, subject]) => {
         const outcome = await composeDefault(quiet, subject)
         if (!outcome.ok) throw new Error(`${kind}: ${JSON.stringify(outcome.issues)}`)
@@ -440,12 +440,12 @@ describe('a default opened before an upset', () => {
       const at = quiet.clock!.currentTime as AlertState['raisedAt']
       const raised = (id: string, message: string, facets: Partial<AlertState>): AlertState => ({ id, kind: 'test', severity: 'critical', message, raisedAt: at, acknowledged: false, priority: 'alarm', clock: 'simulation', ...facets })
       const alarms: Readonly<Record<string, ReadonlyArray<AlertState>>> = {
-        'unit:one': [
-          raised('overspeed', 'Engine overspeed', { subject: { element: 'engine' }, observable: 'unit:one#speed' }),
+        'unit-one': [
+          raised('overspeed', 'Engine overspeed', { subject: { element: 'engine' }, observable: 'unit-one#speed' }),
           raised('trip', 'Unit trip on overspeed', { firstOut: { group: 'trip', rank: 1 } }),
           raised('tank-low', 'Tank low', { subject: { element: 'tank' }, priority: 'caution', severity: 'warning' }),
         ],
-        'site:base': [raised('gate', 'Base gate open', {})],
+        'base': [raised('gate', 'Base gate open', {})],
       }
       const alarmed = await fixture.sceneOf({ objects: quiet.objects.map(object => ({ ...object, alerts: alarms[object.id] ?? [] })) })
       const shown: Record<string, ReadonlyArray<string>> = {}
@@ -474,7 +474,7 @@ describe('a default opened before an upset', () => {
 // then its own instrument readings and states by rank, then the rest; a demand or a simulator-only value only where a
 // request names it. A device carries its host element's values after its own.
 describe('an element default leads with its declared lead values (Q22)', () => {
-  const ref = (signal: string) => `unit:one#${signal}`
+  const ref = (signal: string) => `unit-one#${signal}`
   const number = (signal: string, label: string, element: string, basis?: 'instrument' | 'command' | 'model') =>
     ({ ref: ref(signal), label, quantity: 'speed', unit: 'm/s', valueType: 'number', thresholds: [], series: null, element, ...(basis === undefined ? {} : { basis }) })
   const extra = [
@@ -485,7 +485,7 @@ describe('an element default leads with its declared lead values (Q22)', () => {
   const added = new Set(extra.map(entry => entry.ref))
   const declaring = (base: ViewScene['port']): ViewScene['port'] => ({
     ...base,
-    declarations: async (objectIds, elementIds) => (await base.declarations(objectIds, elementIds)).map(declaration => 'refused' in declaration || declaration.objectId !== 'unit:one' ? declaration : {
+    declarations: async (objectIds, elementIds) => (await base.declarations(objectIds, elementIds)).map(declaration => 'refused' in declaration || declaration.objectId !== 'unit-one' ? declaration : {
       ...declaration,
       elements: [...declaration.elements.map(element => element.id === 'engine' ? { ...element, lead: [ref('fuelFlow'), ref('demand'), ref('speed')] } : element),
         { id: 'engine.valve', class: 'valve', label: 'Engine valve', parent: 'engine' }],
@@ -507,10 +507,10 @@ describe('an element default leads with its declared lead values (Q22)', () => {
     try {
       const scene = await fixture.sceneOf()
       const declared = await fixture.sceneOf({ port: declaring(scene.port) })
-      const engine = await composeDefault(declared, 'unit:one#engine')
+      const engine = await composeDefault(declared, 'unit-one#engine')
       if (!engine.ok) throw new Error(JSON.stringify(engine.issues))
       expect(await valuesOf(declared, engine.state)).toEqual([ref('fuelFlow'), ref('speed'), ref('vibration')])
-      const valve = await composeDefault(declared, 'unit:one#engine.valve')
+      const valve = await composeDefault(declared, 'unit-one#engine.valve')
       if (!valve.ok) throw new Error(JSON.stringify(valve.issues))
       expect(await valuesOf(declared, valve.state)).toEqual([ref('valve'), ref('fuelFlow'), ref('speed'), ref('vibration')])
       // A request that names the demand shows it.

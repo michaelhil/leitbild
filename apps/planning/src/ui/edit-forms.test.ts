@@ -68,10 +68,10 @@ describe('form to edits', () => {
 
   test('World items become equipment or tools by locator; numbers that are not times are attributes taken from World', () => {
     const truck: PlanningSubject = {
-      locator: 'fieldwork/unit/unit%3Atruck-9', label: 'Truck 9', kind: 'vehicle',
+      locator: 'fieldwork/unit/truck-9', label: 'Truck 9', kind: 'vehicle',
       facts: [
-        { id: 'unit:truck-9/property/payloadKg', label: 'Payload', quantity: 'mass', unit: 'kg', value: 900, basis: 'configured', at: '2026-09-03T08:00:00Z' },
-        { id: 'unit:truck-9/service-seconds', label: 'On-scene time', quantity: 'duration', unit: 's', value: 180, basis: 'design', at: '2026-09-03T08:00:00Z' },
+        { id: 'truck-9/property/payloadKg', label: 'Payload', quantity: 'mass', unit: 'kg', value: 900, basis: 'configured', at: '2026-09-03T08:00:00Z' },
+        { id: 'truck-9/service-seconds', label: 'On-scene time', quantity: 'duration', unit: 's', value: 180, basis: 'design', at: '2026-09-03T08:00:00Z' },
       ],
     }
     const supply = supplyRunInputs()
@@ -80,14 +80,14 @@ describe('form to edits', () => {
     if (!built.ok) return
     // The Supply run already has a calendar that is exactly its window: the truck uses it (maint's walk 3, N-B-02).
     expect(built.edits.map(edit => edit.edit)).toEqual(['resource'])
-    expect(built.edits[0]).toMatchObject({ edit: 'resource', label: 'Truck 9', kind: 'tool', calendar: 'exercise', locator: truck.locator, attributes: [{ label: 'Payload', unit: 'kg', fromWorld: { locator: truck.locator, fact: 'unit:truck-9/property/payloadKg' } }] })
+    expect(built.edits[0]).toMatchObject({ edit: 'resource', label: 'Truck 9', kind: 'tool', calendar: 'exercise', locator: truck.locator, attributes: [{ label: 'Payload', unit: 'kg', fromWorld: { locator: truck.locator, fact: 'truck-9/property/payloadKg' } }] })
     expect(JSON.stringify(built.edits[0])).not.toContain('"value"')
     for (const edit of built.edits) expect(editSchema.safeParse(edit).success).toBe(true)
     // Without one, a whole-window calendar is made with it.
     const fresh = resourceFromWorld(truck, { kind: 'tool', calendar: '' }, inputs)
     expect(fresh.ok && fresh.edits.map(edit => edit.edit)).toEqual(['calendar', 'resource'])
 
-    const pump: PlanningSubject = { locator: 'process-plant/plant%3Atrain-a/mfwPumpA', label: 'Main Feedwater Pump A', kind: 'pump', facts: [] }
+    const pump: PlanningSubject = { locator: 'process-plant/train-a/mfwPumpA', label: 'Main Feedwater Pump A', kind: 'pump', facts: [] }
     expect(equipmentFromWorld(pump, { group: '', newGroup: 'Main feedwater' }, inputs)).toMatchObject({ ok: true, edits: [{ edit: 'equipment', label: 'Main Feedwater Pump A', group: 'Main-feedwater', groupLabel: 'Main feedwater' }] })
     const known = inputs.equipment.find(item => item.locator !== undefined)!
     expect(equipmentFromWorld({ ...pump, locator: known.locator!, label: known.label }, { group: '', newGroup: '' }, inputs)).toEqual({ ok: false, problems: [`${known.label} is already in the plan.`] })

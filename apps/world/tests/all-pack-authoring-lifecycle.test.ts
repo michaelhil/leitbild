@@ -36,7 +36,7 @@ test('all six owner selections survive discovered schema, preview, making a scen
     await workspaces.provision(workspaceId)
     const registry = (await workspaces.getOrLoad(workspaceId)).scenes, example = allPackAuthoringExample()
     // A writer's edit: the weather area's label.
-    const written = { ...example, arranged: { ...example.arranged, parts: { ...example.arranged.parts, 'example:weather': { ...example.arranged.parts['example:weather']!, label: 'Edited weather area' } } } }
+    const written = { ...example, arranged: { ...example.arranged, parts: { ...example.arranged.parts, 'example-weather': { ...example.arranged.parts['example-weather']!, label: 'Edited weather area' } } } }
     // Every plugin plays a thing of it.
     const form = formGiven(assembly.packs), cast = sceneCast(written.arranged, form), plugins = new Set(cast.things.map(({ pack }) => pack.descriptor.id))
     expect(plugins).toEqual(new Set(assembly.packs.map(pack => pack.descriptor.id)))
@@ -94,25 +94,25 @@ test('all six owner selections survive discovered schema, preview, making a scen
       expect(plugins.has(plugin)).toBe(true)
     }
     for (const [capabilityId, input] of [
-      ['world.weather.set-enabled', { objectId: 'example:weather', enabled: false }],
+      ['world.weather.set-enabled', { objectId: 'example-weather', enabled: false }],
       ['world.situation-monitor.configuration.replace', { expectedRevision: 0, config: { sources: [], areas: [] } }],
-      ['world.fieldwork.unit.order', { units: ['unit:truck-3'], stops: [{ point: { type: 'Point', coordinates: [11.36, 59.14] } }] }],
-      ['world.process-plant.control.write', { plantId: 'plant:halden-1', tagId: 'MOV-8000A', value: 0 }],
+      ['world.fieldwork.unit.order', { units: ['truck-3'], stops: [{ point: { type: 'Point', coordinates: [11.36, 59.14] } }] }],
+      ['world.process-plant.control.write', { plantId: 'halden-1', tagId: 'MOV-8000A', value: 0 }],
     ] as const) {
       const answer = await invoke(capabilityId, input, 'human', { resource })
       expect(answer.status).toBe(200)
       expect(answer.body.result.ok).toBe(true)
     }
-    const branch = (await invoke('world.electric-grid.assets.search', { gridId: 'grid:halden-four-unit', kinds: ['branch'], status: ['closed'], limit: 1 }, 'ai', { resource })).body.result.assets[0]
+    const branch = (await invoke('world.electric-grid.assets.search', { gridId: 'halden-four-unit', kinds: ['branch'], status: ['closed'], limit: 1 }, 'ai', { resource })).body.result.assets[0]
     expect(branch.id).toEqual(expect.any(String))
-    expect((await invoke('world.electric-grid.derate-branch', { gridId: 'grid:halden-four-unit', assetId: branch.id, availability: 0.5 }, 'human', { resource })).body.result.ok).toBe(true)
+    expect((await invoke('world.electric-grid.derate-branch', { gridId: 'halden-four-unit', assetId: branch.id, availability: 0.5 }, 'human', { resource })).body.result.ok).toBe(true)
     // Plant control writes enter its validated write queue and take effect in
     // the next physics step. Read that actual result before testing restore.
     await scene.setClock({ paused: false })
     const deadline = performance.now() + 5_000
     let plantValue: unknown
     do {
-      plantValue = (await invoke('world.process-plant.signals.read', { plantId: 'plant:halden-1', signals: [{ tagId: 'MOV-8000A' }] }, 'ai', { resource })).body.result.signals[0].variable.value
+      plantValue = (await invoke('world.process-plant.signals.read', { plantId: 'halden-1', signals: [{ tagId: 'MOV-8000A' }] }, 'ai', { resource })).body.result.signals[0].variable.value
       if (plantValue === 0) break
       await Bun.sleep(20)
     } while (performance.now() < deadline)
@@ -129,9 +129,9 @@ test('all six owner selections survive discovered schema, preview, making a scen
     const restored = await registry.load(scene.id)
     expect(JSON.parse(JSON.stringify(restored.snapshot().objects))).toEqual(JSON.parse(frozen))
     expect((await invoke('world.situation-monitor.status', {}, 'ai', { resource })).body.result.config.sources).toEqual([])
-    expect((await invoke('world.scene.read-object', { objectId: 'example:weather' }, 'ai', { resource })).body.result.packData.definition.enabled).toBe(false)
-    expect((await invoke('world.electric-grid.asset.get', { gridId: 'grid:halden-four-unit', assetId: branch.id }, 'ai', { resource })).body.result.asset.state.availability).toBe(0.5)
-    expect((await invoke('world.scene.read-object', { objectId: 'unit:truck-3' }, 'ai', { resource })).body.result.packData.orders).toMatchObject([{ kind: 'move', state: 'active' }])
-    expect((await invoke('world.process-plant.signals.read', { plantId: 'plant:halden-1', signals: [{ tagId: 'MOV-8000A' }] }, 'ai', { resource })).body.result.signals[0].variable.value).toBe(0)
+    expect((await invoke('world.scene.read-object', { objectId: 'example-weather' }, 'ai', { resource })).body.result.packData.definition.enabled).toBe(false)
+    expect((await invoke('world.electric-grid.asset.get', { gridId: 'halden-four-unit', assetId: branch.id }, 'ai', { resource })).body.result.asset.state.availability).toBe(0.5)
+    expect((await invoke('world.scene.read-object', { objectId: 'truck-3' }, 'ai', { resource })).body.result.packData.orders).toMatchObject([{ kind: 'move', state: 'active' }])
+    expect((await invoke('world.process-plant.signals.read', { plantId: 'halden-1', signals: [{ tagId: 'MOV-8000A' }] }, 'ai', { resource })).body.result.signals[0].variable.value).toBe(0)
   } finally { await workspaces.shutdown(); await rm(dataDir, { recursive: true, force: true }) }
 })

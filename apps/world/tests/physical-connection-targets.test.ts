@@ -7,8 +7,8 @@ import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { plantAt, sceneOf } from './fixtures/scene.ts'
 
 test('physical Designs opt into exact owner graph connections without changing retained component-only coverage', async () => {
-  const compiled = await compileScene(sceneOf({ id: 'targets-test', parts: { 'plant:targets': plantAt('Targets', 11.47, 59.087) } }), [processPlantPack], { routing: createDirectRoutingAdapter() })
-  const owner = compiled.initialObjects.find(object => object.id === 'plant:targets')!, description = describeProcessPlantPhysicalTargets(owner)
+  const compiled = await compileScene(sceneOf({ id: 'targets-test', parts: { 'targets': plantAt('Targets', 11.47, 59.087) } }), [processPlantPack], { routing: createDirectRoutingAdapter() })
+  const owner = compiled.initialObjects.find(object => object.id === 'targets')!, description = describeProcessPlantPhysicalTargets(owner)
   expect(physicalDesignTargets(description, false)).toBe(description.subjects)
   const all = physicalDesignTargets(description, true)
   expect(all.length).toBe(description.subjects.length + description.connections!.length)

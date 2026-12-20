@@ -147,7 +147,7 @@ export interface PlayLog {
 
 const freshId = (state: EngineState, kind: 'unit' | 'task'): string => {
   for (let number = 1; ; number++) {
-    const id = `${kind}:${number}`
+    const id = `${kind}-${number}`
     if (!state.units.has(id) && !state.tasks.has(id)) return id
   }
 }

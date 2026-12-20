@@ -28,7 +28,7 @@ const startsAtMs = Date.parse('2026-01-12T07:00:00.000Z')
 const iso = (seconds: number): IsoTimestamp => new Date(startsAtMs + seconds * 1_000).toISOString() as IsoTimestamp
 
 const norwayAt = (operatingPointRef: string): CompiledGridDefinition => compileGridDefinition(gridDefinitionSchema.parse({
-  id: 'grid:norway', model: { ref: norwayGridModelRef }, operatingPoint: { ref: operatingPointRef }, automation: { ref: nordicFrequencyAutomationRef },
+  id: 'norway', model: { ref: norwayGridModelRef }, operatingPoint: { ref: operatingPointRef }, automation: { ref: nordicFrequencyAutomationRef },
 }))
 
 
@@ -121,7 +121,7 @@ describe('Grid AC load flow on every tick', () => {
   test('reports the AC bus voltage at a connection point', () => {
     const scene = scenes.find(candidate => candidate.id === 'halden-normal-operation')!
     const definition = compileGridDefinition(gridDefinitionSchema.parse({
-      id: 'grid:halden-four-unit', model: { ref: 'electric-grid.halden.four-unit' }, operatingPoint: { ref: norwaySummerLowOperatingPointRef }, automation: { ref: nordicFrequencyAutomationRef },
+      id: 'halden-four-unit', model: { ref: 'electric-grid.halden.four-unit' }, operatingPoint: { ref: norwaySummerLowOperatingPointRef }, automation: { ref: nordicFrequencyAutomationRef },
     }))
     const grid = createGridRuntimeInstance({ definition, at: iso(0), connections: scene.connections })
     for (const connection of grid.externalConnections.values()) {
@@ -330,7 +330,7 @@ describe('Halden switchyard after a total trip of its Plants', () => {
   test('isolating the de-loaded switchyard leaves it de-energised and every advance solves', () => {
     const scene = scenes.find(candidate => candidate.id === 'halden-normal-operation')!
     const definition = compileGridDefinition(gridDefinitionSchema.parse({
-      id: 'grid:halden-four-unit', model: { ref: 'electric-grid.halden.four-unit' }, operatingPoint: { ref: norwaySummerLowOperatingPointRef }, automation: { ref: nordicFrequencyAutomationRef },
+      id: 'halden-four-unit', model: { ref: 'electric-grid.halden.four-unit' }, operatingPoint: { ref: norwaySummerLowOperatingPointRef }, automation: { ref: nordicFrequencyAutomationRef },
     }))
     const grid = createGridRuntimeInstance({ definition, at: iso(0), connections: scene.connections })
     for (const connection of grid.externalConnections.values()) {

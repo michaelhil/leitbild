@@ -5,7 +5,7 @@ import { primaryLiquidBoundaryCoolingMw } from '../src/packs/process-plant/runti
 import { createProcessPlantVariableTable } from '../src/packs/process-plant/runtime/variable-table.ts'
 import { liquidEnthalpyKjPerKg } from '../src/packs/process-plant/runtime/water-properties.ts'
 
-const system = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:cooling-transport', loopCount: 4 }))
+const system = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'cooling-transport', loopCount: 4 }))
 const core = system.graph.components.find(component => component.kind === 'reactorCore')!
 const path = (value: string): VariablePath => value as VariablePath
 const fixture = () => {

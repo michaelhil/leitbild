@@ -244,7 +244,7 @@ describe('hard rules: protection, authority and minimums (A2, adversary item 8)'
       { edit: 'job', key: 'TAG-TWIN', title: 'Tag out the twin', kind: 'tag-out', equipment: ['SWB2'], duration: { value: 1, unit: 'h', calendar: 'working' } }))
     expect([twin.code, twin.details?.about]).toEqual(['invalid_request', [protectedItem, 'SWB2']])
     const covered = trainA.equipment.find(item => item.locator !== undefined && item.group !== undefined)!
-    expect(weakenings(trainA, { edit: 'equipment', key: covered.key, locator: 'process-plant/plant%3Aother/pump' })).toEqual([['needs_authority', 'locator', covered.key]])
+    expect(weakenings(trainA, { edit: 'equipment', key: covered.key, locator: 'process-plant/plant-other/pump' })).toEqual([['needs_authority', 'locator', covered.key]])
     expect(weakenings(trainA, { edit: 'equipment', key: covered.key, locator: null })).toEqual([['needs_authority', 'locator', covered.key]])
   })
 

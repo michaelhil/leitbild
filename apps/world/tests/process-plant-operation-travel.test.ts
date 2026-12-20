@@ -20,7 +20,7 @@ guardPlantTests()
 // and a quarter more, at least 2 s more (plan-final I-2). Where the model
 // declares no time the state is awaited, never judged.
 
-const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:travel', loopCount: 4 }))
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'travel', loopCount: 4 }))
 const controls = derivePlantControls(plant)
 const control = (tagId: string): OfferedControl => {
   const path = resolveProcessPlantSignalBinding(plant.graph, { tagId: tagId as never }).path

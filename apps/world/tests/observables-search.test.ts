@@ -17,11 +17,11 @@ import { sceneOf } from './fixtures/scene.ts'
 // folded for æ, ø and å both ways, ranked exact → qualified → all words → some words, read as the caller.
 
 const written = sceneOf({ id: 'search-run', label: 'Search scene', parts: {
-  'site:base': { is: 'fixture-site', label: 'Base', at: { lon: 10.7387, lat: 59.9365 } },
-  'unit:kjolberg': { is: 'fixture-unit', label: 'Kjølberg', at: { lon: 10.7387, lat: 59.9365 }, set: { speedMps: 15 } },
-  'unit:asgard': { is: 'fixture-unit', label: 'Åsgård', at: { lon: 10.7707, lat: 59.9146 }, set: { speedMps: 12 } },
-  'unit:aeroy': { is: 'fixture-unit', label: 'Ærøy', at: { lon: 10.75, lat: 59.92 }, set: { speedMps: 9 } },
-  'task:north': { is: 'fixture-task', label: 'North pickup', at: { lon: 10.7874, lat: 59.946 }, set: { priority: 'high' } },
+  'base': { is: 'fixture-site', label: 'Base', at: { lon: 10.7387, lat: 59.9365 } },
+  'kjolberg': { is: 'fixture-unit', label: 'Kjølberg', at: { lon: 10.7387, lat: 59.9365 }, set: { speedMps: 15 } },
+  'asgard': { is: 'fixture-unit', label: 'Åsgård', at: { lon: 10.7707, lat: 59.9146 }, set: { speedMps: 12 } },
+  'aeroy': { is: 'fixture-unit', label: 'Ærøy', at: { lon: 10.75, lat: 59.92 }, set: { speedMps: 9 } },
+  'task-north': { is: 'fixture-task', label: 'North pickup', at: { lon: 10.7874, lat: 59.946 }, set: { priority: 'high' } },
 } })
 
 let workspaces: WorldWorkspaceRuntimeRegistry
@@ -54,43 +54,44 @@ describe('observables search', () => {
   })
 
   test('folds æ, ø and å both ways', async () => {
-    for (const text of ['Kjølberg speed', 'Kjolberg speed', 'Kjoelberg speed', 'KJØLBERG SPEED']) expect((await top(text)).matches[0].ref).toBe('unit:kjolberg#speed')
-    for (const text of ['Åsgård status', 'Asgard status', 'Aasgaard status']) expect((await top(text)).matches[0].ref).toBe('unit:asgard#status')
-    for (const text of ['Ærøy speed', 'Aeroy speed', 'aeroey speed']) expect((await top(text)).matches[0].ref).toBe('unit:aeroy#speed')
+    for (const text of ['Kjølberg speed', 'Kjolberg speed', 'Kjoelberg speed', 'KJØLBERG SPEED']) expect((await top(text)).matches[0].ref).toBe('kjolberg#speed')
+    for (const text of ['Åsgård status', 'Asgard status', 'Aasgaard status']) expect((await top(text)).matches[0].ref).toBe('asgard#status')
+    for (const text of ['Ærøy speed', 'Aeroy speed', 'aeroey speed']) expect((await top(text)).matches[0].ref).toBe('aeroy#speed')
   })
 
   test('every match names its ref, tag, element and object as declared (R23)', async () => {
     const [match] = (await top('Kjølberg speed')).matches
-    expect(match).toMatchObject({ kind: 'observable', ref: 'unit:kjolberg#speed', objectId: 'unit:kjolberg', tag: 'SPD', element: { id: 'engine', class: 'mover' },
+    expect(match).toMatchObject({ kind: 'observable', ref: 'kjolberg#speed', objectId: 'kjolberg', tag: 'SPD', element: { id: 'engine', class: 'mover' },
       label: 'Kjølberg · Kjølberg speed', pack: 'fixture', category: 'units', quantity: 'speed', unit: 'm/s', recorded: false })
     const engine = (await top('Kjølberg engine')).matches
-    expect(engine[0]).toMatchObject({ kind: 'element', objectId: 'unit:kjolberg', element: { id: 'engine', class: 'mover' } })
-    expect(engine.some((entry: { ref?: string }) => entry.ref === 'unit:kjolberg#speed')).toBe(true)
+    expect(engine[0]).toMatchObject({ kind: 'element', objectId: 'kjolberg', element: { id: 'engine', class: 'mover' } })
+    expect(engine.some((entry: { ref?: string }) => entry.ref === 'kjolberg#speed')).toBe(true)
   })
 
   test('ranks an exact ref or tag, then a qualified name, then all words, then some; ties keep scene order', async () => {
-    expect((await top('unit:asgard#status')).matches[0]).toMatchObject({ ref: 'unit:asgard#status', score: 4 })
-    expect((await top('SPD', { objectId: 'unit:aeroy' })).matches[0]).toMatchObject({ ref: 'unit:aeroy#speed', score: 4 })
-    expect((await top('unit:kjolberg#SPD')).matches[0]).toMatchObject({ ref: 'unit:kjolberg#speed', score: 3.5 })
-    expect((await top('Kjølberg#speed')).matches[0]).toMatchObject({ ref: 'unit:kjolberg#speed', score: 3.5 })
+    expect((await top('asgard#status')).matches[0]).toMatchObject({ ref: 'asgard#status', score: 4 })
+    expect((await top('SPD', { objectId: 'aeroy' })).matches[0]).toMatchObject({ ref: 'aeroy#speed', score: 4 })
+    expect((await top('kjolberg#SPD')).matches[0]).toMatchObject({ ref: 'kjolberg#speed', score: 3.5 })
+    // The thing's name, folded, is its id here: the text is the exact ref.
+    expect((await top('Kjølberg#speed')).matches[0]).toMatchObject({ ref: 'kjolberg#speed', score: 4 })
     // A qualified label: 3, up to 3.4 where its words are whole and name all of the entry (here they do).
-    expect((await top('Åsgård#Åsgård status')).matches[0]).toMatchObject({ ref: 'unit:asgard#status', score: 3.4 })
+    expect((await top('Åsgård#Åsgård status')).matches[0]).toMatchObject({ ref: 'asgard#status', score: 3.4 })
     const speeds = (await top('speed')).matches.filter((entry: { kind: string }) => entry.kind === 'observable').map((entry: { ref: string }) => entry.ref)
-    expect(speeds).toEqual(['unit:kjolberg#speed', 'unit:asgard#speed', 'unit:aeroy#speed'])
+    expect(speeds).toEqual(['kjolberg#speed', 'asgard#speed', 'aeroy#speed'])
     // A word nothing in the scene knows is left out; one some entry knows but this one lacks makes a partial match.
-    expect((await top('Kjølberg speed odometer')).matches[0]).toMatchObject({ ref: 'unit:kjolberg#speed' })
+    expect((await top('Kjølberg speed odometer')).matches[0]).toMatchObject({ ref: 'kjolberg#speed' })
     expect((await top('Kjølberg speed odometer')).matches[0].score).toBeGreaterThan(2)
     const partial = (await top('Kjølberg pickup')).matches
     expect(partial[0].score).toBeLessThan(1)
   })
 
   test('a bare object id lists the object, then its values in the Pack\'s lead order', async () => {
-    const matches = (await top('unit:asgard')).matches
-    expect(matches.slice(0, 3).map((entry: { kind: string; ref?: string }) => entry.ref ?? entry.kind)).toEqual(['object', 'unit:asgard#speed', 'unit:asgard#status'])
+    const matches = (await top('asgard')).matches
+    expect(matches.slice(0, 3).map((entry: { kind: string; ref?: string }) => entry.ref ?? entry.kind)).toEqual(['object', 'asgard#speed', 'asgard#status'])
   })
 
   test('objects without declarations are found as objects in their presentation category', async () => {
-    expect((await top('North pickup')).matches[0]).toMatchObject({ kind: 'object', objectId: 'task:north', category: 'tasks' })
+    expect((await top('North pickup')).matches[0]).toMatchObject({ kind: 'object', objectId: 'task-north', category: 'tasks' })
     expect((await top('pickup', { category: 'units' })).matches).toEqual([])
   })
 
@@ -102,17 +103,17 @@ describe('observables search', () => {
 
   test('refuses a Pack id as an object with its categories, and an unknown object', async () => {
     expect((await top('speed', { objectId: 'fixture' })).refused).toMatchObject({ code: 'pack_is_not_an_object', categories: ['units', 'tasks', 'sites'] })
-    expect((await top('speed', { objectId: 'unit:nowhere' })).refused).toMatchObject({ code: 'unknown_object' })
+    expect((await top('speed', { objectId: 'unit-nowhere' })).refused).toMatchObject({ code: 'unknown_object' })
   })
 
   test('resolveName gives compose one ref for a qualified name and the lead for a bare object id, within its subjects', async () => {
     const person = { id: 'actor:human:resolve' as ActorId, label: 'Resolve', role: 'operator' as const }
     const searchScene = { objects: scene.snapshot().objects, packs: scene.packs(), port: scene.observations(person) }
-    expect(await resolveName(searchScene, 'unit:kjolberg#SPD')).toEqual(['unit:kjolberg#speed'])
-    expect(await resolveName(searchScene, 'Åsgård#status')).toEqual(['unit:asgard#status'])
-    expect(await resolveName(searchScene, 'unit:aeroy')).toEqual(['unit:aeroy#speed', 'unit:aeroy#status'])
-    expect(await resolveName(searchScene, 'unit:aeroy', ['unit:asgard'])).toEqual([])
-    expect(await resolveName(searchScene, 'unit:kjolberg#odometer')).toEqual([])
+    expect(await resolveName(searchScene, 'kjolberg#SPD')).toEqual(['kjolberg#speed'])
+    expect(await resolveName(searchScene, 'Åsgård#status')).toEqual(['asgard#status'])
+    expect(await resolveName(searchScene, 'aeroy')).toEqual(['aeroy#speed', 'aeroy#status'])
+    expect(await resolveName(searchScene, 'aeroy', ['asgard'])).toEqual([])
+    expect(await resolveName(searchScene, 'kjolberg#odometer')).toEqual([])
   })
 })
 
@@ -128,21 +129,21 @@ describe('ranking against a grid and a plant', () => {
   const observable = (ref: string, label: string, quantity: string, unit: string, element?: string, tag?: string) =>
     ({ ref, label, quantity, unit, valueType: 'number', thresholds: [], series: null, ...(element ? { element } : {}), ...(tag ? { tag } : {}) })
   const declarations: Record<string, ObservationDeclaration> = {
-    'grid:test': { objectId: 'grid:test', revision: 'r1', observables: [observable('grid:test#grid.frequency', 'Frequency', 'frequency', 'Hz')], elements: [
+    'grid-test': { objectId: 'grid-test', revision: 'r1', observables: [observable('grid-test#grid.frequency', 'Frequency', 'frequency', 'Hz')], elements: [
       { id: 'branch:skog', class: 'branch', label: 'Halden - Skogssäter' }, { id: 'gen:soa', class: 'generator', label: 'Søa' }, { id: 'hvdc:sk4', class: 'hvdc', label: 'Skagerrak 4' },
     ] } as never,
-    'plant:unit-4': { objectId: 'plant:unit-4', revision: 'r1', elements: [
+    'unit-4': { objectId: 'unit-4', revision: 'r1', elements: [
       { id: 'sgA', class: 'steam-generator', label: 'Steam Generator A', shortLabel: 'SG A' }, { id: 'afwHeader', class: 'processHeader', label: 'Auxiliary Feedwater Header', shortLabel: 'AFW header' },
       { id: 'afwValveA', class: 'process-valve', label: 'Auxiliary Feedwater Valve A', shortLabel: 'AFW valve A' },
       { id: 'core', class: 'reactor-core', label: 'Reactor Core' }, { id: 'pzr', class: 'pressurizer', label: 'Pressurizer', shortLabel: 'PZR' },
     ], observables: [
-      observable('plant:unit-4#core.powerRangePercent', 'Power range neutron flux', 'fraction', '%', 'core', 'NI-41-PR'),
-      observable('plant:unit-4#pzr.reliefValve.state', 'State · PORV', 'state', '', 'pzr'),
-      observable('plant:unit-4#sgA.heatTransferMw', 'Heat transfer · SG A', 'thermal-power', 'MW', 'sgA'),
-      observable('plant:unit-4#sgA.steamFlowKgPerS', 'Steam production · SG A', 'flow', 'kg/s', 'sgA'),
-      observable('plant:unit-4#sgA.pressureMPa', 'Steam generator pressure · SG A', 'pressure', 'MPa', 'sgA', 'SG-A-PRESS'),
-      observable('plant:unit-4#afwValveA.positionFraction', 'Process valve position demand · AFW valve A', 'fraction', '1', 'afwValveA', 'AFW-A-CV'),
-      observable('plant:unit-4#afwHeader.outletFlowKgPerS', 'Process header outlet flow · AFW header', 'flow', 'kg/s', 'afwHeader', 'AFW-FLOW'),
+      observable('unit-4#core.powerRangePercent', 'Power range neutron flux', 'fraction', '%', 'core', 'NI-41-PR'),
+      observable('unit-4#pzr.reliefValve.state', 'State · PORV', 'state', '', 'pzr'),
+      observable('unit-4#sgA.heatTransferMw', 'Heat transfer · SG A', 'thermal-power', 'MW', 'sgA'),
+      observable('unit-4#sgA.steamFlowKgPerS', 'Steam production · SG A', 'flow', 'kg/s', 'sgA'),
+      observable('unit-4#sgA.pressureMPa', 'Steam generator pressure · SG A', 'pressure', 'MPa', 'sgA', 'SG-A-PRESS'),
+      observable('unit-4#afwValveA.positionFraction', 'Process valve position demand · AFW valve A', 'fraction', '1', 'afwValveA', 'AFW-A-CV'),
+      observable('unit-4#afwHeader.outletFlowKgPerS', 'Process header outlet flow · AFW header', 'flow', 'kg/s', 'afwHeader', 'AFW-FLOW'),
     ] } as never,
   }
   const port: ObservationPort = {
@@ -150,7 +151,7 @@ describe('ranking against a grid and a plant', () => {
     read: async () => ({ observations: [], unknown: [], refused: [], leads: [] }),
     topology: async objectId => ({ objectId, refused: { code: 'not_observed', message: 'none' } }),
   }
-  const searchScene = { objects: [object('plant:unit-4', 'Halden Unit 4', 'plant'), object('grid:test', 'Grid', 'grid')], packs: [pack('plant'), pack('grid')], port }
+  const searchScene = { objects: [object('unit-4', 'Halden Unit 4', 'plant'), object('grid-test', 'Grid', 'grid')], packs: [pack('plant'), pack('grid')], port }
   const first = async (text: string) => (await searchObservables(searchScene, [{ text }]))[0]!.matches[0]
   // What matched every query word: the false matches the T11 run found were full matches.
   const full = async (text: string) => (await searchObservables(searchScene, [{ text }]))[0]!.matches.filter(match => match.score >= 2).map(match => match.ref ?? match.element?.id ?? match.objectId)
@@ -163,19 +164,19 @@ describe('ranking against a grid and a plant', () => {
   })
 
   test('labels, element names and quantity words outrank unit fragments of a signal id', async () => {
-    expect((await first('SG pressure'))?.ref).toBe('plant:unit-4#sgA.pressureMPa')
-    expect(await full('SG pressure')).toEqual(['plant:unit-4#sgA.pressureMPa'])
-    expect((await first('AFW flow'))?.ref).toBe('plant:unit-4#afwHeader.outletFlowKgPerS')
-    expect(await full('AFW flow')).toEqual(['plant:unit-4#afwHeader.outletFlowKgPerS'])
+    expect((await first('SG pressure'))?.ref).toBe('unit-4#sgA.pressureMPa')
+    expect(await full('SG pressure')).toEqual(['unit-4#sgA.pressureMPa'])
+    expect((await first('AFW flow'))?.ref).toBe('unit-4#afwHeader.outletFlowKgPerS')
+    expect(await full('AFW flow')).toEqual(['unit-4#afwHeader.outletFlowKgPerS'])
     // A tag's word abbreviates a query word ("press" for "pressure"), a label's never does.
-    expect((await first('SG A press'))?.ref).toBe('plant:unit-4#sgA.pressureMPa')
+    expect((await first('SG A press'))?.ref).toBe('unit-4#sgA.pressureMPa')
   })
 
   test('a qualified name ranks the entries its words name whole before one a tag word abbreviates (gallery review: "#PORV")', async () => {
-    const [result] = await searchObservables(searchScene, [{ text: 'plant:unit-4#PORV' }])
-    expect(result!.matches.map(match => match.ref).slice(0, 2)).toEqual(['plant:unit-4#pzr.reliefValve.state', 'plant:unit-4#core.powerRangePercent'])
+    const [result] = await searchObservables(searchScene, [{ text: 'unit-4#PORV' }])
+    expect(result!.matches.map(match => match.ref).slice(0, 2)).toEqual(['unit-4#pzr.reliefValve.state', 'unit-4#core.powerRangePercent'])
     expect(result!.matches[0]!.score).toBeGreaterThan(result!.matches[1]!.score)
-    expect(await resolveName(searchScene, 'plant:unit-4#PORV')).toEqual(['plant:unit-4#pzr.reliefValve.state'])
+    expect(await resolveName(searchScene, 'unit-4#PORV')).toEqual(['unit-4#pzr.reliefValve.state'])
   })
 })
 

@@ -28,7 +28,7 @@ const alarmTransitions = (run: SteppedGrid) => run.signals
 const lifecycle = (run: SteppedGrid, payload: Readonly<Record<string, unknown>>) => run.command(gridAlarmLifecycleCommandKind, payload)
 
 const norway = compileGridDefinition(gridDefinitionSchema.parse({
-  id: 'grid:norway', model: { ref: norwayGridModelRef }, operatingPoint: { ref: norwayRuntimeTestOperatingPointRef }, automation: { ref: nordicFrequencyAutomationRef },
+  id: 'norway', model: { ref: norwayGridModelRef }, operatingPoint: { ref: norwayRuntimeTestOperatingPointRef }, automation: { ref: nordicFrequencyAutomationRef },
 }))
 
 const loadingAlarm = (band: string) => gridAlarmId('branch', 'branch:g-a', `loading-${band}`)
@@ -183,7 +183,7 @@ describe('electric grid alarms', () => {
     for (const island of run.grid.projection.islands) {
       expect(island.alarmCount).toBe(active.filter(record => record.scope === 'island' && record.assetId === island.id).length)
     }
-    const object = { id: 'grid:test-corridor', packId: 'electric-grid', revision: 1, operational: { status: 'normal', priority: 'normal' }, alerts: [], timestamps: { createdAt: isoAt(0), updatedAt: isoAt(0) } }
+    const object = { id: 'test-corridor', packId: 'electric-grid', revision: 1, operational: { status: 'normal', priority: 'normal' }, alerts: [], timestamps: { createdAt: isoAt(0), updatedAt: isoAt(0) } }
     const packData = { type: 'electric-grid', schemaVersion: 1, model: { ref: 'test' }, operatingPoint: { ref: 'test' }, automation: { ref: 'test' }, electricalPorts: [], projection: run.grid.projection }
     const projected = projectGridObject({ object: { ...object, packData } as never, grid: run.grid, at: isoAt(30_000) })
     // One alert per active record (grid-alert-slot.test.ts covers their facets and lifecycle).
@@ -236,7 +236,7 @@ describe('electric grid alarms', () => {
         sceneId: 'scene-grid-alarms' as SceneId,
         actorId: 'actor:operator' as ActorId,
         kind,
-        targetObjectIds: ['grid:norway' as ObjectId],
+        targetObjectIds: ['norway' as ObjectId],
         payload,
         issuedAt: isoAt(0),
       }, {})
@@ -297,7 +297,7 @@ describe('electric grid alarm id grammar', () => {
 
   test('raised records on the Norway Model follow the grammar in every scope', () => {
     const winter = compileGridDefinition(gridDefinitionSchema.parse({
-      id: 'grid:norway', model: { ref: norwayGridModelRef }, operatingPoint: { ref: norwayWinterPeakOperatingPointRef }, automation: { ref: nordicFrequencyAutomationRef },
+      id: 'norway', model: { ref: norwayGridModelRef }, operatingPoint: { ref: norwayWinterPeakOperatingPointRef }, automation: { ref: nordicFrequencyAutomationRef },
     }))
     const run = steppedGrid(winter)
     run.advanceTo(4_000, [1_000])

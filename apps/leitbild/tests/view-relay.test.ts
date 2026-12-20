@@ -257,7 +257,7 @@ describe('process display relay', () => {
   test('while the scene\'s plans show, a subject\'s default display brings the simulation back too', () => {
     const { relay, state } = harness({ pane: 'behind-plans', scenes: ['scene-1'] })
     relay.fromWorld(ready)
-    const received = { type: 'leitbild:view-subject-open', resource: sceneRef('scene-1'), subject: 'plant:halden-2#auxFeedwaterValveA', title: 'Review: THROTTLE to 40 % AFW-A-CV' }
+    const received = { type: 'leitbild:view-subject-open', resource: sceneRef('scene-1'), subject: 'halden-2#auxFeedwaterValveA', title: 'Review: THROTTLE to 40 % AFW-A-CV' }
     relay.fromAgents(received)
     expect(state.shownWorld).toBe(1)
     expect(state.world.at(-1)).toEqual(received)
@@ -611,7 +611,7 @@ describe('process display relay', () => {
   })
 
   // Q23: a subject's default display (a proposal's element) is relayed exactly as an open.
-  const subjectOpen = (sceneId = 'scene-1', inWorkspace: string = workspaceId, subject = 'plant:halden-2#auxFeedwaterValveA') =>
+  const subjectOpen = (sceneId = 'scene-1', inWorkspace: string = workspaceId, subject = 'halden-2#auxFeedwaterValveA') =>
     ({ type: 'leitbild:view-subject-open', resource: sceneRef(sceneId, inWorkspace), subject, title: 'Review: THROTTLE to 40 % AFW-A-CV' })
 
   test('relays a subject open to a listening World as freshly parsed plain data, and keeps it pending otherwise', () => {
@@ -633,7 +633,7 @@ describe('process display relay', () => {
     const { relay, state } = harness()
     relay.fromWorld(ready)
     relay.fromAgents(subjectOpen('scene-1', newWorkspaceId()))
-    relay.fromAgents(subjectOpen('scene-1', workspaceId, 'plant:halden-2'))
+    relay.fromAgents(subjectOpen('scene-1', workspaceId, 'halden-2'))
     expect(state.world).toEqual([views()])
     expect(state.errors).toEqual(['Display could not be opened: it belongs to another Workspace', 'Display could not be opened: subject: A subject is <objectId>#<item>'])
   })

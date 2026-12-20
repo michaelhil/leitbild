@@ -122,9 +122,9 @@ const oracleScene = async (source: StoredScene, minutes: number, redOrders: bool
       const data = object.packData as { readonly type?: string; readonly taskId?: string }
       return fieldworkType(object) === 'unit' && data.taskId !== undefined ? [object.id] : []
     }))
-    const shooter = (red.stores?.objects ?? []).find(object => fieldworkType(object) === 'unit' && !busy.has(object.id) && object.id.startsWith('unit:red-tank'))
+    const shooter = (red.stores?.objects ?? []).find(object => fieldworkType(object) === 'unit' && !busy.has(object.id) && object.id.startsWith('red-tank'))
     expect(shooter).toBeDefined()
-    const knut = item('site:knut').position
+    const knut = item('knut').position
     const moved = await command(red, fieldworkCommandIds.order, { units: [shooter!.id], stops: [{ point: { type: 'Point', coordinates: [knut[0] + 0.01, knut[1] + 0.01] } }] })
     expect(moved).toMatchObject({ kind: 'command', result: { ok: true } })
     return sent + 1
@@ -143,9 +143,9 @@ const oracleScene = async (source: StoredScene, minutes: number, redOrders: bool
       const labels = items.map(entry => entry.label)
       expect(labels.filter(label => labels.some(other => other !== label && other.startsWith(label)))).toEqual([])
       // Every reference the events make to a thing, as a value or as the thing an alteration names, names the copy's id.
-      const references: string[] = []
+      const named = new Set(Object.entries(source.arranged.parts).filter(([, thing]) => !isGroup(thing)).map(([id]) => id)), references: string[] = []
       const collect = (value: unknown): void => {
-        if (typeof value === 'string' && /^(unit|task|site):/.test(value)) references.push(value)
+        if (typeof value === 'string' && (named.has(value) || named.has(value.replace(`-${nonce}`, '')))) references.push(value)
         else if (Array.isArray(value)) value.forEach(collect)
         else if (value !== null && typeof value === 'object') Object.entries(value).forEach(([key, entry]) => { collect(key); collect(entry) })
       }
@@ -164,11 +164,11 @@ const oracleScene = async (source: StoredScene, minutes: number, redOrders: bool
       expect(fieldworkIds(controller).length).toBeGreaterThan(fieldworkIds(blue).length)
       // The oracle watches each side's units and tasks by id and by label, and a public site by neither.
       await takeInventory()
-      expect(forbiddenFor(blueSide)).toEqual(expect.arrayContaining([item('unit:red-tank-2').id, item('unit:red-tank-2').label]))
-      expect(forbiddenFor(redSide)).toEqual(expect.arrayContaining([item('unit:blue-tank-2').id, item('unit:blue-tank-2').label, item('unit:blue-op-1').id, item('task:blue-screen').id, item('task:blue-screen').label]))
-      if (redOrders) expect(forbiddenFor(blueSide)).toEqual(expect.arrayContaining([item('task:red-attack').id, item('task:red-attack').label, item('task:red-scout').id, item('task:red-scout').label]))
-      expect(forbiddenFor(blueSide)).not.toContain(item('site:ystehede').id)
-      expect(forbiddenFor(redSide)).not.toContain(item('site:knut').id)
+      expect(forbiddenFor(blueSide)).toEqual(expect.arrayContaining([item('red-tank-2').id, item('red-tank-2').label]))
+      expect(forbiddenFor(redSide)).toEqual(expect.arrayContaining([item('blue-tank-2').id, item('blue-tank-2').label, item('blue-op-1').id, item('blue-screen').id, item('blue-screen').label]))
+      if (redOrders) expect(forbiddenFor(blueSide)).toEqual(expect.arrayContaining([item('red-attack').id, item('red-attack').label, item('red-scout').id, item('red-scout').label]))
+      expect(forbiddenFor(blueSide)).not.toContain(item('ystehede').id)
+      expect(forbiddenFor(redSide)).not.toContain(item('knut').id)
       await expectNoLeak(red, redSide)
       await expectNoLeak(blue, blueSide)
 

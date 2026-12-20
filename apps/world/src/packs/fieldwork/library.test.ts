@@ -51,7 +51,7 @@ describe('Fieldwork library types', () => {
     const libraryType = movingType(), stated = (property: string) => libraryType.props[property]!.stmts[0]!.value
     const arranged = {
       format: 'scene/1', id: 'kept-unit', label: 'A kept unit type', conditions: { date: '2026-12-17T08:00:00.000Z' },
-      parts: { 'unit:a': { is: 'u', label: 'A', at: { lon: 11.4, lat: 59.1 } } },
+      parts: { 'unit-a': { is: 'u', label: 'A', at: { lon: 11.4, lat: 59.1 } } },
       types: { u: { is: libraryType.id, set: { 'mobilize-time': 90, lexicon: { 'on-task': 'Busy' } } } },
       opens: { lon: 11.4, lat: 59.1, zoom: 12 },
     } as unknown as Scene

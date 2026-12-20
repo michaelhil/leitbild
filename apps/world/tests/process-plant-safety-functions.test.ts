@@ -11,7 +11,7 @@ import { guardPlantTests, PLANT_HANG_GUARD_MS } from './plant-hang-guard.ts'
 
 guardPlantTests()
 
-const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:safety-functions', loopCount: 4 }))
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'safety-functions', loopCount: 4 }))
 
 // The four-loop reference Plant after a fault, its protection evaluated each second as a scene does.
 const after = (fault: { readonly actionId: string; readonly parameters?: Record<string, unknown> } | null, seconds: number): ProcessPlantRuntime => {

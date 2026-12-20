@@ -9,7 +9,7 @@ describe('scene timeline model', () => {
     const parsed = compiledSceneSchema.parse(responseScene)
 
     expect(parsed.packs).toEqual(['fixture', 'weather'])
-    expect(parsed.initialObjects.some(object => object.id === 'task:charlie')).toBe(true)
+    expect(parsed.initialObjects.some(object => object.id === 'charlie')).toBe(true)
     expect(parsed.timeline?.cues.map(cue => cue.id)).toContain('task-delta-created')
     expect(parsed.timeline?.cues.some(cue =>
       cue.actions.some(action => action.type === 'show_guidance'))).toBe(true)

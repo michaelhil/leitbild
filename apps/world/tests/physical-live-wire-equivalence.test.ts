@@ -8,14 +8,14 @@ import { createLayoutLiveSession, layoutLiveRoutes, type LayoutLiveSnapshot } fr
 import { configureActiveWorkspace } from '../src/ui/workspace-context.ts'
 import { configureActiveRoleSet, currentActiveRoleSet } from '../src/ui/roles/role-session.ts'
 
-const at='2026-10-27T12:00:00.000Z',owner='plant:wire'
+const at='2026-10-27T12:00:00.000Z',owner='wire'
 const value=(id:string,boolean=false)=>({ref:`${owner}#${id}`,label:`Plant qualified reading ${id} · ${'qualified '.repeat(12)}`,quantity:boolean?'state':'flow',unit:boolean?'':'kg/s',valueType:boolean?'boolean':'number',thresholds:[],series:null})
 const alert=()=>({key:`${owner}|pump-alarm`,objectId:owner,objectLabel:'Plant',packId:'process-plant',categoryId:'plants',group:{objectId:owner},priority:'alarm',state:'active-unack',raised:{at,clock:'simulation'},alert:{id:'pump-alarm',kind:'process-alarm',message:'Pump fault',severity:'critical',priority:'alarm',raisedAt:at,acknowledged:false,subject:{element:'pump'}}})
 const wire=()=>{
   const flow=value('flow'),alternate=value('alternate'),guard=value('guard',true),running=value('running',true)
   const incident={id:'pipe',from:{elementId:'pump',label:'Pump',port:'outlet'},to:{elementId:'tank',label:'Tank',port:'inlet'},medium:{id:'water',label:'Water',kind:'fluid'},directed:true}
   return {
-    scope:{sceneId:'scene-wire',layoutObjectId:'layout:wire',revision:'exact-layout',objectId:owner,packId:'process-plant',targetsDigest:'a'.repeat(64),epoch:'owner-epoch',sequence:77},acquiredAt:at,
+    scope:{sceneId:'scene-wire',layoutObjectId:'layout-wire',revision:'exact-layout',objectId:owner,packId:'process-plant',targetsDigest:'a'.repeat(64),epoch:'owner-epoch',sequence:77},acquiredAt:at,
     sample:{at:{at,clock:'simulation',paused:true},observations:[{ref:flow.ref,value:12},{ref:alternate.ref,value:-4},{ref:guard.ref,value:false},{ref:running.ref,value:true}].map(observation=>({...observation,at,clock:'simulation',quality:'good',priority:'none'})),alerts:[],entities:{},slots:{},maps:{}},
     subjects:[
       {elementId:'pump',label:'Pump',values:[running],word:null,devices:[],topology:{kind:'node',class:'mover',equipmentKind:'centrifugal-pump',connections:[incident],values:[running],bindings:[{role:'running',ref:running.ref}]}},
@@ -52,12 +52,12 @@ test('hoisted parsing preserves full actual JSON values, qualified labels and ow
 })
 
 const invalid:ReadonlyArray<readonly[string,(input:Raw)=>void]>=[
-  ['foreign owner scope',d=>{d.scope.objectId='plant:other'}],
-  ['foreign displayed value',d=>{d.subjects[0].values[0].ref='plant:other#running'}],
-  ['foreign semantic value',d=>{d.subjects[1].topology.values[0].ref='plant:other#flow'}],
-  ['foreign observation',d=>{d.sample.observations[0].ref='plant:other#flow'}],
+  ['foreign owner scope',d=>{d.scope.objectId='plant-other'}],
+  ['foreign displayed value',d=>{d.subjects[0].values[0].ref='plant-other#running'}],
+  ['foreign semantic value',d=>{d.subjects[1].topology.values[0].ref='plant-other#flow'}],
+  ['foreign observation',d=>{d.sample.observations[0].ref='plant-other#flow'}],
   ['foreign alert Pack',d=>{d.sample.alerts=[{...alert(),packId:'other-pack'}]}],
-  ['foreign alert owner with internally valid lifecycle',d=>{d.sample.alerts=[{...alert(),objectId:'plant:other',group:{objectId:'plant:other'},key:'plant:other|pump-alarm'}]}],
+  ['foreign alert owner with internally valid lifecycle',d=>{d.sample.alerts=[{...alert(),objectId:'plant-other',group:{objectId:'plant-other'},key:'plant-other|pump-alarm'}]}],
   ['alert lifecycle presentation mismatch',d=>{d.sample.alerts=[{...alert(),state:'active-ack'}]}],
   ['duplicate subject ids',d=>{d.subjects.push(d.subjects[0])}],
   ['duplicate acquired observation refs',d=>{d.sample.observations.push(d.sample.observations[0])}],
@@ -103,7 +103,7 @@ test('fresh, bad and frozen quality still resolve conditional flow without inven
 test('one parsed sample cannot lend its acquired refs to a later owner or sample',()=>{
   expect(equivalent(jsonWire()).accepted).toBe(true)
   const missing=jsonWire();missing.sample.observations=[];expect(equivalent(missing).accepted).toBe(false)
-  const other=JSON.parse(JSON.stringify(wire()).replaceAll(owner,'plant:second'));expect(equivalent(other).accepted).toBe(true)
+  const other=JSON.parse(JSON.stringify(wire()).replaceAll(owner,'plant-second'));expect(equivalent(other).accepted).toBe(true)
   const mixed=jsonWire();mixed.sample.observations=other.sample.observations;expect(equivalent(mixed).accepted).toBe(false)
 })
 

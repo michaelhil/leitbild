@@ -24,7 +24,7 @@ const builtIn = scenes.find(scene => scene.id === 'test-plant')
 const unit = builtIn?.initialObjects.find(object => object.packId === 'process-plant')
 if (unit === undefined) throw new Error('the Plant persistence fixture has no Plant')
 
-const compiled = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:projection', loopCount: 4 }))
+const compiled = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'projection', loopCount: 4 }))
 
 /**
  * The reference Plant at full power, its alarms and trips as `adjust` makes

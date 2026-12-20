@@ -37,7 +37,7 @@ const routing = createDirectRoutingAdapter()
 const assembly = createWorldApplicationAssembly({ routing })
 const person: Actor = { id: 'actor:human:flow-operator' as ActorId, label: 'Flow operator', role: 'operator' }
 const agent: Actor = { id: 'actor:ai:flow-agent' as ActorId, label: 'Flow agent', role: 'ai_agent' }
-const plantId = 'plant:halden-1' as ObjectId
+const plantId = 'halden-1' as ObjectId
 const item = 'pressurizer.blockValve'
 
 let registry: SceneRegistry

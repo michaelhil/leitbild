@@ -96,15 +96,15 @@
               "by": "world",
               "refs": [
                 {
-                  "locator": "fieldwork/unit/unit%3Atruck-1",
-                  "fact": "unit:truck-1/property/payloadKg"
+                  "locator": "fieldwork/unit/truck-1",
+                  "fact": "truck-1/property/payloadKg"
                 }
               ]
             }
           }
         ],
         "words": "At Brekke depot. Upgraded to 600 kg at Thu 10:03 (announced: second axle fitted).",
-        "locator": "fieldwork/unit/unit%3Atruck-1",
+        "locator": "fieldwork/unit/truck-1",
         "source": {
           "by": "planner",
           "note": "Picked from the World list at the start read; its payload and times come from World."
@@ -128,15 +128,15 @@
               "by": "world",
               "refs": [
                 {
-                  "locator": "fieldwork/unit/unit%3Atruck-3",
-                  "fact": "unit:truck-3/property/payloadKg"
+                  "locator": "fieldwork/unit/truck-3",
+                  "fact": "truck-3/property/payloadKg"
                 }
               ]
             }
           }
         ],
         "words": "At Tosterød depot.",
-        "locator": "fieldwork/unit/unit%3Atruck-3",
+        "locator": "fieldwork/unit/truck-3",
         "source": {
           "by": "planner",
           "note": "Picked from the World list at the start read; its payload and times come from World."
@@ -160,15 +160,15 @@
               "by": "world",
               "refs": [
                 {
-                  "locator": "fieldwork/unit/unit%3Atruck-4",
-                  "fact": "unit:truck-4/property/payloadKg"
+                  "locator": "fieldwork/unit/truck-4",
+                  "fact": "truck-4/property/payloadKg"
                 }
               ]
             }
           }
         ],
         "words": "At Tosterød depot. One of the two heavy trucks.",
-        "locator": "fieldwork/unit/unit%3Atruck-4",
+        "locator": "fieldwork/unit/truck-4",
         "source": {
           "by": "planner",
           "note": "Picked from the World list at the start read; its payload and times come from World."
@@ -244,12 +244,12 @@
             "by": "world",
             "refs": [
               {
-                "locator": "fieldwork/unit/unit%3Atruck-4",
-                "fact": "unit:truck-4/arrival-seconds/task:sports-hall-tank"
+                "locator": "fieldwork/unit/truck-4",
+                "fact": "truck-4/arrival-seconds/sports-hall-tank"
               },
               {
-                "locator": "fieldwork/unit/unit%3Atruck-4",
-                "fact": "unit:truck-4/service-seconds"
+                "locator": "fieldwork/unit/truck-4",
+                "fact": "truck-4/service-seconds"
               }
             ]
           }
@@ -259,12 +259,12 @@
             "resource": "truck-4",
             "refs": [
               {
-                "locator": "fieldwork/unit/unit%3Atruck-4",
-                "fact": "unit:truck-4/arrival-seconds/task:sports-hall-tank"
+                "locator": "fieldwork/unit/truck-4",
+                "fact": "truck-4/arrival-seconds/sports-hall-tank"
               },
               {
-                "locator": "fieldwork/unit/unit%3Atruck-4",
-                "fact": "unit:truck-4/service-seconds"
+                "locator": "fieldwork/unit/truck-4",
+                "fact": "truck-4/service-seconds"
               }
             ]
           },
@@ -272,12 +272,12 @@
             "resource": "truck-2",
             "refs": [
               {
-                "locator": "fieldwork/unit/unit%3Atruck-1",
-                "fact": "unit:truck-1/arrival-seconds/task:sports-hall-tank"
+                "locator": "fieldwork/unit/truck-1",
+                "fact": "truck-1/arrival-seconds/sports-hall-tank"
               },
               {
-                "locator": "fieldwork/unit/unit%3Atruck-1",
-                "fact": "unit:truck-1/service-seconds"
+                "locator": "fieldwork/unit/truck-1",
+                "fact": "truck-1/service-seconds"
               }
             ],
             "source": {
@@ -313,7 +313,7 @@
         "tags": [
           "bulk"
         ],
-        "locator": "fieldwork/task/task%3Asports-hall-tank"
+        "locator": "fieldwork/task/sports-hall-tank"
       },
       {
         "key": "R-1",
@@ -329,12 +329,12 @@
             "by": "world",
             "refs": [
               {
-                "locator": "fieldwork/unit/unit%3Atruck-3",
-                "fact": "unit:truck-3/arrival-seconds/task:field-kitchen"
+                "locator": "fieldwork/unit/truck-3",
+                "fact": "truck-3/arrival-seconds/field-kitchen"
               },
               {
-                "locator": "fieldwork/unit/unit%3Atruck-3",
-                "fact": "unit:truck-3/service-seconds"
+                "locator": "fieldwork/unit/truck-3",
+                "fact": "truck-3/service-seconds"
               }
             ]
           }
@@ -344,12 +344,12 @@
             "resource": "truck-3",
             "refs": [
               {
-                "locator": "fieldwork/unit/unit%3Atruck-3",
-                "fact": "unit:truck-3/arrival-seconds/task:field-kitchen"
+                "locator": "fieldwork/unit/truck-3",
+                "fact": "truck-3/arrival-seconds/field-kitchen"
               },
               {
-                "locator": "fieldwork/unit/unit%3Atruck-3",
-                "fact": "unit:truck-3/service-seconds"
+                "locator": "fieldwork/unit/truck-3",
+                "fact": "truck-3/service-seconds"
               }
             ]
           },
@@ -357,12 +357,12 @@
             "resource": "truck-4",
             "refs": [
               {
-                "locator": "fieldwork/unit/unit%3Atruck-4",
-                "fact": "unit:truck-4/arrival-seconds/task:field-kitchen"
+                "locator": "fieldwork/unit/truck-4",
+                "fact": "truck-4/arrival-seconds/field-kitchen"
               },
               {
-                "locator": "fieldwork/unit/unit%3Atruck-4",
-                "fact": "unit:truck-4/service-seconds"
+                "locator": "fieldwork/unit/truck-4",
+                "fact": "truck-4/service-seconds"
               }
             ]
           },
@@ -370,12 +370,12 @@
             "resource": "truck-1",
             "refs": [
               {
-                "locator": "fieldwork/unit/unit%3Atruck-1",
-                "fact": "unit:truck-1/arrival-seconds/task:field-kitchen"
+                "locator": "fieldwork/unit/truck-1",
+                "fact": "truck-1/arrival-seconds/field-kitchen"
               },
               {
-                "locator": "fieldwork/unit/unit%3Atruck-1",
-                "fact": "unit:truck-1/service-seconds"
+                "locator": "fieldwork/unit/truck-1",
+                "fact": "truck-1/service-seconds"
               }
             ]
           },
@@ -383,12 +383,12 @@
             "resource": "truck-2",
             "refs": [
               {
-                "locator": "fieldwork/unit/unit%3Atruck-1",
-                "fact": "unit:truck-1/arrival-seconds/task:field-kitchen"
+                "locator": "fieldwork/unit/truck-1",
+                "fact": "truck-1/arrival-seconds/field-kitchen"
               },
               {
-                "locator": "fieldwork/unit/unit%3Atruck-1",
-                "fact": "unit:truck-1/service-seconds"
+                "locator": "fieldwork/unit/truck-1",
+                "fact": "truck-1/service-seconds"
               }
             ],
             "source": {
@@ -400,12 +400,12 @@
             "resource": "truck-5",
             "refs": [
               {
-                "locator": "fieldwork/unit/unit%3Atruck-1",
-                "fact": "unit:truck-1/arrival-seconds/task:field-kitchen"
+                "locator": "fieldwork/unit/truck-1",
+                "fact": "truck-1/arrival-seconds/field-kitchen"
               },
               {
-                "locator": "fieldwork/unit/unit%3Atruck-1",
-                "fact": "unit:truck-1/service-seconds"
+                "locator": "fieldwork/unit/truck-1",
+                "fact": "truck-1/service-seconds"
               }
             ],
             "source": {
@@ -441,7 +441,7 @@
         "tags": [
           "routine"
         ],
-        "locator": "fieldwork/task/task%3Afield-kitchen"
+        "locator": "fieldwork/task/field-kitchen"
       }
     ],
     "links": [],

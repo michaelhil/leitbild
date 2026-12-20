@@ -28,7 +28,7 @@ const create = (visible = true) => createPhysicalSceneControllerForViewport(view
 })
 
 test('explicit site Plan on the native map acquires the entire selected collection independently of automatic legibility', async () => {
-  const scenes = [source('unit:a'), source('unit:b'), source('campus')], loaded: string[] = [], controller = create()
+  const scenes = [source('unit-a'), source('unit-b'), source('campus')], loaded: string[] = [], controller = create()
   controller.setSources(scenes.map(scene => ({ descriptor: descriptor(scene), load: async () => { loaded.push(scene.id); return scene } })))
   controller.fitAll(scenes.map(scene => scene.id)); await settle()
   expect(loaded).toEqual(scenes.map(scene => scene.id))
@@ -37,7 +37,7 @@ test('explicit site Plan on the native map acquires the entire selected collecti
 })
 
 test('regional map stays automatic while an explicit layout focus acquires detail', async () => {
-  const scene = source('unit:a'), controller = create(); let loads = 0
+  const scene = source('unit-a'), controller = create(); let loads = 0
   controller.setSources([{ descriptor: descriptor(scene), load: async () => { loads++; return scene } }]); await settle()
   expect(loads).toBe(0); expect(controller.presentations()[0]!.status).toBe('distant')
   controller.selectScope(scene.id); await settle()
@@ -46,7 +46,7 @@ test('regional map stays automatic while an explicit layout focus acquires detai
 })
 
 test('explicit collection inspection still respects visibility, hidden detail and inactive maps', async () => {
-  const scene = source('unit:a'), offscreen = create(false); let loads = 0
+  const scene = source('unit-a'), offscreen = create(false); let loads = 0
   const sources = [{ descriptor: descriptor(scene), load: async () => { loads++; return scene } }]
   offscreen.setSources(sources); offscreen.selectCollection(); await settle(); expect(loads).toBe(0); offscreen.destroy()
   const inactive = create(); inactive.setActive(false); inactive.setSources(sources); inactive.selectCollection(); await settle(); expect(loads).toBe(0)
@@ -55,10 +55,10 @@ test('explicit collection inspection still respects visibility, hidden detail an
 })
 
 test('a selected collection uses exact declared members while future membership can update without a camera jump', async () => {
-  const scenes = [source('unit:a'), source('unit:b'), source('campus')], loaded: string[] = [], controller = create()
+  const scenes = [source('unit-a'), source('unit-b'), source('campus')], loaded: string[] = [], controller = create()
   controller.setSources(scenes.map(scene => ({ descriptor: descriptor(scene), load: async () => { loaded.push(scene.id); return scene } })))
-  controller.selectCollection(['unit:b']); await settle(); expect(loaded).toEqual(['unit:b'])
-  controller.selectCollection(['unit:b', 'campus']); await settle(); expect(loaded).toEqual(['unit:b', 'campus'])
-  expect(controller.presentations().find(scene => scene.descriptor.id === 'unit:a')!.status).toBe('distant')
+  controller.selectCollection(['unit-b']); await settle(); expect(loaded).toEqual(['unit-b'])
+  controller.selectCollection(['unit-b', 'campus']); await settle(); expect(loaded).toEqual(['unit-b', 'campus'])
+  expect(controller.presentations().find(scene => scene.descriptor.id === 'unit-a')!.status).toBe('distant')
   controller.destroy()
 })

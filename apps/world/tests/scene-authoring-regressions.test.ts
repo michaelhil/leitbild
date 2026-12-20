@@ -50,7 +50,7 @@ test('four runtime Packs share one paused startup clock and retain static layout
   try {
     const { arranged, told } = builtinScene('halden-normal-operation'), at = { lon: 11.48, lat: 59.08 }
     const written = givenSceneOf({ told, arranged: { ...arranged, id: 'all-packs-clock', parts: { ...arranged.parts,
-      'unit:clock': { is: 'fixture-unit', label: 'Unit', at, set: unitSettings },
+      'clock': { is: 'fixture-unit', label: 'Unit', at, set: unitSettings },
     } } })
     const scene = await registry.create({ scene: written })
     expect(clocks).toHaveLength(4)
@@ -62,11 +62,11 @@ test('four runtime Packs share one paused startup clock and retain static layout
     expect(clocks.every(clock => clock.read().currentTime === frozen && clock.read().paused)).toBe(true)
     expect(scene.snapshot().objects).toHaveLength(13)
     const layoutObjects = scene.snapshot().objects.filter(object => object.packId === 'physical-layout')
-    expect(layoutObjects.map(object => String(object.id)).sort()).toEqual(['layout:halden-1', 'layout:halden-2', 'layout:halden-3', 'layout:halden-4', 'layout:halden-campus'])
-    const campus = physicalLayoutDataSchema.parse(layoutObjects.find(object => object.id === 'layout:halden-campus')!.packData)
+    expect(layoutObjects.map(object => String(object.id)).sort()).toEqual(['halden-campus', 'layout-halden-1', 'layout-halden-2', 'layout-halden-3', 'layout-halden-4'])
+    const campus = physicalLayoutDataSchema.parse(layoutObjects.find(object => object.id === 'halden-campus')!.packData)
     expect(campus.design).toEqual(pwrShutdownCoolingCampusPhysicalDesignRef)
     expect(campus.source.planAnnotations!.length).toBeGreaterThan(0)
-    expect(campus.owner.objectId).toBe('grid:halden-four-unit')
+    expect(campus.owner.objectId).toBe('halden-four-unit')
     expect(campus.coverage.representedSubjectIds).toHaveLength(11)
     expect(campus.relatedMembers).toHaveLength(4)
     expect(campus.relatedMembers.every(member => member.physicalLayout?.physical.id === pwrShutdownCoolingUnitPhysicalDesignRef.id)).toBe(true)
@@ -114,45 +114,45 @@ test('save/preview reject unknown profile, command and missing conditional provi
 test('forward asset references are independent of item order', async () => {
   // The unit is written before the site it begins at.
   const parts = {
-    'unit:forward': { is: 'fixture-unit', label: 'Forward', at: { lon: 11, lat: 59 }, set: { atObject: { to: 'site:later' }, ...unitSettings } },
-    'site:later': { is: 'fixture-site', label: 'Later site', at: { lon: 11.4, lat: 59.1 } },
+    'forward': { is: 'fixture-unit', label: 'Forward', at: { lon: 11, lat: 59 }, set: { atObject: { to: 'later' }, ...unitSettings } },
+    'later': { is: 'fixture-site', label: 'Later site', at: { lon: 11.4, lat: 59.1 } },
   }
   const scene = sceneOf({ id: 'authoring-test', parts })
   const compiled = await compileScene(scene, testPacks, { routing: createDirectRoutingAdapter() })
-  const unit = compiled.initialObjects.find(object => object.id === 'unit:forward')!
+  const unit = compiled.initialObjects.find(object => object.id === 'forward')!
   expect(unit.spatial.position?.point).toEqual(geoPointFromLonLat(11.4, 59.1))
-  const { 'site:later': _later, ...withoutSite } = parts
-  await expect(compileScene(sceneWith(scene, { parts: withoutSite }), testPacks, { routing: createDirectRoutingAdapter() })).rejects.toThrow('site:later')
+  const { 'later': _later, ...withoutSite } = parts
+  await expect(compileScene(sceneWith(scene, { parts: withoutSite }), testPacks, { routing: createDirectRoutingAdapter() })).rejects.toThrow('later')
 })
 
 test('same-time cues follow authored order, modify task priority and do not replay after restore', async () => withRegistry(async registry => {
-  const written = authoring({ parts: { 'unit:one': { is: 'fixture-unit', label: 'Unit', at: { lon: 11.4, lat: 59.1 }, set: unitSettings } }, events: {
+  const written = authoring({ parts: { 'unit-one': { is: 'fixture-unit', label: 'Unit', at: { lon: 11.4, lat: 59.1 }, set: unitSettings } }, events: {
     'z-create-first': { at: 0, do: [
-      { tell: 'create-item', by: fixturePackId, with: { item: { type: 'task', id: 'task:live', label: 'Live task', position: [11.41, 59.1], priority: 'low' } } },
-      { tell: 'create-item', by: fixturePackId, with: { item: { type: 'site', id: 'site:live', label: 'Live site', atObject: 'task:live' } } },
+      { tell: 'create-item', by: fixturePackId, with: { item: { type: 'task', id: 'task-live', label: 'Live task', position: [11.41, 59.1], priority: 'low' } } },
+      { tell: 'create-item', by: fixturePackId, with: { item: { type: 'site', id: 'site-live', label: 'Live site', atObject: 'task-live' } } },
     ] },
-    'a-update-second': { at: 0, do: [{ tell: 'set-priority', by: fixturePackId, with: { taskId: 'task:live', priority: 'normal' } }] },
+    'a-update-second': { at: 0, do: [{ tell: 'set-priority', by: fixturePackId, with: { taskId: 'task-live', priority: 'normal' } }] },
   } })
   const preview = await registry.preview(written)
   expect(preview.initialInventory).toContainEqual({ packId: fixturePackId, kind: 'mobile_entity', count: 1 })
   expect(preview.timeline.cues[0]?.actions[0]).toMatchObject({
     capabilityId: 'world.fixture.create-item',
     inputKeys: ['item'],
-    identifiers: { 'item.id': 'task:live' },
+    identifiers: { 'item.id': 'task-live' },
   })
   const scene = await registry.create({ scene: written })
   await scene.setClock({ paused: true })
   expect(scene.snapshot().scene!.timeline!.firedCueIds).toEqual(['z-create-first', 'a-update-second'])
   const actor = { id: actorIdSchema.parse('test:operator'), label: 'Operator', role: 'system' as const }
-  expect(scene.snapshot().objects.find(object => object.id === 'site:live')?.spatial.position?.point).toEqual(geoPointFromLonLat(11.41, 59.1))
-  expect(taskDataOf(scene.snapshot().objects.find(object => object.id === 'task:live')!).priority).toBe('normal')
-  const dispatched = await scene.invokeCapability(actor, { capabilityId: 'world.fixture.assign', input: { unitId: 'unit:one', taskId: 'task:live' } })
+  expect(scene.snapshot().objects.find(object => object.id === 'site-live')?.spatial.position?.point).toEqual(geoPointFromLonLat(11.41, 59.1))
+  expect(taskDataOf(scene.snapshot().objects.find(object => object.id === 'task-live')!).priority).toBe('normal')
+  const dispatched = await scene.invokeCapability(actor, { capabilityId: 'world.fixture.assign', input: { unitId: 'unit-one', taskId: 'task-live' } })
   expect(dispatched.kind === 'command' && dispatched.result.ok).toBe(true)
-  const before = scene.snapshot().objects.find(object => object.id === 'task:live')!
-  expect(String(taskDataOf(before).unitId)).toBe('unit:one')
-  const changed = await scene.invokeCapability(actor, { capabilityId: 'world.fixture.set-priority', input: { taskId: 'task:live', priority: 'high' } })
+  const before = scene.snapshot().objects.find(object => object.id === 'task-live')!
+  expect(String(taskDataOf(before).unitId)).toBe('unit-one')
+  const changed = await scene.invokeCapability(actor, { capabilityId: 'world.fixture.set-priority', input: { taskId: 'task-live', priority: 'high' } })
   expect(changed.kind === 'command' && changed.result.ok).toBe(true)
-  const after = scene.snapshot().objects.find(object => object.id === 'task:live')!
+  const after = scene.snapshot().objects.find(object => object.id === 'task-live')!
   expect(after.operational).toEqual(before.operational)
   expect(after.tasking).toEqual(before.tasking)
   expect(taskDataOf(after).priority).toBe('high')
@@ -166,14 +166,14 @@ test('same-time cues follow authored order, modify task priority and do not repl
   const restored = await registry.load(id)
   expect(restored.snapshot().clock!.currentTime).toBe(clock.currentTime)
   expect(restored.snapshot().scene!.timeline!.firedCueIds).toEqual(['z-create-first', 'a-update-second'])
-  expect(taskDataOf(restored.snapshot().objects.find(object => object.id === 'task:live')!).priority).toBe('high')
+  expect(taskDataOf(restored.snapshot().objects.find(object => object.id === 'task-live')!).priority).toBe('high')
 }))
 
 test('compound cue retains accepted, rejected and unattempted outcomes without replay after restore', async () => withRegistry(async registry => {
   // The form refuses removing a thing twice when the scene is saved, so the act refused here is one only the playing
   // engine can refuse: setting the priority of the task the first act removed. What is said comes after both.
-  const written = authoring({ parts: { 'task:once': { is: 'fixture-task', label: 'Once', at: { lon: 11.4, lat: 59.1 }, set: { priority: 'low' } } },
-    events: { partial: { at: 0, do: [{ remove: ['task:once'] }, { tell: 'set-priority', by: fixturePackId, with: { taskId: 'task:once', priority: 'high' } }] } },
+  const written = authoring({ parts: { 'once': { is: 'fixture-task', label: 'Once', at: { lon: 11.4, lat: 59.1 }, set: { priority: 'low' } } },
+    events: { partial: { at: 0, do: [{ remove: ['once'] }, { tell: 'set-priority', by: fixturePackId, with: { taskId: 'once', priority: 'high' } }] } },
   }, { says: [{ event: 'partial', at: 0, place: 2, guidance: { id: 'never', title: 'Never', message: 'Must not run after refusal', objectIds: [], dismissible: true, tone: 'default' } }] })
   const scene = await registry.create({ scene: written })
   await scene.setClock({ paused: true })
@@ -183,6 +183,6 @@ test('compound cue retains accepted, rejected and unattempted outcomes without r
   await registry.close(id)
   const restored = await registry.load(id)
   expect(restored.snapshot().scene?.timeline?.executions).toEqual([{ cueId: 'partial', status: 'failed', actions: ['accepted', 'failed', 'not_attempted'] }])
-  expect(restored.snapshot().objects.some(object => object.id === 'task:once')).toBe(false)
+  expect(restored.snapshot().objects.some(object => object.id === 'once')).toBe(false)
   expect(restored.snapshot().scene?.guidance).toBeUndefined()
 }))

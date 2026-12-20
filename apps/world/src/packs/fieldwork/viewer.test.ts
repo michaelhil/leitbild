@@ -44,7 +44,7 @@ const withGroups = async (): Promise<EngineState> => {
 }
 
 const operatorOf = (...roleIds: string[]): FieldworkViewer => resolveViewer({ roleIds, class: 'operator', sees: ['north'] }, declared)
-const contextFor = (state: EngineState, viewer: FieldworkViewer): CommandContext => ({ state, viewer, roles: declared, by: attributionOf(viewer, 'actor:tester'), newId: kind => `${kind}:new` })
+const contextFor = (state: EngineState, viewer: FieldworkViewer): CommandContext => ({ state, viewer, roles: declared, by: attributionOf(viewer, 'actor:tester'), newId: kind => `${kind}-new` })
 const refusalOf = (state: EngineState, viewer: FieldworkViewer, kind: Parameters<typeof prepareCommand>[1], payload: unknown): string => {
   const prepared = prepareCommand(contextFor(state, viewer), kind, payload)
   if (prepared.ok) throw new Error(`Expected ${kind} to be refused`)
@@ -95,7 +95,7 @@ describe('Fieldwork viewer', () => {
     const allowed = prepareCommand(contextFor(state, ground), ids.order, { units: ['c1'], stops: [{ taskId: 't1' }] })
     expect(allowed.ok && allowed.actor.commandable(state.units.get('d1')!)).toBe(false)
     const created = prepareCommand(contextFor(state, openViewer), ids.unitCreate, { type: types.roadCarrier, at: at(0) })
-    expect(created.ok && created.intent).toMatchObject({ kind: 'unit.create', id: 'unit:new', label: 'Carrier 2' })
+    expect(created.ok && created.intent).toMatchObject({ kind: 'unit.create', id: 'unit-new', label: 'Carrier 2' })
   })
 
   test('a viewer holding one side\'s picture sees that side and public records; other sides\' records are not in the picture and never echoed', async () => {

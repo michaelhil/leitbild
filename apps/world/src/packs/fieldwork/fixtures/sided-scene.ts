@@ -29,16 +29,16 @@ export interface SidedPlayer {
 export const crewRoleId = (player: SidedPlayer): string => groupRoleId(player.crew)
 
 export const fieldworkSidedNames = (nonce: string) => {
-  const object = (kind: string, name: string) => ({ id: `${kind}:${name}-${nonce}`, label: `${name} ${nonce}` })
+  const object = (name: string) => ({ id: `${name}-${nonce}`, label: `${name} ${nonce}` })
   return {
-    firstCarrier: object('unit', 'ecarfirst'),
-    secondCarrier: object('unit', 'ecarsecond'),
-    firstTask: object('task', 'ecallfirst'),
-    secondTask: object('task', 'ecallsecond'),
-    site: object('site', 'epost'),
-    scout: object('unit', 'escout'),
-    nearGun: object('unit', 'egunnear'),
-    farGun: object('unit', 'egunfar'),
+    firstCarrier: object('ecarfirst'),
+    secondCarrier: object('ecarsecond'),
+    firstTask: object('ecallfirst'),
+    secondTask: object('ecallsecond'),
+    site: object('epost'),
+    scout: object('escout'),
+    nearGun: object('egunnear'),
+    farGun: object('egunfar'),
   }
 }
 

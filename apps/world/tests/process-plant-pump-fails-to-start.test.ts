@@ -40,7 +40,7 @@ guardPlantTests()
 // does: commanded to run with its safety bus live, the pump stays stopped and the I&C raises "MD AFW A fails to start"
 // on it, a new alarm, expected after nothing. A pump that starts as it should raises none.
 
-const PLANT_ID = 'plant:fails-to-start'
+const PLANT_ID = 'fails-to-start'
 const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: PLANT_ID, loopCount: 4 }))
 const RULE = { A: 'motor-driven-afw-pump-a-fails-to-start', B: 'motor-driven-afw-pump-b-fails-to-start' } as const
 
@@ -135,7 +135,7 @@ describe('the needle in the haystack (plan v5 §5.2) on a scene like C', () => {
   const routing = createDirectRoutingAdapter()
   const assembly = createWorldApplicationAssembly({ routing })
   const person = { id: 'actor:human:needle' as ActorId, label: 'Instructor', role: 'operator' as const }
-  const plantId = 'plant:halden-1'
+  const plantId = 'halden-1'
   let registry: SceneRegistry
   let dataDir: string
   beforeAll(async () => {

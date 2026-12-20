@@ -84,7 +84,7 @@ describe('an AI agent dispatches in the open halden-emergency scene', () => {
     const scene = await startScene('halden-emergency')
     const situation = (await ai('world.fieldwork.situation', scene)).body.result as Situation
     const waiting = situation.calls[0]!
-    expect(waiting).toMatchObject({ id: 'task:tistedal-fall', priority: { code: 'P2' } })
+    expect(waiting).toMatchObject({ id: 'tistedal-fall', priority: { code: 'P2' } })
     const recommendation = (await ai('world.fieldwork.recommend', scene, { taskId: waiting.id })).body.result as RecommendAnswer
     const suggested = recommendation.proposal!.units[0]!.unitId
     expect(recommendation.proposal?.order).toEqual({ units: [suggested], stops: [{ taskId: waiting.id }] })
@@ -97,27 +97,27 @@ describe('an AI agent dispatches in the open halden-emergency scene', () => {
 
   test('a busy unit without when, and now with the wrong drops, are refused each with its own code', async () => {
     const scene = await startScene('halden-emergency')
-    await ai('world.fieldwork.unit.order', scene, { units: ['unit:amb-4'], stops: [{ taskId: 'task:tistedal-fall' }] })
+    await ai('world.fieldwork.unit.order', scene, { units: ['amb-4'], stops: [{ taskId: 'tistedal-fall' }] })
     await forward(scene, 45)
     const situation = (await ai('world.fieldwork.situation', scene)).body.result as Situation
     const crash = situation.calls.find(call => call.label.startsWith('C-2'))!
-    expect(await ai('world.fieldwork.unit.order', scene, { units: ['unit:amb-4'], stops: [{ taskId: crash.id }] })).toMatchObject({ status: 409, body: { error: { code: 'when_required' } } })
-    expect(await ai('world.fieldwork.unit.order', scene, { units: ['unit:amb-4'], stops: [{ taskId: crash.id }], when: 'now', drops: crash.id })).toMatchObject({ status: 409, body: { error: { code: 'drops_mismatch' } } })
+    expect(await ai('world.fieldwork.unit.order', scene, { units: ['amb-4'], stops: [{ taskId: crash.id }] })).toMatchObject({ status: 409, body: { error: { code: 'when_required' } } })
+    expect(await ai('world.fieldwork.unit.order', scene, { units: ['amb-4'], stops: [{ taskId: crash.id }], when: 'now', drops: crash.id })).toMatchObject({ status: 409, body: { error: { code: 'drops_mismatch' } } })
   })
 
   test('undo is bound to its order: a stale command id is refused newer_order_exists, the latest is accepted', async () => {
     const scene = await startScene('halden-emergency')
-    const first = await ai('world.fieldwork.unit.order', scene, { units: ['unit:amb-1'], stops: [{ point: { type: 'Point', coordinates: [11.39, 59.13] } }] })
-    const second = await ai('world.fieldwork.unit.order', scene, { units: ['unit:amb-1'], stops: [{ taskId: 'task:tistedal-fall' }] })
-    expect(await ai('world.fieldwork.unit.undo', scene, { unitId: 'unit:amb-1', commandId: first.body.result.commandId })).toMatchObject({ status: 409, body: { error: { code: 'newer_order_exists' } } })
-    expect(await ai('world.fieldwork.unit.undo', scene, { unitId: 'unit:amb-1', commandId: second.body.result.commandId })).toMatchObject({ status: 200, body: { result: { ok: true } } })
+    const first = await ai('world.fieldwork.unit.order', scene, { units: ['amb-1'], stops: [{ point: { type: 'Point', coordinates: [11.39, 59.13] } }] })
+    const second = await ai('world.fieldwork.unit.order', scene, { units: ['amb-1'], stops: [{ taskId: 'tistedal-fall' }] })
+    expect(await ai('world.fieldwork.unit.undo', scene, { unitId: 'amb-1', commandId: first.body.result.commandId })).toMatchObject({ status: 409, body: { error: { code: 'newer_order_exists' } } })
+    expect(await ai('world.fieldwork.unit.undo', scene, { unitId: 'amb-1', commandId: second.body.result.commandId })).toMatchObject({ status: 200, body: { result: { ok: true } } })
   })
 
   test('two recommendations with an order between never propose the same unit', async () => {
     const scene = await startScene('halden-emergency')
-    const first = (await ai('world.fieldwork.recommend', scene, { taskId: 'task:tistedal-fall' })).body.result as RecommendAnswer
+    const first = (await ai('world.fieldwork.recommend', scene, { taskId: 'tistedal-fall' })).body.result as RecommendAnswer
     await ai('world.fieldwork.unit.order', scene, first.proposal!.order)
-    const again = (await ai('world.fieldwork.recommend', scene, { taskId: 'task:tistedal-fall' })).body.result as RecommendAnswer
+    const again = (await ai('world.fieldwork.recommend', scene, { taskId: 'tistedal-fall' })).body.result as RecommendAnswer
     for (const unitId of first.proposal!.order.units) expect(again.proposal?.order.units ?? []).not.toContain(unitId)
   })
 
@@ -125,13 +125,13 @@ describe('an AI agent dispatches in the open halden-emergency scene', () => {
     const scene = await startScene('halden-emergency')
     await forward(scene, 45)
     const crash = ((await ai('world.fieldwork.situation', scene)).body.result as Situation).calls.find(call => call.label.startsWith('C-2'))!
-    const ordered = await ai('world.fieldwork.unit.order', scene, { units: ['unit:amb-2'], stops: [{ taskId: crash.id }, { siteId: 'site:remmen-triage' }] })
+    const ordered = await ai('world.fieldwork.unit.order', scene, { units: ['amb-2'], stops: [{ taskId: crash.id }, { siteId: 'remmen-triage' }] })
     expect(ordered.status).toBe(200)
-    expect(unitRow((await ai('world.fieldwork.situation', scene)).body.result, 'unit:amb-2').plan.map((stop: { verb: string }) => stop.verb)).toEqual(['pick-up', 'deliver'])
+    expect(unitRow((await ai('world.fieldwork.situation', scene)).body.result, 'amb-2').plan.map((stop: { verb: string }) => stop.verb)).toEqual(['pick-up', 'deliver'])
     await forward(scene, 20 * 60)
-    const triage = ((await ai('world.fieldwork.situation', scene)).body.result as Situation).sites.find(site => site.id === 'site:remmen-triage')
+    const triage = ((await ai('world.fieldwork.situation', scene)).body.result as Situation).sites.find(site => site.id === 'remmen-triage')
     expect(triage).toBeDefined()
-    const received = (await sceneOf(scene)).snapshot().objects.find(object => object.id === 'site:remmen-triage')!.packData as { readonly received?: Readonly<Record<string, number>> }
+    const received = (await sceneOf(scene)).snapshot().objects.find(object => object.id === 'remmen-triage')!.packData as { readonly received?: Readonly<Record<string, number>> }
     expect(received.received).toEqual({ urgent: 1 })
   }, 120_000)
 })
@@ -140,6 +140,6 @@ describe('the same agent in a sided scene', () => {
   test('is refused by the role gate', async () => {
     const scene = await startScene('halden-border')
     expect(await ai('world.fieldwork.situation', scene)).toMatchObject({ status: 403, body: { error: { code: 'ai_role_scene_unsupported' } } })
-    expect(await ai('world.fieldwork.unit.order', scene, { units: ['unit:x'], stops: [{ taskId: 'task:y' }] })).toMatchObject({ status: 403, body: { error: { code: 'ai_role_scene_unsupported' } } })
+    expect(await ai('world.fieldwork.unit.order', scene, { units: ['unit-x'], stops: [{ taskId: 'task-y' }] })).toMatchObject({ status: 403, body: { error: { code: 'ai_role_scene_unsupported' } } })
   })
 })

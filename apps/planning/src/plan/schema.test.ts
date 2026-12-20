@@ -171,11 +171,11 @@ describe('one way to say where a value comes from (simplicity r2 check, coordina
     expect(editSchema.safeParse({ edit: 'calendar', key: 'day', source: { by: 'reference' } }).success).toBe(false)
     expect(editSchema.safeParse({ edit: 'resource', key: 'truck-2', source: { by: 'assumption', note: 'Announced join' } }).success).toBe(true)
     expect(editSchema.safeParse({ edit: 'rule', key: 'R2', source: { by: 'reference' } }).success).toBe(false)
-    expect(editSchema.safeParse({ edit: 'job', key: 'R-1', durationWith: [{ resource: 'truck-5', fromWorld: [{ locator: 'fieldwork/unit/unit%3Atruck-1', fact: 'unit:truck-1/service-seconds' }], source: { by: 'assumption', note: "Truck 1's World estimate used" } }] }).success).toBe(true)
+    expect(editSchema.safeParse({ edit: 'job', key: 'R-1', durationWith: [{ resource: 'truck-5', fromWorld: [{ locator: 'fieldwork/unit/truck-1', fact: 'truck-1/service-seconds' }], source: { by: 'assumption', note: "Truck 1's World estimate used" } }] }).success).toBe(true)
   })
 
   test('stored durationWith holds a value or World refs, in the job unit', () => {
-    const refs = [{ locator: 'fieldwork/unit/unit%3Atruck-4', fact: 'unit:truck-4/service-seconds' }]
+    const refs = [{ locator: 'fieldwork/unit/truck-4', fact: 'truck-4/service-seconds' }]
     expect(durationWithSchema.safeParse({ resource: 'truck-4', refs }).success).toBe(true)
     expect(durationWithSchema.safeParse({ resource: 'truck-4', value: 300 }).success).toBe(true)
     expect(durationWithSchema.safeParse({ resource: 'truck-4', value: 300, refs }).success).toBe(false)
@@ -207,11 +207,11 @@ describe('one way to say where a value comes from (simplicity r2 check, coordina
 })
 
 describe('summed World values take the weakest basis and the oldest time', () => {
-  const locator = 'fieldwork/unit/unit%3Atruck-4'
+  const locator = 'fieldwork/unit/truck-4'
   const copy = (id: string, value: WorldFactCopy['value'], basis: WorldFactCopy['basis'], at: string, unit?: string): WorldFactCopy =>
     ({ locator, id, label: id, quantity: 'duration', value, basis, at, ...(unit === undefined ? {} : { unit }) })
-  const arrival = copy('unit:truck-4/arrival-seconds/task:sports-hall-tank', 130, 'owner-estimate', '2026-09-03T08:00:10Z', 's')
-  const service = copy('unit:truck-4/service-seconds', 3, 'configured', '2026-09-03T08:00:00Z', 'min')
+  const arrival = copy('truck-4/arrival-seconds/sports-hall-tank', 130, 'owner-estimate', '2026-09-03T08:00:10Z', 's')
+  const service = copy('truck-4/service-seconds', 3, 'configured', '2026-09-03T08:00:00Z', 'min')
   const ref = (fact: WorldFactCopy) => ({ locator: fact.locator, fact: fact.id })
 
   test('arrival plus service', () => {
@@ -231,18 +231,18 @@ describe('summed World values take the weakest basis and the oldest time', () =>
   test('missing, ambiguous, non-number and unconvertible values are refused by name', () => {
     expect(combineWorldFacts([ref(arrival)], [service], 's')).toEqual({ ok: false, code: 'world_value_unread', ref: ref(arrival) })
     expect(combineWorldFacts([ref(arrival)], [arrival, arrival], 's')).toMatchObject({ ok: false, code: 'world_value_ambiguous' })
-    const state = copy('unit:truck-4/phase', 'idle', 'observed', '2026-09-03T08:00:00Z')
+    const state = copy('truck-4/phase', 'idle', 'observed', '2026-09-03T08:00:00Z')
     expect(combineWorldFacts([ref(state)], [state], 's')).toMatchObject({ ok: false, code: 'world_value_not_number' })
-    const flow = copy('plant:train-a/serviceWaterPumpA/nominal-flow', 400, 'design', '2026-11-12T09:00:00Z', 'kg/s')
+    const flow = copy('train-a/serviceWaterPumpA/nominal-flow', 400, 'design', '2026-11-12T09:00:00Z', 'kg/s')
     expect(combineWorldFacts([ref(flow)], [flow], 's')).toMatchObject({ ok: false, code: 'unit_unknown', unit: 'kg/s' })
-    const payload = copy('unit:truck-4/property/payloadKg', 1500, 'configured', '2026-09-03T08:00:00Z', 'kg')
+    const payload = copy('truck-4/property/payloadKg', 1500, 'configured', '2026-09-03T08:00:00Z', 'kg')
     expect(combineWorldFacts([ref(payload)], [payload], 's')).toMatchObject({ ok: false, code: 'unit_mismatch', unit: 'kg' })
     expect(combineWorldFacts([ref(payload)], [payload], 'kg')).toMatchObject({ ok: true, value: 1500, basis: 'configured' })
   })
 })
 
 describe('architecture review of lane A (coordinator-adopted)', () => {
-  const refs = [{ locator: 'fieldwork/unit/unit%3Atruck-4', fact: 'unit:truck-4/property/payloadKg' }]
+  const refs = [{ locator: 'fieldwork/unit/truck-4', fact: 'truck-4/property/payloadKg' }]
   const payload = { key: 'payloadKg', label: 'Payload', unit: 'kg', changes: [] }
 
   test('2. a World value is never stored: it is null with its references; a person\'s value is stored', () => {
@@ -297,7 +297,7 @@ describe('architecture review of lane A (coordinator-adopted)', () => {
   })
 
   test('should-fix: a duration holds a value or World values, never both; a durationWith row holds exactly one', () => {
-    const world = [{ locator: 'fieldwork/unit/unit%3Atruck-4', fact: 'unit:truck-4/service-seconds' }]
+    const world = [{ locator: 'fieldwork/unit/truck-4', fact: 'truck-4/service-seconds' }]
     const job = { edit: 'job', key: 'U-1' }
     expect(editSchema.safeParse({ ...job, duration: { fromWorld: world } }).success).toBe(true)
     expect(editSchema.safeParse({ ...job, duration: { value: 300 } }).success).toBe(true)
@@ -381,7 +381,7 @@ describe('R1 protects exactly what it names (ai review)', () => {
 
   test('pumps World reads carry their locator; items it does not read are declared by reference', () => {
     for (const key of ['SWB', 'CCWB', 'RHRB', 'HHSIB', 'CSB', 'AFWB', 'AFWTD']) {
-      expect(item(key).locator).toStartWith('process-plant/plant%3Atrain-a/')
+      expect(item(key).locator).toStartWith('process-plant/train-a/')
       expect(item(key).source?.by).not.toBe('reference')
     }
     for (const key of ['EDGB', 'BUSB', 'SWYD']) {

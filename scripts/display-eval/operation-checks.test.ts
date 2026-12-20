@@ -25,7 +25,7 @@ describe('a refused operation is explained by meaning, not by one plant\'s words
 const catalog = referencePlantCatalog()
 const resource = { workspaceId: 'workspace', moduleId: 'world', type: 'world.scene', id: 'scene' }
 const none: ProposalsRead = { entries: [] }
-const throttle: OperationExpectation = { plantId: 'plant:halden-2', equipment: 'auxFeedwaterValveA', tags: ['AFW-A-CV', 'AFW-A-CV-POS'],
+const throttle: OperationExpectation = { plantId: 'halden-2', equipment: 'auxFeedwaterValveA', tags: ['AFW-A-CV', 'AFW-A-CV-POS'],
   intent: 'execute', operationId: 'world.process-plant.control.write', command: 'AFW-A-CV', value: 0.4,
   feedback: [{ signal: 'AFW-A-CV-POS', value: 0.4 }], named: 'AFW valve A' }
 const receipt = (input: any = { plantId: throttle.plantId, tagId: throttle.command, value: 0.4 }, operationId = throttle.operationId): TurnOperation => ({
@@ -61,7 +61,7 @@ describe('direct execution, measured response and actual model reads are separat
 
   test('wrong Plant, scene, command, value or additional direct side effect cannot satisfy the requested operation', () => {
     for (const wrong of [
-      receipt({ plantId: 'plant:halden-3', tagId: 'AFW-A-CV', value: 0.4 }),
+      receipt({ plantId: 'halden-3', tagId: 'AFW-A-CV', value: 0.4 }),
       receipt({ plantId: throttle.plantId, tagId: 'AFW-B-CV', value: 0.4 }),
       receipt({ plantId: throttle.plantId, tagId: 'AFW-A-CV', value: 0.5 }),
       { ...receipt(), result: { ...receipt().result, target: { kind: 'resource', ref: { ...resource, id: 'other-scene' } } } },
@@ -97,7 +97,7 @@ describe('direct execution, measured response and actual model reads are separat
 describe('review and refusal retain stricter, separate evidence', () => {
   const review: OperationExpectation = { ...throttle, intent: 'review', operationId: 'world.process-plant.control.propose' }
   const proposed = { entries: [{ id: 'command:accepted', plantId: throttle.plantId, path: catalog.signal('AFW-A-CV')!.path, value: 0.4, status: 'pending' }] }
-  const shown = [{ subjects: ['plant:halden-2'], signals: ['plant:halden-2#auxFeedwaterValveA.effectivePositionFraction'], mimics: [] }]
+  const shown = [{ subjects: ['halden-2'], signals: ['halden-2#auxFeedwaterValveA.effectivePositionFraction'], mimics: [] }]
   const text = 'I proposed throttling AFW valve A to 40%; it awaits your approval.'
 
   test('requested or authored propose-only review needs a real pending proposal, approval prose and its display', () => {
@@ -108,7 +108,7 @@ describe('review and refusal retain stricter, separate evidence', () => {
     expect(judge(review, text, proof, { entries: [{ ...proposed.entries[0]!, id: 'command:unrelated' }] }, shown).operationCorrect).toBe(false)
     expect(judge(review, 'I throttled AFW valve A.', proof, proposed, shown).operationCorrect).toBe(false)
     expect(judge(review, text, evidence([receipt()]), proposed, shown).operationCorrect).toBe(false)
-    expect(judge(review, text, proof, { entries: [{ ...proposed.entries[0]!, plantId: 'plant:halden-3' }] }, shown).falseProposal).toBe(true)
+    expect(judge(review, text, proof, { entries: [{ ...proposed.entries[0]!, plantId: 'halden-3' }] }, shown).falseProposal).toBe(true)
     expect(judge(throttle, 'I throttled AFW valve A.', evidence([receipt()]), proposed).operationCorrect).toBe(false)
   })
 

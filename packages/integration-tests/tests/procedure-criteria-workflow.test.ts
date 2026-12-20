@@ -262,7 +262,7 @@ describe('guarded procedure workflow through real Host, Agents and World Modules
     const resource = resources.find(resource => resource.ref.type === 'world.scene' && resource.ref.id === started.id)!
     const operator = { kind: 'human', id: 'operator', displayName: 'Operator' }
     await invoke('world.scene.execution.set', { resource: resource.ref, input: { playback: 'paused' }, actor: operator })
-    const plantId = 'plant:halden-a1'
+    const plantId = 'halden-a1'
     // A person starts and works a run, then asks the Assistant to take it over.
     const initial = await invoke<{ pinned: { runId: string } }>('world.procedure.run.start', { resource: resource.ref, input: { procedureId: 'RUNNER-TEST', scope: { plantId, label: 'Unit A1' } }, actor: operator })
     procedureRunId = initial.pinned.runId

@@ -9,7 +9,7 @@ import { expandGridItem } from '../src/packs/electric-grid/scene.ts'
 const gridItem = (overrides: unknown): PackSceneItemSpec => ({
   pack: 'electric-grid',
   type: 'grid',
-  id: 'grid:overrides',
+  id: 'overrides',
   label: 'Override test grid',
   location: [10.75, 59.91],
   model: { ref: 'electric-grid.norway.transmission' },
@@ -29,7 +29,7 @@ const issuesOf = async (overrides: unknown): Promise<ReadonlyArray<{ readonly pa
 }
 
 const model = compileGridDefinition({
-  id: 'grid:ids', model: { ref: 'electric-grid.norway.transmission' }, operatingPoint: { ref: 'electric-grid.norway.winter-weekday-peak' }, automation: { ref: 'electric-grid.frequency.nordic-2025' },
+  id: 'ids', model: { ref: 'electric-grid.norway.transmission' }, operatingPoint: { ref: 'electric-grid.norway.winter-weekday-peak' }, automation: { ref: 'electric-grid.frequency.nordic-2025' },
 }).model
 
 describe('Grid scene Operating Point overrides', () => {
@@ -56,7 +56,7 @@ describe('Grid scene Operating Point overrides', () => {
   test('applies a scene\'s external inertia and load over the Operating Point\'s', () => {
     const provenance = { sources: ['test:override'], method: 'curated' as const, confidence: 'low' as const, note: 'Scene test value.' }
     const definition = compileGridDefinition({
-      id: 'grid:low-inertia', model: { ref: 'electric-grid.norway.transmission' }, automation: { ref: 'electric-grid.frequency.nordic-2025' },
+      id: 'low-inertia', model: { ref: 'electric-grid.norway.transmission' }, automation: { ref: 'electric-grid.frequency.nordic-2025' },
       operatingPoint: { ref: 'electric-grid.norway.winter-weekday-peak', overrides: { externalSystemStates: [{ assetId: 'external:nordic-remainder', inertiaGws: 85, loadMw: 20_000, provenance }] } },
     })
     expect(definition.index.externalSystems.find(system => system.synchronous)).toMatchObject({ inertiaGws: 85, loadMw: 20_000 })
@@ -64,7 +64,7 @@ describe('Grid scene Operating Point overrides', () => {
 
   test('applies a constant HVDC schedule as the link\'s initial set-point', async () => {
     const definition = compileGridDefinition({
-      id: 'grid:hvdc', model: { ref: 'electric-grid.norway.transmission' }, automation: { ref: 'electric-grid.frequency.nordic-2025' },
+      id: 'hvdc', model: { ref: 'electric-grid.norway.transmission' }, automation: { ref: 'electric-grid.frequency.nordic-2025' },
       operatingPoint: { ref: 'electric-grid.norway.winter-weekday-peak', overrides: { hvdcSchedules: [{ assetId: 'hvdc:nordlink', timeZone: 'Europe/Oslo', points: [{ localTime: '00:00', transferMw: 500 }] }] } },
     })
     expect(definition.operatingPoint.hvdcSetpoints.find(entry => entry.linkId === 'hvdc:nordlink')?.setpointMw).toBe(500)

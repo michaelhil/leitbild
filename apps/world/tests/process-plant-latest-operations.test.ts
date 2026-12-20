@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { compileProcessPlant, createPwrReferencePlantDefinition, variablePathSchema } from '../src/packs/process-plant/index.ts'
 import { createPlantOperations, plantOperationsStateSchema, type OperationRecord } from '../src/packs/process-plant/operations/plant-operations.ts'
 
-const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:latest-receipts', loopCount: 4 }))
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'latest-receipts', loopCount: 4 }))
 const first = variablePathSchema.parse('steamGeneratorReliefValveA.controllerSetpoint')
 const unrelated = variablePathSchema.parse('steamGeneratorReliefValveB.controllerSetpoint')
 const receipt = (path = first, elapsedMs = 0, value: number | boolean = 7.4): OperationRecord => ({
@@ -33,7 +33,7 @@ describe('model-bounded latest accepted control receipts', () => {
       expect(() => createPlantOperations({ graph: plant.graph, restored: { log: [bad], latestByPath: [bad], proposals: [] } })).toThrow()
     }
     const d = receipt(variablePathSchema.parse('steamGeneratorReliefValveD.controllerSetpoint'))
-    const smaller = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:two-loop', loopCount: 2 }))
+    const smaller = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'two-loop', loopCount: 2 }))
     expect(() => createPlantOperations({ graph: smaller.graph, restored: { log: [d], latestByPath: [d], proposals: [] } })).toThrow('canonical writable path')
     expect(operations.snapshot()).toBeUndefined()
   })

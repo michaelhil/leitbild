@@ -78,7 +78,7 @@ describe('a realtime batch is encoded once per group of connections that see the
     const { realtime, emit, sent } = run(null)
     const screens = ['a', 'b', 'c', 'd'].map(name => screen(name))
     for (const each of screens) realtime.addClient(sceneId, each)
-    const events = [upsert('plant:a'), upsert('plant:b')]
+    const events = [upsert('plant-a'), upsert('plant-b')]
     expect(countEncodings(() => emit(events, [motion]))).toBe(2)
     const expected = [
       JSON.stringify({ type: 'events', ...context, events }),
@@ -93,7 +93,7 @@ describe('a realtime batch is encoded once per group of connections that see the
     const { realtime, emit, sent } = run(openRoles)
     const first = screen('first', ['crew'], 1), second = screen('second', ['crew'], 1), switched = screen('switched', ['crew'], 2)
     for (const each of [first, second, switched]) realtime.addClient(sceneId, each)
-    const events = [upsert('plant:a')]
+    const events = [upsert('plant-a')]
     expect(countEncodings(() => emit(events))).toBe(2)
     expect(sent('first')).toEqual([JSON.stringify({ type: 'events', ...context, events, epoch: 1 })])
     expect(sent('second')[0]).toBe(sent('first')[0]!)
@@ -108,7 +108,7 @@ describe('a realtime batch is encoded once per group of connections that see the
       screen('truth-1', ['control']), screen('truth-2', ['control']),
     ]
     for (const each of screens) realtime.addClient(sceneId, each)
-    const blueUnit = upsert('unit:blue', ['blue']), redUnit = upsert('unit:red', ['red']), site = upsert('site', 'public')
+    const blueUnit = upsert('blue', ['blue']), redUnit = upsert('red', ['red']), site = upsert('site', 'public')
     // Three event views, plus the runtime message to the truth view alone.
     expect(countEncodings(() => emit([blueUnit, redUnit, site], [motion]))).toBe(4)
     expect(sent('blue-1')).toEqual([JSON.stringify({ type: 'events', ...context, events: [blueUnit, site], epoch: 1 })])
@@ -128,7 +128,7 @@ describe('a realtime batch is encoded once per group of connections that see the
     realtime.addClient(sceneId, awake)
     realtime.addClient(sceneId, resting)
     realtime.rest(sceneId, resting, true)
-    const events = [upsert('plant:a')]
+    const events = [upsert('plant-a')]
     expect(countEncodings(() => emit(events))).toBe(1)
     expect(sent('awake')).toHaveLength(1)
     expect(sent('resting')).toEqual([])

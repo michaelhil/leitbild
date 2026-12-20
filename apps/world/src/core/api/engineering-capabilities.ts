@@ -15,7 +15,7 @@ const view = (jobId: string) => ({ viewType: 'engineering.continuation', title: 
 // equipment names out of the operation index avoids ranking this specialized
 // calculation capture above ordinary equipment discovery or plan authoring.
 const captureInput = engineeringCaptureInputSchema.extend({
-  profile: engineeringCaptureInputSchema.shape.profile.describe('plant-thermal: temperature and core power from engineering-thermal, subject plant:engineering-thermal. plant-maintenance: current Cooling Water Pump A/B flows from nuclear-maintenance-planning, subject plant:maintenance. grid-balance: engineering-grid power balance, subject grid:engineering.'),
+  profile: engineeringCaptureInputSchema.shape.profile.describe('plant-thermal: temperature and core power from engineering-thermal, subject engineering-thermal. plant-maintenance: current Cooling Water Pump A/B flows from nuclear-maintenance-planning, subject maintenance. grid-balance: engineering-grid power balance, subject engineering.'),
   subjectId: engineeringCaptureInputSchema.shape.subjectId.describe('The exact subject named for the selected admitted profile; other subjects are refused'),
 })
 const operations = [

@@ -65,7 +65,7 @@ const START = Date.parse('2026-10-16T10:00:00.000Z')
 
 /** A running four-loop Plant with protection evaluated each second, its controls derived, and what World would list for an item now. */
 const unit = () => {
-  const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:operation', loopCount: 4 }))
+  const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'operation', loopCount: 4 }))
   const runtime = createProcessPlantRuntime({ system: plant })
   const protection = createProcessPlantProtectionRunner({ system: plant, protection: plant.automation })
   const instance: ProcessPlantRuntimeInstance = { plant, runtime, ramps: createProcessPlantRampRunner({ runtime }), protection, performance: createProcessPlantRuntimePerformance() }

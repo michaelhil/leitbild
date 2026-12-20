@@ -3,7 +3,7 @@ import { assertControllerProtectionIsolation } from '../src/packs/process-plant/
 import { compileProcessPlant, createPwrReferencePlantDefinition } from '../src/packs/process-plant/index.ts'
 import { comparison, rule, write } from '../src/packs/process-plant/specs/reference-ic-helpers.ts'
 
-const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:controller-protection' }))
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'controller-protection' }))
 const graph = plant.graph
 const assess = (effects: Parameters<typeof rule>[0]['effects'], ruleClass: 'protection' | 'interlock' | 'normalControl' = 'protection') => assertControllerProtectionIsolation(graph, {
   ...plant.automation,

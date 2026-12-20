@@ -18,14 +18,14 @@ import {
 
 const workspaceId = '1e828b43-37fc-4437-aa70-302d7f442ceb'
 const scene = { workspaceId, sceneId: 'scene-1' }
-const unit1 = 'plant:u1' as ObjectId
-const unit2 = 'plant:u2' as ObjectId
+const unit1 = 'plant-u1' as ObjectId
+const unit2 = 'plant-u2' as ObjectId
 
 const surfaces: ReadonlyArray<readonly [string, WorldSurface]> = [
   ['map:scene', { kind: 'map' }],
-  ['display:plant:u1', { kind: 'display', objectId: unit1 }],
+  ['display:plant-u1', { kind: 'display', objectId: unit1 }],
   ['display:dashboard', { kind: 'dashboard' }],
-  ['procedures:plant:u1', { kind: 'procedures', objectId: unit1 }],
+  ['procedures:plant-u1', { kind: 'procedures', objectId: unit1 }],
 ]
 
 describe('World\'s surface strings', () => {
@@ -35,14 +35,14 @@ describe('World\'s surface strings', () => {
   })
 
   test('an object id keeps its own colons, dots and dashes', () => {
-    const objectId = 'grid:substation.NO-1:bay_2' as ObjectId
+    const objectId = 'substation.NO-1:bay_2' as ObjectId
     expect(parseWorldSurface(`procedures:${objectId}`)).toEqual({ kind: 'procedures', objectId })
     expect(parseWorldSurface(formatWorldSurface({ kind: 'display', objectId }))).toEqual({ kind: 'display', objectId })
   })
 
   test.each([
-    'map', 'map:', 'map:x', 'map:scene-1', 'map:plant:u1', 'map:run', 'maps:scene', 'display', 'display:', 'procedures:', 'dashboard', 'Display:plant:u1', 'displays:plant:u1', 'procedure:plant:u1',
-    'chat:room-1', 'procedures:dashboard page', 'display:plant u1', 'display::u1', 'display:-u1', ' display:plant:u1',
+    'map', 'map:', 'map:x', 'map:scene-1', 'map:plant-u1', 'map:run', 'maps:scene', 'display', 'display:', 'procedures:', 'dashboard', 'Display:plant-u1', 'displays:plant-u1', 'procedure:plant-u1',
+    'chat:room-1', 'procedures:dashboard page', 'display:plant u1', 'display::u1', 'display:-u1', ' display:plant-u1',
     `display:${'a'.repeat(129)}`, `display:${'a'.repeat(300)}`,
   ])('%p is no surface', text => {
     expect(parseWorldSurface(text)).toBeNull()
@@ -57,9 +57,9 @@ describe('World\'s surface strings', () => {
 
   test('the page\'s query names a surface beside the scene\'s own selection', () => {
     expect(readSurfaceRoute('')).toEqual({ kind: 'scene' })
-    expect(readSurfaceRoute('?focus=plant:u1&element=sgA')).toEqual({ kind: 'scene' })
-    expect(readSurfaceRoute('?surface=display%3Aplant%3Au1')).toEqual({ kind: 'surface', surface: { kind: 'display', objectId: unit1 } })
-    expect(readSurfaceRoute('?focus=plant:u2&surface=procedures:plant:u1&roles=a')).toEqual({ kind: 'surface', surface: { kind: 'procedures', objectId: unit1 } })
+    expect(readSurfaceRoute('?focus=plant-u1&element=sgA')).toEqual({ kind: 'scene' })
+    expect(readSurfaceRoute('?surface=display%3Aplant-u1')).toEqual({ kind: 'surface', surface: { kind: 'display', objectId: unit1 } })
+    expect(readSurfaceRoute('?focus=plant-u2&surface=procedures:plant-u1&roles=a')).toEqual({ kind: 'surface', surface: { kind: 'procedures', objectId: unit1 } })
     expect(readSurfaceRoute('?surface=display:dashboard')).toEqual({ kind: 'surface', surface: { kind: 'dashboard' } })
     expect(readSurfaceRoute('?surface=map%3Ascene&roles=a')).toEqual({ kind: 'surface', surface: { kind: 'map' } })
     // Text that is no surface is kept to be refused in place; it never reads as "no surface".
@@ -70,12 +70,12 @@ describe('World\'s surface strings', () => {
   })
 
   test('the page names the same surface again when it rewrites its address, and keeps text it will refuse', () => {
-    for (const search of ['?surface=map:scene', '?surface=display:plant:u1', '?surface=display:dashboard', '?surface=procedures:plant:u1', '?surface=map', '?surface=map:x', '?surface=']) {
+    for (const search of ['?surface=map:scene', '?surface=display:plant-u1', '?surface=display:dashboard', '?surface=procedures:plant-u1', '?surface=map', '?surface=map:x', '?surface=']) {
       const route = readSurfaceRoute(search)
       expect(readSurfaceRoute(`?${new URLSearchParams(surfaceRouteQuery(route))}`)).toEqual(route)
     }
-    expect(surfaceRouteQuery(readSurfaceRoute('?focus=plant:u1'))).toEqual({})
-    expect(surfaceRouteQuery(readSurfaceRoute('?surface=procedures:plant:u1'))).toEqual({ surface: 'procedures:plant:u1' })
+    expect(surfaceRouteQuery(readSurfaceRoute('?focus=plant-u1'))).toEqual({})
+    expect(surfaceRouteQuery(readSurfaceRoute('?surface=procedures:plant-u1'))).toEqual({ surface: 'procedures:plant-u1' })
     expect(surfaceRouteQuery(readSurfaceRoute('?surface=map:scene'))).toEqual({ surface: 'map:scene' })
   })
 })
@@ -83,7 +83,7 @@ describe('World\'s surface strings', () => {
 describe('what a surface opens in the joined scene', () => {
   const subjects: Readonly<Record<string, SurfaceSubject>> = {
     [unit1]: { label: 'Unit 1', hasOverview: true, runsProcedures: true },
-    'weather:front': { label: 'Cold front', hasOverview: false, runsProcedures: false },
+    'front': { label: 'Cold front', hasOverview: false, runsProcedures: false },
   }
   const asked: string[] = []
   const subjectOf = (objectId: ObjectId): SurfaceSubject | null => { asked.push(objectId); return subjects[objectId] ?? null }
@@ -101,13 +101,13 @@ describe('what a surface opens in the joined scene', () => {
 
   test('a scene without a map refuses the map in place, and shows every other surface as it does with one', () => {
     expect(present('map:scene', false)).toEqual({ kind: 'refused', reason: 'This scene has no map.' })
-    for (const text of ['display:plant:u1', 'display:dashboard', 'procedures:plant:u1', 'display:plant:u2', 'display:weather:front', 'chat:room-1']) {
+    for (const text of ['display:plant-u1', 'display:dashboard', 'procedures:plant-u1', 'display:plant-u2', 'display:front', 'chat:room-1']) {
       expect(present(text, false)).toEqual(present(text, true))
     }
   })
 
   test('an observed asset\'s overview opens the display window on that asset', () => {
-    expect(present('display:plant:u1')).toEqual({ kind: 'display', target: { kind: 'asset', objectId: unit1 } })
+    expect(present('display:plant-u1')).toEqual({ kind: 'display', target: { kind: 'asset', objectId: unit1 } })
   })
 
   test('the dashboard opens whatever the scene holds, and asks about no object', () => {
@@ -117,7 +117,7 @@ describe('what a surface opens in the joined scene', () => {
   })
 
   test('a unit that runs procedures opens its procedure window', () => {
-    expect(present('procedures:plant:u1')).toEqual({ kind: 'procedures', objectId: unit1 })
+    expect(present('procedures:plant-u1')).toEqual({ kind: 'procedures', objectId: unit1 })
   })
 
   test('text that is no surface is refused with what a screen can show', () => {
@@ -131,16 +131,16 @@ describe('what a surface opens in the joined scene', () => {
   })
 
   test('an object this screen does not see is refused by name, for a display and for procedures', () => {
-    expect(present('display:plant:u2')).toEqual({ kind: 'refused', reason: 'This scene has no object “plant:u2” that this screen can see, so its overview display cannot be shown.' })
-    expect(present('procedures:plant:u2')).toEqual({ kind: 'refused', reason: 'This scene has no object “plant:u2” that this screen can see, so its procedures cannot be shown.' })
+    expect(present('display:plant-u2')).toEqual({ kind: 'refused', reason: 'This scene has no object “plant-u2” that this screen can see, so its overview display cannot be shown.' })
+    expect(present('procedures:plant-u2')).toEqual({ kind: 'refused', reason: 'This scene has no object “plant-u2” that this screen can see, so its procedures cannot be shown.' })
   })
 
   test('an object without an overview display is refused by its label', () => {
-    expect(present('display:weather:front')).toEqual({ kind: 'refused', reason: 'Cold front has no overview display in this scene.' })
+    expect(present('display:front')).toEqual({ kind: 'refused', reason: 'Cold front has no overview display in this scene.' })
   })
 
   test('an object no Pack runs procedures for is refused by its label', () => {
-    expect(present('procedures:weather:front')).toEqual({ kind: 'refused', reason: 'Cold front has no procedures in this scene.' })
+    expect(present('procedures:front')).toEqual({ kind: 'refused', reason: 'Cold front has no procedures in this scene.' })
   })
 
   test('an overview does not stand in for procedures, nor procedures for an overview', () => {
@@ -149,13 +149,13 @@ describe('what a surface opens in the joined scene', () => {
       if (route.kind === 'scene') throw new Error('a surface was expected')
       return presentSurface(route, () => subject, true).kind
     }
-    expect(only({ label: 'Unit 2', hasOverview: true, runsProcedures: false })('procedures:plant:u2')).toBe('refused')
-    expect(only({ label: 'Unit 2', hasOverview: false, runsProcedures: true })('display:plant:u2')).toBe('refused')
+    expect(only({ label: 'Unit 2', hasOverview: true, runsProcedures: false })('procedures:plant-u2')).toBe('refused')
+    expect(only({ label: 'Unit 2', hasOverview: false, runsProcedures: true })('display:plant-u2')).toBe('refused')
   })
 })
 
 describe('"Open on another screen…"', () => {
-  const asset: AssetDeckEntry = { source: 'asset', key: 'asset:scene-1:plant:u1', title: 'Unit 1', caption: 'Overview', kind: 'generated', asset: { objectId: unit1, packId: 'process-plant', label: 'Unit 1' }, inScene: true }
+  const asset: AssetDeckEntry = { source: 'asset', key: 'asset:scene-1:plant-u1', title: 'Unit 1', caption: 'Overview', kind: 'generated', asset: { objectId: unit1, packId: 'process-plant', label: 'Unit 1' }, inScene: true }
   const listing = (viewType: string) => embeddedViewListingSchema.parse({
     key: 'a1',
     caption: 'Answer',
@@ -189,8 +189,8 @@ describe('"Open on another screen…"', () => {
     requestSurfacePlace(scene, procedureWindowSurface({ objectId: unit2, label: 'Unit 2' }), host)
     const subject = { workspaceId, moduleId: 'world', type: 'world.scene', id: 'scene-1' }
     expect(posted).toEqual([
-      { message: { type: 'leitbild:surface-place', surface: { moduleId: 'world', subject, surface: 'display:plant:u1', title: 'Unit 1 · Overview' } }, origin: 'https://leitbild.test' },
-      { message: { type: 'leitbild:surface-place', surface: { moduleId: 'world', subject, surface: 'procedures:plant:u2', title: 'Procedures · Unit 2' } }, origin: 'https://leitbild.test' },
+      { message: { type: 'leitbild:surface-place', surface: { moduleId: 'world', subject, surface: 'display:plant-u1', title: 'Unit 1 · Overview' } }, origin: 'https://leitbild.test' },
+      { message: { type: 'leitbild:surface-place', surface: { moduleId: 'world', subject, surface: 'procedures:plant-u2', title: 'Procedures · Unit 2' } }, origin: 'https://leitbild.test' },
     ])
     // What the Host parses is what was sent, and a frame can be sent it: a plain object, no proxy.
     for (const { message } of posted) {

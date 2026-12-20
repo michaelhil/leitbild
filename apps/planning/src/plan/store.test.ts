@@ -65,7 +65,7 @@ describe('one JSON file per plan', () => {
     expect(await caught(store.update(workspaceId, plan.id, { expectedRevision: 1, required: true }, retitle('Renamed', false))).then(error => error.code)).toBe('invalid_plan_mutation')
     expect((await store.read(workspaceId, plan.id)).inputs).toEqual(plan.inputs)
     // A World read that only renews read times and labels is no input change (a refresh with no new value).
-    const facts = [{ id: 'f', label: 'Arrival', quantity: 'time', unit: 's', value: 60, basis: 'observed' as const, at: '2026-09-03T08:00:00Z', locator: 'fieldwork/unit/unit%3Atruck-1' }]
+    const facts = [{ id: 'f', label: 'Arrival', quantity: 'time', unit: 's', value: 60, basis: 'observed' as const, at: '2026-09-03T08:00:00Z', locator: 'fieldwork/unit/truck-1' }]
     const read = await store.update(workspaceId, plan.id, { expectedRevision: 1, required: true }, current => ({ ...current, revision: 2, inputs: { ...current.inputs, world: { refreshedAt: '2026-09-03T08:00:00Z', facts } } }))
     const renewed = await store.update(workspaceId, plan.id, { expectedRevision: 2, required: true }, current => ({ ...current, inputs: { ...current.inputs, world: { refreshedAt: '2026-09-03T09:00:00Z', facts: facts.map(fact => ({ ...fact, label: 'Arrival time', at: '2026-09-03T09:00:00Z' })) } } }))
     expect([read.revision, renewed.revision]).toEqual([2, 2])

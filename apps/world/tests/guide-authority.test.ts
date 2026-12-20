@@ -33,7 +33,7 @@ const setup = async () => {
   const scene = givenSceneOf(sceneWith(builtinScene('supply-run'), { id: 'guide-authority',
     roles: { blue: { label: 'Blue learner', class: 'operator', sees: 'all' }, red: { label: 'Red learner', class: 'operator', sees: 'all' } },
   }, { guide: { id: 'orientation', title: 'Orientation', steps: [{ id: 'locate', title: 'Locate', instruction: 'Locate the unit in your current picture',
-      effects: [{ id: 'unit', target: { kind: 'object', objectId: 'unit:truck-1' }, action: { kind: 'highlight' } }], completion: { kind: 'acknowledge' } }] },
+      effects: [{ id: 'unit', target: { kind: 'object', objectId: 'truck-1' }, action: { kind: 'highlight' } }], completion: { kind: 'acknowledge' } }] },
   }))
   const runtime = await registry.create({ scene })
   const actor = (role: string): Actor => ({ id: `actor:${role}` as never, label: role, role: 'operator', roleIds: [role] })
@@ -90,8 +90,8 @@ test('a guide read cannot return a now-hidden authored target after its asynchro
   const { registry, runtime, blueCall } = await setup()
   const source = await registry.compiledSceneFor(runtime.id)
   const guide = guideDefinitionSchema.parse({ id: 'async-visibility', title: 'Current picture', steps: [{ id: 'observe', title: 'Observe', instruction: 'Inspect the referenced unit',
-    effects: [{ id: 'unit', target: { kind: 'object', objectId: 'unit:truck-1' }, action: { kind: 'highlight' } }],
-    completion: { kind: 'condition', condition: { kind: 'observation', ref: 'unit:truck-1#pressure', operator: 'gt', value: 4, quantity: 'pressure', unit: 'MPa', maxAgeSeconds: 5 } },
+    effects: [{ id: 'unit', target: { kind: 'object', objectId: 'truck-1' }, action: { kind: 'highlight' } }],
+    completion: { kind: 'condition', condition: { kind: 'observation', ref: 'truck-1#pressure', operator: 'gt', value: 4, quantity: 'pressure', unit: 'MPa', maxAgeSeconds: 5 } },
   }] })
   const attempt = createGuideAttempt(guide, ['blue'], new Date().toISOString())
   let allowed = true
@@ -99,8 +99,8 @@ test('a guide read cannot return a now-hidden authored target after its asynchro
   const readRuntime = { ...runtime,
     inspectionPolicy: () => ({ key: allowed ? 'allowed' : 'revoked', canInspect: () => allowed }),
     observations: () => ({
-      declarations: async () => [{ objectId: 'unit:truck-1', revision: 'test', elements: [], observables: [{ ref: 'unit:truck-1#pressure', quantity: 'pressure', unit: 'MPa' }] }],
-      read: async () => { allowed = false; return { observations: [{ ref: 'unit:truck-1#pressure', at: observedAt, clock: 'simulation', quality: 'good', value: 5 }], refused: [], unknown: [], leads: [] } },
+      declarations: async () => [{ objectId: 'truck-1', revision: 'test', elements: [], observables: [{ ref: 'truck-1#pressure', quantity: 'pressure', unit: 'MPa' }] }],
+      read: async () => { allowed = false; return { observations: [{ ref: 'truck-1#pressure', at: observedAt, clock: 'simulation', quality: 'good', value: 5 }], refused: [], unknown: [], leads: [] } },
     }),
   } as unknown as SceneRuntime
   const readingRegistry = { ...registry, load: async () => readRuntime, loadedCompiledScene: () => ({ ...source, guide }),

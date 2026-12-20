@@ -4,7 +4,7 @@ import { createPwrReferencePlantDefinition } from '../src/packs/process-plant/pl
 import { packIdSchema } from '../src/core/model/index.ts'
 import { procedureSources } from '../src/procedure-sources.ts'
 
-const definition = createPwrReferencePlantDefinition({ id: 'plant:target' })
+const definition = createPwrReferencePlantDefinition({ id: 'target' })
 const target = { packId: packIdSchema.parse('process-plant'), packData: { type: 'process-plant', schemaVersion: 1,
   model: definition.model, operatingPoint: definition.operatingPoint, automation: definition.automation, electricalPorts: [] } }
 

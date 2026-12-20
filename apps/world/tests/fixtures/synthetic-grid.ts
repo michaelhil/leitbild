@@ -254,7 +254,7 @@ export const syntheticGridModel = (busCount: number, seed = 7): GridModelDefinit
 
 /** A runnable Grid Definition for a hand-built or synthetic Model, with neutral operating point and automation. */
 export const gridDefinitionForModel = (model: GridModelDefinition): CompiledGridDefinition => ({
-  gridId: `grid:${model.id}`,
+  gridId: model.id,
   model,
   index: compileGridModelIndex(model),
   operatingPoint: {

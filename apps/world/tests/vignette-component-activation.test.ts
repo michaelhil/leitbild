@@ -27,8 +27,8 @@ describe('component inspection before explicit detail navigation', () => {
     expect(componentActivationKey({ key: ' ', repeat: false, defaultPrevented: true })).toBe(false)
   })
   test('a values heading never borrows an owner from a different component group', () => {
-    expect(componentValueOwner([{ ref: 'plant:a#pressure' }, null, { ref: 'plant:a#temperature' }])).toBe('plant:a')
-    expect(componentValueOwner([{ ref: 'plant:a#pressure' }, { ref: 'plant:b#pressure' }])).toBeNull()
+    expect(componentValueOwner([{ ref: 'plant-a#pressure' }, null, { ref: 'plant-a#temperature' }])).toBe('plant-a')
+    expect(componentValueOwner([{ ref: 'plant-a#pressure' }, { ref: 'plant-b#pressure' }])).toBeNull()
     expect(componentValueOwner([null])).toBeNull()
   })
 })
@@ -36,16 +36,16 @@ describe('component inspection before explicit detail navigation', () => {
 test('selection and explicit detail are distinct and an exact owner must answer', () => {
   const shown: string[] = []
   const stop = onElementRequest(request => {
-    if (request.objectId !== 'plant:a' || request.elementId !== 'sgA') return false
+    if (request.objectId !== 'plant-a' || request.elementId !== 'sgA') return false
     shown.push(request.how)
     return true
   })
-  expect(requestElement({ objectId: 'plant:a', elementId: 'sgA', how: 'select' })).toBe(true)
-  expect(requestElement({ objectId: 'plant:a', elementId: 'sgA', how: 'detail' })).toBe(true)
-  expect(requestElement({ objectId: 'plant:b', elementId: 'sgA', how: 'select' })).toBe(false)
-  expect(requestElement({ objectId: 'plant:a', elementId: 'rcpA', how: 'select' })).toBe(false)
+  expect(requestElement({ objectId: 'plant-a', elementId: 'sgA', how: 'select' })).toBe(true)
+  expect(requestElement({ objectId: 'plant-a', elementId: 'sgA', how: 'detail' })).toBe(true)
+  expect(requestElement({ objectId: 'plant-b', elementId: 'sgA', how: 'select' })).toBe(false)
+  expect(requestElement({ objectId: 'plant-a', elementId: 'rcpA', how: 'select' })).toBe(false)
   stop()
-  expect(requestElement({ objectId: 'plant:a', elementId: 'sgA', how: 'select' })).toBe(false)
+  expect(requestElement({ objectId: 'plant-a', elementId: 'sgA', how: 'select' })).toBe(false)
   expect(shown).toEqual(['select', 'detail'])
 })
 

@@ -52,7 +52,7 @@ const viewsOf = (scene: Read): Array<LiveSurfaceView> => {
   // A plant numbered in its id is "Unit n"; another goes by its own label.
   const unit = (plant: { readonly id: string; readonly label: string }) => {
     const number = plant.id.match(/-(\d+)$/)?.[1]
-    return number === undefined ? { key: slug(plant.id.slice(plant.id.indexOf(':') + 1)), name: plant.label } : { key: number, name: `Unit ${number}` }
+    return number === undefined ? { key: slug(plant.id), name: plant.label } : { key: number, name: `Unit ${number}` }
   }
   return [
     { id: 'dashboard', label: 'Dashboard', surface: 'display:dashboard' },

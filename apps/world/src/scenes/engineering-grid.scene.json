@@ -6,7 +6,7 @@
     "about": "An open, paused Norway Grid research case with no future event script. Read actual demand, service and power balance; compare the Grid owner's remedial cases, then calculate explicitly assumed interval energy. Static screening is not a dynamic forecast.",
     "conditions": {"date": "2026-01-12T07:00:00.000Z"},
     "parts": {
-      "grid:engineering": {"is": "norway-transmission-grid", "label": "Norway engineering research Grid", "at": {"lon": 15.5, "lat": 64.7}, "set": {"start": "norway.winter-weekday-peak", "automation": "frequency.nordic-2025"}}
+      "engineering": {"is": "norway-transmission-grid", "label": "Norway engineering research Grid", "at": {"lon": 15.5, "lat": 64.7}, "set": {"start": "norway.winter-weekday-peak", "automation": "frequency.nordic-2025"}}
     },
     "opens": {"lon": 8.2, "lat": 60.4, "zoom": 6}
   },

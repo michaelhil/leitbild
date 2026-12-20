@@ -207,7 +207,7 @@ test('nuclear planning coordinates real crews, task handoffs and an unsaved esti
       const inspector = current.getByRole('region', { name: 'Task details', exact: true })
       await expect(inspector.getByRole('heading', { name: asset.task, exact: true })).toBeVisible()
       await current.getByRole('button', { name: asset.view, exact: true }).click()
-      const subject = `plant:maintenance#${asset.element}`
+      const subject = `maintenance#${asset.element}`
       const [displayResponse] = await Promise.all([
         page.waitForResponse(response => response.request().method() === 'POST'
           && new URL(response.url()).pathname.endsWith('/displays/default')
@@ -222,8 +222,8 @@ test('nuclear planning coordinates real crews, task handoffs and an unsaved esti
       expect(display.title).toBe(title)
       expect(state.title).toBe(title)
       expect(state.views).toEqual(expect.arrayContaining([
-        expect.objectContaining({ kind: 'values', lead: { objectId: 'plant:maintenance', element: asset.element } }),
-        expect.objectContaining({ kind: 'topology', objectId: 'plant:maintenance', request: expect.objectContaining({ around: [asset.element] }) }),
+        expect.objectContaining({ kind: 'values', lead: { objectId: 'maintenance', element: asset.element } }),
+        expect.objectContaining({ kind: 'topology', objectId: 'maintenance', request: expect.objectContaining({ around: [asset.element] }) }),
       ]))
       const world = page.frameLocator('iframe[title="World simulations"]')
       await expect(world.locator('.display-window-title strong')).toHaveText(title, { timeout: 30_000 })
@@ -359,7 +359,7 @@ test('the scoped engineering agent produces an inspectable calculation beside th
     expect(receipt.inputs.some((input: { origin: string; value: number; unit: string }) => input.origin === 'assumption'
       && (input.value === 4.18 && input.unit.includes('kJ') || input.value === 4180 && input.unit.includes('J')))).toBe(true)
     expect(receipt.sources).toEqual(expect.arrayContaining([
-      expect.objectContaining({ subjectId: 'plant:maintenance', profile: 'plant-maintenance', source: expect.objectContaining({ id: scene }) }),
+      expect.objectContaining({ subjectId: 'maintenance', profile: 'plant-maintenance', source: expect.objectContaining({ id: scene }) }),
     ]))
     expect(receipt.observationRefs).toEqual(expect.arrayContaining([
       expect.objectContaining({ quantityId: 'componentCoolingWaterPumpB.flowKgPerS' }),

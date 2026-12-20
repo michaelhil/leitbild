@@ -20,7 +20,7 @@ guardPlantTests()
 // own valve and line. The header's pressure settles where the pumps' curves
 // deliver what the open lines pass to their generators.
 
-const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:afw', loopCount: 4 }))
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'afw', loopCount: 4 }))
 const graph = plant.graph
 const loops = ['A', 'B', 'C', 'D'] as const
 const ratedFlowKgPerS = { auxFeedwaterPumpMotor: 27.6, auxFeedwaterPumpMotorB: 27.6, auxFeedwaterPumpTurbine: 55.2 } as const
@@ -266,7 +266,7 @@ describe('the turbine-driven pump\'s steam', () => {
     const [exhaust] = linkFrom(plant, 'auxFeedwaterPumpTurbine', 'driveSteamExhaust')
     expect(String(graph.components[exhaust!.toComponentIndex]!.kind)).toBe('atmosphereBoundary')
     // A two-loop plant has generator B's supply alone, and its I&C opens only that one.
-    const twoLoop = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:afw-two-loop', loopCount: 2 }))
+    const twoLoop = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'afw-two-loop', loopCount: 2 }))
     expect(twoLoop.graph.components.filter(component => String(component.id).startsWith('auxFeedwaterTurbineSteamValve')).map(component => String(component.id))).toEqual(['auxFeedwaterTurbineSteamValveB'])
     const opened = (system: typeof plant) => system.automation.rules.find(rule => rule.id === 'sg-level-low-low-turbine-afw-start')!.effects
       .flatMap(effect => effect.type === 'writeSignal' ? [`${'path' in effect.signal ? effect.signal.path : effect.signal.tagId}=${effect.value}`] : [])
@@ -343,7 +343,7 @@ describe('condensate storage tank', () => {
 
   test('alarms as auxiliary feedwater draws the level into the reserve', () => {
     const drawnDown = compileProcessPlant(createPwrReferencePlantDefinition({
-      id: 'plant:afw-cst',
+      id: 'afw-cst',
       loopCount: 4,
       // Isolate this finite-reserve alarm test from transient hotwell return.
       // Otherwise the real condensate inflow can refill the drawn-down CST

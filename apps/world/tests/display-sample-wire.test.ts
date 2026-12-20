@@ -67,26 +67,26 @@ describe('a sample on the wire', () => {
 
   test('rows leave out what decodes the same, and decode to the rows World composed', () => {
     const sample = sampleOf([
-      row('plant:a', 'alarm:one', { category: { id: 'electrical', label: 'Electrical', order: 5 }, tag: 'LO-LO · ALM' }),
-      row('plant:a', 'alarm:two', { category: { id: 'reactor', label: 'Reactor', order: 0 }, expected: { after: 'RX TRIP' }, action: { label: 'RX TRIP', ends: ['core'] } }),
+      row('plant-a', 'alarm:one', { category: { id: 'electrical', label: 'Electrical', order: 5 }, tag: 'LO-LO · ALM' }),
+      row('plant-a', 'alarm:two', { category: { id: 'reactor', label: 'Reactor', order: 0 }, expected: { after: 'RX TRIP' }, action: { label: 'RX TRIP', ends: ['core'] } }),
       // A subject group its Pack names, acknowledged, and a raise time and priority other than its alert's: sent as they are.
-      row('plant:a', 'alarm:three', {
-        group: { objectId: 'plant:a' as ObjectId, subjectGroup: 'loop-a', label: 'Loop A' }, raised: null, priority: null, state: 'active-ack',
+      row('plant-a', 'alarm:three', {
+        group: { objectId: 'plant-a' as ObjectId, subjectGroup: 'loop-a', label: 'Loop A' }, raised: null, priority: null, state: 'active-ack',
         alert: { id: 'alarm:three', kind: 'alarm', severity: 'warning', message: 'three', raisedAt: at as IsoTimestamp, acknowledged: true, subject: { group: 'loop-a' }, priority: 'warning', clock: 'simulation' },
       }),
       // Its own, derived: no clock, no priority.
-      row('plant:a', 'alarm:five', { raised: null, priority: null, alert: { id: 'alarm:five', kind: 'alarm', severity: 'warning', message: 'five', raisedAt: at as IsoTimestamp, acknowledged: false } }),
+      row('plant-a', 'alarm:five', { raised: null, priority: null, alert: { id: 'alarm:five', kind: 'alarm', severity: 'warning', message: 'five', raisedAt: at as IsoTimestamp, acknowledged: false } }),
       // A command that does not follow the object's: sent whole.
-      row('plant:a', 'alarm:four', { acknowledge: { capabilityId: 'another.capability', input: { lifecycleId: 'alarm:four' } } }),
-      row('plant:b', 'alarm:one', { objectLabel: 'Unit B', category: { id: 'electrical', label: 'Electrical', order: 5 } }),
+      row('plant-a', 'alarm:four', { acknowledge: { capabilityId: 'another.capability', input: { lifecycleId: 'alarm:four' } } }),
+      row('plant-b', 'alarm:one', { objectLabel: 'Unit B', category: { id: 'electrical', label: 'Electrical', order: 5 } }),
     ].map(entry => entry.state === 'active-ack' ? (({ acknowledge: _, ...rest }) => rest)(entry) : entry), {
       // Plant A's categories are declared in the sample (its tiles); plant B's are not.
-      categories: { 'plant:a': [{ id: 'reactor', label: 'Reactor' }, { id: 'pressurizer', label: 'Pressurizer' }, { id: 'x', label: 'X' }, { id: 'y', label: 'Y' }, { id: 'z', label: 'Z' }, { id: 'electrical', label: 'Electrical' }] },
+      categories: { 'plant-a': [{ id: 'reactor', label: 'Reactor' }, { id: 'pressurizer', label: 'Pressurizer' }, { id: 'x', label: 'X' }, { id: 'y', label: 'Y' }, { id: 'z', label: 'Z' }, { id: 'electrical', label: 'Electrical' }] },
     })
     const wire = encodeSample(sample)
     expect(decodeSample(JSON.parse(JSON.stringify(wire)) as WireSample)).toEqual(sample)
     const [one, two, three, five, four, other] = wire.alerts
-    const plantA = 'plant:a' as ObjectId
+    const plantA = 'plant-a' as ObjectId
     expect(one).toEqual({ objectId: plantA, alert: sample.alerts[0]!.alert, state: 'active-unack', tag: 'LO-LO · ALM', category: 'electrical', acknowledge: true })
     expect([two!.category, two!.acknowledge, two!.expected, two!.action]).toEqual(['reactor', true, { after: 'RX TRIP' }, { label: 'RX TRIP', ends: ['core'] }])
     expect([three!.group, three!.raised, three!.priority, three!.acknowledge]).toEqual([{ objectId: plantA, subjectGroup: 'loop-a', label: 'Loop A' }, null, null, undefined])
@@ -94,8 +94,8 @@ describe('a sample on the wire', () => {
     expect(five).toEqual({ objectId: plantA, alert: sample.alerts[3]!.alert, state: 'active-unack', acknowledge: true })
     expect([other!.category, other!.objectLabel]).toEqual(['electrical', undefined])
     expect(wire.objects).toEqual({
-      'plant:a': { label: 'plant:a label', packId: 'process-plant', categoryId: 'process-plants', acknowledge: { capabilityId: 'world.process-plant.ic.lifecycle', input: { action: 'acknowledge', plantId: 'plant:a' }, alertField: 'lifecycleId' } },
-      'plant:b': { label: 'Unit B', packId: 'process-plant', categoryId: 'process-plants', categories: { electrical: { label: 'Electrical', order: 5 } }, acknowledge: { capabilityId: 'world.process-plant.ic.lifecycle', input: { action: 'acknowledge', plantId: 'plant:b' }, alertField: 'lifecycleId' } },
+      'plant-a': { label: 'plant-a label', packId: 'process-plant', categoryId: 'process-plants', acknowledge: { capabilityId: 'world.process-plant.ic.lifecycle', input: { action: 'acknowledge', plantId: 'plant-a' }, alertField: 'lifecycleId' } },
+      'plant-b': { label: 'Unit B', packId: 'process-plant', categoryId: 'process-plants', categories: { electrical: { label: 'Electrical', order: 5 } }, acknowledge: { capabilityId: 'world.process-plant.ic.lifecycle', input: { action: 'acknowledge', plantId: 'plant-b' }, alertField: 'lifecycleId' } },
     })
   })
 
@@ -136,7 +136,7 @@ describe('a whole unit after a loss of offsite power, through the route', () => 
   afterAll(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
 
   test('the vignette decodes the sample World composed, in under two thirds of its size', async () => {
-    const outcome = await composeDefault(await runNow(), 'plant:halden-1')
+    const outcome = await composeDefault(await runNow(), 'halden-1')
     if (!outcome.ok) throw new Error(JSON.stringify(outcome.issues))
     const state: VignetteState = outcome.state
     const composed = await sampleVignette(await runNow(), state)
@@ -157,7 +157,7 @@ describe('a whole unit after a loss of offsite power, through the route', () => 
   })
 
   test('its history read lets the server\'s other work run between records', async () => {
-    const outcome = await composeDefault(await runNow(), 'plant:halden-1')
+    const outcome = await composeDefault(await runNow(), 'halden-1')
     if (!outcome.ok) throw new Error(JSON.stringify(outcome.issues))
     const base = await runNow()
     const order: string[] = []

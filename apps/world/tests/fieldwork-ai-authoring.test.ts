@@ -58,9 +58,9 @@ const harbourRescue = {
     format: 'scene/1', id: 'harbour-rescue', label: 'Harbour rescue',
     conditions: { date: '2026-09-03T12:00:00.000Z', priorities: [{ id: 'urgent', label: 'Urgent', code: 'U1', responseTargetS: 600 }, { id: 'routine', label: 'Routine', code: 'U2' }] },
     parts: {
-      'unit:boat-1': { is: 'rescue-boat', label: 'Boat 1', at: { lon: 11.37, lat: 59.115 } },
-      'site:quay': { is: 'quay', label: 'Guest quay', at: { lon: 11.385, lat: 59.12 } },
-      'task:piw-1': { is: 'person-in-water', label: 'W-1 Person in water', at: { lon: 11.38, lat: 59.11 }, set: { loads: { swimmer: 1 } } },
+      'boat-1': { is: 'rescue-boat', label: 'Boat 1', at: { lon: 11.37, lat: 59.115 } },
+      'quay': { is: 'quay', label: 'Guest quay', at: { lon: 11.385, lat: 59.12 } },
+      'piw-1': { is: 'person-in-water', label: 'W-1 Person in water', at: { lon: 11.38, lat: 59.11 }, set: { loads: { swimmer: 1 } } },
     } as Record<string, object>,
     types: {
       'rescue-boat': boat,
@@ -97,13 +97,13 @@ describe('an AI agent adds an asset type by configuration and dispatches it', ()
     expect(situation.units.map(unit => [unit.label, unit.typeLabel])).toEqual([['Boat 1', 'Rescue boat']])
     expect(situation.calls.map(call => [call.label, call.priority.code])).toEqual([['W-1 Person in water', 'U1']])
     expect(situation.sites.map(site => site.label)).toEqual(['Guest quay'])
-    const recommendation = (await ai('world.fieldwork.recommend', { taskId: 'task:piw-1' }, resource)).body.result as RecommendAnswer
-    expect(recommendation.proposal?.order).toEqual({ units: ['unit:boat-1'], stops: [{ taskId: 'task:piw-1' }] })
-    expect(recommendation.deliverTo).toMatchObject([{ unitId: 'unit:boat-1', sites: [{ siteId: 'site:quay' }] }])
+    const recommendation = (await ai('world.fieldwork.recommend', { taskId: 'piw-1' }, resource)).body.result as RecommendAnswer
+    expect(recommendation.proposal?.order).toEqual({ units: ['boat-1'], stops: [{ taskId: 'piw-1' }] })
+    expect(recommendation.deliverTo).toMatchObject([{ unitId: 'boat-1', sites: [{ siteId: 'quay' }] }])
     const ordered = await ai('world.fieldwork.unit.order', recommendation.proposal!.order, resource)
     expect(ordered).toMatchObject({ status: 200, body: { result: { ok: true } } })
     const after = (await ai('world.fieldwork.situation', {}, resource)).body.result as Situation
-    expect(after.units[0]).toMatchObject({ plan: [{ verb: 'pick-up', label: 'W-1 Person in water' }], predictedDelivery: { siteId: 'site:quay' } })
+    expect(after.units[0]).toMatchObject({ plan: [{ verb: 'pick-up', label: 'W-1 Person in water' }], predictedDelivery: { siteId: 'quay' } })
   }, 120_000)
 
   test('a preset that names a group in a scene without sides is refused as the scene is saved: without sides a group makes no role', async () => {
@@ -111,7 +111,7 @@ describe('an AI agent adds an asset type by configuration and dispatches it', ()
     const unsided = { ...harbourRescue, arranged: {
       ...arranged, id: 'harbour-rescue-group-preset',
       roles: { desk: { label: 'Desk', class: 'operator', sees: 'all' }, control: { label: 'Control', class: 'controller', sees: 'all' }, 'all-boats': { label: 'All boats', plays: ['desk', 'boats'] } },
-      parts: { ...arranged.parts, boats: { is: 'group', label: 'Boats', set: { category: 'Crews' } }, 'unit:boat-1': { ...arranged.parts['unit:boat-1'], set: { group: { to: 'boats' } } } },
+      parts: { ...arranged.parts, boats: { is: 'group', label: 'Boats', set: { category: 'Crews' } }, 'boat-1': { ...arranged.parts['boat-1'], set: { group: { to: 'boats' } } } },
     } }
     // The form holds it, as a group is a thing a person may play; compile, which every save runs, refuses it.
     const refused = await ai('world.scene.create', { scene: unsided })

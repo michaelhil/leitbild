@@ -5,7 +5,7 @@ import { reactorBehaviorDefinitions } from '../src/packs/process-plant/runtime/b
 import { initialComponentValueFor } from '../src/packs/process-plant/runtime/component-initial-values.ts'
 import { createProcessPlantVariableTable } from '../src/packs/process-plant/runtime/variable-table.ts'
 
-const system = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:shutdown-inventory', loopCount: 4 }))
+const system = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'shutdown-inventory', loopCount: 4 }))
 const vessel = system.graph.components.find(component => component.kind === 'reactorVessel')!
 const behavior = reactorBehaviorDefinitions.find(row => row.id === 'reactor-vessel-primary-inventory-state')!
 const path = (value: string): VariablePath => value as VariablePath

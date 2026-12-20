@@ -67,7 +67,7 @@ describe('surface panel open state', () => {
 
   test('the rail\'s toggle leaves the open map-target panel in place while it arms an order', () => {
     const board = panelOf('a.board', true, { mapTargets: true }), list = panelOf('a.list', true)
-    const armed: Record<string, MapTargeting> = { 'a.board': { from: objectIdSchema.parse('unit:a'), targets: [], complete: false } }
+    const armed: Record<string, MapTargeting> = { 'a.board': { from: objectIdSchema.parse('unit-a'), targets: [], complete: false } }
     expect(armedPanelStays('a.board', board, armed)).toBe(true)
     // Nothing armed, another panel, or no open map-target panel: the toggle acts.
     expect(armedPanelStays('a.board', board, { 'a.board': null })).toBe(false)

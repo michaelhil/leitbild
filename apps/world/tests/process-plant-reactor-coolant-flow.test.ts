@@ -27,7 +27,7 @@ guardPlantTests()
 // The core rise and the subcooling margin follow the decay heat the core
 // makes, here the curve measured for U-235.
 
-const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:reactor-coolant-flow', loopCount: 4 }))
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'reactor-coolant-flow', loopCount: 4 }))
 const loops = ['A', 'B', 'C', 'D'] as const
 const ratedCoreFlow = 17_000
 const ratedLoopFlow = ratedCoreFlow / loops.length

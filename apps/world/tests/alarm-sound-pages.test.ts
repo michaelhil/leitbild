@@ -159,7 +159,7 @@ describe('a scene page from its alert rows', () => {
     id, kind: 'test', severity: 'critical', priority: 'alarm', message: id, raisedAt: at(0), acknowledged: false, clock: 'simulation', ...facets,
   })
   const rowsOf = (...alerts: ReadonlyArray<AlertState>) =>
-    alertRows([{ id: 'plant:1' as ObjectId, packId: 'plant' as PackId, lifecycle: 'active' as const, alerts }], () => ({ label: 'Unit 1', categoryId: 'unit' }))
+    alertRows([{ id: 'plant-1' as ObjectId, packId: 'plant' as PackId, lifecycle: 'active' as const, alerts }], () => ({ label: 'Unit 1', categoryId: 'unit' }))
 
   const harness = () => {
     const due: Array<{ readonly tone: string | null; readonly ringBack: boolean }> = []
@@ -185,14 +185,14 @@ describe('a scene page from its alert rows', () => {
     page.page.update(rowsOf(alert('a')))
     expect(page.wanted()).toBe(true)
     expect(page.due.at(-1)).toEqual({ tone: null, ringBack: false })
-    page.answer(new Map([['plant:1|a', { raisedAt: at(0), expected: false }]]))
+    page.answer(new Map([['plant-1|a', { raisedAt: at(0), expected: false }]]))
     expect(page.due.at(-1)?.tone).toBe('alarm')
     // Its word that the alarm is news stands while the alarm does: the page reads the sample no more for it.
     expect(page.wanted()).toBe(false)
 
     const expected = harness()
     expected.page.update(rowsOf(alert('b')))
-    expected.answer(new Map([['plant:1|b', { raisedAt: at(0), expected: true }]]))
+    expected.answer(new Map([['plant-1|b', { raisedAt: at(0), expected: true }]]))
     expect(expected.due.at(-1)?.tone).toBeNull()
     // An expected alarm is news again once its window runs out: the page reads on.
     expect(expected.wanted()).toBe(true)
@@ -205,7 +205,7 @@ describe('a scene page from its alert rows', () => {
 
   test('a return to normal rings back only after the first read, never for one already returned when the page opened', () => {
     const page = harness()
-    const word = new Map([['plant:1|a', { raisedAt: at(0), expected: false }], ['plant:1|b', { raisedAt: at(0), expected: false }]])
+    const word = new Map([['plant-1|a', { raisedAt: at(0), expected: false }], ['plant-1|b', { raisedAt: at(0), expected: false }]])
     page.page.update(rowsOf(alert('a', { returned: true }), alert('b', { acknowledged: true })))
     page.answer(word)
     expect(page.due.some(each => each.ringBack)).toBe(false)

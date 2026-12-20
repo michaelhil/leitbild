@@ -17,7 +17,7 @@ const box = (id: string, min: [number, number, number], max: [number, number, nu
   const faces = [0, 2, 3, 0, 3, 1, 4, 5, 7, 4, 7, 6, 0, 1, 5, 0, 5, 4, 2, 6, 7, 2, 7, 3, 0, 4, 6, 0, 6, 2, 1, 3, 7, 1, 7, 5]
   return { id, label: id, kind, levelId: 'lower', positions: faces.flatMap(index => points[index]!), subjectIds }
 }
-const scene = (objects: PhysicalSceneObject[]): PackPhysicalScene => ({ id: 'layout:a', revision: 'revision:a', targetObjectId: 'plant:a', anchor: [11.47, 59.087], bearing: 0, bounds: { min: [-1, -1, -1], max: [11, 2, 20] }, levels: [{ id: 'lower', label: 'Lower', elevation: 0, cutHeight: 1.2 }, { id: 'upper', label: 'Upper', elevation: 15, cutHeight: 16.2 }], objects })
+const scene = (objects: PhysicalSceneObject[]): PackPhysicalScene => ({ id: 'layout-a', revision: 'revision:a', targetObjectId: 'plant-a', anchor: [11.47, 59.087], bearing: 0, bounds: { min: [-1, -1, -1], max: [11, 2, 20] }, levels: [{ id: 'lower', label: 'Lower', elevation: 0, cutHeight: 1.2 }, { id: 'upper', label: 'Upper', elevation: 15, cutHeight: 16.2 }], objects })
 const identity = new Float64Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1])
 const createPhysicalSceneController = (options: Parameters<typeof createProductionPhysicalSceneController>[0]) => createProductionPhysicalSceneController({ ...options, prepare: async (source, view, key) => preparePhysicalGeometry(source, view, key) })
 
@@ -115,14 +115,14 @@ describe('Physical scene validation, projection and inspection fragments', () =>
     const source = scene([box('pump', [-0.3, -0.3, 0], [0.3, 0.3, 0.5], 'equipment', ['pump'])])
     const meshes = buildVisibleMeshes(source, defaultPhysicalSceneView(source.levels))
     const shifted = new Float64Array(identity); shifted[12] = 1
-    const entries = [{ drawingId: 'layout:a', meshes, matrix: identity }, { drawingId: 'layout:b', meshes, matrix: shifted }]
-    expect(pickPhysicalMesh(entries, { x: 50, y: 50 }, 100, 100)?.drawingId).toBe('layout:a')
-    expect(pickPhysicalMesh(entries, { x: 95, y: 50 }, 100, 100)?.drawingId).toBe('layout:b')
+    const entries = [{ drawingId: 'layout-a', meshes, matrix: identity }, { drawingId: 'layout-b', meshes, matrix: shifted }]
+    expect(pickPhysicalMesh(entries, { x: 50, y: 50 }, 100, 100)?.drawingId).toBe('layout-a')
+    expect(pickPhysicalMesh(entries, { x: 95, y: 50 }, 100, 100)?.drawingId).toBe('layout-b')
   })
 
   test('the real saved PWR delivery produces distinct credible lower and operating plans without source mutation', async () => {
     const data = await resolvePhysicalDesign(pwrShutdownCoolingUnitPhysicalDesignRef)
-    const real = compilePhysicalScene('unit', { ...data, owner: { objectId: 'plant:a' }, placement: { anchor: [11.47, 59.087], bearing: 0 } })
+    const real = compilePhysicalScene('unit', { ...data, owner: { objectId: 'plant-a' }, placement: { anchor: [11.47, 59.087], bearing: 0 } })
     const before = JSON.stringify(real)
     const lower = buildVisibleMeshes(real, defaultPhysicalSceneView(real.levels)), upper = buildVisibleMeshes(real, { ...defaultPhysicalSceneView(real.levels), levelId: 'operating' })
     expect(lower.some(mesh => mesh.object.subjectIds.includes('condenser'))).toBe(true)

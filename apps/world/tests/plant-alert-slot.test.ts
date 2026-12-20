@@ -25,7 +25,7 @@ const facts: Record<string, any> = {}
 const MINUTE = 60_000
 const degraded = 'alarm:offsite-grid-degraded-voltage:offsite-grid-degraded-voltage'
 const find = (alerts: ReadonlyArray<AlertState>, id: string) => alerts.find(alert => alert.id === id)
-const reference = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:standing', loopCount: 4 }))
+const reference = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'standing', loopCount: 4 }))
 
 // Thirteen minutes of a Plant's scene in one hook: the suite's 120 s watchdog, not the 30 s hook default (it takes about
 // 16 s alone and passed 30 s only under a full suite beside other builds).
@@ -161,21 +161,21 @@ describe('critical safety function challenges in the slot (Q7)', () => {
   const later = '2026-01-01T10:05:00.000Z' as AlertState['raisedAt']
 
   test('each colour path is one alert: yellow a caution, orange a warning, red an alarm, severity agreeing; satisfied, unjudged or unknown none', () => {
-    const alerts = safetyFunctionAlerts('plant:u1', [evaluation('yellow', ['yes', 'no'], 'FR-H.5'), { ...evaluation('orange', ['no', 'yes'], 'FR-H.2'), id: 'containment', label: 'Containment' }, { ...evaluation('red', ['no', 'no'], 'FR-H.1'), id: 'core-cooling', label: 'Core cooling' }], [], at)
+    const alerts = safetyFunctionAlerts('plant-u1', [evaluation('yellow', ['yes', 'no'], 'FR-H.5'), { ...evaluation('orange', ['no', 'yes'], 'FR-H.2'), id: 'containment', label: 'Containment' }, { ...evaluation('red', ['no', 'no'], 'FR-H.1'), id: 'core-cooling', label: 'Core cooling' }], [], at)
     for (const alert of alerts) expect(alertStateSchema.parse(alert)).toEqual(alert)
     expect(alerts.map(alert => [alert.id, alert.priority, alert.severity, alert.message, alert.observable])).toEqual([
-      ['csf:heat-sink:yn', 'caution', 'warning', 'Heat sink (FR-H.5): The tree ends yellow.', 'plant:u1#csf.heat-sink'],
-      ['csf:containment:ny', 'warning', 'warning', 'Containment (FR-H.2): The tree ends orange.', 'plant:u1#csf.containment'],
-      ['csf:core-cooling:nn', 'alarm', 'critical', 'Core cooling (FR-H.1): The tree ends red.', 'plant:u1#csf.core-cooling'],
+      ['csf:heat-sink:yn', 'caution', 'warning', 'Heat sink (FR-H.5): The tree ends yellow.', 'plant-u1#csf.heat-sink'],
+      ['csf:containment:ny', 'warning', 'warning', 'Containment (FR-H.2): The tree ends orange.', 'plant-u1#csf.containment'],
+      ['csf:core-cooling:nn', 'alarm', 'critical', 'Core cooling (FR-H.1): The tree ends red.', 'plant-u1#csf.core-cooling'],
     ])
     expect(alerts.every(alert => alert.kind === 'safety-function' && !alert.acknowledged && alert.raisedAt === at && alert.clock === 'simulation' && alert.threshold === undefined)).toBe(true)
-    expect(safetyFunctionAlerts('plant:u1', [evaluation('green', ['yes']), evaluation('unknown', ['yes']), evaluation('not-monitored', [])], [], at)).toEqual([])
+    expect(safetyFunctionAlerts('plant-u1', [evaluation('green', ['yes']), evaluation('unknown', ['yes']), evaluation('not-monitored', [])], [], at)).toEqual([])
   })
 
   test('an alert keeps the time it came in while its path holds; another path is another occurrence', () => {
-    const first = safetyFunctionAlerts('plant:u1', [evaluation('yellow', ['yes', 'no'], 'FR-H.5')], [], at)
-    expect(safetyFunctionAlerts('plant:u1', [evaluation('yellow', ['yes', 'no'], 'FR-H.5')], first, later)).toEqual(first)
-    expect(safetyFunctionAlerts('plant:u1', [evaluation('orange', ['no', 'yes'], 'FR-H.2')], first, later)).toMatchObject([{ id: 'csf:heat-sink:ny', raisedAt: later }])
+    const first = safetyFunctionAlerts('plant-u1', [evaluation('yellow', ['yes', 'no'], 'FR-H.5')], [], at)
+    expect(safetyFunctionAlerts('plant-u1', [evaluation('yellow', ['yes', 'no'], 'FR-H.5')], first, later)).toEqual(first)
+    expect(safetyFunctionAlerts('plant-u1', [evaluation('orange', ['no', 'yes'], 'FR-H.2')], first, later)).toMatchObject([{ id: 'csf:heat-sink:ny', raisedAt: later }])
   })
 
   describe('a loss of main feedwater', () => {

@@ -46,8 +46,8 @@ interface CaseCase {
 
 const utc = (iso: string): string => new Date(Date.parse(iso)).toISOString().replace('.000Z', 'Z')
 const pair = (interval: readonly string[]) => ({ start: utc(interval[0]!), end: utc(interval[1]!) })
-const plantLocator = (componentId: string): string => `process-plant/${encodeURIComponent('plant:train-a')}/${componentId}`
-const runningFact = (componentId: string): string => `plant:train-a/${componentId}/runningState`
+const plantLocator = (componentId: string): string => `process-plant/${encodeURIComponent('train-a')}/${componentId}`
+const runningFact = (componentId: string): string => `train-a/${componentId}/runningState`
 const lower = (days: readonly string[]) => days.map(day => day.toLowerCase()) as Array<'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun'>
 const planner = { by: 'planner' as const }
 const once = <T>(value: T | undefined, what: string): T => {

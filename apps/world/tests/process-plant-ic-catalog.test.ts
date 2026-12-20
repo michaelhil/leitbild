@@ -10,7 +10,7 @@ import type { ProcessPlantRuntimeInstance } from '../src/packs/process-plant/run
 // One read of the reference PWR's whole catalog was 494 KB: each of its 154
 // rules repeated the full view of every signal it watches. An AI agent that
 // called it carried that through the rest of its turn.
-const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:catalog-test', loopCount: 4 }))
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant-catalog-test', loopCount: 4 }))
 const protection = createProcessPlantProtectionRunner({ system: plant, protection: plant.automation })
 const plants = new Map([[plant.id, { protection } as unknown as ProcessPlantRuntimeInstance]])
 

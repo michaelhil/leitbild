@@ -3,8 +3,8 @@
 import { find, has, isObj, lineage, str, type Comp, type Finding, type Library } from './model.ts'
 import { body, check as checkSections } from './sections.ts'
 
-/** A part's or a connection's name (see bad-name below). */
-export const PART = /^[A-Za-z0-9][A-Za-z0-9_.:-]*$/
+/** A part's or a connection's name (see bad-name). A colon marks a made id. */
+export const PART = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/
 /** is: a library type, or "./<name>" a local type; with no is a part is only named. ports: the part's own, beside its type's. */
 export type Part = { is?: string; label?: string; ports: Record<string, { kind: string; dir: string }> }
 export type End = { part: string; port: string }
@@ -24,7 +24,7 @@ export function assembly(lib: Library, ref: string | Comp): Assembly {
       if (!isObj(m[s])) return fault('bad-shape', `[${s}] holds named tables`)
       for (const [n, t] of Object.entries(m[s])) {
         const at = `${s}.${n}: `
-        if (!PART.test(n)) fault('bad-name', `${at}name it with a letter or digit, then letters, digits, dots, colons, hyphens or underscores`)
+        if (!PART.test(n)) fault('bad-name', `${at}name it with a letter or digit, then letters, digits, dots, hyphens or underscores`)
         else if (!isObj(t)) fault('bad-shape', `${at}write it as a table [${s}."${n}"]`)
         else if (has(out[s], n)) fault('stated-twice', `${at}stated again; state it in one file`)
         else put(n, t, at)

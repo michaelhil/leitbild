@@ -55,10 +55,10 @@ const replanA = edited(job => job.key === 'CCWA-SEAL' ? { ...job, duration: { ..
 // The Supply run (case2 v1.1) with the same recorded-facts TEST INPUTS as lane S's portability test: on-scene
 // 180 s for every truck, arrival seconds chosen for the test, payloads as configured in the scene.
 const arrivals: Record<string, number> = {
-  'unit:truck-4/arrival-seconds/task:sports-hall-tank': 120, 'unit:truck-1/arrival-seconds/task:sports-hall-tank': 300,
-  'unit:truck-3/arrival-seconds/task:field-kitchen': 240, 'unit:truck-4/arrival-seconds/task:field-kitchen': 200, 'unit:truck-1/arrival-seconds/task:field-kitchen': 360,
+  'truck-4/arrival-seconds/sports-hall-tank': 120, 'truck-1/arrival-seconds/sports-hall-tank': 300,
+  'truck-3/arrival-seconds/field-kitchen': 240, 'truck-4/arrival-seconds/field-kitchen': 200, 'truck-1/arrival-seconds/field-kitchen': 360,
 }
-const payloads: Record<string, number> = { 'unit:truck-1/property/payloadKg': 300, 'unit:truck-3/property/payloadKg': 800, 'unit:truck-4/property/payloadKg': 1_500 }
+const payloads: Record<string, number> = { 'truck-1/property/payloadKg': 300, 'truck-3/property/payloadKg': 800, 'truck-4/property/payloadKg': 1_500 }
 const supplyBase = planInputsSchema.parse(supplyRunJson)
 const supplyRefs = [...new Set(JSON.stringify(supplyBase).match(/"locator":"[^"]+","fact":"[^"]+"/g) ?? [])].map(text => JSON.parse(`{${text}}`) as { locator: string; fact: string })
 const supplyRun = planInputsSchema.parse({

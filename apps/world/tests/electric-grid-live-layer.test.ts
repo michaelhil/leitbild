@@ -210,7 +210,7 @@ describe('Grid live layer: MapLibre layers', () => {
   })
 
   test('insert as interactive layers whose ids the Pack layer group toggles', () => {
-    const ids = specs('light').map(layer => `live:${gridLiveMapLayer.id}:${encodeURIComponent('grid:norway')}:${layer.id}`)
+    const ids = specs('light').map(layer => `live:${gridLiveMapLayer.id}:${encodeURIComponent('norway')}:${layer.id}`)
     const group = electricGridPackView.presentation.mapLayerGroups!.find(candidate => candidate.id === gridLiveLayerGroupId)!
     expect(gridLiveMapLayer.layerGroupId).toBe(gridLiveLayerGroupId)
     expect(layerIdsMatching(ids, group.layerIdPattern)).toEqual(ids)
@@ -238,7 +238,7 @@ describe('Grid live layer: reference context', () => {
 })
 
 const norway = compileGridDefinition(gridDefinitionSchema.parse({
-  id: 'grid:norway',
+  id: 'norway',
   model: { ref: norwayGridModelRef },
   operatingPoint: { ref: norwayRuntimeTestOperatingPointRef },
   automation: { ref: nordicFrequencyAutomationRef },
@@ -279,10 +279,10 @@ describe('Grid live layer: geometry and state from the map queries', () => {
       expect(Object.keys(feature.properties).every(key => ['kind', 'kv', 'capacityMw', 'equivalent'].includes(key))).toBe(true)
       const selection = geometry.selectionFor(feature.fid)!
       expect(selection.panelId).toBe(gridOverviewPanelId)
-      expect(parseGridAssetItemId(selection.itemId).gridId).toBe('grid:norway')
+      expect(parseGridAssetItemId(selection.itemId).gridId).toBe('norway')
       expect(geometry.fidForSelection(selection)).toBe(feature.fid)
     }
-    expect(geometry.fidForSelection({ panelId: gridOverviewPanelId, itemId: gridAssetItemId('grid:other', norway.model.buses[0]!.id) })).toBeNull()
+    expect(geometry.fidForSelection({ panelId: gridOverviewPanelId, itemId: gridAssetItemId('grid-other', norway.model.buses[0]!.id) })).toBeNull()
     const rawState = wire(grid, 'world.electric-grid.map.state') as { islands: Array<{ energized: boolean }>; buses: { island: number[] } }
     const state = geometry.presentState(rawState)
     expect([...state.featureStates.keys()]).toEqual(geometry.features.map(feature => feature.fid))
@@ -358,7 +358,7 @@ describe('Grid live layer: geometry and state from the map queries', () => {
     const hvdcStart = geometry.features.findIndex(feature => feature.properties.kind === 'hvdc')
     const nordlink = norway.model.hvdcLinks.findIndex(link => link.id === 'hvdc:nordlink')
     const nordlinkFid = hvdcStart + nordlink
-    expect(geometry.selectionFor(nordlinkFid)!.itemId).toBe(gridAssetItemId('grid:norway', 'hvdc:nordlink'))
+    expect(geometry.selectionFor(nordlinkFid)!.itemId).toBe(gridAssetItemId('norway', 'hvdc:nordlink'))
     expect(geometry.features[nordlinkFid]!.geometry.type).toBe('LineString')
     const before = geometry.presentState(wire(grid, 'world.electric-grid.map.state'))
     const transferMw = Math.round(grid.hvdcLinks.get('hvdc:nordlink')!.transferMw)

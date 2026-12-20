@@ -18,13 +18,13 @@ import rawTemplate from '../src/packs/process-plant/specs/pwr-reference-template
 // gives each order a verdict on the values in force, and a Plant that breaks one still compiles and runs.
 
 const plant = (loopCount = 4, parameterOverrides?: Record<string, unknown>) => {
-  const definition = createPwrReferencePlantDefinition({ id: 'plant:stated', loopCount })
+  const definition = createPwrReferencePlantDefinition({ id: 'stated', loopCount })
   return compileProcessPlant(parameterOverrides === undefined ? definition : { ...definition, operatingPoint: { ...definition.operatingPoint, parameterOverrides } })
 }
 
 describe('a Plant component described by a shared one', () => {
   test('the coolant pumps name the shared pump, in the Plant\'s declaration and as a displayed value\'s element; nothing else does', () => {
-    const compiled = plant(), { elements } = plantDeclaration('plant:stated' as never, compiled, null)
+    const compiled = plant(), { elements } = plantDeclaration('stated' as never, compiled, null)
     expect(elements.filter(element => element.component !== undefined).map(element => [element.id, element.component])).toEqual(['A', 'B', 'C', 'D'].map(loop => [`rcp${loop}`, 'reactor-coolant-pump']))
     expect(sharedComponentOf('another-model', 'rcpA')).toBeUndefined()
     expect(componentPageHref('reactor-coolant-pump')).toBe('https://synergon.mightwork.ai/components/#reactor-coolant-pump')
@@ -92,10 +92,10 @@ describe('stated trip and relief setpoints', () => {
     const running = createProcessPlantRuntime({ system: inverted })
     running.tick(1_000)
     expect(running.snapshot()).toBeDefined()
-    const rows = processPlantReadRecord({ ...createPwrReferencePlantDefinition({ id: 'plant:stated' }), operatingPoint: { ...createPwrReferencePlantDefinition({ id: 'plant:stated' }).operatingPoint, parameterOverrides: { pressurizer: { reliefSetpointMPa: 16.1 } } } }).rows
+    const rows = processPlantReadRecord({ ...createPwrReferencePlantDefinition({ id: 'stated' }), operatingPoint: { ...createPwrReferencePlantDefinition({ id: 'stated' }).operatingPoint, parameterOverrides: { pressurizer: { reliefSetpointMPa: 16.1 } } } }).rows
     expect(rows.find(row => row.owner === 'order' && row.id === 'porv-open < pressurizer-relief-opening')).toMatchObject({ key: 'verdict', value: 'not met', class: 'unsourced' })
     // A verdict takes the weakest class of the two values that decide it: here the override's, not the statement's.
-    expect(processPlantReadRecord(createPwrReferencePlantDefinition({ id: 'plant:stated' })).rows.filter(row => row.owner === 'order').every(row => row.value === 'met' && row.class === 'decided')).toBe(true)
+    expect(processPlantReadRecord(createPwrReferencePlantDefinition({ id: 'stated' })).rows.filter(row => row.owner === 'order').every(row => row.value === 'met' && row.class === 'decided')).toBe(true)
   }, 120_000)
 
   test('an automation without an entry the order names cannot say', () => {
@@ -117,12 +117,12 @@ describe('stated trip and relief setpoints', () => {
   })
 
   test('the read record gives each stated row its class and file; an overridden one keeps its own', () => {
-    const rows = processPlantReadRecord(createPwrReferencePlantDefinition({ id: 'plant:stated' })).rows
+    const rows = processPlantReadRecord(createPwrReferencePlantDefinition({ id: 'stated' })).rows
     const row = (id: string, key: string) => rows.find(entry => entry.id === id && entry.key === key)!
     expect(row('pressurizer', 'reliefSetpointMPa')).toMatchObject({ value: '16.2', source: 'stated in', class: 'decided', sites: [{ file: 'specs/reference-setpoints.ts' }] })
     expect(row('pzr-pressure-high-relief', 'condition.value')).toMatchObject({ value: '16.18', source: 'stated in', class: 'decided' })
     expect(row('pressurizer', 'reliefRatedPressureMPa')).toMatchObject({ source: 'graph', class: 'unsourced' })
-    const definition = createPwrReferencePlantDefinition({ id: 'plant:stated' })
+    const definition = createPwrReferencePlantDefinition({ id: 'stated' })
     const overridden = processPlantReadRecord({ ...definition, operatingPoint: { ...definition.operatingPoint, parameterOverrides: { pressurizer: { reliefSetpointMPa: 16.3 } } } }).rows
     expect(overridden.find(entry => entry.id === 'pressurizer' && entry.key === 'reliefSetpointMPa')).toMatchObject({ value: '16.3', source: 'scene override', class: 'unsourced' })
   }, 120_000)

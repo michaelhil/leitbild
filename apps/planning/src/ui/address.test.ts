@@ -76,7 +76,7 @@ describe('Host addresses', () => {
     const withRoom = createHostAddresses(workspace, { agents: 'room-2', besideScene: null })
     expect(withRoom.workspace('plan-7')).toBe(`/workspaces/${workspace}?agents=room-2&planning=plan-7`)
     // The guided demo pages' map links.
-    expect(withRoom.world('scene-1', 'unit:delivery-truck')).toBe(`/workspaces/${workspace}?agents=room-2&world=scene-1&focus=unit%3Adelivery-truck`)
-    expect(alone.world('scene-1', 'plant:maintenance', 'serviceWaterPumpA', 'opt-1')).toBe(`/workspaces/${workspace}?world=scene-1&focus=plant%3Amaintenance&element=serviceWaterPumpA&option=opt-1`)
+    expect(withRoom.world('scene-1', 'delivery-truck')).toBe(`/workspaces/${workspace}?agents=room-2&world=scene-1&focus=delivery-truck`)
+    expect(alone.world('scene-1', 'maintenance', 'serviceWaterPumpA', 'opt-1')).toBe(`/workspaces/${workspace}?world=scene-1&focus=maintenance&element=serviceWaterPumpA&option=opt-1`)
   })
 })

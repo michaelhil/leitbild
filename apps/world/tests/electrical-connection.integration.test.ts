@@ -93,17 +93,17 @@ describe('electrical Pack connection', () => {
 
     // Two Plants on one Grid connection point: refused at the point.
     await expect(joined({ extra: { ...two, b: one.b } }))
-      .rejects.toThrow('electrical port is connected more than once: grid:halden-four-unit:unit-1-420kv')
+      .rejects.toThrow('electrical port is connected more than once: halden-four-unit:unit-1-420kv')
     // The Grid runtime refuses the same pair if it is ever handed one, instead of keeping the last.
     const halden = scenes.find(candidate => candidate.id === source.arranged.id)!
-    const gridObject = halden.initialObjects.find(object => object.id === 'grid:halden-four-unit' as ObjectId)!
+    const gridObject = halden.initialObjects.find(object => object.id === 'halden-four-unit' as ObjectId)!
     const gridData = electricGridPackDataSchema.parse(gridObject.packData)
     const gridDefinition = compileGridDefinition({ id: gridObject.id, model: gridData.model, operatingPoint: gridData.operatingPoint, automation: gridData.automation })
     const pair = [halden.connections[0]!, { ...halden.connections[1]!, network: halden.connections[0]!.network }]
     expect(() => createGridRuntimeInstance({ definition: gridDefinition, at: halden.world.startsAt, connections: pair }))
-      .toThrow('Grid connection point grid:halden-four-unit:unit-1-420kv is connected by both halden-unit-1-grid and halden-unit-2-grid')
+      .toThrow('Grid connection point halden-four-unit:unit-1-420kv is connected by both halden-unit-1-grid and halden-unit-2-grid')
 
-    const compiled = await compile({ ...source, arranged: { ...source.arranged, events: { 'remove-connected-plant': { at: 60, do: [{ remove: ['plant:halden-1'] }] } } } })
+    const compiled = await compile({ ...source, arranged: { ...source.arranged, events: { 'remove-connected-plant': { at: 60, do: [{ remove: ['halden-1'] }] } } } })
     expect(compiled.connections.map(connection => connection.id)).toContain('halden-unit-1-grid')
   })
 
@@ -130,15 +130,15 @@ describe('electrical Pack connection', () => {
       await Bun.sleep(3_200)
       await committed
       const before = await connection.getSnapshot()
-      const gridBefore = before.objects.find(object => object.id === 'grid:halden-four-unit' as ObjectId)
-      const plantBefore = before.objects.find(object => object.id === 'plant:halden-1' as ObjectId)
+      const gridBefore = before.objects.find(object => object.id === 'halden-four-unit' as ObjectId)
+      const plantBefore = before.objects.find(object => object.id === 'halden-1' as ObjectId)
       // The shower reaches the units only minutes in: the weather is sampled under the shower itself.
-      const shower = before.objects.find(object => object.id === 'weather:halden-shower' as ObjectId)
+      const shower = before.objects.find(object => object.id === 'halden-shower' as ObjectId)
       if (!gridBefore || !plantBefore || !shower) throw new Error('connected runtime snapshot is incomplete')
       const weather = weatherSampleSchema.parse(await connection.invokeQuery({
         capabilityId: 'world.weather.sample-at-point', input: { point: shower.spatial.position!.point },
       }))
-      expect(weather.activeInfluenceIds).toContain('weather:halden-shower')
+      expect(weather.activeInfluenceIds).toContain('halden-shower')
       expect(weather.state.atmosphere.precipitation.intensityMmPerHour).toBeGreaterThan(0)
       expect(before.objects.filter(object => object.packId === 'weather')).toHaveLength(2)
       const plantPortBefore = electricalPortFromObject(plantBefore, 'grid-420kv')
@@ -149,12 +149,12 @@ describe('electrical Pack connection', () => {
 
       const beforeQuery = await connection.invokeQuery({
         capabilityId: 'world.electric-grid.connection-points.list',
-        input: { gridId: 'grid:halden-four-unit' },
+        input: { gridId: 'halden-four-unit' },
       })
       const beforePoints = (beforeQuery as { connectionPoints: ReadonlyArray<{ connected: boolean; systemActivePowerMw: number }> }).connectionPoints
       expect(beforePoints).toHaveLength(4)
       expect(beforePoints.every(point => point.connected && point.systemActivePowerMw > 1000)).toBe(true)
-      const summaryBefore = await connection.invokeQuery({ capabilityId: 'world.electric-grid.grid.summary', input: { gridId: 'grid:halden-four-unit' } })
+      const summaryBefore = await connection.invokeQuery({ capabilityId: 'world.electric-grid.grid.summary', input: { gridId: 'halden-four-unit' } })
       const projectionBefore = (summaryBefore as { projection: { activeAlarmCount: number; frequencyHz: number | null; frequencyBasis: string; highestBranchLoadingPercent: number; totalGenerationMw: number } }).projection
       // The four units' surplus over the island's demand is exported over the real 420 kV ties to the
       // Nordic synchronous equivalent, so the island holds the Nordic normal band (±0.1 Hz).
@@ -167,24 +167,24 @@ describe('electrical Pack connection', () => {
         sceneId,
         actorId: 'actor:integration-test' as ActorId,
         kind: processPlantActionInvokeCommandKind,
-        targetObjectIds: ['plant:halden-1' as ObjectId],
-        payload: { plantId: 'plant:halden-1', actionId: 'turbine-trip', parameters: {} },
+        targetObjectIds: ['halden-1' as ObjectId],
+        payload: { plantId: 'halden-1', actionId: 'turbine-trip', parameters: {} },
         issuedAt: nowIso(),
       }, {})
       expect(trip.ok).toBe(true)
       await Bun.sleep(8_500)
       await committed
       const after = await connection.getSnapshot()
-      const plantAfter = after.objects.find(object => object.id === 'plant:halden-1' as ObjectId)
+      const plantAfter = after.objects.find(object => object.id === 'halden-1' as ObjectId)
       if (!plantAfter) throw new Error('tripped Plant disappeared')
       expect(electricalPortFromObject(plantAfter, 'grid-420kv')?.state?.activePowerMw).toBeLessThan(plantPortBefore!.state!.activePowerMw * 0.45)
       const afterQuery = await connection.invokeQuery({
         capabilityId: 'world.electric-grid.connection-points.list',
-        input: { gridId: 'grid:halden-four-unit' },
+        input: { gridId: 'halden-four-unit' },
       })
       const afterPoints = (afterQuery as { connectionPoints: ReadonlyArray<{ system: { objectId: string }; systemActivePowerMw: number }> }).connectionPoints
-      expect(afterPoints.find(point => point.system.objectId === 'plant:halden-1')?.systemActivePowerMw).toBeLessThan(beforePoints[0]!.systemActivePowerMw * 0.45)
-      const summaryAfter = await connection.invokeQuery({ capabilityId: 'world.electric-grid.grid.summary', input: { gridId: 'grid:halden-four-unit' } })
+      expect(afterPoints.find(point => point.system.objectId === 'halden-1')?.systemActivePowerMw).toBeLessThan(beforePoints[0]!.systemActivePowerMw * 0.45)
+      const summaryAfter = await connection.invokeQuery({ capabilityId: 'world.electric-grid.grid.summary', input: { gridId: 'halden-four-unit' } })
       const projectionAfter = (summaryAfter as { projection: { frequencyHz: number | null; totalGenerationMw: number } }).projection
       // The lost infeed is contained by the island's and the Nordic equivalent's inertia and FCR:
       // frequency falls but stays above the 49.0 Hz reference-incident minimum.
@@ -225,15 +225,15 @@ describe('electrical Pack connection', () => {
       sceneId,
       actorId: 'actor:integration-test' as ActorId,
       kind,
-      targetObjectIds: ['grid:halden-four-unit' as ObjectId],
+      targetObjectIds: ['halden-four-unit' as ObjectId],
       payload: { assetId },
       issuedAt: nowIso(),
     }, {})
     const ports = async () => {
       await committed
       const snapshot = await connection.getSnapshot()
-      const grid = snapshot.objects.find(object => object.id === 'grid:halden-four-unit' as ObjectId)!
-      const plant = snapshot.objects.find(object => object.id === 'plant:halden-1' as ObjectId)!
+      const grid = snapshot.objects.find(object => object.id === 'halden-four-unit' as ObjectId)!
+      const plant = snapshot.objects.find(object => object.id === 'halden-1' as ObjectId)!
       return { grid: electricalPortFromObject(grid, 'unit-1-420kv')!.state!, plant: electricalPortFromObject(plant, 'grid-420kv')!.state! }
     }
     const switchyardBranches = ['branch:curated-halden-pwr-hasle-1', 'branch:curated-halden-pwr-hasle-2', 'branch:curated-halden-pwr-hasle-3',
@@ -274,7 +274,7 @@ describe('electrical Pack connection', () => {
     try {
       const before = await connection.invokeQuery({
         capabilityId: 'world.electric-grid.connection-points.list',
-        input: { gridId: 'grid:halden-four-unit' },
+        input: { gridId: 'halden-four-unit' },
       })
       const beforePoints = (before as { connectionPoints: ReadonlyArray<{ connected: boolean; systemActivePowerMw: number }> }).connectionPoints
       expect(beforePoints).toHaveLength(4)
@@ -288,7 +288,7 @@ describe('electrical Pack connection', () => {
         at: deletedAt,
         provenance: { source: 'operator' },
         type: 'object.deleted',
-        objectId: 'plant:halden-1' as ObjectId,
+        objectId: 'halden-1' as ObjectId,
       }])
 
       const plants = await connection.invokeQuery({
@@ -296,24 +296,24 @@ describe('electrical Pack connection', () => {
         input: {},
       })
       expect((plants as { plants: ReadonlyArray<{ id: string }> }).plants.map(plant => plant.id))
-        .toEqual(['plant:halden-2', 'plant:halden-3', 'plant:halden-4'])
+        .toEqual(['halden-2', 'halden-3', 'halden-4'])
 
       const after = await connection.invokeQuery({
         capabilityId: 'world.electric-grid.connection-points.list',
-        input: { gridId: 'grid:halden-four-unit' },
+        input: { gridId: 'halden-four-unit' },
       })
       const afterPoints = (after as { connectionPoints: ReadonlyArray<{ id: string; connected: boolean; systemActivePowerMw: number }> }).connectionPoints
       expect(afterPoints.find(point => point.id === 'unit-1-420kv')).toMatchObject({ connected: false, systemActivePowerMw: 0 })
       expect(afterPoints.filter(point => point.connected)).toHaveLength(3)
 
       const snapshot = await connection.getSnapshot()
-      const grid = snapshot.objects.find(object => object.id === 'grid:halden-four-unit' as ObjectId)
+      const grid = snapshot.objects.find(object => object.id === 'halden-four-unit' as ObjectId)
       if (!grid) throw new Error('Grid disappeared after connected Plant deletion')
       expect(electricalPortFromObject(grid, 'unit-1-420kv')?.state).toMatchObject({ connected: false, activePowerMw: 0 })
 
       const switchyard = await connection.invokeQuery({
         capabilityId: 'world.electric-grid.asset.get',
-        input: { gridId: 'grid:halden-four-unit', assetId: 'bus:curated-halden-pwr-switchyard@420' },
+        input: { gridId: 'halden-four-unit', assetId: 'bus:curated-halden-pwr-switchyard@420' },
       })
       expect(switchyard).toMatchObject({
         asset: {

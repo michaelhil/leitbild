@@ -10,7 +10,7 @@ test('explicitly accepted analyst focus supersedes an earlier pan; a new gesture
   const subject = { workspaceId: workspaceIdSchema.parse('00000000-0000-4000-8000-000000000001'), moduleId: 'world', type: 'world.scene', id: 'scene-attention' }
   configureActiveWorkspace(subject.workspaceId)
   const recipient = { subject, clientId: 'client', documentId: 'document', leaseId: 'lease', expiresAt: new Date(Date.now() + 60_000).toISOString() }
-  const request = (id: string) => ({ id, recipient, source: { moduleId: 'agents', kind: 'agent', id: 'analyst', label: 'Analyst' }, target: { subject, type: 'world.object', id: 'unit:one' }, action: { kind: 'focus' }, purpose: 'Inspect this location', mode: 'suggest', createdAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 30_000).toISOString() })
+  const request = (id: string) => ({ id, recipient, source: { moduleId: 'agents', kind: 'agent', id: 'analyst', label: 'Analyst' }, target: { subject, type: 'world.object', id: 'unit-one' }, action: { kind: 'focus' }, purpose: 'Inspect this location', mode: 'suggest', createdAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 30_000).toISOString() })
   const pending = [request('focus-a')], receipts: any[] = [], cameraAllowed: boolean[] = []
   let screen: GuidanceScreen | undefined, calls = 0, active: AbortSignal | undefined, release: (() => void) | undefined
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {

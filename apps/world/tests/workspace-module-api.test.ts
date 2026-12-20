@@ -219,7 +219,7 @@ Action: Test-only handover.
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ workspaceId, capabilityId, resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: scene.id }, input, access }),
       })
-    const identity = { plantId: 'plant:halden-a1', artifact: 'authored-spec' }
+    const identity = { plantId: 'halden-a1', artifact: 'authored-spec' }
     const index = await read(identity)
     expect(index.status).toBe(200)
     // The four-loop Plant has more components than a default index page of 100 holds.
@@ -254,9 +254,9 @@ Action: Test-only handover.
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ workspaceId, capabilityId, resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: scene.id }, input, access }),
       })
-    const plantId = 'plant:halden-a1'
+    const plantId = 'halden-a1'
     // A Plant's alarms are read by the Plant itself, the only selector.
-    const guessedPlant = await read('world.process-plant.alarms.status', { plantId: 'plant:guessed' })
+    const guessedPlant = await read('world.process-plant.alarms.status', { plantId: 'guessed' })
     expect(guessedPlant.status).toBe(404)
     expect(guessedPlant.body!.error).toMatchObject({ code: 'capability_target_not_found', message: expect.stringContaining(`Live Plants: ${plantId}`) })
     expect(scene.health().every(health => health.state === 'ready' && health.failureCount === 0 && health.lastFailure === undefined)).toBe(true)
@@ -425,12 +425,12 @@ Action: Inspect «OTHER-STEP».
       code: 'historian_series_not_found',
       details: { nextOperation: seriesCapabilityId },
     } })
-    const wrongRuntime = await read({ runtimeId: 'plant:not-a-runtime', seriesId: selectedSeries.id, limit: 1 })
+    const wrongRuntime = await read({ runtimeId: 'not-a-runtime', seriesId: selectedSeries.id, limit: 1 })
     expect(wrongRuntime.status).toBe(422)
     expect(wrongRuntime.body).toMatchObject({ error: {
       code: 'historian_runtime_mismatch',
       details: {
-        suppliedRuntimeId: 'plant:not-a-runtime',
+        suppliedRuntimeId: 'not-a-runtime',
         matchingReferences: [{ runtimeId: selectedSeries.runtimeId, id: selectedSeries.id }],
       },
     } })

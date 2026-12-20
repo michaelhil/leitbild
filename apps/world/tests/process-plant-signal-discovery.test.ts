@@ -9,7 +9,7 @@ import { guardPlantTests } from './plant-hang-guard.ts'
 guardPlantTests()
 
 test('compact search preserves selection and meaning, with exact full metadata and live-read drilldown', () => {
-  const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:discovery' }))
+  const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'discovery' }))
   const runtime = createProcessPlantRuntime({ system: plant })
   const plants = new Map([[plant.id, { plant, runtime, ramps: createProcessPlantRampRunner({ runtime }), performance: createProcessPlantRuntimePerformance() }]])
   const query = (capabilityId: string, input: Record<string, unknown>): any => {
@@ -59,10 +59,10 @@ test('discovered signal reference contracts explain exclusive Plant-local identi
     expect(fields.path.description).toContain('Plant-local dotted path')
     expect(fields.tagId.description).toContain('Exactly one of tagId or path')
     expect(fields.tagId.description).toContain('never substitute a variable path or a global objectId#path')
-    expect(capability.input.safeParse({ plantId: 'plant:one', signals: [{ tagId: 'GEN-MW' }] }).success).toBe(true)
-    expect(capability.input.safeParse({ plantId: 'plant:one', signals: [{ path: 'turbine.electricMw' }] }).success).toBe(true)
-    for (const signal of [{}, { path: 'turbine.electricMw', tagId: 'GEN-MW' }, { path: 'plant:one#turbine.electricMw' }, { tagId: 'plant:one#turbine.electricMw' }]) {
-      expect(capability.input.safeParse({ plantId: 'plant:one', signals: [signal] }).success).toBe(false)
+    expect(capability.input.safeParse({ plantId: 'plant-one', signals: [{ tagId: 'GEN-MW' }] }).success).toBe(true)
+    expect(capability.input.safeParse({ plantId: 'plant-one', signals: [{ path: 'turbine.electricMw' }] }).success).toBe(true)
+    for (const signal of [{}, { path: 'turbine.electricMw', tagId: 'GEN-MW' }, { path: 'plant-one#turbine.electricMw' }, { tagId: 'plant-one#turbine.electricMw' }]) {
+      expect(capability.input.safeParse({ plantId: 'plant-one', signals: [signal] }).success).toBe(false)
     }
   }
 })
@@ -81,12 +81,12 @@ test('advertised signal-reference XOR matches Zod through extension and every sh
     const examples = [
       [{ tagId: 'GEN-MW' }, true], [{ path: 'turbine.electricMw' }, true], [{ tagId: 'TAG.WITH.DOTS' }, true],
       [{}, false], [{ path: 'turbine.electricMw', tagId: 'GEN-MW' }, false],
-      [{ path: 'plant:one#turbine.electricMw' }, false], [{ tagId: 'plant:one#turbine.electricMw' }, false],
+      [{ path: 'plant-one#turbine.electricMw' }, false], [{ tagId: 'plant-one#turbine.electricMw' }, false],
       [{ path: null }, false], [{ tagId: 7 }, false], [{ tagId: 'GEN-MW', unexpected: true }, false],
       [{ path: 'turbine.electricMw', requestedUnit: 'MW' }, id.endsWith('.read')],
     ] as const
     for (const [signal, accepted] of examples) {
-      const input = { plantId: 'plant:one', signals: [signal] }
+      const input = { plantId: 'plant-one', signals: [signal] }
       expect(capability.input.safeParse(input).success).toBe(accepted)
       expect(validate(input)).toBe(accepted)
     }

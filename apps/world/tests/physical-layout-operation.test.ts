@@ -12,7 +12,7 @@ import { layoutLiveResponseSchema } from '../src/ui/physical-layout/read-model.t
 import { physicalSubjectStatus } from '../src/ui/physical-layout/status.ts'
 
 const at = isoTimestampSchema.parse('2026-10-28T00:00:00Z')
-const value = (ref: string, patch: Partial<VignetteValue> = {}): VignetteValue => ({ ref: `plant:one#${ref}`, label: ref, quantity: 'flow', unit: 'kg/s', valueType: 'number', thresholds: [], series: null, ...patch })
+const value = (ref: string, patch: Partial<VignetteValue> = {}): VignetteValue => ({ ref: `plant-one#${ref}`, label: ref, quantity: 'flow', unit: 'kg/s', valueType: 'number', thresholds: [], series: null, ...patch })
 const observation = (declared: VignetteValue, raw: Observation['value'], quality: Observation['quality'] = 'good'): Observation => ({ ref: declared.ref, at, clock: 'simulation', value: raw, quality, priority: 'none' })
 const binding = (role: TopologyBinding['role'], declaration: VignetteValue, patch: Partial<TopologyBinding> = {}): TopologyBinding => ({ role, ref: declaration.ref, ...patch })
 const subject = (bindings: TopologyBinding[], values: VignetteValue[], node = false): LayoutOperationalSubject => ({ elementId: node ? 'pump' : 'pipe', label: node ? 'Pump' : 'Pump to valve', topology: {
@@ -23,7 +23,7 @@ test('layout status uses actual owner conduction before a false degraded flag, p
   const degradation = value('bus.degraded', { quantity: 'state', unit: '', valueType: 'boolean', states: [{ value: 'true', label: 'Voltage degraded' }, { value: 'false', label: 'Voltage normal' }] })
   const conducting = value('bus.state', { quantity: 'state', unit: '', valueType: 'enum', states: [{ value: 'on', label: 'LIVE', active: true }, { value: 'off', label: 'DEAD' }] })
   const bus = subject([binding('conducting', conducting)], [conducting], true)
-  const owner = { packId: 'process-plant', objectId: 'plant:one', elementId: bus.elementId, label: bus.label }
+  const owner = { packId: 'process-plant', objectId: 'plant-one', elementId: bus.elementId, label: bus.label }
   for (const [raw, word] of [['on', 'LIVE'], ['off', 'DEAD']] as const) {
     const observations = [observation(degradation, false), observation(conducting, raw)]
     const operation = resolvePhysicalSubjectOperation(bus, observations, false)
@@ -123,20 +123,20 @@ test('separate independent flows are retained and never silently collapsed into 
 
 test('client boundary refuses cross-owner, unacquired and undeclared semantic bindings', () => {
   const flow = value('flow'), s = subject([binding('flow', flow)], [flow]), response = {
-    scope: { sceneId: 'scene-test', layoutObjectId: 'layout:one', revision: 'rev', objectId: 'plant:one', packId: 'process-plant', targetsDigest: 'a'.repeat(64), epoch: 'epoch', sequence: 1 }, acquiredAt: at,
+    scope: { sceneId: 'scene-test', layoutObjectId: 'layout-one', revision: 'rev', objectId: 'plant-one', packId: 'process-plant', targetsDigest: 'a'.repeat(64), epoch: 'epoch', sequence: 1 }, acquiredAt: at,
     sample: { at: { at, clock: 'simulation', paused: true }, observations: [observation(flow, 10)], alerts: [], entities: {}, slots: {}, maps: {} }, subjects: [{ ...s, values: [], word: null, devices: [] }],
   }
   expect(layoutLiveResponseSchema.safeParse(response).success).toBe(true)
   expect(layoutLiveResponseSchema.safeParse({ ...response, sample: { ...response.sample, observations: [] } }).success).toBe(false)
-  const foreign = { ...flow, ref: 'plant:other#flow' }
+  const foreign = { ...flow, ref: 'plant-other#flow' }
   expect(layoutLiveResponseSchema.safeParse({ ...response, subjects: [{ ...response.subjects[0], topology: { ...s.topology, values: [foreign] } }] }).success).toBe(false)
-  expect(layoutLiveResponseSchema.safeParse({ ...response, subjects: [{ ...response.subjects[0], topology: { ...s.topology, bindings: [{ role: 'flow', ref: 'plant:one#not-read' }] } }] }).success).toBe(false)
+  expect(layoutLiveResponseSchema.safeParse({ ...response, subjects: [{ ...response.subjects[0], topology: { ...s.topology, bindings: [{ role: 'flow', ref: 'plant-one#not-read' }] } }] }).success).toBe(false)
 })
 
 
 test('hover connection context retains exact incident owner links, with element aliases and no extra observation acquisition', () => {
   const flow = value('header.flow')
-  const graph = topologyGraphSchema.parse({ objectId: 'plant:one', revision: 'same-owner', family: 'flow', media: [{ id: 'water', label: 'Water', kind: 'fluid' }], groups: [], boundaries: [],
+  const graph = topologyGraphSchema.parse({ objectId: 'plant-one', revision: 'same-owner', family: 'flow', media: [{ id: 'water', label: 'Water', kind: 'fluid' }], groups: [], boundaries: [],
     nodes: ['header-node', 'valve-node', 'unrelated-node', 'isolated-node'].map((id, index) => ({ id, element: ['header', 'valve', 'unrelated', 'isolated'][index], label: id, rank: id, kind: 'header', class: 'junction', ports: [{ id: 'port', rank: 'port', media: ['water'], direction: 'both' }], bindings: index ? [] : [binding('flow', flow)] })),
     edges: [{ id: 'header-to-valve', rank: 'one', from: { node: 'header-node', port: 'port' }, to: { node: 'valve-node', port: 'port' }, medium: 'water', directed: true, bindings: [] },
       { id: 'unrelated-loop', rank: 'two', from: { node: 'unrelated-node', port: 'port' }, to: { node: 'unrelated-node', port: 'port' }, medium: 'water', directed: false, bindings: [] }] })
@@ -161,10 +161,10 @@ test('component-level context distinguishes omitted topology connectivity from a
 test('client rejects duplicate/nonincident node connectivity and retains exact current-owner acquisition scope', () => {
   const node = subject([], [], true), topology = node.topology!; if (topology.kind !== 'node') throw Error('Expected node')
   const connection = { id: 'pump-to-valve', from: { elementId: 'pump', label: 'Pump', port: 'out' }, to: { elementId: 'valve', label: 'Valve', port: 'in' }, medium: { id: 'water', label: 'Water', kind: 'fluid' }, directed: true }
-  const response = { scope: { sceneId: 'scene-test', layoutObjectId: 'layout:one', revision: 'rev', objectId: 'plant:one', packId: 'process-plant', targetsDigest: 'a'.repeat(64), epoch: 'epoch', sequence: 1 }, acquiredAt: at,
+  const response = { scope: { sceneId: 'scene-test', layoutObjectId: 'layout-one', revision: 'rev', objectId: 'plant-one', packId: 'process-plant', targetsDigest: 'a'.repeat(64), epoch: 'epoch', sequence: 1 }, acquiredAt: at,
     sample: { at: { at, clock: 'simulation', paused: true }, observations: [], alerts: [], entities: {}, slots: {}, maps: {} }, subjects: [{ ...node, values: [], word: null, devices: [], topology: { ...topology, connections: [connection] } }] }
   expect(layoutLiveResponseSchema.safeParse(response).success).toBe(true)
-  for (const connections of [[connection, connection], [{ ...connection, from: { ...connection.from, elementId: 'foreign-node' } }], [{ ...connection, objectId: 'plant:other' }]]) {
+  for (const connections of [[connection, connection], [{ ...connection, from: { ...connection.from, elementId: 'foreign-node' } }], [{ ...connection, objectId: 'plant-other' }]]) {
     expect(layoutLiveResponseSchema.safeParse({ ...response, subjects: [{ ...response.subjects[0], topology: { ...topology, connections } }] }).success).toBe(false)
   }
 })

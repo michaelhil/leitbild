@@ -4,7 +4,7 @@ import { processPlantModelDigest, processPlantSourceDigest } from '../src/packs/
 import { declaredObservable, declarationRevision, lineStateProjectionRevision } from '../src/packs/process-plant/observation/declarations.ts'
 import { objectIdSchema } from '../src/core/model/ids.ts'
 
-const objectId = objectIdSchema.parse('plant:sg-authority')
+const objectId = objectIdSchema.parse('sg-authority')
 const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: objectId, loopCount: 4 }))
 const primaryHeat = (binding: Pick<ProcessSignalBinding, 'path' | 'owner'>): boolean =>
   binding.owner.type === 'component' && plant.graph.components[binding.owner.componentIndex]?.kind === 'steamGenerator'

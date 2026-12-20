@@ -28,8 +28,8 @@ const read = (path: string): string => readFileSync(join(src, path), 'utf8')
 const workspaceId = '61ae04b5-ce61-40d6-b7d3-44c0bdf30753'
 const sceneId = 'scene-1'
 const assets: ReadonlyArray<DeckAsset> = [
-  { objectId: 'plant:u1' as ObjectId, packId: 'process-plant', label: 'Unit 1' },
-  { objectId: 'plant:u2' as ObjectId, packId: 'process-plant', label: 'Unit 2' },
+  { objectId: 'plant-u1' as ObjectId, packId: 'process-plant', label: 'Unit 1' },
+  { objectId: 'plant-u2' as ObjectId, packId: 'process-plant', label: 'Unit 2' },
 ]
 const collections = [{ category: 'units', label: 'Units', count: 2 }]
 const dashboard = (): EmbeddedViewEnvelope => dashboardEnvelope({ workspaceId, sceneId: sceneId, title: 'Dashboard', state: { scope: 'scene', collections } })
@@ -38,9 +38,9 @@ describe('the deck entry (D-H)', () => {
   test('the whole scene\'s dashboard stands first, beside the assets\' defaults, which it does not replace', () => {
     const entry = dashboardDeckEntry(sceneId, dashboard())
     const deck = buildWindowDeck({ sceneId: sceneId, assets, listings: [], shown: null, dashboard: entry })
-    expect(deck.map(candidate => candidate.key)).toEqual([`dashboard:${sceneId}`, assetDeckKey(sceneId, 'plant:u1'), assetDeckKey(sceneId, 'plant:u2')])
+    expect(deck.map(candidate => candidate.key)).toEqual([`dashboard:${sceneId}`, assetDeckKey(sceneId, 'plant-u1'), assetDeckKey(sceneId, 'plant-u2')])
     expect(deck[0]).toMatchObject({ source: 'dashboard', title: 'Dashboard', caption: 'Whole scene', kind: 'generated' })
-    expect(steppedDeckEntry(deck, assetDeckKey(sceneId, 'plant:u1'), 'previous')?.key).toBe(`dashboard:${sceneId}`)
+    expect(steppedDeckEntry(deck, assetDeckKey(sceneId, 'plant-u1'), 'previous')?.key).toBe(`dashboard:${sceneId}`)
     // It is about the whole scene: no asset's tools or procedures act on it, and the window says why.
     expect(deckEntryAsset(deck[0]!, assets, { state: 'joined' })).toEqual({ ok: false, reason: 'The dashboard is about the whole scene' })
   })
@@ -51,7 +51,7 @@ describe('the deck entry (D-H)', () => {
     expect(dashboardStateSchema.parse(JSON.parse(envelope.state))).toEqual({ scope: 'scene', collections })
     expect(listingRefusal(envelope)).toBeNull()
     // Only the whole scene's offers collections; a scope is the scene, one object or a category.
-    expect(dashboardStateSchema.safeParse({ scope: { subject: 'plant:u1' }, collections }).success).toBe(false)
+    expect(dashboardStateSchema.safeParse({ scope: { subject: 'plant-u1' }, collections }).success).toBe(false)
     expect(dashboardStateSchema.safeParse({ scope: { of: { category: 'units' } } }).success).toBe(true)
     expect(dashboardStateSchema.safeParse({ scope: 'everything' }).success).toBe(false)
   })
@@ -65,7 +65,7 @@ describe('the deck entry (D-H)', () => {
     expect(opened.envelope).toMatchObject({ viewType: DASHBOARD_VIEW_TYPE, state, title: 'Units · dashboard' })
     expect(answerDeckEntry(sceneId, opened)).toMatchObject({ kind: 'generated', refusal: null, caption: 'From Dashboard' })
     // A section's vignette opened from a dashboard is a vignette again: the request says so, not the frame it came from.
-    const element = JSON.stringify({ title: 'SG A', at: { at: '2026-07-12T04:00:00.000Z', clock: 'simulation' }, views: [{ kind: 'values', refs: ['plant:u1#sgA.levelPercent'], rows: 1 }] })
+    const element = JSON.stringify({ title: 'SG A', at: { at: '2026-07-12T04:00:00.000Z', clock: 'simulation' }, views: [{ kind: 'values', refs: ['plant-u1#sgA.levelPercent'], rows: 1 }] })
     expect(openedListing({ key: `dashboard:${sceneId}`, title: 'Dashboard', envelope }, { state: element, title: 'SG A', viewType: 'display.vignette' }).envelope.viewType as string).toBe('display.vignette')
   })
 
@@ -150,16 +150,16 @@ describe('the run frame: W2\'s counts and tiles, sampled live, within 30 % of th
 
 describe('sections', () => {
   const view = (state: object) => ({ viewType: 'display.vignette', title: 'Unit 1', height: 480, state: JSON.stringify(state) })
-  const leads = (at: string): DashboardSection => ({ title: 'Unit 1', view: view({ title: 'Unit 1', at: { at, clock: 'simulation' }, views: [{ kind: 'values', lead: { objectId: 'plant:u1' }, zones: true, rows: 13 }] }) } as DashboardSection)
+  const leads = (at: string): DashboardSection => ({ title: 'Unit 1', view: view({ title: 'Unit 1', at: { at, clock: 'simulation' }, views: [{ kind: 'values', lead: { objectId: 'plant-u1' }, zones: true, rows: 13 }] }) } as DashboardSection)
 
   test('a default section keeps its place and its sampling across reads; a pin is its id; each leads to its object\'s own dashboard', () => {
     expect(sectionKey(leads('2026-07-12T04:00:00.000Z'))).toBe(sectionKey(leads('2026-07-12T04:00:30.000Z')))
     expect(sectionKey({ ...leads('2026-07-12T04:00:00.000Z'), id: 'pin-0a1b2c3d', by: 'person' } as DashboardSection)).toBe('pin-0a1b2c3d')
-    expect(leadObjectOf(leads('2026-07-12T04:00:00.000Z'))).toBe('plant:u1')
+    expect(leadObjectOf(leads('2026-07-12T04:00:00.000Z'))).toBe('plant-u1')
   })
 
   test('a refused section has no view: it says why, and a pin keeps its Unpin', () => {
-    const refused = { id: 'pin-0a1b2c3d', by: 'agent', title: 'Unit 9', refused: { code: 'unknown_name', message: 'plant:u9 is no longer in this scene' } } as DashboardSection
+    const refused = { id: 'pin-0a1b2c3d', by: 'agent', title: 'Unit 9', refused: { code: 'unknown_name', message: 'plant-u9 is no longer in this scene' } } as DashboardSection
     expect(sectionKey(refused)).toBe('pin-0a1b2c3d')
     expect(leadObjectOf(refused)).toBeNull()
     const page = read('ui/embed/dashboard/Dashboard.svelte')

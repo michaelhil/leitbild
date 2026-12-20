@@ -20,7 +20,7 @@ guardPlantTests()
 // has passed (C2b R1). The reset clears the latch only: the equipment stays
 // as the actuation left it, and the QA-2 hold on what it wrote lifts.
 
-const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:actuation-reset', loopCount: 4 }))
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'actuation-reset', loopCount: 4 }))
 const path = (tagId: string) => resolveProcessPlantSignalBinding(plant.graph, { tagId: tagId as never }).path
 
 const started = () => {

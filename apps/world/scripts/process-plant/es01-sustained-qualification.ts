@@ -23,7 +23,7 @@ const git = async (args: string[]) => {
   return value.trim()
 }
 const sourceCommit = await git(['rev-parse', 'HEAD']), dirty = (await git(['status', '--porcelain'])).length > 0
-const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:es01-sustained-numerical-qualification' }))
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'es01-sustained-numerical-qualification' }))
 type Runtime = ReturnType<typeof createProcessPlantRuntime>
 type Protection = ReturnType<typeof createProcessPlantProtectionRunner>
 const loops = ['A', 'B', 'C', 'D'] as const

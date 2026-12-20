@@ -11,7 +11,7 @@ const key = (text: string, signals?: ReadonlyArray<string>, match?: 'any' | 'all
 // (a `cause` row); a mimic draws the AFW header and SG A.
 const record = {
   input: {
-    plantId: 'plant:halden-2', subjects: ['sgB'],
+    plantId: 'halden-2', subjects: ['sgB'],
     panels: [{ kind: 'trend', horizon: '10m', signals: [{ ref: 'SG-B-LVL-NR' }] }, { kind: 'mimic', around: ['auxFeedwaterHeader'] }],
   },
   result: {
@@ -54,13 +54,13 @@ describe('decisive evidence: semantic and mimic-aware', () => {
 
   test('a World vignette carries a key by its state refs, its topology bindings, or an element its topology draws', () => {
     const vignette = {
-      input: { subjects: ['plant:halden-2'], views: [{ kind: 'topology', around: ['feedwaterControlValveB'] }] },
+      input: { subjects: ['halden-2'], views: [{ kind: 'topology', around: ['feedwaterControlValveB'] }] },
       result: { success: true, viewRef: 'call_1_0/v', data: {
-        view: { state: JSON.stringify({ views: [{ kind: 'values', refs: ['plant:halden-2#sgB.levelPercent'] }, { kind: 'topology', objectId: 'plant:halden-2', request: { around: ['feedwaterControlValveB'] } }] }) },
+        view: { state: JSON.stringify({ views: [{ kind: 'values', refs: ['halden-2#sgB.levelPercent'] }, { kind: 'topology', objectId: 'halden-2', request: { around: ['feedwaterControlValveB'] } }] }) },
         card: { items: [] },
       } },
     }
-    const view = { sections: [{ kind: 'topology', nodes: [{ id: 'n1', element: 'mainFeedwaterPumpA', bindings: [{ ref: 'plant:halden-2#feedwaterControlValveB.effectivePositionFraction' }] }], edges: [] }] }
+    const view = { sections: [{ kind: 'topology', nodes: [{ id: 'n1', element: 'mainFeedwaterPumpA', bindings: [{ ref: 'halden-2#feedwaterControlValveB.effectivePositionFraction' }] }], edges: [] }] }
     const shown = vignetteEvidenceOf(vignette, view)
     expect(scoreKey(key('SG B level', ['SG-B-LVL-NR']), shown, '', catalog)).toMatchObject({ hit: true, by: 'world' })
     expect(scoreKey(key('feed valve B', ['MFW-B-CV-POS']), shown, '', catalog)).toMatchObject({ hit: true })

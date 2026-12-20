@@ -20,7 +20,7 @@ const sceneActor = { id: 'actor:offsite-isolation-scene' as ActorId, label: 'Off
 // Hang guard, not a cost budget: four PWR Plants run single-threaded, about load/8-fold slower in wall time.
 const watchdogMs = 1_200_000
 
-const connection = { id: 'unit-1', system: { objectId: 'plant:halden-1', portId: 'grid-420kv' }, network: { objectId: 'grid:halden-four-unit', portId: 'unit-1-420kv' } } as unknown as ElectricalConnectionDefinition
+const connection = { id: 'unit-1', system: { objectId: 'halden-1', portId: 'grid-420kv' }, network: { objectId: 'halden-four-unit', portId: 'unit-1-420kv' } } as unknown as ElectricalConnectionDefinition
 const variables = new Map([
   ['offsiteGrid.available' as VariablePath, { connection, variable: 'available' as const }],
   ['offsiteGrid.voltageFraction' as VariablePath, { connection, variable: 'voltageFraction' as const }],
@@ -34,7 +34,7 @@ describe('plant-side writes to a Grid-coupled offsite boundary', () => {
     expect(coupledBoundaryEffect(variables, [{ path: 'offsiteGrid.available' as VariablePath, value: true }])).toEqual({ ok: true, effect: { isolate: [], clear: [connection] } })
     const voltage = coupledBoundaryEffect(variables, [{ path: 'offsiteGrid.voltageFraction' as VariablePath, value: 0.85 }])
     expect(voltage.ok).toBe(false)
-    if (!voltage.ok) expect(voltage.reason).toContain('is set by the Grid this Plant is connected to (grid:halden-four-unit:unit-1-420kv)')
+    if (!voltage.ok) expect(voltage.reason).toContain('is set by the Grid this Plant is connected to (halden-four-unit:unit-1-420kv)')
     expect(coupledBoundaryEffect(variables, [{ path: 'offsiteGrid.frequencyHz' as VariablePath, value: 49.5 }]).ok).toBe(false)
     expect(coupledBoundaryRampRefusal(variables, 'offsiteGrid.voltageFraction' as VariablePath)).toContain('cannot be ramped')
     // A Plant with no Grid connection has no coupled boundary: its writes are its own.
@@ -46,10 +46,10 @@ describe('plant-side writes to a Grid-coupled offsite boundary', () => {
     expect(processPlantRuntimeStateSchema.parse({ schemaVersion: 1, plants: [] })).toEqual({ schemaVersion: 1, plants: [] })
     const withIsolation = processPlantRuntimeStateSchema.shape.plants.element.shape.offsiteIsolations.parse([{ portId: 'grid-420kv', cause: 'action loss-offsite-power' }])!
     expect(withIsolation).toEqual([{ portId: 'grid-420kv', cause: 'action loss-offsite-power' }])
-    const state = { schemaVersion: 1, plants: [{ plantId: 'plant:halden-1', offsiteIsolations: withIsolation }] } as unknown as ProcessPlantRuntimeState
-    expect(restoredOffsiteIsolationsFor(state, 'plant:halden-1')).toEqual(withIsolation)
-    expect(restoredOffsiteIsolationsFor(state, 'plant:halden-2')).toEqual([])
-    expect(restoredOffsiteIsolationsFor(null, 'plant:halden-1')).toEqual([])
+    const state = { schemaVersion: 1, plants: [{ plantId: 'halden-1', offsiteIsolations: withIsolation }] } as unknown as ProcessPlantRuntimeState
+    expect(restoredOffsiteIsolationsFor(state, 'halden-1')).toEqual(withIsolation)
+    expect(restoredOffsiteIsolationsFor(state, 'halden-2')).toEqual([])
+    expect(restoredOffsiteIsolationsFor(null, 'halden-1')).toEqual([])
   })
 })
 
@@ -72,12 +72,12 @@ describe('a Grid-connected Plant\'s loss of offsite power', () => {
         await scene.runMaximumPace(new Date(startedAtMs + seconds * 1_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
       }
       const plantPort = () => {
-        const plant = scene.snapshot().objects.find(object => object.id === 'plant:halden-1' as ObjectId)!
+        const plant = scene.snapshot().objects.find(object => object.id === 'halden-1' as ObjectId)!
         return electricalPortFromObject(plant, 'grid-420kv')!.state!
       }
       const invoke = async (capabilityId: string, input: Record<string, unknown>, actor: typeof operator | typeof sceneActor = operator) => scene.invokeCapability(actor, { capabilityId, input })
       const unitOnePoint = async () => {
-        const outcome = await invoke('world.electric-grid.connection-points.list', { gridId: 'grid:halden-four-unit' })
+        const outcome = await invoke('world.electric-grid.connection-points.list', { gridId: 'halden-four-unit' })
         if (outcome.kind !== 'query') throw new Error('connection-points.list is not a query')
         const points = (outcome.result as { connectionPoints: ReadonlyArray<{ id: string; connected: boolean; systemActivePowerMw: number; energized: boolean }> }).connectionPoints
         return points.find(point => point.id.includes('unit-1'))!
@@ -88,7 +88,7 @@ describe('a Grid-connected Plant\'s loss of offsite power', () => {
       expect(plantPort()).toMatchObject({ energized: true, connected: true })
       expect((await unitOnePoint()).connected).toBe(true)
 
-      const loss = await invoke('world.process-plant.action.invoke', { plantId: 'plant:halden-1', actionId: 'loss-offsite-power', parameters: {} })
+      const loss = await invoke('world.process-plant.action.invoke', { plantId: 'halden-1', actionId: 'loss-offsite-power', parameters: {} })
       expect(loss).toMatchObject({ kind: 'command' })
       // Many Grid updates later the source still holds unavailable: the port reports disconnected
       // with no voltage and no frequency, and the Grid's bay sees no connected Plant.
@@ -101,12 +101,12 @@ describe('a Grid-connected Plant\'s loss of offsite power', () => {
       expect(signalTypes()).toEqual(['process-plant.offsite.isolated'])
 
       // The Grid's voltage and frequency stay the Grid's: even the scene's plant-side write of them is refused.
-      const voltageWrite = await invoke('world.process-plant.control.write', { plantId: 'plant:halden-1', path: 'offsiteGrid.voltageFraction', value: 0.85 }, sceneActor)
+      const voltageWrite = await invoke('world.process-plant.control.write', { plantId: 'halden-1', path: 'offsiteGrid.voltageFraction', value: 0.85 }, sceneActor)
       expect(voltageWrite).toMatchObject({ kind: 'command', result: { ok: false } })
       if (voltageWrite.kind === 'command' && !voltageWrite.result.ok) expect(voltageWrite.result.reason).toContain('is set by the Grid this Plant is connected to')
 
       // The instructor's "Restore offsite power" clears the isolation; the Grid port applies again.
-      const restore = await invoke('world.process-plant.action.invoke', { plantId: 'plant:halden-1', actionId: 'restore-offsite-power', parameters: {} })
+      const restore = await invoke('world.process-plant.action.invoke', { plantId: 'halden-1', actionId: 'restore-offsite-power', parameters: {} })
       expect(restore).toMatchObject({ kind: 'command', result: { ok: true } })
       await advanceTo(50)
       expect(plantPort()).toMatchObject({ energized: true, connected: true })

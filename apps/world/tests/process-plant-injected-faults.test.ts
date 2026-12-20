@@ -27,7 +27,7 @@ guardPlantTests()
 // model's truth about a fault (a leak's flow, a tube leak's flow: faultTruth),
 // which no control room measures: the fault shows by its symptoms.
 
-const PLANT_ID = 'plant:injected-faults'
+const PLANT_ID = 'injected-faults'
 const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: PLANT_ID, loopCount: 4 }))
 const faults = plant.graph.signalBindings.filter(isInjectedFault)
 

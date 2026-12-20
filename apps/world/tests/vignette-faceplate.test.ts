@@ -35,8 +35,8 @@ const framed = () => {
   return { host, posted, offer: () => elementOffer(opening), fromParent: (data: unknown) => receive!({ origin, source: parent, data }) }
 }
 
-const valve = defaultDisplayEnvelope({ workspaceId, sceneId: sceneId, view: { viewType: 'display.vignette', title: 'PORV 1', height: 420, state: '{"subjects":["plant:a#porv1"]}' } })
-const from = { key: '{"subjects":["plant:a"]}', title: 'Pressurizer' }
+const valve = defaultDisplayEnvelope({ workspaceId, sceneId: sceneId, view: { viewType: 'display.vignette', title: 'PORV 1', height: 420, state: '{"subjects":["plant-a#porv1"]}' } })
+const from = { key: '{"subjects":["plant-a"]}', title: 'Pressurizer' }
 
 describe('an element\'s faceplate by where its display is shown', () => {
   test('in the display window it offers the element\'s Pack actions', () => {
@@ -55,7 +55,7 @@ describe('an element\'s faceplate by where its display is shown', () => {
     expect(message.view.caption).toBe('From Pressurizer')
     // The same element opened again from the same display is the same listing; from another display, another.
     openElementDefault(page.host, from, valve)
-    openElementDefault(page.host, { ...from, key: '{"subjects":["plant:b"]}' }, valve)
+    openElementDefault(page.host, { ...from, key: '{"subjects":["plant-b"]}' }, valve)
     const keys = page.posted.map(posted => embeddedViewOpenMessageSchema.parse(posted).view.key)
     expect(keys[1]).toBe(keys[0]!)
     expect(keys[2]).not.toBe(keys[0]!)
@@ -194,14 +194,14 @@ describe('pins kept for the browser session', () => {
 
 describe('what a faceplate reads', () => {
   test('every open or pinned faceplate shares one sample, four elements to a state of lead requests', () => {
-    const states = faceplateStates('plant:a', ['sgA', 'rcpA', 'sgA', 'core', 'pressurizer', 'turbine'], '2026-10-23T04:05:00.000Z')
+    const states = faceplateStates('plant-a', ['sgA', 'rcpA', 'sgA', 'core', 'pressurizer', 'turbine'], '2026-10-23T04:05:00.000Z')
     expect(states.map(state => state.elements)).toEqual([['sgA', 'rcpA', 'core', 'pressurizer'], ['turbine']])
     expect(states[0]!.elements).toHaveLength(FACEPLATES_PER_STATE)
-    expect(JSON.parse(states[1]!.state)).toEqual({ title: 'Faceplates', at: { at: '2026-10-23T04:05:00.000Z', clock: 'wall' }, views: [{ kind: 'values', lead: { objectId: 'plant:a', element: 'turbine' }, rows: FACEPLATE_LEAD_ROWS }] })
+    expect(JSON.parse(states[1]!.state)).toEqual({ title: 'Faceplates', at: { at: '2026-10-23T04:05:00.000Z', clock: 'wall' }, views: [{ kind: 'values', lead: { objectId: 'plant-a', element: 'turbine' }, rows: FACEPLATE_LEAD_ROWS }] })
   })
 
   test('each element\'s readings come from its view and the latest sample, with the devices it bundles', () => {
-    const value = { ref: 'plant:a#pressurizer.p', label: 'Unit · Pressure', quantity: 'pressure', unit: 'MPa', valueType: 'number', thresholds: [], series: null } as VignetteValue
+    const value = { ref: 'plant-a#pressurizer.p', label: 'Unit · Pressure', quantity: 'pressure', unit: 'MPa', valueType: 'number', thresholds: [], series: null } as VignetteValue
     const view = { title: 'Faceplates', sections: [{ kind: 'values', rows: 6, values: [value], lead: 0, devices: [{ id: 'pressurizer.reliefValve', class: 'porv', label: 'PORV', parent: 'pressurizer' }] }] } as unknown as VignetteView
     const sample = { observations: [{ ref: value.ref, value: 15.2 }] } as unknown as VignetteSample
     const read = readingsOf(['pressurizer'], view, sample).get('pressurizer')!
@@ -213,9 +213,9 @@ describe('what a faceplate reads', () => {
   test('its rows are the column\'s lead rows: a record draws the registered sparkline, a short label names it without its element (D-C)', () => {
     const element = { id: 'sgA', class: 'steamGenerator', label: 'Steam Generator A', shortLabel: 'SG A' }
     const number = (ref: string, label: string, shortLabel: string | undefined, series: boolean) => ({ ref, label, ...(shortLabel === undefined ? {} : { shortLabel }), quantity: 'level', unit: '%', valueType: 'number', thresholds: [], series: series ? { seriesId: ref, intervalMs: 1000 } : null, element }) as unknown as VignetteValue
-    const values = [number('plant:a#nr', 'Halden Unit 1 · Steam generator narrow-range level · SG A', 'SG A NR level', true), number('plant:a#flow', 'Halden Unit 1 · Feedwater inflow · SG A', undefined, false)]
-    const kept = new Map([['plant:a#nr', { holdMs: 1000, points: [{ t: 0, v: 27 }, { t: 60_000, v: 27 }] }]])
-    const readings = { values, observations: [{ ref: 'plant:a#nr', value: 27, quality: 'good', priority: 'none' }, { ref: 'plant:a#flow', value: 28, quality: 'good', priority: 'none' }], series: kept, now: 60_000, devices: [] } as unknown as FaceplateReadings
+    const values = [number('plant-a#nr', 'Halden Unit 1 · Steam generator narrow-range level · SG A', 'SG A NR level', true), number('plant-a#flow', 'Halden Unit 1 · Feedwater inflow · SG A', undefined, false)]
+    const kept = new Map([['plant-a#nr', { holdMs: 1000, points: [{ t: 0, v: 27 }, { t: 60_000, v: 27 }] }]])
+    const readings = { values, observations: [{ ref: 'plant-a#nr', value: 27, quality: 'good', priority: 'none' }, { ref: 'plant-a#flow', value: 28, quality: 'good', priority: 'none' }], series: kept, now: 60_000, devices: [] } as unknown as FaceplateReadings
     const rows = faceplateRows(readings, 6, { title: 'Halden Unit 1', elementId: 'sgA', frozen: false })
     expect(rows.map(row => [row.label, row.recorded, row.series !== undefined])).toEqual([['NR level', true, true], ['Feedwater inflow', false, false]])
     // Frozen, every row is doubtful (low-integrity), its last value kept.
@@ -233,8 +233,8 @@ describe('what a faceplate reads', () => {
   })
 
   test('its own alerts are those on its element, never the unit\'s first-outs', () => {
-    const row = (element: string | null, key: string) => ({ key, objectId: 'plant:a', alert: { ...(element === null ? {} : { subject: { element } }) } }) as unknown as AlertRow
-    expect(ownAlerts([row('sgA', '1'), row('core', '2'), row(null, '3'), row('sgA', '4')], 'plant:a', ['sgA']).map(entry => entry.key)).toEqual(['1', '4'])
+    const row = (element: string | null, key: string) => ({ key, objectId: 'plant-a', alert: { ...(element === null ? {} : { subject: { element } }) } }) as unknown as AlertRow
+    expect(ownAlerts([row('sgA', '1'), row('core', '2'), row(null, '3'), row('sgA', '4')], 'plant-a', ['sgA']).map(entry => entry.key)).toEqual(['1', '4'])
   })
   test('at rest its readings give way, whole rows from the bottom and counted, so it stands no taller than 300 px', () => {
     const row = 24

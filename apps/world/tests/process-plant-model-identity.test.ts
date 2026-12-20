@@ -6,7 +6,7 @@ import { kindDefaultsOf } from '../src/packs/process-plant/runtime/kind-defaults
 import { processPlantAutomationDigest } from '../src/packs/process-plant/evidence-frame.ts'
 import type { CompiledPlantGraph } from '../src/packs/process-plant/graph/index.ts'
 
-const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:identity', loopCount: 4 }))
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'identity', loopCount: 4 }))
 const source = processPlantSourceDigest(plant.sourceGraph)
 const digest = (graph: CompiledPlantGraph): string => processPlantModelDigest(source, graph, 'ts')
 

@@ -11,7 +11,7 @@ import type { ListedItem, ListedReset } from '../src/packs/process-plant/operati
 import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/packs/process-plant/runtime-instance.ts'
 import { resolveProcessPlantSignalBinding } from '../src/packs/process-plant/signals.ts'
 
-const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:command-controls', loopCount: 4 }))
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'command-controls', loopCount: 4 }))
 const capability = processPlantCapabilities.find(row => row.id === 'world.process-plant.controls.list')!
 const binding = (tagId: string) => resolveProcessPlantSignalBinding(plant.graph, { tagId: tagId as never })
 const fixture = (): ProcessPlantRuntimeInstance => {

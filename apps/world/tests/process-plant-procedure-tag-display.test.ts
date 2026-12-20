@@ -16,7 +16,7 @@ import { guardPlantTests } from './plant-hang-guard.ts'
 guardPlantTests()
 
 const plant = (): ProcessPlantRuntimeInstance => {
-  const compiled = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:tag-display' }))
+  const compiled = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'tag-display' }))
   const runtime = createProcessPlantRuntime({ system: compiled })
   return {
     plant: compiled,

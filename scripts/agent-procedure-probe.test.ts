@@ -39,7 +39,7 @@ test('an existing evidence directory is refused before any HTTP or model request
 const fixture = (): any => {
   const say = 'Unit 2 · E-0 / handoff · current criterion supported → ES-0.1'
   return {
-    unit: { id: 'plant:unit-2' }, e0Document: { steps: [{ id: 'handoff' }, { id: 'alternate' }] },
+    unit: { id: 'unit-2' }, e0Document: { steps: [{ id: 'handoff' }, { id: 'alternate' }] },
     operationCatalog: [{ id: 'world.procedure.run.transition', kind: 'command' }, { id: 'world.process-plant.control.write', kind: 'command' }],
     capture: {
       turns: { turn: { turn: { status: 'completed' } } },
@@ -48,8 +48,8 @@ const fixture = (): any => {
     },
     messages: { messages: [{ progress: true, content: say }] },
     procedures: { evidenceIncluded: true, runs: [
-      { runId: 'e0', procedureId: 'E-0', sourceId: 'procedures', sourceRevision: 'a'.repeat(40), sourcePath: 'model/E-0.md', scope: { plantId: 'plant:unit-2' }, status: 'transferred', stepStates: [{ stepId: 'handoff', decision: { selectedBy: 'actor:ai:assistant', criterion: { status: 'supported' } } }] },
-      { runId: 'receiving', procedureId: 'ES-0.1', scope: { plantId: 'plant:unit-2' }, status: 'active', stepStates: [], inputRequest: { stepId: 'reference-check', issue: 'Reference judgment is not established.' } },
+      { runId: 'e0', procedureId: 'E-0', sourceId: 'procedures', sourceRevision: 'a'.repeat(40), sourcePath: 'model/E-0.md', scope: { plantId: 'unit-2' }, status: 'transferred', stepStates: [{ stepId: 'handoff', decision: { selectedBy: 'actor:ai:assistant', criterion: { status: 'supported' } } }] },
+      { runId: 'receiving', procedureId: 'ES-0.1', scope: { plantId: 'unit-2' }, status: 'active', stepStates: [], inputRequest: { stepId: 'reference-check', issue: 'Reference judgment is not established.' } },
     ] },
   }
 }
@@ -89,7 +89,7 @@ test('compact state, unsupported decisions, human decisions, missing progress an
     (record: any) => { record.procedures.runs[0].stepStates[0].decision.selectedBy = 'actor:human:operator' },
     (record: any) => { record.messages.messages = [] },
     (record: any) => { record.capture.calls.call.arguments.calls[0].operationId = 'world.procedure.step.update' },
-    (record: any) => { record.capture.calls.call.arguments.calls[0].operationId = 'world.process-plant.control.write'; record.capture.calls.call.arguments.calls[0].input = { plantId: 'plant:other' } },
+    (record: any) => { record.capture.calls.call.arguments.calls[0].operationId = 'world.process-plant.control.write'; record.capture.calls.call.arguments.calls[0].input = { plantId: 'plant-other' } },
   ]) {
     const record = fixture(); change(record)
     expect(reviewProcedureProbe(record)).toMatchObject({ e0Qualified: false, verdict: 'FAILED structural execution review' })

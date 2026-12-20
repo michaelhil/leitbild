@@ -77,7 +77,7 @@ test('selecting a unit allows direct dispatch and editing its assigned stops', a
 
     const call = unit.getByRole('button', { name: /C-1 Tistedal fall/ })
     expect(await unitCommand(page, 'order', () => call.click())).toMatchObject({
-      input: { stops: [{ taskId: 'task:tistedal-fall' }] },
+      input: { stops: [{ taskId: 'tistedal-fall' }] },
     })
     await expect(unit).toBeHidden()
     await expect(asset).toHaveAttribute('data-progress', 'active', { timeout: 15_000 })
@@ -102,7 +102,7 @@ test('selecting a unit allows direct dispatch and editing its assigned stops', a
     const clinicRoute = page.waitForRequest(request => isUnitCommand(request, 'plan.routes')
       && request.postDataJSON().input.expectedPlan.length === 2, { timeout: 15_000 })
     expect(await unitCommand(page, 'order', () => add.click())).toMatchObject({
-      input: { stops: [{ siteId: 'site:halden-clinic' }], when: 'after' },
+      input: { stops: [{ siteId: 'halden-clinic' }], when: 'after' },
     })
     await expect(unit.getByRole('button', { name: /Remove stop 2:.*Halden emergency clinic/ })).toBeVisible()
     const preview = await clinicRoute

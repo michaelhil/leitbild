@@ -30,12 +30,12 @@ export interface CaseProgress {
 const utc = (iso: string): string => new Date(Date.parse(iso)).toISOString().replace('.000Z', 'Z')
 const hoursBetween = (from: string, to: string): number => (Date.parse(to) - Date.parse(from)) / 3_600_000
 const methodChoice = 'SWA-method'
-const plantLocator = (componentId: string): string => `process-plant/plant%3Atrain-a/${componentId}`
+const plantLocator = (componentId: string): string => `process-plant/train-a/${componentId}`
 const preconditions: Readonly<Record<string, { readonly equipment: string; readonly words: string }>> = {
   'World shows SW B running': { equipment: 'serviceWaterPumpB', words: 'World shows SW B running' },
   'World shows CCW B running': { equipment: 'componentCoolingWaterPumpB', words: 'World shows CCW B running' },
 }
-const runningFact = (componentId: string): string => `plant:train-a/${componentId}/runningState`
+const runningFact = (componentId: string): string => `train-a/${componentId}/runningState`
 const restKey = (job: string): string => `${job}.rest`
 
 /** The case's jobs for a choice of method, with replan progress applied as locks, cut and added work. */

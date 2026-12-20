@@ -10,7 +10,7 @@ import { objectIdSchema, recordingSeriesIdFor, type IsoTimestamp, type RecordedS
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()
-const compiled = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:fixed-response', loopCount: 2 }))
+const compiled = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'fixed-response', loopCount: 2 }))
 const basis = { modelRef: compiled.modelRef, modelDigest: compiled.modelDigest, source: 'fixed-response-test.md', description: 'Test-only finite sampled response.' }
 const epoch = Date.parse('2026-10-30T04:00:00.000Z')
 const at = (seconds: number) => new Date(epoch + seconds * 1000).toISOString() as IsoTimestamp
@@ -80,7 +80,7 @@ describe('procedure-anchored sampled response', () => {
 
   test('wrong scope, definition, time, incomplete starting condition and frozen time cannot qualify', () => {
     const f = fixture()
-    for (const changed of [{ targetObjectId: objectIdSchema.parse('plant:other') }, { modelDigest: 'a'.repeat(64) }, { automationDigest: 'a'.repeat(64) },
+    for (const changed of [{ targetObjectId: objectIdSchema.parse('plant-other') }, { modelDigest: 'a'.repeat(64) }, { automationDigest: 'a'.repeat(64) },
       { simulationTime: at(16) }, { simTimeMs: 16_000 }, { status: 'challenged' as const }]) {
       expect(f.evaluate({ startingObservation: { ...f.input.startingObservation!, ...changed } }).status).toBe('unknown')
     }

@@ -17,7 +17,7 @@ import { createTeam } from './team.ts'
 
 const workspaceId = '6f1c4b8e-3a2d-4c1b-9f0e-1a2b3c4d5e6f' as WorkspaceId
 const scene = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.scene', id: 'scene-1' })
-const PLANT = 'plant:unit-2'
+const PLANT = 'unit-2'
 const POLL_MS = 3_000
 
 type Status = 'pending' | 'approved' | 'rejected' | 'expired' | 'superseded' | 'withdrawn'
@@ -165,7 +165,7 @@ describe('resuming a procedure once its proposal is approved', () => {
     expect(s.turns).toEqual([{
       roomId: s.room.profile.id,
       turn: {
-        instruction: '[Proposal approved] hilde approved your proposal TRIP RX-TRIP on Plant plant:unit-2 for E-0 entry (your answer, messageId "answer-of-turn-1") in the display window, and World executed it. '
+        instruction: '[Proposal approved] hilde approved your proposal TRIP RX-TRIP on Plant unit-2 for E-0 entry (your answer, messageId "answer-of-turn-1") in the display window, and World executed it. '
           + 'The plant may not show its effect yet: where a reading you judge by has not responded, wait in plant seconds '
           + '(world.scene.wait with procedureRunId) before you judge a step or hold on it. '
           + 'Continue the procedure as you would on "continue": read where it stands, say what changed that you did not do, and carry on.',
@@ -299,7 +299,7 @@ describe('resuming a procedure once its proposal is approved', () => {
     await s.tick(); s.clock.now++
     s.turn('turn-2', [procedureOperation('call_0_0', 'world.procedure.run.transition', {
       ...(condition === 'refused' ? { accepted: false } : {}),
-      ...(condition === 'other-unit' ? { plantId: 'plant:unit-3' } : {}),
+      ...(condition === 'other-unit' ? { plantId: 'unit-3' } : {}),
       ...(condition === 'other-resource' ? { resource: workspaceResourceReferenceSchema.parse({ ...scene, id: 'scene-other' }) } : {}),
       ...(condition === 'other-procedure-run' ? { runId: 'procedure:another' } : {}),
     })])
@@ -339,7 +339,7 @@ describe('resuming a procedure once its proposal is approved', () => {
     s.world.set('command:trip', { status: 'pending' }); s.answered('turn-1')
     await s.tick(); s.decide('command:trip', 'approved'); s.clock.now++
     s.turn('turn-2', [approvedRead('call_0_0', condition === 'wrong-proposal' ? 'another-proposal' : 'command:trip', {
-      ...(condition === 'wrong-unit' ? { plantId: 'plant:unit-3' } : {}),
+      ...(condition === 'wrong-unit' ? { plantId: 'unit-3' } : {}),
       ...(condition === 'wrong-resource' ? { resource: workspaceResourceReferenceSchema.parse({ ...scene, id: 'scene-other' }) } : {}),
       ...(condition === 'pending' ? { approved: false } : {}),
       ...(condition === 'failed' ? { success: false } : {}),
@@ -377,8 +377,8 @@ describe('resuming a procedure once its proposal is approved', () => {
     const s = setup()
     s.turn('turn-1', [
       procedureOperation('call_0_0', 'world.procedure.run.step.read'),
-      procedureOperation('call_1_0', 'world.procedure.run.step.read', { plantId: 'plant:unit-3', runId: 'procedure:unit-3' }),
-      propose('call_2_0', 'command:unit-2'), propose('call_3_0', 'command:unit-3', { ...tripInput, plantId: 'plant:unit-3' }),
+      procedureOperation('call_1_0', 'world.procedure.run.step.read', { plantId: 'unit-3', runId: 'procedure:unit-3' }),
+      propose('call_2_0', 'command:unit-2'), propose('call_3_0', 'command:unit-3', { ...tripInput, plantId: 'unit-3' }),
     ])
     s.world.set('command:unit-2', { status: 'pending' }); s.world.set('command:unit-3', { status: 'pending' }); s.answered('turn-1')
     await s.tick(); s.decide('command:unit-2', 'approved'); s.decide('command:unit-3', 'approved')
@@ -388,8 +388,8 @@ describe('resuming a procedure once its proposal is approved', () => {
     s.control.generatingIn = undefined
     await s.tick()
     expect(s.turns).toHaveLength(1)
-    expect(s.turns[0]!.turn.instruction).toContain('Plant plant:unit-3')
-    expect(s.turns[0]!.turn.instruction).not.toContain('Plant plant:unit-2')
+    expect(s.turns[0]!.turn.instruction).toContain('Plant unit-3')
+    expect(s.turns[0]!.turn.instruction).not.toContain('Plant unit-2')
     expect(s.resumes.watching()).toEqual([])
   })
 
@@ -561,7 +561,7 @@ describe('resuming a procedure once its proposal is approved', () => {
     both.answered('turn-1')
     await both.tick()
     expect(both.turns.map(entry => entry.turn.cause)).toEqual([{ kind: PROPOSAL_RESUME_CAUSE, name: 'hilde and kari approved TRIP RX-TRIP, TRIP MSIV-A' }])
-    expect(both.turns[0]!.turn.instruction).toContain('approved your proposals TRIP RX-TRIP on Plant plant:unit-2 for E-0 entry; TRIP MSIV-A on Plant plant:unit-2 for E-0 step 4')
+    expect(both.turns[0]!.turn.instruction).toContain('approved your proposals TRIP RX-TRIP on Plant unit-2 for E-0 entry; TRIP MSIV-A on Plant unit-2 for E-0 step 4')
 
     const apart = setup()
     apart.turn('turn-1', [propose('call_0_0', 'command:a'), propose('call_1_0', 'command:b')])

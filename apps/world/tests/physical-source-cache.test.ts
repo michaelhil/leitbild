@@ -15,7 +15,7 @@ const scene = await compileScene(builtinScene('halden-normal-operation'),[proces
 const data = (id: string) => physicalLayoutDataSchema.parse(scene.initialObjects.find(object=>object.id===id)!.packData)
 const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex')
 test('cold pending placements share the complete intrinsic delivery and retain distinct headers', async () => {
-  const firstData=data('layout:halden-1'),secondData=data('layout:halden-2')
+  const firstData=data('layout-halden-1'),secondData=data('layout-halden-2')
   const [first,second]=await Promise.all([loadPhysicalSourceAsset(firstData),loadPhysicalSourceAsset(secondData)])
   expect(first.objects).toBe(second.objects);expect(first.planAnnotations).toBe(second.planAnnotations)
   expect(first.planAnnotations!.length).toBeGreaterThan(200)
@@ -25,7 +25,7 @@ test('cold pending placements share the complete intrinsic delivery and retain d
 })
 
 test('warm placements preserve the complete intrinsic current delivery after only its objects remain retained', async () => {
-  const firstData=data('layout:halden-1'),secondData=data('layout:halden-2')
+  const firstData=data('layout-halden-1'),secondData=data('layout-halden-2')
   const retained = await (async () => {
     let first:Awaited<ReturnType<typeof loadPhysicalSourceAsset>>|null=await loadPhysicalSourceAsset(firstData)
     expect(first.planAnnotations!.length).toBeGreaterThan(200)
@@ -42,7 +42,7 @@ test('warm placements preserve the complete intrinsic current delivery after onl
   expect(warm.id).toBe(secondData.design.id);expect(warm.revision).toBe(secondData.design.digest)
   expect(warm.targetObjectId).toBe(secondData.owner.objectId);expect(warm.targetObjectId).not.toBe(firstData.owner.objectId)
   expect(warm.anchor).toEqual(secondData.placement.anchor);expect(warm.bearing).toBe(90)
-  const secondObject=scene.initialObjects.find(object=>object.id==='layout:halden-2')!,host=await loadPhysicalLayoutScene({...secondObject,packData:placement})
+  const secondObject=scene.initialObjects.find(object=>object.id==='layout-halden-2')!,host=await loadPhysicalLayoutScene({...secondObject,packData:placement})
   expect(host.id).toBe(secondObject.id);expect(host.targetObjectId).toBe(placement.owner.objectId);expect(host.objects).toBe(retained.objects);expect(hash(host.planAnnotations)).toBe(retained.annotationHash)
   const corrupt=structuredClone(placement);corrupt.source.elements[0]!.label='unadmitted edit'
   await expect(loadPhysicalSourceAsset(corrupt)).rejects.toThrow('source/binding digest mismatch')

@@ -16,7 +16,7 @@ import { lonLat } from './scene-harness.ts'
 export const foggyWeather = {
   conditions: { gridResolution: 8, surface: { groundTemperatureC: 4, wetness: 0, standingWater: 0, snow: 0, ice: 0, frost: 0 } },
   parts: {
-    'weather:fog': {
+    'fog': {
       is: 'weather-area', label: 'Fog bank', at: { lon: lonLat(0)[0], lat: lonLat(0)[1] },
       set: { semiMajorAxisM: 20_000, semiMinorAxisM: 20_000, falloff: 'uniform', atmosphere: { visibilityM: 700 } },
     },

@@ -283,7 +283,7 @@ const connectFieldwork = async (config: PackRuntimeConnectionConfig, routing: Ro
   /** An id of this kind no object of the scene holds, from the kind's next serial on. */
   const freshId = (kind: 'unit' | 'task'): { readonly id: string; readonly serials: typeof serials } => {
     for (let number = serials[kind]; ; number++) {
-      const id = `${kind}:${number}`
+      const id = `${kind}-${number}`
       const taken = current.units.has(id) || current.tasks.has(id) || config.objectById?.(id as ObjectId) !== undefined
       if (!taken) return { id, serials: { ...serials, [kind]: number + 1 } }
     }

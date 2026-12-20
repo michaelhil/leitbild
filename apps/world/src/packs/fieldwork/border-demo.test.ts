@@ -173,7 +173,7 @@ describe('halden-border demo plays', () => {
   test('the fighting reaches the civil desks: a top-priority call beside Objective KNUT arrives in the burst, as Red attacks, and a carrier reaches it', async () => {
     const outcome = await played('good')
     const farm = cueInput('call-9')
-    const knut = thingsMade(definition).find(item => item.id === 'site:knut')!.position
+    const knut = thingsMade(definition).find(item => item.id === 'knut')!.position
     const [east, north] = farm.at!.coordinates
     const distanceM = Math.hypot((east - knut[0]) * 111_320 * Math.cos(north * Math.PI / 180), (north - knut[1]) * 110_540)
     expect(distanceM).toBeLessThan(1_000)

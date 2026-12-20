@@ -36,7 +36,7 @@ import { corridorDefinition, parallelCircuitCorridorModel, steppedGrid } from '.
 import { gridDefinitionForModel } from './fixtures/synthetic-grid.ts'
 
 const norway = compileGridDefinition(gridDefinitionSchema.parse({
-  id: 'grid:norway', model: { ref: norwayGridModelRef }, operatingPoint: { ref: norwayRuntimeTestOperatingPointRef }, automation: { ref: nordicFrequencyAutomationRef },
+  id: 'norway', model: { ref: norwayGridModelRef }, operatingPoint: { ref: norwayRuntimeTestOperatingPointRef }, automation: { ref: nordicFrequencyAutomationRef },
 }))
 
 const solvedNorway = (): GridRuntimeInstance => {
@@ -416,17 +416,17 @@ describe('electric grid N-1 screening', () => {
       // Output parsed by the published schema, as the Capability Broker does.
       const capability = (id: string) => adapter.capabilities.find(candidate => candidate.id === id)!
       const screening: any = capability('world.electric-grid.contingency.screen').output.parse(await connection.invokeQuery({
-        capabilityId: 'world.electric-grid.contingency.screen', input: { gridId: 'grid:norway', contingencies: 'all-branches', limit: 5 },
+        capabilityId: 'world.electric-grid.contingency.screen', input: { gridId: 'norway', contingencies: 'all-branches', limit: 5 },
       }))
       expect(screening.screenedCount).toBeGreaterThan(250)
       expect(screening.results).toHaveLength(5)
       const remedial: any = capability('world.electric-grid.remedial-actions.evaluate').output.parse(await connection.invokeQuery({
         capabilityId: 'world.electric-grid.remedial-actions.evaluate',
-        input: { gridId: 'grid:norway', contingencies: [screening.results[0].contingency.assetId], actions: [{ kind: 'open-branch', assetId: screening.results[1].contingency.assetId }] },
+        input: { gridId: 'norway', contingencies: [screening.results[0].contingency.assetId], actions: [{ kind: 'open-branch', assetId: screening.results[1].contingency.assetId }] },
       }))
       expect(remedial.before.screenedCount).toBe(1)
-      await expect(connection.invokeQuery({ capabilityId: 'world.electric-grid.contingency.screen', input: { gridId: 'grid:missing', contingencies: 'all-branches' } }))
-        .rejects.toThrow('Electric Grid not found: grid:missing')
+      await expect(connection.invokeQuery({ capabilityId: 'world.electric-grid.contingency.screen', input: { gridId: 'grid-missing', contingencies: 'all-branches' } }))
+        .rejects.toThrow('Electric Grid not found: grid-missing')
     } finally {
       await connection.close()
     }

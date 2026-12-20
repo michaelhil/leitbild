@@ -53,7 +53,7 @@ const document = (csfs = 'csfs-monitored: [subcriticality, core-cooling]'): Proc
 
 const run = (overrides: Partial<ProcedureRunState> = {}): ProcedureRunState => ({
   runId: 'procedure-run:view', sourceId: source.sourceId, sourceRevision: source.revision, sourcePath: 'wiki/procedures/E-0.md',
-  procedureId: 'E-0', scope: { plantId: 'plant:unit-2', label: 'Unit 2' }, title: 'Reactor Trip or Safety Injection', status: 'active',
+  procedureId: 'E-0', scope: { plantId: 'unit-2', label: 'Unit 2' }, title: 'Reactor Trip or Safety Injection', status: 'active',
   startedAt: '2026-10-13T08:00:00.000Z' as IsoTimestamp, startedBy: 'actor:ai:assistant' as ActorId, currentStepId: 'verify-reactor-trip',
   driver: { kind: 'ai', actorId: 'actor:ai:assistant' as ActorId, label: 'Assistant', since: '2026-10-13T08:00:00.000Z' as IsoTimestamp },
   stepStates: [], ...overrides,
@@ -128,7 +128,7 @@ describe('current procedure checks', () => {
       { reading: feedback, status: 'supported', validThrough: fresh },
       { reading: { ...feedback, value: true }, status: 'contradicted', validThrough: fresh },
       { reading: { ...feedback, evidence: { ...evidence, sampledAt: '2026-10-13T08:00:57.999Z' as IsoTimestamp } }, status: 'unknown', reason: 'stale' },
-      { reading: { ...feedback, scopeId: 'plant:other' }, status: 'unknown', reason: 'plant scope' },
+      { reading: { ...feedback, scopeId: 'plant-other' }, status: 'unknown', reason: 'plant scope' },
       { reading: { ...feedback, writable: true }, status: 'unknown', reason: 'feedback is required' },
       { reading: 'missing' as const, status: 'unknown', reason: 'not bound' },
     ]
@@ -268,7 +268,7 @@ describe('procedure step view', () => {
       requestedAt: plantTime, requestedBy: 'actor:ai:assistant' as ActorId }
     const view = await composeProcedureStepView({ run: run({ inputRequest }), document: document(), ports: ports() })
     expect(view.run.inputRequest).toEqual(inputRequest)
-    expect(view.run.plantId).toBe('plant:unit-2')
+    expect(view.run.plantId).toBe('unit-2')
   })
 
   test('reads the current step compactly: branches with the AI verdict, step tags with readings and plant time, CSF colours, sequence', async () => {
@@ -284,7 +284,7 @@ describe('procedure step view', () => {
     expect(view.simulationTime).toBe(plantTime)
     expect(view.paused).toBeUndefined()
     expect(view.run).toEqual({ sourceId: source.sourceId, sourceRevision: source.revision, sourcePath: 'wiki/procedures/E-0.md', runId: 'procedure-run:view', procedureId: 'E-0', title: 'Reactor Trip or Safety Injection', status: 'active',
-      plantId: 'plant:unit-2', unit: 'Unit 2', driver: run().driver, currentStepId: 'verify-reactor-trip', stepNumber: 1, totalSteps: 2 })
+      plantId: 'unit-2', unit: 'Unit 2', driver: run().driver, currentStepId: 'verify-reactor-trip', stepNumber: 1, totalSteps: 2 })
     expect(view.step!.blocks.map(block => block.kind)).toEqual(['note', 'check'])
     expect(view.step!.blocks[0]!.text).toBe('Simulator applicability, see model scope.')
     expect(JSON.stringify(view)).not.toContain('preamble')
@@ -316,7 +316,7 @@ describe('procedure step view', () => {
   test('current Pack facts remain complete while the static query definition is focused and discoverable', async () => {
     const doc = document('csfs-monitored: []')
     const authored = { capabilityId: 'world.test.observe', input: { condition: { exact: 'authored-query-tree' } }, source: 'owner.md#criteria', maxAgeSeconds: 2 }
-    const nativeFacts = { status: 'challenged', targetObjectId: 'plant:unit-2', simulationTime: plantTime,
+    const nativeFacts = { status: 'challenged', targetObjectId: 'unit-2', simulationTime: plantTime,
       evidenceKind: 'engineering-diagnostic', provenance: 'runtime-model',
       ownerSpecificFacts: { path: 'observed.pressure', value: 8, unit: 'MPa', quality: { status: 'good' }, rangeValidity: 'valid', threshold: 7.5, reason: 'Pressure above the current objective.' },
     }
@@ -336,7 +336,7 @@ describe('procedure step view', () => {
     const comparison = { type: 'comparison', tagId: 'TRIP-BKR-A', operator: '==', value: false, unit: 'boolean',
       evidence: 'engineering-diagnostic', source: 'owner.md#trip', maxAgeSeconds: 2 } as const
     const observation = { capabilityId: 'world.test.observe', input: { exact: 'pinned-query' }, source: 'owner.md#criteria', maxAgeSeconds: 2 }
-    const mismatchedFacts = { targetObjectId: 'plant:unit-2', status: 'satisfied', simulationTime: plantTime,
+    const mismatchedFacts = { targetObjectId: 'unit-2', status: 'satisfied', simulationTime: plantTime,
       evidenceKind: 'engineering-diagnostic', provenance: 'runtime-model', modelRef: 'test.model', modelDigest: 'b'.repeat(64),
       currentValue: { value: 1.2345678901234567, unit: 'kg/s', quality: 'good' } }
     type Decision = NonNullable<ProcedureDocument['steps'][number]['decisions']>[number]
@@ -351,7 +351,7 @@ describe('procedure step view', () => {
       const declared = { ...doc, steps: doc.steps.map((step, index) => index ? step : { ...step, decisions: [scene.decision] }) }
       const current = await composeProcedureStepView({ run: run(), document: declared, ports: ports({
         ...(scene.observation === undefined ? {} : { observation: scene.observation }),
-        reads: { 'TRIP-BKR-A': value('TRIP-BKR-A', 'false boolean', { value: false, unit: 'boolean', scopeId: 'plant:unit-2', signalTagId: 'TRIP-BKR-A', writable: false,
+        reads: { 'TRIP-BKR-A': value('TRIP-BKR-A', 'false boolean', { value: false, unit: 'boolean', scopeId: 'unit-2', signalTagId: 'TRIP-BKR-A', writable: false,
           evidence: { kind: 'engineering-diagnostic', provenance: 'runtime-model', sampledAt: plantTime, modelRef: 'test.model', modelDigest: 'b'.repeat(64) } }) },
       }) })
       const original = structuredClone(current), projected = projectProcedureStepGuidance(current, false)

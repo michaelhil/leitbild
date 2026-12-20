@@ -21,7 +21,7 @@ import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { layoutLiveResponseSchema, type LayoutLiveResponse } from '../src/ui/physical-layout/read-model.ts'
 import { resolvePhysicalSubjectOperation } from '../src/ui/physical-layout/operation.ts'
 
-const plantId = objectIdSchema.parse('plant:rhr-live'), layoutId = 'layout:rhr-live'
+const plantId = objectIdSchema.parse('rhr-live'), layoutId = 'layout-rhr-live'
 const actor = { id: actorIdSchema.parse('actor:rhr-live'), label: 'RHR live inspection proof', role: 'operator' as const }
 const packs = [processPlantPack, physicalLayoutPack]
 const written = sceneOf({ id: 'rhr-live-proof', parts: { [plantId]: plantAt('Current four-loop PWR', 11.477, 59.085, { [layoutId]: 'Current RHR unit' }) },

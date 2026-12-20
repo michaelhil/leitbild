@@ -76,7 +76,7 @@ const objectResult = (response: unknown): Record<string, unknown> => {
 describe('electric grid Pack', () => {
   test('composes declarative topology additions without coupling the compiler to Halden', async () => {
     const definition = (modelRef: string, operatingPointRef: string) => compileGridDefinition(gridDefinitionSchema.parse({
-      id: 'grid:test', model: { ref: modelRef }, operatingPoint: { ref: operatingPointRef }, automation: { ref: 'electric-grid.frequency.nordic-2025' },
+      id: 'grid-test', model: { ref: modelRef }, operatingPoint: { ref: operatingPointRef }, automation: { ref: 'electric-grid.frequency.nordic-2025' },
     }))
     const base = gridModelV2('electric-grid.norway.transmission')
     const haldenJson = await Bun.file(new URL('../src/packs/electric-grid/models/halden-four-unit.grid-model-addition.json', import.meta.url)).json() as object
@@ -104,7 +104,7 @@ describe('electric grid Pack', () => {
     const packData = electricGridPackDataSchema.parse(sceneObject.packData)
     const object = { ...sceneObject, packData: { ...packData, operatingPoint: { ref: norwayWinterPeakOperatingPointRef } } }
     const definition = compileGridDefinition(gridDefinitionSchema.parse({
-      id: 'grid:norway', model: packData.model, operatingPoint: { ref: norwayWinterPeakOperatingPointRef }, automation: packData.automation,
+      id: 'norway', model: packData.model, operatingPoint: { ref: norwayWinterPeakOperatingPointRef }, automation: packData.automation,
     }))
     const grid = createGridRuntimeInstance({ definition, at: nowIso() })
     advanceGrid(grid, 0, nowIso())
@@ -124,7 +124,7 @@ describe('electric grid Pack', () => {
 
     expect(runtime?.runtimes).toContainEqual({ packId: 'electric-grid', runtimeId: electricGridRuntimeId, runtimeConfig: {} })
     expect(gridObjects).toHaveLength(1)
-    expect(String(gridObjects[0]?.id)).toBe('grid:norway')
+    expect(String(gridObjects[0]?.id)).toBe('norway')
     expect(electricGridPack.presentation.categories.map(category => category.id)).toEqual(['electric-grids'])
     expect(electricGridPack.presentation.mapLayerGroups?.map(group => group.id)).toContain('electric-grid:reference-lines')
     expect(createLocalElectricGridPackRuntimeAdapter().capabilities.every(capability => capability.input !== undefined && capability.output !== undefined)).toBe(true)
@@ -148,7 +148,7 @@ describe('electric grid Pack', () => {
 
       const search = objectResult(await connection.invokeQuery({
         capabilityId: 'world.electric-grid.assets.search',
-        input: { gridId: 'grid:norway', kinds: ['branch'], limit: 10 },
+        input: { gridId: 'norway', kinds: ['branch'], limit: 10 },
       }))
       expect(search.total).toBeGreaterThan(250)
       expect((search.assets as unknown[]).length).toBe(10)
@@ -160,20 +160,20 @@ describe('electric grid Pack', () => {
       })
       const firstBranch = (search.assets as ReadonlyArray<{ readonly id: string }>)[0]!
       const branchDetail = objectResult(await connection.invokeQuery({
-        capabilityId: 'world.electric-grid.asset.get', input: { gridId: 'grid:norway', assetId: firstBranch.id },
+        capabilityId: 'world.electric-grid.asset.get', input: { gridId: 'norway', assetId: firstBranch.id },
       }))
       expect(branchDetail.asset).toMatchObject({ definition: { sourceId: expect.any(String), provenance: { sources: expect.any(Array), method: expect.any(String) } } })
 
       const summary = objectResult(await connection.invokeQuery({
         capabilityId: 'world.electric-grid.grid.summary',
-        input: { gridId: 'grid:norway' },
+        input: { gridId: 'norway' },
       }))
       const model = gridModelV2('electric-grid.norway.transmission')
       expect(summary.assetCounts).toMatchObject({ bus: model.buses.length, generator: model.generators.length, load: model.loads.length, storage: 0 })
       expect((summary.constrainedBranches as unknown[]).length).toBeLessThanOrEqual(8)
       const connections = objectResult(await connection.invokeQuery({
         capabilityId: 'world.electric-grid.connection-points.list',
-        input: { gridId: 'grid:norway' },
+        input: { gridId: 'norway' },
       })).connectionPoints as ReadonlyArray<unknown>
       expect(connections).toEqual([])
     } finally {
@@ -185,28 +185,28 @@ describe('electric grid Pack', () => {
     const connection = await connect()
     try {
       const generators = objectResult(await connection.invokeQuery({
-        capabilityId: 'world.electric-grid.assets.search', input: { gridId: 'grid:norway', kinds: ['generator'], limit: 1 },
+        capabilityId: 'world.electric-grid.assets.search', input: { gridId: 'norway', kinds: ['generator'], limit: 1 },
       })).assets as ReadonlyArray<{ readonly id: string }>
       const branches = objectResult(await connection.invokeQuery({
-        capabilityId: 'world.electric-grid.assets.search', input: { gridId: 'grid:norway', kinds: ['branch'], limit: 1 },
+        capabilityId: 'world.electric-grid.assets.search', input: { gridId: 'norway', kinds: ['branch'], limit: 1 },
       })).assets as ReadonlyArray<{ readonly id: string }>
       const generatorId = generators[0]!.id
       const branchId = branches[0]!.id
-      const before = objectResult(await connection.invokeQuery({ capabilityId: 'world.electric-grid.grid.summary', input: { gridId: 'grid:norway' } }))
+      const before = objectResult(await connection.invokeQuery({ capabilityId: 'world.electric-grid.grid.summary', input: { gridId: 'norway' } }))
       const beforeReserve = (before.projection as { readonly reserveMarginMw: number }).reserveMarginMw
 
-      const generatorBefore = objectResult(await connection.invokeQuery({ capabilityId: 'world.electric-grid.asset.get', input: { gridId: 'grid:norway', assetId: generatorId } }))
+      const generatorBefore = objectResult(await connection.invokeQuery({ capabilityId: 'world.electric-grid.asset.get', input: { gridId: 'norway', assetId: generatorId } }))
       const availableMw = (generatorBefore.asset as { readonly state: { readonly availableMw: number } }).state.availableMw
-      const dispatch = await connection.sendCommand(command({ kind: gridDispatchGeneratorCommandKind, gridId: 'grid:norway', payload: { assetId: generatorId, targetMw: availableMw } }), {})
-      const trip = await connection.sendCommand(command({ kind: gridTripGeneratorCommandKind, gridId: 'grid:norway', payload: { assetId: generatorId } }), {})
-      const derate = await connection.sendCommand(command({ kind: gridDerateBranchCommandKind, gridId: 'grid:norway', payload: { assetId: branchId, availability: 0.6 } }), {})
+      const dispatch = await connection.sendCommand(command({ kind: gridDispatchGeneratorCommandKind, gridId: 'norway', payload: { assetId: generatorId, targetMw: availableMw } }), {})
+      const trip = await connection.sendCommand(command({ kind: gridTripGeneratorCommandKind, gridId: 'norway', payload: { assetId: generatorId } }), {})
+      const derate = await connection.sendCommand(command({ kind: gridDerateBranchCommandKind, gridId: 'norway', payload: { assetId: branchId, availability: 0.6 } }), {})
       expect(dispatch.ok).toBe(true)
       expect(trip.ok).toBe(true)
       expect(derate.ok).toBe(true)
 
-      const generator = objectResult(await connection.invokeQuery({ capabilityId: 'world.electric-grid.asset.get', input: { gridId: 'grid:norway', assetId: generatorId } }))
-      const branch = objectResult(await connection.invokeQuery({ capabilityId: 'world.electric-grid.asset.get', input: { gridId: 'grid:norway', assetId: branchId } }))
-      const after = objectResult(await connection.invokeQuery({ capabilityId: 'world.electric-grid.grid.summary', input: { gridId: 'grid:norway' } }))
+      const generator = objectResult(await connection.invokeQuery({ capabilityId: 'world.electric-grid.asset.get', input: { gridId: 'norway', assetId: generatorId } }))
+      const branch = objectResult(await connection.invokeQuery({ capabilityId: 'world.electric-grid.asset.get', input: { gridId: 'norway', assetId: branchId } }))
+      const after = objectResult(await connection.invokeQuery({ capabilityId: 'world.electric-grid.grid.summary', input: { gridId: 'norway' } }))
       expect(generator.asset).toMatchObject({ state: { state: 'tripped', dispatchMw: 0, targetMw: 0 } })
       expect(branch.asset).toMatchObject({ state: { state: 'closed', availability: 0.6 }, status: { label: 'Derated 60%' } })
       // The other units take over the tripped unit's share of the area requirement (reserves follow
@@ -223,14 +223,14 @@ describe('electric grid Pack', () => {
       // A hydro unit large enough to hold 600 MW available.
       const generatorId = [...gridModelV2('electric-grid.norway.transmission').generators].sort((a, b) => b.capacityMw - a.capacityMw)
         .find(generator => generator.kind.startsWith('hydro'))!.id
-      expect((await connection.sendCommand(command({ kind: gridTripGeneratorCommandKind, gridId: 'grid:norway', payload: { assetId: generatorId } }), {})).ok).toBe(true)
-      expect((await connection.sendCommand(command({ kind: gridSetGeneratorAvailabilityCommandKind, gridId: 'grid:norway', payload: { assetId: generatorId, availableMw: 600 } }), {})).ok).toBe(true)
-      const tripped = objectResult(await connection.invokeQuery({ capabilityId: 'world.electric-grid.asset.get', input: { gridId: 'grid:norway', assetId: generatorId } }))
+      expect((await connection.sendCommand(command({ kind: gridTripGeneratorCommandKind, gridId: 'norway', payload: { assetId: generatorId } }), {})).ok).toBe(true)
+      expect((await connection.sendCommand(command({ kind: gridSetGeneratorAvailabilityCommandKind, gridId: 'norway', payload: { assetId: generatorId, availableMw: 600 } }), {})).ok).toBe(true)
+      const tripped = objectResult(await connection.invokeQuery({ capabilityId: 'world.electric-grid.asset.get', input: { gridId: 'norway', assetId: generatorId } }))
       expect(tripped.asset).toMatchObject({ state: { state: 'tripped', availableMw: 600 } })
-      expect((await connection.sendCommand(command({ kind: gridDispatchGeneratorCommandKind, gridId: 'grid:norway', payload: { assetId: generatorId, targetMw: 20 } }), {})).ok).toBe(false)
-      expect((await connection.sendCommand(command({ kind: gridResetGeneratorTripCommandKind, gridId: 'grid:norway', payload: { assetId: generatorId } }), {})).ok).toBe(true)
-      expect((await connection.sendCommand(command({ kind: gridStartGeneratorCommandKind, gridId: 'grid:norway', payload: { assetId: generatorId } }), {})).ok).toBe(true)
-      const starting = objectResult(await connection.invokeQuery({ capabilityId: 'world.electric-grid.asset.get', input: { gridId: 'grid:norway', assetId: generatorId } }))
+      expect((await connection.sendCommand(command({ kind: gridDispatchGeneratorCommandKind, gridId: 'norway', payload: { assetId: generatorId, targetMw: 20 } }), {})).ok).toBe(false)
+      expect((await connection.sendCommand(command({ kind: gridResetGeneratorTripCommandKind, gridId: 'norway', payload: { assetId: generatorId } }), {})).ok).toBe(true)
+      expect((await connection.sendCommand(command({ kind: gridStartGeneratorCommandKind, gridId: 'norway', payload: { assetId: generatorId } }), {})).ok).toBe(true)
+      const starting = objectResult(await connection.invokeQuery({ capabilityId: 'world.electric-grid.asset.get', input: { gridId: 'norway', assetId: generatorId } }))
       expect(starting.asset).toMatchObject({ state: { state: 'starting', availableMw: 600 } })
     } finally {
       await connection.close()
@@ -238,9 +238,9 @@ describe('electric grid Pack', () => {
   })
 
   test('applies typed Operating Point overrides with exact generation semantics', () => {
-    const data = electricGridPackDataSchema.parse(gridScene().initialObjects.find(object => object.id === 'grid:norway')?.packData)
+    const data = electricGridPackDataSchema.parse(gridScene().initialObjects.find(object => object.id === 'norway')?.packData)
     const definition = compileGridDefinition(gridDefinitionSchema.parse({
-      id: 'grid:scaled',
+      id: 'scaled',
       model: data.model,
       operatingPoint: { ...data.operatingPoint, overrides: { loadScale: 0.8, generationAvailabilityScale: 0.85 } },
       automation: data.automation,
@@ -259,19 +259,19 @@ describe('electric grid Pack', () => {
     expect(() => createGridRuntimeInstance({ definition: withStorage, at: '2026-01-01T10:00:00.000Z' })).toThrow('storage storage:test has no initial state of charge')
     // Dispatch never caps silently: an island whose units and Nordic ties cannot cover its demand is an explicit error.
     const short = compileGridDefinition(gridDefinitionSchema.parse({
-      id: 'grid:short', model: data.model, operatingPoint: { ...data.operatingPoint, overrides: { loadScale: 4 } }, automation: data.automation,
+      id: 'grid-short', model: data.model, operatingPoint: { ...data.operatingPoint, overrides: { loadScale: 4 } }, automation: data.automation,
     }))
     expect(() => createGridRuntimeInstance({ definition: short, at: '2026-01-01T10:00:00.000Z' })).toThrow(/dispatch is infeasible: island .* needs .* MW but its online units can supply .* and its ties to .* carry at most/)
     // Availability scaled below a unit's minimum stable generation cannot start it online.
     const derated = compileGridDefinition(gridDefinitionSchema.parse({
-      id: 'grid:derated', model: data.model, operatingPoint: { ...data.operatingPoint, overrides: { generationAvailabilityScale: 0.2 } }, automation: data.automation,
+      id: 'derated', model: data.model, operatingPoint: { ...data.operatingPoint, overrides: { generationAvailabilityScale: 0.2 } }, automation: data.automation,
     }))
     expect(() => createGridRuntimeInstance({ definition: derated, at: '2026-01-01T10:00:00.000Z' })).toThrow(/starts online with .* MW available, below its minimum stable generation/)
   })
 
   test('rejects invalid Model identity and references during compilation', () => {
-    const data = electricGridPackDataSchema.parse(gridScene().initialObjects.find(object => object.id === 'grid:norway')?.packData)
-    const definition = compileGridDefinition(gridDefinitionSchema.parse({ id: 'grid:norway', model: data.model, operatingPoint: data.operatingPoint, automation: data.automation }))
+    const data = electricGridPackDataSchema.parse(gridScene().initialObjects.find(object => object.id === 'norway')?.packData)
+    const definition = compileGridDefinition(gridDefinitionSchema.parse({ id: 'norway', model: data.model, operatingPoint: data.operatingPoint, automation: data.automation }))
     expect(() => compileGridModelIndex({ ...definition.model, buses: [...definition.model.buses, definition.model.buses[0]!] })).toThrow('duplicate bus ids')
     expect(() => compileGridModelIndex({
       ...definition.model,
@@ -280,8 +280,8 @@ describe('electric grid Pack', () => {
   })
 
   test('tracks storage energy, island frequency, and cached topology in private runtime state', () => {
-    const data = electricGridPackDataSchema.parse(gridScene().initialObjects.find(object => object.id === 'grid:norway')?.packData)
-    const norway = compileGridDefinition(gridDefinitionSchema.parse({ id: 'grid:norway', model: data.model, operatingPoint: { ...data.operatingPoint, overrides: { storageStateOfCharge: 0.58 } }, automation: data.automation }))
+    const data = electricGridPackDataSchema.parse(gridScene().initialObjects.find(object => object.id === 'norway')?.packData)
+    const norway = compileGridDefinition(gridDefinitionSchema.parse({ id: 'norway', model: data.model, operatingPoint: { ...data.operatingPoint, overrides: { storageStateOfCharge: 0.58 } }, automation: data.automation }))
     // Grid Model v2 holds no storage yet: a 100 MW battery is added at a 420 kV bus of the main island.
     const bus = norway.model.buses.find(candidate => candidate.nominalKv === 420 && candidate.id.startsWith('bus:osm-'))!
     const battery = { id: 'storage:test', label: 'Test battery', busId: bus.id, location: bus.location, capacityMwh: 200, maxChargeMw: 100, maxDischargeMw: 100 }
@@ -359,8 +359,8 @@ describe('electric grid Pack', () => {
   // of five batches (cpu-cost.ts), not wall time, which measures a loaded
   // shared machine.
   test('keeps steady-topology Grid ticks within the lightweight runtime budget of 5 ms quiet', () => {
-    const data = electricGridPackDataSchema.parse(gridScene().initialObjects.find(object => object.id === 'grid:norway')?.packData)
-    const definition = compileGridDefinition(gridDefinitionSchema.parse({ id: 'grid:norway', model: data.model, operatingPoint: data.operatingPoint, automation: data.automation }))
+    const data = electricGridPackDataSchema.parse(gridScene().initialObjects.find(object => object.id === 'norway')?.packData)
+    const definition = compileGridDefinition(gridDefinitionSchema.parse({ id: 'norway', model: data.model, operatingPoint: data.operatingPoint, automation: data.automation }))
     const grid = createGridRuntimeInstance({ definition, at: '2026-01-01T10:00:00.000Z' })
     advanceGrid(grid, 0, '2026-01-01T10:00:00.000Z' as IsoTimestamp)
     let ticks = 0
@@ -383,14 +383,14 @@ describe('electric grid Pack', () => {
       const emitted: ReadonlyArray<PackRuntimeEvent>[] = []
       const unsubscribe = connection.subscribe(emission => emitted.push(emission.events))
       const generators = objectResult(await connection.invokeQuery({
-        capabilityId: 'world.electric-grid.assets.search', input: { gridId: 'grid:norway', kinds: ['generator'], limit: 1 },
+        capabilityId: 'world.electric-grid.assets.search', input: { gridId: 'norway', kinds: ['generator'], limit: 1 },
       })).assets as ReadonlyArray<{ readonly id: string }>
-      const result = await connection.sendCommand(command({ kind: gridTripGeneratorCommandKind, gridId: 'grid:norway', payload: { assetId: generators[0]!.id } }), {})
+      const result = await connection.sendCommand(command({ kind: gridTripGeneratorCommandKind, gridId: 'norway', payload: { assetId: generators[0]!.id } }), {})
       unsubscribe()
       expect(result.ok).toBe(true)
       const objectEvents = emitted.flat().filter(event => event.type === 'object.upserted')
       expect(objectEvents).toHaveLength(1)
-      expect(objectEvents[0]).toMatchObject({ history: 'record', object: { id: 'grid:norway' } })
+      expect(objectEvents[0]).toMatchObject({ history: 'record', object: { id: 'norway' } })
     } finally {
       await connection.close()
     }
@@ -404,16 +404,16 @@ describe('electric grid Pack', () => {
     }
     const first = await connect(store)
     const generators = objectResult(await first.invokeQuery({
-      capabilityId: 'world.electric-grid.assets.search', input: { gridId: 'grid:norway', kinds: ['generator'], limit: 1 },
+      capabilityId: 'world.electric-grid.assets.search', input: { gridId: 'norway', kinds: ['generator'], limit: 1 },
     })).assets as ReadonlyArray<{ readonly id: string }>
     const generatorId = generators[0]!.id
-    expect((await first.sendCommand(command({ kind: gridTripGeneratorCommandKind, gridId: 'grid:norway', payload: { assetId: generatorId } }), {})).ok).toBe(true)
+    expect((await first.sendCommand(command({ kind: gridTripGeneratorCommandKind, gridId: 'norway', payload: { assetId: generatorId } }), {})).ok).toBe(true)
     await first.close()
 
     const restored = await connect(store)
     try {
       const generator = objectResult(await restored.invokeQuery({
-        capabilityId: 'world.electric-grid.asset.get', input: { gridId: 'grid:norway', assetId: generatorId },
+        capabilityId: 'world.electric-grid.asset.get', input: { gridId: 'norway', assetId: generatorId },
       }))
       expect(generator.asset).toMatchObject({ state: { state: 'tripped', dispatchMw: 0, targetMw: 0 } })
     } finally {

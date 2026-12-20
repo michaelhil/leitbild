@@ -13,7 +13,7 @@ import { processPlantIcLifecycleStateSchema, type ProcessPlantIcLifecycleState }
 // (process-plant-composed-display.test.ts, "come from the first-out groups and
 // limits the I&C declares", at 724ae2ac8) is re-expressed here.
 
-const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:annunciation', loopCount: 4 }))
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'annunciation', loopCount: 4 }))
 const annunciation = plantAnnunciation(plant)
 const of = (ruleId: string) => annunciation.alerts.filter(alert => alert.id.split(':')[1] === ruleId)
 const tagsOf = (ruleId: string) => of(ruleId).map(alert => alert.tag)
@@ -21,7 +21,7 @@ const tagsOf = (ruleId: string) => of(ruleId).map(alert => alert.tag)
 describe('the reference PWR\'s annunciation', () => {
   test('is a valid declaration, carried by the Plant\'s observation declaration, one entry per alarm and trip its rules annunciate', () => {
     expect(() => annunciationSchema.parse(annunciation)).not.toThrow()
-    expect(plantDeclaration('plant:annunciation' as never, plant, null).annunciation).toBe(annunciation)
+    expect(plantDeclaration('annunciation' as never, plant, null).annunciation).toBe(annunciation)
     const annunciated = plant.automation.rules.filter(rule => rule.enabled).flatMap(rule => rule.effects.flatMap(effect => effect.type === 'alarm.enter' || effect.type === 'trip.enter' ? [`${effect.type === 'alarm.enter' ? 'alarm' : 'trip'}:${rule.id}:${effect.id}`] : []))
     expect(annunciation.alerts.map(alert => alert.id).sort()).toEqual([...annunciated].sort())
   })
@@ -56,7 +56,7 @@ describe('the reference PWR\'s annunciation', () => {
 
   test('a person acknowledges an alarm or a trip by its lifecycle, through the Plant\'s lifecycle command (W2.7, D-E)', () => {
     expect(annunciation.acknowledge).toEqual({ capabilityId: 'world.process-plant.ic.lifecycle', input: { action: 'acknowledge' }, objectField: 'plantId', alertField: 'lifecycleId' })
-    expect(processPlantIcLifecyclePayloadSchema.parse({ ...annunciation.acknowledge!.input, plantId: 'plant:x', lifecycleId: annunciation.alerts[0]!.id })).toMatchObject({ action: 'acknowledge' })
+    expect(processPlantIcLifecyclePayloadSchema.parse({ ...annunciation.acknowledge!.input, plantId: 'plant-x', lifecycleId: annunciation.alerts[0]!.id })).toMatchObject({ action: 'acknowledge' })
   })
 
   test('each alert\'s expected window is its annunciator\'s', () => {

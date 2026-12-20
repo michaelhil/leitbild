@@ -29,7 +29,10 @@ describe('citation check (guard v3, pack-neutral naming)', () => {
   })
 
   test('clock times, refs and ids are no numbers; a state line carries none; unknown keys are listed once', () => {
-    expect(flagged('Rods on bottom since 10:02:13 ⟦k3⟧; plant:halden-2#pressurizer.pressureMPa reads 15.50 MPa ⟦k1⟧.')).toEqual([])
+    expect(flagged('Rods on bottom since 10:02:13 ⟦k3⟧; halden-2#pressurizer.pressureMPa reads 15.50 MPa ⟦k1⟧.')).toEqual([])
+    // A thing's own name, in small letters, is no value; the reading beside it still is one.
+    expect(flagged('halden-2 reads 15.50 MPa ⟦k1⟧.')).toEqual([])
+    expect(flagged('halden-2 reads 16.50 MPa ⟦k1⟧.')).toEqual(['16.50'])
     expect(citationIssues('Pressure is 15.50 MPa ⟦k1⟧, see ⟦k9⟧ and ⟦k9⟧.', items).unknownKeys).toEqual(['k9'])
     // A key range is no key group: the number answers to nothing.
     expect(flagged('All eight lines tripped ⟦k1–k8⟧ at 7 %.')).toEqual([])

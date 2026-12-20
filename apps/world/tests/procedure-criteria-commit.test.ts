@@ -9,7 +9,7 @@ import { deferred, procedureTestRun, procedureTestSource } from './procedure-fix
 
 const time = isoTimestampSchema.parse('2026-10-29T08:00:00.000Z')
 const actorId = actorIdSchema.parse('actor:ai:criteria')
-const plantId = 'plant:test'
+const plantId = 'plant-test'
 const condition = { type: 'comparison', tagId: 'PT-455', operator: '<', value: 12.7, unit: 'MPa', bound: 'value', evidence: 'engineering-diagnostic', source: '../basis.md#pressure', maxAgeSeconds: 0 } as const
 const document = (criterion: ProcedureAssessmentCondition = condition) => parseProcedureMarkdown({
   source: procedureTestSource, sourcePath: 'procedures/TEST.md', sourceUrl: '/wiki?path=procedures%2FTEST.md',
@@ -83,7 +83,7 @@ test('declared query proof must establish current scope, age, engineering proven
   expect(assess(healthy).status).toBe('supported')
   expect(assess(healthy).observation?.result).toEqual(healthy)
   for (const result of [
-    { ...healthy, targetObjectId: 'plant:other' }, { ...healthy, simulationTime: '2026-10-29T07:59:57.000Z' },
+    { ...healthy, targetObjectId: 'plant-other' }, { ...healthy, simulationTime: '2026-10-29T07:59:57.000Z' },
     { ...healthy, simulationTime: '2026-10-29T08:00:01.000Z' }, { ...healthy, provenance: 'unspecified' },
     { ...healthy, modelDigest: 'c'.repeat(64) },
     { ...healthy, status: 'green' },

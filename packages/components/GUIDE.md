@@ -147,11 +147,11 @@ identical one. A type with a base may not state them yet: they are not inherited
 A composite names the components it is made of and how they join (src/parts.ts):
 
 ```toml
-[parts]                            # a part name: letters, digits, dots, colons, hyphens, underscores
+[parts]                            # a part name: letters, digits, dots, hyphens, underscores
 "P.1" = { is = "pump", label = "Feed pump A" }       # is: a library type, or "./x" for a local type here
-"tank:A" = { label = "Tank", ports = { out = { kind = "water", dir = "out" } } }   # no is: a named part only
+"tank-A" = { label = "Tank", ports = { out = { kind = "water", dir = "out" } } }   # no is: a named part only
 [connections.feed]                 # a = from, b = to; each a part and one of its ports
-a = { part = "tank:A", port = "out" }
+a = { part = "tank-A", port = "out" }
 b = { part = "P.1", port = "inlet" }
 ```
 
@@ -180,7 +180,7 @@ app's (src/place.ts). Nothing here enters a release or a digest.
 - A part is a type (`is`, the app's name for a release) or an untyped part of the app (`kind`, a word the app defines,
   such as `room` or `person`): one of the two, never both. This `kind` is not a port's `kind`, its connector class.
   A part's id is a name, as a library part's is (`PART`). A thing an engine makes while a scene plays is named by its
-  birth, `<engine>:<source>:<step>.<n>` (`made`, `madeOf`, `src/made.ts`).
+  birth, `<engine>:<source>:<step>.<n>` (`made`, `madeOf`, `src/made.ts`); a name somebody gives holds no colon.
 - `tree(parts, offerOf)` gives each part's path, parent and **pose**, depth-first in key order (JavaScript's order:
   integer-like ids come first). The pose is that of the frame the part is placed by (`at.frame`, its origin when none),
   in the root: an asset placed by `D_floor` has its `D_floor` there, which is not its origin when `D_floor` is offset in

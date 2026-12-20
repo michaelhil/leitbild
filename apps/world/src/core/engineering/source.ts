@@ -20,9 +20,9 @@ const prepared = (id: string): StoredScene => {
   return found
 }
 const profiles = {
-  'plant-thermal': { scene: prepared('engineering-thermal'), subjectId: 'plant:engineering-thermal', capabilityId: 'world.process-plant.engineering-basis' },
-  'plant-maintenance': { scene: prepared('nuclear-maintenance-planning'), subjectId: 'plant:maintenance', capabilityId: 'world.process-plant.engineering-basis' },
-  'grid-balance': { scene: prepared('engineering-grid'), subjectId: 'grid:engineering', capabilityId: 'world.electric-grid.engineering-basis' },
+  'plant-thermal': { scene: prepared('engineering-thermal'), subjectId: 'engineering-thermal', capabilityId: 'world.process-plant.engineering-basis' },
+  'plant-maintenance': { scene: prepared('nuclear-maintenance-planning'), subjectId: 'maintenance', capabilityId: 'world.process-plant.engineering-basis' },
+  'grid-balance': { scene: prepared('engineering-grid'), subjectId: 'engineering', capabilityId: 'world.electric-grid.engineering-basis' },
 } as const
 
 /**

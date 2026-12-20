@@ -32,8 +32,8 @@ type Topology = Extract<VignetteSection, { kind: 'topology' }>
 const routing = createDirectRoutingAdapter()
 const assembly = createWorldApplicationAssembly({ routing })
 const person = { id: 'actor:human:drawing-floor' as ActorId, label: 'Drawing floor', role: 'operator' as const }
-const GRID = 'grid:halden-four-unit' as ObjectId
-const UNIT = 'plant:halden-1' as ObjectId
+const GRID = 'halden-four-unit' as ObjectId
+const UNIT = 'halden-1' as ObjectId
 const FLOOR = TEXT_FLOOR_PX / DRAWING_TEXT_PX
 /** Tokke koblingsstasjon 300 kV (37 grid rows), Dagali trafostasjon 420 kV (47) and the line Ertsmyra - Kvinesdal 1 (41): each under 15 rows of values. */
 const TALL = ['bus:osm-relation-7883882@300', 'bus:osm-relation-7847764@420', 'branch:osm-122f7f1419547b5f'] as const

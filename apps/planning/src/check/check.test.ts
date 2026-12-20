@@ -275,7 +275,7 @@ describe('derived rules and the plain rules', () => {
     expect(hard.violations[0]?.words).toContain('Mon 16 Nov 09:00, 0.5 h after it is due at Mon 16 Nov 08:30')
   })
   test('a precondition is checked against the World values at read time', () => {
-    const locator = 'process-plant/plant%3Ax/pumpB'
+    const locator = 'process-plant/plant-x/pumpB'
     const guarded = { ...tag('A-TAG', ['A']), checks: [{ equipment: 'B', fact: 'pumpB/running', expect: true, words: 'B running' }] }
     const inputs = (value?: boolean) => plan({
       equipment: [item('A'), { ...item('B'), locator }], jobs: [guarded, testJob('A-TEST', ['A'])],

@@ -28,7 +28,7 @@ describe('grid alerts in the core slot (N4)', () => {
     const emergency = alerts.find(alert => alert.id === 'branch:branch:g-a:loading-above-emergency' || alert.threshold === 'loading-above-emergency')!
     expect(emergency).toMatchObject({
       severity: 'critical', priority: 'alarm', clock: 'simulation', acknowledged: false, subject: { element: 'branch:g-a' },
-      observable: 'grid:test-corridor#branch:g-a.loading', threshold: 'loading-above-emergency', message: 'Branch loading (above-emergency): branch:g-a',
+      observable: 'test-corridor#branch:g-a.loading', threshold: 'loading-above-emergency', message: 'Branch loading (above-emergency): branch:g-a',
     })
     for (const record of active) {
       const alert = alerts.find(candidate => candidate.id === record.id)!
@@ -63,7 +63,7 @@ describe('grid alerts in the core slot (N4)', () => {
 
   test('returned to normal and unacknowledged stays as `returned`; acknowledging removes it; shelved records leave the slot; each change emits an upsert', () => {
     const run = overloadedCorridor()
-    const object = { id: 'grid:test-corridor', packId: 'electric-grid', revision: 1, operational: { status: 'normal', priority: 'normal' }, alerts: [], timestamps: { createdAt: isoAt(0), updatedAt: isoAt(0) },
+    const object = { id: 'test-corridor', packId: 'electric-grid', revision: 1, operational: { status: 'normal', priority: 'normal' }, alerts: [], timestamps: { createdAt: isoAt(0), updatedAt: isoAt(0) },
       packData: { type: 'electric-grid', schemaVersion: 1, model: { ref: 'test' }, operatingPoint: { ref: 'test' }, automation: { ref: 'test' }, electricalPorts: [], projection: run.grid.projection } } as unknown as OperationalObject
     const objectsById = new Map<ObjectId, OperationalObject>([[object.id, object]])
     const previousKeys = new Map<string, string>()

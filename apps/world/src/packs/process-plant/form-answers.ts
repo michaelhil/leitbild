@@ -22,7 +22,7 @@ export const PLANT = 'power-plant'
 /** The variables a scene may write of a plant with this many loops, each with the schema a value of it is checked with. */
 const writable = (loopCount: number): ReadonlyMap<string, z.ZodType> => {
   const { graph } = compileProcessPlant({
-    id: `plant:pwr-${loopCount}-loops`,
+    id: `pwr-${loopCount}-loops`,
     model: { ref: processPlantPwrReferenceModelRef, parameters: { loopCount } },
     operatingPoint: { ref: processPlantPwrFullPowerOperatingPointRef },
     automation: { ref: processPlantPwrReferenceAutomationRef },

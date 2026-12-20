@@ -310,13 +310,13 @@ describe('the time step chosen at create (walk fix 18)', () => {
 
 describe('a plan-scoped edit never reads World; preview names what the re-timing breaks (adversary items 20, 22)', () => {
   test('adding World items and linking a scene make no World call; refresh then reads them', async () => {
-    world = [{ locator: 'fieldwork/unit/unit%3Atruck-9', label: 'Truck 9', kind: 'unit', facts: [{ id: 'unit:truck-9/property/payloadKg', label: 'Payload', quantity: 'payloadKg', unit: 'kg', value: 900, basis: 'configured', at: '2026-09-03T08:00:00Z' }] }]
+    world = [{ locator: 'fieldwork/unit/truck-9', label: 'Truck 9', kind: 'unit', facts: [{ id: 'truck-9/property/payloadKg', label: 'Payload', quantity: 'payloadKg', unit: 'kg', value: 900, basis: 'configured', at: '2026-09-03T08:00:00Z' }] }]
     const local = await createHarness({ definitions: withTrainACase, subjects: () => world })
     try {
       const plan = await local.create('blank', { edits: [{ edit: 'calendar', key: 'duty', label: 'On duty', periods: [{ start: '2026-09-03T08:00:00Z', end: '2026-09-03T08:30:00Z' }] }] })
       const added = await local.call('planning.plan.edit', { resource: plan.id, expectedRevision: 1, input: { edits: [
         { edit: 'plan', scene: 'scene-any' },
-        { edit: 'resource', key: 'truck-9', label: 'Truck 9', kind: 'tool', count: 1, calendar: 'duty', locator: 'fieldwork/unit/unit%3Atruck-9', attributes: [{ key: 'payloadKg', label: 'Payload', unit: 'kg', fromWorld: { locator: 'fieldwork/unit/unit%3Atruck-9', fact: 'unit:truck-9/property/payloadKg' } }] },
+        { edit: 'resource', key: 'truck-9', label: 'Truck 9', kind: 'tool', count: 1, calendar: 'duty', locator: 'fieldwork/unit/truck-9', attributes: [{ key: 'payloadKg', label: 'Payload', unit: 'kg', fromWorld: { locator: 'fieldwork/unit/truck-9', fact: 'truck-9/property/payloadKg' } }] },
         // The payload is used: a job asks for at least 500 kg (walk 3, R3-2: only a used value is required).
         { edit: 'job', key: 'haul', title: 'Haul water', kind: 'work', isolation: 'none', duration: { value: 10, unit: 'min', calendar: 'working' }, needs: [{ anyOf: ['truck-9'], amount: 1, where: { attribute: 'payloadKg', atLeast: 500, unit: 'kg' } }] },
       ] } })
@@ -354,10 +354,10 @@ describe('a plan-scoped edit never reads World; preview names what the re-timing
 
 describe('the linked simulation against the plan window (walk 2, R2-6)', () => {
   test('a refresh says, with dates, when the simulation time lies outside the window, and not when inside', async () => {
-    world = [{ locator: 'fieldwork/unit/unit%3Atruck-9', label: 'Truck 9', kind: 'unit', facts: [{ id: 'unit:truck-9/property/payloadKg', label: 'Payload', quantity: 'payloadKg', unit: 'kg', value: 900, basis: 'configured', at: '2026-09-03T08:00:00Z' }] }]
+    world = [{ locator: 'fieldwork/unit/truck-9', label: 'Truck 9', kind: 'unit', facts: [{ id: 'truck-9/property/payloadKg', label: 'Payload', quantity: 'payloadKg', unit: 'kg', value: 900, basis: 'configured', at: '2026-09-03T08:00:00Z' }] }]
     const local = await createHarness({ definitions: withTrainACase, subjects: () => world })
     try {
-      const truck = { edit: 'resource', key: 'truck-9', label: 'Truck 9', kind: 'tool', count: 1, calendar: 'duty', locator: 'fieldwork/unit/unit%3Atruck-9', attributes: [{ key: 'payloadKg', label: 'Payload', unit: 'kg', fromWorld: { locator: 'fieldwork/unit/unit%3Atruck-9', fact: 'unit:truck-9/property/payloadKg' } }] }
+      const truck = { edit: 'resource', key: 'truck-9', label: 'Truck 9', kind: 'tool', count: 1, calendar: 'duty', locator: 'fieldwork/unit/truck-9', attributes: [{ key: 'payloadKg', label: 'Payload', unit: 'kg', fromWorld: { locator: 'fieldwork/unit/truck-9', fact: 'truck-9/property/payloadKg' } }] }
       const plan = await local.create('blank', { edits: [
         { edit: 'plan', timeZone: 'Europe/Oslo', window: { start: '2026-11-12T08:00:00Z', end: '2026-11-17T08:00:00Z' }, scene: 'scene-any' },
         { edit: 'calendar', key: 'duty', label: 'On duty', periods: [{ start: '2026-11-12T08:00:00Z', end: '2026-11-13T08:00:00Z' }] }, truck,

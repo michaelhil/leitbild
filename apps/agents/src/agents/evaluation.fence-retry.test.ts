@@ -398,7 +398,7 @@ describe('evaluation card citations', () => {
   })
 
   test('the model reads a vignette by reference and its card as lines; the check reads the evidence it left out', async () => {
-    const state = JSON.stringify({ title: 'Loading', views: [{ kind: 'values', refs: ['grid:g#line-a.loading'] }] })
+    const state = JSON.stringify({ title: 'Loading', views: [{ kind: 'values', refs: ['grid-g#line-a.loading'] }] })
     const view = { viewType: 'display.vignette', title: 'Loading', height: 240, state }
     const subject = { workspaceId: 'ws', moduleId: 'world', type: 'world.scene', id: 'scene-1' }
     const display = { success: true, data: { results: [{
@@ -418,7 +418,7 @@ describe('evaluation card citations', () => {
       toolDefinitions: [{ type: 'function', function: { name: 'workspace_call', description: 'call', parameters: {} } }],
     })
     const evidence = calls[1]!.messages.find(message => message.role === 'tool')!.content
-    expect(evidence).not.toContain('grid:g#line-a')
+    expect(evidence).not.toContain('grid-g#line-a')
     expect(evidence).not.toContain('embeddedView')
     expect(JSON.parse(evidence)).toEqual({ results: [{
       key: 'compose', operationId: 'world.scene.display.compose', success: true, viewRef: 'call_0_0/compose',
@@ -440,7 +440,7 @@ describe('evaluation card citations', () => {
 
 describe('evaluation operation claims', () => {
   // Demo beat 4: the turn proposes shutting MOV-8000A; only a person executes it.
-  const proposeInput = { plantId: 'plant:halden-1', tagId: 'MOV-8000A', value: 0, reason: 'PORV-456A does not follow its SHUT demand', evidence: ['PT-455'] }
+  const proposeInput = { plantId: 'halden-1', tagId: 'MOV-8000A', value: 0, reason: 'PORV-456A does not follow its SHUT demand', evidence: ['PT-455'] }
   const run = async (answers: ReadonlyArray<string>, operationId = 'world.process-plant.control.propose') => {
     const scripted = [
       { content: '', toolCalls: [{ id: 'w1', function: { name: 'workspace_call', arguments: { calls: [{ key: 'propose', operationId, input: proposeInput }] } } }] },

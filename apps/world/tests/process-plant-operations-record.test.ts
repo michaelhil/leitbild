@@ -24,7 +24,7 @@ guardPlantTests()
 // none (plan-final O-D4, QA-19).
 
 const sceneId = 'run:operations-record' as SceneId
-const operationGraph = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:operation-index', loopCount: 4 })).graph
+const operationGraph = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'operation-index', loopCount: 4 })).graph
 const pressureTarget = 'steamGeneratorReliefValveA.controllerSetpoint' as VariablePath
 const valvePath = 'hotwellRejectValve.positionFraction' as VariablePath
 const builtIn = scenes.find(scene => scene.id === 'test-plant')!

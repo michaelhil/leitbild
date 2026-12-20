@@ -7,7 +7,7 @@ import { proposalCardView, proposedInTurn } from './model.ts'
 // Demo beat 4 as the answer's card shows it: the agent proposed SHUT
 // MOV-8000A; the card follows World's status until a person decides.
 
-const proposed = { callId: 'call_1_0', key: 'propose', plantId: 'plant:halden-1', target: 'MOV-8000A', value: 0, reason: 'isolate', evidence: ['PT-455'] }
+const proposed = { callId: 'call_1_0', key: 'propose', plantId: 'halden-1', target: 'MOV-8000A', value: 0, reason: 'isolate', evidence: ['PT-455'] }
 const scene = workspaceResourceReferenceSchema.parse({ workspaceId: '1e828b43-37fc-4437-aa70-302d7f442ceb', moduleId: 'world', type: 'world.scene', id: 'scene-1' })
 const proposal = (status: WorldProposal['status'], closed?: WorldProposal['closed']): WorldProposal => ({
   id: 'command:p1', item: 'pressurizer.blockValve', word: 'SHUT', status, proposer: { actorId: 'actor:ai:agent-7', origin: 'ai' }, expiresAtElapsedMs: 165_000,
@@ -27,7 +27,7 @@ describe('an answer\'s proposal card', () => {
       review: 'I&C allows it now · plant changed since proposed',
       live: true,
       // Review opens the element's own default on the scene it was proposed on, where its pop-over carries the proposal (Q23).
-      reviewAt: { resource: scene, subject: 'plant:halden-1#pressurizer.blockValve', title: 'Review: SHUT MOV-8000A' },
+      reviewAt: { resource: scene, subject: 'halden-1#pressurizer.blockValve', title: 'Review: SHUT MOV-8000A' },
     })
     expect(proposalCardView(recorded('pending', undefined, { permitted: false, refusal: 'Interlock: bus A dead', evidence: [], changed: false }), 'Shift advisor').review)
       .toBe('I&C does not allow it now: Interlock: bus A dead')

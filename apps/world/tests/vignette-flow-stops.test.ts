@@ -24,7 +24,7 @@ guardPlantTests()
 // Bus A DEAD" on a loss of offsite power while the diesels held both safety buses), and its pipe draws its lines.
 
 type Topology = Extract<VignetteSection, { kind: 'topology' }>
-const objectId = 'plant:stops' as ObjectId
+const objectId = 'stops' as ObjectId
 const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: objectId, loopCount: 4 }))
 const graph = servedPlantTopology(objectId, plant)
 const declared = new Map(plantDeclaration(objectId, plant, null).observables.map(observable => [observable.ref, observable]))
@@ -175,15 +175,15 @@ describe('a power stop says the state of the equipment it names (the old mimic-s
   test('an auxiliary pipe keeps its existing clear direction mark using its actual smaller crossing gap', () => {
     const points = [[0, 0], [100, 0], [100, 24]] as const, gaps = [[52, 0]] as const
     const section: Topology = {
-      kind: 'topology', rows: 6, objectId: 'unit:gap', packId: 'fixture', family: 'flow',
+      kind: 'topology', rows: 6, objectId: 'gap', packId: 'fixture', family: 'flow',
       nodes: [{ id: 'from', class: 'boundary', label: 'From', bindings: [] }, { id: 'to', class: 'stop', label: 'To', bindings: [] }],
-      edges: [{ id: 'p', mediumKind: 'fluid', auxiliary: true, bindings: [{ role: 'flow', ref: 'unit:gap#flow', quantity: 'flow', unit: 'kg/s' }] }],
+      edges: [{ id: 'p', mediumKind: 'fluid', auxiliary: true, bindings: [{ role: 'flow', ref: 'gap#flow', quantity: 'flow', unit: 'kg/s' }] }],
       layout: { family: 'flow', unit: 'grid', width: 6, height: 4, crossings: 1, hash: 'auxiliary-gap', nodes: [
         { id: 'from', x: -1, y: -1, width: 1, height: 2, ports: { end: { x: 0, y: 0, face: 'right' } } },
         { id: 'to', x: 88 / 24, y: 1, width: 1, height: 2, ports: { end: { x: 100 / 24, y: 1, face: 'top' } } },
       ], edges: [{ id: 'p', points: points.map(([x, y]) => [x / 24, y / 24]), gaps: gaps.map(([x, y]) => [x / 24, y / 24]) }] },
     }
-    const sample: Observation[] = [{ ref: 'unit:gap#flow', at: '2026-10-22T12:00:00.000Z', clock: 'simulation', value: 1, quality: 'good', priority: 'none' }]
+    const sample: Observation[] = [{ ref: 'gap#flow', at: '2026-10-22T12:00:00.000Z', clock: 'simulation', value: 1, quality: 'good', priority: 'none' }]
     const pipe = flowDrawing(section, sample, [], false).segments.filter(segment => 'connectionId' in segment && segment.connectionId === 'p')
     expect(pipe.filter(segment => segment.kind !== 'direction')).toEqual(pipeSegments('p', points, gaps, 'open-flow', 'small').filter(segment => segment.kind !== 'direction'))
     expect(pipe.find(segment => segment.kind === 'direction')).toMatchObject({ kind: 'direction', size: 'small', x: 24, y: 0 })
@@ -191,15 +191,15 @@ describe('a power stop says the state of the equipment it names (the old mimic-s
 
   test('an existing clear final silhouette connection does not extend the stop because its raw route was too short', () => {
     const section: Topology = {
-      kind: 'topology', rows: 6, objectId: 'unit:silhouette', packId: 'fixture', family: 'flow',
+      kind: 'topology', rows: 6, objectId: 'silhouette', packId: 'fixture', family: 'flow',
       nodes: [{ id: 'from', class: 'stop', label: 'From', bindings: [] }, { id: 'to', class: 'transfer', label: 'Exchanger', bindings: [] }],
-      edges: [{ id: 'p', mediumKind: 'fluid', bindings: [{ role: 'flow', ref: 'unit:silhouette#flow', quantity: 'flow', unit: 'kg/s' }] }],
+      edges: [{ id: 'p', mediumKind: 'fluid', bindings: [{ role: 'flow', ref: 'silhouette#flow', quantity: 'flow', unit: 'kg/s' }] }],
       layout: { family: 'flow', unit: 'grid', width: 5, height: 3, crossings: 0, hash: 'silhouette-straight', nodes: [
         { id: 'from', x: -1, y: -.5, width: 1, height: 1, ports: { end: { x: 0, y: 0, face: 'right' } } },
         { id: 'to', x: 47 / 24, y: -1, width: 2, height: 2, ports: { end: { x: 47 / 24, y: 0, face: 'left' } } },
       ], edges: [{ id: 'p', points: [[0, 0], [47 / 24, 0]], gaps: [] }] },
     }
-    const sample: Observation[] = [{ ref: 'unit:silhouette#flow', at: '2026-10-22T12:00:00.000Z', clock: 'simulation', value: 1, quality: 'good', priority: 'none' }]
+    const sample: Observation[] = [{ ref: 'silhouette#flow', at: '2026-10-22T12:00:00.000Z', clock: 'simulation', value: 1, quality: 'good', priority: 'none' }]
     const pipe = flowDrawing(section, sample, [], false).segments.filter(segment => 'connectionId' in segment && segment.connectionId === 'p')
     expect(pipe.filter(segment => segment.kind !== 'direction')).toEqual(pipeSegments('p', [[0, 0], [52, 0]], [], 'open-flow', 'medium').filter(segment => segment.kind !== 'direction'))
     expect(pipe.find(segment => segment.kind === 'direction')).toMatchObject({ kind: 'direction', x: 26, y: 0 })

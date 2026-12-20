@@ -31,7 +31,7 @@ describe('display card', () => {
   })
 
   test('an item stands for an observable, an object or one alert of an object, and nothing else', () => {
-    for (const subject of [{ objectId: 'incident-7' }, { objectId: 'grid:halden', alertId: 'alert-3' }]) expect(displayCardItemSchema.safeParse({ ...item, subject }).success).toBe(true)
+    for (const subject of [{ objectId: 'incident-7' }, { objectId: 'halden', alertId: 'alert-3' }]) expect(displayCardItemSchema.safeParse({ ...item, subject }).success).toBe(true)
     for (const subject of [{ eventId: 'e-9', at }, { featureId: 'line-420', attribution: '© OpenStreetMap contributors' }, { lon: 11.3 }, { ref: 'unit-2#A', objectId: 'unit-2' }]) {
       expect(displayCardItemSchema.safeParse({ ...item, subject }).success).toBe(false)
     }

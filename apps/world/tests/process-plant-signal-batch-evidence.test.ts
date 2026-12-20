@@ -9,7 +9,7 @@ import { processPlantCapabilities } from '../src/packs/process-plant/capabilitie
 import { processPlantEvidenceFrame } from '../src/packs/process-plant/evidence-frame.ts'
 import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/packs/process-plant/runtime-instance.ts'
 
-const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:batch-evidence', loopCount: 4 }))
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'batch-evidence', loopCount: 4 }))
 const at = isoTimestampSchema.parse('2026-10-31T04:00:21.000Z')
 const capability = processPlantCapabilities.find(row => row.id === 'world.process-plant.signals.read')!
 const fixture = (): ProcessPlantRuntimeInstance => {

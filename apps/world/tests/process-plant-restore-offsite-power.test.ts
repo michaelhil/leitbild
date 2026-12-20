@@ -17,14 +17,14 @@ guardPlantTests()
 // The instructor's way back from a loss of offsite power: the offsite source is available again, through the
 // same validated write every action takes, and the operators reclose the breakers.
 
-const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:restore-offsite-power', loopCount: 4 }))
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'restore-offsite-power', loopCount: 4 }))
 
 describe('restoring offsite power', () => {
   test('writes only the offsite source available, which a Grid-connected Plant reads as the end of its isolation', () => {
     const commands = commandsForProcessPlantAction({ actionId: 'restore-offsite-power', parameters: {}, graph: plant.graph })
     expect(commands).toEqual([{ path: 'offsiteGrid.available', value: true }] as never)
     // Coupled to a Grid, the write clears the Plant-side isolation; voltage and frequency stay the Grid's to set.
-    const connection = { id: 'unit-1', system: { objectId: plant.id, portId: 'grid-420kv' }, network: { objectId: 'grid:test', portId: 'unit-1' } } as unknown as ElectricalConnectionDefinition
+    const connection = { id: 'unit-1', system: { objectId: plant.id, portId: 'grid-420kv' }, network: { objectId: 'grid-test', portId: 'unit-1' } } as unknown as ElectricalConnectionDefinition
     const coupled = new Map([
       ['offsiteGrid.available' as VariablePath, { connection, variable: 'available' as const }],
       ['offsiteGrid.voltageFraction' as VariablePath, { connection, variable: 'voltageFraction' as const }],

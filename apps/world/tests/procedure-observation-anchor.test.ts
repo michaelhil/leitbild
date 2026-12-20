@@ -48,7 +48,7 @@ test('an old successful frame cannot survive manual positioning, another visit, 
   }
   expect((await read([selected(), update()], { ...run, currentStepId: 'elsewhere' })).queries).toEqual([])
   expect((await read([selected({ criterion: { branchIndex: 0, status: 'supported', simulationTime: at, readings: [], reasons: [],
-    observation: { ...binding, result: { ...frame, targetObjectId: 'plant:other' } } } }), update()])).queries).toEqual([])
+    observation: { ...binding, result: { ...frame, targetObjectId: 'plant-other' } } } }), update()])).queries).toEqual([])
 })
 
 test('a supported repeat starts at its checked endpoint, retaining any delay before the next observation', async () => {

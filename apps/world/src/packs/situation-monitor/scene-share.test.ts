@@ -14,7 +14,7 @@ const scene: Scene = {
   parts: {
     halden: { is: 'watched-area', label: 'Halden', set: { bounds: [11.3, 59.0, 11.5, 59.2] } },
     news: { is: 'feed', label: 'News', set: { adapter: 'rss', url: 'https://example.com/feed', enabled: false, intervalSeconds: 600, retentionHours: 12 } },
-    'weather:area': { is: 'weather-area', label: 'Weather', at: { lon: 11.4, lat: 59.1 } },
+    area: { is: 'weather-area', label: 'Weather', at: { lon: 11.4, lat: 59.1 } },
   },
 }
 const players = playersOf(scene, form)
@@ -25,7 +25,7 @@ test('the panel writes back what the plugin read: the same configuration, and no
   expect([config.sources.map(source => source.id), config.areas.map(area => area.id)]).toEqual([['news'], ['halden']])
   const back = arrangedWith(scene, config, players, situationPackId)
   expect(configOf(back)).toEqual(config)
-  expect(back.parts['weather:area']).toEqual(scene.parts['weather:area'])
+  expect(back.parts.area).toEqual(scene.parts.area)
   expect(arrangedWith(back, config, players, situationPackId)).toEqual(back)
 })
 
@@ -33,7 +33,7 @@ test('an entry renamed relabels its thing, a new one is a thing of the component
   const config = configOf(scene), [news] = config.sources
   const edited = { ...config, sources: [{ ...news!, name: 'Local news' }, { ...news!, id: 'more', name: 'More news' }], areas: [] }
   const back = arrangedWith(scene, edited, players, situationPackId)
-  expect(Object.keys(back.parts).sort()).toEqual(['more', 'news', 'weather:area'])
+  expect(Object.keys(back.parts).sort()).toEqual(['area', 'more', 'news'])
   expect([back.parts.news!.label, back.parts.more!.is]).toEqual(['Local news', 'feed'])
   expect(configOf(back)).toEqual(situationConfigSchema.parse(edited))
 })
@@ -52,5 +52,5 @@ test('a thing of a kept setting is the monitor\'s too: it keeps its kept setting
 
 test('an entry of the name of another thing of the scene is refused, naming it', () => {
   const config = configOf(scene)
-  expect(() => arrangedWith(scene, { ...config, areas: [{ ...config.areas[0]!, id: 'weather:area' }] }, players, situationPackId)).toThrow('weather:area: the scene has another thing of this name')
+  expect(() => arrangedWith(scene, { ...config, areas: [{ ...config.areas[0]!, id: 'area' }] }, players, situationPackId)).toThrow('area: the scene has another thing of this name')
 })

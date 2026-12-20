@@ -17,7 +17,7 @@ guardPlantTests()
 
 const at = '2026-10-22T12:00:00.000Z'
 const observation = (ref: string, value: number): Observation => ({ ref, at, clock: 'simulation', value, quality: 'good', priority: 'none' })
-const object = { id: 'unit:x', label: 'Unit X' } as never
+const object = { id: 'unit-x', label: 'Unit X' } as never
 
 describe('a value below its resolution reads 0; only a quantity read over decades as a power of ten', () => {
   test('the formatter: a value its decimals round to zero reads as a zero reads, unsigned; declared over decades, its power of ten', () => {
@@ -32,13 +32,13 @@ describe('a value below its resolution reads 0; only a quantity read over decade
     expect([numberText(4.4e-7, 'A', 'current', true), numberText(-2.26e-11, 'A', 'current', true), numberText(0.004, 'A', 'current', true), numberText(0, 'A', 'current', true), numberText(12, 'A', 'current', true)])
       .toEqual(['4.4×10⁻⁷', '-2.3×10⁻¹¹', '4.0×10⁻³', '0', '12'])
     expect(numberShown(4.4e-7, 'A', 'current', true)).toEqual({ value: 4.4e-7, decimals: 8 })
-    expect(observableSchema.safeParse({ ref: 'unit:x#ir', label: 'IR current', quantity: 'current', unit: 'A', valueType: 'number', series: null, decades: true }).success).toBe(true)
-    expect(observableSchema.safeParse({ ref: 'unit:x#ir', label: 'IR current', quantity: 'current', unit: 'A', valueType: 'number', series: null, decades: false }).success).toBe(false)
+    expect(observableSchema.safeParse({ ref: 'unit-x#ir', label: 'IR current', quantity: 'current', unit: 'A', valueType: 'number', series: null, decades: true }).success).toBe(true)
+    expect(observableSchema.safeParse({ ref: 'unit-x#ir', label: 'IR current', quantity: 'current', unit: 'A', valueType: 'number', series: null, decades: false }).success).toBe(false)
   })
 
   test('the readout block, the card and a drawing write it alike', () => {
-    const leak = observableSchema.parse({ ref: 'unit:x#leak', label: 'RCS leak rate', quantity: 'flow', unit: 'kg/s', valueType: 'number', series: null })
-    const current = observableSchema.parse({ ref: 'unit:x#ir', label: 'Intermediate range current', quantity: 'current', unit: 'A', valueType: 'number', series: null, decades: true })
+    const leak = observableSchema.parse({ ref: 'unit-x#leak', label: 'RCS leak rate', quantity: 'flow', unit: 'kg/s', valueType: 'number', series: null })
+    const current = observableSchema.parse({ ref: 'unit-x#ir', label: 'Intermediate range current', quantity: 'current', unit: 'A', valueType: 'number', series: null, decades: true })
     expect(valueLook(leak, [observation(leak.ref, 2.3e-12)], leak.ref)).toMatchObject({ text: '0', value: 0, decimals: 0, unit: 'kg/s' })
     expect(valueLook(leak, [observation(leak.ref, -2.3e-12)], leak.ref)).toMatchObject({ text: '0', value: 0 })
     expect(valueLook(current, [observation(current.ref, 4.4e-7)], current.ref)).toMatchObject({ text: '4.4×10⁻⁷', value: '4.4×10⁻⁷', unit: 'A' })
@@ -50,20 +50,20 @@ describe('a value below its resolution reads 0; only a quantity read over decade
     // A drawn reading: the binding carries its observable's declaration.
     const drawn = (binding: { readonly quantity: 'flow' | 'current'; readonly unit: string; readonly decades?: true }, value: number) => {
       const section: Extract<VignetteSection, { kind: 'topology' }> = {
-        kind: 'topology', rows: 6, objectId: 'unit:x', packId: 'fixture', family: 'flow',
+        kind: 'topology', rows: 6, objectId: 'unit-x', packId: 'fixture', family: 'flow',
         layout: { family: 'flow', unit: 'grid', width: 6, height: 6, crossings: 0, hash: 'h', edges: [],
           nodes: [{ id: 'header', x: 0, y: 1, width: 2, height: 2, ports: {}, text: { x: 0, y: 3, width: 4, height: 1, lines: 2, side: 'bottom' } }] },
-        nodes: [{ id: 'header', class: 'junction', label: 'Header', bindings: [{ role: 'value', ref: 'unit:x#v', ...binding }] }],
+        nodes: [{ id: 'header', class: 'junction', label: 'Header', bindings: [{ role: 'value', ref: 'unit-x#v', ...binding }] }],
         edges: [],
       }
-      return flowDrawing(section, [observation('unit:x#v', value)], [], false).texts.flatMap(text => text.lines.map(line => line.text))
+      return flowDrawing(section, [observation('unit-x#v', value)], [], false).texts.flatMap(text => text.lines.map(line => line.text))
     }
     expect(drawn({ quantity: 'flow', unit: 'kg/s' }, 3.8e-8)).toEqual(['Header', '0 kg/s'])
     expect(drawn({ quantity: 'current', unit: 'A', decades: true }, 4.4e-7)).toEqual(['Header', '4.4×10⁻⁷ A'])
   })
 
   test('the Plant declares the intermediate-range current read over decades, by its span; no other reading', () => {
-    const objectId = 'plant:resolution' as ObjectId
+    const objectId = 'resolution' as ObjectId
     const declaration = plantDeclaration(objectId, compileProcessPlant(createPwrReferencePlantDefinition({ id: objectId, loopCount: 4 })), null)
     expect(declaration.observables.filter(observable => observable.decades === true).map(observable => observable.ref)).toEqual([`${objectId}#core.intermediateRangeCurrentAmps`])
   })

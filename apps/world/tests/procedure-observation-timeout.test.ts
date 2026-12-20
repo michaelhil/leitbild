@@ -82,7 +82,7 @@ ${JSON.stringify({ capabilityId: conditionCapabilityId, continuous: true, input:
     procedureProvider: object => object.packId === 'process-plant' ? processPlantPackView.procedures : undefined,
     observationAcquisitionTimeoutMs: options.timeoutMs ?? acquisitionBudgetMs,
     scene: { id: scene.preparedId, startsAt: scene.world.startsAt },
-    runtimeCapabilities: [...adapter.capabilities.map(capability => ({ packId: adapter.packId, runtimeId: adapter.id, capability: options.foreignScope && capability.id === conditionCapabilityId ? { ...capability, inspectObjectIds: () => ['plant:unrelated' as never] } : capability })),
+    runtimeCapabilities: [...adapter.capabilities.map(capability => ({ packId: adapter.packId, runtimeId: adapter.id, capability: options.foreignScope && capability.id === conditionCapabilityId ? { ...capability, inspectObjectIds: () => ['unrelated' as never] } : capability })),
       ...worldCoreCapabilities.map(capability => ({ packId: 'world', runtimeId: 'world.core', capability }))],
     procedureSourceService: { listSources: () => [], readCatalog: async () => { throw new Error('Not needed') },
       readEvidence: async () => { throw new Error('Not needed') }, readDocument: async () => {

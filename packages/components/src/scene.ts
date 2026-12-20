@@ -174,7 +174,7 @@ export function faults(raw: unknown, app: Answers = {}, done: readonly string[] 
     if (!isObj(raw[key])) return add('bad-shape', key, 'holds named tables')
     for (const [id, x] of Object.entries(raw[key])) {
       const where = key + '.' + id
-      if (!PART.test(id)) add('bad-name', where, 'name it with a letter or digit, then letters, digits, dots, colons, hyphens or underscores')
+      if (!PART.test(id)) add('bad-name', where, 'name it with a letter or digit, then letters, digits, dots, hyphens or underscores')
       if (isObj(x)) each(id, x, where); else add('bad-shape', where, 'write it as a table')
     }
   }

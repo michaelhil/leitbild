@@ -18,16 +18,16 @@ test('the campaign reads actual equipment basis and computes the two-day crew tr
   const prepared = await stack.store.read(stack.workspaceId, planId)
   const flows = Object.fromEntries(prepared.inputs.world.facts.filter(fact => fact.id.endsWith('/flowKgPerS')).map(fact => [fact.id, [fact.value, fact.basis]]))
   expect(flows).toEqual({
-    'plant:maintenance/serviceWaterPumpA/flowKgPerS': [450, 'observed'],
-    'plant:maintenance/serviceWaterPumpB/flowKgPerS': [450, 'observed'],
-    'plant:maintenance/componentCoolingWaterPumpA/flowKgPerS': [350, 'observed'],
-    'plant:maintenance/componentCoolingWaterPumpB/flowKgPerS': [350, 'observed'],
+    'maintenance/serviceWaterPumpA/flowKgPerS': [450, 'observed'],
+    'maintenance/serviceWaterPumpB/flowKgPerS': [450, 'observed'],
+    'maintenance/componentCoolingWaterPumpA/flowKgPerS': [350, 'observed'],
+    'maintenance/componentCoolingWaterPumpB/flowKgPerS': [350, 'observed'],
   })
   expect(prepared.inputs.world.facts.filter(fact => fact.locator.endsWith('/componentCoolingHeatExchangerA')).map(fact => [fact.id, fact.basis])).toEqual([
-    ['plant:maintenance/componentCoolingHeatExchangerA/model-digest', 'design'],
+    ['maintenance/componentCoolingHeatExchangerA/model-digest', 'design'],
   ])
-  expect(prepared.inputs.world.facts.find(fact => fact.id === 'plant:maintenance/componentCoolingWaterPumpB/runningState')?.value).toBe(true)
-  expect(prepared.inputs.world.facts.find(fact => fact.id === 'plant:maintenance/serviceWaterPumpB/runningState')?.value).toBe(true)
+  expect(prepared.inputs.world.facts.find(fact => fact.id === 'maintenance/componentCoolingWaterPumpB/runningState')?.value).toBe(true)
+  expect(prepared.inputs.world.facts.find(fact => fact.id === 'maintenance/serviceWaterPumpB/runningState')?.value).toBe(true)
   let plan = prepared
   for (const seconds of [5, 20]) {
     const generated = await client.generate(planId, prepared.revision, { seconds, variants: [
@@ -57,7 +57,7 @@ test('the campaign reads actual equipment basis and computes the two-day crew tr
   }
   const displayResponse = await fetch(`${stack.worldUrl}/api/workspaces/${stack.workspaceId}/world/scenes/${scene}/displays/default`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ subject: 'plant:maintenance#componentCoolingWaterPumpB' }),
+    body: JSON.stringify({ subject: 'maintenance#componentCoolingWaterPumpB' }),
   })
   if (!displayResponse.ok) throw new Error(`Equipment default returned ${displayResponse.status}: ${await displayResponse.text()}`)
   const display = await displayResponse.json() as { result: { view: { title: string; state: string } } }
@@ -88,7 +88,7 @@ test('pinned Wednesday 20:00 and 19:00 charts survive renewed source reads but r
     const stepped = await invoke('world.scene.execution.advance', 'world', 'world.scene', scene, { minutes: 1 / 60, onComplete: 'pause' })
     expect(stepped.status).toBe(200)
     for (let attempt = 0; attempt < 100; attempt++) {
-      const answer = await client.facts(scene, { subjects: ['process-plant/plant%3Amaintenance/componentCoolingWaterPumpB'] })
+      const answer = await client.facts(scene, { subjects: ['process-plant/maintenance/componentCoolingWaterPumpB'] })
       const at = answer.items[0]!.facts.find(fact => fact.id.endsWith('/runningState'))!.at
       if (Date.parse(at) > Date.parse(previousAt)) return
       await Bun.sleep(20)
@@ -126,7 +126,7 @@ test('pinned Wednesday 20:00 and 19:00 charts survive renewed source reads but r
     expect(checked.body.result.schedule.digest).toBe(pin.digest)
     expect(checked.body.result.schedule.option).toMatchObject({ fresh: true, status: { word: pin.word } })
   }
-  const stopped = await invoke('world.process-plant.control.write', 'world', 'world.scene', scene, { plantId: 'plant:maintenance', path: 'componentCoolingWaterPumpB.running', value: false })
+  const stopped = await invoke('world.process-plant.control.write', 'world', 'world.scene', scene, { plantId: 'maintenance', path: 'componentCoolingWaterPumpB.running', value: false })
   expect(stopped.status).toBe(200)
   await advance(sourceAt(renewed))
   await client.refresh(planId, revision)
@@ -243,7 +243,7 @@ for (const component of ['componentCoolingWaterPumpB', 'serviceWaterPumpB']) tes
     })
     if (!response.ok) throw new Error(await response.text())
   }
-  await invoke('world.process-plant.control.write', { plantId: 'plant:maintenance', path: `${component}.running`, value: false })
+  await invoke('world.process-plant.control.write', { plantId: 'maintenance', path: `${component}.running`, value: false })
   await invoke('world.scene.execution.advance', { minutes: 1 / 60, onComplete: 'pause' })
   for (let attempt = 0; attempt < 100; attempt++) {
     try {

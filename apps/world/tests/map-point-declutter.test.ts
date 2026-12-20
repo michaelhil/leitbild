@@ -137,7 +137,7 @@ describe('operational points as the map draws them', () => {
     timestamps: { createdAt: at, updatedAt: at },
   })
   // The four Halden units as the power complex places them, about 430 m apart, and the grid's alarm at the switchyard beside them.
-  const units = [objectOf('plant:halden-1', 11.47, 59.087), objectOf('plant:halden-2', 11.477, 59.085), objectOf('plant:halden-3', 11.484, 59.083), objectOf('plant:halden-4', 11.491, 59.081)]
+  const units = [objectOf('halden-1', 11.47, 59.087), objectOf('halden-2', 11.477, 59.085), objectOf('halden-3', 11.484, 59.083), objectOf('halden-4', 11.491, 59.081)]
   const snapshotOf = (objects: ReadonlyArray<OperationalObject>, selected: string | null = null): OperationalRenderSnapshot => createMapFeatureStore().update({
     objects,
     selectedControllerId: selected,
@@ -173,7 +173,7 @@ describe('operational points as the map draws them', () => {
   })
 
   test('every icon layer draws a fanned object where its icon stands, beside a leader to its true position', () => {
-    const snapshot = snapshotOf([...units, objectOf('grid', 11.478, 59.084)], 'plant:halden-2')
+    const snapshot = snapshotOf([...units, objectOf('grid', 11.478, 59.084)], 'halden-2')
     const factory = createOperationalDeckLayerFactory()
     const selected: string[] = []
     const layers = factory.createLayers({
@@ -206,8 +206,8 @@ describe('operational points as the map draws them', () => {
     const order = layers.map(layer => layer.id)
     expect(order.indexOf('leitbild-object-leaders')).toBeLessThan(order.indexOf('leitbild-object-halos'))
     const symbols = layers.find(layer => layer.id === 'leitbild-object-symbols')!.props as unknown as { readonly onClick: (info: { readonly object: unknown }) => void }
-    symbols.onClick({ object: drawn.find(point => point.id === 'plant:halden-2') })
-    expect(selected).toEqual(['plant:halden-2'])
+    symbols.onClick({ object: drawn.find(point => point.id === 'halden-2') })
+    expect(selected).toEqual(['halden-2'])
 
     // Zoomed in until the disks stand apart, every layer draws the true positions and no leader.
     const close = factory.createLayers({

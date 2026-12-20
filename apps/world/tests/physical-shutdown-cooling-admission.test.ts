@@ -21,7 +21,7 @@ test('shutdown cooling and finite DC have graph-exact reproducible native Plan/3
   expect(current.coverageEvidence.dispositions.map(row => row.subjectId).sort()).toEqual(subjects.sort())
   expect(current.coverageEvidence.dispositions.some(row => row.disposition === 'unresolved')).toBe(false)
   for (const design of [current, campus]) {
-    const scene = compilePhysicalScene('admission', { ...design, owner: { objectId: 'plant:admission' }, placement: { anchor: [0, 0], bearing: 0 } })
+    const scene = compilePhysicalScene('admission', { ...design, owner: { objectId: 'admission' }, placement: { anchor: [0, 0], bearing: 0 } })
     expect(scene.objects.length).toBeGreaterThan(500)
     expect(scene.planDrawing?.views.map(view => view.levelId)).toEqual(design.source.levels.map(level => level.id))
   }

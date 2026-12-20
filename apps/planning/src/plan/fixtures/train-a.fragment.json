@@ -22,7 +22,7 @@
       "label": "Service Water Pump A",
       "group": "COOL-A",
       "supportedBy": [],
-      "locator": "process-plant/plant%3Atrain-a/serviceWaterPumpA",
+      "locator": "process-plant/train-a/serviceWaterPumpA",
       "function": "service-water",
       "source": {
         "by": "planner",
@@ -44,7 +44,7 @@
       "supportedBy": [
         "SWA"
       ],
-      "locator": "process-plant/plant%3Atrain-a/componentCoolingWaterPumpA",
+      "locator": "process-plant/train-a/componentCoolingWaterPumpA",
       "function": "component-cooling",
       "source": {
         "by": "planner",
@@ -58,7 +58,7 @@
       "supportedBy": [
         "CCWA"
       ],
-      "locator": "process-plant/plant%3Atrain-a/rhrPumpA",
+      "locator": "process-plant/train-a/rhrPumpA",
       "function": "residual-heat-removal",
       "source": {
         "by": "planner",
@@ -72,7 +72,7 @@
       "supportedBy": [
         "CCWA"
       ],
-      "locator": "process-plant/plant%3Atrain-a/safetyInjectionPumpA",
+      "locator": "process-plant/train-a/safetyInjectionPumpA",
       "function": "high-head-injection",
       "source": {
         "by": "planner",
@@ -84,7 +84,7 @@
       "label": "Containment Spray Pump A",
       "group": "CS-A",
       "supportedBy": [],
-      "locator": "process-plant/plant%3Atrain-a/containmentSprayPumpA",
+      "locator": "process-plant/train-a/containmentSprayPumpA",
       "function": "containment-spray",
       "source": {
         "by": "planner",
@@ -96,7 +96,7 @@
       "label": "Motor-Driven Auxiliary Feedwater Pump A",
       "group": "AFW-A",
       "supportedBy": [],
-      "locator": "process-plant/plant%3Atrain-a/auxFeedwaterPumpMotor",
+      "locator": "process-plant/train-a/auxFeedwaterPumpMotor",
       "function": "motor-driven-aux-feedwater",
       "source": {
         "by": "planner",
@@ -107,7 +107,7 @@
       "key": "SWB",
       "label": "Service Water Pump B",
       "supportedBy": [],
-      "locator": "process-plant/plant%3Atrain-a/serviceWaterPumpB",
+      "locator": "process-plant/train-a/serviceWaterPumpB",
       "function": "service-water",
       "source": {
         "by": "planner",
@@ -118,7 +118,7 @@
       "key": "CCWB",
       "label": "Component Cooling Water Pump B",
       "supportedBy": [],
-      "locator": "process-plant/plant%3Atrain-a/componentCoolingWaterPumpB",
+      "locator": "process-plant/train-a/componentCoolingWaterPumpB",
       "function": "component-cooling",
       "source": {
         "by": "planner",
@@ -129,7 +129,7 @@
       "key": "RHRB",
       "label": "Residual Heat Removal Pump B",
       "supportedBy": [],
-      "locator": "process-plant/plant%3Atrain-a/rhrPumpB",
+      "locator": "process-plant/train-a/rhrPumpB",
       "function": "residual-heat-removal",
       "source": {
         "by": "planner",
@@ -140,7 +140,7 @@
       "key": "HHSIB",
       "label": "High-Head Safety Injection Pump B",
       "supportedBy": [],
-      "locator": "process-plant/plant%3Atrain-a/safetyInjectionPumpB",
+      "locator": "process-plant/train-a/safetyInjectionPumpB",
       "function": "high-head-injection",
       "source": {
         "by": "planner",
@@ -151,7 +151,7 @@
       "key": "CSB",
       "label": "Containment Spray Pump B",
       "supportedBy": [],
-      "locator": "process-plant/plant%3Atrain-a/containmentSprayPumpB",
+      "locator": "process-plant/train-a/containmentSprayPumpB",
       "function": "containment-spray",
       "source": {
         "by": "planner",
@@ -162,7 +162,7 @@
       "key": "AFWB",
       "label": "Motor-Driven Auxiliary Feedwater Pump B",
       "supportedBy": [],
-      "locator": "process-plant/plant%3Atrain-a/auxFeedwaterPumpMotorB",
+      "locator": "process-plant/train-a/auxFeedwaterPumpMotorB",
       "function": "motor-driven-aux-feedwater",
       "source": {
         "by": "planner",
@@ -173,7 +173,7 @@
       "key": "AFWTD",
       "label": "Turbine-Driven Auxiliary Feedwater Pump",
       "supportedBy": [],
-      "locator": "process-plant/plant%3Atrain-a/auxFeedwaterPumpTurbine",
+      "locator": "process-plant/train-a/auxFeedwaterPumpTurbine",
       "function": "turbine-driven-aux-feedwater",
       "source": {
         "by": "planner",
@@ -548,7 +548,7 @@
       "checks": [
         {
           "equipment": "SWB",
-          "fact": "plant:train-a/serviceWaterPumpB/runningState",
+          "fact": "train-a/serviceWaterPumpB/runningState",
           "expect": true,
           "words": "World shows SW B running"
         }
@@ -586,7 +586,7 @@
       "checks": [
         {
           "equipment": "CCWB",
-          "fact": "plant:train-a/componentCoolingWaterPumpB/runningState",
+          "fact": "train-a/componentCoolingWaterPumpB/runningState",
           "expect": true,
           "words": "World shows CCW B running"
         }

@@ -71,7 +71,7 @@
               "title": "Cold-leg recirculation",
               "message": "A primary release is scheduled at +10 s. Use Guide, inspect actual shutdown and sump inventory, then request ES-1.3 for Unit 2 if an Assistant provider is available. The procedure criteria must establish cooled RHR, same-train SI delivery and correct source transfer; an issued procedure or guide acknowledgement is not that evidence.",
               "objectIds": [
-                "plant:halden-2"
+                "halden-2"
               ],
               "dismissible": true,
               "tone": "default"
@@ -91,7 +91,7 @@
             "type": "invoke_capability",
             "capabilityId": "world.process-plant.control.write",
             "input": {
-              "plantId": "plant:halden-2",
+              "plantId": "halden-2",
               "path": "rcp-a-to-core.leak.areaFraction",
               "value": 0.5
             }
@@ -119,7 +119,7 @@
             "id": "unit",
             "target": {
               "kind": "object",
-              "objectId": "plant:halden-2"
+              "objectId": "halden-2"
             },
             "action": {
               "kind": "reveal"
@@ -174,7 +174,7 @@
             "id": "unit-evidence",
             "target": {
               "kind": "object",
-              "objectId": "plant:halden-2"
+              "objectId": "halden-2"
             },
             "action": {
               "kind": "reveal"
@@ -216,12 +216,12 @@
   },
   "initialObjects": [
     [
-      "plant:halden-2",
-      "e50048c1314a1bb859df86bd755180e1cc23e64d7c2bfd86ed4677ae8c057aec"
+      "halden-2",
+      "a00e97f32788bfbd957a188592bd13c45b52356c735fc4d5a4dbe2dec2acb6b5"
     ],
     [
-      "layout:halden-2",
-      "f5738f13109cf2c4da6a40f77ee8bd7a3b18c4ff680299165bac32cafd67f084"
+      "layout-halden-2",
+      "a00f2ebf62cb8b2cc98ab2ea3415b90ea2d92358a8185cfc53157a45d98b31e2"
     ]
   ]
 }

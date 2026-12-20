@@ -30,7 +30,7 @@ test('recorded flow evidence drives heat-transport arithmetic and changed assump
   // The owner fixture tests the Agents boundary; World tests admit and acquire
   // the actual maintenance profile. No model provider or plant is simulated here.
   const source={workspaceId:'6f1c4b8e-3a2d-4c1b-9f0e-1a2b3c4d5e6f',moduleId:'world',type:'world.scene',id:'flow-fixture'}
-  const basis=engineeringInputBasisSchema.parse({source,profile:'plant-thermal',subjectId:'plant:flow-fixture',profileRevision:'engineering-research-1',
+  const basis=engineeringInputBasisSchema.parse({source,profile:'plant-thermal',subjectId:'flow-fixture',profileRevision:'engineering-research-1',
     frame:{epoch:crypto.randomUUID(),compiledDigest:'a'.repeat(64),sequence:12,simulationAt:'2026-11-18T09:00:00.000Z',observedAt:'2026-11-18T10:00:00.000Z'},
     quantities:[{id:'pump.flowKgPerS',label:'Pump mass flow',quantity:'mass-flow',unit:'kg/s',value:350,quality:'good'}],digest:'b'.repeat(64)})
   let allowed=true

@@ -50,7 +50,7 @@ const area = (extra: Record<string, unknown> = {}) =>
   weatherItemSchema.parse({
     pack: 'weather',
     type: 'weather_area',
-    id: 'weather:rain',
+    id: 'rain',
     label: 'Rain',
     center: point.coordinates,
     semiMajorAxisM: 1500,
@@ -325,7 +325,7 @@ describe('Weather runtime controls and lifecycle', () => {
       await connection.setClock({ currentTime: later(150), updatedAt: nowIso(), paused: true })
       const sample = () => connection.invokeQuery({ capabilityId: 'world.weather.sample-at-point', input: { point } })
       expect(weatherSampleSchema.parse(await sample()).state.atmosphere.windSpeedMps).toBe(7)
-      const current = (await connection.getSnapshot()).objects.find(item => item.id === 'weather:rain')!
+      const current = (await connection.getSnapshot()).objects.find(item => item.id === 'rain')!
       const data = weatherPackDataSchema.parse(current.packData)
       const result = await connection.sendCommand(envelope('world.weather.update', {
         expectedRevision: current.revision,
@@ -365,7 +365,7 @@ describe('Weather runtime controls and lifecycle', () => {
           await connection.invokeQuery({ capabilityId: 'world.weather.sample-at-point', input: { point } }),
         ),
       )
-      const obj = snapshot.objects.find((o) => o.id === 'weather:rain')!
+      const obj = snapshot.objects.find((o) => o.id === 'rain')!
       const result = await connection.sendCommand(
         envelope('world.weather.set-enabled', { objectId: obj.id, enabled: false }),
         {},

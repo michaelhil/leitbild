@@ -56,10 +56,10 @@ describe('T03: saved scenes restore', () => {
     release = registry.acquireLease(fresh.id, 'api')
     await registry.setExecution(fresh.id, { playback: 'paused' })
     const selections = [
-      { plantId: 'plant:halden-2', tagId: 'TURB-BYP-AUTO', value: false },
-      { plantId: 'plant:halden-2', tagId: 'TURB-BYP-SP', value: 7.4 },
-      { plantId: 'plant:halden-3', tagId: 'MFW-A-CTRL-AUTO', value: false },
-      { plantId: 'plant:halden-3', tagId: 'MFW-A-CTRL-SP', value: 60 },
+      { plantId: 'halden-2', tagId: 'TURB-BYP-AUTO', value: false },
+      { plantId: 'halden-2', tagId: 'TURB-BYP-SP', value: 7.4 },
+      { plantId: 'halden-3', tagId: 'MFW-A-CTRL-AUTO', value: false },
+      { plantId: 'halden-3', tagId: 'MFW-A-CTRL-SP', value: 60 },
     ]
     const commands: string[] = []
     for (const input of selections) {
@@ -83,7 +83,7 @@ describe('T03: saved scenes restore', () => {
     const stored = await Bun.file(join(sceneDir, 'runtimes', 'process-plant.local.json')).json()
     expect(stored).toMatchObject({ schemaVersion: 1, runtimeId: 'process-plant.local' })
     const persisted = processPlantRuntimeStateSchema.parse(stored.state)
-    expect(persisted.plants.map(plant => plant.plantId)).toEqual(['plant:halden-1', 'plant:halden-2', 'plant:halden-3', 'plant:halden-4'])
+    expect(persisted.plants.map(plant => plant.plantId)).toEqual(['halden-1', 'halden-2', 'halden-3', 'halden-4'])
     expect(saved.snapshot.snapshot.objects).toEqual(before.objects)
     for (const commandId of commands) expect(saved.events.some(event => event.type === 'command.result' && event.result.commandId === commandId && event.result.ok)).toBe(true)
     registry = registryFor(dataDir, workspaceId)
@@ -102,7 +102,7 @@ describe('T03: saved scenes restore', () => {
       expect(read.signals[0].variable.value).toBe(value)
     }
     // The restored Plants still read the loss: every unit off its grid, its diesels running.
-    for (const plantId of ['plant:halden-1', 'plant:halden-2', 'plant:halden-3', 'plant:halden-4']) {
+    for (const plantId of ['halden-1', 'halden-2', 'halden-3', 'halden-4']) {
       const read = await query(scene, 'world.process-plant.signals.read', { plantId, signals: [{ tagId: 'GRID-AVAIL' }, { tagId: 'EDG-A-RUN' }] })
       expect(read.signals.map((entry: { variable: { value: unknown } }) => entry.variable.value)).toEqual([false, true])
     }

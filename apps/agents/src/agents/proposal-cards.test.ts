@@ -10,7 +10,7 @@ import { retainedWorkspaceResults } from './retained-workspace-call.ts'
 
 const workspaceId = '6f1c4b8e-3a2d-4c1b-9f0e-1a2b3c4d5e6f' as WorkspaceId
 const scene = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.scene', id: 'scene-1' })
-const proposeInput = { plantId: 'plant:halden-1', tagId: 'MOV-8000A', value: 0, reason: 'PORV-456A does not follow its SHUT demand', procedureStep: 'Isolate a leaking PORV', evidence: ['PT-455'] }
+const proposeInput = { plantId: 'halden-1', tagId: 'MOV-8000A', value: 0, reason: 'PORV-456A does not follow its SHUT demand', procedureStep: 'Isolate a leaking PORV', evidence: ['PT-455'] }
 
 const call = (id: string, calls: ReadonlyArray<unknown>, results: ReadonlyArray<unknown>): ExecutionCall => ({
   id, tool: 'workspace_call', startedAt: 1, completedAt: 2, argumentBytes: 1, resultBytes: 1,
@@ -28,7 +28,7 @@ const read = call('call_0_0', [{ key: 'pressure', operationId: 'world.process-pl
 ])
 
 const worldProposal = (status: string, closed?: Record<string, unknown>) => ({
-  id: 'command:p1', plantId: 'plant:halden-1', write: { path: 'pressurizer.blockValvePositionFraction', value: 0 }, item: 'pressurizer.blockValve', word: 'SHUT',
+  id: 'command:p1', plantId: 'halden-1', write: { path: 'pressurizer.blockValvePositionFraction', value: 0 }, item: 'pressurizer.blockValve', word: 'SHUT',
   reason: proposeInput.reason, evidence: [{ tagId: 'PT-455', path: 'pressurizer.pressureMPa', value: 15.26 }], proposer: { actorId: 'actor:ai:advisor', origin: 'ai' },
   proposedAtElapsedMs: 45_000, proposedAtWallMs: 1, expiresAtElapsedMs: 165_000, extended: false, status, ...(closed === undefined ? {} : { closed }),
 })
@@ -36,20 +36,20 @@ const worldProposal = (status: string, closed?: Record<string, unknown>) => ({
 describe('what a turn proposed', () => {
   test('reads each propose call\'s input, its proposal id and the Resource it went to, or World\'s refusal', () => {
     expect(proposalsOf([read, proposed, refused])).toEqual([
-      { callId: 'call_1_0', key: 'propose', plantId: 'plant:halden-1', target: 'MOV-8000A', value: 0, reason: proposeInput.reason, procedureStep: proposeInput.procedureStep, evidence: ['PT-455'],
+      { callId: 'call_1_0', key: 'propose', plantId: 'halden-1', target: 'MOV-8000A', value: 0, reason: proposeInput.reason, procedureStep: proposeInput.procedureStep, evidence: ['PT-455'],
         outcome: { kind: 'recorded', proposalId: 'command:p1', resource: scene } },
-      { callId: 'call_2_0', key: 'start', plantId: 'plant:halden-1', target: 'RCP-A-RUN', value: true, reason: proposeInput.reason, procedureStep: proposeInput.procedureStep, evidence: ['PT-455'],
+      { callId: 'call_2_0', key: 'start', plantId: 'halden-1', target: 'RCP-A-RUN', value: true, reason: proposeInput.reason, procedureStep: proposeInput.procedureStep, evidence: ['PT-455'],
         outcome: { kind: 'refused', reason: 'Not offered to operators: An RCP start needs seal injection and oil lift' } },
     ])
   })
 
   test('an actuation\'s reset is proposed by its rule id alone, and is a card too', () => {
-    const resetInput = { plantId: 'plant:halden-1', reset: 'safety-injection-manual', reason: 'ES-1.1: SI termination criteria met', procedureStep: 'ES-1.1 Step 1', evidence: ['PT-455'] }
+    const resetInput = { plantId: 'halden-1', reset: 'safety-injection-manual', reason: 'ES-1.1: SI termination criteria met', procedureStep: 'ES-1.1 Step 1', evidence: ['PT-455'] }
     const reset = call('call_4_0', [{ key: 'reset', operationId: PROPOSE_OPERATION_ID, input: resetInput }], [
       { key: 'reset', operationId: PROPOSE_OPERATION_ID, target: { kind: 'resource', ref: scene }, success: true, data: { ok: true, commandId: 'command:r1', acceptedAt: 'x', word: 'RESET Manual safety injection' } },
     ])
     expect(proposalsOf([reset])).toEqual([
-      { callId: 'call_4_0', key: 'reset', plantId: 'plant:halden-1', target: 'safety-injection-manual', reset: true, value: undefined, reason: resetInput.reason, procedureStep: resetInput.procedureStep, evidence: ['PT-455'],
+      { callId: 'call_4_0', key: 'reset', plantId: 'halden-1', target: 'safety-injection-manual', reset: true, value: undefined, reason: resetInput.reason, procedureStep: resetInput.procedureStep, evidence: ['PT-455'],
         outcome: { kind: 'recorded', proposalId: 'command:r1', resource: scene } },
     ])
   })
@@ -77,12 +77,12 @@ describe('where World says a proposal stands', () => {
 
   test('reads the Plant\'s proposals through the Host as the proposing agent, and gives each card World\'s record', async () => {
     const requests: Array<{ url: string; body: Record<string, unknown> }> = []
-    const cards = await reader(() => Response.json({ result: { plantId: 'plant:halden-1', plantElapsedMs: 70_000, proposals: [
+    const cards = await reader(() => Response.json({ result: { plantId: 'halden-1', plantElapsedMs: 70_000, proposals: [
       { proposal: worldProposal('approved', { atElapsedMs: 65_000, actorId: 'actor:human:operator', commandId: 'command:d1' }), label: 'PZR block valve' },
     ] } }), requests).read(proposalsOf([proposed, refused]), agent)
     expect(requests).toEqual([{
       url: `http://127.0.0.1:4000/api/workspaces/${workspaceId}/capabilities/${PROPOSALS_OPERATION_ID}/invoke`,
-      body: { resource: scene, input: { plantId: 'plant:halden-1' }, actor: { kind: 'ai', id: 'agent-7', displayName: 'Shift advisor' } },
+      body: { resource: scene, input: { plantId: 'halden-1' }, actor: { kind: 'ai', id: 'agent-7', displayName: 'Shift advisor' } },
     }])
     expect(cards.map(card => card.outcome)).toEqual([
       { kind: 'recorded', proposalId: 'command:p1', resource: scene, plantElapsedMs: 70_000, proposal: expect.objectContaining({ status: 'approved', word: 'SHUT', closed: { atElapsedMs: 65_000, actorId: 'actor:human:operator', commandId: 'command:d1' } }), label: 'PZR block valve' },
@@ -92,10 +92,10 @@ describe('where World says a proposal stands', () => {
 
   test('a pending proposal carries World\'s review; one the Plant no longer keeps, or a refused read, is unreadable with why', async () => {
     const review = { permitted: true, evidence: [{ tagId: 'PT-455', then: 15.26, now: 15.17 }], changed: true }
-    const pending = await reader(() => Response.json({ result: { plantId: 'plant:halden-1', plantElapsedMs: 50_000, proposals: [{ proposal: worldProposal('pending'), label: 'PZR block valve', review }] } }))
+    const pending = await reader(() => Response.json({ result: { plantId: 'halden-1', plantElapsedMs: 50_000, proposals: [{ proposal: worldProposal('pending'), label: 'PZR block valve', review }] } }))
       .read(proposalsOf([proposed]), agent)
     expect(pending[0]!.outcome).toMatchObject({ kind: 'recorded', proposal: { status: 'pending' }, review })
-    const gone = await reader(() => Response.json({ result: { plantId: 'plant:halden-1', plantElapsedMs: 50_000, proposals: [] } })).read(proposalsOf([proposed]), agent)
+    const gone = await reader(() => Response.json({ result: { plantId: 'halden-1', plantElapsedMs: 50_000, proposals: [] } })).read(proposalsOf([proposed]), agent)
     expect(gone[0]!.outcome).toEqual({ kind: 'unreadable', proposalId: 'command:p1', reason: 'the Plant no longer keeps this proposal' })
     const refused = await reader(() => Response.json({ error: { code: 'ai_role_scene_unsupported', message: 'AI is not supported in scenes that declare roles' } }, { status: 403 }))
       .read(proposalsOf([proposed]), agent)

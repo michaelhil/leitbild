@@ -5,7 +5,7 @@ import { instrumentationBehaviorDefinitions } from '../src/packs/process-plant/r
 import { initialComponentValueFor } from '../src/packs/process-plant/runtime/component-initial-values.ts'
 import { createProcessPlantVariableTable } from '../src/packs/process-plant/runtime/variable-table.ts'
 
-const system = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:shutdown-balance-observer', loopCount: 4 }))
+const system = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'shutdown-balance-observer', loopCount: 4 }))
 const balance = system.graph.components.find(component => component.kind === 'rcsInventoryBalance')!
 const behavior = instrumentationBehaviorDefinitions.find(row => row.id === 'rcs-inventory-balance')!
 const path = (value: string): VariablePath => value as VariablePath

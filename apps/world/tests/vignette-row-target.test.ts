@@ -9,22 +9,22 @@ const row = (alert: Record<string, unknown>, objectId = 'o:1'): AlertRow => ({ o
 
 describe('what a press on an alert row opens', () => {
   test('the element it is on (a plant item, a grid branch), in any list', () => {
-    expect(alertRowTarget(row({ subject: { element: 'sgA' }, observable: 'plant:1#x' }, 'plant:1'), false)).toEqual({ kind: 'element', objectId: 'plant:1', elementId: 'sgA' })
+    expect(alertRowTarget(row({ subject: { element: 'sgA' }, observable: 'plant-1#x' }, 'plant-1'), false)).toEqual({ kind: 'element', objectId: 'plant-1', elementId: 'sgA' })
   })
 
   test('the group it is on, as its object\'s element (a grid island)', () => {
-    expect(alertRowTarget(row({ subject: { group: 'island:bus:x' } }, 'grid:1'), false)).toEqual({ kind: 'element', objectId: 'grid:1', elementId: 'island:bus:x' })
+    expect(alertRowTarget(row({ subject: { group: 'island:bus:x' } }, 'grid-1'), false)).toEqual({ kind: 'element', objectId: 'grid-1', elementId: 'island:bus:x' })
   })
 
   test('the observable it judges (a weather zone\'s visibility: its trend)', () => {
-    expect(alertRowTarget(row({ observable: 'weather:z#visibilityM' }, 'weather:z'), false)).toEqual({ kind: 'subject', subject: 'weather:z#visibilityM' })
+    expect(alertRowTarget(row({ observable: 'weather-z#visibilityM' }, 'weather-z'), false)).toEqual({ kind: 'subject', subject: 'weather-z#visibilityM' })
   })
 
   test('on the element (or group) whose own alerts the list is, the display\'s subject: in place, never that display again', () => {
-    expect(alertRowTarget(row({ subject: { element: 'sgA' } }, 'plant:1'), false, ['sgA'])).toEqual({ kind: 'in-place', objectId: 'plant:1', elementId: 'sgA' })
-    expect(alertRowTarget(row({ subject: { group: 'island:bus:x' } }, 'grid:1'), false, ['island:bus:x'])).toEqual({ kind: 'in-place', objectId: 'grid:1', elementId: 'island:bus:x' })
+    expect(alertRowTarget(row({ subject: { element: 'sgA' } }, 'plant-1'), false, ['sgA'])).toEqual({ kind: 'in-place', objectId: 'plant-1', elementId: 'sgA' })
+    expect(alertRowTarget(row({ subject: { group: 'island:bus:x' } }, 'grid-1'), false, ['island:bus:x'])).toEqual({ kind: 'in-place', objectId: 'grid-1', elementId: 'island:bus:x' })
     // Another element's row in the same list still opens that element.
-    expect(alertRowTarget(row({ subject: { element: 'rcpA' } }, 'plant:1'), false, ['sgA'])).toEqual({ kind: 'element', objectId: 'plant:1', elementId: 'rcpA' })
+    expect(alertRowTarget(row({ subject: { element: 'rcpA' } }, 'plant-1'), false, ['sgA'])).toEqual({ kind: 'element', objectId: 'plant-1', elementId: 'rcpA' })
   })
 
   test('in place, a row selects its element where a drawing draws it (outline, faceplate), and is no button where none does', async () => {
@@ -36,9 +36,9 @@ describe('what a press on an alert row opens', () => {
       return true
     })
     // Asking whether it is drawn shows nothing; a press selects it; an undrawn element (an island) is not drawn.
-    expect(drawsElement('plant:1', 'sgA')).toBe(true)
-    expect(drawsElement('grid:1', 'island:bus:x')).toBe(false)
-    expect(requestElement({ objectId: 'plant:1', elementId: 'sgA', how: 'select' })).toBe(true)
+    expect(drawsElement('plant-1', 'sgA')).toBe(true)
+    expect(drawsElement('grid-1', 'island:bus:x')).toBe(false)
+    expect(requestElement({ objectId: 'plant-1', elementId: 'sgA', how: 'select' })).toBe(true)
     expect(shown).toEqual(['select'])
     stop()
     const section = readFileSync(join(import.meta.dir, '../src/ui/embed/vignette/AlertsSection.svelte'), 'utf8')
@@ -55,8 +55,8 @@ describe('what a press on an alert row opens', () => {
   })
 
   test('in a list of several objects, the object it is on; in its own object\'s list, nothing, and no button', () => {
-    expect(alertRowTarget(row({}, 'unit:amb-1'), true)).toEqual({ kind: 'subject', subject: 'unit:amb-1' })
-    expect(alertRowTarget(row({}, 'unit:amb-1'), false)).toBeNull()
+    expect(alertRowTarget(row({}, 'amb-1'), true)).toEqual({ kind: 'subject', subject: 'amb-1' })
+    expect(alertRowTarget(row({}, 'amb-1'), false)).toBeNull()
   })
 
   test('the alerts section and the entity table open them through the vignette\'s opening', () => {
@@ -74,7 +74,7 @@ describe('what a press on an alert row opens', () => {
 })
 
 describe('an alert on a subject group its Pack declares as an element (a grid island)', () => {
-  const island = (id: string, label?: string) => ({ ...row({ subject: { group: id }, priority: 'alarm' }, 'grid:1'), group: { objectId: 'grid:1', subjectGroup: id, ...(label === undefined ? {} : { label }) } }) as unknown as AlertRow
+  const island = (id: string, label?: string) => ({ ...row({ subject: { group: id }, priority: 'alarm' }, 'grid-1'), group: { objectId: 'grid-1', subjectGroup: id, ...(label === undefined ? {} : { label }) } }) as unknown as AlertRow
 
   test('its tile is named by the element, never by the group id', async () => {
     const { alertTiles } = await import('../src/features/displays/alerts/census.ts')
@@ -86,8 +86,8 @@ describe('an alert on a subject group its Pack declares as an element (a grid is
 
   test('the element\'s own alerts list it, in the sample and in the section', async () => {
     const { inSection } = await import('../src/ui/embed/vignette/alerts.ts')
-    expect(inSection({ objectIds: ['grid:1'], elements: ['island:bus:a'] })(island('island:bus:a'))).toBe(true)
-    expect(inSection({ objectIds: ['grid:1'], elements: ['island:bus:b'] })(island('island:bus:a'))).toBe(false)
+    expect(inSection({ objectIds: ['grid-1'], elements: ['island:bus:a'] })(island('island:bus:a'))).toBe(true)
+    expect(inSection({ objectIds: ['grid-1'], elements: ['island:bus:b'] })(island('island:bus:a'))).toBe(false)
     const view = readFileSync(join(import.meta.dir, '../src/features/displays/compose/view.ts'), 'utf8')
     expect(view).toContain('|| (subjectOf(row) !== undefined && view.elements?.includes(subjectOf(row)!) === true)')
   })

@@ -581,7 +581,7 @@ describe('Workspace progressive-discovery tools', () => {
     const source = { sourceId: 'source-1', sourceRevision: 'revision-1', sourcePath: 'procedures/example.md' }
     const locator = { runId: 'procedure-1', ...source, eventId: 'event-7', sequence: 7, commandId: 'command-1' }
     const decision = {
-      run: { runId: 'procedure-1', procedureId: 'example', ...source, scope: { objectId: 'plant:unit-2' } },
+      run: { runId: 'procedure-1', procedureId: 'example', ...source, scope: { objectId: 'unit-2' } },
       event: { id: 'event-7', sceneId: scene.id, seq: 7, runId: 'procedure-1', stepId: '4', branchIndex: 0, target: '5', targetKind: 'step', simulationTime: '2026-01-01T12:00:00.000Z', selectedBy: 'ai', criterionStatus: 'supported' },
     }
     const view = { viewType: 'procedure.decision', title: 'Recorded step decision', height: 640, state: JSON.stringify(locator), windowOnly: true }

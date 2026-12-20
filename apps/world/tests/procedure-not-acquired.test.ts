@@ -7,7 +7,7 @@ import type { IsoTimestamp } from '../src/core/model/index.ts'
 // An unknown-outcome continuation may name tags the Plant does not acquire. Only the owning Pack's
 // own unbound report supports it; an acquired reading contradicts it; an unchecked one stays unknown.
 const at = '2026-07-12T04:00:05.003Z' as IsoTimestamp
-const plantId = 'plant:ld01'
+const plantId = 'ld01'
 const reason = 'PRHR is not modelled in LD-01 1.0 (class c).'
 const doc = parseProcedureMarkdown({
   source: { sourceId: 'leitbild-ld01', label: 'test', repository: 'Leitbild-wiki', ref: 'publication', path: 'procedures', revision: '0'.repeat(40), fetchedAt: at, sourceUrl: '/wiki' },

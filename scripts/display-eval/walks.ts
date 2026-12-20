@@ -4,7 +4,7 @@
  * the display window. The new display may have no ✖.
  *
  *   bun scripts/display-eval/walks.ts --origin=http://127.0.0.1:<port> --workspace=<id> --run=<scene A> --out=<dir>
- *       [--label=<stack>] [--tasks=T1,T2,…] [--port=<CDP port>] [--unit="Halden Unit 1"] [--plant=plant:halden-1]
+ *       [--label=<stack>] [--tasks=T1,T2,…] [--port=<CDP port>] [--unit="Halden Unit 1"] [--plant=halden-1]
  *
  * Every walk runs on its own paused copy of scene A ("walk <task> …"), so the shared scenes are never operated: T2 opens
  * the PORV and T3 approves a proposal there. T1 and T3 also run live (the copy playing at realtime).
@@ -703,7 +703,7 @@ if (import.meta.main) {
   const chrome = await ensureChrome({ port, profile: join(out, `chrome-${port}`) })
   const api = createStackApi(origin, workspaceId)
   const page = await openPage(port, 1920, 1080)
-  const ctx: Ctx = { page, api, origin, workspaceId, unit: argv.get('unit') ?? 'Halden Unit 1', plantId: argv.get('plant') ?? 'plant:halden-1', out, label, runA, port }
+  const ctx: Ctx = { page, api, origin, workspaceId, unit: argv.get('unit') ?? 'Halden Unit 1', plantId: argv.get('plant') ?? 'halden-1', out, label, runA, port }
   // A rerun of some tasks keeps the others' results in the same file.
   const file = join(out, `${label}-walks.json`)
   const earlier: ReadonlyArray<TaskResult> = await Bun.file(file).exists() ? (JSON.parse(await Bun.file(file).text()).results ?? []) : []

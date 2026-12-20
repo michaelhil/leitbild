@@ -22,7 +22,7 @@ guardPlantTests()
 
 type Topology = Extract<VignetteSection, { kind: 'topology' }>
 type Box = { readonly id: string; readonly x: number; readonly y: number; readonly width: number; readonly height: number }
-const objectId = 'plant:press' as ObjectId
+const objectId = 'press' as ObjectId
 const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: objectId, loopCount: 4 }))
 const graph = servedPlantTopology(objectId, plant)
 const declared = new Map(plantDeclaration(objectId, plant, null).observables.map(observable => [observable.ref, observable]))

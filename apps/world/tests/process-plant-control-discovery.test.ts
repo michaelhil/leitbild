@@ -5,7 +5,7 @@ import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance 
 import { processPlantCapabilities } from '../src/packs/process-plant/capabilities.ts'
 
 test('a refused control-item guess supplies canonical identities without accepting it or dumping every control', () => {
-  const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:control-discovery', loopCount: 4 }))
+  const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'control-discovery', loopCount: 4 }))
   const runtime = createProcessPlantRuntime({ system: plant })
   const instance: ProcessPlantRuntimeInstance = { plant, runtime, ramps: createProcessPlantRampRunner({ runtime }), performance: createProcessPlantRuntimePerformance() }
   const capability = processPlantCapabilities.find(row => row.id === 'world.process-plant.controls.list')!

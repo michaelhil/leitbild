@@ -23,12 +23,12 @@ const procedureBegun = (scene: SceneRuntime) => {
   const now = scene.snapshot()
   return spyOn(scene, 'snapshot').mockReturnValue({ ...now, procedures: { runs: [{ status: 'active' }] } } as never)
 }
-const thermal = { profile: 'plant-thermal' as const, subjectId: 'plant:engineering-thermal' }
+const thermal = { profile: 'plant-thermal' as const, subjectId: 'engineering-thermal' }
 const research = builtinScene('engineering-thermal')
 const coupled = sceneWith(research, {
   id: 'engineering-coupled-refusal',
-  parts: { ...research.arranged.parts, 'grid:engineering-coupled': { is: 'halden-four-unit-grid', label: 'Coupled Grid qualification fixture', at: { lon: 11.47, lat: 59.086 }, set: { start: 'norway.summer-night-low', automation: 'frequency.nordic-2025' } } },
-  connections: { 'engineering-coupling': { by: 'electrical', a: { part: thermal.subjectId, port: 'grid-420kv' }, b: { part: 'grid:engineering-coupled', port: 'unit-1-420kv' } } },
+  parts: { ...research.arranged.parts, 'engineering-coupled': { is: 'halden-four-unit-grid', label: 'Coupled Grid qualification fixture', at: { lon: 11.47, lat: 59.086 }, set: { start: 'norway.summer-night-low', automation: 'frequency.nordic-2025' } } },
+  connections: { 'engineering-coupling': { by: 'electrical', a: { part: thermal.subjectId, port: 'grid-420kv' }, b: { part: 'engineering-coupled', port: 'unit-1-420kv' } } },
 })
 const qualify = (basis: EngineeringInputBasis) => ({ profile: basis.profile, profileRevision: basis.profileRevision, subjectId: basis.subjectId,
   frame: { epoch: basis.frame.epoch, compiledDigest: basis.frame.compiledDigest } })
@@ -60,17 +60,17 @@ test('named research fixtures capture finite owner quantities with original qual
   const reset = await registry.reset(scene.id)
   expect((await registry.engineering.qualify(reset.id, qualify(basis))).allowed).toBe(false)
   const grid = await registry.create({ preparedId: 'engineering-grid' })
-  const gridBasis = await registry.engineering.capture(grid.id, { profile: 'grid-balance', subjectId: 'grid:engineering' })
+  const gridBasis = await registry.engineering.capture(grid.id, { profile: 'grid-balance', subjectId: 'engineering' })
   expect(gridBasis.quantities).toHaveLength(5)
   expect(gridBasis.quantities.every(row => row.quantity === 'power' && row.unit === 'MW' && Number.isFinite(row.value))).toBe(true)
   const other = await registry.create({ preparedId: 'nuclear-maintenance-planning' })
-  await expect(registry.engineering.capture(other.id, { ...thermal, subjectId: 'plant:train-a' })).rejects.toThrow('shared engineering')
+  await expect(registry.engineering.capture(other.id, { ...thermal, subjectId: 'train-a' })).rejects.toThrow('shared engineering')
 }, 120_000)
 
 test('a real coupled Plant/Grid clone is refused rather than silently dropping the Grid dependency', async () => {
   const { registry } = await setup(), scene = await registry.create({ preparedId: coupled.arranged.id })
   expect(registry.loadedCompiledScene(scene.id).connections).toHaveLength(1)
-  expect(scene.snapshot().objects.some(object => object.id === 'grid:engineering-coupled')).toBe(true)
+  expect(scene.snapshot().objects.some(object => object.id === 'engineering-coupled')).toBe(true)
   const full = await registry.captureContinuation(scene.id, [])
   expect(full.began.engines).toHaveLength(2)
   expect(Object.keys(full.checkpoint.runtimeStates)).toHaveLength(2)
@@ -82,7 +82,7 @@ test('a real coupled Plant/Grid clone is refused rather than silently dropping t
 test('the maintenance profile captures only actual pump flows and keeps its admitted Plant scope', async () => {
   const { registry } = await setup()
   const scene = await registry.create({ preparedId: 'nuclear-maintenance-planning' })
-  const selection = { profile: 'plant-maintenance' as const, subjectId: 'plant:maintenance' }
+  const selection = { profile: 'plant-maintenance' as const, subjectId: 'maintenance' }
   const before = scene.snapshot().seq
   const basis = await registry.engineering.capture(scene.id, selection)
   expect(basis.quantities.map(row => [row.id, row.quantity, row.unit, row.value, row.quality])).toEqual([
@@ -91,10 +91,10 @@ test('the maintenance profile captures only actual pump flows and keeps its admi
   ])
   expect(scene.snapshot().seq).toBe(before)
   expect(await registry.engineering.qualify(scene.id, qualify(basis))).toEqual({ allowed: true })
-  await expect(registry.engineering.capture(scene.id, { ...selection, subjectId: 'plant:train-a' })).rejects.toThrow('shared engineering')
+  await expect(registry.engineering.capture(scene.id, { ...selection, subjectId: 'train-a' })).rejects.toThrow('shared engineering')
   await expect(registry.engineering.capture(scene.id, { ...selection, profile: 'plant-thermal' })).rejects.toThrow('shared engineering')
   const trainA = await registry.create({ preparedId: 'nuclear-maintenance-planning' })
-  await expect(registry.engineering.capture(trainA.id, { ...selection, subjectId: 'plant:train-a' })).rejects.toThrow('shared engineering')
+  await expect(registry.engineering.capture(trainA.id, { ...selection, subjectId: 'train-a' })).rejects.toThrow('shared engineering')
 }, 120_000)
 
 test('maintenance capture admits the current Plant configuration independently of presentation and preserves a retained scene clock and digest', async () => {
@@ -104,7 +104,7 @@ test('maintenance capture admits the current Plant configuration independently o
   }, { objectives: ['Inspect the same supported Plant'], guide: { ...guide, title: 'Another guide title', steps: guide.steps.map(step => ({ ...step, instruction: 'Presentation-only guidance.' })) } })
   const { registry, config } = await setup(presentation)
   const scene = await registry.create({ preparedId: presentation.arranged.id })
-  const selection = { profile: 'plant-maintenance' as const, subjectId: 'plant:maintenance' }
+  const selection = { profile: 'plant-maintenance' as const, subjectId: 'maintenance' }
   const original = await registry.engineering.capture(scene.id, selection)
   expect(original.frame.simulationAt).toBe('2026-11-18T08:00:00.000Z')
   expect(original.frame.compiledDigest).toBe(compiledSceneDigest(registry.loadedCompiledScene(scene.id)))
@@ -131,19 +131,19 @@ test('maintenance capture admits the current Plant configuration independently o
 }, 120_000)
 
 test('maintenance admission refuses a changed timeline, extra objects or a plant of other loops; other profiles remain exact but for the name', async () => {
-  const source = builtinScene('nuclear-maintenance-planning'), { parts } = source.arranged, plant = parts['plant:maintenance']!
+  const source = builtinScene('nuclear-maintenance-planning'), { parts } = source.arranged, plant = parts['maintenance']!
   const changed = [
     sceneWith(source, {}, { says: [{ event: 'told', at: 60, place: 0, guidance: { id: 'told', title: 'Told', message: 'A cue the profile does not have' } }] }),
-    sceneWith(source, { parts: { ...parts, 'plant:unexpected': plantAt('Unexpected extra Plant', 11.47, 59.086) } }),
-    sceneWith(source, { parts: { 'plant:maintenance': { ...plant, set: { ...plant.set, loops: 3 } } } }),
+    sceneWith(source, { parts: { ...parts, 'unexpected': plantAt('Unexpected extra Plant', 11.47, 59.086) } }),
+    sceneWith(source, { parts: { 'maintenance': { ...plant, set: { ...plant.set, loops: 3 } } } }),
   ]
   for (const variant of changed) {
     const { registry } = await setup(variant)
     const scene = await registry.create({ preparedId: variant.arranged.id })
-    await expect(registry.engineering.capture(scene.id, { profile: 'plant-maintenance', subjectId: 'plant:maintenance' })).rejects.toThrow('shared engineering')
+    await expect(registry.engineering.capture(scene.id, { profile: 'plant-maintenance', subjectId: 'maintenance' })).rejects.toThrow('shared engineering')
     await registry.shutdown()
   }
-  for (const [id, profile, subjectId] of [['engineering-thermal', 'plant-thermal', 'plant:engineering-thermal'], ['engineering-grid', 'grid-balance', 'grid:engineering']] as const) {
+  for (const [id, profile, subjectId] of [['engineering-thermal', 'plant-thermal', 'engineering-thermal'], ['engineering-grid', 'grid-balance', 'engineering']] as const) {
     const { registry } = await setup(sceneWith(builtinScene(id), { about: 'A presentation change outside the exact profile' }))
     const scene = await registry.create({ preparedId: id })
     await expect(registry.engineering.capture(scene.id, { profile, subjectId })).rejects.toThrow('shared engineering')

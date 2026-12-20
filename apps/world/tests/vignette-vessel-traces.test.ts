@@ -20,7 +20,7 @@ guardPlantTests()
 // a tank's level program marked on it as OpenBridge's set point; each traced record served with the samples.
 
 type Topology = Extract<VignetteSection, { kind: 'topology' }>
-const objectId = 'plant:traces' as ObjectId
+const objectId = 'traces' as ObjectId
 const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: objectId, loopCount: 4 }))
 const graph = servedPlantTopology(objectId, plant)
 // Recorded as a scene records its Plant: the traced levels and the core-exit temperature have their series.

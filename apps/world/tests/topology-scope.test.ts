@@ -17,7 +17,7 @@ const pipe = (id: string, from: string, to: string, medium = 'water', group?: st
   return { id, rank: id, from: { node: fromNode, port: fromPort }, to: { node: toNode, port: toPort }, medium, directed: true, bindings: [], ...(group === undefined ? {} : { group }) }
 }
 const graph: TopologyGraph = topologyGraphSchema.parse({
-  objectId: 'site:works', revision: '1', family: 'flow',
+  objectId: 'works', revision: '1', family: 'flow',
   media: [{ id: 'water', label: 'Water', kind: 'fluid' }, { id: 'power', label: 'Power', kind: 'electric-ac' }],
   groups: [{ id: 'east', label: 'East', kind: 'branch', lane: { key: 'east', order: 0 } }, { id: 'west', label: 'West', kind: 'branch', lane: { key: 'west', order: 1 } }],
   nodes: [
@@ -87,7 +87,7 @@ describe('generic topology scope', () => {
     const line = (id: string, from: string, to: string, directed: boolean) => ({ ...pipe(id, `${from}.p`, `${to}.p`, 'ac'), directed })
     const bus = (id: string) => node(id, [{ id: 'p', media: ['ac'], direction: 'both', circuit: 'through' }])
     const chain = (directed: boolean): TopologyGraph => topologyGraphSchema.parse({
-      objectId: 'grid:chain', revision: '1', family: 'network', media: [{ id: 'ac', label: 'AC', kind: 'electric-ac' }], groups: [],
+      objectId: 'chain', revision: '1', family: 'network', media: [{ id: 'ac', label: 'AC', kind: 'electric-ac' }], groups: [],
       nodes: [bus('north'), bus('middle'), bus('south'), bus('far')],
       edges: [line('middle-north', 'middle', 'north', directed), line('middle-south', 'middle', 'south', directed), line('far-south', 'far', 'south', directed)],
       boundaries: [],
@@ -106,7 +106,7 @@ describe('generic topology scope', () => {
     // tank. Around the header one link out, the relief and safety valves are drawn and the vessel is too (where that
     // flow starts); the block valve between the vessel and the relief valve is not reached.
     const relief: TopologyGraph = topologyGraphSchema.parse({
-      objectId: 'site:relief', revision: '1', family: 'flow', media: [{ id: 'water', label: 'Water', kind: 'fluid' }, { id: 'power', label: 'Power', kind: 'electric-ac' }], groups: [],
+      objectId: 'relief', revision: '1', family: 'flow', media: [{ id: 'water', label: 'Water', kind: 'fluid' }, { id: 'power', label: 'Power', kind: 'electric-ac' }], groups: [],
       nodes: [
         node('vessel', [water('relief', 'out'), water('safety', 'out')]), node('block', [water('in', 'in'), water('out', 'out'), { id: 'motor', media: ['power'], direction: 'in' }]),
         node('reliefValve', [water('in', 'in'), water('out', 'out')]), node('safetyValve', [water('in', 'in'), water('out', 'out')]),

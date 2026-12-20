@@ -247,7 +247,7 @@ describe('HVDC ramp groups', () => {
 
   test('the Norway Model carries the NorNed–NordLink and Skagerrak ramp groups', () => {
     const definition = compileGridDefinition(gridDefinitionSchema.parse({
-      id: 'grid:norway', model: { ref: norwayGridModelRef }, automation: { ref: nordicFrequencyAutomationRef }, operatingPoint: { ref: norwayRuntimeTestOperatingPointRef },
+      id: 'norway', model: { ref: norwayGridModelRef }, automation: { ref: nordicFrequencyAutomationRef }, operatingPoint: { ref: norwayRuntimeTestOperatingPointRef },
     }))
     expect(definition.index.hvdcRampGroups.map(group => [group.id, group.linkIds, group.rampMwPerMinute])).toEqual([
       ['ramp:no2-continental', ['hvdc:nordlink', 'hvdc:norned'], 50],
@@ -420,7 +420,7 @@ describe('HVDC links in the Grid queries', () => {
 describe('NordLink import block on the Norway Model', () => {
   test('blocking a 1,400 MW NordLink import is a frequency event that Nordic FCR-D arrests above 49.0 Hz', () => {
     const definition = compileGridDefinition(gridDefinitionSchema.parse({
-      id: 'grid:norway',
+      id: 'norway',
       model: { ref: norwayGridModelRef },
       automation: { ref: nordicFrequencyAutomationRef },
       operatingPoint: {
@@ -535,7 +535,7 @@ describe('HVDC terminals of asynchronous external systems', () => {
 
   test('on the Norway Model the four HVDC-only neighbours are terminals and the island count agrees everywhere', () => {
     const definition = compileGridDefinition(gridDefinitionSchema.parse({
-      id: 'grid:norway', model: { ref: norwayGridModelRef }, automation: { ref: nordicFrequencyAutomationRef }, operatingPoint: { ref: norwayRuntimeTestOperatingPointRef },
+      id: 'norway', model: { ref: norwayGridModelRef }, automation: { ref: nordicFrequencyAutomationRef }, operatingPoint: { ref: norwayRuntimeTestOperatingPointRef },
     }))
     const run = steppedGrid(definition)
     run.advanceTo(4_000, [1_000])

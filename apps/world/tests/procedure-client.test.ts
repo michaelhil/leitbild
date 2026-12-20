@@ -60,7 +60,7 @@ describe('procedure client', () => {
     globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
       const url = String(input)
       queries.push(url)
-      expect(JSON.parse(String(init?.body)).input.resource).toBe('example:one')
+      expect(JSON.parse(String(init?.body)).input.resource).toBe('example-one')
       if (url.includes('references.validate')) return Response.json({ kind: 'query', result: { tags: [{ id: 'T', status: 'resolved', warnings: [] }] } })
       if (url.includes('observations.read')) return Response.json({ kind: 'query', result: { signals: [{ signal: { tagId: 'T', unit: 'degC', label: 'Temperature' }, variable: { value: 21 } }] } })
       const level = { question: 'Level above 10 %', basis: 'Tree', answer: 'no', comparisons: [
@@ -75,9 +75,9 @@ describe('procedure client', () => {
       ] } })
     }) as typeof fetch
     const id = 'scene-test' as SceneId
-    expect((await validateProcedureTags(id, 'example:one', [{ id: 'T' }], independent)).get('T')?.status).toBe('resolved')
-    expect((await readProcedureTagValue(id, 'example:one', { id: 'T' }, independent)).formatted).toBe('21 degC')
-    const results = await evaluateProcedureCsfs(id, 'example:one', ['unqualified', 'observation', 'reference', 'qualified'], independent)
+    expect((await validateProcedureTags(id, 'example-one', [{ id: 'T' }], independent)).get('T')?.status).toBe('resolved')
+    expect((await readProcedureTagValue(id, 'example-one', { id: 'T' }, independent)).formatted).toBe('21 degC')
+    const results = await evaluateProcedureCsfs(id, 'example-one', ['unqualified', 'observation', 'reference', 'qualified'], independent)
     expect(results.get('unqualified')).toMatchObject({ status: 'unknown', qualification: 'not-established', simTimeMs: 10, reason: 'Assessment criterion qualification is not established.' })
     expect(results.get('observation')).toMatchObject({ status: 'unknown' })
     expect(results.get('observation')?.procedure).toBeUndefined()
@@ -126,7 +126,7 @@ describe('procedure client', () => {
       return new Response(JSON.stringify({
         kind: 'query',
         result: {
-          plantId: 'plant:test',
+          plantId: 'plant-test',
           tags: [
             { id: 'PT-455', status: 'resolved', signal: { path: 'pressurizer.pressureMPa' }, measuredOn: 'pressurizer', warnings: [] },
             { id: 'SI-SIG', status: 'missing', warnings: [] },
@@ -137,7 +137,7 @@ describe('procedure client', () => {
 
     const validation = await validateProcedureTags(
       'scene-test' as SceneId,
-      'plant:test',
+      'plant-test',
       [
         { id: 'PT-455', units: 'psig' },
         { id: 'SI-SIG', units: 'bool' },
@@ -147,7 +147,7 @@ describe('procedure client', () => {
 
     expect(requests).toEqual([{
       input: {
-        plantId: 'plant:test',
+        plantId: 'plant-test',
         tags: [
           { id: 'PT-455', units: 'psig' },
           { id: 'SI-SIG', units: 'bool' },
@@ -164,13 +164,13 @@ describe('procedure client', () => {
       { id: 'PT-455', status: 'resolved', measuredOn: 7, warnings: [] },
       { id: 'SI-SIG', status: 'missing', measuredOn: 'pressurizer', warnings: [] },
     ]) {
-      globalThis.fetch = (async (_input: string | URL | Request): Promise<Response> => Response.json({ kind: 'query', result: { plantId: 'plant:test', tags: [row] } })) as typeof fetch
-      await expect(validateProcedureTags('scene-test' as SceneId, 'plant:test', [{ id: row.id }], provider)).rejects.toThrow()
+      globalThis.fetch = (async (_input: string | URL | Request): Promise<Response> => Response.json({ kind: 'query', result: { plantId: 'plant-test', tags: [row] } })) as typeof fetch
+      await expect(validateProcedureTags('scene-test' as SceneId, 'plant-test', [{ id: row.id }], provider)).rejects.toThrow()
     }
   })
 
   test('real parsed E-0 document tags cross the client and strict Pack boundary without document metadata', async () => {
-    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:parsed-procedure' }))
+    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'parsed-procedure' }))
     const runtime = createProcessPlantRuntime({ system: plant })
     const plants = new Map([[plant.id, { plant, runtime, ramps: createProcessPlantRampRunner({ runtime }), performance: createProcessPlantRuntimePerformance() }]])
     const frozenSource = readFileSync(`${import.meta.dir}/../../../packages/procmd/fixtures/pwr-ops/E-0.md`, 'utf8')
@@ -214,7 +214,7 @@ describe('procedure client', () => {
   })
 
   test('displays the same backend requested-unit observation available to Agents, without UI conversions', async () => {
-    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:ui-unit-views' }))
+    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'ui-unit-views' }))
     const runtime = createProcessPlantRuntime({ system: plant })
     const plants = new Map([[plant.id, { plant, runtime, ramps: createProcessPlantRampRunner({ runtime }), performance: createProcessPlantRuntimePerformance() }]])
     type SignalRow = { signal: { path: string; unit: string }; variable: { value: number | boolean }; quality: { status: string }; valueView?: RequestedSignalValueView }
@@ -279,7 +279,7 @@ describe('procedure client', () => {
       globalThis.fetch = (async (_input: string | URL | Request): Promise<Response> => Response.json({
         kind: 'query', result: { signals: [{ ...native, ...(view === undefined ? {} : { valueView: view }) }] },
       })) as typeof fetch
-      await expect(readProcedureTagValue('scene-test' as SceneId, 'plant:test', { id: 'NIS-PR-AVG', units: 'percent' }, provider)).rejects.toThrow()
+      await expect(readProcedureTagValue('scene-test' as SceneId, 'plant-test', { id: 'NIS-PR-AVG', units: 'percent' }, provider)).rejects.toThrow()
     }
   })
 

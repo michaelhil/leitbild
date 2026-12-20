@@ -21,7 +21,7 @@ guardPlantTests()
 // pressure, synchronous speed while on line, and the values that rest on
 // the model's uncalibrated secondary energy basis kept off operator displays.
 
-const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:turbine-generator', loopCount: 4 }))
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'turbine-generator', loopCount: 4 }))
 const binding = (tagId: string) => plant.graph.signalBindingByTagId.get(tagId as never)!
 const bindingAt = (path: string) => plant.graph.signalBindingByPath.get(path as VariablePath)!
 const componentOf = (id: string) => plant.graph.components[plant.graph.componentIndexById.get(id as never)!]!

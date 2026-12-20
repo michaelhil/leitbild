@@ -138,7 +138,7 @@ describe('an approved proposal resumes the procedure with real Modules', () => {
     const resources = workspaceResourceCatalogSchema.parse(await (await fetch(`${baseUrl}/api/workspaces/${workspace.id}/resources`)).json()).resources
     const scene = resources.find(resource => resource.ref.type === 'world.scene' && resource.ref.id === started.id)!
     const operator = { kind: 'human', id: 'operator', displayName: 'Operator' }
-    const plantId = 'plant:halden-a1'
+    const plantId = 'halden-a1'
     proposal.run = scene.ref
     proposal.input = { plantId, tagId: 'MOV-8000A', value: 0, reason: 'PORV-456A does not follow its SHUT demand', procedureStep: 'Isolate a leaking PORV', evidence: ['PT-455'] }
 
@@ -169,7 +169,7 @@ describe('an approved proposal resumes the procedure with real Modules', () => {
     expect(reply.cause).toEqual({ kind: PROPOSAL_RESUME_CAUSE, name: 'operator approved SHUT MOV-8000A' })
     expect(reply.content).toBe('Unit A1 · MOV-8000A reads shut; continuing the procedure.')
     const instruction = requests.at(-1)!.messages.at(-1)!.content
-    expect(instruction).toContain('approved your proposal SHUT MOV-8000A on Plant plant:halden-a1 for Isolate a leaking PORV')
+    expect(instruction).toContain('approved your proposal SHUT MOV-8000A on Plant halden-a1 for Isolate a leaking PORV')
     expect(instruction).toContain(`messageId "${answer.id}"`)
     // The instruction is transient, and the proposal resumed the agent once.
     expect(room.getRetainedMessages().some(message => message.content.includes('[Proposal approved]'))).toBe(false)

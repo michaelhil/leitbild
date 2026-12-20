@@ -3,7 +3,7 @@
  *
  *   bun scripts/display-eval/needle.ts --origin=http://127.0.0.1:<port> --workspace=<id> --from=<paused scene at power>
  *       --out=<dir> [--label=<stack>] [--inject=action:<instructor action id> | --inject=write:<path>=<value>]
- *       [--size=1920x1080] [--port=<CDP port>] [--unit="Halden Unit 1"] [--plant=plant:halden-1] [--element=auxFeedwaterPumpMotor]
+ *       [--size=1920x1080] [--port=<CDP port>] [--unit="Halden Unit 1"] [--plant=halden-1] [--element=auxFeedwaterPumpMotor]
  *       [--name="MD AFW A"] [--window=300] [--after=330]
  *
  * It copies the at-power scene (the copy keeps the case's LOOP ahead of it), sets the needle on the copy before
@@ -56,7 +56,7 @@ if (import.meta.main) {
   if (workspaceId === undefined || from === undefined || out === undefined) throw new Error('usage: needle.ts --origin=… --workspace=<id> --from=<paused scene at power> --out=<dir> (see the header)')
   const label = argv.get('label') ?? new URL(origin).port
   const port = Number(argv.get('port') ?? 44331)
-  const unit = argv.get('unit') ?? 'Halden Unit 1', plantId = argv.get('plant') ?? 'plant:halden-1'
+  const unit = argv.get('unit') ?? 'Halden Unit 1', plantId = argv.get('plant') ?? 'halden-1'
   const element = argv.get('element') ?? 'auxFeedwaterPumpMotor', name = argv.get('name') ?? 'MD AFW A'
   const windowS = Number(argv.get('window') ?? 300), afterS = Number(argv.get('after') ?? windowS + 30)
   const inject = argv.get('inject')

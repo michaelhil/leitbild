@@ -173,14 +173,14 @@ describe('object and event audience in a sided scene', () => {
     try {
       // The fixture Pack accepts both commands; the scene refuses what it then
       // writes. The refusal is the Pack's fault, so no caller is handed it.
-      for (const item of [unit(`unit:loose-${nonce}`, 'Loose'), unit(`unit:green-${nonce}`, 'Green', ['green'])]) {
+      for (const item of [unit(`loose-${nonce}`, 'Loose'), unit(`green-${nonce}`, 'Green', ['green'])]) {
         const accepted = await callRoute<{ result: { ok: boolean } }>(registry, invokePath(scene.id, fixtureCommandIds.createItem, 'control'), post({ input: item }))
         expect(accepted).toMatchObject({ status: 200, body: { result: { ok: true } } })
       }
       // Only the server log names the object.
-      expect(logged.mock.calls.flat().map(String).join('\n')).toContain(`unit:loose-${nonce}`)
+      expect(logged.mock.calls.flat().map(String).join('\n')).toContain(`loose-${nonce}`)
     } finally { logged.mockRestore() }
-    expect(scene.snapshot().objects.some(object => object.id.startsWith('unit:loose') || object.id.startsWith('unit:green'))).toBe(false)
+    expect(scene.snapshot().objects.some(object => object.id.startsWith('loose') || object.id.startsWith('green'))).toBe(false)
     expect(scene.events({ afterSeq: seqBefore }).some(event => event.type === 'object.upserted')).toBe(false)
     expect(scene.health().find(entry => entry.runtimeId === fixtureRuntimeId)).toMatchObject({
       state: 'degraded', failureCount: 2, lastFailure: { operation: 'emission', message: expect.stringMatching(/^audience_undeclared_side: a fixture object /) },
@@ -190,10 +190,10 @@ describe('object and event audience in a sided scene', () => {
     // A later command of the scene is answered as usual.
     const assigned = await callRoute<{ result: { ok: boolean } }>(registry, invokePath(scene.id, fixtureCommandIds.assign, 'blue-lead'), post({ input: { unitId: names.blueUnit.id, taskId: names.blueTask.id } }))
     expect(assigned).toMatchObject({ status: 200, body: { result: { ok: true } } })
-    const changed = sidedObjectAudienceIssue({ id: 'unit:secret', packId: 'fixture', audience: ['blue'] }, { audience: ['red'] }, sides)
+    const changed = sidedObjectAudienceIssue({ id: 'secret', packId: 'fixture', audience: ['blue'] }, { audience: ['red'] }, sides)
     expect(changed?.code).toBe('audience_changed')
-    expect(changed?.message).not.toContain('unit:secret')
-    expect(sidedObjectAudienceIssue({ id: 'unit:secret', packId: 'fixture', audience: ['blue', 'red'] }, { audience: ['red', 'blue'] }, sides)).toBeNull()
+    expect(changed?.message).not.toContain('secret')
+    expect(sidedObjectAudienceIssue({ id: 'secret', packId: 'fixture', audience: ['blue', 'red'] }, { audience: ['red', 'blue'] }, sides)).toBeNull()
   })
 
   test('a deletion carries its object\'s audience from the commit on', async () => {
@@ -217,7 +217,7 @@ describe('object and event audience in a sided scene', () => {
     expect(visible({ type: 'object.upserted', object }, ['red'])).toBe(true)
     expect(visible({ type: 'object.upserted', object }, ['blue'])).toBe(false)
     expect(visible({ type: 'telemetry.sampled', objectId: names.redUnit.id, telemetry: {} }, ['blue'])).toBe(false)
-    expect(visible({ type: 'telemetry.sampled', objectId: 'unit:unresolved', telemetry: {} }, ['red', 'blue'])).toBe(false)
+    expect(visible({ type: 'telemetry.sampled', objectId: 'unresolved', telemetry: {} }, ['red', 'blue'])).toBe(false)
     expect(visible({ type: 'object.deleted', objectId: names.redUnit.id, audience: ['red'] }, ['red'])).toBe(true)
     // A deletion without an audience reaches no side, whatever the object was.
     expect(visible({ type: 'object.deleted', objectId: names.redUnit.id }, ['red', 'blue'])).toBe(false)
@@ -368,9 +368,9 @@ describe('a scene without sides', () => {
       expect(sansClock(read.body.snapshot)).toEqual(sansClock(scene.snapshot()))
       expect(read.body.scene).toEqual(JSON.parse(JSON.stringify(await registry.compiledSceneFor(scene.id))))
       expect(scene.snapshot().objects.every(object => !('audience' in object))).toBe(true)
-      const created = await callRoute<{ result: { ok: boolean } }>(registry, invokePath(scene.id, fixtureCommandIds.createItem, roles), post({ input: unit(`unit:loose-${nonce}`, 'Loose') }))
+      const created = await callRoute<{ result: { ok: boolean } }>(registry, invokePath(scene.id, fixtureCommandIds.createItem, roles), post({ input: unit(`loose-${nonce}`, 'Loose') }))
       expect(created.body.result.ok).toBe(true)
-      const deleted = await callRoute<{ result: { ok: boolean } }>(registry, invokePath(scene.id, 'world.object.delete', roles === undefined ? undefined : 'control'), post({ input: { objectId: `unit:loose-${nonce}` } }))
+      const deleted = await callRoute<{ result: { ok: boolean } }>(registry, invokePath(scene.id, 'world.object.delete', roles === undefined ? undefined : 'control'), post({ input: { objectId: `loose-${nonce}` } }))
       expect(deleted.body.result.ok).toBe(true)
       expect(scene.events().filter(event => event.type === 'object.deleted').map(event => 'audience' in event)).toEqual([false])
       const viewer = await callRoute<{ result: { viewer: unknown } }>(registry, invokePath(scene.id, fixtureQueryIds.viewer, roles), post({ input: {} }))

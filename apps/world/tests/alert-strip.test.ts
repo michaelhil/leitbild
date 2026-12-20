@@ -24,41 +24,41 @@ const alert = (id: string, priority: Priority | null, facets: Partial<AlertState
   raisedAt: at(0), acknowledged: false, clock: 'simulation', ...(priority === null ? {} : { priority }), ...facets,
 })
 const object = (id: string, alerts: ReadonlyArray<AlertState>, lifecycle: AlertObject['lifecycle'] = 'active'): AlertObject =>
-  ({ id: id as ObjectId, packId: id.split(':')[0]! as PackId, lifecycle, alerts })
+  ({ id: id as ObjectId, packId: id.split('-')[0]! as PackId, lifecycle, alerts })
 const present = (subject: AlertObject) => ({ label: `Label of ${subject.id}`, categoryId: 'unit' })
 const stripOf = (objects: ReadonlyArray<AlertObject>, maxRows: number): AlertStrip => alertStrip(alertRows(objects, present), { maxRows })
 
 describe('alert rows', () => {
   test('rows keep scene object order and each object\'s own order; closed objects and acknowledged returns are not alerts', () => {
     const rows = alertRows([
-      object('plant:b', [alert('b1', 'alarm'), alert('b2', 'caution', { returned: true, acknowledged: true })]),
-      object('plant:a', [alert('a1', 'warning'), alert('a2', 'notice', { returned: true })]),
-      object('grid:x', [alert('x1', 'alarm')], 'resolved'),
-      object('weather:y', [alert('y1', 'alarm')], 'removed'),
+      object('plant-b', [alert('b1', 'alarm'), alert('b2', 'caution', { returned: true, acknowledged: true })]),
+      object('plant-a', [alert('a1', 'warning'), alert('a2', 'notice', { returned: true })]),
+      object('grid-x', [alert('x1', 'alarm')], 'resolved'),
+      object('weather-y', [alert('y1', 'alarm')], 'removed'),
     ], present)
     expect(rows.map(row => [row.key, row.state])).toEqual([
-      ['plant:b|b1', 'active-unack'], ['plant:a|a1', 'active-unack'], ['plant:a|a2', 'returned-unack'],
+      ['plant-b|b1', 'active-unack'], ['plant-a|a1', 'active-unack'], ['plant-a|a2', 'returned-unack'],
     ])
-    expect(rows[0]).toMatchObject({ objectLabel: 'Label of plant:b', packId: 'plant', categoryId: 'unit' })
+    expect(rows[0]).toMatchObject({ objectLabel: 'Label of plant-b', packId: 'plant', categoryId: 'unit' })
   })
 
   test('an alert without a priority keeps priority null ("priority not declared"); a critical one never protects a group', () => {
-    const rows = alertRows([object('fieldwork:call', [alert('c1', null)]), object('plant:a', [alert('a1', 'caution')]), object('plant:b', [alert('b1', 'caution')])], present)
+    const rows = alertRows([object('fieldwork-call', [alert('c1', null)]), object('plant-a', [alert('a1', 'caution')]), object('plant-b', [alert('b1', 'caution')])], present)
     expect(rows[0]!.priority).toBeNull()
     expect(rows[0]!.alert.severity).toBe('critical')
     const strip = alertStrip(rows, { maxRows: 2 })
-    expect(strip.groups.find(group => group.key === 'fieldwork:call')).toMatchObject({ worst: null, collapsed: true })
+    expect(strip.groups.find(group => group.key === 'fieldwork-call')).toMatchObject({ worst: null, collapsed: true })
   })
 
   test('a wall or absent clock reads "time unknown"; simulation time is the caller\'s to word', () => {
-    const rows = alertRows([object('plant:a', [alert('sim', 'alarm'), alert('wall', 'alarm', { clock: 'wall' }), alert('none', 'alarm', { clock: undefined })])], present)
+    const rows = alertRows([object('plant-a', [alert('sim', 'alarm'), alert('wall', 'alarm', { clock: 'wall' }), alert('none', 'alarm', { clock: undefined })])], present)
     const word = (time: IsoTimestamp) => time.slice(11, 19)
     expect(rows.map(row => raisedWords(row, word))).toEqual(['04:00:00', 'time unknown', 'time unknown'])
     expect(rows.map(row => row.raised?.clock ?? null)).toEqual(['simulation', 'wall', null])
   })
 
   test('"acknowledged by Assistant" only where acknowledgedBy says ai (R11)', () => {
-    const rows = alertRows([object('plant:a', [
+    const rows = alertRows([object('plant-a', [
       alert('ai', 'alarm', { acknowledged: true, acknowledgedBy: 'ai' }),
       alert('person', 'alarm', { acknowledged: true, acknowledgedBy: 'person' }),
       alert('unknown', 'alarm', { acknowledged: true }),
@@ -72,17 +72,17 @@ describe('alert rows', () => {
   })
 
   test('a subject group splits its object\'s alarms; every group is headed by the object\'s label, never a group id (R21, R32)', () => {
-    const objects = [object('grid:g', [alert('n', 'alarm', { subject: { group: 'island-north' } }), alert('s', 'alarm', { subject: { group: 'island-south' } }), alert('e', 'alarm', { subject: { element: 'bus-7' } })])]
+    const objects = [object('grid-g', [alert('n', 'alarm', { subject: { group: 'island-north' } }), alert('s', 'alarm', { subject: { group: 'island-south' } }), alert('e', 'alarm', { subject: { element: 'bus-7' } })])]
     const strip = alertStrip(alertRows(objects, () => ({ label: 'Grid', categoryId: 'grid' })), { maxRows: 6 })
-    expect(strip.groups.map(group => [group.key, group.label])).toEqual([['grid:g', 'Grid'], ['grid:g|island-north', 'Grid'], ['grid:g|island-south', 'Grid']])
+    expect(strip.groups.map(group => [group.key, group.label])).toEqual([['grid-g', 'Grid'], ['grid-g|island-north', 'Grid'], ['grid-g|island-south', 'Grid']])
   })
 })
 
 describe('the strip', () => {
   test('one row per group: the first-out pinned, else worst by priority, then the latest raised (R12)', () => {
     const strip = stripOf([
-      object('plant:a', [alert('old', 'alarm', { raisedAt: at(1) }), alert('new', 'alarm', { raisedAt: at(5) }), alert('worse', 'emergency', { raisedAt: at(0) }), alert('caution', 'caution', { raisedAt: at(9) })]),
-      object('plant:b', [alert('alarm', 'alarm', { raisedAt: at(9) }), alert('first', 'warning', { raisedAt: at(1), firstOut: { group: 'rx', rank: 1 } }), alert('second', 'warning', { raisedAt: at(2), firstOut: { group: 'rx', rank: 2 } })]),
+      object('plant-a', [alert('old', 'alarm', { raisedAt: at(1) }), alert('new', 'alarm', { raisedAt: at(5) }), alert('worse', 'emergency', { raisedAt: at(0) }), alert('caution', 'caution', { raisedAt: at(9) })]),
+      object('plant-b', [alert('alarm', 'alarm', { raisedAt: at(9) }), alert('first', 'warning', { raisedAt: at(1), firstOut: { group: 'rx', rank: 1 } }), alert('second', 'warning', { raisedAt: at(2), firstOut: { group: 'rx', rank: 2 } })]),
     ], 6)
     expect(strip.groups.map(group => group.rows.map(row => row.alert.id))).toEqual([['worse', 'new', 'old', 'caution'], ['first', 'alarm', 'second']])
     expect(strip.groups[1]!.firstOut!.alert.id).toBe('first')
@@ -132,8 +132,8 @@ describe('the strip', () => {
     // Weather advisories do not latch: acknowledged false, gone when their condition clears.
     const strip = stripOf([
       object('a:1', [alert('alarm', 'alarm')]),
-      object('weather:probe', [alert('storm', 'alarm', { advisory: true, raisedAt: at(9) }), alert('wind', 'caution')]),
-      object('weather:zone', [alert('fog', 'warning', { advisory: true })]),
+      object('probe', [alert('storm', 'alarm', { advisory: true, raisedAt: at(9) }), alert('wind', 'caution')]),
+      object('zone', [alert('fog', 'warning', { advisory: true })]),
       object('a:4', [alert('w', 'warning')]),
     ], 3)
     const [, probe, zone] = strip.groups
@@ -161,7 +161,7 @@ describe('the strip over 200 random transitions', () => {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
-  const objectIds = ['plant:halden-1', 'plant:halden-2', 'plant:halden-3', 'plant:halden-4', 'grid:halden', 'fieldwork:call-7', 'weather:probe-1'] as const
+  const objectIds = ['plant-1', 'plant-2', 'plant-3', 'plant-4', 'grid-1', 'fieldwork-call-7', 'weather-probe-1'] as const
   const priorities: ReadonlyArray<Priority | null> = [null, 'notice', 'caution', 'warning', 'alarm', 'emergency']
 
   for (const [seed, maxRows] of [[1, 6], [2, 4], [3, 8], [4, 3]] as const) {

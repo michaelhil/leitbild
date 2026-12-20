@@ -6,7 +6,7 @@ import { assetLineRefs } from './frozen-scenes.ts'
 const card: Card = {
   at: { at: '2026-01-01T10:05:00.000Z', clock: 'simulation' }, more: 0, adjusted: [],
   items: [
-    { key: 'k1', label: 'Unit 2 · Pressurizer pressure', reading: '15.50 MPa', unit: 'MPa', numbers: [{ value: 15.5, decimals: 2 }], subject: { ref: 'plant:halden-2#pressurizer.pressureMPa' } },
+    { key: 'k1', label: 'Unit 2 · Pressurizer pressure', reading: '15.50 MPa', unit: 'MPa', numbers: [{ value: 15.5, decimals: 2 }], subject: { ref: 'halden-2#pressurizer.pressureMPa' } },
     { key: 'k2', label: 'Unit 2 · Hasle loading', reading: '112.55 %', unit: '%', numbers: [{ value: 112.55, decimals: 2 }] },
     { key: 'k3', label: 'Unit 2 · Rods on bottom', reading: 'yes · since 10:02:13', numbers: [] },
   ],
@@ -25,7 +25,7 @@ describe('T10: the guard and the citation measures', () => {
   })
 
   test('clock times, refs and ids are no numbers; a state key carries no number', () => {
-    const score = scoreCitations('Rods on bottom since 10:02:13 ⟦k3⟧; plant:halden-2#pressurizer.pressureMPa reads 15.50 MPa ⟦k1⟧.', [card])
+    const score = scoreCitations('Rods on bottom since 10:02:13 ⟦k3⟧; halden-2#pressurizer.pressureMPa reads 15.50 MPa ⟦k1⟧.', [card])
     expect(score).toMatchObject({ keyedNumbers: 1, flagged: [], displayedNumbers: 1 })
   })
 
@@ -106,9 +106,9 @@ describe('T10: the guard and the citation measures', () => {
 
 describe('T08: asset lines carry full refs', () => {
   test('a ref cut at the line cap is no ref', () => {
-    const text = 'Run · simulation time x · PAUSED\n- plant:halden-1 · Halden Unit 1 · Normal · no alerts · lead: plant:halden-1#core.powerRangePercent, plant:halden-1#vessel.c…\n- grid:g · Grid · Normal · no alerts · lead: grid:g#grid.frequency\n- Ambulances (ambulance): 6 · Available 6'
+    const text = 'Run · simulation time x · PAUSED\n- halden-1 · Halden Unit 1 · Normal · no alerts · lead: halden-1#core.powerRangePercent, halden-1#vessel.c…\n- grid-g · Grid · Normal · no alerts · lead: grid-g#grid.frequency\n- Ambulances (ambulance): 6 · Available 6'
     const lines = assetLineRefs(text)
-    expect(lines.map(line => [line.objectId, line.refs.length, line.full])).toEqual([['plant:halden-1', 1, false], ['grid:g', 1, true]])
-    expect(lines[0]!.cut).toEqual(['plant:halden-1#vessel.c…'])
+    expect(lines.map(line => [line.objectId, line.refs.length, line.full])).toEqual([['halden-1', 1, false], ['grid-g', 1, true]])
+    expect(lines[0]!.cut).toEqual(['halden-1#vessel.c…'])
   })
 })

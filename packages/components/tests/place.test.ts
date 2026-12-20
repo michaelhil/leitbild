@@ -63,8 +63,9 @@ test('offer: a frame moves when a joint is on it or above it; a port without a c
   expect(o).toEqual({ frames: { D_floor: { moves: false }, J_lift: { moves: true }, D_top: { moves: true }, loop: { moves: false } }, ports: { D_in: { count: 1 }, D_net: { count: 4 } } })
 })
 test('a part id is a name, and a part has is or kind', () => {
-  const x = tree({ '': { kind: 'room' }, 'a/b': { kind: 'room' }, 'p#1': { kind: 'room' }, ok: { label: 'nothing' } })
-  expect(x.findings.map(f => f.code)).toEqual(['bad-name', 'bad-name', 'bad-name', 'no-kind'])
+  const x = tree({ '': { kind: 'room' }, 'a/b': { kind: 'room' }, 'p#1': { kind: 'room' }, 'unit:one': { kind: 'room' }, ok: { label: 'nothing' } })
+  // A colon too: it marks an id an engine makes (made.ts).
+  expect(x.findings.map(f => f.code)).toEqual(['bad-name', 'bad-name', 'bad-name', 'bad-name', 'no-kind'])
   expect([...x.parts.keys()]).toEqual(['ok'])
   // A bad name is quoted, and its place is the parent's path: the bad id is no path.
   expect(x.findings.slice(0, 2).map(f => [f.where, f.text.slice(0, f.text.indexOf(';'))])).toEqual([['parts', 'parts: "" is not a name'], ['parts', 'parts: "a/b" is not a name']])

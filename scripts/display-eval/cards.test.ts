@@ -4,14 +4,14 @@ import { buildCard } from './cards.ts'
 
 // A scene that declares and reads `count` observables of one object, each with a long label.
 const sceneOf = (count: number) => {
-  const refs = Array.from({ length: count }, (_, index) => `plant:p#signal${index}`)
+  const refs = Array.from({ length: count }, (_, index) => `plant-p#signal${index}`)
   const observables = refs.map((ref, index) => ({ ref, label: `A long declared observable label number ${index} for the card`, unit: 'MPa', thresholds: [] }))
   return {
     refs,
     scene: {
-      objects: [{ id: 'plant:p', label: 'Plant P' }],
+      objects: [{ id: 'plant-p', label: 'Plant P' }],
       port: {
-        declarations: async () => [{ objectId: 'plant:p', observables, elements: [] }],
+        declarations: async () => [{ objectId: 'plant-p', observables, elements: [] }],
         read: async () => ({ observations: refs.map((ref, index) => ({ ref, value: 15 + index / 100, at: '2026-01-01T10:00:00.000Z' })) }),
       },
     } as never,

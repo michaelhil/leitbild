@@ -20,7 +20,7 @@ guardPlantTests()
 // -80 s (-1/3 decade a minute); decay heat follows the measured curve; the
 // source range comes back on below P-6 some 10 to 20 minutes after the trip.
 
-const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:post-trip-neutronics', loopCount: 4 }))
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'post-trip-neutronics', loopCount: 4 }))
 const core = plant.graph.components[plant.graph.componentIndexById.get('core' as never)!]!
 const ratedPowerMw = 3_400
 

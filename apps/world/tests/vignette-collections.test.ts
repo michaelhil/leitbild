@@ -107,7 +107,7 @@ describe('network drawing', () => {
 
   const grid = (() => {
     const definition = compileGridDefinition(gridDefinitionSchema.parse({
-      id: 'grid:halden-four-unit', model: { ref: 'electric-grid.halden.four-unit' }, operatingPoint: { ref: 'electric-grid.norway.winter-weekday-peak' }, automation: { ref: 'electric-grid.frequency.nordic-2025' },
+      id: 'halden-four-unit', model: { ref: 'electric-grid.halden.four-unit' }, operatingPoint: { ref: 'electric-grid.norway.winter-weekday-peak' }, automation: { ref: 'electric-grid.frequency.nordic-2025' },
     }))
     const instance = createGridRuntimeInstance({ definition, at: '2026-01-15T17:00:00.000Z' as never })
     advanceGrid(instance, 0, '2026-01-15T17:00:00.000Z' as never)

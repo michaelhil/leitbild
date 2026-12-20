@@ -38,7 +38,7 @@ export interface FrozenSpec {
 }
 
 const plantAction = (plantId: string, actionId: string): SetupStep => ({ operationId: 'world.process-plant.action.invoke', input: { plantId, actionId, parameters: {} } })
-const openBranch = (assetId: string): SetupStep => ({ operationId: 'world.electric-grid.open-branch', input: { gridId: 'grid:halden-four-unit', assetId } })
+const openBranch = (assetId: string): SetupStep => ({ operationId: 'world.electric-grid.open-branch', input: { gridId: 'halden-four-unit', assetId } })
 
 /** Every open prepared scene and the integrated fixture, each at a declared peak (decided before any measurement). */
 export const FROZEN_SPECS: ReadonlyArray<FrozenSpec> = [
@@ -49,7 +49,7 @@ export const FROZEN_SPECS: ReadonlyArray<FrozenSpec> = [
   { id: 'norway-situation-monitor', scene: 'norway-situation-monitor', setup: [], peakSeconds: 60, live: true, why: 'live feeds: one realtime minute after start' },
   { id: 'supply-run', scene: 'supply-run', setup: [], peakSeconds: 1_320, why: 'most requests open before the exercise ends at 30 min' },
   { id: 'integrated-all-packs', scene: 'fixture:integrated-all-packs', peakSeconds: 960,
-    setup: [openBranch('branch:osm-1022cbf125eebbb4'), openBranch('branch:osm-50a77b48767677b0'), { operationId: 'world.scene.execution.advance', input: { minutes: 2 } }, plantAction('plant:halden-3', 'loss-offsite-power')],
+    setup: [openBranch('branch:osm-1022cbf125eebbb4'), openBranch('branch:osm-50a77b48767677b0'), { operationId: 'world.scene.execution.advance', input: { minutes: 2 } }, plantAction('halden-3', 'loss-offsite-power')],
     why: 'every pack busy at 16 min, two Tegneby circuits out, Unit 3 in LOOP since 2 min' },
 ]
 

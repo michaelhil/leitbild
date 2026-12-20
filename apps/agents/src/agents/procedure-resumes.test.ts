@@ -40,7 +40,7 @@ const setup = (withInput = true) => {
   const turn = (id: string, withRequest = withInput, release = false, status: 'completed' | 'failed' | 'interrupted' = 'completed') => {
     store.beginTurn({ id, roomId: room.profile.id, agentId: agent.id, startedAt: Date.now() })
     const calls = [
-      { key: 'start', operationId: 'world.procedure.run.start', input: { procedureId: 'E-0', scope: { plantId: 'plant:one' } } },
+      { key: 'start', operationId: 'world.procedure.run.start', input: { procedureId: 'E-0', scope: { plantId: 'plant-one' } } },
       ...(withRequest ? [{ key: 'question', operationId: 'world.procedure.run.request-input', input: { runId: world.run.runId, stepId: 'first', issue: 'Field reading needed.' } }] : []),
       ...(release ? [{ key: 'release', operationId: 'world.procedure.run.drive', input: { runId: world.run.runId, action: 'release' } }] : []),
     ]

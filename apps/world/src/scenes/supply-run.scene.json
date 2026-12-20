@@ -9,13 +9,13 @@
       "priorities": [{"id": "P1", "label": "Urgent", "code": "P1"}, {"id": "P2", "label": "Routine", "code": "P2"}]
     },
     "parts": {
-      "site:brekke-depot": {"is": "depot", "label": "Brekke depot", "at": {"lon": 11.3944, "lat": 59.1229}},
-      "site:tosterod-depot": {"is": "depot", "label": "Tosterød depot", "at": {"lon": 11.3531, "lat": 59.1439}},
-      "unit:truck-1": {"is": "payload-truck", "label": "Truck 1", "at": {"lon": 11.3944, "lat": 59.1229}, "set": {"values": {"payloadKg": 300}}},
-      "unit:truck-3": {"is": "payload-truck", "label": "Truck 3", "at": {"lon": 11.3531, "lat": 59.1439}, "set": {"values": {"payloadKg": 800}}},
-      "unit:truck-4": {"is": "payload-truck", "label": "Truck 4", "at": {"lon": 11.3531, "lat": 59.1439}, "set": {"values": {"payloadKg": 1500}}},
-      "task:field-kitchen": {"is": "supply", "label": "R-1 Field kitchen", "at": {"lon": 11.3381, "lat": 59.1491}},
-      "task:sports-hall-tank": {"is": "bulk", "label": "U-1 Sports hall water tank", "at": {"lon": 11.36, "lat": 59.142}}
+      "brekke-depot": {"is": "depot", "label": "Brekke depot", "at": {"lon": 11.3944, "lat": 59.1229}},
+      "tosterod-depot": {"is": "depot", "label": "Tosterød depot", "at": {"lon": 11.3531, "lat": 59.1439}},
+      "truck-1": {"is": "payload-truck", "label": "Truck 1", "at": {"lon": 11.3944, "lat": 59.1229}, "set": {"values": {"payloadKg": 300}}},
+      "truck-3": {"is": "payload-truck", "label": "Truck 3", "at": {"lon": 11.3531, "lat": 59.1439}, "set": {"values": {"payloadKg": 800}}},
+      "truck-4": {"is": "payload-truck", "label": "Truck 4", "at": {"lon": 11.3531, "lat": 59.1439}, "set": {"values": {"payloadKg": 1500}}},
+      "field-kitchen": {"is": "supply", "label": "R-1 Field kitchen", "at": {"lon": 11.3381, "lat": 59.1491}},
+      "sports-hall-tank": {"is": "bulk", "label": "U-1 Sports hall water tank", "at": {"lon": 11.36, "lat": 59.142}}
     },
     "types": {
       "payload-truck": {"is": "supply-truck", "set": {"properties": [{"id": "payloadKg", "label": "Payload", "kind": "number", "unit": "kg", "min": 0, "max": 20000, "default": 1000, "show": true}]}},
@@ -26,7 +26,7 @@
       "second-truck": {"at": 120, "label": "A 1,000 kg truck joins at the depot", "do": [{"add": {"second-truck": {"is": "payload-truck", "label": "Truck 2", "at": {"lon": 11.3944, "lat": 59.1229}, "set": {"values": {"payloadKg": 1000}}}}}]},
       "shelter-request": {"at": 150, "label": "The shelter asks for supplies", "do": [{"add": {"shelter-request": {"is": "supply", "label": "R-2 Shelter", "at": {"lon": 11.4169, "lat": 59.1341}}}}]},
       "pumping-station-bulk": {"at": 180, "label": "The pumping station needs a fuel tank at once", "do": [{"add": {"pumping-station-bulk": {"is": "bulk", "label": "U-2 Pumping station fuel", "at": {"lon": 11.4019, "lat": 59.1289}}}}]},
-      "lighter-truck-upgraded": {"at": 180, "label": "The lighter truck is upgraded to 600 kg", "do": [{"tell": "unit.adjust", "to": "unit:truck-1", "with": {"values": {"payloadKg": 600}, "reason": "Second axle fitted"}}]},
+      "lighter-truck-upgraded": {"at": 180, "label": "The lighter truck is upgraded to 600 kg", "do": [{"tell": "unit.adjust", "to": "truck-1", "with": {"values": {"payloadKg": 600}, "reason": "Second axle fitted"}}]},
       "hired-truck": {"at": 330, "label": "A hired 700 kg truck joins at Brekke depot", "do": [{"add": {"hired-truck": {"is": "payload-truck", "label": "Truck 5", "at": {"lon": 11.3944, "lat": 59.1229}, "set": {"values": {"payloadKg": 700}}}}}]},
       "ferry-request": {"at": 360, "label": "The ferry quay asks for supplies", "do": [{"add": {"ferry-request": {"is": "supply", "label": "R-3 Ferry quay", "at": {"lon": 11.3794, "lat": 59.1214}}}}]},
       "church-request": {"at": 540, "label": "The church hall asks for supplies", "do": [{"add": {"church-request": {"is": "supply", "label": "R-4 Church hall", "at": {"lon": 11.4094, "lat": 59.1244}}}}]},
@@ -57,8 +57,8 @@
       "entry": {"kind": "clock", "beforeSeconds": 120},
       "steps": [
         {"id": "board", "title": "Find depots and requests", "instruction": "Open the Dispatch panel. Compare the first requests, their urgency and required capacity with Truck 3 and the two depots.", "effects": [{"id": "board", "target": {"kind": "panel", "panelId": "fieldwork.dispatch"}, "action": {"kind": "reveal"}}], "completion": {"kind": "presentation", "effectId": "board"}},
-        {"id": "dispatch", "title": "Send the first truck", "instruction": "Inspect Field kitchen and the suggested eligible units. Send Truck 3 from the request's card in the Dispatch panel. Acceptance is an assignment; delivery requires travel and work.", "effects": [{"id": "request", "target": {"kind": "object", "objectId": "task:field-kitchen"}, "action": {"kind": "focus"}}], "completion": {"kind": "acknowledge"}},
-        {"id": "arrival", "title": "Observe arrival", "instruction": "Play or advance in small intervals, then pause when Truck 3 reaches its task. This gate reads the actual on-task phase. If you chose another truck or advanced past that phase, inspect the history and Skip this checkpoint explicitly.", "effects": [{"id": "truck", "target": {"kind": "object", "objectId": "unit:truck-3"}, "action": {"kind": "reveal"}}], "completion": {"kind": "condition", "condition": {"kind": "object-status", "objectId": "unit:truck-3", "status": "on-task"}}},
+        {"id": "dispatch", "title": "Send the first truck", "instruction": "Inspect Field kitchen and the suggested eligible units. Send Truck 3 from the request's card in the Dispatch panel. Acceptance is an assignment; delivery requires travel and work.", "effects": [{"id": "request", "target": {"kind": "object", "objectId": "field-kitchen"}, "action": {"kind": "focus"}}], "completion": {"kind": "acknowledge"}},
+        {"id": "arrival", "title": "Observe arrival", "instruction": "Play or advance in small intervals, then pause when Truck 3 reaches its task. This gate reads the actual on-task phase. If you chose another truck or advanced past that phase, inspect the history and Skip this checkpoint explicitly.", "effects": [{"id": "truck", "target": {"kind": "object", "objectId": "truck-3"}, "action": {"kind": "reveal"}}], "completion": {"kind": "condition", "condition": {"kind": "object-status", "objectId": "truck-3", "status": "on-task"}}},
         {"id": "queue", "title": "Build a workable queue", "instruction": "Queue the next request when the appropriate truck is busy. Watch the later lighter-truck capacity upgrade and newly arriving requests; verify actual capacity before dispatch rather than relying on the opening plan.", "completion": {"kind": "acknowledge"}},
         {"id": "outcomes", "title": "Review service evidence", "instruction": "At a useful stopping point inspect delivery/task histories, urgent requests and maximum waits. Derive the summary from events and times. The guide does not score completion from elapsed time alone.", "completion": {"kind": "acknowledge"}},
         {"id": "explore", "title": "Continue exploring", "instruction": "This guide is finished. The same scene remains available. Pause or stop guidance whenever you wish; those controls do not pause the shared simulation. Copy the scene before trying a different intervention. Acknowledgements record your choice to continue, not a qualification.", "completion": {"kind": "acknowledge"}}

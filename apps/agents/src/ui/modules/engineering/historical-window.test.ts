@@ -4,7 +4,7 @@ import { calculationRequest, snapshotRefreshSupported, type CalculationReceipt }
 import { renderCalculation } from './render.ts'
 
 const source = { workspaceId: '11111111-1111-4111-8111-111111111111', moduleId: 'world', type: 'world.scene', id: 'scene-thermal' } as EngineeringInputBasis['source']
-const first: EngineeringInputBasis = { source, profile: 'plant-thermal', profileRevision: 'engineering-research-1', subjectId: 'plant:thermal', digest: 'a'.repeat(64),
+const first: EngineeringInputBasis = { source, profile: 'plant-thermal', profileRevision: 'engineering-research-1', subjectId: 'thermal', digest: 'a'.repeat(64),
   frame: { epoch: '22222222-2222-4222-8222-222222222222', compiledDigest: 'c'.repeat(64), sequence: 1, simulationAt: '2026-11-08T12:00:00.000Z', observedAt: '2026-11-08T12:00:01.000Z' },
   quantities: [{ id: 'temperature', label: 'Temperature', quantity: 'temperature', unit: 'degC', value: 180, quality: 'good' }],
 }
@@ -27,7 +27,7 @@ describe('historical observations in the calculation pane', () => {
   test('source identity is independent of JSON key order; distinct subjects and scenes keep their own instant', () => {
     const reordered = { id: source.id, type: source.type, moduleId: source.moduleId, workspaceId: source.workspaceId }
     expect(snapshotRefreshSupported(receipt([first, { ...later, source: reordered }]))).toBe(false)
-    expect(snapshotRefreshSupported(receipt([first, { ...later, subjectId: 'plant:other' }]))).toBe(true)
+    expect(snapshotRefreshSupported(receipt([first, { ...later, subjectId: 'plant-other' }]))).toBe(true)
     expect(snapshotRefreshSupported(receipt([first, { ...later, source: { ...source, id: 'scene-other' as typeof source.id } }]))).toBe(true)
     expect(snapshotRefreshSupported(receipt([first, { ...first, digest: 'e'.repeat(64) }]))).toBe(true)
     expect(snapshotRefreshSupported(receipt([]))).toBe(true)
@@ -60,11 +60,11 @@ test('historical pane disables refresh with an explanation, preserves rerun and 
 
 test('observation names resolve their exact source digest, not input/source order or a guessed current scene', () => {
   testDocument()
-  const other = { ...later, source: { ...source, id: 'scene-grid' as typeof source.id }, subjectId: 'grid:engineering' }
+  const other = { ...later, source: { ...source, id: 'scene-grid' as typeof source.id }, subjectId: 'engineering' }
   const view = receipt([other, first])
   renderCalculation(node('main') as unknown as HTMLElement, view, [{ allowed: true }, { allowed: true }], { run: () => { throw new Error('Opening must not execute') } })
   const rows = made.filter(item => item.tag === 'tr').map(item => item.children.map(cell => cell.textContent))
-  expect(rows).toContainEqual(['finalTemperature', 'scene-grid', 'grid:engineering', 'temperature'])
-  expect(rows).toContainEqual(['initialTemperature', 'scene-thermal', 'plant:thermal', 'temperature'])
+  expect(rows).toContainEqual(['finalTemperature', 'scene-grid', 'engineering', 'temperature'])
+  expect(rows).toContainEqual(['initialTemperature', 'scene-thermal', 'thermal', 'temperature'])
   expect(made.find(item => item.tag === 'button' && item.textContent === 'Refresh from current scene')?.disabled).toBe(false)
 })

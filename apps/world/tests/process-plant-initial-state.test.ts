@@ -38,7 +38,7 @@ const absoluteFloorByUnit: Readonly<Record<string, number>> = {
 
 describe('the deployed four-loop plant before its first step', () => {
   test('every derived variable already reads what one second of the model derives', () => {
-    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:initial-state', loopCount: 4 }))
+    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'initial-state', loopCount: 4 }))
     const runtime = createProcessPlantRuntime({ system: plant })
     const protection = createProcessPlantProtectionRunner({ system: plant, protection: plant.automation })
     const derived = plant.graph.variables.filter(variable => variable.descriptor.kind === 'derived')

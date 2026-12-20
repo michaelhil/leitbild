@@ -109,7 +109,7 @@ describe('the parametric probe (plan §6, AG S1-4)', () => {
 
   test('manual cases do not inherit read-only intent, old proposal-only expectations and missing response evidence are refused', async () => {
     expect((await external([item]))[0]).not.toHaveProperty('taskIntent')
-    const operation = { plantId: 'plant:halden-2', equipment: 'auxFeedwaterValveA', command: 'AFW-A-CV', operationId: 'world.process-plant.control.write', tags: ['AFW-A-CV'], named: 'AFW valve A' }
+    const operation = { plantId: 'halden-2', equipment: 'auxFeedwaterValveA', command: 'AFW-A-CV', operationId: 'world.process-plant.control.write', tags: ['AFW-A-CV'], named: 'AFW valve A' }
     await expect(external([{ ...item, operation: { ...operation, proposal: 'expected' } }])).rejects.toThrow('intent')
     await expect(external([{ ...item, operation: { ...operation, intent: 'execute' } }])).rejects.toThrow('feedback')
     expect((await external([{ ...item, taskIntent: 'operate', operation: { ...operation, intent: 'execute', feedback: [{ signal: 'AFW-A-CV-POS', value: 0.4 }] } }]))[0]).toMatchObject({ taskIntent: 'operate', operation: { intent: 'execute' } })

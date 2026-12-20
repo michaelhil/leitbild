@@ -54,14 +54,14 @@ beforeAll(async () => {
   // script holds a scripted fault.
   const plant = (await invoke('world.prepared-scene.read', { actor: 'human', definition: await definition('test-plant') })).body.result.scene as GivenScene
   const scripted = await invoke('world.scene.create', { actor: 'human', input: { scene: {
-    arranged: { ...plant.arranged, id: 'own-plant', events: { 'scripted-leak': { at: 3_600, do: [{ tell: fault, to: 'plant:halden-a1', with: { leakPercent: 1 } }] } } },
+    arranged: { ...plant.arranged, id: 'own-plant', events: { 'scripted-leak': { at: 3_600, do: [{ tell: fault, to: 'halden-a1', with: { leakPercent: 1 } }] } } },
     told: { ...plant.told, says: [{ event: 'scripted-leak', at: 3_600, guidance: { id: 'leak-said', title: 'Tube leak', message: 'Watch the steam generator' } }] },
   } } })
   expect(scripted.status).toBe(201)
   scene = scripted.body.result.scene.id
   // The instructor injects a tube leak and trips the turbine; only the leak is a fault the model marks.
-  expect((await invoke('world.process-plant.action.invoke', { actor: 'human', input: { plantId: 'plant:halden-a1', actionId: fault, parameters: { leakPercent: 1 } } })).status).toBe(200)
-  expect((await invoke('world.process-plant.action.invoke', { actor: 'human', input: { plantId: 'plant:halden-a1', actionId: 'turbine-trip', parameters: {} } })).status).toBe(200)
+  expect((await invoke('world.process-plant.action.invoke', { actor: 'human', input: { plantId: 'halden-a1', actionId: fault, parameters: { leakPercent: 1 } } })).status).toBe(200)
+  expect((await invoke('world.process-plant.action.invoke', { actor: 'human', input: { plantId: 'halden-a1', actionId: 'turbine-trip', parameters: {} } })).status).toBe(200)
 })
 afterAll(async () => { await workspaces.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
 
@@ -144,16 +144,16 @@ describe('a scene\'s script is hidden from AI callers (D13)', () => {
 
   test('an AI arrangement that takes away or renames a thing the script names is refused without a word of the script; a person is told where', async () => {
     const stored = await storedScene(), seen = await digest(), { arranged, told } = placed(stored)
-    const { 'plant:halden-a1': plant, ...others } = arranged.parts
-    for (const parts of [others, { ...others, 'plant:halden-a2': plant! }]) {
+    const { 'halden-a1': plant, ...others } = arranged.parts
+    for (const parts of [others, { ...others, 'halden-a2': plant! }]) {
       const refused = await invoke('world.scene.arrange', { actor: 'ai', input: { scene: { arranged: { ...arranged, parts }, told }, seen } })
       expect([refused.status, refused.body.error.code]).toEqual([422, 'scene_form_refused'])
       expect(JSON.stringify(refused.body)).not.toMatch(script)
     }
-    const renamed = await invoke('world.scene.arrange', { actor: 'ai', input: { scene: { arranged: { ...arranged, parts: { ...others, 'plant:halden-a2': plant! } }, told }, seen } })
+    const renamed = await invoke('world.scene.arrange', { actor: 'ai', input: { scene: { arranged: { ...arranged, parts: { ...others, 'halden-a2': plant! } }, told }, seen } })
     expect(renamed.body.error.message).toBe('The scene needs the things this arrangement removes or changes; keep them as they are')
     expect(await storedScene()).toEqual(stored)
-    const person = await invoke('world.scene.arrange', { actor: 'human', input: { scene: { ...stored, arranged: { ...stored.arranged, parts: { ...others, 'plant:halden-a2': plant! } } }, seen } })
+    const person = await invoke('world.scene.arrange', { actor: 'human', input: { scene: { ...stored, arranged: { ...stored.arranged, parts: { ...others, 'halden-a2': plant! } } }, seen } })
     expect([person.status, person.body.error.code]).toEqual([422, 'scene_form_refused'])
     expect(person.body.error.message).toContain('events.scripted-leak')
   })

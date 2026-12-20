@@ -78,7 +78,7 @@ describe('scene client', () => {
     installFetch((input, init) => {
       expect(String(input)).toBe(`${apiPrefix}/scenes/scene-test/capabilities/world.weather.map-features/invoke`)
       recordedBody = String(init?.body ?? '')
-      return new Response(JSON.stringify({ kind: 'query', result: { features: [{ id: 'weather:test' }] } }), { status: 200 })
+      return new Response(JSON.stringify({ kind: 'query', result: { features: [{ id: 'weather-test' }] } }), { status: 200 })
     })
 
     const result = await querySceneCapability<{ readonly features: ReadonlyArray<{ readonly id: string }> }>(
@@ -87,7 +87,7 @@ describe('scene client', () => {
       { zoom: 10 },
     )
 
-    expect(result.features[0]?.id).toBe('weather:test')
+    expect(result.features[0]?.id).toBe('weather-test')
     expect(JSON.parse(recordedBody)).toEqual({ input: { zoom: 10 } })
   })
 
@@ -110,7 +110,7 @@ describe('scene client', () => {
   })
 
   test('reads one object as the scene holds it through the read-object Capability, validated', async () => {
-    const object = { id: 'layout:one', label: 'Layout', kind: 'facility', packId: 'physical-layout', lifecycle: 'active', revision: 0, spatial: { frame: { kind: 'wgs84' } },
+    const object = { id: 'layout-one', label: 'Layout', kind: 'facility', packId: 'physical-layout', lifecycle: 'active', revision: 0, spatial: { frame: { kind: 'wgs84' } },
       operational: { status: 'available', priority: 'normal', mode: 'simulated' }, alerts: [], provenance: { source: 'import' },
       timestamps: { createdAt: '2026-01-01T10:00:00.000Z', updatedAt: '2026-01-01T10:00:00.000Z' }, packData: { retained: true } }
     let answer: unknown = object
@@ -120,14 +120,14 @@ describe('scene client', () => {
       return new Response(JSON.stringify({ result: answer }), { status: 200 })
     })
 
-    expect(await readSceneObject('scene-test' as SceneId, 'layout:one' as ObjectId)).toEqual(object as never)
+    expect(await readSceneObject('scene-test' as SceneId, 'layout-one' as ObjectId)).toEqual(object as never)
     expect(calls).toEqual([{ path: `/api/workspaces/${workspaceId}/capabilities/world.scene.read-object/invoke`, body: {
-      resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: 'scene-test' }, input: { objectId: 'layout:one' }, actor: { kind: 'human' },
+      resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: 'scene-test' }, input: { objectId: 'layout-one' }, actor: { kind: 'human' },
     } }])
-    answer = { ...object, id: 'layout:two' }
-    await expect(readSceneObject('scene-test' as SceneId, 'layout:one' as ObjectId)).rejects.toThrow('answered object layout:two')
-    answer = { id: 'layout:one' }
-    await expect(readSceneObject('scene-test' as SceneId, 'layout:one' as ObjectId)).rejects.toThrow()
+    answer = { ...object, id: 'layout-two' }
+    await expect(readSceneObject('scene-test' as SceneId, 'layout-one' as ObjectId)).rejects.toThrow('answered object layout-two')
+    answer = { id: 'layout-one' }
+    await expect(readSceneObject('scene-test' as SceneId, 'layout-one' as ObjectId)).rejects.toThrow()
   })
 
   test('does not accept scene replacement on join or reset', async () => {

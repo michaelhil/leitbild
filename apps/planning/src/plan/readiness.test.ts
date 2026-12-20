@@ -60,7 +60,7 @@ describe('readiness: warnings only, never a score (T2)', () => {
   test('a World value that makes a test shorter than its minimum blocks Generate until a person decides', () => {
     const test = trainA.jobs.find(job => job.kind === 'test' && job.minimum !== undefined)!
     const crew = test.needs.flatMap(need => need.anyOf)[0]!
-    const ref = { locator: checkLocator, fact: 'plant:train-a/test-time' }
+    const ref = { locator: checkLocator, fact: 'train-a/test-time' }
     const withWorld: PlanInputs = { ...trainA, jobs: trainA.jobs.map(job => job.key !== test.key ? job : { ...job, durationWith: [{ resource: crew, refs: [ref] }] }) }
     const minimumSeconds = test.minimum!.value * 3_600
     const fact = (seconds: number) => [{ id: ref.fact, label: 'Test time', quantity: 'time', unit: 's', value: seconds, basis: 'owner-estimate' as const, at: '2026-11-12T09:02:00Z', locator: checkLocator }]
@@ -96,7 +96,7 @@ describe('readiness: warnings only, never a score (T2)', () => {
   })
 
   test('only World values the plan uses are required; an unusable one is named with what to do (walk 3, R3-2, N-B-01)', () => {
-    const locator = 'fieldwork/unit/unit%3Atruck-1'
+    const locator = 'fieldwork/unit/truck-1'
     const at = '2026-09-03T08:00:00Z'
     const fact = (id: string, label: string, value: number, unit: string) => ({ id, label, quantity: id, unit, value, basis: 'observed' as const, at, locator })
     const inputs = (needs: PlanInputs['jobs'][number]['needs']): PlanInputs => planInputsSchema.parse({

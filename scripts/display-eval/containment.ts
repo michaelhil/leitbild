@@ -4,7 +4,7 @@
  *
  *   bun scripts/display-eval/containment.ts --origin=http://127.0.0.1:<port> --workspace=<id> --run=<scene A> --out=<dir>
  *       [--steady=<scene B>] [--label=<stack>] [--sizes=1920x1080,1920x1080+chat,1440x900,1280x800] [--port=<CDP port>] [--unit="Halden Unit 1"]
- *       [--plant=plant:halden-1] [--items=<n>] [--no-matrix] [--no-faceplates]
+ *       [--plant=halden-1] [--items=<n>] [--no-matrix] [--no-faceplates]
  *
  * A value fails when a box that hides overflow clips any of its text, when a drawn reading runs past the room its
  * drawing reserved for it, or when it stands sideways out of a box that scrolls (display-dom.ts): a faceplate's body
@@ -157,7 +157,7 @@ if (import.meta.main) {
   try {
     for (const name of (argv.get('sizes') ?? '1920x1080,1920x1080+chat,1440x900,1280x800').split(',')) {
       const size = sizeSpec(name)
-      const result = await runSize({ origin, workspaceId, sceneId, steady: argv.get('steady'), port, size, out, label, unit: argv.get('unit') ?? 'Halden Unit 1', plantId: argv.get('plant') ?? 'plant:halden-1', maxItems: Number(argv.get('items') ?? 200), matrix: !argv.has('no-matrix'), faceplates: !argv.has('no-faceplates'), api })
+      const result = await runSize({ origin, workspaceId, sceneId, steady: argv.get('steady'), port, size, out, label, unit: argv.get('unit') ?? 'Halden Unit 1', plantId: argv.get('plant') ?? 'halden-1', maxItems: Number(argv.get('items') ?? 200), matrix: !argv.has('no-matrix'), faceplates: !argv.has('no-faceplates'), api })
       results.push(result)
       await Bun.write(join(out, `${label}-containment.json`), JSON.stringify({ label, origin, sceneId, steady: argv.get('steady') ?? null, results }, null, 2))
       const w = result.window, p = result.faceplates

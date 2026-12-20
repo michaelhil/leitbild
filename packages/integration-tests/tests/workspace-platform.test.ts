@@ -265,7 +265,7 @@ describe('Workspace Host with real Modules', () => {
       calls: [{ key: 'describe', operationId: 'world.weather.describe', target: { kind: 'resource', ref: worldScene.ref }, input: {} }],
     }, sceneAssistantContext)).toMatchObject({ success: true, data: { results: [{ key: 'describe', success: true }] } })
     expect(await agentsRuntime.toolRegistry.get('workspace_call')!.execute({
-      calls: [{ key: 'enable', operationId: 'world.weather.set-enabled', target: { kind: 'resource', ref: worldScene.ref }, input: { objectId: 'weather:halden-shower', enabled: true } }],
+      calls: [{ key: 'enable', operationId: 'world.weather.set-enabled', target: { kind: 'resource', ref: worldScene.ref }, input: { objectId: 'halden-shower', enabled: true } }],
     }, sceneAssistantContext)).toMatchObject({ success: true, data: { results: [{ key: 'enable', success: true }] } })
 
     // The Host launcher is only a generic Capability call. Agents owns the

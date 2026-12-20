@@ -29,7 +29,7 @@
           "by": "planner",
           "note": "Equipment identity comes from the reference model. Work scope and support relationships are planner-declared."
         },
-        "locator": "process-plant/plant%3Amaintenance/serviceWaterPumpA",
+        "locator": "process-plant/maintenance/serviceWaterPumpA",
         "function": "service-water"
       },
       {
@@ -42,7 +42,7 @@
           "by": "planner",
           "note": "Equipment identity comes from the reference model. Work scope and support relationships are planner-declared."
         },
-        "locator": "process-plant/plant%3Amaintenance/componentCoolingWaterPumpA",
+        "locator": "process-plant/maintenance/componentCoolingWaterPumpA",
         "function": "component-cooling"
       },
       {
@@ -55,7 +55,7 @@
           "by": "planner",
           "note": "Equipment identity comes from the reference model. Work scope and support relationships are planner-declared."
         },
-        "locator": "process-plant/plant%3Amaintenance/componentCoolingHeatExchangerA"
+        "locator": "process-plant/maintenance/componentCoolingHeatExchangerA"
       },
       {
         "key": "SWB",
@@ -65,7 +65,7 @@
           "by": "planner",
           "note": "Equipment identity comes from the reference model. Work scope and support relationships are planner-declared."
         },
-        "locator": "process-plant/plant%3Amaintenance/serviceWaterPumpB",
+        "locator": "process-plant/maintenance/serviceWaterPumpB",
         "function": "service-water"
       },
       {
@@ -76,7 +76,7 @@
           "by": "planner",
           "note": "Equipment identity comes from the reference model. Work scope and support relationships are planner-declared."
         },
-        "locator": "process-plant/plant%3Amaintenance/componentCoolingWaterPumpB",
+        "locator": "process-plant/maintenance/componentCoolingWaterPumpB",
         "function": "component-cooling"
       }
     ],
@@ -375,13 +375,13 @@
         "checks": [
           {
             "equipment": "CCWB",
-            "fact": "plant:maintenance/componentCoolingWaterPumpB/runningState",
+            "fact": "maintenance/componentCoolingWaterPumpB/runningState",
             "expect": true,
             "words": "CCW B is observed running at the World source read time."
           },
           {
             "equipment": "SWB",
-            "fact": "plant:maintenance/serviceWaterPumpB/runningState",
+            "fact": "maintenance/serviceWaterPumpB/runningState",
             "expect": true,
             "words": "SW B is observed running at the World source read time."
           }

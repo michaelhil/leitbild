@@ -5,11 +5,11 @@ import { createProcessPlantVariableTable } from '../src/packs/process-plant/runt
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()
-const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:initial-values', loopCount: 4 }))
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'initial-values', loopCount: 4 }))
 const target = 'turbineBypassValve.controllerSetpoint' as VariablePath
 
 const changedTarget = (setpoint: number) => compileResolvedProcessPlant({
-  id: 'plant:changed-initial-target', modelRef: 'test.model', operatingPointRef: 'test.point', automationRef: 'test.automation',
+  id: 'changed-initial-target', modelRef: 'test.model', operatingPointRef: 'test.point', automationRef: 'test.automation',
   graph: { ...plant.sourceGraph, components: plant.sourceGraph.components.map(component => String(component.id) !== 'turbineBypassValve' ? component : {
     ...component, parameters: { ...(component.parameters as object), controller: { ...(component.parameters as { controller: object }).controller, setpoint } },
   }) },
@@ -19,7 +19,7 @@ const changedTarget = (setpoint: number) => compileResolvedProcessPlant({
 describe('declared physical domains also apply to initialized runtime values', () => {
   test('the current complete PWR initializes correctly with two through six loops', () => {
     for (const loopCount of [2, 3, 4, 5, 6]) {
-      const system = compileProcessPlant(createPwrReferencePlantDefinition({ id: `plant:initial-${loopCount}`, loopCount }))
+      const system = compileProcessPlant(createPwrReferencePlantDefinition({ id: `initial-${loopCount}`, loopCount }))
       expect(() => createProcessPlantRuntime({ system })).not.toThrow()
       const table = createProcessPlantVariableTable(system, initialComponentValueFor)
       for (const variable of system.graph.variables) if (variable.owner.type === 'link') expect(table.read(variable.path)).toBe(variable.initialValue!)
@@ -52,7 +52,7 @@ describe('declared physical domains also apply to initialized runtime values', (
 
   test('a deliberately manual valve is valid only when its removed controller has no dangling variable overrides', () => {
     const compile = (removeOverrides: boolean) => compileResolvedProcessPlant({
-      id: 'plant:static-valve', modelRef: 'test.model', operatingPointRef: 'test.point', automationRef: 'test.automation',
+      id: 'static-valve', modelRef: 'test.model', operatingPointRef: 'test.point', automationRef: 'test.automation',
       graph: { ...plant.sourceGraph,
         publishedVariables: removeOverrides ? plant.sourceGraph.publishedVariables.filter(path => path !== 'turbineBypassValve.controllerAutomatic' && path !== 'turbineBypassValve.controllerSetpoint') : plant.sourceGraph.publishedVariables,
         components: plant.sourceGraph.components.map(component => {

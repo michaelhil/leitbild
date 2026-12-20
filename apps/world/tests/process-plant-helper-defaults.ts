@@ -24,7 +24,7 @@ observeCodeDefaults((component, key, value) => {
   }
 })
 for (const [loopCount, seconds] of [[2, 0.1], [3, 0.1], [4, 30], [5, 0.1], [6, 0.1]] as const) {
-  const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:defaults', loopCount }))
+  const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'defaults', loopCount }))
   const runtime = createProcessPlantRuntime({ system: plant })
   for (let ms = 0; ms < seconds * 1000; ms += plant.graph.timestep.fixedStepMs) runtime.tick(plant.graph.timestep.fixedStepMs)
   runtime.pwrTransientDiagnostics()

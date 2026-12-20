@@ -24,7 +24,7 @@ const geometryId = 'world.electric-grid.map.geometry'
 const stateId = 'world.electric-grid.map.state'
 
 const norway = compileGridDefinition(gridDefinitionSchema.parse({
-  id: 'grid:norway',
+  id: 'norway',
   model: { ref: norwayGridModelRef },
   operatingPoint: { ref: norwayRuntimeTestOperatingPointRef },
   automation: { ref: nordicFrequencyAutomationRef },
@@ -71,7 +71,7 @@ describe('Grid map query Capabilities', () => {
       const published = capability(id)
       expect(published.kind).toBe('query')
       expect(published.risk).toBe('read')
-      expect(published.inspectObjectIds?.({ gridId: 'grid:norway' })?.map(String)).toEqual(['grid:norway'])
+      expect(published.inspectObjectIds?.({ gridId: 'norway' })?.map(String)).toEqual(['norway'])
     }
   })
 
@@ -144,7 +144,7 @@ describe('Grid map query Capabilities', () => {
 
   test('a Model Addition draws its base along the base\'s routes and its fictional lines on designed routes along existing corridors', () => {
     const halden = compileGridDefinition(gridDefinitionSchema.parse({
-      id: 'grid:halden', model: { ref: 'electric-grid.halden.four-unit' }, operatingPoint: { ref: norwayRuntimeTestOperatingPointRef }, automation: { ref: nordicFrequencyAutomationRef },
+      id: 'halden', model: { ref: 'electric-grid.halden.four-unit' }, operatingPoint: { ref: norwayRuntimeTestOperatingPointRef }, automation: { ref: nordicFrequencyAutomationRef },
     }))
     const grid = createGridRuntimeInstance({ definition: halden, at })
     advanceGrid(grid, 0, at)

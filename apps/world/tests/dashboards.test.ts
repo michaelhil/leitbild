@@ -54,7 +54,7 @@ const assistant = (sceneId: SceneId, kind: 'read' | 'update', input: unknown) =>
   body: JSON.stringify({ workspaceId, capabilityId: `world.scene.dashboard.${kind}`, resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: sceneId }, input, access: access('ai') }),
 })
 const fileOf = async (sceneId: SceneId): Promise<string> => join((await registry().status()).dataDir, 'scenes', sceneId, 'dashboards.json')
-const speedOf = (unit: 'one' | 'two') => ({ spec: { title: `Unit ${unit} speed`, question: 'How fast?', subjects: [`unit:${unit}#speed`], views: [] } })
+const speedOf = (unit: 'one' | 'two') => ({ spec: { title: `Unit ${unit} speed`, question: 'How fast?', subjects: [`unit-${unit}#speed`], views: [] } })
 const openScene = async () => registry().create({ preparedId: 'open-scene' })
 
 beforeAll(async () => {
@@ -74,15 +74,15 @@ describe('dashboards (A4)', () => {
     for (const section of all.body.result.sections) {
       expect(section).not.toHaveProperty('id')
       expect(section.view).toMatchObject({ viewType: 'display.vignette', height: expect.any(Number) })
-      expect(JSON.parse(section.view.state).views[0]).toMatchObject({ kind: 'values', lead: { objectId: expect.stringMatching(/^unit:/) } })
+      expect(JSON.parse(section.view.state).views[0]).toMatchObject({ kind: 'values', lead: { objectId: expect.stringMatching(/^unit-/) } })
     }
     // One card of what the sections show, keyed once across them.
     const card = all.body.result.card
     expect(card.items.map((item: any) => item.key)).toEqual(card.items.map((_: unknown, index: number) => `k${index + 1}`))
-    expect(new Set(card.items.flatMap((item: any) => item.subject?.ref === undefined ? [] : [item.subject.ref.split('#')[0]]))).toEqual(new Set(['unit:one', 'unit:two']))
+    expect(new Set(card.items.flatMap((item: any) => item.subject?.ref === undefined ? [] : [item.subject.ref.split('#')[0]]))).toEqual(new Set(['unit-one', 'unit-two']))
     // A subject: its default. A collection: its observed members' leads side by side, or, observing none, its own default.
-    const subject = (await board(scene.id, 'read', { scope: { subject: 'unit:one' } })).body.result
-    expect(subject.scope).toEqual({ objectId: 'unit:one' })
+    const subject = (await board(scene.id, 'read', { scope: { subject: 'unit-one' } })).body.result
+    expect(subject.scope).toEqual({ objectId: 'unit-one' })
     expect(JSON.parse(subject.sections[0].view.state).views.map((view: any) => view.kind)).toEqual(['values', 'alerts', 'topology'])
     const units = (await board(scene.id, 'read', { scope: { of: { category: 'units' } } })).body.result
     expect(units.scope).toEqual({ of: { packId: 'fixture', categoryId: 'units', closed: false } })
@@ -92,7 +92,7 @@ describe('dashboards (A4)', () => {
     expect(new Set(all.body.result.card.items.map((item: any) => item.at))).toEqual(new Set(['Unit One', 'Unit Two']))
     expect(all.body.result).not.toHaveProperty('view')
     const boardOf = async (scope: unknown) => (await assistant(scene.id, 'read', { scope })).body.result.view
-    expect(await boardOf({ subject: 'unit:one' })).toEqual({ viewType: 'display.dashboard', title: 'Unit One · dashboard', height: 960, state: '{"scope":{"subject":"unit:one"}}', windowOnly: true })
+    expect(await boardOf({ subject: 'unit-one' })).toEqual({ viewType: 'display.dashboard', title: 'Unit One · dashboard', height: 960, state: '{"scope":{"subject":"unit-one"}}', windowOnly: true })
     const named = dashboardStateSchema.parse(JSON.parse((await boardOf({ of: { category: 'units' } })).state))
     expect(named.scope).toEqual({ of: { category: expect.stringMatching(/ \(fixture\)$/) } })
     // The page reads the board it names: the same scope, the same sections.
@@ -104,7 +104,7 @@ describe('dashboards (A4)', () => {
     const tasks = (await board(scene.id, 'read', { scope: { of: { category: 'tasks' } } })).body.result
     expect(JSON.parse(tasks.sections[0].view.state).views[0]).toMatchObject({ kind: 'collection', of: { categoryId: 'tasks' } })
     // A subject's dashboard is about one object; an unknown scope is refused with the composer's words.
-    expect(await board(scene.id, 'read', { scope: { subject: 'unit:one#speed' } })).toMatchObject({ status: 422, body: { error: { code: 'unknown_name' } } })
+    expect(await board(scene.id, 'read', { scope: { subject: 'unit-one#speed' } })).toMatchObject({ status: 422, body: { error: { code: 'unknown_name' } } })
     expect((await board(scene.id, 'read', { scope: { subject: 'fixture' } })).body.error.code).toBe('pack_is_not_an_object')
     // Nothing was stored: no file, and none on read.
     expect(await registry().dashboards(scene.id).read()).toEqual({ dashboards: [] })
@@ -138,7 +138,7 @@ describe('dashboards (A4)', () => {
     for (const revision of [3, 4, 5]) expect((await board(scene.id, 'update', { scope: 'scene', expectedRevision: revision, pin: [speedOf('one'), speedOf('two')] })).status).toBe(200)
     expect(await board(scene.id, 'update', { scope: 'scene', expectedRevision: 6, pin: [speedOf('one'), speedOf('two')] })).toMatchObject({ status: 422, body: { error: { code: 'dashboard_full' } } })
     // Another scope keeps its own revision and pins.
-    expect((await board(scene.id, 'update', { scope: { subject: 'unit:one' }, expectedRevision: 0, pin: [speedOf('one')] })).body.result).toMatchObject({ scope: { objectId: 'unit:one' }, revision: 1 })
+    expect((await board(scene.id, 'update', { scope: { subject: 'unit-one' }, expectedRevision: 0, pin: [speedOf('one')] })).body.result).toMatchObject({ scope: { objectId: 'unit-one' }, revision: 1 })
     const file = JSON.parse(await readFile(await fileOf(scene.id), 'utf8'))
     expect(dashboardsFileSchema.safeParse(file).success).toBe(true)
     expect(Object.keys(file)).toEqual(['dashboards'])
@@ -166,10 +166,10 @@ describe('dashboards (A4)', () => {
     expect((await registry().dashboards(scene.id).read()).dashboards[0]!.pins.map(pin => pin.spec.by)).toEqual([undefined, undefined, 'assistant'])
     // A person reads every pin; once Unit Two is deleted its pin is refused, the others live.
     expect((await board(scene.id, 'read', { scope: 'scene' })).body.result.sections.every((section: any) => section.refused === undefined)).toBe(true)
-    await scene.invokeCapability(person, { capabilityId: 'world.object.delete', input: { objectId: 'unit:two' } })
+    await scene.invokeCapability(person, { capabilityId: 'world.object.delete', input: { objectId: 'unit-two' } })
     const after = (await board(scene.id, 'read', { scope: 'scene' })).body.result
     expect(after.sections.map((section: any) => section.refused?.code ?? 'live')).toEqual(['live', 'unknown_name', 'live'])
-    expect(after.sections[1]).toMatchObject({ title: 'Unit two speed', refused: { message: 'unit:two is no longer in this scene' } })
+    expect(after.sections[1]).toMatchObject({ title: 'Unit two speed', refused: { message: 'unit-two is no longer in this scene' } })
     expect(after.sections[1]).not.toHaveProperty('view')
     // The scene context names the scopes that hold pins.
     const context = await call(`/internal/workspaces/${workspaceId}/capabilities/world.scene.context/invoke`, {
@@ -205,7 +205,7 @@ describe('dashboards (A4)', () => {
     const read = await board(unsided.id, 'read', { scope: 'scene' }, 'red-lead')
     expect(read.status).toBe(200)
     expect(read.body.result.sections.length).toBeGreaterThan(0)
-    const unit = `unit:redunit-${nonce}`
+    const unit = `redunit-${nonce}`
     expect((await board(unsided.id, 'update', { scope: 'scene', expectedRevision: 0, pin: [{ spec: { title: 'Red speed', question: 'How fast?', subjects: [`${unit}#speed`], views: [] } }] }, 'red-lead')).body.result.revision).toBe(1)
     // The Assistant is refused in every role scene, as the platform refuses it.
     expect((await assistant(unsided.id, 'read', { scope: 'scene' })).body.error.code).toBe('ai_role_scene_unsupported')
@@ -217,7 +217,7 @@ describe('dashboards (A4)', () => {
     const admitted = (response: { status: number; body: any }) =>
       moduleFailureSchema.safeParse({ code: response.body.error.code, message: response.body.error.message, retryable: false, status: response.status }).success
     // The eval's case: a pin spec without its question, which matched neither pin form.
-    const units = Array.from({ length: 2 }, (_, index) => `unit:${['one', 'two'][index]}#speed`)
+    const units = Array.from({ length: 2 }, (_, index) => `unit-${['one', 'two'][index]}#speed`)
     const unasked = await assistant(scene.id, 'update', { scope: 'scene', expectedRevision: 0, pin: [{ spec: { title: 'Speeds side by side', subjects: units, views: [{ kind: 'values', signals: units }] } }] })
     expect(unasked).toMatchObject({ status: 400, body: { error: { code: 'invalid_request', message: 'pin.0.spec.question: Invalid input: expected string, received undefined' } } })
     expect(admitted(unasked)).toBe(true)
@@ -259,7 +259,7 @@ describe('dashboards (A4)', () => {
     expect(dashboardInputs.read.safeParse({ scope: { of: { category: 'units' } } }).success).toBe(true)
     expect(dashboardInputs.read.safeParse({ scope: 'scene', since: 0 }).success).toBe(false)
     // The file stores nothing beyond its signed-off shape (D-I): no history, removed list or composed time.
-    const pin = { id: 'pin-0000abcd', by: 'person', spec: { title: 'x', at: { at: '2026-01-01T08:00:00.000Z', clock: 'simulation' }, views: [{ kind: 'values', refs: ['unit:one#speed'], rows: 1 }] } }
+    const pin = { id: 'pin-0000abcd', by: 'person', spec: { title: 'x', at: { at: '2026-01-01T08:00:00.000Z', clock: 'simulation' }, views: [{ kind: 'values', refs: ['unit-one#speed'], rows: 1 }] } }
     expect(dashboardsFileSchema.safeParse({ dashboards: [{ scope: 'scene', revision: 1, pins: [pin] }] }).success).toBe(true)
     for (const refused of [
       { dashboards: [{ scope: 'scene', revision: 1, pins: [pin], removed: [] }] }, { dashboards: [{ scope: 'scene', revision: 1, pins: [{ ...pin, composedAt: 'now' }] }] },
@@ -297,7 +297,7 @@ describe('T5: the four units\' steam generator levels side by side, and a person
     const units = await dashboard('read', { scope: { of: { category: 'process-plants' } } })
     expect(units.sections.map((section: any) => section.title)).toEqual(['Halden Unit 1', 'Halden Unit 2', 'Halden Unit 3', 'Halden Unit 4'])
     for (const [index, section] of units.sections.entries()) {
-      const unit = `plant:halden-${index + 1}`
+      const unit = `halden-${index + 1}`
       const state = JSON.parse(section.view.state)
       // Its leads as its Pack ranks them each sample, then what its drawing writes on its steam generators.
       expect(state.views[0]).toMatchObject({ kind: 'values', lead: { objectId: unit } })
@@ -310,9 +310,9 @@ describe('T5: the four units\' steam generator levels side by side, and a person
       expect(['A', 'B', 'C', 'D'].every(letter => read.includes(`${unit}#sg${letter}.levelPercent`))).toBe(true)
     }
     // The one card leads with the comparison: every unit's four levels before any lead, within the card's cap (T5).
-    const levels = [1, 2, 3, 4].flatMap(unit => ['A', 'B', 'C', 'D'].map(letter => `plant:halden-${unit}#sg${letter}.levelPercent`))
+    const levels = [1, 2, 3, 4].flatMap(unit => ['A', 'B', 'C', 'D'].map(letter => `halden-${unit}#sg${letter}.levelPercent`))
     expect(units.card.items.slice(0, 16).map((item: any) => item.subject.ref).sort()).toEqual([...levels].sort())
-    expect(units.card.items.slice(0, 4).map((item: any) => item.subject.ref.split('#')[0])).toEqual(units.sections.map((_: unknown, index: number) => `plant:halden-${index + 1}`))
+    expect(units.card.items.slice(0, 4).map((item: any) => item.subject.ref.split('#')[0])).toEqual(units.sections.map((_: unknown, index: number) => `halden-${index + 1}`))
     // A person pins the four of them on the scene's dashboard, two a change.
     const first = await dashboard('update', { scope: 'scene', expectedRevision: 0, pin: units.sections.slice(0, 2).map((section: any) => ({ state: section.view.state })) })
     await dashboard('update', { scope: 'scene', expectedRevision: first.revision, pin: units.sections.slice(2).map((section: any) => ({ state: section.view.state })) })
@@ -325,14 +325,14 @@ describe('T5: the four units\' steam generator levels side by side, and a person
     await runtime.runMaximumPace(new Date(Date.parse(runtime.snapshot().clock!.currentTime) + 270_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
     const tripped = await displaySceneOf(plants, runtime, person)
     const after = async (kind: 'read' | 'update', body: unknown) => (await (await handleDashboard(kind, body, { registry: plants, runtime, scene: tripped, by: 'person' })).json() as any).result
-    expect(runtime.snapshot().objects.find(object => object.id === 'plant:halden-1')!.alerts.some(alert => ['caution', 'warning', 'alarm', 'emergency'].includes(alert.priority ?? ''))).toBe(true)
+    expect(runtime.snapshot().objects.find(object => object.id === 'halden-1')!.alerts.some(alert => ['caution', 'warning', 'alarm', 'emergency'].includes(alert.priority ?? ''))).toBe(true)
     for (const section of (await after('read', { scope: { of: { category: 'process-plants' } } })).sections) {
       expect(JSON.parse(section.view.state).views.map((view: any) => view.kind)).toEqual(['values', 'values'])
       expect(section.view.height).toBe(480)
     }
     // A pin composed for the dashboard gets no alerts list either; an alerts view its spec asks for stays.
-    const spec = (views: ReadonlyArray<unknown>) => ({ spec: { title: 'Unit 1 SG A', question: 'Is SG A fed?', subjects: ['plant:halden-1#sgA.levelPercent'], views } })
-    const changed = await after('update', { scope: { subject: 'plant:halden-1' }, expectedRevision: 0, pin: [spec([{ kind: 'values' }]), spec([{ kind: 'values' }, { kind: 'alerts' }])] })
+    const spec = (views: ReadonlyArray<unknown>) => ({ spec: { title: 'Unit 1 SG A', question: 'Is SG A fed?', subjects: ['halden-1#sgA.levelPercent'], views } })
+    const changed = await after('update', { scope: { subject: 'halden-1' }, expectedRevision: 0, pin: [spec([{ kind: 'values' }]), spec([{ kind: 'values' }, { kind: 'alerts' }])] })
     expect(changed.revision).toBe(1)
     const pins = (await plants.dashboards(runtime.id).read()).dashboards.find(entry => entry.scope !== 'scene')!.pins
     expect(pins.map(pin => pin.spec.views.map(view => view.kind))).toEqual([['values'], ['values', 'alerts']])

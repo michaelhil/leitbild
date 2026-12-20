@@ -5,36 +5,36 @@
     "label": "Response fixture",
     "conditions": {"date": "2026-01-01T09:00:00.000Z", "gridResolution": 8},
     "parts": {
-      "site:north": {"is": "fixture-site", "label": "North site", "at": {"lon": 10.7387, "lat": 59.9365}},
-      "site:centre": {"is": "fixture-site", "label": "Centre site", "at": {"lon": 10.7519, "lat": 59.9326}},
-      "site:east": {"is": "fixture-site", "label": "East site", "at": {"lon": 10.8001, "lat": 59.9391}},
-      "unit:a12": {"is": "fixture-unit", "label": "Unit A-12", "at": {"lon": 10.7387, "lat": 59.9365}, "set": {"speedMps": 15}},
-      "unit:a21": {"is": "fixture-unit", "label": "Unit A-21", "at": {"lon": 10.7707, "lat": 59.9146}, "set": {"speedMps": 15}},
-      "unit:a34": {"is": "fixture-unit", "label": "Unit A-34", "at": {"lon": 10.7828, "lat": 59.9237}, "set": {"speedMps": 15}},
-      "task:alpha": {"is": "fixture-task", "label": "Task Alpha", "at": {"lon": 10.7874, "lat": 59.946}, "set": {"priority": "normal"}},
-      "task:bravo": {"is": "fixture-task", "label": "Task Bravo", "at": {"lon": 10.775, "lat": 59.9328}, "set": {"priority": "normal"}},
-      "task:charlie": {"is": "fixture-task", "label": "Task Charlie", "at": {"lon": 10.7628, "lat": 59.9124}, "set": {"priority": "high"}},
-      "weather:oslo-damp-background": {"is": "weather-area", "label": "Damp Oslo background", "at": {"lon": 10.7522, "lat": 59.925}, "set": {"semiMajorAxisM": 9000, "semiMinorAxisM": 6500, "rotationDeg": 15, "priority": 0, "falloff": "linear", "atmosphere": {"airTemperatureC": 6, "humidity": 0.78, "windSpeedMps": 4, "windDirectionDeg": 225, "visibilityM": 11000, "cloudCover": 0.76, "precipitation": {"type": "none", "intensityMmPerHour": 0}}, "keyframes": []}},
-      "weather:oslo-moving-rain-band": {"is": "weather-area", "label": "Moving rain band", "at": {"lon": 10.69, "lat": 59.925}, "set": {"semiMajorAxisM": 5200, "semiMinorAxisM": 1200, "rotationDeg": 68, "priority": 10, "falloff": "linear", "atmosphere": {"airTemperatureC": 5.5, "humidity": 0.9, "windSpeedMps": 7, "windDirectionDeg": 250, "visibilityM": 6500, "cloudCover": 0.9, "precipitation": {"type": "rain", "intensityMmPerHour": 1.8}}, "keyframes": [{"atSeconds": 420, "center": [10.835, 59.927], "semiMajorAxisM": 6800, "semiMinorAxisM": 1500, "rotationDeg": 78, "atmosphere": {"precipitation": {"type": "rain", "intensityMmPerHour": 2.3}, "visibilityM": 5200}}]}}
+      "site-north": {"is": "fixture-site", "label": "North site", "at": {"lon": 10.7387, "lat": 59.9365}},
+      "centre": {"is": "fixture-site", "label": "Centre site", "at": {"lon": 10.7519, "lat": 59.9326}},
+      "east": {"is": "fixture-site", "label": "East site", "at": {"lon": 10.8001, "lat": 59.9391}},
+      "a12": {"is": "fixture-unit", "label": "Unit A-12", "at": {"lon": 10.7387, "lat": 59.9365}, "set": {"speedMps": 15}},
+      "a21": {"is": "fixture-unit", "label": "Unit A-21", "at": {"lon": 10.7707, "lat": 59.9146}, "set": {"speedMps": 15}},
+      "a34": {"is": "fixture-unit", "label": "Unit A-34", "at": {"lon": 10.7828, "lat": 59.9237}, "set": {"speedMps": 15}},
+      "alpha": {"is": "fixture-task", "label": "Task Alpha", "at": {"lon": 10.7874, "lat": 59.946}, "set": {"priority": "normal"}},
+      "bravo": {"is": "fixture-task", "label": "Task Bravo", "at": {"lon": 10.775, "lat": 59.9328}, "set": {"priority": "normal"}},
+      "charlie": {"is": "fixture-task", "label": "Task Charlie", "at": {"lon": 10.7628, "lat": 59.9124}, "set": {"priority": "high"}},
+      "oslo-damp-background": {"is": "weather-area", "label": "Damp Oslo background", "at": {"lon": 10.7522, "lat": 59.925}, "set": {"semiMajorAxisM": 9000, "semiMinorAxisM": 6500, "rotationDeg": 15, "priority": 0, "falloff": "linear", "atmosphere": {"airTemperatureC": 6, "humidity": 0.78, "windSpeedMps": 4, "windDirectionDeg": 225, "visibilityM": 11000, "cloudCover": 0.76, "precipitation": {"type": "none", "intensityMmPerHour": 0}}, "keyframes": []}},
+      "oslo-moving-rain-band": {"is": "weather-area", "label": "Moving rain band", "at": {"lon": 10.69, "lat": 59.925}, "set": {"semiMajorAxisM": 5200, "semiMinorAxisM": 1200, "rotationDeg": 68, "priority": 10, "falloff": "linear", "atmosphere": {"airTemperatureC": 5.5, "humidity": 0.9, "windSpeedMps": 7, "windDirectionDeg": 250, "visibilityM": 6500, "cloudCover": 0.9, "precipitation": {"type": "rain", "intensityMmPerHour": 1.8}}, "keyframes": [{"atSeconds": 420, "center": [10.835, 59.927], "semiMajorAxisM": 6800, "semiMinorAxisM": 1500, "rotationDeg": 78, "atmosphere": {"precipitation": {"type": "rain", "intensityMmPerHour": 2.3}, "visibilityM": 5200}}]}}
     },
     "events": {
-      "task-bravo-raised": {"at": 45, "do": [{"tell": "set-priority", "by": "fixture", "with": {"taskId": "task:bravo", "priority": "high"}}]},
-      "task-delta-created": {"at": 120, "do": [{"tell": "create-item", "by": "fixture", "with": {"item": {"id": "task:delta", "label": "Task Delta", "position": [10.7146, 59.9292], "type": "task", "priority": "normal"}}}]},
-      "task-delta-raised": {"at": 165, "do": [{"tell": "set-priority", "by": "fixture", "with": {"taskId": "task:delta", "priority": "high"}}]},
-      "task-echo-created": {"at": 300, "do": [{"tell": "create-item", "by": "fixture", "with": {"item": {"id": "task:echo", "label": "Task Echo", "position": [10.8061, 59.9362], "type": "task", "priority": "high"}}}, {"tell": "create-item", "by": "fixture", "with": {"item": {"id": "site:echo", "label": "Echo staging site", "atObject": "task:echo", "type": "site"}}}]},
-      "task-charlie-lowered": {"at": 360, "do": [{"tell": "set-priority", "by": "fixture", "with": {"taskId": "task:charlie", "priority": "low"}}]},
-      "task-bravo-removed": {"at": 420, "do": [{"remove": ["task:bravo"]}]}
+      "task-bravo-raised": {"at": 45, "do": [{"tell": "set-priority", "by": "fixture", "with": {"taskId": "bravo", "priority": "high"}}]},
+      "task-delta-created": {"at": 120, "do": [{"tell": "create-item", "by": "fixture", "with": {"item": {"id": "delta", "label": "Task Delta", "position": [10.7146, 59.9292], "type": "task", "priority": "normal"}}}]},
+      "task-delta-raised": {"at": 165, "do": [{"tell": "set-priority", "by": "fixture", "with": {"taskId": "delta", "priority": "high"}}]},
+      "task-echo-created": {"at": 300, "do": [{"tell": "create-item", "by": "fixture", "with": {"item": {"id": "task-echo", "label": "Task Echo", "position": [10.8061, 59.9362], "type": "task", "priority": "high"}}}, {"tell": "create-item", "by": "fixture", "with": {"item": {"id": "site-echo", "label": "Echo staging site", "atObject": "task-echo", "type": "site"}}}]},
+      "task-charlie-lowered": {"at": 360, "do": [{"tell": "set-priority", "by": "fixture", "with": {"taskId": "charlie", "priority": "low"}}]},
+      "task-bravo-removed": {"at": 420, "do": [{"remove": ["bravo"]}]}
     },
     "opens": {"lon": 10.7522, "lat": 59.9139, "zoom": 12}
   },
   "told": {
     "says": [
-      {"event": "scene-started", "at": 0, "guidance": {"id": "welcome", "title": "Fixture overview", "message": "Fixture guidance", "objectIds": ["unit:a12", "task:charlie"]}},
-      {"event": "task-bravo-raised", "at": 45, "place": 1, "guidance": {"id": "bravo-raised", "title": "Priority raised", "message": "Fixture guidance", "objectIds": ["task:bravo"], "tone": "update"}},
-      {"event": "task-delta-created", "at": 120, "place": 1, "guidance": {"id": "delta-created", "title": "New task", "message": "Fixture guidance", "objectIds": ["task:delta"]}},
-      {"event": "task-delta-raised", "at": 165, "place": 1, "guidance": {"id": "delta-raised", "title": "Priority raised", "message": "Fixture guidance", "objectIds": ["task:delta"], "tone": "update"}},
-      {"event": "task-echo-created", "at": 300, "place": 2, "guidance": {"id": "echo-created", "title": "Escalation", "message": "Fixture guidance", "objectIds": ["task:echo"]}},
-      {"event": "task-charlie-lowered", "at": 360, "place": 1, "guidance": {"id": "charlie-lowered", "title": "Priority lowered", "message": "Fixture guidance", "objectIds": ["task:charlie"], "tone": "update"}}
+      {"event": "scene-started", "at": 0, "guidance": {"id": "welcome", "title": "Fixture overview", "message": "Fixture guidance", "objectIds": ["a12", "charlie"]}},
+      {"event": "task-bravo-raised", "at": 45, "place": 1, "guidance": {"id": "bravo-raised", "title": "Priority raised", "message": "Fixture guidance", "objectIds": ["bravo"], "tone": "update"}},
+      {"event": "task-delta-created", "at": 120, "place": 1, "guidance": {"id": "delta-created", "title": "New task", "message": "Fixture guidance", "objectIds": ["delta"]}},
+      {"event": "task-delta-raised", "at": 165, "place": 1, "guidance": {"id": "delta-raised", "title": "Priority raised", "message": "Fixture guidance", "objectIds": ["delta"], "tone": "update"}},
+      {"event": "task-echo-created", "at": 300, "place": 2, "guidance": {"id": "echo-created", "title": "Escalation", "message": "Fixture guidance", "objectIds": ["task-echo"]}},
+      {"event": "task-charlie-lowered", "at": 360, "place": 1, "guidance": {"id": "charlie-lowered", "title": "Priority lowered", "message": "Fixture guidance", "objectIds": ["charlie"], "tone": "update"}}
     ],
     "records": {"fixture": {"profileId": "operations"}},
     "version": 0

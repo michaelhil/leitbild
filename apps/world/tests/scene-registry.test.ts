@@ -201,22 +201,22 @@ describe('Scene registry', () => {
       }
       const before = await runtime.invokeCapability(
         { id: 'actor:test-operator' as ActorId, label: 'Test Operator', role: 'operator' },
-        { capabilityId: 'world.electric-grid.connection-points.list', input: { gridId: 'grid:halden-four-unit' } },
+        { capabilityId: 'world.electric-grid.connection-points.list', input: { gridId: 'halden-four-unit' } },
       )
       expect((before.result as { connectionPoints: unknown[] }).connectionPoints).toHaveLength(4)
 
       const deletion = await runtime.invokeCapability(
         { id: 'actor:test-operator' as ActorId, label: 'Test Operator', role: 'operator' },
-        { capabilityId: deleteObjectCommandKind, input: { objectId: 'plant:halden-1' } },
+        { capabilityId: deleteObjectCommandKind, input: { objectId: 'halden-1' } },
       )
       expect(deletion.kind === 'command' && deletion.result.ok).toBe(true)
-      expect(runtime.snapshot().objects.some(object => object.id === 'plant:halden-1')).toBe(false)
+      expect(runtime.snapshot().objects.some(object => object.id === 'halden-1')).toBe(false)
       const after = await runtime.invokeCapability(
         { id: 'actor:test-operator' as ActorId, label: 'Test Operator', role: 'operator' },
-        { capabilityId: 'world.electric-grid.connection-points.list', input: { gridId: 'grid:halden-four-unit' } },
+        { capabilityId: 'world.electric-grid.connection-points.list', input: { gridId: 'halden-four-unit' } },
       )
       const points = (after.result as { connectionPoints: ReadonlyArray<{ system: { objectId: string }; connected: boolean; systemActivePowerMw: number }> }).connectionPoints
-      expect(points.find(point => point.system.objectId === 'plant:halden-1')).toMatchObject({ connected: false, systemActivePowerMw: 0 })
+      expect(points.find(point => point.system.objectId === 'halden-1')).toMatchObject({ connected: false, systemActivePowerMw: 0 })
       expect(points.filter(point => point.connected)).toHaveLength(3)
       expect(await registry.executionStatus(runtime.id)).toMatchObject({ playback: 'playing', pace: 'maximum' })
       await registry.setExecution(runtime.id, { playback: 'paused' })
@@ -271,8 +271,8 @@ describe('Scene registry', () => {
       expect(await registry.executionStatus(copy.id)).toMatchObject({ playback: 'paused', pace: 'realtime', acceleration: { status: 'completed' } })
       const snapshot = copy.snapshot()
       expect(snapshot.objects.filter(object => object.packId === 'process-plant' && object.kind === 'facility')).toHaveLength(4)
-      expect(snapshot.objects.some(object => object.id === 'grid:halden-four-unit')).toBe(true)
-      expect(snapshot.objects.some(object => object.id === 'weather:halden-shower')).toBe(true)
+      expect(snapshot.objects.some(object => object.id === 'halden-four-unit')).toBe(true)
+      expect(snapshot.objects.some(object => object.id === 'halden-shower')).toBe(true)
     } finally { await registry.shutdown() }
   })
   test('an unreadable stored scene does not hide healthy sibling scenes or rewrite retained state', async () => {
@@ -380,7 +380,7 @@ describe('Scene registry', () => {
       expect(changed.snapshot().objects.some(object => object.id === assignedTask.id)).toBe(true)
       expect(changed.snapshot().seq).toBeGreaterThan(untouched.snapshot().seq)
       expect(untouched.snapshot().objects).toHaveLength(responseScene.initialObjects.length)
-      expect(untouched.snapshot().objects.find(object => object.id === 'unit:a12')?.operational.status).toBe('available')
+      expect(untouched.snapshot().objects.find(object => object.id === 'a12')?.operational.status).toBe('available')
     } finally {
       await registry.close(changed.id)
       await registry.close(untouched.id)
@@ -424,7 +424,7 @@ describe('Scene registry', () => {
     try {
       expect(after).not.toBe(before)
       expect(after.snapshot().scene?.preparedId).toBe('test-response')
-      expect(after.snapshot().objects.some(object => object.id === 'site:north')).toBe(true)
+      expect(after.snapshot().objects.some(object => object.id === 'site-north')).toBe(true)
       expect(await readFile(scenePath, 'utf8')).toBe(sceneBefore)
     } finally {
       await registry.close(id)

@@ -339,18 +339,18 @@ describe('Scene API', () => {
       expect(fetched.body.scene.initialObjects.filter(object => object.packId === 'weather')).toHaveLength(2)
       expect(fetched.body.scene.initialObjects.filter(object => object.packId === 'process-plant')).toHaveLength(4)
       const layouts = fetched.body.scene.initialObjects.filter(object => object.packId === 'physical-layout')
-      expect(layouts.map(object => String(object.id)).sort()).toEqual(['layout:halden-1', 'layout:halden-2', 'layout:halden-3', 'layout:halden-4', 'layout:halden-campus'])
-      const campus = physicalLayoutDataSchema.parse(layouts.find(object => object.id === 'layout:halden-campus')!.packData)
+      expect(layouts.map(object => String(object.id)).sort()).toEqual(['halden-campus', 'layout-halden-1', 'layout-halden-2', 'layout-halden-3', 'layout-halden-4'])
+      const campus = physicalLayoutDataSchema.parse(layouts.find(object => object.id === 'halden-campus')!.packData)
       expect(campus.design).toEqual(pwrShutdownCoolingCampusPhysicalDesignRef)
       expect(campus.source.planAnnotations!.length).toBeGreaterThan(0)
-      expect(campus.owner).toMatchObject({ objectId: 'grid:halden-four-unit', packId: 'electric-grid' })
+      expect(campus.owner).toMatchObject({ objectId: 'halden-four-unit', packId: 'electric-grid' })
       expect(campus.coverage.representedSubjectIds).toHaveLength(11)
       expect(campus.relatedMembers).toHaveLength(4)
       // The scene names each drawing and what the shared one joins; the scene holds the release it began with.
       const { arranged } = builtinScene('halden-normal-operation')
       expect(drawingsOf({ arranged, told: { version: 0 } }).map(drawing => drawing.id).sort()).toEqual(layouts.map(object => String(object.id)).sort())
-      expect(arranged.parts['layout:halden-campus']!.set!.joins).toEqual({ [campus.requirements.ownerRole]: { to: campus.owner.objectId }, ...Object.fromEntries(campus.relatedMembers.map(member => [member.role, { to: member.objectId }])) })
-      expect(layouts.filter(object => object.id !== 'layout:halden-campus').every(object => physicalLayoutDataSchema.parse(object.packData).design.id === pwrShutdownCoolingUnitPhysicalDesignRef.id)).toBe(true)
+      expect(arranged.parts['halden-campus']!.set!.joins).toEqual({ [campus.requirements.ownerRole]: { to: campus.owner.objectId }, ...Object.fromEntries(campus.relatedMembers.map(member => [member.role, { to: member.objectId }])) })
+      expect(layouts.filter(object => object.id !== 'halden-campus').every(object => physicalLayoutDataSchema.parse(object.packData).design.id === pwrShutdownCoolingUnitPhysicalDesignRef.id)).toBe(true)
     } finally { await registry.shutdown() }
   })
 
@@ -529,7 +529,7 @@ describe('Scene API', () => {
       }>(registry, scenePath(created.id, '/history'))
       const statusSeries = history.body.series.find(series =>
         series.runtimeId === fixtureRuntimeId
-        && series.subjectId === 'unit:a12'
+        && series.subjectId === 'a12'
         && series.signalId === 'operational.status'
       )
       expect(statusSeries).toBeTruthy()

@@ -947,7 +947,7 @@
             "capabilityId": "world.fieldwork.unit.order",
             "input": {
               "units": [
-                "unit:red-tank-1"
+                "red-tank-1"
               ],
               "stops": [
                 {
@@ -977,7 +977,7 @@
             "capabilityId": "world.fieldwork.unit.order",
             "input": {
               "units": [
-                "unit:red-tank-2"
+                "red-tank-2"
               ],
               "stops": [
                 {
@@ -1007,7 +1007,7 @@
             "capabilityId": "world.fieldwork.unit.order",
             "input": {
               "units": [
-                "unit:red-tank-3"
+                "red-tank-3"
               ],
               "stops": [
                 {
@@ -1037,7 +1037,7 @@
             "capabilityId": "world.fieldwork.unit.order",
             "input": {
               "units": [
-                "unit:red-recce-1"
+                "red-recce-1"
               ],
               "stops": [
                 {
@@ -1258,7 +1258,7 @@
             "capabilityId": "world.fieldwork.unit.order",
             "input": {
               "units": [
-                "unit:red-tank-1"
+                "red-tank-1"
               ],
               "stops": [
                 {
@@ -1288,7 +1288,7 @@
             "capabilityId": "world.fieldwork.unit.order",
             "input": {
               "units": [
-                "unit:red-tank-2"
+                "red-tank-2"
               ],
               "stops": [
                 {
@@ -1318,7 +1318,7 @@
             "capabilityId": "world.fieldwork.unit.order",
             "input": {
               "units": [
-                "unit:red-tank-3"
+                "red-tank-3"
               ],
               "stops": [
                 {
@@ -1348,7 +1348,7 @@
             "capabilityId": "world.fieldwork.unit.order",
             "input": {
               "units": [
-                "unit:red-recce-1"
+                "red-recce-1"
               ],
               "stops": [
                 {
@@ -1463,7 +1463,7 @@
             "capabilityId": "world.fieldwork.unit.order",
             "input": {
               "units": [
-                "unit:red-tank-1"
+                "red-tank-1"
               ],
               "stops": [
                 {
@@ -1493,7 +1493,7 @@
             "capabilityId": "world.fieldwork.unit.order",
             "input": {
               "units": [
-                "unit:red-tank-2"
+                "red-tank-2"
               ],
               "stops": [
                 {
@@ -1523,7 +1523,7 @@
             "capabilityId": "world.fieldwork.unit.order",
             "input": {
               "units": [
-                "unit:red-tank-3"
+                "red-tank-3"
               ],
               "stops": [
                 {
@@ -1718,7 +1718,7 @@
             "type": "invoke_capability",
             "capabilityId": "world.fieldwork.site.set",
             "input": {
-              "siteId": "site:halden-clinic",
+              "siteId": "halden-clinic",
               "accepting": false
             }
           }
@@ -1874,7 +1874,7 @@
             "capabilityId": "world.fieldwork.unit.order",
             "input": {
               "units": [
-                "unit:red-tank-4"
+                "red-tank-4"
               ],
               "stops": [
                 {
@@ -2192,7 +2192,7 @@
             "id": "recce",
             "target": {
               "kind": "object",
-              "objectId": "unit:blue-recce-1"
+              "objectId": "blue-recce-1"
             },
             "action": {
               "kind": "reveal"
@@ -2215,7 +2215,7 @@
             "id": "armour",
             "target": {
               "kind": "object",
-              "objectId": "unit:blue-tank-1"
+              "objectId": "blue-tank-1"
             },
             "action": {
               "kind": "reveal"
@@ -2248,104 +2248,104 @@
   },
   "initialObjects": [
     [
-      "site:halden-clinic",
-      "c92f5c0cbb5dfdc779187c9180a948189cc6ade8eaba091d27308d1ef8d3f83a"
+      "halden-clinic",
+      "4d61d286718c1607b8a6bfd64868d4ddfca18382fb1211fcdaa7f02fe521231a"
     ],
     [
-      "site:ystehede",
-      "b1cb16a8d9f341c476ca4b6eea9990e48a50d03d95cccf257db3010593a9113c"
+      "ystehede",
+      "0efdf1b2e5fe94e735b7d2795ca5b8a7c901c96e8fce7f376e04cae6df672081"
     ],
     [
-      "site:knut",
-      "277d1a1ba38fefc2247c932ad80dd5b76c49cd10bf69213c0a51f6af33a57dbf"
+      "knut",
+      "b7feb5185114df33f6ab7a31bb4d5f424d04976a5f0e737a846e43ad42e6fa48"
     ],
     [
-      "unit:amb-1",
-      "50194060b8ad3054b6eb0d892cc24f330761fb5689659f65acefa6248c683e30"
+      "amb-1",
+      "9be013329ea51af0685b215f406d99ae2ad47cd4d0e67ac255fedc39dc04f803"
     ],
     [
-      "unit:amb-2",
-      "ed8d0fd60ac5655cbaab254a00bd76e5d41d7f3cc4e6bf7a13ab00e7106054a6"
+      "amb-2",
+      "e354452eca564ad023bdef61decc42fc364fae592f1e9a68564b1aa2bb7dad66"
     ],
     [
-      "unit:amb-3",
-      "86079d2009848e270c237d25d63546d006a697c1897e89c723d0b5c862382a0f"
+      "amb-3",
+      "7772cde4cfbb82c3dbae9132ff4fda046349fd3a76fc18ea2cbefc03ea70d888"
     ],
     [
-      "unit:amb-4",
-      "7dd9d1c3818833924b14a8127523b2119db3eb618b9444c03f542de181e8eb26"
+      "amb-4",
+      "8f65666e8487e1e74943ed5b37276b2b963e40aa37dc125dd6c5619e9d0d78cb"
     ],
     [
-      "unit:amb-5",
-      "585a0c105a452998dc2bd1cb3a37c157dc8b39f59e50399c2c52c2d2bd69ae1f"
+      "amb-5",
+      "9df8140c10cde19b01cf9a042a3a5dc42e767da43073b43500ca096b8c9f9ab7"
     ],
     [
-      "unit:helo-1",
-      "adf83a52c69c70ab7fc4c36c6e9407657964bd44a21d1799e99dfc9f64ff90fd"
+      "helo-1",
+      "34eda94c1b3b8acd67866a9b6f0730522f0e6e49caabfd6836ced7279da196d3"
     ],
     [
-      "unit:pol-1",
-      "623cd15fbc9ef95bf4eabf3c1bad601cf44885cd1d0578108e788c92925e7051"
+      "pol-1",
+      "faa18bcc63efbefd86ed2b95daed91440cc8b28c8755806d2dbe047db594d193"
     ],
     [
-      "unit:pol-2",
-      "4d9b53ab6633770a30833f1ca645ff6648d67f38fc9c6696d12a911c879bdb88"
+      "pol-2",
+      "f571e187287629d8d14d4b273d7f939d629c24982cf44b6af2cf6df4fd530aac"
     ],
     [
-      "unit:fire-1",
-      "db62b7d5a3a8c795feaeb4e57af09256fa808bce7b95f8d99df08c3f5e08a360"
+      "fire-1",
+      "9f24aeda548335613092a7b13b0ac8bda18a2bcd40fe2a0a58964f4156bb9cfd"
     ],
     [
-      "unit:blue-op-1",
-      "dcfa0558e162e81bb06fb7479516016970fc5f22fd73982833c91f08fbafb0db"
+      "blue-op-1",
+      "bfb16e50baabd2c3f8580b43a92f5f1659e8a7004469a564b0a5237e506dcf25"
     ],
     [
-      "unit:blue-recce-1",
-      "57a91ca14cb80a90eadb301a0a973e4d3c173ea968b28671bcfbaffca4e70b7f"
+      "blue-recce-1",
+      "53027d7355f367ed113971971b110fc83f85415a6631da25f6e61b7951ea63ef"
     ],
     [
-      "unit:blue-recce-2",
-      "ecb0f86a3b814e86ecc640e66d6a4fce8f3caa84470ddc619c231ec7afb5e77d"
+      "blue-recce-2",
+      "0547a74c1e71e298c3d5898211fb17427350d5bc76c78b286700f6299205eb71"
     ],
     [
-      "unit:blue-tank-1",
-      "fdeb50e72d8d27017aa9b700d10b09bf8342c3e5e9f4df6bf68b6f4e0127ad4c"
+      "blue-tank-1",
+      "98dfd00829111f8ed4e154c5f52e1ebf20ce3243032eaf7d3a0a79f1d680e5d1"
     ],
     [
-      "unit:blue-tank-2",
-      "ee061ff5a6c8fbaf24acb42a76276813239f8e5bdcf0d2f410271956943d0b57"
+      "blue-tank-2",
+      "9986c2d8992cca4eda7c48334ee78e8073ad0798c2e36d1116c4cfae8effa500"
     ],
     [
-      "unit:blue-tank-3",
-      "88be41f2ba53e79134a9ea58a51bcf2d5e04d4e6e3d5d1025b8ae3e4ae8c5cec"
+      "blue-tank-3",
+      "eb94d0fddaaf741aaa0039d1aa32cdf74b753b149e3c897845e9964f31c10562"
     ],
     [
-      "unit:red-recce-1",
-      "d8feaa06612b853c358a88d85549fde1798bd1a29dd4396082133e95da25f00d"
+      "red-recce-1",
+      "41fd360f3f65d14ef8f6be8f32c2fbd11e8f333dbe107901923113a0c3d91e94"
     ],
     [
-      "unit:red-tank-1",
-      "007206bdda9ec0d74c09cf56b3ee6670834de9fe555cb9893edb4ae132619b1c"
+      "red-tank-1",
+      "b9d3941a88b77626eb2a2adb0092df56ff23078a7026cc46aca310feab587b84"
     ],
     [
-      "unit:red-tank-2",
-      "e5d528149a444b95753ee458559d305749d4b6be25e1543ce4549c0229eca246"
+      "red-tank-2",
+      "9e44b24eeb3f7d02d18da791e949454bb51a8170bb8cb40072ce106ea75ffe0b"
     ],
     [
-      "unit:red-tank-3",
-      "0375727159a15fd96790cea1b413bafe22cf5e3324ade8169b75211728b326d1"
+      "red-tank-3",
+      "c9eccbb0e41ecd6cd31077958ae915ca9a81d5b787664da4212befcd667d050e"
     ],
     [
-      "unit:red-tank-4",
-      "db52a275c999da693727bdad36ac111b6112df1c0e9cc3a8c66cb0e2bbbcd8e2"
+      "red-tank-4",
+      "b4774b922ebc4a8b2852ff55a68efea51bd1d336d6ceb5208164e773bcaa67e3"
     ],
     [
-      "task:blue-screen",
-      "52f91ae4e81296dbf50f84e0a4e127e78f2d57226bd64d0ca7e40f034d1902d7"
+      "blue-screen",
+      "bba41cec0f58bd4ba270370eeebb9a415b48529dc344cdb1730ba857249052ba"
     ],
     [
-      "task:blue-overwatch",
-      "858705b3e9777181554da6327b6faa91bc135708507adeaf925236edfc39a18a"
+      "blue-overwatch",
+      "706eb95fd4e9e7a52f2c958bfe26d7a642c2533bb31e3c117525818a22e83181"
     ]
   ]
 }

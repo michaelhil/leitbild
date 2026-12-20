@@ -6,7 +6,7 @@ import { createProcessPlantRuntimeInstances } from '../src/packs/process-plant/s
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()
-const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:valve-control', loopCount: 4 }))
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'valve-control', loopCount: 4 }))
 const started = () => {
   const runtime = createProcessPlantRuntime({ system: plant })
   const read = (path: string) => runtime.readVariable(path as VariablePath)
@@ -18,7 +18,7 @@ const started = () => {
 describe('operator authority on the existing proportional valve controller', () => {
   test('only opted-in controllers contribute native typed mode/target variables across 2, 4 and 6 loops', () => {
     for (const loopCount of [2, 4, 6]) {
-      const system = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:controller-shape', loopCount }))
+      const system = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'controller-shape', loopCount }))
       const controlled = system.graph.components.filter(component => operatorControllerBindings(component) !== null)
       expect(controlled).toHaveLength(2 * loopCount + 1)
       for (const component of controlled) {
@@ -194,7 +194,7 @@ describe('operator authority on the existing proportional valve controller', () 
 
   test('the controller declaration rejects mismatched native units and out-of-span initial settings', () => {
     const changed = (change: (controller: any) => any) => compileResolvedProcessPlant({
-      id: 'plant:bad-controller', modelRef: 'test.controller', operatingPointRef: 'test.point', automationRef: 'test.automation',
+      id: 'bad-controller', modelRef: 'test.controller', operatingPointRef: 'test.point', automationRef: 'test.automation',
       graph: { ...plant.sourceGraph, components: plant.sourceGraph.components.map(component => String(component.id) !== 'feedwaterControlValveA' ? component : {
         ...component, parameters: { ...(component.parameters as any), controller: change((component.parameters as any).controller) },
       }) },

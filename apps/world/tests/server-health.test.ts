@@ -254,14 +254,14 @@ describe('server health', () => {
       if (!runtime) throw new Error('expected scene runtime after reset')
       const outcome = await runtime.invokeCapability(operatorActor, {
         capabilityId: fixtureCommandIds.assign,
-        input: { unitId: 'unit:a12', taskId: 'task:charlie' },
+        input: { unitId: 'a12', taskId: 'charlie' },
       })
       expect(outcome.kind).toBe('command')
       if (outcome.kind !== 'command') throw new Error('expected command Capability result')
       expect(outcome.result.ok).toBe(true)
 
       await registry.setExecution(sceneId, { pace: 'maximum' })
-      await waitForMovingObjectEvent(client, 'unit:a12')
+      await waitForMovingObjectEvent(client, 'a12')
       const postResetEventMessages = client.eventMessages.filter(message =>
         !message.events.some(event => event.type === 'scene.reset'),
       )

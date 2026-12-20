@@ -2,7 +2,7 @@
  * follow it within one sample. Reusable every release, on any loopback stack.
  *
  *   bun scripts/display-eval/live-trip.ts --origin=http://127.0.0.1:<port> --workspace=<id> --from=<paused scene at power>
- *       --out=<dir> [--label=<stack>] [--sizes=1920x1080,1920x1080+chat] [--port=<CDP port>] [--unit="Halden Unit 1"] [--subject=plant:halden-1]
+ *       --out=<dir> [--label=<stack>] [--sizes=1920x1080,1920x1080+chat] [--port=<CDP port>] [--unit="Halden Unit 1"] [--subject=halden-1]
  *       [--after=90]
  *
  * For each size it copies the at-power scene (the copy keeps the case's fault ahead of it), opens the Workspace at
@@ -363,7 +363,7 @@ if (import.meta.main) {
   const results: Array<Record<string, unknown>> = []
   try {
     for (const size of (argv.get('sizes') ?? '1920x1080,1920x1080+chat').split(',').map(sizeSpec)) {
-      const result = await runSize({ api, origin, workspaceId, from, port, size, out, label, unit: argv.get('unit') ?? 'Halden Unit 1', subject: argv.get('subject') ?? 'plant:halden-1', afterS: Number(argv.get('after') ?? 90) })
+      const result = await runSize({ api, origin, workspaceId, from, port, size, out, label, unit: argv.get('unit') ?? 'Halden Unit 1', subject: argv.get('subject') ?? 'halden-1', afterS: Number(argv.get('after') ?? 90) })
       results.push(result)
       await Bun.write(join(out, `${label}-live-trip.json`), JSON.stringify({ label, origin, from, results }, null, 2))
       for (const check of result.checks as Check[]) console.log(`${label} ${size.name} ${check.release} ${check.id.padEnd(15)} ${check.pass === null ? 'n/a ' : check.pass ? 'PASS' : 'FAIL'}  ${check.detail.slice(0, 220)}`)

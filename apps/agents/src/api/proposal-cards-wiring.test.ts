@@ -37,9 +37,9 @@ describe('proposal card wiring', () => {
       port: 0,
       fetch: async request => {
         hostRequests.push({ path: new URL(request.url).pathname, body: await request.json() })
-        return Response.json({ result: { plantId: 'plant:halden-1', plantElapsedMs: 70_000, proposals: [{
+        return Response.json({ result: { plantId: 'halden-1', plantElapsedMs: 70_000, proposals: [{
           proposal: {
-            id: 'command:p1', plantId: 'plant:halden-1', write: { path: 'pressurizer.blockValvePositionFraction', value: 0 }, item: 'pressurizer.blockValve', word: 'SHUT',
+            id: 'command:p1', plantId: 'halden-1', write: { path: 'pressurizer.blockValvePositionFraction', value: 0 }, item: 'pressurizer.blockValve', word: 'SHUT',
             reason: 'isolate', evidence: [], proposer: { actorId: 'actor:ai:x', origin: 'ai' }, proposedAtElapsedMs: 45_000, proposedAtWallMs: 1,
             expiresAtElapsedMs: 165_000, extended: false, status: 'approved', closed: { atElapsedMs: 65_000, actorId: 'actor:human:hilde', commandId: 'command:d1' },
           },
@@ -52,7 +52,7 @@ describe('proposal card wiring', () => {
       const system = createAgentsWorkspaceRuntime({ deployment, workspaceId, workspaceHostUrl: `http://127.0.0.1:${host.port}` })
       const room = system.rooms.createRoom({ name: 'Operation', createdBy: 'test' })
       const assistant = await system.spawnAIAgent({ name: 'Shift advisor', model: 'mock-model', persona: 'Advise.' })
-      const input = { plantId: 'plant:halden-1', tagId: 'MOV-8000A', value: 0, reason: 'isolate', evidence: ['PT-455'] }
+      const input = { plantId: 'halden-1', tagId: 'MOV-8000A', value: 0, reason: 'isolate', evidence: ['PT-455'] }
       system.executionStore.beginTurn({ id: 'turn-1', roomId: room.profile.id, agentId: assistant.id, startedAt: 1 })
       system.executionStore.recordAttempt('turn-1', { id: 'call_0_0', tool: 'workspace_call', arguments: { calls: [{ key: 'propose', operationId: PROPOSE_OPERATION_ID, input }] }, startedAt: 2 })
       system.executionStore.recordOutcome('turn-1', 'call_0_0', { success: true, data: { results: [
@@ -73,7 +73,7 @@ describe('proposal card wiring', () => {
       expect(cards[0]).toMatchObject({ target: 'MOV-8000A', value: 0, outcome: { kind: 'recorded', proposalId: 'command:p1', proposal: { status: 'approved', word: 'SHUT' } } })
       expect(hostRequests).toEqual([{
         path: `/api/workspaces/${workspaceId}/capabilities/world.process-plant.control.proposals/invoke`,
-        body: { resource: scene, input: { plantId: 'plant:halden-1' }, actor: { kind: 'ai', id: assistant.id, displayName: 'Shift advisor' } },
+        body: { resource: scene, input: { plantId: 'halden-1' }, actor: { kind: 'ai', id: assistant.id, displayName: 'Shift advisor' } },
       }])
       expect((await call('no-such-turn')).status).toBe(404)
     } finally {

@@ -42,7 +42,7 @@ export const procedureTestCatalog = (ids = ['E-0', 'TARGET']): ProcedureCatalog 
 export const procedureTestRun = (currentStepId = 'first'): ProcedureRunState => ({
   runId: 'procedure-run:test', sourceId: procedureTestSource.sourceId, sourceRevision: procedureTestSource.revision,
   sourcePath: 'wiki/procedures/E-0.md', procedureId: 'E-0', title: 'Test', status: 'active',
-  scope: { plantId: 'plant:test' }, startedAt: nowIso(), startedBy: actorIdSchema.parse('operator:one'),
+  scope: { plantId: 'plant-test' }, startedAt: nowIso(), startedBy: actorIdSchema.parse('operator:one'),
   currentStepId, stepStates: [],
 })
 

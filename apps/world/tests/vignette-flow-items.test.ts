@@ -20,7 +20,7 @@ guardPlantTests()
 // command, expected where every active alert on it is expected after a first-out (W2.3), none where a frame says more.
 
 type Topology = Extract<VignetteSection, { kind: 'topology' }>
-const objectId = 'plant:items' as ObjectId
+const objectId = 'items' as ObjectId
 const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: objectId, loopCount: 4 }))
 const graph = servedPlantTopology(objectId, plant)
 const declaration = plantDeclaration(objectId, plant, null)

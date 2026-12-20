@@ -65,7 +65,7 @@ describe('requested signal units', () => {
 })
 
 describe('requested-unit signal read boundary', () => {
-  const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:unit-views' }))
+  const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'unit-views' }))
   const runtime = createProcessPlantRuntime({ system: plant })
   const plants = new Map([[plant.id, {
     plant, runtime, ramps: createProcessPlantRampRunner({ runtime }), performance: createProcessPlantRuntimePerformance(),

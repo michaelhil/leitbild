@@ -16,7 +16,7 @@ import { corridorDefinition, steppedGrid } from './fixtures/grid-corridor.ts'
 // observables through the core shapes; values read with the priority of their active alarm record.
 const halden = (() => {
   const definition = compileGridDefinition(gridDefinitionSchema.parse({
-    id: 'grid:halden-four-unit', model: { ref: 'electric-grid.halden.four-unit' }, operatingPoint: { ref: 'electric-grid.norway.winter-weekday-peak' }, automation: { ref: 'electric-grid.frequency.nordic-2025' },
+    id: 'halden-four-unit', model: { ref: 'electric-grid.halden.four-unit' }, operatingPoint: { ref: 'electric-grid.norway.winter-weekday-peak' }, automation: { ref: 'electric-grid.frequency.nordic-2025' },
   }))
   const grid = createGridRuntimeInstance({ definition, at: '2026-01-15T17:00:00.000Z' as never })
   advanceGrid(grid, 0, '2026-01-15T17:00:00.000Z' as never)
@@ -70,7 +70,7 @@ describe('grid observation declarations (N2)', () => {
     expect(byRef(declaration, 'generator:aggregate-osm-node-5981385036@132-hydro-run-of-river.state')).toMatchObject({ valueType: 'enum', series: null })
     expect(byRef(declaration, 'bus:curated-halden-pwr-switchyard@420.voltage')).toMatchObject({ quantity: 'voltage', unit: 'pu', series: null })
     expect(byRef(declaration, 'unit-1-420kv.exchange')).toMatchObject({ quantity: 'electric-power', unit: 'MW', element: 'unit-1-420kv', series: null })
-    expect(byRef(declaration, 'branch:osm-a0269051d0144396.loading')!.series).toEqual({ seriesId: recordingSeriesIdFor('grid:halden-four-unit', 'branch:osm-a0269051d0144396.loading'), intervalMs: 10_000 })
+    expect(byRef(declaration, 'branch:osm-a0269051d0144396.loading')!.series).toEqual({ seriesId: recordingSeriesIdFor('halden-four-unit', 'branch:osm-a0269051d0144396.loading'), intervalMs: 10_000 })
   })
 
   test('Q8: an HVDC link conducts while deblocked, the one state its conducting binding reads as on', () => {
@@ -154,39 +154,39 @@ describe('grid observation declarations (N2)', () => {
     const run = overloadedCorridor()
     const grids = new Map([[run.grid.definition.gridId, run.grid]])
     const refs = valid(declareGrid(run.grid, undefined, ['branch:g-a', 'branch:g-l', 'bus:l', 'generator:g1'])).observables.map(observable => observable.ref)
-    const answer = observationShapes.read.output.parse(gridObservationReadQuery.answer({ refs: [...refs, 'grid:test-corridor#grid.frequency', 'grid:test-corridor#branch:nowhere.flow'] }, grids))
-    expect(answer.unknown).toEqual(['grid:test-corridor#branch:nowhere.flow'])
+    const answer = observationShapes.read.output.parse(gridObservationReadQuery.answer({ refs: [...refs, 'test-corridor#grid.frequency', 'test-corridor#branch:nowhere.flow'] }, grids))
+    expect(answer.unknown).toEqual(['test-corridor#branch:nowhere.flow'])
     expect(answer.observations.every(observation => observation.at === run.grid.projection.updatedAt && observation.clock === 'simulation')).toBe(true)
     expect(answer.observations.find(observation => observation.ref.endsWith('#branch:g-l.state'))).toMatchObject({ value: 'open', quality: 'good', priority: 'none' })
     expect(answer.observations.find(observation => observation.ref.endsWith('#branch:g-a.loading'))).toMatchObject({ priority: 'alarm' })
     const active = [...run.grid.alarms.records.values()].filter(record => record.active)
     for (const observation of answer.observations.filter(candidate => candidate.priority !== 'none')) {
-      expect(active.some(record => `grid:test-corridor#${gridAlarmSignal(record)}` === observation.ref && gridPriority[record.priority] === observation.priority)).toBe(true)
+      expect(active.some(record => `test-corridor#${gridAlarmSignal(record)}` === observation.ref && gridPriority[record.priority] === observation.priority)).toBe(true)
     }
   })
 
   test('lead: alarmed values first, then the grid-wide values; declarations answer unchanged for a held revision; unknown elements refused', () => {
     const run = overloadedCorridor()
     const grids = new Map([[run.grid.definition.gridId, run.grid]])
-    const lead = observationShapes.read.output.parse(gridObservationReadQuery.answer({ refs: [], lead: { objectId: 'grid:test-corridor', count: 8 } }, grids))
-    const alarmed = new Set([...run.grid.alarms.records.values()].filter(record => record.active).map(record => `grid:test-corridor#${gridAlarmSignal(record)}`))
+    const lead = observationShapes.read.output.parse(gridObservationReadQuery.answer({ refs: [], lead: { objectId: 'test-corridor', count: 8 } }, grids))
+    const alarmed = new Set([...run.grid.alarms.records.values()].filter(record => record.active).map(record => `test-corridor#${gridAlarmSignal(record)}`))
     const refs = lead.lead!
-    expect(refs[0]).toBe('grid:test-corridor#branch:g-a.loading')
+    expect(refs[0]).toBe('test-corridor#branch:g-a.loading')
     expect(refs.slice(0, alarmed.size).every(ref => alarmed.has(ref))).toBe(true)
-    expect(refs[alarmed.size]).toBe('grid:test-corridor#grid.frequency')
+    expect(refs[alarmed.size]).toBe('test-corridor#grid.frequency')
     expect(lead.observations.map(observation => observation.ref)).toEqual(refs)
     // Read with refs, the lead comes in the same answer: the refs' values first, the lead's others after, each once.
-    const both = observationShapes.read.output.parse(gridObservationReadQuery.answer({ refs: ['grid:test-corridor#grid.frequency', 'grid:test-corridor#branch:nowhere.flow'], lead: { objectId: 'grid:test-corridor', count: 8 } }, grids))
+    const both = observationShapes.read.output.parse(gridObservationReadQuery.answer({ refs: ['test-corridor#grid.frequency', 'test-corridor#branch:nowhere.flow'], lead: { objectId: 'test-corridor', count: 8 } }, grids))
     expect(both.lead).toEqual(refs)
-    expect(both.observations.map(observation => observation.ref)).toEqual(['grid:test-corridor#grid.frequency', ...refs.filter(ref => ref !== 'grid:test-corridor#grid.frequency')])
-    expect(both.unknown).toEqual(['grid:test-corridor#branch:nowhere.flow'])
-    const first = observationShapes.declarations.output.parse(gridObservationDeclarationsQuery.answer({ objectIds: ['grid:test-corridor'] }, grids)).declarations[0]!
+    expect(both.observations.map(observation => observation.ref)).toEqual(['test-corridor#grid.frequency', ...refs.filter(ref => ref !== 'test-corridor#grid.frequency')])
+    expect(both.unknown).toEqual(['test-corridor#branch:nowhere.flow'])
+    const first = observationShapes.declarations.output.parse(gridObservationDeclarationsQuery.answer({ objectIds: ['test-corridor'] }, grids)).declarations[0]!
     // The grid-wide values the lead goes on with are those declaring a lead rank, in its order.
     const ranked = 'observables' in first ? first.observables.filter(observable => observable.lead !== undefined).sort((left, right) => left.lead! - right.lead!).map(observable => observable.ref) : []
     expect(ranked.map(ref => ref.split('#')[1])).toEqual(['grid.frequency', 'grid.maximum-branch-loading', 'grid.unserved-load', 'grid.reserve', 'grid.island-count', 'grid.active-alarms'])
     expect(refs.slice(alarmed.size)).toEqual(ranked.filter(ref => !alarmed.has(ref)).slice(0, refs.length - alarmed.size))
-    const again = gridObservationDeclarationsQuery.answer({ objectIds: ['grid:test-corridor'], known: { 'grid:test-corridor': first.revision } }, grids)
-    expect(again).toEqual({ declarations: [{ objectId: 'grid:test-corridor' as never, revision: first.revision, unchanged: true }] })
-    expect(() => gridObservationDeclarationsQuery.answer({ objectIds: ['grid:test-corridor'], elementIds: ['branch:nowhere'] }, grids)).toThrow(/no element branch:nowhere/)
+    const again = gridObservationDeclarationsQuery.answer({ objectIds: ['test-corridor'], known: { 'test-corridor': first.revision } }, grids)
+    expect(again).toEqual({ declarations: [{ objectId: 'test-corridor' as never, revision: first.revision, unchanged: true }] })
+    expect(() => gridObservationDeclarationsQuery.answer({ objectIds: ['test-corridor'], elementIds: ['branch:nowhere'] }, grids)).toThrow(/no element branch:nowhere/)
   })
 })

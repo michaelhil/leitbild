@@ -14,7 +14,7 @@ describe('the curated list of external screens', () => {
   test('every item names a bundled scene, and every view a surface it has', () => {
     expect(() => assertLiveSurfacesBundled(liveSurfaceItems, builtinScenes, worldForm)).not.toThrow()
     // That scenes start from the revision every Workspace stores is checked with the installed Packs in featured.test.ts.
-    expect(() => assertLiveSurfacesBundled([{ ...liveSurfaceItems[0]!, views: [{ id: 'x', label: 'X', surface: 'display:plant:nowhere' }] }], builtinScenes, worldForm)).toThrow('has no item plant:nowhere')
+    expect(() => assertLiveSurfacesBundled([{ ...liveSurfaceItems[0]!, views: [{ id: 'x', label: 'X', surface: 'display:plant-nowhere' }] }], builtinScenes, worldForm)).toThrow('has no item plant-nowhere')
     expect(() => assertLiveSurfacesBundled([{ ...liveSurfaceItems[0]!, preparedId: 'not-bundled' }], builtinScenes, worldForm)).toThrow('not bundled')
   })
 
@@ -40,10 +40,10 @@ describe('the curated list of external screens', () => {
     expect(offsite.views.map(view => view.id)).toEqual(['dashboard', 'unit-1', 'unit-2', 'unit-3', 'unit-4', 'procedures-1', 'procedures-2', 'procedures-3', 'procedures-4', 'grid', 'map'])
     expect(offsite.views.filter(view => ['dashboard', 'unit-1', 'unit-2', 'procedures-1', 'grid', 'map'].includes(view.id))).toEqual([
       { id: 'dashboard', label: 'Dashboard', surface: 'display:dashboard' },
-      { id: 'unit-1', label: 'Unit 1 overview', surface: 'display:plant:halden-1' },
-      { id: 'unit-2', label: 'Unit 2 overview', surface: 'display:plant:halden-2' },
-      { id: 'procedures-1', label: 'Unit 1 procedures', surface: 'procedures:plant:halden-1' },
-      { id: 'grid', label: 'Grid overview', surface: 'display:grid:halden-four-unit' },
+      { id: 'unit-1', label: 'Unit 1 overview', surface: 'display:halden-1' },
+      { id: 'unit-2', label: 'Unit 2 overview', surface: 'display:halden-2' },
+      { id: 'procedures-1', label: 'Unit 1 procedures', surface: 'procedures:halden-1' },
+      { id: 'grid', label: 'Grid overview', surface: 'display:halden-four-unit' },
       { id: 'map', label: 'Map', surface: 'map:scene' },
     ])
     // A single-unit scene has that unit's views; a dispatch scene its dashboard and map; weather has none.
@@ -69,9 +69,9 @@ describe('the curated list of external screens', () => {
     })
     const sources = [
       scene('a-two-plants', 'Somewhere: two plants and two grids', {
-        'plant:x-3': part('plant:halden-1', 'X Unit 3'), 'plant:reference': part('plant:halden-1', 'Reference plant'),
-        'grid:north': part('grid:halden-four-unit', 'North'), 'grid:south': part('grid:halden-four-unit', 'South'),
-        'weather:rain': part('weather:halden-shower', 'Rain'),
+        'x-3': part('halden-1', 'X Unit 3'), 'reference': part('halden-1', 'Reference plant'),
+        'grid-north': part('halden-four-unit', 'North'), 'grid-south': part('halden-four-unit', 'South'),
+        'rain': part('halden-shower', 'Rain'),
       }),
       scene('b-planning', 'Planning only', {}),
       scene('c-no-map', 'Crème brûlée · a long title that runs on and on', {}, { map: false }),
@@ -80,12 +80,12 @@ describe('the curated list of external screens', () => {
     expect(items.map(item => item.item)).toEqual(['two-plants-and-two-grids', 'creme-brulee'])
     expect(items[0]!.views.map(view => [view.id, view.label, view.surface])).toEqual([
       ['dashboard', 'Dashboard', 'display:dashboard'],
-      ['unit-3', 'Unit 3 overview', 'display:plant:x-3'],
-      ['unit-reference', 'Reference plant overview', 'display:plant:reference'],
-      ['procedures-3', 'Unit 3 procedures', 'procedures:plant:x-3'],
-      ['procedures-reference', 'Reference plant procedures', 'procedures:plant:reference'],
-      ['grid-1', 'Grid 1 overview', 'display:grid:north'],
-      ['grid-2', 'Grid 2 overview', 'display:grid:south'],
+      ['unit-3', 'Unit 3 overview', 'display:x-3'],
+      ['unit-reference', 'Reference plant overview', 'display:reference'],
+      ['procedures-3', 'Unit 3 procedures', 'procedures:x-3'],
+      ['procedures-reference', 'Reference plant procedures', 'procedures:reference'],
+      ['grid-1', 'Grid 1 overview', 'display:grid-north'],
+      ['grid-2', 'Grid 2 overview', 'display:grid-south'],
       ['map', 'Map', 'map:scene'],
     ])
     expect(items[1]!.views.map(view => view.id)).toEqual(['dashboard'])

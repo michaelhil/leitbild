@@ -10,7 +10,7 @@ test('without a native artifact, World lists no LD-01 procedure source and resol
     const { procedureSources } = await import('../src/procedure-sources.ts')
     expect(procedureSources.map(source => source.sourceId)).toEqual(['leitbild'])
     const { compileProcessPlant } = await import('../src/packs/process-plant/plant-compiler.ts')
-    expect(() => compileProcessPlant({ id: 'plant:ld01-inert', model: { ref: 'process-plant.ld01', parameters: {} }, operatingPoint: { ref: 'process-plant.ld01.s3-settled' }, automation: { ref: 'process-plant.ld01.kernel' } }))
+    expect(() => compileProcessPlant({ id: 'ld01-inert', model: { ref: 'process-plant.ld01', parameters: {} }, operatingPoint: { ref: 'process-plant.ld01.s3-settled' }, automation: { ref: 'process-plant.ld01.kernel' } }))
       .toThrow('the LD-01 native engine is not installed here')
   } finally {
     if (saved !== undefined) process.env[ld01UnitArtifactEnv] = saved

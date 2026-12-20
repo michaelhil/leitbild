@@ -18,7 +18,7 @@ describe('the live map\'s alert badges take the severity table\'s colours, never
   const alert = (id: string, priority: Priority, facets: object = {}) =>
     alertStateSchema.parse({ id, kind: 'test', severity: priority === 'alarm' ? 'critical' : priority === 'notice' ? 'info' : 'warning', message: id, raisedAt: at, acknowledged: false, clock: 'simulation', priority, ...facets })
   const unit = (alerts: ReadonlyArray<ReturnType<typeof alert>>): OperationalObject => ({
-    id: 'plant:u1' as ObjectId, kind: 'facility', packId: 'fixture' as PackId, label: 'Unit 1', lifecycle: 'active', revision: 1,
+    id: 'plant-u1' as ObjectId, kind: 'facility', packId: 'fixture' as PackId, label: 'Unit 1', lifecycle: 'active', revision: 1,
     spatial: { frame: { kind: 'wgs84' }, position: { point: geoPointFromLonLat(11.4, 59.1), observedAt: nowIso() } },
     operational: { status: 'normal', mode: 'simulated' }, alerts: [...alerts], provenance: { source: 'simulator' }, timestamps: { createdAt: nowIso(), updatedAt: nowIso() },
   }) as OperationalObject

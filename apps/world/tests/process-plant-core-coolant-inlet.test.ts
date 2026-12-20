@@ -7,7 +7,7 @@ import { createProcessPlantVariableTable } from '../src/packs/process-plant/runt
 import { liquidEnthalpyKjPerKg } from '../src/packs/process-plant/runtime/water-properties.ts'
 import { reactorCoreNetInflowKgPerS } from '../src/packs/process-plant/runtime/primary-loop-hydraulics.ts'
 
-const system = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:core-inlet', loopCount: 4 }))
+const system = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'core-inlet', loopCount: 4 }))
 const core = system.graph.components.find(component => component.kind === 'reactorCore')!
 const fixture = () => {
   const table = createProcessPlantVariableTable(system, initialComponentValueFor)

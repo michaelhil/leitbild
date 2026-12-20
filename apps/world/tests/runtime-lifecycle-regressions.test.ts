@@ -42,14 +42,14 @@ test('Grid private-save then journal failure quarantines restore before reconnec
     await scene.setClock({ paused: true })
     sceneDir = join(dataDir, 'workspaces', workspaceId, 'world', 'scenes', scene.id, 'now')
     const actor = { id: 'actor:grid-failure' as never, role: 'operator' as const, label: 'Operator' }
-    const query = await scene.invokeCapability(actor, { capabilityId: 'world.electric-grid.assets.search', input: { gridId: 'grid:norway', kinds: ['generator'], limit: 1 } })
+    const query = await scene.invokeCapability(actor, { capabilityId: 'world.electric-grid.assets.search', input: { gridId: 'norway', kinds: ['generator'], limit: 1 } })
     if (query.kind !== 'query') throw new Error('expected query')
     const assetId = (query.result as { assets: { id: string }[] }).assets[0]!.id
     await scene.checkpointForCopy()
     const privatePath = join(sceneDir, 'runtimes', 'electric-grid.local.json')
     const before = await readFile(privatePath, 'utf8')
     failEmission = true
-    await expect(scene.invokeCapability(actor, { capabilityId: 'world.electric-grid.trip-generator', input: { gridId: 'grid:norway', assetId } })).rejects.toMatchObject({ code: 'scene_commit_uncertain' })
+    await expect(scene.invokeCapability(actor, { capabilityId: 'world.electric-grid.trip-generator', input: { gridId: 'norway', assetId } })).rejects.toMatchObject({ code: 'scene_commit_uncertain' })
     expect(await readFile(privatePath, 'utf8')).not.toBe(before)
     expect(scene.health()).toContainEqual(expect.objectContaining({ runtimeId: 'world.core', state: 'failed' }))
     await registry.close(scene.id)
@@ -212,7 +212,7 @@ test('boundary: Save still rejects a separate unfinished event after another eve
   const registry=createSceneRegistry({dataDir,workspaceId,...testSceneAuthoring(),runtimeAdapters:createTestPackRuntimeAdapters(),sceneRuntimeResolver:createTestSceneRuntimeResolver()})
   try {
     const {arranged,told}=givenSceneOf(testScene('test-response'))
-    const fixed={at:60,do:[{tell:'set-priority',by:'fixture',with:{taskId:'task:bravo',priority:'high'}}]}
+    const fixed={at:60,do:[{tell:'set-priority',by:'fixture',with:{taskId:'bravo',priority:'high'}}]}
     const unfinished={at:120,do:[]}
     await expect(registry.preview({arranged:{...arranged,events:{...arranged.events,'fixed-event':fixed,'unfinished-event':unfinished}},told})).rejects.toThrow('events.unfinished-event: an event is')
     await expect(registry.preview({arranged:{...arranged,events:{...arranged.events,'fixed-event':fixed}},told})).resolves.toBeDefined()

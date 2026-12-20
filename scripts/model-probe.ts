@@ -47,7 +47,7 @@ if (!directory || !isAbsolute(directory) || settings.length === 0) {
 const origin = process.env.LEITBILD_PROBE_ORIGIN ?? 'https://leitbild.app'
 const budgetUsd = Number(process.env.LEITBILD_PROBE_BUDGET_USD ?? '3')
 if (!(budgetUsd > 0)) throw new Error('LEITBILD_PROBE_BUDGET_USD must be a positive number')
-const plantId = 'plant:halden-2'
+const plantId = 'halden-2'
 await mkdir(directory, { recursive: true })
 if (await Bun.file(join(directory, 'summary.json')).exists()) throw new Error('Output directory already holds a summary; choose a new one')
 

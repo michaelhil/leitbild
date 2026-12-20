@@ -137,7 +137,7 @@ describe('pack architecture', () => {
     if (!object) throw new Error('scene missing fixture object')
     const weatherObject = {
       ...object,
-      id: 'weather:indexed-presenter' as ObjectId,
+      id: 'indexed-presenter' as ObjectId,
       packId: 'weather' as PackId,
     }
     const objects = [object, weatherObject]

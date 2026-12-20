@@ -61,7 +61,7 @@ describe('Full PWR and shared campus admission', () => {
     const compiled = await compile(source())
     expect(compiled.initialObjects.filter(object => object.packId === 'physical-layout')).toHaveLength(5)
     for (const unit of [1, 2, 3, 4]) {
-      const layout = objectFor(compiled.initialObjects, `layout:halden-${unit}`), data = physicalLayoutDataSchema.parse(layout.packData)
+      const layout = objectFor(compiled.initialObjects, `layout-halden-${unit}`), data = physicalLayoutDataSchema.parse(layout.packData)
       expect(data.design).toEqual(pwrShutdownCoolingUnitPhysicalDesignRef)
       for (const id of ['core', 'turbine', 'condenser']) expect(data.coverage.representedSubjectIds).toContain(id)
       for (const id of ['atmosphere', 'offsiteGrid']) expect(data.coverage.unplacedSubjectIds).toContain(id)
@@ -71,9 +71,9 @@ describe('Full PWR and shared campus admission', () => {
       expect(data.source.levels.map(level => level.elevation)).toEqual([0, 8, 15, 22])
       expect(describePhysicalLayoutScene(layout, compiled.initialObjects)?.overviewFootprints!.length).toBeGreaterThanOrEqual(6)
     }
-    const campus = objectFor(compiled.initialObjects, 'layout:halden-campus'), data = physicalLayoutDataSchema.parse(campus.packData)
+    const campus = objectFor(compiled.initialObjects, 'halden-campus'), data = physicalLayoutDataSchema.parse(campus.packData)
     expect(data.design).toEqual(pwrShutdownCoolingCampusPhysicalDesignRef)
-    expect(data.owner).toMatchObject({ objectId: 'grid:halden-four-unit', packId: 'electric-grid', modelRef: 'electric-grid.halden.four-unit' })
+    expect(data.owner).toMatchObject({ objectId: 'halden-four-unit', packId: 'electric-grid', modelRef: 'electric-grid.halden.four-unit' })
     expect(data.placement.anchor).toEqual([11.48, 59.08])
     expect(data.relatedMembers).toHaveLength(4)
     expect(data.coverage.representedSubjectIds).toHaveLength(11)
@@ -86,9 +86,9 @@ describe('Full PWR and shared campus admission', () => {
   })
 
   test('missing roles, relocated owners and mismatched graph geography are refused before admission', async () => {
-    await expect(compile(changed({ 'layout:halden-campus': { ...thing('layout:halden-campus'), set: { joins: {} } } }))).rejects.toThrow('exact Design roles')
-    await expect(compile(changed({ 'plant:halden-2': { ...thing('plant:halden-2'), at: { lon: 11.478, lat: 59.085 } } }))).rejects.toThrow('member geography mismatch')
-    await expect(compile(changed({ 'grid:halden-four-unit': { ...thing('grid:halden-four-unit'), at: { lon: 11.49, lat: 59.08 } } }))).rejects.toThrow('site geography differs')
+    await expect(compile(changed({ 'halden-campus': { ...thing('halden-campus'), set: { joins: {} } } }))).rejects.toThrow('exact Design roles')
+    await expect(compile(changed({ 'halden-2': { ...thing('halden-2'), at: { lon: 11.478, lat: 59.085 } } }))).rejects.toThrow('member geography mismatch')
+    await expect(compile(changed({ 'halden-four-unit': { ...thing('halden-four-unit'), at: { lon: 11.49, lat: 59.08 } } }))).rejects.toThrow('site geography differs')
     const provider = electricGridPack.physicalTargets!
     const badGraph = { ...electricGridPack, physicalTargets: async (object: OperationalObject) => {
       const targets = await provider(object)
@@ -105,34 +105,34 @@ describe('Full PWR and shared campus admission', () => {
   })
 
   test('shared routing requires exactly one unit physical Design with its admitted bearing and anchor', async () => {
-    const plant = thing('plant:halden-1'), drawing = plant.parts!['layout:halden-1']!
-    const drawn = (parts: Readonly<Record<string, Thing>>) => compile(changed({ 'plant:halden-1': { ...plant, parts } }))
+    const plant = thing('halden-1'), drawing = plant.parts!['layout-halden-1']!
+    const drawn = (parts: Readonly<Record<string, Thing>>) => compile(changed({ 'halden-1': { ...plant, parts } }))
     // A drawing stands as its plant does: World does nothing with a turn of its own, and says so.
-    await expect(drawn({ 'layout:halden-1': { ...drawing, at: { pos: [0, 0, 0], turn: 90 } } })).rejects.toThrow('layout:halden-1.at.turn: World does nothing with it yet')
+    await expect(drawn({ 'layout-halden-1': { ...drawing, at: { pos: [0, 0, 0], turn: 90 } } })).rejects.toThrow('layout-halden-1.at.turn: World does nothing with it yet')
     await expect(drawn({})).rejects.toThrow('Physical layout dependency mismatch')
     // A unit's building stands in its plant, one to a unit: a second is refused, naming both.
-    await expect(drawn({ 'layout:halden-1': drawing, 'layout:duplicate-unit-1': drawing })).rejects.toThrow('layout:duplicate-unit-1: plant:halden-1 has this drawing already, layout:halden-1')
-    await expect(compile(changed({ 'plant:halden-1': { ...plant, at: { lon: 11.470001, lat: 59.087 } } }))).rejects.toThrow('Physical layout dependency mismatch')
+    await expect(drawn({ 'layout-halden-1': drawing, 'duplicate-unit-1': drawing })).rejects.toThrow('duplicate-unit-1: halden-1 has this drawing already, layout-halden-1')
+    await expect(compile(changed({ 'halden-1': { ...plant, at: { lon: 11.470001, lat: 59.087 } } }))).rejects.toThrow('Physical layout dependency mismatch')
   })
 
   test('related member movement or disappearance invalidates the shared attachment without moving any source', async () => {
-    const compiled = await compile(source()), campus = objectFor(compiled.initialObjects, 'layout:halden-campus')
+    const compiled = await compile(source()), campus = objectFor(compiled.initialObjects, 'halden-campus')
     const before = canonicalPhysicalJson(campus.packData)
     expect(describePhysicalLayoutScene(campus, compiled.initialObjects)?.locationValid).toBe(true)
-    const moved = compiled.initialObjects.map(object => object.id !== 'plant:halden-2' ? object : { ...object, spatial: { ...object.spatial, position: { ...object.spatial.position!, point: geoPointFromLonLat(11.478, 59.085) } } })
+    const moved = compiled.initialObjects.map(object => object.id !== 'halden-2' ? object : { ...object, spatial: { ...object.spatial, position: { ...object.spatial.position!, point: geoPointFromLonLat(11.478, 59.085) } } })
     expect(describePhysicalLayoutScene(campus, moved)?.locationValid).toBe(false)
-    expect(describePhysicalLayoutScene(campus, compiled.initialObjects.filter(object => object.id !== 'plant:halden-2'))?.locationValid).toBe(false)
-    const rotated = compiled.initialObjects.map(object => object.id !== 'layout:halden-1' ? object : { ...object, packData: { ...physicalLayoutDataSchema.parse(object.packData), placement: { anchor: [11.47, 59.087], bearing: 90 } } })
+    expect(describePhysicalLayoutScene(campus, compiled.initialObjects.filter(object => object.id !== 'halden-2'))?.locationValid).toBe(false)
+    const rotated = compiled.initialObjects.map(object => object.id !== 'layout-halden-1' ? object : { ...object, packData: { ...physicalLayoutDataSchema.parse(object.packData), placement: { anchor: [11.47, 59.087], bearing: 90 } } })
     expect(describePhysicalLayoutScene(campus, rotated)?.locationValid).toBe(false)
-    expect(describePhysicalLayoutScene(campus, compiled.initialObjects.filter(object => object.id !== 'layout:halden-1'))?.locationValid).toBe(false)
+    expect(describePhysicalLayoutScene(campus, compiled.initialObjects.filter(object => object.id !== 'layout-halden-1'))?.locationValid).toBe(false)
     expect(canonicalPhysicalJson(campus.packData)).toBe(before)
   })
 
   test('shared source inherits the intersection of all members audiences and rejects disjoint pictures', async () => {
     const compiled = await compile(source())
     const objects = compiled.initialObjects.map(object => object.packId !== 'process-plant' ? object : { ...object, audience: ['blue'] })
-    const item = physicalLayoutSceneItemSchema.parse({ type: 'site-layout', pack: 'physical-layout', id: 'layout:halden-campus', label: 'Campus', design: { id: 'pwr-campus' }, bearing: 0,
-      members: { grid: 'grid:halden-four-unit', 'unit-1': 'plant:halden-1', 'unit-2': 'plant:halden-2', 'unit-3': 'plant:halden-3', 'unit-4': 'plant:halden-4' } })
+    const item = physicalLayoutSceneItemSchema.parse({ type: 'site-layout', pack: 'physical-layout', id: 'halden-campus', label: 'Campus', design: { id: 'pwr-campus' }, bearing: 0,
+      members: { grid: 'halden-four-unit', 'unit-1': 'halden-1', 'unit-2': 'halden-2', 'unit-3': 'halden-3', 'unit-4': 'halden-4' } })
     const expand = (picture: ReadonlyArray<OperationalObject>) => expandPhysicalLayout(item, {
       at: objects[0]!.timestamps.createdAt, objects: picture, objectById: id => picture.find(object => object.id === id), routing: createDirectRoutingAdapter(), packConfigs: {}, sides: [],
       physicalTargetsFor: async id => { const object = objectFor(picture, id); return await packs.find(pack => pack.descriptor.id === object.packId)!.physicalTargets!(object) },
@@ -142,7 +142,7 @@ describe('Full PWR and shared campus admission', () => {
     const snapshot = { seq: 0, objects: [...objects.filter(object => object.id !== layout.id), layout] } as SceneStateSnapshot
     expect(sideViewOfSnapshot(snapshot, ['red']).objects.some(object => object.id === layout.id)).toBe(false)
     expect(sideViewOfSnapshot(snapshot, ['blue']).objects.some(object => object.id === layout.id)).toBe(true)
-    await expect(expand(objects.map(object => object.id !== 'plant:halden-2' ? object : { ...object, audience: ['red'] }))).rejects.toThrow('no shared audience')
+    await expect(expand(objects.map(object => object.id !== 'halden-2' ? object : { ...object, audience: ['red'] }))).rejects.toThrow('no shared audience')
   })
 })
 
@@ -150,14 +150,14 @@ describe('Real full-plant and shared-yard acquisition', () => {
   test('a changed physical layout dependency is refused before owner observations', async () => withScene(async (registry, scene) => {
     const originalSnapshot = scene.snapshot.bind(scene), originalObservations = scene.observations.bind(scene)
     const snapshotSpy = spyOn(scene, 'snapshot').mockImplementation(() => { const snapshot = originalSnapshot(); return { ...snapshot, objects: snapshot.objects.map(object => {
-      if (object.id !== 'layout:halden-1') return object
+      if (object.id !== 'layout-halden-1') return object
       const data = physicalLayoutDataSchema.parse(object.packData)
       return { ...object, packData: { ...data, placement: { ...data.placement, bearing: 90 } } }
     }) } })
     let reads = 0
     const observationSpy = spyOn(scene, 'observations').mockImplementation(actor => { const port = originalObservations(actor); return { ...port, read: async input => { reads++; return port.read(input) } } })
     try {
-      const result = await read(registry, scene, 'layout:halden-campus', pwrShutdownCoolingCampusPhysicalDesignRef.digest)
+      const result = await read(registry, scene, 'halden-campus', pwrShutdownCoolingCampusPhysicalDesignRef.digest)
       expect(result.status).toBe(409)
       expect(result.body).toMatchObject({ error: { code: 'layout_location_mismatch' } })
       expect(reads).toBe(0)
@@ -166,13 +166,13 @@ describe('Real full-plant and shared-yard acquisition', () => {
 
   test('restore retains canonical topology and layout pins, while a mismatched loaded connection picture is refused before observation', async () => withScene(async (registry, scene) => {
     const before = registry.loadedCompiledScene(scene.id).connections
-    const sourceBefore = canonicalPhysicalJson(objectFor(scene.snapshot().objects, 'layout:halden-campus').packData)
+    const sourceBefore = canonicalPhysicalJson(objectFor(scene.snapshot().objects, 'halden-campus').packData)
     await registry.close(scene.id)
     const restored = await registry.load(scene.id)
     await restored.setClock({ paused: true })
     expect(registry.loadedCompiledScene(restored.id).connections).toEqual(before)
-    expect(canonicalPhysicalJson(objectFor(restored.snapshot().objects, 'layout:halden-campus').packData)).toBe(sourceBefore)
-    expect((await read(registry, restored, 'layout:halden-campus', pwrShutdownCoolingCampusPhysicalDesignRef.digest)).status).toBe(200)
+    expect(canonicalPhysicalJson(objectFor(restored.snapshot().objects, 'halden-campus').packData)).toBe(sourceBefore)
+    expect((await read(registry, restored, 'halden-campus', pwrShutdownCoolingCampusPhysicalDesignRef.digest)).status).toBe(200)
     const originalScene = registry.loadedCompiledScene.bind(registry)
     const changed = before.map((connection, index) => ({ ...connection, network: { ...connection.network,
       portId: index === 0 ? before[1]!.network.portId : index === 1 ? before[0]!.network.portId : connection.network.portId } }))
@@ -181,7 +181,7 @@ describe('Real full-plant and shared-yard acquisition', () => {
     let reads = 0
     const observationSpy = spyOn(restored, 'observations').mockImplementation(actor => { const port = originalObservations(actor); return { ...port, read: async input => { reads++; return port.read(input) } } })
     try {
-      const result = await read(registry, restored, 'layout:halden-campus', pwrShutdownCoolingCampusPhysicalDesignRef.digest)
+      const result = await read(registry, restored, 'halden-campus', pwrShutdownCoolingCampusPhysicalDesignRef.digest)
       expect(result.status).toBe(409)
       expect(result.body).toMatchObject({ error: { code: 'layout_connection_mismatch' } })
       expect(reads).toBe(0)
@@ -190,10 +190,10 @@ describe('Real full-plant and shared-yard acquisition', () => {
 
   test('full unit and Grid bindings read complete bounded owner samples, and internal core alarms locate at their housing', async () => withScene(async (registry, scene) => {
     const elapsed: number[] = []
-    const retainedSubjects = physicalLayoutDataSchema.parse(objectFor(scene.snapshot().objects, 'layout:halden-1').packData).coverage.representedSubjectIds
-    let sample = layoutLiveResponseSchema.parse((await read(registry, scene, 'layout:halden-1', pwrShutdownCoolingUnitPhysicalDesignRef.digest)).body)
+    const retainedSubjects = physicalLayoutDataSchema.parse(objectFor(scene.snapshot().objects, 'layout-halden-1').packData).coverage.representedSubjectIds
+    let sample = layoutLiveResponseSchema.parse((await read(registry, scene, 'layout-halden-1', pwrShutdownCoolingUnitPhysicalDesignRef.digest)).body)
     for (let index = 0; index < 3; index++) {
-      const started = performance.now(), response = await read(registry, scene, 'layout:halden-1', pwrShutdownCoolingUnitPhysicalDesignRef.digest)
+      const started = performance.now(), response = await read(registry, scene, 'layout-halden-1', pwrShutdownCoolingUnitPhysicalDesignRef.digest)
       elapsed.push(performance.now() - started)
       expect(response.status).toBe(200); sample = layoutLiveResponseSchema.parse(response.body)
       expect(new Set(sample.subjects.map(subject => subject.elementId))).toEqual(new Set(retainedSubjects))
@@ -201,24 +201,24 @@ describe('Real full-plant and shared-yard acquisition', () => {
       expect(sample.subjects.every(subject => subject.values.length <= 8 && subject.values.every(value => acquired.has(value.ref)))).toBe(true)
     }
     console.log(`Full PWR owner layout acquisition, warm local milliseconds: ${elapsed.map(value => value.toFixed(1)).join(', ')}; ${sample.sample.observations.length} acquired observations`)
-    const yard = await read(registry, scene, 'layout:halden-campus', pwrShutdownCoolingCampusPhysicalDesignRef.digest)
+    const yard = await read(registry, scene, 'halden-campus', pwrShutdownCoolingCampusPhysicalDesignRef.digest)
     expect(yard.status).toBe(200)
     const grid = layoutLiveResponseSchema.parse(yard.body)
     expect(grid.subjects).toHaveLength(11)
-    expect(grid.scope).toMatchObject({ objectId: 'grid:halden-four-unit', packId: 'electric-grid' })
+    expect(grid.scope).toMatchObject({ objectId: 'halden-four-unit', packId: 'electric-grid' })
     expect(grid.subjects.some(subject => subject.elementId === 'branch:curated-halden-pwr-hasle-1' && subject.values.length > 0)).toBe(true)
 
     const actor = { id: actorIdSchema.parse('actor:campus-proof'), label: 'Campus proof', role: 'operator' as const }
-    const command = await scene.invokeCapability(actor, { capabilityId: 'world.process-plant.action.invoke', input: { plantId: 'plant:halden-1', actionId: 'turbine-trip', parameters: {} } })
+    const command = await scene.invokeCapability(actor, { capabilityId: 'world.process-plant.action.invoke', input: { plantId: 'halden-1', actionId: 'turbine-trip', parameters: {} } })
     expect(command.kind).toBe('command')
     const target = new Date(Date.parse(scene.snapshot().clock!.currentTime) + 2_000).toISOString() as IsoTimestamp
     await scene.runMaximumPace(target, { shouldStop: () => false, onProgress: () => undefined }); await scene.setClock({ paused: true })
-    const after = layoutLiveResponseSchema.parse((await read(registry, scene, 'layout:halden-1', pwrShutdownCoolingUnitPhysicalDesignRef.digest)).body)
+    const after = layoutLiveResponseSchema.parse((await read(registry, scene, 'layout-halden-1', pwrShutdownCoolingUnitPhysicalDesignRef.digest)).body)
     const coreAlerts = after.sample.alerts.filter(row => subjectOf(row) === 'core')
     expect(coreAlerts.length).toBeGreaterThan(0)
-    const layout = objectFor(scene.snapshot().objects, 'layout:halden-1'), drawing = await loadPhysicalLayoutScene(layout)
-    const summary = physicalLayoutStatusSummary({ owners: [{ packId: 'process-plant', objectId: 'plant:halden-1' }], alerts: coreAlerts,
-      occurrences: drawing.objects.map(object => ({ id: object.id, disposition: 'installed', subjects: object.subjectIds.map(elementId => ({ packId: 'process-plant', objectId: 'plant:halden-1', elementId, label: elementId })) })), visibleOccurrenceIds: new Set(drawing.objects.map(object => object.id)) })
+    const layout = objectFor(scene.snapshot().objects, 'layout-halden-1'), drawing = await loadPhysicalLayoutScene(layout)
+    const summary = physicalLayoutStatusSummary({ owners: [{ packId: 'process-plant', objectId: 'halden-1' }], alerts: coreAlerts,
+      occurrences: drawing.objects.map(object => ({ id: object.id, disposition: 'installed', subjects: object.subjectIds.map(elementId => ({ packId: 'process-plant', objectId: 'halden-1', elementId, label: elementId })) })), visibleOccurrenceIds: new Set(drawing.objects.map(object => object.id)) })
     expect(summary.unlocatedAlerts).toBe(0)
     expect(summary.affectedLocations).toBe(1)
     expect(drawing.objects.find(object => object.subjectIds.includes('core'))?.id).toBe('equipment/vessel')
@@ -232,7 +232,7 @@ describe('Real full-plant and shared-yard acquisition', () => {
     let reads = 0
     const observations = spyOn(scene, 'observations').mockImplementation(actor => { const port = original(actor); return { ...port, read: async input => { reads++; return port.read(input) } } })
     try {
-      const result = await read(registry, scene, 'layout:halden-campus', pwrShutdownCoolingCampusPhysicalDesignRef.digest)
+      const result = await read(registry, scene, 'halden-campus', pwrShutdownCoolingCampusPhysicalDesignRef.digest)
       expect(result.status).toBe(409)
       expect(result.body).toMatchObject({ error: { code: 'layout_member_mismatch' } })
       expect(reads).toBe(0)

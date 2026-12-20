@@ -8,7 +8,7 @@ import { openBridgeCssPath, paletteTokens, parseColour, resolveToken } from '../
 
 const overview = (width: number, height: number): VignetteView => ({
   title: 'A plant overview', beside: true, sections: [{
-    kind: 'topology', rows: 37, objectId: 'plant:a', packId: 'process-plant', family: 'flow',
+    kind: 'topology', rows: 37, objectId: 'plant-a', packId: 'process-plant', family: 'flow',
     layout: { family: 'flow', unit: 'grid', width, height, crossings: 0, hash: 'test', nodes: [], edges: [] }, nodes: [], edges: [],
   }],
 })

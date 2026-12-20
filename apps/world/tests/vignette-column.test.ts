@@ -317,11 +317,11 @@ describe('value words (W4.4)', () => {
   })
 
   test('the Plant declares them: span and wider range of a narrow range, a valve\'s travel, on/off words, what a reading waits for', () => {
-    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:words', loopCount: 4 }))
+    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'words', loopCount: 4 }))
     const recording = { seriesIds: new Set(recordedPlantVariables(plant, 'operations').map(variable => recordingSeriesIdFor(plant.id, variable.path))), intervalMs: 1_000 }
-    const declared = plantDeclaration('plant:words' as ObjectId, plant, recording)
-    const observable = (path: string) => declared.observables.find(entry => entry.ref === `plant:words#${path}`)!
-    expect(observable('sgA.levelPercent')).toMatchObject({ span: { min: 0, max: 100 }, wider: { ref: 'plant:words#sgA.wideRangeLevelPercent', word: 'WR' } })
+    const declared = plantDeclaration('words' as ObjectId, plant, recording)
+    const observable = (path: string) => declared.observables.find(entry => entry.ref === `words#${path}`)!
+    expect(observable('sgA.levelPercent')).toMatchObject({ span: { min: 0, max: 100 }, wider: { ref: 'words#sgA.wideRangeLevelPercent', word: 'WR' } })
     expect(observable('turbineStopValve.effectivePositionFraction').travel).toEqual({ below: 0.05, above: 0.95, low: 'SHUT', high: 'OPEN' })
     expect(observable('core.rodsOnBottom').states).toEqual([{ value: 'true', label: 'Rods on bottom', active: true }, { value: 'false', label: 'Rods off bottom' }])
     expect(observable('core.sourceRangeCountRateCps')).toMatchObject({ meaningfulWhile: 'while Source-range HV on', invalidWhile: 'Source-range HV off' })
@@ -330,11 +330,11 @@ describe('value words (W4.4)', () => {
   })
 
   test('every Plant reading a detail, a faceplate or the overview can lead with has a short label of at most 24 characters', () => {
-    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:short', loopCount: 4 }))
+    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant-short', loopCount: 4 }))
     const recording = { seriesIds: new Set(recordedPlantVariables(plant, 'operations').map(variable => recordingSeriesIdFor(plant.id, variable.path))), intervalMs: 1_000 }
     const missing = new Set<string>()
     for (const mode of [null, ...plant.automation.operatingModes.map(entry => entry.id)]) {
-      const declaration = plantDeclaration('plant:short' as ObjectId, plant, recording, undefined, mode)
+      const declaration = plantDeclaration('plant-short' as ObjectId, plant, recording, undefined, mode)
       const byRef = new Map(declaration.observables.map(entry => [entry.ref, entry]))
       const leads = declaration.elements.flatMap(element => [...element.lead ?? [], ...element.stopped?.lead ?? []])
       const own = declaration.observables.filter(entry => entry.element !== undefined && (entry.basis === 'instrument' || entry.quantity === 'state')).map(entry => entry.ref)
@@ -346,12 +346,12 @@ describe('value words (W4.4)', () => {
       }
     }
     expect([...missing]).toEqual([])
-    const declared = plantDeclaration('plant:short' as ObjectId, plant, recording)
-    const short = (path: string) => declared.observables.find(entry => entry.ref === `plant:short#${path}`)!.shortLabel
+    const declared = plantDeclaration('plant-short' as ObjectId, plant, recording)
+    const short = (path: string) => declared.observables.find(entry => entry.ref === `plant-short#${path}`)!.shortLabel
     const conducting = [...lineStateSignals(plant.graph).byLink.values()].flat().filter(entry => entry.role === 'conducting')
     expect(conducting.length).toBeGreaterThan(0)
     for (const { signal } of conducting) {
-      const observable = declared.observables.find(entry => entry.ref === `plant:short#${signal.path}`)!
+      const observable = declared.observables.find(entry => entry.ref === `plant-short#${signal.path}`)!
       expect(observable.shortLabel).toBe('Energized')
       expect(observable.label.startsWith('Energized · ')).toBe(true)
       expect(observable.quantity).toBe('state'); expect(observable.valueType).toBe('boolean')

@@ -1028,7 +1028,7 @@ export const targets: ReadonlyArray<CredibilityTarget> = [
 ]
 
 /** The reference plant the cases start from, before a case states its own title and initial values. */
-export const referencePlant = (): CompiledProcessPlant => compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:credibility' }))
+export const referencePlant = (): CompiledProcessPlant => compileProcessPlant(createPwrReferencePlantDefinition({ id: 'credibility' }))
 
 const compiledSystem = (testCase: CredibilityCase): CompiledProcessPlant =>
   compileProcessPlant(createPwrReferencePlantDefinition({

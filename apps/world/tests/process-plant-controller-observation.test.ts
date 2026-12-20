@@ -14,7 +14,7 @@ guardPlantTests()
 describe('operator-controller configuration is published without being physical evidence', () => {
   test('every selected controller publishes its exact native command bindings across loop counts', () => {
     for (const loopCount of [2, 4, 6]) {
-      const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:controller-observation', loopCount }))
+      const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'controller-observation', loopCount }))
       const declaration = plantDeclaration(plant.id as ObjectId, plant, null)
       const paths = plant.graph.components.flatMap(component => {
         const bindings = operatorControllerBindings(component)
@@ -33,7 +33,7 @@ describe('operator-controller configuration is published without being physical 
   })
 
   test('ordinary signal and World observation reads retain live configuration and never write or qualify it', () => {
-    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:controller-read', loopCount: 4 }))
+    const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'controller-read', loopCount: 4 }))
     const plants = createProcessPlantRuntimeInstances({ compiledPlants: [plant], runtimeState: null })
     const instance = plants.get(plant.id)!
     const paths = ['turbineBypassValve.controllerAutomatic', 'turbineBypassValve.controllerSetpoint', 'feedwaterControlValveA.controllerSetpoint']

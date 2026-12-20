@@ -123,7 +123,7 @@ describe('Role scenes through the Host broker', () => {
 
   test('saving a role scene names the refusal code of a non-role-aware Pack; AI restrictions have no place in a scene', async () => {
     const { workspaces, workspaceId } = await setup([roleAwareFixturePack, weatherPack])
-    const withWeather = givenSceneOf(sceneWith(roleScene, { id: 'role-weather', parts: { ...roleScene.arranged.parts, 'weather:role-scene': weatherOverTheScene } }))
+    const withWeather = givenSceneOf(sceneWith(roleScene, { id: 'role-weather', parts: { ...roleScene.arranged.parts, 'role-scene': weatherOverTheScene } }))
     const notRoleAware = await invoke(workspaces, workspaceId, 'world.scene.create', { actor: 'human', input: { scene: withWeather } })
     expect(notRoleAware).toMatchObject({ status: 400, body: { error: { code: 'role_scene_pack_not_role_aware' } } })
     // A scene sets no AI restrictions, with roles or without: refused, naming them.
@@ -176,7 +176,7 @@ describe('Role sets on the WebSocket', () => {
     expect(await presence()).toEqual({ dispatch: 1 })
 
     const remove = (roles: string) => fetch(`${http}/scenes/${scene}/capabilities/world.object.delete/invoke?roles=${roles}`, {
-      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ input: { objectId: 'unit:two' } }),
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ input: { objectId: 'unit-two' } }),
     })
     const refusedDelete = await remove('dispatch')
     expect(refusedDelete.status).toBe(403)
@@ -228,7 +228,7 @@ describe('Role sets on the WebSocket', () => {
     expect(ready.inputSession).toMatch(/^realtime:/)
     let mark = messages.length
     const removed = await fetch(`${http}/scenes/${scene}/capabilities/world.object.delete/invoke`, {
-      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ input: { objectId: 'unit:two' } }),
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ input: { objectId: 'unit-two' } }),
     })
     expect(removed.status).toBe(200)
     expect(await removed.json()).toMatchObject({ kind: 'command', result: { ok: true } })
@@ -262,7 +262,7 @@ test('live input reaches its runtime with server identity and receipt time, in s
       if (delay) { delay.entered.resolve(input.isCurrent); await delay.release.promise }
       try {
         if (!input.isCurrent()) return
-        if (target !== 'unit:one') rejectCapabilityTarget(`unknown steering target: ${target}`)
+        if (target !== 'unit-one') rejectCapabilityTarget(`unknown steering target: ${target}`)
         received.push({ label, at: input.at, actorId: input.actorId, clientId: input.clientId })
       } finally { delay?.processed.resolve() }
     },
@@ -286,7 +286,7 @@ test('live input reaches its runtime with server identity and receipt time, in s
   }
   const labels = () => received.map(input => input.label)
   const last = () => received.at(-1)!
-  const steer = (socket: WebSocket, session: unknown, sequence: number, label: string, target = 'unit:one') => socket.send(JSON.stringify({
+  const steer = (socket: WebSocket, session: unknown, sequence: number, label: string, target = 'unit-one') => socket.send(JSON.stringify({
     type: 'runtime.input', input: { type: steerType, session, sequence, payload: { label, target } },
   }))
   const first = await openSocket(url)
@@ -299,14 +299,14 @@ test('live input reaches its runtime with server identity and receipt time, in s
 
   // A client cannot name who it is: the server says that.
   first.socket.send(JSON.stringify({ type: 'runtime.input', input: { type: steerType,
-    session: firstSession, sequence: 0, actorId: 'actor:system', clientId: 'pretend', payload: { label: 'forged', target: 'unit:one' } } }))
+    session: firstSession, sequence: 0, actorId: 'actor:system', clientId: 'pretend', payload: { label: 'forged', target: 'unit-one' } } }))
   await nextOf(first.messages, 'runtime.input.error', 0)
   const mark = first.messages.length
   firstSteer(10, 'accepted')
   firstSteer(10, 'duplicate')
   firstSteer(9, 'reordered')
-  firstSteer(11, 'unknown target', 'unit:nowhere')
-  expect(await nextOf(first.messages, 'runtime.input.error', mark)).toMatchObject({ inputType: steerType, message: 'unknown steering target: unit:nowhere' })
+  firstSteer(11, 'unknown target', 'unit-nowhere')
+  expect(await nextOf(first.messages, 'runtime.input.error', mark)).toMatchObject({ inputType: steerType, message: 'unknown steering target: unit-nowhere' })
   await waitFor('accepted input', () => labels().includes('accepted'))
   expect(labels()).toEqual(['accepted'])
   const firstInput = last()

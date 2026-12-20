@@ -65,7 +65,7 @@
             "id": "show-plant",
             "target": {
               "kind": "object",
-              "objectId": "plant:maintenance"
+              "objectId": "maintenance"
             },
             "action": {
               "kind": "reveal"
@@ -99,8 +99,8 @@
   },
   "initialObjects": [
     [
-      "plant:maintenance",
-      "67acb68d06dbffc7d94d3393f419ee995f34dfe46c5b64ae38036bd396fc1746"
+      "maintenance",
+      "5f933df6a41191bb73c8eacc28fd66d024b3341ec8b18f2d22a639ef8ed7a9be"
     ]
   ]
 }

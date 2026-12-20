@@ -48,7 +48,7 @@ const startsAtMs = Date.parse('2026-01-01T10:00:00.000Z')
 const isoAt = (seconds: number): IsoTimestamp => new Date(startsAtMs + seconds * 1_000).toISOString() as IsoTimestamp
 
 const norway = compileGridDefinition(gridDefinitionSchema.parse({
-  id: 'grid:norway',
+  id: 'norway',
   model: { ref: norwayGridModelRef },
   operatingPoint: { ref: norwayRuntimeTestOperatingPointRef },
   automation: { ref: nordicFrequencyAutomationRef },
@@ -395,13 +395,13 @@ describe('electric grid command Capabilities', () => {
       const connection = await connectAdapter()
       try {
         await connection.setClock({ currentTime: isoAt(0), updatedAt: isoAt(0), paused })
-        const before = (await connection.getSnapshot()).objects.find(object => object.id === 'grid:norway')!
+        const before = (await connection.getSnapshot()).objects.find(object => object.id === 'norway')!
         const emitted: PackRuntimeEvent[] = []
         const unsubscribe = connection.subscribe(emission => emitted.push(...emission.events))
         const result = await connection.sendCommand({
           id: `command:${crypto.randomUUID()}` as CommandId, sceneId: 'run:grid-commands' as SceneId,
           actorId: `actor:${actor}` as ActorId, kind: gridTripGeneratorCommandKind,
-          targetObjectIds: ['grid:norway' as ObjectId], payload: { assetId: kvilldalId }, issuedAt: isoAt(0),
+          targetObjectIds: ['norway' as ObjectId], payload: { assetId: kvilldalId }, issuedAt: isoAt(0),
         }, {})
         expect(result.ok).toBe(true)
         const update = emitted.find(event => event.type === 'object.upserted' && event.provenance.causedByCommandId === result.commandId)
@@ -409,7 +409,7 @@ describe('electric grid command Capabilities', () => {
         if (update?.type !== 'object.upserted') throw new Error('Trip emitted no Grid update')
         expect(update.object.revision).toBeGreaterThan(before.revision)
         expect(update.provenance.source).toBe(actor.startsWith('ai:') ? 'ai' : 'operator')
-        const detail = await connection.invokeQuery({ capabilityId: 'world.electric-grid.asset.get', input: { gridId: 'grid:norway', assetId: kvilldalId } }) as { asset: { state: { state: string; dispatchMw: number } } }
+        const detail = await connection.invokeQuery({ capabilityId: 'world.electric-grid.asset.get', input: { gridId: 'norway', assetId: kvilldalId } }) as { asset: { state: { state: string; dispatchMw: number } } }
         expect(detail.asset.state).toMatchObject({ state: 'tripped', dispatchMw: 0 })
         unsubscribe()
       } finally { await connection.close() }
@@ -442,7 +442,7 @@ describe('electric grid command Capabilities', () => {
           sceneId: 'run:grid-commands' as SceneId,
           actorId: actorId as ActorId,
           kind,
-          targetObjectIds: ['grid:norway' as ObjectId],
+          targetObjectIds: ['norway' as ObjectId],
           payload,
           issuedAt: isoAt(0),
         }, {})
@@ -500,7 +500,7 @@ describe('electric grid query Capabilities', () => {
 
   test('every asset of both published Models fits the typed asset.get output', () => {
     const halden = compileGridDefinition(gridDefinitionSchema.parse({
-      id: 'grid:halden', model: { ref: 'electric-grid.halden.four-unit' }, operatingPoint: { ref: norwayRuntimeTestOperatingPointRef }, automation: { ref: nordicFrequencyAutomationRef },
+      id: 'halden', model: { ref: 'electric-grid.halden.four-unit' }, operatingPoint: { ref: norwayRuntimeTestOperatingPointRef }, automation: { ref: nordicFrequencyAutomationRef },
     }))
     for (const compiled of [definition, halden]) {
       const grid = createGridRuntimeInstance({ definition: compiled, at: isoAt(0) })

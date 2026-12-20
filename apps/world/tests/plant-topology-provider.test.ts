@@ -15,7 +15,7 @@ guardPlantTests()
 // P5: the Plant as World's `flow` topology (architecture A5; R35); P2 D1:
 // its bindings and boundaries, so a drawing shows it live and joins the grid.
 
-const objectId = 'plant:halden-2' as ObjectId
+const objectId = 'halden-2' as ObjectId
 const plantOf = (loopCount: number) => compileProcessPlant(createPwrReferencePlantDefinition({ id: objectId, loopCount }))
 const plant = plantOf(4)
 const graph = plantTopology(objectId, plant.graph, plant.modelDigest)

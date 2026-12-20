@@ -23,7 +23,7 @@ guardPlantTests()
 // range spans (USNRC Westinghouse Technology Systems Manual 3.2). Each reads
 // 0 to 100 % of its own span and stays at the end of it off scale.
 
-const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:sg-levels', loopCount: 4 }))
+const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'sg-levels', loopCount: 4 }))
 const graph = plant.graph
 const loops = ['A', 'B', 'C', 'D'] as const
 

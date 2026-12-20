@@ -10,9 +10,9 @@ import { compiledScene, engineSceneWith, lonLat, unitItem } from './fixtures/sce
 
 /** What saving a scene finds wrong with one unit of a component that sets these words. */
 const judged = (set: Settings, is = 'dispatch-unit'): ReadonlyArray<readonly [string, string]> =>
-  faults({ format: 'scene/1', id: 'one-unit', label: 'One unit', parts: { 'unit:x': { is, at: { lon: 11.4, lat: 59.1 }, set } } }, worldForm.answers)
-    .filter(found => found.where === 'parts.unit:x').map(found => [found.code, found.text] as const)
-const refused = (text: string): ReadonlyArray<readonly [string, string]> => [['not-allowed', `parts.unit:x: ${text}`]]
+  faults({ format: 'scene/1', id: 'one-unit', label: 'One unit', parts: { 'unit-x': { is, at: { lon: 11.4, lat: 59.1 }, set } } }, worldForm.answers)
+    .filter(found => found.where === 'parts.unit-x').map(found => [found.code, found.text] as const)
+const refused = (text: string): ReadonlyArray<readonly [string, string]> => [['not-allowed', `parts.unit-x: ${text}`]]
 
 /** A library type that states how it moves (its mode and its speed factor) and how much it carries, and leaves to the
  *  scene how soon it turns out and what it carries: found by its values in force, never by its name. */
@@ -60,9 +60,9 @@ describe('the dispatch plugin refuses', () => {
   test('a unit that says neither itself nor by its kept type what its tags are, or whether every side sees it, naming the unit and the words', async () => {
     const { public: _public, tags: _tags, ...unsaid } = moves
     const why = async (is: string, set: Settings, types: Readonly<Record<string, Kept>> = {}): Promise<string> =>
-      await compiledScene(engineSceneWith(unitItem('unit:x', is, lonLat(0), set), { types })).then(() => 'compiled', (error: Error) => error.message)
-    expect(await why('dispatch-unit', unsaid)).toBe('parts.unit:x: it needs tags, public')
-    expect(await why('own-mover', {}, { 'own-mover': { is: 'dispatch-unit', set: { ...unsaid, tags: [] } } })).toBe('parts.unit:x: it needs public')
+      await compiledScene(engineSceneWith(unitItem('unit-x', is, lonLat(0), set), { types })).then(() => 'compiled', (error: Error) => error.message)
+    expect(await why('dispatch-unit', unsaid)).toBe('parts.unit-x: it needs tags, public')
+    expect(await why('own-mover', {}, { 'own-mover': { is: 'dispatch-unit', set: { ...unsaid, tags: [] } } })).toBe('parts.unit-x: it needs public')
     expect(await why('dispatch-unit', { ...unsaid, tags: [], public: false })).toBe('compiled')
   })
 

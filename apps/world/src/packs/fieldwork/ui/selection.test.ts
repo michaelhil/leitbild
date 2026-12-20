@@ -3,11 +3,11 @@ import { answersLastTap, initialSelection, optionsAnswer, planExpectation, reduc
 import type { UnitOptions } from '../situation/schema.ts'
 import { dispatchWords } from './dispatch-words.ts'
 
-const free = { id: 'unit:a', status: { word: 'Free', tone: 'free' as const }, commandedBy: null, carry: null, plan: [] }
+const free = { id: 'unit-a', status: { word: 'Free', tone: 'free' as const }, commandedBy: null, carry: null, plan: [] }
 const unit = { kind: 'unit', id: free.id } as const
 const call = { kind: 'call', id: 'call:b' } as const
 const old = { id: 'step-1', label: 'Old call', state: 'active' as const, target: { taskId: 'call:a' } }
-const next = { id: 'step-2', label: 'Later stop', state: 'queued' as const, target: { siteId: 'site:a' } }
+const next = { id: 'step-2', label: 'Later stop', state: 'queued' as const, target: { siteId: 'site-a' } }
 const busy = { ...free, plan: [old, next] }
 const job = { taskId: 'call:a', label: 'Old call', code: 'P2', freeInS: 30 }
 
@@ -55,7 +55,7 @@ describe('map-first dispatch', () => {
     // A tap on its current call is a target the options read does not list: nothing is removed.
     expect(reduceSelection(reopened.state, click({ kind: 'call', id: 'call:a' }, 1_110), assigned, busy).effects)
       .toEqual([{ kind: 'feedback', text: dispatchWords.targetUnavailable }])
-    expect(reduceSelection(opened, { kind: 'initial-order-accepted', unitId: 'unit:other' }).state).toBe(opened)
+    expect(reduceSelection(opened, { kind: 'initial-order-accepted', unitId: 'unit-other' }).state).toBe(opened)
   })
 
   test('assigned units ask once, and choosing Cancel or a stale plan sends no order', () => {
@@ -111,7 +111,7 @@ describe('map-first dispatch', () => {
         { target: next.target, label: next.label, code: 'site_not_accepting', text: 'Later stop is not accepting' },
       ],
     }
-    for (const [on, text] of [[{ kind: 'call', id: 'call:a' }, 'Old call needs nothing more than A provides'], [{ kind: 'site', id: 'site:a' }, 'Later stop is not accepting']] as const) {
+    for (const [on, text] of [[{ kind: 'call', id: 'call:a' }, 'Old call needs nothing more than A provides'], [{ kind: 'site', id: 'site-a' }, 'Later stop is not accepting']] as const) {
       const tapped = reduceSelection(selected(), click(on), held, busy)
       expect(tapped.effects).toEqual([{ kind: 'feedback', text }])
       expect(tapped.state.selection).toEqual({ kind: 'unit', unitId: unit.id })
@@ -166,7 +166,7 @@ describe('map-first dispatch', () => {
       const refusedBusy = { event: click({ kind: 'call', id: 'call:c' }), options: assigned }
       expect(feedbackAfter([refused])).toBe('This need is covered')
       expect(feedbackAfter([refusedBusy], busy)).toBe('This need is covered')
-      expect(feedbackAfter([refused, { event: click({ kind: 'site', id: 'site:z' }, 2_000), options }])).toBe(dispatchWords.targetUnavailable)
+      expect(feedbackAfter([refused, { event: click({ kind: 'site', id: 'site-z' }, 2_000), options }])).toBe(dispatchWords.targetUnavailable)
       // A busy unit's tap on another target opens its decision: the old refusal does not stay above it.
       expect(feedbackAfter([refusedBusy, { event: click(call, 2_000), options: assigned }], busy)).toBeNull()
       expect(feedbackAfter([refusedBusy, { event: { kind: 'target-row', target: { taskId: call.id } }, options: assigned }], busy)).toBeNull()

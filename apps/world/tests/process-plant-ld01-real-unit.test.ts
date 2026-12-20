@@ -26,7 +26,7 @@ const bits = (values: Float64Array): string => Buffer.from(values.buffer, values
 describe.skipIf(!enabled)('NOT-EVIDENCE: the LD-01 engine on the real ld01-unit', () => {
   const resolution = enabled ? resolveLd01UnitArtifact() : null
   const artifact = resolution?.ok === true ? resolution.artifact : null
-  const plant = () => compileProcessPlant({ id: 'plant:ld01-real', model: { ref: 'process-plant.ld01', parameters: {} }, operatingPoint: { ref: 'process-plant.ld01.s3-settled' }, automation: { ref: 'process-plant.ld01.kernel' } })
+  const plant = () => compileProcessPlant({ id: 'ld01-real', model: { ref: 'process-plant.ld01', parameters: {} }, operatingPoint: { ref: 'process-plant.ld01.s3-settled' }, automation: { ref: 'process-plant.ld01.kernel' } })
   const connect = async (restored?: Parameters<typeof connectNativeProcessPlantEngine>[0]['restored']) => {
     if (artifact === null) throw new Error(`the artifact is not usable: ${resolution !== null && !resolution.ok ? resolution.reason : 'none'}`)
     const startedAt = performance.now()

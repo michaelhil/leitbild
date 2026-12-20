@@ -12,47 +12,47 @@
       {
         "id": "unit-1",
         "label": "Unit 1 overview",
-        "surface": "display:plant:halden-1"
+        "surface": "display:halden-1"
       },
       {
         "id": "unit-2",
         "label": "Unit 2 overview",
-        "surface": "display:plant:halden-2"
+        "surface": "display:halden-2"
       },
       {
         "id": "unit-3",
         "label": "Unit 3 overview",
-        "surface": "display:plant:halden-3"
+        "surface": "display:halden-3"
       },
       {
         "id": "unit-4",
         "label": "Unit 4 overview",
-        "surface": "display:plant:halden-4"
+        "surface": "display:halden-4"
       },
       {
         "id": "procedures-1",
         "label": "Unit 1 procedures",
-        "surface": "procedures:plant:halden-1"
+        "surface": "procedures:halden-1"
       },
       {
         "id": "procedures-2",
         "label": "Unit 2 procedures",
-        "surface": "procedures:plant:halden-2"
+        "surface": "procedures:halden-2"
       },
       {
         "id": "procedures-3",
         "label": "Unit 3 procedures",
-        "surface": "procedures:plant:halden-3"
+        "surface": "procedures:halden-3"
       },
       {
         "id": "procedures-4",
         "label": "Unit 4 procedures",
-        "surface": "procedures:plant:halden-4"
+        "surface": "procedures:halden-4"
       },
       {
         "id": "grid",
         "label": "Grid overview",
-        "surface": "display:grid:halden-four-unit"
+        "surface": "display:halden-four-unit"
       },
       {
         "id": "map",
@@ -74,7 +74,7 @@
       {
         "id": "grid",
         "label": "Grid overview",
-        "surface": "display:grid:norway"
+        "surface": "display:norway"
       },
       {
         "id": "map",
@@ -113,47 +113,47 @@
       {
         "id": "unit-1",
         "label": "Unit 1 overview",
-        "surface": "display:plant:halden-1"
+        "surface": "display:halden-1"
       },
       {
         "id": "unit-2",
         "label": "Unit 2 overview",
-        "surface": "display:plant:halden-2"
+        "surface": "display:halden-2"
       },
       {
         "id": "unit-3",
         "label": "Unit 3 overview",
-        "surface": "display:plant:halden-3"
+        "surface": "display:halden-3"
       },
       {
         "id": "unit-4",
         "label": "Unit 4 overview",
-        "surface": "display:plant:halden-4"
+        "surface": "display:halden-4"
       },
       {
         "id": "procedures-1",
         "label": "Unit 1 procedures",
-        "surface": "procedures:plant:halden-1"
+        "surface": "procedures:halden-1"
       },
       {
         "id": "procedures-2",
         "label": "Unit 2 procedures",
-        "surface": "procedures:plant:halden-2"
+        "surface": "procedures:halden-2"
       },
       {
         "id": "procedures-3",
         "label": "Unit 3 procedures",
-        "surface": "procedures:plant:halden-3"
+        "surface": "procedures:halden-3"
       },
       {
         "id": "procedures-4",
         "label": "Unit 4 procedures",
-        "surface": "procedures:plant:halden-4"
+        "surface": "procedures:halden-4"
       },
       {
         "id": "grid",
         "label": "Grid overview",
-        "surface": "display:grid:halden-four-unit"
+        "surface": "display:halden-four-unit"
       },
       {
         "id": "map",
@@ -175,7 +175,7 @@
       {
         "id": "grid",
         "label": "Grid overview",
-        "surface": "display:grid:norway"
+        "surface": "display:norway"
       },
       {
         "id": "map",
@@ -214,12 +214,12 @@
       {
         "id": "unit-2",
         "label": "Unit 2 overview",
-        "surface": "display:plant:halden-2"
+        "surface": "display:halden-2"
       },
       {
         "id": "procedures-2",
         "label": "Unit 2 procedures",
-        "surface": "procedures:plant:halden-2"
+        "surface": "procedures:halden-2"
       },
       {
         "id": "map",

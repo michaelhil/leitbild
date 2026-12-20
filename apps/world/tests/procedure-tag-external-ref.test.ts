@@ -7,7 +7,7 @@ import type { IsoTimestamp } from '../src/core/model/index.ts'
 // LD-01 reads its single nuclear tag on one power-proxy channel: the graph signal LD01.CORE.POWER.P1 declares
 // externalRefs [LD01.CORE.POWER.NUCLEAR]. A procedure naming the external tag must read that channel, and must
 // not lose the other tags of the same batch (the E0 run of 1 Nov lost all three).
-const plantId = 'plant:ld01'
+const plantId = 'ld01'
 const at = '2026-07-12T04:00:05.003Z' as IsoTimestamp
 const row = (path: string, tagId: string, unit: string, value: number | boolean, externalRefs?: ReadonlyArray<string>) => ({
   signal: { path, tagId, label: tagId, unit, writable: false, published: true, ...(externalRefs === undefined ? {} : { externalRefs }) },

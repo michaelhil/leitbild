@@ -100,9 +100,9 @@ describe('embedded view window messages', () => {
 
   test('open a subject\'s default display: an object of the Resource and an item of it, strictly (Q23)', () => {
     const scene = { workspaceId, moduleId: 'world', type: 'world.scene', id: 'scene-1' }
-    const open = { type: 'leitbild:view-subject-open' as const, resource: scene, subject: 'plant:halden-2#auxFeedwaterValveA', title: 'Review: THROTTLE to 40 % AFW-A-CV' }
+    const open = { type: 'leitbild:view-subject-open' as const, resource: scene, subject: 'halden-2#auxFeedwaterValveA', title: 'Review: THROTTLE to 40 % AFW-A-CV' }
     expect(JSON.parse(JSON.stringify(embeddedViewSubjectOpenMessageSchema.parse(open)))).toEqual(open)
-    for (const subject of ['plant:halden-2', '#auxFeedwaterValveA', 'plant:halden-2#', 'plant:halden-2#a#b', 'plant:halden-2#aux valve']) {
+    for (const subject of ['halden-2', '#auxFeedwaterValveA', 'halden-2#', 'halden-2#a#b', 'halden-2#aux valve']) {
       expect(embeddedViewSubjectOpenMessageSchema.safeParse({ ...open, subject }).success).toBe(false)
     }
     expect(embeddedViewSubjectOpenMessageSchema.safeParse({ ...open, resource: { ...scene, type: 'agents.room' } }).success).toBe(false)

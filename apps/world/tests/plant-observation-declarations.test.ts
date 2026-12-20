@@ -15,7 +15,7 @@ guardPlantTests()
 // layer (T12 plant; R23, R25, R26, R28, R29), and what it derives beside its
 // signals (P2 D1): each operated item's state, each safety function's status.
 
-const objectId = 'plant:halden-2' as ObjectId
+const objectId = 'halden-2' as ObjectId
 const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: objectId, loopCount: 4 }))
 const recordingOf = (of: CompiledProcessPlant): PlantRecording => ({
   seriesIds: new Set(recordedPlantVariables(of, 'operations').map(variable => recordingSeriesIdFor(of.id, variable.path))),
@@ -92,7 +92,7 @@ describe('plant observation declarations (P2)', () => {
   })
 
   test('refs are <object>#<variable path>, the I&C tag beside them, the element their owning equipment or line (R23)', () => {
-    expect(observable('pressurizer.pressureMPa')).toMatchObject({ ref: 'plant:halden-2#pressurizer.pressureMPa', tag: 'PT-455', element: 'pressurizer', basis: 'instrument' })
+    expect(observable('pressurizer.pressureMPa')).toMatchObject({ ref: 'halden-2#pressurizer.pressureMPa', tag: 'PT-455', element: 'pressurizer', basis: 'instrument' })
     expect(observable('sgA.levelPercent')).toMatchObject({ tag: 'SG-A-LVL-NR', element: 'sgA' })
     expect(observable('mainSteamIsolationValveA.positionFraction')).toMatchObject({ tag: 'MSIV-A', basis: 'command' })
     expect(observable('core.powerRangePercent').element).toBe('core')
@@ -197,7 +197,7 @@ describe('plant observation declarations (P2)', () => {
     const relief = ask({ objectIds: [objectId], elementIds: ['pressurizer.reliefValve'] }).declarations[0]
     expect(relief.elements).toEqual([{ id: 'pressurizer.reliefValve', class: 'reliefValve', label: 'PORV', shortLabel: 'PORV', parent: 'pressurizer' }])
     expect(relief.observables.map((entry: { ref: string }) => entry.ref.slice(objectId.length + 1)).sort()).toEqual(RELIEF_VALVE_PATHS)
-    expect(() => ask({ objectIds: ['plant:nowhere'] })).toThrow('No Process Plant plant:nowhere in this scene')
+    expect(() => ask({ objectIds: ['plant-nowhere'] })).toThrow('No Process Plant plant-nowhere in this scene')
   })
 })
 

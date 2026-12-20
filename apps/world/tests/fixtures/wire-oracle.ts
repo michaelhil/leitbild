@@ -250,8 +250,8 @@ export const createWireOracle = (declaration: SceneRoles) => {
 
   /**
    * Whether a text holds a token as a whole: not as the start of a longer id,
-   * so a forbidden "task:1" is found in "task:1" but not in the engine's next
-   * id "task:12".
+   * so a forbidden "task-1" is found in "task-1" but not in the engine's next
+   * id "task-12".
    */
   const holds = (text: string, token: string): boolean => {
     for (let index = text.indexOf(token); index !== -1; index = text.indexOf(token, index + 1)) {

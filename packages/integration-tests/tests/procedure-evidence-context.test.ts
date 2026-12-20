@@ -26,7 +26,7 @@ const cleanup: Array<() => Promise<void>> = []
 afterEach(async () => { for (const operation of cleanup.splice(0).reverse()) await operation() })
 
 const revision = 'a'.repeat(40), sourceId = 'evidence-context-fixture', procedureId = 'EVIDENCE-CONTEXT'
-const plantId = 'plant:halden-2', basisSource = '../basis.md#protocol-only'
+const plantId = 'halden-2', basisSource = '../basis.md#protocol-only'
 const compiled = compileProcessPlant(createPwrReferencePlantDefinition({ id: plantId, loopCount: 4 }))
 const basis = { modelRef: compiled.modelRef, modelDigest: compiled.modelDigest, source: basisSource,
   description: 'Protocol/context fixture only. Its generous finite comparisons are not operating criteria, ES-0.1 qualification or stability claims.' }

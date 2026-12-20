@@ -68,7 +68,7 @@ Action: insert control rods
 const documents: Readonly<Record<string, ProcedureDocument>> = Object.fromEntries([['E-0', e0], ['FR-S.1', frs1]].map(([id, markdown]) =>
   [id, parseProcedureMarkdown({ source, sourcePath: `wiki/procedures/${id}.md`, sourceUrl: `https://example.test/${id}.md`, rawMarkdown: markdown! })]))
 
-const plantId = 'plant:unit-2'
+const plantId = 'unit-2'
 const scope = { plantId, label: 'Unit 2' }
 const assistant = { id: 'actor:ai:assistant' as ActorId, kind: 'ai' as const, label: 'Assistant' }
 const otherAgent = { id: 'actor:ai:other' as ActorId, kind: 'ai' as const, label: 'Shift advisor' }

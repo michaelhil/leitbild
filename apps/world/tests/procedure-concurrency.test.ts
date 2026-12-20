@@ -36,7 +36,7 @@ describe('procedure commands through the real publish queue and realtime project
         const message = JSON.parse(text) as RealtimeOutboundMessage
         if (message.type === 'events') { batches.push(message.events); for (const event of message.events) client.apply(event) }
       }, sendReady: () => {} })
-    const unit = runtime.snapshot().objects.find(object => object.id.startsWith('unit:'))!
+    const unit = runtime.snapshot().objects.find(object => object.kind === 'mobile_entity')!
     const scope = { plantId: unit.id, targetObjectId: unit.id }
     const startInput = { sourceId: procedureTestSource.sourceId, sourceRevision: procedureTestSource.revision, procedureId: 'E-0', scope }
     const command = async (id: string, input: unknown, actor = actorA) => {
@@ -73,7 +73,7 @@ describe('procedure commands through the real publish queue and realtime project
       expect(procedureRunFor(runtime.snapshot().procedures!.runs, { sourceId: startInput.sourceId,
         procedureId: startInput.procedureId, scope: { plantId: unit.id } })?.runId).toBe(current().runId)
       expect((await command('world.procedure.run.start', { ...startInput,
-        scope: { plantId: unit.id, targetObjectId: 'plant:other' } }, actorB)).ok).toBe(false)
+        scope: { plantId: unit.id, targetObjectId: 'plant-other' } }, actorB)).ok).toBe(false)
 
       await mustCommand('world.procedure.step.update', { runId: current().runId, stepId: 'second', currentStepId: 'second', assessment: 'complete' }, actorA)
       await mustCommand('world.procedure.step.update', { runId: current().runId, stepId: 'first', comment: 'Operator B note', favorite: true }, actorB)

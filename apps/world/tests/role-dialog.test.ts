@@ -235,7 +235,7 @@ const seenRoleIds = (declaration: SceneRoles): ReadonlyArray<string> => seenRole
 
 describe('the See hook for Packs', () => {
   const object: OperationalObject = {
-    id: 'unit:one' as ObjectId,
+    id: 'unit-one' as ObjectId,
     kind: 'mobile_entity',
     packId: 'seeing' as PackId,
     label: 'Unit one',

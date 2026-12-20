@@ -24,7 +24,7 @@ const isoAt = (seconds: number): IsoTimestamp => new Date(startMs + seconds * 1_
 const margin = 2.5
 
 const norwayDefinition = (): CompiledGridDefinition => compileGridDefinition({
-  id: 'grid:tick-cost-norway',
+  id: 'tick-cost-norway',
   model: { ref: norwayGridModelRef },
   operatingPoint: { ref: norwayWinterPeakOperatingPointRef },
   automation: { ref: nordicFrequencyAutomationRef },

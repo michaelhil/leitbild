@@ -28,7 +28,7 @@ const curtailmentModel: GridModelDefinition = handBuiltModel({
 })
 
 const curtailment = (): SteppedGrid => {
-  const run = steppedGrid({ ...gridDefinitionForModel(curtailmentModel), gridId: 'grid:test-curtailment' })
+  const run = steppedGrid({ ...gridDefinitionForModel(curtailmentModel), gridId: 'test-curtailment' })
   run.advanceTo(10_000)
   return run
 }
@@ -110,7 +110,7 @@ describe('electric grid curtailment and emergency shedding', () => {
   test('the losses below 132 kV behind a load follow its connected share and never count as demand', () => {
     // 10 MW of network losses behind the 100 MW town at the Operating Point.
     const model = { ...curtailmentModel, loads: curtailmentModel.loads.map(load => load.id === 'load:town' ? { ...load, networkLossMw: 10 } : load) }
-    const run = steppedGrid({ ...gridDefinitionForModel(model), gridId: 'grid:test-network-losses' })
+    const run = steppedGrid({ ...gridDefinitionForModel(model), gridId: 'test-network-losses' })
     run.advanceTo(10_000)
     const town = run.grid.loads.get('load:town')!
     const fullMw = 10 * town.profileFactor
