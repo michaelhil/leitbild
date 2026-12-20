@@ -1,7 +1,6 @@
 import { z } from 'zod'
 import { engineeringProfileSchema, engineeringQuantitySchema, engineeringQualificationResultSchema } from '@leitbild/contracts'
 import { defineSimulationQueryCapability } from './capabilities.ts'
-import { objectIdSchema } from '../core/model/ids.ts'
 
 export const engineeringOwnerInputSchema = z.object({ profile: engineeringProfileSchema, subjectId: z.string().min(1), purpose: z.enum(['capture', 'qualify']) }).strict()
 export const engineeringOwnerBasisSchema = z.object({
@@ -14,5 +13,4 @@ export const engineeringProjectionCapability = (id: string) => defineSimulationQ
   description: 'World-internal bounded shared research projection. The Pack owns quantity meaning and profile admission.',
   audience: 'system',
   input: engineeringOwnerInputSchema, output: engineeringOwnerOutputSchema,
-  inspectObjectIds: input => [objectIdSchema.parse(engineeringOwnerInputSchema.parse(input).subjectId)],
 })

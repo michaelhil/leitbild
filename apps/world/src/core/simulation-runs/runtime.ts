@@ -1070,12 +1070,7 @@ export const createSimulationRunRuntime = async (config: {
   })
 
   if (config.restoredSnapshot) {
-    // Roles are compiled once and never change in a Run; restored state must
-    // still declare exactly the Compiled Scenario's roles.
-    if (!Bun.deepEquals(config.restoredSnapshot.scenario?.roles ?? null, config.scenario.roles ?? null)) {
-      throw new Error(`Simulation Run snapshot roles do not match its Compiled Scenario: ${config.id}`)
-    }
-    assertSidedObjects(config.restoredSnapshot.objects)
+    // Its roles and its things' audiences were checked when it was read (registry `checkSaved`).
     state.hydrate({
       ...config.restoredSnapshot,
       clock: runClock.read(),

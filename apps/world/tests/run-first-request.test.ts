@@ -4,7 +4,7 @@
 // what is open by design answers, and it is named here with what it may answer; AI is refused everything.
 // The ways are read from the code: every route of simulation-run-routes.ts, every Capability World lists for a Run
 // and every path of the server and the module door, so one added later is played too, or fails here until it is named.
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { afterAll, beforeAll, describe, expect, spyOn, test } from 'bun:test'
 import { accessContextSchema, newRequestId, newWorkspaceId } from '@leitbild/contracts'
 import { readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -14,7 +14,7 @@ import type { SimulationRunId } from '../src/core/model/index.ts'
 import { givenSceneOf, scenePaths } from '../src/core/scenes/stored.ts'
 import { roleRunOpenCapabilityIds } from '../src/core/simulation-runs/role-gates.ts'
 import type { SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
-import { createRoleRunWorkspaces, openScene, sidedNames, sidedRoles, sidedScene } from './fixtures/role-runs.ts'
+import { createRoleRunWorkspaces, openScene, roleScene, sidedNames, sidedRoles, sidedScene } from './fixtures/role-runs.ts'
 import { waitForCondition } from './helpers.ts'
 
 const nonce = crypto.randomUUID().slice(0, 8), names = sidedNames(nonce), scene = sidedScene(nonce)
@@ -40,6 +40,27 @@ const arrangeSided = async (id: SimulationRunId, label: string) => {
   const runs = await world.runs(), given = givenSceneOf(scene)
   return await runs.arrange(id, { ...given, arranged: { ...given.arranged, id: (await runs.storedScene(id))!.arranged.id, label } }, (await runs.summary(id)).digest!)
 }
+/** A scene without roles, a minute under way and then arranged as the scene with sides: its now plays on without them. */
+const arrangedUnderWay = async (): Promise<SimulationRunId> => {
+  const runs = await world.runs(), { id } = await runs.create({ scenarioId: openScene.arranged.id, paused: true })
+  await runs.advanceExecution(id, { minutes: 1 })
+  const { startsAt } = (await runs.compiledScenarioForRun(id)).world
+  await waitForCondition('a minute has passed', () => Date.parse(runs.get(id)!.snapshot().clock!.currentTime) - Date.parse(startsAt) >= 60_000 && !runs.isAdvancing(id))
+  expect(await arrangeSided(id, 'Sides from the next beginning')).toMatchObject({ began: false })
+  return id
+}
+/** World stopped, `change` made to its files, and started again. */
+const restarted = async (change: (pathsOf: (id: SimulationRunId) => ReturnType<typeof scenePaths>) => Promise<void>): Promise<void> => {
+  await world.stop()
+  await change(id => scenePaths(join(world.dataDir, 'workspaces', workspaceId, 'world', 'scenes'), id))
+  world = await open(world.dataDir)
+}
+/** One JSON file with a change made to it. */
+const rewrite = async (path: string, change: (value: any) => void): Promise<void> => {
+  const value = JSON.parse(await readFile(path, 'utf8'))
+  change(value)
+  await writeFile(path, JSON.stringify(value))
+}
 /** A scene made from a prepared one and arranged anew while it was closed. */
 const arrangedWhileClosed = async (scenarioId = scene.arranged.id): Promise<SimulationRunId> => {
   const runs = await world.runs(), { id } = await runs.create({ scenarioId, paused: true })
@@ -56,9 +77,7 @@ const cutShort = async (count: number, spoil = (began: string): Promise<void> =>
     await runs.close(id)
     ids[index] = id
   })
-  await world.stop()
-  for (const id of ids) await spoil(scenePaths(join(world.dataDir, 'workspaces', workspaceId, 'world', 'scenes'), id).began)
-  world = await open(world.dataDir)
+  await restarted(async pathsOf => { for (const id of ids) await spoil(pathsOf(id).began) })
   return ids
 }
 
@@ -224,10 +243,13 @@ describe('the first request to a scene with sides', () => {
     for (let wait = 0; wait < 24; wait += 2) await eachOf(cases, async ({ name, closed, code, play }) => {
       const { id } = await runs.create({ scenarioId: openScene.arranged.id, paused: true })
       if (closed) await runs.close(id)
-      const changing = runs.arrange(id, { ...sided, arranged: { ...sided.arranged, id: openScene.arranged.id } }, (await runs.summary(id)).digest!).then(() => 'arranged', (error: { code?: string }) => error.code)
+      const { digest } = await runs.summary(id)
+      const changing = runs.arrange(id, { ...sided, arranged: { ...sided.arranged, id: openScene.arranged.id } }, digest!).then(() => 'arranged', (error: { code?: string }) => error.code)
       await Bun.sleep(wait)
       const answer = await play(id), changed = await changing
       expect(answer.text).not.toContain(nonce)
+      // Refused as busy, the change left the scene as it was.
+      if (changed === 'simulation_run_busy') expect([name, (await runs.summary(id)).digest]).toEqual([name, digest!])
       // Either the request was there first, and the change may be refused, or it is answered as the scene now is.
       if (answer.status === 403) { refusals.add(name); expect([answer.body.error.code, changed]).toEqual([code, 'arranged']) }
       else expect([answer.status, ['arranged', 'simulation_run_busy']]).toEqual([200, expect.arrayContaining([changed])])
@@ -236,14 +258,86 @@ describe('the first request to a scene with sides', () => {
   }, 120_000)
 
   test('Reset begins a scene under way from an arrangement with sides, and then tells nobody without a role of it', async () => {
-    const runs = await world.runs(), { id } = await runs.create({ scenarioId: openScene.arranged.id, paused: true })
-    expect((await invoke('human', 'world.simulation-run.execution.advance', id, { minutes: 1 })).status).toBe(202)
-    const { startsAt } = (await runs.compiledScenarioForRun(id)).world
-    await waitForCondition('a minute has passed', () => Date.parse(runs.get(id)!.snapshot().clock!.currentTime) - Date.parse(startsAt) >= 60_000 && !runs.isAdvancing(id))
-    expect(await arrangeSided(id, 'Sides from the next beginning')).toMatchObject({ began: false })
+    const id = await arrangedUnderWay()
     expect((await route('GET', `/simulation-runs/${id}`)).status).toBe(200)
     refused('POST …/reset', await route('POST', `/simulation-runs/${id}/reset`), 'role_required')
   })
+
+  test('nor does Reset when another change of the scene, to no roles, waits behind it', async () => {
+    const runs = await world.runs(), bare = givenSceneOf(openScene)
+    await eachOf([0, 1, 2, 3, 4, 6, 8, 12], async wait => {
+      const id = await arrangedUnderWay(), { digest } = await runs.summary(id)
+      const reset = route('POST', `/simulation-runs/${id}/reset`)
+      await Bun.sleep(wait)
+      const changing = runs.arrange(id, { ...bare, arranged: { ...bare.arranged, label: 'Open again' } }, digest!).then(() => 'arranged', (error: { code?: string }) => error.code)
+      expect((await reset).text).not.toContain(nonce)
+      expect(['arranged', 'simulation_run_busy']).toContain((await changing)!)
+    })
+  }, 60_000)
+
+  test('where its now no longer fits, it begins again with the sides it was given since, and whoever asked as of the old now is refused', async () => {
+    const first: ReadonlyArray<readonly [string, (id: SimulationRunId) => Promise<Answer>]> = [
+      ['role_required', id => route('GET', `/simulation-runs/${id}`)], ['role_required', id => invoke('human', 'world.simulation-run.objects.search', id)],
+      ['ai_role_run_unsupported', id => invoke('ai', 'world.simulation-run.objects.search', id)], ['ai_role_run_unsupported', id => invoke('ai', 'world.simulation-run.context', id)],
+      ['role_required', async id => await answerOf(await fetch(`${world.base}/api/workspaces/${workspaceId}/world/ws?simulationRun=${id}`))],
+    ]
+    const ids: SimulationRunId[] = []
+    for (const _ of first) ids.push(await arrangedUnderWay())
+    await restarted(async pathsOf => { for (const id of ids) await rewrite(pathsOf(id).snapshot, saved => { saved.snapshot.scenario.aWordOfAnotherRelease = true }) })
+    for (const [at, [code, play]] of first.entries()) {
+      const answer = await play(ids[at]!), again = await play(ids[at]!)
+      expect([at, answer.status, again.status, again.body.error.code]).toEqual([at, 409, 403, code])
+      expect(answer.text + again.text).not.toContain(nonce)
+    }
+  }, 60_000)
+
+  test('what is wrong with its files is told to the log, never to whoever asks: it names a side\'s things', async () => {
+    const red = names.redUnit.id, faults: ReadonlyArray<readonly [boolean, (stored: any) => void]> = [
+      [true, stored => { stored.arranged.parts[red].set.speedMps = 'fast' }], [true, stored => { stored.arranged.parts[red].is = 'retired-unit' }], [false, stored => { stored.arranged.parts[red].nonsense = 1 }],
+    ]
+    const runs = await world.runs(), ids: SimulationRunId[] = []
+    for (const _ of faults) { const { id } = await runs.create({ scenarioId: scene.arranged.id }); await runs.close(id); ids.push(id) }
+    await restarted(async pathsOf => { for (const [at, [cut, change]] of faults.entries()) { await rewrite(pathsOf(ids[at]!).scene, change); if (cut) await rm(pathsOf(ids[at]!).began) } })
+    const logged = spyOn(console, 'error').mockImplementation(() => undefined)
+    try {
+      for (const id of ids) {
+        for (const answer of [await route('GET', `/simulation-runs/${id}`), await invoke('human', 'world.simulation-run.inspect', id), await invoke('ai', 'world.simulation-run.inspect', id)]) {
+          expect([answer.status, answer.body.error.code]).toEqual([409, 'scene_unreadable'])
+          expect(answer.text).not.toContain(nonce)
+        }
+        expect((await route('GET', `/simulation-runs/${id}/presence`)).text).not.toContain(nonce)
+      }
+      expect((await answerOf(await fetch(`${world.base}/internal/workspaces/${workspaceId}/resources`))).text).not.toContain(nonce)
+      expect(ids.map(id => logged.mock.calls.filter(([line]) => String(line).includes(id) && String(line).includes(red)).length)).toEqual([1, 1, 1])
+    } finally {
+      logged.mockRestore()
+      for (const id of ids) await (await world.runs()).delete(id)
+    }
+  }, 60_000)
+
+  test('a screen that joined before the scene had roles hears nothing more of it until it holds one', async () => {
+    for (const [given, role] of [[scene, 'red-lead'], [roleScene, 'dispatch']] as const) {
+      const runs = await world.runs(), { id } = await runs.create({ scenarioId: openScene.arranged.id, paused: true }), heard: any[] = []
+      const socket = new WebSocket(`${world.base.replace('http', 'ws')}/api/workspaces/${workspaceId}/world/ws?simulationRun=${id}`)
+      socket.onmessage = message => { heard.push(JSON.parse(String(message.data))) }
+      await waitForCondition('the screen is told the scene is ready', () => heard.some(message => message.type === 'realtime.ready'))
+      const sided = givenSceneOf(given)
+      expect(await runs.arrange(id, { ...sided, arranged: { ...sided.arranged, id: openScene.arranged.id } }, (await runs.summary(id)).digest!)).toMatchObject({ began: true })
+      // Any request to the scene's door joins its screens to the new now.
+      await route('GET', `/simulation-runs/${id}/presence`)
+      await waitForCondition('the screen is told of the new now', () => heard.filter(message => message.type === 'realtime.ready').length === 2)
+      expect([heard.at(-1).snapshot, heard.at(-1).compiledScenario]).toEqual([undefined, undefined])
+      const before = heard.length
+      await runs.setExecution(id, { playback: 'playing' })
+      await runs.setExecution(id, { playback: 'paused' })
+      socket.send(JSON.stringify({ type: 'role.set', roles: [role] }))
+      await waitForCondition('the screen holds a role', () => heard.some(message => message.roleIds?.includes(role)))
+      expect(heard.slice(before).map(message => message.type)).toEqual(['realtime.ready'])
+      await runs.setExecution(id, { playback: 'playing' })
+      await waitForCondition('it hears the scene', () => heard.some(message => message.type === 'events'))
+      socket.close()
+    }
+  }, 60_000)
 
   test('with a beginning this release cannot read, it begins again and says so, to who holds a role', async () => {
     const [bare, held] = await cutShort(2, began => writeFile(began, '{}'))

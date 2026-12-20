@@ -265,6 +265,12 @@ export const createSimulationRunRealtimeManager = <Client>(config: {
     sendFold(resting.simulationRunId, client, resting.fold)
   }
 
+  /** What a connection holds of a Run's roles as they now are: one that joined before the scene had them holds none. */
+  const perspectiveIn = (declaration: RunRoles | null, client: Client): ClientPerspective | null => {
+    const held = config.perspectiveOf(client)
+    return held === null || declaration === null || held.roleIds.some(id => declaration.roles.some(role => role.id === id)) ? held : null
+  }
+
   /**
    * What a connection to a sided Run sees: its role set's union. A sided Run
    * admits connections only with a role set; one without would see nothing.
@@ -332,15 +338,17 @@ export const createSimulationRunRealtimeManager = <Client>(config: {
   ): void => {
     const subscription = subscriptionsBySimulationRun.get(simulationRunId)
     if (subscription?.runtime !== runtime) return
-    const clients = clientsBySimulationRun.get(simulationRunId)
-    if (!clients) return
+    const connected = clientsBySimulationRun.get(simulationRunId)
+    if (!connected) return
+    const declaration = runtime.roles()
+    // A Run with roles tells only who holds one.
+    const clients = declaration === null ? connected : new Set([...connected].filter(client => perspectiveIn(declaration, client) !== null))
     // Pages receive each upserted object in its page form, as their Run read carries it.
     const notification = { ...runNotification, events: pageEventsOf(runtime.packs(), runNotification.events) }
     const messageContext = notification.events.length > 0
       ? messageContextForRuntime(simulationRunId, runtime)
       : subscription.context
     subscription.context = messageContext
-    const declaration = runtime.roles()
     if (declaration?.sides !== undefined) {
       broadcastBySide(declaration, runtime, clients, messageContext, notification)
       return
@@ -374,8 +382,8 @@ export const createSimulationRunRealtimeManager = <Client>(config: {
     client: Client,
   ): RealtimeReadyMessage => {
     const snapshot = runtime.snapshot()
-    const perspective = config.perspectiveOf(client)
     const declaration = runtime.roles()
+    const perspective = perspectiveIn(declaration, client)
     // A side view's ready carries only its allow-listed picture.
     const sees = declaration === null || perspective === null ? 'all' : seesForRoleSet(declaration, perspective.roleIds)
     const compiledScenario = perspective === null ? null : config.registry.loadedCompiledScenario(simulationRunId)

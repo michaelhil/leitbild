@@ -1,4 +1,3 @@
-import { isQueryReadRefusal } from '../../simulation/query-read-policy.ts'
 import { sharedScreensStatus } from '../simulation-runs/shared-screens.ts'
 import { playersOf } from '../scenes/components.ts'
 import { givenSceneOf, sceneDigest } from '../scenes/stored.ts'
@@ -326,10 +325,14 @@ const handleSimulationRunApiInner = async (
   if (resetMatch && req.method === 'POST') {
     const simulationRunId = simulationRunIdSchema.parse(decodeURIComponent(resetMatch[1] ?? ''))
     assertControllerRole(perspective, 'Resetting the Run')
-    const runtime = await config.registry.reset(simulationRunId)
-    // Arranged while it was under way, it may have roles only now: who sees its new now is asked anew.
-    const now = await runRouteView(req, url, pathname, config.registry)
-    return json(await simulationRunResponse(config.registry, runtime, now.sees, declarationsOnly(url)))
+    await config.registry.reset(simulationRunId)
+    // Then it is read as any first read of it is: arranged while it was under way, it may have roles only now, and held
+    // open by this request it is not arranged again between the asking and the answer.
+    const release = config.registry.acquireLease(simulationRunId, 'api')
+    try {
+      const now = await runRouteView(req, url, pathname, config.registry)
+      return json(await simulationRunResponse(config.registry, await config.registry.load(simulationRunId), now.sees, declarationsOnly(url)))
+    } finally { release() }
   }
 
   const copiesMatch = pathname.match(/^\/simulation-runs\/([^/]+)\/copies$/)
@@ -424,7 +427,6 @@ const handleSimulationRunApiInner = async (
       return json(outcome)
     } catch (error) {
       const reason = error instanceof z.ZodError ? zodReason(error) : error instanceof Error ? error.message : String(error)
-      if (isQueryReadRefusal(error)) return apiError(error.status, error.code, reason)
       if (isRoleGateRefusal(error)) return apiError(error.status, error.code, reason, error.details)
       if (error instanceof CommandIdempotencyConflictError) {
         return apiError(error.status, error.code, reason)
@@ -526,7 +528,7 @@ export const handleSimulationRunApi = async (
     if (err instanceof Error && 'code' in err && err.code === 'simulation_run_busy') return apiError(409, 'simulation_run_busy', err.message)
     if (err instanceof Error && 'code' in err && err.code === 'simulation_run_failed') return apiError(409, 'simulation_run_failed', err.message)
     if (err instanceof Error && 'code' in err && typeof err.code === 'string'
-      && ['simulation_run_commit_uncertain', 'simulation_run_observer_failed', 'simulation_run_recovery_required', 'simulation_run_closed'].includes(err.code)) return apiError(409, err.code, err.message)
+      && ['scene_changed', 'scene_unreadable', 'simulation_run_commit_uncertain', 'simulation_run_observer_failed', 'simulation_run_recovery_required', 'simulation_run_closed'].includes(err.code)) return apiError(409, err.code, err.message)
     if (err instanceof Error && 'code' in err && err.code === 'fast_forward_unsupported') return apiError(422, 'fast_forward_unsupported', err.message)
     if (err instanceof SyntaxError) return apiError(400, 'invalid_json', err.message)
     if (err instanceof z.ZodError) return apiError(400, 'invalid_request', zodReason(err))

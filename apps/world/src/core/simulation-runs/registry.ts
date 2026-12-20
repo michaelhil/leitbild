@@ -18,6 +18,7 @@ import {
   newSimulationRunId,
   pausedClock,
   runRolesOf,
+  sidedObjectAudienceIssue,
 } from '../model/index.ts'
 import { createSimulationClock,nowIso,pausedAsShown } from '../model/time.ts'
 import { scenarioPreviewFor,type ScenarioPreview } from '../scenarios/authoring-preview.ts'
@@ -561,8 +562,17 @@ export const createSimulationRunRegistry = (config: {
     }
   }
 
-  const isUnreadableSnapshotError = (err: unknown): boolean =>
-    err instanceof SyntaxError || err instanceof ZodError
+  /** A failure that is the fault of what is stored: it is not in the form, or no longer compiles. */
+  const isFaultOfStored = (error: unknown): boolean => error instanceof SyntaxError || error instanceof ZodError || isSceneFormRefusal(error)
+  const loggedFaults = new Set<string>()
+  /** What is wrong with the files of scene `id` names its things, which may be one side's: the log is told, whoever asked only that it is so. */
+  const unreadable = (id: SimulationRunId, error: unknown): Error => {
+    const fault = `scene ${id} cannot be opened: ${error instanceof Error ? error.message : String(error)}`
+    // A list reads every scene each time: each fault is logged once.
+    if (!loggedFaults.has(fault)) console.error(fault)
+    loggedFaults.add(fault)
+    return Object.assign(new Error('This scene is unreadable to this release of World; its log says why'), { code: 'scene_unreadable' })
+  }
 
   const unreadableSnapshotMessage = (err: unknown): string => {
     const message = err instanceof Error ? err.message : 'snapshot could not be read'
@@ -583,7 +593,7 @@ export const createSimulationRunRegistry = (config: {
   const readScene = async (id: SimulationRunId): Promise<StoredScene | null> => {
     const known = storedScenes.get(id)
     if (known !== undefined) return known.stored
-    const stored = await readStoredScene(pathsOf(id).scene)
+    const stored = await readStoredScene(pathsOf(id).scene).catch((error: unknown) => { throw isFaultOfStored(error) ? unreadable(id, error) : error })
     if (stored !== null) storedScenes.set(id, { stored, digest: sceneDigest(stored) })
     return stored
   }
@@ -700,6 +710,10 @@ export const createSimulationRunRegistry = (config: {
     return await createRuntime({ id, saved, ...building, ...(reason === undefined ? {} : { begunAgainBecause: reason }) })
   }
 
+  /** Begins a scene as it is stored: what in it World can no longer compile is the record's fault, not the caller's. */
+  const beginStored = (id: SimulationRunId, stored: StoredScene, options: { readonly initialSeq?: number; readonly reason?: string } = {}): Promise<SimulationRunRuntime> =>
+    begin(id, stored, options).catch((error: unknown) => { throw isFaultOfStored(error) ? unreadable(id, error) : error })
+
   /**
    * Whether scene `id` has not started: it has no now, or its clock stands where it began (the moment it was made
    * from, else its arrangement's start). Read from its files when it is not awake; no engine is built.
@@ -741,7 +755,16 @@ export const createSimulationRunRegistry = (config: {
     if (restoredSnapshot?.scenario?.scenarioId !== undefined && restoredSnapshot.scenario.scenarioId !== began.compiled.id) {
       throw new Error(`Simulation Run snapshot Scenario mismatch for ${id}: expected ${began.compiled.id}, got ${restoredSnapshot.scenario.scenarioId}`)
     }
-    if (restoredSnapshot) validateRetainedObjects(scenarioRuntime, restoredSnapshot.objects)
+    if (restoredSnapshot) {
+      validateRetainedObjects(scenarioRuntime, restoredSnapshot.objects)
+      // A scene's roles and sides stand for the whole of a now; a moment of a scene arranged since may have had others.
+      const { sides } = scenarioRuntime.scenario
+      if (!Bun.deepEquals(restoredSnapshot.scenario?.roles ?? null, runRolesOf(scenarioRuntime.scenario))) throw new Error(`the snapshot of ${id} has other roles than the scene it begins from`)
+      if (sides !== undefined) for (const object of restoredSnapshot.objects) {
+        const issue = sidedObjectAudienceIssue(object, undefined, sides)
+        if (issue !== null) throw new Error(issue.message)
+      }
+    }
     // A restore any active Pack refuses no longer fits (a connected Pack saves its state when it closes).
     if (restoredSnapshot) {
       for (const adapter of config.runtimeAdapters.filter(candidate => scenarioRuntime.runtimes.some(runtime => runtime.runtimeId === candidate.id))) {
@@ -942,24 +965,30 @@ export const createSimulationRunRegistry = (config: {
     }
   }
 
+  /** Scene `id` while `work` makes it: whoever asks for it meanwhile waits until it is made. */
+  const beingMade = (id: SimulationRunId, work: () => Promise<SimulationRunRuntime>): Promise<SimulationRunRuntime> => {
+    const making = work().finally(() => {
+      creatingSimulationRuns.delete(id)
+      scheduleIdleRuntimeCloseIfUnleased(id)
+    })
+    creatingSimulationRuns.set(id, making)
+    return making
+  }
+
   /** Registers the Run `id` as being created and returns its construction. */
   const startCreate = async (id: SimulationRunId, createConfig: CreateSimulationRun): Promise<{ readonly creating: Promise<SimulationRunRuntime> }> => {
     if (shuttingDown) throw new Error('Workspace runtime is closing')
     if (simulationRuns.has(id) || creatingSimulationRuns.has(id)) throw new Error(`simulation run already exists: ${id}`)
     // Conservative admission reservation for initial graphs/checkpoints; ongoing
     // observation growth is checked separately and never blocks control commands.
-    const creating = withRoomFor(id, 16 * 1024 * 1024, async () => {
+    const creating = beingMade(id, () => withRoomFor(id, 16 * 1024 * 1024, async () => {
       // It is compiled before anything is written, so a scene that cannot begin is not stored, and what a plugin refuses
       // is named.
       const stored = sceneToMake(createConfig)
       await compileStored(stored)
       await writeScene(id, stored)
       return await begin(id, stored, { ...(createConfig.autoPlay ? { autoPlay: true } : {}), ...(createConfig.paused ? { paused: true } : {}) })
-    }).finally(() => {
-      creatingSimulationRuns.delete(id)
-      scheduleIdleRuntimeCloseIfUnleased(id)
-    })
-    creatingSimulationRuns.set(id, creating)
+    }))
     return { creating }
   }
 
@@ -1263,20 +1292,22 @@ export const createSimulationRunRegistry = (config: {
       const paths = pathsOf(id)
       // A new scene, made from the other as it stood: its record begins at version 0.
       const stored = written({ ...sourceScene.arranged, label: input.name ?? sourceScene.arranged.label, from: { scene: sourceId, ...(at === undefined ? {} : { at }) } }, textsOf(sourceScene))
-      await storageBudget.withGrowth(workspaceRoot, 32 * 1024 * 1024, async () => {
-        await writeScene(id, stored)
-        await createSimulationRunSnapshotStore({ simulationRunId: id, path: paths.beginsSnapshot }).save({
-          ...checkpoint.snapshot,
-          seq: 0,
-          ...(clock ? { clock: pausedClock(clock) } : {}),
+      return await beingMade(id, async () => {
+        await storageBudget.withGrowth(workspaceRoot, 32 * 1024 * 1024, async () => {
+          await writeScene(id, stored)
+          await createSimulationRunSnapshotStore({ simulationRunId: id, path: paths.beginsSnapshot }).save({
+            ...checkpoint.snapshot,
+            seq: 0,
+            ...(clock ? { clock: pausedClock(clock) } : {}),
+          })
+          for (const [runtimeId, runtimeState] of Object.entries(checkpoint.runtimeStates)) {
+            await createJsonRuntimeStateStore({ runtimeId, path: join(paths.beginsRuntimes, `${runtimeId}.json`) }).save(runtimeState)
+          }
+          const dashboards = await readDashboards(pathsOf(sourceId).dashboards)
+          if (dashboards.dashboards.length > 0) await writeDashboards(paths.dashboards, dashboards)
         })
-        for (const [runtimeId, runtimeState] of Object.entries(checkpoint.runtimeStates)) {
-          await createJsonRuntimeStateStore({ runtimeId, path: join(paths.beginsRuntimes, `${runtimeId}.json`) }).save(runtimeState)
-        }
-        const dashboards = await readDashboards(pathsOf(sourceId).dashboards)
-        if (dashboards.dashboards.length > 0) await writeDashboards(paths.dashboards, dashboards)
+        return await begin(id, stored)
       })
-      return await begin(id, stored)
     })
   }
 
@@ -1289,29 +1320,29 @@ export const createSimulationRunRegistry = (config: {
     }
     const creating = creatingSimulationRuns.get(id)
     if (creating) return await creating
-    const loading = (async (): Promise<SimulationRunRuntime> => {
+    return await beingMade(id, async () => {
       const stored = await sceneOrRefuse(id)
       // A now that no longer fits goes: the scene begins again from its beginning and says why.
       const again = (error: unknown): Promise<SimulationRunRuntime> => {
         if (recoveryRequired(error)) throw error
         console.warn(`scene ${id}: what it saved no longer fits: ${error instanceof Error ? error.message : String(error)}`)
-        return begin(id, stored, { reason: savedNoLongerFits })
+        return beginStored(id, stored, { reason: savedNoLongerFits })
       }
       let began: Began | null
       try { began = await readBegan(pathsOf(id).began) }
       catch (error) { return await again(error) }
       // A scene whose beginning was cut short begins now.
-      if (began === null) return await begin(id, stored)
+      if (began === null) return await beginStored(id, stored)
       let saved
       try { saved = await checkSaved(id, began) }
-      catch (error) { return await again(error) }
+      catch (error) {
+        const runtime = await again(error)
+        // Who asked was let in by the roles of the now that went. Where the new one has others, it is refused and asks anew.
+        if (!Bun.deepEquals(runtime.roles(), runRolesOf(began.compiled))) throw Object.assign(new Error('This scene has begun again with other roles than it had: ask once more'), { code: 'scene_changed' })
+        return runtime
+      }
       return await createRuntime({ id, saved })
-    })().finally(() => {
-      creatingSimulationRuns.delete(id)
-      scheduleIdleRuntimeCloseIfUnleased(id)
     })
-    creatingSimulationRuns.set(id, loading)
-    return await loading
   })
 
   /** `interruptRequests`: an explicit delete closes the Run under requests in flight; a wait on it ends at once. */
@@ -1349,7 +1380,8 @@ export const createSimulationRunRegistry = (config: {
     try {
       return await lifecycle.run(id, async () => {
         await refuseBusy(id, 'resetting')
-        return await beginAgain(id, await sceneOrRefuse(id))
+        const stored = await sceneOrRefuse(id)
+        return await beginStored(id, stored, await endNow(id))
       })
     } finally { registry.engineering.releaseSource(id) }
   }
@@ -1360,14 +1392,17 @@ export const createSimulationRunRegistry = (config: {
     if (leases.api > 0) throw Object.assign(new Error('Simulation Run has active requests; retry after they complete'), { code: 'simulation_run_busy' })
     if (leases['maximum-pace'] > 0) throw Object.assign(new Error(`Simulation Run is playing at maximum pace; pause it before ${doing}`), { code: 'simulation_run_busy' })
   }
-  /** Under scene `id`'s lifecycle: a loaded, healthy now publishes its reset boundary first, then the scene begins again. */
-  const beginAgain = async (id: SimulationRunId, stored: StoredScene, options: { readonly paused?: boolean } = {}): Promise<SimulationRunRuntime> => {
+  /**
+   * Under scene `id`'s lifecycle: its now ends, so that the scene can begin again. A loaded, healthy one publishes its
+   * reset boundary first, and the next counts on from there. Refused as busy, it plays on.
+   */
+  const endNow = async (id: SimulationRunId): Promise<{ readonly initialSeq?: number }> => {
     const existing = simulationRuns.get(id)
-    const resetEvent = existing && existing.failure() === null
-      ? await existing.publishResetBoundary({ scenarioId: stored.arranged.id })
+    const boundary = existing && existing.failure() === null
+      ? await existing.publishResetBoundary({ scenarioId: (await sceneOrRefuse(id)).arranged.id })
       : undefined
     await closeLoaded(id)
-    return await begin(id, stored, { ...options, ...(resetEvent === undefined ? {} : { initialSeq: resetEvent.seq + 1 }) })
+    return boundary === undefined ? {} : { initialSeq: boundary.seq + 1 }
   }
 
   const arrange = async (id: SimulationRunId, rawScene: unknown, seen: string, options: { readonly keepsScript?: boolean } = {}): Promise<{ readonly digest: string; readonly began: boolean }> => {
@@ -1392,11 +1427,13 @@ export const createSimulationRunRegistry = (config: {
           throw sceneFormRefusal(scriptNeedsIt)
         }
         const atBeginning = await notStarted(id)
+        // Its now ends before anything is written: one refused as busy leaves the scene as it was.
         if (atBeginning) await refuseBusy(id, 'arranging it')
+        const ended = atBeginning ? await endNow(id) : {}
         await writeScene(id, next)
         await rm(pathsOf(id).begins, { recursive: true, force: true })
         // A scene always has a beginning, which says its roles: loaded or not it begins now, and its clock stands there.
-        if (atBeginning) await beginAgain(id, next, { paused: true })
+        if (atBeginning) await begin(id, next, { ...ended, paused: true })
         return { digest: sceneDigest(next), began: atBeginning }
       })
     } finally { registry.engineering.releaseSource(id) }
@@ -1487,8 +1524,8 @@ export const createSimulationRunRegistry = (config: {
     if (loaded) standing = standingOf(loaded.snapshot())
     else if (began !== null) {
       try { standing = await standingRunOf(id) } catch (err) {
-        if (!isUnreadableSnapshotError(err)) throw err
-        loadError = unreadableSnapshotMessage(err)
+        if (!isFaultOfStored(err)) throw err
+        loadError = unreadable(id, err).message
       }
     }
     return {
@@ -1510,11 +1547,9 @@ export const createSimulationRunRegistry = (config: {
     try { return await readSummary(id) }
     catch (error) {
       // One damaged/unsupported retained resource must not hide the workspace.
-      // Its state remains untouched, and loading still rejects the real error.
-      const reason = error instanceof ZodError
-        ? error.issues.slice(0, 3).map(issue => `${issue.path.join('.') || 'state'}: ${issue.message}`).join('; ')
-        : error instanceof Error ? error.message : String(error)
-      return unavailableSummary(id, `Simulation Run is unreadable: ${reason}`)
+      // Its state remains untouched, and loading still rejects it.
+      const failure = isFaultOfStored(error) ? unreadable(id, error) : error
+      return unavailableSummary(id, failure instanceof Error ? failure.message : String(failure))
     }
   }
 

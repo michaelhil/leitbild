@@ -6,6 +6,7 @@ import { createSimulationRunRealtimeManager } from '../src/core/api/realtime.ts'
 import { handleSimulationRunApi } from '../src/core/api/simulation-run-routes.ts'
 import { displayRuntimeIdentity } from '../src/core/api/display-provenance.ts'
 import type { SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
+import { givenSceneOf } from '../src/core/scenes/stored.ts'
 import { weatherPack } from '../src/packs/weather/pack.ts'
 import { fixturePack } from './fixtures/fixture-pack.ts'
 import { fixtureCommandIds } from './fixtures/fixture-runtime.ts'
@@ -117,6 +118,54 @@ describe('Scenario roles', () => {
       expect(open.roles()).toBeNull()
       expect(open.snapshot().scenario && 'roles' in open.snapshot().scenario!).toBe(false)
       expect((await registry.summary(open.id)).roles).toBeNull()
+    } finally { await registry.shutdown() }
+  })
+
+  test('a copy of a scene given other roles while it was under way begins from its arrangement, with those roles', async () => {
+    const registry = await createRoleRunRegistry()
+    try {
+      const { id } = await registry.create({ scenarioId: 'open-run', paused: true }), given = givenSceneOf(roleScene)
+      await registry.advanceExecution(id, { minutes: 1 })
+      const { startsAt } = (await registry.compiledScenarioForRun(id)).world
+      await waitForCondition('a minute has passed', () => Date.parse(registry.get(id)!.snapshot().clock!.currentTime) - Date.parse(startsAt) >= 60_000 && !registry.isAdvancing(id))
+      expect(await registry.arrange(id, { ...given, arranged: { ...given.arranged, id: 'open-run' } }, (await registry.summary(id)).digest!)).toMatchObject({ began: false })
+      const copy = await registry.copy(id, {})
+      expect([copy.roles()?.roles, copy.snapshot().clock?.currentTime]).toEqual([[...declaredRoles], startsAt])
+      expect(copy.events()[0]).toMatchObject({ type: 'simulationRun.reset', reason: 'Begun again: what was saved no longer fits this release' })
+      // It opens and begins again like any other.
+      await registry.close(copy.id)
+      expect((await registry.load(copy.id)).roles()?.roles).toEqual([...declaredRoles])
+      expect((await registry.reset(copy.id)).roles()?.roles).toEqual([...declaredRoles])
+    } finally { await registry.shutdown() }
+  })
+
+  test('asked for its roles while it is being made, a copy answers once it is made', async () => {
+    const registry = await createRoleRunRegistry()
+    try {
+      const { id } = await registry.create({ scenarioId: 'role-run', paused: true })
+      for (let turn = 0; turn < 6; turn += 1) {
+        const known = new Set((await registry.listKnown()).map(run => run.id)), making = registry.copy(id, {})
+        let made
+        while ((made = (await registry.listKnown()).find(run => !known.has(run.id) && run.scenarioId !== null)) === undefined) await Bun.sleep(0)
+        expect((await registry.runRoles(made.id))?.roles).toEqual([...declaredRoles])
+        const copy = await making
+        expect([copy.id, copy.events()]).toEqual([made.id, []])
+      }
+    } finally { await registry.shutdown() }
+  })
+
+  test('an arrangement refused as busy leaves the scene as it was', async () => {
+    const registry = await createRoleRunRegistry()
+    try {
+      const run = await registry.create({ scenarioId: 'open-run', paused: true }), before = (await registry.summary(run.id)).digest!, given = givenSceneOf(roleScene)
+      const arranged = { ...given, arranged: { ...given.arranged, id: 'open-run' } }
+      // A request that comes in while the now is ending, after it was found free.
+      let release: (() => void) | undefined
+      run.subscribe(({ events }) => { if (events.some(event => event.type === 'simulationRun.reset')) release ??= registry.acquireLease(run.id, 'api') })
+      await expect(registry.arrange(run.id, arranged, before)).rejects.toMatchObject({ code: 'simulation_run_busy' })
+      expect([(await registry.summary(run.id)).digest, registry.get(run.id), run.roles()]).toEqual([before, run, null])
+      release!()
+      expect(await registry.arrange(run.id, arranged, before)).toMatchObject({ began: true })
     } finally { await registry.shutdown() }
   })
 })

@@ -2,7 +2,6 @@ import type { SimulationRunRuntime } from '../simulation-runs/runtime.ts'
 import type { Actor } from '../simulation-runs/actors.ts'
 import { refObjectId } from '../model/alerts.ts'
 import type { GuideCondition, GuideConditionResult } from './model.ts'
-import { isQueryReadRefusal } from '../../simulation/query-read-policy.ts'
 
 /** A deciding observation is acquired through the same caller-bound port used by the displays. */
 export const evaluateGuideCondition = async (input: {
@@ -29,7 +28,6 @@ export const evaluateGuideCondition = async (input: {
     return { ...base, value: object.operational.status, status: met ? 'satisfied' : 'contradicted', reason: met ? 'The observed object status matches' : 'The observed object status does not match' }
   }
   const port = runtime.observations(input.actor)
-  try {
   const declarations = await port.declarations([objectId])
   const declaration = declarations[0]
   if (declaration === undefined || 'refused' in declaration) return { ...base, status: 'refused', reason: 'The observation declaration is unavailable' }
@@ -50,8 +48,4 @@ export const evaluateGuideCondition = async (input: {
   const met = condition.operator === 'eq' ? value === expected : typeof value === 'number' && typeof expected === 'number' && (condition.operator === 'lt' ? value < expected
     : condition.operator === 'lte' ? value <= expected : condition.operator === 'gt' ? value > expected : value >= expected)
   return { ...evidence, status: met ? 'satisfied' : 'contradicted', reason: met ? 'The acquired observation satisfies the stated comparison' : 'The acquired observation contradicts the stated comparison' }
-  } catch (error) {
-    if (!isQueryReadRefusal(error)) throw error
-    return { ...base, status: 'refused', reason: 'The deciding evidence is unavailable in the current inspection picture; acquire it again before continuing' }
-  }
 }

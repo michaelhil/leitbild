@@ -112,7 +112,6 @@ export const einsatzCapabilities: ReadonlyArray<SimulationCapability> = [
     searchTerms: [...dispatchTerms, 'recommend', 'suggest', 'who should go', 'nearest'],
     input: recommendInputSchema,
     output: recommendAnswerSchema,
-    inspectObjectIds: raw => objectIds(recommendInputSchema.parse(raw).taskId),
   }),
   defineSimulationQueryCapability({
     id: einsatzQueryIds.unitOptions,
@@ -121,7 +120,6 @@ export const einsatzCapabilities: ReadonlyArray<SimulationCapability> = [
     searchTerms: [...dispatchTerms, 'targets', 'options', 'where can'],
     input: unitOptionsInputSchema,
     output: unitOptionsSchema,
-    inspectObjectIds: raw => objectIds(unitOptionsInputSchema.parse(raw).unitId),
   }),
   defineSimulationQueryCapability({
     id: einsatzQueryIds.configuration,
@@ -138,7 +136,6 @@ export const einsatzCapabilities: ReadonlyArray<SimulationCapability> = [
     searchTerms: ['queued route', 'map', 'next stop'],
     input: queuedPlanRoutesInputSchema,
     output: z.object({ features: z.array(packMapFeatureSchema) }).strict(),
-    inspectObjectIds: raw => objectIds(queuedPlanRoutesInputSchema.parse(raw).unitId),
   }),
   command({
     id: einsatzCommandIds.order,

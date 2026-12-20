@@ -335,6 +335,8 @@ export const createServer = (config: ServerConfig): { readonly stop: () => Promi
   const server = Bun.serve<WSData>({
     port,
     hostname: bindHost,
+    // An error nobody answered for is logged; Bun's own page would show its text and where it arose to whoever asked.
+    development: false,
     async fetch(req, serverApi) {
       const url = new URL(req.url)
       const secure = (response: Response): Response => withSecurityHeaders(response, url.pathname)
@@ -476,7 +478,7 @@ export const createServer = (config: ServerConfig): { readonly stop: () => Promi
           if ((err as Error).message.startsWith('World Module not provisioned:')) return secure(apiError(404, 'workspace_not_found', 'World is not enabled in this Workspace'))
           if (err instanceof Error && 'code' in err && err.code === 'workspace_closing') return secure(apiError(409, 'workspace_closing', err.message))
           if (err instanceof Error && 'code' in err && err.code === 'workspace_capacity_exceeded') return secure(apiError(503, 'workspace_capacity_exceeded', err.message))
-          if (err instanceof Error && 'code' in err && err.code === 'simulation_run_failed') return secure(apiError(409, 'simulation_run_failed', err.message))
+          if (err instanceof Error && 'code' in err && (err.code === 'simulation_run_failed' || err.code === 'scene_changed' || err.code === 'scene_unreadable')) return secure(apiError(409, err.code, err.message))
           const sharedScreensRefusal = sharedScreensStatus(err)
           if (sharedScreensRefusal !== null && err instanceof Error && 'code' in err && typeof err.code === 'string') return secure(apiError(sharedScreensRefusal, err.code, err.message))
           throw err

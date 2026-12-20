@@ -77,6 +77,9 @@ describe('the observation port', () => {
     const read = await port.read({ refs: ['unit:one#speed', 'unit:one#odometer', 'unit:two#status'] })
     expect(read.observations.map(observation => [observation.ref, observation.clock])).toEqual([['unit:one#speed', 'simulation'], ['unit:two#status', 'simulation']])
     expect([read.unknown, read.refused]).toEqual([['unit:one#odometer'], []])
+    // One the port refuses takes nothing from the others.
+    const partly = await port.read({ refs: ['unit:one#speed', 'task:one#priority', 'unit:none#speed'] })
+    expect([partly.observations.map(observation => observation.ref), partly.refused.map(entry => [entry.objectId, codeOf(entry)] as unknown[])]).toEqual([['unit:one#speed'], [['task:one', 'not_observed'], ['unit:none', 'unknown_object']]])
     const lead = await port.read({ leads: [{ objectId: unitOne, count: 1 }] })
     expect([lead.observations.map(observation => observation.ref), lead.leads]).toEqual([['unit:one#speed'], [['unit:one#speed']]])
 
