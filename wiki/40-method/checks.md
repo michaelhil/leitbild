@@ -80,10 +80,13 @@ cores. Now they run side by side (`tools/gate.ts` `runRows`), each as soon as wh
 | Lane | At a time | What runs there |
 |---|---|---|
 | first | 1, nothing beside it | the two rows that write in the working folder or read all of it: the generated files (C-135), the name scan (C-15) |
-| browser | 2 | every row that opens a page drawing in 3-D, the further assets among them: two is what the memory and the graphics of the Mac carry |
-| tests | 1 | the rest. In a whole run each unit suite is one process; in `--short` and `--worlds` it is spread over three (`bun test --parallel=3 --no-isolate`: each keeps what it has loaded from file to file, as the one process of a suite did before; the server suite took 243 s with a fresh global object for every file and 150 s without). Each of the three loads the whole library: the server suite holds 5.6 GB then and the kit tests 6.7 GB, too much beside two browsers on a Mac with 16 GB, and the editions are built four at a time (`tools/edition.ts`) |
+| browser | 1 | every row that opens a page drawing in 3-D, the further assets among them |
+| tests | 1 | the rest. In a whole run each unit suite is one process; in `--short` and `--worlds` it is spread over three (`bun test --parallel=3 --no-isolate`: each keeps what it has loaded from file to file, as the one process of a suite did before; the server suite took 243 s with a fresh global object for every file and 150 s without. Each of the three loads the whole library: the server suite holds 5.6 GB then and the kit tests 6.7 GB), and the editions are built four at a time (`tools/edition.ts`) |
 | alone | 1, nothing beside it, after all others | the rows that judge by the clock: the live screen content (a second viewer follows within 2 s), the shader programs (a returning visitor never sees the first look), the drive check (a machine has moved so far half a second after a key), the first asset's frame rate, and the frame rates again |
 
+- **Why one and one:** four whole runs on 20 December with two browser lanes, two of them with more test processes as well, failed. The Mac
+  that releases has no fan and 16 GB: after some minutes on all cores every row took two to three times as long and some ran into their
+  limits, so the runs would have gained next to nothing even had they passed. Short runs go well with one and one.
 - **Before the lanes** the asset's own model checks run (about 2 s; the suites and the browser checks read their build).
 - **Needs.** What a row needs is written beside it in `tools/check.ts`: the run's editions (C-129: the kit tests, the suites that reach the
   room library, the browser checks, every further asset, `dist/`) and `dist/` (its name scan, the deploy tests, the Norway page). A row
@@ -93,7 +96,7 @@ cores. Now they run side by side (`tools/gate.ts` `runRows`), each as soon as wh
   that has it (`lastSeconds`; runs with a sleep and partial runs left out), else its estimate in `tools/check.ts`.
 - **Frame rates again.** An asset whose frame rate met its limit beside other work meets it alone as well. One that did not is measured
   again at the end with nothing beside it, and only that result counts.
-- **`--short` and `--worlds`** use one lane of each kind, since they run beside other work. A machine with fewer than eight cores
+- A machine with fewer than eight cores
   (GitHub's runner) runs one row at a time, as before.
 - **A new row** belongs in "browser" if it draws, in "alone" if it expects something within a time a busy Mac could miss, in "first" if it
   writes in the working folder; no row may use a fixed port or a fixed file outside its own temporary folder.

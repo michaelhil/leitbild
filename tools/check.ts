@@ -21,10 +21,10 @@
 //
 // Side by side: the asset's own model checks run first (parameters to light version and numbers in source, about 2 s: the build they make is
 // read by the suites and the browser checks). Then the rows, each as soon as what it needs has run (the editions, dist/), in lanes (tools/gate.ts
-// runRows): first, alone, the two that write in this folder or read all of it; then the browser checks in two lanes and the rest in one, each unit
+// runRows): first, alone, the two that write in this folder or read all of it; then one browser check beside one of the rest, each unit
 // suite of a partial run spread over three processes by Bun; at the end, with nothing beside them, the rows that judge by the clock. Within a lane: what others
 // need, the quick ones, then the longest first (inOrder), by the times of the newest whole run. At the first failure no row
-// starts, those under way are ended and count as not run, unless --run-on. --short and --worlds use one lane of each, beside other work.
+// starts, those under way are ended and count as not run, unless --run-on. --short and --worlds run beside other work.
 //
 // Around the checks (tools/gate.ts): one check at a time on this Mac (--worlds beside any); `caffeinate -i` while it runs; every tool has a time limit
 // that is a safety net and says what hung; a whole run builds dist/ and checks that one; and it leaves a receipt in
@@ -65,8 +65,8 @@ const WORLDS = ["types", "shared", "components", "banned words", "ground", "norw
  *  times, so without these the sample would be ordered by the whole row's time and run near the end. */
 const FIRST: Record<string, number> = { "component links": 28, "component move": 10, "component drive": 71 }, SAMPLED = " (first component)";
 /** Browser checks that judge by the clock: a second viewer must follow within 2 s; a returning visitor must never see the first look, which is
- *  a matter of 0.1 s; a machine must have moved so far half a second after a key. Beside a second 3-D page they fail (20 December 2026). The one
- *  machine of a short run, which has no second page beside it, is driven in its lane. */
+ *  a matter of 0.1 s; a machine must have moved so far half a second after a key. On a busy Mac they fail (20 December 2026). The one
+ *  machine of a short run is driven in its lane. */
 const CLOCK = ["live screen content", "shader programs", "component drive"];
 /** The rows of --short, by name (and `asset <id>` for --asset <id>). Every unit suite and every row under about 25 s that needs neither dist/
  *  nor the scene page; of the browser checks the first asset's own and the three above, on one component each. */
@@ -100,8 +100,8 @@ const TEST_MS = 60_000, TOOL_MS = 600_000, BROWSER_MS = process.env.CI ? 1_080_0
 /** A machine with fewer than eight cores (a CI runner) runs one row at a time, as every machine did until 20 December 2026. */
 const wide = availableParallelism() >= 8;
 // In a partial run three processes a suite, each keeping what it has loaded from file to file, as one process does. Every one of them loads the
-// whole library: the server suite holds 5.6 GB then, the kit tests 6.7 GB. Beside the two browsers of a whole run that is more than this Mac has,
-// and it would gain nothing: with one process a suite all suites end before the browser rows do (20 December 2026).
+// whole library: the server suite holds 5.6 GB then, the kit tests 6.7 GB. A whole run would gain nothing by it: with one process a suite all
+// suites end before the browser rows do (20 December 2026).
 const bunTest = (...paths: string[]) => runTool(["bun", "test", `--timeout=${TEST_MS}`, ...(wide && !complete ? ["--parallel=3", "--no-isolate"] : []), ...paths], { limitMs: TOOL_MS });
 const lines = (r: Ran) => r.out.split("\n").filter((l) => l.trim());
 /** What to print for a tool that failed: what hung first, if anything did. */
@@ -116,9 +116,9 @@ const row = (name: string, o: Omit<Row, "name">, work: () => Promise<void> | voi
 async function runAll(): Promise<never> {
   const known = lastSeconds();
   const seconds = (r: Row) => { const s = (r.reports ?? [r.name]).map((n) => known.get(n)).filter((x): x is number => Number.isFinite(x)); return s.length ? s.reduce((a, b) => a + b, 0) : r.estimate; };
-  // Two pages drawing in 3-D is what this Mac's memory and graphics carry. One lane of tests, whose suites end before
-  // the browser rows of a whole run do: with two the Mac wrote memory to its disk and rows ran into their limits (20 December 2026).
-  const lanes = { tests: 1, browser: complete ? 2 : 1 };
+  // One suite beside one page. The Mac has no fan: what runs for a quarter of an hour on all cores gets slower and slower, and rows run into
+  // their limits. Four whole runs with two browser lanes, or two of tests, failed for that and gained next to nothing (20 December 2026).
+  const lanes = { tests: 1, browser: 1 };
   if (!wide) for (const r of rows) if (r.lane === "browser") r.lane = "tests";
   notRun.push(...await runRows(inOrder(rows, seconds), { runOn, failed: () => failures > 0, lanes: wide ? lanes : { tests: 1, browser: 0 }, stop: (names) => { for (const n of names) cut.add(n); endTools(); } }));
   return finish();
