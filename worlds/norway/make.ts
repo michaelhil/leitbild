@@ -42,7 +42,7 @@ export async function make(facts: Facts, survey: Survey): Promise<Made> {
 }
 /** Where a road stretch leads on from a road deck's end (its first or last point within a metre of the end): the deck's height and climb there,
  * and over how far the wheels slide from it onto the road as drawn (./ways.ts heightOn): 25 m for each metre of the largest gap between the
- * deck's line (its end height, going on at its climb) and the road as drawn over the first 40 m, 6 m at least, 40 at most. A road that falls
+ * deck's line (its end height, going on at its climb) and the road as drawn over the first `REGION.ease` m, 6 m at least, `REGION.ease` at most. A road that falls
  * away down a bank just past a deck's end is so eased into from further off, not followed down. Every road at one end slides over the longest
  * of their reaches, and `meet` eases the ground over the same, so that the wheels and the ground agree. `bed` before `meet`. */
 function deckEnds(decks: Deck[], mouths: Mouth[], roads: RoadFact[], to: (l: Line) => P[], bed: Float32Array): { onto: Map<string, DeckEnd[]>; reach: Map<P, number> } {
@@ -54,8 +54,8 @@ function deckEnds(decks: Deck[], mouths: Mouth[], roads: RoadFact[], to: (l: Lin
   const found: { r: RoadFact; e: (typeof ends)[number]; along: number }[] = [];
   for (const r of roads) { if (r.bridge || r.tunnel || !WIDE[r.kind]) continue; const line = to(r.line), L = long(line), lift = isDrive(r.kind, r.service) ? 0 : REGION.kerb.high;
     for (const [along, p] of [[0, line[0]!], [L, line.at(-1)!]] as const) { const e = ends.find((q) => Math.hypot(q.E[0] - p[0], q.E[1] - p[1]) < 1); if (!e || !inn(p)) continue;
-      let gap = 0; for (let d = 0; d <= Math.min(40, L); d++) { const q = point(line, along ? L - d : d); if (!inn(q)) break; gap = Math.max(gap, Math.abs(e.h + e.slope * d - (bed[at(...q)]! - lift))); }
-      reach.set(e.E, Math.max(reach.get(e.E) ?? 6, Math.min(40, gap * 25))); found.push({ r, e, along }); } }
+      let gap = 0; for (let d = 0; d <= Math.min(REGION.ease, L); d++) { const q = point(line, along ? L - d : d); if (!inn(q)) break; gap = Math.max(gap, Math.abs(e.h + e.slope * d - (bed[at(...q)]! - lift))); }
+      reach.set(e.E, Math.max(reach.get(e.E) ?? 6, Math.min(REGION.ease, gap * 25))); found.push({ r, e, along }); } }
   for (const { r, e, along } of found) { const k = wayKey(r), list = onto.get(k) ?? onto.set(k, []).get(k)!; list.push({ at: along, h: e.h, slope: e.slope, reach: reach.get(e.E)! }); }
   return { onto, reach };
 }
@@ -73,7 +73,7 @@ export function joined<T extends { line: P[]; kind: string; width: number }>(lis
 /** Where a road runs onto a bridge, its ground is brought to the deck's end, so that nothing steps where the two meet. The road that leads onto
  * the bridge (one whose end lies on the bridge's end; else the deck's own line run on) takes the deck's height at its end, a kerb higher where
  * the road is drawn a kerb lower than its ground (./ways.ts, `low`), and from there the ground under it and a metre beside it eases to where it
- * lay, by distance from the deck's end: over 25 m for each metre between them (6 m at least, 40 at most). Under the deck's last two metres the
+ * lay, by distance from the deck's end: over 25 m for each metre between them (6 m at least, `REGION.ease` at most). Under the deck's last two metres the
  * ground follows the deck itself (a kerb higher likewise), because a height read just past the end mixes cells up to one and a half metres
  * back (a road at a slant): ground left low there made a dip, ground left flat a step, of up to 19 cm (N10, jobs 6956 and 6962). Where the
  * ends of two decks reach the same ground (a carriageway each way), each place follows the nearer end. Ground further under the deck and other
@@ -88,7 +88,7 @@ function meet(decks: Deck[], mouths: Mouth[], bed: Float32Array, road: Uint8Arra
   for (const d of decks) { if (!WIDE[d.kind] || d.line.length < 4) continue; let L = 0; for (let k = 1; k < d.line.length; k++) L += Math.hypot(d.line[k]![0] - d.line[k - 1]![0], d.line[k]![1] - d.line[k - 1]![1]);
     for (const end of [0, 1]) { const E = end ? d.line.at(-1)! : d.line[0]!, A = end ? d.line.at(-2)! : d.line[1]!, l = Math.hypot(E[0] - A[0], E[1] - A[1]) || 1; ends.push({ E, u: [(E[0] - A[0]) / l, (E[1] - A[1]) / l], h: deckAt(d, end ? L : 0, L), width: d.width, under: (back) => deckAt(d, end ? L - back : back, L) }); } }
   for (const { E, u, h, width, under } of ends) {
-    const on = (q: P) => Math.hypot(q[0] - E[0], q[1] - E[1]) < 1, by = roads.filter((r) => WIDE[r.kind] && (on(r.line[0]!) || on(r.line.at(-1)!))), lift = !by.length || by.some((r) => !isDrive(r.kind, r.service)) ? REGION.kerb.high : 0, T = h + lift, side = Math.max(width / 2, ...by.map(halfOf)) + STRIP, D = reach.get(E) ?? Math.max(6, Math.min(40, Math.abs(T - was[at(...E)]!) * 25)), R = D + side;
+    const on = (q: P) => Math.hypot(q[0] - E[0], q[1] - E[1]) < 1, by = roads.filter((r) => WIDE[r.kind] && (on(r.line[0]!) || on(r.line.at(-1)!))), lift = !by.length || by.some((r) => !isDrive(r.kind, r.service)) ? REGION.kerb.high : 0, T = h + lift, side = Math.max(width / 2, ...by.map(halfOf)) + STRIP, D = reach.get(E) ?? Math.max(6, Math.min(REGION.ease, Math.abs(T - was[at(...E)]!) * 25)), R = D + side;
     if (Math.abs(E[0]) > HALF + R || Math.abs(E[1]) > HALF + R) continue;
     const ways = by.length ? by.map((r) => r.line) : [[E, [E[0] + u[0] * R, E[1] + u[1] * R] as P]];
     for (let j = Math.max(0, Math.floor(E[1] - R + HALF)); j < Math.min(S, Math.ceil(E[1] + R + HALF)); j++) for (let i = Math.max(0, Math.floor(E[0] - R + HALF)); i < Math.min(S, Math.ceil(E[0] + R + HALF)); i++) {
