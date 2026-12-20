@@ -1,0 +1,96 @@
+// Runs many commands side by side, the longest first, and stops at the first failure. What a command says is kept in a file until it
+// ends: a server a test leaves behind cannot hold the run open, and a passing run stays short to read.
+import { closeSync, openSync } from 'node:fs'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+export interface Job {
+  readonly name: string
+  readonly cwd: string
+  readonly command: ReadonlyArray<string>
+  /** About how long it takes; only the order follows from it. */
+  readonly seconds: number
+  /** A test file: it has to say how many tests ran, and at least one has to be there. */
+  readonly tests: boolean
+}
+
+export interface Done {
+  readonly name: string
+  readonly ok: boolean
+  readonly seconds: number
+  readonly pass: number
+  readonly fail: number
+  readonly skip: number
+  /** The end of what it said, kept for a failure only. */
+  readonly said?: string
+}
+
+export interface Ran { readonly done: ReadonlyArray<Done>; readonly notRun: ReadonlyArray<string>; readonly stoppedBy: number | null }
+
+/** Nothing here takes a tenth of this: it ends a command that hangs, and is no speed limit. */
+const LIMIT_MS = 15 * 60_000
+const GRACE_MS = 5_000
+const KEPT_LINES = 150
+
+const counted = (text: string, what: string): number => Number(text.match(new RegExp(`^\\s*(\\d+) ${what}$`, 'm'))?.[1] ?? 0)
+
+export const runJobs = async (jobs: ReadonlyArray<Job>, options: {
+  readonly workers: number
+  /** Run every job even after a failure, to see all failures in one run. */
+  readonly runOn?: boolean
+  readonly first?: ReadonlySet<string>
+  readonly say?: (line: string) => void
+}): Promise<Ran> => {
+  const { workers, runOn = false, first = new Set<string>(), say = console.log } = options
+  const rank = (job: Job): number => first.has(job.name) ? Infinity : job.seconds
+  const waiting = [...jobs].sort((a, b) => rank(b) === rank(a) ? 0 : rank(b) - rank(a))
+  const done: Done[] = [], running = new Set<ReturnType<typeof Bun.spawn>>(), began = performance.now()
+  const logs = await mkdtemp(join(tmpdir(), 'leitbild-jobs-'))
+  let stopped = false, stoppedBy: number | null = null, made = 0, told = began
+
+  const end = (child: ReturnType<typeof Bun.spawn>): void => {
+    child.kill('SIGTERM')
+    setTimeout(() => { if (running.has(child)) child.kill('SIGKILL') }, GRACE_MS).unref()
+  }
+  const stop = (): void => { stopped = true; for (const child of running) end(child) }
+  const interrupt = (): void => { stoppedBy ??= 130; stop() }, terminate = (): void => { stoppedBy ??= 143; stop() }
+
+  const run = async (job: Job): Promise<void> => {
+    const at = performance.now(), log = join(logs, String(made++)), out = openSync(log, 'w')
+    let hung = false
+    const child = Bun.spawn([...job.command], { cwd: job.cwd, stdin: 'ignore', stdout: out, stderr: out })
+    running.add(child)
+    const limit = setTimeout(() => { hung = true; end(child) }, LIMIT_MS)
+    const code = await child.exited
+    running.delete(child); clearTimeout(limit); closeSync(out)
+    // Ended because another job failed or the run was called off: that says nothing of this one.
+    if (stopped && code !== 0 && !hung) { waiting.push(job); return }
+    const text = await Bun.file(log).text()
+    const [pass, fail, skip] = [counted(text, 'pass'), counted(text, 'fail'), counted(text, 'skip')]
+    const none = job.tests && pass + fail + skip + counted(text, 'todo') === 0
+    const ok = code === 0 && !hung && fail === 0 && !none, seconds = Math.round((performance.now() - at) / 100) / 10
+    const why = hung ? `stopped: no end after ${LIMIT_MS / 60_000} minutes` : none ? 'it ran no test' : `exit code ${code}`
+    done.push({ name: job.name, ok, seconds, pass, fail, skip, ...(ok ? {} : { said: `${text.trimEnd().split('\n').slice(-KEPT_LINES).join('\n')}\n(${why})` }) })
+    await rm(log, { force: true })
+    if (!ok) {
+      say(`\nFAILED ${job.name} (${seconds} s)\n${done.at(-1)!.said}\n`)
+      if (!runOn) stop()
+    } else if (performance.now() - told > 60_000) {
+      told = performance.now()
+      say(`${done.length} of ${jobs.length} done after ${Math.round((told - began) / 1000)} s`)
+    }
+  }
+  const worker = async (): Promise<void> => { while (!stopped && waiting.length > 0) await run(waiting.shift()!) }
+
+  process.on('SIGINT', interrupt)
+  process.on('SIGTERM', terminate)
+  try {
+    await Promise.all(Array.from({ length: Math.max(1, Math.min(workers, jobs.length)) }, worker))
+  } finally {
+    process.off('SIGINT', interrupt)
+    process.off('SIGTERM', terminate)
+    await rm(logs, { recursive: true, force: true })
+  }
+  return { done, notRun: waiting.map(job => job.name), stoppedBy }
+}

@@ -34,6 +34,6 @@ jobs:
         with:
           bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
-      - run: bun run check:planning
-      - run: bun run test:planning
+      - run: bun run check apps/planning
+      - run: bun run test apps/planning
       - run: bun run build:planning

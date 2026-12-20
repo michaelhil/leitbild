@@ -43,8 +43,8 @@ jobs:
         with:
           bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
-      - run: bun run check:world
-      - run: bun run test:world
+      - run: bun run check apps/world
+      - run: bun run test apps/world
       - run: bun run build:world
   platform:
     runs-on: ubuntu-latest
@@ -55,24 +55,8 @@ jobs:
         with:
           bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
-      - run: |
-          bun run check:boundaries
-          bun run check:contracts
-          bun run check:module-runtime
-          bun run check:procmd
-          bun run check:knowledge
-          bun run check:agents
-          bun run check:host
-          bun run check:integration
-      - run: |
-          bun run test:scripts
-          bun run test:contracts
-          bun run test:module-runtime
-          bun run test:procmd
-          bun run test:knowledge
-          bun run test:agents
-          bun run test:host
-          bun run test:integration
+      - run: bun run check:boundaries && bun run check packages/contracts packages/module-runtime packages/procmd packages/knowledge packages/integration-tests apps/agents apps/leitbild
+      - run: bun run test --run-on scripts packages/contracts packages/module-runtime packages/procmd packages/knowledge packages/integration-tests apps/agents apps/leitbild
       - run: bun run build:agents
   validate:
     needs: [operating-equations, world, platform]

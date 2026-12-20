@@ -19,7 +19,10 @@ These rules apply across the repository. Module-local `AGENTS.md` files may add 
 - Use Bun 1.4.0 and TypeScript. Prefer functional modules, factory functions, explicit ports, and validated boundaries.
 - The owner-authorized offline Process Plant numerical kernel in `apps/world/native/process-plant` is a narrow Rust/native exception. Bun owns its admission/provenance tooling. It is not registered or installed as the live LD-01 runtime; construction remains separately gated.
 - Do not add silent fallbacks, mocks in production, compatibility behavior, API versions, migrations, aliases, or legacy parsing. The wiki Archive's reference procedures are served to people as reference documents, marked as not written for this plant; they are content, not a runtime compatibility layer.
-- Commit each logical phase separately. Deploy only after standalone and combined validation passes.
+- Commit each logical phase separately.
+- Before every commit on a branch: `bun run check:short`, with the slow test files of what you touched named after it (`scripts/slow-tests.json` lists them; it leaves them out). It is an ordinary job, about two minutes.
+- `bun run validate` is the whole check: every type check, bundle and test file, of the commit, in a clean copy, with the Mac to itself. Run it once, on the commit that goes to `main` or is released, not before every commit. It leaves a receipt for exactly those files, and a deploy ships only files that have one and tests nothing again.
+- A test that holds the clock to a limit stands in `READS_THE_CLOCK` (`scripts/validate.ts`): everything else runs side by side.
 
 ## Concurrent agents
 
@@ -27,5 +30,5 @@ These rules apply across the repository. Module-local `AGENTS.md` files may add 
 - Each session or subagent develops in its own worktree on its own branch and lands on `main` only by fast-forward with checked commits. Expect `main` to advance with other sessions' commits; never revert or rewrite them. In a shared worktree commit explicit paths only; never use `git add -A`, `git commit -a`, `stash`, `reset --hard` or `clean`.
 - Keep edits to shared files minimal and name them in the commit message: `bun.lock`, any `package.json`, `NOTICE.md`, `AGENTS.md` files, `apps/world/src/packs/process-plant/capabilities.ts`, `apps/world/vite.config.ts`, `apps/leitbild/deploy/**`.
 - Only a session that validated a commit deploys it; subagents never push or deploy. Announce a deploy to other live sessions first, and do not deploy while another session's evaluation probe runs on production.
-- The deployer validates and packages a temporary checkout of the exact committed code with its selected wiki publication. Use clean code and wiki checkouts so the chosen inputs are explicit.
+- The deployer builds, starts once and packages a temporary checkout of the exact committed code with its selected wiki publication, and refuses a pair of code and wiki that `bun run validate` has not passed on. Use clean code and wiki checkouts so the chosen inputs are explicit.
 - Before deploying: no other deploy may be running (`pgrep -f '^\S*bun\S* .*scripts/deploy\.ts'`), and production `DEPLOYMENT.json` must report `dirty: false` with a `baseCommit` that is an ancestor of the deployed commit, so a deploy never reverts another session's live work. Deploy from a clean worktree with `LEITBILD_KNOWLEDGE_REPOSITORY` pointing at a clean checkout of the wiki's committed `HEAD`.

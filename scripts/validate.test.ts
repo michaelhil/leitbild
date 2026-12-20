@@ -1,0 +1,52 @@
+import { expect, test } from 'bun:test'
+import { resolve } from 'node:path'
+import { receiptRefusal, type Receipt, type Run } from './receipt.ts'
+import slow from './slow-tests.json'
+import { READS_THE_CLOCK, readsTheClock, shortWork, testFiles, wholeWork } from './validate.ts'
+
+const root = resolve(import.meta.dir, '..'), files = testFiles(root)
+
+test('the whole check runs every test file once, and those that read the clock alone at the end', async () => {
+  const work = await wholeWork(root, 6), ran = work.flatMap(({ jobs }) => jobs.filter(job => job.tests).map(job => job.name))
+  expect([...ran].sort()).toEqual(files)
+  expect(work.at(-1)!.workers).toBe(1)
+  expect(work.at(-1)!.jobs.map(job => job.name)).toEqual(files.filter(readsTheClock))
+  expect(files.some(file => file.startsWith('scripts/display-eval/')) && files.some(file => file.startsWith('apps/leitbild/scripts/'))).toBe(true)
+})
+
+test('every package with a check of its types is checked, and every page bundle built, before the tests', async () => {
+  const [builds, all] = await wholeWork(root, 6), named = [...new Bun.Glob('{apps,packages}/*/package.json').scanSync(root)].map(path => path.replace('/package.json', '')).sort()
+  expect(all!.jobs.filter(job => !job.tests).map(job => job.name)).toEqual(['check:boundaries .', ...named.map(folder => `check ${folder}`)])
+  expect(builds!.jobs.map(job => job.name)).toEqual(['apps/agents', 'apps/leitbild', 'apps/planning', 'apps/world'].map(folder => `build:ui ${folder}`))
+})
+
+test('the short check leaves out what is slow, reads the clock or starts the product, unless it is named', async () => {
+  const some = Object.keys(slow)[0]!, [short] = await shortWork(root, 3, []), [named] = await shortWork(root, 3, [some])
+  const left = files.filter(file => !short!.jobs.some(job => job.name === file))
+  expect(left.every(file => file in slow || readsTheClock(file) || file.startsWith('packages/integration-tests/'))).toBe(true)
+  expect([left.includes(some), named!.jobs.some(job => job.name === some)]).toEqual([true, true])
+  expect(shortWork(root, 3, ['apps/world/tests/gone.test.ts'])).rejects.toThrow('No such test file')
+})
+
+test('both lists name files that are there', () => {
+  expect(Object.keys(slow).filter(file => !files.includes(file))).toEqual([])
+  expect(READS_THE_CLOCK.filter(entry => !files.some(file => file === entry || entry.endsWith('/') && file.startsWith(entry)))).toEqual([])
+})
+
+// Side by side with others, a limit on the clock fails for the machine's reasons. A file that holds the clock to one belongs in READS_THE_CLOCK.
+test('a test file that expects something to be quick stands in the list of those that run alone', async () => {
+  const quick = /expect\((?:performance|Date)\.now\(\)[^\n]*\)\.toBeLessThan|expect\((?:wallMs|elapsed\w*|tookMs)\b[^\n]*\)\.toBeLessThan/
+  const found = (await Promise.all(files.map(async file => quick.test(await Bun.file(resolve(root, file)).text()) && !readsTheClock(file) ? [file] : []))).flat()
+  expect(found).toEqual([])
+})
+
+test('only the newest whole run of exactly these files lets them be released', () => {
+  const run = (result: Run['result'], bun = 'b'): Run => ({ result, bun, at: 'then', seconds: 1, code: 'c', workers: 1, tests: { pass: 1, fail: 0, skip: 0 }, notRun: [],
+    jobs: [{ name: 'a.test.ts', ok: result === 'passed', seconds: 1, pass: 1, fail: 0, skip: 0 }] })
+  const of = (...runs: Run[]): Receipt => ({ tree: 't', knowledge: 'k', runs })
+  expect(receiptRefusal(null, 'b')).toContain('has not run')
+  expect(receiptRefusal(of(run('passed'), run('failed')), 'b')).toContain('last failed on them (then): a.test.ts')
+  expect(receiptRefusal(of(run('passed'), run('stopped')), 'b')).toContain('was stopped')
+  expect(receiptRefusal(of(run('passed', 'other')), 'b')).toContain('checked with Bun other')
+  expect(receiptRefusal(of(run('failed'), run('passed')), 'b')).toBeNull()
+})

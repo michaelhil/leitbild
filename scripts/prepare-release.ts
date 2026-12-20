@@ -61,7 +61,7 @@ const main = async (): Promise<void> => {
   if (normalizedRepositoryUrl(await git(knowledgeRoot, ['remote', 'get-url', 'origin'])) !== normalizedRepositoryUrl(KNOWLEDGE_REPOSITORY)) throw new Error('The knowledge checkout is not the canonical Leitbild wiki repository')
   if (await cleanRevision(knowledgeRoot) !== knowledgeRevision) throw new Error('The clean knowledge checkout does not match the requested SHA')
   const branch = await git(repository, ['branch', '--show-current']) || '(detached)'
-  const artifact = await withPreparedPlatform({ codeRoot: repository, knowledgeRoot, codeRevision, full: true }, async (root, revision, knowledge) => {
+  const artifact = await withPreparedPlatform({ codeRoot: repository, knowledgeRoot, codeRevision, release: true }, async (root, revision, knowledge) => {
     if (knowledge.revision !== knowledgeRevision) throw new Error('Prepared knowledge differs from the requested SHA')
     if ((await assertPublicWorldSource(repository, PUBLIC_CODE_REPOSITORY)).baseCommit !== revision) throw new Error('Public code changed during preparation')
     return await createArtifact(root, revision, branch, knowledge)

@@ -2,20 +2,13 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import type { KnowledgeSnapshot } from '../packages/knowledge/src/index.ts'
+import { git } from './git.ts'
+import { requireReceipt } from './receipt.ts'
 
 const repository = resolve(import.meta.dir, '..')
 
 export const knowledgeRepositoryPath = (codeRoot: string): string =>
   resolve(process.env.LEITBILD_KNOWLEDGE_REPOSITORY ?? join(codeRoot, '../Leitbild-wiki'))
-
-const git = async (cwd: string, ...args: string[]): Promise<string> => {
-  const child = Bun.spawn(['git', ...args], { cwd, stdout: 'pipe', stderr: 'pipe' })
-  const [stdout, stderr, code] = await Promise.all([
-    new Response(child.stdout).text(), new Response(child.stderr).text(), child.exited,
-  ])
-  if (code !== 0) throw new Error(`git ${args[0]} failed in ${cwd}: ${stderr.trim()}`)
-  return stdout.trim()
-}
 
 export const cleanRevision = async (root: string): Promise<string> => {
   if (await git(root, 'status', '--porcelain', '--untracked-files=all')) {
@@ -30,13 +23,17 @@ const run = async (cwd: string, ...args: string[]): Promise<void> => {
   if (code !== 0) throw new Error(`bun ${args.join(' ')} failed with exit code ${code}`)
 }
 
-export const withPreparedPlatform = async <T>(options: {
+export const publicationIn = (root: string): Promise<string> => Bun.file(join(root, 'knowledge/snapshot.json')).text()
+
+interface CleanInputs {
   readonly codeRoot: string
   readonly knowledgeRoot: string
   readonly codeRevision?: string
-  readonly full: boolean
-}, consume: (root: string, codeRevision: string, knowledge: KnowledgeSnapshot) => Promise<T>): Promise<T> => {
-  const { codeRoot, knowledgeRoot, full } = options
+}
+
+/** Runs `consume` in a temporary checkout that holds only committed code, the frozen dependencies and the wiki's publication. */
+export const withCleanCopy = async <T>(options: CleanInputs, consume: (root: string, codeRevision: string, knowledge: KnowledgeSnapshot) => Promise<T>): Promise<T> => {
+  const { codeRoot, knowledgeRoot } = options
   const [codeRevision, knowledgeRevision] = await Promise.all([cleanRevision(codeRoot), cleanRevision(knowledgeRoot)])
   if (options.codeRevision !== undefined && options.codeRevision !== codeRevision) throw new Error('Code revision changed after release preflight')
   console.log(`Preparing code ${codeRevision} with knowledge ${knowledgeRevision}`)
@@ -52,22 +49,29 @@ export const withPreparedPlatform = async <T>(options: {
     if (Bun.version !== expectedBun) throw new Error(`Bun ${expectedBun} required; found ${Bun.version}`)
     await run(root, 'install', '--frozen-lockfile')
     await run(root, 'run', 'knowledge:publish', knowledgeRoot)
-    const snapshot = join(root, 'knowledge/snapshot.json')
-    const publication = await Bun.file(snapshot).text()
-    const knowledge = JSON.parse(publication) as KnowledgeSnapshot
+    const knowledge = JSON.parse(await publicationIn(root)) as KnowledgeSnapshot
     if (knowledge.revision !== knowledgeRevision) throw new Error('Knowledge revision changed after release preflight')
-    await run(root, 'run', full ? 'validate' : 'build')
-    await run(root, 'run', 'dev:smoke', `--knowledge-revision=${knowledgeRevision}`)
-    if (await Bun.file(snapshot).text() !== publication) throw new Error('Validation modified the prepared publication')
     return await consume(root, codeRevision, knowledge)
   } finally {
     await rm(directory, { recursive: true, force: true })
   }
 }
 
+/** Builds a clean copy and starts it once. A release (`release`) is prepared only from files that passed the whole check (validate.ts). */
+export const withPreparedPlatform = async <T>(options: CleanInputs & { readonly release: boolean }, consume: (root: string, codeRevision: string, knowledge: KnowledgeSnapshot) => Promise<T>): Promise<T> => {
+  if (options.release) await requireReceipt(options.codeRoot, await cleanRevision(options.knowledgeRoot))
+  return await withCleanCopy(options, async (root, codeRevision, knowledge) => {
+    const publication = await publicationIn(root)
+    await run(root, 'run', 'build')
+    await run(root, 'run', 'dev:smoke', `--knowledge-revision=${knowledge.revision}`)
+    if (await publicationIn(root) !== publication) throw new Error('The build or the smoke modified the prepared publication')
+    return await consume(root, codeRevision, knowledge)
+  })
+}
+
 if (import.meta.main) {
   const args = process.argv.slice(2)
   if (args.length > 1) throw new Error('Usage: bun run verify [path/to/Leitbild-wiki]')
-  await withPreparedPlatform({ codeRoot: repository, knowledgeRoot: args[0] ? resolve(args[0]) : knowledgeRepositoryPath(repository), full: false },
+  await withPreparedPlatform({ codeRoot: repository, knowledgeRoot: args[0] ? resolve(args[0]) : knowledgeRepositoryPath(repository), release: false },
     async () => console.log('Pinned platform verification passed'))
 }

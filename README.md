@@ -8,7 +8,7 @@ Read the [knowledge wiki](https://leitbild.app/wiki) for concepts, architecture,
 
 Use Bun 1.4.0. From clean code and wiki checkouts, run `bun run verify /path/to/Leitbild-wiki` for a frozen install, build and four-service smoke in a temporary checkout. The command prints the exact pair, checks that Host and World serve that publication, and checks Planning discovery/UI. For working-tree development, use `bun install` and `bun run validate` for checks, tests and builds, and `bun run knowledge:publish /path/to/Leitbild-wiki` to build a local publication. The wiki's `planning/index.md` explains both verified use cases and the supported temporal profile.
 
-Deployment runs `bun run deploy -- --dry-run` or `bun run deploy -- --yes`. It uses the same preparation path with full validation and packages the exact checked code, UI builds and publication. Both commands default to the wiki checkout at `../Leitbild-wiki` or `LEITBILD_KNOWLEDGE_REPOSITORY`.
+Deployment runs `bun run deploy -- --dry-run` or `bun run deploy -- --yes`. It ships only a pair of code and wiki that `bun run validate` passed on (every type check and test, once, in a clean checkout), and packages the exact checked code, UI builds and publication. Both commands default to the wiki checkout at `../Leitbild-wiki` or `LEITBILD_KNOWLEDGE_REPOSITORY`.
 
 Source owners are `apps/leitbild`, `apps/world`, and `apps/agents`. Shared contracts are in `packages/contracts`; `packages/procmd` parses procedure documents; `packages/street` drives cars on the roads of any place; `packages/knowledge` provides immutable reference reads without owning simulation or conversation state.
 

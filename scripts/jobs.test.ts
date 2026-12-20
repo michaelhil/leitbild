@@ -1,0 +1,73 @@
+import { expect, test } from 'bun:test'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { runJobs, type Job } from './jobs.ts'
+
+const withFolder = async (work: (root: string) => Promise<void>): Promise<void> => {
+  const root = await mkdtemp(join(tmpdir(), 'jobs-'))
+  try { await work(root) } finally { await rm(root, { recursive: true, force: true }) }
+}
+const script = (root: string, name: string, code: string, seconds = 1): Job => ({ name, cwd: root, seconds, tests: false, command: [process.execPath, '-e', code] })
+const testFile = async (root: string, name: string, body: string): Promise<Job> => {
+  await Bun.write(join(root, `${name}.test.ts`), `import { test, expect } from 'bun:test'; ${body}`)
+  return { name, cwd: root, seconds: 1, tests: true, command: [process.execPath, 'test', `./${name}.test.ts`] }
+}
+const quiet = { say: () => undefined }
+
+test('every job runs once, in a process of its own, and the tests in it are counted', async () => withFolder(async root => {
+  const pid = (name: string) => `test('real', async () => { await Bun.write(${JSON.stringify(join(root, `${name}.pid`))}, String(process.pid)); expect(2).toBe(2) }); test.skip('later', () => {})`
+  const ran = await runJobs([await testFile(root, 'a', pid('a')), await testFile(root, 'b', pid('b'))], { workers: 2, ...quiet })
+  expect(ran.done.map(({ ok, pass, fail, skip }) => ({ ok, pass, fail, skip }))).toEqual([{ ok: true, pass: 1, fail: 0, skip: 1 }, { ok: true, pass: 1, fail: 0, skip: 1 }])
+  expect([ran.notRun, ran.stoppedBy]).toEqual([[], null])
+  expect(await Bun.file(join(root, 'a.pid')).text()).not.toBe(await Bun.file(join(root, 'b.pid')).text())
+}))
+
+test('no more than the given number at a time, the longest first, and before those what is named as first', async () => withFolder(async root => {
+  const log = join(root, 'log'), job = (name: string, seconds: number): Job => script(root, name,
+    `const { appendFileSync } = require('node:fs'); appendFileSync(${JSON.stringify(log)}, 'begin ${name}\\n'); await Bun.sleep(150); appendFileSync(${JSON.stringify(log)}, 'end ${name}\\n')`, seconds)
+  await runJobs([job('short', 1), job('long', 9), job('failed-before', 2), job('middle', 5)], { workers: 1, first: new Set(['failed-before']), ...quiet })
+  const lines = (await Bun.file(log).text()).trim().split('\n')
+  expect(lines.filter(line => line.startsWith('begin'))).toEqual(['begin failed-before', 'begin long', 'begin middle', 'begin short'])
+  await rm(log)
+  await runJobs(['a', 'b', 'c', 'd', 'e'].map(name => job(name, 1)), { workers: 2, ...quiet })
+  let now = 0, most = 0
+  for (const line of (await Bun.file(log).text()).trim().split('\n')) { now += line.startsWith('begin') ? 1 : -1; most = Math.max(most, now) }
+  expect(most).toBe(2)
+}))
+
+test('the first failure stops the run: what is under way is ended and counts as not run, nothing is tried again', async () => withFolder(async root => {
+  const failing = await testFile(root, 'bad', `test('fails', async () => { await Bun.sleep(300); expect('one').toBe('two') })`)
+  const ran = await runJobs([script(root, 'under-way', 'await Bun.sleep(60000)', 9), { ...failing, seconds: 8 }, script(root, 'never', `await Bun.write(${JSON.stringify(join(root, 'unreached'))}, '')`)], { workers: 2, ...quiet })
+  expect(ran.done.map(({ name, ok, fail }) => [name, ok, fail])).toEqual([['bad', false, 1]])
+  expect(ran.done[0]!.said).toContain('two')
+  expect([...ran.notRun].sort()).toEqual(['never', 'under-way'])
+  expect(await Bun.file(join(root, 'unreached')).exists()).toBe(false)
+}), 20_000)
+
+test('with runOn every job runs and every failure is kept', async () => withFolder(async root => {
+  const ran = await runJobs([script(root, 'one', 'process.exit(3)'), script(root, 'two', 'process.exit(4)'), script(root, 'three', '')], { workers: 1, runOn: true, ...quiet })
+  expect([ran.done.filter(job => !job.ok).map(job => job.name), ran.notRun]).toEqual([['one', 'two'], []])
+}))
+
+test('a test file that runs no test has failed, even where it ends well', async () => withFolder(async root => {
+  const empty: Job = { name: 'empty', cwd: root, seconds: 1, tests: true, command: [process.execPath, '-e', 'console.log("nothing here")'] }
+  const { done } = await runJobs([empty], { workers: 1, ...quiet })
+  expect([done[0]!.ok, done[0]!.said]).toEqual([false, 'nothing here\n(it ran no test)'])
+}))
+
+test('calling the run off ends what is under way, starts nothing more and says who called', async () => withFolder(async root => {
+  const marker = join(root, 'pid')
+  const code = `import { runJobs } from ${JSON.stringify(join(import.meta.dir, 'jobs.ts'))}
+    const ran = await runJobs([
+      { name: 'stubborn', cwd: '.', seconds: 2, tests: false, command: [process.execPath, '-e', ${JSON.stringify(`process.on('SIGTERM', () => {}); await Bun.write(${JSON.stringify(marker)}, String(process.pid)); await Bun.sleep(60000)`)}] },
+      { name: 'next', cwd: '.', seconds: 1, tests: false, command: [process.execPath, '-e', ${JSON.stringify(`await Bun.write(${JSON.stringify(join(root, 'unreached'))}, '')`)}] },
+    ], { workers: 1 }); process.exit(ran.stoppedBy ?? 0)`
+  const child = Bun.spawn([process.execPath, '-e', code], { stdout: 'ignore', stderr: 'inherit' }), until = Date.now() + 10_000
+  while (!await Bun.file(marker).exists() && Date.now() < until) await Bun.sleep(20)
+  const pid = Number(await Bun.file(marker).text())
+  child.kill('SIGTERM')
+  expect(await child.exited).toBe(143)
+  expect(() => process.kill(pid, 0)).toThrow()
+  expect(await Bun.file(join(root, 'unreached')).exists()).toBe(false)
+}), 20_000)

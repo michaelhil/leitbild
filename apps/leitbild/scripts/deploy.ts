@@ -72,7 +72,7 @@ interface DeploymentManifest {
 
 const usage = (): string => `Usage: bun run deploy -- [--dry-run] [--yes] [--install]
 
-  --dry-run  Validate and package without contacting production
+  --dry-run  Package without contacting production
   --yes      Skip the interactive production confirmation
   --install  Install the service, state directory, environment, and Caddy topology
 `
@@ -668,7 +668,7 @@ const main = async (): Promise<void> => {
   const branch = (await capture(['git', 'branch', '--show-current'])).trim() || '(detached)'
   const knowledgeRoot = knowledgeRepositoryPath(WORKSPACE_ROOT)
   const artifact = await withPreparedPlatform({
-    codeRoot: WORKSPACE_ROOT, knowledgeRoot, codeRevision: baseCommit, full: true,
+    codeRoot: WORKSPACE_ROOT, knowledgeRoot, codeRevision: baseCommit, release: true,
   }, async (root, revision, knowledge) => {
     if (activeRelease !== null) {
       await capture(['git', 'merge-base', '--is-ancestor', activeRelease.knowledgeRevision, knowledge.revision], knowledgeRoot).catch(error => {
