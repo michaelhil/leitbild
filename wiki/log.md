@@ -3981,3 +3981,13 @@ The owner approved a release path for the page alone on 19 December 2026 ("Rule 
 - **NOT RUN:** `tools/deploy-tests/page-release.ts`, the test of the whole path against a stand-in server on this machine. The automatic check of this session refused it, and the owner decides. Until it has passed, no row of `bun run check` starts it and no page should be released this way.
 - **Run on this branch:** `bun run check --short`, and the live-check tests (`deploy-checks.ts`, 40 passed), with two new cases for a server whose revision does not change. The test of the way back through the changed `tools/deploy.ts` (`switch-back.test.sh`): 18 passed.
 - **After a fresh review:** the live checks of every release now open the Norway page and ask for the map it names (nothing looked at the page before); a dry run says at once when a release lacks the live page's commit. `deploy-checks.ts`: 42 passed.
+
+## 2026-12-20 · The check's rows run side by side
+
+The owner asked for the gains found while Leitbild's check was built. Until now the rows of `bun run check` ran one after another, on one of the Mac's eight cores most of the time. Detail: [the lanes](40-method/checks.md#side-by-side-and-the-stop-at-the-first-failure-2026-12-20).
+
+- **Side by side:** two rows of tests and two of browser checks at a time in a whole run, one and one in `--short` and `--worlds`. Each suite's files run in three processes, the editions are built four at a time. What reads the clock runs at the end with nothing beside it. The set of rows is the same, with one added: a frame rate that fell short beside other work is measured once more alone.
+- **Measured:** `--short` 397 s beside another session's job (708 to 805 s before), all 24 rows, nothing failed. A whole run has not been timed yet; the next release's check is the first.
+- **`--worlds` waits for nobody** and holds nobody up: it writes nothing that another check reads.
+- **A test that left itself out:** the one of the pump's seals skipped itself when the pump had not been built in the folder, and every `--short` run so far did so without a word. It now reads the editions of the run.
+- **`wiki/log.md` merges by itself** (`.gitattributes`): two branches that each add an entry at the end keep both.
