@@ -1708,9 +1708,12 @@ const invokeCapability = async (
     // The Host broker carries no role set. In a role scene it serves people only
     // the open scene controls and serves AI nothing scene-scoped.
     if (invocation.resource?.type === 'world.scene') {
-      const ai = invocation.access.actor.kind === 'ai'
-      if (ai || !roleSceneOpenCapabilityIds.has(capabilityId)) {
-        if (await registry.sceneRoles(requireSceneResource(invocation)) !== null) throw ai ? aiRoleSceneRefusal() : roleRequiredRefusal()
+      const ai = invocation.access.actor.kind === 'ai', open = roleSceneOpenCapabilityIds.has(capabilityId)
+      // What is open, and the summary, tells nothing of a side and answers for a scene asleep; whatever reads the scene itself wakes it here.
+      if (ai || !open) {
+        await (open || capabilityId === 'world.scene.read' ? registry.enterAwake : registry.enter)(requireSceneResource(invocation), roles => {
+          if (roles !== null) throw ai ? aiRoleSceneRefusal() : roleRequiredRefusal()
+        })
       }
     }
     const ai = invocation.access.actor.kind === 'ai'
@@ -1840,7 +1843,7 @@ export const handleWorldModuleApi = async (
     if (error instanceof Error && 'code' in error && error.code === 'scene_busy') return apiError(409, 'scene_busy', error.message)
     if (error instanceof Error && 'code' in error && error.code === 'scene_failed') return apiError(409, 'scene_failed', error.message)
     if (error instanceof Error && 'code' in error && typeof error.code === 'string'
-      && ['scene_changed', 'scene_unreadable', 'scene_commit_uncertain', 'scene_observer_failed', 'scene_recovery_required', 'scene_closed'].includes(error.code)) return apiError(409, error.code, error.message)
+      && ['scene_unreadable', 'scene_commit_uncertain', 'scene_observer_failed', 'scene_recovery_required', 'scene_closed'].includes(error.code)) return apiError(409, error.code, error.message)
     if (error instanceof Error && 'code' in error && error.code === 'fast_forward_unsupported') return apiError(422, 'fast_forward_unsupported', error.message)
     if (error instanceof Error && 'code' in error && error.code === 'workspace_capacity_exceeded') return apiError(503, 'workspace_capacity_exceeded', error.message)
     if (error instanceof Error && 'code' in error && error.code === 'scene_name_changed') {

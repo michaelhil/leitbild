@@ -448,26 +448,22 @@ export const createServer = (config: ServerConfig): { readonly stop: () => Promi
           const sceneIdResult = sceneIdSchema.safeParse(rawSceneId)
           if (!sceneIdResult.success) return secure(new Response('Invalid scene id', { status: 400 }))
           const sceneId = sceneIdResult.data
-          let runtime
+          let entered
           try {
-            runtime = await workspaceRuntime.scenes.load(sceneId)
+            entered = await workspaceRuntime.scenes.enter(sceneId, (roles): ClientPerspective | null => {
+              const resolved = resolveScenePerspective(roles, parseRoleSetParameter(url.searchParams.get(roleSetParameter)))
+              assertHoldsRole(resolved)
+              return resolved.kind === 'roles' ? { roleIds: resolved.roleIds, epoch: 1 } : null
+            })
           } catch (err) {
             if ((err as Error).message.startsWith('Scene not found:')) {
               return secure(new Response('Scene not found', { status: 404 }))
             }
-            throw err
-          }
-          let perspective: ClientPerspective | null
-          try {
-            const resolved = resolveScenePerspective(runtime.roles(), parseRoleSetParameter(url.searchParams.get(roleSetParameter)))
-            assertHoldsRole(resolved)
-            perspective = resolved.kind === 'roles' ? { roleIds: resolved.roleIds, epoch: 1 } : null
-          } catch (err) {
             if (isRoleGateRefusal(err)) return secure(apiError(err.status, err.code, err.message, err.details))
             throw err
           }
         const upgraded = serverApi.upgrade(req, { data: {
-          workspaceId, sceneId, perspective, runtime,
+          workspaceId, sceneId, perspective: entered.as, runtime: entered.runtime,
           clientId: newRealtimeInputSession(), lastInputSequence: -1, closed: false,
         } })
         return upgraded ? undefined : secure(new Response('WebSocket upgrade failed', { status: 400 }))
@@ -478,7 +474,7 @@ export const createServer = (config: ServerConfig): { readonly stop: () => Promi
           if ((err as Error).message.startsWith('World Module not provisioned:')) return secure(apiError(404, 'workspace_not_found', 'World is not enabled in this Workspace'))
           if (err instanceof Error && 'code' in err && err.code === 'workspace_closing') return secure(apiError(409, 'workspace_closing', err.message))
           if (err instanceof Error && 'code' in err && err.code === 'workspace_capacity_exceeded') return secure(apiError(503, 'workspace_capacity_exceeded', err.message))
-          if (err instanceof Error && 'code' in err && (err.code === 'scene_failed' || err.code === 'scene_changed' || err.code === 'scene_unreadable')) return secure(apiError(409, err.code, err.message))
+          if (err instanceof Error && 'code' in err && (err.code === 'scene_failed' || err.code === 'scene_unreadable')) return secure(apiError(409, err.code, err.message))
           const sharedScreensRefusal = sharedScreensStatus(err)
           if (sharedScreensRefusal !== null && err instanceof Error && 'code' in err && typeof err.code === 'string') return secure(apiError(sharedScreensRefusal, err.code, err.message))
           throw err

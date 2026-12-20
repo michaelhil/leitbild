@@ -263,6 +263,14 @@ export interface SceneRegistry {
    * beginning was cut short or no longer reads is loaded for them, which begins it.
    */
   readonly sceneRoles: (id: SceneId) => Promise<SceneRoles | null>
+  /**
+   * How a request reaches what scene `id` holds. `judge` says from the scene's roles who asks, or refuses. Its files are asked first, so that a refused
+   * request wakes nothing; then the scene is awake, and its own roles are the ones that count, for waking it may begin it again with others. The
+   * request's lease keeps it: held, it is neither arranged, reset nor closed, so what was judged stays true until the answer has left.
+   */
+  readonly enter: <T>(id: SceneId, judge: (roles: SceneRoles | null) => T) => Promise<{ readonly runtime: SceneRuntime; readonly as: T }>
+  /** The same for a request that never wakes a scene: of one asleep there is nothing to read. */
+  readonly enterAwake: <T>(id: SceneId, judge: (roles: SceneRoles | null) => T) => Promise<{ readonly runtime: SceneRuntime | undefined; readonly as: T }>
   readonly status: () => Promise<SceneRegistryStatus>
   /**
    * The loaded scenes and those advancing, read from memory alone: it loads no
@@ -355,8 +363,17 @@ export const createSceneRegistry = (config: {
   const compiledArrangements = new Map<string, Promise<CompiledScene>>()
   // Each stored scene as read or last written, and the facts of what its now began from, kept so that a list or a
   // summary does not read the files of every scene each time. Every write here goes through these.
-  const storedScenes = new Map<SceneId, { readonly stored: StoredScene; readonly digest: string }>()
-  const beganFacts = new Map<SceneId, BeganFacts | null>()
+  // Kept is the reading itself: one that ends late answers whoever asked for it and never replaces what was written meanwhile.
+  const storedScenes = new Map<SceneId, Promise<{ readonly stored: StoredScene; readonly digest: string } | null>>()
+  const beganFacts = new Map<SceneId, Promise<BeganFacts | null>>()
+  const readOnce = <T>(kept: Map<SceneId, Promise<T>>, id: SceneId, read: () => Promise<T>, keep: (value: T) => boolean = () => true): Promise<T> => {
+    const known = kept.get(id)
+    if (known !== undefined) return known
+    const reading = read(), drop = (): void => { if (kept.get(id) === reading) kept.delete(id) }
+    kept.set(id, reading)
+    reading.then(value => { if (!keep(value)) drop() }, drop)
+    return reading
+  }
   // Where each scene not loaded now stands: as it was when last closed, or as its stored snapshot was first read. A summary
   // or execution read of such a scene answers from here, so a page polling it does not read its snapshot each time.
   const standingScenes = new Map<SceneId, StandingScene>()
@@ -590,14 +607,12 @@ export const createSceneRegistry = (config: {
 
   const notFound = (id: SceneId): Error => new Error(`Scene not found: ${id}`)
 
-  /** Stored scene `id`, read once and then from memory; null when there is none. */
-  const readScene = async (id: SceneId): Promise<StoredScene | null> => {
-    const known = storedScenes.get(id)
-    if (known !== undefined) return known.stored
+  /** Stored scene `id` with its digest, read once and then from memory; null when there is none. */
+  const recordOf = (id: SceneId) => readOnce(storedScenes, id, async () => {
     const stored = await readStoredScene(pathsOf(id).scene).catch((error: unknown) => { throw isFaultOfStored(error) ? unreadable(id, error) : error })
-    if (stored !== null) storedScenes.set(id, { stored, digest: sceneDigest(stored) })
-    return stored
-  }
+    return stored === null ? null : { stored, digest: sceneDigest(stored) }
+  }, record => record !== null)
+  const readScene = async (id: SceneId): Promise<StoredScene | null> => (await recordOf(id))?.stored ?? null
   const sceneOrRefuse = async (id: SceneId): Promise<StoredScene> => {
     const stored = await readScene(id)
     if (stored === null) throw notFound(id)
@@ -605,17 +620,13 @@ export const createSceneRegistry = (config: {
   }
   const writeScene = async (id: SceneId, stored: StoredScene): Promise<void> => {
     await writeStoredScene(pathsOf(id).scene, stored)
-    storedScenes.set(id, { stored, digest: sceneDigest(stored) })
+    storedScenes.set(id, Promise.resolve({ stored, digest: sceneDigest(stored) }))
   }
   /** What scene `id`'s now began from, as a summary needs it; null for a scene with no beginning (one cut short). */
-  const beganOf = async (id: SceneId): Promise<BeganFacts | null> => {
-    const known = beganFacts.get(id)
-    if (known !== undefined) return known
+  const beganOf = (id: SceneId): Promise<BeganFacts | null> => readOnce(beganFacts, id, async () => {
     const began = await readBegan(pathsOf(id).began)
-    const facts = began === null ? null : factsOf(began)
-    beganFacts.set(id, facts)
-    return facts
-  }
+    return began === null ? null : factsOf(began)
+  })
 
   /** A scene to make, as it is stored: the prepared scene it names, or the scene given, read by the one reader. */
   const sceneToMake = (request: CreateScene): StoredScene => {
@@ -688,7 +699,8 @@ export const createSceneRegistry = (config: {
     const sceneRuntime = config.sceneRuntimeResolver.resolve(compiled)
     validateRetainedObjects(sceneRuntime, sceneRuntime.initialObjects)
     const began = beganFrom(stored, compiled, sceneRuntime)
-    beganFacts.set(id, null)
+    beganFacts.set(id, Promise.resolve(null))
+    standingScenes.delete(id)
     executionStates.delete(id)
     awaitingFirstScreen.delete(id)
     await rm(paths.now, { recursive: true, force: true })
@@ -699,7 +711,7 @@ export const createSceneRegistry = (config: {
       await copyIfThere(paths.beginsRuntimes, paths.runtimes)
     }
     await writeBegan(paths.began, began)
-    beganFacts.set(id, factsOf(began))
+    beganFacts.set(id, Promise.resolve(factsOf(began)))
     let saved
     try { saved = await checkSaved(id, began, sceneRuntime) }
     catch (error) {
@@ -1144,10 +1156,9 @@ export const createSceneRegistry = (config: {
       executionStates.set(id, state)
       await executionStoreFor(id).save(state)
     }).catch(async error => {
-      const reason = error instanceof Error ? error.message : String(error)
-      runtime.failStop(reason)
+      runtime.failStop(error)
       const currentSimulationTime = runtime.snapshot().clock?.currentTime ?? acceleration.currentSimulationTime
-      acceleration = accelerationStateSchema.parse({ ...acceleration, status: 'failed', currentSimulationTime, updatedAt: nowIso(), error: reason })
+      acceleration = accelerationStateSchema.parse({ ...acceleration, status: 'failed', currentSimulationTime, updatedAt: nowIso(), error: runtime.failure()! })
       state = scenePlaybackStateSchema.parse({
         ...state, playback: 'paused', currentSimulationTime, updatedAt: acceleration.updatedAt, acceleration,
       })
@@ -1336,12 +1347,7 @@ export const createSceneRegistry = (config: {
       if (began === null) return await beginStored(id, stored)
       let saved
       try { saved = await checkSaved(id, began) }
-      catch (error) {
-        const runtime = await again(error)
-        // Who asked was let in by the roles of the now that went. Where the new one has others, it is refused and asks anew.
-        if (!Bun.deepEquals(runtime.roles(), sceneRolesOf(began.compiled))) throw Object.assign(new Error('This scene has begun again with other roles than it had: ask once more'), { code: 'scene_changed' })
-        return runtime
-      }
+      catch (error) { return await again(error) }
       return await createRuntime({ id, saved })
     })
   })
@@ -1493,10 +1499,19 @@ export const createSceneRegistry = (config: {
     const creating = creatingScenes.get(id)
     if (creating) return (await creating).roles()
     await sceneOrRefuse(id)
-    // In the scene's turn, so a change of it under way is over: these are the roles of the now its caller then reads.
+    // In the scene's turn, so a change of it under way is over.
     // A beginning that no longer reads is begun again by `load`, like one cut short.
     const began = await lifecycle.run(id, () => beganOf(id).catch(() => null))
     return began === null ? (await load(id)).roles() : began.roles
+  }
+  const enter: SceneRegistry['enter'] = async (id, judge) => {
+    judge(await sceneRoles(id))
+    const runtime = await load(id)
+    return { runtime, as: judge(runtime.roles()) }
+  }
+  const enterAwake: SceneRegistry['enterAwake'] = async (id, judge) => {
+    const asleep = judge(await sceneRoles(id)), runtime = scenes.get(id)
+    return { runtime, as: runtime === undefined ? asleep : judge(runtime.roles()) }
   }
 
   /** Where scene `id`, not loaded now, stands (`standingScenes`); its stored snapshot is read for it only the first time. */
@@ -1515,10 +1530,11 @@ export const createSceneRegistry = (config: {
   }
 
   const readSummary = async (id: SceneId): Promise<SceneSummary> => {
-    const stored = await readScene(id)
-    if (stored === null) return unavailableSummary(id, 'This scene has no scene.json')
-    const loaded = scenes.get(id)
+    const record = await recordOf(id)
+    if (record === null) return unavailableSummary(id, 'This scene has no scene.json')
+    const { stored, digest } = record
     const began = await beganOf(id)
+    const loaded = scenes.get(id)
     // A now with no beginning (one cut short) says nothing of where the scene stands.
     let standing: StandingScene = { snapshotSeq: null, objectCount: null, clock: null }
     let loadError: string | undefined
@@ -1529,12 +1545,12 @@ export const createSceneRegistry = (config: {
         loadError = unreadable(id, err).message
       }
     }
-    const roles = began?.roles ?? null
+    const roles = loaded === undefined ? began?.roles ?? null : loaded.roles()
     return {
       id,
       title: stored.arranged.label,
       preparedId: stored.arranged.id,
-      digest: storedScenes.get(id)?.digest ?? sceneDigest(stored),
+      digest,
       createdAt: began?.at ?? null,
       loaded: loaded !== undefined,
       ...standing,
@@ -1711,7 +1727,7 @@ export const createSceneRegistry = (config: {
       })
       for (const [runtimeId, state] of Object.entries(seed.checkpoint.runtimeStates)) await createJsonRuntimeStateStore({ runtimeId, path: paths.runtime(runtimeId) }).save(state)
       await writeBegan(paths.began, seed.began)
-      beganFacts.set(id, factsOf(seed.began))
+      beganFacts.set(id, Promise.resolve(factsOf(seed.began)))
       return await createRuntime({ id, saved: await checkSaved(id, seed.began) })
     },
     form,
@@ -1775,6 +1791,8 @@ export const createSceneRegistry = (config: {
     listKnown,
     summary: summaryFor,
     sceneRoles,
+    enter,
+    enterAwake,
     status,
     activity,
     acquireLease,

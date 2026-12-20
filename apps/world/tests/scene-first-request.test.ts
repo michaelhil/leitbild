@@ -277,7 +277,7 @@ describe('the first request to a scene with sides', () => {
     })
   }, 60_000)
 
-  test('where its now no longer fits, it begins again with the sides it was given since, and whoever asked as of the old now is refused', async () => {
+  test('where its now no longer fits, it begins again with the sides it was given since, and everyone who asks at that moment is judged by those', async () => {
     const first: ReadonlyArray<readonly [string, (id: SceneId) => Promise<Answer>]> = [
       ['role_required', id => route('GET', `/scenes/${id}`)], ['role_required', id => invoke('human', 'world.scene.objects.search', id)],
       ['ai_role_scene_unsupported', id => invoke('ai', 'world.scene.objects.search', id)], ['ai_role_scene_unsupported', id => invoke('ai', 'world.scene.context', id)],
@@ -287,9 +287,9 @@ describe('the first request to a scene with sides', () => {
     for (const _ of first) ids.push(await arrangedUnderWay())
     await restarted(async pathsOf => { for (const id of ids) await rewrite(pathsOf(id).snapshot, saved => { saved.snapshot.scene.aWordOfAnotherRelease = true }) })
     for (const [at, [code, play]] of first.entries()) {
-      const answer = await play(ids[at]!), again = await play(ids[at]!)
-      expect([at, answer.status, again.status, again.body.error.code]).toEqual([at, 409, 403, code])
-      expect(answer.text + again.text).not.toContain(nonce)
+      // Sent together: the first to come wakes the scene, and the others find it awake.
+      const answers = await Promise.all([1, 2, 3].map(() => play(ids[at]!)))
+      for (const answer of [...answers, await play(ids[at]!)]) refused(`${at}`, answer, code)
     }
   }, 60_000)
 
@@ -316,6 +316,20 @@ describe('the first request to a scene with sides', () => {
       for (const id of ids) await (await world.runs()).delete(id)
     }
   }, 60_000)
+
+  test('why it stopped is told to the log too, where it has sides; an open scene says it', async () => {
+    const scenes = await world.runs(), logged = spyOn(console, 'error').mockImplementation(() => undefined)
+    try {
+      for (const [preparedId, says] of [[written.arranged.id, false], [openScene.arranged.id, true]] as const) {
+        const { id } = await scenes.create({ preparedId, paused: true }), scene = await scenes.load(id)
+        scene.failStop(new Error(`no such object: ${names.redUnit.id}`))
+        const answer = await route('POST', `/scenes/${id}/capabilities/world.scene.read-object/invoke?${says ? '' : 'roles=blue-lead'}`)
+        expect([answer.text, scene.failure()!].map(text => text.includes(names.redUnit.id))).toEqual([false, says])
+        expect(logged.mock.calls.some(([line]) => String(line).includes(id) && String(line).includes(names.redUnit.id))).toBe(!says)
+        await scenes.delete(id)
+      }
+    } finally { logged.mockRestore() }
+  })
 
   test('a screen that joined before the scene had roles hears nothing more of it until it holds one', async () => {
     for (const [given, role] of [[written, 'red-lead'], [roleScene, 'dispatch']] as const) {

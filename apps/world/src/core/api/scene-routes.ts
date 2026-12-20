@@ -51,10 +51,15 @@ const isSideViewSceneRoute = (method: string, suffix: string): boolean =>
   || (method === 'POST' && /^\/capabilities\/[^/]+\/invoke$/.test(suffix))
   || (method === 'POST' && /^\/(guide|presentation)\/[a-z]+$/.test(suffix))
 
+/** The scene routes that wake a scene nobody has open; every other one answers only for a scene that is awake. */
+const wakesScene = (suffix: string): boolean => /^(\/procedures(\/[^/]+)?|\/procedure-runs|\/(guide|presentation)\/[a-z]+)?$/.test(suffix)
+
 interface RouteView {
   readonly perspective: ScenePerspective
   /** What the caller sees; everything in open mode and on open routes without a role set. */
   readonly sees: RoleSees
+  /** The scene this request reads, by whose own roles it was let in; none for an open route, or where the scene is asleep. */
+  readonly runtime?: SceneRuntime | undefined
 }
 
 const openView: RouteView = { perspective: { kind: 'open' }, sees: 'all' }
@@ -67,15 +72,17 @@ const sceneRouteView = async (req: Request, url: URL, pathname: string, registry
   const requested = parseRoleSetParameter(url.searchParams.get(roleSetParameter))
   if (open && requested === null) return openView
   const sceneId = sceneIdSchema.parse(decodeURIComponent(match[1] ?? ''))
-  const declaration = await registry.sceneRoles(sceneId)
-  // Open routes need no role. Only in a sided scene does one asked with a role
-  // set answer as that view, so a side view never reaches copy or delete.
-  if (open && declaration?.sides === undefined) return openView
-  const perspective = resolveScenePerspective(declaration, requested)
-  if (!open) assertHoldsRole(perspective)
-  const sees = seesOfPerspective(declaration, perspective)
-  if (isSideView(sees) && !isSideViewSceneRoute(req.method, suffix)) throw roleViewNotSupportedRefusal('This scene route')
-  return { perspective, sees }
+  const { runtime, as } = await (!open && wakesScene(suffix) ? registry.enter : registry.enterAwake)(sceneId, (declaration): RouteView => {
+    // Open routes need no role. Only in a sided scene does one asked with a role
+    // set answer as that view, so a side view never reaches copy or delete.
+    if (open && declaration?.sides === undefined) return openView
+    const perspective = resolveScenePerspective(declaration, requested)
+    if (!open) assertHoldsRole(perspective)
+    const sees = seesOfPerspective(declaration, perspective)
+    if (isSideView(sees) && !isSideViewSceneRoute(req.method, suffix)) throw roleViewNotSupportedRefusal('This scene route')
+    return { perspective, sees }
+  })
+  return { ...as, runtime }
 }
 
 /** The scene fetch serves authoring material; asked as a side view of the scene's roles, it is refused. */
@@ -209,7 +216,7 @@ const handleSceneApiInner = async (
   const apiPrefix = `/api/workspaces/${encodeURIComponent(config.registry.workspaceId)}/world`
   if (!url.pathname.startsWith(`${apiPrefix}/`)) return null
   const pathname = url.pathname.slice(apiPrefix.length)
-  const { perspective, sees } = await sceneRouteView(req, url, pathname, config.registry)
+  const { perspective, sees, runtime } = await sceneRouteView(req, url, pathname, config.registry)
 
   const guidanceMatch = pathname.match(/^\/scenes\/([^/]+)\/(guide|presentation)\/([a-z]+)$/)
   if (guidanceMatch && req.method === 'POST') {
@@ -285,16 +292,7 @@ const handleSceneApiInner = async (
 
   const sceneMatch = pathname.match(/^\/scenes\/([^/]+)$/)
   if (sceneMatch && req.method === 'GET') {
-    const sceneId = sceneIdSchema.parse(decodeURIComponent(sceneMatch[1] ?? ''))
-    let runtime: SceneRuntime
-    try {
-      runtime = await config.registry.load(sceneId)
-    } catch (err) {
-      if ((err as Error).message.startsWith('Scene not found:')) {
-        return apiError(404, 'scene_not_found', 'scene not found')
-      }
-      throw err
-    }
+    if (!runtime) return apiError(404, 'scene_not_found', 'scene not found')
     return json(await sceneResponse(config.registry, runtime, sees, declarationsOnly(url)))
   }
 
@@ -307,16 +305,12 @@ const handleSceneApiInner = async (
 
   const snapshotMatch = pathname.match(/^\/scenes\/([^/]+)\/snapshot$/)
   if (snapshotMatch && req.method === 'GET') {
-    const sceneId = sceneIdSchema.parse(decodeURIComponent(snapshotMatch[1] ?? ''))
-    const runtime = config.registry.get(sceneId)
     if (!runtime) return apiError(404, 'scene_not_found', 'scene not found')
     return json(await sceneResponse(config.registry, runtime, sees, declarationsOnly(url)))
   }
 
   const capabilitiesMatch = pathname.match(/^\/scenes\/([^/]+)\/capabilities$/)
   if (capabilitiesMatch && req.method === 'GET') {
-    const sceneId = sceneIdSchema.parse(decodeURIComponent(capabilitiesMatch[1] ?? ''))
-    const runtime = config.registry.get(sceneId)
     if (!runtime) return apiError(404, 'scene_not_found', 'scene not found')
     return json(runtime.capabilities())
   }
@@ -331,7 +325,7 @@ const handleSceneApiInner = async (
     const release = config.registry.acquireLease(sceneId, 'api')
     try {
       const now = await sceneRouteView(req, url, pathname, config.registry)
-      return json(await sceneResponse(config.registry, await config.registry.load(sceneId), now.sees, declarationsOnly(url)))
+      return now.runtime ? json(await sceneResponse(config.registry, now.runtime, now.sees, declarationsOnly(url))) : apiError(404, 'scene_not_found', 'scene not found')
     } finally { release() }
   }
 
@@ -348,17 +342,13 @@ const handleSceneApiInner = async (
 
   const objectsMatch = pathname.match(/^\/scenes\/([^/]+)\/objects$/)
   if (objectsMatch && req.method === 'GET') {
-    const sceneId = sceneIdSchema.parse(decodeURIComponent(objectsMatch[1] ?? ''))
-    const runtime = config.registry.get(sceneId)
     if (!runtime) return apiError(404, 'scene_not_found', 'scene not found')
     return json({ objects: runtime.snapshot().objects })
   }
 
   const objectMatch = pathname.match(/^\/scenes\/([^/]+)\/objects\/([^/]+)$/)
   if (objectMatch && req.method === 'GET') {
-    const sceneId = sceneIdSchema.parse(decodeURIComponent(objectMatch[1] ?? ''))
     const objectId = objectIdSchema.parse(decodeURIComponent(objectMatch[2] ?? ''))
-    const runtime = config.registry.get(sceneId)
     if (!runtime) return apiError(404, 'scene_not_found', 'scene not found')
     const object = runtime.snapshot().objects.find(candidate => candidate.id === objectId)
     if (!object) return apiError(404, 'object_not_found', 'object not found')
@@ -367,10 +357,8 @@ const handleSceneApiInner = async (
 
   const eventsMatch = pathname.match(/^\/scenes\/([^/]+)\/events$/)
   if (eventsMatch && req.method === 'GET') {
-    const sceneId = sceneIdSchema.parse(decodeURIComponent(eventsMatch[1] ?? ''))
     const afterSeqParam = url.searchParams.get('afterSeq')
     const afterSeq = afterSeqParam === null ? undefined : z.coerce.number().int().nonnegative().parse(afterSeqParam)
-    const runtime = config.registry.get(sceneId)
     if (!runtime) return apiError(404, 'scene_not_found', 'scene not found')
     const events = runtime.events(afterSeq === undefined ? {} : { afterSeq })
     return json({ events, nextSeq: events.at(-1)?.seq ?? afterSeq ?? 0 })
@@ -378,8 +366,6 @@ const handleSceneApiInner = async (
 
   const historySamplesMatch = pathname.match(/^\/scenes\/([^/]+)\/history\/samples$/)
   if (historySamplesMatch && req.method === 'GET') {
-    const sceneId = sceneIdSchema.parse(decodeURIComponent(historySamplesMatch[1] ?? ''))
-    const runtime = config.registry.get(sceneId)
     if (!runtime) return apiError(404, 'scene_not_found', 'scene not found')
     const optional = (name: string): string | undefined => url.searchParams.get(name) ?? undefined
     const limitParam = optional('limit')
@@ -402,8 +388,6 @@ const handleSceneApiInner = async (
 
   const historyMatch = pathname.match(/^\/scenes\/([^/]+)\/history$/)
   if (historyMatch && req.method === 'GET') {
-    const sceneId = sceneIdSchema.parse(decodeURIComponent(historyMatch[1] ?? ''))
-    const runtime = config.registry.get(sceneId)
     if (!runtime) return apiError(404, 'scene_not_found', 'scene not found')
     const status = runtime.recordingStatus()
     return json({ status, series: status?.captureState === 'unavailable' ? null : runtime.recordingSeries() })
@@ -411,9 +395,7 @@ const handleSceneApiInner = async (
 
   const invocationMatch = pathname.match(/^\/scenes\/([^/]+)\/capabilities\/([^/]+)\/invoke$/)
   if (invocationMatch && req.method === 'POST') {
-    const sceneId = sceneIdSchema.parse(decodeURIComponent(invocationMatch[1] ?? ''))
     const capabilityId = decodeURIComponent(invocationMatch[2] ?? '')
-    const runtime = config.registry.get(sceneId)
     if (!runtime) return apiError(404, 'scene_not_found', 'scene not found')
     const invocation = capabilityInvocationRequestSchema.parse(await readJson(req))
     try {
@@ -441,7 +423,6 @@ const handleSceneApiInner = async (
   if (displayMatch && req.method === 'POST') {
     if (config.accessContext.actor.kind === 'ai') return apiError(403, 'display_route_for_people', 'The display routes serve people; the Assistant composes through world.scene.display.compose and reads and changes a dashboard through world.scene.dashboard.read and .update')
     // A display never loads a scene: one not loaded is reported, and the display waits for someone to open it.
-    const runtime = config.registry.get(sceneIdSchema.parse(decodeURIComponent(displayMatch[1] ?? '')))
     if (runtime === undefined) return apiError(409, 'scene_not_loaded', 'The scene is not loaded; a display shows it once someone opens it')
     const actor = actorForPerspective(buildSceneActorForAccess(config.accessContext), perspective)
     if (displayMatch[2] === 'layout') return await handleLayoutDisplay(config.registry, runtime, actor, await readJson(req))
@@ -453,8 +434,7 @@ const handleSceneApiInner = async (
 
   const procedureCatalogMatch = pathname.match(/^\/scenes\/([^/]+)\/procedures$/)
   if (procedureCatalogMatch && req.method === 'GET') {
-    const sceneId = sceneIdSchema.parse(decodeURIComponent(procedureCatalogMatch[1] ?? ''))
-    const runtime = await config.registry.load(sceneId)
+    if (!runtime) return apiError(404, 'scene_not_found', 'scene not found')
     const sourceIdParam = url.searchParams.get('sourceId')
     const refresh = url.searchParams.get('refresh') === 'true'
     const catalog = await runtime.procedureCatalog({
@@ -466,9 +446,8 @@ const handleSceneApiInner = async (
 
   const procedureDocumentMatch = pathname.match(/^\/scenes\/([^/]+)\/procedures\/([^/]+)$/)
   if (procedureDocumentMatch && req.method === 'GET') {
-    const sceneId = sceneIdSchema.parse(decodeURIComponent(procedureDocumentMatch[1] ?? ''))
+    if (!runtime) return apiError(404, 'scene_not_found', 'scene not found')
     const procedureId = procedureIdSchema.parse(decodeURIComponent(procedureDocumentMatch[2] ?? ''))
-    const runtime = await config.registry.load(sceneId)
     const sourceIdParam = url.searchParams.get('sourceId')
     const sourceRevisionParam = url.searchParams.get('sourceRevision')
     const sourcePathParam = url.searchParams.get('sourcePath')
@@ -488,8 +467,7 @@ const handleSceneApiInner = async (
 
   const procedureRunsMatch = pathname.match(/^\/scenes\/([^/]+)\/procedure-runs$/)
   if (procedureRunsMatch && req.method === 'GET') {
-    const sceneId = sceneIdSchema.parse(decodeURIComponent(procedureRunsMatch[1] ?? ''))
-    const runtime = await config.registry.load(sceneId)
+    if (!runtime) return apiError(404, 'scene_not_found', 'scene not found')
     return json({ procedures: runtime.snapshot().procedures ?? { runs: [] } })
   }
 
@@ -497,7 +475,6 @@ const handleSceneApiInner = async (
   if (signalMatch && req.method === 'POST') {
     const sceneId = sceneIdSchema.parse(decodeURIComponent(signalMatch[1] ?? ''))
     assertControllerRole(perspective, 'Sending a signal')
-    const runtime = config.registry.get(sceneId)
     if (!runtime) return apiError(404, 'scene_not_found', 'scene not found')
     const raw = await readJson(req)
     const { signal, actor } = buildSignal(sceneId, raw, actorIdForAccessContext(config.accessContext))
@@ -528,7 +505,7 @@ export const handleSceneApi = async (
     if (err instanceof Error && 'code' in err && err.code === 'scene_busy') return apiError(409, 'scene_busy', err.message)
     if (err instanceof Error && 'code' in err && err.code === 'scene_failed') return apiError(409, 'scene_failed', err.message)
     if (err instanceof Error && 'code' in err && typeof err.code === 'string'
-      && ['scene_changed', 'scene_unreadable', 'scene_commit_uncertain', 'scene_observer_failed', 'scene_recovery_required', 'scene_closed'].includes(err.code)) return apiError(409, err.code, err.message)
+      && ['scene_unreadable', 'scene_commit_uncertain', 'scene_observer_failed', 'scene_recovery_required', 'scene_closed'].includes(err.code)) return apiError(409, err.code, err.message)
     if (err instanceof Error && 'code' in err && err.code === 'fast_forward_unsupported') return apiError(422, 'fast_forward_unsupported', err.message)
     if (err instanceof SyntaxError) return apiError(400, 'invalid_json', err.message)
     if (err instanceof z.ZodError) return apiError(400, 'invalid_request', zodReason(err))

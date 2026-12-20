@@ -85,7 +85,7 @@ export interface SceneRuntime {
     readonly shouldStop: () => boolean
     readonly onProgress?: (currentSimulationTime: IsoTimestamp) => void | Promise<void>
   }) => Promise<{ readonly currentSimulationTime: IsoTimestamp; readonly stoppedEarly: boolean }>
-  readonly failStop: (reason: string) => void
+  readonly failStop: (reason: unknown) => void
   /** Why the scene stopped for good (failStop or an uncertain commit), or null while it can run. */
   readonly failure: () => string | null
   readonly events: (config?: { readonly afterSeq?: number }) => ReadonlyArray<SceneEvent>
@@ -316,9 +316,17 @@ export const createSceneRuntime = async (config: {
     if (closed) throw Object.assign(new Error('Scene is closed; nothing more is committed to it'), { code: 'scene_closed' })
   }
 
+  /** Why the scene stopped, as anyone may read it. In a scene with sides only the log says it: the cause can name one side's things. */
+  const causeToTell = (error: unknown): string => {
+    const cause = error instanceof Error ? error.message : String(error)
+    if (config.scene.roles?.sides === undefined) return cause
+    console.error(`scene ${config.id} has stopped: ${cause}`)
+    return 'the log of World says why'
+  }
+
   const failCommit = async (error: unknown, committedObservationFailure = false): Promise<never> => {
     if (!commitFailure) {
-      terminalExecutionFailure = `${committedObservationFailure ? 'Events committed, but runtime observation failed; recovery required' : 'Commit outcome is uncertain'}: ${error instanceof Error ? error.message : String(error)}`
+      terminalExecutionFailure = `${committedObservationFailure ? 'Events committed, but runtime observation failed; recovery required' : 'Commit outcome is uncertain'}: ${causeToTell(error)}`
       commitFailedAt = nowIso()
       commitFailure = Object.assign(new Error(terminalExecutionFailure, { cause: error }), { code: committedObservationFailure ? 'scene_observer_failed' : 'scene_commit_uncertain' })
       sceneClock.set({ ...sceneClock.read(), paused: true })
@@ -1683,7 +1691,7 @@ export const createSceneRuntime = async (config: {
       return capability.output.parse(await config.runtimeConnection.invokeQuery({ ...query, input: capability.input.parse(query.input) }))
     }),
     runMaximumPace,
-    failStop: (reason: string): void => { terminalExecutionFailure = reason },
+    failStop: (reason: unknown): void => { terminalExecutionFailure = causeToTell(reason) },
     failure: (): string | null => terminalExecutionFailure,
     events: (eventsConfig?: { readonly afterSeq?: number }): ReadonlyArray<SceneEvent> => {
       const afterSeq = eventsConfig?.afterSeq ?? -1
