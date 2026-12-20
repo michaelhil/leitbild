@@ -4025,7 +4025,7 @@ Released on the owner's yes together with Leitbild 7f69afeea (wiki 10ac7518). Li
 - **In it:** the check's rows side by side, Leitbild's list of seven items at their new addresses, the sweep of the drive lab, and the release of the Norway page by itself (`--page`, not yet tried against a server; not to be used before its test has run).
 - **Leitbild:** its saved simulations of before are gone, as decided: they had the old form. A screen that shows Leitbild starts a new one.
 - **Seen:** this release's own viewer and server on the Mac with leitbild.app itself: *Halden: loss of offsite power* on the 14 screens of the control room demo, all showing after 19 s. The list of items on leitbild.app is the same as `server/live-apps.json`, item by item and view by view.
-## 2026-12-20 · The drive lab, build 5: a parked car stands only where there is room for it (branch `parked-room`, not released)
+## 2026-12-20 · The drive lab, build 5: a parked car stands only where there is room for it (released with eb0162ae)
 
 The owner saw a tree growing through a parked car at Lillehammer and chose the first step of the sweep's findings: "Start with those two" (trees in parked cars, cars inside buildings).
 - **The rule** (`worlds/norway/room.ts`, described in [How the data is fused](79-geo-data/fusion-architecture.md)): a parked car stands only where its whole body, with a margin of 0.1 m (`rules.ts` `REGION.parked.margin`), is clear of building walls as drawn, tree trunks as drawn at the foot, lamp posts and poles, and other parked cars. The car gives way and the tree stays. One test for car parks, paved yards and kerbs (in the plan) and for drives and homes (in the piece, after the plan's cars). Of two cars too near, the higher lot stands. A car gives way only to cars that are clear of what stays, so both sides of a square's edge decide alike. Seven unit tests: a wall at a corner, a trunk, a post, another car, a car at an edge seen from both squares, the margin, and the car bodies.
@@ -4034,7 +4034,7 @@ The owner saw a tree growing through a parked car at Lillehammer and chose the f
 - **Cars** (20 squares with cars): 3,277 → 3,125 (4.6 % fewer). Car parks lost 0.8 %, paved yards 12 %, drives 21 % and homes 6 %; most were lost at Lillehammer (922 → 859). Details: `work/drive-lab/evidence/build-5/cars.md`.
 - **Cost:** the test takes 4–6 ms a square, against 8–11 s to build one at middle detail (Lillehammer, Oslo 261/6649). The whole build time did not change beyond the noise. No pictures were taken: the owner looked at the change in the lab.
 
-## 2026-12-20 · The drive lab, build 6: one tunnel rule kept, two taken out (branch `look-batch`, not released)
+## 2026-12-20 · The drive lab, build 6: one tunnel rule kept, two taken out (released with eb0162ae)
 
 The owner chose the three rules of `work/drive-lab/TUNNELS-1-simpler.md` ("Start all three") and kept them, with the parked-car rule. A fresh review of the batch (`work/drive-lab/review-batch-1.md`) then stopped the first. Rules: [How the data is fused](79-geo-data/fusion-architecture.md).
 - **A tunnel under buildings drawn as an ordinary road: built, reviewed and taken out.** It was decided per stretch, so it cut real tunnels under buildings in two: 265 of the 896 stretches it flipped have an end that is not a mouth. Squares could also disagree at their halo's edge, and the driving engine and the drawn world would then part. It is to be decided once per tunnel, from all outlines, when the map is next made.
@@ -4092,3 +4092,9 @@ Owner: "Yes, do that", then "continue". Start-up had been measured once with tim
   6.7 GB resident; 36 minutes in the gate's line before it. The edition equals the served one file by file (518 of 518 SHA-256; only
   `made` and the licence line differ in `edition.json`). Sweep, seed 1, 12 squares: the same 73 findings on both maps.
   [From download to scene](79-geo-data/process.md#2-bake-plan-step-n4).
+## 2026-12-20 · Released: parked cars with room around them, smaller steps at bridge ends and tunnel mouths (eb0162ae)
+
+Released on the owner's yes, live since 19:20, checked on the public site by the deploy's own checks. The whole check took 1,629 s (104 rows, nothing failed).
+
+- **In it:** builds 5 and 6 of the drive lab, above, and the log and corrections of the release before.
+- **Taken out on the way:** two tunnel rules that had passed the sweep. A review found that the first cut real tunnels in two; pictures from outside showed see-through holes after the second.
