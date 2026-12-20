@@ -34,7 +34,7 @@ import { spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { chromium, firefox, webkit, type Browser, type BrowserContext, type Frame } from "playwright-core";
+import { chromium, firefox, webkit, type Browser, type BrowserContext, type Frame } from "playwright";
 import { ROOT } from "./timeline.ts";
 
 const HEADER = readFileSync(import.meta.path, "utf8").split("\n"), USAGE = HEADER.slice(5, HEADER.findIndex(l => !l.startsWith("//"))).map(l => l.slice(3)).join("\n");

@@ -28,7 +28,7 @@ Commands are in the [tool reference](../80-reference/tools.md).
 | Component | Version | Used for | Where it comes from |
 |---|---|---|---|
 | Bun | 1.4.0 | runs TypeScript directly; package manager; bundler for the viewer and (`bun build --target bun`) for the server; test runner; since step 1 also the server's HTTP server (`Bun.serve`), locally and on the host | installed on the machine; the only runtime the project asks for. On the production host: `/opt/Synergon/runtime/bun`, from the official 1.4.0 release zip, checked against a pinned SHA-256 by `deploy/setup-server.sh`; GitHub Actions checks `bun --revision` is `1.4.0+34cbb9a40` |
-| TypeScript | 5.9.3 | type checking only (`tsc --noEmit`, part of `bun run check`); Bun runs the sources without a compile step | npm, pinned |
+| TypeScript | 6.0.3 | type checking only (`tsc --noEmit`, part of `bun run check`); Bun runs the sources without a compile step | npm, ^6.0.3 as in Leitbild; the lock file holds the version |
 | three.js | 0.187.0 | generator: vectors, matrices and the GLB writer path; viewer: rendering, controls, loading | npm, pinned |
 | Khronos glTF validator | 2.0.0-dev.3.10 | the file-format check on every `bun run check` | npm, pinned |
 | marked | 18.2.1 | Markdown to HTML for the wiki site (`bun run wiki build`) | npm, pinned; no dependencies of its own |
@@ -54,9 +54,9 @@ re-run.
 |---|---|---|---|---|
 | three | 0.187.0 | runtime (generator and browser) | MIT | — |
 | gltf-validator | 2.0.0-dev.3.10 | runtime of the checks | Apache-2.0 | — |
-| typescript | 5.9.3 | development | Apache-2.0 | — |
+| typescript | 6.0.3 | development | Apache-2.0 | — |
 | @types/three | 0.187.0 | development (type definitions) | MIT | @dimforge/rapier3d-compat 0.12.0 (Apache-2.0), @tweenjs/tween.js 23.1.3, @types/stats.js 0.17.4, @types/webxr 0.5.24, fflate 0.8.3, meshoptimizer 1.1.1 (all MIT) |
-| @types/bun | 1.3.3 | development (type definitions) | MIT | bun-types 1.3.3, @types/node, undici-types (MIT) |
+| @types/bun | 1.4.0 | development (type definitions) | MIT | bun-types 1.4.0, @types/node, undici-types (MIT) |
 | marked | 18.2.1 | development (wiki site) | MIT | — |
 
 Fifteen packages are installed in all; `node_modules` is 66 MB. The nine pulled-in packages come only
