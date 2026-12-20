@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { checkPlan, inputCodes } from '../check/check.ts'
 import { trainAInputs as laneSInputs } from '../solve/fixtures/train-a-case.ts'
 import { trainAInputs as laneKInputs } from '../../tests/harness/train-a-case.ts'
-import laneKCase from '../../tests/harness/fixtures/train-a-case-v0.2.json'
+import laneKCase from '../solve/fixtures/train-a-case-v0.2.json'
 import { TRAIN_A_CASE_SHA256, trainACase } from './fixtures/train-a-case.convert.ts'
 import { planInputsSchema, type PlanInputs } from './schema.ts'
 

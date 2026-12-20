@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import fragmentJson from '../plan/fixtures/train-a.fragment.json'
 import { planInputsSchema } from '../plan/schema.ts'
-import caseJson from '../../tests/harness/fixtures/train-a-case-v0.2.json'
+import caseJson from '../solve/fixtures/train-a-case-v0.2.json'
 import { trainAInputs } from '../../tests/harness/train-a-case.ts'
 
 // Lane K's harness and lane A's fixture each convert the frozen case (a552c921) on their own. Every value

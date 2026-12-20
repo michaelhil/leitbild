@@ -5,7 +5,7 @@ import { verifyCertificate, verifyEveryMethod, verifySpanRefusal } from './certi
 import type { CheckVariant } from './check.ts'
 import { recheckOption } from './recheck.ts'
 import { trainAInputs } from '../../tests/harness/train-a-case.ts'
-import caseJson from '../../tests/harness/fixtures/train-a-case-v0.2.json'
+import caseJson from '../solve/fixtures/train-a-case-v0.2.json'
 
 // Certificates are re-derived from the inputs. The flagship figures come from the frozen case: V1's chain
 // (motor out 3, pump out 5, rebuild 20, pump in 4, motor in 3, reconnect 2 = 37 h) from the crane's arrival,

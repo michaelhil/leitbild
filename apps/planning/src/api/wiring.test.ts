@@ -153,7 +153,7 @@ describe('the operations on the real solver and checker', () => {
   }, 120_000)
 
   test('twin v3: Generate refuses it above the certified size in planner words; every result stays within 4 KB', async () => {
-    const bench = JSON.parse(await Bun.file(new URL('../../tests/harness/fixtures/twin-v3.json', import.meta.url)).text())
+    const bench = JSON.parse(await Bun.file(new URL('../solve/fixtures/twin-v3.json', import.meta.url)).text())
     const twin = twinPlan(bench, twinV3Options(bench))
     const id = await planOf(twin.inputs)
     // 330 jobs per solve against the measured 33: refused before any solve (a 330-job solve is the solver's, called directly).
