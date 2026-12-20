@@ -20,3 +20,9 @@ export const PUBLIC_HEIGHTS = "https://tiles.mapterhorn.com";
 export const DEFAULT_MAP = "national", DEFAULT_PORT = 4180;
 /** The library of this worktree, where the vehicle's asset is found by its role. */
 export const ASSETS = join(ROOT, "assets");
+/** Of every square of the national map, its cells of each kind of place, written by the same bake (../bake/finish.ts), for the sweep's sample. */
+export const KINDS = join(NORWAY_WORK, "bake/kinds.bin");
+/** Where the sweep (./sweep.ts) writes its runs: the drive lab's work folder, never committed. */
+export const SWEEPS = join(dirname(NORWAY_WORK), "drive-lab/sweeps");
+/** The address of the lab's page the owner keeps open, for the sweep's links. */
+export const LAB = "http://localhost:4181";
