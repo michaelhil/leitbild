@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test"; import { heightOn, joined, kerbsOf, passages, pointAlong, wayOf, type Under } from "./ways.ts"; import { HALO, nothing, type HouseFact, type RoadFact } from "./facts.ts"; import { REGION } from "./rules.ts";
+import { expect, test } from "bun:test"; import { heightOn, joined, kerbsOf, pointAlong, wayOf, type Under } from "./ways.ts"; import type { RoadFact } from "./facts.ts";
 const road = (o: Partial<RoadFact>): RoadFact => ({ id: 5, kind: "primary", from: 0, long: 30000, surface: "paved", service: "", width: 0, lanes: 0, speed: 0, oneway: 0, layer: 0, bridge: false, tunnel: false, lit: false, round: false, closed: false, line: [0, 0, 10000, 0, 10000, 20000], ...o });
 test("a square's road comes on the national grid in whole centimetres, and a tunnel comes closed unless its floor is known under every point", () => { const w = wayOf(road({ tunnel: true }), 3, 6500); expect([...w.line]).toEqual([300000, 650000000, 310000, 650000000, 310000, 650020000]); expect(w.closed).toBe(true); expect("service" in w).toBe(false); expect(wayOf(road({ tunnel: true, heights: [1, 2, 3] }), 0, 0).closed).toBe(false); expect(wayOf(road({ tunnel: true, heights: [1, undefined, 3] }), 0, 0).closed).toBe(true); });
 test("a point along a road is found segment by segment, and stays on the road before its start and past its end", () => { const l = [0, 0, 10000, 0, 10000, 20000]; expect(pointAlong(l, 50)).toEqual({ e: 50, n: 0, k: 0, u: .5 }); expect(pointAlong(l, 200)).toEqual({ e: 100, n: 100, k: 1, u: .5 }); expect(pointAlong(l, 999)).toEqual({ e: 100, n: 200, k: 1, u: 1 }); expect(pointAlong(l, -5)).toEqual({ e: 0, n: 0, k: 0, u: 0 }); });
@@ -45,15 +45,4 @@ test("a drive drawn on the ground comes down the kerb to the road it leaves from
 test("a wheel beside the road's middle feels the ground under itself; on a deck and in a tunnel the road is level across", () => {
   const lean: Under = { ground: (_, n) => 2 + n * .1, deck: () => 10, kerb: .13 }, p = { e: 50, n: 2 }, w = wayOf(road({}), 0, 0); expect(heightOn(w, 50, undefined, lean, p)! - heightOn(w, 50, undefined, lean, { e: 50, n: 0 })!).toBeCloseTo(.2, 9);
   const b = wayOf(road({ bridge: true, layer: 1 }), 0, 0), t = wayOf(road({ tunnel: true, heights: [1000, 1000] }), 0, 0); expect(heightOn(b, 50, undefined, lean, p)).toBe(10); expect(heightOn(t, 50, undefined, lean, p)).toBe(heightOn(t, 50, undefined, lean)!);
-});
-// a service road 20 m east from 0 to 2000 cm on north 0; a block over its first 12 m, or over all of it
-const block = (to: number): HouseFact => ({ kind: "yes", register: 0, age: 0, levels: 0, height: 0, roof: "", worship: false, ring: [-500, -800, to, -800, to, 800, -500, 800] });
-const square = (road: RoadFact, houses: HouseFact[]) => { const f = nothing(3, 6500); f.roads = [road]; f.houses = houses; return passages(f).roads[0]!; };
-test("a tunnel half or more under building outlines is an ordinary road, decided only for a stretch every square it reaches sees whole", () => {
-  const most = HALO - REGION.ease, tube = road({ kind: "service", tunnel: true, heights: [500, 500], mouths: 3, line: [0, 0, 2000, 0] });
-  const flat = square(tube, [block(1200)]); expect(flat.tunnel).toBe(false); expect("heights" in flat || "mouths" in flat).toBe(false); expect(flat.line).toEqual(tube.line);
-  expect(square(tube, [block(800)])).toBe(tube); expect(square(tube, [])).toBe(tube);   // 40 % under: a tunnel still
-  expect(square(road({ kind: "footway", tunnel: true, line: [0, 0, 2000, 0] }), [block(2000)]).tunnel).toBe(true);   // no tube is drawn for a path
-  const long = (m: number) => road({ tunnel: true, heights: [500, 500], mouths: 3, line: [0, 0, m * 100, 0] }), over = (m: number) => [block(m * 100 + 100)];
-  expect(square(long(most), over(most)).tunnel).toBe(false); expect(square(long(most + 1), over(most + 1)).tunnel).toBe(true);
 });

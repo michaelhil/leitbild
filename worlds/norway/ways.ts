@@ -1,7 +1,7 @@
 // The roads as the driving engine gets them, and the height of whoever is on one. A road comes once, by way id and `from`, as soon as a square
 // that touches it is read, and is never let go. Its line stays in whole centimetres of the national grid: the scene's metres are worked out
 // afresh from them each time, never from metres worked out before.
-import { HALO, type Facts, type Line, type RoadFact } from "./facts.ts"; import { REGION } from "./rules.ts";
+import type { RoadFact } from "./facts.ts";
 /** How wide a road is drawn, metres, by its kind; ways of other kinds are paths. */
 export const WIDE: Record<string, number> = { motorway: 11, motorway_link: 6, trunk: 9, trunk_link: 6, primary: 8, primary_link: 6, secondary: 7, secondary_link: 6, tertiary: 6.5, tertiary_link: 5.5, residential: 5.5, unclassified: 5.5, living_street: 5, service: 3.6 };
 /** A drive or a parking aisle: painted on the ground as a path is, not let down a kerb as a road is. */
@@ -13,23 +13,6 @@ export interface DeckEnd { /** Metres along the stretch from its first point: 0,
 /** Centimetres in a kilometre: a square's lines are counted from its south-west corner. */
 const KM = 100_000;
 export const wayKey = (w: { id: number; from: number }) => w.id + ":" + w.from;
-/** A map tunnel that lies half or more of its length under building outlines (`REGION.passage`) is a road through or under a building: a
- *  gateway, a drive under a wing, lanes under a canopy. Its floor is the street's, so it is an ordinary road on the ground: no tube, no mouths,
- *  no ground opened (TUNNELS-1, 20 December). Decided once for the whole stretch, from its line and the outlines over it, so only where every
- *  square it reaches sees all of them: a square holds every building within its halo (HALO), and a stretch reaches a square's ground from as far
- *  as the ground is eased from a mouth (`REGION.ease`); a stretch longer than the difference keeps its tube. Only roads a tube is drawn for. */
-export function passages(f: Facts): Facts {
-  const most = (HALO - REGION.ease) * 100; let boxes: { ring: Line; x0: number; x1: number; y0: number; y1: number }[] | undefined;
-  const inRing = (r: Line, x: number, y: number) => { let is = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) { const a = r[i]!, b = r[i + 1]!, c = r[j]!, d = r[j + 1]!; if (b > y !== d > y && x < (c - a) * (y - b) / (d - b) + a) is = !is; } return is; };
-  f.roads = f.roads.map((r) => {
-    const l = r.line, n = l.length / 2; if (!r.tunnel || !WIDE[r.kind] || n < 2) return r; let long = 0; for (let k = 1; k < n; k++) long += Math.hypot(l[k * 2]! - l[k * 2 - 2]!, l[k * 2 + 1]! - l[k * 2 - 1]!); if (!long || long > most) return r;
-    boxes ??= f.houses.map(({ ring }) => { let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (let k = 0; k < ring.length; k += 2) { x0 = Math.min(x0, ring[k]!); x1 = Math.max(x1, ring[k]!); y0 = Math.min(y0, ring[k + 1]!); y1 = Math.max(y1, ring[k + 1]!); } return { ring, x0, x1, y0, y1 }; });
-    let under = 0; for (let k = 1; k < n; k++) { const ax = l[k * 2 - 2]!, ay = l[k * 2 - 1]!, dx = l[k * 2]! - ax, dy = l[k * 2 + 1]! - ay, d = Math.hypot(dx, dy), m = Math.max(1, Math.round(d / 100));   // the middle of every metre
-      for (let q = 0; q < m; q++) { const x = ax + dx * (q + .5) / m, y = ay + dy * (q + .5) / m; if (boxes.some((b) => x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1 && inRing(b.ring, x, y))) under += d / m; } }
-    if (under < long * REGION.passage) return r; const { heights: _, mouths: __, ...road } = r; return { ...road, tunnel: false };
-  });
-  return f;
-}
 /** A square's road as the engine gets it. */
 export function wayOf(r: RoadFact, i: number, j: number): Way {
   const line = new Int32Array(r.line.length); for (let k = 0; k < line.length; k += 2) { line[k] = r.line[k]! + i * KM; line[k + 1] = r.line[k + 1]! + j * KM; }

@@ -22,8 +22,6 @@ export const REGION = {
   parked: { margin: .1 },
   /** m: the farthest the ground and the wheels are eased from a bridge's end or a tunnel's mouth onto the road that leads on (./make.ts deckEnds, meet). */
   ease: 40,
-  /** A map tunnel that lies this share of its length or more under building outlines is a road through or under a building (./ways.ts passages). */
-  passage: .5,
   cars: ["#8e9192", "#c4c4c0", "#d6d6d1", "#d2d2ce", "#25282b", "#1d1f22", "#4c5054", "#9ba0a3", "#2c4468", "#6b1f1b", "#6f7477", "#3a3d40"],
 };
 
