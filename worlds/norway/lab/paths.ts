@@ -10,8 +10,10 @@ export const WORLD = join(ROOT, "worlds/norway");
 const main = () => { const r = spawnSync("git", ["-C", ROOT, "rev-parse", "--git-common-dir"], { encoding: "utf8" }); if (r.status !== 0) throw new Error("paths.ts: git does not say where the main checkout is: " + r.stderr.trim()); const g = r.stdout.trim(); return dirname(isAbsolute(g) ? g : resolve(ROOT, g)); };
 /** The Norway work folder: the maps and the height tiles lie in it, and are read where they lie (never copied). */
 export const NORWAY_WORK = process.env.SYNERGON_NORWAY_WORK ?? join(main(), "work/anywhere-norway");
-/** The maps the lab serves by name: the national map and the nine-place map (the same form, 146 MB), each a folder of `<region>.facts`, `.forest`, `edition.json`, `names.json`, `roads.bin`. */
-export const MAPS: Record<string, string> = { national: join(NORWAY_WORK, "bake/norway"), nine: join(NORWAY_WORK, "bake/facts") };
+/** The trial map's folder: all of the national map made again by ../bake/rebuild.ts, its in-between files kept beside the edition (`norway/`), for trying a bake rule. SYNERGON_MAP_TRIAL says another place. */
+export const TRIAL = process.env.SYNERGON_MAP_TRIAL ?? join(dirname(NORWAY_WORK), "drive-lab/map-trial");
+/** The maps the lab serves by name: the national map, the nine-place map (the same form, 146 MB) and the trial map, each a folder of `<region>.facts`, `.forest`, `edition.json`, `names.json`, `roads.bin`. */
+export const MAPS: Record<string, string> = { national: join(NORWAY_WORK, "bake/norway"), nine: join(NORWAY_WORK, "bake/facts"), trial: join(TRIAL, "norway") };
 /** The coarse height tiles (z0 to z12 of Norway, `z/x/y.webp`), for the sweep's sample (./sample.ts): 9 m cells near the ground. */
 export const COARSE_HEIGHTS = join(NORWAY_WORK, "downloads/22-coarse-norway"), COARSE_LEVEL = 12;
 /** The public height service the released page uses (worlds/norway/public.json): the only address outside this Mac the page may reach. */
@@ -24,8 +26,8 @@ export const TIMINGS = join(dirname(NORWAY_WORK), "drive-lab/timings");
 export const DEFAULT_MAP = "national", DEFAULT_PORT = 4180;
 /** The library of this worktree, where the vehicle's asset is found by its role. */
 export const ASSETS = join(ROOT, "assets");
-/** Of every square of the national map, its cells of each kind of place, written by the same bake (../bake/finish.ts), for the sweep's sample. */
-export const KINDS = join(NORWAY_WORK, "bake/kinds.bin");
+/** Of every square of a map, its cells of each kind of place, written by the bake that made the map (../bake/finish.ts), for the sweep's sample. */
+export const KINDS: Record<string, string> = { national: join(NORWAY_WORK, "bake/kinds.bin"), nine: join(NORWAY_WORK, "bake/kinds-places.bin"), trial: join(TRIAL, "kinds.bin") };
 /** Where the sweep (./sweep.ts) writes its runs: the drive lab's work folder, never committed. */
 export const SWEEPS = join(dirname(NORWAY_WORK), "drive-lab/sweeps");
 /** The address of the lab's page the owner keeps open, for the sweep's links. */

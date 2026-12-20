@@ -9,7 +9,7 @@ tags: [geo-data, process, pipeline]
 
 # From download to scene
 
-**Status:** a plan. The steps were designed and partly proven on 16–17 December 2026; the national download, the bake and the serving are not built yet. Where this page says what a step does, it means what it is designed to do.
+**Status:** the download, the bake and the serving of `facts` are built: the national edition was made on 19 December 2026 and is served since then, and one command makes it again (20 December, [below](#2-bake-plan-step-n4)). Parts of this page are still a plan (the server's own copy for a simulation, monthly updates); where it says what such a step does, it means what it is designed to do.
 
 ## TL;DR
 
@@ -53,7 +53,27 @@ On the project's Mac, or one of the owner's bigger machines for a national run:
 7. Cut Mapterhorn's z0–z12 for Norway and a margin past the border (about 0.1 GB, *estimate*), so horizons at the border are real.
 8. Write the metadata (ODbL notice, each source's date and checksum; `trial: true` until the checks have passed). Scan for banned names.
 
-**Time:** hours (*estimate*; the time of a national bake is not measured yet).
+**One command** makes the whole national map again, into a folder of its own: `bun worlds/norway/bake/rebuild.ts <folder> --extract <osm.pbf>`,
+only through the Mac's gate with the Mac alone. It runs the steps as the edition of 19 December was made, reads the sources where they lie
+and never writes there, keeps the in-between files in the folder (about 8 GB beside the 2.1 GB edition), skips a step that is done
+(`--from <step>` makes it and all after it again) and refuses to leave under 30 GB free. `--finish` makes only the last step again, for
+trying a rule of it: about 10 minutes. The lab serves the result as the map `trial` (`work/drive-lab/map-trial`), and the sweep reads it
+with `--map trial`.
+
+**Time** (*measured*, 20 December, the Mac alone, after 36 minutes in the gate's line): **26.5 minutes** in all.
+
+| Step | Script | Time | Most memory (resident, footprint) |
+|---|---|---|---|
+| map (OSM extract) | `map.ts` | 488 s | 6.7 GB, 7.2 GB |
+| land cover (N50) | `land.ts` | 151 s | 6.5 GB, 4.7 GB |
+| building register | `register.ts` | 26 s | 0.2 GB |
+| forest (SR16) | `survey.ts` | 261 s | 5.2 GB, 2.3 GB |
+| tunnel heights | `tunnels.ts` | 41 s | 0.5 GB |
+| names | `names.ts` | 13 s | 4.4 GB |
+| squares, the edition | `finish.ts` | 613 s | 4.8 GB, 2.6 GB |
+
+The edition it made is the served one to the byte: all 518 files have the SHA-256 that the edition of 19 December lists; its
+`edition.json` differs only in the time it was made and the licence line, which the bake writes since 19 December (2805d010).
 
 ## 3. Check before serving
 

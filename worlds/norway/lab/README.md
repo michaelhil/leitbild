@@ -11,7 +11,9 @@ bun worlds/norway/lab/serve.ts [--port 4180] [--map national|nine] [--heights pu
 
 It prints its address; open it in a browser. Edit a file of the page and load the page again: it is built anew on the first request after
 a change. Two worktrees side by side: give each its own `--port`. After a change to the lab's own server files (`serve.ts`, `paths.ts`),
-stop the server and start it again.
+stop the server and start it again. Maps by name (`paths.ts`): `national`, `nine` and `trial`, the national map made again by
+`worlds/norway/bake/rebuild.ts` into `work/drive-lab/map-trial` (`SYNERGON_MAP_TRIAL` says another place) for trying a bake rule;
+`--map trial` here, in `run.ts`, `pair.ts` and the sweep.
 
 **Heights kept on this Mac** (`--heights kept`): the page's height tiles, the public height service's own at the same levels, come from a
 folder of this Mac (`--kept`; left out: the drive lab's work folder, `work/drive-lab/measure/heights/`, never committed, which holds the tiles of
@@ -133,10 +135,10 @@ graphics card's time is not in it).
 ## The sweep: faults found without a browser
 
 ```
-bun worlds/norway/lab/sweep.ts [--sample 30] [--seed 1] [--jobs 2] [--compare <earlier run.jsonl>] [place | east,north | i/j ...]
+bun worlds/norway/lab/sweep.ts [--map national|nine|trial] [--sample 30] [--seed 1] [--jobs 2] [--compare <earlier run.jsonl>] [place | east,north | i/j ...]
 ```
 
-It builds squares of the national map in Bun with the page's own builder code (`make`, `prepare`, `square` at the middle detail, as a
+It builds squares of a map (the national one unless `--map` says another) in Bun with the page's own builder code (`make`, `prepare`, `square` at the middle detail, as a
 builder in the page does), and measures them for faults a visitor would see or drive into. Heavy: start it through the Mac's gate
 (`nice -n 15 bun work/wheel-loader/slot.ts bun worlds/norway/lab/sweep.ts …`).
 
