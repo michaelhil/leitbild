@@ -24,13 +24,13 @@ export interface PhysicalSceneView {
   readonly hiddenLayerIds?: ReadonlyArray<string>
 }
 /** Transient pointer/inspection emphasis; never part of a geometry identity. */
-export interface PhysicalSceneHighlight { readonly sceneId: string; readonly occurrenceId: string; readonly color: Color }
+export interface PhysicalSceneHighlight { readonly drawingId: string; readonly occurrenceId: string; readonly color: Color }
 /** Owner-qualified severity accent for drawing contours; solid material is architectural truth. */
 export interface PhysicalSubjectStyle { readonly color: Color | null; readonly emphasis: number }
 export type PhysicalSceneDescriptor = PackPhysicalSceneDescriptor
 export interface PhysicalSceneSource { readonly descriptor: PhysicalSceneDescriptor; readonly load: () => Promise<PackPhysicalScene> }
 export interface PhysicalSceneHit {
-  readonly sceneId: string
+  readonly drawingId: string
   readonly targetObjectId: string
   readonly occurrenceId: string
   readonly label: string

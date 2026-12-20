@@ -29,7 +29,7 @@ test('work areas decorate exact floor faces, preserve shaft openings and restore
     expect(mesh.lines.length).toBe(0) // Hatch is a material, not another coincident line surface.
   }
   const matrix = new Float64Array([.25, 0, 0, 0, 0, .25, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1])
-  const pick = (meshes: ReadonlyArray<PhysicalMesh>, x: number) => pickPhysicalMesh([{ sceneId: scene.id, meshes, matrix }], { x, y: 50 }, 100, 100)?.mesh.object.id
+  const pick = (meshes: ReadonlyArray<PhysicalMesh>, x: number) => pickPhysicalMesh([{ drawingId: scene.id, meshes, matrix }], { x, y: 50 }, 100, 100)?.mesh.object.id
   expect(pick(shown, 35)).toBe('left-floor')
   expect(pick(hidden, 35)).toBe('left-floor')
   expect(pick(shown, 50)).toBeUndefined()

@@ -12,11 +12,11 @@ export interface PhysicalViewportRenderer {
   readonly invalidatePicks: () => void
   readonly metrics: () => PhysicalBackendMetrics | null
   readonly pick: (point: { x: number; y: number }) => PhysicalSceneHit | null
-  readonly cheapProject: (sceneId: string, occurrenceId: string, levelId?: string) => PhysicalProjectedPoint | null
-  readonly visibleAt: (sceneId: string, occurrenceId: string, point: { x: number; y: number }) => boolean
-  readonly project: (sceneId: string, occurrenceId: string, levelId?: string) => PhysicalProjectedPoint | null
+  readonly cheapProject: (drawingId: string, occurrenceId: string, levelId?: string) => PhysicalProjectedPoint | null
+  readonly visibleAt: (drawingId: string, occurrenceId: string, point: { x: number; y: number }) => boolean
+  readonly project: (drawingId: string, occurrenceId: string, levelId?: string) => PhysicalProjectedPoint | null
   /** Project actual local path points with the displayed occurrence's level offset. */
-  readonly visitOccurrencePoints: (sceneId: string, occurrenceId: string, points: ReadonlyArray<Vector3>, visit: PhysicalProjectedPointVisitor, levelId?: string) => void
+  readonly visitOccurrencePoints: (drawingId: string, occurrenceId: string, points: ReadonlyArray<Vector3>, visit: PhysicalProjectedPointVisitor, levelId?: string) => void
 }
 export interface PhysicalViewport {
   readonly surface: PhysicalSceneSurface

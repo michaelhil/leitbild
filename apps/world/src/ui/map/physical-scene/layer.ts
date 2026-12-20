@@ -20,8 +20,8 @@ export const createPhysicalSceneLayer = (id: string, entries: () => ReadonlyArra
     render() { renderer?.compositeFrame() }, onRemove: dispose,
   }
   return { layer, dispose, setPalette: (next: PhysicalScenePalette) => renderer?.setPalette(next), setHighlight: (target: PhysicalSceneHighlight | null) => renderer?.setHighlight(target), retainGeometryIdentities: (identities: ReadonlySet<string>) => renderer?.retainGeometryIdentities(identities), invalidatePicks: () => renderer?.invalidatePicks(), metrics: () => renderer?.metrics() ?? finalMetrics, pick: (point: { x: number; y: number }) => renderer?.pick(point) ?? null,
-    cheapProject: (sceneId: string, occurrenceId: string, levelId?: string) => renderer?.cheapProject(sceneId, occurrenceId, levelId) ?? null,
-    visibleAt: (sceneId: string, occurrenceId: string, point: { x: number; y: number }) => renderer?.visibleAt(sceneId, occurrenceId, point) ?? false,
-    project: (sceneId: string, occurrenceId: string, levelId?: string) => renderer?.project(sceneId, occurrenceId, levelId) ?? null,
-    visitOccurrencePoints: (sceneId: string, occurrenceId: string, points: ReadonlyArray<Vector3>, visit: PhysicalProjectedPointVisitor, levelId?: string) => renderer?.visitOccurrencePoints(sceneId, occurrenceId, points, visit, levelId), context: () => gl }
+    cheapProject: (drawingId: string, occurrenceId: string, levelId?: string) => renderer?.cheapProject(drawingId, occurrenceId, levelId) ?? null,
+    visibleAt: (drawingId: string, occurrenceId: string, point: { x: number; y: number }) => renderer?.visibleAt(drawingId, occurrenceId, point) ?? false,
+    project: (drawingId: string, occurrenceId: string, levelId?: string) => renderer?.project(drawingId, occurrenceId, levelId) ?? null,
+    visitOccurrencePoints: (drawingId: string, occurrenceId: string, points: ReadonlyArray<Vector3>, visit: PhysicalProjectedPointVisitor, levelId?: string) => renderer?.visitOccurrencePoints(drawingId, occurrenceId, points, visit, levelId), context: () => gl }
 }

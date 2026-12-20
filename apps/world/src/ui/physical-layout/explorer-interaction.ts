@@ -24,11 +24,11 @@ export const physicalExplorerNeedsLive = (input: {
   readonly locationValid: boolean
   readonly representation: PhysicalScenePresentation['status']
   readonly statusLayer: boolean
-  readonly sceneId: string
-  readonly inspectedSceneId: string | null
+  readonly drawingId: string
+  readonly inspectedDrawingId: string | null
 }): boolean => input.active && input.documentVisible && !input.suspended && input.sourceLoaded && input.locationValid
   && (input.representation === 'ready' || input.representation === 'loading')
-  && (input.statusLayer || input.inspectedSceneId === input.sceneId)
+  && (input.statusLayer || input.inspectedDrawingId === input.drawingId)
 
 /** Physical inspection yields to operational target capture on the native map. */
 export const physicalExplorerOperationalCapture = (input: {

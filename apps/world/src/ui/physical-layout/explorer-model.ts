@@ -5,9 +5,9 @@ import { physicalScopeMembers } from '../map/physical-scene/scopes.ts'
 
 export interface ExplorerScopeChoice {
   readonly key: string
-  readonly sceneId: string | null
+  readonly drawingId: string | null
   readonly groupId?: string
-  readonly sceneIds?: ReadonlyArray<string>
+  readonly drawingIds?: ReadonlyArray<string>
   readonly scopeId?: string
   readonly parentKey?: string
   readonly levelContext?: string
@@ -18,7 +18,7 @@ export interface ExplorerScopeChoice {
 }
 
 // Namespace tuple keys avoid collisions between arbitrary source, scope and group IDs.
-export const explorerLayoutKey = (sceneId: string, scopeId?: string): string => JSON.stringify(scopeId === undefined ? ['layout', sceneId] : ['scope', sceneId, scopeId])
+export const explorerLayoutKey = (drawingId: string, scopeId?: string): string => JSON.stringify(scopeId === undefined ? ['layout', drawingId] : ['scope', drawingId, scopeId])
 export const explorerGroupKey = (groupId: string): string => JSON.stringify(['group', groupId])
 
 /** Authored hierarchy only: membership is never guessed from a label or mesh shape. */
@@ -35,10 +35,10 @@ export const explorerScopeChoices = (descriptor: PhysicalSceneDescriptor, label:
     }
     return labels[0] === label ? labels : [label, ...labels]
   }
-  return [{ key: explorerLayoutKey(descriptor.id), sceneId: descriptor.id, label, path: label, depth: 0, kind: 'layout', ...(descriptor.group ? { parentKey: explorerGroupKey(descriptor.group.id), groupId: descriptor.group.id } : {}) }, ...scopes.map(scope => {
+  return [{ key: explorerLayoutKey(descriptor.id), drawingId: descriptor.id, label, path: label, depth: 0, kind: 'layout', ...(descriptor.group ? { parentKey: explorerGroupKey(descriptor.group.id), groupId: descriptor.group.id } : {}) }, ...scopes.map(scope => {
     const path = pathOf(scope)
     const levels = descriptor.levels.filter(level => scope.levelIds.includes(level.id))
-    return { key: explorerLayoutKey(descriptor.id, scope.id), sceneId: descriptor.id, scopeId: scope.id,
+    return { key: explorerLayoutKey(descriptor.id, scope.id), drawingId: descriptor.id, scopeId: scope.id,
       ...(descriptor.group ? { groupId: descriptor.group.id } : {}),
       parentKey: scope.parentId === undefined ? explorerLayoutKey(descriptor.id) : explorerLayoutKey(descriptor.id, scope.parentId),
       ...(scope.kind === 'space' && levels.length > 0 ? { levelContext: levels.map(levelLabel).join(' · ') } : {}),

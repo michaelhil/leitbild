@@ -106,18 +106,18 @@ describe('Physical scene validation, projection and inspection fragments', () =>
     const source = scene([floor, pump])
     source.levels[1] = { id: 'upper', label: 'Upper', elevation: 0.7, cutHeight: 1.2 }
     const all = buildVisibleMeshes(source, { ...defaultPhysicalSceneView(source.levels), mode: '3d', levelId: 'all', cutaway: false })
-    expect(pickPhysicalMesh([{ sceneId: source.id, meshes: all, matrix: identity }], { x: 50, y: 50 }, 100, 100)?.mesh.object.id).toBe('deck')
+    expect(pickPhysicalMesh([{ drawingId: source.id, meshes: all, matrix: identity }], { x: 50, y: 50 }, 100, 100)?.mesh.object.id).toBe('deck')
     const lower = buildVisibleMeshes(source, defaultPhysicalSceneView(source.levels))
-    expect(pickPhysicalMesh([{ sceneId: source.id, meshes: lower, matrix: identity }], { x: 50, y: 50 }, 100, 100)?.mesh.object.id).toBe('pump')
+    expect(pickPhysicalMesh([{ drawingId: source.id, meshes: lower, matrix: identity }], { x: 50, y: 50 }, 100, 100)?.mesh.object.id).toBe('pump')
   })
 
   test('reused geometry has independently qualified scene picks', () => {
     const source = scene([box('pump', [-0.3, -0.3, 0], [0.3, 0.3, 0.5], 'equipment', ['pump'])])
     const meshes = buildVisibleMeshes(source, defaultPhysicalSceneView(source.levels))
     const shifted = new Float64Array(identity); shifted[12] = 1
-    const entries = [{ sceneId: 'layout:a', meshes, matrix: identity }, { sceneId: 'layout:b', meshes, matrix: shifted }]
-    expect(pickPhysicalMesh(entries, { x: 50, y: 50 }, 100, 100)?.sceneId).toBe('layout:a')
-    expect(pickPhysicalMesh(entries, { x: 95, y: 50 }, 100, 100)?.sceneId).toBe('layout:b')
+    const entries = [{ drawingId: 'layout:a', meshes, matrix: identity }, { drawingId: 'layout:b', meshes, matrix: shifted }]
+    expect(pickPhysicalMesh(entries, { x: 50, y: 50 }, 100, 100)?.drawingId).toBe('layout:a')
+    expect(pickPhysicalMesh(entries, { x: 95, y: 50 }, 100, 100)?.drawingId).toBe('layout:b')
   })
 
   test('the real saved PWR delivery produces distinct credible lower and operating plans without source mutation', async () => {

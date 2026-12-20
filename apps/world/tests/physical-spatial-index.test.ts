@@ -28,7 +28,7 @@ const reference = (entries: ReadonlyArray<PhysicalPickEntry>, point: { x: number
         if (d === null || d >= localNearest) continue
         localNearest = d
         const position: Vector3 = [origin[0] + direction[0] * d, origin[1] + direction[1] * d, origin[2] + direction[2] * d], depth = transform(entry.matrix, position)[2]
-        if (!nearest || depth < nearest.depth) nearest = { sceneId: entry.sceneId, mesh, position, depth }
+        if (!nearest || depth < nearest.depth) nearest = { drawingId: entry.drawingId, mesh, position, depth }
       }
     }
   }
@@ -37,11 +37,11 @@ const reference = (entries: ReadonlyArray<PhysicalPickEntry>, point: { x: number
 
 test('indexed picks retain occlusion, coplanar order, instance identity and separated offsets', () => {
   const shifted = new Float64Array(matrix); shifted[12] = 0.4
-  const entries = [{ sceneId: 'a', matrix, meshes: [plane('wall', 0.4), plane('column', 0.4), plane('hidden-pump', 0)] }, { sceneId: 'b', matrix: shifted, meshes: [plane('higher', 0.5, [0, 0, 0.2])] }]
+  const entries = [{ drawingId: 'a', matrix, meshes: [plane('wall', 0.4), plane('column', 0.4), plane('hidden-pump', 0)] }, { drawingId: 'b', matrix: shifted, meshes: [plane('higher', 0.5, [0, 0, 0.2])] }]
   expect(pickPhysicalMesh(entries.slice(0, 1), { x: 500, y: 350 }, 1000, 700)?.mesh.object.id).toBe('wall')
   for (let y = -50; y <= 750; y += 20) for (let x = -50; x <= 1050; x += 20) {
     const actual = pickPhysicalMesh(entries, { x, y }, 1000, 700), expected = reference(entries, { x, y })
-    expect(actual?.sceneId).toBe(expected?.sceneId); expect(actual?.mesh.object.id).toBe(expected?.mesh.object.id); expect(actual?.depth).toBe(expected?.depth)
+    expect(actual?.drawingId).toBe(expected?.drawingId); expect(actual?.mesh.object.id).toBe(expected?.mesh.object.id); expect(actual?.depth).toBe(expected?.depth)
   }
 })
 
@@ -52,7 +52,7 @@ test('SAH hierarchy preserves exact winners on long, dense and degenerate geomet
     triangles.push(px, py, z, px + 0.08, py, z, px, py + 0.08, z)
   }
   triangles.push(0, 0, 0, 0, 0, 0, 0, 0, 0)
-  const entries = [{ sceneId: 'grid', matrix, meshes: [mesh('dense', triangles), mesh('long', [-10, -0.01, 0.6, 10, -0.01, 0.6, 0, 0.01, 0.6])] }]
+  const entries = [{ drawingId: 'grid', matrix, meshes: [mesh('dense', triangles), mesh('long', [-10, -0.01, 0.6, 10, -0.01, 0.6, 0, 0.01, 0.6])] }]
   const prepared = preparePhysicalPickAcceleration(entries[0]!.meshes)
   expect(preparePhysicalPickAcceleration(entries[0]!.meshes)).toBe(prepared)
   expect(prepared.triangles[0]!.triangles.order.length).toBe(577)

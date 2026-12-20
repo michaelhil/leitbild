@@ -29,10 +29,10 @@ export const physicalCollectionLayerChoices = (scenes: ReadonlyArray<PhysicalSce
 }
 
 /** Call with the current choice resolved from the current selected population. */
-export const physicalCollectionLayerChanges = (choice: PhysicalCollectionLayerChoice, visible: boolean): ReadonlyArray<{ readonly sceneId: string; readonly view: PhysicalSceneView }> =>
+export const physicalCollectionLayerChanges = (choice: PhysicalCollectionLayerChoice, visible: boolean): ReadonlyArray<{ readonly drawingId: string; readonly view: PhysicalSceneView }> =>
   choice.scenes.map(scene => {
     if (!scene.descriptor.layers?.some(layer => layer.id === choice.id && layer.label === choice.label)) throw new Error(`Collection layer is no longer declared: ${choice.id}`)
     const hidden = hiddenLayers(scene)
     const hiddenLayerIds = visible ? hidden.filter(id => id !== choice.id) : hidden.includes(choice.id) ? [...hidden] : [...hidden, choice.id]
-    return { sceneId: scene.descriptor.id, view: { ...scene.view, hiddenLayerIds } }
+    return { drawingId: scene.descriptor.id, view: { ...scene.view, hiddenLayerIds } }
   })

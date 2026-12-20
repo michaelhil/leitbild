@@ -40,15 +40,15 @@ export const createPhysicalSceneRenderer = (gl: WebGL2RenderingContext, entries:
       // Non-owned drafting ink can block an item below without inventing a
       // physical object. The ordinary scene footprint retains owner overview.
       if (!object) return null
-      return { sceneId: plan.entry.scene.id, targetObjectId: plan.entry.scene.targetObjectId, occurrenceId: object.id, label: object.label, subjectIds: object.subjectIds, screen: point }
+      return { drawingId: plan.entry.scene.id, targetObjectId: plan.entry.scene.targetObjectId, occurrenceId: object.id, label: object.label, subjectIds: object.subjectIds, screen: point }
     }
     const rectangle=renderedRectangle,hit=pickPhysicalMesh(picking,point,rectangle.width,rectangle.height)
     if (!hit) return null
-    const entry = entries().find(candidate => candidate.scene.id === hit.sceneId)
-    return entry ? { sceneId: hit.sceneId, targetObjectId: entry.scene.targetObjectId, occurrenceId: hit.mesh.object.id, label: hit.mesh.object.label, subjectIds: hit.mesh.object.subjectIds, screen: point } : null
+    const entry = entries().find(candidate => candidate.scene.id === hit.drawingId)
+    return entry ? { drawingId: hit.drawingId, targetObjectId: entry.scene.targetObjectId, occurrenceId: hit.mesh.object.id, label: hit.mesh.object.label, subjectIds: hit.mesh.object.subjectIds, screen: point } : null
   }
-  const cheapProject = (sceneId: string, occurrenceId: string, levelId?: string): PhysicalProjectedPoint | null => {
-    const plan = planPicking.find(candidate => candidate.entry.scene.id === sceneId)
+  const cheapProject = (drawingId: string, occurrenceId: string, levelId?: string): PhysicalProjectedPoint | null => {
+    const plan = planPicking.find(candidate => candidate.entry.scene.id === drawingId)
     if (plan) {
       if (levelId !== undefined && levelId !== plan.entry.view.levelId) return null
       const bounds = physicalPlanOccurrenceBounds(plan.input, occurrenceId)
@@ -57,7 +57,7 @@ export const createPhysicalSceneRenderer = (gl: WebGL2RenderingContext, entries:
       const point = { x: f.a * x + f.c * y + f.e, y: f.b * x + f.d * y + f.f, depth: 0 }
       return { ...point, visible: point.x >= 0 && point.y >= 0 && point.x <= plan.input.width && point.y <= plan.input.height }
     }
-    const entry = picking.find(candidate => candidate.sceneId === sceneId)
+    const entry = picking.find(candidate => candidate.drawingId === drawingId)
     if (!entry || disposed || failed) return null
     const rectangle=renderedRectangle
     const points = occurrenceMeshes.group(entry.meshes,occurrenceId).filter(mesh => levelId === undefined || mesh.levelId === levelId).map(mesh => {
@@ -96,10 +96,10 @@ export const createPhysicalSceneRenderer = (gl: WebGL2RenderingContext, entries:
         // pre-camera roster's hierarchy and filters active leaves at pick time.
         const roster = plan ? meshes : rosters.get(entry)
         if (!roster) throw Error('Physical picking lost its displayed spatial roster')
-        picking.push({ sceneId: entry.scene.id, meshes, roster, matrix })
+        picking.push({ drawingId: entry.scene.id, meshes, roster, matrix })
         const drawMatrix = new Float32Array(matrix)
         if (!entry.asset) throw new Error('Physical render entry has no prepared GPU asset')
-        draws.push({ asset: entry.asset, meshes, matrix: drawMatrix, flat: entry.view.mode === '2d', styles:stylesFor(entry.asset,entry.status,entry.view.live), ...(highlight?.sceneId === entry.scene.id ? { highlight } : {}) })
+        draws.push({ asset: entry.asset, meshes, matrix: drawMatrix, flat: entry.view.mode === '2d', styles:stylesFor(entry.asset,entry.status,entry.view.live), ...(highlight?.drawingId === entry.scene.id ? { highlight } : {}) })
       }
       // Native vector Plan draws and picks its own ink. An empty GL pass
       // must neither query shared state nor composite a blank target.
@@ -131,22 +131,22 @@ export const createPhysicalSceneRenderer = (gl: WebGL2RenderingContext, entries:
     },
     invalidatePicks(): void { preparedColor = false; picking = []; planPicking = [] }, pick, cheapProject,
     setHighlight(value: PhysicalSceneHighlight | null): void { preparedColor = false; highlight = value },
-    visitOccurrencePoints(sceneId: string, occurrenceId: string, points: ReadonlyArray<Vector3>, visit: PhysicalProjectedPointVisitor, levelId?: string): void {
+    visitOccurrencePoints(drawingId: string, occurrenceId: string, points: ReadonlyArray<Vector3>, visit: PhysicalProjectedPointVisitor, levelId?: string): void {
       if (disposed || failed) return
-      const plan = planPicking.find(candidate => candidate.entry.scene.id === sceneId)
+      const plan = planPicking.find(candidate => candidate.entry.scene.id === drawingId)
       if (plan) {
         if (levelId !== undefined && levelId !== plan.entry.view.levelId || !physicalPlanOccurrenceBounds(plan.input, occurrenceId)) return
         const f = plan.input.frame
         for (const point of points) { const x = f.a * point[0] + f.c * point[1] + f.e, y = f.b * point[0] + f.d * point[1] + f.f; visit(x, y, 0, x >= 0 && y >= 0 && x <= plan.input.width && y <= plan.input.height) }
         return
       }
-      const entry = picking.find(candidate => candidate.sceneId === sceneId)
+      const entry = picking.find(candidate => candidate.drawingId === drawingId)
       const mesh=entry?occurrenceMeshes.first(entry.meshes,occurrenceId,levelId):undefined
       if (!entry || !mesh) return
       visitPhysicalSpatialPoints(entry.matrix,mesh.offset,renderedRectangle,points,visit)
     },
-    visibleAt(sceneId: string, occurrenceId: string, point: { x: number; y: number }): boolean { const hit = pick(point); return hit?.sceneId === sceneId && hit.occurrenceId === occurrenceId },
-    project(sceneId: string, occurrenceId: string, levelId?: string): PhysicalProjectedPoint | null { const point = cheapProject(sceneId, occurrenceId, levelId); return point ? { ...point, visible: point.visible && this.visibleAt(sceneId, occurrenceId, point) } : null },
+    visibleAt(drawingId: string, occurrenceId: string, point: { x: number; y: number }): boolean { const hit = pick(point); return hit?.drawingId === drawingId && hit.occurrenceId === occurrenceId },
+    project(drawingId: string, occurrenceId: string, levelId?: string): PhysicalProjectedPoint | null { const point = cheapProject(drawingId, occurrenceId, levelId); return point ? { ...point, visible: point.visible && this.visibleAt(drawingId, occurrenceId, point) } : null },
     setPalette(value: PhysicalScenePalette): void { preparedColor = false; backend.setPalette(value) },
     retainGeometryIdentities(identities: ReadonlySet<string>): void { preparedColor = false; cpu.retainIdentities(identities); const before = captureSceneGlState(gl); try { backend.retainGeometryIdentities(identities) } finally { restoreSceneGlState(gl, before) } },
     metrics: () => {

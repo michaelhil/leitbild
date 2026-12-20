@@ -93,22 +93,22 @@
   let viewModeControl = $state.raw<ViewModeControl | null>(null)
   let viewportFailure = $state<string | null>(null)
   let componentsOpen = $state(false)
-  let componentScope = $state<{ readonly sceneId: string; readonly label: string; readonly subjectIds: ReadonlyArray<string> } | null>(null)
+  let componentScope = $state<{ readonly drawingId: string; readonly label: string; readonly subjectIds: ReadonlyArray<string> } | null>(null)
   let filter = $state('')
   let hover = $state<PhysicalSceneHit | null>(null)
   let hoverLabelElement = $state<HTMLElement | null>(null)
   let hoverLabelSize = $state.raw({ width: 0, height: 0 })
-  let inspected = $state<{ readonly sceneId: string; readonly occurrenceId: string | null; readonly elementId: string; readonly label: string; readonly channel: string } | null>(null)
+  let inspected = $state<{ readonly drawingId: string; readonly occurrenceId: string | null; readonly elementId: string; readonly label: string; readonly channel: string } | null>(null)
   let inspectionReady = $state(false)
   let inspectionFrame = $state<HTMLIFrameElement | null>(null)
   let inspectionHeight = $state<number | null>(null)
   let toolsElement = $state<HTMLElement | null>(null)
   let controlCovers = $state<ReadonlyArray<ExplorerViewportRect>>([])
-  let focusLocations = $state<{ readonly sceneId: string; readonly subjectId: string; readonly label: string; readonly occurrenceIds: ReadonlyArray<string> } | null>(null)
-  let floorChoice = $state<{ readonly sceneId: string; readonly occurrenceId: string; readonly label: string; readonly levelIds: ReadonlyArray<string> } | null>(null)
-  let scopeFloorChoice = $state<{ readonly key: string; readonly sceneId: string; readonly label: string; readonly levelIds: ReadonlyArray<string> } | null>(null)
-  let pendingFocus = $state<{ readonly sceneId: string; readonly subjectId: string; readonly label: string } | null>(null)
-  let pendingCameraFocus = $state<{ readonly sceneId: string; readonly occurrenceId: string; readonly levelId: string; readonly mode: PhysicalSceneView['mode'] } | null>(null)
+  let focusLocations = $state<{ readonly drawingId: string; readonly subjectId: string; readonly label: string; readonly occurrenceIds: ReadonlyArray<string> } | null>(null)
+  let floorChoice = $state<{ readonly drawingId: string; readonly occurrenceId: string; readonly label: string; readonly levelIds: ReadonlyArray<string> } | null>(null)
+  let scopeFloorChoice = $state<{ readonly key: string; readonly drawingId: string; readonly label: string; readonly levelIds: ReadonlyArray<string> } | null>(null)
+  let pendingFocus = $state<{ readonly drawingId: string; readonly subjectId: string; readonly label: string } | null>(null)
+  let pendingCameraFocus = $state<{ readonly drawingId: string; readonly occurrenceId: string; readonly levelId: string; readonly mode: PhysicalSceneView['mode'] } | null>(null)
   const rememberedPlanFloor = new Map<string, string>()
   let snapshots = $state.raw<ReadonlyMap<string, LayoutLiveSnapshot>>(new Map())
   let wallNow = $state(Date.now())
@@ -129,8 +129,8 @@
     cached.set(stale, next); return next
   }
   // Only freshness transitions, not every wall-clock tick, invalidate drawing.
-  const frozenSceneIds = $derived(JSON.stringify(scenes.filter(scene => { const snapshot = snapshots.get(scene.descriptor.id); return snapshot === undefined || layoutLiveFrozen(snapshot, wallNow) }).map(scene => scene.descriptor.id)))
-  const frozenScenes = $derived(new Set<string>(JSON.parse(frozenSceneIds)))
+  const frozenDrawingIds = $derived(JSON.stringify(scenes.filter(scene => { const snapshot = snapshots.get(scene.descriptor.id); return snapshot === undefined || layoutLiveFrozen(snapshot, wallNow) }).map(scene => scene.descriptor.id)))
+  const frozenScenes = $derived(new Set<string>(JSON.parse(frozenDrawingIds)))
   const appliedStatus = new Map<string, { readonly reading: Reading | undefined; readonly stale: boolean; readonly palette: string }>()
   const statusesFor = (reading: Reading, stale: boolean): ReadonlyMap<string, ReturnType<typeof physicalSubjectStatus>> => {
     let cached = statusCache.get(reading)
@@ -164,22 +164,22 @@
   const focusedOwner = $derived(objects.find(object => object.id === focused?.descriptor.targetObjectId) ?? null)
   const focusedLabel = $derived(objects.find(object => object.id === focused?.descriptor.id)?.label ?? focusedOwner?.label ?? 'Physical layout')
   const groups = $derived.by(() => {
-    const result = new Map<string, { id: string; label: string; sceneIds: string[] }>()
+    const result = new Map<string, { id: string; label: string; drawingIds: string[] }>()
     for (const scene of scenes) if (scene.descriptor.group) {
       const group = result.get(scene.descriptor.group.id)
-      if (group) group.sceneIds.push(scene.descriptor.id)
-      else result.set(scene.descriptor.group.id, { ...scene.descriptor.group, sceneIds: [scene.descriptor.id] })
+      if (group) group.drawingIds.push(scene.descriptor.id)
+      else result.set(scene.descriptor.group.id, { ...scene.descriptor.group, drawingIds: [scene.descriptor.id] })
     }
     return result
   })
   const choices = $derived.by((): ReadonlyArray<ExplorerScopeChoice> => [
-    ...[...groups.values()].map(group => ({ key: explorerGroupKey(group.id), sceneId: null, groupId: group.id, sceneIds: group.sceneIds, label: group.label, path: group.label, depth: 0, kind: 'site group' })),
+    ...[...groups.values()].map(group => ({ key: explorerGroupKey(group.id), drawingId: null, groupId: group.id, drawingIds: group.drawingIds, label: group.label, path: group.label, depth: 0, kind: 'site group' })),
     ...scenes.flatMap(scene => explorerScopeChoices(scene.descriptor, objects.find(object => object.id === scene.descriptor.id)?.label ?? scene.descriptor.targetObjectId)),
   ])
   $effect(() => {
     const current = controller
     if (!current || !collectionInspection || focusedId !== null) return
-    const ids = focusedGroupId === null ? scenes.map(scene => scene.descriptor.id) : groups.get(focusedGroupId)?.sceneIds ?? []
+    const ids = focusedGroupId === null ? scenes.map(scene => scene.descriptor.id) : groups.get(focusedGroupId)?.drawingIds ?? []
     untrack(() => current.selectCollection(ids))
   })
   const collectionScenes = $derived(scenes.filter(scene => focusedGroupId === null || scene.descriptor.group?.id === focusedGroupId))
@@ -193,11 +193,11 @@
   const scopeLevels = $derived(focusedId === null ? [] : activeScope === null ? focused?.descriptor.levels ?? [] : (focused?.descriptor.levels ?? []).filter(level => activeScope.levelIds.includes(level.id)))
   const latest = $derived(focused === null ? null : snapshots.get(focused.descriptor.id) ?? null)
   const frozen = $derived(latest === null || layoutLiveFrozen(latest, wallNow))
-  const components = $derived(scenes.filter(scene => componentScope !== null ? scene.descriptor.id === componentScope.sceneId : (focusedId === null || scene.descriptor.id === focusedId) && (focusedGroupId === null || scene.descriptor.group?.id === focusedGroupId)).flatMap(scene => scene.descriptor.subjectIds.map(id => ({
-    sceneId: scene.descriptor.id, elementId: id, label: snapshots.get(scene.descriptor.id)?.latest?.subjects.find(subject => subject.elementId === id)?.label ?? id,
+  const components = $derived(scenes.filter(scene => componentScope !== null ? scene.descriptor.id === componentScope.drawingId : (focusedId === null || scene.descriptor.id === focusedId) && (focusedGroupId === null || scene.descriptor.group?.id === focusedGroupId)).flatMap(scene => scene.descriptor.subjectIds.map(id => ({
+    drawingId: scene.descriptor.id, elementId: id, label: snapshots.get(scene.descriptor.id)?.latest?.subjects.find(subject => subject.elementId === id)?.label ?? id,
     owner: objects.find(object => object.id === scene.descriptor.targetObjectId)?.label ?? scene.descriptor.targetObjectId,
   }))))
-  const activeInspection = $derived(scenes.find(scene => scene.descriptor.id === inspected?.sceneId) ?? null)
+  const activeInspection = $derived(scenes.find(scene => scene.descriptor.id === inspected?.drawingId) ?? null)
   const inspectedOwner = $derived(objects.find(object => object.id === activeInspection?.descriptor.targetObjectId) ?? null)
   const inspectionState = $derived.by((): LayoutInspectionState | null => {
     if (inspected === null || activeInspection === null || inspectedOwner === null) return null
@@ -222,25 +222,25 @@
     const owner = objects.find(object => object.id === scene.descriptor.targetObjectId)
     if (owner !== undefined) onoverview(owner)
   }
-  const inspect = (sceneId: string, elementId: string, label: string, occurrenceId: string | null): void => {
+  const inspect = (drawingId: string, elementId: string, label: string, occurrenceId: string | null): void => {
     if (suspended) return
     pendingFocus = null; pendingCameraFocus = null; focusGeneration++
     // A physical housing or casing is not a new measured process component.
-    const ownerLabel = snapshots.get(sceneId)?.latest?.subjects.find(subject => subject.elementId === elementId)?.label
-    inspected = { sceneId, elementId, label: ownerLabel ?? label, occurrenceId, channel: crypto.randomUUID() }
+    const ownerLabel = snapshots.get(drawingId)?.latest?.subjects.find(subject => subject.elementId === elementId)?.label
+    inspected = { drawingId, elementId, label: ownerLabel ?? label, occurrenceId, channel: crypto.randomUUID() }
     inspectionReady = false
     hover = null
     inspectionHeight = null
   }
   const inspectHit = (hit: PhysicalSceneHit): void => {
-    if (hit.subjectIds.length === 1) inspect(hit.sceneId, hit.subjectIds[0]!, hit.label, hit.occurrenceId)
-    else { controlsOpen = true; componentScope = { sceneId: hit.sceneId, label: hit.label, subjectIds: hit.subjectIds }; filter = ''; componentsOpen = true }
+    if (hit.subjectIds.length === 1) inspect(hit.drawingId, hit.subjectIds[0]!, hit.label, hit.occurrenceId)
+    else { controlsOpen = true; componentScope = { drawingId: hit.drawingId, label: hit.label, subjectIds: hit.subjectIds }; filter = ''; componentsOpen = true }
   }
-  const highlighted = $derived(hover ?? (inspected?.occurrenceId ? { sceneId: inspected.sceneId, occurrenceId: inspected.occurrenceId } : null))
+  const highlighted = $derived(hover ?? (inspected?.occurrenceId ? { drawingId: inspected.drawingId, occurrenceId: inspected.occurrenceId } : null))
   const hoverContext = $derived.by(() => {
     if (hover === null || hover.subjectIds.length !== 1) return []
-    const reading = snapshots.get(hover.sceneId)?.latest
-    return reading ? physicalOperationContext(operationsFor(reading, frozenScenes.has(hover.sceneId)).get(hover.subjectIds[0]!)) : []
+    const reading = snapshots.get(hover.drawingId)?.latest
+    return reading ? physicalOperationContext(operationsFor(reading, frozenScenes.has(hover.drawingId)).get(hover.subjectIds[0]!)) : []
   })
   const hoverPoint = $derived.by(() => {
     const point = hover?.screen ?? { x: 0, y: 0 }, box = hoverLabelSize
@@ -255,7 +255,7 @@
   })
   $effect(() => {
     const color = draftingPalette?.materials.selection
-    controller?.setHighlight(active && !suspended && documentVisible && highlighted !== null && color ? { sceneId: highlighted.sceneId, occurrenceId: highlighted.occurrenceId, color } : null)
+    controller?.setHighlight(active && !suspended && documentVisible && highlighted !== null && color ? { drawingId: highlighted.drawingId, occurrenceId: highlighted.occurrenceId, color } : null)
   })
   const frameHost = createEmbeddedFrameHost({
     origin: location.origin, frame: () => inspectionFrame?.contentWindow ?? null,
@@ -268,7 +268,7 @@
   })
   const publishInspection = (): void => {
     if (!inspectionReady || inspectionState === null || inspected === null || inspectionFrame?.contentWindow === null || inspectionFrame?.contentWindow === undefined) return
-    const sample = snapshots.get(inspected.sceneId) ?? { phase: 'connecting' as const, latest: null, stamp: null, failure: null }
+    const sample = snapshots.get(inspected.drawingId) ?? { phase: 'connecting' as const, latest: null, stamp: null, failure: null }
     inspectionFrame.contentWindow.postMessage(layoutInspectionSampleMessage(inspectionState, sample), location.origin)
   }
   $effect(() => { void snapshots; void inspectionState; void inspectionReady; void inspectionFrame; untrack(publishInspection) })
@@ -325,12 +325,12 @@
       context.setTransform(ratio, 0, 0, ratio, 0, 0); context.clearRect(0, 0, width, height)
       const style = getComputedStyle(target), fontSize = Number.parseFloat(style.fontSize), occupied: Array<{ x: number; y: number; width: number; height: number }> = []
       for (const { scene, view, status } of drafting) {
-        if (scene.planDrawing) drawPhysicalPlanDrawing(context, { scene, view, scopeId, project: points => current.projectPlanPoints(scene.id, points), width, height, ratio, palette, fontFamily: style.fontFamily, status, highlight: selection?.sceneId === scene.id && palette.materials.selection ? { ...selection, color: palette.materials.selection } : null })
+        if (scene.planDrawing) drawPhysicalPlanDrawing(context, { scene, view, scopeId, project: points => current.projectPlanPoints(scene.id, points), width, height, ratio, palette, fontFamily: style.fontFamily, status, highlight: selection?.drawingId === scene.id && palette.materials.selection ? { ...selection, color: palette.materials.selection } : null })
         else drawPhysicalPlanAnnotations(context, { scene, view, scopeId, project: points => current.projectPlanPoints(scene.id, points), width, height, covers, ...colors, font: `${fontSize}px ${style.fontFamily}`, fontSize }, occupied)
       }
       context.setTransform(ratio, 0, 0, ratio, 0, 0)
       const css = (color: readonly number[]) => `rgb(${color.map(channel => channel * 255).join(' ')})`
-      for (const mark of marks) drawPhysicalFlowMark(context, mark, { ink: css(palette.materials.dark!), paper: css(sceneViews.find(scene => scene.descriptor.id === mark.sceneId)?.view.mode === '2d' ? palette.planMaterials!.paper! : palette.materials.ground!), fontSize, fontFamily: style.fontFamily })
+      for (const mark of marks) drawPhysicalFlowMark(context, mark, { ink: css(palette.materials.dark!), paper: css(sceneViews.find(scene => scene.descriptor.id === mark.drawingId)?.view.mode === '2d' ? palette.planMaterials!.paper! : palette.materials.ground!), fontSize, fontFamily: style.fontFamily })
     })
   })
   $effect(() => { overviewLayer?.update(!active || suspended ? [] : scenes) })
@@ -346,7 +346,7 @@
     for (const scene of scenes) {
       // A floor/representation change retains the validated source and exact
       // owner scope. Keep its acquisition alive while only geometry prepares.
-      if (!physicalExplorerNeedsLive({ active, documentVisible, suspended, sourceLoaded: Boolean(controller?.scene(scene.descriptor.id)), locationValid: scene.descriptor.locationValid, representation: scene.status, statusLayer: scene.view.live, sceneId: scene.descriptor.id, inspectedSceneId: inspected?.sceneId ?? null })) continue
+      if (!physicalExplorerNeedsLive({ active, documentVisible, suspended, sourceLoaded: Boolean(controller?.scene(scene.descriptor.id)), locationValid: scene.descriptor.locationValid, representation: scene.status, statusLayer: scene.view.live, drawingId: scene.descriptor.id, inspectedDrawingId: inspected?.drawingId ?? null })) continue
       const owner = objects.find(object => object.id === scene.descriptor.targetObjectId)
       if (owner === undefined) continue
       const expected = { runId, layoutObjectId: objectIdSchema.parse(scene.descriptor.id), revision: scene.descriptor.revision, objectId: owner.id, packId: owner.packId, targetsDigest: scene.descriptor.targetsDigest }
@@ -398,12 +398,12 @@
 
   const scopedOccurrences = $derived(annotationScenes.filter(scene => scene.status === 'ready').flatMap(scene => (controller?.scene(scene.descriptor.id)?.objects ?? []).filter(occurrence =>
     (focusedId === null || focusedId === scene.descriptor.id) && (focusedGroupId === null || scene.descriptor.group?.id === focusedGroupId) && physicalOccurrenceInScope(occurrence, focusedScopeId, scene.descriptor.scopes ?? []) && physicalOccurrenceOnLevel(occurrence, scene.view.levelId) && (occurrence.layerId === undefined || !(scene.view.hiddenLayerIds ?? scene.descriptor.layers?.filter(layer => !layer.defaultVisible).map(layer => layer.id) ?? []).includes(occurrence.layerId)),
-  ).map(occurrence => ({ sceneId: scene.descriptor.id, occurrence }))))
+  ).map(occurrence => ({ drawingId: scene.descriptor.id, occurrence }))))
   const scopedBySubject = $derived.by(() => {
     const index = new Map<string, Map<string, Array<typeof scopedOccurrences[number]['occurrence']>>>()
-    for (const { sceneId, occurrence } of scopedOccurrences) {
-      let bySubject = index.get(sceneId)
-      if (!bySubject) { bySubject = new Map(); index.set(sceneId, bySubject) }
+    for (const { drawingId, occurrence } of scopedOccurrences) {
+      let bySubject = index.get(drawingId)
+      if (!bySubject) { bySubject = new Map(); index.set(drawingId, bySubject) }
       for (const subjectId of occurrence.subjectIds) {
         const locations = bySubject.get(subjectId)
         if (locations) locations.push(occurrence); else bySubject.set(subjectId, [occurrence])
@@ -416,11 +416,11 @@
     const reading = latest.latest
     return physicalLayoutStatusSummary({ owners: [{ packId: reading.scope.packId, objectId: reading.scope.objectId }], alerts: reading.sample.alerts,
       occurrences: (controller?.scene(focused.descriptor.id)?.objects ?? []).map(occurrence => ({ id: occurrence.id, disposition: 'installed', subjects: occurrence.subjectIds.map(elementId => ({ packId: reading.scope.packId, objectId: reading.scope.objectId, elementId, label: occurrence.label })) })),
-      visibleOccurrenceIds: new Set(scopedOccurrences.filter(entry => entry.sceneId === focused.descriptor.id).map(entry => entry.occurrence.id)),
+      visibleOccurrenceIds: new Set(scopedOccurrences.filter(entry => entry.drawingId === focused.descriptor.id).map(entry => entry.occurrence.id)),
     })
   })
   let showStateWords = $state(false)
-  type Badge = { readonly kind: 'status'; readonly sceneId: string; readonly elementId: string; readonly label: string; readonly occurrenceId: string; readonly point: { readonly x: number; readonly y: number }; readonly width: number; readonly color: string; readonly word: string; readonly chip: string; readonly alarms: number; readonly rank: number }
+  type Badge = { readonly kind: 'status'; readonly drawingId: string; readonly elementId: string; readonly label: string; readonly occurrenceId: string; readonly point: { readonly x: number; readonly y: number }; readonly width: number; readonly color: string; readonly word: string; readonly chip: string; readonly alarms: number; readonly rank: number }
   type FlowMark = PhysicalFlowMark
   const retainProposedFlowMarks = createPhysicalFlowPresentation(), retainVisibleFlowMarks = createPhysicalFlowPresentation()
   let testedBadges = $state.raw<ReadonlyArray<Badge>>([])
@@ -447,7 +447,7 @@
           const text = alarms > 0 ? String(alarms) : chip
           // The chip uses 11px text, 10px horizontal padding and a 2px border.
           const width = Math.max(44, Math.min(96, badgeMeasure?.measureText(text).width ?? 96) + 12)
-          return [{ kind: 'status' as const, sceneId: scene.descriptor.id, elementId: subject.elementId, label: subject.label, occurrenceId: occurrence.id, point,
+          return [{ kind: 'status' as const, drawingId: scene.descriptor.id, elementId: subject.elementId, label: subject.label, occurrenceId: occurrence.id, point,
             width,
             color: color === null ? 'var(--muted)' : `rgb(${color.map(channel => Math.round(channel * 255)).join(' ')})`,
             word: stale ? 'Not live' : operationWord ?? (status.quality !== 'good' ? `${status.quality} quality` : status.word ?? 'Live'),
@@ -465,7 +465,7 @@
     const operations = operationsFor(reading, frozenScenes.has(scene.descriptor.id))
     return [scene.descriptor.id, reading.subjects.filter(subject => operations.get(subject.elementId)?.connection).map(subject => subject.elementId)]
   })))
-  const flowSubjectIndex = $derived(new Map((JSON.parse(flowSubjectMembership) as Array<[string, string[]]>).map(([sceneId, subjects]) => [sceneId, new Set(subjects)])))
+  const flowSubjectIndex = $derived(new Map((JSON.parse(flowSubjectMembership) as Array<[string, string[]]>).map(([drawingId, subjects]) => [drawingId, new Set(subjects)])))
   type ProjectedFlowMark = Omit<FlowMark, 'glyph'>
   const flowScopeRegions = new WeakMap<PackPhysicalScene, { readonly scopeId: string | undefined; readonly regions: ReturnType<typeof physicalScopeRegions> }>()
   const projectedFlowMarks = $derived.by((): ReadonlyArray<ProjectedFlowMark> => {
@@ -475,22 +475,22 @@
     const marks: ProjectedFlowMark[] = [], presentations = new Map(annotationScenes.map(scene => [scene.descriptor.id, scene]))
     const sceneContexts = new Map<string, { readonly source: PackPhysicalScene; readonly regions: ReturnType<typeof physicalScopeRegions> }>()
     const scopeId = focusedScopeId ?? undefined
-    for (const { sceneId, occurrence } of scopedOccurrences) {
-      if (!occurrence.spatialPath || occurrence.subjectIds.length !== 1 || !flowSubjectIndex.get(sceneId)?.has(occurrence.subjectIds[0]!)) continue
-      const presentation = presentations.get(sceneId)
+    for (const { drawingId, occurrence } of scopedOccurrences) {
+      if (!occurrence.spatialPath || occurrence.subjectIds.length !== 1 || !flowSubjectIndex.get(drawingId)?.has(occurrence.subjectIds[0]!)) continue
+      const presentation = presentations.get(drawingId)
       if (!presentation?.view.live) continue
-      let context = sceneContexts.get(sceneId)
+      let context = sceneContexts.get(drawingId)
       if (!context) {
-        const source = controller.scene(sceneId); if (!source) continue
+        const source = controller.scene(drawingId); if (!source) continue
         let cached = flowScopeRegions.get(source)
         if (!cached || cached.scopeId !== scopeId) { cached = { scopeId, regions: physicalScopeRegions(source, scopeId) }; flowScopeRegions.set(source, cached) }
-        context = { source, regions: cached.regions }; sceneContexts.set(sceneId, context)
+        context = { source, regions: cached.regions }; sceneContexts.set(drawingId, context)
       }
       let ordinal = 0
       for (const path of physicalRouteInspectionPaths(occurrence, context.regions, presentation.view)) {
         const projected = createPhysicalRouteScreenMarks(size, fontSize)
-        controller.visitOccurrencePoints(sceneId, occurrence.id, path.points, projected.add, path.levelId)
-        for (const mark of projected.marks) marks.push({ ...mark, kind: 'flow', key: `${sceneId}:${occurrence.id}:${ordinal++}`, sceneId, occurrenceId: occurrence.id, elementId: occurrence.subjectIds[0]!, rank: 0 })
+        controller.visitOccurrencePoints(drawingId, occurrence.id, path.points, projected.add, path.levelId)
+        for (const mark of projected.marks) marks.push({ ...mark, kind: 'flow', key: `${drawingId}:${occurrence.id}:${ordinal++}`, drawingId, occurrenceId: occurrence.id, elementId: occurrence.subjectIds[0]!, rank: 0 })
       }
     }
     return marks
@@ -498,9 +498,9 @@
   const proposedFlowMarks = $derived.by((): ReadonlyArray<FlowMark> => {
     const marks: FlowMark[] = []
     for (const mark of projectedFlowMarks) {
-      const reading = snapshots.get(mark.sceneId)?.latest
+      const reading = snapshots.get(mark.drawingId)?.latest
       if (!reading) continue
-      const operation = operationsFor(reading, frozenScenes.has(mark.sceneId)).get(mark.elementId)
+      const operation = operationsFor(reading, frozenScenes.has(mark.drawingId)).get(mark.elementId)
       if (!operation?.connection) continue
       const flow = operation.flow, conducting = operation.conducting
       const glyph: PhysicalFlowGlyph = flow ? flow.direction === 'forward' || flow.direction === 'reverse' || flow.direction === 'stopped' ? flow.direction : 'unknown' : conducting?.active === true ? 'conducting' : conducting?.active === false ? 'deenergized' : 'unknown'
@@ -513,16 +513,16 @@
     const generation = JSON.stringify([screenRevision, annotationSceneKey, focusedId, focusedScopeId, focusedGroupId])
     const candidates = sparseLayoutBadges(proposedBadges, size, controlCovers)
     const marks = sparseLayoutBadges(proposedFlowMarks, size, controlCovers)
-    annotationScheduler?.update(generation, [...candidates.map(value => ({ key: `status:${value.sceneId}:${value.occurrenceId}:${value.elementId}`, priority: value.rank, value })), ...marks.map(value => ({ key: `flow:${value.key}`, priority: value.rank, value }))])
+    annotationScheduler?.update(generation, [...candidates.map(value => ({ key: `status:${value.drawingId}:${value.occurrenceId}:${value.elementId}`, priority: value.rank, value })), ...marks.map(value => ({ key: `flow:${value.key}`, priority: value.rank, value }))])
   })
   const flowMarks = $derived.by(() => { const visible = new Set(testedFlowMarks.map(mark => mark.key)); return retainVisibleFlowMarks(proposedFlowMarks.filter(mark => visible.has(mark.key))) })
   const badges = $derived.by(() => {
-    const visible = new Set(testedBadges.map(value => `${value.sceneId}:${value.occurrenceId}:${value.elementId}`))
-    return sparseLayoutBadges(proposedBadges.filter(value => visible.has(`${value.sceneId}:${value.occurrenceId}:${value.elementId}`)), size, controlCovers)
+    const visible = new Set(testedBadges.map(value => `${value.drawingId}:${value.occurrenceId}:${value.elementId}`))
+    return sparseLayoutBadges(proposedBadges.filter(value => visible.has(`${value.drawingId}:${value.occurrenceId}:${value.elementId}`)), size, controlCovers)
   })
   const cardPoint = $derived.by(() => {
     void screenRevision
-    const projected = inspected?.occurrenceId ? controller?.project(inspected.sceneId, inspected.occurrenceId) : null
+    const projected = inspected?.occurrenceId ? controller?.project(inspected.drawingId, inspected.occurrenceId) : null
     const anchor = projected?.visible ? projected : null
     return { x: Math.max(inspectionRoom.x, Math.min(inspectionRoom.x + inspectionRoom.width - inspectionWidth, (anchor?.x ?? size.width / 2) + 24)), y: Math.max(inspectionRoom.y, Math.min(inspectionRoom.y + inspectionRoom.height - allocatedInspectionHeight, (anchor?.y ?? 80) - 30)) }
   })
@@ -539,18 +539,18 @@
     if (suspended) return
     closeInspection(); hover = null; componentsOpen = false; componentScope = null; focusLocations = null; floorChoice = null; scopeFloorChoice = null; pendingFocus = null; pendingCameraFocus = null
     const choice = choices.find(candidate => candidate.key === key)
-    if (choice?.sceneId) {
-      const sceneId = choice.sceneId, scene = scenes.find(scene => scene.descriptor.id === sceneId)
+    if (choice?.drawingId) {
+      const drawingId = choice.drawingId, scene = scenes.find(scene => scene.descriptor.id === drawingId)
       if (!scene) return
       const levels = choice.scopeId === undefined ? scene.descriptor.levels.map(level => level.id) : scene.descriptor.scopes?.find(scope => scope.id === choice.scopeId)?.levelIds ?? []
       const levelId = chosenLevel ?? levelForScopeFocus(levels, scene.view)
-      if (levelId === null) { scopeFloorChoice = { key: choice.key, sceneId, label: choice.label, levelIds: levels }; return }
-      collectionInspection = false; focusedId = sceneId; focusedScopeId = choice.scopeId ?? null; focusedGroupId = scene.descriptor.group?.id ?? null
-      controller?.selectScope(sceneId, choice.scopeId)
-      if (scene.view.levelId !== levelId) controller?.setView(sceneId, { ...scene.view, mode: levelId === 'all' ? '3d' : scene.view.mode, levelId })
-      void afterPanels(() => controller?.focus(sceneId, { scopeId: choice.scopeId, levelId, preservePose: true }))
+      if (levelId === null) { scopeFloorChoice = { key: choice.key, drawingId, label: choice.label, levelIds: levels }; return }
+      collectionInspection = false; focusedId = drawingId; focusedScopeId = choice.scopeId ?? null; focusedGroupId = scene.descriptor.group?.id ?? null
+      controller?.selectScope(drawingId, choice.scopeId)
+      if (scene.view.levelId !== levelId) controller?.setView(drawingId, { ...scene.view, mode: levelId === 'all' ? '3d' : scene.view.mode, levelId })
+      void afterPanels(() => controller?.focus(drawingId, { scopeId: choice.scopeId, levelId, preservePose: true }))
     }
-    else { collectionInspection = true; focusedId = null; focusedScopeId = null; focusedGroupId = choice?.groupId ?? null; void afterPanels(() => controller?.fitAll(choice?.sceneIds)) }
+    else { collectionInspection = true; focusedId = null; focusedScopeId = null; focusedGroupId = choice?.groupId ?? null; void afterPanels(() => controller?.fitAll(choice?.drawingIds)) }
   }
   const changeView = (next: PhysicalSceneView, requested?: Partial<PhysicalSceneView>): void => {
     if (suspended) return
@@ -574,8 +574,8 @@
       controller?.setView(scene.descriptor.id, next)
     }
     if ((changedRepresentation || changedFloor) && (focusedId !== null || collectionInspection)) {
-      const sceneId = focusedId, scopeId = focusedScopeId, ids = groups.get(focusedGroupId ?? '')?.sceneIds
-      void afterPanels(() => { if (sceneId === null) controller?.fitAll(ids, { preservePose: !changedRepresentation }); else controller?.focus(sceneId, { scopeId: scopeId ?? undefined, preservePose: !changedRepresentation }) })
+      const drawingId = focusedId, scopeId = focusedScopeId, ids = groups.get(focusedGroupId ?? '')?.drawingIds
+      void afterPanels(() => { if (drawingId === null) controller?.fitAll(ids, { preservePose: !changedRepresentation }); else controller?.focus(drawingId, { scopeId: scopeId ?? undefined, preservePose: !changedRepresentation }) })
     }
   }
   const viewModeInput = $derived(physicalExplorerViewModeInput({ mode: focused?.view.mode ?? null, suspended }))
@@ -609,51 +609,51 @@
     pendingFocus = null; pendingCameraFocus = null; closeInspection(); hover = null; collectionInspection = true
     const ids = collectionScenes.map(scene => scene.descriptor.id), changes = physicalCollectionFloorChanges(group, levelId)
     controller?.selectCollection(ids)
-    for (const change of changes) { controller?.setView(change.sceneId, change.view); if (change.view.mode === '2d') rememberedPlanFloor.set(change.sceneId, levelId) }
+    for (const change of changes) { controller?.setView(change.drawingId, change.view); if (change.view.mode === '2d') rememberedPlanFloor.set(change.drawingId, levelId) }
     void afterPanels(() => controller?.fitAll(ids))
   }
   const changeCollectionLayer = (key: string, visible: boolean): void => {
     if (suspended || focusedId !== null) return
     const choice = collectionLayerChoices.find(choice => choice.key === key)
     if (!choice) return
-    for (const change of physicalCollectionLayerChanges(choice, visible)) controller?.setView(change.sceneId, change.view)
+    for (const change of physicalCollectionLayerChanges(choice, visible)) controller?.setView(change.drawingId, change.view)
   }
-  const fit = (): void => { if (suspended) return; controls?.dismiss(); componentsOpen = false; pendingFocus = null; pendingCameraFocus = null; const sceneId = focusedId, scopeId = focusedScopeId, ids = groups.get(focusedGroupId ?? '')?.sceneIds; if (sceneId === null) collectionInspection = true; void afterPanels(() => { if (sceneId === null) controller?.fitAll(ids); else controller?.focus(sceneId, { scopeId: scopeId ?? undefined, preservePose: true }) }) }
-  const home = (): void => { if (suspended) return; controls?.dismiss(); componentsOpen = false; pendingFocus = null; pendingCameraFocus = null; const sceneId = focusedId, scopeId = focusedScopeId, ids = groups.get(focusedGroupId ?? '')?.sceneIds; if (sceneId === null) collectionInspection = true; void afterPanels(() => { if (sceneId === null) controller?.fitAll(ids, { preservePose: false }); else controller?.home(sceneId, scopeId ?? undefined) }) }
-  const focusOccurrence = (sceneId: string, occurrenceId: string, chosenLevel?: string): void => {
+  const fit = (): void => { if (suspended) return; controls?.dismiss(); componentsOpen = false; pendingFocus = null; pendingCameraFocus = null; const drawingId = focusedId, scopeId = focusedScopeId, ids = groups.get(focusedGroupId ?? '')?.drawingIds; if (drawingId === null) collectionInspection = true; void afterPanels(() => { if (drawingId === null) controller?.fitAll(ids); else controller?.focus(drawingId, { scopeId: scopeId ?? undefined, preservePose: true }) }) }
+  const home = (): void => { if (suspended) return; controls?.dismiss(); componentsOpen = false; pendingFocus = null; pendingCameraFocus = null; const drawingId = focusedId, scopeId = focusedScopeId, ids = groups.get(focusedGroupId ?? '')?.drawingIds; if (drawingId === null) collectionInspection = true; void afterPanels(() => { if (drawingId === null) controller?.fitAll(ids, { preservePose: false }); else controller?.home(drawingId, scopeId ?? undefined) }) }
+  const focusOccurrence = (drawingId: string, occurrenceId: string, chosenLevel?: string): void => {
     if (suspended) return
-    const scene = scenes.find(value => value.descriptor.id === sceneId), occurrence = controller?.scene(sceneId)?.objects.find(value => value.id === occurrenceId)
+    const scene = scenes.find(value => value.descriptor.id === drawingId), occurrence = controller?.scene(drawingId)?.objects.find(value => value.id === occurrenceId)
     if (!scene || !occurrence) return
     const level = chosenLevel ?? levelForPhysicalFocus(occurrence, scene.view)
-    if (level === null) { controlsOpen = true; floorChoice = { sceneId, occurrenceId, label: occurrence.label, levelIds: occurrence.levelIds ?? [occurrence.levelId] }; return }
-    collectionInspection = false; focusedId = sceneId; focusedScopeId = null; focusedGroupId = scene.descriptor.group?.id ?? null; closeInspection(); floorChoice = null; focusLocations = null; componentsOpen = false
+    if (level === null) { controlsOpen = true; floorChoice = { drawingId, occurrenceId, label: occurrence.label, levelIds: occurrence.levelIds ?? [occurrence.levelId] }; return }
+    collectionInspection = false; focusedId = drawingId; focusedScopeId = null; focusedGroupId = scene.descriptor.group?.id ?? null; closeInspection(); floorChoice = null; focusLocations = null; componentsOpen = false
     const mode = level === 'all' ? '3d' : scene.view.mode
-    pendingCameraFocus = { sceneId, occurrenceId, levelId: level, mode }
-    if (scene.status !== 'ready') controller?.focus(sceneId, { preservePose: true })
-    else controller?.selectScope(sceneId)
-    controller?.setView(sceneId, { ...scene.view, mode, levelId: level })
+    pendingCameraFocus = { drawingId, occurrenceId, levelId: level, mode }
+    if (scene.status !== 'ready') controller?.focus(drawingId, { preservePose: true })
+    else controller?.selectScope(drawingId)
+    controller?.setView(drawingId, { ...scene.view, mode, levelId: level })
   }
-  const focusComponent = (sceneId: string, subjectId: string, label: string): void => {
+  const focusComponent = (drawingId: string, subjectId: string, label: string): void => {
     collectionInspection = false
-    const scene = controller?.scene(sceneId)
-    if (!scene) { pendingFocus = { sceneId, subjectId, label }; controller?.focus(sceneId, { preservePose: true }); return }
+    const scene = controller?.scene(drawingId)
+    if (!scene) { pendingFocus = { drawingId, subjectId, label }; controller?.focus(drawingId, { preservePose: true }); return }
     const locations = scene.objects.filter(value => value.subjectIds.includes(subjectId))
-    if (locations.length === 1) focusOccurrence(sceneId, locations[0]!.id)
-    else { controlsOpen = true; focusLocations = { sceneId, subjectId, label, occurrenceIds: locations.map(value => value.id) } }
+    if (locations.length === 1) focusOccurrence(drawingId, locations[0]!.id)
+    else { controlsOpen = true; focusLocations = { drawingId, subjectId, label, occurrenceIds: locations.map(value => value.id) } }
   }
   $effect(() => {
     const pending = pendingFocus
-    if (pending && scenes.some(scene => scene.descriptor.id === pending.sceneId && scene.status === 'ready')) { pendingFocus = null; untrack(() => focusComponent(pending.sceneId, pending.subjectId, pending.label)) }
-    else if (pending && scenes.some(scene => scene.descriptor.id === pending.sceneId && scene.status === 'unavailable')) pendingFocus = null
+    if (pending && scenes.some(scene => scene.descriptor.id === pending.drawingId && scene.status === 'ready')) { pendingFocus = null; untrack(() => focusComponent(pending.drawingId, pending.subjectId, pending.label)) }
+    else if (pending && scenes.some(scene => scene.descriptor.id === pending.drawingId && scene.status === 'unavailable')) pendingFocus = null
   })
   $effect(() => {
     const pending = pendingCameraFocus
     if (!pending) return
-    const scene = scenes.find(scene => scene.descriptor.id === pending.sceneId)
+    const scene = scenes.find(scene => scene.descriptor.id === pending.drawingId)
     if (!scene || scene.status === 'unavailable') { pendingCameraFocus = null; return }
     if (scene.status !== 'ready' || scene.view.levelId !== pending.levelId || scene.view.mode !== pending.mode) return
     pendingCameraFocus = null
-    untrack(() => { void afterPanels(() => controller?.focus(pending.sceneId, { occurrenceId: pending.occurrenceId, levelId: pending.levelId, preservePose: true })) })
+    untrack(() => { void afterPanels(() => controller?.focus(pending.drawingId, { occurrenceId: pending.occurrenceId, levelId: pending.levelId, preservePose: true })) })
   })
   const coverRight = $derived(reservedPadding.right)
   const toolsTop = $derived.by(() => { void screenRevision; return Math.max(8, clearTop - (controller?.surface.element.getBoundingClientRect().top ?? 0) + 8) })
@@ -697,7 +697,7 @@
     map.addControl(viewMode, 'bottom-right'); viewModeControl = viewMode
     size = next.surface.getSize()
     overviewLayer = createPhysicalSceneOverview({ map, palette: options.palette, beforeId: () => physicalSceneLayerAnchorId(map.getStyle()), reportError: error => onerror(`Physical overview: ${error.message}`) })
-    annotationScheduler = createPhysicalAnnotationScheduler<Badge | FlowMark>({ test: value => next.visibleAt(value.sceneId, value.occurrenceId, value.point), onChange: value => { testedBadges = value.visible.filter((value): value is Badge => value.kind === 'status'); testedFlowMarks = value.visible.filter((value): value is FlowMark => value.kind === 'flow'); pendingBadges = value.pending } })
+    annotationScheduler = createPhysicalAnnotationScheduler<Badge | FlowMark>({ test: value => next.visibleAt(value.drawingId, value.occurrenceId, value.point), onChange: value => { testedBadges = value.visible.filter((value): value is Badge => value.kind === 'status'); testedFlowMarks = value.visible.filter((value): value is FlowMark => value.kind === 'flow'); pendingBadges = value.pending } })
     let hoverTimer: ReturnType<typeof setTimeout> | null = null
     const changed = (): void => {
       const pose = next.cameraPose()
@@ -719,10 +719,10 @@
     }
     const activate = (point: { x: number; y: number }): boolean => {
       if (!active || suspended) return false
-      const hit = next.pick(point), sceneId = hit?.sceneId ?? overviewLayer?.sceneAt(point)
+      const hit = next.pick(point), drawingId = hit?.drawingId ?? overviewLayer?.sceneAt(point)
       if (hit !== null && hit.subjectIds.length > 0) { inspectHit(hit); leave(); return true }
       if (inspected !== null) { closeInspection(true); leave(); return true }
-      const scene = scenes.find(value => value.descriptor.id === sceneId)
+      const scene = scenes.find(value => value.descriptor.id === drawingId)
       if (!scene) return false
       overview(scene); return true
     }
@@ -732,7 +732,7 @@
       frameHost.receive(event)
       if (event.origin !== location.origin || event.source !== inspectionFrame?.contentWindow || inspected === null) return
       const message = layoutInspectionMessageSchema.safeParse(event.data)
-      if (!message.success || message.data.layoutObjectId !== inspected.sceneId || message.data.elementId !== inspected.elementId) return
+      if (!message.success || message.data.layoutObjectId !== inspected.drawingId || message.data.elementId !== inspected.elementId) return
       if (message.data.type === 'world:layout-inspection-close') closeInspection(message.data.returnFocus)
       else if (message.data.type === 'world:layout-inspection-ready') { if (message.data.channel === inspected.channel) { inspectionReady = true; publishInspection() } }
       else inspectionHeight = message.data.height
@@ -793,18 +793,18 @@
           {#if focusedId !== null && statusSummary !== null}<p>{focusedOwner?.label}: {frozen ? 'last known · ' : ''}{statusSummary.census.total} owner alerts · {statusSummary.unlocatedAlerts} unlocated · {statusSummary.hiddenLocations} affected locations outside the selected scope/floor.</p>{/if}
           {#if pendingBadges > 0}<p>{pendingBadges} location visibility checks pending. Owner alert counts remain complete.</p>{/if}
           {#if pendingFocus}<p role="status">Loading physical locations for {pendingFocus.label}…</p>{/if}
-          {#each components.filter(subject => (componentScope === null || componentScope.sceneId !== subject.sceneId || componentScope.subjectIds.includes(subject.elementId)) && `${subject.label} ${subject.elementId} ${subject.owner}`.toLowerCase().includes(filter.toLowerCase())) as subject (`${subject.sceneId}:${subject.elementId}`)}
-            <div class="component-row"><span title={`${subject.owner} / ${subject.label}`}><strong>{subject.label}</strong><small>{subject.owner}</small></span><button type="button" disabled={suspended} aria-label={`Focus ${subject.label} in physical layout`} onclick={() => focusComponent(subject.sceneId, subject.elementId, subject.label)}>Focus</button><button type="button" disabled={suspended} aria-label={`Inspect ${subject.label}`} onclick={() => inspect(subject.sceneId, subject.elementId, subject.label, null)}>Quick look</button></div>
+          {#each components.filter(subject => (componentScope === null || componentScope.drawingId !== subject.drawingId || componentScope.subjectIds.includes(subject.elementId)) && `${subject.label} ${subject.elementId} ${subject.owner}`.toLowerCase().includes(filter.toLowerCase())) as subject (`${subject.drawingId}:${subject.elementId}`)}
+            <div class="component-row"><span title={`${subject.owner} / ${subject.label}`}><strong>{subject.label}</strong><small>{subject.owner}</small></span><button type="button" disabled={suspended} aria-label={`Focus ${subject.label} in physical layout`} onclick={() => focusComponent(subject.drawingId, subject.elementId, subject.label)}>Focus</button><button type="button" disabled={suspended} aria-label={`Inspect ${subject.label}`} onclick={() => inspect(subject.drawingId, subject.elementId, subject.label, null)}>Quick look</button></div>
           {/each}
         </section>
       {/if}
       {#if focusLocations}
         <section data-layout-camera-cover class="layout-components" aria-label="Choose physical occurrence"><header><strong>{focusLocations.label}</strong><button type="button" aria-label="Close physical occurrence choice" onclick={() => focusLocations = null}>×</button></header>
-          {#if focusLocations.occurrenceIds.length === 0}<p>No admitted physical placement. The component remains available in its process display.</p>{:else}<p>Choose the physical part or housing to focus.</p>{#each focusLocations.occurrenceIds as occurrenceId (occurrenceId)}<button type="button" onclick={() => { if (focusLocations) focusOccurrence(focusLocations.sceneId, occurrenceId) }}>{controller?.scene(focusLocations.sceneId)?.objects.find(value => value.id === occurrenceId)?.label ?? occurrenceId}</button>{/each}{/if}
+          {#if focusLocations.occurrenceIds.length === 0}<p>No admitted physical placement. The component remains available in its process display.</p>{:else}<p>Choose the physical part or housing to focus.</p>{#each focusLocations.occurrenceIds as occurrenceId (occurrenceId)}<button type="button" onclick={() => { if (focusLocations) focusOccurrence(focusLocations.drawingId, occurrenceId) }}>{controller?.scene(focusLocations.drawingId)?.objects.find(value => value.id === occurrenceId)?.label ?? occurrenceId}</button>{/each}{/if}
         </section>
       {/if}
-      {#if floorChoice}<section data-layout-camera-cover class="layout-components" aria-label="Choose physical focus floor"><header><strong>{floorChoice.label}</strong><button type="button" aria-label="Close focus floor choice" onclick={() => floorChoice = null}>×</button></header><p>This equipment spans more than one floor. Choose a view.</p><button type="button" onclick={() => { if (floorChoice) focusOccurrence(floorChoice.sceneId, floorChoice.occurrenceId, 'all') }}>Show in 3D context</button>{#each floorChoice.levelIds as levelId (levelId)}<button type="button" onclick={() => { if (floorChoice) focusOccurrence(floorChoice.sceneId, floorChoice.occurrenceId, levelId) }}>{scenes.find(scene => scene.descriptor.id === floorChoice?.sceneId)?.descriptor.levels.find(level => level.id === levelId)?.label ?? levelId}</button>{/each}</section>{/if}
-      {#if scopeFloorChoice}<section data-layout-camera-cover class="layout-components" aria-label="Choose area floor"><header><strong>{scopeFloorChoice.label}</strong><button type="button" aria-label="Close area floor choice" onclick={() => scopeFloorChoice = null}>×</button></header><p>The current floor does not intersect this area. Choose a floor or show its whole 3D context.</p><button type="button" onclick={() => { if (scopeFloorChoice) chooseScope(scopeFloorChoice.key, 'all') }}>Show whole area in 3D</button>{#each scopeFloorChoice.levelIds as levelId (levelId)}<button type="button" onclick={() => { if (scopeFloorChoice) chooseScope(scopeFloorChoice.key, levelId) }}>{scenes.find(scene => scene.descriptor.id === scopeFloorChoice?.sceneId)?.descriptor.levels.find(level => level.id === levelId)?.label ?? levelId}</button>{/each}</section>{/if}
+      {#if floorChoice}<section data-layout-camera-cover class="layout-components" aria-label="Choose physical focus floor"><header><strong>{floorChoice.label}</strong><button type="button" aria-label="Close focus floor choice" onclick={() => floorChoice = null}>×</button></header><p>This equipment spans more than one floor. Choose a view.</p><button type="button" onclick={() => { if (floorChoice) focusOccurrence(floorChoice.drawingId, floorChoice.occurrenceId, 'all') }}>Show in 3D context</button>{#each floorChoice.levelIds as levelId (levelId)}<button type="button" onclick={() => { if (floorChoice) focusOccurrence(floorChoice.drawingId, floorChoice.occurrenceId, levelId) }}>{scenes.find(scene => scene.descriptor.id === floorChoice?.drawingId)?.descriptor.levels.find(level => level.id === levelId)?.label ?? levelId}</button>{/each}</section>{/if}
+      {#if scopeFloorChoice}<section data-layout-camera-cover class="layout-components" aria-label="Choose area floor"><header><strong>{scopeFloorChoice.label}</strong><button type="button" aria-label="Close area floor choice" onclick={() => scopeFloorChoice = null}>×</button></header><p>The current floor does not intersect this area. Choose a floor or show its whole 3D context.</p><button type="button" onclick={() => { if (scopeFloorChoice) chooseScope(scopeFloorChoice.key, 'all') }}>Show whole area in 3D</button>{#each scopeFloorChoice.levelIds as levelId (levelId)}<button type="button" onclick={() => { if (scopeFloorChoice) chooseScope(scopeFloorChoice.key, levelId) }}>{scenes.find(scene => scene.descriptor.id === scopeFloorChoice?.drawingId)?.descriptor.levels.find(level => level.id === levelId)?.label ?? levelId}</button>{/each}</section>{/if}
     </div>{/if}
 
   {:else if viewportFailure !== null}
@@ -815,8 +815,8 @@
       </section>
     </div>
   {/if}
-  {#each badges as badge (`${badge.sceneId}:${badge.occurrenceId}:${badge.elementId}`)}
-    <button class="layout-status" type="button" style:left={`${badge.point.x}px`} style:top={`${badge.point.y}px`} style:color={badge.color} title={`${badge.label}: ${badge.word}${badge.alarms > 0 ? ` · ${badge.alarms} alerts` : ''}`} aria-label={`Inspect ${badge.label}: ${badge.word}`} onclick={() => inspect(badge.sceneId, badge.elementId, badge.label, badge.occurrenceId)}><span>{badge.alarms > 0 ? badge.alarms : badge.chip}</span></button>
+  {#each badges as badge (`${badge.drawingId}:${badge.occurrenceId}:${badge.elementId}`)}
+    <button class="layout-status" type="button" style:left={`${badge.point.x}px`} style:top={`${badge.point.y}px`} style:color={badge.color} title={`${badge.label}: ${badge.word}${badge.alarms > 0 ? ` · ${badge.alarms} alerts` : ''}`} aria-label={`Inspect ${badge.label}: ${badge.word}`} onclick={() => inspect(badge.drawingId, badge.elementId, badge.label, badge.occurrenceId)}><span>{badge.alarms > 0 ? badge.alarms : badge.chip}</span></button>
   {/each}
   {#if hover !== null && !suspended && inspected === null}<div bind:this={hoverLabelElement} class="layout-hover-label" style:left={`${hoverPoint.x}px`} style:top={`${hoverPoint.y}px`}><strong>{hover.label}</strong>{#each hoverContext as context}<small><b>{context.label}</b> {context.value}</small>{/each}<small>Click to inspect</small></div>{/if}
   {#if inspectionSource !== null && inspected !== null && !suspended}<div class="layout-inspection" style:left={`${cardPoint.x}px`} style:top={`${cardPoint.y}px`} style:width={`${inspectionWidth}px`} style:height={`${allocatedInspectionHeight}px`}>{#key inspectionSource}<iframe bind:this={inspectionFrame} title={`Inspect ${inspected.label}`} src={inspectionSource} allow="camera 'none'; microphone 'none'; geolocation 'none'; display-capture 'none'" referrerpolicy="same-origin"></iframe>{/key}</div>{/if}

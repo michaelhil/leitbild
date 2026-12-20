@@ -18,7 +18,7 @@ const frame = (height: number, distance: number, zoom: number) => {
 test('Plan preserves authored surface order and exact coplanar identity at both near and regional camera scales', () => {
   for (const height of [1, 100, 10_000]) for (const distance of [.001, 1, 1000]) for (const zoom of [.1, 1, 10]) {
     const { projected } = frame(height, distance, zoom), value = projected[0]!
-    const hit = pickPhysicalMesh([{ sceneId: 'layout', meshes: value.meshes, matrix: value.matrix }], { x: 50, y: 50 }, 100, 100)
+    const hit = pickPhysicalMesh([{ drawingId: 'layout', meshes: value.meshes, matrix: value.matrix }], { x: 50, y: 50 }, 100, 100)
     expect(hit?.mesh.object.id).toBe('raised-detail')
     const depth = (id: string) => { const mesh = value.meshes.find(candidate => candidate.object.id === id)!; return transform(value.matrix, [0, 0, mesh.vertices[2]! + mesh.offset[2]])[2] }
     const base = Math.round((depth('base') / 2 + .5) * (2 ** 24 - 1)), raised = Math.round((depth('raised-detail') / 2 + .5) * (2 ** 24 - 1))
@@ -34,7 +34,7 @@ test('Plan XY uses geographic ground for all heights; semantic bands remain disj
   const withWall = { ...scene, objects: [plate('high-floor', 100, 'slab'), plate('low-wall', 0, 'wall')] }
   const view = defaultPhysicalSceneView(withWall.levels), prepared = preparePhysicalGeometry(withWall, view, 'bands'), matrix = inverse(localMercatorMatrix(scene.anchor, scene.bearing))
   const bands = projectPhysicalPlan([{ scene: withWall, meshes: prepared.meshes, asset: prepared, view, status: new Map() }], matrix)[0]!
-  expect(pickPhysicalMesh([{ sceneId: 'layout', meshes: bands.meshes, matrix: bands.matrix }], { x: 50, y: 50 }, 100, 100)?.mesh.object.id).toBe('low-wall')
+  expect(pickPhysicalMesh([{ drawingId: 'layout', meshes: bands.meshes, matrix: bands.matrix }], { x: 50, y: 50 }, 100, 100)?.mesh.object.id).toBe('low-wall')
   expect(JSON.stringify(scene)).toBe(before)
 })
 
@@ -45,7 +45,7 @@ test('a natively pitched host keeps Plan on geographic ground with stable height
   for (const x of [-.7, 0, .7]) for (const y of [-.7, 0, .7]) {
     const point = transform(value.matrix, [x, y, 0]), high = transform(value.matrix, [x, y, 100]), ground = transform(camera, [x, y, 0])
     expect(point.slice(0, 2)).toEqual(high.slice(0, 2)); expect(point[0]).toBeCloseTo(ground[0], 7); expect(point[1]).toBeCloseTo(ground[1], 7)
-    const hit = pickPhysicalMesh([{ sceneId: 'layout', meshes: value.meshes, matrix: value.matrix }], { x: (point[0] + 1) * 50, y: (1 - point[1]) * 50 }, 100, 100)
+    const hit = pickPhysicalMesh([{ drawingId: 'layout', meshes: value.meshes, matrix: value.matrix }], { x: (point[0] + 1) * 50, y: (1 - point[1]) * 50 }, 100, 100)
     expect(hit?.mesh.object.id).toBe(x >= .6 && y >= .6 ? 'remote-height' : 'raised-detail')
   }
 })

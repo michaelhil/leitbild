@@ -64,7 +64,7 @@ test('BVH forward-error reservation keeps the same grazing/inside/zero-direction
 
 const comparePick = (entries: ReadonlyArray<PhysicalPickEntry>, point: { x: number; y: number }, width: number, height: number): boolean => {
   const actual = pickPhysicalMesh(entries, point, width, height), expected = priorPick(entries, point, width, height)
-  expect(actual?.sceneId).toBe(expected?.sceneId); expect(actual?.mesh).toBe(expected?.mesh)
+  expect(actual?.drawingId).toBe(expected?.drawingId); expect(actual?.mesh).toBe(expected?.mesh)
   expect(Object.is(actual?.depth, expected?.depth)).toBe(true)
   expect(actual?.position).toEqual(expected?.position)
   return actual !== null
@@ -91,7 +91,7 @@ test('current floor/camera/offset cases retain exact source winners and world hi
       const placed = levelId === 'all' ? asset.meshes.map(mesh => ({ ...mesh, offset: mesh.offset.map(value => value * 9) as unknown as Vector3 })) : asset.meshes
       for (const [bearing, pitch] of [[-25, 50], [140, 75]]) {
         const matrix = camera(scene.bounds, bearing!, pitch!), pickable = visiblePhysicalSurfaceOwners(visiblePhysicalInspectionBoundaries(placed, matrix))
-        const entries = [{ sceneId: scene.id, matrix, meshes: pickable, roster: placed }], width = 1000, height = 700
+        const entries = [{ drawingId: scene.id, matrix, meshes: pickable, roster: placed }], width = 1000, height = 700
         const points = Array.from({ length: 24 }, () => ({ x: random() * width, y: random() * height }))
         for (const mesh of pickable.filter(mesh => mesh.object.subjectIds.length > 0).slice(0, 24)) {
           const center = mesh.bounds.min.map((value, axis) => (value + mesh.bounds.max[axis]!) / 2 + mesh.offset[axis]!) as unknown as Vector3, point = transform(matrix, center)

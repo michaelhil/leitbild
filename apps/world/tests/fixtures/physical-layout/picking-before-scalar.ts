@@ -6,7 +6,7 @@ import type { PhysicalMesh } from '../../../src/ui/map/physical-scene/geometry.t
 import { inverse, normalize, rayBox, rayTriangle, subtract, transform } from './ray-math-before-scalar.ts'
 import { createPhysicalSpatialIndex, visitPhysicalSpatialRay, type PhysicalSpatialIndex } from './spatial-index-before-scalar.ts'
 
-export interface PhysicalPickEntry { readonly sceneId: string; readonly meshes: ReadonlyArray<PhysicalMesh>; readonly matrix: ArrayLike<number> }
+export interface PhysicalPickEntry { readonly drawingId: string; readonly meshes: ReadonlyArray<PhysicalMesh>; readonly matrix: ArrayLike<number> }
 export interface PhysicalMeshAcceleration { readonly triangles: PhysicalSpatialIndex }
 export interface PhysicalPickAcceleration { readonly meshes: PhysicalSpatialIndex; readonly triangles: ReadonlyArray<PhysicalMeshAcceleration> }
 const meshIndices = new WeakMap<PhysicalMesh, PhysicalMeshAcceleration>()
@@ -40,7 +40,7 @@ export const derivePhysicalPickAcceleration = (meshes: ReadonlyArray<PhysicalMes
   preparePhysicalPickAcceleration(meshes)
 }
 /** Explicit pointer intent only. It tests exactly the same cut fragments that draw. */
-export const pickPhysicalMesh = (entries: ReadonlyArray<PhysicalPickEntry>, point: { x: number; y: number }, width: number, height: number): { sceneId: string; mesh: PhysicalMesh; position: Vector3; depth: number } | null => {
+export const pickPhysicalMesh = (entries: ReadonlyArray<PhysicalPickEntry>, point: { x: number; y: number }, width: number, height: number): { drawingId: string; mesh: PhysicalMesh; position: Vector3; depth: number } | null => {
   if (width <= 0 || height <= 0 || !Number.isFinite(point.x) || !Number.isFinite(point.y)) return null
   const clip: Vector3 = [point.x / width * 2 - 1, 1 - point.y / height * 2, -1]
   let nearest: ReturnType<typeof pickPhysicalMesh> = null
@@ -64,7 +64,7 @@ export const pickPhysicalMesh = (entries: ReadonlyArray<PhysicalPickEntry>, poin
       if (meshNearest >= localNearest) continue
       localNearest = meshNearest
       const p: Vector3 = [origin[0] + direction[0] * localNearest, origin[1] + direction[1] * localNearest, origin[2] + direction[2] * localNearest], depth = transform(entry.matrix, p)[2]
-      if (!nearest || depth < nearest.depth) nearest = { sceneId: entry.sceneId, mesh, position: p, depth }
+      if (!nearest || depth < nearest.depth) nearest = { drawingId: entry.drawingId, mesh, position: p, depth }
     }
   }
   return nearest

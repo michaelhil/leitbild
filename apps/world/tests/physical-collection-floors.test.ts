@@ -10,7 +10,7 @@ test('an exact repeated Design shares one floor control while another Design has
   const units = Array.from({length:4},(_,index)=>scene(`unit-${index}`)), base = scene('campus','site-design'), site = { ...base, descriptor:{...base.descriptor,levels:[{id:'ground',label:'Site datum',elevation:0,cutHeight:1}],scopes:[]}, view:{...base.view,levelId:'ground'} }
   const groups=physicalCollectionFloorGroups([...units,site],label)
   expect(groups).toHaveLength(2);expect(groups[0]!.scenes).toHaveLength(4);expect(groups[0]!.label).toBe('Authored unit');expect(groups[0]!.memberLabels).toEqual(units.map(label));expect(groups[1]!.levels.map(level=>level.id)).toEqual(['ground'])
-  const changes=physicalCollectionFloorChanges(groups[0]!,'upper');expect(changes.map(change=>change.sceneId)).toEqual(units.map(unit=>unit.descriptor.id));expect(changes.every(change=>change.view.levelId==='upper')).toBe(true);expect(changes.some(change=>change.sceneId==='campus')).toBe(false)
+  const changes=physicalCollectionFloorChanges(groups[0]!,'upper');expect(changes.map(change=>change.drawingId)).toEqual(units.map(unit=>unit.descriptor.id));expect(changes.every(change=>change.view.levelId==='upper')).toBe(true);expect(changes.some(change=>change.drawingId==='campus')).toBe(false)
 })
 test('equal labels or geometry extents cannot merge Designs, unidentified templates, or differing level profiles', () => {
   const a=scene('a'),differentDesign=scene('b','other'),base=scene('c'),privateA=scene('d',null),privateB=scene('e',null),changedCut={...base,descriptor:{...base.descriptor,levels:[{...a.descriptor.levels[0]!,cutHeight:3},a.descriptor.levels[1]!]}}

@@ -25,9 +25,9 @@ export const physicalCollectionFloorGroups = (scenes: ReadonlyArray<PhysicalScen
     return { key, label: roots.join(' / ') || 'Layouts', memberLabels: members.map(label), scenes: members, levels: members[0]!.descriptor.levels, levelId: selected.size === 1 ? selected.values().next().value! : null }
   })
 }
-export const physicalCollectionFloorChanges = (group: PhysicalCollectionFloorGroup, levelId: string): ReadonlyArray<{ readonly sceneId: string; readonly view: PhysicalSceneView }> => {
+export const physicalCollectionFloorChanges = (group: PhysicalCollectionFloorGroup, levelId: string): ReadonlyArray<{ readonly drawingId: string; readonly view: PhysicalSceneView }> => {
   if (levelId === 'all' ? group.scenes.some(scene => scene.view.mode !== '3d') : !group.levels.some(level => level.id === levelId)) throw new Error(`Unknown collection floor: ${levelId}`)
-  return group.scenes.map(scene => ({ sceneId: scene.descriptor.id, view: { ...scene.view, levelId } }))
+  return group.scenes.map(scene => ({ drawingId: scene.descriptor.id, view: { ...scene.view, levelId } }))
 }
 export type PhysicalMixedViewSetting = 'live' | 'cutaway' | 'detail' | 'separation'
 export const physicalCollectionMixedSettings = (scenes: ReadonlyArray<PhysicalScenePresentation>): ReadonlyArray<PhysicalMixedViewSetting> =>

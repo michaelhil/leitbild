@@ -260,11 +260,11 @@ export const createPhysicalSceneControllerForViewport = (viewport: PhysicalViewp
       if (destroyed) return
       if (new Set(sources.map(source => source.descriptor.id)).size !== sources.length) throw new Error('Physical scene IDs must be unique in a Run')
       const next = new Set(sources.map(source => source.descriptor.id)); let changed = false
-      for (const [id, entry] of entries) if (!next.has(id)) { entry.generation = ++generation; cancelPreparation(entry); cancelOverview(entry); entries.delete(id); inspectionWorkingSet.forget(id); if (highlight?.sceneId === id) clearHighlight(); changed = true }
+      for (const [id, entry] of entries) if (!next.has(id)) { entry.generation = ++generation; cancelPreparation(entry); cancelOverview(entry); entries.delete(id); inspectionWorkingSet.forget(id); if (highlight?.drawingId === id) clearHighlight(); changed = true }
       for (const source of sources) {
         const previous = entries.get(source.descriptor.id)
         if (previous && JSON.stringify(previous.source.descriptor) === JSON.stringify(source.descriptor)) { previous.source = source; continue }
-        if (previous) { inspectionWorkingSet.forget(source.descriptor.id); previous.generation = ++generation; cancelPreparation(previous); cancelOverview(previous); if (highlight?.sceneId === source.descriptor.id) clearHighlight() }
+        if (previous) { inspectionWorkingSet.forget(source.descriptor.id); previous.generation = ++generation; cancelPreparation(previous); cancelOverview(previous); if (highlight?.drawingId === source.descriptor.id) clearHighlight() }
         entries.set(source.descriptor.id, { renderRevision: 0, source, generation: ++generation, viewGeneration: 0, scene: null, prepared: null, meshes: [], view: previous?.view ?? initialView(source), status: new Map(), signature: '', state: 'distant', loading: false, eligible: false }); changed = true
       }
       if (focusedId !== null && !entries.has(focusedId)) { focusedId = null; forcedId = null }
@@ -272,8 +272,8 @@ export const createPhysicalSceneControllerForViewport = (viewport: PhysicalViewp
       if (pendingCollectionFocus?.targets.some(({ entry, source }) => entries.get(entry.source.descriptor.id) !== entry || entry.generation !== source)) pendingCollectionFocus = null
       if (changed) { prepare.retainIdentities?.(new Set([...entries.values()].map(entry => identityFor(entry)))); renderer?.retainGeometryIdentities(new Set([...entries.values()].map(entry => identityFor(entry)))); renderer?.invalidatePicks(); reconcile(); viewport.requestRender() }
     },
-    setView(sceneId: string, view: PhysicalSceneView): void {
-      const entry = requireEntry(sceneId)
+    setView(drawingId: string, view: PhysicalSceneView): void {
+      const entry = requireEntry(drawingId)
       if (!Number.isFinite(view.separation) || view.separation < 0) throw new Error('Level separation must be a finite nonnegative display distance')
       if (view.levelId !== 'all' && !entry.source.descriptor.levels.some(level => level.id === view.levelId)) throw new Error(`Unknown physical level: ${view.levelId}`)
       pendingFocus = null; pendingCollectionFocus = null
@@ -301,19 +301,19 @@ export const createPhysicalSceneControllerForViewport = (viewport: PhysicalViewp
       }
       renderer?.invalidatePicks(); if (mode === '2d') { if (active && cameraOwned) viewport.cancelCamera(); viewport.setNavigationTool('pan') }; if (changedMode && active && cameraOwned) viewport.setPose({ pitch: mode === '2d' ? 0 : 50, ...(mode === '2d' ? { elevation: 0, bearing: focusedId === null ? 0 : requireEntry(focusedId).source.descriptor.bearing } : {}) }); reconcile(); viewport.requestRender()
     },
-    setStatus(sceneId: string, status: ReadonlyMap<string, PhysicalSubjectStyle>): boolean {
-      const entry = entries.get(sceneId); if (!entry) return false
+    setStatus(drawingId: string, status: ReadonlyMap<string, PhysicalSubjectStyle>): boolean {
+      const entry = entries.get(drawingId); if (!entry) return false
       for (const style of status.values()) if (!Number.isFinite(style.emphasis) || style.emphasis < 0 || style.emphasis > 1 || style.color?.some(value => !Number.isFinite(value) || value < 0 || value > 1)) throw new Error('Invalid physical status presentation')
       const signature = JSON.stringify([...status].sort(([a], [b]) => a.localeCompare(b))); if (signature === entry.signature) return false; entry.signature = signature; entry.status = status; if (active && entry.eligible && entry.view.live) viewport.requestRender()
       return true
     },
     setPalette(next: PhysicalScenePalette): void { if (JSON.stringify(next) === JSON.stringify(palette)) return; palette = next; renderer?.setPalette(next); viewport.requestRender() },
-    selectScope(sceneId: string, scopeId?: string): void {
-      const entry = requireEntry(sceneId)
+    selectScope(drawingId: string, scopeId?: string): void {
+      const entry = requireEntry(drawingId)
       if (scopeId && !entry.source.descriptor.scopes?.some(scope => scope.id === scopeId)) throw new Error(`Unknown physical scope: ${scopeId}`)
-      focusedId = sceneId; forcedId = sceneId; collectionIds = null; pendingCollectionFocus = null
+      focusedId = drawingId; forcedId = drawingId; collectionIds = null; pendingCollectionFocus = null
       if (entry.scopeId !== scopeId) {
-        inspectionWorkingSet.forget(sceneId)
+        inspectionWorkingSet.forget(drawingId)
         pendingFocus = null; entry.renderRevision++
         changePreparedScope(entry)
       }
@@ -321,8 +321,8 @@ export const createPhysicalSceneControllerForViewport = (viewport: PhysicalViewp
       if (entry.prepared) entry.meshes = filteredMeshes(entry, entry.prepared)
       renderer?.invalidatePicks(); reconcile(); viewport.requestRender()
     },
-    selectCollection(sceneIds?: ReadonlyArray<string>): void {
-      const selected = new Set(sceneIds ?? entries.keys())
+    selectCollection(drawingIds?: ReadonlyArray<string>): void {
+      const selected = new Set(drawingIds ?? entries.keys())
       for (const id of selected) requireEntry(id)
       if (focusedId === null && collectionIds !== null && selected.size === collectionIds.size && [...selected].every(id => collectionIds!.has(id))) return
       pendingFocus = null; pendingCollectionFocus = null; focusedId = null; forcedId = null; collectionIds = selected
@@ -336,49 +336,49 @@ export const createPhysicalSceneControllerForViewport = (viewport: PhysicalViewp
       }
       renderer?.invalidatePicks(); reconcile(); viewport.requestRender()
     },
-    focus(sceneId: string, target: PhysicalSceneFocus = {}): void { this.selectScope(sceneId, target.scopeId); const entry = requireEntry(sceneId); fitEntry(entry, target, target.preservePose ?? true) },
-    fit(sceneId: string): void { const entry = requireEntry(sceneId); fitEntry(entry, { scopeId: entry.scopeId }, true) },
-    fitAll(sceneIds?: ReadonlyArray<string>, options: { readonly preservePose?: boolean } = {}): void {
-      const selected = sceneIds ? sceneIds.map(requireEntry) : [...entries.values()]
+    focus(drawingId: string, target: PhysicalSceneFocus = {}): void { this.selectScope(drawingId, target.scopeId); const entry = requireEntry(drawingId); fitEntry(entry, target, target.preservePose ?? true) },
+    fit(drawingId: string): void { const entry = requireEntry(drawingId); fitEntry(entry, { scopeId: entry.scopeId }, true) },
+    fitAll(drawingIds?: ReadonlyArray<string>, options: { readonly preservePose?: boolean } = {}): void {
+      const selected = drawingIds ? drawingIds.map(requireEntry) : [...entries.values()]
       if (!selected.length) return
       this.selectCollection(selected.map(entry => entry.source.descriptor.id))
       const preservePose = options.preservePose ?? true
       pendingCollectionFocus = null; applyCollectionFit(selected, preservePose)
       if (selected.some(entry => !readyGeometry(entry) || entry.preparing)) pendingCollectionFocus = { targets: selected.map(entry => ({ entry, source: entry.generation })), preservePose }
     },
-    home(sceneId: string, scopeId?: string): void { const entry = requireEntry(sceneId); this.selectScope(sceneId, scopeId); fitEntry(entry, { scopeId }, false) },
-    reset(sceneId: string): void { const entry = requireEntry(sceneId); this.setView(sceneId, defaultPhysicalSceneView(entry.source.descriptor.levels)); this.home(sceneId) },
+    home(drawingId: string, scopeId?: string): void { const entry = requireEntry(drawingId); this.selectScope(drawingId, scopeId); fitEntry(entry, { scopeId }, false) },
+    reset(drawingId: string): void { const entry = requireEntry(drawingId); this.setView(drawingId, defaultPhysicalSceneView(entry.source.descriptor.levels)); this.home(drawingId) },
     cameraPose: viewport.cameraPose, zoomBy: (delta: number) => viewport.setPose({ zoom: viewport.cameraPose().zoom + delta }), tiltBy: (degrees: number) => viewport.setPose({ pitch: viewport.cameraPose().pitch + degrees }), turnBy: (degrees: number) => viewport.setPose({ bearing: viewport.cameraPose().bearing + degrees }), panBy: viewport.panBy, cancelCamera: () => { pendingFocus = null; pendingCollectionFocus = null; viewport.cancelCamera() }, setNavigationTool: viewport.setNavigationTool,
     setActive(value: boolean): void { if (active === value || destroyed) return; active = value; viewport.setActive?.(active && cameraOwned); if (!active) { clearHighlight(); pendingFocus = null; pendingCollectionFocus = null; for (const entry of entries.values()) { cancelPreparation(entry); cancelOverview(entry) }; viewport.cancelCamera(); renderer?.invalidatePicks() }; reconcile(); viewport.requestRender() },
     setCameraOwnership(value: boolean): void { if (cameraOwned === value || destroyed) return; cameraOwned = value; if (!value) { pendingFocus = null; pendingCollectionFocus = null; viewport.cancelCamera() }; syncPlanarity(); viewport.setActive?.(active && cameraOwned) },
     setHighlight(value: PhysicalSceneHighlight | null): void {
       if (destroyed) return
       const next = active ? value : null
-      if (next && (!entries.has(next.sceneId) || next.color.some(value => !Number.isFinite(value) || value < 0 || value > 1))) throw new Error('Invalid physical occurrence highlight')
+      if (next && (!entries.has(next.drawingId) || next.color.some(value => !Number.isFinite(value) || value < 0 || value > 1))) throw new Error('Invalid physical occurrence highlight')
       if (JSON.stringify(highlight) === JSON.stringify(next)) return
       highlight = next; renderer?.setHighlight(next); viewport.requestRender()
     },
-    visitOccurrencePoints: (sceneId: string, occurrenceId: string, points: ReadonlyArray<Vector3>, visit: PhysicalProjectedPointVisitor, levelId?: string): void => { if (active) renderer?.visitOccurrencePoints(sceneId, occurrenceId, points, visit, levelId) },
+    visitOccurrencePoints: (drawingId: string, occurrenceId: string, points: ReadonlyArray<Vector3>, visit: PhysicalProjectedPointVisitor, levelId?: string): void => { if (active) renderer?.visitOccurrencePoints(drawingId, occurrenceId, points, visit, levelId) },
     pick: (point: { x: number; y: number }) => active ? renderer?.pick(point) ?? null : null,
-    cheapProject: (sceneId: string, occurrenceId: string, levelId?: string) => active ? renderer?.cheapProject(sceneId, occurrenceId, levelId) ?? null : null,
-    visibleAt: (sceneId: string, occurrenceId: string, point: { x: number; y: number }) => active && (renderer?.visibleAt(sceneId, occurrenceId, point) ?? false),
-    project: (sceneId: string, occurrenceId: string, levelId?: string) => active ? renderer?.project(sceneId, occurrenceId, levelId) ?? null : null,
-    projectPlanPoints(sceneId: string, points: ReadonlyArray<Vector3>): ReadonlyArray<{ x: number; y: number }> {
-      const entry = entries.get(sceneId)
+    cheapProject: (drawingId: string, occurrenceId: string, levelId?: string) => active ? renderer?.cheapProject(drawingId, occurrenceId, levelId) ?? null : null,
+    visibleAt: (drawingId: string, occurrenceId: string, point: { x: number; y: number }) => active && (renderer?.visibleAt(drawingId, occurrenceId, point) ?? false),
+    project: (drawingId: string, occurrenceId: string, levelId?: string) => active ? renderer?.project(drawingId, occurrenceId, levelId) ?? null : null,
+    projectPlanPoints(drawingId: string, points: ReadonlyArray<Vector3>): ReadonlyArray<{ x: number; y: number }> {
+      const entry = entries.get(drawingId)
       if (!active || !entry || entry.state !== 'ready' || entry.view.mode !== '2d') return []
       let matrix = planPlacements.get(entry.source.descriptor)
       if (!matrix) { matrix = localMercatorMatrix(entry.source.descriptor.anchor, entry.source.descriptor.bearing); planPlacements.set(entry.source.descriptor, matrix) }
       return points.map(point => { const world = transform(matrix, point); return viewport.projectGeographic(new MercatorCoordinate(world[0], world[1]).toLngLat()) })
     },
-    presentations, scene: (sceneId: string) => entries.get(sceneId)?.scene ?? null,
-    subjectStyles: (sceneId: string): ReadonlyMap<string, PhysicalSubjectStyle> => entries.get(sceneId)?.status ?? emptyStatus,
-    retry(sceneId: string): void {
-      const entry = requireEntry(sceneId)
+    presentations, scene: (drawingId: string) => entries.get(drawingId)?.scene ?? null,
+    subjectStyles: (drawingId: string): ReadonlyMap<string, PhysicalSubjectStyle> => entries.get(drawingId)?.status ?? emptyStatus,
+    retry(drawingId: string): void {
+      const entry = requireEntry(drawingId)
       if (entry.layerFailure && entry.prepared) { entry.layerFailure = undefined; cancelPreparation(entry); reconcile(); viewport.requestRender(); return }
-      inspectionWorkingSet.forget(sceneId); if (highlight?.sceneId === sceneId) clearHighlight(); entry.generation = ++generation; cancelPreparation(entry); cancelOverview(entry); entry.loading = false; entry.failure = undefined; entry.reason = undefined; entry.scene = null; discardPrepared(entry); prepare.retainIdentities?.(new Set([...entries.values()].map(entry => identityFor(entry)))); reconcile()
+      inspectionWorkingSet.forget(drawingId); if (highlight?.drawingId === drawingId) clearHighlight(); entry.generation = ++generation; cancelPreparation(entry); cancelOverview(entry); entry.loading = false; entry.failure = undefined; entry.reason = undefined; entry.scene = null; discardPrepared(entry); prepare.retainIdentities?.(new Set([...entries.values()].map(entry => identityFor(entry)))); reconcile()
     },
     metrics: () => renderer?.metrics() ?? null,
-    diagnostics: () => ({ inspectionWorkingSet: inspectionWorkingSet.metrics(), surfaceOwnership: [...entries.values()].filter(entry => entry.prepared).map(entry => ({ sceneId: entry.source.descriptor.id, key: entry.prepared!.key, ...entry.prepared!.surfaceOwnership })), preparation: prepare.diagnostics?.() ?? null, current: renderer?.metrics() ?? null, disposals: [...disposals], retainedScenes: [...entries.values()].filter(entry => entry.scene).length, loadingScenes: [...entries.values()].filter(entry => entry.loading || entry.state === 'loading').length }),
+    diagnostics: () => ({ inspectionWorkingSet: inspectionWorkingSet.metrics(), surfaceOwnership: [...entries.values()].filter(entry => entry.prepared).map(entry => ({ drawingId: entry.source.descriptor.id, key: entry.prepared!.key, ...entry.prepared!.surfaceOwnership })), preparation: prepare.diagnostics?.() ?? null, current: renderer?.metrics() ?? null, disposals: [...disposals], retainedScenes: [...entries.values()].filter(entry => entry.scene).length, loadingScenes: [...entries.values()].filter(entry => entry.loading || entry.state === 'loading').length }),
     destroy(): void { if (destroyed) return; destroyed = true; pendingFocus = null; pendingCollectionFocus = null; for (const entry of entries.values()) { entry.generation = ++generation; cancelPreparation(entry); cancelOverview(entry) }; entries.clear(); inspectionWorkingSet.clear(); prepare.destroy?.(); for (const remove of cleanup) remove(); removeRenderer(); viewport.destroy() },
   }
 }

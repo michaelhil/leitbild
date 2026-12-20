@@ -39,7 +39,7 @@ test('a room clips a transiting route to its real envelope, caps both ends and p
   expect(areaOnPlane(clipped, 0, 1)).toBeCloseTo(polygonArea, 10)
   expect(clipped.some(mesh => mesh.materials?.some(role => role.startsWith('continuation/pipe/')))).toBe(true)
   const matrix = new Float64Array([0, 0, -.5, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -1, 0, 1])
-  expect(pickPhysicalMesh([{ sceneId: source.id, meshes: clipped, matrix }], { x: 50, y: 50 }, 100, 100)?.mesh.object.subjectIds).toEqual(['supply-edge'])
+  expect(pickPhysicalMesh([{ drawingId: source.id, meshes: clipped, matrix }], { x: 50, y: 50 }, 100, 100)?.mesh.object.subjectIds).toEqual(['supply-edge'])
   expect(JSON.stringify(source)).toBe(before)
 })
 

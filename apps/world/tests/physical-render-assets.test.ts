@@ -31,7 +31,7 @@ const harness = (tagScopedTraces = false) => {
     ready: () => true, on(event, fn) { const list = listeners.get(event) ?? new Set(); list.add(fn); listeners.set(event, list); return () => { list.delete(fn) } },
     intersectsBounds: () => boundsVisible,
     projectGeographic: point => ({ x: 400 + point.lng * projectScale, y: 300 + point.lat * projectScale }), requestRender() { renders++ }, registered: () => true, orderRenderer() {}, removeRenderer() {},
-    installRenderer(entries, _palette, reportError) { rendererError = reportError; getEntries = entries; return { setPalette() { paletteUpdates++ }, setHighlight(value) { highlights.push(value) }, visitOccurrencePoints(sceneId, occurrenceId, points, visit, levelId) { projectionCalls.push({ sceneId, occurrenceId, points, levelId }); for (const point of points) visit(point[0], point[1], point[2], true) }, retainGeometryIdentities() {}, dispose() {}, invalidatePicks() {}, metrics: () => null, pick: () => null, cheapProject: () => null, visibleAt: () => false, project: () => null } },
+    installRenderer(entries, _palette, reportError) { rendererError = reportError; getEntries = entries; return { setPalette() { paletteUpdates++ }, setHighlight(value) { highlights.push(value) }, visitOccurrencePoints(drawingId, occurrenceId, points, visit, levelId) { projectionCalls.push({ drawingId, occurrenceId, points, levelId }); for (const point of points) visit(point[0], point[1], point[2], true) }, retainGeometryIdentities() {}, dispose() {}, invalidatePicks() {}, metrics: () => null, pick: () => null, cheapProject: () => null, visibleAt: () => false, project: () => null } },
     cameraPose: () => ({ center: [0, 0], pitch: 0, bearing: 0, zoom: 1, revision: 0 }), setPose(patch) { poses.push(patch); cameraEvents.push({kind:'pose',pitch:patch.pitch}) }, setPlanarInspection(value) { planarity.push(value); cameraEvents.push({kind:'planarity',value}) }, fitWorld(bounds, options) { fitBounds.push(bounds); fits.push(options) }, panBy() {}, setNavigationTool(value) { tools.push(value) }, cancelCamera() {}, destroy() {},
   }
   let failPreparation = false, rendererError: ((error: Error) => void) | null = null
@@ -241,7 +241,7 @@ test('hiding a first coplanar owner reveals the retained alternative for exact p
   const h = harness(), value = scene('a'), positions = [-.8,-.8,0,.8,-.8,0,.8,.8,0,-.8,-.8,0,.8,.8,0,-.8,.8,0]
   value.objects = value.objects.map((object, index) => ({ ...object, positions, levelId: 'site', ...(index === 0 ? { layerId: 'utilities' } : { layerId: undefined }) }))
   h.controller.setSources([h.source(value)]); const view = { ...defaultPhysicalSceneView(value.levels), mode: '3d' as const, levelId: 'all' }; h.controller.setView('a', view); await settled()
-  const matrix = new Float64Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]), target = () => pickPhysicalMesh([{ sceneId: 'a', meshes: h.entries()[0]!.meshes, matrix }], {x:400,y:300}, 800,600)?.mesh.object.id
+  const matrix = new Float64Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]), target = () => pickPhysicalMesh([{ drawingId: 'a', meshes: h.entries()[0]!.meshes, matrix }], {x:400,y:300}, 800,600)?.mesh.object.id
   expect(target()).toBe('machine'); const before = h.prepares(), buffers = h.entries()[0]!.asset!.buffers
   h.controller.setView('a', { ...view, hiddenLayerIds: ['utilities'] }); expect(target()).toBe('utility'); expect(h.prepares()).toBe(before); expect(h.entries()[0]!.asset!.buffers).toBe(buffers)
   h.controller.setView('a', view); expect(target()).toBe('machine'); h.controller.selectScope('a','b'); expect(target()).toBe('utility'); h.controller.destroy()
@@ -389,14 +389,14 @@ test('a changed clipping scope can recover failed additional layers without disc
 test('transient highlights and occurrence path projection never request new geometry and clear at lifecycle boundaries', async () => {
   const h = harness(), value = scene('a'), source = h.source(value)
   h.controller.setSources([source]); h.controller.setView('a', { ...defaultPhysicalSceneView(value.levels), mode: '3d' }); await settled()
-  const prepares = h.prepares(), highlight = { sceneId: 'a', occurrenceId: 'machine', color: [.2, .4, .8] as const }
+  const prepares = h.prepares(), highlight = { drawingId: 'a', occurrenceId: 'machine', color: [.2, .4, .8] as const }
   h.controller.setHighlight(highlight); expect(h.highlights.at(-1)).toEqual(highlight)
   const renders = h.renders(), forwarded = h.highlights.length
   h.controller.setHighlight({ ...highlight, color: [...highlight.color] }); expect(h.renders()).toBe(renders); expect(h.highlights).toHaveLength(forwarded)
   const projected: unknown[] = []
   h.controller.visitOccurrencePoints('a', 'machine', [[1, 2, 3]], (x, y, depth, visible) => projected.push({ x, y, depth, visible }), 'upper')
   expect(projected).toEqual([{ x: 1, y: 2, depth: 3, visible: true }])
-  expect(h.projectionCalls.at(-1)).toEqual({ sceneId: 'a', occurrenceId: 'machine', points: [[1, 2, 3]], levelId: 'upper' })
+  expect(h.projectionCalls.at(-1)).toEqual({ drawingId: 'a', occurrenceId: 'machine', points: [[1, 2, 3]], levelId: 'upper' })
   h.controller.setView('a', { ...h.controller.presentations()[0]!.view, live: false }); await settled(); expect(h.prepares()).toBe(prepares)
   h.controller.setActive(false); expect(h.highlights.at(-1)).toBeNull()
   h.controller.visitOccurrencePoints('a', 'machine', [[1, 2, 3]], () => { throw Error('Inactive projection visitor must not run') })

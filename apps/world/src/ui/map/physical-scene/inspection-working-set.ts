@@ -19,21 +19,21 @@ export const createPhysicalInspectionWorkingSet = () => {
   const scenes = new Map<string, Map<PhysicalSceneView['mode'], Representation>>()
   const inventories = new WeakMap<PhysicalPreparedGeometry, ReadonlySet<ArrayBufferLike>>()
   return {
-    select(sceneId: string, view: PhysicalSceneView, scopeId?: string): Representation | undefined {
-      const modes = scenes.get(sceneId), value = modes?.get(view.mode)
+    select(drawingId: string, view: PhysicalSceneView, scopeId?: string): Representation | undefined {
+      const modes = scenes.get(drawingId), value = modes?.get(view.mode)
       if (value?.signature === signature(view, scopeId)) return value
       modes?.delete(view.mode)
-      if (modes?.size === 0) scenes.delete(sceneId)
+      if (modes?.size === 0) scenes.delete(drawingId)
       return undefined
     },
-    remember(sceneId: string, view: PhysicalSceneView, scopeId: string | undefined, coverage: ReadonlyArray<string>, asset: PhysicalPreparedGeometry): void {
+    remember(drawingId: string, view: PhysicalSceneView, scopeId: string | undefined, coverage: ReadonlyArray<string>, asset: PhysicalPreparedGeometry): void {
       const base = asset.sourceAsset ?? asset
       for (const values of scenes.values()) for (const previous of values.values()) if (previous.asset.key === base.key && previous.asset !== base) throw new Error('Immutable inspection representation key changed its CPU asset')
-      const modes = scenes.get(sceneId) ?? new Map<PhysicalSceneView['mode'], Representation>()
+      const modes = scenes.get(drawingId) ?? new Map<PhysicalSceneView['mode'], Representation>()
       modes.set(view.mode, { signature: signature(view, scopeId), coverage: [...coverage], asset: base })
-      scenes.set(sceneId, modes)
+      scenes.set(drawingId, modes)
     },
-    forget(sceneId: string): void { scenes.delete(sceneId) },
+    forget(drawingId: string): void { scenes.delete(drawingId) },
     retainScenes(selected: ReadonlySet<string>): void { for (const id of scenes.keys()) if (!selected.has(id)) scenes.delete(id) },
     metrics() {
       const assets = new Map<string, PhysicalPreparedGeometry>(), buffers = new Set<ArrayBufferLike>()

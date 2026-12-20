@@ -4,7 +4,7 @@ import { localMercatorMatrix, transform } from './math.ts'
 import { physicalSceneLayerId, physicalSceneOverviewLayerId, physicalSceneOverviewSourceId } from './order.ts'
 import type { PhysicalScenePalette, PhysicalScenePresentation } from './types.ts'
 
-interface OverviewProperties { sceneId: string; objectId: string; label: string; base: number; height: number }
+interface OverviewProperties { drawingId: string; objectId: string; label: string; base: number; height: number }
 export type PhysicalOverviewData = GeoJSON.FeatureCollection<GeoJSON.Polygon, OverviewProperties>
 
 /** Coarse authored buildings require neither source compilation nor a live query. */
@@ -23,7 +23,7 @@ export const physicalOverviewFeatures = (scenes: ReadonlyArray<PhysicalScenePres
         return [geographic.lng, geographic.lat]
       })
       return { type: 'Feature' as const, id: `${scene.descriptor.id}/${footprint.id}`, geometry: { type: 'Polygon' as const, coordinates: [ring] },
-        properties: { sceneId: scene.descriptor.id, objectId: scene.descriptor.targetObjectId, label: footprint.label, base: footprint.base, height: footprint.base + footprint.height } }
+        properties: { drawingId: scene.descriptor.id, objectId: scene.descriptor.targetObjectId, label: footprint.label, base: footprint.base, height: footprint.base + footprint.height } }
     })
   }),
 })
@@ -95,7 +95,7 @@ export const createPhysicalSceneOverview = (options: {
     setPalette(next: PhysicalScenePalette): void { palette = next; reconcile() },
     sceneAt(point: { readonly x: number; readonly y: number }): string | null {
       if (!map.getLayer(physicalSceneOverviewLayerId)) return null
-      const value = map.queryRenderedFeatures([point.x, point.y], { layers: [physicalSceneOverviewLayerId] })[0]?.properties?.sceneId
+      const value = map.queryRenderedFeatures([point.x, point.y], { layers: [physicalSceneOverviewLayerId] })[0]?.properties?.drawingId
       return typeof value === 'string' ? value : null
     },
     destroy(): void {

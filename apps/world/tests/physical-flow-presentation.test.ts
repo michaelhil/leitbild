@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { createPhysicalFlowPresentation, type PhysicalFlowMark } from '../src/ui/physical-layout/flow-presentation.ts'
 
-const mark = (key: string, glyph: PhysicalFlowMark['glyph'] = 'forward'): PhysicalFlowMark => ({ kind: 'flow', key, sceneId: 'unit/one', occurrenceId: `pipe/${key}`, elementId: `connection/${key}`, point: { x: 120, y: 80 }, angle: Math.PI / 4, glyph, rank: 0 })
+const mark = (key: string, glyph: PhysicalFlowMark['glyph'] = 'forward'): PhysicalFlowMark => ({ kind: 'flow', key, drawingId: 'unit/one', occurrenceId: `pipe/${key}`, elementId: `connection/${key}`, point: { x: 120, y: 80 }, angle: Math.PI / 4, glyph, rank: 0 })
 
 test('fresh readings and unchanged occlusion results retain the exact current drawing intent', () => {
   const proposed = createPhysicalFlowPresentation(), visible = createPhysicalFlowPresentation()
@@ -19,7 +19,7 @@ test('every flow meaning, projection, priority and owner change reaches drawing 
     value => ({ ...value, point: { ...value.point, x: value.point.x + .25 } }),
     value => ({ ...value, point: { ...value.point, y: value.point.y + .25 } }),
     value => ({ ...value, angle: value.angle + .01 }), value => ({ ...value, rank: value.rank + 1 }),
-    value => ({ ...value, key: 'new-projection' }), value => ({ ...value, sceneId: 'unit/two' }),
+    value => ({ ...value, key: 'new-projection' }), value => ({ ...value, drawingId: 'unit/two' }),
     value => ({ ...value, occurrenceId: 'pipe/replaced' }), value => ({ ...value, elementId: 'connection/rebound' }),
   ]
   for (const update of updates) {

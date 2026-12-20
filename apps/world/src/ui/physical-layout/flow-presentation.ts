@@ -3,7 +3,7 @@ import type { PhysicalFlowGlyph } from '../displays/physical-flow-marks.ts'
 export interface PhysicalFlowMark {
   readonly kind: 'flow'
   readonly key: string
-  readonly sceneId: string
+  readonly drawingId: string
   readonly occurrenceId: string
   readonly elementId: string
   readonly point: { readonly x: number; readonly y: number }
@@ -13,7 +13,7 @@ export interface PhysicalFlowMark {
 }
 
 const same = (left: PhysicalFlowMark, right: PhysicalFlowMark): boolean =>
-  left.key === right.key && left.sceneId === right.sceneId && left.occurrenceId === right.occurrenceId && left.elementId === right.elementId
+  left.key === right.key && left.drawingId === right.drawingId && left.occurrenceId === right.occurrenceId && left.elementId === right.elementId
   && left.glyph === right.glyph && left.rank === right.rank && left.angle === right.angle && left.point.x === right.point.x && left.point.y === right.point.y
 
 /** Keep only the current immutable presentation. Fresh readings with identical

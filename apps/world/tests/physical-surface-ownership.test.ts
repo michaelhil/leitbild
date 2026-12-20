@@ -10,7 +10,7 @@ const identity = new Float64Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 
 const quad = (id: string, x0: number, y0: number, x1: number, y1: number, z = 0, reverse = false): PhysicalSceneObject => ({ id, label: id, kind: 'context', levelId: 'site', subjectIds: [], edgePolicy: 'none', positions: reverse ? [x0,y0,z,x1,y0,z,x0,y1,z,x1,y0,z,x1,y1,z,x0,y1,z] : [x0,y0,z,x1,y0,z,x1,y1,z,x0,y0,z,x1,y1,z,x0,y1,z] })
 const source = (objects: PhysicalSceneObject[]): PackPhysicalScene => ({ id: 'surface', revision: 'r', targetObjectId: 'owner', anchor: [0,0], bearing: 0, bounds: { min: [-1,-1,-1], max: [1,1,1] }, levels: [{id:'ground',label:'Ground',elevation:0,cutHeight:1}], objects })
 const prepared = (value: PackPhysicalScene) => preparePhysicalGeometry(value,{...defaultPhysicalSceneView(value.levels),mode:'3d',levelId:'all'},'surface')
-const pick = (meshes: ReturnType<typeof prepared>['meshes'], x: number, y: number) => pickPhysicalMesh([{sceneId:'surface',meshes,matrix:identity}],{x:(x+1)*100,y:(1-y)*100},200,200)?.mesh.object.id
+const pick = (meshes: ReturnType<typeof prepared>['meshes'], x: number, y: number) => pickPhysicalMesh([{drawingId:'surface',meshes,matrix:identity}],{x:(x+1)*100,y:(1-y)*100},200,200)?.mesh.object.id
 const area = (meshes: ReturnType<typeof prepared>['meshes'], id: string) => meshes.filter(mesh=>mesh.object.id===id).reduce((sum,mesh)=>{for(let at=0;at<mesh.vertices.length;at+=21){const v=mesh.vertices;sum+=Math.abs((v[at+7]!-v[at]!)*(v[at+15]!-v[at+1]!)-(v[at+14]!-v[at]!)*(v[at+8]!-v[at+1]!))/2}return sum},0)
 
 test('different coplanar tessellations have one first-source display owner and retain the hidden alternative',()=>{
@@ -37,7 +37,7 @@ test('opposite winding, diagonal planes and close but distinct surfaces do not r
 test('Plan semantic bands remain independent of physical coincidence',()=>{
  const value=source([{...quad('floor',-.6,-.6,.6,.6),kind:'slab'},{...quad('equipment',-.6,-.6,.6,.6,0,true),kind:'equipment'}]),view={...defaultPhysicalSceneView(value.levels),mode:'2d' as const},asset=preparePhysicalGeometry(value,view,'plan'),meshes=visiblePhysicalSurfaceOwners(asset.meshes)
  const projected=projectPhysicalPlan([{scene:value,asset,meshes,view,status:new Map()}],inverse(localMercatorMatrix(value.anchor,value.bearing)))[0]!
- expect(pickPhysicalMesh([{sceneId:'surface',meshes:projected.meshes,matrix:projected.matrix}],{x:100,y:100},200,200)?.mesh.object.id).toBe('equipment')
+ expect(pickPhysicalMesh([{drawingId:'surface',meshes:projected.meshes,matrix:projected.matrix}],{x:100,y:100},200,200)?.mesh.object.id).toBe('equipment')
 })
 
 test('within-object material interfaces retain the first triangle and keep non-overlapping later material',()=>{

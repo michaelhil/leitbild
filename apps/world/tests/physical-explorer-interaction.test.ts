@@ -24,15 +24,15 @@ test('fields, dialogs, compositions and prevented keys retain ownership even ins
   expect(physicalExplorerKeyboardRoute({ ...inputEvent, path: [], descendantOwnsKeys: false })).toBeNull()
 })
 
-const demand = { active: true, documentVisible: true, suspended: false, sourceLoaded: true, locationValid: true, representation: 'ready' as const, statusLayer: false, sceneId: 'unit-1', inspectedSceneId: null }
+const demand = { active: true, documentVisible: true, suspended: false, sourceLoaded: true, locationValid: true, representation: 'ready' as const, statusLayer: false, drawingId: 'unit-1', inspectedDrawingId: null }
 test('a Quick look owns current acquisition with the visual status layer off and releases it when closed', () => {
   expect(physicalExplorerNeedsLive(demand)).toBe(false)
-  expect(physicalExplorerNeedsLive({ ...demand, inspectedSceneId: 'unit-1' })).toBe(true)
-  expect(physicalExplorerNeedsLive({ ...demand, inspectedSceneId: 'unit-2' })).toBe(false)
-  expect(physicalExplorerNeedsLive({ ...demand, inspectedSceneId: 'unit-1', active: false })).toBe(false)
-  expect(physicalExplorerNeedsLive({ ...demand, inspectedSceneId: 'unit-1', suspended: true })).toBe(false)
-  expect(physicalExplorerNeedsLive({ ...demand, inspectedSceneId: 'unit-1', documentVisible: false })).toBe(false)
-  expect(physicalExplorerNeedsLive({ ...demand, inspectedSceneId: 'unit-1', sourceLoaded: false })).toBe(false)
+  expect(physicalExplorerNeedsLive({ ...demand, inspectedDrawingId: 'unit-1' })).toBe(true)
+  expect(physicalExplorerNeedsLive({ ...demand, inspectedDrawingId: 'unit-2' })).toBe(false)
+  expect(physicalExplorerNeedsLive({ ...demand, inspectedDrawingId: 'unit-1', active: false })).toBe(false)
+  expect(physicalExplorerNeedsLive({ ...demand, inspectedDrawingId: 'unit-1', suspended: true })).toBe(false)
+  expect(physicalExplorerNeedsLive({ ...demand, inspectedDrawingId: 'unit-1', documentVisible: false })).toBe(false)
+  expect(physicalExplorerNeedsLive({ ...demand, inspectedDrawingId: 'unit-1', sourceLoaded: false })).toBe(false)
   expect(physicalExplorerNeedsLive({ ...demand, statusLayer: true })).toBe(true)
   expect(demand.statusLayer).toBe(false)
 })
@@ -56,7 +56,7 @@ test('every operational capture including an armed controller and panel target p
   for (const capture of ['placement', 'targetPicking', 'controllerSelected'] as const) {
     const state = { ...ordinary, [capture]: true }
     expect(physicalExplorerOperationalCapture(state)).toBe(true)
-    expect(physicalExplorerNeedsLive({ ...demand, inspectedSceneId: 'unit-1', suspended: physicalExplorerOperationalCapture(state) })).toBe(false)
+    expect(physicalExplorerNeedsLive({ ...demand, inspectedDrawingId: 'unit-1', suspended: physicalExplorerOperationalCapture(state) })).toBe(false)
   }
 })
 

@@ -15,7 +15,7 @@ test('one collection control reaches every declaring unit and campus without dep
   const choice = choices[0]!
   expect(choice.visible).toBe(false)
   expect(choice.memberLabels).toEqual([...units, campus].map(label))
-  expect(physicalCollectionLayerChanges(choice, true).map(change => change.sceneId)).toEqual([...units, campus].map(value => value.descriptor.id))
+  expect(physicalCollectionLayerChanges(choice, true).map(change => change.drawingId)).toEqual([...units, campus].map(value => value.descriptor.id))
   expect(physicalCollectionLayerChanges(choice, true).every(change => change.view.hiddenLayerIds?.length === 0)).toBe(true)
 })
 
@@ -37,7 +37,7 @@ test('same local id with different labels and same label with different ids rema
   const a = scene('a'), b = scene('b', [{ id: 'utility-routes', label: 'Drainage', defaultVisible: false }]), c = scene('c', [{ id: 'cables', label: 'Utility routes', defaultVisible: false }])
   const choices = physicalCollectionLayerChoices([a, b, c], label)
   expect(new Set(choices.map(choice => choice.key)).size).toBe(3)
-  expect(choices.map(choice => physicalCollectionLayerChanges(choice, true).map(change => change.sceneId))).toEqual([['a'], ['b'], ['c']])
+  expect(choices.map(choice => physicalCollectionLayerChanges(choice, true).map(change => change.drawingId))).toEqual([['a'], ['b'], ['c']])
 })
 
 test('a layer action preserves each view, unrelated layer states and unknown retained hidden ids without mutating inputs', () => {

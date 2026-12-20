@@ -10,13 +10,13 @@ import { createFakeMapStyle } from './helpers/fake-map-style.ts'
 
 const all = (branches: ReadonlyArray<ExplorerScopeBranch>): string[] => branches.flatMap(branch => [branch.choice.key, ...all(branch.children)])
 const choices = (): ExplorerScopeChoice[] => [
-  { key: 'site', sceneId: null, groupId: 'site', label: 'Plant site', path: 'Plant site', kind: 'site group', depth: 0 },
+  { key: 'site', drawingId: null, groupId: 'site', label: 'Plant site', path: 'Plant site', kind: 'site group', depth: 0 },
   ...Array.from({ length: 4 }, (_, unit) => {
     const key = `unit-${unit}`, label = `Unit ${unit + 1}`
     return [
-      { key, parentKey: 'site', sceneId: key, label, path: label, kind: 'unit', depth: 1 },
-      { key: `${key}/hall`, parentKey: key, sceneId: key, label: 'Turbine building', path: `${label} / Turbine building`, kind: 'building', depth: 2 },
-      ...Array.from({ length: 100 }, (_, room) => ({ key: `${key}/room-${room}`, parentKey: `${key}/hall`, sceneId: key, label: 'Equipment room', path: `${label} / Turbine building / Equipment room`, levelContext: `Deck ${room} · +${room} m`, kind: 'space', depth: 3 })),
+      { key, parentKey: 'site', drawingId: key, label, path: label, kind: 'unit', depth: 1 },
+      { key: `${key}/hall`, parentKey: key, drawingId: key, label: 'Turbine building', path: `${label} / Turbine building`, kind: 'building', depth: 2 },
+      ...Array.from({ length: 100 }, (_, room) => ({ key: `${key}/room-${room}`, parentKey: `${key}/hall`, drawingId: key, label: 'Equipment room', path: `${label} / Turbine building / Equipment room`, levelContext: `Deck ${room} · +${room} m`, kind: 'space', depth: 3 })),
     ]
   }).flat(),
 ]
