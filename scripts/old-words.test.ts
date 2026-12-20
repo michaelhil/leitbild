@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test'
+import { hasOwnCheck } from './validate.ts'
 
 /**
  * One word for one thing: words this repository gave up, each with the word that took its place. A file that still says
@@ -15,14 +16,14 @@ const oldWords: ReadonlyArray<{ readonly old: RegExp; readonly now: string; read
   // their wiki address, world/packs/process-plant/reference-designs: LD-01's evidence names wiki commits that hold its pages there.
   { old: /(?<![a-zA-Z])packs?(?![a-z]|(?:\/|%2F)process-plant(?:\/|%2F)reference-designs)|Packs?(?![a-z])|(?<![A-Z])PACKS?(?![A-Z])/, now: 'plugin', except: /^packages\/(components\/src\/common|street)\/|^packages\/components\/tests\/cooling-water-heat-exchanger|reference-design|scripts\/ld01-|map-symbols\/catalog\.json$|^apps\/world\/native\/|AGENTS\.md$|packs-to-plugins/ },
 ]
-/** This test names them, and bun.lock holds other people's names. */
+/** This test names them, and bun.lock holds other people's names. An app with a check of its own keeps its own words (OWN_CHECK). */
 const speakOfThem = new Set(['scripts/old-words.test.ts', 'bun.lock'])
 
 test('no file says a word that was given up', async () => {
   const root = new URL('../', import.meta.url).pathname
   const listed = Bun.spawnSync(['git', 'ls-files', '-z'], { cwd: root })
   expect(listed.exitCode).toBe(0)
-  const files = listed.stdout.toString().split('\0').filter(file => file !== '' && !speakOfThem.has(file))
+  const files = listed.stdout.toString().split('\0').filter(file => file !== '' && !speakOfThem.has(file) && !hasOwnCheck(file))
   const found: string[] = []
   for (const file of files) {
     const source = Bun.file(`${root}${file}`)

@@ -19,6 +19,11 @@ import slow from './slow-tests.json'
 
 const repository = resolve(import.meta.dir, '..')
 
+/** Apps with a whole check of their own, which this one leaves to it: Synergon's is `bun run check` in apps/synergon (its tools/check.ts).
+ *  A change to a package or a root file needs both. */
+export const OWN_CHECK: ReadonlyArray<string> = ['apps/synergon']
+export const hasOwnCheck = (path: string): boolean => OWN_CHECK.some(folder => path === folder || path.startsWith(`${folder}/`))
+
 // ---- what there is to run: found, never listed, so that a new package or test file cannot be forgotten -----------------------------
 
 /** Test files that hold the clock to a limit, or whose answer depends on how fast the machine is: after everything else, two at a time, so each has a fast core to itself. */
@@ -45,9 +50,9 @@ const slowTests: Readonly<Record<string, number>> = slow
 
 export const testFiles = (root: string): string[] => ['apps', 'packages', 'scripts'].flatMap(folder =>
   [...new Bun.Glob(`${folder}/**/*{.test,_test,.spec,_spec}.{js,jsx,ts,tsx,mjs,cjs,mts,cts}`).scanSync({ cwd: root, onlyFiles: true, dot: true })])
-  .filter(path => !path.split('/').slice(0, -1).some(part => part === 'node_modules' || part.startsWith('.'))).sort()
+  .filter(path => !hasOwnCheck(path) && !path.split('/').slice(0, -1).some(part => part === 'node_modules' || part.startsWith('.'))).sort()
 
-const packages = (root: string): string[] => [...new Bun.Glob('{apps,packages}/*/package.json').scanSync({ cwd: root, onlyFiles: true })].map(dirname).sort()
+const packages = (root: string): string[] => [...new Bun.Glob('{apps,packages}/*/package.json').scanSync({ cwd: root, onlyFiles: true })].map(dirname).filter(folder => !hasOwnCheck(folder)).sort()
 
 // A Bun process per file: a long scene once crashed Bun 1.4.0 while one file's world was torn down for the next
 // (https://github.com/oven-sh/bun/issues/47245), and no file can lean on what another one left behind.

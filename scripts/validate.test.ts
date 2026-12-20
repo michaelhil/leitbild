@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path'
 import { git } from './git.ts'
 import { receiptFile, receiptRefusal, requireReceipt, type Receipt, type Run } from './receipt.ts'
 import slow from './slow-tests.json'
-import { READS_THE_CLOCK, readsTheClock, shortWork, testFiles, wholeWork } from './validate.ts'
+import { hasOwnCheck, OWN_CHECK, READS_THE_CLOCK, readsTheClock, shortWork, testFiles, wholeWork } from './validate.ts'
 
 const root = resolve(import.meta.dir, '..'), files = testFiles(root)
 
@@ -18,7 +18,7 @@ test('the whole check runs every test file once, and those that read the clock a
 })
 
 test('every package with a check of its types is checked, and every page bundle built', async () => {
-  const [all, builds] = await wholeWork(root, 6), named = [...new Bun.Glob('{apps,packages}/*/package.json').scanSync(root)].map(path => path.replace('/package.json', '')).sort()
+  const [all, builds] = await wholeWork(root, 6), named = [...new Bun.Glob('{apps,packages}/*/package.json').scanSync(root)].map(path => path.replace('/package.json', '')).filter(folder => !hasOwnCheck(folder)).sort()
   expect(all!.jobs.filter(job => !job.tests).map(job => job.name)).toEqual(['check:boundaries .', ...named.map(folder => `check ${folder}`)])
   expect(builds!.jobs.map(job => job.name)).toEqual(['apps/agents', 'apps/leitbild', 'apps/planning', 'apps/world'].map(folder => `build:ui ${folder}`))
 })
@@ -29,6 +29,10 @@ test('the short check leaves out what is slow, reads the clock or starts several
   expect(left.every(file => file in slow || readsTheClock(file) || file.startsWith('packages/integration-tests/'))).toBe(true)
   expect([left.includes(some), named!.jobs.some(job => job.name === some)]).toEqual([true, true])
   expect(shortWork(root, 3, ['apps/world/tests/gone.test.ts'])).rejects.toThrow('No such test file')
+})
+
+test('an app with a check of its own is left to it, and is there', () => {
+  for (const folder of OWN_CHECK) expect([Bun.file(resolve(root, folder, 'package.json')).size > 0, files.some(file => file.startsWith(`${folder}/`))]).toEqual([true, false])
 })
 
 test('both lists name files that are there', () => {
