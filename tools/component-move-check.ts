@@ -19,9 +19,10 @@ const t0 = Date.now(), temp = mkdtempSync(join(tmpdir(), "synergon-move-")), ser
 const wrong: string[] = [], count = { components: 0, names: 0, ends: 0, typed: 0, held: 0, beside: 0, followers: 0 }, still: string[] = [], N = 5;
 const get = async <T>(path: string) => (await fetch(service.url.origin + path)).json() as Promise<T>;
 interface Seen { address: string; title?: string; by?: string; built: boolean; names: string[]; rows: { joint: string; ends: string[] }[]; eye: number[]; at: Record<string, string>; stand: Record<string, Trs>; rest: Record<string, Trs> }
-/** The page as it stands; null while it is on its way. A press anywhere makes it write its address at once. */
+/** The page as it stands; null while it is on its way, and while a frame it has asked for is not yet drawn (`frame`): until then its hit test may miss what
+ *  the picture will show (19 December 2026: nothing to touch in 2 to 8 of 30 cold pages). A press anywhere makes it write its address at once. */
 const SEEN = `(() => { dispatchEvent(new Event('click')); const c = window.__components, v = c?.view, card = document.querySelector('.cp-move'), open = !card?.hidden, texts = (s, e = card) => open ? [...e.querySelectorAll(s)].map((x) => x.textContent) : [];
-  if (document.querySelector('.cp-stage')?.dataset.state !== 'ready' || !v?.placed || v.run || v.move || v.turning) return null; const trs = (o) => ({ t: o.position.toArray(), q: o.quaternion.toArray() });
+  if (document.querySelector('.cp-stage')?.dataset.state !== 'ready' || !v?.placed || v.run || v.move || v.turning || v.frame) return null; const trs = (o) => ({ t: o.position.toArray(), q: o.quaternion.toArray() });
   return { address: location.hash, at: c.at(), title: texts('header strong')[0], by: texts(':scope > p')[0], built: texts('header button').includes('As built'), names: open ? [...card.querySelectorAll('.cp-names a')].map((a) => a.getAttribute('href')) : [],
     rows: open ? [...card.querySelectorAll('.cp-row')].map((r) => ({ joint: r.dataset.joint, ends: texts('.cp-end', r) })) : [], eye: [...v.camera.position.toArray(), ...v.controls.target.toArray()], stand: Object.fromEntries([...v.placed.rest.keys()].map((id) => [id, trs(v.placed.objects.get(id))])), rest: Object.fromEntries(v.placed.rest) }; })()`;
 /** Points of the picture that are on the chosen part and can be held there (`on`), and some that are not on it, clear of the card and the bar. */

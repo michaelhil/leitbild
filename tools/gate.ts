@@ -218,14 +218,15 @@ export function receiptRefusal(receipts: CheckReceipt[], want: ReleaseState): st
 /** A row of a check run: its name, the rows it needs to have run before it (what they leave behind), an estimate of its seconds
  *  for when no receipt knows it, and the names its results are reported under (default: its name). */
 export interface Row { name: string; needs?: string[]; estimate: number; reports?: string[] }
-/** The seconds each reported result took in the newest receipt that has it (several results of one name in a run are added up);
- *  runs in which the Mac slept are left out, and so is a result without a finite time (a damaged receipt must not stop a run). */
+/** The seconds each reported result took in the newest receipt of a whole run that has it (several results of one name in a run are added up);
+ *  a partial run is left out, because a row of one name may run less there (one asset's editions and kit tests, the tools without the browser),
+ *  and so are runs in which the Mac slept and a result without a finite time (a damaged receipt must not stop a run). */
 export function lastSeconds(dir = RECEIPTS): Map<string, number> {
   const out = new Map<string, number>();
   if (!existsSync(dir)) return out;
   for (const f of readdirSync(dir).filter((x) => x.endsWith(".json")).sort()) {
     let r: CheckReceipt; try { r = JSON.parse(readFileSync(join(dir, f), "utf8")); } catch { continue; }
-    if (r.format !== 1 || r.timingsVoid || !Array.isArray(r.checks)) continue;
+    if (r.format !== 1 || !r.complete || r.timingsVoid || !Array.isArray(r.checks)) continue;
     const run = new Map<string, number>();
     for (const c of r.checks) if (typeof c?.name === "string" && Number.isFinite(c.seconds) && c.seconds >= 0) run.set(c.name, (run.get(c.name) ?? 0) + c.seconds);
     for (const [n, s] of run) out.set(n, s);

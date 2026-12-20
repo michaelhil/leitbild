@@ -151,11 +151,13 @@ describe("the order of the rows and the stop at the first failure", () => {
     expect(() => cheapestFirst([{ name: "a", needs: ["b"], estimate: 1 }, { name: "b", needs: ["a"], estimate: 1 }], () => 1)).toThrow("need each other");
     expect(() => cheapestFirst([{ name: "a", estimate: 1 }, { name: "a", estimate: 2 }], () => 1)).toThrow("two rows named a");
   });
-  test("the times come from the newest receipt that has the row; a run in which the Mac slept does not count", () => {
+  test("the times come from the newest receipt of a whole run that has the row; a partial run, or one in which the Mac slept, does not count", () => {
     const d = join(dir, "times");
     writeReceipt({ ...base0(), started: "2026-12-01T10:00:00.000Z", checks: [{ name: "types", result: "ok", summary: "", seconds: 30 }, { name: "jobs", result: "ok", summary: "", seconds: 40 }] }, d);
     writeReceipt({ ...base0(), started: "2026-12-02T10:00:00.000Z", checks: [{ name: "types", result: "ok", summary: "", seconds: 12 }, { name: "library copy", result: "ok", summary: "", seconds: 0.1 }, { name: "library copy", result: "ok", summary: "", seconds: 0.2 }] }, d);
     writeReceipt({ ...base0(), started: "2026-12-03T10:00:00.000Z", timingsVoid: true, checks: [{ name: "types", result: "ok", summary: "", seconds: 900 }] }, d);
+    // a partial run (--short, --worlds, --asset, --fast) may run a row of the same name on less: its times are not the whole row's
+    writeReceipt({ ...base0(), started: "2026-12-04T10:00:00.000Z", complete: false, checks: [{ name: "jobs", result: "ok", summary: "", seconds: 4 }] }, d);
     const t = lastSeconds(d);
     expect([t.get("types"), t.get("jobs")]).toEqual([12, 40]); expect(t.get("library copy")).toBeCloseTo(0.3);
     expect(lastSeconds(join(dir, "no-receipts")).size).toBe(0);

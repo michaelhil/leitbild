@@ -16,7 +16,7 @@ To build or change a 3D asset, use the Agent Skill `modeling-3d-assets-from-refe
 bun install                  # the only install step
 bun run build                # parameters + sources -> assets/rig-b/build/rig-b.glb + manifest
 bun run check                # every check, stops at the first failure (--run-on: all); before a push to main or a release
-bun run check --short        # the fixed short check of every commit on a branch (--asset <id> adds that asset's row)
+bun run check --short        # the fixed short check of every commit on a branch, 708 s (12 min) measured; --asset <id> adds that asset's row
 bun run render --set sheet   # contact sheet (also: ortho, ids, groups, matched, focus, wiki)
 bun run serve                # workspaces and viewer at http://127.0.0.1:4173/
 bun run wiki index|lint|build

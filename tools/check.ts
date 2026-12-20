@@ -55,13 +55,14 @@ if (worlds && (own || buildFolder || nested)) { console.error("--worlds is a run
 if (short && (fast || buildFolder || nested || worlds)) { console.error("--short is a run of its own: not with --fast, --build, --nested or --worlds"); process.exit(2); }
 if (added !== undefined && (added === asset || !existsSync(join(ROOT, "assets", added, "spec", "rig.toml")))) { console.error(`--short --asset <id> adds the row of a further asset (assets/<id>/spec/rig.toml); ${added || "nothing"} is not one${added === asset ? " (the first asset is in every run)" : ""}`); process.exit(2); }
 /** The rows of --worlds, by name. */
-const WORLDS = ["types", "shared", "components", "banned words", "ground", "norway", "norway page"];
+const WORLDS = ["types", "shared", "components", "banned words", "ground", "norway", "norway page (built alone)"];
+/** The browser checks that walk every component of the library: in --short each takes only the first component it would check (`--first`),
+ *  under a name of its own, so that its receipt says what ran and its time is never taken for the whole row's (the same for the Norway page built alone). */
+const FIRST = ["component links", "component move", "component drive"], SAMPLED = " (first component)";
 /** The rows of --short, by name (and `asset <id>` for --asset <id>). Every unit suite and every row under about 25 s that needs neither dist/
- *  nor the scene page; of the browser checks the first asset's own and the three below, on one component each. */
-const SHORT = ["editions", "types", "kit tests", "server options", "shared", "tools", "jobs", "simulations", "server", "ground", "norway", "viewer", "norway page", "components", "banned words",
-  "releases", "wiki lint", "run-time parameters", "manikin packages", "generated files", "projection self-test", "component links", "component move", "component drive"];
-/** The browser checks that walk every component of the library: in --short each takes only the first component it would check (`--first`). */
-const FIRST = ["component links", "component move", "component drive"];
+ *  nor the scene page; of the browser checks the first asset's own and the three above, on one component each. */
+const SHORT = ["editions", "types", "kit tests", "server options", "shared", "tools", "jobs", "simulations", "server", "ground", "norway", "viewer", "norway page (built alone)", "components", "banned words",
+  "releases", "wiki lint", "run-time parameters", "manikin packages", "generated files", "projection self-test", ...FIRST.map((n) => n + SAMPLED)];
 // read by server/room-library.ts when it is first imported: set before anything can import it (only that asset's editions)
 // (an asset's part of the default gate, --nested, keeps what its caller set)
 if (!nested) { if (own) process.env.SYNERGON_ASSET = asset; else delete process.env.SYNERGON_ASSET; }
@@ -201,7 +202,8 @@ const browser = (name: string, script: string, more: string[] = []) => async () 
   report(r.ok, name, r.ok ? log.at(-1) ?? name : "Browser acceptance failed", r.ok ? [] : why(r, log.slice(-15)));
 };
 // the Norway page opens dist/ in a whole run; --worlds and --short build it alone (check-page.ts --fresh), as no dist/ is built (it is in this place for --worlds, which runs here)
-if (!fast && !own) row("norway page", { needs: worlds || short ? [] : ["editions", "dist"], estimate: 21 }, browser("norway page", "../worlds/norway/check-page.ts", worlds || short ? ["--fresh"] : []));
+const alone = worlds || short, page = alone ? "norway page (built alone)" : "norway page";
+if (!fast && !own) row(page, { needs: alone ? [] : ["editions", "dist"], estimate: 21 }, browser(page, "../worlds/norway/check-page.ts", alone ? ["--fresh"] : []));
 // ---- 2c. the component library. shared/components and shared/plant-types are copies (tools/copy-library.ts) of Leitbild's component
 // package and of its plant simulation's types, at the commit recorded in copied-from.json; Leitbild is the master, and the digest guards
 // against an accidental edit of a copy, nothing more. Then every asset's component.toml: no error from the package, and the role rules
@@ -639,7 +641,7 @@ if (!fast && !own) for (const [name, script, estimate, also] of [
   ["component move", "component-move-check.ts", 102],
   ["component drive", "component-drive-check.ts", 147],
   ["headset", "headset-check.ts", 19],
-] as [string, string, number, string?][]) row(name, { needs: ["editions", ...(also ? [also] : [])], estimate }, browser(name, script, short && FIRST.includes(name) ? ["--first"] : []));
+] as [string, string, number, string?][]) { const one = short && FIRST.includes(name), shown = one ? name + SAMPLED : name; row(shown, { needs: ["editions", ...(also ? [also] : [])], estimate }, browser(shown, script, one ? ["--first"] : [])); }
 
 // ---- 16. every further asset (assets/<id>/spec/rig.toml): its own checks, as part of the default gate ---------------------
 // (its estimate, for an asset no receipt has yet, is about the mean of the 32 rows on 19 December 2026; it reads the run's editions)
