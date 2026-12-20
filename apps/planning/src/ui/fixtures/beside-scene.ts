@@ -12,7 +12,7 @@ export const published = definitionDescriptors(workspace, createPlanDefinitions(
 export const sceneResource = (id: string, title: string, scene: string | null): ModuleResourceDescriptor => moduleResourceDescriptorSchema.parse({
   ref: { workspaceId: workspace, moduleId: 'world', type: 'world.scene', id }, title,
   ...(scene === null ? {} : { sourceDefinition: { workspaceId: workspace, moduleId: 'world', type: 'world.prepared-scene', id: scene, revisionId: 'r1' } }),
-  links: [{ rel: 'member-of', ref: { workspaceId: workspace, moduleId: 'world', type: 'world.simulation-family', id } }],
+  links: [],
   capabilityIds: [], summary: [{ key: 'status', label: 'Status', kind: 'status', value: 'Running' }], observedAt,
 })
 

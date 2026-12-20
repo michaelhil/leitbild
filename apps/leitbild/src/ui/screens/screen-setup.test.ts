@@ -265,8 +265,8 @@ describe('what each screen shows per scene', () => {
     expect(definitionKeyOf({})).toBe('none')
     const definitions = [{ ref: { moduleId: 'world', type: 'world.prepared-scene', id: 'halden' }, title: 'Halden offsite power' }]
     expect(preparedTitle(nuclear, definitions)).toBe('Halden offsite power')
-    expect(preparedTitle('none', definitions)).toBe('Scenes without a scene')
-    expect(preparedTitle(grid, definitions)).toBe('this scene')
+    expect(preparedTitle('none', definitions)).toBe('Scenes without a prepared scene')
+    expect(preparedTitle(grid, definitions)).toBe('this prepared scene')
   })
 })
 

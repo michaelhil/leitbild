@@ -42,7 +42,7 @@ export const smokeLocalStack = async (origin: string, knowledgeRevision: string)
     const resource = authored.result.scene
     await invoke('world.scene.execution.set', { resource, input: { playback: 'paused' } })
     const before = (await invoke('world.scene.execution.read', { resource, input: {} })).result
-    if (before.playback !== 'paused' || !Number.isFinite(Date.parse(before.currentSimulationTime))) throw new Error('Run execution unavailable')
+    if (before.playback !== 'paused' || !Number.isFinite(Date.parse(before.currentSimulationTime))) throw new Error('Scene execution unavailable')
     const procedureCatalog = (await invoke('world.procedure.catalog.list', { resource, input: { sourceId: 'leitbild' } })).result
     const entry = procedureCatalog.procedures.find((item: { procedureId: string }) => item.procedureId === 'E-0')
     if (procedureCatalog.source.revision !== knowledgeRevision || entry?.sourcePath !== 'world/packs/process-plant/procedures/E-0.md') {
@@ -58,11 +58,10 @@ export const smokeLocalStack = async (origin: string, knowledgeRevision: string)
     if (!context) throw new Error('Scene context unavailable')
     const ready = await firstFrame(`${base}/world/ws?scene=${resource.id}`)
     if (ready.type !== 'realtime.ready' || ready.sceneId !== resource.id || ready.workspaceId !== workspace.id) throw new Error('Wrong World WebSocket scope/readiness')
-    const resources = workspaceResourceCatalogSchema.parse(await request(`${base}/resources`)).resources
-    const family = resources.find(item => item.ref.type === 'world.run-family' && item.links.some(link => link.rel === 'contains' && link.ref.id === resource.id))
-    if (!family) throw new Error('Run family was not discoverable')
+    const { resources } = workspaceResourceCatalogSchema.parse(await request(`${base}/resources`))
+    if (!resources.some(item => item.ref.type === 'world.scene' && item.ref.id === resource.id)) throw new Error('The scene was not discoverable')
     const assistance = await invoke('agents.assistance.open', {
-      input: { scope: { kind: 'collection', collection: family.ref, members: { mode: 'all', except: [] } }, title: 'Local weather assistant', focusedSubjects: [resource] },
+      input: { scope: { kind: 'resource', resource }, title: 'Local weather assistant', focusedSubjects: [resource] },
       actor: { kind: 'human', id: 'local-smoke', displayName: 'Local smoke' },
     })
     const roomId = assistance.result.resource.id
@@ -75,7 +74,7 @@ export const smokeLocalStack = async (origin: string, knowledgeRevision: string)
     await invoke('world.scene.delete', { resource: copy, input: {} })
     await invoke('world.scene.delete', { resource, input: {} })
     const remaining = workspaceResourceCatalogSchema.parse(await request(`${base}/resources`))
-    if (remaining.resources.some(item => item.ref.type === 'world.scene')) throw new Error('Run deletion incomplete')
+    if (remaining.resources.some(item => item.ref.type === 'world.scene')) throw new Error('Scene deletion incomplete')
   } finally {
     await request(base, undefined, 'DELETE')
   }

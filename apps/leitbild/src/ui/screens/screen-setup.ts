@@ -302,14 +302,14 @@ export const assign = (setup: ScreenSetup, definition: string, screenId: string,
 
 interface DefinitionIdentity { readonly moduleId: string; readonly type: string; readonly id: string }
 
-/** The scene a scene belongs to: its source Definition without the revision, so an edited scene keeps its screens. */
+/** The prepared scene a scene was started from: its source Definition without the revision, so a scene of a later release keeps its screens. */
 export const definitionKeyOf = (run: { readonly sourceDefinition?: DefinitionIdentity | undefined }): string =>
   run.sourceDefinition === undefined ? NO_DEFINITION_KEY : `${run.sourceDefinition.moduleId}:${run.sourceDefinition.type}:${run.sourceDefinition.id}`
 
 /** What a person calls the scene behind a definition key. */
 export const preparedTitle = (definition: string, definitions: ReadonlyArray<{ readonly ref: DefinitionIdentity; readonly title: string }>): string => {
-  if (definition === NO_DEFINITION_KEY) return 'Scenes without a scene'
-  return definitions.find(candidate => definitionKeyOf({ sourceDefinition: candidate.ref }) === definition)?.title ?? 'this scene'
+  if (definition === NO_DEFINITION_KEY) return 'Scenes without a prepared scene'
+  return definitions.find(candidate => definitionKeyOf({ sourceDefinition: candidate.ref }) === definition)?.title ?? 'this prepared scene'
 }
 
 /** The scene open in a window, as Screens needs it. */

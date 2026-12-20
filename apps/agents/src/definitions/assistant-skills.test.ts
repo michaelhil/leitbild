@@ -99,7 +99,7 @@ describe('Leitbild Assistant skills', () => {
     expect(open).toBeGreaterThan(0)
     expect(open).toBeLessThan(planning.body.indexOf('planning.sources.refresh'))
     expect(open).toBeLessThan(planning.body.indexOf('planning.plan.generate'))
-    expect(planning.body).toContain("first open the focused scene's own plan: call `planning.plan.create` on the plan Definition in scope with `{demoScene: <that scene's id>}`")
+    expect(planning.body).toContain("first open that scene's own plan: call `planning.plan.create` on the plan Definition in scope with `{demoScene: <that scene's id>}`")
     expect(planning.body).toContain("returns that scene's own plan as `target` (beside a copy, the copy's plan)")
     expect(planning.body).toContain('Open at most once per question: each open of an existing plan writes a history entry.')
     expect(planning.body).toContain('If the open is refused, report the refusal and present no schedule as current.')

@@ -339,7 +339,7 @@ describe('dynamic Resource and Capability discovery', () => {
     expect(refused([{ ...run, id: 'scene-01' }]).success).toBe(false)
     expect(refused([{ ...run, type: 'scene' }]).success).toBe(false)
     expect(() => moduleCapabilityDescriptorSchema.parse({ ...edit, resourceInputs: [{ ...run, type: 'planning.scene' }] })).toThrow('namespaced by its owning Module')
-    expect(() => moduleCapabilityDescriptorSchema.parse({ ...edit, resourceInputs: [nested, { ...nested, type: 'world.run-family' }] })).toThrow('duplicate Resource input path: edits[].scene')
+    expect(() => moduleCapabilityDescriptorSchema.parse({ ...edit, resourceInputs: [nested, { ...nested, type: 'world.other' }] })).toThrow('duplicate Resource input path: edits[].scene')
   })
 
   test('keeps the selected Resource in each invocation instead of Agent configuration', () => {

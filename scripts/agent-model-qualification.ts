@@ -144,12 +144,7 @@ export const runQualification = async (options: QualificationOptions): Promise<a
         procedures: (await invoke('world.procedure.runs.list', { includeEvidence: true })).result }
     }
     record.observedBefore = await observe()
-    const resources = (await request(wp + '/resources?moduleId=world')).resources
-    const scene = resources.find((item: any) => item.ref.type === record.resource.type && item.ref.id === record.resource.id)
-    const family = scene?.links.find((link: any) => link.rel === 'member-of' && link.ref.type === 'world.run-family')?.ref
-    if (!family) throw Error('Scene scene has no owning family')
-    record.family = family
-    const opened = await invoke('agents.assistance.open', { scope: { kind: 'collection', collection: family, members: { mode: 'all', except: [] } }, title: `Qualification · ${caseId} · ${model}`, focusedSubjects: [record.resource] }, {})
+    const opened = await invoke('agents.assistance.open', { scope: { kind: 'resource', resource: record.resource }, title: `Qualification · ${caseId} · ${model}`, focusedSubjects: [record.resource] }, {})
     if (opened.result.reused) throw Error('Fresh qualification unexpectedly reused an Assistant Room')
     record.roomId = opened.result.resource.id
     const roomPath = `${wp}/agents/rooms/${record.roomId}`
