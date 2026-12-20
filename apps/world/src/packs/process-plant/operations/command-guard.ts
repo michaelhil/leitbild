@@ -53,7 +53,7 @@ export const aiDirectCommandKinds: ReadonlySet<string> = new Set([
   processPlantIcLifecycleCommandKind,
 ])
 
-/** Whether the caller drives an active procedure Run on this Plant, as core stamps it. */
+/** Whether the caller drives an active procedure run on this Plant, as core stamps it. */
 export const drivesProcedureOn = (context: PackCommandContext, plantId: string): boolean => context.procedureDriven?.has(plantId) === true
 
 /** Why an AI agent may not issue this command on this Plant itself; null where it may, or the origin is no AI agent's. */
@@ -63,14 +63,14 @@ export const aiProposeOnlyRefusal = (kind: string, context: PackCommandContext, 
   if (humanHold !== undefined) return humanHold
   if (aiOperation !== 'propose') return null
   if (!drivesProcedureOn(context, plantId)) {
-    return 'This Plant explicitly requires AI operation proposals for a person to approve (world.process-plant.control.propose); direct operation is allowed only while the AI drives an active procedure Run on it'
+    return 'This Plant explicitly requires AI operation proposals for a person to approve (world.process-plant.control.propose); direct operation is allowed only while the AI drives an active procedure run on it'
   }
   return kind === processPlantActionInvokeCommandKind
-    ? 'An instructor action is a person\'s or the scene\'s: driving a procedure Run lets an AI agent operate the Plant\'s controls, not set up the event the procedure answers'
+    ? 'An instructor action is a person\'s or the scene\'s: driving a procedure run lets an AI agent operate the Plant\'s controls, not set up the event the procedure answers'
     : null
 }
 
-/** Why this origin may not write the variable directly; null where it may. A command with no origin (no Run issued it) is no instructor's. */
+/** Why this origin may not write the variable directly; null where it may. A command with no origin (no scene issued it) is no instructor's. */
 export const instructorOnlyRefusal = (binding: ProcessSignalBinding, origin: CommandOrigin | undefined): string | null => {
   if (binding.actuation === 'command' || origin === 'system') return null
   const what = binding.actuation === 'faultInjection' ? 'a fault the scene injects' : 'a condition outside the Plant'
@@ -194,9 +194,9 @@ export const throttledUnder = (
 }
 
 /**
- * A person's, an AI agent's or the Run's control write as the Plant accepts
+ * A person's, an AI agent's or the scene's control write as the Plant accepts
  * it: the I&C's own validation, then what the origin may write, then the
- * protection actuations standing against it. The Run itself is held by
+ * protection actuations standing against it. The scene itself is held by
  * neither guard. control.validate judges a write as a person's or an agent's.
  */
 export const validateOperatorWrite = (config: {

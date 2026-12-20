@@ -337,7 +337,7 @@ describe('evaluation card citations', () => {
     }
     const executor = async () => {
       const card = cards[round++]
-      return [{ success: true, data: { results: [{ key: 'compose', operationId: 'world.simulation-run.display.compose', success: true, data: { card } }] } }]
+      return [{ success: true, data: { results: [{ key: 'compose', operationId: 'world.scene.display.compose', success: true, data: { card } }] } }]
     }
     const result = await evaluate(mkContext(), mkConfig(), provider, executor, 5, 'room-1', {
       toolDefinitions: [{ type: 'function', function: { name: 'workspace_call', description: 'call', parameters: {} } }],
@@ -400,9 +400,9 @@ describe('evaluation card citations', () => {
   test('the model reads a vignette by reference and its card as lines; the check reads the evidence it left out', async () => {
     const state = JSON.stringify({ title: 'Loading', views: [{ kind: 'values', refs: ['grid:g#line-a.loading'] }] })
     const view = { viewType: 'display.vignette', title: 'Loading', height: 240, state }
-    const subject = { workspaceId: 'ws', moduleId: 'world', type: 'world.simulation-run', id: 'run-1' }
+    const subject = { workspaceId: 'ws', moduleId: 'world', type: 'world.scene', id: 'scene-1' }
     const display = { success: true, data: { results: [{
-      key: 'compose', operationId: 'world.simulation-run.display.compose', success: true,
+      key: 'compose', operationId: 'world.scene.display.compose', success: true,
       data: { view, card: loading }, embeddedView: { ...view, moduleId: 'world', subject }, viewRef: 'call_0_0/compose',
     }] } }
     const fenced = (text: string) => `${text}\n\n\`\`\`leitbild-view\nview call_0_0/compose\n\`\`\``
@@ -421,7 +421,7 @@ describe('evaluation card citations', () => {
     expect(evidence).not.toContain('grid:g#line-a')
     expect(evidence).not.toContain('embeddedView')
     expect(JSON.parse(evidence)).toEqual({ results: [{
-      key: 'compose', operationId: 'world.simulation-run.display.compose', success: true, viewRef: 'call_0_0/compose',
+      key: 'compose', operationId: 'world.scene.display.compose', success: true, viewRef: 'call_0_0/compose',
       data: { view: { viewType: 'display.vignette', title: 'Loading', height: 240 }, card: ['card at 2026-01-01T10:16:00.000Z (simulation)', 'k1 · Line A · loading · 91.3 %', 'k2 · Line B · loading · 92.2 %'] },
     }] })
     // The citation check read the raw card, and the fence check its viewRef.
@@ -509,7 +509,7 @@ describe('evaluation correction causes', () => {
     const provider: LLMProvider = { models: async () => [], chat: async () => ({ ...mkResponse(''), ...answers[Math.min(index++, answers.length - 1)]! }) }
     const executor = async (calls: ReadonlyArray<{ callId?: string }>) => [{
       success: true,
-      data: { results: [{ key: 'compose', operationId: 'world.simulation-run.display.compose', success: true, data: { card }, viewRef: `${calls[0]!.callId}/compose` }] },
+      data: { results: [{ key: 'compose', operationId: 'world.scene.display.compose', success: true, data: { card }, viewRef: `${calls[0]!.callId}/compose` }] },
     }]
     const events: Array<{ kind: string; causes?: ReadonlyArray<string>; issues?: ReadonlyArray<string> }> = []
     await evaluate(mkContext(), mkConfig(), provider, executor, 5, 'room-1', {

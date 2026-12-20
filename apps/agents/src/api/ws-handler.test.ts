@@ -209,8 +209,8 @@ describe('WS Handler', () => {
     const focusedResource = workspaceResourceReferenceSchema.parse({
       workspaceId: TEST_WORKSPACE_ID,
       moduleId: 'world',
-      type: 'world.simulation-run',
-      id: 'run-focused',
+      type: 'world.scene',
+      id: 'scene-focused',
     })
     await dispatch(ws, session, system, wsManager, {
       type: 'post_message', target: { rooms: ['TestRoom'] }, content: 'Inspect this run', senderId: humanId,

@@ -91,13 +91,13 @@ export interface ContinueItem {
   readonly kind: ContinueKind
   /** "Running", "Fast-forward · 4.0×", "Paused", "Conversation". */
   readonly status: string
-  /** When it last mattered (Run start, last message), for ordering. */
+  /** When it last mattered (scene start, last message), for ordering. */
   readonly at: string | null
   /** At most two facts for the compact card. */
   readonly facts: ReadonlyArray<ResourceSummaryItem>
 }
 
-const RUN = 'world.simulation-run'
+const SCENE = 'world.scene'
 const ROOM = 'agents.room'
 const PLAN = 'planning.plan'
 const summaryOf = (resource: ModuleResourceDescriptor, key: string): ResourceSummaryItem | undefined =>
@@ -115,24 +115,24 @@ const factsOf = (resource: ModuleResourceDescriptor, keys: ReadonlyArray<string>
     return item === undefined ? [] : [item]
   }).slice(0, 2)
 
-const runKind = (status: string): ContinueKind =>
+const sceneKind = (status: string): ContinueKind =>
   status === 'Paused' ? 'paused' : status === 'Unavailable' ? 'unavailable' : 'running'
 const order: Readonly<Record<ContinueKind, number>> = { running: 0, paused: 1, unavailable: 2, plan: 3, conversation: 4 }
 
-/** What a Continue card is, said on the card, so a Run and a plan of the same name read apart. */
+/** What a Continue card is, said on the card, so a scene and a plan of the same name read apart. */
 export const continueKindLabel = (kind: ContinueKind): string =>
   kind === 'plan' ? 'Plan' : kind === 'conversation' ? 'Conversation' : 'Simulation'
 
 /**
- * Runs and conversations a visitor can open from this page: live Runs first,
+ * scenes and conversations a visitor can open from this page: live scenes first,
  * then paused ones, then conversations, each newest first.
  */
 export const continueItems = (resources: ReadonlyArray<ModuleResourceDescriptor>): ReadonlyArray<ContinueItem> =>
   resources.flatMap((resource): ContinueItem[] => {
     if (resource.uiPath === undefined) return []
-    if (resource.ref.type === RUN) {
+    if (resource.ref.type === SCENE) {
       const status = String(summaryOf(resource, 'status')?.value ?? 'Running')
-      return [{ resource, kind: runKind(status), status, at: timestampOf(resource, 'started-at'), facts: factsOf(resource, ['started-at', 'viewer-count']) }]
+      return [{ resource, kind: sceneKind(status), status, at: timestampOf(resource, 'started-at'), facts: factsOf(resource, ['started-at', 'viewer-count']) }]
     }
     if (resource.ref.type === ROOM) {
       return [{ resource, kind: 'conversation', status: 'Conversation', at: timestampOf(resource, 'last-activity-at', 'created-at'), facts: factsOf(resource, ['message-count', 'last-activity-at']) }]
@@ -146,14 +146,14 @@ export const continueItems = (resources: ReadonlyArray<ModuleResourceDescriptor>
 export const CONTINUE_LIMIT = 3
 
 /**
- * Where a Continue card opens: a Run in its pane, a conversation in the Agents
- * pane, a plan in Planning, beside the Run its catalogue entry is about.
+ * Where a Continue card opens: a scene in its pane, a conversation in the Agents
+ * pane, a plan in Planning, beside the scene its catalogue entry is about.
  */
 export const continueHref = (workspaceId: string, resource: Pick<ModuleResourceDescriptor, 'ref' | 'links'>): string => {
   if (resource.ref.type === ROOM) return workspaceUrl(workspaceId, { agents: resource.ref.id })
   if (resource.ref.type === PLAN) {
-    const run = resource.links.find(link => link.rel === ABOUT_RELATION && link.ref.moduleId === 'world' && link.ref.type === RUN)
-    return workspaceUrl(workspaceId, { world: run?.ref.id ?? null, planning: resource.ref.id })
+    const scene = resource.links.find(link => link.rel === ABOUT_RELATION && link.ref.moduleId === 'world' && link.ref.type === SCENE)
+    return workspaceUrl(workspaceId, { world: scene?.ref.id ?? null, planning: resource.ref.id })
   }
   return workspaceUrl(workspaceId, { world: resource.ref.id })
 }

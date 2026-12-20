@@ -16,12 +16,12 @@
     X,
   } from 'lucide-svelte'
   import type { EmbeddedViewEnvelope, EmbeddedViewListing } from '@leitbild/contracts'
-  import type { OperationalObject, ProcedureId, SimulationRunId } from '../../core/model/index.ts'
+  import type { OperationalObject, ProcedureId, SceneId } from '../../core/model/index.ts'
   import type { PackObjectStatusPresentation, PackWindowToolsProps } from '../../core/packs/protocol.ts'
   import StatusIndicator from '../components/StatusIndicator.svelte'
   import type { MapFocusTarget } from '../map-view.ts'
   import { DISPLAY_ZOOM_MAX, DISPLAY_ZOOM_MIN, type DisplayFrameOpen, type DisplayFrameZoomRequest } from '../embed/display-frame-protocol.ts'
-  import { dashboardEnvelope, pinToRunDashboard, type DashboardCollection } from '../embed/dashboard/dashboard.ts'
+  import { dashboardEnvelope, pinToSceneDashboard, type DashboardCollection } from '../embed/dashboard/dashboard.ts'
   import { openedListing } from '../embed/opened-display.ts'
   import { zoomStepOfKey } from '../embed/view-host.ts'
   import { loadUiPack } from '../pack-loader.ts'
@@ -60,7 +60,7 @@
     type DeckAsset,
     type DeckEntry,
     type DeckReturns,
-    type DeckRunJoin,
+    type DeckSceneJoin,
     type DeckStep,
     type DisplayWindowRequest,
     type MountedDeckFrame,
@@ -95,8 +95,8 @@
     type ProcessDisplayWindowBounds,
   } from './process-display-layout.ts'
 
-  // The one display window of a Run. It steps through every display the
-  // operator can bring up here: World's default display of each asset the Run
+  // The one display window of a scene. It steps through every display the
+  // operator can bring up here: World's default display of each asset the scene
   // observes, in rail order, and every display the conversation's answers
   // composed. Each display is live when shown and has its own zoom. Its
   // header carries the tools the shown asset's Pack gives the window
@@ -105,13 +105,13 @@
   // asks, and Esc never closes it (inside a display, Esc is the display's Back).
 
   interface Props {
-    /** The Run of the page, from its address: the window opens without waiting for the page to open the Run. */
-    readonly simulationRunId: SimulationRunId
-    /** Whether the page has opened the Run; its assets' tools and procedures wait for it. */
-    readonly runJoin: DeckRunJoin
-    /** The assets the Run observes, in rail order: the window opens each one's World default. */
+    /** The scene of the page, from its address: the window opens without waiting for the page to open the scene. */
+    readonly sceneId: SceneId
+    /** Whether the page has opened the scene; its assets' tools and procedures wait for it. */
+    readonly sceneJoin: DeckSceneJoin
+    /** The assets the scene observes, in rail order: the window opens each one's World default. */
     readonly assetObjects: ReadonlyArray<OperationalObject>
-    /** The rail's categories holding several of them: the Run's dashboard offers to compare each. */
+    /** The rail's categories holding several of them: the scene's dashboard offers to compare each. */
     readonly collections: ReadonlyArray<DashboardCollection>
     /** An asset's status as its rail row shows it: the window's status dot follows the rail's colour rule. */
     readonly statusOf: (object: OperationalObject) => PackObjectStatusPresentation
@@ -123,9 +123,9 @@
     readonly procedureSummariesFor: (object: OperationalObject) => ProcedureRunSummaryGroup
     /** Opens an asset's procedure window, at one of its procedures where named. */
     readonly openProcedureWindowAt: (object: OperationalObject, procedureId?: ProcedureId) => void
-    /** This screen plays the Run's controller: the asset's Pack tools offer what orders the Run only then. */
+    /** This screen plays the scene's controller: the asset's Pack tools offer what orders the scene only then. */
     readonly controller: boolean
-    /** Opens the Run's Assistant room, which the asset's Pack tools offer; null where the Host offers none. */
+    /** Opens the scene's Assistant room, which the asset's Pack tools offer; null where the Host offers none. */
     readonly openAssistant: (() => void) | null
     /** Frames the page's live map (a vignette's "Show on map"). */
     readonly focusMap: (target: MapFocusTarget) => void
@@ -152,8 +152,8 @@
   }
 
   let {
-    simulationRunId,
-    runJoin,
+    sceneId,
+    sceneJoin,
     assetObjects,
     collections,
     statusOf,
@@ -215,7 +215,7 @@
   const RESIZE_HANDLE_REACH = 18
   const windowConstraints = { minWidth: 320, minHeight: 200, margin: 12 } as const
   const zoomWriteDelayMs = 400
-  const runId = untrack(() => simulationRunId)
+  const openSceneId = untrack(() => sceneId)
   const overviewZooms = overviewZoomStore()
   const answerZooms = answerZoomStore()
   const windowLabelId = `display-window-title-${Math.random().toString(36).slice(2)}`
@@ -235,7 +235,7 @@
 
   const rememberedWindowBounds = (): ProcessDisplayWindowBounds => {
     try {
-      return readProcessDisplayWindowBounds({ simulationRunId: runId }) ?? defaultWindowBounds(currentViewport())
+      return readProcessDisplayWindowBounds({ sceneId: openSceneId }) ?? defaultWindowBounds(currentViewport())
     } catch (err) {
       notice = `The remembered window position could not be read: ${errorText(err)}`
       return defaultWindowBounds(currentViewport())
@@ -275,10 +275,10 @@
   let zoomWriteTimer: ReturnType<typeof setTimeout> | null = null
 
   const assets = $derived<ReadonlyArray<DeckAsset>>(assetObjects.map(object => ({ objectId: object.id, packId: object.packId, label: object.label })))
-  // The Run's dashboard, beside the defaults (D-H); its view changes only when the collections it offers do.
+  // The scene's dashboard, beside the defaults (D-H); its view changes only when the collections it offers do.
   const collectionsKey = $derived(JSON.stringify(collections))
-  const dashboard = $derived(dashboardDeckEntry(runId, dashboardEnvelope({ workspaceId: activeWorkspaceId(), simulationRunId: runId, title: DASHBOARD_TITLE, state: collectionsKey === '[]' ? { scope: 'run' } : { scope: 'run', collections: JSON.parse(collectionsKey) as DashboardCollection[] } })))
-  const deck = $derived(buildWindowDeck({ simulationRunId: runId, assets, listings, shown, dashboard }))
+  const dashboard = $derived(dashboardDeckEntry(openSceneId, dashboardEnvelope({ workspaceId: activeWorkspaceId(), sceneId: openSceneId, title: DASHBOARD_TITLE, state: collectionsKey === '[]' ? { scope: 'scene' } : { scope: 'scene', collections: JSON.parse(collectionsKey) as DashboardCollection[] } })))
+  const deck = $derived(buildWindowDeck({ sceneId: openSceneId, assets, listings, shown, dashboard }))
   const current = $derived(shown === null ? null : deck.find(entry => entry.key === shown!.entry.key) ?? null)
   const position = $derived(current === null ? 0 : deck.findIndex(entry => entry.key === current!.key) + 1)
   const hasPrevious = $derived(position > 1)
@@ -288,7 +288,7 @@
   // The asset the shown display is about: its Pack's tools, its procedures and its status dot act on it.
   const assetTarget = $derived(current === null
     ? { ok: false as const, reason: 'No display is shown' }
-    : deckEntryAsset(current, assets, runJoin))
+    : deckEntryAsset(current, assets, sceneJoin))
   const assetObject = $derived(assetTarget.ok
     ? assetObjects.find(object => object.id === assetTarget.asset.objectId) ?? null
     : null)
@@ -314,7 +314,7 @@
   const connecting = $derived(current !== null && currentDefault?.state !== 'failed' && currentRefusal === null
     && (currentEnvelope === null || !framesUp.has(current.key) || awaitingFit))
   // What the window shows, told on each change.
-  // An empty deck is still filling while the Run opens: it counts as connecting, not as a sentence.
+  // An empty deck is still filling while the scene opens: it counts as connecting, not as a sentence.
   const showing = $derived(current === null
     ? { kind: 'connecting' as const }
     : currentRefusal !== null ? { kind: 'problem' as const, text: `${current.title} cannot be shown here: ${currentRefusal}.` }
@@ -388,7 +388,7 @@
   const zoomStoreFor = (entry: DeckEntry) => entry.source === 'answer' ? answerZooms : overviewZooms
 
   const zoomStorageKey = (entry: DeckEntry): string =>
-    entry.source === 'asset' ? overviewZoomKey(runId, entry.asset.objectId) : entry.source === 'dashboard' ? entry.key : entry.listing.key
+    entry.source === 'asset' ? overviewZoomKey(openSceneId, entry.asset.objectId) : entry.source === 'dashboard' ? entry.key : entry.listing.key
 
   const flushZoomWrites = (): void => {
     zoomWriteTimer = null
@@ -510,7 +510,7 @@
 
   // A display shown after another, its Back returning to the one it came from.
   const openAfter = (from: DeckEntry, listing: EmbeddedViewListing): void => {
-    const entry = requestedDeckEntry(deck, runId, { kind: 'listing', listing })
+    const entry = requestedDeckEntry(deck, openSceneId, { kind: 'listing', listing })
     if (entry === null) return
     returnTo = openedAfter(returnTo, entry, from)
     showEntry(entry)
@@ -532,28 +532,28 @@
     focusShown()
   }
 
-  // A subject's World default (a proposal's element), on this Run or the one chat names: composed for the person, shown
+  // A subject's World default (a proposal's element), on this scene or the one chat names: composed for the person, shown
   // after the shown display with Back to it, or on its own where the window shows none yet.
-  const openDefaultAfter = async (subject: string, on: { readonly runId: string; readonly title?: string } = { runId }): Promise<void> => {
+  const openDefaultAfter = async (subject: string, on: { readonly sceneId: string; readonly title?: string } = { sceneId: openSceneId }): Promise<void> => {
     // Opened while the window shows nothing yet (chat's "Review in display"): the subject's own asset overview first, so
     // its default has a Back and, opened after another, pins the faceplate of the proposal it draws (W3.6).
-    const asset = current === null && on.runId === runId && subject.includes('#')
+    const asset = current === null && on.sceneId === openSceneId && subject.includes('#')
       ? deck.find(entry => entry.source === 'asset' && entry.asset.objectId === subject.slice(0, subject.indexOf('#'))) ?? null
       : null
     if (asset !== null) showEntry(asset)
     const from = asset ?? current
     let listing: EmbeddedViewListing
     try {
-      const envelope = defaultDisplayEnvelope({ workspaceId: activeWorkspaceId(), simulationRunId: on.runId as SimulationRunId, view: await readDefaultDisplay(on.runId as SimulationRunId, subject) })
+      const envelope = defaultDisplayEnvelope({ workspaceId: activeWorkspaceId(), sceneId: on.sceneId as SceneId, view: await readDefaultDisplay(on.sceneId as SceneId, subject) })
       const opened = { state: envelope.state, title: on.title ?? envelope.title, viewType: VIGNETTE_VIEW_TYPE } as const
-      listing = openedListing({ key: from?.key ?? `subject:${on.runId}`, title: from?.title ?? opened.title, envelope }, opened)
+      listing = openedListing({ key: from?.key ?? `subject:${on.sceneId}`, title: from?.title ?? opened.title, envelope }, opened)
     } catch (err) {
       if (!disposed) notice = `${on.title ?? subject} cannot be opened: ${errorText(err)}`
       return
     }
     if (disposed) return
     if (from !== null) return openAfter(from, listing)
-    const entry = requestedDeckEntry(deck, runId, { kind: 'listing', listing })
+    const entry = requestedDeckEntry(deck, openSceneId, { kind: 'listing', listing })
     if (entry !== null) showEntry(entry)
   }
 
@@ -582,7 +582,7 @@
     if (existing && existing.state !== 'failed') return
     defaultViews = withValue(defaultViews, entry.key, { state: 'loading' })
     try {
-      const envelope = defaultDisplayEnvelope({ workspaceId: activeWorkspaceId(), simulationRunId: runId, view: await readDefaultDisplay(runId, entry.asset.objectId) })
+      const envelope = defaultDisplayEnvelope({ workspaceId: activeWorkspaceId(), sceneId: openSceneId, view: await readDefaultDisplay(openSceneId, entry.asset.objectId) })
       if (!disposed) defaultViews = withValue(defaultViews, entry.key, { state: 'ready', envelope })
     } catch (err) {
       if (!disposed) defaultViews = withValue(defaultViews, entry.key, { state: 'failed', error: errorText(err) })
@@ -594,7 +594,7 @@
   const showEntry = (entry: DeckEntry): void => {
     if (notice !== null && notice === pinSaid) notice = null
     const nextShown = shownDeckEntry(deck, entry, listings)
-    const nextDeck = buildWindowDeck({ simulationRunId: runId, assets, listings, shown: nextShown, dashboard })
+    const nextDeck = buildWindowDeck({ sceneId: openSceneId, assets, listings, shown: nextShown, dashboard })
     showSequence += 1
     shown = nextShown
     const kept = mountedFrames.filter(frame => nextDeck.some(candidate => candidate.key === frame.key))
@@ -625,11 +625,11 @@
     if (next.sequence === appliedRequest) return
     appliedRequest = next.sequence
     if (next.target.kind === 'subject') {
-      void openDefaultAfter(next.target.subject, { runId: next.target.runId, ...(next.target.title === undefined ? {} : { title: next.target.title }) })
+      void openDefaultAfter(next.target.subject, { sceneId: next.target.sceneId, ...(next.target.title === undefined ? {} : { title: next.target.title }) })
       if (next.focus) { raised = true; void focusWindow() }
       return
     }
-    const entry = requestedDeckEntry(deck, runId, next.target)
+    const entry = requestedDeckEntry(deck, openSceneId, next.target)
     // A display chat opens that the window does not list (equipment named on an answer's display) returns to what it showed.
     if (entry !== null && entry.source === 'answer' && !entry.listed && current !== null) returnTo = openedAfter(returnTo, entry, current)
     // An alarm strip's group row asks its unit's display to select its first-out (W2.8); any other request asks none.
@@ -637,7 +637,7 @@
       ? { key: entry.key, sequence: ++selectSequence, objectId: next.target.objectId, elementId: next.target.select } : null
     if (entry !== null) showEntry(entry)
     else {
-      notice = 'That asset is not in this Run.'
+      notice = 'That asset is not in this scene.'
       if (shown === null && deck[0]) showEntry(deck[0])
     }
     if (next.focus) { raised = true; void focusWindow() }
@@ -795,7 +795,7 @@
     windowBounds = next
     windowDrag = null
     try {
-      storeProcessDisplayWindowBounds({ simulationRunId: runId, bounds: next })
+      storeProcessDisplayWindowBounds({ sceneId: openSceneId, bounds: next })
     } catch (err) {
       notice = `The window position could not be remembered: ${errorText(err)}`
     }
@@ -824,10 +824,10 @@
   const toolsRoom = $derived<PackWindowToolsProps['room']>(tier === 'wide' ? 'wide' : tier === 'medium' ? 'short' : 'folded')
   let toolsMenu = $state.raw<Snippet<[done: () => void]> | null>(null)
 
-  // A person pins what they see (R4 B4): the shown vignette of this Run, by its state, on the whole Run's dashboard.
-  const pinnable = $derived(currentEnvelope?.viewType === VIGNETTE_VIEW_TYPE && currentEnvelope.subject.id === String(runId) ? currentEnvelope : null)
-  const pinTitle = $derived(pinnable !== null ? 'Pin this display to the whole Run\'s dashboard'
-    : current?.source === 'dashboard' || currentEnvelope?.viewType !== VIGNETTE_VIEW_TYPE ? 'Pin to dashboard: a dashboard\'s sections pin one by one' : 'Pin to dashboard: this display is of another Run')
+  // A person pins what they see (R4 B4): the shown vignette of this scene, by its state, on the whole scene's dashboard.
+  const pinnable = $derived(currentEnvelope?.viewType === VIGNETTE_VIEW_TYPE && currentEnvelope.subject.id === String(openSceneId) ? currentEnvelope : null)
+  const pinTitle = $derived(pinnable !== null ? 'Pin this display to the whole scene\'s dashboard'
+    : current?.source === 'dashboard' || currentEnvelope?.viewType !== VIGNETTE_VIEW_TYPE ? 'Pin to dashboard: a dashboard\'s sections pin one by one' : 'Pin to dashboard: this display is of another scene')
   let pinning = $state(false)
   /** What the last pin said: it goes once the person steps to another display, not to stand over that one. */
   let pinSaid: string | null = null
@@ -836,7 +836,7 @@
     if (view === null || pinning) return
     pinning = true
     const title = current?.title ?? view.title
-    try { notice = pinSaid = await pinToRunDashboard(runId, { state: view.state, title }) } catch (err) { notice = `${title} was not pinned: ${errorText(err)}` } finally { pinning = false }
+    try { notice = pinSaid = await pinToSceneDashboard(openSceneId, { state: view.state, title }) } catch (err) { notice = `${title} was not pinned: ${errorText(err)}` } finally { pinning = false }
   }
 
   const openProcedures = (procedureId?: ProcedureId): void => {
@@ -1084,7 +1084,7 @@
       {#if Tools !== null && assetObject !== null}
         {#key assetObject.id}
           <Tools
-            runId={runId}
+            sceneId={openSceneId}
             object={assetObject}
             openDisplay={(subject: string) => { void openDefaultAfter(subject) }}
             {controller}
@@ -1185,7 +1185,7 @@
       {:else if connecting}
         <div class="display-window-message" role="status">
           <span class="process-display-spinner" aria-hidden="true"></span>
-          <span>Connecting to the Run…</span>
+          <span>Connecting to the scene…</span>
         </div>
       {/if}
       {#if notice}

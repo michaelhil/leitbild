@@ -4,13 +4,13 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
-import { displayRunOf } from '../src/core/api/display-capabilities.ts'
+import { displaySceneOf } from '../src/core/api/display-capabilities.ts'
 import type { ActorId } from '../src/core/model/index.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
-import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
+import { createSceneRegistry, type SceneRegistry } from '../src/core/scenes/registry.ts'
 import { composeDefault } from '../src/features/displays/compose/compose.ts'
-import type { ViewRun } from '../src/features/displays/compose/view.ts'
+import type { ViewScene } from '../src/features/displays/compose/view.ts'
 import { procedureTagDisplayPlan } from '../src/ui/procedures/procedure-tag-display.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenes } from '../src/scenes/definitions.ts'
@@ -30,13 +30,13 @@ const assembly = createWorldApplicationAssembly({ routing })
 const person = { id: 'actor:human:tags' as ActorId, label: 'Tags', role: 'operator' as const }
 const plantId = 'plant:halden-2'
 
-let registry: SimulationRunRegistry
+let registry: SceneRegistry
 let dataDir: string
-let run: ViewRun
+let scene: ViewScene
 const facts: Record<string, unknown> = {}
 beforeAll(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'leitbild-tag-default-'))
-  registry = createSimulationRunRegistry({
+  registry = createSceneRegistry({
     dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     runtimeAdapters: assembly.runtimeAdapters,
@@ -44,13 +44,13 @@ beforeAll(async () => {
   })
   const runtime = await registry.create({ preparedId: 'halden-normal-operation' })
   await runtime.setClock({ paused: true })
-  run = await displayRunOf(registry, runtime, person)
+  scene = await displaySceneOf(registry, runtime, person)
   const validated = await runtime.invokeCapability(person, { capabilityId: 'world.process-plant.procedure-tags.validate', input: { plantId, tags: PROCEDURE_TAGS.map(id => ({ id })) } })
   if (validated.kind !== 'query') throw new Error('procedure-tags.validate is a query')
   for (const tag of (validated.result as { readonly tags: ReadonlyArray<any> }).tags) {
     const plan = procedureTagDisplayPlan(plantId, tag.id, tag)
     if (plan.kind !== 'display') { facts[tag.id] = { plan: plan.kind }; continue }
-    const outcome = await composeDefault(run, plan.subject)
+    const outcome = await composeDefault(scene, plan.subject)
     facts[tag.id] = outcome.ok
       ? { element: plan.subject.slice(plan.subject.indexOf('#') + 1), opens: outcome.state.views.map(view => view.kind) }
       : { subject: plan.subject, refused: outcome.issues.map(issue => issue.code) }

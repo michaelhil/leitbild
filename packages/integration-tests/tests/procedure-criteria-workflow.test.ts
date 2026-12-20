@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { createKnowledge } from '../../knowledge/src/index.ts'
-import type { SimulationRunId } from '../../../apps/world/src/core/model/ids.ts'
+import type { SceneId } from '../../../apps/world/src/core/model/ids.ts'
 import { createProcedureSourceService } from '../../../apps/world/src/features/procedures/source.ts'
 import { loadSkills } from '../../../apps/agents/src/skills/loader.ts'
 import { moduleRegistrationSchema, workspaceIdSchema, workspaceResourceCatalogSchema } from '@leitbild/contracts'
@@ -91,7 +91,7 @@ const until = async <T>(read: () => T | undefined): Promise<T> => {
 }
 
 describe('guarded procedure workflow through real Host, Agents and World Modules', () => {
-  test('unsupported decisions reach the model and Inspector, hold for input, and resume the exact transferred Run without placekeeping bypass', async () => {
+  test('unsupported decisions reach the model and Inspector, hold for input, and resume the exact transferred run without placekeeping bypass', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'procedure-criteria-world-'))
     const uiDir = await mkdtemp(join(tmpdir(), 'procedure-criteria-ui-'))
     const leitbildHome = await mkdtemp(join(tmpdir(), 'procedure-criteria-agents-'))
@@ -259,11 +259,11 @@ describe('guarded procedure workflow through real Host, Agents and World Modules
     const scene = definitions.find(definition => definition.ref.type === 'world.prepared-scene' && definition.ref.id === 'test-plant')!
     const started = await invoke<{ id: string }>('world.prepared-scene.start', { definition: { ...scene.ref, revisionId: scene.currentRevisionId }, input: {} })
     const resources = workspaceResourceCatalogSchema.parse(await (await fetch(`${baseUrl}/api/workspaces/${workspace.id}/resources`)).json()).resources
-    const resource = resources.find(resource => resource.ref.type === 'world.simulation-run' && resource.ref.id === started.id)!
+    const resource = resources.find(resource => resource.ref.type === 'world.scene' && resource.ref.id === started.id)!
     const operator = { kind: 'human', id: 'operator', displayName: 'Operator' }
-    await invoke('world.simulation-run.execution.set', { resource: resource.ref, input: { playback: 'paused' }, actor: operator })
+    await invoke('world.scene.execution.set', { resource: resource.ref, input: { playback: 'paused' }, actor: operator })
     const plantId = 'plant:halden-a1'
-    // A person starts and works a Run, then asks the Assistant to take it over.
+    // A person starts and works a run, then asks the Assistant to take it over.
     const initial = await invoke<{ pinned: { runId: string } }>('world.procedure.run.start', { resource: resource.ref, input: { procedureId: 'RUNNER-TEST', scope: { plantId, label: 'Unit A1' } }, actor: operator })
     procedureRunId = initial.pinned.runId
     const opened = await invoke<{ resource: { id: string } }>('agents.assistance.open', { input: { scope: { kind: 'resource', resource: resource.ref }, title: resource.title }, actor: operator })
@@ -292,7 +292,7 @@ describe('guarded procedure workflow through real Host, Agents and World Modules
     expect(continued.inReplyTo?.[0]).toBe(held.id)
     expect(continued.content).toContain('RECOVERY-TEST reached END')
     expect(requests).toHaveLength(14)
-    const state = worldRegistry.getLoaded(workspaceIdSchema.parse(workspace.id))!.simulationRuns.get(started.id as SimulationRunId)!
+    const state = worldRegistry.getLoaded(workspaceIdSchema.parse(workspace.id))!.scenes.get(started.id as SceneId)!
     const snapshot = state.snapshot()
     const runs = snapshot.procedures!.runs
     expect(runs.find(run => run.runId === procedureRunId)).toMatchObject({ sourceId: 'guarded-fixture', sourceRevision: revision, status: 'transferred', scope: { plantId } })

@@ -55,9 +55,9 @@ export const listed = (id: string, revisionId = revision('a')): ModuleListedDefi
 
 export const run = (id: string, status: string, startedAt: string, extra: Partial<{ uiPath: string | null }> = {}): ModuleResourceDescriptor =>
   moduleResourceDescriptorSchema.parse({
-    ref: { workspaceId: WS, moduleId: 'world', type: 'world.simulation-run', id },
-    title: `Run ${id}`,
-    ...(extra.uiPath === null ? {} : { uiPath: extra.uiPath ?? `/workspaces/${WS}/world/runs/${id}` }),
+    ref: { workspaceId: WS, moduleId: 'world', type: 'world.scene', id },
+    title: `Scene ${id}`,
+    ...(extra.uiPath === null ? {} : { uiPath: extra.uiPath ?? `/workspaces/${WS}/world/scenes/${id}` }),
     capabilityIds: [],
     summary: [
       { key: 'started-at', label: 'Started', kind: 'timestamp', value: startedAt },

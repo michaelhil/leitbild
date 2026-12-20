@@ -7,7 +7,7 @@ import { capabilityOf } from '../unit-capabilities.ts'
 import { sameValue } from '../engine/values.ts'
 
 /**
- * Road weather. In a Run whose scene also has the Weather Pack, each
+ * Road weather. In a scene whose scene also has the Weather Pack, each
  * road unit moves at the pace that the ground and the visibility at its
  * position allow. Fieldwork reads Weather only through its published
  * `world.weather.sample-points` query, with a schema owned here, and imports
@@ -73,7 +73,7 @@ const sameImpacts = (a: ReadonlyArray<RouteImpact>, b: ReadonlyArray<RouteImpact
 
 /**
  * The state with each road unit's road-weather impact read from Weather at
- * its position now. Without the Weather Pack in the Run it is the state
+ * its position now. Without the Weather Pack in the scene it is the state
  * itself. A Weather answer for other points than asked is an error.
  */
 export const withRoadWeather = async (state: EngineState, queries: PackRuntimeQueries | undefined): Promise<EngineState> => {

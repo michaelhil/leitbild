@@ -24,7 +24,7 @@ const job = (key: string, kind: 'tag-out' | 'work' | 'test', hours: number, reso
   durationWith: [], needs: [{ anyOf: [resource], amount: 1, handover: false }], continuous: kind !== 'work', checks: [], tags: [],
 })
 const inputs = (threshold: number, rules: PlanInputs['rules'] = []): PlanInputs => planInputsSchema.parse({
-  settings: { title: 'Ladder', timeZone: 'Europe/Oslo', window: { start: '2026-11-16T06:00:00Z', end: '2026-11-18T06:00:00Z' }, dataDate: null, grid: '30min', currency: 'NOK', run: null },
+  settings: { title: 'Ladder', timeZone: 'Europe/Oslo', window: { start: '2026-11-16T06:00:00Z', end: '2026-11-18T06:00:00Z' }, dataDate: null, grid: '30min', currency: 'NOK', scene: null },
   equipment: [{ key: 'X', label: 'Item X', group: 'G', supportedBy: [] }], groups: [{ key: 'G', label: 'Group G' }],
   calendars: [
     { key: 'always', label: 'Always', weekly: [{ days: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], from: '00:00', to: '00:00' }], periods: [], except: [], source: planner },

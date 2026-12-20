@@ -16,17 +16,17 @@ test('the Supply run from empty: World trucks and requests are usable once the r
     if (!result.success) throw new Error(`${String(call.operationId)} failed: ${result.error}`)
     return result.data
   }
-  const runId = await stack.start('world.prepared-scene', 'supply-run', 'world.prepared-scene.start')
-  const run = { kind: 'resource', ref: { workspaceId: stack.workspaceId, moduleId: 'world', type: 'world.simulation-run', id: runId } }
+  const sceneId = await stack.start('world.prepared-scene', 'supply-run', 'world.prepared-scene.start')
+  const scene = { kind: 'resource', ref: { workspaceId: stack.workspaceId, moduleId: 'world', type: 'world.scene', id: sceneId } }
 
   // Find the trucks and the requests, then read their values together (arrivals need both).
-  const trucks = (await one({ operationId: 'world.simulation-run.planning-facts', target: run, input: { text: 'truck' } })).items
-  const tasks = (await one({ operationId: 'world.simulation-run.planning-facts', target: run, input: { kind: 'task' } })).items
+  const trucks = (await one({ operationId: 'world.scene.planning-facts', target: scene, input: { text: 'truck' } })).items
+  const tasks = (await one({ operationId: 'world.scene.planning-facts', target: scene, input: { kind: 'task' } })).items
   expect(trucks.length).toBeGreaterThan(1)
   const facts: Array<{ locator: string; id: string; quantity: string }> = []
   let cursor: string | undefined
   do {
-    const page = await one({ operationId: 'world.simulation-run.planning-facts', target: run, input: { subjects: [...trucks, ...tasks].map((item: { locator: string }) => item.locator), ...(cursor === undefined ? {} : { cursor }) } })
+    const page = await one({ operationId: 'world.scene.planning-facts', target: scene, input: { subjects: [...trucks, ...tasks].map((item: { locator: string }) => item.locator), ...(cursor === undefined ? {} : { cursor }) } })
     for (const item of page.items) for (const fact of item.facts) facts.push({ locator: item.locator, id: fact.id, quantity: fact.quantity })
     cursor = page.more
   } while (cursor !== undefined)
@@ -36,7 +36,7 @@ test('the Supply run from empty: World trucks and requests are usable once the r
   const scope = await assistant.explore({ view: 'scope', moduleId: 'planning' }) as { data: { definitions: any[] } }
   // Jobs of a few minutes: the plan's time step is 30 s, chosen at create.
   const created = await one({ operationId: 'planning.plan.create', target: scope.data.definitions.find(definition => definition.target.ref.id === 'blank').target, input: { grid: '30s', edits: [
-    { edit: 'plan', title: 'Supply run from empty', timeZone: 'Europe/Oslo', window, dataDate: window.start, run: runId },
+    { edit: 'plan', title: 'Supply run from empty', timeZone: 'Europe/Oslo', window, dataDate: window.start, scene: sceneId },
     { edit: 'calendar', key: 'exercise', label: 'On duty for the exercise', periods: [window] },
   ] } })
   const plan = created.target

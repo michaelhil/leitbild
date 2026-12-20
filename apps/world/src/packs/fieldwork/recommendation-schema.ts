@@ -13,7 +13,7 @@ const seconds = z.number().finite().nonnegative()
 const metres = z.number().finite().nonnegative()
 /**
  * Time to arrive, turnout included. `routed` comes from the road router;
- * `straight-line` from a direct unit or a Run on the direct router. Where a
+ * `straight-line` from a direct unit or a scene on the direct router. Where a
  * order of the unit would be refused for its route (the router fails or finds
  * no route, or a point lies more than 1 km from a road) the ETA is
  * unavailable: the reason reads `<code>: <message>` with that refusal's code,
@@ -23,7 +23,7 @@ const etaSeconds = seconds.describe('Seconds to arrive, turnout included.')
 const etaDistance = metres.describe('Metres along the way.')
 export const etaSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('routed').describe('Routed on the road network.'), seconds: etaSeconds, distanceM: etaDistance }).strict(),
-  z.object({ kind: z.literal('straight-line').describe('A straight line: a direct unit, or a Run on the direct router.'), seconds: etaSeconds, distanceM: etaDistance }).strict(),
+  z.object({ kind: z.literal('straight-line').describe('A straight line: a direct unit, or a scene on the direct router.'), seconds: etaSeconds, distanceM: etaDistance }).strict(),
   z.object({
     kind: z.literal('unavailable').describe('No ETA: an order would be refused for its route.'),
     reason: z.string().min(1).describe('The refusal an order would get, as <code>: <message> (routing_unavailable, no_road_near_point).'),

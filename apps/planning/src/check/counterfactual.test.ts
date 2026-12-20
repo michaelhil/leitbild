@@ -10,7 +10,7 @@ import type { CheckRow } from './check.ts'
 const planner = { by: 'planner' as const }
 const job = (key: string) => ({ key, title: `Job ${key}`, kind: 'work' as const, equipment: [], isolation: 'none' as const, duration: { value: 1, unit: 'h' as const, calendar: 'working' as const, origin: planner }, durationWith: [], needs: [{ anyOf: ['ops'], amount: 1, handover: false }], continuous: true, checks: [], tags: [] })
 const inputs = planInputsSchema.parse({
-  settings: { title: 'Counterfactual', timeZone: 'Europe/Oslo', window: { start: '2026-11-16T06:00:00Z', end: '2026-11-16T12:00:00Z' }, dataDate: null, grid: '30min', currency: 'NOK', run: null },
+  settings: { title: 'Counterfactual', timeZone: 'Europe/Oslo', window: { start: '2026-11-16T06:00:00Z', end: '2026-11-16T12:00:00Z' }, dataDate: null, grid: '30min', currency: 'NOK', scene: null },
   equipment: [], groups: [],
   calendars: [{ key: 'always', label: 'Always', weekly: [], periods: [{ start: '2026-11-16T06:00:00Z', end: '2026-11-16T12:00:00Z' }], except: [], source: planner }],
   resources: [{ key: 'ops', label: 'Operator', kind: 'crew', count: 1, calendar: 'always', attributes: [], source: planner }],

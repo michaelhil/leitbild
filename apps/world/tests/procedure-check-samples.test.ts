@@ -105,7 +105,7 @@ describe('procedure window check samples', () => {
     const playing: SimulationClockState = { currentTime: iso(simStart), updatedAt: iso(start), paused: false }
     const sim = (wallOffset: number): number => simStart + wallOffset
     const events = new Map<number, (props: WindowProps) => void>([
-      // A check scrolls into view at 8.137 s, read at 8 s: it holds for 10 s of Run time; its reading is stale after 2 s.
+      // A check scrolls into view at 8.137 s, read at 8 s: it holds for 10 s of scene time; its reading is stale after 2 s.
       [8_137, props => { props.request = { step: 1 }; props.sample = { reading: reading(sim(8_000)), indicationAt: iso(sim(8_000)) } }],
       // Out of sight from 15 s to 19.25 s, across the instant the check expires (18 s): it expires at the first sample back in sight.
       [15_000, props => { props.paused = true }],
@@ -138,13 +138,13 @@ describe('procedure window check samples', () => {
   })
 
   test('at maximum pace show the check text of each execution read, while it expires', () => {
-    // The clock is a paused reading that moves 7.3 s of Run time with each execution read, every second at 0.061 s, 1.061 s, ….
+    // The clock is a paused reading that moves 7.3 s of scene time with each execution read, every second at 0.061 s, 1.061 s, ….
     const events = new Map<number, (props: WindowProps) => void>()
     for (let index = 0, at = 61; at < 60_000; index++, at += 1_000) {
       const clock: SimulationClockState = { currentTime: iso(simStart + 7_300 * (index + 1)), updatedAt: iso(start + at), paused: true }
       events.set(at, props => { props.clock = clock })
     }
-    // A check on screen from 2 s, read at the Run time of the clock then: it holds 10 s of Run time, one more reading.
+    // A check on screen from 2 s, read at the scene time of the clock then: it holds 10 s of scene time, one more reading.
     events.set(2_000, props => { props.request = { step: 1 }; props.sample = { reading: reading(simStart + 7_300 * 2), indicationAt: iso(simStart + 7_300 * 2) } })
     events.set(30_000, props => { props.paused = true })
     events.set(33_000, props => { props.paused = false })

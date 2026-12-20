@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
-import type { ActorId, CommandEnvelope, EventId, IsoTimestamp, ProcedureDocument, SimulationRunEvent, SimulationRunId } from '../src/core/model/index.ts'
-import { nowIso, simulationRunEventSchema, procedureRunStateSchema } from '../src/core/model/index.ts'
-import { createSimulationRunStateStore } from '../src/core/simulation-runs/state-store.ts'
+import type { ActorId, CommandEnvelope, EventId, IsoTimestamp, ProcedureDocument, SceneEvent, SceneId } from '../src/core/model/index.ts'
+import { nowIso, sceneEventSchema, procedureRunStateSchema } from '../src/core/model/index.ts'
+import { createSceneStateStore } from '../src/core/scenes/state-store.ts'
 import { assertAiStatesBasis, assertAiWorksCurrentStep, type ProcedureActorKind } from '../src/features/procedures/driver-rules.ts'
 import type { ProcedureObservationPort, ProcedureTagValue } from '../src/features/procedures/pack-observations.ts'
 import { parseProcedureMarkdown } from '../src/features/procedures/procmd.ts'
@@ -105,8 +105,8 @@ const tripped: Readonly<Record<string, Reading>> = {
 const harness = () => {
   let seq = 0
   let commandSeq = 0
-  const simulationRunId = 'run-procedure-driver-test' as SimulationRunId
-  const store = createSimulationRunStateStore()
+  const sceneId = 'scene-procedure-driver-test' as SceneId
+  const store = createSceneStateStore()
   store.hydrate({ objects: [], seq: 0 })
   const factory = { eventId: () => `event:${++seq}` as EventId, nextSeq: () => seq }
   let values = tripped
@@ -115,9 +115,9 @@ const harness = () => {
     actor: { readonly id: ActorId; readonly kind: ProcedureActorKind; readonly label?: string },
     kind: string,
     payload: unknown,
-  ): Promise<ReadonlyArray<SimulationRunEvent>> => {
+  ): Promise<ReadonlyArray<SceneEvent>> => {
     const at = nowIso()
-    const command: CommandEnvelope = { id: `command:${++commandSeq}` as CommandEnvelope['id'], simulationRunId, actorId: actor.id,
+    const command: CommandEnvelope = { id: `command:${++commandSeq}` as CommandEnvelope['id'], sceneId, actorId: actor.id,
       kind, targetObjectIds: [], issuedAt: at, payload }
     const commit = await prepareProcedureCommand({ command, procedures: store.snapshot().procedures, actorKind: actor.kind,
       readDocument: async input => documents[input.procedureId]!,
@@ -125,7 +125,7 @@ const harness = () => {
         expect(requested).toBe(plantId)
         return fakePort(values, reads)
       } })
-    const events = await commit!({ simulationRunId, at, simulationTime: '2026-10-13T08:00:30.000Z' as IsoTimestamp, procedures: store.snapshot().procedures,
+    const events = await commit!({ sceneId, at, simulationTime: '2026-10-13T08:00:30.000Z' as IsoTimestamp, procedures: store.snapshot().procedures,
       factory, objectIds: new Set([plantId]), observations: () => fakePort(values, reads), actorKind: actor.kind, ...(actor.label === undefined ? {} : { actorLabel: actor.label }) })
     for (const event of events) store.apply(event)
     return events
@@ -160,7 +160,7 @@ describe('procedure run driver and AI decision rules', () => {
     const input = { runId: h.run().runId, stepId: h.run().currentStepId, issue: 'Confirm rod bottom lights from the field panel.' }
     const events = await h.execute(assistant, 'world.procedure.run.request-input', input)
     expect(events).toHaveLength(1)
-    expect(simulationRunEventSchema.parse(events[0]).type).toBe('procedure.run.input.requested')
+    expect(sceneEventSchema.parse(events[0]).type).toBe('procedure.run.input.requested')
     const request = h.run().inputRequest!
     expect(procedureRunStateSchema.parse(h.run()).inputRequest).toEqual(request)
     expect(request).toMatchObject({ stepId: input.stepId, issue: input.issue, requestedBy: assistant.id })
@@ -202,13 +202,13 @@ describe('procedure run driver and AI decision rules', () => {
     await h.start()
     const run = h.run(), at = nowIso()
     const prepared = await prepareProcedureCommand({
-      command: { id: 'command:request-race' as CommandEnvelope['id'], simulationRunId: 'run-procedure-driver-test' as SimulationRunId, actorId: assistant.id,
+      command: { id: 'command:request-race' as CommandEnvelope['id'], sceneId: 'scene-procedure-driver-test' as SceneId, actorId: assistant.id,
         kind: 'world.procedure.run.request-input', targetObjectIds: [], issuedAt: at,
         payload: { runId: run.runId, stepId: run.currentStepId, issue: 'Need field confirmation.' } },
       procedures: { runs: [run] }, readDocument: async input => documents[input.procedureId]!,
     })
     await h.execute(operator, 'world.procedure.run.drive', { runId: run.runId, action: 'claim' })
-    expect(() => prepared!({ simulationRunId: 'run-procedure-driver-test' as SimulationRunId, at,
+    expect(() => prepared!({ sceneId: 'scene-procedure-driver-test' as SceneId, at,
       procedures: { runs: [h.run()] }, factory: { eventId: () => 'event:race' as EventId, nextSeq: () => 10 },
       objectIds: new Set([plantId]), actorKind: 'ai' })).toThrow('person')
     expect(h.run().inputRequest).toBeUndefined()
@@ -427,7 +427,7 @@ describe('procedure run driver and AI decision rules', () => {
     let seq = 100
     const factory = { eventId: () => `event:race-${++seq}` as EventId, nextSeq: () => seq }
     const prepared = await prepareProcedureCommand({
-      command: { id: 'command:ai-race' as CommandEnvelope['id'], simulationRunId: 'run-procedure-driver-test' as SimulationRunId, actorId: assistant.id,
+      command: { id: 'command:ai-race' as CommandEnvelope['id'], sceneId: 'scene-procedure-driver-test' as SceneId, actorId: assistant.id,
         kind: 'world.procedure.run.transition', targetObjectIds: [], issuedAt: at, payload: { runId: run.runId, stepId: 'verify-reactor-trip', branchIndex: 0, ...h.evidence } },
       procedures: { runs: [run] }, readDocument: async input => documents[input.procedureId]!, observations: () => fakePort(tripped, []),
     })
@@ -435,7 +435,7 @@ describe('procedure run driver and AI decision rules', () => {
     await h.execute(operator, 'world.procedure.step.update', { runId: run.runId, stepId: 'verify-reactor-trip', assessment: 'unknown' })
     expect(h.run().driver?.kind).toBe('person')
     const store = { runs: [h.run()] }
-    await expect(Promise.resolve().then(() => prepared!({ simulationRunId: 'run-procedure-driver-test' as SimulationRunId, at, procedures: store, factory,
+    await expect(Promise.resolve().then(() => prepared!({ sceneId: 'scene-procedure-driver-test' as SceneId, at, procedures: store, factory,
       objectIds: new Set([plantId]), actorKind: 'ai', actorLabel: 'Assistant' }))).rejects.toThrow('A person drives E-0 on Unit 2')
     expect(h.run().stepStates.find(step => step.stepId === 'verify-reactor-trip')).toMatchObject({ assessment: 'unknown' })
     expect(h.run().stepStates.find(step => step.stepId === 'verify-reactor-trip')?.decision).toBeUndefined()

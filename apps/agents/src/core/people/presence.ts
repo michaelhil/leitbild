@@ -1,10 +1,10 @@
 // ============================================================================
-// Presence — which People have a screen open on which Run, in memory only.
+// Presence — which People have a screen open on which scene, in memory only.
 //
 // A screen is one browser page instance (a client-random id per page load).
 // It is live while it has a sync pending, or for PRESENCE_TIMEOUT_MS after it
-// was last seen; a Person is present in a Run while any of their screens
-// viewing that Run is live. Nothing here is persisted: a restart forgets
+// was last seen; a Person is present in a scene while any of their screens
+// viewing that scene is live. Nothing here is persisted: a restart forgets
 // presence and every screen announces itself again with its next sync.
 // ============================================================================
 
@@ -33,7 +33,7 @@ export const createPresence = (options: { readonly now: () => number; readonly t
     /**
      * Records that a screen of this Person is viewing `viewingKey` now.
      * `changed` is true when what other People see may differ: a new screen,
-     * a screen that switched Run, or one that had already expired.
+     * a screen that switched scene, or one that had already expired.
      */
     touch: (personId: string, screenId: string, viewingKey: string): { readonly entry: ScreenEntry; readonly changed: boolean } => {
       const now = options.now()
@@ -71,7 +71,7 @@ export const createPresence = (options: { readonly now: () => number; readonly t
       }
       return removed
     },
-    /** People with a live screen viewing this Run. */
+    /** People with a live screen viewing this scene. */
     presentIn: (viewingKey: string): Set<string> => {
       const now = options.now()
       const present = new Set<string>()
@@ -80,7 +80,7 @@ export const createPresence = (options: { readonly now: () => number; readonly t
       }
       return present
     },
-    /** People with any live screen, whichever Run it views. */
+    /** People with any live screen, whichever scene it views. */
     livePeople: (): Set<string> => {
       const now = options.now()
       const live = new Set<string>()

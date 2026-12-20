@@ -4,7 +4,7 @@ import { workspaceSurfacePlaceMessageSchema, workspaceSurfaceSchema, WORKSPACE_S
 const workspaceId = '1e828b43-37fc-4437-aa70-302d7f442ceb'
 const surface = {
   moduleId: 'world',
-  subject: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: 'run-1' },
+  subject: { workspaceId, moduleId: 'world', type: 'world.scene', id: 'scene-1' },
   surface: 'display:halden-unit-1',
   title: 'Halden Unit 1',
 }

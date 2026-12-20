@@ -11,7 +11,7 @@ import { groupRoleId } from './ids.ts'
  * category, and it sees the group's side. It commands exactly the group's
  * units, and its queue holds the tasks of its picture that those units can
  * serve (`picture.ts`). In a scene without sides a group is a heading
- * only: it makes no role, so the Run stays open, with no role gate, and
+ * only: it makes no role, so the scene stays open, with no role gate, and
  * every caller, an AI agent included, commands every unit.
  */
 export const groupRole = (group: Group): SceneRole => ({

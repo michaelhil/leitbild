@@ -172,9 +172,9 @@ describe('plant topology provider (P5)', () => {
     expect(graph.edges.find(edge => edge.id === 'charging-pump-to-cold-leg-a')).toMatchObject({ group: 'A', medium: 'charging', from: { node: 'chargingPump' }, to: { node: 'core', port: 'coldLegA' } })
   })
 
-  test('the Run serves it to World as the caller, the same graph, unchanged when the caller holds its revision', async () => {
+  test('the scene serves it to World as the caller, the same graph, unchanged when the caller holds its revision', async () => {
     run = await createSteadyPlantRun()
-    const port = run.run.observations(plantOperator)
+    const port = run.scene.observations(plantOperator)
     const served = await port.topology(run.plantId)
     expect('refused' in served).toBe(false)
     if ('refused' in served) return
@@ -182,7 +182,7 @@ describe('plant topology provider (P5)', () => {
     // The drawing's equipment and the devices it bundles, drawn on their lines.
     expect(served.nodes).toHaveLength(graph.nodes.length + plant.graph.components.reduce((count, component) => count + component.semantics.embedded.length, 0))
     expect(await port.topology(run.plantId)).toEqual(served)
-    // Every binding reads, as the caller, at the Run's time: the drawing has live state.
+    // Every binding reads, as the caller, at the scene's time: the drawing has live state.
     const refs = [...new Set([...served.nodes, ...served.edges].flatMap(item => item.bindings.map(binding => binding.ref)))]
     const reads = await Promise.all(Array.from({ length: Math.ceil(refs.length / 64) }, (_, at) => port.read({ refs: refs.slice(64 * at, 64 * at + 64) })))
     expect(reads.flatMap(read => [...read.unknown, ...read.refused])).toEqual([])

@@ -97,7 +97,7 @@ describe('the LD-01 native engine', () => {
     expect(() => engine.runtime.pwrTransientDiagnostics()).toThrow('does not answer them')
   })
 
-  test('exchanges only on I&C frame instants, carrying the remainder: how a Run slices its time changes no frame', async () => {
+  test('exchanges only on I&C frame instants, carrying the remainder: how a scene slices its time changes no frame', async () => {
     const [whole, sliced] = [await connect(), await connect()]
     const once = await whole.advance(1_000)
     expect((await sliced.advance(30)).frame).toBeNull()
@@ -225,7 +225,7 @@ describe('the LD-01 native engine', () => {
     expect(engine.failure()).toBeNull()
   })
 
-  test('how a Run slices its time changes no exchange', async () => {
+  test('how a scene slices its time changes no exchange', async () => {
     const [whole, sliced] = [await connect({ channels: gridChannels }, { gridExchangeS: 1 }), await connect({ channels: gridChannels }, { gridExchangeS: 1 })]
     whole.setGridBoundary(live)
     sliced.setGridBoundary(live)
@@ -259,7 +259,7 @@ describe('the LD-01 native engine', () => {
     }
   })
 
-  test('the Run\'s whole milliseconds reach whole frames: each 100 ms tick reaches the next frame, never the one before', async () => {
+  test('the scene\'s whole milliseconds reach whole frames: each 100 ms tick reaches the next frame, never the one before', async () => {
     const engine = await connect()
     for (let n = 1; n <= 2_000; n += 1) expect(Object.is((await engine.advance(100)).frame?.t, product(1001 + n))).toBe(true)
     expect(engine.runtime.advancedMs()).toBe(100 + 2_000 * 100)
@@ -280,7 +280,7 @@ describe('the LD-01 native engine', () => {
       ['invalid_type', 'requested', []],
       ['unrecognized_keys', '', ['requestedBits']],
     ])
-    // The Run's saved state is refused whole: no branch of its union takes the old checkpoint.
+    // The scene's saved state is refused whole: no branch of its union takes the old checkpoint.
     const state = { schemaVersion: 1, plants: [{ plantId: 'plant:ld01-test', runtime: old, ramps: { active: [] } }] }
     expect(processPlantRuntimeStateSchema.safeParse(state).success).toBe(false)
     expect(processPlantRuntimeStateSchema.safeParse({ ...state, plants: [{ ...state.plants[0]!, runtime: checkpoint }] }).success).toBe(true)

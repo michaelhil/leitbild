@@ -117,7 +117,7 @@ export const supplyRunFacts = (): readonly WorldFactCopy[] => {
 export const supplyRunPlanned = (): PlanModel => {
   const base = supplyRunInputs()
   const facts = supplyRunFacts()
-  const inputs: PlanInputs = { ...base, settings: { ...base.settings, run: { id: 'run-supply', linkedAt: '2026-09-03T08:00:00Z' } }, world: { refreshedAt: '2026-09-03T08:00:00Z', facts: [...facts] } }
+  const inputs: PlanInputs = { ...base, settings: { ...base.settings, scene: { id: 'scene-supply', linkedAt: '2026-09-03T08:00:00Z' } }, world: { refreshedAt: '2026-09-03T08:00:00Z', facts: [...facts] } }
   const value = (id: string) => facts.find(fact => fact.id === id)!.value as number
   const truck2Joins = Date.parse(inputs.calendars.find(calendar => calendar.key === 'joins-0802')!.periods[0]!.start)
   const windowStart = Date.parse(inputs.settings.window!.start)

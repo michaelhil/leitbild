@@ -1,5 +1,5 @@
 import type {
-  CommandEnvelope, SimulationRunEvent, SimulationRunId, EventId, IsoTimestamp,
+  CommandEnvelope, SceneEvent, SceneId, EventId, IsoTimestamp,
   ProcedureControlState, ProcedureDocument, ProcedureRunDriver, ProcedureRunScope, ProcedureRunState,
   Provenance, OperationalObject,
 } from '../../core/model/index.ts'
@@ -16,7 +16,7 @@ import { assessProcedureBranches, readProcedureBranchEvidence } from './branch-a
 import { procedureEvidenceReadingText, type ProcedureObservationPort } from './pack-observations.ts'
 
 export interface ProcedureCommitContext {
-  readonly simulationRunId: SimulationRunId
+  readonly sceneId: SceneId
   readonly at: IsoTimestamp
   readonly simulationTime?: IsoTimestamp
   readonly commandSource?: Provenance['source']
@@ -28,10 +28,10 @@ export interface ProcedureCommitContext {
   readonly actorKind: ProcedureActorKind
   /** The actor's display name where the request named one, recorded beside its decisions and driving. */
   readonly actorLabel?: string
-  /** Commit-local admitted reads; they never re-enter the Run execution queue. */
+  /** Commit-local admitted reads; they never re-enter the scene execution queue. */
   readonly observations?: (plantId: string) => ProcedureObservationPort
   readonly clock?: () => IsoTimestamp
-  readonly events?: ReadonlyArray<SimulationRunEvent>
+  readonly events?: ReadonlyArray<SceneEvent>
 }
 
 const activeRunFor = (procedures: ProcedureControlState | undefined, runId: string): ProcedureRunState => {
@@ -58,7 +58,7 @@ const assertInstalledProcedure = (document: ProcedureDocument): void => {
   }
 }
 
-// Source acquisition happens outside the Simulation Run commit queue. The returned
+// Source acquisition happens outside the scene commit queue. The returned
 // function rechecks mutable state and acquires branch evidence inside that queue.
 export const prepareProcedureCommand = async (config: {
   readonly command: CommandEnvelope
@@ -68,13 +68,13 @@ export const prepareProcedureCommand = async (config: {
     readonly sourceId: string; readonly procedureId: string
     readonly sourceRevision?: string; readonly sourcePath?: string
   }) => Promise<ProcedureDocument>
-  /** The Run's only procedure source, for a start that names none; throws where there are several or none. */
+  /** The scene's only procedure source, for a start that names none; throws where there are several or none. */
   readonly soleSourceId?: () => string
   /** A scope's live observations, read as the command's actor. A transition citing evidence tags reads them here. */
   readonly observations?: (plantId: string) => ProcedureObservationPort
   /** Who issues the command, as its commit will be told: an AI agent's transition citing no evidence reads the step's tags here. */
   readonly actorKind?: ProcedureActorKind
-}): Promise<((context: ProcedureCommitContext) => ReadonlyArray<SimulationRunEvent> | Promise<ReadonlyArray<SimulationRunEvent>>) | null> => {
+}): Promise<((context: ProcedureCommitContext) => ReadonlyArray<SceneEvent> | Promise<ReadonlyArray<SceneEvent>>) | null> => {
   const { command } = config
   const assertDocumentScope = (context: ProcedureCommitContext, document: ProcedureDocument, scope: ProcedureRunScope): void => {
     assertLiveScope(context, scope)
@@ -87,11 +87,11 @@ export const prepareProcedureCommand = async (config: {
   const kind = procedureCommandKindSchema.safeParse(command.kind)
   if (!kind.success) return null
   const base = (context: ProcedureCommitContext) => ({
-    id: context.factory.eventId(), simulationRunId: context.simulationRunId,
+    id: context.factory.eventId(), sceneId: context.sceneId,
     seq: context.factory.nextSeq(), at: context.at,
     provenance: { source: context.commandSource ?? 'operator', causedByCommandId: command.id },
   })
-  const started = (context: ProcedureCommitContext, document: ProcedureDocument, scope: ProcedureRunScope, entryStepId?: string): SimulationRunEvent => ({
+  const started = (context: ProcedureCommitContext, document: ProcedureDocument, scope: ProcedureRunScope, entryStepId?: string): SceneEvent => ({
     ...base(context), type: 'procedure.run.started',
     run: {
       runId: createProcedureRunId(), sourceId: document.source.sourceId,
@@ -103,14 +103,14 @@ export const prepareProcedureCommand = async (config: {
   })
 
   const driverChanged = (context: ProcedureCommitContext, runId: ProcedureRunState['runId'], driver: ProcedureRunDriver | undefined,
-    reason: 'claimed' | 'released' | 'person-acted' | 'started'): SimulationRunEvent => ({
+    reason: 'claimed' | 'released' | 'person-acted' | 'started'): SceneEvent => ({
     ...base(context), type: 'procedure.run.driver.changed', runId, ...(driver === undefined ? {} : { driver }),
     reason, changedAt: context.at, changedBy: command.actorId,
   })
   const actorDriver = (context: ProcedureCommitContext, kind: 'ai' | 'person'): ProcedureRunDriver =>
     procedureDriver({ kind, actorId: command.actorId, ...(context.actorLabel === undefined ? {} : { label: context.actorLabel }), since: context.at })
-  // A person's placekeeping on a Run an AI agent drives takes it over in the same commit.
-  const personTakesOver = (context: ProcedureCommitContext, run: ProcedureRunState): ReadonlyArray<SimulationRunEvent> =>
+  // A person's placekeeping on a run an AI agent drives takes it over in the same commit.
+  const personTakesOver = (context: ProcedureCommitContext, run: ProcedureRunState): ReadonlyArray<SceneEvent> =>
     context.actorKind === 'person' && run.driver?.kind === 'ai'
       ? [driverChanged(context, run.runId, actorDriver(context, 'person'), 'person-acted')]
       : []
@@ -124,7 +124,7 @@ export const prepareProcedureCommand = async (config: {
       const selfDrives = run.driver?.kind === context.actorKind && run.driver.actorId === command.actorId
       if (payload.action === 'claim') {
         if (selfDrives) return []
-        // A person's claim takes over at once; an AI agent's only a Run nobody else drives.
+        // A person's claim takes over at once; an AI agent's only a run nobody else drives.
         if (context.actorKind === 'ai') assertAiMayDrive(run, command.actorId)
         return [driverChanged(context, run.runId, actorDriver(context, context.actorKind), 'claimed')]
       }
@@ -169,7 +169,7 @@ export const prepareProcedureCommand = async (config: {
       if (existing?.status === 'transferred' && existing.sourceRevision === document.source.revision && existing.sourcePath === document.sourcePath) {
         if (context.actorKind === 'ai') assertAiMayDrive(existing, command.actorId)
         const takeover = personTakesOver(context, existing)
-        const resumed: SimulationRunEvent = { ...base(context), type: 'procedure.run.resumed', runId: existing.runId,
+        const resumed: SceneEvent = { ...base(context), type: 'procedure.run.resumed', runId: existing.runId,
           resumedAt: context.at, resumedBy: command.actorId }
         const aiDrives = context.actorKind === 'ai' && existing.driver === undefined
           ? [driverChanged(context, existing.runId, actorDriver(context, 'ai'), 'started')] : []
@@ -270,10 +270,10 @@ export const prepareProcedureCommand = async (config: {
         throw new Error('destination procedure must be unstarted, active or transferred at the same source revision; reset a completed destination explicitly')
       }
       // A person answering the current step leaves an AI agent driving; a
-      // person's selection anywhere else takes the Run over.
+      // person's selection anywhere else takes the run over.
       const takeover = run.currentStepId !== step.id ? personTakesOver(context, run) : []
       const driver = takeover.length > 0 ? actorDriver(context, 'person') : run.driver
-      const result: SimulationRunEvent[] = [...takeover]
+      const result: SceneEvent[] = [...takeover]
       let destinationRunId = target?.runId
       if (targetDocument && !target) {
         const destination = started(context, targetDocument, run.scope, branch.targetStepId)

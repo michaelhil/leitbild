@@ -99,7 +99,7 @@ const mobilityOf = (state: EngineState, unit: UnitRecord): Trip['mobility'] => {
  * ETAs of units to a point, turnout included, at each unit's pace now
  * (`paceOf`), as the engine would move it: a direct unit in a straight line,
  * road units in one router table, labelled `routed`, or `straight-line` when
- * the Run routes in straight lines (`roadEta`).
+ * the scene routes in straight lines (`roadEta`).
  */
 export const etasTo = async (state: EngineState, units: ReadonlyArray<UnitRecord>, to: GeoJsonPoint, routing: TablePort): Promise<ReadonlyMap<string, Eta>> => {
   const etas = new Map<string, Eta>()

@@ -66,8 +66,8 @@ const definitionsOf = (workspaceId: string, definitions: ReadonlyArray<unknown>)
   json({ workspaceId, modules: [{ moduleId: 'world', status: 'ready' }], definitions })
 const capabilitiesOf = (workspaceId: string, capabilities: ReadonlyArray<unknown> = [start]) =>
   json({ workspaceId, modules: [{ moduleId: 'world', status: 'ready' }], capabilities })
-const runOf = (workspaceId: string, runId = 'run-1') =>
-  json({ result: { ok: true }, createdResources: [{ workspaceId, moduleId: 'world', type: 'world.simulation-run', id: runId }] })
+const sceneOf = (workspaceId: string, sceneId = 'scene-1') =>
+  json({ result: { ok: true }, createdResources: [{ workspaceId, moduleId: 'world', type: 'world.scene', id: sceneId }] })
 
 const memoryStorage = (): WorkspaceMemoryStorage => {
   const data = new Map<string, string>()
@@ -116,7 +116,7 @@ describe('Start demo: the target Workspace', () => {
     host.on('GET', `/api/workspaces/${OLD}`, json({ workspace: workspaceFixture(OLD) }))
     host.on('POST', '/api/workspaces', json({ workspace: withPlanning(NEW, 'ready') }, 201))
     workspaceRoutes(host, NEW, [descriptor(NEW)])
-    host.on('POST', invokePath(NEW), runOf(NEW))
+    host.on('POST', invokePath(NEW), sceneOf(NEW))
 
     expect(await launchDemo({ demo: KEY }, ports)).toMatchObject({ workspace: { id: NEW }, created: true,
       notice: 'Grid study has no Planning. Starting this demo in a new Workspace.' })
@@ -144,7 +144,7 @@ describe('Start demo: the target Workspace', () => {
     host.on('GET', `/api/workspaces/${OLD}`, json({ workspace: workspaceFixture(OLD) }))
     host.on('POST', '/api/workspaces', json({ workspace: withPlanning(NEW, 'ready') }, 201))
     workspaceRoutes(host, NEW, [descriptor(NEW, LISTED_REVISION, scene.definition.id)])
-    host.on('POST', invokePath(NEW), runOf(NEW))
+    host.on('POST', invokePath(NEW), sceneOf(NEW))
     expect(await launchDemo({ demo: SCENE_KEY }, ports)).toMatchObject({ workspace: { id: NEW }, created: true })
     expect(paths()).not.toContain(`POST ${invokePath(OLD)}`)
   })
@@ -155,11 +155,11 @@ describe('Start demo: the target Workspace', () => {
     host.on('GET', '/api/featured-definitions', json(catalogue()))
     host.on('GET', `/api/workspaces/${OLD}`, json({ workspace: workspaceFixture(OLD) }))
     workspaceRoutes(host, OLD, [descriptor(OLD)])
-    host.on('POST', invokePath(OLD), runOf(OLD, 'run-7'))
+    host.on('POST', invokePath(OLD), sceneOf(OLD, 'scene-7'))
 
     const result = await launchDemo({ demo: KEY }, ports)
 
-    expect(result).toMatchObject({ created: false, runId: 'run-7', destination: `/workspaces/${OLD}?world=run-7`, original: false, notice: null })
+    expect(result).toMatchObject({ created: false, sceneId: 'scene-7', destination: `/workspaces/${OLD}?world=scene-7`, original: false, notice: null })
     // The catalogue is re-read at click time, before anything else.
     expect(paths()).toEqual([
       'GET /api/featured-definitions',
@@ -182,11 +182,11 @@ describe('Start demo: the target Workspace', () => {
     host.on('GET', '/api/featured-definitions', json(catalogue()))
     host.on('POST', '/api/workspaces', json({ workspace: workspaceFixture(NEW, { name: 'New Workspace · 12 Oct, 22:41' }) }, 201))
     workspaceRoutes(host, NEW, [descriptor(NEW)])
-    host.on('POST', invokePath(NEW), runOf(NEW))
+    host.on('POST', invokePath(NEW), sceneOf(NEW))
 
     const result = await launchDemo({ demo: KEY }, ports)
 
-    expect(result).toMatchObject({ created: true, destination: `/workspaces/${NEW}?world=run-1` })
+    expect(result).toMatchObject({ created: true, destination: `/workspaces/${NEW}?world=scene-1` })
     expect(host.calls.find(call => call.method === 'POST' && call.path === '/api/workspaces')?.body).toEqual({ name: 'New Workspace · 12 Oct, 22:41' })
     expect(steps.map(step => step.kind)).toEqual(['checking', 'creating-workspace', 'created-workspace', 'starting', 'opening'])
     expect(memory.remembered()).toBe(NEW)
@@ -199,7 +199,7 @@ describe('Start demo: the target Workspace', () => {
     host.on('GET', `/api/workspaces/${OLD}`, hostError(404, 'workspace_not_found', 'Workspace not found'))
     host.on('POST', '/api/workspaces', json({ workspace: workspaceFixture(NEW, { name: 'New Workspace · 12 Oct, 22:41' }) }, 201))
     workspaceRoutes(host, NEW, [descriptor(NEW)])
-    host.on('POST', invokePath(NEW), runOf(NEW))
+    host.on('POST', invokePath(NEW), sceneOf(NEW))
 
     const result = await launchDemo({ demo: KEY }, ports)
 
@@ -214,7 +214,7 @@ describe('Start demo: the target Workspace', () => {
     host.on('GET', '/api/featured-definitions', json(catalogue()))
     host.on('POST', '/api/workspaces', json({ workspace: workspaceFixture(NEW) }, 201))
     workspaceRoutes(host, NEW, [descriptor(NEW)])
-    host.on('POST', invokePath(NEW), runOf(NEW))
+    host.on('POST', invokePath(NEW), sceneOf(NEW))
 
     await launchDemo({ demo: KEY, forceNewWorkspace: true }, ports)
 
@@ -251,7 +251,7 @@ describe('Start demo: the target Workspace', () => {
     host.on('GET', '/api/featured-definitions', json(catalogue()))
     host.on('GET', `/api/workspaces/${OLD}`, json({ workspace: workspaceFixture(OLD) }))
     workspaceRoutes(host, OLD, [descriptor(OLD)])
-    host.on('POST', invokePath(OLD), runOf(OLD))
+    host.on('POST', invokePath(OLD), sceneOf(OLD))
 
     await launchDemo({ demo: KEY, workspaceId: OLD }, ports)
 
@@ -267,7 +267,7 @@ describe('Start demo: the Definition', () => {
     host.on('GET', '/api/featured-definitions', json(catalogue()))
     host.on('GET', `/api/workspaces/${OLD}`, json({ workspace: workspaceFixture(OLD) }))
     workspaceRoutes(host, OLD, [descriptor(OLD, EDITED_REVISION)])
-    host.on('POST', invokePath(OLD), runOf(OLD))
+    host.on('POST', invokePath(OLD), sceneOf(OLD))
 
     const result = await launchDemo({ demo: KEY }, ports)
 
@@ -285,7 +285,7 @@ describe('Start demo: the Definition', () => {
     workspaceRoutes(host, OLD, [descriptor(OLD, FEATURED_REVISION, 'something-else')])
     host.on('POST', '/api/workspaces', json({ workspace: workspaceFixture(NEW, { name: 'New Workspace · 12 Oct, 22:41' }) }, 201))
     workspaceRoutes(host, NEW, [descriptor(NEW)])
-    host.on('POST', invokePath(NEW), runOf(NEW))
+    host.on('POST', invokePath(NEW), sceneOf(NEW))
 
     const result = await launchDemo({ demo: KEY }, ports)
 
@@ -385,7 +385,7 @@ describe('Start demo: the invoke', () => {
     expect(launchFailureView(error).actions).toEqual(['open'])
   })
 
-  test('a start that reports no Run sends the user to check', async () => {
+  test('a start that reports no scene sends the user to check', async () => {
     const { host, ports } = ready()
     host.on('POST', invokePath(OLD), json({ result: {} }))
 
@@ -394,13 +394,13 @@ describe('Start demo: the invoke', () => {
     expect(error.kind).toBe('outcome-unknown')
   })
 
-  test('a receipt with an additional foreign Run cannot open either Run', async () => {
+  test('a receipt with an additional foreign scene cannot open either scene', async () => {
     const { host, ports } = ready()
     host.on('POST', invokePath(OLD), json({
       result: {},
       createdResources: [
-        { workspaceId: OLD, moduleId: 'world', type: 'world.simulation-run', id: 'run-1' },
-        { workspaceId: NEW, moduleId: 'world', type: 'world.simulation-run', id: 'run-2' },
+        { workspaceId: OLD, moduleId: 'world', type: 'world.scene', id: 'scene-1' },
+        { workspaceId: NEW, moduleId: 'world', type: 'world.scene', id: 'scene-2' },
       ],
     }, 201))
 
@@ -442,7 +442,7 @@ describe('Start demo: × and the in-flight flag', () => {
     host.on('POST', invokePath(NEW), call => {
       launcher.cancel()
       if (call.signal?.aborted) throw new DOMException('The operation was aborted.', 'AbortError')
-      return runOf(NEW)
+      return sceneOf(NEW)
     })
 
     const error = await failure(launcher.start({ demo: KEY }, ports))
@@ -510,11 +510,11 @@ describe('Start a listed scene (More scenes): the same flow', () => {
     host.on('GET', '/api/featured-definitions', json(withListed()))
     host.on('GET', `/api/workspaces/${OLD}`, json({ workspace: workspaceFixture(OLD) }))
     workspaceRoutes(host, OLD, [descriptor(OLD), sceneDescriptor(OLD)])
-    host.on('POST', invokePath(OLD), runOf(OLD, 'run-9'))
+    host.on('POST', invokePath(OLD), sceneOf(OLD, 'scene-9'))
 
     const result = await launchDemo({ demo: SCENE_KEY }, ports)
 
-    expect(result).toMatchObject({ created: false, runId: 'run-9', destination: `/workspaces/${OLD}?world=run-9`, original: false, notice: null })
+    expect(result).toMatchObject({ created: false, sceneId: 'scene-9', destination: `/workspaces/${OLD}?world=scene-9`, original: false, notice: null })
     expect(paths()).toEqual([
       'GET /api/featured-definitions',
       `GET /api/workspaces/${OLD}`,
@@ -536,11 +536,11 @@ describe('Start a listed scene (More scenes): the same flow', () => {
     host.on('GET', '/api/featured-definitions', json(withListed()))
     host.on('POST', '/api/workspaces', json({ workspace: workspaceFixture(NEW) }, 201))
     workspaceRoutes(host, NEW, [sceneDescriptor(NEW)])
-    host.on('POST', invokePath(NEW), runOf(NEW))
+    host.on('POST', invokePath(NEW), sceneOf(NEW))
 
     const result = await launchDemo({ demo: SCENE_KEY, forceNewWorkspace: true }, ports)
 
-    expect(result).toMatchObject({ created: true, destination: `/workspaces/${NEW}?world=run-1` })
+    expect(result).toMatchObject({ created: true, destination: `/workspaces/${NEW}?world=scene-1` })
     expect(paths()).not.toContain(`GET /api/workspaces/${OLD}`)
     expect(memory.remembered()).toBe(NEW)
   })
@@ -551,7 +551,7 @@ describe('Start a listed scene (More scenes): the same flow', () => {
     edited.host.on('GET', '/api/featured-definitions', json(withListed()))
     edited.host.on('GET', `/api/workspaces/${OLD}`, json({ workspace: workspaceFixture(OLD) }))
     workspaceRoutes(edited.host, OLD, [sceneDescriptor(OLD, EDITED_REVISION)])
-    edited.host.on('POST', invokePath(OLD), runOf(OLD))
+    edited.host.on('POST', invokePath(OLD), sceneOf(OLD))
     expect((await launchDemo({ demo: SCENE_KEY }, edited.ports)).original).toBe(true)
     expect((edited.host.calls.at(-1)?.body as { definition: { revisionId: string } }).definition.revisionId).toBe(LISTED_REVISION)
 
@@ -562,7 +562,7 @@ describe('Start a listed scene (More scenes): the same flow', () => {
     workspaceRoutes(deleted.host, OLD, [descriptor(OLD)])
     deleted.host.on('POST', '/api/workspaces', json({ workspace: workspaceFixture(NEW) }, 201))
     workspaceRoutes(deleted.host, NEW, [sceneDescriptor(NEW)])
-    deleted.host.on('POST', invokePath(NEW), runOf(NEW))
+    deleted.host.on('POST', invokePath(NEW), sceneOf(NEW))
     const moved = await launchDemo({ demo: SCENE_KEY }, deleted.ports)
     expect(moved).toMatchObject({ created: true, notice: 'Grid study no longer has this scene, so it starts in a new Workspace.' })
     expect(launchStatusText(deleted.steps[2]!, 'x', 'scene')).toBe('Grid study no longer has this scene, so it starts in a new Workspace.')

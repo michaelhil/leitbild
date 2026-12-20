@@ -18,7 +18,7 @@
   // words giving way first), its value now, the chip of the limit it is past
   // and its rate. States read as bands under the strips, filled while on. The
   // time axis is under the last. Frozen, plots and values read in
-  // OpenBridge's low-integrity colours: they no longer follow the Run. While
+  // OpenBridge's low-integrity colours: they no longer follow the scene. While
   // its records are being read (the display's values drawn first), a plot
   // without one yet stands empty rather than saying there is none.
   let { section, title, series, observations, now, setPoints, frozen, pending = false }: {

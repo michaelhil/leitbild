@@ -468,7 +468,7 @@ export const readScreen = (): string => `((() => {${SCREEN_HELPERS}
     const on = whole(rect, v)
     lines.push({ text: '⟨graphic⟩ ' + el.getAttribute('aria-label'), region: regionOf(el, shown.doc.defaultView), on, valueOn: on, x: Math.round(rect.l), y: Math.round(rect.t), w: Math.round(rect.r - rect.l), h: Math.round(rect.b - rect.t) })
   }
-  // Dialogs: inside the display (faceplates, choosers) and on the Run page over it (a tag dialog, the procedures).
+  // Dialogs: inside the display (faceplates, choosers) and on the scene page over it (a tag dialog, the procedures).
   const dialogs = []
   for (const el of shown.doc.querySelectorAll('[role=dialog], [role=menu], [role=listbox], .popover, .faceplate')) {
     if (!lb.shown(el) || dialogs.some(d => d.el.contains(el))) continue

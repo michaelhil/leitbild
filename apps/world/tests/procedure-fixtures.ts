@@ -1,8 +1,8 @@
-import type { ProcedureCatalog, ProcedureDocument, ProcedureRunState, SimulationRunId } from '../src/core/model/index.ts'
+import type { ProcedureCatalog, ProcedureDocument, ProcedureRunState, SceneId } from '../src/core/model/index.ts'
 import { actorIdSchema, nowIso } from '../src/core/model/index.ts'
 import { parseProcedureMarkdown } from '../src/features/procedures/procmd.ts'
 
-export const procedureTestRunId = 'procedure-session-test' as SimulationRunId
+export const procedureTestRunId = 'procedure-session-test' as SceneId
 export const procedureTestSource = {
   sourceId: 'test-procedures', label: 'Test procedures', repository: 'test/procedures', ref: 'main',
   path: 'wiki/procedures', revision: 'a'.repeat(40), fetchedAt: nowIso(), sourceUrl: 'https://example.test/procedures',

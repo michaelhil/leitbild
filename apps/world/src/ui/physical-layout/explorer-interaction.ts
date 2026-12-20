@@ -96,14 +96,14 @@ export const physicalExplorerStatusLine = (input: {
   const { collection, focused, live } = input
   const shown = (text: string) => ({ text, steady: false }), steady = (text: string) => ({ text, steady: true })
   const count = (status: PhysicalScenePresentation['status']): number => collection?.filter(value => value === status).length ?? 0
-  const base = collection !== null ? { text: `${count('ready')} layouts ready · ${count('loading')} loading · ${count('unavailable')} unavailable · owner-qualified alarms remain in Run`, steady: collection.length > 0 && count('ready') === collection.length }
+  const base = collection !== null ? { text: `${count('ready')} layouts ready · ${count('loading')} loading · ${count('unavailable')} unavailable · owner-qualified alarms remain in scene`, steady: collection.length > 0 && count('ready') === collection.length }
     : focused?.status === 'loading' ? shown('Loading this physical layout…')
     : focused?.status === 'distant' ? shown('Explore on map to load this physical layout')
     : focused?.status === 'hidden' ? shown('Physical detail hidden by view settings')
     : focused?.status === 'unavailable' ? shown(focused.reason ?? 'Layout unavailable')
     : live !== null && live.failure !== null ? shown(live.failure)
-    : live?.phase === 'inactive' ? shown('Run not loaded; layout is not live')
-    : live?.phase === 'missing' ? shown('Run missing')
+    : live?.phase === 'inactive' ? shown('Scene not loaded; layout is not live')
+    : live?.phase === 'missing' ? shown('Scene missing')
     : live === null || live.latest === null ? shown('Waiting for live owner status')
     : input.frozen ? shown(`Not live · ${live.phase === 'suspended' ? 'updates suspended' : live.phase} · last acquired ${Math.max(0, Math.floor((input.wallNowMs - (live.stamp?.receivedWallMs ?? input.wallNowMs)) / 1000))} s ago`)
     : steady(`${live.latest.sample.at.paused ? 'Paused · fresh' : 'Live'} · ${live.latest.subjects.length} modelled subjects · ${input.ownerAlerts} owner alerts`)

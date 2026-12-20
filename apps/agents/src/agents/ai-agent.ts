@@ -30,7 +30,7 @@ import type { ToolDefinition, ToolExecutor, ToolProgress } from '../core/types/t
 import { DEFAULTS, SYSTEM_SENDER_ID } from '../core/types/constants.ts'
 import { extractAgentProfile as extractProfile } from './shared.ts'
 import { buildContext, buildSystemSections, estimateTokens, flushIncoming, type BuildContextDeps, type ContextResult } from './context-builder.ts'
-import type { RunContextFetcher } from './run-context.ts'
+import type { SceneContextFetcher } from './scene-context.ts'
 import { discoveryMemo } from './discovery-memo.ts'
 import { evaluate, type EvalOptions, type EvalResult, type OnDecision } from './evaluation.ts'
 import { executionStageEvent, type ExecutionStage } from '../core/executions/model-evidence.ts'
@@ -80,9 +80,9 @@ export interface AIAgentOptions {
   readonly onProgress?: (progress: AgentProgress) => void
   readonly executionStore?: ExecutionStore
   readonly executionGrowth?: <T>(bytes: number, work: () => Promise<T>) => Promise<T>
-  // Reads the Room Scope's Run context once per turn, before its context is
-  // built (run-context.ts); absent without a Workspace Host.
-  readonly fetchRunContext?: RunContextFetcher
+  // Reads the Room Scope's scene context once per turn, before its context is
+  // built (scene-context.ts); absent without a Workspace Host.
+  readonly fetchSceneContext?: SceneContextFetcher
   readonly toolExecutor?: ToolExecutor
   readonly toolDefinitions?: ReadonlyArray<ToolDefinition>
   // Per-eval tool-surface resolver — when provided, the agent calls this
@@ -331,9 +331,9 @@ export const createAIAgent = (
     const info = await llmProvider.modelInfo?.(effectiveModel)
     if (!cm.isEpochCurrent(epoch) || signal.aborted) return undefined
     describedModel = { requested: effectiveModel, info: info ?? { id: effectiveModel, provider: 'unknown', contextMax: 0, source: 'unavailable' } }
-    // A scripted turn's context is the script's alone, so it reads no Run context.
-    const runContext = getScriptContext?.(roomId, config.name) === undefined
-      ? await options?.fetchRunContext?.(roomId, focusedSubjectsByRoom.get(roomId) ?? [], { id: agentId, name: config.name }, signal)
+    // A scripted turn's context is the script's alone, so it reads no scene context.
+    const sceneContext = getScriptContext?.(roomId, config.name) === undefined
+      ? await options?.fetchSceneContext?.(roomId, focusedSubjectsByRoom.get(roomId) ?? [], { id: agentId, name: config.name }, signal)
       : undefined
     if (!cm.isEpochCurrent(epoch) || signal.aborted) return undefined
     const effectiveToolDefs = effectiveToolsForRoom(roomId)
@@ -346,12 +346,12 @@ export const createAIAgent = (
       messages: [...context.messages, { role: 'user', content: trailingPrompt }],
       flushInfo: { ids: new Set<string>(), triggerRoomId: roomId },
     }
-    const initialContext = appendPrompt(buildContext({ ...deps, ...(runContext === undefined ? {} : { runContext }) }, roomId))
-    // Comparison starting input omits the automatic Run context (owner,
+    const initialContext = appendPrompt(buildContext({ ...deps, ...(sceneContext === undefined ? {} : { sceneContext }) }, roomId))
+    // Comparison starting input omits the automatic scene context (owner,
     // 20 Oct); exact live Inspector requests retain what the model reads.
     // This separate build counts no metrics twice.
     const { metricsSink: _counted, ...quiet } = deps
-    const captured = runContext === undefined ? undefined : appendPrompt(buildContext(quiet, roomId))
+    const captured = sceneContext === undefined ? undefined : appendPrompt(buildContext(quiet, roomId))
     // Only prior replay uses the working target. During a tool turn, keep
     // complete new evidence and fit older history to actual known capacity.
     const toolTokens = estimateTokens(JSON.stringify(effectiveToolDefs ?? []))

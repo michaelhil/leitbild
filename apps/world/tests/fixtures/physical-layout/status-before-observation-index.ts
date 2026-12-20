@@ -143,7 +143,7 @@ export const physicalLayoutStatusSummary = (input: {
 
 /** Admission is independent of clocks: a lower simulation time never proves a reset. */
 export interface PhysicalLiveScope {
-  readonly runId: string
+  readonly sceneId: string
   readonly layoutObjectId: string
   readonly revision: string
   readonly objectId: string

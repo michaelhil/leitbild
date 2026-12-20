@@ -9,8 +9,8 @@ import { PEOPLE_CAPABILITY, type ConversationSummaryWire, type MessageWire, type
 const WS = '6f1c2a3b-4d5e-4f60-8a71-92b3c4d5e6f7'
 const TOKEN_KEY = `${TOKEN_KEY_PREFIX}${WS}`
 const OUTBOX_KEY = `${OUTBOX_KEY_PREFIX}${WS}`
-const RUN_A = { workspaceId: WS, moduleId: 'world', type: 'world.simulation-run', id: 'run-a' }
-const RUN_B = { ...RUN_A, id: 'run-b' }
+const SCENE_A = { workspaceId: WS, moduleId: 'world', type: 'world.scene', id: 'scene-a' }
+const SCENE_B = { ...SCENE_A, id: 'scene-b' }
 const ME: PersonWire = { id: 'person-me', name: 'User1' }
 const BEN: PersonWire = { id: 'person-ben', name: 'Ben' }
 const CARA: PersonWire = { id: 'person-cara', name: 'Cara' }
@@ -248,12 +248,12 @@ describe('sync', () => {
   test('asks at once, then holds; every call is a human invoke with the token only in the body', async () => {
     const { session, syncs, agents, state } = setup()
     agents.setSyncResult(result({ present: [BEN], cursor: 3, view: 'v1' }))
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     expect(state().presentKnown).toBe(false)
     await settle()
     const [first, second] = syncs()
-    expect(first!.input).toEqual({ token: 'token-1', screen: 'id-1', viewing: RUN_A, waitMs: 0 })
-    expect(second!.input).toEqual({ token: 'token-1', screen: 'id-1', viewing: RUN_A, after: 3, view: 'v1', storeId: 'store-1', waitMs: SYNC_HOLD_MS })
+    expect(first!.input).toEqual({ token: 'token-1', screen: 'id-1', viewing: SCENE_A, waitMs: 0 })
+    expect(second!.input).toEqual({ token: 'token-1', screen: 'id-1', viewing: SCENE_A, after: 3, view: 'v1', storeId: 'store-1', waitMs: SYNC_HOLD_MS })
     expect(state()).toMatchObject({ status: 'ready', presentKnown: true, me: ME })
     expect(names(state().present)).toEqual(['Ben'])
     for (const call of agents.calls) {
@@ -263,11 +263,11 @@ describe('sync', () => {
     }
   })
 
-  test('the Run is passed as exactly its four reference fields', async () => {
+  test('the scene is passed as exactly its four reference fields', async () => {
     const { session, syncs } = setup()
-    session.setViewing({ ...RUN_A, title: 'PWR 4-loop' } as typeof RUN_A)
+    session.setViewing({ ...SCENE_A, title: 'PWR 4-loop' } as typeof SCENE_A)
     await settle()
-    expect(syncs()[0]!.input.viewing).toEqual(RUN_A)
+    expect(syncs()[0]!.input.viewing).toEqual(SCENE_A)
   })
 
   test('a replaced people store drops cached messages, re-reads the open chat and raises no toast', async () => {
@@ -277,7 +277,7 @@ describe('sync', () => {
     agents.on(PEOPLE_CAPABILITY.conversationRead, () => ++reads === 1
       ? ok({ with: BEN, messages: [message(1, BEN, ME), message(2, ME, BEN)], readThrough: { me: 2, them: 2 } })
       : ok({ with: BEN, messages: [], readThrough: { me: 0, them: 0 } }))
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     session.openChat(BEN)
     await settle()
@@ -292,7 +292,7 @@ describe('sync', () => {
   test('answers are parsed strictly: an unknown field is a contract error that stops the loop', async () => {
     const { session, agents, state } = setup()
     agents.syncReplies.push(ok({ ...result(), extra: true }))
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     expect(state()).toMatchObject({ status: 'failed', present: [] })
     expect(agents.to(PEOPLE_CAPABILITY.sync)).toHaveLength(1)
@@ -302,7 +302,7 @@ describe('sync', () => {
     const { session, syncs, agents, clock, state } = setup()
     agents.syncReplies.push(ok(result({ present: [BEN], cursor: 1, view: 'v1' })))
     agents.on(PEOPLE_CAPABILITY.sync, call => agents.syncReplies.shift() ?? htmlBadGateway())
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     const start = clock.now()
     expect(names(state().present)).toEqual(['Ben'])
@@ -337,7 +337,7 @@ describe('sync', () => {
   test('a success, `online` and the tab becoming visible reset the backoff', async () => {
     const { session, syncs, agents, clock, emit, setVisible } = setup()
     agents.on(PEOPLE_CAPABILITY.sync, () => htmlBadGateway())
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     await clock.advance(1_000 + 2_000 + 4_000) // now waiting 8 s
     const before = syncs().length
@@ -356,7 +356,7 @@ describe('sync', () => {
 
   test('a held sync that never answers is given up after its hold plus 10 s and asked again after the first backoff step', async () => {
     const { session, syncs, clock, state } = setup()
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     const held = syncs()[1]!
     expect(held.input.waitMs).toBe(SYNC_HOLD_MS)
@@ -376,7 +376,7 @@ describe('sync', () => {
   test('a rename with no answer gives up after the request timeout', async () => {
     const { session, agents, clock } = setup()
     agents.on(PEOPLE_CAPABILITY.rename, () => 'hold')
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     const outcome = session.rename('Ben')
     await clock.advance(REQUEST_TIMEOUT_MS)
@@ -384,41 +384,41 @@ describe('sync', () => {
     expect(agents.to(PEOPLE_CAPABILITY.rename)[0]!.signal?.aborted).toBe(true)
   })
 
-  test('a Run switch aborts the held sync, asks again at once and ignores the old answer', async () => {
+  test('a scene switch aborts the held sync, asks again at once and ignores the old answer', async () => {
     const { session, syncs, agents, state } = setup()
     const late = deferred<Response>()
     agents.syncReplies.push(ok(result({ present: [BEN], cursor: 1, view: 'a' })), { late: late.promise })
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     const held = syncs()[1]!
-    expect(held.input).toMatchObject({ viewing: RUN_A, waitMs: SYNC_HOLD_MS })
+    expect(held.input).toMatchObject({ viewing: SCENE_A, waitMs: SYNC_HOLD_MS })
 
     agents.syncReplies.push(ok(result({ present: [CARA], cursor: 1, view: 'b' })))
-    session.setViewing(RUN_B)
+    session.setViewing(SCENE_B)
     expect(held.signal?.aborted).toBe(true)
     expect(state().presentKnown).toBe(false)
     expect(state().present).toEqual([])
     await settle()
-    expect(syncs()[2]!.input).toMatchObject({ viewing: RUN_B, waitMs: 0 })
+    expect(syncs()[2]!.input).toMatchObject({ viewing: SCENE_B, waitMs: 0 })
     expect(names(state().present)).toEqual(['Cara'])
 
     late.resolve(ok(result({ present: [BEN, ANA], cursor: 9, view: 'stale' })))
     await settle()
     expect(names(state().present)).toEqual(['Cara'])
-    expect(syncs().at(-1)!.input).toMatchObject({ viewing: RUN_B, after: 1, view: 'b' })
+    expect(syncs().at(-1)!.input).toMatchObject({ viewing: SCENE_B, after: 1, view: 'b' })
   })
 
   test('never has two syncs in flight across switches, wake-ups, adoption and retries', async () => {
     const { session, agents, emit, clock, setVisible } = setup()
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
-    session.setViewing(RUN_B)
+    session.setViewing(SCENE_B)
     emit({ type: 'online' })
     setVisible(true)
     emit({ type: 'storage', key: TOKEN_KEY, newValue: 'token-2' })
     emit({ type: 'resume' })
     session.tryNow()
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     agents.syncReplies.push(htmlBadGateway())
     emit({ type: 'online' })
@@ -438,7 +438,7 @@ describe('sync', () => {
       ok(result({ presenceWarming: true, present: [CARA], cursor: 1, view: '2' })),
       ok(result({ presenceWarming: false, present: [ANA, CARA], cursor: 1, view: '3' })),
     )
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     const seen = states.filter(entry => entry.presentKnown).map(entry => names(entry.present).join(','))
     expect([...new Set(seen)]).toEqual(['Ben,Cara', 'Cara,Ana'])
@@ -452,7 +452,7 @@ describe('sync', () => {
     agents.syncReplies.push(refuse(401, 'person_token_invalid'))
     agents.on(PEOPLE_CAPABILITY.join, () => ok({ token: 'new-token', me: { id: 'person-u3', name: 'User3' }, preferredNameAccepted: false }))
     agents.setSyncResult(result({ me: { id: 'person-u3', name: 'User3' } }))
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     expect(agents.to(PEOPLE_CAPABILITY.join).map(call => call.input)).toEqual([{ preferredName: 'Anna' }])
     expect(local.map.get(TOKEN_KEY)).toBe('new-token')
@@ -464,7 +464,7 @@ describe('sync', () => {
     const { session, agents, state } = setup()
     agents.on(PEOPLE_CAPABILITY.sync, () => refuse(401, 'person_token_invalid'))
     agents.on(PEOPLE_CAPABILITY.join, () => ok({ token: 'new-token', me: ME, preferredNameAccepted: true }))
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     expect(agents.to(PEOPLE_CAPABILITY.join)).toHaveLength(1)
     expect(state().status).toBe('failed')
@@ -474,7 +474,7 @@ describe('sync', () => {
   test('a permanent refusal stops the loop and shows a failure, not the page error', async () => {
     const { session, agents, clock, syncs, state } = setup()
     agents.on(PEOPLE_CAPABILITY.sync, () => refuse(403, 'people_human_required'))
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     await clock.advance(60_000)
     expect(syncs()).toHaveLength(1)
@@ -483,7 +483,7 @@ describe('sync', () => {
 
   test('pagehide aborts the sync and says goodbye with a keepalive leave; a restored page syncs at once', async () => {
     const { session, agents, syncs, emit } = setup()
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     const held = syncs().at(-1)!
     emit({ type: 'pagehide' })
@@ -497,9 +497,9 @@ describe('sync', () => {
     expect(syncs()[count]!.input.waitMs).toBe(0)
   })
 
-  test('leaving the Run view stops syncing and leaves the Run', async () => {
+  test('leaving the scene view stops syncing and leaves the scene', async () => {
     const { session, agents, syncs, state } = setup()
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     session.setViewing(null)
     await settle()
@@ -524,8 +524,8 @@ describe('identity', () => {
     agents.on(PEOPLE_CAPABILITY.join, () => ok({ token: `token-${++joins}`, me: ME, preferredNameAccepted: true }))
     const first = setup({ clock, agents, local: shared, lock })
     const second = setup({ clock, agents, local: shared, lock })
-    first.session.setViewing(RUN_A)
-    second.session.setViewing(RUN_A)
+    first.session.setViewing(SCENE_A)
+    second.session.setViewing(SCENE_A)
     await settle()
     expect(joins).toBe(1)
     expect(new Set(agents.to(PEOPLE_CAPABILITY.sync).map(call => call.input.token))).toEqual(new Set(['token-1']))
@@ -533,7 +533,7 @@ describe('identity', () => {
 
   test('a sibling tab\'s newer token is adopted from the storage event', async () => {
     const { session, emit, syncs } = setup()
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     emit({ type: 'storage', key: 'leitbild:other', newValue: 'x' })
     emit({ type: 'storage', key: TOKEN_KEY, newValue: null })
@@ -554,7 +554,7 @@ describe('identity', () => {
     let joins = 0
     agents.on(PEOPLE_CAPABILITY.join, () => { joins += 1; return ok({ token: `joined-${joins}`, me: { id: 'person-new', name: 'User9' }, preferredNameAccepted: true }) })
     agents.setSyncResult(result({ present: [BEN], cursor: 0, view: 'v0' }))
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     session.openChat(BEN)
     await settle()
@@ -580,7 +580,7 @@ describe('identity', () => {
     const { session, agents, syncs, state } = setup({ local: 'blocked', lock })
     agents.on(PEOPLE_CAPABILITY.join, () => ok({ token: 'page-token', me: ME, preferredNameAccepted: true }))
     expect(state().storage).toBe('page')
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     expect(agents.to(PEOPLE_CAPABILITY.join).map(call => call.input)).toEqual([{}])
     expect(locked).toBe(0)
@@ -594,7 +594,7 @@ describe('identity', () => {
     const { session, agents, state, warnings } = setup({ session: sessionStore })
     chatReady(agents)
     agents.on(PEOPLE_CAPABILITY.send, () => 'hold')
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     expect(state()).toMatchObject({ storage: 'browser', outboxSaved: true })
     session.openChat(BEN)
@@ -616,7 +616,7 @@ describe('identity', () => {
       ok({ me: { id: ME.id, name: 'Ben 2' } }),
     ]
     agents.on(PEOPLE_CAPABILITY.rename, () => replies.shift()!)
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     expect(await session.rename('   ')).toEqual({ ok: false, error: NAME_TEXT.empty })
     expect(await session.rename('x'.repeat(33))).toEqual({ ok: false, error: NAME_TEXT.tooLong })
@@ -643,7 +643,7 @@ describe('messages', () => {
     const first = setup({ session: sessionStore })
     chatReady(first.agents)
     first.agents.on(PEOPLE_CAPABILITY.send, () => htmlBadGateway())
-    first.session.setViewing(RUN_A)
+    first.session.setViewing(SCENE_A)
     await settle()
     first.session.openChat(BEN)
     await settle()
@@ -663,7 +663,7 @@ describe('messages', () => {
     const second = setup({ session: sessionStore })
     chatReady(second.agents)
     second.agents.on(PEOPLE_CAPABILITY.send, call => stored(call, 7, true))
-    second.session.setViewing(RUN_A)
+    second.session.setViewing(SCENE_A)
     await settle()
     expect(second.agents.to(PEOPLE_CAPABILITY.send).map(call => [call.idempotencyKey, call.input.text])).toEqual([[key, 'Hello Ben']])
     expect(sessionStore.map.has(OUTBOX_KEY)).toBe(false)
@@ -675,7 +675,7 @@ describe('messages', () => {
     const { session, agents, clock, state } = setup()
     chatReady(agents)
     agents.on(PEOPLE_CAPABILITY.send, () => refuse(503, 'module_unavailable'))
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     session.openChat(BEN)
     await settle()
@@ -706,7 +706,7 @@ describe('messages', () => {
     const ack = deferred<Response>()
     agents.on(PEOPLE_CAPABILITY.send, () => ({ late: ack.promise }))
     agents.setSyncResult(result({ present: [BEN], cursor: 0, view: 'v0' }))
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     session.openChat(BEN)
     await settle()
@@ -726,7 +726,7 @@ describe('messages', () => {
     chatReady(agents)
     agents.on(PEOPLE_CAPABILITY.send, () => 'hold')
     agents.setSyncResult(result({ present: [BEN], cursor: 0, view: 'v0' }))
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     session.openChat(BEN)
     await settle()
@@ -745,7 +745,7 @@ describe('messages', () => {
     chatReady(agents)
     agents.on(PEOPLE_CAPABILITY.send, () => refuse(503, 'module_unavailable'))
     agents.setSyncResult(result({ present: [BEN], cursor: 0, view: 'v0' }))
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     session.openChat(BEN)
     await settle()
@@ -769,7 +769,7 @@ describe('messages', () => {
     chatReady(agents, [mine(5, BEN, 'ok', 'old-key')], { me: 5, them: 5 })
     const replies = [refuse(429, 'people_rate_limited', { retryAfterMs: 20_000 })]
     agents.on(PEOPLE_CAPABILITY.send, call => replies.shift() ?? stored(call, 6))
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     session.openChat(BEN)
     await settle()
@@ -790,7 +790,7 @@ describe('messages', () => {
     agents.setSyncResult(result({ present: [BEN], conversations: [conversation(BEN, 0, 5)], cursor: 5, view: 'v0' }))
     chatReady(agents, [mine(5, BEN, 'thanks', 'old-key')], { me: 5, them: 5 })
     agents.on(PEOPLE_CAPABILITY.send, () => refuse(500, 'internal_error'))
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     session.openChat(BEN)
     await settle()
@@ -810,7 +810,7 @@ describe('messages', () => {
     agents.on(PEOPLE_CAPABILITY.conversationRead, () => ok({ with: BEN, messages: readMessages, readThrough: { me: 0, them: 0 } }))
     // The gateway lost the answer to the first send, which Agents had stored.
     agents.on(PEOPLE_CAPABILITY.send, call => call.input.text === 'first' ? refuse(502, 'module_outcome_unknown') : stored(call, 2))
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     session.openChat(BEN)
     await settle()
@@ -834,7 +834,7 @@ describe('messages', () => {
     chatReady(agents)
     const replies = [refuse(429, 'people_rate_limited', { retryAfterMs: 20_000 })]
     agents.on(PEOPLE_CAPABILITY.send, call => replies.shift() ?? stored(call, 3))
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     session.openChat(BEN)
     await settle()
@@ -853,7 +853,7 @@ describe('messages', () => {
     chatReady(agents)
     const refusals = [refuse(400, 'message_invalid_characters'), refuse(400, 'message_too_long')]
     agents.on(PEOPLE_CAPABILITY.send, () => refusals.shift()!)
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     session.openChat(BEN)
     await settle()
@@ -877,7 +877,7 @@ describe('messages', () => {
     agents.on(PEOPLE_CAPABILITY.sync, call => agents.syncReplies.shift() ?? (down ? htmlBadGateway() : call.input.waitMs > 0 ? 'hold' : ok(result({ cursor: 0 }))))
     agents.syncReplies.push(ok(result()))
     agents.on(PEOPLE_CAPABILITY.send, call => down ? htmlBadGateway() : stored(call, call.input.text === 'one' ? 1 : 2))
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     session.openChat(BEN)
     await settle()
@@ -901,7 +901,7 @@ describe('messages', () => {
     const { session, agents, state, setVisible, answer } = setup({ visible: false })
     agents.syncReplies.push(ok(result({ present: [BEN], conversations: [conversation(BEN, 1, 5)], cursor: 5, view: '1' })))
     chatReady(agents, [message(4, ME, BEN), message(5, BEN, ME)], { me: 4, them: 5 })
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     expect(state().unreadTotal).toBe(1)
     expect(agents.to(PEOPLE_CAPABILITY.markRead)).toHaveLength(0)
@@ -930,11 +930,11 @@ describe('messages', () => {
     expect(state().unreadTotal).toBe(1)
   })
 
-  test('an opened chat is read only once the chat on screen reports its newest message shown, not on load; a Run change asks again (review F3)', async () => {
+  test('an opened chat is read only once the chat on screen reports its newest message shown, not on load; a scene change asks again (review F3)', async () => {
     const { session, agents, state, answer } = setup()
     agents.syncReplies.push(ok(result({ present: [BEN], conversations: [conversation(BEN, 3, 3)], cursor: 3, view: 'v1' })))
     chatReady(agents, [message(1, BEN, ME), message(2, BEN, ME), message(3, BEN, ME)], { me: 0, them: 0 })
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     session.openChat(BEN)
     await settle()
@@ -950,8 +950,8 @@ describe('messages', () => {
     expect(agents.to(PEOPLE_CAPABILITY.markRead).map(call => call.input.through)).toEqual([3])
     expect(state().unreadTotal).toBe(0)
 
-    // Another Run: until the chat reports again, a new message stays unread.
-    session.setViewing(RUN_B)
+    // Another scene: until the chat reports again, a new message stays unread.
+    session.setViewing(SCENE_B)
     await settle()
     await answer(ok(result({ present: [BEN], conversations: [conversation(BEN, 1, 4)], messages: [message(4, BEN, ME)], cursor: 4, view: 'v2' })))
     expect(agents.to(PEOPLE_CAPABILITY.markRead)).toHaveLength(1)
@@ -967,7 +967,7 @@ describe('messages', () => {
     const mark = deferred<Response>()
     agents.on(PEOPLE_CAPABILITY.markRead, () => ({ late: mark.promise }))
     agents.syncReplies.push(ok(result({ present: [BEN], conversations: [conversation(BEN, 1, 1)], cursor: 1, view: 'v1' })))
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     session.openChat(BEN)
     await settle()
@@ -986,7 +986,7 @@ describe('messages', () => {
     const { session, agents, state, answer } = setup()
     agents.syncReplies.push(ok(result({ present: [BEN], conversations: [conversation(BEN, 0, 1)], cursor: 1, view: '1' })))
     chatReady(agents, [message(1, BEN, ME)], { me: 1, them: 1 })
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     session.openChat(BEN)
     await settle()
@@ -1006,7 +1006,7 @@ describe('messages', () => {
     const read = deferred<Response>()
     agents.on(PEOPLE_CAPABILITY.conversationRead, () => ({ late: read.promise }))
     agents.on(PEOPLE_CAPABILITY.markRead, () => refuse(500, 'internal_error'))
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     session.openChat(BEN)
     await settle()
@@ -1025,7 +1025,7 @@ describe('messages', () => {
       present: [BEN], conversations: [conversation(BEN, 2, 3), conversation(CARA, 1, 2, false)],
       messages: [message(1, BEN, ME), message(2, CARA, ME), message(3, BEN, ME)], cursor: 3, view: '1',
     })))
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     expect(state().unreadTotal).toBe(3)
     expect(state().toast).toBeNull() // history is not news
@@ -1059,7 +1059,7 @@ describe('messages', () => {
 
   test('a sender whose name never arrived shows as "Unknown person", warned once, never as a raw id', async () => {
     const { session, state, answer, warnings } = setup()
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     const stranger = { id: 'person-stranger', name: 'Stranger' }
     await answer(ok(result({ messages: [message(1, stranger, ME, 'hi')], cursor: 1, view: '1' })))
@@ -1072,7 +1072,7 @@ describe('messages', () => {
     const { session, agents, state, answer } = setup()
     agents.syncReplies.push(ok(result({ present: [BEN], conversations: [conversation(BEN, 0, 1)], cursor: 1, view: '1' })))
     chatReady(agents, [message(1, BEN, ME)], { me: 1, them: 1 })
-    session.setViewing(RUN_A)
+    session.setViewing(SCENE_A)
     await settle()
     session.openChat(BEN)
     await settle()

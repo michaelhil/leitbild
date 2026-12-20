@@ -18,7 +18,7 @@
   import { alertRowTarget } from './row-target.ts'
 
   // A vignette's alerts (plan v5 W2.1, W2.2, W2.5, W2.7): its objects' alert rows
-  // (or the whole Run's), or only those on its elements or observables, in
+  // (or the whole scene's), or only those on its elements or observables, in
   // list order (features/displays/alerts/list.ts): first-outs ("1st RX TRIP:
   // …"), what challenges an object's own states, new alarms by priority,
   // returned ones, then "15 expected after RX TRIP ▸" and "2 standing ▸",
@@ -40,7 +40,7 @@
     rows: ReadonlyArray<AlertRow>
     /** By object: the categories its Pack declares (the sample's), its tiles. */
     categories?: Readonly<Record<string, ReadonlyArray<DeclaredCategory>>> | undefined
-    /** Its objects (or the whole Run), and the elements or observables it narrows to; `all`: the full alerts view. */
+    /** Its objects (or the whole scene), and the elements or observables it narrows to; `all`: the full alerts view. */
     section: Pick<Extract<VignetteSection, { kind: 'alerts' }>, 'objectIds' | 'elements' | 'refs' | 'all'>
     /** The section's rows: one for its head, the rest for lines, until it has measured its room. */
     room: number
@@ -82,7 +82,7 @@
   const several = $derived(new Set(own.map(row => row.objectId)).size > 1)
   /** About whole objects: it counts and tiles them; an element's or a value's own alerts are a few rows. */
   const whole = $derived(section.elements === undefined && section.refs === undefined)
-  const objects = $derived(section.objectIds === 'run' ? [...new Set(own.map(row => row.objectId))] : section.objectIds)
+  const objects = $derived(section.objectIds === 'scene' ? [...new Set(own.map(row => row.objectId))] : section.objectIds)
   const census = $derived(alertCensus(own))
   const tiles = $derived(whole ? alertTiles(own, objects.length === 1 ? categories?.[objects[0]!] : undefined) : [])
   /** What it is narrowed to, while that keeps a row. */
@@ -114,7 +114,7 @@
   // Short of room, the first-outs its vignette's trip line shows give their rows to new alarms.
   const fit = $derived(fitLines(lines, budget, whole, opening?.carried))
   const hiddenUnack = $derived(fit.hidden.filter(unacknowledged).length)
-  const title = $derived(section.objectIds === 'run' || several ? 'Alerts in the Run' : `Alerts · ${own[0]?.objectLabel ?? ''}`)
+  const title = $derived(section.objectIds === 'scene' || several ? 'Alerts in the scene' : `Alerts · ${own[0]?.objectLabel ?? ''}`)
 
   const narrow = (next: AlertFilter | null): void => {
     chosen = next
@@ -124,7 +124,7 @@
   const toggle = (key: string): void => { open = open.has(key) ? new Set([...open].filter(entry => entry !== key)) : new Set([...open, key]) }
   /** What a row opens (row-target.ts): its element, group or observable, or in a list of several objects its object. */
   const press = (row: AlertRow): (() => void) | undefined => {
-    const target = alertRowTarget(row, section.objectIds === 'run' || section.objectIds.length > 1, section.elements)
+    const target = alertRowTarget(row, section.objectIds === 'scene' || section.objectIds.length > 1, section.elements)
     // On the display's own element: selected in place where drawn (its outline, its faceplate), never opened again;
     // asked again as the display's drawings mount (`drawings`).
     if (target?.kind === 'in-place') return drawings >= 0 && drawsElement(target.objectId, target.elementId) ? () => { requestElement({ objectId: target.objectId, elementId: target.elementId, how: 'select' }) } : undefined
@@ -153,7 +153,7 @@
   <section class="alerts" class:frame aria-label="Alerts" bind:this={root}>
     <div class="head" bind:this={head}>
       {#if whole}
-        <h2>{section.objectIds === 'run' ? 'Alerts in the Run' : 'Alerts'} · {own.length === 0 ? 'none' : own.length}</h2>
+        <h2>{section.objectIds === 'scene' ? 'Alerts in the scene' : 'Alerts'} · {own.length === 0 ? 'none' : own.length}</h2>
         <AlertCounts {census} {filter} onfilter={narrow} />
       {:else}
         <h2>Alerts · {own.length === 0 ? 'none' : own.length}{#if census.unacknowledged > 0}{' · '}<span class="unack">{census.unacknowledged} {UNACK_WORD}</span>{/if}</h2>

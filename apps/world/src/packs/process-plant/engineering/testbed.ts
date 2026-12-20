@@ -1,5 +1,5 @@
 import type { CompiledProcessPlant } from '../plant-compiler.ts'
-import type { SimulationRunId } from '../../../core/model/index.ts'
+import type { SceneId } from '../../../core/model/index.ts'
 import { createProcessPlantScheduleRunner, type ProcessPlantScheduleConfig } from './schedule.ts'
 import { createProcessPlantTelemetryRecorder, type ProcessPlantTelemetryConfig, type ProcessPlantTelemetrySeries } from './telemetry.ts'
 import {
@@ -49,7 +49,7 @@ export interface ProcessPlantMultiPlantTestbed {
 export const createProcessPlantMultiPlantTestbed = (
   configs: ReadonlyArray<ProcessPlantMultiPlantConfig>,
 ): ProcessPlantMultiPlantTestbed => {
-  const simulationRunId = 'run-process-plant-testbed' as SimulationRunId
+  const sceneId = 'scene-process-plant-testbed' as SceneId
   const plantIds = new Set<string>()
   const plants = configs.map(config => {
     if (plantIds.has(config.plant.id)) throw new Error(`duplicate Plant id in engineering testbed: ${config.plant.id}`)
@@ -89,7 +89,7 @@ export const createProcessPlantMultiPlantTestbed = (
           plant.protection?.evaluate({
             runtime: plant.runtime,
             elapsedMs: plant.runtime.elapsedMs(),
-            simulationRunId,
+            sceneId,
             sourceRuntimeId: 'process-plant-testbed',
           })
           plant.telemetry?.recordDueSamples(plant.runtime)

@@ -1,11 +1,11 @@
-import type { SimulationRunRuntime } from '../simulation-runs/runtime.ts'
-import type { Actor } from '../simulation-runs/actors.ts'
+import type { SceneRuntime } from '../scenes/runtime.ts'
+import type { Actor } from '../scenes/actors.ts'
 import { refObjectId } from '../model/alerts.ts'
 import type { GuideCondition, GuideConditionResult } from './model.ts'
 
 /** A deciding observation is acquired through the same caller-bound port used by the displays. */
 export const evaluateGuideCondition = async (input: {
-  condition: GuideCondition; runtime: SimulationRunRuntime; actor: Actor; startsAt: string;
+  condition: GuideCondition; runtime: SceneRuntime; actor: Actor; startsAt: string;
   canInspect: (objectId: string) => boolean; wallNow?: () => number;
 }): Promise<GuideConditionResult> => {
   const { runtime, condition } = input

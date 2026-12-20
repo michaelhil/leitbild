@@ -57,8 +57,8 @@ test('default Assistant in a World-only Room exposes its tools and executes calc
   }
   try {
     expect((await request('PUT', `/internal/workspaces/${workspaceId}`, { workspaceId })).status).toBe(201)
-    const worldRun = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.simulation-run', id: 'world-run' })
-    const scope = { kind: 'resource' as const, resource: worldRun }
+    const worldScene = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.scene', id: 'world-scene' })
+    const scope = { kind: 'resource' as const, resource: worldScene }
     const capabilityId = 'agents.assistance.open'
     const opened = await request('POST', `/internal/workspaces/${workspaceId}/capabilities/${capabilityId}/invoke`, {
       workspaceId, capabilityId, input: { scope },

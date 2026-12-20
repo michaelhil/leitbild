@@ -1,4 +1,4 @@
-/** An asset read belongs to one Run, Grid, revision and view selection.
+/** An asset read belongs to one scene, Grid, revision and view selection.
  * A newer read retires its predecessor even when A → B → A selects the same
  * asset again. Identity changes retire it before a replacement starts.
  */

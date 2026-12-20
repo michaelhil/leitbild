@@ -40,7 +40,7 @@ export interface InternalDiagnosticsStartupSnapshot {
   readonly marks: ReadonlyArray<InternalDiagnosticsStartupMark>
 }
 
-export interface InternalDiagnosticsSimulationRunSnapshot {
+export interface InternalDiagnosticsSceneSnapshot {
   readonly id: string | null
   readonly expectedPreparedId: string | null
   readonly snapshotReady: boolean
@@ -49,7 +49,7 @@ export interface InternalDiagnosticsSimulationRunSnapshot {
   readonly selectedControllerId: string | null
 }
 
-export interface InternalDiagnosticsSceneSnapshot {
+export interface InternalDiagnosticsCompiledSnapshot {
   readonly id: string | null
   readonly packs: ReadonlyArray<string>
   readonly objectCount: number
@@ -143,8 +143,8 @@ export interface InternalDiagnosticsSnapshot {
   readonly route: InternalDiagnosticsRouteSnapshot
   readonly browser: InternalDiagnosticsBrowserSnapshot
   readonly startup: InternalDiagnosticsStartupSnapshot
-  readonly simulationRun: InternalDiagnosticsSimulationRunSnapshot
   readonly scene: InternalDiagnosticsSceneSnapshot
+  readonly compiled: InternalDiagnosticsCompiledSnapshot
   readonly presentation: PackPresentationDiagnosticsSnapshot
   readonly map: InternalDiagnosticsMapSnapshot
   readonly performance: InternalDiagnosticsPerformanceSnapshot
@@ -191,7 +191,7 @@ const objectCountsByPack = (
 export const sceneDiagnosticsFor = (
   compiled: CompiledScene | null,
   objects: ReadonlyArray<OperationalObject>,
-): InternalDiagnosticsSceneSnapshot => ({
+): InternalDiagnosticsCompiledSnapshot => ({
   id: compiled?.id ?? null,
   packs: compiled?.packs ?? [],
   objectCount: objects.length,

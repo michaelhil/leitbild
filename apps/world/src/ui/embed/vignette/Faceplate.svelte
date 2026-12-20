@@ -9,7 +9,7 @@
   import '@oicl/openbridge-webcomponents/dist/icons/icon-resize-corner.js'
   import type { Component } from 'svelte'
   import { componentPageHref } from '../../../core/external-screens.ts'
-  import { objectIdSchema, type SimulationRunId } from '../../../core/model/index.ts'
+  import { objectIdSchema, type SceneId } from '../../../core/model/index.ts'
   import type { PackElementActionsProps } from '../../../core/packs/protocol.ts'
   import type { AlertRow } from '../../../features/displays/alerts/rows.ts'
   import { severityStyle, severityTable } from '../../displays/severity.ts'
@@ -40,8 +40,8 @@
   // handle: dragged, or moved by the arrow keys 8 px (Shift 24 px); the corner
   // resizes it, 280 to 520 px wide and by whole rows of readings, or
   // Shift+Alt and the arrows; Esc with focus in it unpins it.
-  let { runId, objectId, packId, elementId, name, word, title, context = [], readings, alerts, alertElements, group, related, anchor, at, avoid, zoom, room, frozen, opening, pending, pinned = null, canPin = true, maxWidth = FACEPLATE_WIDTH, showHistory = true, onclose, onpin, onoverlay, ontouched, onsize, ondetail, onfaceplate }: {
-    runId: SimulationRunId
+  let { sceneId, objectId, packId, elementId, name, word, title, context = [], readings, alerts, alertElements, group, related, anchor, at, avoid, zoom, room, frozen, opening, pending, pinned = null, canPin = true, maxWidth = FACEPLATE_WIDTH, showHistory = true, onclose, onpin, onoverlay, ontouched, onsize, ondetail, onfaceplate }: {
+    sceneId: SceneId
     objectId: string
     packId: string
     elementId: string
@@ -275,7 +275,7 @@
       <div class="content" bind:this={contentBox}>
         {#if context.length > 0}<dl class="context">{#each context as entry, index (index)}<dt>{entry.label}</dt><dd>{entry.value}</dd>{/each}</dl>{/if}
         {#if offer === 'actions' && Actions !== null}
-          <div class="actions" bind:this={actionsBox}><Actions {runId} objectId={objectIdSchema.parse(objectId)} {elementId} {frozen} pinned={pinned !== null} {short} /></div>
+          <div class="actions" bind:this={actionsBox}><Actions {sceneId} objectId={objectIdSchema.parse(objectId)} {elementId} {frozen} pinned={pinned !== null} {short} /></div>
         {/if}
         {#if failure !== null}<p class="status" role="status">{failure}</p>{/if}
         {#if group}

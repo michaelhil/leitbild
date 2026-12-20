@@ -1,6 +1,6 @@
 /**
  * How an object's alerts are annunciated (plan v5 W2.3–W2.6, D-E): a static declaration beside its observables, kept
- * by the declaration's revision, so nothing is stored per Run. World reads each alert slot's facets with it per sample:
+ * by the declaration's revision, so nothing is stored per scene. World reads each alert slot's facets with it per sample:
  * a row's tag, the first-out group it is annunciated in and that group's label ("RX TRIP"), its category, whether
  * it came in as the expected consequence of a first-out, inside the declared window, and how a person acknowledges it.
  * Words are the Pack's; World adds none.

@@ -6,10 +6,10 @@ import { proposedOperationsOf } from './proposal-cards.ts'
 import { retainedWorkspaceResults } from './retained-workspace-call.ts'
 
 test('continuations share exact request and resource evidence while preserving refusals', () => {
-  const run = workspaceResourceReferenceSchema.parse({ workspaceId: '6f1c4b8e-3a2d-4c1b-9f0e-1a2b3c4d5e6f',
-    moduleId: 'world', type: 'world.simulation-run', id: 'run-1' })
-  const target = { kind: 'resource', ref: run }
-  const other = { kind: 'resource', ref: workspaceResourceReferenceSchema.parse({ ...run, id: 'run-2' }) }
+  const scene = workspaceResourceReferenceSchema.parse({ workspaceId: '6f1c4b8e-3a2d-4c1b-9f0e-1a2b3c4d5e6f',
+    moduleId: 'world', type: 'world.scene', id: 'scene-1' })
+  const target = { kind: 'resource', ref: scene }
+  const other = { kind: 'resource', ref: workspaceResourceReferenceSchema.parse({ ...scene, id: 'scene-2' }) }
   const input = { plantId: 'plant:unit-1', tagId: 'RX-TRIP', value: true }
   const procedure = (key: string, destination = target) => ({ key, operationId: 'world.procedure.run.start', target: destination, input: { procedureId: 'E-0' } })
   const proposal = (key: string, destination = target) => ({ key, operationId: PROPOSE_OPERATION_ID, target: destination, input })
@@ -26,9 +26,9 @@ test('continuations share exact request and resource evidence while preserving r
   }])
 
   expect(results.map(result => result.key)).toEqual(['start', 'propose', 'refused'])
-  expect(procedureDelegationsOf(results)).toMatchObject([{ resource: run, runId: 'procedure:start' }])
+  expect(procedureDelegationsOf(results)).toMatchObject([{ resource: scene, runId: 'procedure:start' }])
   expect(proposedOperationsOf(results).map(operation => operation.outcome)).toEqual([
-    { kind: 'recorded', proposalId: 'proposal:1', resource: run },
+    { kind: 'recorded', proposalId: 'proposal:1', resource: scene },
     { kind: 'refused', reason: 'not permitted' },
   ])
 })

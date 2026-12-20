@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { actorIdSchema, clientIdSchema, commandIdSchema, idSchema, objectIdSchema, simulationRunIdSchema, type ActorId, type ClientId, type CommandId, type ObjectId, type SimulationRunId } from './ids.ts'
+import { actorIdSchema, clientIdSchema, commandIdSchema, idSchema, objectIdSchema, sceneIdSchema, type ActorId, type ClientId, type CommandId, type ObjectId, type SceneId } from './ids.ts'
 import { isoTimestampSchema, type IsoTimestamp } from './time.ts'
 
 export const deleteObjectCommandKind = 'world.object.delete'
@@ -10,7 +10,7 @@ export const deleteObjectPayloadSchema = z.object({
 
 export interface CommandEnvelope {
   readonly id: CommandId
-  readonly simulationRunId: SimulationRunId
+  readonly sceneId: SceneId
   readonly actorId: ActorId
   readonly clientId?: ClientId
   readonly idempotencyKey?: string
@@ -19,7 +19,7 @@ export interface CommandEnvelope {
   readonly payload: unknown
   readonly issuedAt: IsoTimestamp
   readonly expectedRevision?: number
-  /** The role set the issuing screen held; present only in a Run that declares roles. */
+  /** The role set the issuing screen held; present only in a scene that declares roles. */
   readonly roleIds?: ReadonlyArray<string>
 }
 
@@ -40,7 +40,7 @@ export type CommandResult =
 
 export const commandEnvelopeSchema = z.object({
   id: commandIdSchema,
-  simulationRunId: simulationRunIdSchema,
+  sceneId: sceneIdSchema,
   actorId: actorIdSchema,
   clientId: clientIdSchema.optional(),
   idempotencyKey: z.string().min(1).max(256).optional(),

@@ -34,14 +34,14 @@ test('all six owner selections survive discovered schema, preview, making a scen
   }
   try {
     await workspaces.provision(workspaceId)
-    const registry = (await workspaces.getOrLoad(workspaceId)).simulationRuns, example = allPackAuthoringExample()
+    const registry = (await workspaces.getOrLoad(workspaceId)).scenes, example = allPackAuthoringExample()
     // A writer's edit: the weather area's label.
-    const scene = { ...example, arranged: { ...example.arranged, parts: { ...example.arranged.parts, 'example:weather': { ...example.arranged.parts['example:weather']!, label: 'Edited weather area' } } } }
+    const written = { ...example, arranged: { ...example.arranged, parts: { ...example.arranged.parts, 'example:weather': { ...example.arranged.parts['example:weather']!, label: 'Edited weather area' } } } }
     // Every plugin plays a thing of it.
-    const form = formGiven(assembly.packs), cast = sceneCast(scene.arranged, form), plugins = new Set(cast.things.map(({ pack }) => pack.descriptor.id))
+    const form = formGiven(assembly.packs), cast = sceneCast(written.arranged, form), plugins = new Set(cast.things.map(({ pack }) => pack.descriptor.id))
     expect(plugins).toEqual(new Set(assembly.packs.map(pack => pack.descriptor.id)))
     // A plugin's config schema reads its config as the scene compiles it: the library's values in force, as at each beginning.
-    const { packConfigs } = sceneConfigs(scene.arranged, scene.told, form, cast)
+    const { packConfigs } = sceneConfigs(written.arranged, written.told, form, cast)
     for (const plugin of plugins) {
       assembly.packs.find(pack => pack.descriptor.id === plugin)!.sceneConfigSchema.parse(packConfigs[plugin])
       for (const actor of ['human', 'ai'] as const) {
@@ -52,42 +52,42 @@ test('all six owner selections survive discovered schema, preview, making a scen
       }
     }
     // The doors take the scene in the form.
-    const players = playersOf(scene.arranged, form)
+    const players = playersOf(written.arranged, form)
     // Each refusal names what it refuses: the plugin's, as it reads its thing (400), or the scene's, as it is saved (422),
     // for a thing of a component the library has not.
-    const thingOf = (plugin: string) => Object.entries(scene.arranged.parts).find(([, thing]) => players[thing.is]?.plugin === plugin)!
+    const thingOf = (plugin: string) => Object.entries(written.arranged.parts).find(([, thing]) => players[thing.is]?.plugin === plugin)!
     const [weatherId, weather] = thingOf('weather')
     const unknownTo = (plugin: string) => {
       const [id, thing] = thingOf(plugin)
-      return [plugin, { ...scene.arranged.parts, [id]: { ...thing, is: 'unknown-component' } }, 422, `parts.${id}: "unknown-component" is neither a component, nor a scene, nor a kept setting of this scene`] as const
+      return [plugin, { ...written.arranged.parts, [id]: { ...thing, is: 'unknown-component' } }, 422, `parts.${id}: "unknown-component" is neither a component, nor a scene, nor a kept setting of this scene`] as const
     }
     for (const [packId, parts, status, reason] of [
-      ['weather', { ...scene.arranged.parts, [weatherId]: { ...weather, set: { ...weather.set, atmosphere: { ...(weather.set?.atmosphere as object), precipitation: { type: 'none', intensityMmPerHour: 1 } } } } }, 422, `parts.${weatherId}.set.atmosphere.`],
+      ['weather', { ...written.arranged.parts, [weatherId]: { ...weather, set: { ...weather.set, atmosphere: { ...(weather.set?.atmosphere as object), precipitation: { type: 'none', intensityMmPerHour: 1 } } } } }, 422, `parts.${weatherId}.set.atmosphere.`],
       ...['fieldwork', 'process-plant', 'electric-grid', 'physical-layout'].map(unknownTo),
     ] as const) {
-      const rejected = await invoke('world.scene.preview', { scene: { ...scene, arranged: { ...scene.arranged, parts } } }, 'ai')
+      const rejected = await invoke('world.scene.preview', { scene: { ...written, arranged: { ...written.arranged, parts } } }, 'ai')
       expect([packId, rejected.status]).toEqual([packId, status])
       // As the body's JSON says it.
       expect(JSON.stringify(rejected.body)).toContain(JSON.stringify(reason).slice(1, -1))
     }
     for (const actor of ['human', 'ai'] as const) {
-      const preview = await invoke('world.scene.preview', { scene }, actor)
+      const preview = await invoke('world.scene.preview', { scene: written }, actor)
       expect(preview.status).toBe(200)
       expect(preview.body.result.initialInventory.length).toBeGreaterThan(0)
     }
     expect(connections).toBe(0)
-    const made = await invoke('world.scene.create', { scene }, 'ai')
+    const made = await invoke('world.scene.create', { scene: written }, 'ai')
     expect(made).toMatchObject({ status: 201 })
-    const run = await registry.load(made.body.result.scene.id); await run.setClock({ paused: true })
-    const resource = { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: run.id }
+    const scene = await registry.load(made.body.result.scene.id); await scene.setClock({ paused: true })
+    const resource = { workspaceId, moduleId: 'world', type: 'world.scene', id: scene.id }
     // The scene is stored as it was given.
-    expect(givenSceneOf((await registry.storedScene(run.id))!)).toEqual(scene)
+    expect(givenSceneOf((await registry.storedScene(scene.id))!)).toEqual(written)
     // A drawing: the first thing the layout plugin plays.
     const { thing: layout } = cast.things.find(({ pack }) => pack.descriptor.id === 'physical-layout')!
     const reads = [
       ['weather', 'world.weather.describe', {}], ['situation-monitor', 'world.situation-monitor.status', {}],
       ['fieldwork', 'world.fieldwork.configuration', {}], ['process-plant', 'world.process-plant.plants.list', {}],
-      ['electric-grid', 'world.electric-grid.catalog.list', {}], ['physical-layout', 'world.simulation-run.read-object', { objectId: layout.id }],
+      ['electric-grid', 'world.electric-grid.catalog.list', {}], ['physical-layout', 'world.scene.read-object', { objectId: layout.id }],
     ] as const
     for (const [plugin, capabilityId, input] of reads) for (const actor of ['human', 'ai'] as const) {
       expect((await invoke(capabilityId, input, actor, { resource })).status).toBe(200)
@@ -108,7 +108,7 @@ test('all six owner selections survive discovered schema, preview, making a scen
     expect((await invoke('world.electric-grid.derate-branch', { gridId: 'grid:halden-four-unit', assetId: branch.id, availability: 0.5 }, 'human', { resource })).body.result.ok).toBe(true)
     // Plant control writes enter its validated write queue and take effect in
     // the next physics step. Read that actual result before testing restore.
-    await run.setClock({ paused: false })
+    await scene.setClock({ paused: false })
     const deadline = performance.now() + 5_000
     let plantValue: unknown
     do {
@@ -116,22 +116,22 @@ test('all six owner selections survive discovered schema, preview, making a scen
       if (plantValue === 0) break
       await Bun.sleep(20)
     } while (performance.now() < deadline)
-    await run.setClock({ paused: true })
+    await scene.setClock({ paused: true })
     expect(plantValue).toBe(0)
-    expect((await registry.compiledSceneForRun(run.id)).packConfigs['situation-monitor']).toMatchObject({ sources: [{ id: 'example-disabled', enabled: false }] })
+    expect((await registry.compiledSceneFor(scene.id)).packConfigs['situation-monitor']).toMatchObject({ sources: [{ id: 'example-disabled', enabled: false }] })
     expect((await invoke('world.physical-layout.design.describe', { design: currentPhysicalDesignRef(layout.is) }, 'ai')).body.result.liveDesignReplacement).toBe(false)
     expect((await invoke('world.process-plant.models.describe', {}, 'ai')).body.result.liveModelReplacement).toBe(false)
     // Restore retains the persisted JSON value. IEEE signed zero in runtime
     // telemetry is encoded as 0 on that boundary, so compare the complete JSON
     // objects rather than requiring a non-persistable -0 distinction.
-    const frozen = JSON.stringify(run.snapshot().objects)
-    await registry.close(run.id)
-    const restored = await registry.load(run.id)
+    const frozen = JSON.stringify(scene.snapshot().objects)
+    await registry.close(scene.id)
+    const restored = await registry.load(scene.id)
     expect(JSON.parse(JSON.stringify(restored.snapshot().objects))).toEqual(JSON.parse(frozen))
     expect((await invoke('world.situation-monitor.status', {}, 'ai', { resource })).body.result.config.sources).toEqual([])
-    expect((await invoke('world.simulation-run.read-object', { objectId: 'example:weather' }, 'ai', { resource })).body.result.packData.definition.enabled).toBe(false)
+    expect((await invoke('world.scene.read-object', { objectId: 'example:weather' }, 'ai', { resource })).body.result.packData.definition.enabled).toBe(false)
     expect((await invoke('world.electric-grid.asset.get', { gridId: 'grid:halden-four-unit', assetId: branch.id }, 'ai', { resource })).body.result.asset.state.availability).toBe(0.5)
-    expect((await invoke('world.simulation-run.read-object', { objectId: 'unit:truck-3' }, 'ai', { resource })).body.result.packData.orders).toMatchObject([{ kind: 'move', state: 'active' }])
+    expect((await invoke('world.scene.read-object', { objectId: 'unit:truck-3' }, 'ai', { resource })).body.result.packData.orders).toMatchObject([{ kind: 'move', state: 'active' }])
     expect((await invoke('world.process-plant.signals.read', { plantId: 'plant:halden-1', signals: [{ tagId: 'MOV-8000A' }] }, 'ai', { resource })).body.result.signals[0].variable.value).toBe(0)
   } finally { await workspaces.shutdown(); await rm(dataDir, { recursive: true, force: true }) }
 })

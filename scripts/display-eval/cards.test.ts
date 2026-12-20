@@ -2,13 +2,13 @@ import { describe, expect, test } from 'bun:test'
 import { DISPLAY_CARD_MAX_TEXT, displayCardTextLength } from '../../packages/contracts/src/index.ts'
 import { buildCard } from './cards.ts'
 
-// A Run that declares and reads `count` observables of one object, each with a long label.
-const runOf = (count: number) => {
+// A scene that declares and reads `count` observables of one object, each with a long label.
+const sceneOf = (count: number) => {
   const refs = Array.from({ length: count }, (_, index) => `plant:p#signal${index}`)
   const observables = refs.map((ref, index) => ({ ref, label: `A long declared observable label number ${index} for the card`, unit: 'MPa', thresholds: [] }))
   return {
     refs,
-    run: {
+    scene: {
       objects: [{ id: 'plant:p', label: 'Plant P' }],
       port: {
         declarations: async () => [{ objectId: 'plant:p', observables, elements: [] }],
@@ -20,8 +20,8 @@ const runOf = (count: number) => {
 
 describe('buildCard holds the contracts card cap', () => {
   test('a card past 1,900 characters of lines is trimmed, and what it leaves out is counted and stated', async () => {
-    const { run, refs } = runOf(30)
-    const card = await buildCard(run, refs)
+    const { scene, refs } = sceneOf(30)
+    const card = await buildCard(scene, refs)
     expect(displayCardTextLength(card)).toBeLessThanOrEqual(DISPLAY_CARD_MAX_TEXT)
     expect(card.items.length).toBeLessThan(30)
     expect(card.more).toBe(30 - card.items.length)
@@ -29,8 +29,8 @@ describe('buildCard holds the contracts card cap', () => {
   })
 
   test('a card within the cap keeps every item and states nothing', async () => {
-    const { run, refs } = runOf(3)
-    const card = await buildCard(run, refs)
+    const { scene, refs } = sceneOf(3)
+    const card = await buildCard(scene, refs)
     expect([card.items.length, card.more, card.adjusted]).toEqual([3, 0, []])
   })
 })

@@ -48,7 +48,7 @@ export interface ProcessPlantRecordingPlan {
 }
 
 /**
- * A recorded series' title, standing alone among every series of the Run: the
+ * A recorded series' title, standing alone among every series of the scene: the
  * unit it belongs to (its object's label), what it reads, the equipment that
  * reads it unless its label names it, or the equipment at a pipe's ends, and
  * its tag where it has one: "Halden Unit 2 · Speed · Reactor Coolant Pump A",

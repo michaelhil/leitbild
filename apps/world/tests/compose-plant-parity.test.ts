@@ -5,19 +5,19 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DISPLAY_CARD_MAX_TEXT, displayCardTextLength } from '@leitbild/contracts'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
-import { displayRunOf } from '../src/core/api/display-capabilities.ts'
+import { displaySceneOf } from '../src/core/api/display-capabilities.ts'
 import type { ActorId, IsoTimestamp, ObjectId } from '../src/core/model/index.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
-import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
-import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
+import { createSceneRegistry, type SceneRegistry } from '../src/core/scenes/registry.ts'
+import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
 import { composeDefault, composeVignette } from '../src/features/displays/compose/compose.ts'
 import { FLOW_ROOM, overviewOf, scopeWithin, topologyOf } from '../src/features/displays/compose/topology.ts'
 import { resolveSubject } from '../src/features/displays/compose/resolve.ts'
 import { declaredRefs, visibleObject } from '../src/features/displays/compose/declared.ts'
 import { zoneRows, type VignetteView } from '../src/features/displays/compose/model.ts'
 import { SPARK_WINDOW_MS } from '../src/ui/sparkline.ts'
-import { alertsOf, compileVignette, sampleVignette, type ViewRun } from '../src/features/displays/compose/view.ts'
+import { alertsOf, compileVignette, sampleVignette, type ViewScene } from '../src/features/displays/compose/view.ts'
 import { overlaps } from './helpers/network-layout-measure.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenes } from '../src/scenes/definitions.ts'
@@ -36,13 +36,13 @@ const assembly = createWorldApplicationAssembly({ routing })
 const person = { id: 'actor:human:parity' as ActorId, label: 'Parity', role: 'operator' as const }
 const plantId = 'plant:halden-2' as ObjectId
 
-let registry: SimulationRunRegistry
+let registry: SceneRegistry
 let dataDir: string
-let runtime: SimulationRunRuntime
-let run: ViewRun
+let runtime: SceneRuntime
+let scene: ViewScene
 beforeAll(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'leitbild-parity-'))
-  registry = createSimulationRunRegistry({
+  registry = createSceneRegistry({
     dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     runtimeAdapters: assembly.runtimeAdapters,
@@ -55,12 +55,12 @@ beforeAll(async () => {
   const tripped = await runtime.invokeCapability(person, { capabilityId: 'world.process-plant.action.invoke', input: { plantId, actionId: 'turbine-trip', parameters: {} } })
   if (tripped.kind === 'command' && !tripped.result.ok) throw new Error(JSON.stringify(tripped.result))
   await runtime.runMaximumPace(new Date(start + 90_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
-  run = await displayRunOf(registry, runtime, person)
+  scene = await displaySceneOf(registry, runtime, person)
 })
 afterAll(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
 
 const opened = async (subject: string) => {
-  const outcome = await composeDefault(run, subject)
+  const outcome = await composeDefault(scene, subject)
   if (!outcome.ok) throw new Error(JSON.stringify(outcome.issues))
   const { card } = outcome
   // The card's limits hold, and every item left out is counted and said.
@@ -68,7 +68,7 @@ const opened = async (subject: string) => {
   if (card.more > 0) expect(card.adjusted.length).toBeGreaterThan(0)
   expect(outcome.rows).toBeLessThanOrEqual(40)
   expect(JSON.stringify(outcome.state).length).toBeLessThanOrEqual(4_096)
-  return { ...outcome, view: await compileVignette(run, outcome.state), sample: await sampleVignette(run, outcome.state) }
+  return { ...outcome, view: await compileVignette(scene, outcome.state), sample: await sampleVignette(scene, outcome.state) }
 }
 /** The refs a compiled default's values section shows now (a lead request's as it leads). */
 const shownIn = (view: VignetteView): ReadonlyArray<string> => {
@@ -81,7 +81,7 @@ describe('P9: the plant default carries what the Unit Overview carries', () => {
     const { state, view, card, sample } = await opened(plantId)
     // No trend under the lead rows: each row draws its own last ten minutes (W4.2, D-C).
     expect(state.views.map(entry => entry.kind)).toEqual(['values', 'alerts', 'topology'])
-    const [declaration] = await run.port.declarations([plantId])
+    const [declaration] = await scene.port.declarations([plantId])
     if (declaration === undefined || 'refused' in declaration) throw new Error('the Plant declares nothing')
     const own = declaration.observables.filter(observable => observable.quantity === 'state' && observable.element === undefined).map(observable => observable.ref)
     // The six safety functions, then the operating mode.
@@ -96,17 +96,17 @@ describe('P9: the plant default carries what the Unit Overview carries', () => {
     // A window stands the drawing beside a column of the other views: rows count as the taller of the two, within 40.
     expect(state.beside).toBe(true)
     expect(view.beside).toBe(true)
-    // Each lead row the Run records has its ten-minute sparkline (OLD process-plant-overview, re-expressed): a sample that
+    // Each lead row the scene records has its ten-minute sparkline (OLD process-plant-overview, re-expressed): a sample that
     // asks for history serves the record of every one.
     const values = view.sections[0]
     const recorded = values?.kind === 'values' ? values.values.filter(value => value.series !== null) : []
     expect(recorded.length).toBeGreaterThan(3)
-    const history = await sampleVignette(run, state, { fromMs: Date.parse(sample.at.at) - SPARK_WINDOW_MS })
+    const history = await sampleVignette(scene, state, { fromMs: Date.parse(sample.at.at) - SPARK_WINDOW_MS })
     expect(recorded.filter(value => history.series?.[value.series!.seriesId] === undefined).map(value => value.ref)).toEqual([])
     expect(card.items.some(item => item.reading.includes('Reactor trip') && item.reading.includes('first out'))).toBe(true)
     const drawing = view.sections.find(section => section.kind === 'topology')
     expect(drawing?.kind === 'topology' && drawing.family).toBe('flow')
-    const graph = await run.port.topology(plantId)
+    const graph = await scene.port.topology(plantId)
     if ('refused' in graph || graph.overview === undefined) throw new Error('the Plant declares no overview')
     expect(drawing?.kind === 'topology' && drawing.nodes.filter(node => node.class !== 'stop').map(node => node.id).sort()).toEqual([...graph.overview.nodes].sort())
     // Within the flow room and today's overview ceiling of twelve crossings across the loops; no box over another.
@@ -123,7 +123,7 @@ describe('P9: the plant default carries what the Unit Overview carries', () => {
 
 describe('P9: the whole-plant drawing', () => {
   test('the declared overview stops where today\'s Unit Overview stops: no relief or drive-steam line that only ends, every flow into a store kept', async () => {
-    const graph = await run.port.topology(plantId)
+    const graph = await scene.port.topology(plantId)
     if ('refused' in graph) throw new Error('the Plant draws no topology')
     const scoped = overviewOf(graph)!
     expect(scoped.stubs.map(stub => `${stub.node}.${stub.port} ${stub.direction}`)).toEqual([
@@ -173,7 +173,7 @@ describe('P9: an equipment default carries what the detail display carries', () 
     const trendOf = async (element: string) => {
       const { state, card } = await opened(`${plantId}#${element}`)
       const trend = state.views.find(entry => entry.kind === 'trend')
-      const declared = await declaredRefs(run, trend?.kind === 'trend' ? trend.refs : [])
+      const declared = await declaredRefs(scene, trend?.kind === 'trend' ? trend.refs : [])
       const kinds = (trend?.kind === 'trend' ? trend.refs : []).map(ref => {
         const { observable } = declared.get(ref)!
         return observable.valueType !== 'number' ? 'state' : observable.quantity === 'count' ? 'count' : observable.element === element ? 'own' : 'other'
@@ -181,7 +181,7 @@ describe('P9: an equipment default carries what the detail display carries', () 
       // Every alert the detail has now keeps its row: a watched list gives only its empty lines to a pen.
       const alerts = state.views.find(entry => entry.kind === 'alerts')
       if (alerts?.kind !== 'alerts') throw new Error(`${element} lists no alerts`)
-      const has = alertsOf(run, alerts).length
+      const has = alertsOf(scene, alerts).length
       expect(alerts.rows).toBeGreaterThanOrEqual(1 + Math.min(has, 8))
       return { refs: trend?.kind === 'trend' ? trend.refs.map(ref => ref.slice(ref.indexOf('#') + 1)) : [], kinds, adjusted: card.adjusted.map(entry => entry.text), alerts: `${has} alerts in ${alerts.rows} rows` }
     }
@@ -211,7 +211,7 @@ describe('P9: an equipment default carries what the detail display carries', () 
   })
 
   test('a block valve between the drawn pressurizer and its drawn PORV is drawn, not named at a stop on each side', async () => {
-    const graph = (await topologyOf(run, plantId))!
+    const graph = (await topologyOf(scene, plantId))!
     const scoped = scopeWithin(graph, { around: ['pressurizerReliefHeader'], reach: 1 })
     if (!scoped.ok) throw new Error(scoped.reason)
     expect(scoped.scoped.nodes).toEqual(expect.arrayContaining(['pressurizer', 'pressurizer.blockValve', 'pressurizer.reliefValve']))
@@ -222,7 +222,7 @@ describe('P9: an equipment default carries what the detail display carries', () 
   test('a pump between two drawn process nodes is drawn whatever feeds its motor, so no drawing names it at a stop on each side', async () => {
     const pumps = ['mainFeedwaterPumpA', 'mainFeedwaterPumpB', 'auxFeedwaterPumpMotor', 'auxFeedwaterPumpMotorB', 'chargingPump', 'chargingPumpB',
       'safetyInjectionPumpA', 'safetyInjectionPumpB', 'rhrPumpA', 'rhrPumpB', 'containmentSprayPumpA', 'containmentSprayPumpB']
-    const graph = (await topologyOf(run, plantId))!
+    const graph = (await topologyOf(scene, plantId))!
     const twice: string[] = []
     for (const pump of pumps) {
       const { state } = await opened(`${plantId}#${pump}`)
@@ -240,13 +240,13 @@ describe('P9: an equipment default carries what the detail display carries', () 
   })
 
   test('objectId#label names a device its topology draws before any observable search: the PORV, not a tag that abbreviates it', async () => {
-    expect(await resolveSubject(run, `${plantId}#PORV`, 'subject')).toEqual({ kind: 'element', objectId: plantId, elementId: 'pressurizer.reliefValve' })
-    expect(await resolveSubject(run, `${plantId}#PORV block`, 'subject')).toEqual({ kind: 'element', objectId: plantId, elementId: 'pressurizer.blockValve' })
+    expect(await resolveSubject(scene, `${plantId}#PORV`, 'subject')).toEqual({ kind: 'element', objectId: plantId, elementId: 'pressurizer.reliefValve' })
+    expect(await resolveSubject(scene, `${plantId}#PORV block`, 'subject')).toEqual({ kind: 'element', objectId: plantId, elementId: 'pressurizer.blockValve' })
     // A declared element still resolves as itself, and a tag names its observable.
-    expect(await resolveSubject(run, `${plantId}#SG A`, 'subject')).toEqual({ kind: 'element', objectId: plantId, elementId: 'sgA' })
-    expect(await resolveSubject(run, `${plantId}#PORV-456A`, 'subject')).toEqual({ kind: 'observable', objectId: plantId, ref: `${plantId}#pressurizer.reliefValvePositionFraction` })
+    expect(await resolveSubject(scene, `${plantId}#SG A`, 'subject')).toEqual({ kind: 'element', objectId: plantId, elementId: 'sgA' })
+    expect(await resolveSubject(scene, `${plantId}#PORV-456A`, 'subject')).toEqual({ kind: 'observable', objectId: plantId, ref: `${plantId}#pressurizer.reliefValvePositionFraction` })
     const { state, view } = await opened(`${plantId}#PORV`)
-    expect(view.title).toBe(`${visibleObject(run, plantId)!.label} · PORV`)
+    expect(view.title).toBe(`${visibleObject(scene, plantId)!.label} · PORV`)
     // Its readings (Q22): its measured position first, never its demand or a value only the simulator computes.
     expect(state.views.find(entry => entry.kind === 'values')).toMatchObject({ lead: { objectId: plantId, element: 'pressurizer.reliefValve' } })
     expect(shownIn(view)[0]).toBe(`${plantId}#pressurizer.reliefValveEffectivePositionFraction`)
@@ -275,11 +275,11 @@ describe('Q22: equipment defaults lead with today\'s detail key values', () => {
     const atPower = await registry.create({ preparedId: 'halden-normal-operation' })
     await atPower.setClock({ paused: true })
     await atPower.runMaximumPace(new Date(Date.parse(atPower.snapshot().clock!.currentTime) + 30_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
-    const powerRun = await displayRunOf(registry, atPower, person)
+    const powerScene = await displaySceneOf(registry, atPower, person)
     for (const [element, values] of Object.entries(recorded)) {
-      const outcome = await composeDefault(powerRun, `${plantId}#${element}`)
+      const outcome = await composeDefault(powerScene, `${plantId}#${element}`)
       if (!outcome.ok) throw new Error(JSON.stringify(outcome.issues))
-      expect(shownIn(await compileVignette(powerRun, outcome.state)).slice(0, values.length), element).toEqual(values.map(path => `${plantId}#${path}`))
+      expect(shownIn(await compileVignette(powerScene, outcome.state)).slice(0, values.length), element).toEqual(values.map(path => `${plantId}#${path}`))
     }
   })
 })
@@ -301,9 +301,9 @@ describe('E2: the topologies the Assistant asked for draw', () => {
   ]
   for (const [name, spec, adjustment] of cases) {
     test(name, async () => {
-      const outcome = await composeVignette(run, spec as never)
+      const outcome = await composeVignette(scene, spec as never)
       if (!outcome.ok) throw new Error(JSON.stringify(outcome.issues))
-      const drawing = (await compileVignette(run, outcome.state)).sections.find(section => section.kind === 'topology')
+      const drawing = (await compileVignette(scene, outcome.state)).sections.find(section => section.kind === 'topology')
       if (drawing?.kind !== 'topology') throw new Error('no drawing')
       expect(drawing.layout.width <= FLOW_ROOM.columns && drawing.layout.height <= FLOW_ROOM.rows).toBe(true)
       expect(overlaps(drawing.layout)).toEqual([])

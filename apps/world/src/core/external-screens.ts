@@ -1,7 +1,7 @@
 import { RESERVED_WORKSPACE } from '@leitbild/contracts'
 
-// Other sites show Runs of the reserved Workspace on their own screens: each
-// screen is a frame of one Run page (`/workspaces/<reserved>/world/runs/run-ext-…`).
+// Other sites show scenes of the reserved Workspace on their own screens: each
+// screen is a frame of one scene page (`/workspaces/<reserved>/world/scenes/scene-ext-…`).
 // These are the sites allowed to frame those pages, and the only parents a
 // framed page greets (ui/external-screen/greeting.ts). The list is a constant
 // here, not a setting: the server's frame-ancestors and the page's greeting
@@ -15,14 +15,14 @@ export const componentPageHref = (component: string): string => `${COMPONENT_SIT
 /** CSP source expressions of the sites that may frame an external screen's page, besides Leitbild itself. */
 export const SCREEN_PARENT_SOURCES = [COMPONENT_SITE, 'http://127.0.0.1:*', 'http://localhost:*'] as const
 
-/** A Run another site shows: `run-ext-` and 26 base32 characters of the name that site derived. */
-export const EXTERNAL_RUN_ID_PATTERN = /^run-ext-[a-z2-7]{26}$/
+/** A scene another site shows: `scene-ext-` and 26 base32 characters of the name that site derived. */
+export const EXTERNAL_SCENE_ID_PATTERN = /^scene-ext-[a-z2-7]{26}$/
 
-const framedPage = new RegExp(`^/workspaces/${RESERVED_WORKSPACE.id}/world/(?:runs/run-ext-[a-z2-7]{26}|embed/.*)$`)
+const framedPage = new RegExp(`^/workspaces/${RESERVED_WORKSPACE.id}/world/(?:scenes/scene-ext-[a-z2-7]{26}|embed/.*)$`)
 
 /**
  * The frame-ancestors directive for a page World serves: the reserved
- * Workspace's external Run pages, and the display pages they frame (every
+ * Workspace's external scene pages, and the display pages they frame (every
  * ancestor is checked), may be framed by the listed sites; every other page
  * only by Leitbild.
  */
@@ -41,7 +41,7 @@ export const isScreenParentOrigin = (origin: string): boolean => {
 }
 
 /**
- * The sentences World refuses an external screen's request with (simulation-runs/shared-screens.ts). They are written
+ * The sentences World refuses an external screen's request with (scenes/shared-screens.ts). They are written
  * for the person at the screen, so the page passes them on to the site as they are; every other failure is said in a
  * plain sentence of its own (ui/external-screen/refusal-text.ts), never as a raw error.
  */

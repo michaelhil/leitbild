@@ -98,12 +98,12 @@ const bannedPhrases: ReadonlyArray<RegExp> = [
 ]
 
 // Plain words for newcomers: no grid or plant jargon, no platform terms, and
-// "simulation" rather than the defined term Run, which the demo copy never
+// "simulation" rather than the defined term scene, which the demo copy never
 // introduces.
 const jargon: ReadonlyArray<RegExp> = [
   /busbar|switchyard|four-loop|LFDD|under-frequency|N-1|\bbus(?:es)?\b|\bbranch(?:es)?\b|\bLOOP\b/i,
   /Capabilit(?:y|ies)|\bRooms?\b|\bModules?\b/,
-  /\b(?:a|the|this|that|your|each|both|every)\s+Runs?\b|\bRuns\b/,
+  /\b(?:a|the|this|that|your|each|both|every)\s+scenes?\b|\bRuns\b/,
 ]
 
 describe('World featured scenes', () => {

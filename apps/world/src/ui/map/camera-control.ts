@@ -1,18 +1,18 @@
 import { mount, unmount } from 'svelte'
 import type { IControl } from 'maplibre-gl'
 import { Focus, Moon, Sun } from 'lucide-svelte'
-import type { RunViewActionId, RunViewButton } from '../run-view-actions.ts'
+import type { SceneViewActionId, SceneViewButton } from '../scene-view-actions.ts'
 
 export interface CameraControl extends IControl {
-  update(buttons: ReadonlyArray<RunViewButton>): void
+  update(buttons: ReadonlyArray<SceneViewButton>): void
 }
 
 const icons = { sun: Sun, moon: Moon, focus: Focus } as const
-const order: ReadonlyArray<RunViewActionId> = ['theme', 'fit-selected']
+const order: ReadonlyArray<SceneViewActionId> = ['theme', 'fit-selected']
 
 /**
  * The map's view group: one row of icon buttons in a MapLibre control
- * group, showing the buttons its owner lists (`runViewButtons`): the switch
+ * group, showing the buttons its owner lists (`sceneViewButtons`): the switch
  * between light and dark mode and, with a selection on the map, Fit
  * selection. A button that cannot act stays focusable and says why in its
  * hover text.
@@ -25,7 +25,7 @@ const order: ReadonlyArray<RunViewActionId> = ['theme', 'fit-selected']
  * and the 3D switch is added later, with the layouts. The row therefore keeps
  * itself the top of its corner, so 3D stays directly above zoom.
  */
-export const createCameraControl = (options: { readonly initial: ReadonlyArray<RunViewButton>; readonly onAction: (id: RunViewActionId) => void }): CameraControl => {
+export const createCameraControl = (options: { readonly initial: ReadonlyArray<SceneViewButton>; readonly onAction: (id: SceneViewActionId) => void }): CameraControl => {
   const container = document.createElement('div')
   container.className = 'maplibregl-ctrl maplibregl-ctrl-group camera-control'
   const row = document.createElement('div')
@@ -38,7 +38,7 @@ export const createCameraControl = (options: { readonly initial: ReadonlyArray<R
     button.addEventListener('click', () => { if (shown.get(id)?.disabledReason === null) options.onAction(id) })
     return [id, button] as const
   }))
-  const drawn = new Map<RunViewActionId, { readonly name: RunViewButton['icon']; readonly icon: Record<string, unknown> }>()
+  const drawn = new Map<SceneViewActionId, { readonly name: SceneViewButton['icon']; readonly icon: Record<string, unknown> }>()
   const render = (): void => {
     let previous: HTMLButtonElement | null = null
     for (const id of order) {

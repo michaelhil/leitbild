@@ -16,7 +16,7 @@ const work = (key: string, item: string, length: number, continuous = false): Jo
 const item = (key: string, supportedBy: string[] = [], group?: string) => ({ key, label: `Item ${key}`, supportedBy, ...(group === undefined ? {} : { group }) })
 
 const plan = (fields: Partial<PlanInputs>): PlanInputs => planInputsSchema.parse({
-  settings: { title: 'Check test', timeZone: 'Europe/Oslo', window: { start: '2026-11-16T06:00:00Z', end: '2026-11-18T06:00:00Z' }, dataDate: '2026-11-12T09:00:00Z', grid: '30min', currency: 'NOK', run: null },
+  settings: { title: 'Check test', timeZone: 'Europe/Oslo', window: { start: '2026-11-16T06:00:00Z', end: '2026-11-18T06:00:00Z' }, dataDate: '2026-11-12T09:00:00Z', grid: '30min', currency: 'NOK', scene: null },
   equipment: [], groups: [],
   calendars: [
     { key: 'always', label: 'Always', weekly: [{ days: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], from: '00:00', to: '00:00' }], periods: [], except: [], source: planner },
@@ -310,7 +310,7 @@ describe('resource rules: requirement at the start, jobs ahead, coverage of reso
   // 30 s grid, 08:00Z-08:30Z. A truck's payload is 300 kg until 08:03Z, then 600 kg.
   const facts = (seconds: number) => [{ locator: 'pack/unit-1', id: 'unit-1/run-seconds', label: 'Run', quantity: 'time', unit: 's', value: seconds, basis: 'owner-estimate' as const, at: '2026-09-03T08:00:00Z' }]
   const inputs = (fields: Partial<PlanInputs> = {}) => plan({
-    settings: { title: 'Trucks', timeZone: 'Europe/Oslo', window: { start: '2026-09-03T08:00:00Z', end: '2026-09-03T08:30:00Z' }, dataDate: '2026-09-03T08:00:00Z', grid: '30s', currency: 'NOK', run: null },
+    settings: { title: 'Trucks', timeZone: 'Europe/Oslo', window: { start: '2026-09-03T08:00:00Z', end: '2026-09-03T08:30:00Z' }, dataDate: '2026-09-03T08:00:00Z', grid: '30s', currency: 'NOK', scene: null },
     calendars: [{ key: 'duty', label: 'On duty', weekly: [], periods: [{ start: '2026-09-03T08:00:00Z', end: '2026-09-03T08:30:00Z' }], except: [], source: planner }],
     resources: [
       { key: 'truck-1', label: 'Truck 1', kind: 'tool', count: 1, calendar: 'duty', maxJobs: 1, attributes: [{ key: 'payload', label: 'Payload', value: 300, unit: 'kg', changes: [{ at: '2026-09-03T08:03:00Z', value: 600 }], origin: planner }], source: planner },

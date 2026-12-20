@@ -16,11 +16,11 @@ import { actorFor, controllerOnly, inPicture, taskAuthority, unitAuthority, type
 export interface CommandContext {
   readonly state: EngineState
   readonly viewer: FieldworkViewer
-  /** Every role the Run declares, to name those that command a unit the viewer does not; none in open mode. */
+  /** Every role the scene declares, to name those that command a unit the viewer does not; none in open mode. */
   readonly roles: ReadonlyArray<SceneRole>
   /** Attribution written to `lastAction.by`: the held roles' labels, or the core actor in open mode and for the timeline. */
   readonly by: string
-  /** An id no object of the Run holds, for the record a create adds. */
+  /** An id no object of the scene holds, for the record a create adds. */
   readonly newId: (kind: 'unit' | 'task') => string
   /** The command being run: the steps it gives and the units it orders name it, for `unit.undo`. */
   readonly commandId?: CommandId
@@ -69,7 +69,7 @@ const targetSeen = (context: CommandContext, to: StepTarget): Refused | undefine
 
 /**
  * A label for a unit created without one: the type's label and the next
- * number no unit of the Run carries. An undeclared type keeps its id; the
+ * number no unit of the scene carries. An undeclared type keeps its id; the
  * engine refuses it.
  */
 const unitLabel = (state: EngineState, typeId: string): string => {

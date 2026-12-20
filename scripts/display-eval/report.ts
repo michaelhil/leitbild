@@ -128,15 +128,15 @@ export const summariseRows = (recorded: ReadonlyArray<ProbeRow>) => {
     },
     operations: summariseOperationOutcomes(rows),
     // G1 counts runs, not majorities: four cases × k=3 must pass at least 11 of 12 times. A reply that is no answer needs a re-run.
-    ...(worried.length === 0 ? {} : { worry: { runs: worried.length, passed: worried.filter(row => row.worry?.pass === true).length, unanswered: worried.filter(row => row.worry === null).map(row => row.id) } }),
+    ...(worried.length === 0 ? {} : { worry: { scenes: worried.length, passed: worried.filter(row => row.worry?.pass === true).length, unanswered: worried.filter(row => row.worry === null).map(row => row.id) } }),
     flaky: rows.filter(row => row.flaky).map(row => ({ id: row.id, correct: row.correct, decisivePass: row.decisivePass })),
   }
 }
 
 /** Per-case verdicts over k runs: display decision (recall/restraint) and decisive evidence. */
-export const verdicts = (runs: ReadonlyArray<ReadonlyArray<ProbeRow>>, field: 'correct' | 'decisivePass'): Map<string, Verdict> => {
+export const verdicts = (scenes: ReadonlyArray<ReadonlyArray<ProbeRow>>, field: 'correct' | 'decisivePass'): Map<string, Verdict> => {
   const byId = new Map<string, Array<boolean | null>>()
-  for (const rows of runs) for (const row of rows) byId.set(row.id, [...(byId.get(row.id) ?? []), row[field]])
+  for (const rows of scenes) for (const row of rows) byId.set(row.id, [...(byId.get(row.id) ?? []), row[field]])
   return new Map([...byId].map(([id, outcomes]) => [id, majority(outcomes)]))
 }
 
@@ -149,7 +149,7 @@ export const compareSides = (old: ReadonlyArray<ReadonlyArray<ProbeRow>>, candid
     const after = verdicts(candidate, field)
     return { gated: pairedComparison(split(before, false), split(after, false)), flaky: pairedComparison(split(before, true), split(after, true)) }
   }
-  const metrics = (runs: ReadonlyArray<ReadonlyArray<ProbeRow>>) => summariseRows(runs.flat())
+  const metrics = (scenes: ReadonlyArray<ReadonlyArray<ProbeRow>>) => summariseRows(scenes.flat())
   const before = metrics(old)
   const after = metrics(candidate)
   return {

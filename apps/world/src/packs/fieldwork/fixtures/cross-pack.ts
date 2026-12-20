@@ -1,5 +1,5 @@
 import type { Scene } from '@shared/components'
-import { lonLat } from './run-harness.ts'
+import { lonLat } from './scene-harness.ts'
 
 /**
  * Test-only fixture for the Fieldwork link to another Pack

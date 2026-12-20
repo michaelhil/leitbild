@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { norwayRuntimeTestOperatingPointRef } from './fixtures/grid-operating-point.ts'
 import { expression, latest, validateStyleMin } from '@maplibre/maplibre-gl-style-spec'
-import type { ActorId, CommandEnvelope, CommandId, IsoTimestamp, ObjectId, SimulationRunId } from '../src/core/model/index.ts'
+import type { ActorId, CommandEnvelope, CommandId, IsoTimestamp, ObjectId, SceneId } from '../src/core/model/index.ts'
 import { layerIdsMatching } from '../src/core/packs/layer-id-glob.ts'
 import type { PackLiveFeatureState, PackLiveMapLayerSpec } from '../src/core/packs/protocol.ts'
 import type { PackMapTheme } from '../src/core/packs/reference-style.ts'
@@ -255,7 +255,7 @@ const wire = (grid: GridRuntimeInstance, capabilityId: string): unknown => JSON.
 const command = (grid: GridRuntimeInstance, kind: string, assetId: string): void => {
   const result = applyGridCommand(grid, {
     id: `command:${crypto.randomUUID()}` as CommandId,
-    simulationRunId: 'run-grid-live' as SimulationRunId,
+    sceneId: 'scene-grid-live' as SceneId,
     actorId: 'actor:grid-live-test' as ActorId,
     kind,
     targetObjectIds: [grid.definition.gridId as ObjectId],

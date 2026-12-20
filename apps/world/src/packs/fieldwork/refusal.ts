@@ -111,8 +111,8 @@ export type AuthorityRefusalCode = typeof authorityRefusalCodes[number]
 
 /**
  * Refusals of a command the runtime does not run: it is unavailable, does
- * not accept the command kind, the input does not parse, or the Run kept
- * deleting Fieldwork records while the command was routing. A Run whose saved
+ * not accept the command kind, the input does not parse, or the scene kept
+ * deleting Fieldwork records while the command was routing. A scene whose saved
  * Fieldwork state does not read as this runtime's state does not restore
  * (`fieldwork_saved_state_invalid`): there is no migration.
  */

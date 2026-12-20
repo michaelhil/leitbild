@@ -1,5 +1,5 @@
 // "Needs your attention": the cards the plan screen leads with, in the order a planner acts on them.
-// The link card comes first until a Run is linked; the Module's own attention items follow; then the
+// The link card comes first until a scene is linked; the Module's own attention items follow; then the
 // one-sentence answer about the recommended option.
 import { simulationNow } from './edit-forms.ts'
 import { preconditions, usedWorldRefs } from '../plan/readiness.ts'
@@ -12,7 +12,7 @@ import { outcomes, stoppedEarlyLines } from './outcome.ts'
 import { crewHourPurchases } from './request.ts'
 import { goalResult, statusView, type Context } from './status-text.ts'
 
-export type CardAction = 'open-workspace' | 'link-run' | 'link-this-run' | 'refresh' | 'add-work' | 'generate' | 'why-finish' | 'why-recommended' | 'align-window'
+export type CardAction = 'open-workspace' | 'link-scene' | 'link-this-scene' | 'refresh' | 'add-work' | 'generate' | 'why-finish' | 'why-recommended' | 'align-window'
 
 export interface Card {
   readonly mark: Mark
@@ -40,7 +40,7 @@ const kindOrder: readonly AttentionKind[] = ['refusal', 'not-ready', 'decision',
  * when the plan has no "now"). A simulation at "now", days before the window, is planning ahead.
  */
 export const simulationOutsideWindow = (inputs: PlanModel['inputs'], wallNowMs: number): string | null => {
-  const sim = inputs.settings.run === null ? null : simulationNow(inputs)
+  const sim = inputs.settings.scene === null ? null : simulationNow(inputs)
   const window = inputs.settings.window
   if (sim === null || window === null) return null
   const at = Date.parse(sim)
@@ -175,19 +175,19 @@ export const needsFirstWorldRead = (inputs: PlanModel['inputs']): boolean =>
     || usedWorldRefs(inputs).some(({ ref }) => !inputs.world.facts.some(fact => fact.locator === ref.locator && fact.id === ref.fact))
   )
 
-/** `besideRun`: the plan is shown beside a Run, so an unlinked plan links that Run in one step. */
-export const attentionCards = (model: PlanModel, context: Context, wallNowMs: number = Date.now(), besideRun = false): readonly Card[] => {
+/** `besideScene`: the plan is shown beside a scene, so an unlinked plan links that scene in one step. */
+export const attentionCards = (model: PlanModel, context: Context, wallNowMs: number = Date.now(), besideScene = false): readonly Card[] => {
   const { inputs } = model
   const cards: Card[] = []
   const scene = inputs.settings.prepared
-  if (inputs.settings.run === null && besideRun) {
+  if (inputs.settings.scene === null && besideScene) {
     cards.push({
       mark: { shape: '◉', word: 'Link World' },
-      title: 'This plan is not linked to a Run yet.',
-      text: 'Link this Run to read its values. Planning only reads World; it never starts, pauses or changes a simulation.',
-      steps: [], actions: ['link-this-run'],
+      title: 'This plan is not linked to a scene yet.',
+      text: 'Link this scene to read its values. Planning only reads World; it never starts, pauses or changes a simulation.',
+      steps: [], actions: ['link-this-scene'],
     })
-  } else if (inputs.settings.run === null) {
+  } else if (inputs.settings.scene === null) {
     cards.push({
       mark: { shape: '◉', word: 'Link World' },
       title: scene === undefined
@@ -199,7 +199,7 @@ export const attentionCards = (model: PlanModel, context: Context, wallNowMs: nu
         'Come back here and choose Link the running simulation.',
         'Read the World values.',
       ],
-      actions: ['open-workspace', 'link-run'],
+      actions: ['open-workspace', 'link-scene'],
     })
   } else if (inputs.world.refreshedAt === null) {
     cards.push({

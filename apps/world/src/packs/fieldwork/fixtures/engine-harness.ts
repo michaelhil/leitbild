@@ -133,7 +133,7 @@ export const append = (unitId: string, ...stops: ReadonlyArray<StepTarget>): Int
 /** An actor giving command `commandId`, as the runtime runs a command. */
 export const commanding = (commandId: string, actor: EngineActor = controller): EngineActor => ({ ...actor, commandId: commandId as CommandId })
 
-/** Run time a unit reaches the end of its current leg from now at full pace, on the Run's millisecond clock. */
+/** Scene time a unit reaches the end of its current leg from now at full pace, on the scene's millisecond clock. */
 export const arrivalAt = (state: EngineState, id: string): number => {
   const unit = unitOf(state, id)
   if (unit.leg === undefined) throw new Error(`${id} has no leg`)

@@ -57,7 +57,7 @@ const command = (variant: string, runtime: Runtime, protection: Protection, path
 }
 const tick = (runtime: Runtime, protection: Protection) => {
   runtime.tick(1_000)
-  protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run:es01-sustained-numerical-qualification' as never, sourceRuntimeId: 'process-plant.local' })
+  protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'run:es01-sustained-numerical-qualification' as never, sourceRuntimeId: 'process-plant.local' })
 }
 const sample = (runtime: Runtime) => ({ elapsedSeconds: runtime.elapsedMs() / 1_000, values: Object.fromEntries(paths.map(path => [path, read(runtime, path)])) })
 // Emergency open-line delivery and later regulation have distinct objectives.

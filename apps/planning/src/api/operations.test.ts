@@ -43,7 +43,7 @@ describe('every write path keeps the store\'s rule: inputs change only with the 
       const stored = () => local.store.read(local.workspaceId, created.id)
       world = subjectsFor(supplyRun, valuesFor(1), '2026-09-03T08:00:00Z')
       const created = await local.create('supply-run')
-      ok(await local.call('planning.plan.edit', { resource: created.id, input: { edits: [{ edit: 'plan', run: 'run-supply' }] }, expectedRevision: 1 }))
+      ok(await local.call('planning.plan.edit', { resource: created.id, input: { edits: [{ edit: 'plan', scene: 'scene-supply' }] }, expectedRevision: 1 }))
       ok(await local.call('planning.plan.edit', { resource: created.id, input: { edits: [{ edit: 'plan', title: 'Preview only' }], preview: true } }))
       ok(await local.call('planning.sources.refresh', { input: { plan: created.id }, expectedRevision: 2 }))
       // The same values read again later: the revision and what the solver reads both stay.
@@ -70,7 +70,7 @@ describe('the Supply run cycle through the operations', () => {
     expectSmall(created.answer)
 
     // A plan-scoped edit never reads World (adversary item 20): the link is saved with the values unread.
-    const linked = await harness.call('planning.plan.edit', { resource: created.id, input: { edits: [{ edit: 'plan', run: 'run-supply' }] }, expectedRevision: 1 })
+    const linked = await harness.call('planning.plan.edit', { resource: created.id, input: { edits: [{ edit: 'plan', scene: 'scene-supply' }] }, expectedRevision: 1 })
     expect(linked.body.result.plan.revision).toBe(2)
     expect(harness.journal).toEqual([])
     expect(linked.body.result.problems.every((problem: { code: string }) => problem.code === 'world-unread')).toBe(true)
@@ -83,7 +83,7 @@ describe('the Supply run cycle through the operations', () => {
     // One read for all subjects, followed over its pages with the same question.
     const subjects = worldSubjects(supplyRun)
     expect(harness.journal.length).toBeGreaterThan(1)
-    expect(harness.journal.every(entry => entry.capabilityId === 'world.simulation-run.planning-facts' && JSON.stringify((entry.input as { subjects: string[] }).subjects) === JSON.stringify(subjects))).toBe(true)
+    expect(harness.journal.every(entry => entry.capabilityId === 'world.scene.planning-facts' && JSON.stringify((entry.input as { subjects: string[] }).subjects) === JSON.stringify(subjects))).toBe(true)
     const stored = await harness.store.read(harness.workspaceId, created.id)
     expect(stored.inputs.world.facts.length).toBe(world.reduce((sum, subject) => sum + subject.facts.length, 0))
     expect(stored.inputs.jobs.every(job => job.duration.origin.by !== 'world' || job.duration.value === null)).toBe(true)
@@ -127,7 +127,7 @@ describe('the Supply run cycle through the operations', () => {
   test('a refresh with an unknown locator is refused as World named it, and nothing is saved', async () => {
     world = []
     const created = await harness.create('supply-run')
-    await harness.call('planning.plan.edit', { resource: created.id, input: { edits: [{ edit: 'plan', run: 'run-other' }] }, expectedRevision: 1 })
+    await harness.call('planning.plan.edit', { resource: created.id, input: { edits: [{ edit: 'plan', scene: 'scene-other' }] }, expectedRevision: 1 })
     const refused = await harness.call('planning.sources.refresh', { input: { plan: created.id }, expectedRevision: 2 })
     expect([refused.status, refused.body.error.code, refused.body.error.details.subjects.length]).toEqual([404, 'unknown_subject', worldSubjects(supplyRun).length])
     expect((await harness.store.read(harness.workspaceId, created.id)).revision).toBe(2)
@@ -209,7 +209,7 @@ describe('ai fixes: the plan target in results, refresh batches', () => {
     world = [...subjects('process-plant', 40), ...subjects('fieldwork', 33)]
     const local = await createHarness({ definitions: withTrainACase, subjects: () => world })
     try {
-      const plant = await local.create('blank', { edits: [...many('process-plant', 40), { edit: 'plan', run: 'run-many' }] })
+      const plant = await local.create('blank', { edits: [...many('process-plant', 40), { edit: 'plan', scene: 'scene-many' }] })
       const read = await local.call('planning.sources.refresh', { input: { plan: plant.id }, expectedRevision: 1 })
       expect(read.status).toBe(200)
       // Each request names at most 32 subjects; a batch's later pages repeat its question with a cursor.
@@ -220,12 +220,12 @@ describe('ai fixes: the plan target in results, refresh batches', () => {
       // One deadline covers every batch: each answer alone is in time, together they are not, and nothing is saved.
       const slow = await createHarness({ definitions: withTrainACase, subjects: () => world, worldAnswerAfterMs: 60, refreshDeadlineMs: 100 })
       try {
-        const late = await slow.create('blank', { edits: [...many('process-plant', 40), { edit: 'plan', run: 'run-many' }] })
+        const late = await slow.create('blank', { edits: [...many('process-plant', 40), { edit: 'plan', scene: 'scene-many' }] })
         const refusedLate = await slow.call('planning.sources.refresh', { input: { plan: late.id }, expectedRevision: 1 })
         expect([refusedLate.status, refusedLate.body.error.code, slow.journal.length > 1]).toEqual([503, 'world_unavailable', true])
         expect((await slow.store.read(slow.workspaceId, late.id)).inputs.world.facts).toEqual([])
       } finally { await slow.close() }
-      const fieldwork = await local.create('blank', { edits: [...many('fieldwork', 33), { edit: 'plan', run: 'run-many' }] })
+      const fieldwork = await local.create('blank', { edits: [...many('fieldwork', 33), { edit: 'plan', scene: 'scene-many' }] })
       const refused = await local.call('planning.sources.refresh', { input: { plan: fieldwork.id }, expectedRevision: 1 })
       expect([refused.status, refused.body.error.code, refused.body.error.message]).toEqual([400, 'world_read_limit', 'This plan names 33 Fieldwork items; their arrival times are read together, at most 32 at once. Remove the items the plan does not need.'])
     } finally { await local.close() }
@@ -288,7 +288,7 @@ describe('ops fixes: option identity, one Generate at a time, baseline bound, re
     try {
       world = padded(subjectsFor(supplyRun, valuesFor(1), '2026-09-03T08:00:00Z'))
       const created = await slow.create('supply-run')
-      await slow.call('planning.plan.edit', { resource: created.id, input: { edits: [{ edit: 'plan', run: 'run-slow' }] }, expectedRevision: 1 })
+      await slow.call('planning.plan.edit', { resource: created.id, input: { edits: [{ edit: 'plan', scene: 'scene-slow' }] }, expectedRevision: 1 })
       const refused = await slow.call('planning.sources.refresh', { input: { plan: created.id }, expectedRevision: 2 })
       expect([refused.status, refused.body.error.code, refused.body.error.retryable, refused.body.error.message]).toEqual([503, 'world_unavailable', true, 'World did not answer within 0.1 s; nothing was saved. Try again.'])
       const stored = await slow.store.read(slow.workspaceId, created.id)
@@ -309,13 +309,13 @@ describe('the time step chosen at create (walk fix 18)', () => {
 })
 
 describe('a plan-scoped edit never reads World; preview names what the re-timing breaks (adversary items 20, 22)', () => {
-  test('adding World items and linking a Run make no World call; refresh then reads them', async () => {
+  test('adding World items and linking a scene make no World call; refresh then reads them', async () => {
     world = [{ locator: 'fieldwork/unit/unit%3Atruck-9', label: 'Truck 9', kind: 'unit', facts: [{ id: 'unit:truck-9/property/payloadKg', label: 'Payload', quantity: 'payloadKg', unit: 'kg', value: 900, basis: 'configured', at: '2026-09-03T08:00:00Z' }] }]
     const local = await createHarness({ definitions: withTrainACase, subjects: () => world })
     try {
       const plan = await local.create('blank', { edits: [{ edit: 'calendar', key: 'duty', label: 'On duty', periods: [{ start: '2026-09-03T08:00:00Z', end: '2026-09-03T08:30:00Z' }] }] })
       const added = await local.call('planning.plan.edit', { resource: plan.id, expectedRevision: 1, input: { edits: [
-        { edit: 'plan', run: 'run-any' },
+        { edit: 'plan', scene: 'scene-any' },
         { edit: 'resource', key: 'truck-9', label: 'Truck 9', kind: 'tool', count: 1, calendar: 'duty', locator: 'fieldwork/unit/unit%3Atruck-9', attributes: [{ key: 'payloadKg', label: 'Payload', unit: 'kg', fromWorld: { locator: 'fieldwork/unit/unit%3Atruck-9', fact: 'unit:truck-9/property/payloadKg' } }] },
         // The payload is used: a job asks for at least 500 kg (walk 3, R3-2: only a used value is required).
         { edit: 'job', key: 'haul', title: 'Haul water', kind: 'work', isolation: 'none', duration: { value: 10, unit: 'min', calendar: 'working' }, needs: [{ anyOf: ['truck-9'], amount: 1, where: { attribute: 'payloadKg', atLeast: 500, unit: 'kg' } }] },
@@ -359,7 +359,7 @@ describe('the linked simulation against the plan window (walk 2, R2-6)', () => {
     try {
       const truck = { edit: 'resource', key: 'truck-9', label: 'Truck 9', kind: 'tool', count: 1, calendar: 'duty', locator: 'fieldwork/unit/unit%3Atruck-9', attributes: [{ key: 'payloadKg', label: 'Payload', unit: 'kg', fromWorld: { locator: 'fieldwork/unit/unit%3Atruck-9', fact: 'unit:truck-9/property/payloadKg' } }] }
       const plan = await local.create('blank', { edits: [
-        { edit: 'plan', timeZone: 'Europe/Oslo', window: { start: '2026-11-12T08:00:00Z', end: '2026-11-17T08:00:00Z' }, run: 'run-any' },
+        { edit: 'plan', timeZone: 'Europe/Oslo', window: { start: '2026-11-12T08:00:00Z', end: '2026-11-17T08:00:00Z' }, scene: 'scene-any' },
         { edit: 'calendar', key: 'duty', label: 'On duty', periods: [{ start: '2026-11-12T08:00:00Z', end: '2026-11-13T08:00:00Z' }] }, truck,
       ] })
       const read = await local.call('planning.sources.refresh', { input: { plan: plan.id }, expectedRevision: 1 })

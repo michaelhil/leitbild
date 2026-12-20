@@ -23,9 +23,9 @@ const setup = async (readGuidePromptEvidence?: GuidePromptEvidenceReader) => {
   const workspaceId = newWorkspaceId()
   const request = new Request(`http://world.test/internal/workspaces/${workspaceId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workspaceId }) })
   expect((await handleWorldModuleApi(request, new URL(request.url), workspaces))?.status).toBe(201)
-  const registry = workspaces.getLoaded(workspaceId)!.simulationRuns
+  const registry = workspaces.getLoaded(workspaceId)!.scenes
   const scene = sceneWith(testScene('test-response'), { id: 'guided-test' }, {
-    guide: { id: 'orientation', title: 'Learn the Run', startPaused: true,
+    guide: { id: 'orientation', title: 'Learn the scene', startPaused: true,
       entry: { kind: 'clock', beforeSeconds: 1 }, steps: [
         { id: 'locate', title: 'Locate a unit', instruction: 'Observe the unit. Continue records acknowledgement, not understanding.',
           effects: [{ id: 'focus-unit', target: { kind: 'object', objectId: 'unit:a12' }, action: { kind: 'focus' } }], completion: { kind: 'acknowledge' } },
@@ -51,8 +51,8 @@ const invoke = async (workspaces: WorldWorkspaceRuntimeRegistry, workspaceId: Wo
 
 test('published guide operations persist honest learning evidence, restore it, and keep copy/reset independent', async () => {
   const { registry, workspaces, workspaceId, runtime } = await setup()
-  const resource = { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: runtime.id }
-  const call = (suffix: string, input: unknown) => invoke(workspaces, workspaceId, `world.simulation-run.${suffix}`, input, { resource })
+  const resource = { workspaceId, moduleId: 'world', type: 'world.scene', id: runtime.id }
+  const call = (suffix: string, input: unknown) => invoke(workspaces, workspaceId, `world.scene.${suffix}`, input, { resource })
   expect(runtime.snapshot().clock?.paused).toBe(true)
   const registration = await call('presentation.register', { clientId: 'screen-a', documentId: 'doc-a' })
   const recipient = presentationRecipientSchema.parse(registration.body.result)
@@ -86,8 +86,8 @@ test('published guide operations persist honest learning evidence, restore it, a
   const copy = await registry.copy(runtime.id, {})
   expect(await registry.guideFile(copy.id, completed.attemptId!).read()).toBeNull()
   const copiedResource = { ...resource, id: copy.id }
-  const copyRegistration = await invoke(workspaces, workspaceId, 'world.simulation-run.presentation.register', { clientId: 'copy', documentId: 'copy-doc' }, { resource: copiedResource })
-  const incompatible = await invoke(workspaces, workspaceId, 'world.simulation-run.guide.start', { recipient: copyRegistration.body.result }, { resource: copiedResource })
+  const copyRegistration = await invoke(workspaces, workspaceId, 'world.scene.presentation.register', { clientId: 'copy', documentId: 'copy-doc' }, { resource: copiedResource })
+  const incompatible = await invoke(workspaces, workspaceId, 'world.scene.guide.start', { recipient: copyRegistration.body.result }, { resource: copiedResource })
   expect(incompatible.body.error.code).toBe('guide_entry_unmet')
   await registry.close(runtime.id)
   const restored = await call('guide.read', { attemptId: completed.attemptId })
@@ -110,8 +110,8 @@ test('a draft receipt cannot stand in for owner-verified submission and complete
   }))
   const prompted = sceneWith(scene, { id: 'prompt-guide' }, { guide: { id: 'ask', title: 'Ask for a report', steps: [{ id: 'ask', title: 'Ask', instruction: 'Edit and send this prompt yourself. Skip if no provider is available.', effects: [{ id: 'prompt', target: { kind: 'composer' }, action: { kind: 'draft', text: 'Report on the current unit' } }], completion: { kind: 'prompt-response', effectId: 'prompt' } }] } })
   const runtime = await registry.create({ scene: givenSceneOf(prompted) })
-  const resource = { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: runtime.id }
-  const call = (operation: string, input: unknown) => invoke(workspaces, workspaceId, `world.simulation-run.${operation}`, input, { resource })
+  const resource = { workspaceId, moduleId: 'world', type: 'world.scene', id: runtime.id }
+  const call = (operation: string, input: unknown) => invoke(workspaces, workspaceId, `world.scene.${operation}`, input, { resource })
   let recipient = presentationRecipientSchema.parse((await call('presentation.register', { clientId: 'screen', documentId: 'doc' })).body.result)
   let reading = guideReadingSchema.parse((await call('guide.start', { recipient })).body.result)
   expectedSource = reading.attemptId!; expectedExecution = reading.stepAttemptId!
@@ -119,7 +119,7 @@ test('a draft receipt cannot stand in for owner-verified submission and complete
   reading = guideReadingSchema.parse((await call('guide.receipt', { attemptId: reading.attemptId, stepAttemptId: reading.stepAttemptId, effectId: 'prompt', recipient, receipt: { requestId: effect.requestId, documentId: recipient.documentId, status: 'applied', at: new Date().toISOString() } })).body.result)
   const advance = () => call('guide.advance', { attemptId: reading.attemptId, expectedRevision: reading.revision, recipient, action: 'next' })
   expect((await advance()).body.error.code).toBe('guide_prompt_pending')
-  const hint = { attemptId: reading.attemptId, stepAttemptId: reading.stepAttemptId, effectId: 'prompt', recipient, requestId: effect.requestId, messageId: 'actual-human-message', room: { workspaceId, moduleId: 'agents', type: 'agents.room', id: 'run-assistant' } }
+  const hint = { attemptId: reading.attemptId, stepAttemptId: reading.stepAttemptId, effectId: 'prompt', recipient, requestId: effect.requestId, messageId: 'actual-human-message', room: { workspaceId, moduleId: 'agents', type: 'agents.room', id: 'scene-assistant' } }
   reading = guideReadingSchema.parse((await call('guide.prompt', hint)).body.result)
   expect(reading.prompt?.status).toBe('unavailable')
   expect((await advance()).status).toBe(409)
@@ -141,12 +141,12 @@ test('a draft receipt cannot stand in for owner-verified submission and complete
 
 test('AI reads of a scene omit its future guide source', async () => {
   const { workspaces, workspaceId, runtime } = await setup()
-  const resource = { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: runtime.id }
-  const inspected = await invoke(workspaces, workspaceId, 'world.simulation-run.inspect', {}, { resource }, 'ai')
+  const resource = { workspaceId, moduleId: 'world', type: 'world.scene', id: runtime.id }
+  const inspected = await invoke(workspaces, workspaceId, 'world.scene.inspect', {}, { resource }, 'ai')
   expect(inspected.status).toBe(200)
   expect(JSON.stringify(inspected.body)).not.toContain('future-instructor-secret')
-  expect(JSON.stringify(await (await workspaces.getOrLoad(workspaceId)).simulationRuns.storedScene(runtime.id))).toContain('future-instructor-secret')
+  expect(JSON.stringify(await (await workspaces.getOrLoad(workspaceId)).scenes.storedScene(runtime.id))).toContain('future-instructor-secret')
   // AI cannot register a receiver in order to impersonate a learner or choose another browser.
-  const forbidden = await invoke(workspaces, workspaceId, 'world.simulation-run.presentation.register', { clientId: 'ai', documentId: 'fake' }, { resource }, 'ai')
+  const forbidden = await invoke(workspaces, workspaceId, 'world.scene.presentation.register', { clientId: 'ai', documentId: 'fake' }, { resource }, 'ai')
   expect(forbidden.body.error.code).toBe('presentation_receiver_for_people')
 })

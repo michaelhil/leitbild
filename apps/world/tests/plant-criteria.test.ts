@@ -4,16 +4,16 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
-import { displayRunOf } from '../src/core/api/display-capabilities.ts'
+import { displaySceneOf } from '../src/core/api/display-capabilities.ts'
 import type { ActorId, IsoTimestamp } from '../src/core/model/index.ts'
 import { displaySpecSchema } from '../src/core/observation/spec.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
-import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
-import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
+import { createSceneRegistry, type SceneRegistry } from '../src/core/scenes/registry.ts'
+import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
 import { composeDefault, composeVignette } from '../src/features/displays/compose/compose.ts'
 import { zoneRows, type VignetteSection, type VignetteView } from '../src/features/displays/compose/model.ts'
-import { compileVignette, sampleVignette, type ViewRun } from '../src/features/displays/compose/view.ts'
+import { compileVignette, sampleVignette, type ViewScene } from '../src/features/displays/compose/view.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenes } from '../src/scenes/definitions.ts'
 import { valueLook } from '../src/ui/embed/vignette/readout.ts'
@@ -35,15 +35,15 @@ const person = { id: 'actor:human:criteria' as ActorId, label: 'Criteria', role:
 const plantId = 'plant:halden-1'
 const path = (ref: string) => ref.slice(ref.indexOf('#') + 1)
 
-let registry: SimulationRunRegistry
+let registry: SceneRegistry
 let dataDir: string
-let runtime: SimulationRunRuntime
+let runtime: SceneRuntime
 let start: number
 const play = (seconds: number) => runtime.runMaximumPace(new Date(start + seconds * 1_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
-const runNow = (): Promise<ViewRun> => displayRunOf(registry, runtime, person)
+const runNow = (): Promise<ViewScene> => displaySceneOf(registry, runtime, person)
 beforeAll(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'leitbild-criteria-'))
-  registry = createSimulationRunRegistry({
+  registry = createSceneRegistry({
     dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     runtimeAdapters: assembly.runtimeAdapters,

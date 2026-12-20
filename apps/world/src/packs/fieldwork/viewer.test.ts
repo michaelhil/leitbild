@@ -6,8 +6,8 @@ import { prepareCommand, type CommandContext } from './commands.ts'
 import { executeIntent } from './engine/engine.ts'
 import { emptyEngineState, type EngineState } from './engine/model.ts'
 import { at, commanding, configOf, controller, emptyState, low, newTask, newUnit, ports, runAll, start, templates, types } from './fixtures/engine-harness.ts'
-import { groupThing } from './fixtures/groups-run.ts'
-import { engineSceneWith } from './fixtures/run-harness.ts'
+import { groupThing } from './fixtures/groups-scene.ts'
+import { engineSceneWith } from './fixtures/scene-harness.ts'
 import { recommend } from './recommend.ts'
 import { readSituation } from './situation/situation.ts'
 import { refusalCode } from './refusal.ts'
@@ -19,7 +19,7 @@ const groupConfig = configOf(engineSceneWith(
   { sides: { north: { label: 'North', colour: '#1565c0' } } },
 ))
 
-/** The roles of a sided Run: the groups' roles, an operator role that is no group's, and a controller. */
+/** The roles of a sided scene: the groups' roles, an operator role that is no group's, and a controller. */
 const declared: ReadonlyArray<SceneRole> = [
   { id: 'group:ground', label: 'Ground lead', class: 'operator', sees: ['north'] },
   { id: 'group:air', label: 'Air lead', class: 'operator', sees: ['north'] },
@@ -57,7 +57,7 @@ describe('Fieldwork viewer', () => {
     expect(openViewer).toEqual({ class: 'controller', sees: 'all', roles: [] })
     expect(resolveViewer({ roleIds: ['group:ground', 'group:air'], class: 'operator', sees: ['north'] }, declared))
       .toEqual({ class: 'operator', sees: ['north'], roles: declared.slice(0, 2) })
-    expect(() => resolveViewer({ roleIds: ['ghost'], class: 'operator', sees: 'all' }, declared)).toThrow('The caller holds role ghost, which this Run does not declare')
+    expect(() => resolveViewer({ roleIds: ['ghost'], class: 'operator', sees: 'all' }, declared)).toThrow('The caller holds role ghost, which this scene does not declare')
   })
 
   test('lastAction.by names the held roles by label, and the core actor only without roles, an AI agent marked as one', () => {

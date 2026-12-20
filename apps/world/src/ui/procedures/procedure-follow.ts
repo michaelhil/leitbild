@@ -1,19 +1,19 @@
 import type { ProcedureInputFocus } from './procedure-input.ts'
 import type { ObjectId, ProcedureId, ProcedureRunId, ProcedureRunState, ProcedureStepId } from '../../core/model/index.ts'
-import type { SimulationRunEventPayload } from '../simulation-run-events.ts'
+import type { SceneEventPayload } from '../scene-events.ts'
 import { procedureActorIsAi, procedureRunFor } from './procedure-run-selectors.ts'
 
-// A procedure window follows a Run an AI agent drives: it scrolls to the Run's
-// new current step and goes on to the procedure a transfer hands the Run to,
+// A procedure window follows a run an AI agent drives: it scrolls to the run's
+// new current step and goes on to the procedure a transfer hands the run to,
 // as the person's own confirmed transfer would. It moves only once the person
-// has left the window alone for a few seconds, and never takes focus. A Run a
-// person drives, or nobody does, moves only when someone moves it. A Run an AI
+// has left the window alone for a few seconds, and never takes focus. A run a
+// person drives, or nobody does, moves only when someone moves it. A run an AI
 // agent starts live opens its unit's procedure window on it, once per start.
 
 /** How long a window waits after the person's last pointer, wheel, touch or key in it before it moves by itself. */
 export const procedureFollowIdleMs = 4_000
 
-/** What a window last showed of its document's Run on its unit; an AI agent's move is the difference. */
+/** What a window last showed of its document's run on its unit; an AI agent's move is the difference. */
 export interface ProcedureFollowMark {
   /** The document and unit shown, as `procedureViewKey` writes them. */
   readonly documentKey: string
@@ -42,9 +42,9 @@ const stay: ProcedureFollowMove = { kind: 'none' }
 const aiDrives = (run: ProcedureRunState): boolean => run.status === 'active' && run.driver?.kind === 'ai'
 
 /**
- * The Run a transfer handed an AI-driven Run to: the procedure its current
+ * The run a transfer handed an AI-driven run to: the procedure its current
  * step's decision named, on the same unit, where it is active and an AI agent
- * drives it too. Null for every other Run, and for a destination a person drives.
+ * drives it too. Null for every other run, and for a destination a person drives.
  */
 export const procedureTransferDestination = (
   runs: ReadonlyArray<ProcedureRunState>,
@@ -58,21 +58,21 @@ export const procedureTransferDestination = (
 }
 
 /**
- * What a window does by itself now. Asked to show a Run an AI agent started on
+ * What a window does by itself now. Asked to show a run an AI agent started on
  * its unit, it shows it, or scrolls to its current step where it shows it
- * already. Its own Run, transferred by an AI agent since the window last looked,
- * leads it to the destination; an AI-driven Run whose current step moved, or
+ * already. Its own run, transferred by an AI agent since the window last looked,
+ * leads it to the destination; an AI-driven run whose current step moved, or
  * that an AI agent started on the document shown, scrolls it there. Changes from
- * this window's own write, a document or unit it just loaded, and Runs a person
+ * this window's own write, a document or unit it just loaded, and runs a person
  * drives or shares move nothing. Every move waits until the person has left the
  * window alone for `idleMs`.
  */
 export const procedureFollowAction = (config: {
   readonly runs: ReadonlyArray<ProcedureRunState>
-  /** The document shown, by `procedureViewKey`, and its Run on the window's unit. */
+  /** The document shown, by `procedureViewKey`, and its run on the window's unit. */
   readonly shown: { readonly documentKey: string; readonly run: ProcedureRunState | null }
   readonly mark: ProcedureFollowMark | null
-  /** A Run on the window's unit an AI agent started, which the route asked this window to show. */
+  /** A run on the window's unit an AI agent started, which the route asked this window to show. */
   readonly request: ProcedureRunState | null
   /** A write of this window's own is on its way: what changes meanwhile is its own doing. */
   readonly ownWrite: boolean
@@ -110,19 +110,19 @@ export interface ProcedureSystemWindowEntry {
   /** Counts how often the unit's procedures were opened again; each raises and focuses the open window. */
   readonly inputFocus?: ProcedureInputFocus | undefined
   readonly focusRequest?: number
-  /** The Run an AI agent last started on the unit: the open window shows it, neither raised nor focused. A new object per start. */
+  /** The run an AI agent last started on the unit: the open window shows it, neither raised nor focused. A new object per start. */
   readonly aiStart?: { readonly runId: ProcedureRunId }
 }
 
 /**
- * The procedure Runs an AI agent started or resumed in one committed batch:
+ * The procedure runs an AI agent started or resumed in one committed batch:
  * one whose start or resume made an AI agent its driver, or that an AI agent
  * resumed while still driving it. Each is shown once in its unit's procedure
- * window. A batch that closes a Run as transferred hands that Run's driver on
+ * window. A batch that closes a run as transferred hands that run's driver on
  * to its destination; the window showing the source follows it there
  * (`procedureFollowAction`), so a transfer opens no window.
  */
-export const procedureAiStartedRunIds = (events: ReadonlyArray<SimulationRunEventPayload>): ReadonlyArray<ProcedureRunId> => {
+export const procedureAiStartedRunIds = (events: ReadonlyArray<SceneEventPayload>): ReadonlyArray<ProcedureRunId> => {
   const lifecycle = events.flatMap(event => event.procedureRun === undefined ? [] : [event.procedureRun])
   if (lifecycle.some(event => event.type === 'procedure.run.closed' && event.status === 'transferred')) return []
   const aiDriven = new Set(lifecycle.flatMap(event => event.type === 'procedure.run.driver.changed'
@@ -135,9 +135,9 @@ export const procedureAiStartedRunIds = (events: ReadonlyArray<SimulationRunEven
 }
 
 /**
- * What a Run read settles of the AI starts awaiting it: each Run it holds is
+ * What a run read settles of the AI starts awaiting it: each run it holds is
  * settled, and shown while it is active and an AI agent drives it. A start
- * whose Run the read lacks waits for the next read.
+ * whose run the read lacks waits for the next read.
  */
 export const procedureAiStartsRead = (
   runs: ReadonlyArray<ProcedureRunState>,
@@ -148,7 +148,7 @@ export const procedureAiStartsRead = (
 }
 
 /**
- * The procedure windows once an AI agent's Run on a unit is shown: the unit's
+ * The procedure windows once an AI agent's run on a unit is shown: the unit's
  * open window shows it in place, neither raised nor focused, else a new window
  * opens on it. A window the person closed opens again only for a later start.
  */

@@ -78,9 +78,9 @@ describe('Svelte lifecycle policy', () => {
 
     // A display's page is fixed for the life of its frame: live telemetry,
     // zoom and dragging resize the frame but never reload or blank it. The
-    // framed views sample the Run themselves, so the window installs no poller.
+    // framed views sample the scene themselves, so the window installs no poller.
     expect(frameSource).toContain('const source = untrack(() =>')
-    expect(windowSource).toContain('const runId = untrack(() => simulationRunId)')
+    expect(windowSource).toContain('const openSceneId = untrack(() => sceneId)')
     expect(windowSource).not.toContain('setInterval(')
     expect(frameSource).not.toContain('setInterval(')
   })

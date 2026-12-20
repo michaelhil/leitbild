@@ -36,14 +36,14 @@ const VISIBLE_CHARACTER = /[\p{L}\p{N}\p{S}\p{P}]/u
 const BRAILLE_BLANK = /\u2800/gu
 // Only space separators collapse; every other whitespace-like character is
 // one of the forbidden categories above and is rejected rather than hidden.
-const SPACE_RUNS = /\p{Zs}+/gu
+const SPACE_SCENES = /\p{Zs}+/gu
 const EDGE_SPACES = /^\p{Zs}+|\p{Zs}+$/gu
 
 /** The uniqueness key of an already normalised name. Locale-free on purpose. */
 export const personNameKey = (normalisedName: string): string => normalisedName.toLowerCase()
 
 export const normalisePersonName = (raw: string): PersonNameResult => {
-  const name = raw.normalize('NFKC').replace(EDGE_SPACES, '').replace(SPACE_RUNS, ' ')
+  const name = raw.normalize('NFKC').replace(EDGE_SPACES, '').replace(SPACE_SCENES, ' ')
   if (name.length === 0) return { ok: false, reason: 'empty' }
   if (FORBIDDEN_CHARACTERS.test(name)) return { ok: false, reason: 'invalid_characters' }
   if (!VISIBLE_CHARACTER.test(name.replace(BRAILLE_BLANK, ''))) return { ok: false, reason: 'invalid_characters' }

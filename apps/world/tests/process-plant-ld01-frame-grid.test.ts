@@ -112,7 +112,7 @@ describe('the LD-01 frame grid (R4-GRID frame rule)', () => {
     expect(() => ld01FrameGrid(0.1 + Number.EPSILON)).toThrow('not a whole number of milliseconds')
   })
 
-  test('the Run\'s whole milliseconds reach frame start + n after n frames\' worth, however they are sliced, over 10^7 frames', () => {
+  test('the scene\'s whole milliseconds reach frame start + n after n frames\' worth, however they are sliced, over 10^7 frames', () => {
     for (const start of [0, 36_551]) {
       let tick: Ld01FramePosition = { frame: start, remainderMs: 0 }
       let sliced: Ld01FramePosition = { frame: start, remainderMs: 0 }

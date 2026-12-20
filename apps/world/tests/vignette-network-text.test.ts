@@ -4,14 +4,14 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
-import { displayRunOf } from '../src/core/api/display-capabilities.ts'
+import { displaySceneOf } from '../src/core/api/display-capabilities.ts'
 import type { ActorId, IsoTimestamp, ObjectId } from '../src/core/model/index.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
-import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
+import { createSceneRegistry, type SceneRegistry } from '../src/core/scenes/registry.ts'
 import { composeDefault } from '../src/features/displays/compose/compose.ts'
 import type { VignetteSection } from '../src/features/displays/compose/model.ts'
-import { compileVignette, sampleVignette, type ViewRun } from '../src/features/displays/compose/view.ts'
+import { compileVignette, sampleVignette, type ViewScene } from '../src/features/displays/compose/view.ts'
 import { NETWORK, NETWORK_SEPARATOR } from '../src/features/displays/topology/network-room.ts'
 import { FLOW_TEXT, textWidth } from '../src/features/displays/topology/text.ts'
 import { wholeWordsWithin } from '../src/packs/electric-grid/observation/declarations.ts'
@@ -33,25 +33,25 @@ const routing = createDirectRoutingAdapter()
 const assembly = createWorldApplicationAssembly({ routing })
 const person = { id: 'actor:human:network-text' as ActorId, label: 'Network text', role: 'operator' as const }
 const GRID = 'grid:halden-four-unit' as ObjectId
-let registry: SimulationRunRegistry
+let registry: SceneRegistry
 let dataDir: string
-let run: ViewRun
+let scene: ViewScene
 const drawn = new Map<string, { readonly section: Topology; readonly drawing: NetworkDrawing }>()
 
 /** A default's network drawing as the window draws it, from its first sample. */
 const drawingOf = async (subject: string): Promise<{ readonly section: Topology; readonly drawing: NetworkDrawing }> => {
-  const outcome = await composeDefault(run, subject)
+  const outcome = await composeDefault(scene, subject)
   if (!outcome.ok) throw new Error(`${subject}: ${JSON.stringify(outcome.issues)}`)
-  const view = await compileVignette(run, outcome.state)
+  const view = await compileVignette(scene, outcome.state)
   const section = view.sections.find((entry): entry is Topology => entry.kind === 'topology' && entry.family === 'network')
   if (section === undefined) throw new Error(`${subject}: no network drawing (${view.sections.map(entry => entry.kind).join(', ')})`)
-  const sample = await sampleVignette(run, outcome.state)
+  const sample = await sampleVignette(scene, outcome.state)
   return { section, drawing: networkDrawing(section, sample.observations) }
 }
 
 beforeAll(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'leitbild-network-text-'))
-  registry = createSimulationRunRegistry({
+  registry = createSceneRegistry({
     dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     runtimeAdapters: assembly.runtimeAdapters,
@@ -60,7 +60,7 @@ beforeAll(async () => {
   const runtime = await registry.create({ preparedId: 'halden-normal-operation' })
   await runtime.setClock({ paused: true })
   await runtime.runMaximumPace(new Date(Date.parse(runtime.snapshot().clock!.currentTime) + 10_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
-  run = await displayRunOf(registry, runtime, person)
+  scene = await displaySceneOf(registry, runtime, person)
   // The grid's overview, then a bus and a line it draws, each opened as its element's default.
   const overview = await drawingOf(GRID)
   drawn.set('overview', overview)

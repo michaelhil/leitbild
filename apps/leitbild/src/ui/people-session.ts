@@ -1,4 +1,4 @@
-// The people client (CONTRACT "Host UI client"): who else is in this Run, my
+// The people client (CONTRACT "Host UI client"): who else is in this scene, my
 // name, and direct messages, all through the Agents people Capabilities via
 // the Host's invoke path. Framework-free: every browser facility is a port, so
 // the tests drive the network, storage, timers, locks and page lifecycle.
@@ -8,7 +8,7 @@
 //   adopted from the `storage` event. Blocked storage gives a page-only
 //   identity and says so.
 // - Sync: exactly one request in flight, each answer chaining the next (a held
-//   request while nothing changes). A Run switch aborts it and asks again at
+//   request while nothing changes). A scene switch aborts it and asks again at
 //   once; answers for an older generation are dropped.
 // - Trouble: transient failures back off 1, 2, 4, 8, 15 s (±30 %), keep the
 //   last known state, and show nothing for 3 s, "Reconnecting…" until 30 s,
@@ -167,14 +167,14 @@ export type ConnectionNotice = 'none' | 'reconnecting' | 'unreachable'
 export interface PersonView {
   readonly id: string
   readonly name: string
-  /** In this Run now. */
+  /** In this scene now. */
   readonly here: boolean
   readonly unread: number
 }
 
 export interface ChatView {
   readonly with: PersonView
-  /** false while the first snapshot of a newly opened Run is on its way. */
+  /** false while the first snapshot of a newly opened scene is on its way. */
   readonly hereKnown: boolean
   readonly loading: boolean
   readonly loadFailed: boolean
@@ -192,7 +192,7 @@ export type ToastView =
 export interface Announcement { readonly id: number; readonly text: string }
 
 export interface PeopleState {
-  /** A Run is being viewed, so presence is live. */
+  /** A scene is being viewed, so presence is live. */
   readonly active: boolean
   readonly status: 'starting' | 'ready' | 'failed'
   readonly failure: string | null
@@ -204,11 +204,11 @@ export interface PeopleState {
   readonly me: PersonWire | null
   /** The remembered name that was taken here when this browser joined. */
   readonly preferredNameTaken: string | null
-  /** false until the first snapshot of the current Run arrives (no "Just you" flash). */
+  /** false until the first snapshot of the current scene arrives (no "Just you" flash). */
   readonly presentKnown: boolean
-  /** Others in this Run, in arrival order. */
+  /** Others in this scene, in arrival order. */
   readonly present: ReadonlyArray<PersonView>
-  /** Conversations with people not in this Run, newest first. */
+  /** Conversations with people not in this scene, newest first. */
   readonly earlier: ReadonlyArray<PersonView>
   readonly unreadTotal: number
   readonly chat: ChatView | null
@@ -221,14 +221,14 @@ export type RenameOutcome = { readonly ok: true; readonly name: string } | { rea
 export interface PeopleSession {
   state(): PeopleState
   subscribe(listener: (state: PeopleState) => void): () => void
-  /** The Run on screen, or null when the page leaves the Run view. */
+  /** The scene on screen, or null when the page leaves the scene view. */
   setViewing(viewing: ViewingReference | null): void
   openChat(person: PersonWire): void
   closeChat(): void
   /**
    * Whether the open chat shows its newest message (no "new messages" pill);
    * only then is it read. Unknown, so false, until the chat on screen reports
-   * it after its first scroll: opening a chat or changing the Run reads nothing.
+   * it after its first scroll: opening a chat or changing the scene reads nothing.
    */
   setChatAtBottom(atBottom: boolean): void
   retryChatLoad(): void
@@ -1108,7 +1108,7 @@ export const createPeopleSession = (options: { readonly workspaceId: string; rea
       currentViewingKey = key
       presentOrder = []
       presentKnown = false
-      // The chat on screen reports again; a chat that left with the Run view is not on screen.
+      // The chat on screen reports again; a chat that left with the scene view is not on screen.
       chatAtBottom = false
       if (next === null) {
         stopLoop()

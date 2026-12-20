@@ -493,7 +493,7 @@ export const hostDisplayFrame = (config: {
   // Gestures and the room needed go to a display window only; a frame no window
   // presents (a chat answer's inline display) zooms and scrolls as any page.
   const windowStops: Array<() => void> = []
-  // A frame that is not on screen (its tab hidden, or its pane collapsed by the page around it) asks the Run nothing.
+  // A frame that is not on screen (its tab hidden, or its pane collapsed by the page around it) asks the scene nothing.
   const page = createPageVisibility({
     tabVisible: () => document.visibilityState === 'visible',
     onTabVisibility: changed => listenTo(document, 'visibilitychange', changed),

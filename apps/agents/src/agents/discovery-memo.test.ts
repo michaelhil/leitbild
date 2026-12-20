@@ -28,7 +28,7 @@ const expectedMemo = (...lines: string[]) => lines.length ? [introduction, ...li
 const noSchema = 'input schema: read it with workspace_explore operationIds if you need it'
 
 const ROOM = 'room-1'
-const target = { kind: 'resource', ref: { workspaceId: 'ws', moduleId: 'world', type: 'world.simulation-run', id: 'run-1' } }
+const target = { kind: 'resource', ref: { workspaceId: 'ws', moduleId: 'world', type: 'world.scene', id: 'scene-1' } }
 const plantsSchema = { type: 'object', properties: {} }
 const composeSchema = { type: 'object', properties: { plantId: { type: 'string' }, panels: { type: 'array' } }, required: ['plantId', 'panels'] }
 

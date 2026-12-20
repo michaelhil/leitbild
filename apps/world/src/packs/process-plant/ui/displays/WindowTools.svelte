@@ -2,7 +2,7 @@
   import { untrack } from 'svelte'
   import { ChevronDown, ChevronRight, ClipboardList, Ellipsis, FileText, GitBranch, History, Library, ShieldCheck, Sparkles, X, Zap } from 'lucide-svelte'
   import type { PackWindowToolsProps } from '../../../../core/packs/protocol.ts'
-  import { invokeSimulationRunCapability } from '../../../../ui/simulation-run-client.ts'
+  import { invokeSceneCapability } from '../../../../ui/scene-client.ts'
   import { runOnMount } from '../../../../ui/svelte-lifecycle.svelte.ts'
   import { processPlantActionInvokeCommandKind } from '../../command-kinds.ts'
   import type { ProcessPlantActionCatalogEntry, ProcessPlantArtifactKind } from '../plant-client.ts'
@@ -19,15 +19,15 @@
   // every two seconds (QA-10), each opening its item's World default after the
   // shown display, where the item's pop-over carries the card; the procedure
   // its most challenged safety function calls for while no run runs it. Its
-  // tools: the operations log, the Run's Assistant where the Host offers it,
+  // tools: the operations log, the scene's Assistant where the Host offers it,
   // and More (the component graph, specification and model credibility of
   // the Plant, and the Plant catalog); apart under their own label, the
   // Instructor's scene events and faults, which are not operator actions
-  // and show only where this screen plays the Run's controller. Short of room,
+  // and show only where this screen plays the scene's controller. Short of room,
   // the chips stay and the tools are items of the window's More menu. The
   // window keeps one of these per Plant it shows.
 
-  let { runId, object, openDisplay, controller, openAssistant, runningProcedures, openProcedure, room, menu, paused }: PackWindowToolsProps = $props()
+  let { sceneId, object, openDisplay, controller, openAssistant, runningProcedures, openProcedure, room, menu, paused }: PackWindowToolsProps = $props()
 
   type Engineering =
     | { readonly kind: 'artifact'; readonly artifact: ProcessPlantArtifactKind }
@@ -74,7 +74,7 @@
     unavailable = null
     proposals = []
     proposalsFailure = null
-    readWindowPlant(runId, plantId).then(
+    readWindowPlant(sceneId, plantId).then(
       read => { if (!disposed && objectId === plantId) plant = read },
       err => { if (!disposed && objectId === plantId) unavailable = `The Plant cannot be read: ${errorText(err)}` },
     )
@@ -83,7 +83,7 @@
       if (reading) return
       reading = true
       try {
-        proposals = await readPendingProposals(runId, plantId)
+        proposals = await readPendingProposals(sceneId, plantId)
         proposalsFailure = null
       } catch (err) {
         proposalsFailure = `Pending proposals cannot be read: ${errorText(err)}`
@@ -188,7 +188,7 @@
     const named = `Instructor action "${action.title}" on ${target.label}`
     notice = { text: `${named}: sent…`, tone: 'neutral' }
     try {
-      const response = await invokeSimulationRunCapability(runId, {
+      const response = await invokeSceneCapability(sceneId, {
         capabilityId: processPlantActionInvokeCommandKind,
         input: { plantId: target.plantId, actionId: action.id, parameters },
       })
@@ -322,7 +322,7 @@
       <History size={17} aria-hidden="true" />
     </button>
     {#if openAssistant !== null && room === 'wide'}
-      <button type="button" class="display-window-button" aria-label="Open the Run's Assistant" title="Assistant: open the Run's Assistant room" onclick={openAssistant}>
+      <button type="button" class="display-window-button" aria-label="Open the scene's Assistant" title="Assistant: open the scene's Assistant room" onclick={openAssistant}>
         <Sparkles size={17} aria-hidden="true" />
       </button>
     {/if}
@@ -388,12 +388,12 @@
 {/if}
 
 {#if logOpen && plant !== null}
-  <OperationsLogDialog simulationRunId={runId} {plant} close={closeLog} />
+  <OperationsLogDialog sceneId={sceneId} {plant} close={closeLog} />
 {/if}
 
 {#if actionsOpen && plant !== null}
   <PlantActionsDialog
-    simulationRunId={runId}
+    sceneId={sceneId}
     {plant}
     {runningActionId}
     run={(target, action, parameters) => { void runAction(target, action, parameters) }}
@@ -402,11 +402,11 @@
 {/if}
 
 {#if engineering?.kind === 'artifact' && ArtifactModal !== null}
-  <ArtifactModal simulationRunId={runId} plantId={objectId} artifact={engineering.artifact} close={closeEngineering} />
+  <ArtifactModal sceneId={sceneId} plantId={objectId} artifact={engineering.artifact} close={closeEngineering} />
 {:else if engineering?.kind === 'credibility' && CredibilityModal !== null}
-  <CredibilityModal simulationRunId={runId} plantId={objectId} close={closeEngineering} />
+  <CredibilityModal sceneId={sceneId} plantId={objectId} close={closeEngineering} />
 {:else if engineering?.kind === 'catalog' && CatalogModal !== null}
-  <CatalogModal simulationRunId={runId} close={closeEngineering} />
+  <CatalogModal sceneId={sceneId} close={closeEngineering} />
 {/if}
 
 <style>

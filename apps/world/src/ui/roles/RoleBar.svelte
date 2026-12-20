@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { RunRoles } from '../../core/model/index.ts'
+  import type { SceneRoles } from '../../core/model/index.ts'
   import { runOnMount } from '../svelte-lifecycle.svelte.ts'
   import {
     dropRole,
@@ -20,8 +20,8 @@
    * stays a hidden desktop accelerator. Every change applies in place.
    */
   interface Props {
-    readonly declaration: RunRoles
-    /** The set this screen plays now; it stays until the Run answers a switch. */
+    readonly declaration: SceneRoles
+    /** The set this screen plays now; it stays until the scene answers a switch. */
     readonly held: ReadonlyArray<string>
     /** The set a switch asked for, while its fresh snapshot has not arrived. */
     readonly switchingTo: ReadonlyArray<string> | null

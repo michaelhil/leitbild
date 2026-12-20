@@ -29,7 +29,7 @@ import { gridOperatingPointTargetsForModel, validateGridOperatingPoint } from '.
 import { createLocalElectricGridPackRuntimeAdapter } from '../src/packs/electric-grid/sim/adapter.ts'
 import { electricGridRuntimeId } from '../src/packs/electric-grid/sim/constants.ts'
 import { runtimeStateForElectricGrids } from '../src/packs/electric-grid/sim/runtime-state.ts'
-import type { SimulationRunId } from '../src/core/model/index.ts'
+import type { SceneId } from '../src/core/model/index.ts'
 import { scenes } from './fixtures/scenes.ts'
 import { referenceComputation, referenceQuietMs, threadCpuMs } from './cpu-cost.ts'
 import { corridorDefinition, parallelCircuitCorridorModel, steppedGrid } from './fixtures/grid-corridor.ts'
@@ -409,7 +409,7 @@ describe('electric grid N-1 screening', () => {
     const scene = scenes.find(candidate => candidate.id === 'test-grid')!
     const adapter = createLocalElectricGridPackRuntimeAdapter()
     const connection = await adapter.connect({
-      simulationRunId: 'run-contingency-test' as SimulationRunId,
+      sceneId: 'scene-contingency-test' as SceneId,
       scene: { preparedId: scene.id, runtimeIds: [electricGridRuntimeId], connections: [], world: scene.world, initialObjects: scene.initialObjects, runtimeConfigByRuntimeId: {}, runtimeConfig: {} },
     })
     try {

@@ -534,7 +534,7 @@ describe('Room — Directed Addressing [[AgentName]]', () => {
       senderId: 'sys',
       content: 'welcome banner',
       type: 'system',
-      cause: { kind: 'resource-event', name: 'run-abc' },
+      cause: { kind: 'resource-event', name: 'scene-abc' },
     })
     room.post({
       senderId: 'reminder',
@@ -546,7 +546,7 @@ describe('Room — Directed Addressing [[AgentName]]', () => {
     const recent = room.getRecent(10)
     expect(recent).toHaveLength(3)
     expect(recent[0]!.cause).toEqual({ kind: 'script', name: 'demo', step: 0 })
-    expect(recent[1]!.cause).toEqual({ kind: 'resource-event', name: 'run-abc' })
+    expect(recent[1]!.cause).toEqual({ kind: 'resource-event', name: 'scene-abc' })
     expect(recent[2]!.cause).toEqual({ kind: 'trigger', name: 'morning briefing' })
   })
 

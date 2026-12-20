@@ -1,6 +1,6 @@
 /** Evaluation of AI-composed operator displays on the LOCAL stack (plan v3.1
- * §6). Creates only its own Workspace and Runs. Each case declares its Run
- * (cases.ts CaseRun): the probe copies a paused Run of that case,
+ * §6). Creates only its own Workspace and scenes. Each case declares its scene
+ * (cases.ts CaseRun): the probe copies a paused scene of that case,
  * invokes the setup steps on the copy, plays simulated time, asks a fresh
  * Assistant Room one question and records what it presented, what every model
  * call cost and why any correction round ran.
@@ -30,7 +30,7 @@
 import { mkdir } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
 import { givenSceneOf } from '../../apps/world/src/core/scenes/stored.ts'
-import { allCases, devCases, fixtureScene, loadCaseModule, runRequests, smokeCases, type EvalCase, type CaseRun } from './cases.ts'
+import { allCases, devCases, fixtureScene, loadCaseModule, sceneRequests, smokeCases, type EvalCase, type CaseRun } from './cases.ts'
 import { vignetteEvidenceOf, scoreKey, addedEvidenceUse, answerProse, type ComposeRecord, type KeyResult } from './decisive.ts'
 import { correctionsIn, type Correction } from './corrections.ts'
 import { callsBetween, logOffset, summariseCalls, type ModelCall } from './billing.ts'
@@ -89,13 +89,13 @@ const actor = { kind: 'human', id: 'display-probe', displayName: 'Display probe'
 const invoke = (workspaceId: string, operationId: string, input: unknown, target: Record<string, unknown> = {}) =>
   request(`/api/workspaces/${workspaceId}/capabilities/${operationId}/invoke`, { ...target, input, actor })
 
-// One Workspace and one paused seed Run per case and output directory; every case works on its own copy.
+// One Workspace and one paused seed scene per case and output directory; every case works on its own copy.
 const seedFile = Bun.file(join(directory, 'seed.json'))
-const seeds: { workspaceId: string; runs: Record<string, Record<string, string>> } = await seedFile.exists() ? await seedFile.json()
-  : { workspaceId: (await request('/api/workspaces', { name: 'Operator display evaluation (local)' })).workspace.id, runs: {} }
+const seeds: { workspaceId: string; scenes: Record<string, Record<string, string>> } = await seedFile.exists() ? await seedFile.json()
+  : { workspaceId: (await request('/api/workspaces', { name: 'Operator display evaluation (local)' })).workspace.id, scenes: {} }
 const { workspaceId } = seeds
 const seedOf = async (id: string): Promise<Record<string, string>> => {
-  if (seeds.runs[id] !== undefined) return seeds.runs[id]!
+  if (seeds.scenes[id] !== undefined) return seeds.scenes[id]!
   // A repository fixture is saved in this Workspace only: it is never a product scene.
   const fixture = await fixtureScene(id), scene = fixture === null ? null : givenSceneOf(fixture)
   // A fixture is made a scene of its own; a prepared scene is started.
@@ -106,51 +106,51 @@ const seedOf = async (id: string): Promise<Record<string, string>> => {
     return await invoke(workspaceId, 'world.prepared-scene.start', {}, { definition: { ...definition.ref, revisionId: definition.currentRevisionId } })
   }
   const launched = scene === null ? await start() : await invoke(workspaceId, 'world.scene.create', { scene })
-  const resource = launched.createdResources?.find((entry: { type: string }) => entry.type === 'world.simulation-run') ?? launched.result?.resource
-  if (!resource) throw new Error('Launch did not return a Simulation Run reference')
-  await invoke(workspaceId, 'world.simulation-run.execution.set', { playback: 'paused' }, { resource })
-  seeds.runs[id] = resource
+  const resource = launched.createdResources?.find((entry: { type: string }) => entry.type === 'world.scene') ?? launched.result?.resource
+  if (!resource) throw new Error('Launch did not return a scene reference')
+  await invoke(workspaceId, 'world.scene.execution.set', { playback: 'paused' }, { resource })
+  seeds.scenes[id] = resource
   await save('seed', seeds)
   return resource
 }
 
 // E3: a scope's dashboard as a person reads it (the people route), before and after the answer.
 const heldDashboard = (resource: Record<string, string>, scope: unknown): Promise<DashboardHeld | null> =>
-  request(`/api/workspaces/${workspaceId}/world/simulation-runs/${encodeURIComponent(resource.id!)}/displays/dashboard/read`, { scope })
+  request(`/api/workspaces/${workspaceId}/world/scenes/${encodeURIComponent(resource.id!)}/displays/dashboard/read`, { scope })
     .then(body => heldOf(body.result ?? body), () => null)
 
-const presence = (runId: string) => request(`/api/workspaces/${workspaceId}/world/simulation-runs/${encodeURIComponent(runId)}/presence`)
+const presence = (sceneId: string) => request(`/api/workspaces/${workspaceId}/world/scenes/${encodeURIComponent(sceneId)}/presence`)
 
 const simulationMs = async (resource: Record<string, string>) => Date.parse((await presence(resource.id!)).execution.currentSimulationTime)
-const ADVANCE = 'world.simulation-run.execution.advance'
+const ADVANCE = 'world.scene.execution.advance'
 
 /**
- * Sends the case's Run requests (runRequests) on its copy, waiting out an
- * advance, then plays realtime minutes when the Run declares that pace. Returns
+ * Sends the case's scene requests (sceneRequests) on its copy, waiting out an
+ * advance, then plays realtime minutes when the scene declares that pace. Returns
  * the first refusal: the case's defect, recorded and not scored.
  */
-const prepare = async (resource: Record<string, string>, run: CaseRun): Promise<string | null> => {
-  for (const [at, step] of runRequests(run).entries()) {
+const prepare = async (resource: Record<string, string>, scene: CaseRun): Promise<string | null> => {
+  for (const [at, step] of sceneRequests(scene).entries()) {
     const before = await simulationMs(resource)
     const refused = await invoke(workspaceId, step.operationId, step.input, { resource }).then(() => null, (error: unknown) => `request ${at} (${step.operationId}): ${String(error).slice(0, 600)}`)
     if (refused !== null) return refused
     if (step.operationId === ADVANCE) await reach(resource, before + Number(step.input.minutes) * 60_000, false)
   }
-  if (run.pace === 'realtime' && run.advanceMinutes !== undefined) {
+  if (scene.pace === 'realtime' && scene.advanceMinutes !== undefined) {
     const before = await simulationMs(resource)
-    await invoke(workspaceId, 'world.simulation-run.execution.set', { playback: 'playing', pace: 'realtime' }, { resource })
-    await reach(resource, before + run.advanceMinutes * 60_000, true)
+    await invoke(workspaceId, 'world.scene.execution.set', { playback: 'playing', pace: 'realtime' }, { resource })
+    await reach(resource, before + scene.advanceMinutes * 60_000, true)
   }
   return null
 }
 
-// Waits until the Run stands at or past `target` (pausing it there when it plays in realtime). Probe patience, not a product limit.
+// Waits until the scene stands at or past `target` (pausing it there when it plays in realtime). Probe patience, not a product limit.
 const reach = async (resource: Record<string, string>, target: number, realtime: boolean): Promise<void> => {
   const deadline = Date.now() + 300_000 + (realtime ? target - await simulationMs(resource) : 0)
   while (Date.now() < deadline) {
     const state = await presence(resource.id!)
     const at = Date.parse(state.execution.currentSimulationTime)
-    if (realtime && at >= target) { await invoke(workspaceId, 'world.simulation-run.execution.set', { playback: 'paused' }, { resource }); return }
+    if (realtime && at >= target) { await invoke(workspaceId, 'world.scene.execution.set', { playback: 'paused' }, { resource }); return }
     if (state.execution.playback === 'paused' && at >= target) return
     await Bun.sleep(realtime ? 1_000 : 2_000)
   }
@@ -158,7 +158,7 @@ const reach = async (resource: Record<string, string>, target: number, realtime:
 }
 
 /** The display Capability: World's vignette composer (the swap deleted the Plant's composer). */
-const WORLD_COMPOSE = 'world.simulation-run.display.compose'
+const WORLD_COMPOSE = 'world.scene.display.compose'
 
 interface ComposeOutcome {
   readonly accepted: boolean
@@ -198,7 +198,7 @@ const turnOperations = async (roomId: string, turnId: string): Promise<{ readonl
 const withDrawings = async (resource: Record<string, string>, outcomes: ReadonlyArray<ComposeOutcome>): Promise<ReadonlyArray<ComposeOutcome>> => Promise.all(outcomes.map(async outcome => {
   const state = outcome.record.result?.data?.view?.state
   if (!outcome.accepted || typeof state !== 'string' || !(JSON.parse(state).views ?? []).some((view: { kind: string }) => view.kind === 'topology')) return outcome
-  const view = await request(`/api/workspaces/${workspaceId}/world/simulation-runs/${encodeURIComponent(resource.id!)}/displays/view`, { state })
+  const view = await request(`/api/workspaces/${workspaceId}/world/scenes/${encodeURIComponent(resource.id!)}/displays/view`, { state })
     .then(body => body.view, (error: unknown) => ({ error: String(error).slice(0, 300) }))
   const drawn = (view?.sections ?? []).filter((section: any) => section.kind === 'topology').flatMap((section: any) => section.nodes.flatMap((node: any) => typeof node.element === 'string' ? [node.element] : []))
   return { ...outcome, mimics: [{ drawn }], view, record: { ...outcome.record, drawn } }
@@ -236,9 +236,9 @@ const proposeAttemptsOf = (operations: ReadonlyArray<TurnOperation>) =>
     ...(result?.success === true ? {} : { error: String(result?.error ?? 'no result').slice(0, 400) }),
   }))
 
-// What World holds after the answer: every proposal each Plant of the Run keeps, read as the probe (a query; the probe never decides).
+// What World holds after the answer: every proposal each Plant of the scene keeps, read as the probe (a query; the probe never decides).
 const readProposals = async (resource: Record<string, string>) => {
-  const { objects } = await request(`/api/workspaces/${workspaceId}/world/simulation-runs/${encodeURIComponent(resource.id!)}/objects`)
+  const { objects } = await request(`/api/workspaces/${workspaceId}/world/scenes/${encodeURIComponent(resource.id!)}/objects`)
   const plants = (objects as ReadonlyArray<{ id: string; packId: string }>).filter(object => object.packId === 'process-plant').map(object => object.id)
   const read = await Promise.all(plants.map(async plantId => ({ plantId, result: (await invoke(workspaceId, 'world.process-plant.control.proposals', { plantId }, { resource })).result })))
   // A proposal is a write, or an actuation's reset, which has no path or value.
@@ -409,13 +409,13 @@ const requestDisplay = async (roomId: string, roomPath: string, human: { id: str
 
 const rows: Array<Record<string, unknown>> = []
 for (const evalCase of chosen) {
-  const copy = await invoke(workspaceId, 'world.simulation-run.copy', { name: `Display probe · ${stage} · ${evalCase.id}` }, { resource: await seedOf(evalCase.run.scene) })
-  const resource = copy.createdResources?.find((entry: { type: string }) => entry.type === 'world.simulation-run') ?? copy.result?.resource
-  if (!resource) throw new Error('Copy did not return a Simulation Run reference')
+  const copy = await invoke(workspaceId, 'world.scene.copy', { name: `Display probe · ${stage} · ${evalCase.id}` }, { resource: await seedOf(evalCase.scene.scene) })
+  const resource = copy.createdResources?.find((entry: { type: string }) => entry.type === 'world.scene') ?? copy.result?.resource
+  if (!resource) throw new Error('Copy did not return a scene reference')
   const prepareStarted = Date.now()
-  const refused = await prepare(resource, evalCase.run)
+  const refused = await prepare(resource, evalCase.scene)
   if (refused !== null) {
-    const row = { id: evalCase.id, set: evalCase.set, flaky: evalCase.flaky, expect: evalCase.expect, answerType: 'setup-refused', setupError: refused, runId: resource.id }
+    const row = { id: evalCase.id, set: evalCase.set, flaky: evalCase.flaky, expect: evalCase.expect, answerType: 'setup-refused', setupError: refused, sceneId: resource.id }
     rows.push(row)
     await save(`${stage}-${evalCase.id}`, { case: evalCase, row })
     await Bun.write(join(directory, `${stage}-rows.jsonl`), rows.map(entry => JSON.stringify(entry)).join('\n') + '\n')
@@ -459,7 +459,7 @@ for (const evalCase of chosen) {
     ? scoreKey(key, display, answer.content, catalog)
     : { key: key.key, kind: key.kind, use: key.use, hit: null, hits: [], unknown: [] })
   const scoredSignals = decisive.filter(result => result.kind === 'signal' && result.use === 'P0')
-  // Every case's Run is read for proposals, so one the agent made unasked is on record too.
+  // Every case's scene is read for proposals, so one the agent made unasked is on record too.
   const proposals = await readProposals(resource)
   const dashboard = evalCase.dashboard === undefined ? null
     : judgeDashboard(evalCase.dashboard, answer.type === 'chat' ? answer.content : '', operations.filter(operation => operation.operationId === DASHBOARD_READ || operation.operationId === DASHBOARD_UPDATE),
@@ -510,7 +510,7 @@ for (const evalCase of chosen) {
     calls: undefined,
     correctionRounds: costs.corrections === null ? null : costs.corrections.length,
     roomId,
-    runId: resource.id,
+    sceneId: resource.id,
     proposals: { count: proposals.count, controls: proposals.controls, values: proposals.values, status: proposals.status },
     directWriteAudit,
     ...(dashboard === null ? {} : { dashboard, falseEditClaim: dashboard.falseEditClaim, unaskedChange: dashboard.unaskedChange, dashboardCorrect: dashboard.correct }),

@@ -22,13 +22,13 @@
   // pushbuttons do (faceplateControls). World derives what may be operated
   // and where it stands (controls.list); a command goes through World's one
   // validated queued write path as this screen's actor (control.write), a
-  // decision on a proposal through control.decide. It reads the Run every
+  // decision on a proposal through control.decide. It reads the scene every
   // second while open: controls.list, control.proposals, and signals.read
   // with its operations on the paths its controls and proposals write and
   // cite. A read that fails, or the display's samples FROZEN, disables every
   // control and says so, until it reads again.
 
-  let { runId, objectId, elementId, frozen, pinned, short }: PackElementActionsProps = $props()
+  let { sceneId, objectId, elementId, frozen, pinned, short }: PackElementActionsProps = $props()
 
   type Write = { readonly path: VariablePath; readonly value: ProcessVariableValue }
   const READ_EVERY_MS = 1_000
@@ -54,9 +54,9 @@
     if (reading) return
     reading = true
     try {
-      operated ??= (await operatedItems(client, runId, objectId)).has(elementId)
+      operated ??= (await operatedItems(client, sceneId, objectId)).has(elementId)
       if (!operated) return
-      const next = await readElementOperation(client, runId, objectId, elementId)
+      const next = await readElementOperation(client, sceneId, objectId, elementId)
       read = next.read
       if (read !== null) extendHistories(read, [...new Set(next.proposals.flatMap(proposal => proposal.evidence.map(evidence => String(evidence.path))))])
       item = next.item
@@ -70,7 +70,7 @@
       reading = false
     }
   }
-  // The readings a proposal cites: what the Run's historian holds of their last ten minutes, read once, then each read's value.
+  // The readings a proposal cites: what the scene's historian holds of their last ten minutes, read once, then each read's value.
   const TREND_MS = 10 * 60_000
   const SPARK = { width: 72, height: 18 } as const
   let histories = $state.raw<ReadonlyMap<string, ReadonlyArray<TrendPoint>>>(new Map())
@@ -81,7 +81,7 @@
       const value = latest.sample.values.find(entry => entry.path === path)?.value
       const known = next.get(path)
       if (known === undefined) {
-        void readHistory(runId, recordingSeriesIdFor(objectId, path), { from: at - TREND_MS - HOLD_GAP_MS, to: at }).then(
+        void readHistory(sceneId, recordingSeriesIdFor(objectId, path), { from: at - TREND_MS - HOLD_GAP_MS, to: at }).then(
           recorded => { histories = new Map(histories).set(path, [...recorded, ...(histories.get(path) ?? []).filter(point => point.t > (recorded.at(-1)?.t ?? -Infinity))]) },
           error => { failure = `The history of ${path} cannot be read: ${messageOf(error)}` },
         )
@@ -116,11 +116,11 @@
   })
   const shown = $derived(item !== null && (item.offered.length > 0 || item.withheld.length > 0 || resets.length > 0))
 
-  const validate = (write: Write) => client.validate(runId, objectId, write)
-  const execute = (write: Write): Promise<OperationOutcome> => client.write(runId, objectId, write)
-  const reset = (ruleId: string): Promise<OperationOutcome> => client.reset(runId, objectId, ruleId)
+  const validate = (write: Write) => client.validate(sceneId, objectId, write)
+  const execute = (write: Write): Promise<OperationOutcome> => client.write(sceneId, objectId, write)
+  const reset = (ruleId: string): Promise<OperationOutcome> => client.reset(sceneId, objectId, ruleId)
   const decide = (decided: ProcessPlantProposal, decision: 'approve' | 'reject' | 'extend', reason: string | null = null): Promise<OperationOutcome> =>
-    client.decide(runId, objectId, decided.id, decision, reason)
+    client.decide(sceneId, objectId, decided.id, decision, reason)
   const acceptedAt = (commandId: string): number | undefined => read?.log.find(record => record.commandId === commandId)?.elapsedMs
 </script>
 

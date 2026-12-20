@@ -1,5 +1,5 @@
 // ============================================================================
-// PeopleDirectory — the People of one Workspace: identity, presence per Run,
+// PeopleDirectory — the People of one Workspace: identity, presence per scene,
 // direct messages and long-polling syncs.
 //
 // Independent of the Agents Workspace runtime: it never loads Rooms or Agents
@@ -23,7 +23,7 @@ import { createPeopleStore, type StoredMessage, type StoredPerson } from './peop
 import { PRESENCE_TIMEOUT_MS, createPresence, createWaiterSet, type ScreenEntry, type WaiterBudget } from './presence.ts'
 import type { PeopleMetrics } from './people-metrics.ts'
 
-// --- Named limits (each sized for one Workspace of people watching a Run) ---
+// --- Named limits (each sized for one Workspace of people watching a scene) ---
 
 /** Presence expiry is checked this often; an expiry wakes waiting syncs. */
 export const PRESENCE_SWEEP_MS = 5_000
@@ -103,7 +103,7 @@ export interface SyncResult {
 export interface SyncInput {
   readonly token: string
   readonly screen: string
-  /** Opaque key of the Run being viewed; the directory never interprets it. */
+  /** Opaque key of the scene being viewed; the directory never interprets it. */
   readonly viewingKey: string
   readonly after?: number
   readonly view?: string

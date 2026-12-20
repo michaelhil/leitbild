@@ -3,7 +3,7 @@ import { newWorkspaceId, presentationRecipientSchema, presentationRequestSchema,
 import { createPresentationBridge } from '../src/ui/presentation-bridge.ts'
 
 const workspaceId = newWorkspaceId()
-const subject = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.simulation-run', id: 'run-a' })
+const subject = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.scene', id: 'scene-a' })
 const roomA = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'agents', type: 'agents.room', id: 'room-a' })
 const roomB = { ...roomA, id: 'room-b' }
 const recipient = presentationRecipientSchema.parse({ subject, clientId: 'client-a', documentId: 'document-a', leaseId: 'lease-a', expiresAt: new Date(Date.now() + 60_000).toISOString() })
@@ -41,7 +41,7 @@ test('draft waits for the actual exact Room ready and returns only its correlate
   expect(state.errors).toEqual([])
 })
 
-test('a new World document or Run cancels an asynchronous Assistant resolution', async () => {
+test('a new World document or scene cancels an asynchronous Assistant resolution', async () => {
   const { bridge, state } = harness()
   state.held = true
   bridge.fromWorld({ type: 'leitbild:presentation-compose', request: draft() })
@@ -62,9 +62,9 @@ test('an ordinary agent cannot draft into a different selected Room or create a 
   expect(state.agents.filter(value => value.type === 'leitbild:presentation-draft')).toHaveLength(0)
 })
 
-test('malformed and cross-Run offers never create delivery state', async () => {
+test('malformed and cross-scene offers never create delivery state', async () => {
   const { bridge, state } = harness()
-  bridge.fromWorld({ type: 'leitbild:presentation-offer', recipient: { ...recipient, subject: { ...subject, id: 'another-run' } } })
+  bridge.fromWorld({ type: 'leitbild:presentation-offer', recipient: { ...recipient, subject: { ...subject, id: 'another-scene' } } })
   bridge.fromWorld({ type: 'leitbild:presentation-compose', request: { ...draft(), action: { kind: 'reveal' } } })
   expect(state.errors).toHaveLength(2)
   expect(state.opens).toBe(0)

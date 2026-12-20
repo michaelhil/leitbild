@@ -86,7 +86,7 @@ export const combatRuntimeSchema = z.object({
 }).strict()
 export type CombatRuntime = z.output<typeof combatRuntimeSchema>
 
-/** Ids the engine gives a side's tracks and its track index. No unit or task may take one: a track would overwrite it in the Run. */
+/** Ids the engine gives a side's tracks and its track index. No unit or task may take one: a track would overwrite it in the scene. */
 export const trackId = (side: string, number: number): string => `track:${side}:${number}`
 export const trackIndexId = (side: string): string => `tracks:${side}`
 export const isTrackId = (id: string): boolean => id.startsWith('track:') || id.startsWith('tracks:')
@@ -114,7 +114,7 @@ export const initialRoe = (type: UnitType): NonNullable<UnitRecord['roe']> => {
 
 /**
  * Engagement fields a unit starts with: its rules of engagement, and, in a
- * Run with sides, where the engagement step keeps posture, standing still
+ * scene with sides, where the engagement step keeps posture, standing still
  * since it was created.
  */
 export const engagementFieldsAtCreate = (type: UnitType, atMs: number, sided: boolean): Pick<UnitRecord, 'roe' | 'stillSinceMs'> => ({

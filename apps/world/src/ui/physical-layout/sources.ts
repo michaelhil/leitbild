@@ -17,7 +17,7 @@ export const physicalLayoutSources = (input: {
   readonly objects: ReadonlyArray<OperationalObject>
   readonly hiddenCategoryIds: ReadonlyArray<string>
   readonly presentationFor: (object: OperationalObject) => PackObjectPresentation
-  /** Reads an object as the Run holds it; a scene loads its retained source through it. */
+  /** Reads an object as the scene holds it; a scene loads its retained source through it. */
   readonly readObject: (objectId: OperationalObject['id']) => Promise<OperationalObject>
 }): ReadonlyArray<PhysicalSceneSource> => {
   const hidden = new Set(input.hiddenCategoryIds)
@@ -25,7 +25,7 @@ export const physicalLayoutSources = (input: {
   const byId = new Map(visible.map(object => [object.id as string, object]))
   return input.bindings.flatMap(({ packId, contribution }) => visible.filter(object => object.packId === packId).flatMap(object => {
     // Category visibility controls the owning scene. Attachment validation may
-    // still need related members from the same already-authorized Run picture.
+    // still need related members from the same already-authorized scene picture.
     const descriptor = contribution.describe(object, input.objects)
     if (descriptor === null || !byId.has(descriptor.targetObjectId)) return []
     return [{ descriptor, load: () => contribution.load(object, () => input.readObject(object.id)) }]

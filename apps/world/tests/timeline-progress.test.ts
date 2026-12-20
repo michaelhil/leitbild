@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { projectTimelineProgress } from '../src/core/model/timeline-progress.ts'
 import { sceneTimelineProgressStateSchema } from '../src/core/model/compiled-scene.ts'
-import { dueSceneTimelineCues } from '../src/core/simulation-runs/timeline-runner.ts'
+import { dueSceneTimelineCues } from '../src/core/scenes/timeline-runner.ts'
 
 test('journal interrupted after dispatch preserves uncertainty and never readmits the cue', () => {
   const admission = projectTimelineProgress(undefined, { type: 'scene.cue.started', cueId: 'once', actionCount: 3, at: '2026-01-01T00:00:00Z' })

@@ -1,6 +1,6 @@
 # World Module
 
-Owns scenes, Simulation Runs, the map, Pack runtimes, procedure execution and historical observations.
+Owns prepared scenes, scenes, the map, Pack runtimes, procedure execution and historical observations.
 
 Read the [wiki](https://leitbild.app/wiki) and [scene guide](https://leitbild.app/wiki?path=world%2Fscenes.md). Exact Pack schemas and operations are published by their code; the wiki explains meaning and limitations rather than duplicating those inventories.
 

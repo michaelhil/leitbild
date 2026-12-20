@@ -116,11 +116,11 @@ const longestCursor = `999.${'f'.repeat(16)}.${'f'.repeat(16)}`
  */
 export const createWorldDouble = (
   subjects: () => readonly PlanningSubject[],
-  journal: Array<{ readonly capabilityId: string; readonly run: string; readonly input: unknown }> = [],
+  journal: Array<{ readonly capabilityId: string; readonly scene: string; readonly input: unknown }> = [],
   options: { readonly answerAfterMs?: number } = {},
 ): WorldFactsPort => ({
-  read: async (_access, run: WorkspaceResourceReference, raw, signal) => {
-    journal.push({ capabilityId: 'world.simulation-run.planning-facts', run: run.id, input: raw })
+  read: async (_access, scene: WorkspaceResourceReference, raw, signal) => {
+    journal.push({ capabilityId: 'world.scene.planning-facts', scene: scene.id, input: raw })
     // A slow World: the answer comes after `answerAfterMs`, unless the caller gives up first.
     if (options.answerAfterMs !== undefined) {
       await new Promise<void>((resolve, reject) => {
@@ -134,9 +134,9 @@ export const createWorldDouble = (
     if (repeated.length > 0) throw planningError(400, 'invalid_request', `Name each subject once: ${repeated.join(', ')}`)
     const known = new Map(subjects().map(subject => [subject.locator, subject]))
     const missing = input.subjects.filter(locator => !known.has(locator))
-    if (missing.length > 0) throw planningError(404, 'unknown_subject', `No item in this Run has the locator ${missing.join(', ')}`, { subjects: missing })
+    if (missing.length > 0) throw planningError(404, 'unknown_subject', `No item in this scene has the locator ${missing.join(', ')}`, { subjects: missing })
     const items = input.subjects.map(locator => known.get(locator)!)
-    const frame = { run: { workspaceId: String(run.workspaceId), moduleId: 'world' as const, type: 'world.simulation-run' as const, id: String(run.id) }, observedAt: new Date().toISOString() }
+    const frame = { scene: { workspaceId: String(scene.workspaceId), moduleId: 'world' as const, type: 'world.scene' as const, id: String(scene.id) }, observedAt: new Date().toISOString() }
     const query = digest(JSON.stringify([input.subjects, null, null, null]))
     let start = { item: 0, fact: 0 }
     if (input.cursor !== undefined) {

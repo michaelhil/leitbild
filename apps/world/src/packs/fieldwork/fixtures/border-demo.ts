@@ -1,6 +1,6 @@
 import { roleClassForRoleSet, routeDistanceMeters, type CommandResult, type CompiledScene, type GeoJsonPoint, type OperationalObject } from '../../../core/model/index.ts'
 import type { StoredScene } from '../../../core/scenes/stored.ts'
-import type { Actor } from '../../../core/simulation-runs/actors.ts'
+import type { Actor } from '../../../core/scenes/actors.ts'
 import { createDirectRoutingAdapter } from '../../../routing/direct-adapter.ts'
 import type { RoutingAdapter } from '../../../routing/protocol.ts'
 import { fieldworkCommandIds, fieldworkQueryIds } from '../capabilities.ts'
@@ -10,11 +10,11 @@ import { fieldworkDataSchema, type TaskData, type UnitData } from '../engine/mod
 import type { RecommendAnswer } from '../recommendation-schema.ts'
 import type { Situation, SituationCall, UnitOptions } from '../situation/schema.ts'
 import { borderConfig, sideTypes } from './border-harness.ts'
-import { openRun, type OpenRun } from './run-harness.ts'
+import { openScene, type OpenScene } from './scene-harness.ts'
 import { capabilityOf, hasCapability } from '../unit-capabilities.ts'
 
 /**
- * Test-only demo plays of the halden-border scene on a real Run, every
+ * Test-only demo plays of the halden-border scene on a real scene, every
  * Blue order given through the dispatch Capabilities by a desk holding a
  * preset's roles. The good dispatcher reads world.fieldwork.situation, takes
  * each unserved call in list order and sends its recommendation's ready
@@ -30,7 +30,7 @@ import { capabilityOf, hasCapability } from '../unit-capabilities.ts'
 
 export const stepS = 5
 
-/** A Blue order at a beat, given by taps once the Run reaches `atS`, to a unit of `group`: a decision for every preset holding that group's role. */
+/** A Blue order at a beat, given by taps once the scene reaches `atS`, to a unit of `group`: a decision for every preset holding that group's role. */
 export interface Beat {
   readonly atS: number
   readonly name: string
@@ -38,14 +38,14 @@ export interface Beat {
   readonly act: (play: DemoContext) => Promise<void>
 }
 
-/** A Red order, given on Red's roles once the Run reaches `atS`: its input as given, or as read from the Run then, such as a call a cue created. */
+/** A Red order, given on Red's roles once the scene reaches `atS`: its input as given, or as read from the scene then, such as a call a cue created. */
 export interface RedOrder {
   readonly atS: number
   readonly capabilityId: string
   readonly input: unknown | ((play: DemoContext) => unknown)
 }
 
-/** A command a desk gave and what the Run answered. */
+/** A command a desk gave and what the scene answered. */
 export interface ScreenCall {
   readonly capabilityId: string
   readonly input: unknown
@@ -62,34 +62,34 @@ export interface Screen {
   readonly command: (capabilityId: string, input: unknown) => Promise<CommandResult>
 }
 
-/** A screen of a role Run holding these roles, as core resolves its connection. */
-export const roleScreen = (run: OpenRun, ...roleIds: ReadonlyArray<string>): Actor => {
-  const declaration = run.run.roles()
-  if (declaration === null) throw new Error('A role screen needs a Run that declares roles')
+/** A screen of a role scene holding these roles, as core resolves its connection. */
+export const roleScreen = (scene: OpenScene, ...roleIds: ReadonlyArray<string>): Actor => {
+  const declaration = scene.scene.roles()
+  if (declaration === null) throw new Error('A role screen needs a scene that declares roles')
   return { id: `actor:screen-${roleIds.join('-')}` as Actor['id'], label: `Screen ${roleIds.join(', ')}`, role: roleClassForRoleSet(declaration, roleIds), roleIds }
 }
 
-export const openScreen = (run: OpenRun, actor: Actor): Screen => {
+export const openScreen = (scene: OpenScene, actor: Actor): Screen => {
   const calls: ScreenCall[] = []
   return {
     actor,
     calls,
-    situation: () => run.query<Situation>(fieldworkQueryIds.situation, {}, actor),
+    situation: () => scene.query<Situation>(fieldworkQueryIds.situation, {}, actor),
     // A call outside the desk's queue has no recommendation for it.
-    recommend: taskId => run.query<RecommendAnswer>(fieldworkQueryIds.recommend, { taskId }, actor).then(answer => answer, () => undefined),
-    options: unitId => run.query<UnitOptions>(fieldworkQueryIds.unitOptions, { unitId }, actor),
+    recommend: taskId => scene.query<RecommendAnswer>(fieldworkQueryIds.recommend, { taskId }, actor).then(answer => answer, () => undefined),
+    options: unitId => scene.query<UnitOptions>(fieldworkQueryIds.unitOptions, { unitId }, actor),
     command: async (capabilityId, input) => {
-      const result = await run.invoke(capabilityId, input, actor)
+      const result = await scene.invoke(capabilityId, input, actor)
       calls.push({ capabilityId, input, result })
       return result
     },
   }
 }
 
-/** Moves the running Run clock on and waits until the Run has published what changed. */
-export const runFor = async (run: OpenRun, ms: number): Promise<void> => {
-  run.forward(ms)
-  await run.settle()
+/** Moves the running scene clock on and waits until the scene has published what changed. */
+export const runFor = async (scene: OpenScene, ms: number): Promise<void> => {
+  scene.forward(ms)
+  await scene.settle()
 }
 
 /** A call still short of what it needs: a requirement not filled or load not covered. */
@@ -98,11 +98,11 @@ export const isUnserved = (call: SituationCall): boolean => call.needs.some(need
   : need.covered < need.waiting)
 
 export interface DemoContext {
-  readonly run: OpenRun
+  readonly scene: OpenScene
   readonly screen: Screen
   /** The watching preset screens, by preset id. */
   readonly watchers: ReadonlyMap<string, Screen>
-  /** The scene as it compiled for the Run. */
+  /** The scene as it compiled for the scene. */
   readonly compiled: CompiledScene
   readonly units: () => ReadonlyArray<UnitData & { readonly id: string; readonly label: string }>
   readonly tasks: () => ReadonlyArray<TaskData & { readonly id: string; readonly label: string }>
@@ -111,24 +111,24 @@ export interface DemoContext {
 }
 
 export interface DemoOutcome {
-  /** Run seconds at which each task closed, by label; absent while open. */
+  /** Scene seconds at which each task closed, by label; absent while open. */
   readonly closedAtS: ReadonlyMap<string, number>
   readonly createdAtS: ReadonlyMap<string, number>
   readonly sides: ReadonlyMap<string, string>
-  /** Each task's id and each unit's id, by label, as the Run gave them. */
+  /** Each task's id and each unit's id, by label, as the scene gave them. */
   readonly taskIds: ReadonlyMap<string, string>
   readonly unitIds: ReadonlyMap<string, string>
-  /** Run seconds at which Blue first held an identified track of an enemy shooter. */
+  /** Scene seconds at which Blue first held an identified track of an enemy shooter. */
   readonly firstShooterIdentifiedS: number | undefined
-  /** Run seconds at which Blue first held any track. */
+  /** Scene seconds at which Blue first held any track. */
   readonly firstTrackS: number | undefined
   readonly stepsLost: Readonly<Record<string, number>>
-  /** Every call the Blue screen made, with its Run second. */
+  /** Every call the Blue screen made, with its scene second. */
   readonly calls: ReadonlyArray<ScreenCall & { readonly atS: number }>
-  /** Every call Red's preset screen made by tapping its recommendations, with its Run second. */
+  /** Every call Red's preset screen made by tapping its recommendations, with its scene second. */
   readonly redCalls: ReadonlyArray<ScreenCall & { readonly atS: number }>
   readonly redRefusals: ReadonlyArray<string>
-  /** Run seconds at which each watched preset had something to decide: a row newly unserved on its Calls list, a beat to one of its groups' units, or, for Red's preset, an order Red gave. */
+  /** Scene seconds at which each watched preset had something to decide: a row newly unserved on its Calls list, a beat to one of its groups' units, or, for Red's preset, an order Red gave. */
   readonly decisions: Readonly<Record<string, ReadonlyArray<number>>>
   /** For each task, by label: the seconds the soonest unit of its side that serves it would take to get there from where it stood when the task came in. */
   readonly reachS: ReadonlyMap<string, number>
@@ -209,37 +209,37 @@ export const playDemo = async (options: {
   readonly redDispatch?: boolean
   /** Preset screens that only watch, by preset id, to read what each sees and has to decide. */
   readonly watchers?: ReadonlyArray<string>
-  /** The Run's router: the direct one unless given. */
+  /** The scene's router: the direct one unless given. */
   readonly routing?: RoutingAdapter
   readonly inspect?: (context: DemoContext, atS: number) => void
 }): Promise<DemoOutcome> => {
   const routing = options.routing ?? createDirectRoutingAdapter()
-  const run = await openRun({ scene: options.scene, routing })
-  const { compiled } = run
+  const scene = await openScene({ scene: options.scene, routing })
+  const { compiled } = scene
   const [blue, red] = (compiled.sides ?? []).map(side => side.id) as [string, string]
   const presets = compiled.rolePresets ?? []
   const presetRoles = (id: string) => presets.find(preset => preset.id === id)!.roles
   try {
-    const actor = roleScreen(run, ...presets[0]!.roles)
-    const screen = openScreen(run, actor)
+    const actor = roleScreen(scene, ...presets[0]!.roles)
+    const screen = openScreen(scene, actor)
     const watchers = new Map<string, Screen>()
-    for (const id of options.watchers ?? []) watchers.set(id, openScreen(run, roleScreen(run, ...presetRoles(id))))
-    const redPreset = presets.find(preset => preset.roles.length > 0 && preset.roles.every(roleId => run.run.roles()!.roles.find(role => role.id === roleId)?.sees?.includes(red) === true))
-    const redActor: Actor | undefined = redPreset === undefined ? undefined : roleScreen(run, ...redPreset.roles)
+    for (const id of options.watchers ?? []) watchers.set(id, openScreen(scene, roleScreen(scene, ...presetRoles(id))))
+    const redPreset = presets.find(preset => preset.roles.length > 0 && preset.roles.every(roleId => scene.scene.roles()!.roles.find(role => role.id === roleId)?.sees?.includes(red) === true))
+    const redActor: Actor | undefined = redPreset === undefined ? undefined : roleScreen(scene, ...redPreset.roles)
     if (options.redDispatch === true && (redPreset === undefined || !watchers.has(redPreset.id))) throw new Error('A Red that dispatches needs its preset screen watched')
     const redScreen = options.redDispatch === true ? watchers.get(redPreset!.id) : undefined
-    const startMs = run.nowMs()
-    const nowS = () => (run.nowMs() - startMs) / 1_000
-    const objects = () => run.run.snapshot().objects
+    const startMs = scene.nowMs()
+    const nowS = () => (scene.nowMs() - startMs) / 1_000
+    const objects = () => scene.scene.snapshot().objects
     const context: DemoContext = {
-      run, screen, watchers, compiled,
+      scene, screen, watchers, compiled,
       units: () => records(objects()).filter((record): record is UnitData & { id: string; label: string } => record.type === 'unit'),
       tasks: () => records(objects()).filter((record): record is TaskData & { id: string; label: string } => record.type === 'task'),
       cueTask: cueId => {
         const cue = compiled.timeline?.cues.find(entry => entry.id === cueId)
         const label = (cue?.actions[0] as { readonly input?: { readonly label?: string } } | undefined)?.input?.label
         const task = context.tasks().find(entry => entry.label === label)
-        if (task === undefined) throw new Error(`The Run holds no task from cue ${cueId}`)
+        if (task === undefined) throw new Error(`The scene holds no task from cue ${cueId}`)
         return task
       },
     }
@@ -300,12 +300,12 @@ export const playDemo = async (options: {
       }
     }
     for (let atS = 0; atS <= options.untilS; atS += stepS) {
-      if (atS > 0) await runFor(run, stepS * 1_000)
+      if (atS > 0) await runFor(scene, stepS * 1_000)
       await noteRows()
       for (const order of redOrders.filter(entry => entry.atS <= nowS())) {
         redOrders.splice(redOrders.indexOf(order), 1)
         if (redPreset !== undefined && watched.has(redPreset.id)) decisions[redPreset.id]!.push(nowS())
-        const result = await run.invoke(order.capabilityId, typeof order.input === 'function' ? order.input(context) : order.input, redActor)
+        const result = await scene.invoke(order.capabilityId, typeof order.input === 'function' ? order.input(context) : order.input, redActor)
         if (!result.ok) redRefusals.push(`${order.atS}: ${result.reason}`)
       }
       const before = screen.calls.length
@@ -338,7 +338,7 @@ export const playDemo = async (options: {
     const digest = JSON.stringify({ closed: [...closedAtS], calls: [...calls, ...redCalls].map(call => [call.atS, call.capabilityId, call.input, call.result.ok]), stepsLost, firstShooterIdentifiedS, redRefusals })
     return { closedAtS, createdAtS, sides, taskIds, unitIds, firstShooterIdentifiedS, firstTrackS, stepsLost, calls, redCalls, redRefusals, decisions, reachS, openAtEnd, digest }
   } finally {
-    await run.close()
+    await scene.close()
   }
 }
 

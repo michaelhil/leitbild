@@ -91,7 +91,7 @@ describe('AI Agent — unit tests', () => {
       },
     })
     const message = makeMessage({ content: 'Inspect the state.' })
-    const subject = { workspaceId: 'workspace', moduleId: 'world', type: 'world.simulation-run', id: 'run' } as never
+    const subject = { workspaceId: 'workspace', moduleId: 'world', type: 'world.scene', id: 'run' } as never
     attachMessageFocus(message, [subject])
     agent.receive(message)
     await agent.whenIdle()
@@ -177,7 +177,7 @@ describe('AI Agent — unit tests', () => {
   test('Focused Subjects apply to one turn and do not leak into the next', async () => {
     const agent = createAIAgent(makeConfig(), makeLLMProvider('Done'), () => {})
     const first = makeMessage()
-    const subject = { workspaceId: 'workspace', moduleId: 'world', type: 'world.simulation-run', id: 'run' } as never
+    const subject = { workspaceId: 'workspace', moduleId: 'world', type: 'world.scene', id: 'run' } as never
     attachMessageFocus(first, [subject])
     agent.receive(first)
     await agent.whenIdle()

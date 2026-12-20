@@ -4,30 +4,30 @@ import { createWorkspaceCapabilityTools } from './workspace-capability-tools.ts'
 import type { ToolContext } from '../../core/types/tool.ts'
 
 const workspaceId = newWorkspaceId()
-const run = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.simulation-run', id: 'run' })
-const recipient = { subject: run, clientId: 'client', documentId: 'doc', leaseId: 'lease', expiresAt: new Date(Date.now() + 60_000).toISOString() }
+const scene = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.scene', id: 'run' })
+const recipient = { subject: scene, clientId: 'client', documentId: 'doc', leaseId: 'lease', expiresAt: new Date(Date.now() + 60_000).toISOString() }
 const context: ToolContext = { callerId: 'actual-agent', callerName: 'Analyst', roomId: 'actual-room', executionCallId: 'call_0_0', executionTurnId: 'actual-turn', presentationRecipient: recipient }
 const make = () => {
   const invocations: Array<{ input: Record<string, unknown>; actor: unknown }> = []
-  const ids = ['request', 'result', 'cancel'].map(kind => `world.simulation-run.presentation.${kind}`)
+  const ids = ['request', 'result', 'cancel'].map(kind => `world.scene.presentation.${kind}`)
   const fetchImpl: typeof fetch = (async (url, init) => {
     const path = new URL(String(url)).pathname
-    if (path.endsWith('/resources')) return Response.json({ workspaceId, modules: [], resources: [{ ref: run, title: 'Run', links: [], summary: [], capabilityIds: ids, observedAt: new Date().toISOString() }] })
+    if (path.endsWith('/resources')) return Response.json({ workspaceId, modules: [], resources: [{ ref: scene, title: 'Scene', links: [], summary: [], capabilityIds: ids, observedAt: new Date().toISOString() }] })
     if (path.endsWith('/definitions')) return Response.json({ workspaceId, modules: [], definitions: [] })
     if (path.endsWith('/capabilities')) return Response.json({ workspaceId, modules: [], capabilities: ids.map((id, i) => ({
-      id, moduleId: 'world', kind: i === 1 ? 'query' : 'command', scope: { kind: 'resource', resourceType: run.type }, title: 'Attention', description: 'Current browser attention', risk: i === 1 ? 'read' : 'write', idempotent: i === 1,
+      id, moduleId: 'world', kind: i === 1 ? 'query' : 'command', scope: { kind: 'resource', resourceType: scene.type }, title: 'Attention', description: 'Current browser attention', risk: i === 1 ? 'read' : 'write', idempotent: i === 1,
       acceptsPresentationRecipient: true, ...(i === 0 ? { publishes: ['presentation'] } : {}), inputSchema: { type: 'object', required: ['recipient', 'requestId', 'target'], properties: { recipient: { type: 'object' }, requestId: { type: 'string' }, executionId: { type: 'string' }, initiatingRoom: { type: 'object' }, target: { type: 'object' } } }, outputSchema: {},
     })) })
     const body = JSON.parse(String(init?.body)); invocations.push(body)
     return Response.json({ result: { requestId: body.input.requestId, status: 'pending' } })
   }) as typeof fetch
-  const tools = createWorkspaceCapabilityTools({ workspaceId, hostBaseUrl: 'https://host.test', getRoomScope: () => ({ kind: 'resource', resource: run }), fetchImpl })
+  const tools = createWorkspaceCapabilityTools({ workspaceId, hostBaseUrl: 'https://host.test', getRoomScope: () => ({ kind: 'resource', resource: scene }), fetchImpl })
   return { explore: tools[0]!, call: tools[1]!, invocations, ids }
 }
 
 test('presentation dispatch replaces model identities with exact trusted turn/Room/recipient; result reads preserve request identity', async () => {
   const { call, invocations, ids } = make()
-  await call.execute({ calls: [{ key: 'attention', operationId: ids[0], input: { target: { subject: run, type: 'world.object', id: 'unit' }, action: { kind: 'highlight' }, purpose: 'Review deviation',
+  await call.execute({ calls: [{ key: 'attention', operationId: ids[0], input: { target: { subject: scene, type: 'world.object', id: 'unit' }, action: { kind: 'highlight' }, purpose: 'Review deviation',
     recipient: { ...recipient, documentId: 'somebody-else' }, requestId: 'forged', executionId: 'forged', initiatingRoom: { id: 'forged' } } }] }, context)
   expect(invocations[0]).toMatchObject({ actor: { kind: 'ai', id: 'actual-agent' }, input: {
     recipient, requestId: 'presentation:actual-turn:call_0_0:attention', executionId: 'actual-turn',
@@ -38,7 +38,7 @@ test('presentation dispatch replaces model identities with exact trusted turn/Ro
 })
 
 test('headless and wrong-Resource offers are refused before dispatch without global fallback', async () => {
-  for (const offer of [undefined, { ...recipient, subject: workspaceResourceReferenceSchema.parse({ ...run, id: 'other' }) }]) {
+  for (const offer of [undefined, { ...recipient, subject: workspaceResourceReferenceSchema.parse({ ...scene, id: 'other' }) }]) {
     const { call, invocations, ids } = make()
     const result = await call.execute({ calls: [{ key: 'a', operationId: ids[0], input: {} }] }, { ...context, presentationRecipient: offer })
     expect(invocations).toEqual([])

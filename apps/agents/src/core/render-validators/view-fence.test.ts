@@ -4,7 +4,7 @@ import { checkViewEnvelope, parseViewFenceBody, viewRefFor } from './view-fence.
 import { embeddedViewFor } from './view-envelope.ts'
 
 const workspaceId = newWorkspaceId()
-const run = { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: 'run-1' }
+const scene = { workspaceId, moduleId: 'world', type: 'world.scene', id: 'scene-1' }
 const publication = { viewType: 'process-plant.display', title: 'Pressure', height: 340, state: '{"composition":{}}' }
 
 describe('leitbild-view fences', () => {
@@ -21,17 +21,17 @@ describe('leitbild-view fences', () => {
   })
 
   test('complete a publication with the invoked Resource and reject malformed ones explicitly', () => {
-    const completed = embeddedViewFor({ view: publication }, run as never)
-    expect(completed).toMatchObject({ kind: 'view', envelope: { ...publication, moduleId: 'world', subject: run } })
-    expect(embeddedViewFor({ shows: [] }, run as never)).toEqual({ kind: 'none' })
-    expect(embeddedViewFor({ view: { ...publication, height: 9_999 } }, run as never).kind).toBe('invalid')
+    const completed = embeddedViewFor({ view: publication }, scene as never)
+    expect(completed).toMatchObject({ kind: 'view', envelope: { ...publication, moduleId: 'world', subject: scene } })
+    expect(embeddedViewFor({ shows: [] }, scene as never)).toEqual({ kind: 'none' })
+    expect(embeddedViewFor({ view: { ...publication, height: 9_999 } }, scene as never).kind).toBe('invalid')
   })
 
   test('name the rule that refuses an envelope', () => {
-    const envelope = { ...publication, moduleId: 'world', subject: run }
+    const envelope = { ...publication, moduleId: 'world', subject: scene }
     expect(checkViewEnvelope(envelope, workspaceId).kind).toBe('view')
     expect(checkViewEnvelope(envelope, newWorkspaceId())).toMatchObject({ kind: 'refused', code: 'view_workspace_mismatch' })
-    const agentsSubject = { ...run, moduleId: 'agents', type: 'agents.room' }
+    const agentsSubject = { ...scene, moduleId: 'agents', type: 'agents.room' }
     expect(checkViewEnvelope({ ...envelope, moduleId: 'agents', subject: agentsSubject }, workspaceId)).toMatchObject({ kind: 'refused', code: 'view_module_not_embeddable' })
     expect(checkViewEnvelope({ ...envelope, url: 'https://evil.example' }, workspaceId)).toMatchObject({ kind: 'refused', code: 'view_envelope_invalid' })
   })
@@ -46,7 +46,7 @@ describe('leitbild-view fences', () => {
   })
 
   test('the browser structural check agrees with the contract schema', () => {
-    const envelope = { ...publication, moduleId: 'world', subject: run }
+    const envelope = { ...publication, moduleId: 'world', subject: scene }
     const variants: ReadonlyArray<Record<string, unknown>> = [
       envelope,
       { ...envelope, viewType: '../agents' },
@@ -64,9 +64,9 @@ describe('leitbild-view fences', () => {
       { ...envelope, windowOnly: true },
       { ...envelope, windowOnly: false },
       { ...envelope, windowOnly: 'yes' },
-      { ...envelope, subject: { ...run, id: '../run' } },
-      { ...envelope, subject: { ...run, type: 'agents.room' } },
-      { ...envelope, subject: { ...run, workspaceId: 'not-a-uuid' } },
+      { ...envelope, subject: { ...scene, id: '../run' } },
+      { ...envelope, subject: { ...scene, type: 'agents.room' } },
+      { ...envelope, subject: { ...scene, workspaceId: 'not-a-uuid' } },
       { ...envelope, moduleId: 'World' },
     ]
     for (const variant of variants) {

@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Component } from 'svelte'
-  import { parseControlSurfaceRoute } from './simulation-run-route.ts'
+  import { parseControlSurfaceRoute } from './scene-route.ts'
   import { runOnMount } from './svelte-lifecycle.svelte.ts'
   import { configureActiveWorkspace } from './workspace-context.ts'
   import UpdateNotice from './release/UpdateNotice.svelte'

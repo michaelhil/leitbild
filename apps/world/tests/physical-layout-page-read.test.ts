@@ -6,11 +6,11 @@ import { join } from 'node:path'
 import { builtinScene } from '../src/scenes/definitions.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
-import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
-import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
-import { handleSimulationRunApi } from '../src/core/api/simulation-run-routes.ts'
+import { createSceneRegistry, type SceneRegistry } from '../src/core/scenes/registry.ts'
+import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
+import { handleSceneApi } from '../src/core/api/scene-routes.ts'
 import { pageEventsOf, pageObjectsOf } from '../src/core/packs/page-objects.ts'
-import type { OperationalObject, SimulationRunEvent } from '../src/core/model/index.ts'
+import type { OperationalObject, SceneEvent } from '../src/core/model/index.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { processPlantPack } from '../src/packs/process-plant/pack.ts'
 import { electricGridPack } from '../src/packs/electric-grid/pack.ts'
@@ -30,25 +30,25 @@ import { createLocalWeatherPackRuntimeAdapter } from '../src/packs/weather/sim/a
 const packs = [processPlantPack, electricGridPack, weatherPack, physicalLayoutPack]
 const compiled = () => compileScene(builtinScene('halden-normal-operation'), packs, { routing: createDirectRoutingAdapter() })
 const layoutsOf = (objects: ReadonlyArray<OperationalObject>) => objects.filter(object => object.packId === 'physical-layout')
-/** What a browser holds after JSON parsing the Run read. */
+/** What a browser holds after JSON parsing the scene read. */
 const wire = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
-const withRun = async (work: (registry: SimulationRunRegistry, run: SimulationRunRuntime) => Promise<void>) => {
+const withScene = async (work: (registry: SceneRegistry, scene: SceneRuntime) => Promise<void>) => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-layout-page-read-'))
-  const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), preparedScenes: [builtinScene('halden-normal-operation')], compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }),
+  const registry = createSceneRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), preparedScenes: [builtinScene('halden-normal-operation')], compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }),
     sceneRuntimeResolver: createSceneRuntimeResolver({ packs }),
     runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter(), createLocalElectricGridPackRuntimeAdapter(), createLocalWeatherPackRuntimeAdapter()] })
-  try { const run = await registry.create({ preparedId: 'halden-normal-operation' }); await run.setClock({ paused: true }); await work(registry, run) }
+  try { const scene = await registry.create({ preparedId: 'halden-normal-operation' }); await scene.setClock({ paused: true }); await work(registry, scene) }
   finally { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) }
 }
-const runRead = async (registry: SimulationRunRegistry, run: SimulationRunRuntime) => {
-  const request = new Request(`http://leitbild.test/api/workspaces/${registry.workspaceId}/world/simulation-runs/${run.id}?scene=declarations`)
-  const response = await handleSimulationRunApi(request, new URL(request.url), { registry, accessContext: accessContextSchema.parse({ workspaceId: registry.workspaceId, requestId: newRequestId(), actor: { kind: 'anonymous' } }), roleHolders: () => ({}) })
-  if (!response) throw new Error('Run read was not handled')
+const sceneRead = async (registry: SceneRegistry, scene: SceneRuntime) => {
+  const request = new Request(`http://leitbild.test/api/workspaces/${registry.workspaceId}/world/scenes/${scene.id}?scene=declarations`)
+  const response = await handleSceneApi(request, new URL(request.url), { registry, accessContext: accessContextSchema.parse({ workspaceId: registry.workspaceId, requestId: newRequestId(), actor: { kind: 'anonymous' } }), roleHolders: () => ({}) })
+  if (!response) throw new Error('Scene read was not handled')
   const text = await response.text()
   return { status: response.status, bytes: text.length, body: JSON.parse(text) as { readonly snapshot: { readonly objects: ReadonlyArray<OperationalObject> } } }
 }
 
-describe('A physical layout as a Run page reads it', () => {
+describe('A physical layout as a scene page reads it', () => {
   test('carries no retained source, bindings, coverage evidence or unplaced owner subjects, and describes on the map exactly as the source does', async () => {
     const { initialObjects } = await compiled()
     const pages = wire(physicalLayoutPageObjects(initialObjects))
@@ -113,10 +113,10 @@ describe('A physical layout as a Run page reads it', () => {
   test('the live channel carries an upserted layout in its page form and leaves every other event as it is', async () => {
     const { initialObjects } = await compiled()
     const layout = initialObjects.find(candidate => candidate.id === 'layout:halden-1')!, plant = initialObjects.find(candidate => candidate.packId === 'process-plant')!
-    const base = { simulationRunId: 'run-page', at: '2026-10-24T00:00:00.000Z', provenance: { source: 'scene' } }
-    const events = [{ ...base, id: 'e1', seq: 1, type: 'object.upserted', object: layout }, { ...base, id: 'e2', seq: 2, type: 'object.upserted', object: plant }, { ...base, id: 'e3', seq: 3, type: 'object.deleted', objectId: plant.id }] as unknown as ReadonlyArray<SimulationRunEvent>
+    const base = { sceneId: 'scene-page', at: '2026-10-24T00:00:00.000Z', provenance: { source: 'scene' } }
+    const events = [{ ...base, id: 'e1', seq: 1, type: 'object.upserted', object: layout }, { ...base, id: 'e2', seq: 2, type: 'object.upserted', object: plant }, { ...base, id: 'e3', seq: 3, type: 'object.deleted', objectId: plant.id }] as unknown as ReadonlyArray<SceneEvent>
     const paged = pageEventsOf(packs, events)
-    expect(paged[0]).toEqual({ ...events[0]!, object: physicalLayoutPageObject(layout) } as SimulationRunEvent)
+    expect(paged[0]).toEqual({ ...events[0]!, object: physicalLayoutPageObject(layout) } as SceneEvent)
     expect(paged[1]).toBe(events[1]!)
     expect(paged[2]).toBe(events[2]!)
     expect(pageEventsOf(packs, [events[1]!, events[2]!])).toEqual([events[1]!, events[2]!])
@@ -124,10 +124,10 @@ describe('A physical layout as a Run page reads it', () => {
     expect(pageObjectsOf([processPlantPack], initialObjects)).toBe(initialObjects)
   }, 120_000)
 
-  test('the Run read carries page forms while the Run itself keeps the retained layouts', async () => withRun(async (registry, run) => {
-    const read = await runRead(registry, run)
+  test('the scene read carries page forms while the scene itself keeps the retained layouts', async () => withScene(async (registry, scene) => {
+    const read = await sceneRead(registry, scene)
     expect(read.status).toBe(200)
-    const held = run.snapshot().objects
+    const held = scene.snapshot().objects
     for (const object of layoutsOf(held)) {
       expect(physicalLayoutDataSchema.safeParse(object.packData).success).toBe(true)
       const page = read.body.snapshot.objects.find(candidate => candidate.id === object.id)!
@@ -137,7 +137,7 @@ describe('A physical layout as a Run page reads it', () => {
     const others = read.body.snapshot.objects.filter(object => object.packId !== 'physical-layout')
     expect(others).toEqual(wire(held.filter(object => object.packId !== 'physical-layout')))
     const retainedBytes = JSON.stringify({ ...read.body, snapshot: { ...read.body.snapshot, objects: held } }).length
-    console.log(`Run read of halden-normal-operation: ${retainedBytes} bytes with retained layouts, ${read.bytes} bytes with page forms`)
+    console.log(`Scene read of halden-normal-operation: ${retainedBytes} bytes with retained layouts, ${read.bytes} bytes with page forms`)
     expect(read.bytes * 10).toBeLessThan(retainedBytes)
   }), 120_000)
 })

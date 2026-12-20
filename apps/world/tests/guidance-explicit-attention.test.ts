@@ -7,7 +7,7 @@ import { workspaceIdSchema } from '@leitbild/contracts'
 test('explicitly accepted analyst focus supersedes an earlier pan; a new gesture still interrupts that one flight', async () => {
   const priorFetch = globalThis.fetch, priorRoles = currentActiveRoleSet()
   configureActiveRoleSet(null)
-  const subject = { workspaceId: workspaceIdSchema.parse('00000000-0000-4000-8000-000000000001'), moduleId: 'world', type: 'world.simulation-run', id: 'run-attention' }
+  const subject = { workspaceId: workspaceIdSchema.parse('00000000-0000-4000-8000-000000000001'), moduleId: 'world', type: 'world.scene', id: 'scene-attention' }
   configureActiveWorkspace(subject.workspaceId)
   const recipient = { subject, clientId: 'client', documentId: 'document', leaseId: 'lease', expiresAt: new Date(Date.now() + 60_000).toISOString() }
   const request = (id: string) => ({ id, recipient, source: { moduleId: 'agents', kind: 'agent', id: 'analyst', label: 'Analyst' }, target: { subject, type: 'world.object', id: 'unit:one' }, action: { kind: 'focus' }, purpose: 'Inspect this location', mode: 'suggest', createdAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 30_000).toISOString() })
@@ -22,7 +22,7 @@ test('explicitly accepted analyst focus supersedes an earlier pan; a new gesture
     return Response.json({ result: { closed: true } })
   }) as typeof fetch
   const storage = new Map<string, string>()
-  const session = createGuidanceSession({ runId: subject.id, perspective: 'open', storage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => { storage.set(key, value) }, removeItem: key => { storage.delete(key) } }, post: () => {}, changed: value => screen = value, clear: () => {}, apply: async (_request, signal, allowed) => {
+  const session = createGuidanceSession({ sceneId: subject.id, perspective: 'open', storage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => { storage.set(key, value) }, removeItem: key => { storage.delete(key) } }, post: () => {}, changed: value => screen = value, clear: () => {}, apply: async (_request, signal, allowed) => {
     cameraAllowed.push(allowed); calls++; active = signal
     if (calls === 2) { await new Promise<void>(resolve => release = resolve); signal.throwIfAborted() }
     return { status: 'applied' }

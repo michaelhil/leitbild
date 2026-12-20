@@ -29,7 +29,7 @@ export type WorkspaceResourceReference = z.infer<typeof workspaceResourceReferen
 
 // A Room Scope is the only durable boundary on what an Assistant Room may
 // discover and invoke. Access is open inside it; the target Module enforces
-// its own limits, such as a Run's roles.
+// its own limits, such as a scene's roles.
 export const workspaceRoomScopeSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('workspace') }).strict(),
   z.object({ kind: z.literal('resource'), resource: workspaceResourceReferenceSchema }).strict(),
@@ -75,7 +75,7 @@ export type PublishedContext = z.infer<typeof publishedContextSchema>
 // A place in a Capability's input whose value is the id of a Resource of the
 // named Module and type, in the Workspace of the call. The path is object keys
 // joined by dots, from the top of the input; `[]` after a key means every
-// element of that array: `demoRun`, `edits[].run`, `runs[]`.
+// element of that array: `demoScene`, `edits[].scene`, `runs[]`.
 export const capabilityResourceInputSchema = z.object({
   path: z.string().max(256).regex(/^[A-Za-z_][A-Za-z0-9_]*(?:\[\])?(?:\.[A-Za-z_][A-Za-z0-9_]*(?:\[\])?)*$/),
   moduleId: moduleIdSchema,

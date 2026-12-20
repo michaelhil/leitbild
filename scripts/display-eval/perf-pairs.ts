@@ -6,25 +6,25 @@
  *       [--floor-ms=0] [--max-load=6] [--wait-load=600]
  *
  * For each pair it measures the baseline, then the candidate (`perf.ts measure`: first open, deck opens, switches,
- * samples while the Run plays, main thread, pop-over or faceplate opens, bundle sizes; 1920 × 1080 with the chat
+ * samples while the scene plays, main thread, pop-over or faceplate opens, bundle sizes; 1920 × 1080 with the chat
  * open), each after the machine's one-minute load average falls under `max-load` (waiting at most `wait-load` s;
  * the load is recorded either way). Then `perf.ts summarize` for each side (the median of its measurements) and
  * `perf.ts compare --baseline=<baseline summary> <candidate summary>`. Without a candidate it measures the baseline
  * `pairs` times and writes its summary only (production's reference before the candidate exists).
  *
  * Writes <out>/<label>-<n>.json, <label>-summary.json and compare.txt; exits 1 when the comparison fails. Loopback only;
- * no model is called; the mature Runs advance by `seconds` per measurement and are left paused. */
+ * no model is called; the mature scenes advance by `seconds` per measurement and are left paused. */
 import { loadavg } from 'node:os'
 import { join } from 'node:path'
 import { mkdirSync } from 'node:fs'
 import { loopbackOrigin, options, sleep } from './browser.ts'
 
-interface Side { readonly origin: string; readonly workspaceId: string; readonly runId: string; readonly label: string }
+interface Side { readonly origin: string; readonly workspaceId: string; readonly sceneId: string; readonly label: string }
 const sideOf = (value: string | undefined, fallback: string): Side | null => {
   if (value === undefined) return null
-  const [origin, workspaceId, runId, label] = value.split(',')
-  if (origin === undefined || workspaceId === undefined || runId === undefined) throw new Error(`--${fallback}=<origin>,<workspace>,<mature Run>[,<label>]`)
-  return { origin: loopbackOrigin(origin), workspaceId, runId, label: label ?? fallback }
+  const [origin, workspaceId, sceneId, label] = value.split(',')
+  if (origin === undefined || workspaceId === undefined || sceneId === undefined) throw new Error(`--${fallback}=<origin>,<workspace>,<mature Run>[,<label>]`)
+  return { origin: loopbackOrigin(origin), workspaceId, sceneId, label: label ?? fallback }
 }
 
 const PERF = join(import.meta.dir, 'perf.ts')
@@ -56,7 +56,7 @@ if (import.meta.main) {
       const load = await quiet(maxLoad, waitS)
       const file = join(out, `${side.label}-${pair}.json`)
       const started = Date.now()
-      const result = run(['measure', `--origin=${side.origin}`, `--workspace=${side.workspaceId}`, `--run=${side.runId}`, `--out=${file}`, `--label=${side.label}-${pair}`, ...common])
+      const result = run(['measure', `--origin=${side.origin}`, `--workspace=${side.workspaceId}`, `--run=${side.sceneId}`, `--out=${file}`, `--label=${side.label}-${pair}`, ...common])
       const line = `pair ${pair} ${side.label}: ${result.code === 0 ? 'measured' : `FAILED (${result.out.slice(-300)})`} in ${Math.round((Date.now() - started) / 1000)} s at load ${load}`
       log.push(line)
       console.log(line)

@@ -20,13 +20,13 @@ describe('World clock', () => {
     expect(worldClockView({ clock: clockAt('2026-10-25T02:30:00+02:00', true), execution: null }, readAt)?.time).toBe('00:30:00 UTC')
   })
 
-  test('advances with wall time while the Run plays', () => {
+  test('advances with wall time while the scene plays', () => {
     const clock = clockAt('2026-09-03T08:00:00.000Z', false)
 
     expect(worldClockView({ clock, execution: null }, readAt + 65_400)?.time).toBe('08:01:05 UTC')
   })
 
-  test('freezes while the Run is paused', () => {
+  test('freezes while the scene is paused', () => {
     const clock = clockAt('2026-09-03T08:00:00.000Z', true)
     const paused = { playback: 'paused', pace: 'realtime' } as const
 
@@ -38,7 +38,7 @@ describe('World clock', () => {
     expect(later?.paused).toBe(true)
   })
 
-  test('does not call a Run playing at maximum pace paused while its clock steps with each execution read', () => {
+  test('does not call a scene playing at maximum pace paused while its clock steps with each execution read', () => {
     const clock = clockAt('2026-09-03T09:15:00.000Z', true)
 
     const view = worldClockView({ clock, execution: { playback: 'playing', pace: 'maximum' } }, readAt + 5_000)
@@ -48,13 +48,13 @@ describe('World clock', () => {
     expect(worldClockView({ clock, execution: { playback: 'paused', pace: 'maximum' } }, readAt)?.paused).toBe(true)
   })
 
-  test('shows nothing before the Run clock is known', () => {
+  test('shows nothing before the scene clock is known', () => {
     expect(worldClockView({ clock: undefined, execution: null }, readAt)).toBeNull()
   })
 })
 
 describe('World clock order', () => {
-  test('a read asked before a clock the Run published never applies, so a late poll answer cannot roll the clock back', () => {
+  test('a read asked before a clock the scene published never applies, so a late poll answer cannot roll the clock back', () => {
     const order = createWorldClockOrder()
     const late = order.readAsked()
     const stopped = clockAt('2026-09-03T08:05:00.000Z', true)
@@ -75,7 +75,7 @@ describe('World clock order', () => {
     expect(order.readApplies(third)).toBe(false)
   })
 
-  test('a clock the Run publishes always applies, so a reset or a restore still rewinds after any read', () => {
+  test('a clock the scene publishes always applies, so a reset or a restore still rewinds after any read', () => {
     const order = createWorldClockOrder()
     expect(order.readApplies(order.readAsked())).toBe(true)
     const rewound = clockAt('2026-09-03T08:00:00.000Z', true)

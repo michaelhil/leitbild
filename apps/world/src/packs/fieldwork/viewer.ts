@@ -1,4 +1,4 @@
-import type { RoleSees, RunViewer, SceneRole } from '../../core/model/index.ts'
+import type { RoleSees, SceneViewer, SceneRole } from '../../core/model/index.ts'
 import type { CommandOrigin } from '../../simulation/protocol.ts'
 import { aiByPrefix } from './ids.ts'
 import { commandsEveryUnit, type EngineActor } from './engine/intents.ts'
@@ -21,7 +21,7 @@ import {
  * none reads a role, side or caller another way.
  *
  * - `class`: a controller commands every unit and queues every task; an
- *   operator commands the units of its groups' roles (sided Runs only).
+ *   operator commands the units of its groups' roles (sided scenes only).
  * - `sees`: the sides whose picture the caller holds, or the whole truth.
  * - `roles`: each held role as the scene declares it, in the order the
  *   caller holds them; none in open mode. A role commands and
@@ -43,17 +43,17 @@ export interface FieldworkViewer extends PictureViewer {
 export const openViewer: FieldworkViewer = Object.freeze({ class: 'controller', sees: 'all', roles: Object.freeze([]) })
 
 /**
- * The viewer of a call: the RunViewer core stamps from the caller's
- * connection, never from input, read against the roles the Run declares. No
+ * The viewer of a call: the SceneViewer core stamps from the caller's
+ * connection, never from input, read against the roles the scene declares. No
  * viewer is open mode or the scene timeline, which play the truth. A role
- * the Run does not declare breaks core's stamping and is an error, never read
+ * the scene does not declare breaks core's stamping and is an error, never read
  * as open mode.
  */
-export const resolveViewer = (viewer: RunViewer | undefined, declared: ReadonlyArray<SceneRole>): FieldworkViewer => {
+export const resolveViewer = (viewer: SceneViewer | undefined, declared: ReadonlyArray<SceneRole>): FieldworkViewer => {
   if (viewer === undefined) return openViewer
   const roles = viewer.roleIds.map(roleId => {
     const role = declared.find(entry => entry.id === roleId)
-    if (role === undefined) throw new Error(`The caller holds role ${roleId}, which this Run does not declare`)
+    if (role === undefined) throw new Error(`The caller holds role ${roleId}, which this scene does not declare`)
     return role
   })
   return { class: viewer.class, sees: viewer.sees, roles }
@@ -131,7 +131,7 @@ const heldText = (viewer: FieldworkViewer): string => rolesText(viewer.roles)
 
 /**
  * Refused unless the viewer commands the unit; a unit outside its picture is
- * not echoed. The refusal names, by label, the operator roles of the Run
+ * not echoed. The refusal names, by label, the operator roles of the scene
  * that do command the unit, so the screen can add one.
  */
 export const unitAuthority = (catalog: Catalog, viewer: FieldworkViewer, declared: ReadonlyArray<SceneRole>, unit: UnitRecord): Refused | undefined => {

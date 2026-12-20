@@ -114,7 +114,7 @@ const tripCauseText: Readonly<Record<GridHvdcTripCause, string>> = {
 export const hvdcTripReason = (trip: GridHvdcTrip): string =>
   `${tripCauseText[trip.cause]} while sending ${Math.round(trip.transferMw * 10) / 10} MW`
 
-/** Queues an operator transition of a link as a Simulation Run signal. */
+/** Queues an operator transition of a link as a scene signal. */
 export const queueHvdcTransition = (grid: GridRuntimeInstance, link: GridHvdcLinkDefinition, transition: 'blocked' | 'deblocked' | 'trip-reset', transferBeforeMw: number): void => {
   queueGridSignal(grid, {
     type: `electric-grid.hvdc.${transition}`,

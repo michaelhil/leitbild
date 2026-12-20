@@ -5,11 +5,11 @@
 //
 // The engine names frames by index only. The time the unit reports at frame k may be another name of that instant
 // (water-ffi src/frame.rs, "One instant": an owner event's or a due change's own time, within stock's resolution of
-// the product), so a reported time is never read back as a frame. The Run's time is counted in whole milliseconds and
+// the product), so a reported time is never read back as a frame. The scene's time is counted in whole milliseconds and
 // turned into frames by integer division: decimal seconds summed in f64 drift below the products and reach the frame
 // before.
 
-/** Where the Run's time stands on the grid: the last frame it reaches and the whole milliseconds short of the next. */
+/** Where the scene's time stands on the grid: the last frame it reaches and the whole milliseconds short of the next. */
 export interface Ld01FramePosition {
   readonly frame: number
   readonly remainderMs: number
@@ -24,7 +24,7 @@ export interface Ld01FrameGrid {
   readonly frameOf: (t: number, what: string) => number
   /** The exchange grid's first frame after frame k: the next whole multiple of `every` frames. */
   readonly nextExchange: (k: number, every: number) => number
-  /** The Run's position `ms` whole milliseconds on. */
+  /** The scene's position `ms` whole milliseconds on. */
   readonly reach: (position: Ld01FramePosition, ms: number) => Ld01FramePosition
   /** Whether a time the unit reports for frame k lies within that frame: strictly between its neighbours' instants. */
   readonly within: (k: number, t: number) => boolean
@@ -47,7 +47,7 @@ export const ld01FrameGrid = (periodS: number): Ld01FrameGrid => {
     },
     nextExchange: (k, every) => (Math.floor(k / every) + 1) * every,
     reach: (position, ms) => {
-      if (!(Number.isSafeInteger(ms) && ms >= 0)) throw new Error(`the Run's time moves by whole milliseconds, not ${ms}`)
+      if (!(Number.isSafeInteger(ms) && ms >= 0)) throw new Error(`the scene's time moves by whole milliseconds, not ${ms}`)
       const total = position.remainderMs + ms
       return { frame: position.frame + Math.floor(total / periodMs), remainderMs: total % periodMs }
     },

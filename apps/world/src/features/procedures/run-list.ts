@@ -9,7 +9,7 @@ export const procedureRunsListResultSchema = procedureControlStateSchema.extend(
   evidenceIncluded: z.boolean(),
 }).strict()
 
-/** Query projection only. The canonical Run, journal and procedure UI retain complete evidence. */
+/** Query projection only. The canonical run, journal and procedure UI retain complete evidence. */
 export const projectProcedureRuns = (state: ProcedureControlState, includeEvidence: boolean) => procedureRunsListResultSchema.parse({
   runs: includeEvidence ? state.runs : state.runs.map(run => {
     const { observations, ...placekeeping } = run

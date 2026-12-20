@@ -3,13 +3,13 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { newWorkspaceId, presentationRecipientSchema } from '@leitbild/contracts'
-import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
+import { createSceneRegistry } from '../src/core/scenes/registry.ts'
 import { runGuideOperation, runPresentationOperation } from '../src/core/guides/operations.ts'
 import { guideDefinitionSchema } from '../src/core/guides/model.ts'
 import { createPresentationDelivery } from '../src/core/guides/presentation.ts'
 import { createGuideAttempt } from '../src/core/guides/store.ts'
-import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
-import type { SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
+import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
+import type { SceneRegistry } from '../src/core/scenes/registry.ts'
 import { guideReadingSchema } from '../src/core/guides/wire.ts'
 import { builtinScene, builtinScenes } from '../src/scenes/definitions.ts'
 import { sceneWith } from './fixtures/scene.ts'
@@ -18,7 +18,7 @@ import { compileScene } from '../src/core/scenes/compile.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { createManualIdleTimer } from './helpers.ts'
-import type { Actor } from '../src/core/simulation-runs/actors.ts'
+import type { Actor } from '../src/core/scenes/actors.ts'
 import { givenSceneOf } from '../src/core/scenes/stored.ts'
 
 const cleanup: Array<() => Promise<void>> = []
@@ -26,7 +26,7 @@ afterEach(async () => { for (const close of cleanup.splice(0).reverse()) await c
 const setup = async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'world-guide-authority-'))
   const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing })
-  const registry = createSimulationRunRegistry({ dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes, runtimeAdapters: assembly.runtimeAdapters,
+  const registry = createSceneRegistry({ dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes, runtimeAdapters: assembly.runtimeAdapters,
     compileScene: stored => compileScene(stored, worldPacks, { routing }),
     sceneRuntimeResolver: createSceneRuntimeResolver({ packs: worldPacks }), idleRuntimeCloseTimer: createManualIdleTimer().arm })
   cleanup.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
@@ -37,7 +37,7 @@ const setup = async () => {
   }))
   const runtime = await registry.create({ scene })
   const actor = (role: string): Actor => ({ id: `actor:${role}` as never, label: role, role: 'operator', roleIds: [role] })
-  const blueCall = { registry, runId: runtime.id, actor: actor('blue') }, redCall = { registry, runId: runtime.id, actor: actor('red') }
+  const blueCall = { registry, sceneId: runtime.id, actor: actor('blue') }, redCall = { registry, sceneId: runtime.id, actor: actor('red') }
   const blue = presentationRecipientSchema.parse(await runPresentationOperation('register', { clientId: 'blue-client', documentId: 'blue-doc' }, blueCall))
   const red = presentationRecipientSchema.parse(await runPresentationOperation('register', { clientId: 'red-client', documentId: 'red-doc' }, redCall))
   const started = guideReadingSchema.parse(await runGuideOperation('start', { recipient: blue }, blueCall))
@@ -88,7 +88,7 @@ test('resuming an active guide in a new document preserves its already applied c
 
 test('a guide read cannot return a now-hidden authored target after its asynchronous deciding observation is refused', async () => {
   const { registry, runtime, blueCall } = await setup()
-  const source = await registry.compiledSceneForRun(runtime.id)
+  const source = await registry.compiledSceneFor(runtime.id)
   const guide = guideDefinitionSchema.parse({ id: 'async-visibility', title: 'Current picture', steps: [{ id: 'observe', title: 'Observe', instruction: 'Inspect the referenced unit',
     effects: [{ id: 'unit', target: { kind: 'object', objectId: 'unit:truck-1' }, action: { kind: 'highlight' } }],
     completion: { kind: 'condition', condition: { kind: 'observation', ref: 'unit:truck-1#pressure', operator: 'gt', value: 4, quantity: 'pressure', unit: 'MPa', maxAgeSeconds: 5 } },
@@ -102,10 +102,10 @@ test('a guide read cannot return a now-hidden authored target after its asynchro
       declarations: async () => [{ objectId: 'unit:truck-1', revision: 'test', elements: [], observables: [{ ref: 'unit:truck-1#pressure', quantity: 'pressure', unit: 'MPa' }] }],
       read: async () => { allowed = false; return { observations: [{ ref: 'unit:truck-1#pressure', at: observedAt, clock: 'simulation', quality: 'good', value: 5 }], refused: [], unknown: [], leads: [] } },
     }),
-  } as unknown as SimulationRunRuntime
+  } as unknown as SceneRuntime
   const readingRegistry = { ...registry, load: async () => readRuntime, loadedCompiledScene: () => ({ ...source, guide }),
     guideFile: () => ({ read: async () => attempt, change: () => { throw new Error('A read never writes') } }),
-  } as unknown as SimulationRunRegistry
+  } as unknown as SceneRegistry
   await expect(runGuideOperation('read', { attemptId: attempt.id }, { ...blueCall, registry: readingRegistry })).rejects.toMatchObject({ code: 'guide_step_unavailable' })
 })
 
@@ -114,10 +114,10 @@ test('a saved attempt stays recoverable when its browser lease expires during th
   const { registry, runtime, blueCall } = await setup()
   let now = Date.now(), storedId: string | undefined
   const presentation = createPresentationDelivery(() => now)
-  const recipient = presentation.register({ subject: { workspaceId: registry.workspaceId, moduleId: 'world', type: 'world.simulation-run', id: runtime.id } as never, clientId: 'slow-save', documentId: 'slow-save' }, ['blue'])
-  const delayedRegistry: SimulationRunRegistry = { ...registry, presentation,
-    guideFile: (runId, attemptId) => {
-      const file = registry.guideFile(runId, attemptId)
+  const recipient = presentation.register({ subject: { workspaceId: registry.workspaceId, moduleId: 'world', type: 'world.scene', id: runtime.id } as never, clientId: 'slow-save', documentId: 'slow-save' }, ['blue'])
+  const delayedRegistry: SceneRegistry = { ...registry, presentation,
+    guideFile: (sceneId, attemptId) => {
+      const file = registry.guideFile(sceneId, attemptId)
       return { read: file.read, change: async apply => {
         const result = await file.change(current => {
           const changed = apply(current); storedId = changed.next.id; return changed

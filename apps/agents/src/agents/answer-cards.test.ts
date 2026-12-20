@@ -9,7 +9,7 @@ const card = (labels: ReadonlyArray<string>, extra: { more?: number; adjusted?: 
   at, more: extra.more ?? 0, adjusted: [...(extra.adjusted ?? [])],
   items: labels.map((label, index) => ({ key: `k${index + 1}`, label, reading: `${index + 1}.0 %`, numbers: [{ value: index + 1, decimals: 1 }] })),
 })
-const compose = (key: string, carried: unknown) => ({ key, operationId: 'world.simulation-run.display.compose', success: true, data: { view: {}, card: carried } })
+const compose = (key: string, carried: unknown) => ({ key, operationId: 'world.scene.display.compose', success: true, data: { view: {}, card: carried } })
 
 describe('answer cards', () => {
   test('a card reads as T10\'s lines: its time and clock, one line per item, what it leaves out and how it was fitted', () => {
@@ -34,7 +34,7 @@ describe('answer cards', () => {
     store.recordAttempt('turn-1', { id: 'call_0_0', tool: 'workspace_call', arguments: {}, startedAt: 5 })
     store.recordOutcome('turn-1', 'call_0_0', { success: true, data: { results: [
       compose('loading', card(['Line A', 'Line B'])),
-      { key: 'refused', operationId: 'world.simulation-run.display.compose', success: false, error: 'unknown_name' },
+      { key: 'refused', operationId: 'world.scene.display.compose', success: false, error: 'unknown_name' },
     ] } })
     store.recordAttempt('turn-1', { id: 'call_0_1', tool: 'conversation_read', arguments: {}, startedAt: 6 })
     store.recordOutcome('turn-1', 'call_0_1', { success: true, data: { card: card(['not a workspace result']) } })

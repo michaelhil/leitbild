@@ -4,13 +4,13 @@ import { builtinScenes } from '../src/scenes/definitions.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { createGuideAttempt, currentGuideStep, advanceGuideAttempt } from '../src/core/guides/store.ts'
-import { seesForRoleSet, runRolesOf } from '../src/core/model/roles.ts'
+import { seesForRoleSet, sceneRolesOf } from '../src/core/model/roles.ts'
 import { audienceVisibleTo } from '../src/core/model/audience.ts'
 import { newWorkspaceId } from '@leitbild/contracts'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
+import { createSceneRegistry } from '../src/core/scenes/registry.ts'
 import { createManualIdleTimer } from './helpers.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { evaluateGuideCondition } from '../src/core/guides/conditions.ts'
@@ -40,7 +40,7 @@ test('all bundled guides compile with exact owner targets and perspective-compat
       let visited = 0
       while (attempt.status === 'active') {
         const step = currentGuideStep(guide, attempt, roleIds)
-        const declaration = runRolesOf(compiled)
+        const declaration = sceneRolesOf(compiled)
         const sees = declaration === null ? 'all' : seesForRoleSet(declaration, roleIds)
         for (const effect of step.effects) if (effect.target.kind === 'object') {
           const targetId = effect.target.objectId
@@ -63,28 +63,28 @@ test('all bundled guides compile with exact owner targets and perspective-compat
 test('the novice dispatch guide chooses an eligible real unit and its actual arrival gate is reachable', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'builtin-guide-arrival-'))
   const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing })
-  const registry = createSimulationRunRegistry({ dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
+  const registry = createSceneRegistry({ dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
     compileScene: stored => compileScene(stored, worldPacks, { routing }),
     runtimeAdapters: assembly.runtimeAdapters, sceneRuntimeResolver: createSceneRuntimeResolver({ packs: worldPacks }), idleRuntimeCloseTimer: createManualIdleTimer().arm })
   try {
     for (const [preparedId, unitId, taskId, roles] of [
       ['supply-run', 'unit:truck-3', 'task:field-kitchen', []],
     ] as const) {
-      const run = await registry.create({ preparedId })
+      const scene = await registry.create({ preparedId })
       const actor = { id: 'actor:guide-learner' as never, label: 'Guide learner', role: 'operator' as const, ...(roles.length === 0 ? {} : { roleIds: roles }) }
-      const source = registry.loadedCompiledScene(run.id)
+      const source = registry.loadedCompiledScene(scene.id)
       const condition = source.guide!.steps.find(step => step.id === 'arrival')!.completion
       if (condition.kind !== 'condition') throw new Error('The arrival step must read actual World evidence')
-      const evidence = () => evaluateGuideCondition({ condition: condition.condition, runtime: run, actor, startsAt: source.world.startsAt, canInspect: id => run.inspectionPolicy(actor).canInspect(id) })
+      const evidence = () => evaluateGuideCondition({ condition: condition.condition, runtime: scene, actor, startsAt: source.world.startsAt, canInspect: id => scene.inspectionPolicy(actor).canInspect(id) })
       expect((await evidence()).status).toBe('contradicted')
-      const dispatched = await run.invokeCapability(actor, { capabilityId: 'world.fieldwork.unit.order', input: { units: [unitId], stops: [{ taskId }] } })
+      const dispatched = await scene.invokeCapability(actor, { capabilityId: 'world.fieldwork.unit.order', input: { units: [unitId], stops: [{ taskId }] } })
       expect(dispatched.kind === 'command' && dispatched.result.ok, preparedId).toBe(true)
       // Stop at the model's observed arrival, not an authored ETA or click receipt.
-      await run.runMaximumPace(new Date(Date.parse(source.world.startsAt) + 15 * 60_000).toISOString() as never, {
-        shouldStop: () => run.snapshot().objects.find(object => object.id === unitId)?.operational.status === 'on-task', onProgress: () => {},
+      await scene.runMaximumPace(new Date(Date.parse(source.world.startsAt) + 15 * 60_000).toISOString() as never, {
+        shouldStop: () => scene.snapshot().objects.find(object => object.id === unitId)?.operational.status === 'on-task', onProgress: () => {},
       })
       expect((await evidence()).status, preparedId).toBe('satisfied')
-      await registry.close(run.id)
+      await registry.close(scene.id)
     }
   } finally { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) }
 }, 120_000)

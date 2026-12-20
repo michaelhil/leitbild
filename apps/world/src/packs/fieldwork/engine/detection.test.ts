@@ -95,7 +95,7 @@ describe('Fieldwork detection', () => {
     expect(dropped.transitions.filter(transition => transition.kind === 'track-dropped').map(transition => transition.record.id)).toEqual([track.id])
   })
 
-  test('the Run may not delete a live track or a track index, while a track the engine drops at its timeout deletes itself', async () => {
+  test('the scene may not delete a live track or a track index, while a track the engine drops at its timeout deletes itself', async () => {
     let state = await stateWith([place('s1', types.blueScout, blue, at(0)), place('g1', types.redGun, red, at(1_000))])
     state = (await advanceTo(state, 10)).state
     const track = trackOf(state, blue, 'g1')!

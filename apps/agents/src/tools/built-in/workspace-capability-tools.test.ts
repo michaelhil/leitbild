@@ -18,15 +18,15 @@ import type { LLMProvider } from '../../core/types/llm.ts'
 
 const workspaceId = newWorkspaceId()
 const moduleId = moduleIdSchema.parse('world')
-const readId = capabilityIdSchema.parse('world.simulation-run.read')
-const writeId = capabilityIdSchema.parse('world.simulation-run.write')
+const readId = capabilityIdSchema.parse('world.scene.read')
+const writeId = capabilityIdSchema.parse('world.scene.write')
 const inspectDefinitionId = capabilityIdSchema.parse('world.prepared-scene.inspect')
-const run = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId, type: 'world.simulation-run', id: 'run-01' })
-const otherRun = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId, type: 'world.simulation-run', id: 'run-02' })
+const scene = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId, type: 'world.scene', id: 'scene-01' })
+const otherScene = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId, type: 'world.scene', id: 'scene-02' })
 const definition = workspaceDefinitionRevisionReferenceSchema.parse({
   workspaceId, moduleId, type: 'world.prepared-scene', id: 'scene-01', revisionId: 'revision-01',
 })
-const runTarget = { kind: 'resource' as const, ref: run }
+const sceneTarget = { kind: 'resource' as const, ref: scene }
 const now = new Date().toISOString()
 
 const catalogFetch = (requests: Request[]): typeof fetch => (async (input, init) => {
@@ -37,8 +37,8 @@ const catalogFetch = (requests: Request[]): typeof fetch => (async (input, init)
     workspaceId,
     modules: [{ moduleId, status: 'ready' }],
     resources: [
-      { ref: run, title: 'Run 01', capabilityIds: [readId, writeId], links: [], summary: [], observedAt: now },
-      { ref: otherRun, title: 'Run 02', capabilityIds: [readId], links: [], summary: [], observedAt: now },
+      { ref: scene, title: 'Scene 01', capabilityIds: [readId, writeId], links: [], summary: [], observedAt: now },
+      { ref: otherScene, title: 'Scene 02', capabilityIds: [readId], links: [], summary: [], observedAt: now },
     ],
   })
   if (pathname.endsWith('/definitions')) return Response.json({
@@ -54,8 +54,8 @@ const catalogFetch = (requests: Request[]): typeof fetch => (async (input, init)
     workspaceId,
     modules: [{ moduleId, status: 'ready' }],
     capabilities: [
-      { id: readId, moduleId, kind: 'query', scope: { kind: 'resource', resourceType: run.type }, title: 'Read run', description: 'Read current live simulation state and time.', searchTerms: ['status report sitrep'], risk: 'read', idempotent: true, inputSchema: { type: 'object' }, outputSchema: { type: 'object' } },
-      { id: writeId, moduleId, kind: 'command', scope: { kind: 'resource', resourceType: run.type }, title: 'Change run', description: 'Change the live simulation.', searchTerms: ['trip reactor coolant pumps RCPs'], risk: 'write', idempotent: false, acceptsIdempotencyKey: true, inputSchema: { type: 'object' }, outputSchema: { type: 'object' } },
+      { id: readId, moduleId, kind: 'query', scope: { kind: 'resource', resourceType: scene.type }, title: 'Read run', description: 'Read current live simulation state and time.', searchTerms: ['status report sitrep'], risk: 'read', idempotent: true, inputSchema: { type: 'object' }, outputSchema: { type: 'object' } },
+      { id: writeId, moduleId, kind: 'command', scope: { kind: 'resource', resourceType: scene.type }, title: 'Change run', description: 'Change the live simulation.', searchTerms: ['trip reactor coolant pumps RCPs'], risk: 'write', idempotent: false, acceptsIdempotencyKey: true, inputSchema: { type: 'object' }, outputSchema: { type: 'object' } },
       { id: inspectDefinitionId, moduleId, kind: 'query', scope: { kind: 'definition', definitionType: definition.type }, title: 'Inspect scene', description: 'Read a scene definition.', risk: 'read', idempotent: true, inputSchema: { type: 'object' }, outputSchema: { type: 'object' } },
     ],
   })
@@ -73,29 +73,29 @@ const context = { callerId: 'agent', callerName: 'Analyst', roomId: 'room' }
 const comparisonKey = (ref: { workspaceId: string; moduleId: string; type: string; id: string }) => `${ref.workspaceId}:${ref.moduleId}:${ref.type}:${ref.id}`
 const comparisonContext = {
   ...context,
-  comparison: { resourceKeys: [comparisonKey(run)], definitionKeys: [comparisonKey(definition)], messageIds: [], turnIds: [] },
+  comparison: { resourceKeys: [comparisonKey(scene)], definitionKeys: [comparisonKey(definition)], messageIds: [], turnIds: [] },
 }
 
 describe('Workspace progressive-discovery tools', () => {
   test('trusted invocation effects use published risk and exact resolved targets, without claiming attainment', async () => {
-    const [, call] = makeTools({ kind: 'resource', resource: run })
+    const [, call] = makeTools({ kind: 'resource', resource: scene })
     const read = await call!.execute({ calls: [{ key: 'r', operationId: readId, input: {} }] }, context)
     const write = await call!.execute({ calls: [{ key: 'w', operationId: writeId, input: { demand: 42 } }] }, context)
-    expect(read.effects).toEqual([{ kind: 'read', outcome: 'returned', operationId: readId, target: runTarget }])
-    expect(write.effects).toEqual([{ kind: 'change', outcome: 'returned', operationId: writeId, target: runTarget }])
+    expect(read.effects).toEqual([{ kind: 'read', outcome: 'returned', operationId: readId, target: sceneTarget }])
+    expect(write.effects).toEqual([{ kind: 'change', outcome: 'returned', operationId: writeId, target: sceneTarget }])
     expect(workspaceCallResultForModel(write, createTurnCards()).effects).toEqual(write.effects)
   })
 
   test('a successful batch envelope preserves an individually refused invocation as not dispatched', async () => {
-    const requests: Request[] = [], [, call] = makeTools({ kind: 'resource', resource: run }, requests)
+    const requests: Request[] = [], [, call] = makeTools({ kind: 'resource', resource: scene }, requests)
     const result = await call!.execute({ calls: [
-      { key: 'inside', operationId: readId, target: runTarget, input: {} },
-      { key: 'outside', operationId: readId, target: { kind: 'resource', ref: otherRun }, input: {} },
+      { key: 'inside', operationId: readId, target: sceneTarget, input: {} },
+      { key: 'outside', operationId: readId, target: { kind: 'resource', ref: otherScene }, input: {} },
     ] }, context)
     expect(result.success).toBe(true)
     expect(result.effects).toEqual([
-      { kind: 'read', outcome: 'returned', operationId: readId, target: runTarget },
-      { kind: 'read', outcome: 'not-dispatched', operationId: readId, target: { kind: 'resource', ref: otherRun } },
+      { kind: 'read', outcome: 'returned', operationId: readId, target: sceneTarget },
+      { kind: 'read', outcome: 'not-dispatched', operationId: readId, target: { kind: 'resource', ref: otherScene } },
     ])
     expect(requests.filter(request => request.url.endsWith('/invoke'))).toHaveLength(1)
   })
@@ -112,10 +112,10 @@ describe('Workspace progressive-discovery tools', () => {
         if (mode === 'missing-result') return Response.json({ received: true })
         return Response.json({ error: { code: 'operation_refused', message: 'No successful result' } }, { status: mode === 'refusal' ? 409 : 502 })
       }) as typeof fetch
-      const [, call] = createWorkspaceCapabilityTools({ workspaceId, hostBaseUrl: 'https://host.test', getRoomScope: () => ({ kind: 'resource', resource: run }), fetchImpl })
-      const result = await call!.execute({ calls: [{ key: 'w', operationId: writeId, target: runTarget, input: {}, say: 'Changed.' }] }, context)
+      const [, call] = createWorkspaceCapabilityTools({ workspaceId, hostBaseUrl: 'https://host.test', getRoomScope: () => ({ kind: 'resource', resource: scene }), fetchImpl })
+      const result = await call!.execute({ calls: [{ key: 'w', operationId: writeId, target: sceneTarget, input: {}, say: 'Changed.' }] }, context)
       expect(invocations).toBe(1)
-      expect(result).toMatchObject({ success: true, data: { results: [{ success: false }] }, effects: [{ kind: 'change', outcome: 'unknown', operationId: writeId, target: runTarget }] })
+      expect(result).toMatchObject({ success: true, data: { results: [{ success: false }] }, effects: [{ kind: 'change', outcome: 'unknown', operationId: writeId, target: sceneTarget }] })
       expect(result).not.toHaveProperty('progress')
     })
   }
@@ -124,15 +124,15 @@ describe('Workspace progressive-discovery tools', () => {
     const requests: Request[] = []
     const [explore, call] = makeTools({ kind: 'workspace' }, requests)
     const discovered = await explore!.execute({ view: 'scope' }, comparisonContext)
-    expect(discovered).toMatchObject({ success: true, data: { resources: [{ target: runTarget, operationCount: 1, links: [] }] } })
-    expect(JSON.stringify(discovered)).not.toContain('Run 02')
+    expect(discovered).toMatchObject({ success: true, data: { resources: [{ target: sceneTarget, operationCount: 1, links: [] }] } })
+    expect(JSON.stringify(discovered)).not.toContain('Scene 02')
     expect(await explore!.execute({ view: 'operations', operationIds: [readId, writeId] }, comparisonContext))
       .toMatchObject({ success: true, data: { operations: [{ operationId: readId }] } })
-    expect(await call!.execute({ calls: [{ key: 'r', operationId: readId, target: runTarget, input: {} }] }, comparisonContext))
+    expect(await call!.execute({ calls: [{ key: 'r', operationId: readId, target: sceneTarget, input: {} }] }, comparisonContext))
       .toMatchObject({ success: true, data: { results: [{ success: true }] } })
-    const writes = await call!.execute({ calls: [{ key: 'w', operationId: writeId, target: runTarget, input: {} }] }, comparisonContext)
+    const writes = await call!.execute({ calls: [{ key: 'w', operationId: writeId, target: sceneTarget, input: {} }] }, comparisonContext)
     expect(writes).toMatchObject({ success: true, data: { results: [{ success: false }] } })
-    const outside = await call!.execute({ calls: [{ key: 'outside', operationId: readId, target: { kind: 'resource', ref: otherRun }, input: {} }] }, comparisonContext)
+    const outside = await call!.execute({ calls: [{ key: 'outside', operationId: readId, target: { kind: 'resource', ref: otherScene }, input: {} }] }, comparisonContext)
     expect(outside).toMatchObject({ success: true, data: { results: [{ success: false }] } })
     const invoked = requests.filter(request => new URL(request.url).pathname.endsWith('/invoke'))
     expect(invoked).toHaveLength(1)
@@ -140,23 +140,23 @@ describe('Workspace progressive-discovery tools', () => {
   })
 
   test('comparison fails explicitly when captured access is revoked', async () => {
-    const [explore, call] = makeTools({ kind: 'resource', resource: otherRun })
+    const [explore, call] = makeTools({ kind: 'resource', resource: otherScene })
     const found = await explore!.execute({ view: 'scope' }, comparisonContext)
     expect(found).toMatchObject({ success: false })
     expect(JSON.stringify(found)).toContain('comparison_scope_changed')
-    expect(await call!.execute({ calls: [{ key: 'r', operationId: readId, target: runTarget, input: {} }] }, comparisonContext))
+    expect(await call!.execute({ calls: [{ key: 'r', operationId: readId, target: sceneTarget, input: {} }] }, comparisonContext))
       .toMatchObject({ success: false })
   })
 
   test('comparison detects deleted targets even when the Room still holds their references', async () => {
     const base = catalogFetch([])
     const [explore] = createWorkspaceCapabilityTools({
-      workspaceId, hostBaseUrl: 'https://host.test', getRoomScope: () => ({ kind: 'resource', resource: run }),
+      workspaceId, hostBaseUrl: 'https://host.test', getRoomScope: () => ({ kind: 'resource', resource: scene }),
       fetchImpl: (async (input, init) => {
         const response = await base(input, init)
         if (!String(input).endsWith('/resources')) return response
         const body = await response.json() as { resources: Array<{ ref: { id: string } }> }
-        body.resources = body.resources.filter(resource => resource.ref.id !== run.id)
+        body.resources = body.resources.filter(resource => resource.ref.id !== scene.id)
         return Response.json(body)
       }) as typeof fetch,
     })
@@ -180,10 +180,10 @@ describe('Workspace progressive-discovery tools', () => {
     })
     expect(await explore!.execute({ view: 'operations', operationIds: [readId] }, comparisonContext))
       .toMatchObject({ success: true, data: { operations: [] } })
-    expect(await call!.execute({ calls: [{ key: 'r', operationId: readId, target: runTarget, input: {} }] }, comparisonContext))
+    expect(await call!.execute({ calls: [{ key: 'r', operationId: readId, target: sceneTarget, input: {} }] }, comparisonContext))
       .toMatchObject({ success: true, data: { results: [{ success: false }] } })
     expect(requests.some(request => new URL(request.url).pathname.endsWith('/invoke'))).toBe(false)
-    expect(await call!.execute({ calls: [{ key: 'r', operationId: readId, target: runTarget, input: {} }] }, context))
+    expect(await call!.execute({ calls: [{ key: 'r', operationId: readId, target: sceneTarget, input: {} }] }, context))
       .toMatchObject({ success: true, data: { results: [{ success: true }] } })
   })
 
@@ -215,7 +215,7 @@ describe('Workspace progressive-discovery tools', () => {
     expect(await explore!.execute({view:'operations',definitionType:definition.type},context)).toMatchObject({
       success:true,data:{resources:[],operations:[{operationId:inspectDefinitionId}]},
     })
-    expect(await explore!.execute({view:'operations',resourceType:run.type,operationIds:[inspectDefinitionId]},context))
+    expect(await explore!.execute({view:'operations',resourceType:scene.type,operationIds:[inspectDefinitionId]},context))
       .toMatchObject({success:true,data:{operations:[]}})
   })
 
@@ -223,7 +223,7 @@ describe('Workspace progressive-discovery tools', () => {
     const requests: Request[]=[]
     const base=catalogFetch(requests)
     const tools=createWorkspaceCapabilityTools({
-      workspaceId,hostBaseUrl:'https://host.test',getRoomScope:()=>({kind:'resource',resource:run}),
+      workspaceId,hostBaseUrl:'https://host.test',getRoomScope:()=>({kind:'resource',resource:scene}),
       fetchImpl:(async(input,init)=>{
         const response=await base(input,init)
         const url=String(input)
@@ -252,7 +252,7 @@ describe('Workspace progressive-discovery tools', () => {
   test('rejects duplicate batch keys before executing', async () => {
     const requests:Request[]=[]
     const [,call]=makeTools({kind:'workspace'},requests)
-    expect(await call!.execute({calls:[1,2].map(()=>({key:'same',operationId:readId,target:runTarget,input:{}}))},context))
+    expect(await call!.execute({calls:[1,2].map(()=>({key:'same',operationId:readId,target:sceneTarget,input:{}}))},context))
       .toMatchObject({success:false,error:expect.stringContaining('unique')})
     expect(requests).toHaveLength(0)
   })
@@ -261,15 +261,15 @@ describe('Workspace progressive-discovery tools', () => {
   })
 
   test('explores compact Resources and exact operation schemas inside Room Scope', async () => {
-    const [explore] = makeTools({ kind: 'resource', resource: run })
+    const [explore] = makeTools({ kind: 'resource', resource: scene })
     const scope = await explore!.execute({ view: 'scope' }, context)
     expect(scope).toMatchObject({ success: true, data: {
-      scope: { kind: 'resource', resource: run }, total: 1,
-      resources: [{ target: runTarget, operationCount: 2 }],
+      scope: { kind: 'resource', resource: scene }, total: 1,
+      resources: [{ target: sceneTarget, operationCount: 2 }],
     } })
 
     const operations = await explore!.execute({
-      view: 'operations', target: runTarget, operationIds: [readId], includeInputSchema: true,
+      view: 'operations', target: sceneTarget, operationIds: [readId], includeInputSchema: true,
     }, context)
     expect(operations).toMatchObject({ success: true, data: {
       operations: [{ operationId: readId, inputSchema: { type: 'object' } }],
@@ -277,9 +277,9 @@ describe('Workspace progressive-discovery tools', () => {
   })
 
   test('finds Pack-owned vocabulary without exposing search metadata as authority', async () => {
-    const [explore] = makeTools({ kind: 'resource', resource: run })
+    const [explore] = makeTools({ kind: 'resource', resource: scene })
     const result = await explore!.execute({
-      view: 'operations', target: runTarget, queries: ['trip unit 2 RCPs'],
+      view: 'operations', target: sceneTarget, queries: ['trip unit 2 RCPs'],
     }, context)
     expect(result).toMatchObject({ success: true, data: {
       operations: [{ operationId: writeId, matchedTerms: ['trip', 'rcps'] }],
@@ -288,7 +288,7 @@ describe('Workspace progressive-discovery tools', () => {
   })
 
   test('keeps browsing compact and returns requested schemas directly with a focused search', async () => {
-    const [explore] = makeTools({ kind: 'resource', resource: run })
+    const [explore] = makeTools({ kind: 'resource', resource: scene })
     const broad = await explore!.execute({
       view: 'operations', queries: ['simulation'],
     }, context)
@@ -321,9 +321,9 @@ describe('Workspace progressive-discovery tools', () => {
       fetchImpl: (async (input, init) => {
         const response = await base(input, init)
         if (!String(input).endsWith('/resources')) return response
-        const body = await response.json() as { resources: Array<{ ref: typeof run }> }
+        const body = await response.json() as { resources: Array<{ ref: typeof scene }> }
         const original = body.resources[0]!
-        body.resources = Array.from({ length: 60 }, (_, index) => ({ ...original, ref: workspaceResourceReferenceSchema.parse({ ...run, id: `run-${index}` }) }))
+        body.resources = Array.from({ length: 60 }, (_, index) => ({ ...original, ref: workspaceResourceReferenceSchema.parse({ ...scene, id: `scene-${index}` }) }))
         return Response.json(body)
       }) as typeof fetch,
     })
@@ -342,15 +342,15 @@ describe('Workspace progressive-discovery tools', () => {
     const verbs = ['list', 'search', 'read', 'evaluate', 'compose', 'view', 'propose']
     const packOperations = nouns.flatMap(noun => verbs.map(verb => ({
       id: capabilityIdSchema.parse(`world.process-plant.${noun}.${verb}`), moduleId, kind: 'query' as const,
-      scope: { kind: 'resource' as const, resourceType: run.type },
-      title: `${noun} · ${verb}`, description: `Process Plant ${noun}: ${verb} them for one Plant of the Run.`,
+      scope: { kind: 'resource' as const, resourceType: scene.type },
+      title: `${noun} · ${verb}`, description: `Process Plant ${noun}: ${verb} them for one Plant of the scene.`,
       risk: 'read' as const, idempotent: true,
       inputSchema: { $schema: 'https://json-schema.org/draft/2020-12/schema', type: 'object', properties: { plantId: { type: 'string' } } },
       outputSchema: { type: 'object' },
     })))
     const base = catalogFetch([])
     return createWorkspaceCapabilityTools({
-      workspaceId, hostBaseUrl: 'https://host.test', getRoomScope: () => ({ kind: 'resource', resource: run }),
+      workspaceId, hostBaseUrl: 'https://host.test', getRoomScope: () => ({ kind: 'resource', resource: scene }),
       fetchImpl: (async (input, init) => {
         const response = await base(input, init)
         const path = new URL(String(input)).pathname
@@ -360,7 +360,7 @@ describe('Workspace progressive-discovery tools', () => {
           return Response.json(body)
         }
         if (path.endsWith('/resources')) {
-          const body = await response.json() as { resources: Array<{ ref: typeof run; capabilityIds: string[] }> }
+          const body = await response.json() as { resources: Array<{ ref: typeof scene; capabilityIds: string[] }> }
           body.resources[0]!.capabilityIds.push(...packOperations.map(operation => operation.id))
           return Response.json(body)
         }
@@ -422,27 +422,27 @@ describe('Workspace progressive-discovery tools', () => {
         const path = new URL(String(input)).pathname
         if (path.endsWith('/capabilities')) {
           const body = await response.json() as { capabilities: unknown[] }
-          body.capabilities.push({ id: compose, moduleId, kind: 'query', scope: { kind: 'resource', resourceType: run.type }, title: 'display · compose', description: 'Compose a display.', risk: 'read', idempotent: true, ...(publishes ? { publishes: ['embedded-view'] } : {}), inputSchema: { type: 'object' }, outputSchema: { type: 'object' } })
+          body.capabilities.push({ id: compose, moduleId, kind: 'query', scope: { kind: 'resource', resourceType: scene.type }, title: 'display · compose', description: 'Compose a display.', risk: 'read', idempotent: true, ...(publishes ? { publishes: ['embedded-view'] } : {}), inputSchema: { type: 'object' }, outputSchema: { type: 'object' } })
           return Response.json(body)
         }
         if (path.endsWith('/resources')) {
-          // Only Run 01 offers the display operation.
-          const body = await response.json() as { resources: Array<{ ref: typeof run; capabilityIds: string[] }> }
-          body.resources.find(resource => resource.ref.id === run.id)!.capabilityIds.push(compose)
+          // Only scene 01 offers the display operation.
+          const body = await response.json() as { resources: Array<{ ref: typeof scene; capabilityIds: string[] }> }
+          body.resources.find(resource => resource.ref.id === scene.id)!.capabilityIds.push(compose)
           return Response.json(body)
         }
         return response
       }) as typeof fetch,
     })
     expect(await lookup({ kind: 'workspace' }, true)('room')).toEqual([compose])
-    expect(await lookup({ kind: 'resource', resource: run }, true)('room')).toEqual([compose])
-    expect(await lookup({ kind: 'resource', resource: otherRun }, true)('room')).toEqual([])
+    expect(await lookup({ kind: 'resource', resource: scene }, true)('room')).toEqual([compose])
+    expect(await lookup({ kind: 'resource', resource: otherScene }, true)('room')).toEqual([])
     expect(await lookup({ kind: 'workspace' }, false)('room')).toEqual([])
     expect(lookup({ kind: 'workspace' }, true)('missing')).rejects.toThrow('has no valid scope')
   })
 
   test('a Room\'s context publishers are the Resources in its Scope whose operation is marked context, read as the Agent', async () => {
-    const contextId = capabilityIdSchema.parse('world.simulation-run.context')
+    const contextId = capabilityIdSchema.parse('world.scene.context')
     const base = catalogFetch([])
     const invoked: Array<{ path: string; body: Record<string, unknown> }> = []
     const lookup = (scope: WorkspaceRoomScope) => createContextPublisherLookup({
@@ -452,32 +452,32 @@ describe('Workspace progressive-discovery tools', () => {
         const path = new URL(request.url).pathname
         if (path.endsWith('/invoke')) {
           invoked.push({ path, body: await request.json() as Record<string, unknown> })
-          return Response.json({ result: { context: { text: 'Run 01 · PAUSED', at: now, clock: 'simulation' } } })
+          return Response.json({ result: { context: { text: 'Scene 01 · PAUSED', at: now, clock: 'simulation' } } })
         }
         const response = await base(input, init)
         if (path.endsWith('/capabilities')) {
           const body = await response.json() as { capabilities: unknown[] }
-          body.capabilities.push({ id: contextId, moduleId, kind: 'query', scope: { kind: 'resource', resourceType: run.type }, title: 'context', description: 'Run context.', risk: 'read', idempotent: true, publishes: ['context'], inputSchema: { type: 'object' }, outputSchema: { type: 'object' } })
+          body.capabilities.push({ id: contextId, moduleId, kind: 'query', scope: { kind: 'resource', resourceType: scene.type }, title: 'context', description: 'Scene context.', risk: 'read', idempotent: true, publishes: ['context'], inputSchema: { type: 'object' }, outputSchema: { type: 'object' } })
           return Response.json(body)
         }
         if (path.endsWith('/resources')) {
-          const body = await response.json() as { resources: Array<{ ref: typeof run; capabilityIds: string[] }> }
-          for (const resource of body.resources) if (resource.ref.type === run.type) resource.capabilityIds.push(contextId)
+          const body = await response.json() as { resources: Array<{ ref: typeof scene; capabilityIds: string[] }> }
+          for (const resource of body.resources) if (resource.ref.type === scene.type) resource.capabilityIds.push(contextId)
           return Response.json(body)
         }
         return response
       }) as typeof fetch,
     })
-    expect(await lookup({ kind: 'workspace' }).publishers('room')).toEqual([{ operationId: contextId, resource: run }, { operationId: contextId, resource: otherRun }])
-    expect(await lookup({ kind: 'resource', resource: otherRun }).publishers('room')).toEqual([{ operationId: contextId, resource: otherRun }])
-    const read = await lookup({ kind: 'workspace' }).read({ operationId: contextId, resource: run }, { id: 'agent-1', name: 'Assistant' })
-    expect(read).toEqual({ ok: true, context: { text: 'Run 01 · PAUSED', at: now, clock: 'simulation' } })
-    expect(invoked[0]).toEqual({ path: `/api/workspaces/${workspaceId}/capabilities/${contextId}/invoke`, body: { resource: run, input: {}, actor: { kind: 'ai', id: 'agent-1', displayName: 'Assistant' } } })
+    expect(await lookup({ kind: 'workspace' }).publishers('room')).toEqual([{ operationId: contextId, resource: scene }, { operationId: contextId, resource: otherScene }])
+    expect(await lookup({ kind: 'resource', resource: otherScene }).publishers('room')).toEqual([{ operationId: contextId, resource: otherScene }])
+    const read = await lookup({ kind: 'workspace' }).read({ operationId: contextId, resource: scene }, { id: 'agent-1', name: 'Assistant' })
+    expect(read).toEqual({ ok: true, context: { text: 'Scene 01 · PAUSED', at: now, clock: 'simulation' } })
+    expect(invoked[0]).toEqual({ path: `/api/workspaces/${workspaceId}/capabilities/${contextId}/invoke`, body: { resource: scene, input: {}, actor: { kind: 'ai', id: 'agent-1', displayName: 'Assistant' } } })
   })
 
   test('publisher discovery uses the current Room scope after a delayed catalog read', async () => {
-    for (const next of [{ kind: 'resource' as const, resource: otherRun }, undefined]) {
-      let scope: WorkspaceRoomScope | undefined = { kind: 'resource', resource: run }
+    for (const next of [{ kind: 'resource' as const, resource: otherScene }, undefined]) {
+      let scope: WorkspaceRoomScope | undefined = { kind: 'resource', resource: scene }
       const reached = Promise.withResolvers<void>(), release = Promise.withResolvers<void>()
       let readers = 0
       const base = catalogFetch([])
@@ -505,7 +505,7 @@ describe('Workspace progressive-discovery tools', () => {
         const results = await outcomes
         expect(results.every(result => result.status === 'rejected' && String(result.reason).includes('has no valid scope'))).toBe(true)
       } else {
-        expect(await contexts).toEqual([{ operationId: readId, resource: otherRun }])
+        expect(await contexts).toEqual([{ operationId: readId, resource: otherScene }])
         expect(await views).toEqual([])
         await outcomes
       }
@@ -522,13 +522,13 @@ describe('Workspace progressive-discovery tools', () => {
   })
 
   test('calls reads and changes through one shape while enforcing Room Scope', async () => {
-    const [, call] = makeTools({ kind: 'resource', resource: run })
+    const [, call] = makeTools({ kind: 'resource', resource: scene })
     expect(await call!.execute({ calls: [{ key: 'inferred', operationId: readId, input: {} }] }, context))
       .toMatchObject({ success: true, data: { results: [{ key: 'inferred', success: true, data: { state: 'running' } }] } })
-    expect(await call!.execute({ calls: [{ key: 'state', operationId: readId, target: runTarget, input: {} }] }, context))
+    expect(await call!.execute({ calls: [{ key: 'state', operationId: readId, target: sceneTarget, input: {} }] }, context))
       .toMatchObject({ success: true, data: { results: [{ key: 'state', operationId: readId, success: true, data: { state: 'running' } }] } })
 
-    expect(await call!.execute({ calls: [{ key: 'other', operationId: readId, target: { kind: 'resource', ref: otherRun }, input: {} }] }, context))
+    expect(await call!.execute({ calls: [{ key: 'other', operationId: readId, target: { kind: 'resource', ref: otherScene }, input: {} }] }, context))
       .toMatchObject({ success: true, data: { results: [{ success: false, error: expect.stringContaining('target_out_of_scope') }] } })
 
     const [, ambiguousCall] = makeTools({ kind: 'workspace' })
@@ -543,12 +543,12 @@ describe('Workspace progressive-discovery tools', () => {
       if (new URL(request.url).pathname.endsWith('/invoke')) return Response.json({ result: { view, shows: ['trend'] } })
       return catalogFetch([])(input, init)
     }) as typeof fetch
-    const [, call] = createWorkspaceCapabilityTools({ workspaceId, hostBaseUrl: 'https://host.test', getRoomScope: () => ({ kind: 'resource', resource: run }), fetchImpl: viewFetch })
+    const [, call] = createWorkspaceCapabilityTools({ workspaceId, hostBaseUrl: 'https://host.test', getRoomScope: () => ({ kind: 'resource', resource: scene }), fetchImpl: viewFetch })
     const recorded = await call!.execute({ calls: [{ key: 'pressure display', operationId: readId, input: {} }] }, { ...context, executionCallId: 'call_2_0' })
     expect(recorded).toMatchObject({ success: true, data: { results: [{
       key: 'pressure display',
       viewRef: 'call_2_0/pressure%20display',
-      embeddedView: { ...view, moduleId: 'world', subject: run },
+      embeddedView: { ...view, moduleId: 'world', subject: scene },
     }] } })
     const standalone = await call!.execute({ calls: [{ key: 'p', operationId: readId, input: {} }] }, context)
     expect(standalone).toMatchObject({ success: true, data: { results: [{ viewError: expect.stringContaining('no execution evidence') }] } })
@@ -582,7 +582,7 @@ describe('Workspace progressive-discovery tools', () => {
     const locator = { runId: 'procedure-1', ...source, eventId: 'event-7', sequence: 7, commandId: 'command-1' }
     const decision = {
       run: { runId: 'procedure-1', procedureId: 'example', ...source, scope: { objectId: 'plant:unit-2' } },
-      event: { id: 'event-7', simulationRunId: run.id, seq: 7, runId: 'procedure-1', stepId: '4', branchIndex: 0, target: '5', targetKind: 'step', simulationTime: '2026-01-01T12:00:00.000Z', selectedBy: 'ai', criterionStatus: 'supported' },
+      event: { id: 'event-7', sceneId: scene.id, seq: 7, runId: 'procedure-1', stepId: '4', branchIndex: 0, target: '5', targetKind: 'step', simulationTime: '2026-01-01T12:00:00.000Z', selectedBy: 'ai', criterionStatus: 'supported' },
     }
     const view = { viewType: 'procedure.decision', title: 'Recorded step decision', height: 640, state: JSON.stringify(locator), windowOnly: true }
     const invocations: string[] = []
@@ -594,7 +594,7 @@ describe('Workspace progressive-discovery tools', () => {
       }
       return catalogFetch([])(input, init)
     }) as typeof fetch
-    const [, call] = createWorkspaceCapabilityTools({ workspaceId, hostBaseUrl: 'https://host.test', getRoomScope: () => ({ kind: 'resource', resource: run }), fetchImpl: receiptFetch })
+    const [, call] = createWorkspaceCapabilityTools({ workspaceId, hostBaseUrl: 'https://host.test', getRoomScope: () => ({ kind: 'resource', resource: scene }), fetchImpl: receiptFetch })
     const raw = await call!.execute({ calls: [{ key: 'step', operationId: writeId, input: {}, say: 'Step 4 verified' }] }, { ...context, executionCallId: 'call_4_0' })
     const before = JSON.stringify(raw)
     const shown = workspaceCallResultForModel(raw, createTurnCards())
@@ -612,7 +612,7 @@ describe('Workspace progressive-discovery tools', () => {
     expect(entry).not.toHaveProperty('embeddedView')
     // The Inspector still resolves the exact owner-published view from the
     // immutable result; Agents does not request its proof while evaluating.
-    expect((raw.data as { results: ReadonlyArray<unknown> }).results[0]).toMatchObject({ embeddedView: { ...view, subject: run, moduleId: 'world' } })
+    expect((raw.data as { results: ReadonlyArray<unknown> }).results[0]).toMatchObject({ embeddedView: { ...view, subject: scene, moduleId: 'world' } })
     expect(JSON.stringify(raw)).toBe(before)
     expect(invocations).toHaveLength(1)
     // This diagnostic window is not an answer display. The ordinary loop
@@ -638,24 +638,24 @@ describe('Workspace progressive-discovery tools', () => {
   })
 
   test('a window-only view (a dashboard\'s board) is kept as evidence a cited line opens, with no viewRef, and the model reads no view (R4 §2.6)', async () => {
-    const board = { viewType: 'display.dashboard', title: 'Whole Run · dashboard', height: 960, state: '{"scope":"run"}', windowOnly: true }
+    const board = { viewType: 'display.dashboard', title: 'Whole scene · dashboard', height: 960, state: '{"scope":"scene"}', windowOnly: true }
     const card = { at: { at: '2026-01-01T10:16:00.000Z', clock: 'simulation' }, more: 0, adjusted: [], items: [{ key: 'k1', label: 'Unit One · speed', reading: '93.2 %', numbers: [{ value: 93.2, decimals: 1 }], at: 'Unit One' }] }
     const boardFetch = (async (input: Request | string | URL, init?: RequestInit) => {
       const request = input instanceof Request ? new Request(input, init) : new Request(String(input), init)
-      if (new URL(request.url).pathname.endsWith('/invoke')) return Response.json({ result: { scope: 'run', view: board, card } })
+      if (new URL(request.url).pathname.endsWith('/invoke')) return Response.json({ result: { scope: 'scene', view: board, card } })
       return catalogFetch([])(input, init)
     }) as typeof fetch
-    const [, call] = createWorkspaceCapabilityTools({ workspaceId, hostBaseUrl: 'https://host.test', getRoomScope: () => ({ kind: 'resource', resource: run }), fetchImpl: boardFetch })
+    const [, call] = createWorkspaceCapabilityTools({ workspaceId, hostBaseUrl: 'https://host.test', getRoomScope: () => ({ kind: 'resource', resource: scene }), fetchImpl: boardFetch })
     const raw = await call!.execute({ calls: [{ key: 'board', operationId: readId, input: {} }] }, { ...context, executionCallId: 'call_1_0' })
     const [entry] = (raw.data as { results: ReadonlyArray<Record<string, unknown>> }).results
-    expect(entry).toMatchObject({ key: 'board', embeddedView: { ...board, moduleId: 'world', subject: run } })
+    expect(entry).toMatchObject({ key: 'board', embeddedView: { ...board, moduleId: 'world', subject: scene } })
     expect(entry).not.toHaveProperty('viewRef')
     expect(entry).not.toHaveProperty('viewError')
     const viewRefs = new Set<string>()
     collectViewRefs(viewRefs, 'workspace_call', raw)
     expect(viewRefs.size).toBe(0)
     const [shown] = (workspaceCallResultForModel(raw, createTurnCards()).data as { results: ReadonlyArray<Record<string, unknown>> }).results
-    expect(shown).toEqual({ key: 'board', operationId: readId, target: runTarget, success: true, data: { scope: 'run', card: ['card at 2026-01-01T10:16:00.000Z (simulation)', 'k1 · Unit One · speed · 93.2 %'] } })
+    expect(shown).toEqual({ key: 'board', operationId: readId, target: sceneTarget, success: true, data: { scope: 'scene', card: ['card at 2026-01-01T10:16:00.000Z (simulation)', 'k1 · Unit One · speed · 93.2 %'] } })
   })
 
   test('the model reads a view by reference: its opaque state and envelope stay in the execution evidence', async () => {
@@ -667,11 +667,11 @@ describe('Workspace progressive-discovery tools', () => {
       const { input: asked } = await request.json() as { input: { display?: true } }
       return Response.json({ result: asked.display === true ? { view, shows: ['trend'] } : { state: 'running' } })
     }) as typeof fetch
-    const [, call] = createWorkspaceCapabilityTools({ workspaceId, hostBaseUrl: 'https://host.test', getRoomScope: () => ({ kind: 'resource', resource: run }), fetchImpl: viewFetch })
+    const [, call] = createWorkspaceCapabilityTools({ workspaceId, hostBaseUrl: 'https://host.test', getRoomScope: () => ({ kind: 'resource', resource: scene }), fetchImpl: viewFetch })
     const raw = await call!.execute({ calls: [
       { key: 'display', operationId: readId, input: { display: true } },
       { key: 'plain', operationId: readId, input: {} },
-      { key: 'refused', operationId: readId, target: { kind: 'resource', ref: otherRun }, input: {} },
+      { key: 'refused', operationId: readId, target: { kind: 'resource', ref: otherScene }, input: {} },
     ] }, { ...context, executionCallId: 'call_0_0' })
     const before = JSON.stringify(raw)
     const shown = workspaceCallResultForModel(raw, createTurnCards())
@@ -680,7 +680,7 @@ describe('Workspace progressive-discovery tools', () => {
     expect((raw.data as { results: ReadonlyArray<unknown> }).results[0]).toMatchObject({ embeddedView: { state }, data: { view: { state } } })
     const [display, plain, refused] = (shown.data as { results: ReadonlyArray<Record<string, unknown>> }).results
     expect(display).toEqual({
-      key: 'display', operationId: readId, target: runTarget, success: true, viewRef: 'call_0_0/display',
+      key: 'display', operationId: readId, target: sceneTarget, success: true, viewRef: 'call_0_0/display',
       data: { view: { viewType: 'process-plant.display', title: 'Pressure', height: 340 }, shows: ['trend'] },
     })
     expect(JSON.stringify(shown)).not.toContain('composition')
@@ -723,9 +723,9 @@ describe('Workspace progressive-discovery tools', () => {
       const { input: asked } = await request.json() as { input: { refuse: string } }
       return Response.json({ error: { code: asked.refuse, message: 'plantId: Required' } }, { status: 400 })
     }) as typeof fetch
-    const [, call] = createWorkspaceCapabilityTools({ workspaceId, hostBaseUrl: 'https://host.test', getRoomScope: () => ({ kind: 'resource', resource: run }), fetchImpl: refusingFetch })
+    const [, call] = createWorkspaceCapabilityTools({ workspaceId, hostBaseUrl: 'https://host.test', getRoomScope: () => ({ kind: 'resource', resource: scene }), fetchImpl: refusingFetch })
     const refusal = async (operationId: string, refuse: string) =>
-      ((await call!.execute({ calls: [{ key: 'k', operationId, target: runTarget, input: { refuse } }] }, context)).data as { results: ReadonlyArray<Record<string, unknown>> }).results[0]!
+      ((await call!.execute({ calls: [{ key: 'k', operationId, target: sceneTarget, input: { refuse } }] }, context)).data as { results: ReadonlyArray<Record<string, unknown>> }).results[0]!
 
     expect(await refusal(readId, 'invalid_request')).toMatchObject({
       success: false,
@@ -745,25 +745,25 @@ describe('Workspace progressive-discovery tools', () => {
 
   test('batches independent reads but rejects a batch containing a change', async () => {
     const requests: Request[] = []
-    const [, call] = makeTools({ kind: 'resource', resource: run }, requests)
+    const [, call] = makeTools({ kind: 'resource', resource: scene }, requests)
     expect(await call!.execute({ calls: [
-      { key: 'one', operationId: readId, target: runTarget, input: {} },
-      { key: 'two', operationId: readId, target: runTarget, input: {} },
+      { key: 'one', operationId: readId, target: sceneTarget, input: {} },
+      { key: 'two', operationId: readId, target: sceneTarget, input: {} },
     ] }, context)).toMatchObject({ success: true, data: { results: [{ key: 'one', success: true }, { key: 'two', success: true }] } })
 
     const before = requests.filter(request => request.url.includes('/invoke')).length
     expect(await call!.execute({ calls: [
-      { key: 'read', operationId: readId, target: runTarget, input: {} },
-      { key: 'write', operationId: writeId, target: runTarget, input: {} },
+      { key: 'read', operationId: readId, target: sceneTarget, input: {} },
+      { key: 'write', operationId: writeId, target: sceneTarget, input: {} },
     ] }, context)).toMatchObject({ success: false, error: expect.stringContaining('batch_requires_read_operations') })
     expect(requests.filter(request => request.url.includes('/invoke'))).toHaveLength(before)
   })
 
   test('preflights caller retry keys against discovered operation metadata', async () => {
     const requests: Request[] = []
-    const [, call] = makeTools({ kind: 'resource', resource: run }, requests)
+    const [, call] = makeTools({ kind: 'resource', resource: scene }, requests)
     expect(await call!.execute({ calls: [{
-      key: 'read', operationId: readId, target: runTarget, input: {}, idempotencyKey: 'unsupported',
+      key: 'read', operationId: readId, target: sceneTarget, input: {}, idempotencyKey: 'unsupported',
     }] }, context)).toMatchObject({
       success: true,
       data: { results: [{ success: false, error: expect.stringContaining('idempotency_not_supported') }] },
@@ -771,7 +771,7 @@ describe('Workspace progressive-discovery tools', () => {
     expect(requests.filter(request => request.url.includes('/invoke'))).toHaveLength(0)
 
     expect(await call!.execute({ calls: [{
-      key: 'write', operationId: writeId, target: runTarget, input: {}, idempotencyKey: 'supported',
+      key: 'write', operationId: writeId, target: sceneTarget, input: {}, idempotencyKey: 'supported',
     }] }, context)).toMatchObject({ success: true, data: { results: [{ success: true }] } })
     const invoked = requests.find(request => request.url.includes('/invoke'))!
     expect(await invoked.json()).toMatchObject({ idempotencyKey: 'supported' })
@@ -784,10 +784,10 @@ describe('Workspace progressive-discovery tools', () => {
       const request = input instanceof Request ? new Request(input, init) : new Request(String(input), init)
       if (!new URL(request.url).pathname.endsWith('/invoke')) return base(request)
       const { input: asked } = await request.clone().json() as { input: { refuse?: true } }
-      if (asked.refuse) return Response.json({ error: { code: 'simulation_command_rejected', message: 'a person drives this Run' } }, { status: 409 })
+      if (asked.refuse) return Response.json({ error: { code: 'simulation_command_rejected', message: 'a person drives this run' } }, { status: 409 })
       return base(request)
     }) as typeof fetch
-    const [, call] = createWorkspaceCapabilityTools({ workspaceId, hostBaseUrl: 'https://host.test', getRoomScope: () => ({ kind: 'resource', resource: run }), fetchImpl: refusingFetch })
+    const [, call] = createWorkspaceCapabilityTools({ workspaceId, hostBaseUrl: 'https://host.test', getRoomScope: () => ({ kind: 'resource', resource: scene }), fetchImpl: refusingFetch })
     const line = 'E-0 step 3 · Verified: BUS-A-EMERG 4.16 kV, BUS-B-EMERG 4.16 kV at 10:02:14 → step 4'
 
     // No execution evidence is needed: a scripted or standalone executor gets the line too.
@@ -811,10 +811,10 @@ describe('Workspace progressive-discovery tools', () => {
 
   test('a read carrying say is refused before invocation while the other reads of its batch run', async () => {
     const requests: Request[] = []
-    const [, call] = makeTools({ kind: 'resource', resource: run }, requests)
+    const [, call] = makeTools({ kind: 'resource', resource: scene }, requests)
     const result = await call!.execute({ calls: [
-      { key: 'said', operationId: readId, target: runTarget, input: {}, say: 'Read the run' },
-      { key: 'plain', operationId: readId, target: runTarget, input: {} },
+      { key: 'said', operationId: readId, target: sceneTarget, input: {}, say: 'Read the run' },
+      { key: 'plain', operationId: readId, target: sceneTarget, input: {} },
     ] }, context)
     expect(result).toMatchObject({ success: true, data: { results: [
       { key: 'said', success: false, error: expect.stringContaining('say_not_for_reads') },
@@ -865,7 +865,7 @@ describe('Workspace progressive-discovery tools', () => {
 
   test('requires a Room with an explicit Scope', async () => {
     const [, call] = makeTools({ kind: 'workspace' })
-    expect(await call!.execute({ calls: [{ key: 'state', operationId: readId, target: runTarget, input: {} }] }, {
+    expect(await call!.execute({ calls: [{ key: 'state', operationId: readId, target: sceneTarget, input: {} }] }, {
       callerId: 'agent', callerName: 'Analyst', roomId: 'missing',
     })).toMatchObject({ success: false, error: expect.stringContaining('room_scope_unavailable') })
   })
@@ -877,19 +877,19 @@ describe('Room Scope follows `about` links one level', () => {
   const planShow = capabilityIdSchema.parse('planning.plan.display')
   const planCreate = capabilityIdSchema.parse('planning.plan.create')
   const planRef = (id: string) => workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: planning, type: 'planning.plan', id })
-  // plan-a is about Run 01, plan-b about Run 02, plan-about-plan-a about plan-a (a second level), plan-unlinked about nothing.
+  // plan-a is about scene 01, plan-b about scene 02, plan-about-plan-a about plan-a (a second level), plan-unlinked about nothing.
   const planA = planRef('plan-a'), planB = planRef('plan-b'), secondLevel = planRef('plan-about-plan-a'), unlinked = planRef('plan-unlinked')
-  const scene = workspaceDefinitionReferenceSchema.parse({ workspaceId, moduleId, type: definition.type, id: definition.id })
+  const prepared = workspaceDefinitionReferenceSchema.parse({ workspaceId, moduleId, type: definition.type, id: definition.id })
   const planDefinitionRef = (id: string) => workspaceDefinitionReferenceSchema.parse({ workspaceId, moduleId: planning, type: 'planning.plan-definition', id })
   // guided is about the scene, about-guided about guided (a second level), blank about nothing.
   const guided = planDefinitionRef('guided'), aboutGuided = planDefinitionRef('about-guided'), blank = planDefinitionRef('blank')
   const guidedTarget = { kind: 'definition' as const, ref: { ...guided, revisionId: 'plan-revision-02' } }
-  const planResource = (ref: typeof planA, about: ReadonlyArray<typeof run>, capabilityIds: string[] = [planRead]) =>
+  const planResource = (ref: typeof planA, about: ReadonlyArray<typeof scene>, capabilityIds: string[] = [planRead]) =>
     ({ ref, title: `Plan ${ref.id}`, capabilityIds, links: about.map(target => ({ rel: 'about', ref: target })), summary: [], observedAt: now })
-  const planDefinition = (ref: typeof guided, about: ReadonlyArray<typeof scene>) =>
+  const planDefinition = (ref: typeof guided, about: ReadonlyArray<typeof prepared>) =>
     ({ ref, title: `Plan Definition ${ref.id}`, currentRevisionId: 'plan-revision-02', capabilityIds: [planCreate], ...(about.length > 0 ? { links: about.map(target => ({ rel: 'about', ref: target })) } : {}) })
 
-  /** The shared catalogue, where Run 01 came from the scene, with Planning's Resources and Definitions beside World's. */
+  /** The shared catalogue, where scene 01 came from the scene, with Planning's Resources and Definitions beside World's. */
   const aboutFetch = (requests: Request[] = []): typeof fetch => {
     const base = catalogFetch(requests)
     return (async (input, init) => {
@@ -900,9 +900,9 @@ describe('Room Scope follows `about` links one level', () => {
       body.modules.push({ moduleId: planning, status: 'ready' })
       if (body.resources) {
         body.resources[0]!.sourceDefinition = definition
-        body.resources.push(planResource(planA, [run], [planRead, planShow]), planResource(planB, [otherRun]), planResource(secondLevel, [planA]), planResource(unlinked, []))
+        body.resources.push(planResource(planA, [scene], [planRead, planShow]), planResource(planB, [otherScene]), planResource(secondLevel, [planA]), planResource(unlinked, []))
       }
-      body.definitions?.push(planDefinition(guided, [scene]), planDefinition(aboutGuided, [guided]), planDefinition(blank, []))
+      body.definitions?.push(planDefinition(guided, [prepared]), planDefinition(aboutGuided, [guided]), planDefinition(blank, []))
       body.capabilities?.push(
         { id: planRead, moduleId: planning, kind: 'query', scope: { kind: 'resource', resourceType: planA.type }, title: 'Read a plan', description: 'See where a plan stands.', risk: 'read', idempotent: true, inputSchema: { type: 'object' }, outputSchema: { type: 'object' } },
         { id: planShow, moduleId: planning, kind: 'query', scope: { kind: 'resource', resourceType: planA.type }, title: 'Schedule chart', description: 'Present a schedule option.', risk: 'read', idempotent: true, publishes: ['embedded-view'], inputSchema: { type: 'object' }, outputSchema: { type: 'object' } },
@@ -926,15 +926,15 @@ describe('Room Scope follows `about` links one level', () => {
     const data = result.data as { resources: Array<{ target: { ref: { id: string } } }>; definitions: Array<{ target: { ref: { id: string; revisionId: string } } }> }
     return { resources: data.resources.map(resource => resource.target.ref.id), definitions: data.definitions.map(entry => `${entry.target.ref.id}@${entry.target.ref.revisionId}`) }
   }
-  const runRoom: WorkspaceRoomScope = { kind: 'resource', resource: run }
+  const sceneRoom: WorkspaceRoomScope = { kind: 'resource', resource: scene }
 
   test('a Resource about an in-scope Resource is listed with its operations and callable; one about another Resource is not', async () => {
     const requests: Request[] = []
-    const [explore, call] = aboutTools(runRoom, requests)
-    const scope = await explore!.execute({ view: 'scope' }, { ...context, focusedSubjects: [run, planA, planB] })
-    expect(listed(scope).resources).toEqual(['run-01', 'plan-a'])
+    const [explore, call] = aboutTools(sceneRoom, requests)
+    const scope = await explore!.execute({ view: 'scope' }, { ...context, focusedSubjects: [scene, planA, planB] })
+    expect(listed(scope).resources).toEqual(['scene-01', 'plan-a'])
     // The link reaches the model, so it can tell which Resource a listed one is about.
-    expect(scope).toMatchObject({ success: true, data: { focusedSubjects: [run, planA], resources: [{}, { target: { ref: planA }, links: [{ rel: 'about', ref: run }] }] } })
+    expect(scope).toMatchObject({ success: true, data: { focusedSubjects: [scene, planA], resources: [{}, { target: { ref: planA }, links: [{ rel: 'about', ref: scene }] }] } })
     expect(((await explore!.execute({ view: 'operations' }, context)).data as { operations: Array<{ operationId: string }> }).operations.map(operation => operation.operationId))
       .toEqual([planCreate, planShow, planRead, inspectDefinitionId, readId, writeId])
 
@@ -953,22 +953,22 @@ describe('Room Scope follows `about` links one level', () => {
 
   test('the admitted Resource is among the Scope\'s resource keys, which a second level never joins', async () => {
     const { resources, definitions } = await catalogues(aboutFetch())
-    const resolved = resolveScope(runRoom, resources, definitions)
-    expect([...resolved.resourceKeys]).toEqual([key(run), key(planA)])
-    expect(resolved.resources.map(resource => resource.ref)).toEqual([run, planA])
+    const resolved = resolveScope(sceneRoom, resources, definitions)
+    expect([...resolved.resourceKeys]).toEqual([key(scene), key(planA)])
+    expect(resolved.resources.map(resource => resource.ref)).toEqual([scene, planA])
     // A Resource about a Resource the catalogue no longer lists is not admitted: nothing in scope is there for it to belong with.
-    const withoutRun = resolveScope(runRoom, resources.filter(resource => resource.ref.id !== run.id), definitions)
-    expect([...withoutRun.resourceKeys]).toEqual([key(run)])
-    expect(withoutRun.resources).toEqual([])
+    const withoutScene = resolveScope(sceneRoom, resources.filter(resource => resource.ref.id !== scene.id), definitions)
+    expect([...withoutScene.resourceKeys]).toEqual([key(scene)])
+    expect(withoutScene.resources).toEqual([])
   })
 
   test('a Definition about an in-scope Definition is listed at its current revision with its operations; one without the link, or a second level, is not', async () => {
     const requests: Request[] = []
-    const [explore, call] = aboutTools(runRoom, requests)
+    const [explore, call] = aboutTools(sceneRoom, requests)
     const scope = await explore!.execute({ view: 'scope' }, context)
-    // The Run pins its source revision; the Definition about that source is the library's current one.
+    // The scene pins its source revision; the Definition about that source is the library's current one.
     expect(listed(scope).definitions).toEqual(['scene-01@revision-01', 'guided@plan-revision-02'])
-    expect(scope).toMatchObject({ success: true, data: { definitions: [{}, { target: guidedTarget, links: [{ rel: 'about', ref: scene }] }] } })
+    expect(scope).toMatchObject({ success: true, data: { definitions: [{}, { target: guidedTarget, links: [{ rel: 'about', ref: prepared }] }] } })
     expect(await explore!.execute({ view: 'operations', target: guidedTarget }, context))
       .toMatchObject({ success: true, data: { operations: [{ operationId: planCreate }] } })
 
@@ -985,9 +985,9 @@ describe('Room Scope follows `about` links one level', () => {
     expect(await call!.execute({ calls: [{ key: 'old', operationId: planCreate, target: { kind: 'definition', ref: { ...guided, revisionId: 'plan-revision-01' } }, input: {} }] }, context))
       .toMatchObject({ success: true, data: { results: [{ success: false, error: expect.stringContaining('target_out_of_scope') }] } })
 
-    // Run 02 names no source Definition, so nothing is about a Definition in its Scope.
-    const [exploreOther, callOther] = aboutTools({ kind: 'resource', resource: otherRun })
-    expect(listed(await exploreOther!.execute({ view: 'scope' }, context))).toEqual({ resources: ['run-02', 'plan-b'], definitions: [] })
+    // Scene 02 names no source Definition, so nothing is about a Definition in its Scope.
+    const [exploreOther, callOther] = aboutTools({ kind: 'resource', resource: otherScene })
+    expect(listed(await exploreOther!.execute({ view: 'scope' }, context))).toEqual({ resources: ['scene-02', 'plan-b'], definitions: [] })
     expect(await callOther!.execute({ calls: [{ key: 'none', operationId: planCreate, input: {} }] }, context))
       .toMatchObject({ success: true, data: { results: [{ success: false, error: expect.stringContaining('target_required') }] } })
   })
@@ -996,8 +996,8 @@ describe('Room Scope follows `about` links one level', () => {
     const lookup = (scope: WorkspaceRoomScope) => createViewPublisherLookup({
       workspaceId, hostBaseUrl: 'https://host.test', getRoomScope: roomId => roomId === 'room' ? scope : undefined, fetchImpl: aboutFetch(),
     })
-    expect(await lookup(runRoom)('room')).toEqual([planShow])
-    expect(await lookup({ kind: 'resource', resource: otherRun })('room')).toEqual([])
+    expect(await lookup(sceneRoom)('room')).toEqual([planShow])
+    expect(await lookup({ kind: 'resource', resource: otherScene })('room')).toEqual([])
   })
 
   test('a Room scoped to the whole Workspace is unchanged: every listed Resource and Definition, as listed', async () => {
@@ -1009,7 +1009,7 @@ describe('Room Scope follows `about` links one level', () => {
     expect([...resolved.definitionKeys]).toEqual(definitions.map(entry => key(entry.ref)))
     const [explore] = aboutTools({ kind: 'workspace' })
     expect(listed(await explore!.execute({ view: 'scope' }, context))).toEqual({
-      resources: ['run-01', 'run-02', 'plan-a', 'plan-b', 'plan-about-plan-a', 'plan-unlinked'],
+      resources: ['scene-01', 'scene-02', 'plan-a', 'plan-b', 'plan-about-plan-a', 'plan-unlinked'],
       definitions: ['scene-01@revision-01', 'guided@plan-revision-02', 'about-guided@plan-revision-02', 'blank@plan-revision-02'],
     })
   })
@@ -1032,20 +1032,20 @@ describe('Room Scope follows `about` links one level', () => {
     }
     const expected = (scope: WorkspaceRoomScope, scoped: unknown[], resourceKeys: string[]) =>
       JSON.stringify({ scope, resources: scoped, definitions: [pinned], resourceKeys, definitionKeys: [key(definition)] })
-    const single: WorkspaceRoomScope = { kind: 'resource', resource: run }
-    expect(shape(single)).toBe(expected(single, [run01], [key(run)]))
+    const single: WorkspaceRoomScope = { kind: 'resource', resource: scene }
+    expect(shape(single)).toBe(expected(single, [run01], [key(scene)]))
   })
 
   describe('and bounds the Resources a call names in its input, where the operation declares them', () => {
     const planEdit = capabilityIdSchema.parse('planning.plan.edit')
     const planCompare = capabilityIdSchema.parse('planning.plan.compare')
-    // Run 03 is a third Run, in no Room's scope here.
-    const strangerRun = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId, type: 'world.simulation-run', id: 'run-03' })
-    const runAt = (path: string) => ({ path, moduleId, type: run.type })
-    const createDeclares = [runAt('demoRun'), runAt('edits[].run')]
-    const compareDeclares = [{ path: 'with', moduleId: planning, type: planA.type }, runAt('runs[]'), runAt('rows[].cells[].run')]
+    // Scene 03 is a third scene, in no Room's scope here.
+    const strangerScene = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId, type: 'world.scene', id: 'scene-03' })
+    const sceneAt = (path: string) => ({ path, moduleId, type: scene.type })
+    const createDeclares = [sceneAt('demoScene'), sceneAt('edits[].scene')]
+    const compareDeclares = [{ path: 'with', moduleId: planning, type: planA.type }, sceneAt('scenes[]'), sceneAt('rows[].cells[].scene')]
 
-    /** The `about` catalogue with a third Run, and operations that declare where their input names a Resource. */
+    /** The `about` catalogue with a third scene, and operations that declare where their input names a Resource. */
     const declaredFetch = (requests: Request[] = []): typeof fetch => {
       const base = aboutFetch(requests)
       return (async (input, init) => {
@@ -1055,12 +1055,12 @@ describe('Room Scope follows `about` links one level', () => {
         const body = await response.json() as { resources?: Array<{ ref: { type: string }; capabilityIds: string[] }>; capabilities?: Array<Record<string, unknown>> }
         if (body.resources) {
           for (const resource of body.resources) if (resource.ref.type === planA.type) resource.capabilityIds.push(planEdit, planCompare)
-          body.resources.push({ ref: strangerRun, title: 'Run 03', capabilityIds: [readId], links: [], summary: [], observedAt: now } as never)
+          body.resources.push({ ref: strangerScene, title: 'Scene 03', capabilityIds: [readId], links: [], summary: [], observedAt: now } as never)
         }
         if (body.capabilities) {
           body.capabilities.find(capability => capability.id === planCreate)!.resourceInputs = createDeclares
           body.capabilities.push(
-            { id: planEdit, moduleId: planning, kind: 'command', scope: { kind: 'resource', resourceType: planA.type }, title: 'Change a plan', description: 'Change a plan with named edits.', risk: 'write', idempotent: false, resourceInputs: [runAt('edits[].run')], inputSchema: { type: 'object' }, outputSchema: { type: 'object' } },
+            { id: planEdit, moduleId: planning, kind: 'command', scope: { kind: 'resource', resourceType: planA.type }, title: 'Change a plan', description: 'Change a plan with named edits.', risk: 'write', idempotent: false, resourceInputs: [sceneAt('edits[].scene')], inputSchema: { type: 'object' }, outputSchema: { type: 'object' } },
             { id: planCompare, moduleId: planning, kind: 'query', scope: { kind: 'resource', resourceType: planA.type }, title: 'Compare plans', description: 'Compare a plan with another.', risk: 'read', idempotent: true, resourceInputs: compareDeclares, inputSchema: { type: 'object' }, outputSchema: { type: 'object' } },
           )
         }
@@ -1086,67 +1086,67 @@ describe('Room Scope follows `about` links one level', () => {
     const planATarget = { kind: 'resource' as const, ref: planA }
 
     test('an id of a Resource in scope passes as given; one outside is refused by name before anything is sent', async () => {
-      const inside = await attempt(runRoom, planCreate, { demoRun: run.id })
+      const inside = await attempt(sceneRoom, planCreate, { demoScene: scene.id })
       expect(inside.entry).toMatchObject({ success: true, target: guidedTarget })
       expect(inside.sent).toHaveLength(1)
-      expect(await inside.sent[0]!.json()).toMatchObject({ definition: guidedTarget.ref, input: { demoRun: run.id } })
+      expect(await inside.sent[0]!.json()).toMatchObject({ definition: guidedTarget.ref, input: { demoScene: scene.id } })
 
-      const outside = await attempt(runRoom, planCreate, { demoRun: otherRun.id })
-      expect(outside.entry).toEqual({ ...refusal('demoRun', otherRun, runRoom), operationId: planCreate } as never)
+      const outside = await attempt(sceneRoom, planCreate, { demoScene: otherScene.id })
+      expect(outside.entry).toEqual({ ...refusal('demoScene', otherScene, sceneRoom), operationId: planCreate } as never)
       expect(outside.sent).toHaveLength(0)
       expect(outside.result).toMatchObject({ success: true, effects: [{ kind: 'change', outcome: 'not-dispatched', operationId: planCreate, target: guidedTarget }] })
       // An id no Resource has, or one that could be no Resource's id, is outside every Scope.
-      for (const id of ['run-99', ' run-01', 'RUN-01', '']) expect((await attempt(runRoom, planCreate, { demoRun: id })).entry.error).toContain('input_out_of_scope: Input demoRun ')
+      for (const id of ['scene-99', ' scene-01', 'RUN-01', '']) expect((await attempt(sceneRoom, planCreate, { demoScene: id })).entry.error).toContain('input_out_of_scope: Input demoScene ')
     })
 
     test('a declared path reaches into arrays: every id found there is judged, and the refusal names the place', async () => {
-      const linked = await attempt(runRoom, planEdit, { edits: [{ edit: 'job', key: 'restore' }, { edit: 'plan', run: run.id }] }, planATarget)
+      const linked = await attempt(sceneRoom, planEdit, { edits: [{ edit: 'job', key: 'restore' }, { edit: 'plan', scene: scene.id }] }, planATarget)
       expect(linked.entry.success).toBe(true)
-      expect(await linked.sent[0]!.json()).toMatchObject({ resource: planA, input: { edits: [{ edit: 'job', key: 'restore' }, { edit: 'plan', run: run.id }] } })
+      expect(await linked.sent[0]!.json()).toMatchObject({ resource: planA, input: { edits: [{ edit: 'job', key: 'restore' }, { edit: 'plan', scene: scene.id }] } })
 
-      const relinked = await attempt(runRoom, planEdit, { edits: [{ edit: 'plan', run: run.id }, { edit: 'job', key: 'restore' }, { edit: 'plan', run: otherRun.id }] }, planATarget)
-      expect(relinked.entry).toEqual({ ...refusal('edits[2].run', otherRun, runRoom), operationId: planEdit } as never)
+      const relinked = await attempt(sceneRoom, planEdit, { edits: [{ edit: 'plan', scene: scene.id }, { edit: 'job', key: 'restore' }, { edit: 'plan', scene: otherScene.id }] }, planATarget)
+      expect(relinked.entry).toEqual({ ...refusal('edits[2].scene', otherScene, sceneRoom), operationId: planEdit } as never)
       expect(relinked.sent).toHaveLength(0)
       // The same path on another operation of the same input shape.
-      expect((await attempt(runRoom, planCreate, { edits: [{ edit: 'plan', run: strangerRun.id }] })).entry.error)
-        .toBe('input_out_of_scope: Input edits[0].run names a Resource outside the current Room Scope')
+      expect((await attempt(sceneRoom, planCreate, { edits: [{ edit: 'plan', scene: strangerScene.id }] })).entry.error)
+        .toBe('input_out_of_scope: Input edits[0].scene names a Resource outside the current Room Scope')
 
-      const nested = await attempt(runRoom, planCompare, { rows: [{ cells: [{ run: run.id }] }, { cells: [{ run: run.id }, { run: otherRun.id }] }] }, planATarget)
-      expect(nested.entry).toEqual({ ...refusal('rows[1].cells[1].run', otherRun, runRoom), operationId: planCompare } as never)
-      const listed = await attempt(runRoom, planCompare, { runs: [run.id, otherRun.id] }, planATarget)
-      expect(listed.entry).toEqual({ ...refusal('runs[1]', otherRun, runRoom), operationId: planCompare } as never)
-      expect((await attempt(runRoom, planCompare, { runs: [run.id, run.id], rows: [{ cells: [{ run: run.id }] }] }, planATarget)).sent).toHaveLength(1)
+      const nested = await attempt(sceneRoom, planCompare, { rows: [{ cells: [{ scene: scene.id }] }, { cells: [{ scene: scene.id }, { scene: otherScene.id }] }] }, planATarget)
+      expect(nested.entry).toEqual({ ...refusal('rows[1].cells[1].scene', otherScene, sceneRoom), operationId: planCompare } as never)
+      const listed = await attempt(sceneRoom, planCompare, { scenes: [scene.id, otherScene.id] }, planATarget)
+      expect(listed.entry).toEqual({ ...refusal('scenes[1]', otherScene, sceneRoom), operationId: planCompare } as never)
+      expect((await attempt(sceneRoom, planCompare, { scenes: [scene.id, scene.id], rows: [{ cells: [{ scene: scene.id }] }] }, planATarget)).sent).toHaveLength(1)
     })
 
     test('null, a missing place and a value of another shape are the Module\'s to validate', async () => {
       const left = [
-        { edits: [{ edit: 'plan', run: null }] }, { edits: [{ edit: 'plan', title: 'Week 47' }] }, { edits: [{ edit: 'plan', run: 42 }] },
-        { edits: [{ edit: 'plan', run: { id: otherRun.id } }] }, { edits: [{ edit: 'plan', run: [otherRun.id] }] },
-        { edits: { run: otherRun.id } }, { edits: 'run-02' }, { edits: [otherRun.id, null, 7] }, { edits: [] }, {}, null, undefined, 'run-02', [{ run: otherRun.id }],
+        { edits: [{ edit: 'plan', scene: null }] }, { edits: [{ edit: 'plan', title: 'Week 47' }] }, { edits: [{ edit: 'plan', scene: 42 }] },
+        { edits: [{ edit: 'plan', scene: { id: otherScene.id } }] }, { edits: [{ edit: 'plan', scene: [otherScene.id] }] },
+        { edits: { scene: otherScene.id } }, { edits: 'scene-02' }, { edits: [otherScene.id, null, 7] }, { edits: [] }, {}, null, undefined, 'scene-02', [{ scene: otherScene.id }],
       ]
       for (const input of left) {
-        const tried = await attempt(runRoom, planEdit, input, planATarget)
+        const tried = await attempt(sceneRoom, planEdit, input, planATarget)
         expect([JSON.stringify(input), tried.entry.success, tried.sent.length]).toEqual([JSON.stringify(input), true, 1])
       }
       // An object shaped like an array is not one.
-      expect((await attempt(runRoom, planCompare, { runs: { length: 1, 0: otherRun.id } }, planATarget)).sent).toHaveLength(1)
+      expect((await attempt(sceneRoom, planCompare, { scenes: { length: 1, 0: otherScene.id } }, planATarget)).sent).toHaveLength(1)
     })
 
     test('a Resource in scope only through the `about` rule may be named; one about another Resource, or a second level, may not', async () => {
-      const admitted = await attempt(runRoom, planCompare, { with: planA.id }, planATarget)
+      const admitted = await attempt(sceneRoom, planCompare, { with: planA.id }, planATarget)
       expect(admitted.entry.success).toBe(true)
       expect(admitted.sent).toHaveLength(1)
       for (const outside of [planB, secondLevel, unlinked]) {
-        const tried = await attempt(runRoom, planCompare, { with: outside.id }, planATarget)
-        expect(tried.entry).toEqual({ ...refusal('with', outside, runRoom), operationId: planCompare } as never)
+        const tried = await attempt(sceneRoom, planCompare, { with: outside.id }, planATarget)
+        expect(tried.entry).toEqual({ ...refusal('with', outside, sceneRoom), operationId: planCompare } as never)
         expect(tried.sent).toHaveLength(0)
       }
-      // The declared Module and type decide what an id names: a Run's id is no plan.
-      expect((await attempt(runRoom, planCompare, { with: run.id }, planATarget)).entry.error).toContain('input_out_of_scope: Input with ')
+      // The declared Module and type decide what an id names: a scene's id is no plan.
+      expect((await attempt(sceneRoom, planCompare, { with: scene.id }, planATarget)).entry.error).toContain('input_out_of_scope: Input with ')
 
       // A refused read leaves the other reads of its batch running.
       const requests: Request[] = []
-      const batch = await declaredTools(runRoom, requests)[1]!.execute({ calls: [
+      const batch = await declaredTools(sceneRoom, requests)[1]!.execute({ calls: [
         { key: 'inside', operationId: planCompare, target: planATarget, input: { with: planA.id } },
         { key: 'outside', operationId: planCompare, target: planATarget, input: { with: planB.id } },
       ] }, context)
@@ -1158,8 +1158,8 @@ describe('Room Scope follows `about` links one level', () => {
     test('a Room scoped to the whole Workspace passes anything', async () => {
       const workspace: WorkspaceRoomScope = { kind: 'workspace' }
       for (const [operationId, input, target] of [
-        [planCreate, { demoRun: strangerRun.id }, guidedTarget], [planCreate, { demoRun: 'run-99' }, guidedTarget],
-        [planEdit, { edits: [{ edit: 'plan', run: otherRun.id }] }, planATarget], [planCompare, { with: unlinked.id, runs: ['run-99'] }, planATarget],
+        [planCreate, { demoScene: strangerScene.id }, guidedTarget], [planCreate, { demoScene: 'scene-99' }, guidedTarget],
+        [planEdit, { edits: [{ edit: 'plan', scene: otherScene.id }] }, planATarget], [planCompare, { with: unlinked.id, scenes: ['scene-99'] }, planATarget],
       ] as const) {
         const tried = await attempt(workspace, operationId, input, target)
         expect([operationId, tried.entry.success, tried.sent.length]).toEqual([operationId, true, 1])
@@ -1168,9 +1168,9 @@ describe('Room Scope follows `about` links one level', () => {
     })
 
     test('an operation that declares nothing is unaffected, whatever its input holds', async () => {
-      const input = { demoRun: otherRun.id, with: planB.id, runs: [strangerRun.id], edits: [{ edit: 'plan', run: otherRun.id }] }
-      for (const [operationId, target] of [[planRead, planATarget], [readId, runTarget], [writeId, runTarget]] as const) {
-        const tried = await attempt(runRoom, operationId, input, target)
+      const input = { demoScene: otherScene.id, with: planB.id, scenes: [strangerScene.id], edits: [{ edit: 'plan', scene: otherScene.id }] }
+      for (const [operationId, target] of [[planRead, planATarget], [readId, sceneTarget], [writeId, sceneTarget]] as const) {
+        const tried = await attempt(sceneRoom, operationId, input, target)
         expect([operationId, tried.entry.success, tried.sent.length]).toEqual([operationId, true, 1])
         expect(await tried.sent[0]!.json()).toMatchObject({ input })
       }

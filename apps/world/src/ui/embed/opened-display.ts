@@ -4,7 +4,7 @@ import type { WorldViewType } from '../process-display/display-window-messages.t
 // A display opened after another (the equipment a critical safety function
 // chip or a first-out banner label names, opened from an answer's display; a
 // dashboard of another scope, opened from a dashboard):
-// a self-contained listing on the same Run, so the Workspace's one display
+// a self-contained listing on the same scene, so the Workspace's one display
 // window shows it as it shows any display, with a caption saying where it
 // came from. Its key is stable for the same display opened from the same one.
 

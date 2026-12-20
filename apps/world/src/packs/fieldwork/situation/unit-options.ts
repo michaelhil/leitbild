@@ -25,7 +25,7 @@ import { stopVerb } from './situation.ts'
  * `world.fieldwork.unit.options`: where one unit may be ordered, nearest
  * first, and where not and why. Every candidate is judged by the engine's
  * own order validation on the current state, so a target listed as valid is
- * one `world.fieldwork.unit.order` accepts, unless the Run moves on meanwhile.
+ * one `world.fieldwork.unit.order` accepts, unless the scene moves on meanwhile.
  * Each target has independent verdicts for starting now or adding to the
  * queue. A target the unit's plan already holds, active or queued, is
  * judged by adding it only: an order "now" to it would send the unit where

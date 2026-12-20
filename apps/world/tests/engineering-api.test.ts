@@ -15,7 +15,7 @@ import { builtinScenes } from '../src/scenes/definitions.ts'
 const cleanups: Array<() => Promise<void>> = []
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup() })
 
-test('published World capture and job capabilities validate Run scope, keyed retries, read-only views and a changed source', async () => {
+test('published World capture and job capabilities validate scene scope, keyed retries, read-only views and a changed source', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'engineering-api-'))
   const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing })
   const workspaces = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, moduleState: createWorldModuleState({ dataDir }),
@@ -24,8 +24,8 @@ test('published World capture and job capabilities validate Run scope, keyed ret
     runtimeAdapters: assembly.runtimeAdapters })
   cleanups.push(async () => { await workspaces.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
   const workspaceId = newWorkspaceId(); await workspaces.provision(workspaceId)
-  const registry = workspaces.getLoaded(workspaceId)!.simulationRuns, run = await registry.create({ preparedId: 'engineering-thermal' })
-  const resource = { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: run.id }
+  const registry = workspaces.getLoaded(workspaceId)!.scenes, scene = await registry.create({ preparedId: 'engineering-thermal' })
+  const resource = { workspaceId, moduleId: 'world', type: 'world.scene', id: scene.id }
   const invoke = async (operation: string, input: unknown, key?: string) => {
     const capabilityId = `world.engineering.${operation}`
     const request = new Request(`http://world.test/internal/workspaces/${workspaceId}/capabilities/${capabilityId}/invoke`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -49,7 +49,7 @@ test('published World capture and job capabilities validate Run scope, keyed ret
   expect((await invoke('continuation.submit', request, 'one')).body.result.jobId).toBe(parsed.jobId)
   expect((await invoke('continuation.inspect', { jobId: parsed.jobId })).status).toBe(200)
   expect((await invoke('continuation.cancel', { jobId: parsed.jobId })).body.result.status).toBe('cancelled')
-  await registry.reset(run.id)
+  await registry.reset(scene.id)
   expect((await invoke('continuation.inspect', { jobId: parsed.jobId })).status).toBe(409)
   const { epoch, compiledDigest } = basis.frame
   expect((await invoke('inputs.qualify', { ...selection, profileRevision: basis.profileRevision, frame: { epoch, compiledDigest } })).body.result.allowed).toBe(false)

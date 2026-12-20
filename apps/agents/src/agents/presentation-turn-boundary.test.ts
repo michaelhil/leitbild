@@ -6,7 +6,7 @@ import type { Message } from '../core/types/messaging.ts'
 import type { LLMProvider } from '../core/types/llm.ts'
 
 test('queued human turns keep their own exact recipient; completion and scheduled turns have no inherited address', async () => {
-  const subject = workspaceResourceReferenceSchema.parse({ workspaceId: newWorkspaceId(), moduleId: 'world', type: 'world.simulation-run', id: 'run' })
+  const subject = workspaceResourceReferenceSchema.parse({ workspaceId: newWorkspaceId(), moduleId: 'world', type: 'world.scene', id: 'run' })
   const original = { subject, clientId: 'client', documentId: 'first', leaseId: 'first', expiresAt: new Date(Date.now() + 60_000).toISOString() }
   const next = { ...original, documentId: 'second', leaseId: 'second' }
   let first = true
@@ -35,7 +35,7 @@ test('queued human turns keep their own exact recipient; completion and schedule
 
 
 test('cancelled preparation cannot adopt the recipient of a newer admitted turn', async () => {
-  const subject = workspaceResourceReferenceSchema.parse({ workspaceId: newWorkspaceId(), moduleId: 'world', type: 'world.simulation-run', id: 'run' })
+  const subject = workspaceResourceReferenceSchema.parse({ workspaceId: newWorkspaceId(), moduleId: 'world', type: 'world.scene', id: 'run' })
   const original = { subject, clientId: 'client', documentId: 'first', leaseId: 'first', expiresAt: new Date(Date.now() + 60_000).toISOString() }
   const next = { ...original, documentId: 'second', leaseId: 'second' }
   const entered = Promise.withResolvers<void>(), release = Promise.withResolvers<void>(), nextEntered = Promise.withResolvers<void>(), nextRelease = Promise.withResolvers<void>()

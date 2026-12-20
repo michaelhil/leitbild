@@ -21,7 +21,7 @@ export const selectorSchema = z.object({
 export const viewSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('trend'), signals: z.array(nameSchema).min(1).max(12).describe('Exact refs or owner-qualified objectId#tag-or-label; a name matching several subjects is refused'), horizon: z.enum(['2m', '10m', '30m']).optional() }).strict(),
   z.object({ kind: z.literal('values'), signals: z.array(nameSchema).min(1).max(16).optional().describe('Exact refs or owner-qualified objectId#tag-or-label; a name matching several subjects is refused. Omit for each subject’s lead values'), of: selectorSchema.optional() }).strict(),
-  z.object({ kind: z.literal('alerts'), scope: z.enum(['related', 'run']).default('related') }).strict(),
+  z.object({ kind: z.literal('alerts'), scope: z.enum(['related', 'scene']).default('related') }).strict(),
   z.object({
     kind: z.literal('topology'), from: namesSchema, to: namesSchema,
     around: namesSchema.describe('One exact object id selects its whole declared overview; objectId#element selects equipment. One topology view draws one owner.'), media: namesSchema, groups: namesSchema,
@@ -33,15 +33,15 @@ export const viewSchema = z.discriminatedUnion('kind', [
 /** An object, element, observable or connection by name, or a live collection. */
 export const subjectSchema = z.union([nameSchema, z.object({ of: selectorSchema }).strict()])
 
-/** No views asks for the World default of each subject. A run-wide alerts view is about the Run: it needs no subject. */
+/** No views asks for the World default of each subject. A scene-wide alerts view is about the scene: it needs no subject. */
 export const displaySpecSchema = z.object({
   title: z.string().min(1).max(80),
   question: z.string().min(1).max(300),
   need: z.string().min(1).max(300).optional(),
   subjects: z.array(subjectSchema).max(6),
   views: z.array(viewSchema).max(4),
-}).strict().refine(spec => spec.subjects.length > 0 || spec.views.some(view => view.kind === 'alerts' && view.scope === 'run'), {
-  path: ['subjects'], message: 'name 1 to 6 subjects; only a run-wide alerts view (scope run) needs none',
+}).strict().refine(spec => spec.subjects.length > 0 || spec.views.some(view => view.kind === 'alerts' && view.scope === 'scene'), {
+  path: ['subjects'], message: 'name 1 to 6 subjects; only a scene-wide alerts view (scope run) needs none',
 })
 
 export type Selector = z.output<typeof selectorSchema>

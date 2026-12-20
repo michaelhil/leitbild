@@ -1,9 +1,9 @@
 // A minimal World Pack for core tests only. It gives the platform positioned
 // objects, scene items, presentation and recording without borrowing any
-// shipped Pack's domain. Its runtime lives in fixture-runtime.ts. In a Run
+// shipped Pack's domain. Its runtime lives in fixture-runtime.ts. In a scene
 // that declares sides it keeps the role-aware obligations: each item writes
 // the audience it declares, and the runtime answers within the stamped viewer.
-// role-runs.ts opts it into role Runs.
+// role-runs.ts opts it into role scenes.
 import { refs } from '@shared/components'
 import { z } from 'zod'
 import {
@@ -56,7 +56,7 @@ const common = {
   label: z.string().trim().min(1).max(120),
   position: lonLat.optional(),
   atObject: objectIdSchema.optional(),
-  /** Whose picture the object belongs to in a Run that declares sides; written as given. */
+  /** Whose picture the object belongs to in a scene that declares sides; written as given. */
   audience: objectAudienceSchema.optional(),
 }
 /** A crew is configuration vocabulary that authority names, never an instance id. */
@@ -95,7 +95,7 @@ export const fixtureDataSchema = z.discriminatedUnion('type', [
 export type FixtureData = z.infer<typeof fixtureDataSchema>
 export const fixtureDataOf = (object: OperationalObject): FixtureData => fixtureDataSchema.parse(object.packData)
 
-/** Declares query providers a Run must have, so core tests can exercise the
+/** Declares query providers a scene must have, so core tests can exercise the
  * conditional dependency check (the runtime itself never invokes them), and
  * optionally which crews each operator role commands. Without authority every
  * operator role commands every unit it sees. */

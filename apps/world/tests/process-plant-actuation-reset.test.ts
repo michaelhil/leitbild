@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import type { SimulationRunId } from '../src/core/model/index.ts'
+import type { SceneId } from '../src/core/model/index.ts'
 import {
   compileProcessPlant,
   createProcessPlantProtectionRunner,
@@ -29,7 +29,7 @@ const started = () => {
   const step = (seconds = 1) => {
     for (let second = 0; second < seconds; second += 1) {
       runtime.tick(1_000)
-      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run-actuation-reset' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'scene-actuation-reset' as SceneId, sourceRuntimeId: 'process-plant.local' })
     }
   }
   const context = (): ResetContext => ({
@@ -37,7 +37,7 @@ const started = () => {
     elapsedMs: runtime.elapsedMs(),
   })
   const resets = () => actuationResets(plant, protection.snapshot(), context())
-  const reset = (ruleId: string) => protection.resetActuation({ ruleId, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run-actuation-reset' as SimulationRunId, sourceRuntimeId: 'process-plant.local', actorId: 'actor:human:op' })
+  const reset = (ruleId: string) => protection.resetActuation({ ruleId, elapsedMs: runtime.elapsedMs(), sceneId: 'scene-actuation-reset' as SceneId, sourceRuntimeId: 'process-plant.local', actorId: 'actor:human:op' })
   const validate = (tagId: string, value: boolean | number) => validateOperatorWrite({ system: plant, runtime, protection, payload: { plantId: plant.id, tagId, value } as never, origin: 'person' })
   return { runtime, protection, step, context, resets, reset, validate }
 }

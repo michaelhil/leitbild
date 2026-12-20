@@ -11,7 +11,7 @@ import type { Offered, Value } from '@shared/components'
 import { z } from 'zod'
 import { capabilityJsonSchema } from '../../simulation/capabilities.ts'
 import type { WorldPack } from '../packs/protocol.ts'
-import type { ActiveSimulationCapability } from '../simulation-runs/runtime.ts'
+import type { ActiveSimulationCapability } from '../scenes/runtime.ts'
 import { sceneFormWords, type FormGiven } from './form.ts'
 import { fieldsOf, lacking, type Json } from './words.ts'
 

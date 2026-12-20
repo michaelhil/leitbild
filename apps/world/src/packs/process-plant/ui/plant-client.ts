@@ -1,8 +1,8 @@
-import type { SimulationRunId } from '../../../core/model/index.ts'
-import { querySimulationRunCapability } from '../../../ui/simulation-run-client.ts'
+import type { SceneId } from '../../../core/model/index.ts'
+import { querySceneCapability } from '../../../ui/scene-client.ts'
 
 // The Plant's own reads for its UI (the catalog, its artifacts, its
-// credibility evidence), through the Run's capabilities as the screen's actor.
+// credibility evidence), through the scene's capabilities as the screen's actor.
 
 export type ProcessPlantArtifactKind = 'authored-spec' | 'compiled-graph-mermaid'
 
@@ -203,10 +203,10 @@ const parseProcessPlantAction = (value: unknown): ProcessPlantActionCatalogEntry
 }
 
 export const readProcessPlantCatalog = async (
-  simulationRunId: SimulationRunId,
+  sceneId: SceneId,
 ): Promise<ProcessPlantCatalog> => {
-  const result = assertObject(await querySimulationRunCapability(
-    simulationRunId,
+  const result = assertObject(await querySceneCapability(
+    sceneId,
     'world.process-plant.catalog.list',
     {},
   ), 'process plant catalog result is malformed')
@@ -251,11 +251,11 @@ const parseProcessPlantCredibilityEvidence = (value: unknown): ProcessPlantCredi
 }
 
 export const listProcessPlantCredibilityEvidence = async (
-  simulationRunId: SimulationRunId,
+  sceneId: SceneId,
   plantId: string,
 ): Promise<ProcessPlantCredibilityList> => {
-  const result = assertObject(await querySimulationRunCapability(
-    simulationRunId,
+  const result = assertObject(await querySceneCapability(
+    sceneId,
     'world.process-plant.credibility.list',
     { plantId },
   ), 'process plant credibility list result is malformed')
@@ -266,13 +266,13 @@ export const listProcessPlantCredibilityEvidence = async (
 }
 
 export const readProcessPlantCredibilityArtifact = async (
-  simulationRunId: SimulationRunId,
+  sceneId: SceneId,
   plantId: string,
   evidenceId: string,
   artifactId: string,
 ): Promise<ProcessPlantCredibilityArtifact> => {
-  const result = assertObject(await querySimulationRunCapability(
-    simulationRunId,
+  const result = assertObject(await querySceneCapability(
+    sceneId,
     'world.process-plant.credibility.read',
     { plantId, evidenceId, artifactId },
   ), 'process plant credibility artifact result is malformed')
@@ -285,12 +285,12 @@ export const readProcessPlantCredibilityArtifact = async (
 }
 
 export const readProcessPlantArtifact = async (
-  simulationRunId: SimulationRunId,
+  sceneId: SceneId,
   plantId: string,
   artifact: ProcessPlantArtifactKind,
 ): Promise<ProcessPlantArtifact> => {
-  const result = assertObject(await querySimulationRunCapability(
-    simulationRunId,
+  const result = assertObject(await querySceneCapability(
+    sceneId,
     'world.process-plant.artifact.read',
     { plantId, artifact, mode: 'full' },
   ), 'process plant artifact result is malformed')

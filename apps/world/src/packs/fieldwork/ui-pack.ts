@@ -93,7 +93,7 @@ const unitLabel = (object: OperationalObject, data: UnitData): string => {
   return parts.join(' · ')
 }
 
-/** The track's serial and, while the Run clock is known, the age of its last detection. */
+/** The track's serial and, while the scene clock is known, the age of its last detection. */
 const trackLabel = (object: OperationalObject, context: PackObjectPresentationContext): string => {
   const age = trackAgeText(object, context.currentTime === undefined ? null : Date.parse(context.currentTime))
   return age === null ? object.label : `${object.label} · ${age}`
@@ -185,7 +185,7 @@ export const fieldworkPackView = {
     id: fieldworkPackId,
     version: '1.0.0',
     name: 'Fieldwork',
-    description: 'Dispatch and command of configured units: unit types, typed properties, task templates, load classes and wording are scene data. Units move by road or in straight lines, serve and carry counted demand to receiving sites, and follow closed standing orders. An open Run declares no roles or sides; declaring roles makes the Run refuse AI. Valid icon ids come from world.map.symbols.',
+    description: 'Dispatch and command of configured units: unit types, typed properties, task templates, load classes and wording are scene data. Units move by road or in straight lines, serve and carry counted demand to receiving sites, and follow closed standing orders. An open scene declares no roles or sides; declaring roles makes the scene refuse AI. Valid icon ids come from world.map.symbols.',
     contributions: ['runtime', 'knowledge', 'scene', 'presentation', 'targeting'],
   }),
   runtime: {

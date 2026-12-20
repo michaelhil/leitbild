@@ -8,7 +8,7 @@ import type { PlanModel } from './model.ts'
 import { createPlanActions } from './plan-actions.ts'
 
 const workspace = '0b4b9a52-2f7e-4c1a-9d3e-00000000000a'
-const nine = new Set(['world.simulation-run.planning-facts', 'planning.plan.create', 'planning.plan.edit', 'planning.plan.generate', 'planning.plan.explain', 'planning.plan.read', 'planning.plan.baseline', 'planning.sources.refresh', 'planning.plan.delete'])
+const nine = new Set(['world.scene.planning-facts', 'planning.plan.create', 'planning.plan.edit', 'planning.plan.generate', 'planning.plan.explain', 'planning.plan.read', 'planning.plan.baseline', 'planning.sources.refresh', 'planning.plan.delete'])
 
 interface Call { readonly capability: string; readonly expectedRevision?: number; readonly input: Record<string, unknown> }
 
@@ -42,26 +42,26 @@ const host = (start: PlanModel, refusal?: { status: number; code: string; messag
         return Response.json({ result: { target: { kind: 'resource', resource: { workspaceId: workspace, moduleId: 'planning', type: 'planning.plan', id: plan.id } }, title: plan.title, observedAt: '2026-11-12T09:00:00.000Z', sections: [{ id: section, title: section, data }] } })
       }
       case 'planning.plan.edit': {
-        const edits = body.input.edits as Array<{ edit: string; run?: string }>
+        const edits = body.input.edits as Array<{ edit: string; scene?: string }>
         if (body.input.preview === true) return Response.json({ result: { ...write(), preview: { saved: false, consequence: 'Nothing else moves.', violations: [], weakens: [] } } })
         save(inputs => {
-          const run = edits.find(edit => edit.edit === 'plan' && typeof edit.run === 'string')?.run
-          return run === undefined ? inputs : { ...inputs, settings: { ...inputs.settings, run: { id: run, linkedAt: '2026-11-12T09:00:00.000Z' } } }
+          const scene = edits.find(edit => edit.edit === 'plan' && typeof edit.scene === 'string')?.scene
+          return scene === undefined ? inputs : { ...inputs, settings: { ...inputs.settings, scene: { id: scene, linkedAt: '2026-11-12T09:00:00.000Z' } } }
         })
         return Response.json({ result: write() })
       }
       case 'planning.sources.refresh':
-        // The read copies the linked Run's values; a test input stands in for World's answer.
+        // The read copies the linked scene's values; a test input stands in for World's answer.
         save(inputs => ({ ...inputs, world: { refreshedAt: '2026-11-12T09:01:00.000Z', facts: [{ locator: 'fieldwork/unit/unit%3Atruck-9', id: 'unit:truck-9/property/payloadKg', label: 'Payload', quantity: 'mass', unit: 'kg', value: 900, basis: 'configured', at: '2026-09-03T08:00:00Z' }] } }))
         return Response.json({ result: { ...write(), changed: ['Read 3 World values.'] } })
       case 'planning.plan.explain':
         return Response.json({ result: { lines: [`Not possible: ${String(body.input.option)} needs 37 h of work, but only 32 h exist.`], items: [] } })
       case 'planning.plan.generate':
         return Response.json({ result: { plan: { id: plan.id, revision: plan.revision }, options: [], recommended: plan.options?.recommended, text: 'One option, validated feasible.' } })
-      case 'world.simulation-run.planning-facts': {
+      case 'world.scene.planning-facts': {
         const subjects = body.input.subjects as string[] | undefined
         const item = (locator: string) => ({ locator, label: 'Truck 9', kind: 'vehicle', facts: [{ id: 'unit:truck-9/property/payloadKg', label: 'Payload', quantity: 'mass', unit: 'kg', value: 900, basis: 'configured', at: '2026-09-03T08:00:00Z' }] })
-        return Response.json({ result: { run: { workspaceId: workspace, moduleId: 'world', type: 'world.simulation-run', id: 'run-1' }, observedAt: '2026-09-03T08:00:00Z', items: (subjects ?? ['fieldwork/unit/unit%3Atruck-9']).map(item) } })
+        return Response.json({ result: { scene: { workspaceId: workspace, moduleId: 'world', type: 'world.scene', id: 'scene-1' }, observedAt: '2026-09-03T08:00:00Z', items: (subjects ?? ['fieldwork/unit/unit%3Atruck-9']).map(item) } })
       }
       default:
         return Response.json({ result: write() })
@@ -71,16 +71,16 @@ const host = (start: PlanModel, refusal?: { status: number; code: string; messag
 }
 
 describe('plan screen actions', () => {
-  test('linking a Run is one plan edit and then a refresh, each at the current revision; World is only read', async () => {
+  test('linking a scene is one plan edit and then a refresh, each at the current revision; World is only read', async () => {
     const start = modelOf(supplyRunInputs())
     const double = host(start)
-    const shown = await double.actions.link(start, 'run-1', null)
+    const shown = await double.actions.link(start, 'scene-1', null)
     const writes = double.calls.filter(call => call.capability !== 'planning.plan.read')
     expect(writes).toEqual([
-      { capability: 'planning.plan.edit', expectedRevision: start.revision, input: { edits: [{ edit: 'plan', run: 'run-1' }] } },
+      { capability: 'planning.plan.edit', expectedRevision: start.revision, input: { edits: [{ edit: 'plan', scene: 'scene-1' }] } },
       { capability: 'planning.sources.refresh', expectedRevision: start.revision + 1, input: { plan: start.id } },
     ])
-    expect(shown.model.inputs.settings.run?.id).toBe('run-1')
+    expect(shown.model.inputs.settings.scene?.id).toBe('scene-1')
     expect(shown.model.revision).toBe(start.revision + 2)
     // Not the Module's change lines (maint's walk S-03: raw locators and "Committed job steps 0 1").
     expect(shown.notice).toBe('Linked. World values read: 1 value, describing simulation time Thu 3 Sep 10:00.')
@@ -106,12 +106,12 @@ describe('plan screen actions', () => {
 
   test('adding a World item on a linked plan reads World again after saving', async () => {
     const inputs = supplyRunInputs()
-    const start = modelOf({ ...inputs, settings: { ...inputs.settings, run: { id: 'run-1', linkedAt: '2026-09-03T08:00:00Z' } } })
+    const start = modelOf({ ...inputs, settings: { ...inputs.settings, scene: { id: 'scene-1', linkedAt: '2026-09-03T08:00:00Z' } } })
     const double = host(start)
     const truck = await double.actions.detail(start, 'fieldwork/unit/unit%3Atruck-9')
     expect(truck.facts[0]!.label).toBe('Payload')
     const shown = await double.actions.apply(start, [{ edit: 'resource', key: 'Truck-9', label: 'Truck 9', kind: 'tool', count: 1, calendar: 'exercise', attributes: [], locator: truck.locator, source: { by: 'planner' } }], null, null, 'Add Truck 9 as a tool')
-    expect(double.calls.map(call => call.capability).filter(capability => capability !== 'planning.plan.read')).toEqual(['world.simulation-run.planning-facts', 'planning.plan.edit', 'planning.sources.refresh'])
+    expect(double.calls.map(call => call.capability).filter(capability => capability !== 'planning.plan.read')).toEqual(['world.scene.planning-facts', 'planning.plan.edit', 'planning.sources.refresh'])
     // Item 20: the plan edit saves the truck unread; the Workspace-scoped refresh reads it at the edit's
     // new revision, at once, saying so while it reads and then when the values are from.
     const [saved, read] = double.calls.filter(call => call.capability === 'planning.plan.edit' || call.capability === 'planning.sources.refresh')
@@ -179,7 +179,7 @@ describe('plan screen actions', () => {
 
   test('across every action the screen calls only the nine operations, and the only World one is the facts query', async () => {
     const inputs = supplyRunInputs()
-    const start = modelOf({ ...inputs, settings: { ...inputs.settings, run: { id: 'run-1', linkedAt: '2026-09-03T08:00:00Z' } } })
+    const start = modelOf({ ...inputs, settings: { ...inputs.settings, scene: { id: 'scene-1', linkedAt: '2026-09-03T08:00:00Z' } } })
     const double = host(start)
     await double.actions.search(start, 'truck')
     await double.actions.refresh(start, null)
@@ -187,8 +187,8 @@ describe('plan screen actions', () => {
     await double.actions.baseline(double.current(), 'opt-1', 'Base', '')
     const used = new Set(double.calls.map(call => call.capability))
     expect([...used].filter(capability => !nine.has(capability))).toEqual([])
-    expect([...used].filter(capability => capability.startsWith('world.'))).toEqual(['world.simulation-run.planning-facts'])
+    expect([...used].filter(capability => capability.startsWith('world.'))).toEqual(['world.scene.planning-facts'])
     // The search reads the found items' values in one request.
-    expect(double.calls.filter(call => call.capability === 'world.simulation-run.planning-facts').map(call => Object.keys(call.input))).toEqual([['text', 'limit'], ['subjects']])
+    expect(double.calls.filter(call => call.capability === 'world.scene.planning-facts').map(call => Object.keys(call.input))).toEqual([['text', 'limit'], ['subjects']])
   })
 })

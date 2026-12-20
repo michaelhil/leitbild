@@ -16,7 +16,7 @@ import { createTeam } from './team.ts'
 // a fake Host; the Agent records each requested turn.
 
 const workspaceId = '6f1c4b8e-3a2d-4c1b-9f0e-1a2b3c4d5e6f' as WorkspaceId
-const run = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.simulation-run', id: 'run-1' })
+const scene = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.scene', id: 'scene-1' })
 const PLANT = 'plant:unit-2'
 const POLL_MS = 3_000
 
@@ -27,27 +27,27 @@ const tripInput = { plantId: PLANT, tagId: 'RX-TRIP', value: true, reason: 'Orde
 const workspaceCall = (id: string, calls: ReadonlyArray<{ key: string; operationId: string; input: unknown }>, results: ReadonlyArray<unknown>) =>
   ({ id, arguments: { calls }, result: { success: true, data: { results } } })
 const propose = (id: string, commandId: string, input: Record<string, unknown> = tripInput) => workspaceCall(id, [{ key: 'propose', operationId: PROPOSE_OPERATION_ID, input }], [
-  { key: 'propose', operationId: PROPOSE_OPERATION_ID, target: { kind: 'resource', ref: run }, success: true, data: { ok: true, commandId, acceptedAt: 'x' } },
+  { key: 'propose', operationId: PROPOSE_OPERATION_ID, target: { kind: 'resource', ref: scene }, success: true, data: { ok: true, commandId, acceptedAt: 'x' } },
 ])
 const operation = (id: string, operationId: string) => workspaceCall(id, [{ key: 'op', operationId, input: {} }], [
   { key: 'op', operationId, success: true, data: {} },
 ])
 const procedureOperation = (id: string, operationId: string, options: {
-  plantId?: string; runId?: string; resource?: typeof run; accepted?: boolean; stepId?: string
+  plantId?: string; runId?: string; resource?: typeof scene; accepted?: boolean; stepId?: string
 } = {}) => {
   const plantId = options.plantId ?? PLANT, runId = options.runId ?? 'procedure:e0'
   const input = operationId === 'world.procedure.run.start' ? { procedureId: 'E-0', scope: { plantId } }
     : { runId, stepId: options.stepId ?? 'step:one', branchIndex: 0 }
   const command = operationId !== 'world.procedure.run.step.read'
   return workspaceCall(id, [{ key: 'op', operationId, input }], [{ key: 'op', operationId,
-    target: { kind: 'resource', ref: options.resource ?? run }, success: options.accepted !== false,
+    target: { kind: 'resource', ref: options.resource ?? scene }, success: options.accepted !== false,
     data: { ...(command ? { ok: true, commandId: `accepted:${id}` } : {}),
       ...(command ? { next: { run: { runId, plantId, currentStepId: 'step:two' } } } : { run: { runId, plantId, currentStepId: 'step:one' } }) },
   }])
 }
-const approvedRead = (id: string, proposalId: string, options: { plantId?: string; resource?: typeof run; approved?: boolean; success?: boolean } = {}) => workspaceCall(id,
+const approvedRead = (id: string, proposalId: string, options: { plantId?: string; resource?: typeof scene; approved?: boolean; success?: boolean } = {}) => workspaceCall(id,
   [{ key: 'op', operationId: PROPOSALS_OPERATION_ID, input: { plantId: options.plantId ?? PLANT } }], [{
-    key: 'op', operationId: PROPOSALS_OPERATION_ID, target: { kind: 'resource', ref: options.resource ?? run }, success: options.success !== false,
+    key: 'op', operationId: PROPOSALS_OPERATION_ID, target: { kind: 'resource', ref: options.resource ?? scene }, success: options.success !== false,
     data: { proposals: [{ proposal: { id: proposalId, status: options.approved === false ? 'pending' : 'approved' } }] },
   }])
 
@@ -90,7 +90,7 @@ const setup = (options: { readonly skills?: ReadonlyArray<string> } = {}) => {
       host.signal = init.signal ?? undefined
       if (host.delay) await host.delay
       if (host.down) throw new Error('connect ECONNREFUSED 127.0.0.1:4000')
-      if (host.refusal !== undefined) return Response.json({ error: { code: 'ai_role_run_unsupported', message: host.refusal } }, { status: 403 })
+      if (host.refusal !== undefined) return Response.json({ error: { code: 'ai_role_scene_unsupported', message: host.refusal } }, { status: 403 })
       host.bodies.push(JSON.parse(String(init.body)))
       return Response.json({ result: { plantId: PLANT, plantElapsedMs: 70_000, proposals: [...world].map(([id, entry]) => ({ proposal: {
         id, plantId: PLANT, write: { path: 'reactor.tripDemand', value: true }, item: 'reactor.trip', word: 'TRIP', reason: 'x', evidence: [],
@@ -159,7 +159,7 @@ describe('resuming a procedure once its proposal is approved', () => {
     await s.tick()
     expect(s.turns).toHaveLength(0)
     // Read through the Host as the proposing agent, as its card is.
-    expect(s.host.bodies).toEqual([{ resource: run, input: { plantId: PLANT }, actor: { kind: 'ai', id: s.agent.id, displayName: 'Leitbild Assistant' } }])
+    expect(s.host.bodies).toEqual([{ resource: scene, input: { plantId: PLANT }, actor: { kind: 'ai', id: s.agent.id, displayName: 'Leitbild Assistant' } }])
     s.decide('command:trip', 'approved')
     await s.tick()
     expect(s.turns).toEqual([{
@@ -167,7 +167,7 @@ describe('resuming a procedure once its proposal is approved', () => {
       turn: {
         instruction: '[Proposal approved] hilde approved your proposal TRIP RX-TRIP on Plant plant:unit-2 for E-0 entry (your answer, messageId "answer-of-turn-1") in the display window, and World executed it. '
           + 'The plant may not show its effect yet: where a reading you judge by has not responded, wait in plant seconds '
-          + '(world.simulation-run.wait with procedureRunId) before you judge a step or hold on it. '
+          + '(world.scene.wait with procedureRunId) before you judge a step or hold on it. '
           + 'Continue the procedure as you would on "continue": read where it stands, say what changed that you did not do, and carry on.',
         inReplyTo: ['answer-of-turn-1'],
         cause: { kind: PROPOSAL_RESUME_CAUSE, name: 'hilde approved TRIP RX-TRIP' },
@@ -198,14 +198,14 @@ describe('resuming a procedure once its proposal is approved', () => {
     }
   })
 
-  test('only a proposal for a procedure is watched: one carrying procedureStep, or one of a procedure-runner turn that worked a Run', () => {
+  test('only a proposal for a procedure is watched: one carrying procedureStep, or one of a procedure-runner turn that worked a run', () => {
     const { procedureStep: _, ...plain } = tripInput
     // An operation proposed outside any procedure: the person continues the conversation.
     const outside = setup()
     outside.turn('turn-1', [propose('call_0_0', 'command:trip', plain)])
     outside.answered('turn-1')
     expect(outside.resumes.watching()).toEqual([])
-    // Mid-procedure, the turn worked the Run.
+    // Mid-procedure, the turn worked the run.
     const runner = setup()
     runner.turn('turn-1', [operation('call_0_0', 'world.procedure.run.step.read'), propose('call_1_0', 'command:trip', plain)])
     runner.answered('turn-1')
@@ -300,7 +300,7 @@ describe('resuming a procedure once its proposal is approved', () => {
     s.turn('turn-2', [procedureOperation('call_0_0', 'world.procedure.run.transition', {
       ...(condition === 'refused' ? { accepted: false } : {}),
       ...(condition === 'other-unit' ? { plantId: 'plant:unit-3' } : {}),
-      ...(condition === 'other-resource' ? { resource: workspaceResourceReferenceSchema.parse({ ...run, id: 'run-other' }) } : {}),
+      ...(condition === 'other-resource' ? { resource: workspaceResourceReferenceSchema.parse({ ...scene, id: 'scene-other' }) } : {}),
       ...(condition === 'other-procedure-run' ? { runId: 'procedure:another' } : {}),
     })])
     s.control.generatingIn = undefined
@@ -340,7 +340,7 @@ describe('resuming a procedure once its proposal is approved', () => {
     await s.tick(); s.decide('command:trip', 'approved'); s.clock.now++
     s.turn('turn-2', [approvedRead('call_0_0', condition === 'wrong-proposal' ? 'another-proposal' : 'command:trip', {
       ...(condition === 'wrong-unit' ? { plantId: 'plant:unit-3' } : {}),
-      ...(condition === 'wrong-resource' ? { resource: workspaceResourceReferenceSchema.parse({ ...run, id: 'run-other' }) } : {}),
+      ...(condition === 'wrong-resource' ? { resource: workspaceResourceReferenceSchema.parse({ ...scene, id: 'scene-other' }) } : {}),
       ...(condition === 'pending' ? { approved: false } : {}),
       ...(condition === 'failed' ? { success: false } : {}),
     }), procedureOperation('call_1_0', 'world.procedure.run.transition')])
@@ -400,7 +400,7 @@ describe('resuming a procedure once its proposal is approved', () => {
       s.world.set('command:trip', { status: 'approved' }); s.answered('turn-1')
       if (duringRead) s.host.delay = release.promise
       const pending = duringRead ? s.tick() : undefined
-      s.room.setScope({ kind: 'resource', resource: workspaceResourceReferenceSchema.parse({ ...run, id: 'different-run' }) }, s.room.profile.scopeRevision)
+      s.room.setScope({ kind: 'resource', resource: workspaceResourceReferenceSchema.parse({ ...scene, id: 'different-scene' }) }, s.room.profile.scopeRevision)
       release.resolve()
       await (pending ?? s.tick())
       expect(s.host.reads).toBe(duringRead ? 1 : 0)
@@ -507,7 +507,7 @@ describe('resuming a procedure once its proposal is approved', () => {
     const refused = setup()
     refused.turn('turn-1', [propose('call_0_0', 'command:trip')])
     refused.answered('turn-1')
-    refused.host.refusal = 'AI is not supported in Runs that declare roles'
+    refused.host.refusal = 'AI is not supported in scenes that declare roles'
     await refused.tick()
     expect(refused.resumes.watching()).toEqual([])
 

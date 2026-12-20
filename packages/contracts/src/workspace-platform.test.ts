@@ -234,18 +234,18 @@ describe('dynamic Resource and Capability discovery', () => {
       ref: {
         workspaceId,
         moduleId: 'world',
-        type: 'world.simulation-run',
-        id: 'run-01',
+        type: 'world.scene',
+        id: 'scene-01',
       },
-      title: 'Run 01',
-      capabilityIds: ['world.simulation-run.read'],
+      title: 'Scene 01',
+      capabilityIds: ['world.scene.read'],
       observedAt: now,
     })
-    expect(String(resource.ref.id)).toBe('run-01')
+    expect(String(resource.ref.id)).toBe('scene-01')
 
     expect(() => moduleResourceDescriptorSchema.parse({
       ...resource,
-      capabilityIds: ['agents.simulation-run.read'],
+      capabilityIds: ['agents.scene.read'],
     })).toThrow('Resource Capability must be owned')
   })
 
@@ -254,9 +254,9 @@ describe('dynamic Resource and Capability discovery', () => {
       id: 'world.ambulance.set-destination',
       moduleId: 'world',
       kind: 'command',
-      scope: { kind: 'resource', resourceType: 'world.simulation-run' },
+      scope: { kind: 'resource', resourceType: 'world.scene' },
       title: 'Set ambulance destination',
-      description: 'Sets one ambulance destination in a selected Simulation Run.',
+      description: 'Sets one ambulance destination in a selected scene.',
       risk: 'write',
       idempotent: true,
       inputSchema: { type: 'object' },
@@ -264,7 +264,7 @@ describe('dynamic Resource and Capability discovery', () => {
     })
     expect(capability.scope.kind).toBe('resource')
     if (capability.scope.kind === 'resource') {
-      expect(String(capability.scope.resourceType)).toBe('world.simulation-run')
+      expect(String(capability.scope.resourceType)).toBe('world.scene')
     }
     expect(capability).not.toHaveProperty('resourceId')
   })
@@ -274,7 +274,7 @@ describe('dynamic Resource and Capability discovery', () => {
       id: 'world.process-plant.display.compose',
       moduleId: 'world',
       kind: 'query',
-      scope: { kind: 'resource', resourceType: 'world.simulation-run' },
+      scope: { kind: 'resource', resourceType: 'world.scene' },
       title: 'display · compose',
       description: 'Compose a small live operator display.',
       risk: 'read',
@@ -292,8 +292,8 @@ describe('dynamic Resource and Capability discovery', () => {
 
   test('a context is published by a query about its Resource, as bounded text with its time and clock', () => {
     const context = {
-      id: 'world.simulation-run.context', moduleId: 'world', kind: 'query', scope: { kind: 'resource', resourceType: 'world.simulation-run' },
-      title: 'Run context', description: 'The Run as the Assistant sees it.', risk: 'read', idempotent: true,
+      id: 'world.scene.context', moduleId: 'world', kind: 'query', scope: { kind: 'resource', resourceType: 'world.scene' },
+      title: 'Scene context', description: 'The scene as the Assistant sees it.', risk: 'read', idempotent: true,
       inputSchema: { type: 'object' }, outputSchema: { type: 'object' }, publishes: ['context'],
     } as const
     expect(moduleCapabilityDescriptorSchema.parse(context).publishes).toEqual(['context'])
@@ -312,8 +312,8 @@ describe('dynamic Resource and Capability discovery', () => {
       title: 'Change a plan', description: 'Change a plan with named edits.', risk: 'write', idempotent: false,
       inputSchema: { type: 'object' }, outputSchema: { type: 'object' },
     } as const
-    const run = { path: 'demoRun', moduleId: 'world', type: 'world.simulation-run' } as const
-    const nested = { path: 'edits[].run', moduleId: 'world', type: 'world.simulation-run' } as const
+    const run = { path: 'demoScene', moduleId: 'world', type: 'world.scene' } as const
+    const nested = { path: 'edits[].scene', moduleId: 'world', type: 'world.scene' } as const
     // A Capability may name another Module's Resource, or its own, in any scope.
     const declared = moduleCapabilityDescriptorSchema.parse({ ...edit, resourceInputs: [run, nested, { path: 'plan', moduleId: 'planning', type: 'planning.plan' }] })
     expect(JSON.stringify(declared.resourceInputs)).toBe(JSON.stringify([run, nested, { path: 'plan', moduleId: 'planning', type: 'planning.plan' }]))
@@ -323,7 +323,7 @@ describe('dynamic Resource and Capability discovery', () => {
     expect(JSON.stringify(moduleCapabilityDescriptorSchema.parse(edit))).toBe(JSON.stringify(edit))
 
     const accepts = (path: string) => moduleCapabilityDescriptorSchema.safeParse({ ...edit, resourceInputs: [{ ...run, path }] }).success
-    for (const path of ['demoRun', 'edits[].run', 'runs[]', 'settings.run.id', 'rows[].cells[].run_id', '_run']) expect([path, accepts(path)]).toEqual([path, true])
+    for (const path of ['demoScene', 'edits[].scene', 'runs[]', 'settings.scene.id', 'rows[].cells[].run_id', '_run']) expect([path, accepts(path)]).toEqual([path, true])
     for (const path of ['', '.', 'run.', '.run', 'edits..run', 'edits[]run', 'edits[0].run', 'edits[*].run', '[]', '[].run', 'edits[][]', 'edits.[]', 'demo run', 'demo-run', '$.run', '1run', 'run/id', `a${'.a'.repeat(128)}`]) {
       expect([path, accepts(path)]).toEqual([path, false])
     }
@@ -331,23 +331,23 @@ describe('dynamic Resource and Capability discovery', () => {
     const refused = (resourceInputs: unknown) => moduleCapabilityDescriptorSchema.safeParse({ ...edit, resourceInputs })
     expect(refused([]).success).toBe(false)
     expect(refused(run).success).toBe(false)
-    expect(refused(['demoRun']).success).toBe(false)
+    expect(refused(['demoScene']).success).toBe(false)
     expect(refused([{ moduleId: run.moduleId, type: run.type }]).success).toBe(false)
     expect(refused([{ path: run.path, type: run.type }]).success).toBe(false)
     expect(refused([{ path: run.path, moduleId: run.moduleId }]).success).toBe(false)
-    expect(refused([{ ...run, field: 'demoRun' }]).success).toBe(false)
-    expect(refused([{ ...run, id: 'run-01' }]).success).toBe(false)
-    expect(refused([{ ...run, type: 'simulation-run' }]).success).toBe(false)
-    expect(() => moduleCapabilityDescriptorSchema.parse({ ...edit, resourceInputs: [{ ...run, type: 'planning.simulation-run' }] })).toThrow('namespaced by its owning Module')
-    expect(() => moduleCapabilityDescriptorSchema.parse({ ...edit, resourceInputs: [nested, { ...nested, type: 'world.run-family' }] })).toThrow('duplicate Resource input path: edits[].run')
+    expect(refused([{ ...run, field: 'demoScene' }]).success).toBe(false)
+    expect(refused([{ ...run, id: 'scene-01' }]).success).toBe(false)
+    expect(refused([{ ...run, type: 'scene' }]).success).toBe(false)
+    expect(() => moduleCapabilityDescriptorSchema.parse({ ...edit, resourceInputs: [{ ...run, type: 'planning.scene' }] })).toThrow('namespaced by its owning Module')
+    expect(() => moduleCapabilityDescriptorSchema.parse({ ...edit, resourceInputs: [nested, { ...nested, type: 'world.run-family' }] })).toThrow('duplicate Resource input path: edits[].scene')
   })
 
   test('keeps the selected Resource in each invocation instead of Agent configuration', () => {
     const workspaceId = newWorkspaceId()
     const invocation = moduleCapabilityInvocationSchema.parse({
       workspaceId,
-      capabilityId: 'world.simulation-run.read',
-      resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: 'run-01' },
+      capabilityId: 'world.scene.read',
+      resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: 'scene-01' },
       input: {},
       access: {
         workspaceId,
@@ -355,7 +355,7 @@ describe('dynamic Resource and Capability discovery', () => {
         actor: { kind: 'ai', id: 'agent:operator' },
       },
     })
-    expect(String(invocation.resource?.id)).toBe('run-01')
+    expect(String(invocation.resource?.id)).toBe('scene-01')
   })
 
   test('targets either an exact Definition Revision or a Resource, never both', () => {
@@ -380,7 +380,7 @@ describe('dynamic Resource and Capability discovery', () => {
     expect(String(moduleCapabilityInvocationSchema.parse(base).definition?.id)).toBe('halden')
     expect(() => moduleCapabilityInvocationSchema.parse({
       ...base,
-      resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: 'run-1' },
+      resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: 'scene-1' },
     })).toThrow('cannot target both')
   })
 
@@ -390,8 +390,8 @@ describe('dynamic Resource and Capability discovery', () => {
     const resource = {
       workspaceId,
       moduleId: 'world',
-      type: 'world.simulation-run',
-      id: 'run-01',
+      type: 'world.scene',
+      id: 'scene-01',
     }
     expect(workspaceRoomScopeSchema.parse({ kind: 'resource', resource }).kind).toBe('resource')
     // A Room is scoped to the Workspace or to one Resource: there is no collection of Resources to scope it to.

@@ -23,7 +23,7 @@ export const answerProcessPlantObservationQuery = (config: {
   readonly recording: PlantRecording
   readonly recordedHistory?: PackRuntimeRecordedHistory
 }): unknown | undefined => {
-  const plantOf = (objectId: string): ProcessPlantRuntimeInstance => config.plants.get(objectId) ?? rejectCapabilityTarget(`No Process Plant ${objectId} in this Run`)
+  const plantOf = (objectId: string): ProcessPlantRuntimeInstance => config.plants.get(objectId) ?? rejectCapabilityTarget(`No Process Plant ${objectId} in this scene`)
   if (config.request.capabilityId === processPlantObservationCapabilityIds.declarations) {
     const input = observationShapes.declarations.input.parse(config.request.input)
     return {
@@ -43,7 +43,7 @@ export const answerProcessPlantObservationQuery = (config: {
     return input.known === topology.revision ? { objectId: input.objectId, revision: topology.revision, unchanged: true as const } : topology
   }
   if (config.request.capabilityId !== processPlantObservationCapabilityIds.read) return undefined
-  const simulationTime = config.simulationTime ?? rejectCapabilityTarget('Process Plant values are read at the Run time the Plants stand at, which this runtime has not been given')
+  const simulationTime = config.simulationTime ?? rejectCapabilityTarget('Process Plant values are read at the scene time the Plants stand at, which this runtime has not been given')
   const input = observationShapes.read.input.parse(config.request.input)
   const context = (objectId: ObjectId) => ({ objectId, system: plantOf(objectId), recording: config.recording, simulationTime, history: config.recordedHistory })
   // One read per Plant: the refs in the order they came, then the lead's values not among them, so a sample's values

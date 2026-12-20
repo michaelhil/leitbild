@@ -126,7 +126,7 @@ const setup = async (richGuidance = false) => {
   let registry: WorldWorkspaceRuntimeRegistry | undefined
   cleanup.push(async () => { await registry?.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
   const { arranged: { events: _events, ...arranged }, told: { says: _says, objectives: _objectives, ...told } } = builtinScene('halden-offsite-power-restoration')
-  const scene = { arranged: { ...arranged, id: 'evidence-context-protocol', label: 'Ordinary full-power protocol fixture' }, told }
+  const written = { arranged: { ...arranged, id: 'evidence-context-protocol', label: 'Ordinary full-power protocol fixture' }, told }
   const richSource = source.replace('Check: observe real five-second receiver samples before the protocol monitor.',
     'Check: observe real five-second receiver samples. Read «NIS-PR-AVG», «AFW-A-CV» and «KNOWN-ABSENT-TAG» for the software projection test.') + `
 ## Tags
@@ -154,7 +154,7 @@ const setup = async (richGuidance = false) => {
   ] })
   registry = createWorldWorkspaceRuntimeRegistry({
     dataDir, moduleState: createWorldModuleState({ dataDir }),
-    sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), preparedScenes: [scene],
+    sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), preparedScenes: [written],
     runtimeAdapters: createTestPackRuntimeAdapters(),
     procedureSourceService: createProcedureSourceService({ sources: [{ sourceId, label: 'Protocol fixture', repository: 'test', ref: 'publication', procedurePath: 'procedures' }],
       retentionDirectory: join(dataDir, 'procedure-publications'), loadKnowledge: async () => knowledge }),
@@ -162,8 +162,8 @@ const setup = async (richGuidance = false) => {
   const workspaceId = newWorkspaceId()
   const provision = new Request(`http://world.test/internal/workspaces/${workspaceId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workspaceId }) })
   expect((await handleWorldModuleApi(provision, new URL(provision.url), registry))!.status).toBe(201)
-  const runtime = registry.getLoaded(workspaceId)!, run = await runtime.simulationRuns.create({ preparedId: scene.arranged.id })
-  await run.setClock({ paused: true })
+  const runtime = registry.getLoaded(workspaceId)!, scene = await runtime.scenes.create({ preparedId: written.arranged.id })
+  await scene.setClock({ paused: true })
   const actualRegistry = registry
   const cards = createTurnCards(), transcript: Message[] = [{ role: 'user', content: 'Exercise the test-only initial acquisition, then twenty thirty-second reviews. Leave the active procedure paused. This does not qualify physical ES-0.1.' }]
   const recordedCalls: Array<{ capabilityId: string; input: unknown; result: Wire }> = []
@@ -178,7 +178,7 @@ const setup = async (richGuidance = false) => {
     const access = accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind: 'ai', id: 'evidence-contract-agent' } })
     const request = new Request(`http://world.test/internal/workspaces/${workspaceId}/capabilities/${capabilityId}/invoke`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workspaceId, capabilityId,
-        resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: run.id }, input, access }),
+        resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: scene.id }, input, access }),
     })
     const response = (await handleWorldModuleApi(request, new URL(request.url), actualRegistry))!
     const body = await response.json() as Wire
@@ -207,15 +207,15 @@ const setup = async (richGuidance = false) => {
     return result
   }
   const advance = async (seconds: number) => {
-    const started = await invoke('world.simulation-run.execution.advance', { minutes: seconds / 60, onComplete: 'pause' })
+    const started = await invoke('world.scene.execution.advance', { minutes: seconds / 60, onComplete: 'pause' })
     const target = started.acceleration.targetSimulationTime
-    let waited = await invoke('world.simulation-run.wait', { untilSimulationTime: target })
-    while (waited.reason === 'timeout') waited = await invoke('world.simulation-run.wait', { untilSimulationTime: target })
+    let waited = await invoke('world.scene.wait', { untilSimulationTime: target })
+    while (waited.reason === 'timeout') waited = await invoke('world.scene.wait', { untilSimulationTime: target })
     expect(waited.reason).toBe('simulation-time')
-    while ((await runtime.simulationRuns.executionStatus(run.id)).acceleration?.status === 'running') await new Promise<void>(resolve => setImmediate(resolve))
-    expect(run.snapshot().clock!.paused).toBe(true)
+    while ((await runtime.scenes.executionStatus(scene.id)).acceleration?.status === 'running') await new Promise<void>(resolve => setImmediate(resolve))
+    expect(scene.snapshot().clock!.paused).toBe(true)
   }
-  return { run, invoke, advance, transcript, recordedCalls, tools, observedProviderContextMax, replayTargetOverages: () => replayTargetOverages }
+  return { scene, invoke, advance, transcript, recordedCalls, tools, observedProviderContextMax, replayTargetOverages: () => replayTargetOverages }
 }
 
 describe('procedure evidence across World and the Agent protected turn', () => {
@@ -228,13 +228,13 @@ describe('procedure evidence across World and the Agent protected turn', () => {
     const read = (includeGuidance = false) => f.invoke('world.procedure.run.step.read', { runId, includeGuidance })
     let previousComment: string | undefined
     const note = async (label: string) => {
-      const comment = `${label}; actual simulation time ${f.run.snapshot().clock!.currentTime}; retained observations are sampled, not continuous. `
+      const comment = `${label}; actual simulation time ${f.scene.snapshot().clock!.currentTime}; retained observations are sampled, not continuous. `
         + 'Current review uses every receiver, source, physical flow, pressure, subcooling and integrity operand; unavailable or challenged operands remain explicit. '.repeat(4)
       expect(comment.length).toBeGreaterThan(500)
       const ack = await f.invoke('world.procedure.step.update', { runId, stepId: label.startsWith('initial') ? 'acquire' : 'monitor', comment })
       expect(ack.ok).toBe(true)
       expect(ack).not.toHaveProperty('next')
-      expect(f.run.snapshot().procedures!.runs.find(run => run.runId === runId)!.stepStates.find(step => step.stepId === (label.startsWith('initial') ? 'acquire' : 'monitor'))!.comment).toBe(comment)
+      expect(f.scene.snapshot().procedures!.runs.find(run => run.runId === runId)!.stepStates.find(step => step.stepId === (label.startsWith('initial') ? 'acquire' : 'monitor'))!.comment).toBe(comment)
       previousComment = comment
     }
     const select = async (stepId: string) => f.invoke('world.procedure.run.transition', { runId, stepId, branchIndex: 0, basis: 'Supported sampled test-protocol evidence; no physical operating qualification.' })
@@ -279,7 +279,7 @@ describe('procedure evidence across World and the Agent protected turn', () => {
       expect(functions.assessments.every((row: Wire) => row.status === 'green' || row.status === 'not-monitored')).toBe(true)
       expectSummaryParity(functions, await f.invoke(functions.inspect.capabilityId, functions.inspect.input, false))
       const selectedSignal = facts.find((row: Wire) => row.reference.tagId === 'SG-A-LVL-NR')!.variable.path
-      const capture = await f.invoke('world.simulation-run.history-series.list', { subjectId: plantId, signalId: selectedSignal })
+      const capture = await f.invoke('world.scene.history-series.list', { subjectId: plantId, signalId: selectedSignal })
       // Capture health and this one actual series selection are checked before
       // advancing. This does not establish the complete 25-series window;
       // every required series is independently qualified when that window is due.
@@ -337,7 +337,7 @@ describe('procedure evidence across World and the Agent protected turn', () => {
         expect(originalProof.event.criterion.observation.input).toEqual(monitorQuery)
         expect(originalProof.event.criterion.observation.result.recordings).toHaveLength(25)
         canonicalProof = structuredClone(originalProof)
-        expect(originalProof.event).toEqual(f.run.events().find(event => event.id === originalProof.event.id))
+        expect(originalProof.event).toEqual(f.scene.events().find(event => event.id === originalProof.event.id))
       }
     }
     if (firstLocator === undefined || canonicalProof === undefined) throw new Error('Both actual sampled episode decisions must have been acquired')
@@ -353,16 +353,16 @@ describe('procedure evidence across World and the Agent protected turn', () => {
     expect(JSON.stringify(detailed)).toContain(compiled.modelDigest)
     // clock.updatedAt is a wall-clock clock/acquisition stamp; compare
     // physical time, pause, objects and procedure state instead.
-    const before = structuredClone(f.run.snapshot()), eventCount = f.run.events().length
+    const before = structuredClone(f.scene.snapshot()), eventCount = f.scene.events().length
     const direct = await f.invoke('world.process-plant.response.evaluate', { targetObjectId: plantId, ...monitorQuery }, false)
     const projected = (await f.invoke('world.procedure.run.step.read', { runId }, false)).step.branchAssessments[0].observation.result
     expect(projected).toEqual(direct)
-    const after = f.run.snapshot()
+    const after = f.scene.snapshot()
     expect(after.objects).toEqual(before.objects)
     expect(after.procedures).toEqual(before.procedures)
     expect(after.clock!.currentTime).toBe(before.clock!.currentTime)
     expect(after.clock!.paused).toBe(before.clock!.paused)
-    expect(f.run.events()).toHaveLength(eventCount)
+    expect(f.scene.events()).toHaveLength(eventCount)
     expect(last).toMatchObject({ paused: true, run: { runId, currentStepId: 'monitor', status: 'active' } })
     const runnerSkill = await readFile(new URL('../../../apps/agents/skills/procedure-runner/SKILL.md', import.meta.url), 'utf8')
     const request: ChatRequest = { model: 'configured-capacity-fixture', messages: f.transcript,
@@ -460,7 +460,7 @@ describe('procedure evidence across World and the Agent protected turn', () => {
       expectSummaryParity(summary, full)
       expect(full.assessments.every((row: Wire) => Array.isArray(row.path))).toBe(true)
       if (tripped) expect(summary.assessments.some((row: Wire) => row.status === 'red')).toBe(true)
-      expect(f.run.snapshot().clock!.paused).toBe(true)
+      expect(f.scene.snapshot().clock!.paused).toBe(true)
     }
   }, 120_000)
 
@@ -521,18 +521,18 @@ describe('procedure evidence across World and the Agent protected turn', () => {
     }
     expect(lean.tags.find((row: Wire) => row.id === 'AFW-A-CV').reading.note).toContain('Writable command or demand')
     expect(lean.tags.find((row: Wire) => row.id === 'KNOWN-ABSENT-TAG').unavailable).toBeString()
-    const waited = await f.invoke('world.simulation-run.wait', { untilSimulationTime: full.simulationTime, procedureRunId: runId, includeGuidance: false })
+    const waited = await f.invoke('world.scene.wait', { untilSimulationTime: full.simulationTime, procedureRunId: runId, includeGuidance: false })
     expect(waited.next).toEqual(lean)
     const defaultAgain = await f.invoke('world.procedure.run.step.read', { runId })
     expect(defaultAgain).toEqual(full)
     expect(defaultAgain).not.toHaveProperty('guidanceIncluded')
-    const badWait = await f.invoke('world.simulation-run.wait', { untilSimulationTime: full.simulationTime, includeGuidance: false }, false, 400)
+    const badWait = await f.invoke('world.scene.wait', { untilSimulationTime: full.simulationTime, includeGuidance: false }, false, 400)
     expect(badWait.error.code).toBe('invalid_request')
     const delivered = JSON.parse(f.transcript.findLast(message => message.role === 'tool' && message.content.includes('"guidanceIncluded":false'))!.content)
     expect(delivered.results[0].data.guidanceIncluded ?? delivered.results[0].data.next.guidanceIncluded).toBe(false)
-    const observations = spyOn(f.run, 'procedureObservations')
+    const observations = spyOn(f.scene, 'procedureObservations')
     try {
-      const before = structuredClone(f.run.snapshot())
+      const before = structuredClone(f.scene.snapshot())
       const control = await f.invoke('world.procedure.run.read', { runId })
       expect(control).toEqual(procedureRunReadViewSchema.parse(control))
       expect(control).toMatchObject({ observationsAcquired: false, sequence: before.seq, simulationTime: before.clock!.currentTime, paused: true })
@@ -545,9 +545,9 @@ describe('procedure evidence across World and the Agent protected turn', () => {
       expect(control.step).not.toHaveProperty('branchAssessments')
       expect(control.step).not.toHaveProperty('blocks')
       expect(observations).not.toHaveBeenCalled()
-      expect(f.run.snapshot().procedures).toEqual(before.procedures)
-      expect(f.run.snapshot().objects).toEqual(before.objects)
-      expect(f.run.snapshot().seq).toBe(before.seq)
+      expect(f.scene.snapshot().procedures).toEqual(before.procedures)
+      expect(f.scene.snapshot().objects).toEqual(before.objects)
+      expect(f.scene.snapshot().seq).toBe(before.seq)
       const modelRead = JSON.parse(f.transcript.at(-1)!.content)
       expect(modelRead.results[0].data).toEqual(control)
       expect(modelRead.results[0].data.step.state.comment).toBe(canonical.comment)

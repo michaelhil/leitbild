@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from 'node:util'
 import { z } from 'zod'
 import {
   procedureRunIdSchema, procedureStepDecisionSchema,
-  type ProcedureRunState, type ProcedureStepDecision, type SimulationRunEvent,
+  type ProcedureRunState, type ProcedureStepDecision, type SceneEvent,
 } from '../../core/model/index.ts'
 import { procedureDecisionReadInputSchema, retainedProcedureDecision } from './transition-receipt.ts'
 
@@ -24,13 +24,13 @@ export const projectProcedureStepDecision = (config: {
   readonly run: Pick<ProcedureRunState, 'runId' | 'sourceId' | 'sourceRevision' | 'sourcePath'>
   readonly stepId: string
   readonly decision: ProcedureStepDecision
-  readonly events: ReadonlyArray<SimulationRunEvent>
+  readonly events: ReadonlyArray<SceneEvent>
 }) => {
   const { run, decision, events, stepId } = config
   const { criterion, evidence: _evidence, ...metadata } = decision
   // Check the entire canonical decision, including its proof, rather than
   // guessing an event from a reused timestamp, branch label or actor alone.
-  let event: Extract<SimulationRunEvent, { type: 'procedure.branch.selected' }> | undefined
+  let event: Extract<SceneEvent, { type: 'procedure.branch.selected' }> | undefined
   for (let index = events.length - 1; index >= 0; index--) {
     const candidate = events[index]!
     if (candidate.type === 'procedure.branch.selected' && candidate.runId === run.runId && candidate.stepId === stepId) { event = candidate; break }
@@ -46,7 +46,7 @@ export const projectProcedureStepDecision = (config: {
     ...(criterion === undefined ? {} : { criterionStatus: criterion.status }),
     proof: retained === undefined ? {
       kind: 'run-state', capabilityId: 'world.procedure.runs.list', input: { includeEvidence: true }, runId: run.runId, stepId,
-      reason: 'No matching immutable branch event and source start are retained. The complete current stored decision is available on this Run; a later selection can replace it.',
+      reason: 'No matching immutable branch event and source start are retained. The complete current stored decision is available on this run; a later selection can replace it.',
     } : { kind: 'event', capabilityId: 'world.procedure.decision.read', input },
   })
 }

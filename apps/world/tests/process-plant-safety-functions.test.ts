@@ -6,14 +6,14 @@ import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance 
 import { evaluateSafetyFunction, evaluateSafetyFunctions, safetyFunctionSignals, worstSafetyFunction, type SafetyFunctionEvaluation, type SafetyFunctionStatus } from '../src/packs/process-plant/safety-functions.ts'
 import { processPlantCapabilities } from '../src/packs/process-plant/capabilities.ts'
 import { processPlantSignalReferenceSchema } from '../src/packs/process-plant/signals.ts'
-import type { SimulationRunId } from '../src/core/model/index.ts'
+import type { SceneId } from '../src/core/model/index.ts'
 import { guardPlantTests, PLANT_HANG_GUARD_MS } from './plant-hang-guard.ts'
 
 guardPlantTests()
 
 const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:safety-functions', loopCount: 4 }))
 
-// The four-loop reference Plant after a fault, its protection evaluated each second as a Run does.
+// The four-loop reference Plant after a fault, its protection evaluated each second as a scene does.
 const after = (fault: { readonly actionId: string; readonly parameters?: Record<string, unknown> } | null, seconds: number): ProcessPlantRuntime => {
   const runtime = createProcessPlantRuntime({ system: plant })
   const protection = createProcessPlantProtectionRunner({ system: plant, protection: plant.automation })
@@ -22,7 +22,7 @@ const after = (fault: { readonly actionId: string; readonly parameters?: Record<
   }
   for (let second = 0; second < seconds; second += 1) {
     runtime.tick(1_000)
-    protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run-safety-functions' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+    protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'scene-safety-functions' as SceneId, sourceRuntimeId: 'process-plant.local' })
   }
   return runtime
 }
@@ -124,7 +124,7 @@ describe('critical safety function status trees', () => {
     const protection = createProcessPlantProtectionRunner({ system: plant, protection: plant.automation })
     const step = (): void => {
       runtime.tick(1_000)
-      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run-safety-functions' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'scene-safety-functions' as SceneId, sourceRuntimeId: 'process-plant.local' })
     }
     for (let second = 0; second < 10; second += 1) step()
     runtime.writeCommand({ type: 'setVariable', path: 'manualReactorTrip.pushbutton' as never, value: true })

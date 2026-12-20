@@ -8,14 +8,14 @@ import { physicalLayoutDataSchema, physicalLayoutDataShape, isCurrentPhysicalDes
 import { physicalLayoutViewDefaults } from './view-defaults.ts'
 
 /**
- * What a Run page's reads carry of a layout: its retained pins, placement and
+ * What a scene page's reads carry of a layout: its retained pins, placement and
  * presentation, and in place of the retained source, bindings, coverage
- * evidence and unplaced owner subjects (most of a Run's first read) the few
+ * evidence and unplaced owner subjects (most of a scene's first read) the few
  * values the map's description derives from the source. Loading the scene
  * reads the retained object itself.
  */
 export const physicalLayoutPageDataSchema = physicalLayoutDataShape.omit({ source: true, bindings: true, coverageEvidence: true }).extend({
-  /** The subjects the layout represents; the unplaced rest of the owner (a whole Grid for a campus) stays with the Run. */
+  /** The subjects the layout represents; the unplaced rest of the owner (a whole Grid for a campus) stays with the scene. */
   coverage: physicalLayoutDataShape.shape.coverage.pick({ representedSubjectIds: true }),
   overview: z.object({
     sourceId: physicalSourceSchema.shape.id,

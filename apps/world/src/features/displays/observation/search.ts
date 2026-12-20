@@ -1,9 +1,9 @@
 /**
- * Run-wide search over every Pack's observables, elements and objects
+ * scene-wide search over every Pack's observables, elements and objects
  * (architecture A4, ruling R23): read as the caller through the observation
  * port, so objects it may not inspect are absent. Ranking: an exact ref, tag
  * or id; then a qualified `objectId#tag-or-label`; then every word matched;
- * then some words. Ties keep the Run's object order. A match never selects
+ * then some words. Ties keep the scene's object order. A match never selects
  * anything: when nothing matches fully, each Pack offers its nearest names.
  */
 import { z } from 'zod'
@@ -36,8 +36,8 @@ export type SearchMatch = z.output<typeof matchSchema>
 type Query = z.output<typeof observablesSearchInputSchema>['queries'][number]
 type Result = z.output<typeof observablesSearchOutputSchema>['results'][number]
 
-export interface SearchRun {
-  /** The Run's objects in Run order. */
+export interface SearchScene {
+  /** The scene's objects in scene order. */
   readonly objects: ReadonlyArray<OperationalObject>
   readonly packs: ReadonlyArray<WorldPack>
   readonly port: ObservationPort
@@ -159,20 +159,20 @@ const scored = (entry: Entry, text: string, words: ReadonlyArray<string>, claims
   return 2 + 0.99 * (0.45 * quality + 0.25 * own + 0.25 * coverage + (entry.tag === undefined ? 0 : 0.05))
 }
 
-export const searchObservables = async (run: SearchRun, queries: ReadonlyArray<Query>): Promise<ReadonlyArray<Result>> => {
-  const presented = presentObjects(run.packs, run.objects)
-  const order = new Map<string, number>(run.objects.map((object, index) => [object.id, index * 100_000]))
-  const objectWords = new Map<string, ReadonlyArray<EntryWord>>(run.objects.map(object => [object.id, wordsOf(object.label, 'name')]))
+export const searchObservables = async (scene: SearchScene, queries: ReadonlyArray<Query>): Promise<ReadonlyArray<Result>> => {
+  const presented = presentObjects(scene.packs, scene.objects)
+  const order = new Map<string, number>(scene.objects.map((object, index) => [object.id, index * 100_000]))
+  const objectWords = new Map<string, ReadonlyArray<EntryWord>>(scene.objects.map(object => [object.id, wordsOf(object.label, 'name')]))
   const results: Result[] = []
   for (const [index, query] of queries.entries()) {
     const refusal = (code: NonNullable<Result['refused']>['code'], message: string, categories?: ReadonlyArray<string>): Result =>
       ({ query: index, matches: [], refused: { code, message, ...(categories ? { categories: [...categories] } : {}) } })
-    const pack = run.packs.find(candidate => candidate.descriptor.id === query.objectId)
+    const pack = scene.packs.find(candidate => candidate.descriptor.id === query.objectId)
     if (pack) { results.push(refusal('pack_is_not_an_object', `${query.objectId} is a Pack; name one of its objects, or a category with "category"`, pack.presentation.categories.map(category => category.id))); continue }
-    if (query.objectId !== undefined && !run.objects.some(object => object.id === query.objectId)) { results.push(refusal('unknown_object', `No object ${query.objectId} in this Run`)); continue }
-    const candidates = run.objects.filter(object => (query.objectId === undefined || object.id === query.objectId) && (query.pack === undefined || object.packId === query.pack)
+    if (query.objectId !== undefined && !scene.objects.some(object => object.id === query.objectId)) { results.push(refusal('unknown_object', `No object ${query.objectId} in this scene`)); continue }
+    const candidates = scene.objects.filter(object => (query.objectId === undefined || object.id === query.objectId) && (query.pack === undefined || object.packId === query.pack)
       && (query.category === undefined || presented.get(object.id)?.category?.id === query.category))
-    const declared = await run.port.declarations(candidates.map(object => object.id))
+    const declared = await scene.port.declarations(candidates.map(object => object.id))
     const entries = candidates.flatMap((object, at): Entry[] => {
       const shown = presented.get(object.id)!
       const base = { pack: object.packId, ...(shown.category ? { category: shown.category.id } : {}) }
@@ -208,7 +208,7 @@ export const searchObservables = async (run: SearchRun, queries: ReadonlyArray<Q
     const elements = first.hits.filter(hit => hit.entry.kind === 'element').slice(0, 8)
     const before = entries.length
     for (const objectId of new Set(elements.map(hit => hit.entry.objectId))) {
-      const [declaration] = await run.port.declarations([objectId as ObjectId], elements.filter(hit => hit.entry.objectId === objectId).map(hit => hit.entry.element!.id))
+      const [declaration] = await scene.port.declarations([objectId as ObjectId], elements.filter(hit => hit.entry.objectId === objectId).map(hit => hit.entry.element!.id))
       const object = candidates.find(candidate => candidate.id === objectId)!
       const base = { pack: object.packId, ...(presented.get(objectId)?.category ? { category: presented.get(objectId)!.category!.id } : {}) }
       if (declaration && !('refused' in declaration)) entries.push(...entriesOf(declaration, object, base, order.get(objectId)! + 50_000).filter(entry => entry.kind === 'observable' && !entries.some(known => known.ref === entry.ref)))
@@ -216,7 +216,7 @@ export const searchObservables = async (run: SearchRun, queries: ReadonlyArray<Q
     const { known, length, hits } = entries.length === before ? first : rank(entries)
     // A bare object id expands to its lead: the observables the Pack ranks first now.
     const named = candidates.find(object => key(object.id) === key(query.text))
-    const lead = named === undefined ? [] : await resolveName(run, named.id)
+    const lead = named === undefined ? [] : await resolveName(scene, named.id)
     const leadHits = lead.flatMap((ref, at) => entries.filter(entry => entry.ref === ref).map(entry => ({ entry, score: 4 - (at + 1) / 100 })))
     const matches = [...new Map([...hits.filter(hit => hit.entry.kind === 'object' && hit.score === 4), ...leadHits, ...hits].map(hit => [hit.entry, hit])).values()]
       .slice(0, 8).map(({ entry: { order: _order, keys: _keys, words: _words, names: _names, ...match }, score }) => ({ ...match, score: Math.round(score * 1000) / 1000 }))
@@ -248,16 +248,16 @@ const suggestionsFor = (entries: ReadonlyArray<Entry>, text: string) => {
  * its observables in the Pack's current lead order. Unknown or refused names
  * resolve to none.
  */
-export const resolveName = async (run: SearchRun, text: string, within?: ReadonlyArray<string>): Promise<ReadonlyArray<string>> => {
-  const object = run.objects.find(candidate => key(candidate.id) === key(text) && (within === undefined || within.includes(candidate.id)))
+export const resolveName = async (scene: SearchScene, text: string, within?: ReadonlyArray<string>): Promise<ReadonlyArray<string>> => {
+  const object = scene.objects.find(candidate => key(candidate.id) === key(text) && (within === undefined || within.includes(candidate.id)))
   if (object) {
-    return (await run.port.read({ leads: [{ objectId: object.id, count: 16 }] })).leads[0]!
+    return (await scene.port.read({ leads: [{ objectId: object.id, count: 16 }] })).leads[0]!
   }
   const objectId = text.includes('#') ? refObjectId(text) : undefined
-  const reachable = objectId !== undefined && run.objects.some(candidate => candidate.id === objectId) && (within === undefined || within.includes(objectId))
+  const reachable = objectId !== undefined && scene.objects.some(candidate => candidate.id === objectId) && (within === undefined || within.includes(objectId))
   // An exact ref resolves to itself wherever its Pack reads it, values declared only on request (a grid element's) included.
-  if (reachable && observableRefSchema.safeParse(text).success && (await run.port.read({ refs: [text] })).observations.some(observation => observation.ref === text)) return [text]
-  const [result] = await searchObservables(run, [{ text, ...(reachable ? { objectId } : {}) }])
+  if (reachable && observableRefSchema.safeParse(text).success && (await scene.port.read({ refs: [text] })).observations.some(observation => observation.ref === text)) return [text]
+  const [result] = await searchObservables(scene, [{ text, ...(reachable ? { objectId } : {}) }])
   const exact = result?.matches.filter(match => match.ref !== undefined && match.score >= 3 && (within === undefined || within.includes(match.objectId))) ?? []
   return exact.slice(0, 1).map(match => match.ref!)
 }

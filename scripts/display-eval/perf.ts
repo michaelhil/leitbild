@@ -3,16 +3,16 @@
  *   bun scripts/display-eval/perf.ts mature  --origin=http://127.0.0.1:<port> --workspace=<id> [--definition=<featured id>]
  *     Starts the featured demo (default halden-offsite-power-restoration) and advances it at maximum pace until its
  *     Historian holds its sample budget (features/historian/policy.ts), then five minutes more so eviction runs, and
- *     leaves it paused. Prints the Run id. A young Run hides what history size costs.
+ *     leaves it paused. Prints the scene id. A young scene hides what history size costs.
  *
  *   bun scripts/display-eval/perf.ts measure --origin=… --workspace=<id> --run=<mature Run> --out=<file.json>
  *       [--port=<CDP port>] [--profile=<Chrome profile dir>] [--seconds=60] [--trace=<file.json>] [--label=<name>]
  *     In its own headless Chrome at 1920 × 1080 with the Assistant's chat open: the map alone for 15 s; the first
  *     unit overview opened from the rail (first open); the next three units through the deck (first open of each,
- *     so four are mounted); switches between the four mounted entries; the Run playing at realtime for `seconds`
+ *     so four are mounted); switches between the four mounted entries; the scene playing at realtime for `seconds`
  *     with a CDP trace (main-thread time) and every sample timed in the page (server time = the request's time to
  *     first byte; client apply = from the response to the frame painted after the client read it); pop-over open
- *     times on four drawn items; the World embed bundle as its frame loaded it. Leaves the Run paused.
+ *     times on four drawn items; the World embed bundle as its frame loaded it. Leaves the scene paused.
  *
  *   bun scripts/display-eval/perf.ts summarize --out=<baseline.json> <measure.json …>
  *     The median of each metric over several measurements of one stack (the baseline file).
@@ -35,26 +35,26 @@ const SAMPLE_URL = '/displays/sample'
 
 const mature = async (origin: string, workspaceId: string, definitionId: string): Promise<void> => {
   const api = createStackApi(origin, workspaceId)
-  const runId = await api.launchFeatured(definitionId)
-  await api.rename(runId, 'P · perf: history at its budget')
-  console.log(`Run ${runId}`)
+  const sceneId = await api.launchFeatured(definitionId)
+  await api.rename(sceneId, 'P · perf: history at its budget')
+  console.log(`Run ${sceneId}`)
   for (let chunk = 0; ; chunk += 1) {
-    const status = await api.historian(runId)
+    const status = await api.historian(sceneId)
     const share = status === null ? 0 : status.sampleCount / status.limits.maxSamples
-    console.log(JSON.stringify({ at: (await api.presence(runId)).execution.currentSimulationTime, samples: status?.sampleCount, budget: status?.limits.maxSamples, share: Number(share.toFixed(3)), databaseBytes: status?.databaseBytes, captureState: status?.captureState }))
+    console.log(JSON.stringify({ at: (await api.presence(sceneId)).execution.currentSimulationTime, samples: status?.sampleCount, budget: status?.limits.maxSamples, share: Number(share.toFixed(3)), databaseBytes: status?.databaseBytes, captureState: status?.captureState }))
     if (share >= MATURE_SHARE) break
     if (chunk > 30) throw new Error('the Historian did not reach its budget in 300 simulated minutes')
-    await api.advance(runId, 10)
+    await api.advance(sceneId, 10)
   }
   // At the budget the store evicts on every write: run on so the measurement sees that steady state.
-  await api.advance(runId, 5)
-  const status = await api.historian(runId)
-  console.log(JSON.stringify({ mature: runId, at: (await api.presence(runId)).execution.currentSimulationTime, samples: status?.sampleCount, budget: status?.limits.maxSamples, databaseBytes: status?.databaseBytes }))
+  await api.advance(sceneId, 5)
+  const status = await api.historian(sceneId)
+  console.log(JSON.stringify({ mature: sceneId, at: (await api.presence(sceneId)).execution.currentSimulationTime, samples: status?.sampleCount, budget: status?.limits.maxSamples, databaseBytes: status?.databaseBytes }))
 }
 
 // ---------- in-page instrumentation ----------
 
-/** Runs in every frame before its scripts: in a display embed, times each sample request from its start to its
+/** Scenes in every frame before its scripts: in a display embed, times each sample request from its start to its
  * response, to its body read (the client then parses it and updates the display in the same task and its
  * microtasks), and to the frame painted after that (a timer queued from the next animation frame), and keeps
  * Resource Timing for every request. */
@@ -181,19 +181,19 @@ const mainThread = (events: ReadonlyArray<any>, origin: string) => {
 const SHORT_NAMES: Readonly<Record<string, string>> = { 'Steam Generator A': 'SG A', Pressurizer: 'PZR', 'Reactor Core': 'Core', 'Reactor Coolant Pump A': 'RCP A' }
 const VIGNETTE_ITEMS = ['Steam Generator A', 'Pressurizer', 'Reactor Core', 'Reactor Coolant Pump A']
 
-const measure = async (origin: string, workspaceId: string, runId: string, out: string, argv: ReturnType<typeof options>): Promise<void> => {
+const measure = async (origin: string, workspaceId: string, sceneId: string, out: string, argv: ReturnType<typeof options>): Promise<void> => {
   const api = createStackApi(origin, workspaceId)
   const port = Number(argv.get('port') ?? 44331)
   const seconds = Number(argv.get('seconds') ?? 60)
   const shots = join(dirname(out), `${argv.get('label') ?? 'perf'}-shots`)
   const chrome = await ensureChrome({ port, profile: argv.get('profile') ?? join(dirname(out), 'chrome-perf') })
-  await api.pause(runId)
-  await api.load(runId)
-  const historian = await api.historian(runId)
+  await api.pause(sceneId)
+  await api.load(sceneId)
+  const historian = await api.historian(sceneId)
   const page = await openPage(port, 1920, 1080)
   const result: Record<string, unknown> = {
-    label: argv.get('label') ?? null, origin, workspaceId, runId, at: new Date().toISOString(),
-    run: { simulationTime: (await api.presence(runId)).execution.currentSimulationTime, historian },
+    label: argv.get('label') ?? null, origin, workspaceId, sceneId, at: new Date().toISOString(),
+    scene: { simulationTime: (await api.presence(sceneId)).execution.currentSimulationTime, historian },
     machine: { cpus: cpus().length, loadavgAtStart: loadavg().map(value => Number(value.toFixed(2))) },
     viewport: '1920x1080', chat: 'open',
   }
@@ -204,7 +204,7 @@ const measure = async (origin: string, workspaceId: string, runId: string, out: 
       // A context can close before the call lands; the late check in shownSince covers that frame.
       if (context.origin === origin && context.auxData?.isDefault === true) void page.send('Runtime.evaluate', { expression: INSTRUMENT, contextId: context.id }).catch(() => undefined)
     })
-    await page.goto(`${origin}/workspaces/${workspaceId}?world=${encodeURIComponent(runId)}`)
+    await page.goto(`${origin}/workspaces/${workspaceId}?world=${encodeURIComponent(sceneId)}`)
     await page.waitFor({ sel: 'button', text: 'Open process display for Halden Unit 1' }, 120_000)
     await page.click({ sel: 'button', text: 'Open Leitbild Assistant' })
     await page.until(`lb.documents().some(d => d.frame && /\\/agents/.test(d.frame.getAttribute('src') || '') && lb.shown(d.frame))`, 60_000)
@@ -251,15 +251,15 @@ const measure = async (origin: string, workspaceId: string, runId: string, out: 
     for (const _ of [3, 2, 1]) { await page.click({ sel: 'button[aria-label="Previous display"]' }); await sleep(800) }
     await paintedAfter(page, Date.now() - 1_000, 'Halden Unit 1')
 
-    // Samples while the Run plays at realtime, with a trace.
-    await api.playRealtime(runId)
+    // Samples while the scene plays at realtime, with a trace.
+    await api.playRealtime(sceneId)
     await sleep(5_000)
     const windowStart = Date.now()
     await startTrace(page)
     await sleep(seconds * 1_000)
     const events = await endTrace(page)
     const windowEnd = Date.now()
-    await api.pause(runId)
+    await api.pause(sceneId)
     const traceFile = argv.get('trace')
     if (traceFile !== undefined) await Bun.write(traceFile, JSON.stringify(events))
     const sampled = await page.eval<{ records: any[]; timings: any[]; hidden: { frames: number; samples: number } }>(`(() => {
@@ -269,7 +269,7 @@ const measure = async (origin: string, workspaceId: string, runId: string, out: 
       const timings = win.performance.getEntriesByType('resource').filter(entry => new RegExp(${JSON.stringify(SAMPLE_URL)}).test(entry.name))
         .map(entry => ({ at: win.performance.timeOrigin + entry.startTime, ttfb: entry.responseStart - entry.requestStart, duration: entry.duration, bytes: entry.decodedBodySize }))
         .filter(entry => entry.at >= ${windowStart} && entry.at <= ${windowEnd})
-      // The deck's hidden frames (kept for an instant Back) must ask the Run nothing while hidden (vignette-client setVisible).
+      // The deck's hidden frames (kept for an instant Back) must ask the scene nothing while hidden (vignette-client setVisible).
       const hidden = lb.documents().filter(d => d.frame && d.doc && d.frame !== shown.frame && /\\/world\\/embed\\//.test(d.frame.getAttribute('src') || '') && !lb.shown(d.frame))
       const hiddenSamples = hidden.map(d => d.doc.defaultView.performance.getEntriesByType('resource').filter(entry => new RegExp(${JSON.stringify(SAMPLE_URL)}).test(entry.name))
         .filter(entry => { const at = d.doc.defaultView.performance.timeOrigin + entry.startTime; return at >= ${windowStart} && at <= ${windowEnd} }).length)
@@ -350,7 +350,7 @@ const measure = async (origin: string, workspaceId: string, runId: string, out: 
     result.lateInstrumentedFrames = await page.eval<number>('window.__lbLate ?? 0')
     result.console = page.console.slice(-20)
   } finally {
-    await api.pause(runId).catch(() => undefined)
+    await api.pause(sceneId).catch(() => undefined)
     await Bun.write(out, JSON.stringify(result, null, 2))
     await page.close()
     if (chrome.started) await chrome.stop()
@@ -388,13 +388,13 @@ const median = (values: ReadonlyArray<number>): number | null => {
 }
 
 const summarize = async (out: string, files: ReadonlyArray<string>): Promise<void> => {
-  const runs = await Promise.all(files.map(async file => ({ file, result: JSON.parse(await Bun.file(file).text()) })))
-  const metrics = runs.map(run => metricsOf(run.result))
+  const scenes = await Promise.all(files.map(async file => ({ file, result: JSON.parse(await Bun.file(file).text()) })))
+  const metrics = scenes.map(scene => metricsOf(scene.result))
   const names = Object.keys(metrics[0] ?? {})
   const summary = {
-    label: runs[0]?.result.label ?? null, origin: runs[0]?.result.origin ?? null, runId: runs[0]?.result.runId ?? null,
-    generation: runs[0]?.result.generation ?? null, measuredAt: runs.map(run => run.result.at), files,
-    loadavg: runs.map(run => run.result.machine),
+    label: scenes[0]?.result.label ?? null, origin: scenes[0]?.result.origin ?? null, sceneId: scenes[0]?.result.sceneId ?? null,
+    generation: scenes[0]?.result.generation ?? null, measuredAt: scenes.map(scene => scene.result.at), files,
+    loadavg: scenes.map(scene => scene.result.machine),
     metrics: Object.fromEntries(names.map(name => [name, median(metrics.flatMap(entry => entry[name] === null || entry[name] === undefined ? [] : [entry[name]!]))])),
     spread: Object.fromEntries(names.map(name => [name, metrics.map(entry => entry[name] ?? null)])),
   }
@@ -428,8 +428,8 @@ if (import.meta.main) {
   if (workspaceId === undefined) throw new Error('--workspace=<id> is required')
   if (command === 'mature') await mature(origin, workspaceId, argv.get('definition') ?? 'halden-offsite-power-restoration')
   else if (command === 'measure') {
-    const runId = argv.get('run'), out = argv.get('out')
-    if (runId === undefined || out === undefined) throw new Error('measure needs --run=<id> and --out=<file.json>')
-    await measure(origin, workspaceId, runId, out, argv)
+    const sceneId = argv.get('scene'), out = argv.get('out')
+    if (sceneId === undefined || out === undefined) throw new Error('measure needs --run=<id> and --out=<file.json>')
+    await measure(origin, workspaceId, sceneId, out, argv)
   } else throw new Error('usage: perf.ts mature|measure|summarize|compare … (see the header)')
 }

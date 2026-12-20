@@ -9,12 +9,12 @@ import { observableRefSchema, refObjectId } from '../../../core/model/alerts.ts'
 import type { ElectricalConnectionDefinition, ObjectId, SimulationClockState } from '../../../core/model/index.ts'
 import type { Selector } from '../../../core/observation/spec.ts'
 import { observationProviderFor } from '../observation/port.ts'
-import { resolveName, searchObservables, type SearchMatch, type SearchRun } from '../observation/search.ts'
+import { resolveName, searchObservables, type SearchMatch, type SearchScene } from '../observation/search.ts'
 import { declarationOf, same, visibleObject } from './declared.ts'
 import type { Collection, ComposeIssue } from './model.ts'
 import { topologyOf } from './topology.ts'
 
-export interface ComposeRun extends SearchRun {
+export interface ComposeScene extends SearchScene {
   readonly clock: SimulationClockState | undefined
   readonly connections: ReadonlyArray<ElectricalConnectionDefinition>
 }
@@ -28,40 +28,40 @@ export type Subject =
 
 export const isIssue = (value: unknown): value is ComposeIssue => typeof value === 'object' && value !== null && 'code' in value && 'path' in value
 
-const objectSubject = (run: ComposeRun, objectId: ObjectId): Subject => {
-  const object = run.objects.find(candidate => candidate.id === objectId)!
-  return { kind: 'object', objectId, observed: observationProviderFor(run.packs)(object) !== undefined }
+const objectSubject = (scene: ComposeScene, objectId: ObjectId): Subject => {
+  const object = scene.objects.find(candidate => candidate.id === objectId)!
+  return { kind: 'object', objectId, observed: observationProviderFor(scene.packs)(object) !== undefined }
 }
 
 /** A name by the rules above; `within`: objects a free name is searched in first (a view's subjects). */
-export const resolveSubject = async (run: ComposeRun, name: string | { readonly of: Selector }, path: string, within: ReadonlyArray<ObjectId> = []): Promise<Subject | ComposeIssue> => {
-  if (typeof name !== 'string') return resolveCollection(run, name.of, path)
-  const pack = run.packs.find(candidate => candidate.descriptor.id === name)
+export const resolveSubject = async (scene: ComposeScene, name: string | { readonly of: Selector }, path: string, within: ReadonlyArray<ObjectId> = []): Promise<Subject | ComposeIssue> => {
+  if (typeof name !== 'string') return resolveCollection(scene, name.of, path)
+  const pack = scene.packs.find(candidate => candidate.descriptor.id === name)
   if (pack !== undefined) {
     return { path, code: 'pack_is_not_an_object', message: `${name} is a Pack; name one of its objects, or a category with {of: {category}}`,
       didYouMean: [{ pack: name, suggestions: pack.presentation.categories.map(category => category.id) }] }
   }
-  const connection = run.connections.find(candidate => candidate.id === name)
+  const connection = scene.connections.find(candidate => candidate.id === name)
   if (connection !== undefined) return { kind: 'connection', connection }
-  if (run.objects.some(object => object.id === name)) return objectSubject(run, name as ObjectId)
+  if (scene.objects.some(object => object.id === name)) return objectSubject(scene, name as ObjectId)
   const hash = name.indexOf('#')
   const objectId = hash > 0 ? name.slice(0, hash) : undefined
-  if (objectId !== undefined && run.objects.some(object => object.id === objectId)) {
+  if (objectId !== undefined && scene.objects.some(object => object.id === objectId)) {
     const id = objectId as ObjectId
-    if (observableRefSchema.safeParse(name).success && (await run.port.read({ refs: [name] })).observations.some(observation => observation.ref === name)) return { kind: 'observable', objectId: id, ref: name }
+    if (observableRefSchema.safeParse(name).success && (await scene.port.read({ refs: [name] })).observations.some(observation => observation.ref === name)) return { kind: 'observable', objectId: id, ref: name }
     const part = name.slice(hash + 1)
-    const element = (await declarationOf(run, id))?.elements.find(entry => entry.id === part || same(entry.label, part) || (entry.shortLabel !== undefined && same(entry.shortLabel, part)))
+    const element = (await declarationOf(scene, id))?.elements.find(entry => entry.id === part || same(entry.label, part) || (entry.shortLabel !== undefined && same(entry.shortLabel, part)))
     if (element !== undefined) return { kind: 'element', objectId: id, elementId: element.id }
     // A device its topology draws (a valve inside a vessel) by id or label: the element its node stands for, else the node.
-    const node = (await topologyOf(run, id))?.nodes.find(entry => entry.id === part || same(entry.label, part) || (entry.shortLabel !== undefined && same(entry.shortLabel, part)))
+    const node = (await topologyOf(scene, id))?.nodes.find(entry => entry.id === part || same(entry.label, part) || (entry.shortLabel !== undefined && same(entry.shortLabel, part)))
     if (node !== undefined) return { kind: 'element', objectId: id, elementId: node.element ?? node.id }
-    const [ref] = await resolveName(run, name)
+    const [ref] = await resolveName(scene, name)
     if (ref !== undefined) return { kind: 'observable', objectId: id, ref }
   }
-  // A free name: searched in the subjects' objects first, then the whole Run; class 3 (qualified) or better only.
-  const visibleWithin = within.filter(id => visibleObject(run, id) !== undefined)
+  // A free name: searched in the subjects' objects first, then the whole scene; class 3 (qualified) or better only.
+  const visibleWithin = within.filter(id => visibleObject(scene, id) !== undefined)
   const asked = [...visibleWithin.map(id => ({ text: name, objectId: id })), { text: name }]
-  const results = await searchObservables(run, asked)
+  const results = await searchObservables(scene, asked)
   const local = results.slice(0, visibleWithin.length).flatMap(result => result.matches.filter(match => match.score >= 3))
   const candidates = local.length > 0 ? local : (results.at(-1)?.matches ?? []).filter(match => match.score >= 3)
   const best = Math.max(...candidates.map(match => match.score))
@@ -78,15 +78,15 @@ export const resolveSubject = async (run: ComposeRun, name: string | { readonly 
     const id = match.objectId as ObjectId
     if (match.kind === 'observable' && match.ref !== undefined) return { kind: 'observable', objectId: id, ref: match.ref }
     if (match.kind === 'element' && match.element !== undefined) return { kind: 'element', objectId: id, elementId: match.element.id }
-    return objectSubject(run, id)
+    return objectSubject(scene, id)
   }
   const didYouMean = results.at(-1)?.didYouMean
-  return { path, code: 'unknown_name', message: `Nothing in this Run is named "${name}": use an exact ref, objectId#tag-or-label, an object id or {of: {category}}; observables.search finds names`,
+  return { path, code: 'unknown_name', message: `Nothing in this scene is named "${name}": use an exact ref, objectId#tag-or-label, an object id or {of: {category}}; observables.search finds names`,
     ...(didYouMean === undefined ? {} : { didYouMean }) }
 }
 
-const resolveCollection = async (run: ComposeRun, selector: Selector, path: string): Promise<Subject | ComposeIssue> => {
-  const categories = run.packs.flatMap(pack => pack.presentation.categories.map(category => ({ pack: pack.descriptor.id, category, named: `${category.label} (${pack.descriptor.id})` })))
+const resolveCollection = async (scene: ComposeScene, selector: Selector, path: string): Promise<Subject | ComposeIssue> => {
+  const categories = scene.packs.flatMap(pack => pack.presentation.categories.map(category => ({ pack: pack.descriptor.id, category, named: `${category.label} (${pack.descriptor.id})` })))
   const matched = categories.filter(entry => same(entry.category.id, selector.category) || same(entry.category.label, selector.category) || same(entry.named, selector.category))
   const exact = matched.length > 1 ? matched.filter(entry => same(entry.named, selector.category)) : matched
   if (exact.length !== 1) {
@@ -95,7 +95,7 @@ const resolveCollection = async (run: ComposeRun, selector: Selector, path: stri
       message: exact.length > 1 ? `"${selector.category}" names a category of several Packs; name it as "Label (pack)"` : `No presentation category is named "${selector.category}"`,
       didYouMean: [...new Set(offered.map(entry => entry.pack))].map(pack => ({ pack, suggestions: offered.filter(entry => entry.pack === pack).map(entry => entry.named).slice(0, 3) })) }
   }
-  const near = selector.near === undefined ? undefined : await resolveSubject(run, selector.near, `${path}.of.near`)
+  const near = selector.near === undefined ? undefined : await resolveSubject(scene, selector.near, `${path}.of.near`)
   if (isIssue(near)) return near
   if (near !== undefined && near.kind !== 'object') return { path: `${path}.of.near`, code: 'unknown_name', message: `"${selector.near}" is not an object; "near" names one object` }
   const { pack, category } = exact[0]!

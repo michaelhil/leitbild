@@ -4,14 +4,14 @@ import { createScreenGreeting, GREETING_PROTOCOL, onUnusedEscape, parseSiteMessa
 import { readExternalScreen } from '../src/ui/external-screen/screen-address.ts'
 import { startRefusal, viewRefusal } from '../src/ui/external-screen/refusal-text.ts'
 import { SHARED_SCREENS_SENTENCES } from '../src/core/external-screens.ts'
-import { sharedScreensOtherScene, sharedScreensRealtimeOnly } from '../src/core/simulation-runs/shared-screens.ts'
+import { sharedScreensOtherScene, sharedScreensRealtimeOnly } from '../src/core/scenes/shared-screens.ts'
 import { endDragsOnLeave } from '../src/ui/map/end-drags.ts'
 import { parseDisplayFrameMessage } from '../src/ui/embed/display-frame-protocol.ts'
 import { createViewHost, type ReceivedMessage } from '../src/ui/embed/view-host.ts'
 import { routeForSurface } from '../src/ui/surface-route.ts'
 import { themeAfterStorageChange, themeFromAddress, themeQuery, themeStorageKey } from '../src/ui/theme.ts'
 
-const run = `run-ext-${'o4rixhaipecaxyubndzqtwzkax'}`
+const scene = `scene-ext-${'o4rixhaipecaxyubndzqtwzkax'}`
 const site = 'https://synergon.mightwork.ai'
 
 const fakeSite = () => {
@@ -28,13 +28,13 @@ describe('the greeting with the site that frames an external screen', () => {
   test('ready, hello answered with the status and taken as rate and use, rate, use and leave, each with the protocol, to the exact origin', () => {
     const { posted, ports, send, listening } = fakeSite()
     const rates: number[] = [], uses: boolean[] = []
-    const greeting = createScreenGreeting({ ports, run, view: 'dashboard', onRate: fps => rates.push(fps), onUse: active => uses.push(active) })
+    const greeting = createScreenGreeting({ ports, scene, view: 'dashboard', onRate: fps => rates.push(fps), onUse: active => uses.push(active) })
     greeting.status('starting')
     expect(posted).toEqual([])
     greeting.start()
     expect(posted).toEqual([{ message: { protocol: GREETING_PROTOCOL, type: 'ready', v: 1, pixels: false, operable: true }, origin: site }])
     send({ protocol: GREETING_PROTOCOL, type: 'hello', width: 1280, height: 720, fps: 30, use: false })
-    expect(posted.at(-1)).toEqual({ message: { protocol: GREETING_PROTOCOL, type: 'status', state: 'starting', run, view: 'dashboard' }, origin: site })
+    expect(posted.at(-1)).toEqual({ message: { protocol: GREETING_PROTOCOL, type: 'status', state: 'starting', scene, view: 'dashboard' }, origin: site })
     greeting.status('live')
     greeting.status('live')
     expect(posted.filter(entry => entry.message.type === 'status').map(entry => entry.message.state)).toEqual(['starting', 'live'])
@@ -49,7 +49,7 @@ describe('the greeting with the site that frames an external screen', () => {
     greeting.leave()
     expect(posted.at(-1)).toEqual({ message: { protocol: GREETING_PROTOCOL, type: 'leave' }, origin: site })
     greeting.status('refused', SHARED_SCREENS_SENTENCES.realtimeOnly)
-    expect(posted.at(-1)?.message).toEqual({ protocol: GREETING_PROTOCOL, type: 'status', state: 'refused', run, view: 'dashboard', text: SHARED_SCREENS_SENTENCES.realtimeOnly })
+    expect(posted.at(-1)?.message).toEqual({ protocol: GREETING_PROTOCOL, type: 'status', state: 'refused', scene, view: 'dashboard', text: SHARED_SCREENS_SENTENCES.realtimeOnly })
     const told = posted.length
     greeting.status('refused', 'A later failure of the same start')
     expect(posted).toHaveLength(told)
@@ -62,7 +62,7 @@ describe('the greeting with the site that frames an external screen', () => {
     const { posted, ports, send } = fakeSite()
     const rates: number[] = []
     const uses: boolean[] = []
-    const greeting = createScreenGreeting({ ports, run, view: null, onRate: fps => rates.push(fps), onUse: active => uses.push(active) })
+    const greeting = createScreenGreeting({ ports, scene, view: null, onRate: fps => rates.push(fps), onUse: active => uses.push(active) })
     greeting.start()
     posted.length = 0
     send({ protocol: GREETING_PROTOCOL, type: 'rate', fps: 0 }, { origin: 'https://evil.example' })
@@ -79,7 +79,7 @@ describe('the greeting with the site that frames an external screen', () => {
     expect(posted).toEqual([])
     // A screen whose address names no valid view says none in its status.
     send({ protocol: GREETING_PROTOCOL, type: 'hello', width: 1280, height: 720, fps: 30, use: false })
-    expect(posted).toEqual([{ message: { protocol: GREETING_PROTOCOL, type: 'status', state: 'starting', run }, origin: site }])
+    expect(posted).toEqual([{ message: { protocol: GREETING_PROTOCOL, type: 'status', state: 'starting', scene }, origin: site }])
   })
 
   test('the site messages are read exactly; a hello that leaves out its rate or use is in sight at 30 and not operated', () => {
@@ -136,24 +136,24 @@ describe('the greeting with the site that frames an external screen', () => {
 })
 
 describe('an external screen\'s address', () => {
-  const page = `/workspaces/${RESERVED_WORKSPACE.id}/world/runs/${run}`
+  const page = `/workspaces/${RESERVED_WORKSPACE.id}/world/scenes/${scene}`
   test('names an item and view of the list, which name the surface; its theme is applied', () => {
-    expect(readExternalScreen({ pathname: page, search: '?item=offsite-power&view=map&theme=dark' })).toMatchObject({ kind: 'screen', item: { item: 'offsite-power' }, view: { id: 'map', surface: 'map:run' }, theme: 'dark' })
+    expect(readExternalScreen({ pathname: page, search: '?item=offsite-power&view=map&theme=dark' })).toMatchObject({ kind: 'screen', item: { item: 'offsite-power' }, view: { id: 'map', surface: 'map:scene' }, theme: 'dark' })
     expect(readExternalScreen({ pathname: page, search: '?item=offsite-power&view=unit-1' })).toMatchObject({ kind: 'screen', theme: null })
-    expect(routeForSurface('map:run')).toEqual({ kind: 'surface', surface: { kind: 'map' } })
+    expect(routeForSurface('map:scene')).toEqual({ kind: 'surface', surface: { kind: 'map' } })
     expect(routeForSurface('display:dashboard')).toEqual({ kind: 'surface', surface: { kind: 'dashboard' } })
     expect(routeForSurface('')).toEqual({ kind: 'unknown', text: '' })
   })
-  test('one that names nothing of the list is refused with a sentence; other Run pages are no external screens', () => {
+  test('one that names nothing of the list is refused with a sentence; other scene pages are no external screens', () => {
     expect(readExternalScreen({ pathname: page, search: '?item=nothing&view=map' })).toEqual({ kind: 'refused', reason: 'Leitbild has nothing to show under this name.' })
     expect(readExternalScreen({ pathname: page, search: '?item=' })).toMatchObject({ kind: 'refused' })
-    // Leitbild's own shell opens an external Run's page with a surface and no item (after a top-level open): that is
-    // an ordinary surface page of the Run, not another site's screen.
+    // Leitbild's own shell opens an external scene's page with a surface and no item (after a top-level open): that is
+    // an ordinary surface page of the scene, not another site's screen.
     expect(readExternalScreen({ pathname: page, search: '' })).toBeNull()
     expect(readExternalScreen({ pathname: page, search: '?surface=display%3Adashboard' })).toBeNull()
     expect(readExternalScreen({ pathname: page, search: '?item=offsite-power&view=nope' })).toMatchObject({ kind: 'refused' })
-    expect(readExternalScreen({ pathname: `/workspaces/${RESERVED_WORKSPACE.id}/world/runs/run-${crypto.randomUUID()}`, search: '?item=offsite-power' })).toBeNull()
-    expect(readExternalScreen({ pathname: `/workspaces/${newWorkspaceId()}/world/runs/${run}`, search: '?item=offsite-power' })).toBeNull()
+    expect(readExternalScreen({ pathname: `/workspaces/${RESERVED_WORKSPACE.id}/world/scenes/scene-${crypto.randomUUID()}`, search: '?item=offsite-power' })).toBeNull()
+    expect(readExternalScreen({ pathname: `/workspaces/${newWorkspaceId()}/world/scenes/${scene}`, search: '?item=offsite-power' })).toBeNull()
   })
   test('the theme passes on to the display pages it frames', () => {
     expect(themeFromAddress('?theme=dark')).toBe('dark')
@@ -230,14 +230,14 @@ describe('operating an external screen', () => {
 describe('what an external screen tells the site when it cannot show its view', () => {
   test('a plain sentence for people, never a raw error; World\'s refusal sentences pass on as they are', () => {
     expect(startRefusal('map', 'AJAXError: Service Unavailable (503): /map/tiles/current/9/272/150.mvt')).toBe('The map could not load its tiles.')
-    expect(startRefusal('simulation-run', 'simulation run join failed: 500')).toBe('Leitbild could not open the simulation for this screen.')
-    for (const sentence of Object.values(SHARED_SCREENS_SENTENCES)) expect(startRefusal('simulation-run', sentence)).toBe(sentence)
+    expect(startRefusal('scene', 'scene join failed: 500')).toBe('Leitbild could not open the simulation for this screen.')
+    for (const sentence of Object.values(SHARED_SCREENS_SENTENCES)) expect(startRefusal('scene', sentence)).toBe(sentence)
     expect(startRefusal('snapshot', undefined)).toBe('Leitbild could not load the simulation for this screen.')
     expect(viewRefusal('display')).toBe('This display could not be shown.')
     expect(viewRefusal('surface')).toBe('This view is not available in this simulation.')
     // The server refuses with exactly these sentences.
     expect([sharedScreensOtherScene().message, sharedScreensRealtimeOnly().message]).toEqual(Object.values(SHARED_SCREENS_SENTENCES))
-    for (const step of ['route', 'interface', 'simulation-run', 'snapshot', 'map', 'objects', 'realtime', 'ready'] as const) {
+    for (const step of ['route', 'interface', 'scene', 'snapshot', 'map', 'objects', 'realtime', 'ready'] as const) {
       const sentence = startRefusal(step, 'TypeError: x is undefined at /assets/world/index.js')
       expect(sentence).toMatch(/^[A-Z][^:/]*\.$/)
       expect(sentence.length).toBeLessThanOrEqual(140)

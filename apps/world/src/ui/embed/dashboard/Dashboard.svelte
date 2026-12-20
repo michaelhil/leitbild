@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { EmbeddedViewEnvelope } from '@leitbild/contracts'
-  import { simulationRunIdSchema } from '../../../core/model/index.ts'
+  import { sceneIdSchema } from '../../../core/model/index.ts'
   import { DASHBOARD_VIEW_TYPE } from '../../process-display/display-window-messages.ts'
   import { runOnMount } from '../../svelte-lifecycle.svelte.ts'
   import { openedListing } from '../opened-display.ts'
@@ -8,17 +8,17 @@
   import { VIGNETTE_ROW_PX } from '../vignette/grid.ts'
   import Vignette from '../vignette/Vignette.svelte'
   import { createBoardVisibility, defaultText, frameAlertRows, frameEnvelope, isPhone, leadObjectOf, PHONE_SCALE, sectionEnvelope, sectionKey, sectionsShown } from './board.ts'
-  import { changeDashboard, dashboardStateSchema, holdsText, pinToRunDashboard, readDashboard, REVISION_CONFLICT, staleText, type DashboardReading, type DashboardScope, type DashboardSection } from './dashboard.ts'
+  import { changeDashboard, dashboardStateSchema, holdsText, pinToSceneDashboard, readDashboard, REVISION_CONFLICT, staleText, type DashboardReading, type DashboardScope, type DashboardSection } from './dashboard.ts'
 
-  // A Run's shared dashboard of one scope (plan v5 R4 B4), in the display
+  // A scene's shared dashboard of one scope (plan v5 R4 B4), in the display
   // window beside the assets' defaults (D-H): on top the run frame, the whole
-  // Run's alerts as a live vignette (W2's counts, tiles and list, filtered by
-  // a press as in the window, its worst chip the Run-wide worst priority)
+  // Scene's alerts as a live vignette (W2's counts, tiles and list, filtered by
+  // a press as in the window, its worst chip the scene-wide worst priority)
   // within 30 % of the screen's height (T17); then the sections World serves, its pins
   // or its default, each drawn by the vignette renderer and sampled while it
   // can be seen; a refused one says why. People unpin a pin here and, on a
   // dashboard of one object or of a collection, pin a section to the whole
-  // Run's. The whole Run's dashboard opens each asset's own and each
+  // Scene's. The whole scene's dashboard opens each asset's own and each
   // collection it offers to compare after it, with Back. It is read again
   // when shown, every 15 s while shown, and after every change; a change
   // World refuses as stale is read again and said. A phone gets the frame and
@@ -26,7 +26,7 @@
   let { envelope }: { envelope: EmbeddedViewEnvelope } = $props()
 
   const REREAD_MS = 15_000
-  const runId = $derived(simulationRunIdSchema.parse(envelope.subject.id))
+  const sceneId = $derived(sceneIdSchema.parse(envelope.subject.id))
   const held = $derived(dashboardStateSchema.parse(JSON.parse(envelope.state)))
   const composedAt = new Date().toISOString()
   const visibility = createBoardVisibility()
@@ -72,7 +72,7 @@
   let focusShown = false
 
   const read = async (): Promise<void> => {
-    const answer = await readDashboard(runId, held.scope)
+    const answer = await readDashboard(sceneId, held.scope)
     if (answer.ok) { reading = answer.result; failure = null } else failure = answer.message
     // On a phone the focused section is the one shown, once.
     if (answer.ok && !focusShown) { focusShown = true; const at = answer.result.sections.findIndex(focusOf); if (at >= 0) chosen = at }
@@ -91,16 +91,16 @@
   }
   const unpin = (section: DashboardSection & { readonly id: string }) => (): Promise<void> => act(async () => {
     const revision = reading?.revision ?? 0
-    const changed = await changeDashboard(runId, { scope: held.scope, expectedRevision: revision, unpin: [section.id] })
+    const changed = await changeDashboard(sceneId, { scope: held.scope, expectedRevision: revision, unpin: [section.id] })
     if (!changed.ok && changed.code === REVISION_CONFLICT) {
-      const again = await readDashboard(runId, held.scope)
+      const again = await readDashboard(sceneId, held.scope)
       if (again.ok) reading = again.result
       return staleText(`${section.title} was not unpinned`, again)
     }
     await read()
     return changed.ok ? `${section.title} is unpinned` : `${section.title} was not unpinned: ${changed.message}`
   })
-  const pin = (view: { readonly state: string; readonly title: string }) => (): Promise<void> => act(() => pinToRunDashboard(runId, view))
+  const pin = (view: { readonly state: string; readonly title: string }) => (): Promise<void> => act(() => pinToSceneDashboard(sceneId, view))
 
   const observer = new IntersectionObserver(seen => { for (const entry of seen) visibility.setInView((entry.target as HTMLElement).dataset.key!, entry.isIntersecting) })
   /** A section samples only while it is scrolled into view. */
@@ -160,11 +160,11 @@
         <section class="section" class:focused={focusOf(section)} use:watched={entry.key} use:focusFirst={focusOf(section)} aria-label={section.title} aria-current={focusOf(section) ? 'true' : undefined}>
           <div class="caption">
             {#if section.id !== undefined}<span class="by">Pinned by {section.by === 'agent' ? 'the Assistant' : 'a person'}</span>{/if}
-            {#if entry.lead !== null && held.scope === 'run' && opening === 'window'}
+            {#if entry.lead !== null && held.scope === 'scene' && opening === 'window'}
               <button type="button" class="link" title="Open the dashboard of {section.title} after this one" onclick={openScope({ subject: entry.lead }, `${section.title} · dashboard`)}>Its dashboard ›</button>
             {/if}
-            {#if entry.view !== null && held.scope !== 'run'}
-              <button type="button" class="link" disabled={acting} title="Pin this section to the whole Run's dashboard" onclick={pin({ state: entry.view.state, title: section.title })}>Pin to the Run's dashboard</button>
+            {#if entry.view !== null && held.scope !== 'scene'}
+              <button type="button" class="link" disabled={acting} title="Pin this section to the whole scene's dashboard" onclick={pin({ state: entry.view.state, title: section.title })}>Pin to the scene's dashboard</button>
             {/if}
             {#if section.id !== undefined}
               <button type="button" class="link" disabled={acting} title="Take this pin off the dashboard" onclick={unpin({ ...section, id: section.id })}>Unpin</button>

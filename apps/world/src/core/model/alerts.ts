@@ -28,7 +28,7 @@ const severityForPriority: Readonly<Record<Priority, AlertSeverity>> = {
 /**
  * Today's record (id … acknowledged, unchanged) plus optional facets a Pack
  * sets; a boolean facet is `true` or absent. The object stays non-strict, as
- * every saved Run's records parse through it, so a facet only lives if it is
+ * every saved scene's records parse through it, so a facet only lives if it is
  * declared here. Nothing derives a priority from a severity.
  */
 export const alertStateSchema = z.object({

@@ -1,9 +1,9 @@
-import { sharedScreensStatus } from '../simulation-runs/shared-screens.ts'
+import { sharedScreensStatus } from '../scenes/shared-screens.ts'
 import { isQueryReadRefusal } from '../../simulation/query-read-policy.ts'
 import { procedureRunsListInputSchema, procedureRunsListResultSchema, projectProcedureRuns } from '../../features/procedures/run-list.ts'
 import { procedureChecksReadInputSchema, procedureChecksViewSchema, readProcedureChecks } from '../../features/procedures/checks-view.ts'
 import { procedureDecisionReadInputSchema, procedureTransitionDecisionSchema, retainedProcedureDecision } from '../../features/procedures/transition-receipt.ts'
-import { runHistorianStatusSchema } from '../../features/historian/policy.ts'
+import { sceneHistorianStatusSchema } from '../../features/historian/policy.ts'
 import {
   inspectionViewSchema,
   moduleActivitySchema,
@@ -31,7 +31,7 @@ import { mapSymbolsInput, mapSymbolsOutput, searchMapSymbols } from '../map-symb
 import { z } from 'zod'
 import { capabilityJsonSchema, isPublicCapability } from '../../simulation/capabilities.ts'
 import { procedureTransitionResultSchema } from '../../simulation/core-capabilities.ts'
-import { assembleRunContext } from '../../features/displays/context/run-context.ts'
+import { assembleSceneContext } from '../../features/displays/context/scene-context.ts'
 import { storedDashboards } from '../../features/displays/dashboards/dashboards.ts'
 import { observablesSearchInputSchema, observablesSearchOutputSchema, searchObservables } from '../../features/displays/observation/search.ts'
 import { displayCapabilities } from './display-capabilities.ts'
@@ -63,29 +63,29 @@ import {
   recordingSeriesQuerySchema,
   sameProcedureScope,
   simulationClockStateSchema,
-  simulationRunEventSchema,
-  simulationRunIdSchema,
+  sceneEventSchema,
+  sceneIdSchema,
   type OperationalObject
 } from '../model/index.ts'
 import { describeScenes, sceneDescriptionDetailSchema, sceneDescriptionSchema } from '../scenes/describe.ts'
 import { textsSchema } from '../scenes/form.ts'
-import { CommandIdempotencyConflictError } from '../simulation-runs/command-idempotency.ts'
-import { drivenRunsOf, runWaitInputSchema, runWaitMaxMs, runWaitResultSchema, waitForRunChange } from '../simulation-runs/run-wait.ts'
+import { CommandIdempotencyConflictError } from '../scenes/command-idempotency.ts'
+import { drivenRunsOf, sceneWaitInputSchema, sceneWaitMaxMs, sceneWaitResultSchema, waitForSceneChange } from '../scenes/scene-wait.ts'
 
-/** A wait naming a procedure Run also answers with that run's current step. */
-const runWaitAnswerSchema = runWaitResultSchema.extend({
+/** A wait naming a procedure run also answers with that run's current step. */
+const sceneWaitAnswerSchema = sceneWaitResultSchema.extend({
   next: procedureStepReadViewSchema.optional(),
   nextUnavailable: z.string().optional(),
 })
-import { executionAdvanceInputSchema,executionSetInputSchema,runCopyInputSchema,runExecutionStateSchema } from '../simulation-runs/execution.ts'
+import { executionAdvanceInputSchema,executionSetInputSchema,sceneCopyInputSchema,scenePlaybackStateSchema } from '../scenes/execution.ts'
 import { carriesScript, givenSceneOf, sceneDigest, isSceneFormRefusal, withoutScript, type GivenScene } from '../scenes/stored.ts'
-import type { SimulationRunRegistry } from '../simulation-runs/registry.ts'
-import { aiRoleRunRefusal, hiddenInRoleRun, isRoleGateRefusal, roleRequiredRefusal, roleRunOpenCapabilityIds } from '../simulation-runs/role-gates.ts'
+import type { SceneRegistry } from '../scenes/registry.ts'
+import { aiRoleSceneRefusal, hiddenInRoleScene, isRoleGateRefusal, roleRequiredRefusal, roleSceneOpenCapabilityIds } from '../scenes/role-gates.ts'
 import type { WorldWorkspaceActivity, WorldWorkspaceRuntimeRegistry } from '../workspaces/runtime-registry.ts'
 import { apiError,json,readJson,zodReason } from './responses.ts'
 import {
-  buildSimulationRunActorForAccess,
-} from './simulation-run-routes.ts'
+  buildSceneActorForAccess,
+} from './scene-routes.ts'
 import {
   composeProcedureRunView,
   composeProcedureRunReadView,
@@ -102,7 +102,7 @@ import {
 
 const WORLD_MODULE_ID = moduleIdSchema.parse('world')
 
-/** A refusal a validator named with its own code (e.g. a role Run's Pack check); otherwise invalid_request. */
+/** A refusal a validator named with its own code (e.g. a role scene's Pack check); otherwise invalid_request. */
 const zodErrorCode = (error: z.ZodError): string => {
   for (const issue of error.issues) {
     const code = issue.code === 'custom' ? (issue.params as { readonly code?: unknown } | undefined)?.code : undefined
@@ -115,7 +115,7 @@ export const worldModuleManifest = workspaceModuleManifestSchema.parse({
   module: {
     id: WORLD_MODULE_ID,
     title: 'World',
-    description: 'Shared scenes, Simulation Runs, operational state, and simulation mechanics.',
+    description: 'Shared scenes, operational state, and simulation mechanics.',
   },
   endpoints: {
     workspace: '/internal/workspaces/{workspaceId}',
@@ -144,23 +144,23 @@ export const handleWorldFeaturedDefinitions = (
 
 const simulationsLabel = (count: number): string => `${count} ${count === 1 ? 'simulation' : 'simulations'}`
 
-/** A Workspace's Simulation Run facts for people; a Workspace with none is left out. */
+/** A Workspace's scene facts for people; a Workspace with none is left out. */
 const workspaceActivityOf = (activity: WorldWorkspaceActivity): ReadonlyArray<ModuleWorkspaceActivity> => {
   const items = [
-    ...(activity.advancingRuns === 0 ? [] : [{
-      key: 'simulations-running', label: `${simulationsLabel(activity.advancingRuns)} running`, count: activity.advancingRuns, active: true,
+    ...(activity.advancingScenes === 0 ? [] : [{
+      key: 'simulations-running', label: `${simulationsLabel(activity.advancingScenes)} running`, count: activity.advancingScenes, active: true,
     }]),
-    ...(activity.storedRuns === 0 ? [] : [{
-      key: 'simulations', label: simulationsLabel(activity.storedRuns), count: activity.storedRuns, active: false,
+    ...(activity.storedScenes === 0 ? [] : [{
+      key: 'simulations', label: simulationsLabel(activity.storedScenes), count: activity.storedScenes, active: false,
     }]),
   ]
   return items.length === 0 ? [] : [{ workspaceId: activity.workspaceId, items }]
 }
 
 /**
- * Serves, per provisioned Workspace, how many Simulation Runs advance now and
- * how many are stored. It reads memory and one Run directory listing per
- * Workspace, so polling it never loads a Workspace runtime or a Run.
+ * Serves, per provisioned Workspace, how many scenes advance now and
+ * how many are stored. It reads memory and one scene directory listing per
+ * Workspace, so polling it never loads a Workspace runtime or a scene.
  */
 export const handleWorldActivity = async (
   request: Request,
@@ -194,7 +194,7 @@ const { $schema: _dialect, ...sceneJsonSchema } = capabilityJsonSchema(sceneDesc
 /** The scene in a door's input, as its caller reads of it. The door checks only that there is one: the one reader reads it
  *  (stored.ts, readGivenScene), naming each fault at its place. */
 const givenScene = z.custom<unknown>(value => value !== undefined, 'scene is required').meta(sceneJsonSchema)
-const runSceneSceneSchema = z.object({ scene: sceneDescribed, definition: workspaceDefinitionRevisionReferenceSchema.optional() }).strict()
+const startedFromSchema = z.object({ scene: sceneDescribed, definition: workspaceDefinitionRevisionReferenceSchema.optional() }).strict()
 const readObjectInputSchema = z.object({
   objectId: z.string().trim().min(1).max(128),
 }).strict()
@@ -217,7 +217,7 @@ const procedureCatalogInputSchema = z.object({
   refresh: z.boolean().default(false),
 }).strict()
 const procedureStepReadInputSchema = z.object({
-  runId: procedureRunIdSchema.optional().describe('A procedure Run, as world.procedure.runs.list lists it; omit for the one active Run you drive.'),
+  runId: procedureRunIdSchema.optional().describe('A procedure run, as world.procedure.runs.list lists it; omit for the one active run you drive.'),
   stepId: procedureStepIdSchema.optional().describe('A step of the run\'s procedure; omit for its current step.'),
   includeGuidance: z.boolean().optional().describe('False omits repeated static instructions, branch definitions and tag descriptions. All current facts and the exact pinned step.definition reference remain; default true. Use only after reading that exact step/source guidance.'),
 }).strict()
@@ -230,7 +230,7 @@ const procedureTransitionAnswerSchema = z.discriminatedUnion('ok', [
   procedureTransitionResultSchema.options[0].extend({ next: z.union([procedureStepViewSchema, procedureRunReadViewSchema]).optional() }),
   procedureTransitionResultSchema.options[1],
 ])
-const procedureTransitionApiDescription = 'Input {runId, stepId, branchIndex, basis, evidenceTagIds?, nextDetail?}. Atomically follows an exact authored local-step, transfer, retry, END or ABORT branch from the pinned procedure. AI selects only its current step on a Run it drives; World reacquires the complete authored criterion at commit and refuses unknown, inapplicable or contradicted evidence. On a document marked ai-workable, a branch with limits needs them met; a branch with no limit that stays in the document is a judgement, taken on a stated basis unless a reading on the step\'s lines is unbound, bad or stale; a no-limit transfer, END and every answer to a no-limit step that can transfer are refused, so ask a person with world.procedure.run.request-input. Acquire fresh native criterion evidence through step.branchAssessments or its exact pinned declared query. Inspect the full step on deviation, unknown evidence or new step/source identity. Optional citations are recorded and never refused; World retains full criterion proof independently. A person selecting off the current step of an AI-driven Run takes over. Transfers preserve source placekeeping and hand the driver to the destination; they are not completed recovery. An accepted result has a compact exact decision/event receipt and view for world.procedure.decision.read to retrieve immutable full proof. For AI, next normally carries the full next step, or the Run after END. nextDetail:"state" instead returns the same canonical control-state view as world.procedure.run.read: source, driver, current step, complete current note and proof/definition references, with observationsAcquired:false and no second Pack acquisition. State is not current physical evidence. Read full guidance when step/source changes and acquire physical facts separately. The response preference changes neither admission nor the canonical command, decision or proof. An unavailable post-commit view is reported as nextUnavailable; the accepted decision still stands. A step is finished only when this call is accepted.'
+const procedureTransitionApiDescription = 'Input {runId, stepId, branchIndex, basis, evidenceTagIds?, nextDetail?}. Atomically follows an exact authored local-step, transfer, retry, END or ABORT branch from the pinned procedure. AI selects only its current step on a scene it drives; World reacquires the complete authored criterion at commit and refuses unknown, inapplicable or contradicted evidence. On a document marked ai-workable, a branch with limits needs them met; a branch with no limit that stays in the document is a judgement, taken on a stated basis unless a reading on the step\'s lines is unbound, bad or stale; a no-limit transfer, END and every answer to a no-limit step that can transfer are refused, so ask a person with world.procedure.run.request-input. Acquire fresh native criterion evidence through step.branchAssessments or its exact pinned declared query. Inspect the full step on deviation, unknown evidence or new step/source identity. Optional citations are recorded and never refused; World retains full criterion proof independently. A person selecting off the current step of an AI-driven scene takes over. Transfers preserve source placekeeping and hand the driver to the destination; they are not completed recovery. An accepted result has a compact exact decision/event receipt and view for world.procedure.decision.read to retrieve immutable full proof. For AI, next normally carries the full next step, or the scene after END. nextDetail:"state" instead returns the same canonical control-state view as world.procedure.run.read: source, driver, current step, complete current note and proof/definition references, with observationsAcquired:false and no second Pack acquisition. State is not current physical evidence. Read full guidance when step/source changes and acquire physical facts separately. The response preference changes neither admission nor the canonical command, decision or proof. An unavailable post-commit view is reported as nextUnavailable; the accepted decision still stands. A step is finished only when this call is accepted.'
 const procedureEvidenceInputSchema = z.object({
   sourceId: procedureSourceIdSchema.optional(),
   sourceRevision: sourceRevisionSchema,
@@ -290,17 +290,17 @@ import { sceneArrangedSchema, scenePreviewSchema, sceneMadeSchema } from '../sce
 const sceneStartInputSchema = z.object({ playback: z.literal('playing').optional() }).strict()
 
 const sceneStartResultSchema = z.object({
-  id: simulationRunIdSchema,
+  id: sceneIdSchema,
   uiPath: relativeUiPathSchema,
 }).strict()
 
-const simulationRunDeleteResultSchema = z.object({
+const sceneDeleteResultSchema = z.object({
   deleted: z.literal(true),
-  simulationRunId: simulationRunIdSchema,
+  sceneId: sceneIdSchema,
 }).strict()
 
-const simulationRunSummarySchema = z.object({
-  id: simulationRunIdSchema,
+const sceneSummarySchema = z.object({
+  id: sceneIdSchema,
   title: z.string().trim().min(1).max(256),
   preparedId: z.string().min(1).nullable(),
   digest: z.string().regex(/^[a-f0-9]{64}$/).nullable(),
@@ -337,7 +337,7 @@ const objectSearchResultSchema = z.object({
 const simulationChangesSchema = z.object({
   afterSequence: z.number().int().nonnegative(),
   currentSequence: z.number().int().nonnegative(),
-  events: z.array(simulationRunEventSchema),
+  events: z.array(sceneEventSchema),
   /** Events of the page an AI caller does not learn of (an injected fault's command and its result), counted only. */
   withheld: z.number().int().positive().optional(),
   hasMore: z.boolean(),
@@ -345,7 +345,7 @@ const simulationChangesSchema = z.object({
 }).strict()
 
 const simulationHistorySeriesSchema = z.object({
-  status: runHistorianStatusSchema.nullable(),
+  status: sceneHistorianStatusSchema.nullable(),
   total: z.number().int().nonnegative(),
   offset: z.number().int().nonnegative(),
   returned: z.number().int().nonnegative(),
@@ -384,24 +384,24 @@ const simulationHistorySamplesSchema = z.discriminatedUnion('mode', [
 
 const SCENE_DEFINITION_TYPE = 'world.prepared-scene'
 
-const runUiPath = (workspaceId: string, id: string): string =>
-  `/workspaces/${encodeURIComponent(workspaceId)}/world/runs/${encodeURIComponent(id)}`
+const sceneUiPath = (workspaceId: string, id: string): string =>
+  `/workspaces/${encodeURIComponent(workspaceId)}/world/scenes/${encodeURIComponent(id)}`
 
 /** The prepared scene a definition invocation names, at the revision it names; undefined when it is not, or no longer, that. */
-const preparedFor = (registry: SimulationRunRegistry, invocation: z.infer<typeof moduleCapabilityInvocationSchema>) => {
+const preparedFor = (registry: SceneRegistry, invocation: z.infer<typeof moduleCapabilityInvocationSchema>) => {
   const scene = registry.prepared.current(requireSceneDefinitionId(invocation))
   return scene !== undefined && String(scene.id) === String(invocation.definition!.revisionId) ? scene : undefined
 }
 
 /** A scene whose form names a prepared scene was made from it: its card names that prepared scene as it is now. */
-const preparedSourceOf = (registry: SimulationRunRegistry, preparedId: string) => {
+const preparedSourceOf = (registry: SceneRegistry, preparedId: string) => {
   const scene = registry.prepared.current(preparedId)
   return scene === undefined ? {} : {
     sourceDefinition: { workspaceId: registry.workspaceId, moduleId: WORLD_MODULE_ID, type: SCENE_DEFINITION_TYPE, id: preparedId, revisionId: scene.id },
   }
 }
 
-const definitionsFor = async (registry: SimulationRunRegistry) => {
+const definitionsFor = async (registry: SceneRegistry) => {
   const preparedScenes = registry.prepared.list()
   return moduleDefinitionCollectionSchema.parse({
     definitions: preparedScenes.map(prepared => ({
@@ -421,35 +421,35 @@ const definitionsFor = async (registry: SimulationRunRegistry) => {
   }).definitions
 }
 
-const resourcesFor = async (registry: SimulationRunRegistry): Promise<ReadonlyArray<ModuleResourceDescriptor>> => {
+const resourcesFor = async (registry: SceneRegistry): Promise<ReadonlyArray<ModuleResourceDescriptor>> => {
   const observedAt = new Date().toISOString()
-  const simulationRuns = await registry.listKnown()
-  const executionByRun = new Map(await Promise.all(simulationRuns
+  const scenes = await registry.listKnown()
+  const executionByScene = new Map(await Promise.all(scenes
     // The manifest is visible before startup writes the first clock. A
-    // concurrent catalogue read must still describe all the other Runs.
-    .filter(simulationRun => simulationRun.loadError === undefined && simulationRun.clock !== null)
-    .map(async simulationRun => [simulationRun.id, await registry.executionOverview(simulationRun.id)] as const)))
-  const runRef = (id: string) => ({
+    // concurrent catalogue read must still describe all the other scenes.
+    .filter(scene => scene.loadError === undefined && scene.clock !== null)
+    .map(async scene => [scene.id, await registry.executionOverview(scene.id)] as const)))
+  const sceneRef = (id: string) => ({
     workspaceId: registry.workspaceId,
     moduleId: WORLD_MODULE_ID,
-    type: 'world.simulation-run' as const,
+    type: 'world.scene' as const,
     id,
   })
-  type ListedRun = (typeof simulationRuns)[number]
-  const copiesBySource = new Map<string, ListedRun[]>()
-  for (const run of simulationRuns) {
-    if (run.from !== null) {
-      const siblings = copiesBySource.get(run.from.scene)
-      if (siblings) siblings.push(run)
-      else copiesBySource.set(run.from.scene, [run])
+  type ListedScene = (typeof scenes)[number]
+  const copiesBySource = new Map<string, ListedScene[]>()
+  for (const scene of scenes) {
+    if (scene.from !== null) {
+      const siblings = copiesBySource.get(scene.from.scene)
+      if (siblings) siblings.push(scene)
+      else copiesBySource.set(scene.from.scene, [scene])
     }
   }
   return moduleResourceCollectionSchema.parse({
     resources: [
-      ...simulationRuns.map(simulationRun => {
-      const viewers = registry.leaseSummary(simulationRun.id).leasesByKind.realtime
-      const execution = executionByRun.get(simulationRun.id)
-      const status = simulationRun.loadError !== undefined || simulationRun.clock === null
+      ...scenes.map(scene => {
+      const viewers = registry.leaseSummary(scene.id).leasesByKind.realtime
+      const execution = executionByScene.get(scene.id)
+      const status = scene.loadError !== undefined || scene.clock === null
         ? 'Unavailable'
         : execution?.playback === 'playing' && execution.pace === 'maximum'
           ? `Fast-forward · ${execution.acceleration?.measuredSpeed.toFixed(1) ?? '0.0'}×`
@@ -460,47 +460,47 @@ const resourcesFor = async (registry: SimulationRunRegistry): Promise<ReadonlyAr
         ref: {
           workspaceId: registry.workspaceId,
           moduleId: WORLD_MODULE_ID,
-          type: 'world.simulation-run',
-          id: simulationRun.id,
+          type: 'world.scene',
+          id: scene.id,
         },
-        title: simulationRun.title,
-        ...(simulationRun.loadError === undefined ? {} : { description: simulationRun.loadError }),
-        ...(simulationRun.preparedId === null ? {} : preparedSourceOf(registry, simulationRun.preparedId)),
+        title: scene.title,
+        ...(scene.loadError === undefined ? {} : { description: scene.loadError }),
+        ...(scene.preparedId === null ? {} : preparedSourceOf(registry, scene.preparedId)),
         links: [
-          ...(simulationRun.from === null ? [] : [{ rel: 'copy-of', ref: runRef(simulationRun.from.scene) }]),
-          ...(copiesBySource.get(simulationRun.id) ?? [])
-            .map(candidate => ({ rel: 'copy', ref: runRef(candidate.id), title: candidate.title })),
+          ...(scene.from === null ? [] : [{ rel: 'copy-of', ref: sceneRef(scene.from.scene) }]),
+          ...(copiesBySource.get(scene.id) ?? [])
+            .map(candidate => ({ rel: 'copy', ref: sceneRef(candidate.id), title: candidate.title })),
         ],
-        uiPath: runUiPath(registry.workspaceId, simulationRun.id),
-        // A role Run offers no Inspect: the Host renders that control only
+        uiPath: sceneUiPath(registry.workspaceId, scene.id),
+        // A role scene offers no Inspect: the Host renders that control only
         // from these fields.
         capabilityIds: [
-          ...worldCapabilities.idsForResourceType('world.simulation-run'),
-          ...simulationRun.activeCapabilityIds,
-        ].filter(capabilityId => simulationRun.roles === null || !hiddenInRoleRun(capabilityId)),
-        ...(simulationRun.roles === null ? { inspectionCapabilityId: 'world.simulation-run.inspect' } : {}),
-        deleteCapabilityId: 'world.simulation-run.delete',
-        renameCapabilityId: 'world.simulation-run.rename',
+          ...worldCapabilities.idsForResourceType('world.scene'),
+          ...scene.activeCapabilityIds,
+        ].filter(capabilityId => scene.roles === null || !hiddenInRoleScene(capabilityId)),
+        ...(scene.roles === null ? { inspectionCapabilityId: 'world.scene.inspect' } : {}),
+        deleteCapabilityId: 'world.scene.delete',
+        renameCapabilityId: 'world.scene.rename',
         summary: [
-          ...(simulationRun.createdAt === null ? [] : [{
+          ...(scene.createdAt === null ? [] : [{
             key: 'started-at',
             label: 'Started',
             kind: 'timestamp' as const,
-            value: simulationRun.createdAt,
+            value: scene.createdAt,
           }]),
           { key: 'status', label: 'Status', kind: 'status' as const, value: status },
-          ...(simulationRun.from === null ? [] : [{
+          ...(scene.from === null ? [] : [{
             key: 'lineage', label: 'Lineage', kind: 'status' as const, value: 'What-if copy',
           }]),
           { key: 'viewer-count', label: 'Viewers', kind: 'count' as const, value: viewers },
-          ...(simulationRun.roles === null ? [] : [{
-            key: 'roles', label: 'Roles', kind: 'count' as const, value: simulationRun.roles.roles.length,
+          ...(scene.roles === null ? [] : [{
+            key: 'roles', label: 'Roles', kind: 'count' as const, value: scene.roles.roles.length,
           }]),
-          ...(simulationRun.objectCount === null ? [] : [{
+          ...(scene.objectCount === null ? [] : [{
             key: 'object-count',
             label: 'Objects',
             kind: 'count' as const,
-            value: simulationRun.objectCount,
+            value: scene.objectCount,
           }]),
         ],
         observedAt,
@@ -518,12 +518,12 @@ const requireSceneDefinitionId = (
   return invocation.definition.id
 }
 
-const requireSimulationRunResource = (
+const requireSceneResource = (
   invocation: z.infer<typeof moduleCapabilityInvocationSchema>,
-): ReturnType<typeof simulationRunIdSchema.parse> => {
-  if (invocation.resource === undefined) throw new Error('Simulation Run Capability requires a Resource')
-  if (invocation.resource.type !== 'world.simulation-run') throw new Error('Capability requires a World Simulation Run Resource')
-  return simulationRunIdSchema.parse(invocation.resource.id)
+): ReturnType<typeof sceneIdSchema.parse> => {
+  if (invocation.resource === undefined) throw new Error('Scene Capability requires a Resource')
+  if (invocation.resource.type !== 'world.scene') throw new Error('Capability requires a World scene Resource')
+  return sceneIdSchema.parse(invocation.resource.id)
 }
 
 const countBy = (values: ReadonlyArray<string>): Readonly<Record<string, number>> => {
@@ -552,7 +552,7 @@ const serializableInspection = (value: unknown) =>
 // A replacement/installation has a new definition identity and is compiled anew.
 const runtimeDescriptorCache = new WeakMap<object, ModuleCapabilityDescriptor>()
 const runtimeCapabilityDescriptorsFor = (
-  registry: SimulationRunRegistry,
+  registry: SceneRegistry,
 ): ReadonlyArray<ModuleCapabilityDescriptor> => {
   const byId = new Map<string, ModuleCapabilityDescriptor>()
   for (const { capability } of registry.installedCapabilities.filter(entry => isPublicCapability(entry.capability))) {
@@ -560,7 +560,7 @@ const runtimeCapabilityDescriptorsFor = (
       id: capability.id,
       moduleId: WORLD_MODULE_ID,
       kind: capability.kind,
-      scope: { kind: 'resource', resourceType: 'world.simulation-run' },
+      scope: { kind: 'resource', resourceType: 'world.scene' },
       title: capability.title,
       description: capability.id === procedureRunTransitionCommandKind
         ? procedureTransitionApiDescription : capability.description,
@@ -583,7 +583,7 @@ const runtimeCapabilityDescriptorsFor = (
   return [...byId.values()].sort((left, right) => left.id.localeCompare(right.id))
 }
 
-const workspacePackCapabilityDescriptorsFor = (registry: SimulationRunRegistry): ReadonlyArray<ModuleCapabilityDescriptor> => moduleCapabilityCollectionSchema.parse({ capabilities: registry.workspaceCapabilities.map(capability => ({
+const workspacePackCapabilityDescriptorsFor = (registry: SceneRegistry): ReadonlyArray<ModuleCapabilityDescriptor> => moduleCapabilityCollectionSchema.parse({ capabilities: registry.workspaceCapabilities.map(capability => ({
   id: capability.id, moduleId: WORLD_MODULE_ID, kind: capability.kind, scope: { kind: 'workspace' },
   title: capability.title, description: capability.description, risk: capability.risk, idempotent: capability.idempotent,
   ...(capability.searchTerms === undefined ? {} : { searchTerms: capability.searchTerms }),
@@ -645,17 +645,17 @@ const sceneSections = (definition: {
   data: definition.timeline ?? { cues: [] },
 }]
 
-type ApiRunRuntime = Awaited<ReturnType<SimulationRunRegistry['load']>>
+type ApiSceneRuntime = Awaited<ReturnType<SceneRegistry['load']>>
 type ApiInvocation = z.infer<typeof moduleCapabilityInvocationSchema>
 
-const proceduresOf = (runtime: ApiRunRuntime) => runtime.snapshot().procedures ?? { runs: [] }
+const proceduresOf = (runtime: ApiSceneRuntime) => runtime.snapshot().procedures ?? { runs: [] }
 
 const procedureStepViewError = (status: number, code: string, message: string): Error =>
   Object.assign(new Error(message), { status, code })
 
-// "Continue" names no Run: the one active Run its caller drives, if exactly one.
-const drivenActiveRun = (runtime: ApiRunRuntime, invocation: ApiInvocation) => {
-  const caller = buildSimulationRunActorForAccess(invocation.access).id
+// "Continue" names no scene: the one active scene its caller drives, if exactly one.
+const drivenActiveRun = (runtime: ApiSceneRuntime, invocation: ApiInvocation) => {
+  const caller = buildSceneActorForAccess(invocation.access).id
   const runs = proceduresOf(runtime).runs
   const driven = runs.filter(run => run.status === 'active' && run.driver?.actorId === caller)
   if (driven.length === 1) return driven[0]!
@@ -668,26 +668,26 @@ const drivenActiveRun = (runtime: ApiRunRuntime, invocation: ApiInvocation) => {
 }
 
 /**
- * A procedure Run's step as its caller may read it: one shared builder for
+ * A procedure run's step as its caller may read it: one shared builder for
  * step.read and for the step an AI agent's accepted transition leads to.
  */
 const procedureStepViewFor = async (
-  registry: SimulationRunRegistry, runtime: ApiRunRuntime, invocation: ApiInvocation,
+  registry: SceneRegistry, runtime: ApiSceneRuntime, invocation: ApiInvocation,
   input: { readonly runId?: string | undefined; readonly stepId?: string | undefined },
   mode: 'step' | 'next',
 ): Promise<ProcedureStepView> => {
   const run = input.runId === undefined ? drivenActiveRun(runtime, invocation) : runtime.snapshot().procedures?.runs.find(candidate => candidate.runId === input.runId)
-  if (!run) throw procedureStepViewError(404, 'procedure_run_not_found', `No procedure run ${input.runId} in this Simulation Run; world.procedure.runs.list lists them.`)
+  if (!run) throw procedureStepViewError(404, 'procedure_run_not_found', `No procedure run ${input.runId} in this scene; world.procedure.runs.list lists them.`)
   const document = await runtime.procedureDocument({
     sourceId: run.sourceId, procedureId: run.procedureId, sourceRevision: run.sourceRevision, sourcePath: run.sourcePath,
   })
-  const actor = buildSimulationRunActorForAccess(invocation.access)
+  const actor = buildSceneActorForAccess(invocation.access)
   const ports: ProcedureStepViewPorts = {
     sequence: () => runtime.snapshot().seq,
     events: () => runtime.events(),
     clock: () => {
       const clock = runtime.snapshot().clock
-      if (!clock) throw new Error('Simulation Run clock is not initialized')
+      if (!clock) throw new Error('Scene clock is not initialized')
       return { ...clock, paused: !registry.isAdvancing(runtime.id) }
     },
     observations: () => runtime.procedureObservations(actor, run.scope.plantId),
@@ -704,12 +704,12 @@ const procedureStepViewFor = async (
 
 /** Source lookup may await; read canonical state only after it, with one clock/sequence frame. */
 const procedureRunReadViewFor = async (
-  registry: SimulationRunRegistry, runtime: ApiRunRuntime, invocation: ApiInvocation,
+  registry: SceneRegistry, runtime: ApiSceneRuntime, invocation: ApiInvocation,
   input: { readonly runId?: string | undefined },
 ): Promise<ProcedureRunReadView> => {
   const initial = input.runId === undefined ? drivenActiveRun(runtime, invocation)
     : runtime.snapshot().procedures?.runs.find(candidate => candidate.runId === input.runId)
-  if (!initial) throw procedureStepViewError(404, 'procedure_run_not_found', `No procedure run ${input.runId} in this Simulation Run; world.procedure.runs.list lists them.`)
+  if (!initial) throw procedureStepViewError(404, 'procedure_run_not_found', `No procedure run ${input.runId} in this scene; world.procedure.runs.list lists them.`)
   const pin = { runId: initial.runId, sourceId: initial.sourceId, procedureId: initial.procedureId,
     sourceRevision: initial.sourceRevision, sourcePath: initial.sourcePath }
   const { runId: _runId, ...definitionPin } = pin
@@ -722,20 +722,20 @@ const procedureRunReadViewFor = async (
     || run.sourceRevision !== pin.sourceRevision || run.sourcePath !== pin.sourcePath) {
     throw procedureStepViewError(409, 'procedure_run_changed', 'The selected procedure or pinned source changed during the read. Resolve and read its current state again.')
   }
-  if (!snapshot.clock) throw new Error('Simulation Run clock is not initialized')
+  if (!snapshot.clock) throw new Error('Scene clock is not initialized')
   const clock = { currentTime: snapshot.clock.currentTime, paused: !registry.isAdvancing(runtime.id) }, events = runtime.events()
   return composeProcedureRunReadView({ run, document, ports: { sequence: () => snapshot.seq, clock: () => clock, events: () => events } })
 }
 
-// A transfer hands the work on with its driver: the destination Run its
-// caller now drives, where the transferred step's branch led; else the Run.
-const procedureRunWorkedAfter = (runtime: ApiRunRuntime, invocation: ApiInvocation, runId: string): string => {
+// A transfer hands the work on with its driver: the destination scene its
+// caller now drives, where the transferred step's branch led; else the scene.
+const procedureRunWorkedAfter = (runtime: ApiSceneRuntime, invocation: ApiInvocation, runId: string): string => {
   const runs = proceduresOf(runtime).runs
   const run = runs.find(candidate => candidate.runId === runId)
   if (run?.status !== 'transferred') return runId
   const decision = run.stepStates.find(state => state.stepId === run.currentStepId)?.decision
   if (decision?.targetKind !== 'procedure') return runId
-  const caller = buildSimulationRunActorForAccess(invocation.access).id
+  const caller = buildSceneActorForAccess(invocation.access).id
   const destination = runs.find(candidate => candidate.status === 'active' && candidate.sourceId === run.sourceId
     && candidate.procedureId === decision.target && sameProcedureScope(candidate.scope, run.scope) && candidate.driver?.actorId === caller)
   return destination?.runId ?? runId
@@ -744,7 +744,7 @@ const procedureRunWorkedAfter = (runtime: ApiRunRuntime, invocation: ApiInvocati
 // An AI agent's accepted transition answers with the step it leads to, so the
 // agent decides that step without another read; after a transfer, the
 // destination's current step. The command stands whatever this read finds.
-const nextProcedureStep = async (registry: SimulationRunRegistry, runtime: ApiRunRuntime, invocation: ApiInvocation, runId: string, after: string): Promise<{ readonly next: ProcedureStepView } | { readonly nextUnavailable: string }> => {
+const nextProcedureStep = async (registry: SceneRegistry, runtime: ApiSceneRuntime, invocation: ApiInvocation, runId: string, after: string): Promise<{ readonly next: ProcedureStepView } | { readonly nextUnavailable: string }> => {
   try {
     return { next: await procedureStepViewFor(registry, runtime, invocation, { runId: procedureRunWorkedAfter(runtime, invocation, runId) }, 'next') }
   } catch (error) {
@@ -752,7 +752,7 @@ const nextProcedureStep = async (registry: SimulationRunRegistry, runtime: ApiRu
   }
 }
 
-const nextProcedureState = async (registry: SimulationRunRegistry, runtime: ApiRunRuntime, invocation: ApiInvocation, runId: string, after: string): Promise<{ readonly next: ProcedureRunReadView } | { readonly nextUnavailable: string }> => {
+const nextProcedureState = async (registry: SceneRegistry, runtime: ApiSceneRuntime, invocation: ApiInvocation, runId: string, after: string): Promise<{ readonly next: ProcedureRunReadView } | { readonly nextUnavailable: string }> => {
   try {
     return { next: await procedureRunReadViewFor(registry, runtime, invocation, { runId: procedureRunWorkedAfter(runtime, invocation, runId) }) }
   } catch (error) {
@@ -761,7 +761,7 @@ const nextProcedureState = async (registry: SimulationRunRegistry, runtime: ApiR
 }
 
 // A start names its pin: the run, and the source revision it was started (or resumed) at.
-const startedProcedureRun = async (registry: SimulationRunRegistry, runtime: ApiRunRuntime, invocation: ApiInvocation) => {
+const startedProcedureRun = async (registry: SceneRegistry, runtime: ApiSceneRuntime, invocation: ApiInvocation) => {
   const input = procedureRunStartPayloadSchema.parse(invocation.input)
   const run = runtime.snapshot().procedures?.runs.find(candidate => candidate.status === 'active' && candidate.procedureId === input.procedureId
     && candidate.scope.plantId === input.scope.plantId && (input.sourceId === undefined || candidate.sourceId === input.sourceId))
@@ -776,7 +776,7 @@ const startedProcedureRun = async (registry: SimulationRunRegistry, runtime: Api
  * The commands an AI caller does not learn of (D-88, D13): those a Capability withholds from agents (an injected
  * fault, as its Pack judges the payload), by command id over the whole journal. None for people.
  */
-const withheldCommands = (registry: SimulationRunRegistry, runtime: ApiRunRuntime, invocation: ApiInvocation): ReadonlySet<string> => {
+const withheldCommands = (registry: SceneRegistry, runtime: ApiSceneRuntime, invocation: ApiInvocation): ReadonlySet<string> => {
   if (invocation.access.actor.kind !== 'ai') return new Set()
   const withheld = new Map(registry.installedCapabilities.flatMap(({ capability }) => capability.withheldFromAgents === undefined ? [] : [[capability.id, capability.withheldFromAgents] as const]))
   return new Set(runtime.events().flatMap(event => event.type === 'command.issued' && withheld.get(event.command.kind)?.(event.command.payload) === true ? [event.command.id] : []))
@@ -784,15 +784,15 @@ const withheldCommands = (registry: SimulationRunRegistry, runtime: ApiRunRuntim
 
 /** A page of the journal as the caller may read it, and how many events it withholds from an AI caller (counted, never shown). */
 const readableChangeEvents = (
-  registry: SimulationRunRegistry, runtime: ApiRunRuntime, invocation: ApiInvocation,
-  page: ReturnType<ApiRunRuntime['events']>,
-): { readonly events: ReturnType<ApiRunRuntime['events']>; readonly withheld: number } => {
+  registry: SceneRegistry, runtime: ApiSceneRuntime, invocation: ApiInvocation,
+  page: ReturnType<ApiSceneRuntime['events']>,
+): { readonly events: ReturnType<ApiSceneRuntime['events']>; readonly withheld: number } => {
   const withheld = withheldCommands(registry, runtime, invocation)
   const kept = withheld.size === 0 ? page : page.filter(event => !(event.type === 'command.issued' && withheld.has(event.command.id)) && !(event.type === 'command.result' && withheld.has(event.result.commandId)))
   return { events: kept, withheld: page.length - kept.length }
 }
 
-const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, Response>(WORLD_MODULE_ID, [
+const worldCapabilities = createModuleCapabilityRegistry<SceneRegistry, Response>(WORLD_MODULE_ID, [
   planningFactsCapability,
   ...engineeringCapabilities,
   ...guidanceCapabilities(),
@@ -846,9 +846,9 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
         if (isSceneFormRefusal(error)) return apiError(422, 'scene_form_refused', error.message)
         throw error
       }
-      const scene = { workspaceId: registry.workspaceId, moduleId: WORLD_MODULE_ID, type: 'world.simulation-run', id: runtime.id }
+      const scene = { workspaceId: registry.workspaceId, moduleId: WORLD_MODULE_ID, type: 'world.scene', id: runtime.id }
       return json({
-        result: sceneMadeSchema.parse({ scene, title: (await registry.summary(runtime.id)).title, uiPath: runUiPath(registry.workspaceId, runtime.id), digest: sceneDigest((await registry.storedScene(runtime.id))!) }),
+        result: sceneMadeSchema.parse({ scene, title: (await registry.summary(runtime.id)).title, uiPath: sceneUiPath(registry.workspaceId, runtime.id), digest: sceneDigest((await registry.storedScene(runtime.id))!) }),
         createdResources: [scene],
       }, { status: 201 })
     },
@@ -884,17 +884,17 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       kind: 'query',
       scope: { kind: 'definition', definitionType: SCENE_DEFINITION_TYPE },
       title: 'Read a prepared scene',
-      description: 'Reads this prepared scene, as shipped: the scene { arranged, told } in the form, without compiled assets or live Run state.',
+      description: 'Reads this prepared scene, as shipped: the scene { arranged, told } in the form, without compiled assets or live scene state.',
       risk: 'read',
       idempotent: true,
       inputSchema: z.toJSONSchema(emptyInputSchema, { io: 'input' }),
-      outputSchema: capabilityJsonSchema(runSceneSceneSchema),
+      outputSchema: capabilityJsonSchema(startedFromSchema),
     },
     invoke: async (registry, invocation) => {
       emptyInputSchema.parse(invocation.input)
       const prepared = preparedFor(registry, invocation)
       if (!prepared) return apiError(404, 'prepared_scene_revision_not_found', 'This prepared scene is not here as listed; list the definitions again')
-      return json({ result: runSceneSceneSchema.parse({ scene: givenSceneOf(prepared.scene), definition: invocation.definition }) })
+      return json({ result: startedFromSchema.parse({ scene: givenSceneOf(prepared.scene), definition: invocation.definition }) })
     },
   },
   {
@@ -940,7 +940,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       kind: 'command',
       scope: { kind: 'definition', definitionType: SCENE_DEFINITION_TYPE },
       title: 'Start scene',
-      description: 'Makes a scene from this prepared scene, as it is now, and begins it. Request playing to override the guide’s initial pause. For a Run with roles, automatic playback begins when the first screen holding roles joins, unless an execution command is used first.',
+      description: 'Makes a scene from this prepared scene, as it is now, and begins it. Request playing to override the guide’s initial pause. For a scene with roles, automatic playback begins when the first screen holding roles joins, unless an execution command is used first.',
       risk: 'write',
       idempotent: false,
       inputSchema: z.toJSONSchema(sceneStartInputSchema, { io: 'input' }),
@@ -954,22 +954,22 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       const resource = {
         workspaceId: registry.workspaceId,
         moduleId: WORLD_MODULE_ID,
-        type: 'world.simulation-run',
+        type: 'world.scene',
         id: runtime.id,
       }
       return json({
-        result: { id: runtime.id, uiPath: runUiPath(registry.workspaceId, runtime.id) },
+        result: { id: runtime.id, uiPath: sceneUiPath(registry.workspaceId, runtime.id) },
         createdResources: [resource],
       }, { status: 201 })
     },
   },
   {
     descriptor: {
-      id: 'world.simulation-run.inspect',
+      id: 'world.scene.inspect',
       moduleId: WORLD_MODULE_ID,
       kind: 'query',
-      scope: { kind: 'resource', resourceType: 'world.simulation-run' },
-      title: 'Inspect Simulation Run',
+      scope: { kind: 'resource', resourceType: 'world.scene' },
+      title: 'Inspect scene',
       description: 'Shows pinned scene configuration, current runtime state, operational asset summaries, and available Capabilities.',
       risk: 'read',
       idempotent: true,
@@ -978,15 +978,15 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
     },
     invoke: async (registry, invocation) => {
       emptyInputSchema.parse(invocation.input)
-      const simulationRunId = requireSimulationRunResource(invocation)
+      const sceneId = requireSceneResource(invocation)
       const [runtime, definition, summary, execution] = await Promise.all([
-        registry.load(simulationRunId),
-        registry.compiledSceneForRun(simulationRunId),
-        registry.summary(simulationRunId),
-        registry.executionStatus(simulationRunId),
+        registry.load(sceneId),
+        registry.compiledSceneFor(sceneId),
+        registry.summary(sceneId),
+        registry.executionStatus(sceneId),
       ])
       const snapshot = runtime.snapshot()
-      const leaseSummary = registry.leaseSummary(simulationRunId)
+      const leaseSummary = registry.leaseSummary(sceneId)
       const assetSummaries = snapshot.objects.map(object => ({
         id: object.id,
         label: object.label,
@@ -1007,7 +1007,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
         observedAt: new Date().toISOString(),
         sections: [{
           id: 'identity',
-          title: 'Run identity and provenance',
+          title: 'Scene identity and provenance',
           data: {
             ...summary,
             connections: leaseSummary,
@@ -1039,14 +1039,14 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
   },
   {
     descriptor: {
-      id: 'world.simulation-run.arrange',
-      moduleId: WORLD_MODULE_ID, kind: 'command', scope: { kind: 'resource', resourceType: 'world.simulation-run' },
-      title: 'Arrange the scene', description: 'Replaces the scene\'s arrangement with a scene { arranged, told } in the form, over the record whose digest you read (seen: the digest in world.simulation-run.inspect\'s identity); a scene changed since is refused (scene_changed), and so is another id. The scene is checked as world.scene.create checks it; which scene a copy was made from stays. A scene that has not started (its clock stands where it began: no command has moved it on) begins again from the new arrangement at once (began); one under way plays on as it is, and Reset begins it from the new arrangement. Returns the new digest. An AI caller arranges what is placed: the scene\'s events, what is said at them and its guide stay as they are, and a scene carrying any of them is refused; of the other texts (told) each one it gives replaces the stored one, and each it leaves out stays.',
+      id: 'world.scene.arrange',
+      moduleId: WORLD_MODULE_ID, kind: 'command', scope: { kind: 'resource', resourceType: 'world.scene' },
+      title: 'Arrange the scene', description: 'Replaces the scene\'s arrangement with a scene { arranged, told } in the form, over the record whose digest you read (seen: the digest in world.scene.inspect\'s identity); a scene changed since is refused (scene_changed), and so is another id. The scene is checked as world.scene.create checks it; which scene a copy was made from stays. A scene that has not started (its clock stands where it began: no command has moved it on) begins again from the new arrangement at once (began); one under way plays on as it is, and Reset begins it from the new arrangement. Returns the new digest. An AI caller arranges what is placed: the scene\'s events, what is said at them and its guide stay as they are, and a scene carrying any of them is refused; of the other texts (told) each one it gives replaces the stored one, and each it leaves out stays.',
       risk: 'write', idempotent: false, inputSchema: capabilityJsonSchema(arrangeInputSchema), outputSchema: capabilityJsonSchema(sceneArrangedSchema),
     },
     invoke: async (registry, invocation) => {
       const input = arrangeInputSchema.parse(invocation.input)
-      const id = requireSimulationRunResource(invocation)
+      const id = requireSceneResource(invocation)
       const ai = invocation.access.actor.kind === 'ai'
       // D13: the script is hidden from an AI caller, so it neither reads nor replaces it; the stored one is kept.
       if (ai && carriesScript(input.scene)) return apiError(403, 'scene_script_hidden', 'An AI caller arranges what is placed; the scene\'s events, what is said at them and its guide stay as they are, so leave them out')
@@ -1060,39 +1060,39 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
   },
   {
     descriptor: {
-      id: 'world.simulation-run.background.set',
+      id: 'world.scene.background.set',
       moduleId: WORLD_MODULE_ID,
       kind: 'command',
-      scope: { kind: 'resource', resourceType: 'world.simulation-run' },
+      scope: { kind: 'resource', resourceType: 'world.scene' },
       title: 'Set Background Execution',
-      description: 'Keeps this loaded Run executing without viewers until disabled, unloaded, deleted or the service stops. Does not resume a paused clock or configure automatic restart.',
+      description: 'Keeps this loaded scene executing without viewers until disabled, unloaded, deleted or the service stops. Does not resume a paused clock or configure automatic restart.',
       risk: 'write',
       idempotent: true,
       inputSchema: capabilityJsonSchema(z.object({ background: z.boolean() }).strict()),
-      outputSchema: capabilityJsonSchema(z.object({ simulationRunId: z.string(), leaseCount: z.number(), leasesByKind: z.object({ realtime: z.number(), api: z.number(), background: z.number(), 'maximum-pace': z.number() }) })),
+      outputSchema: capabilityJsonSchema(z.object({ sceneId: z.string(), leaseCount: z.number(), leasesByKind: z.object({ realtime: z.number(), api: z.number(), background: z.number(), 'maximum-pace': z.number() }) })),
     },
     invoke: async (registry, invocation) => {
       const input = z.object({ background: z.boolean() }).strict().parse(invocation.input)
-      return json({ result: await registry.setBackgroundExecution(requireSimulationRunResource(invocation), input.background) })
+      return json({ result: await registry.setBackgroundExecution(requireSceneResource(invocation), input.background) })
     },
   },
   {
     descriptor: {
-      id: 'world.simulation-run.copy',
+      id: 'world.scene.copy',
       moduleId: WORLD_MODULE_ID,
       kind: 'command',
-      scope: { kind: 'resource', resourceType: 'world.simulation-run' },
-      title: 'Copy Simulation Run',
-      description: 'Creates an independent paused copy of this Run at one coherent simulation boundary. Copying does not change how either Run executes.',
+      scope: { kind: 'resource', resourceType: 'world.scene' },
+      title: 'Copy scene',
+      description: 'Creates an independent paused copy of this scene at one coherent simulation boundary. Copying does not change how either scene executes.',
       risk: 'write',
       idempotent: false,
-      inputSchema: capabilityJsonSchema(runCopyInputSchema),
-      outputSchema: capabilityJsonSchema(z.object({ id: simulationRunIdSchema, title: z.string().min(1) })),
+      inputSchema: capabilityJsonSchema(sceneCopyInputSchema),
+      outputSchema: capabilityJsonSchema(z.object({ id: sceneIdSchema, title: z.string().min(1) })),
     },
     invoke: async (registry, invocation) => {
-      const input = runCopyInputSchema.parse(invocation.input)
-      const created = await registry.copy(requireSimulationRunResource(invocation), input.name === undefined ? {} : { name: input.name })
-      const resource = { workspaceId: registry.workspaceId, moduleId: WORLD_MODULE_ID, type: 'world.simulation-run', id: created.id }
+      const input = sceneCopyInputSchema.parse(invocation.input)
+      const created = await registry.copy(requireSceneResource(invocation), input.name === undefined ? {} : { name: input.name })
+      const resource = { workspaceId: registry.workspaceId, moduleId: WORLD_MODULE_ID, type: 'world.scene', id: created.id }
       return json({
         result: { id: created.id, title: (await registry.summary(created.id)).title },
         createdResources: [resource],
@@ -1101,107 +1101,107 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
   },
   {
     descriptor: {
-      id: 'world.simulation-run.execution.read', moduleId: WORLD_MODULE_ID, kind: 'query',
-      scope: { kind: 'resource', resourceType: 'world.simulation-run' },
-      title: 'Read Run execution', description: 'Reads independent playback and pace state, simulation time, maximum-pace availability, and current or most recent acceleration progress.',
-      risk: 'read', idempotent: true, inputSchema: capabilityJsonSchema(emptyInputSchema), outputSchema: capabilityJsonSchema(runExecutionStateSchema),
+      id: 'world.scene.execution.read', moduleId: WORLD_MODULE_ID, kind: 'query',
+      scope: { kind: 'resource', resourceType: 'world.scene' },
+      title: 'Read scene execution', description: 'Reads independent playback and pace state, simulation time, maximum-pace availability, and current or most recent acceleration progress.',
+      risk: 'read', idempotent: true, inputSchema: capabilityJsonSchema(emptyInputSchema), outputSchema: capabilityJsonSchema(scenePlaybackStateSchema),
     },
     invoke: async (registry, invocation) => {
       emptyInputSchema.parse(invocation.input)
-      return json({ result: await registry.executionStatus(requireSimulationRunResource(invocation)) })
+      return json({ result: await registry.executionStatus(requireSceneResource(invocation)) })
     },
   },
   {
     descriptor: {
-      id: 'world.simulation-run.execution.set', moduleId: WORLD_MODULE_ID, kind: 'command',
-      scope: { kind: 'resource', resourceType: 'world.simulation-run' },
-      title: 'Set Run execution', description: 'Independently sets playback to playing or paused and pace to realtime or maximum. Omitted fields retain their current value; maximum pace uses exact shared Pack boundaries.',
-      risk: 'write', idempotent: true, inputSchema: capabilityJsonSchema(executionSetInputSchema), outputSchema: capabilityJsonSchema(runExecutionStateSchema),
+      id: 'world.scene.execution.set', moduleId: WORLD_MODULE_ID, kind: 'command',
+      scope: { kind: 'resource', resourceType: 'world.scene' },
+      title: 'Set scene execution', description: 'Independently sets playback to playing or paused and pace to realtime or maximum. Omitted fields retain their current value; maximum pace uses exact shared Pack boundaries.',
+      risk: 'write', idempotent: true, inputSchema: capabilityJsonSchema(executionSetInputSchema), outputSchema: capabilityJsonSchema(scenePlaybackStateSchema),
     },
     invoke: async (registry, invocation) => {
       const input = executionSetInputSchema.parse(invocation.input)
-      const result = await registry.setExecution(requireSimulationRunResource(invocation), input)
+      const result = await registry.setExecution(requireSceneResource(invocation), input)
       return json({ result }, { status: result.playback === 'playing' && result.pace === 'maximum' ? 202 : 200 })
     },
   },
   {
     descriptor: {
-      id: 'world.simulation-run.execution.advance', moduleId: WORLD_MODULE_ID, kind: 'command',
-      scope: { kind: 'resource', resourceType: 'world.simulation-run' },
-      title: 'Advance Run by duration', description: 'Plays this Run at maximum pace for a fixed simulated duration, then pauses or plays in realtime. Playback can pause and resume the active target.',
-      risk: 'write', idempotent: false, inputSchema: capabilityJsonSchema(executionAdvanceInputSchema), outputSchema: capabilityJsonSchema(runExecutionStateSchema),
+      id: 'world.scene.execution.advance', moduleId: WORLD_MODULE_ID, kind: 'command',
+      scope: { kind: 'resource', resourceType: 'world.scene' },
+      title: 'Advance scene by duration', description: 'Plays this scene at maximum pace for a fixed simulated duration, then pauses or plays in realtime. Playback can pause and resume the active target.',
+      risk: 'write', idempotent: false, inputSchema: capabilityJsonSchema(executionAdvanceInputSchema), outputSchema: capabilityJsonSchema(scenePlaybackStateSchema),
     },
-    invoke: async (registry, invocation) => json({ result: await registry.advanceExecution(requireSimulationRunResource(invocation), executionAdvanceInputSchema.parse(invocation.input)) }, { status: 202 }),
+    invoke: async (registry, invocation) => json({ result: await registry.advanceExecution(requireSceneResource(invocation), executionAdvanceInputSchema.parse(invocation.input)) }, { status: 202 }),
   },
   {
     descriptor: {
-      id: 'world.simulation-run.rename',
+      id: 'world.scene.rename',
       moduleId: WORLD_MODULE_ID,
       kind: 'command',
-      scope: { kind: 'resource', resourceType: 'world.simulation-run' },
-      title: 'Rename Simulation Run',
+      scope: { kind: 'resource', resourceType: 'world.scene' },
+      title: 'Rename scene',
       description: 'Names the scene. Null gives it back the name of the prepared scene it was made from; a scene of one\'s own needs a name. Does not modify simulation state.',
       risk: 'write',
       idempotent: false,
       inputSchema: capabilityJsonSchema(resourceRenameInputSchema),
-      outputSchema: capabilityJsonSchema(simulationRunSummarySchema),
+      outputSchema: capabilityJsonSchema(sceneSummarySchema),
     },
     invoke: async (registry, invocation) => {
       const input = resourceRenameInputSchema.parse(invocation.input)
-      const summary = await registry.rename(requireSimulationRunResource(invocation), input.name, input.expectedTitle)
+      const summary = await registry.rename(requireSceneResource(invocation), input.name, input.expectedTitle)
       return json({ result: summary })
     },
   },
   {
     descriptor: {
-      id: 'world.simulation-run.delete',
+      id: 'world.scene.delete',
       moduleId: WORLD_MODULE_ID,
       kind: 'command',
-      scope: { kind: 'resource', resourceType: 'world.simulation-run' },
-      title: 'Delete Simulation Run',
-      description: 'Permanently stops and deletes a Simulation Run and its persisted state, including active maximum-pace work.',
+      scope: { kind: 'resource', resourceType: 'world.scene' },
+      title: 'Delete scene',
+      description: 'Permanently stops and deletes a scene and its persisted state, including active maximum-pace work.',
       risk: 'destructive',
       idempotent: false,
       inputSchema: z.toJSONSchema(emptyInputSchema, { io: 'input' }),
-      outputSchema: capabilityJsonSchema(simulationRunDeleteResultSchema),
+      outputSchema: capabilityJsonSchema(sceneDeleteResultSchema),
     },
     invoke: async (registry, invocation) => {
       emptyInputSchema.parse(invocation.input)
-      const simulationRunId = requireSimulationRunResource(invocation)
-      return await registry.delete(simulationRunId)
-        ? json({ result: { deleted: true, simulationRunId } })
-        : apiError(404, 'simulation_run_not_found', 'Simulation Run not found')
+      const sceneId = requireSceneResource(invocation)
+      return await registry.delete(sceneId)
+        ? json({ result: { deleted: true, sceneId } })
+        : apiError(404, 'scene_not_found', 'Scene not found')
     },
   },
   {
     descriptor: {
-      id: 'world.simulation-run.read',
+      id: 'world.scene.read',
       moduleId: WORLD_MODULE_ID,
       kind: 'query',
-      scope: { kind: 'resource', resourceType: 'world.simulation-run' },
-      title: 'Read Simulation Run',
-      description: 'Reads the current summary of a selected Simulation Run.',
+      scope: { kind: 'resource', resourceType: 'world.scene' },
+      title: 'Read scene',
+      description: 'Reads the current summary of a selected scene.',
       risk: 'read',
       idempotent: true,
       inputSchema: capabilityJsonSchema(emptyInputSchema),
-      outputSchema: capabilityJsonSchema(simulationRunSummarySchema),
+      outputSchema: capabilityJsonSchema(sceneSummarySchema),
     },
     invoke: async (registry, invocation) => {
-      const simulationRunId = requireSimulationRunResource(invocation)
-      const summary = await registry.summary(simulationRunId)
+      const sceneId = requireSceneResource(invocation)
+      const summary = await registry.summary(sceneId)
       return summary.preparedId !== null
         ? json({ result: summary })
-        : apiError(404, 'simulation_run_not_found', 'Simulation Run not found')
+        : apiError(404, 'scene_not_found', 'Scene not found')
     },
   },
   {
     descriptor: {
-      id: 'world.simulation-run.context',
+      id: 'world.scene.context',
       moduleId: WORLD_MODULE_ID,
       kind: 'query',
-      scope: { kind: 'resource', resourceType: 'world.simulation-run' },
-      title: 'Read Run Context',
-      description: 'The Run as the Assistant sees it: title, simulation time and whether it plays; up to 8 assets with their alerts and the refs of their lead values; each presentation category\'s objects counted by status word with the worst three; record-only Packs; dashboards; and each Pack\'s guidance. Agents pre-fetch it each turn.',
+      scope: { kind: 'resource', resourceType: 'world.scene' },
+      title: 'Read scene Context',
+      description: 'The scene as the Assistant sees it: title, simulation time and whether it plays; up to 8 assets with their alerts and the refs of their lead values; each presentation category\'s objects counted by status word with the worst three; record-only Packs; dashboards; and each Pack\'s guidance. Agents pre-fetch it each turn.',
       risk: 'read',
       idempotent: true,
       publishes: ['context'],
@@ -1210,23 +1210,23 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
     },
     invoke: async (registry, invocation) => {
       emptyInputSchema.parse(invocation.input)
-      const simulationRunId = requireSimulationRunResource(invocation)
-      const runtime = await registry.load(simulationRunId)
+      const sceneId = requireSceneResource(invocation)
+      const runtime = await registry.load(sceneId)
       const snapshot = runtime.snapshot()
-      const context = await assembleRunContext({
-        title: (await registry.summary(simulationRunId)).title, objects: snapshot.objects,
-        clock: snapshot.clock === undefined ? undefined : { ...snapshot.clock, paused: !registry.isAdvancing(runtime.id) }, packs: runtime.packs(), port: runtime.observations(buildSimulationRunActorForAccess(invocation.access)),
-        dashboards: storedDashboards(await registry.dashboards(simulationRunId).read()),
+      const context = await assembleSceneContext({
+        title: (await registry.summary(sceneId)).title, objects: snapshot.objects,
+        clock: snapshot.clock === undefined ? undefined : { ...snapshot.clock, paused: !registry.isAdvancing(runtime.id) }, packs: runtime.packs(), port: runtime.observations(buildSceneActorForAccess(invocation.access)),
+        dashboards: storedDashboards(await registry.dashboards(sceneId).read()),
       })
       return json({ result: publishedContextSchema.parse({ context }) })
     },
   },
   {
     descriptor: {
-      id: 'world.simulation-run.objects.search',
+      id: 'world.scene.objects.search',
       moduleId: WORLD_MODULE_ID,
       kind: 'query',
-      scope: { kind: 'resource', resourceType: 'world.simulation-run' },
+      scope: { kind: 'resource', resourceType: 'world.scene' },
       title: 'Search Operational Objects',
       description: 'Searches current operational-object summaries by Pack, kind, or text with bounded pagination.',
       risk: 'read',
@@ -1235,7 +1235,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       outputSchema: capabilityJsonSchema(objectSearchResultSchema),
     },
     invoke: async (registry, invocation) => {
-      const runtime = await registry.load(requireSimulationRunResource(invocation))
+      const runtime = await registry.load(requireSceneResource(invocation))
       const input = searchObjectsInputSchema.parse(invocation.input)
       const objects = runtime.snapshot().objects
         .filter(object => input.packId === undefined || object.packId === input.packId)
@@ -1256,12 +1256,12 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
   },
   {
     descriptor: {
-      id: 'world.simulation-run.observables.search',
+      id: 'world.scene.observables.search',
       moduleId: WORLD_MODULE_ID,
       kind: 'query',
-      scope: { kind: 'resource', resourceType: 'world.simulation-run' },
+      scope: { kind: 'resource', resourceType: 'world.scene' },
       title: 'Search Observables',
-      description: 'Finds measured values (observables), equipment elements and objects of every Pack in this Run by name, tag or ref; up to 8 queries, 8 matches each. Folds æ, ø and å. Each match gives its exact ref (objectId#signalId), tag, element and objectId. A bare object id lists its lead values first; objectId#tag-or-label resolves a qualified name. When nothing matches fully, each Pack suggests its nearest names. Filter by pack, presentation category or objectId; a Pack id is not an objectId.',
+      description: 'Finds measured values (observables), equipment elements and objects of every Pack in this scene by name, tag or ref; up to 8 queries, 8 matches each. Folds æ, ø and å. Each match gives its exact ref (objectId#signalId), tag, element and objectId. A bare object id lists its lead values first; objectId#tag-or-label resolves a qualified name. When nothing matches fully, each Pack suggests its nearest names. Filter by pack, presentation category or objectId; a Pack id is not an objectId.',
       searchTerms: ['find signal', 'find tag', 'find value', 'which observable', 'search measurements'],
       risk: 'read',
       idempotent: true,
@@ -1269,22 +1269,22 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       outputSchema: capabilityJsonSchema(observablesSearchOutputSchema),
     },
     invoke: async (registry, invocation) => {
-      const runtime = await registry.load(requireSimulationRunResource(invocation))
+      const runtime = await registry.load(requireSceneResource(invocation))
       const input = observablesSearchInputSchema.parse(invocation.input)
       const results = await searchObservables({
         objects: runtime.snapshot().objects, packs: runtime.packs(),
-        port: runtime.observations(buildSimulationRunActorForAccess(invocation.access)),
+        port: runtime.observations(buildSceneActorForAccess(invocation.access)),
       }, input.queries)
       return json({ result: observablesSearchOutputSchema.parse({ results }) })
     },
   },
-  ...displayCapabilities({ runOf: async (registry, invocation) => { const runtime = await registry.load(requireSimulationRunResource(invocation)); return { runtime, actor: buildSimulationRunActorForAccess(invocation.access) } } }),
+  ...displayCapabilities({ sceneOf: async (registry, invocation) => { const runtime = await registry.load(requireSceneResource(invocation)); return { runtime, actor: buildSceneActorForAccess(invocation.access) } } }),
   {
     descriptor: {
-      id: 'world.simulation-run.read-object',
+      id: 'world.scene.read-object',
       moduleId: WORLD_MODULE_ID,
       kind: 'query',
-      scope: { kind: 'resource', resourceType: 'world.simulation-run' },
+      scope: { kind: 'resource', resourceType: 'world.scene' },
       title: 'Read Operational Object',
       description: 'Reads current canonical projected state for one operational object discovered through context or object search.',
       risk: 'read',
@@ -1293,7 +1293,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       outputSchema: capabilityJsonSchema(operationalObjectSchema),
     },
     invoke: async (registry, invocation) => {
-      const runtime = await registry.load(requireSimulationRunResource(invocation))
+      const runtime = await registry.load(requireSceneResource(invocation))
       const input = readObjectInputSchema.parse(invocation.input)
       const object = runtime.snapshot().objects.find(candidate => candidate.id === input.objectId)
       return object
@@ -1306,16 +1306,16 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       id: 'world.procedure.catalog.list',
       moduleId: WORLD_MODULE_ID,
       kind: 'query',
-      scope: { kind: 'resource', resourceType: 'world.simulation-run' },
+      scope: { kind: 'resource', resourceType: 'world.scene' },
       title: 'List procedure catalog',
-      description: 'Lists the procedure documents available to this Simulation Run from its configured sources.',
+      description: 'Lists the procedure documents available to this scene from its configured sources.',
       risk: 'read',
       idempotent: true,
       inputSchema: z.toJSONSchema(procedureCatalogInputSchema, { io: 'input' }),
       outputSchema: capabilityJsonSchema(procedureCatalogSchema),
     },
     invoke: async (registry, invocation) => {
-      const runtime = await registry.load(requireSimulationRunResource(invocation))
+      const runtime = await registry.load(requireSceneResource(invocation))
       const input = procedureCatalogInputSchema.parse(invocation.input)
       return json({ result: await runtime.procedureCatalog({
         refresh: input.refresh,
@@ -1328,16 +1328,16 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       id: 'world.procedure.document.read',
       moduleId: WORLD_MODULE_ID,
       kind: 'query',
-      scope: { kind: 'resource', resourceType: 'world.simulation-run' },
+      scope: { kind: 'resource', resourceType: 'world.scene' },
       title: 'Read procedure document',
-      description: 'Reads parsed procedure guidance, branches and tags without duplicating the original Markdown. Optional stepId selects one exact step and its referenced tags; document context, source identity and total counts remain. Request includeSource only for original-source inspection. This is authored guidance, not proof of physical conditions or executed actions. For an existing procedure Run, pass its sourceId, sourceRevision and sourcePath from world.procedure.runs.list; the current catalog may describe a newer revision.',
+      description: 'Reads parsed procedure guidance, branches and tags without duplicating the original Markdown. Optional stepId selects one exact step and its referenced tags; document context, source identity and total counts remain. Request includeSource only for original-source inspection. This is authored guidance, not proof of physical conditions or executed actions. For an existing procedure run, pass its sourceId, sourceRevision and sourcePath from world.procedure.runs.list; the current catalog may describe a newer revision.',
       risk: 'read',
       idempotent: true,
       inputSchema: z.toJSONSchema(procedureDocumentInputSchema, { io: 'input' }),
       outputSchema: capabilityJsonSchema(procedureDocumentReadSchema),
     },
     invoke: async (registry, invocation) => {
-      const runtime = await registry.load(requireSimulationRunResource(invocation))
+      const runtime = await registry.load(requireSceneResource(invocation))
       const input = procedureDocumentInputSchema.parse(invocation.input)
       const document = await runtime.procedureDocument({
         procedureId: input.procedureId,
@@ -1369,7 +1369,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       id: 'world.procedure.source.read',
       moduleId: WORLD_MODULE_ID,
       kind: 'query',
-      scope: { kind: 'resource', resourceType: 'world.simulation-run' },
+      scope: { kind: 'resource', resourceType: 'world.scene' },
       title: 'Read retained procedure basis',
       description: 'Reads exact source Markdown or a directly cited technical Basis owner retained with a selected procedure publication. Pass sourceId, sourceRevision and sourcePath from the procedure document or its Basis link. Optional section or line selection supports progressive reading. This never substitutes the latest wiki or current code for an unavailable historical source.',
       risk: 'read', idempotent: true,
@@ -1377,7 +1377,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       outputSchema: capabilityJsonSchema(procedureEvidenceOutputSchema),
     },
     invoke: async (registry, invocation) => {
-      const runtime = await registry.load(requireSimulationRunResource(invocation))
+      const runtime = await registry.load(requireSceneResource(invocation))
       const input = procedureEvidenceInputSchema.parse(invocation.input)
       return json({ result: await runtime.procedureEvidence({
         sourceRevision: input.sourceRevision, sourcePath: input.sourcePath,
@@ -1393,9 +1393,9 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       id: 'world.procedure.runs.list',
       moduleId: WORLD_MODULE_ID,
       kind: 'query',
-      scope: { kind: 'resource', resourceType: 'world.simulation-run' },
+      scope: { kind: 'resource', resourceType: 'world.scene' },
       title: 'List procedure runs',
-      description: 'Lists procedure identity, pinned source, status, current step, driver, input requests, step placekeeping and decision metadata in this Simulation Run. Latest continuous-watch status, reason and time remain visible; recorded criterion proof, cited readings and raw watch evidence are omitted by default (evidenceIncluded:false). Pass includeEvidence:true to retrieve the complete retained evidence for review or qualification. This query projection does not change canonical procedure state or the journal.',
+      description: 'Lists procedure identity, pinned source, status, current step, driver, input requests, step placekeeping and decision metadata in this scene. Latest continuous-watch status, reason and time remain visible; recorded criterion proof, cited readings and raw watch evidence are omitted by default (evidenceIncluded:false). Pass includeEvidence:true to retrieve the complete retained evidence for review or qualification. This query projection does not change canonical procedure state or the journal.',
       risk: 'read',
       idempotent: true,
       inputSchema: z.toJSONSchema(procedureRunsListInputSchema, { io: 'input' }),
@@ -1403,22 +1403,22 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
     },
     invoke: async (registry, invocation) => {
       const input = procedureRunsListInputSchema.parse(invocation.input)
-      const runtime = await registry.load(requireSimulationRunResource(invocation))
+      const runtime = await registry.load(requireSceneResource(invocation))
       return json({ result: projectProcedureRuns(proceduresOf(runtime), input.includeEvidence) })
     },
   },
   {
     descriptor: {
       id: 'world.procedure.run.read', moduleId: WORLD_MODULE_ID, kind: 'query',
-      scope: { kind: 'resource', resourceType: 'world.simulation-run' }, title: 'Read current procedure control state',
-      description: 'Reads one coherent canonical procedure Run snapshot: source pin, status, current step, driver, input request, journal sequence and clock, plus the complete current step comment/assessment and existing definition/historical-proof references. Omit runId for the one active Run you drive, or name an exact Run from runs.list. observationsAcquired:false is explicit: no Pack observations, branch comparisons, live tag readings or CSFs are acquired. Recorded notes/decisions do not establish current physical conditions; use step.read or the owning Pack queries for those. This focused read is suitable for current authority/note checks and human-to-AI handback without re-reading other Runs or previous steps. It does not change placekeeping, authority, comments or stored proof.',
+      scope: { kind: 'resource', resourceType: 'world.scene' }, title: 'Read current procedure control state',
+      description: 'Reads one coherent canonical procedure run snapshot: source pin, status, current step, driver, input request, journal sequence and clock, plus the complete current step comment/assessment and existing definition/historical-proof references. Omit runId for the one active run you drive, or name an exact scene from runs.list. observationsAcquired:false is explicit: no Pack observations, branch comparisons, live tag readings or CSFs are acquired. Recorded notes/decisions do not establish current physical conditions; use step.read or the owning Pack queries for those. This focused read is suitable for current authority/note checks and human-to-AI handback without re-reading other scenes or previous steps. It does not change placekeeping, authority, comments or stored proof.',
       searchTerms: ['current procedure state', 'procedure driver', 'procedure note', 'procedure handback'],
       risk: 'read', idempotent: true,
       inputSchema: capabilityJsonSchema(procedureRunReadInputSchema), outputSchema: capabilityJsonSchema(procedureRunReadViewSchema),
     },
     invoke: async (registry, invocation) => {
       const input = procedureRunReadInputSchema.parse(invocation.input)
-      const runtime = await registry.load(requireSimulationRunResource(invocation))
+      const runtime = await registry.load(requireSceneResource(invocation))
       try {
         return json({ result: await procedureRunReadViewFor(registry, runtime, invocation, input) })
       } catch (error) {
@@ -1432,15 +1432,15 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
   {
     descriptor: {
       id: 'world.procedure.decision.read', moduleId: WORLD_MODULE_ID, kind: 'query',
-      scope: { kind: 'resource', resourceType: 'world.simulation-run' },
+      scope: { kind: 'resource', resourceType: 'world.scene' },
       title: 'Read recorded procedure decision',
-      description: 'Reads one exact historical branch decision and its complete retained criterion proof. Pass the immutable selector from an accepted transition view: runId, sourceId, sourceRevision, sourcePath, eventId, sequence and commandId. All must match the retained branch event and the original procedure Run start. Never returns current measurements or a later decision on the same step. This detailed review is not required to continue from an accepted transition receipt.',
+      description: 'Reads one exact historical branch decision and its complete retained criterion proof. Pass the immutable selector from an accepted transition view: runId, sourceId, sourceRevision, sourcePath, eventId, sequence and commandId. All must match the retained branch event and the original procedure run start. Never returns current measurements or a later decision on the same step. This detailed review is not required to continue from an accepted transition receipt.',
       risk: 'read', idempotent: true,
       inputSchema: capabilityJsonSchema(procedureDecisionReadInputSchema), outputSchema: capabilityJsonSchema(procedureTransitionDecisionSchema),
     },
     invoke: async (registry, invocation) => {
       const input = procedureDecisionReadInputSchema.parse(invocation.input)
-      const runtime = await registry.load(requireSimulationRunResource(invocation))
+      const runtime = await registry.load(requireSceneResource(invocation))
       const decision = retainedProcedureDecision(runtime.events(), input)
       if (!decision) return apiError(404, 'procedure_decision_unavailable', 'The exact recorded decision and pinned source are unavailable; current state is not substituted')
       return json({ result: decision })
@@ -1451,9 +1451,9 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       id: 'world.procedure.run.checks.read',
       moduleId: WORLD_MODULE_ID,
       kind: 'query',
-      scope: { kind: 'resource', resourceType: 'world.simulation-run' },
+      scope: { kind: 'resource', resourceType: 'world.scene' },
       title: 'Read current procedure checks',
-      description: 'Reads advisory model evidence for criteria paired with instructions and an optional deterministic normal branch on the exact current step of an active pinned procedure Run. Evidence uses simulation time and does not record an assessment, authorize a branch, or change the Run.',
+      description: 'Reads advisory model evidence for criteria paired with instructions and an optional deterministic normal branch on the exact current step of an active pinned procedure run. Evidence uses simulation time and does not record an assessment, authorize a branch, or change the scene.',
       risk: 'read',
       idempotent: true,
       inputSchema: z.toJSONSchema(procedureChecksReadInputSchema, { io: 'input' }),
@@ -1461,8 +1461,8 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
     },
     invoke: async (registry, invocation) => {
       const input = procedureChecksReadInputSchema.parse(invocation.input)
-      const runtime = await registry.load(requireSimulationRunResource(invocation))
-      const actor = buildSimulationRunActorForAccess(invocation.access)
+      const runtime = await registry.load(requireSceneResource(invocation))
+      const actor = buildSceneActorForAccess(invocation.access)
       try {
         return json({ result: await readProcedureChecks({
           events: () => runtime.events(),
@@ -1482,9 +1482,9 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       id: 'world.procedure.run.step.read',
       moduleId: WORLD_MODULE_ID,
       kind: 'query',
-      scope: { kind: 'resource', resourceType: 'world.simulation-run' },
+      scope: { kind: 'resource', resourceType: 'world.scene' },
       title: 'Read procedure run step',
-      description: 'Reads one operational procedure step with its pinned Run, driver, instructions, indexed branches, complete current branch facts and verdicts, tag values/quality, current CSFs and sequence. Omit runId for the one active Run you drive; omit stepId for its current step. The current comment is complete. includeGuidance:false explicitly returns guidanceIncluded:false and omits only static instruction blocks, branch definitions (including authored assessment condition/applicability) and authored tag descriptions/notes; all current verdicts, reasons, acquired facts and runtime reading caveats remain. Use it only for a known exact step/source; read full guidance when either identity changes. Default true. Historical decision metadata includes proof: an exact immutable decision.read selector where its event/source start remain, otherwise an explicitly current run-state detail reference. Full historical criterion/cited proof is retrieved through that reference. step.definition reads the exact pinned authored step/query through world.procedure.document.read. Current Pack facts remain complete; static authored input is discovered through that reference. Start/transition next retain full guidance; scoped wait accepts the same includeGuidance option. Readings are model values, not instrument validation.',
+      description: 'Reads one operational procedure step with its pinned scene, driver, instructions, indexed branches, complete current branch facts and verdicts, tag values/quality, current CSFs and sequence. Omit runId for the one active run you drive; omit stepId for its current step. The current comment is complete. includeGuidance:false explicitly returns guidanceIncluded:false and omits only static instruction blocks, branch definitions (including authored assessment condition/applicability) and authored tag descriptions/notes; all current verdicts, reasons, acquired facts and runtime reading caveats remain. Use it only for a known exact step/source; read full guidance when either identity changes. Default true. Historical decision metadata includes proof: an exact immutable decision.read selector where its event/source start remain, otherwise an explicitly current run-state detail reference. Full historical criterion/cited proof is retrieved through that reference. step.definition reads the exact pinned authored step/query through world.procedure.document.read. Current Pack facts remain complete; static authored input is discovered through that reference. Start/transition next retain full guidance; scoped wait accepts the same includeGuidance option. Readings are model values, not instrument validation.',
       searchTerms: ['continue procedure', 'run procedure', 'step through procedure', 'work through procedure', 'next procedure step', 'procedure placekeeping'],
       risk: 'read',
       idempotent: true,
@@ -1493,7 +1493,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
     },
     invoke: async (registry, invocation) => {
       const input = procedureStepReadInputSchema.parse(invocation.input)
-      const runtime = await registry.load(requireSimulationRunResource(invocation))
+      const runtime = await registry.load(requireSceneResource(invocation))
       try {
         return json({ result: projectProcedureStepGuidance(await procedureStepViewFor(registry, runtime, invocation, input, 'step'), input.includeGuidance) })
       } catch (error) {
@@ -1505,29 +1505,29 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
   },
   {
     descriptor: {
-      id: 'world.simulation-run.wait',
+      id: 'world.scene.wait',
       moduleId: WORLD_MODULE_ID,
       kind: 'query',
-      scope: { kind: 'resource', resourceType: 'world.simulation-run' },
-      title: 'Wait for a Run change',
-      description: `Waits in your turn, at most ${runWaitMaxMs / 1_000} s of wall time, for the plant to respond or a person to act. Input {afterSequence?, maxWaitMs? (1000-${runWaitMaxMs}), simulationSeconds? (1-600) or untilSimulationTime? (ISO timestamp), events? [{type, procedureRunId?, signalType?}] (up to 8), procedureRunId?, includeGuidance?}; name time, events, or both; simulationSeconds and untilSimulationTime are exclusive. untilSimulationTime uses the exact execution.advance receipt target without adding request latency. On timeout, wait for the same target again; never add time. Optional procedureRunId reacquires all branch observations, including current checks and historical sample windows, into next: potentially expensive. For clock-only checkpoint waits, omit both procedureRunId and includeGuidance, then make the source-required focused reads. Takeover/release/close/reset detection for Runs you drive remains active. includeGuidance:false removes static guidance only, not acquisitions; current facts and exact step.definition remain, marked guidanceIncluded:false. Reload guidance on step/source changes. Returns at the first of: a durable event after afterSequence (a step read's sequence; omitted: from now) matching events, e.g. {"type":"interaction.signal.received","signalType":"process-plant.proposal.approved"}; simulationSeconds of plant time from now; someone else taking over, releasing, closing or resetting a procedure Run you drive (reason driver-changed: stop and report); or maxWaitMs (timeout). At the requested target, simulation-time succeeds even when completion pauses the Run. Before the target, clock-paused means execution is not advancing (including maximum pace): it never plays or advances time. If the Run is deleted, its Workspace removed or World stops, the wait fails at once with simulation_run_closed: stop. Returns reason, fromSequence, sequence, simulationTime, waitedMs, matching events and driverChanged. Call it alone.`,
+      scope: { kind: 'resource', resourceType: 'world.scene' },
+      title: 'Wait for a scene change',
+      description: `Waits in your turn, at most ${sceneWaitMaxMs / 1_000} s of wall time, for the plant to respond or a person to act. Input {afterSequence?, maxWaitMs? (1000-${sceneWaitMaxMs}), simulationSeconds? (1-600) or untilSimulationTime? (ISO timestamp), events? [{type, procedureRunId?, signalType?}] (up to 8), procedureRunId?, includeGuidance?}; name time, events, or both; simulationSeconds and untilSimulationTime are exclusive. untilSimulationTime uses the exact execution.advance receipt target without adding request latency. On timeout, wait for the same target again; never add time. Optional procedureRunId reacquires all branch observations, including current checks and historical sample windows, into next: potentially expensive. For clock-only checkpoint waits, omit both procedureRunId and includeGuidance, then make the source-required focused reads. Takeover/release/close/reset detection for scenes you drive remains active. includeGuidance:false removes static guidance only, not acquisitions; current facts and exact step.definition remain, marked guidanceIncluded:false. Reload guidance on step/source changes. Returns at the first of: a durable event after afterSequence (a step read's sequence; omitted: from now) matching events, e.g. {"type":"interaction.signal.received","signalType":"process-plant.proposal.approved"}; simulationSeconds of plant time from now; someone else taking over, releasing, closing or resetting a procedure run you drive (reason driver-changed: stop and report); or maxWaitMs (timeout). At the requested target, simulation-time succeeds even when completion pauses the scene. Before the target, clock-paused means execution is not advancing (including maximum pace): it never plays or advances time. If the scene is deleted, its Workspace removed or World stops, the wait fails at once with scene_closed: stop. Returns reason, fromSequence, sequence, simulationTime, waitedMs, matching events and driverChanged. Call it alone.`,
       searchTerms: ['wait for plant response', 'wait plant time', 'wait for approval', 'simulation seconds', 'procedure wait'],
       risk: 'read',
       idempotent: true,
-      inputSchema: z.toJSONSchema(runWaitInputSchema, { io: 'input' }),
-      outputSchema: capabilityJsonSchema(runWaitAnswerSchema),
+      inputSchema: z.toJSONSchema(sceneWaitInputSchema, { io: 'input' }),
+      outputSchema: capabilityJsonSchema(sceneWaitAnswerSchema),
     },
     invoke: async (registry, invocation) => {
-      const input = runWaitInputSchema.parse(invocation.input)
-      const simulationRunId = requireSimulationRunResource(invocation)
-      const runtime = await registry.load(simulationRunId)
-      const caller = buildSimulationRunActorForAccess(invocation.access).id
+      const input = sceneWaitInputSchema.parse(invocation.input)
+      const sceneId = requireSceneResource(invocation)
+      const runtime = await registry.load(sceneId)
+      const caller = buildSceneActorForAccess(invocation.access).id
       const clock = () => {
         const current = runtime.snapshot().clock
-        if (!current) throw new Error('Simulation Run clock is not initialized')
-        return { ...current, paused: !registry.isAdvancing(simulationRunId) }
+        if (!current) throw new Error('Scene clock is not initialized')
+        return { ...current, paused: !registry.isAdvancing(sceneId) }
       }
-      const result = await waitForRunChange({
+      const result = await waitForSceneChange({
         input,
         caller,
         driven: drivenRunsOf(caller, runtime.snapshot().procedures?.runs ?? [], runtime.events()),
@@ -1541,8 +1541,8 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
             const timer = setTimeout(callback, delayMs)
             return () => clearTimeout(timer)
           },
-          // Deleting the Run unloads it; removing its Workspace or stopping World closes the registry.
-          closed: () => registry.get(simulationRunId) !== runtime || registry.closing(),
+          // Deleting the scene unloads it; removing its Workspace or stopping World closes the registry.
+          closed: () => registry.get(sceneId) !== runtime || registry.closing(),
         },
       })
       if (input.procedureRunId === undefined) return json({ result })
@@ -1552,10 +1552,10 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
   },
   {
     descriptor: {
-      id: 'world.simulation-run.changes',
+      id: 'world.scene.changes',
       moduleId: WORLD_MODULE_ID,
       kind: 'query',
-      scope: { kind: 'resource', resourceType: 'world.simulation-run' },
+      scope: { kind: 'resource', resourceType: 'world.scene' },
       title: 'Read Simulation Changes',
       description: 'Reads a bounded page of committed changes after a known simulation sequence so an Agent can stay current without re-reading the whole World. An AI caller does not read a command that injects a fault, nor its result: withheld counts them.',
       risk: 'read',
@@ -1564,7 +1564,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       outputSchema: capabilityJsonSchema(simulationChangesSchema),
     },
     invoke: async (registry, invocation) => {
-      const runtime = await registry.load(requireSimulationRunResource(invocation))
+      const runtime = await registry.load(requireSceneResource(invocation))
       const input = readChangesInputSchema.parse(invocation.input)
       const available = runtime.events({ afterSeq: input.afterSequence })
       const page = available.slice(0, input.limit)
@@ -1582,10 +1582,10 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
   },
   {
     descriptor: {
-      id: 'world.simulation-run.history-series.list',
+      id: 'world.scene.history-series.list',
       moduleId: WORLD_MODULE_ID,
       kind: 'query',
-      scope: { kind: 'resource', resourceType: 'world.simulation-run' },
+      scope: { kind: 'resource', resourceType: 'world.scene' },
       title: 'List Simulation History Series',
       description: 'Discovers recorded historian series selected by scene Recording Profiles. Filter by runtime, subject, signal, or literal text; every text term must match somewhere in the metadata, so use one signal concept per query and batch separate focused queries for different series. If user vocabulary does not match, resolve the canonical subject or signal through the active Pack instead of dumping an unfiltered catalog. Treat the returned runtimeId and opaque series id as one reference and pass both unchanged to the sample reader. A live signal path is not a historian series id.',
       risk: 'read',
@@ -1594,7 +1594,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       outputSchema: capabilityJsonSchema(simulationHistorySeriesSchema),
     },
     invoke: async (registry, invocation) => {
-      const runtime = await registry.load(requireSimulationRunResource(invocation))
+      const runtime = await registry.load(requireSceneResource(invocation))
       const input = listHistorySeriesInputSchema.parse(invocation.input)
       const series = runtime.recordingSeries()
         .filter(item => input.runtimeId === undefined || item.runtimeId === input.runtimeId)
@@ -1615,19 +1615,19 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
   },
   {
     descriptor: {
-      id: 'world.simulation-run.history-samples.read',
+      id: 'world.scene.history-samples.read',
       moduleId: WORLD_MODULE_ID,
       kind: 'query',
-      scope: { kind: 'resource', resourceType: 'world.simulation-run' },
+      scope: { kind: 'resource', resourceType: 'world.scene' },
       title: 'Read Simulation History',
-      description: 'Reads one exact historian series. Default summary returns retained-window counts, quality counts, endpoints and extrema without raw rows; choose raw for sequence-paginated samples. Obtain runtimeId and opaque seriesId together from world.simulation-run.history-series.list. Window summaries cover the whole requested time interval, independently of raw page size and cursor. Averages are sample-weighted, not time-weighted; bad/uncertain samples remain included and identified in qualityCounts. Bounds describe retained sampled evidence; retentionGap indicates requests older than those bounds, not complete capture or proof of pruning. Reads are live queries, not a snapshot across calls. Use current-state reads for a current sitrep; history is useful for change, timing, causes or trends.',
+      description: 'Reads one exact historian series. Default summary returns retained-window counts, quality counts, endpoints and extrema without raw rows; choose raw for sequence-paginated samples. Obtain runtimeId and opaque seriesId together from world.scene.history-series.list. Window summaries cover the whole requested time interval, independently of raw page size and cursor. Averages are sample-weighted, not time-weighted; bad/uncertain samples remain included and identified in qualityCounts. Bounds describe retained sampled evidence; retentionGap indicates requests older than those bounds, not complete capture or proof of pruning. Reads are live queries, not a snapshot across calls. Use current-state reads for a current sitrep; history is useful for change, timing, causes or trends.',
       risk: 'read',
       idempotent: true,
       inputSchema: z.toJSONSchema(readHistorySamplesInputSchema, { io: 'input' }),
       outputSchema: capabilityJsonSchema(simulationHistorySamplesSchema),
     },
     invoke: async (registry, invocation) => {
-      const runtime = await registry.load(requireSimulationRunResource(invocation))
+      const runtime = await registry.load(requireSceneResource(invocation))
       const input = readHistorySamplesInputSchema.parse(invocation.input)
       const availableSeries = runtime.recordingSeries()
       const series = availableSeries.find(item => item.runtimeId === input.runtimeId && item.id === input.seriesId)
@@ -1646,7 +1646,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
           guidance: 'Use the returned runtimeId and id together as the historian series reference.',
         })
         return apiError(404, 'historian_series_not_found', 'Historian series not found', {
-          nextOperation: 'world.simulation-run.history-series.list',
+          nextOperation: 'world.scene.history-series.list',
           guidance: 'Discover the exact runtimeId and opaque series id pair by filtering the series catalog; do not use a subject id or live signal path as either field.',
         })
       }
@@ -1671,7 +1671,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
  * compiled scene's timeline and guide. A prepared scene and an inspection come without them, and an AI arranges a scene
  * without touching its script. People keep every view.
  */
-const scriptRedacted: ReadonlySet<string> = new Set(['world.prepared-scene.read', 'world.prepared-scene.inspect', 'world.simulation-run.inspect'])
+const scriptRedacted: ReadonlySet<string> = new Set(['world.prepared-scene.read', 'world.prepared-scene.inspect', 'world.scene.inspect'])
 /** What a result holds as an AI caller reads it: a scene without its script, anything else without a timeline and a guide. */
 const unscripted = (value: unknown): unknown => {
   if (!isObj(value)) return value
@@ -1691,7 +1691,7 @@ const resultWithoutScript = async (response: Response): Promise<Response> => {
 }
 
 const invokeCapability = async (
-  registry: SimulationRunRegistry,
+  registry: SceneRegistry,
   capabilityId: string,
   rawInvocation: unknown,
 ): Promise<Response> => {
@@ -1701,16 +1701,16 @@ const invokeCapability = async (
   const builtinDescriptor = worldCapabilities.descriptors.find(descriptor => descriptor.id === capabilityId)
   if (invocation.idempotencyKey !== undefined && builtinDescriptor && !builtinDescriptor.acceptsIdempotencyKey) return apiError(400, 'idempotency_not_supported', 'This Capability does not support keyed retries; inspect the Resource after an uncertain result.')
 
-  // Delete and arrange close the Run themselves; their own request is no request in flight.
-  const release = invocation.resource?.type === 'world.simulation-run' && capabilityId !== 'world.simulation-run.delete' && capabilityId !== 'world.simulation-run.arrange'
-    ? registry.acquireLease(requireSimulationRunResource(invocation), 'api') : undefined
+  // Delete and arrange close the scene themselves; their own request is no request in flight.
+  const release = invocation.resource?.type === 'world.scene' && capabilityId !== 'world.scene.delete' && capabilityId !== 'world.scene.arrange'
+    ? registry.acquireLease(requireSceneResource(invocation), 'api') : undefined
   try {
-    // The Host broker carries no role set. In a role Run it serves people only
-    // the open Run controls and serves AI nothing Run-scoped.
-    if (invocation.resource?.type === 'world.simulation-run') {
+    // The Host broker carries no role set. In a role scene it serves people only
+    // the open scene controls and serves AI nothing scene-scoped.
+    if (invocation.resource?.type === 'world.scene') {
       const ai = invocation.access.actor.kind === 'ai'
-      if (ai || !roleRunOpenCapabilityIds.has(capabilityId)) {
-        if (await registry.runRoles(requireSimulationRunResource(invocation)) !== null) throw ai ? aiRoleRunRefusal() : roleRequiredRefusal()
+      if (ai || !roleSceneOpenCapabilityIds.has(capabilityId)) {
+        if (await registry.sceneRoles(requireSceneResource(invocation)) !== null) throw ai ? aiRoleSceneRefusal() : roleRequiredRefusal()
       }
     }
     const ai = invocation.access.actor.kind === 'ai'
@@ -1727,12 +1727,12 @@ const invokeCapability = async (
 
     const descriptor = runtimeCapabilityDescriptorsFor(registry).find(candidate => candidate.id === capabilityId)
     if (!descriptor) return apiError(404, 'capability_not_found', 'Capability not found')
-    const simulationRunId = requireSimulationRunResource(invocation)
-    const runtime = await registry.load(simulationRunId)
+    const sceneId = requireSceneResource(invocation)
+    const runtime = await registry.load(sceneId)
     if (!runtime.capabilities().capabilities.some(candidate => candidate.id === capabilityId)) {
-      return apiError(409, 'capability_not_active', `Capability is not active in this Simulation Run: ${capabilityId}`)
+      return apiError(409, 'capability_not_active', `Capability is not active in this scene: ${capabilityId}`)
     }
-    const actor = buildSimulationRunActorForAccess(invocation.access)
+    const actor = buildSceneActorForAccess(invocation.access)
     const transitionRequest = capabilityId === procedureRunTransitionCommandKind ? procedureTransitionInputSchema.parse(invocation.input) : undefined
     const transitionPayload = transitionRequest === undefined ? undefined : (() => {
       const { nextDetail: _nextDetail, ...canonical } = transitionRequest
@@ -1802,20 +1802,20 @@ export const handleWorldModuleApi = async (
     const resourcesMatch = url.pathname.match(/^\/internal\/workspaces\/([^/]+)\/resources$/)
     if (resourcesMatch && request.method === 'GET') {
       const workspaceId = workspaceIdSchema.parse(decodeURIComponent(resourcesMatch[1] ?? ''))
-      return await workspaces.withRuntime(workspaceId, async runtime => json(moduleResourceCollectionSchema.parse({ resources: await resourcesFor(runtime.simulationRuns) })))
+      return await workspaces.withRuntime(workspaceId, async runtime => json(moduleResourceCollectionSchema.parse({ resources: await resourcesFor(runtime.scenes) })))
     }
 
     const definitionsMatch = url.pathname.match(/^\/internal\/workspaces\/([^/]+)\/definitions$/)
     if (definitionsMatch && request.method === 'GET') {
       const workspaceId = workspaceIdSchema.parse(decodeURIComponent(definitionsMatch[1] ?? ''))
-      return await workspaces.withRuntime(workspaceId, async runtime => json(moduleDefinitionCollectionSchema.parse({ definitions: await definitionsFor(runtime.simulationRuns) })))
+      return await workspaces.withRuntime(workspaceId, async runtime => json(moduleDefinitionCollectionSchema.parse({ definitions: await definitionsFor(runtime.scenes) })))
     }
 
     const capabilitiesMatch = url.pathname.match(/^\/internal\/workspaces\/([^/]+)\/capabilities$/)
     if (capabilitiesMatch && request.method === 'GET') {
       const workspaceId = workspaceIdSchema.parse(decodeURIComponent(capabilitiesMatch[1] ?? ''))
       return await workspaces.withRuntime(workspaceId, async runtime => json(moduleCapabilityCollectionSchema.parse({
-        capabilities: [...worldCapabilities.descriptors, ...workspacePackCapabilityDescriptorsFor(runtime.simulationRuns), ...runtimeCapabilityDescriptorsFor(runtime.simulationRuns)],
+        capabilities: [...worldCapabilities.descriptors, ...workspacePackCapabilityDescriptorsFor(runtime.scenes), ...runtimeCapabilityDescriptorsFor(runtime.scenes)],
       })))
     }
 
@@ -1823,7 +1823,7 @@ export const handleWorldModuleApi = async (
     if (invocationMatch && request.method === 'POST') {
       const workspaceId = workspaceIdSchema.parse(decodeURIComponent(invocationMatch[1] ?? ''))
       const capabilityId = decodeURIComponent(invocationMatch[2] ?? '')
-      return await workspaces.withRuntime(workspaceId, async runtime => invokeCapability(runtime.simulationRuns, capabilityId, await readJson(request)))
+      return await workspaces.withRuntime(workspaceId, async runtime => invokeCapability(runtime.scenes, capabilityId, await readJson(request)))
     }
 
     return null
@@ -1837,14 +1837,14 @@ export const handleWorldModuleApi = async (
     if (error instanceof Error && 'code' in error && error.code === 'workspace_closing') return apiError(409, 'workspace_closing', error.message)
     const sharedScreensRefusal = sharedScreensStatus(error)
     if (sharedScreensRefusal !== null && error instanceof Error && 'code' in error && typeof error.code === 'string') return apiError(sharedScreensRefusal, error.code, error.message)
-    if (error instanceof Error && 'code' in error && error.code === 'simulation_run_busy') return apiError(409, 'simulation_run_busy', error.message)
-    if (error instanceof Error && 'code' in error && error.code === 'simulation_run_failed') return apiError(409, 'simulation_run_failed', error.message)
+    if (error instanceof Error && 'code' in error && error.code === 'scene_busy') return apiError(409, 'scene_busy', error.message)
+    if (error instanceof Error && 'code' in error && error.code === 'scene_failed') return apiError(409, 'scene_failed', error.message)
     if (error instanceof Error && 'code' in error && typeof error.code === 'string'
-      && ['scene_changed', 'scene_unreadable', 'simulation_run_commit_uncertain', 'simulation_run_observer_failed', 'simulation_run_recovery_required', 'simulation_run_closed'].includes(error.code)) return apiError(409, error.code, error.message)
+      && ['scene_changed', 'scene_unreadable', 'scene_commit_uncertain', 'scene_observer_failed', 'scene_recovery_required', 'scene_closed'].includes(error.code)) return apiError(409, error.code, error.message)
     if (error instanceof Error && 'code' in error && error.code === 'fast_forward_unsupported') return apiError(422, 'fast_forward_unsupported', error.message)
     if (error instanceof Error && 'code' in error && error.code === 'workspace_capacity_exceeded') return apiError(503, 'workspace_capacity_exceeded', error.message)
-    if (error instanceof Error && 'code' in error && error.code === 'simulation_run_name_changed') {
-      return apiError(409, 'simulation_run_name_changed', error.message)
+    if (error instanceof Error && 'code' in error && error.code === 'scene_name_changed') {
+      return apiError(409, 'scene_name_changed', error.message)
     }
     if (error instanceof SyntaxError) return apiError(400, 'invalid_json', error.message)
     if (error instanceof z.ZodError) return apiError(400, zodErrorCode(error), zodReason(error))
@@ -1852,8 +1852,8 @@ export const handleWorldModuleApi = async (
     if (error instanceof Error && error.message.startsWith('World Module not provisioned:')) {
       return apiError(404, 'workspace_not_found', 'World is not enabled in this Workspace')
     }
-    if (error instanceof Error && error.message.startsWith('Simulation Run not found:')) {
-      return apiError(404, 'simulation_run_not_found', 'Simulation Run not found')
+    if (error instanceof Error && error.message.startsWith('Scene not found:')) {
+      return apiError(404, 'scene_not_found', 'Scene not found')
     }
     throw error
   }

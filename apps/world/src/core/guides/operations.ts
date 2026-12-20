@@ -6,10 +6,10 @@ import {
   moduleIdSchema,
   type PresentationPromptEvidence,
 } from '@leitbild/contracts'
-import type { SimulationRunRegistry } from '../simulation-runs/registry.ts'
-import type { SimulationRunId } from '../model/ids.ts'
+import type { SceneRegistry } from '../scenes/registry.ts'
+import type { SceneId } from '../model/ids.ts'
 import { objectIdSchema } from '../model/ids.ts'
-import type { Actor } from '../simulation-runs/actors.ts'
+import type { Actor } from '../scenes/actors.ts'
 import { createGuideAttempt, currentGuideStep, advanceGuideAttempt } from './store.ts'
 import { guideAttemptIdSchema, type GuideAttempt } from './attempt.ts'
 import { guideFailure, isGuidanceFailure } from './errors.ts'
@@ -43,9 +43,9 @@ export const guideInputs = {
   prompt: z.object({ attemptId: guideAttemptIdSchema, stepAttemptId: z.string().uuid(), effectId: identity, recipient: presentationRecipientSchema, room: workspaceResourceReferenceSchema, requestId: identity, messageId: identity }).strict(),
 }
 
-export interface GuidanceCall { readonly registry: SimulationRunRegistry; readonly runId: SimulationRunId; readonly actor: Actor }
-const subjectOf = (call: GuidanceCall) => workspaceResourceReferenceSchema.parse({ workspaceId: call.registry.workspaceId, moduleId: 'world', type: 'world.simulation-run', id: call.runId })
-const sameSubject = (call: GuidanceCall, subject: PresentationRecipient['subject']): boolean => subject.workspaceId === call.registry.workspaceId && subject.moduleId === 'world' && subject.type === 'world.simulation-run' && String(subject.id) === String(call.runId)
+export interface GuidanceCall { readonly registry: SceneRegistry; readonly sceneId: SceneId; readonly actor: Actor }
+const subjectOf = (call: GuidanceCall) => workspaceResourceReferenceSchema.parse({ workspaceId: call.registry.workspaceId, moduleId: 'world', type: 'world.scene', id: call.sceneId })
+const sameSubject = (call: GuidanceCall, subject: PresentationRecipient['subject']): boolean => subject.workspaceId === call.registry.workspaceId && subject.moduleId === 'world' && subject.type === 'world.scene' && String(subject.id) === String(call.sceneId)
 const recipientOf = (call: GuidanceCall, recipient: PresentationRecipient): PresentationRecipient => {
   if (!sameSubject(call, recipient.subject)) throw guideFailure('presentation_scope_mismatch', 'The receiver belongs to another Resource', 403)
   return call.registry.presentation.current(recipient)
@@ -69,7 +69,7 @@ const effectRequestId = (attempt: GuideAttempt, effectId: string, recipient: Pre
   `guide:${attempt.id}:${attempt.stepAttemptId}:${createHash('sha256').update(JSON.stringify([effectId, recipient.leaseId])).digest('hex').slice(0, 32)}`
 
 const targetAllowed = (call: GuidanceCall, recipient: PresentationRecipient, target: PresentationTarget): (() => boolean) => () => {
-  const runtime = call.registry.get(call.runId)
+  const runtime = call.registry.get(call.sceneId)
   if (!runtime || !sameSubject(call, target.subject)) return false
   const issuer = runtime.inspectionPolicy(call.actor)
   const roles = call.registry.presentation.roleIds(recipient)
@@ -83,7 +83,7 @@ const targetAllowed = (call: GuidanceCall, recipient: PresentationRecipient, tar
 /** Availability is cheap metadata; the receiver reports real panel/display/geometry availability when applying it. */
 export const runPresentationOperation = async (kind: keyof typeof presentationInputs, raw: unknown, call: GuidanceCall): Promise<unknown> => {
   const delivery = call.registry.presentation
-  const runtime = await call.registry.load(call.runId)
+  const runtime = await call.registry.load(call.sceneId)
   // Applies the existing role/side boundary before any target metadata is returned.
   const policy = runtime.inspectionPolicy(call.actor)
   if (kind === 'register') {
@@ -155,10 +155,10 @@ export const runPresentationOperation = async (kind: keyof typeof presentationIn
   return delivery.result(recipientOf(call, input.recipient), input.requestId)
 }
 
-// Every guidance entry loads the Run first. Reuse its validated immutable pin rather than rereading megabytes on each browser poll.
+// Every guidance entry loads the scene first. Reuse its validated immutable pin rather than rereading megabytes on each browser poll.
 const requireGuide = (call: GuidanceCall) => {
-  const scene = call.registry.loadedCompiledScene(call.runId)
-  if (scene.guide === undefined) throw guideFailure('guide_not_available', 'No guide is pinned in this Run', 404)
+  const scene = call.registry.loadedCompiledScene(call.sceneId)
+  if (scene.guide === undefined) throw guideFailure('guide_not_available', 'No guide is pinned in this scene', 404)
   return { guide: scene.guide, startsAt: scene.world.startsAt }
 }
 
@@ -184,7 +184,7 @@ const readPrompt = async (call: GuidanceCall, attempt: GuideAttempt): Promise<{ 
 const guideView = async (call: GuidanceCall, attempt: GuideAttempt, recipient?: PresentationRecipient, present = false): Promise<unknown> => {
   const { guide, startsAt } = await requireGuide(call)
   const step = currentGuideStep(guide, attempt, call.actor.roleIds ?? [])
-  const runtime = await call.registry.load(call.runId)
+  const runtime = await call.registry.load(call.sceneId)
   let deliveryProblem: string | undefined
   if (recipient !== undefined) try { call.registry.presentation.assertGuide(attempt.id, ownReceiver(call, recipient)) }
   catch (error) {
@@ -242,19 +242,19 @@ const guideView = async (call: GuidanceCall, attempt: GuideAttempt, recipient?: 
 }
 
 export const runGuideOperation = async (kind: keyof typeof guideInputs, raw: unknown, call: GuidanceCall): Promise<unknown> => {
-  const runtime = await call.registry.load(call.runId)
+  const runtime = await call.registry.load(call.sceneId)
   runtime.inspectionPolicy(call.actor)
   const { guide, startsAt } = await requireGuide(call)
   if (kind === 'start') {
     const recipient = ownReceiver(call, guideInputs.start.parse(raw).recipient)
     if (guide.entry !== undefined) {
       const evidence = await evaluateGuideCondition({ condition: guide.entry, runtime, actor: call.actor, startsAt, canInspect: id => runtime.inspectionPolicy(call.actor).canInspect(id) })
-      if (evidence.status !== 'satisfied') throw guideFailure('guide_entry_unmet', `${evidence.reason}; continue unguided or start a fresh Run`)
+      if (evidence.status !== 'satisfied') throw guideFailure('guide_entry_unmet', `${evidence.reason}; continue unguided or start a fresh scene`)
     }
     const attempt = createGuideAttempt(guide, call.actor.roleIds ?? [], new Date().toISOString())
     // Validate current references before saving a new identity. Delivery is requested only after the durable write.
     await guideView(call, attempt)
-    await call.registry.guideFile(call.runId, attempt.id).change(current => {
+    await call.registry.guideFile(call.sceneId, attempt.id).change(current => {
       if (current !== null) throw guideFailure('guide_identity_conflict', 'This guide attempt already exists')
       return { next: attempt, result: attempt }
     })
@@ -272,13 +272,13 @@ export const runGuideOperation = async (kind: keyof typeof guideInputs, raw: unk
       ...(guide.planningDefinitionId === undefined ? {} : { planningDefinitionId: guide.planningDefinitionId }),
       ...(guide.planningLabel === undefined ? {} : { planningLabel: guide.planningLabel }),
     }
-    const attempt = await call.registry.guideFile(call.runId, input.attemptId).read()
-    if (attempt === null) throw guideFailure('guide_attempt_unavailable', 'This guide attempt is not available in this Run', 404)
+    const attempt = await call.registry.guideFile(call.sceneId, input.attemptId).read()
+    if (attempt === null) throw guideFailure('guide_attempt_unavailable', 'This guide attempt is not available in this scene', 404)
     return guideView(call, attempt, input.recipient)
   }
   if (kind === 'show') {
     const input = guideInputs.show.parse(raw), recipient = ownReceiver(call, input.recipient)
-    const attempt = await call.registry.guideFile(call.runId, input.attemptId).change(current => {
+    const attempt = await call.registry.guideFile(call.sceneId, input.attemptId).change(current => {
       if (current === null) throw guideFailure('guide_attempt_unavailable', 'This guide attempt is not available', 404)
       currentGuideStep(guide, current, call.actor.roleIds ?? [])
       if (current.status === 'stopped' || current.status === 'completed') throw guideFailure('guide_finished', 'Start a new eligible guide attempt')
@@ -292,8 +292,8 @@ export const runGuideOperation = async (kind: keyof typeof guideInputs, raw: unk
   if (kind === 'advance') {
     const input = guideInputs.advance.parse(raw), recipient = ownReceiver(call, input.recipient)
     if (input.action !== 'resume') call.registry.presentation.assertGuide(input.attemptId, recipient)
-    const file = call.registry.guideFile(call.runId, input.attemptId), current = await file.read()
-    if (current === null) throw guideFailure('guide_attempt_unavailable', 'This guide attempt is not available in this Run', 404)
+    const file = call.registry.guideFile(call.sceneId, input.attemptId), current = await file.read()
+    if (current === null) throw guideFailure('guide_attempt_unavailable', 'This guide attempt is not available in this scene', 404)
     const step = currentGuideStep(guide, current, call.actor.roleIds ?? [])
     const evidence = input.action !== 'next' || step.completion.kind !== 'condition' ? undefined
       : await evaluateGuideCondition({ condition: step.completion.condition, runtime, actor: call.actor, startsAt, canInspect: id => runtime.inspectionPolicy(call.actor).canInspect(id) })
@@ -312,7 +312,7 @@ export const runGuideOperation = async (kind: keyof typeof guideInputs, raw: unk
   if (kind === 'prompt') {
     const input = guideInputs.prompt.parse(raw), recipient = ownReceiver(call, input.recipient)
     call.registry.presentation.assertGuide(input.attemptId, recipient)
-    const next = await call.registry.guideFile(call.runId, input.attemptId).change(attempt => {
+    const next = await call.registry.guideFile(call.sceneId, input.attemptId).change(attempt => {
       if (attempt === null || attempt.status !== 'active' || attempt.stepAttemptId !== input.stepAttemptId) throw guideFailure('guide_prompt_stale', 'This prompt belongs to an earlier guide step')
       const step = currentGuideStep(guide, attempt, call.actor.roleIds ?? [])
       if (step.completion.kind !== 'prompt-response' || step.completion.effectId !== input.effectId
@@ -327,7 +327,7 @@ export const runGuideOperation = async (kind: keyof typeof guideInputs, raw: unk
   }
   const input = guideInputs.receipt.parse(raw), recipient = ownReceiver(call, input.recipient)
   call.registry.presentation.assertGuide(input.attemptId, recipient)
-  const next = await call.registry.guideFile(call.runId, input.attemptId).change(attempt => {
+  const next = await call.registry.guideFile(call.sceneId, input.attemptId).change(attempt => {
     if (attempt === null || attempt.stepAttemptId !== input.stepAttemptId) throw guideFailure('guide_receipt_stale', 'This receipt belongs to an earlier guide step')
     const step = currentGuideStep(guide, attempt, call.actor.roleIds ?? [])
     if (!step.effects.some(effect => effect.id === input.effectId) || input.receipt.requestId !== effectRequestId(attempt, input.effectId, recipient)) throw guideFailure('guide_receipt_stale', 'The receipt does not match this step action')

@@ -46,7 +46,7 @@ const operator = { running: [] as ReadonlyArray<ProcedureId>, controller: false 
 const controller = { ...operator, controller: true }
 
 describe('what the window\'s Plant tools read from the unit', () => {
-  test('a running unit has started, offers no procedure while no safety function calls for one, and the Instructor only to the Run\'s controller', () => {
+  test('a running unit has started, offers no procedure while no safety function calls for one, and the Instructor only to the run\'s controller', () => {
     expect(windowUnit(plantWith(running), operator)).toEqual({ started: true, notRunning: null, instructor: false })
     expect(windowUnit(plantWith(running), controller)).toEqual({ started: true, notRunning: null, instructor: true })
   })
@@ -128,7 +128,7 @@ describe('the Plant\'s window tools offer what the card offered, each by the car
     const route = source('ui/routes/ControlSurfaceRoute.svelte')
     expect(route).toContain('controller={controllerControls}')
     // An external screen (another site's frame) is never offered the Assistant.
-    expect(route).toContain('openAssistant={runAssistantOffered && simulationRunId !== null && externalScreen === null ? openRunAssistant : null}')
+    expect(route).toContain('openAssistant={sceneAssistantOffered && sceneId !== null && externalScreen === null ? openSceneAssistant : null}')
   })
 })
 

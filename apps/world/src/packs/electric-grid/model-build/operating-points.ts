@@ -19,7 +19,7 @@ import type { PriceAreaGroupMw } from './profiles.ts'
 //   AC borders (Svenska kraftnät per Swedish bidding-zone border, Energy-Charts for Finland).
 // - Wind farms and thermal units produce their price area's measured output of their kind (Elhub
 //   production per area and group) in proportion to capacity, at most their capacity.
-// - Run-of-river hydro produces the national measured run-of-river output (ENTSO-E; no per-area
+// - scene-of-river hydro produces the national measured run-of-river output (ENTSO-E; no per-area
 //   value is published) in proportion to capacity. A unit whose inflow share lies below its minimum
 //   stable loading cannot run on it continuously: per price area and minimum, the largest such units
 //   that stay at or above it run on the group's inflow; the others stand (spilling or holding their
@@ -180,7 +180,7 @@ const measuredShareOf = (model: GridModelV2, hour: GridReferenceHourDispatch): (
 }
 
 /**
- * Run-of-river targets where an inflow share lies below a unit's minimum stable loading: per price
+ * scene-of-river targets where an inflow share lies below a unit's minimum stable loading: per price
  * area and minimum share, the largest units are committed while the group's inflow keeps each at
  * or above its minimum, and run at the group's common loading; the rest get 0. Units at or above their
  * minimum are absent from the result and keep their inflow.

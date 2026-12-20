@@ -80,7 +80,7 @@ describe('a fault the scene injects is no reading', () => {
     expect(() => ask('world.process-plant.conditions.evaluate', { plantId: PLANT_ID, condition: { type: 'all', conditions: [{ ...condition, signal: { path: 'pressurizer.levelPercent' }, operator: '>', value: 0 }, condition] } })).toThrow('is a fault the scene injects')
   })
 
-  test('no observable declares one, though the Run records every variable; no recording profile records one; no I&C rule reads one', () => {
+  test('no observable declares one, though the scene records every variable; no recording profile records one; no I&C rule reads one', () => {
     const recordedEverything = { seriesIds: new Set(plant.graph.signalBindings.map(binding => recordingSeriesIdFor(plant.id, binding.path))), intervalMs: 1_000 }
     for (const recording of [null, recordedEverything]) {
       const declared = new Set(plantDeclaration(PLANT_ID as never, plant, recording).observables.map(observable => observable.ref.slice(PLANT_ID.length + 1)))

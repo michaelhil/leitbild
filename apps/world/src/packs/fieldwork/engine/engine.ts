@@ -164,7 +164,7 @@ const runReflex = async (state: EngineState, due: DueReflex, ports: EnginePorts)
 const reflexRoundBudget = 100_000
 
 /**
- * Advances to `targetMs`, running each standing order at the exact Run time
+ * Advances to `targetMs`, running each standing order at the exact scene time
  * it falls due through the same validation as a command.
  */
 export const advanceEngine = async (state: EngineState, targetMs: number, ports: EnginePorts): Promise<AdvanceOutcome> => {
@@ -185,7 +185,7 @@ export const advanceEngine = async (state: EngineState, targetMs: number, ports:
 }
 
 /**
- * Executes an intent at the state's Run time, then the standing orders it
+ * Executes an intent at the state's scene time, then the standing orders it
  * makes due at that moment, such as delivering elsewhere when a site stops
  * accepting.
  */

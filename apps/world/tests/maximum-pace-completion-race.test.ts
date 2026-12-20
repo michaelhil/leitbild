@@ -3,15 +3,15 @@ import { expect, test } from 'bun:test'
 import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
+import { createSceneRegistry } from '../src/core/scenes/registry.ts'
 import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 
-// A fast-forward commits its terminal state before its job releases the Run.
+// A fast-forward commits its terminal state before its job releases the scene.
 // Acting on that terminal state at once (pausing, closing, resetting) must wait
 // for the completing job instead of refusing because maximum pace still holds it.
 test('a fast-forward that has reached its target can be paused, closed and reset at once', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-maximum-pace-completion-'))
-  const registry = createSimulationRunRegistry({
+  const registry = createSceneRegistry({
     dataDir, workspaceId: newWorkspaceId(),
     sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(),
     runtimeAdapters: createTestPackRuntimeAdapters(),

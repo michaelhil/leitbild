@@ -13,7 +13,7 @@ export type RowTarget =
   | { readonly kind: 'subject'; readonly subject: string }
 
 /**
- * `spansObjects`: the list holds several objects' alerts (the Run's, a collection's), not one object's own. `own`: the
+ * `spansObjects`: the list holds several objects' alerts (the scene's, a collection's), not one object's own. `own`: the
  * elements the list is narrowed to, whose own alerts it shows (an element's default, a faceplate).
  */
 export const alertRowTarget = (row: AlertRow, spansObjects: boolean, own: ReadonlyArray<string> = []): RowTarget | null => {

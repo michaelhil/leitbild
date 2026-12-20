@@ -1,10 +1,10 @@
 /**
  * Reads Pack observation content as the caller (architecture A1), the way
  * procedure observations do: every call runs the Pack's system-audience
- * Capability through the Run's gates, so the caller's role and viewer
- * apply. The Run's output parse is the core schema itself (assembly
+ * Capability through the scene's gates, so the caller's role and viewer
+ * apply. The scene's output parse is the core schema itself (assembly
  * accepts only those instances). Validated declarations and topology are
- * cached per Run by revision; a warm call still passes the gates and the Pack
+ * cached per scene by revision; a warm call still passes the gates and the Pack
  * answers `unchanged`.
  */
 import type { z } from 'zod'
@@ -14,9 +14,9 @@ import { OBSERVATION_READ_REFS, type ObservationDeclaration, type observationSha
 import type { Observation } from '../../../core/observation/model.ts'
 import type { TopologyGraph } from '../../../core/observation/topology.ts'
 import type { PackObservationContribution, WorldPack } from '../../../core/packs/protocol.ts'
-import { isRoleGateRefusal } from '../../../core/simulation-runs/role-gates.ts'
+import { isRoleGateRefusal } from '../../../core/scenes/role-gates.ts'
 
-/** `unknown_object`, `not_observed`, or the Run's role-gate code (e.g. `ai_role_run_unsupported`, `role_view_not_supported`). */
+/** `unknown_object`, `not_observed`, or the scene's role-gate code (e.g. `ai_role_scene_unsupported`, `role_view_not_supported`). */
 export interface ObservationRefusal {
   readonly objectId: ObjectId
   readonly refused: { readonly code: string; readonly message: string }
@@ -71,14 +71,14 @@ const isRefusal = (value: unknown): value is ObservationRefusal => typeof value 
 export const createObservationPort = (config: {
   readonly object: (objectId: ObjectId) => OperationalObject | undefined
   readonly provider: (object: OperationalObject) => PackObservationContribution | undefined
-  /** Invokes a system-audience Capability as the caller, through the Run's gates. */
+  /** Invokes a system-audience Capability as the caller, through the scene's gates. */
   readonly query: (capabilityId: string, input: unknown) => Promise<unknown>
   readonly cache: ObservationCache
 }): ObservationPort => {
   const refusal = (objectId: ObjectId, code: string, message: string): ObservationRefusal => ({ objectId, refused: { code, message } })
   const observed = (objectId: ObjectId): { readonly object: OperationalObject; readonly provider: PackObservationContribution } | ObservationRefusal => {
     const object = config.object(objectId)
-    if (!object) return refusal(objectId, 'unknown_object', `No object ${objectId} in this Run`)
+    if (!object) return refusal(objectId, 'unknown_object', `No object ${objectId} in this scene`)
     const provider = config.provider(object)
     return provider ? { object, provider } : refusal(objectId, 'not_observed', `${object.label} declares no observations`)
   }
@@ -180,7 +180,7 @@ export const createObservationPort = (config: {
 /**
  * The port one request reads through (a sample, a compose, one Capability call): it asks the Packs for each
  * declaration, topology, lead and value once, so every view of the request sees one answer, read at one instant, and
- * each Pack query, which reads the Run where it stands, is made once. A sample reads its views' values and its lead
+ * each Pack query, which reads the scene where it stands, is made once. A sample reads its views' values and its lead
  * requests' in one read (R1 perf), and whatever reads them again later in the request is answered from it.
  */
 export const requestPort = (port: ObservationPort): ObservationPort => {

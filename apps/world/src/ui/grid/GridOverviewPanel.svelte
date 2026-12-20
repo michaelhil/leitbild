@@ -1,12 +1,12 @@
 <script lang="ts">
   import { Activity, Bell, ListTree, LocateFixed, ShieldAlert, X } from 'lucide-svelte'
   import { untrack } from 'svelte'
-  import type { OperationalObject, SimulationRunId } from '../../core/model/index.ts'
+  import type { OperationalObject, SceneId } from '../../core/model/index.ts'
   import { parseElectricGridObjectData } from '../../packs/electric-grid/model.ts'
   import type { GridIslandsResult } from '../../packs/electric-grid/queries/islands.ts'
   import { gridAssetItemId, parseGridAssetItemId } from '../../packs/electric-grid/ui/grid-live-layer.ts'
   import { gridCount, gridLocalTimeZone } from '../../packs/electric-grid/ui/operator-alarms.ts'
-  import { querySimulationRunCapability } from '../simulation-run-client.ts'
+  import { querySceneCapability } from '../scene-client.ts'
   import { runOnMount } from '../svelte-lifecycle.svelte.ts'
   import GridAlarmList from './GridAlarmList.svelte'
   import GridAssetBrowser from './GridAssetBrowser.svelte'
@@ -20,7 +20,7 @@
     | { readonly kind: 'bounds'; readonly bounds: readonly [readonly [number, number], readonly [number, number]] }
 
   interface Props {
-    readonly simulationRunId: SimulationRunId
+    readonly sceneId: SceneId
     readonly objects: ReadonlyArray<OperationalObject>
     readonly dataRevision: number
     readonly onClose: () => void
@@ -32,7 +32,7 @@
     readonly onMapCover: (cover: MapCover) => void
   }
 
-  const { simulationRunId, objects, dataRevision, onClose, onFocusMap = () => undefined, selectedItemId = null, onSelectItem = () => undefined, onMapCover }: Props = $props()
+  const { sceneId, objects, dataRevision, onClose, onFocusMap = () => undefined, selectedItemId = null, onSelectItem = () => undefined, onMapCover }: Props = $props()
 
   interface GridOverviewSummary {
     readonly gridId: string
@@ -291,8 +291,8 @@
     if (!requestedGridId) return
     selectAsset(assetId, false)
     try {
-      const result = await querySimulationRunCapability<{ readonly asset: { readonly mapTarget?: MapTarget } }>(
-        simulationRunId,
+      const result = await querySceneCapability<{ readonly asset: { readonly mapTarget?: MapTarget } }>(
+        sceneId,
         'world.electric-grid.asset.get',
         { gridId: requestedGridId, assetId },
       )
@@ -314,7 +314,7 @@
       }
       const item = parseGridAssetItemId(itemId)
       if (!gridItems.some(candidate => candidate.object.id === item.gridId)) {
-        queryError = `Selected Grid ${item.gridId} is not in this Run`
+        queryError = `Selected Grid ${item.gridId} is not in this scene`
         return
       }
       chooseGrid(item.gridId)
@@ -329,8 +329,8 @@
     const sequence = ++summarySequence
     try {
       const [result, islandResult] = await Promise.all([
-        querySimulationRunCapability<GridOverviewSummary>(simulationRunId, 'world.electric-grid.grid.summary', { gridId: requestedGridId }),
-        querySimulationRunCapability<GridIslandsResult>(simulationRunId, 'world.electric-grid.islands.list', { gridId: requestedGridId, limit: 20 }),
+        querySceneCapability<GridOverviewSummary>(sceneId, 'world.electric-grid.grid.summary', { gridId: requestedGridId }),
+        querySceneCapability<GridIslandsResult>(sceneId, 'world.electric-grid.islands.list', { gridId: requestedGridId, limit: 20 }),
       ])
       if (sequence !== summarySequence || gridId !== requestedGridId) return
       summary = result
@@ -344,7 +344,7 @@
   }
 
   $effect(() => {
-    simulationRunId
+    sceneId
     gridId
     refreshRevision
     untrack(() => void loadSummary())
@@ -499,7 +499,7 @@
         </div>
 
         {#if islands && gridId}
-          <GridLfddStages {simulationRunId} {gridId} islands={islands.islands} onChanged={() => void loadSummary()} />
+          <GridLfddStages {sceneId} {gridId} islands={islands.islands} onChanged={() => void loadSummary()} />
         {/if}
 
         {#if islands}
@@ -521,15 +521,15 @@
       </div>
     {:else if view === 'alarms' && gridId}
       {#key gridId}
-        <GridAlarmList {simulationRunId} {gridId} {refreshRevision} timeZone={gridLocalTimeZone} onLocate={assetId => void locateAsset(assetId)} />
+        <GridAlarmList {sceneId} {gridId} {refreshRevision} timeZone={gridLocalTimeZone} onLocate={assetId => void locateAsset(assetId)} />
       {/key}
     {:else if view === 'contingency' && gridId}
       {#key gridId}
-        <GridContingencyView {simulationRunId} {gridId} revision={selectedGridItem?.object.revision ?? 0} {selectedAssetId} onLocate={assetId => void locateAsset(assetId)} />
+        <GridContingencyView {sceneId} {gridId} revision={selectedGridItem?.object.revision ?? 0} {selectedAssetId} onLocate={assetId => void locateAsset(assetId)} />
       {/key}
     {:else if gridId}
       {#key gridId}
-        <GridAssetBrowser {simulationRunId} {gridId} {refreshRevision} {selectedAssetId} onSelectAsset={assetId => selectAsset(assetId, true)} {onFocusMap} />
+        <GridAssetBrowser {sceneId} {gridId} {refreshRevision} {selectedAssetId} onSelectAsset={assetId => selectAsset(assetId, true)} {onFocusMap} />
       {/key}
     {/if}
     {#if queryError}<p class="query-error">{queryError}</p>{/if}

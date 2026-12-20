@@ -4,10 +4,10 @@ import { join, resolve } from 'node:path'
 
 const demo = 'nuclear-maintenance-planning'
 const completionTitle = 'Restore, test and accept the A cooling train'
-const evidenceRun = new Date().toISOString().replaceAll(':', '-')
+const evidenceScene = new Date().toISOString().replaceAll(':', '-')
 const evidenceDirectory = (): string | null => {
   const destination = process.env.LEITBILD_E2E_EVIDENCE_DIR
-  return destination === undefined ? null : join(resolve(destination), `${evidenceRun}-${test.info().title.replace(/[^a-zA-Z0-9]+/g, '-').slice(0, 110)}`)
+  return destination === undefined ? null : join(resolve(destination), `${evidenceScene}-${test.info().title.replace(/[^a-zA-Z0-9]+/g, '-').slice(0, 110)}`)
 }
 const saveEvidence = async (name: string, value: unknown): Promise<void> => {
   const directory = evidenceDirectory()
@@ -65,7 +65,7 @@ const captureRoomEvidence = async (page: Page, workspace: string, playFailed = f
 // A fresh public Workspace exercises the same launch path as the carousel.
 // Provider work is opt-in for routine smoke runs, but must be run explicitly
 // when qualifying a release that changes this demonstration's agent journey.
-const withNuclearPlanning = async (page: Page, play: (planning: FrameLocator, workspace: string, run: string) => Promise<void>) => {
+const withNuclearPlanning = async (page: Page, play: (planning: FrameLocator, workspace: string, scene: string) => Promise<void>) => {
   const mapOrigin = process.env.LEITBILD_E2E_MAP_ORIGIN
   if (mapOrigin) {
     await page.route('**/map/**', async route => {
@@ -86,7 +86,7 @@ const withNuclearPlanning = async (page: Page, play: (planning: FrameLocator, wo
   let playFailed = false
   let playFailure: unknown
   try {
-    const qaName = `QA nuclear planning verification ${evidenceRun} ${test.info().title.replace(/[^a-zA-Z0-9]+/g, '-').slice(0, 90)}`
+    const qaName = `QA nuclear planning verification ${evidenceScene} ${test.info().title.replace(/[^a-zA-Z0-9]+/g, '-').slice(0, 90)}`
     const renamed = await page.request.patch(`/api/workspaces/${encodeURIComponent(workspace.id)}`, { data: { name: qaName } })
     const renameText = await renamed.text()
     await saveEvidence('workspace-label', { workspace: workspace.id, name: qaName, status: renamed.status(), body: renameText })
@@ -97,14 +97,14 @@ const withNuclearPlanning = async (page: Page, play: (planning: FrameLocator, wo
     await expect(world.locator('canvas.maplibregl-canvas')).toBeVisible({ timeout: 90_000 })
     const compare = world.getByRole('link', { name: 'Compare maintenance schedules', exact: true })
     await expect(compare).toBeVisible({ timeout: 90_000 })
-    const run = new URL(page.url()).searchParams.get('world')
-    expect(run).toBeTruthy()
+    const scene = new URL(page.url()).searchParams.get('world')
+    expect(scene).toBeTruthy()
     await compare.click()
     const planning = page.frameLocator('iframe[title="Planning"]')
     await expect(planning.getByRole('heading', { name: 'Nuclear maintenance planning', exact: true })).toBeVisible()
     await expect(page.locator('.workspace-name')).toHaveText(qaName)
     await expect(planning.getByRole('button', { name: /^Existing crews\b/ })).toBeVisible({ timeout: 30_000 })
-    await play(planning, workspace.id, run!)
+    await play(planning, workspace.id, scene!)
   } catch (error) {
     playFailed = true
     playFailure = error
@@ -231,7 +231,7 @@ test('nuclear planning coordinates real crews, task handoffs and an unsaved esti
       await expect(ownerView.getByRole('article', { name: title, exact: true })).toBeVisible({ timeout: 30_000 })
       await expect(ownerView.getByRole('group', { name: 'Flow topology', exact: true })).toBeVisible({ timeout: 30_000 })
       // The owner shell can mount before its first sample. A known reading
-      // qualifies the capture even when the user has paused the Run.
+      // qualifies the capture even when the user has paused the scene.
       const readings = ownerView.locator('obc-readout-list-item')
       await expect.poll(() => readings.evaluateAll((items, flow) => items.some(item => {
         const reading = item as HTMLElement & { value: unknown; unit: unknown }
@@ -325,13 +325,13 @@ test('one schedule viewer changes from a Wednesday 20:00 success to the actual 1
 test('the scoped engineering agent produces an inspectable calculation beside the plan', async ({ page }) => {
   test.skip(process.env.LEITBILD_E2E_ENGINEERING_AGENT !== '1', 'Enable LEITBILD_E2E_ENGINEERING_AGENT=1 with the actual configured provider for agent acceptance.')
   test.setTimeout(300_000)
-  await withNuclearPlanning(page, async (planning, workspace, run) => {
+  await withNuclearPlanning(page, async (planning, workspace, scene) => {
     await expect(planning.getByRole('heading', { name: 'Estimate heat transport', exact: true })).toBeVisible()
     await planning.getByRole('button', { name: /^With HX contractor\b/ }).click()
     await planning.getByRole('button', { name: 'Ask Assistant to calculate', exact: true }).click()
     await expect.poll(() => new URL(page.url()).searchParams.get('agents')).toBeTruthy()
     const room = new URL(page.url()).searchParams.get('agents')!
-    expect(new URL(page.url()).searchParams.get('run')).toBe(run)
+    expect(new URL(page.url()).searchParams.get('scene')).toBe(scene)
     await expect(planning.getByRole('heading', { name: 'Nuclear maintenance planning', exact: true })).toBeVisible()
     await expect(planning.getByRole('button', { name: /^With HX contractor\b/ })).toHaveAttribute('aria-pressed', 'true')
     await expect(planning.getByRole('rowheader').filter({ hasText: completionTitle })).toContainText('20:00')
@@ -349,7 +349,7 @@ test('the scoped engineering agent produces an inspectable calculation beside th
     await saveEvidence('engineering-original', receipt)
     expect(receipt).toMatchObject({
       kind: 'engineering-calculation', mode: 'exploratory-script', qualification: 'research-only',
-      request: { operation: 'run' }, outcome: { status: 'completed' },
+      request: { operation: 'scene' }, outcome: { status: 'completed' },
     })
     expect(receipt.programSource.length).toBeGreaterThan(0)
     expect(receipt.inputs).toEqual(expect.arrayContaining([
@@ -359,7 +359,7 @@ test('the scoped engineering agent produces an inspectable calculation beside th
     expect(receipt.inputs.some((input: { origin: string; value: number; unit: string }) => input.origin === 'assumption'
       && (input.value === 4.18 && input.unit.includes('kJ') || input.value === 4180 && input.unit.includes('J')))).toBe(true)
     expect(receipt.sources).toEqual(expect.arrayContaining([
-      expect.objectContaining({ subjectId: 'plant:maintenance', profile: 'plant-maintenance', source: expect.objectContaining({ id: run }) }),
+      expect.objectContaining({ subjectId: 'plant:maintenance', profile: 'plant-maintenance', source: expect.objectContaining({ id: scene }) }),
     ]))
     expect(receipt.observationRefs).toEqual(expect.arrayContaining([
       expect.objectContaining({ quantityId: 'componentCoolingWaterPumpB.flowKgPerS' }),

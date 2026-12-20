@@ -464,7 +464,7 @@ test('a foldout waits for the step its heading names', () => {
   expect(procedureFoldoutBeforeStart('Foldout: applies at every step', steps, 'a')).toBe(false)
 })
 
-test('a reference document inherits the foldout of the procedure that sent the Run there, along the chain', () => {
+test('a reference document inherits the foldout of the procedure that sent the run there, along the chain', () => {
   const run = (procedureId: string, target: string, status = 'transferred', plantId = 'plant:a', simulationTime = '2026-11-08T08:00:00.000Z') => ({ procedureId, status, scope: { plantId }, stepStates: [{ decision: { targetKind: 'procedure', target, simulationTime } }] }) as unknown as Parameters<typeof procedurePriorFoldout>[0][number]
   const foldout = { title: 'Foldout: applies from Step 5', text: '- Keep.', tagIds: [], sourceLine: 1 }
   const documents = { 'E-0': { procedureId: 'E-0', foldout }, 'E-2': { procedureId: 'E-2' } } as unknown as Record<string, ReturnType<Parameters<typeof procedurePriorFoldout>[1]>>

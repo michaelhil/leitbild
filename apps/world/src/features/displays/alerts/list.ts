@@ -123,7 +123,7 @@ const fitWithAggregates = (lines: ReadonlyArray<ListLine>, room: number): Return
   return { shown, pinned, hidden: [...head.slice(shown.length), ...end.filter(line => !kept.has(line))].flatMap(rowsOf) }
 }
 
-/** Age in Run time as m:ss under an hour, else h mm: the onset order reads at a glance. */
+/** Age in scene time as m:ss under an hour, else h mm: the onset order reads at a glance. */
 export const ageText = (nowMs: number, row: AlertRow): string | null => {
   const at = simulationMs(row)
   if (at === null || !Number.isFinite(nowMs)) return null

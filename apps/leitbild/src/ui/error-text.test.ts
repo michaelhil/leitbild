@@ -34,7 +34,7 @@ describe('plain error text', () => {
   })
 
   test('keeps a Module\'s own sentence, but never raw diagnostics', () => {
-    expect(plainErrorText(failure('capability_refused', 'This Run is paused. Resume it first.', 409))).toBe('This Run is paused. Resume it first.')
+    expect(plainErrorText(failure('capability_refused', 'This scene is paused. Resume it first.', 409))).toBe('This scene is paused. Resume it first.')
     expect(plainErrorText(failure('capability_invocation_failed', 'Module Capability invocation returned HTTP 500', 500))).toBe(GENERIC_ERROR_TEXT)
     expect(plainErrorText(failure('invalid_request', '[{"code":"invalid_type"}]', 400))).toBe(GENERIC_ERROR_TEXT)
     expect(plainErrorText(new Error('TypeError: x is undefined'))).toBe(GENERIC_ERROR_TEXT)

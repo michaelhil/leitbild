@@ -1,7 +1,7 @@
-import type { SimulationRunId, GeoJsonPolygon, IsoTimestamp, OperationalObject } from '../../core/model/index.ts'
+import type { SceneId, GeoJsonPolygon, IsoTimestamp, OperationalObject } from '../../core/model/index.ts'
 import { packMapFeatureSchema, type PackMapFeature, type PackMapFeatureQuery, type PackObjectPresentationContext } from '../../core/packs/protocol.ts'
 import type { ActivePackViews } from '../../core/packs/active-views.ts'
-import { querySimulationRunCapability, type SimulationRunRequestOptions } from '../simulation-run-client.ts'
+import { querySceneCapability, type SceneRequestOptions } from '../scene-client.ts'
 
 export interface MapFeatureLoaderContext {
   readonly viewport: GeoJsonPolygon
@@ -13,10 +13,10 @@ export interface MapFeatureLoaderContext {
 export interface MapFeatureRuntimeConfig {
   readonly pack: () => ActivePackViews | null
   readonly objects: () => ReadonlyArray<OperationalObject>
-  readonly simulationRunId: () => SimulationRunId | null
+  readonly sceneId: () => SceneId | null
   readonly currentTime: () => IsoTimestamp | undefined
   /**
-   * The roles the screen shows Packs in a role Run (the role dialog's See
+   * The roles the screen shows Packs in a role scene (the role dialog's See
    * boxes), or null in open mode. A Pack's map features receive it as its
    * object presentation does, so what a screen does not see stays off the
    * map in every layer a Pack draws.
@@ -28,7 +28,7 @@ export interface MapFeatureRuntimeConfig {
    */
   readonly selectedObjectId: () => string | null
   /**
-   * The revision of the Run data Packs read besides its objects: the World
+   * The revision of the scene data Packs read besides its objects: the World
    * view's per-Pack data revisions in this perspective. A load that changes
    * nothing but the selection keeps the last map-area query results only
    * while it holds.
@@ -37,9 +37,9 @@ export interface MapFeatureRuntimeConfig {
   readonly queryTimeoutMs?: number
   readonly onWarnings?: (messages: ReadonlyArray<string>) => void
   readonly queryCapability?: (
-    simulationRunId: SimulationRunId,
+    sceneId: SceneId,
     request: PackMapFeatureQuery,
-    options?: SimulationRunRequestOptions,
+    options?: SceneRequestOptions,
   ) => Promise<unknown>
 }
 
@@ -81,7 +81,7 @@ const createAbortSignalWithTimeout = (
 }
 
 /**
- * What a load asked the Run for: its map-area requests, over which objects,
+ * What a load asked the scene for: its map-area requests, over which objects,
  * data revision and selection, and what came back.
  */
 interface QueriedLoad {
@@ -97,7 +97,7 @@ interface MapQueryResult {
 }
 
 /**
- * Loads the active Packs' synchronous features and typed Run queries.
+ * Loads the active Packs' synchronous features and typed scene queries.
  * A selection change redraws synchronous features and keeps the results of
  * unchanged queries over the same objects, data revision and roles.
  */
@@ -120,15 +120,15 @@ export const createMapFeatureLoader = (
     const pack = config.pack()
     if (!pack) { lastQueried = null; config.onWarnings?.([]); return [] }
     const syncFeatures = pack.presentation.mapFeatures?.(presentation) ?? []
-    const simulationRunId = config.simulationRunId()
-    if (!simulationRunId) { lastQueried = null; config.onWarnings?.([]); return syncFeatures }
+    const sceneId = config.sceneId()
+    if (!sceneId) { lastQueried = null; config.onWarnings?.([]); return syncFeatures }
     const requests = pack.presentation.mapFeatureQueries?.(presentation) ?? []
     if (requests.length === 0) { lastQueried = null; config.onWarnings?.([]); return syncFeatures }
-    const key = JSON.stringify([simulationRunId, config.dataRevision(), seenRoleIds])
+    const key = JSON.stringify([sceneId, config.dataRevision(), seenRoleIds])
     const previous = lastQueried
     const reused = previous?.key === key && previous.objects === objects && previous.selectedObjectId !== selectedObjectId ? previous.results : undefined
     const query = config.queryCapability ?? (async (id, request, options) =>
-      await querySimulationRunCapability(id, request.capabilityId, request.input, options))
+      await querySceneCapability(id, request.capabilityId, request.input, options))
     const timeout = createAbortSignalWithTimeout(
       context.signal,
       config.queryTimeoutMs ?? defaultMapFeatureQueryTimeoutMs,
@@ -139,7 +139,7 @@ export const createMapFeatureLoader = (
         const known = reused?.get(requestKey)
         if (known !== undefined) return [requestKey, known]
         try {
-          const result = await query(simulationRunId, request, { signal: timeout.signal })
+          const result = await query(sceneId, request, { signal: timeout.signal })
           const truncated = typeof result === 'object' && result !== null && 'truncated' in result && result.truncated === true
           return [requestKey, {
             features: mapFeaturesFromQueryResult(result),

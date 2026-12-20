@@ -3,7 +3,7 @@ import { canonicalPhysicalJson, physicalLayoutDataSchema } from './model.ts'
 import { physicalSceneShapeHash, validateRetainedPhysicalSource } from './source-validation.ts'
 import { compilePhysicalScene } from './native/drafting/compile-scene.ts'
 
-/** Runs in the browser source worker and in non-browser checks. */
+/** Scenes in the browser source worker and in non-browser checks. */
 export const compileRetainedPhysicalSource = async (input: unknown): Promise<PackPhysicalScene> => {
   const data = physicalLayoutDataSchema.parse(input)
   await validateRetainedPhysicalSource(data)

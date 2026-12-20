@@ -191,7 +191,7 @@ describe('reference layer controller and build recovery', () => {
       const controller = createReferenceLayerController({ requestIdle: callback => callback(), onError: message => mapErrors.push(message) })
       controller.register({
         runtime,
-        simulationRunId: 'run-1',
+        sceneId: 'scene-1',
         styles: [gridNorwayStyle],
         appearance: { theme: 'light' },
         layerGroups: electricGridPackView.presentation.mapLayerGroups ?? [],

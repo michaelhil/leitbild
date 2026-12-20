@@ -11,7 +11,7 @@ import type { ObservationDeclaration } from '../../../core/observation/capabilit
 import type { Observable } from '../../../core/observation/model.ts'
 import { normalized } from '../../../core/model/text-search.ts'
 import { fold } from '../observation/fold.ts'
-import type { SearchRun } from '../observation/search.ts'
+import type { SearchScene } from '../observation/search.ts'
 import type { VignetteElement, VignetteValue } from './model.ts'
 
 export interface Declared {
@@ -25,13 +25,13 @@ export interface Declared {
 /** Two names alike once folded: case, marks, æ/ø/å and punctuation aside. */
 export const same = (left: string, right: string): boolean => normalized(fold(left)) === normalized(fold(right))
 
-export const visibleObject = (run: SearchRun, objectId: string): OperationalObject | undefined =>
-  run.objects.find(object => object.id === objectId)
+export const visibleObject = (scene: SearchScene, objectId: string): OperationalObject | undefined =>
+  scene.objects.find(object => object.id === objectId)
 
 /** An object's declaration as the caller reads it (with these elements' observables), or null where it declares none to the caller. */
-export const declarationOf = async (run: SearchRun, objectId: string, elementIds?: ReadonlyArray<string>): Promise<ObservationDeclaration | null> => {
-  if (visibleObject(run, objectId) === undefined) return null
-  const [declaration] = await run.port.declarations([objectId as ObjectId], elementIds)
+export const declarationOf = async (scene: SearchScene, objectId: string, elementIds?: ReadonlyArray<string>): Promise<ObservationDeclaration | null> => {
+  if (visibleObject(scene, objectId) === undefined) return null
+  const [declaration] = await scene.port.declarations([objectId as ObjectId], elementIds)
   return declaration === undefined || 'refused' in declaration ? null : declaration
 }
 
@@ -49,12 +49,12 @@ const indexOf = (declaration: ObservationDeclaration) => indexes.get(declaration
 })()
 
 /** The declarations of these refs, by ref, in their declaration's order; a ref the caller may not read is absent. */
-export const declaredRefs = async (run: SearchRun, refs: ReadonlyArray<string>): Promise<ReadonlyMap<string, Declared>> => {
+export const declaredRefs = async (scene: SearchScene, refs: ReadonlyArray<string>): Promise<ReadonlyMap<string, Declared>> => {
   const found = new Map<string, Declared>()
   const asking = new Set(refs)
   for (const objectId of new Set(refs.map(refObjectId))) {
-    const object = visibleObject(run, objectId)
-    const base = await declarationOf(run, objectId)
+    const object = visibleObject(scene, objectId)
+    const base = await declarationOf(scene, objectId)
     if (object === undefined || base === null) continue
     const measured = measuredOf(base)
     const add = (declaration: ObservationDeclaration): void => {
@@ -69,7 +69,7 @@ export const declaredRefs = async (run: SearchRun, refs: ReadonlyArray<string>):
     const missing = refs.filter(ref => refObjectId(ref) === objectId && !found.has(ref)).map(ref => ref.slice(ref.indexOf('#') + 1))
     const asked = base.elements.filter(element => missing.some(signal => signal.includes(element.id))).map(element => element.id)
     if (asked.length > 0) {
-      const extended = await declarationOf(run, objectId, asked)
+      const extended = await declarationOf(scene, objectId, asked)
       if (extended !== null) add(extended)
     }
   }
@@ -108,5 +108,5 @@ const named = ({ id, class: kind, label, shortLabel, group, parent, component }:
   ({ id, class: kind, label, ...(shortLabel === undefined ? {} : { shortLabel }), ...(group === undefined ? {} : { group }), ...(parent === undefined ? {} : { parent }), ...(component === undefined ? {} : { component }) })
 
 /** The devices an element bundles (a vessel's relief and block valves): the declared elements naming it as their parent. */
-export const bundledDevices = async (run: SearchRun, objectId: string, elementId: string): Promise<ReadonlyArray<VignetteElement>> =>
-  ((await declarationOf(run, objectId))?.elements ?? []).filter(element => element.parent === elementId).map(named)
+export const bundledDevices = async (scene: SearchScene, objectId: string, elementId: string): Promise<ReadonlyArray<VignetteElement>> =>
+  ((await declarationOf(scene, objectId))?.elements ?? []).filter(element => element.parent === elementId).map(named)

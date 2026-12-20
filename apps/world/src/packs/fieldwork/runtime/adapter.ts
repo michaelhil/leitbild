@@ -1,5 +1,5 @@
 import { nowIso, type CommandEnvelope, type CommandResult, type GeoJsonPoint, type IsoTimestamp, type ObjectAudience, type ObjectId, type OperationalObject, type Provenance, type RoleSees } from '../../../core/model/index.ts'
-import { defaultSimulationRunRuntimePolicy } from '../../../core/simulation-runs/runtime-persistence-policy.ts'
+import { defaultSceneRuntimePolicy } from '../../../core/scenes/runtime-persistence-policy.ts'
 import type { RoutingAdapter } from '../../../routing/protocol.ts'
 import type { PackCommandContext, PackRuntimeAdapter, PackRuntimeConnection, PackRuntimeConnectionConfig, PackRuntimeEvent, PackRuntimeEventHandler, PackRuntimeHealth, PackRuntimeQuery } from '../../../simulation/protocol.ts'
 import { createRuntimeStateWriter } from '../../../simulation/runtime-state-writer.ts'
@@ -38,13 +38,13 @@ import { savedStateSchema, type SavedState } from './saved-state.ts'
 
 type QueryId = typeof fieldworkQueryIds[keyof typeof fieldworkQueryIds]
 
-/** A restored Run whose saved Fieldwork state this runtime does not read: refused, never migrated. */
+/** A restored scene whose saved Fieldwork state this runtime does not read: refused, never migrated. */
 const savedStateInvalid = (error: unknown): Error =>
-  new Error(refusal('fieldwork_saved_state_invalid', `This runtime cannot read this Run's saved Fieldwork state, so the Run cannot be restored; start a new Run (${error instanceof Error ? error.message.slice(0, 300) : String(error)})`))
+  new Error(refusal('fieldwork_saved_state_invalid', `This runtime cannot read this scene's saved Fieldwork state, so the scene cannot be restored; start a new scene (${error instanceof Error ? error.message.slice(0, 300) : String(error)})`))
 
-/** Wall-time cadence at which positions follow the Run clock between explicit advances. */
+/** Wall-time cadence at which positions follow the scene clock between explicit advances. */
 const tickIntervalMs = 1_000
-/** How often one command plans and routes again when the Run deleted Fieldwork records while it was routing. */
+/** How often one command plans and routes again when the scene deleted Fieldwork records while it was routing. */
 const routingAttempts = 3
 
 const message = (error: unknown): string => error instanceof Error ? error.message : String(error)
@@ -74,13 +74,13 @@ export const causedBy = (commander: Commander | undefined, audience: ObjectAudie
 }
 
 const connectFieldwork = async (config: PackRuntimeConnectionConfig, routing: RoutingAdapter): Promise<PackRuntimeConnection> => {
-  const runClock = config.runClock
-  if (runClock === undefined) throw new Error('The Fieldwork runtime runs only on its Run clock')
-  const clockMs = (): number => Date.parse(runClock.read().currentTime)
+  const sceneClock = config.sceneClock
+  if (sceneClock === undefined) throw new Error('The Fieldwork runtime runs only on its scene clock')
+  const clockMs = (): number => Date.parse(sceneClock.read().currentTime)
   const store = config.runtimeStateStore
   const raw = await store?.load() ?? null
   if (config.initialObjects !== undefined && store !== undefined && raw === null) {
-    throw new Error('Fieldwork runtime state is missing on a restored Run; leg progress cannot be reconstructed')
+    throw new Error('Fieldwork runtime state is missing on a restored scene; leg progress cannot be reconstructed')
   }
   const savedRead = raw === null ? null : savedStateSchema.safeParse(raw)
   if (savedRead !== null && !savedRead.success) throw savedStateInvalid(savedRead.error)
@@ -89,7 +89,7 @@ const connectFieldwork = async (config: PackRuntimeConnectionConfig, routing: Ro
   const engineConfig = saved?.config ?? fieldworkConfigSchema.parse(config.scene.runtimeConfig)
   let serials = saved?.serials ?? { unit: 1, task: 1 }
   const objects = (config.initialObjects ?? config.scene.initialObjects).filter(object => object.packId === fieldworkPackId)
-  /** The Run's declared roles and sides; none of either in open mode. */
+  /** The scene's declared roles and sides; none of either in open mode. */
   const roles = config.scene.roles ?? []
   const readState = (): EngineState => readEngineState({
     config: engineConfig,
@@ -101,7 +101,7 @@ const connectFieldwork = async (config: PackRuntimeConnectionConfig, routing: Ro
   try {
     current = readState()
   } catch (error) {
-    // A restored Run whose Fieldwork records this runtime does not read is refused, never migrated.
+    // A restored scene whose Fieldwork records this runtime does not read is refused, never migrated.
     if (config.initialObjects !== undefined) throw savedStateInvalid(error)
     throw error
   }
@@ -113,9 +113,9 @@ const connectFieldwork = async (config: PackRuntimeConnectionConfig, routing: Ro
   const publishedMotion = new Map<string, PublishedMotion>([...current.motion].map(([id, motion]) => [id, { point: motion.point, progressMs: motion.progressMs, impacts: motion.impacts }]))
   /** Each track's last published sighting; a track's position between transitions is snapshot-only. */
   const publishedSightings = new Map([...current.combat.sightings].map(([id, sighting]) => [id, sighting.observedAtMs]))
-  /** Records the Run has held, so one it no longer holds was deleted rather than not yet committed. */
-  const heldByRun = new Set<string>()
-  const deletedByRun = new Set<string>()
+  /** Records the scene has held, so one it no longer holds was deleted rather than not yet committed. */
+  const heldByScene = new Set<string>()
+  const deletedByScene = new Set<string>()
 
   const handlers = new Set<PackRuntimeEventHandler>()
   let closed = false
@@ -135,7 +135,7 @@ const connectFieldwork = async (config: PackRuntimeConnectionConfig, routing: Ro
   const persistence = createRuntimeStateWriter({
     ...(store === undefined ? {} : { store }),
     readState: savedState,
-    delayMs: defaultSimulationRunRuntimePolicy.runtimePrivateStateFlushIntervalMs,
+    delayMs: defaultSceneRuntimePolicy.runtimePrivateStateFlushIntervalMs,
     label: 'fieldwork',
     onError: error => fault('save-runtime-state', error, 'degraded'),
   })
@@ -205,14 +205,14 @@ const connectFieldwork = async (config: PackRuntimeConnectionConfig, routing: Ro
     for (const handler of handlers) handler({ type: 'event.emission', events, emittedAt: at, runtimeId: fieldworkRuntimeId })
   }
 
-  /** Records the Run no longer holds: deletions it committed, seen through its projection or its committed events. */
+  /** Records the scene no longer holds: deletions it committed, seen through its projection or its committed events. */
   const deletedRecords = (state: EngineState): ReadonlySet<string> => {
     const deleted = new Set<string>()
     for (const id of [...state.units.keys(), ...state.tasks.keys()]) {
-      if (deletedByRun.has(id)) deleted.add(id)
+      if (deletedByScene.has(id)) deleted.add(id)
       else if (config.objectById !== undefined) {
-        if (config.objectById(id as ObjectId) !== undefined) heldByRun.add(id)
-        else if (heldByRun.has(id)) deleted.add(id)
+        if (config.objectById(id as ObjectId) !== undefined) heldByScene.add(id)
+        else if (heldByScene.has(id)) deleted.add(id)
       }
     }
     return deleted
@@ -222,14 +222,14 @@ const connectFieldwork = async (config: PackRuntimeConnectionConfig, routing: Ro
     return deleted.size === 0 ? { state, transitions: [], deleted } : { ...removeRecords(state, deleted), deleted }
   }
 
-  /** Makes a state current: drops what the Run deleted meanwhile, publishes the change and schedules a save. */
+  /** Makes a state current: drops what the scene deleted meanwhile, publishes the change and schedules a save. */
   const commit = (next: EngineState, transitions: ReadonlyArray<Transition>, commander?: Commander): void => {
     const pruned = withoutDeleted(next)
     if (next === current && transitions.length === 0 && pruned.deleted.size === 0) return
     for (const id of pruned.deleted) {
       published.delete(id)
       publishedMotion.delete(id)
-      deletedByRun.delete(id)
+      deletedByScene.delete(id)
     }
     current = pruned.state
     publish(current, [...transitions.filter(transition => !pruned.deleted.has(transition.record.id)), ...pruned.transitions], commander)
@@ -237,7 +237,7 @@ const connectFieldwork = async (config: PackRuntimeConnectionConfig, routing: Ro
   }
 
   /**
-   * The state with each road unit's road weather read now, when the Run has
+   * The state with each road unit's road weather read now, when the scene has
    * the Weather Pack. A failed Weather read is no engine fault: the units
    * keep the pace last read, and runtime health stays degraded until a
    * Weather read succeeds again.
@@ -280,7 +280,7 @@ const connectFieldwork = async (config: PackRuntimeConnectionConfig, routing: Ro
     return next
   }
 
-  /** An id of this kind no object of the Run holds, from the kind's next serial on. */
+  /** An id of this kind no object of the scene holds, from the kind's next serial on. */
   const freshId = (kind: 'unit' | 'task'): { readonly id: string; readonly serials: typeof serials } => {
     for (let number = serials[kind]; ; number++) {
       const id = `${kind}:${number}`
@@ -291,7 +291,7 @@ const connectFieldwork = async (config: PackRuntimeConnectionConfig, routing: Ro
 
   const unavailableReason = refusal('runtime_unavailable', 'The Fieldwork runtime is unavailable; inspect runtime health')
 
-  /** Each query by its Capability id; every one reads the current state without what the Run deleted. */
+  /** Each query by its Capability id; every one reads the current state without what the scene deleted. */
   const queries: Readonly<Record<QueryId, (query: PackRuntimeQuery, viewer: ReturnType<typeof resolveViewer>) => Promise<unknown>>> = {
     [fieldworkQueryIds.planningBasis]: async query =>
       await readFieldworkPlanningSource({ state: withoutDeleted(current).state, input: query.input, routing }),
@@ -343,7 +343,7 @@ const connectFieldwork = async (config: PackRuntimeConnectionConfig, routing: Ro
         if (!plan.ok) return refused(plan.reason)
         const legs = await prepareLegs(base, plan.routes, routing)
         if (!legs.ok) return refused(legs.reason)
-        // The Run may have deleted Fieldwork records while this command was routing; then it plans and routes again.
+        // The scene may have deleted Fieldwork records while this command was routing; then it plans and routes again.
         commit(current, [])
         if (current !== base) continue
         const outcome = commitIntent(base, prepared.intent, prepared.actor, legs.legs)
@@ -354,7 +354,7 @@ const connectFieldwork = async (config: PackRuntimeConnectionConfig, routing: Ro
         succeeded()
         return { ok: true, commandId: command.id, acceptedAt: nowIso() }
       }
-      return refused(refusal('records_changed', `Fieldwork records were deleted from the Run each time this command was routed, ${routingAttempts} times in a row; send it again`))
+      return refused(refusal('records_changed', `Fieldwork records were deleted from the scene each time this command was routed, ${routingAttempts} times in a row; send it again`))
     } catch (error) {
       fault('command', error, 'failed')
       return refused(refusal('runtime_unavailable', `The Fieldwork runtime failed running ${command.kind}: ${message(error)}`))
@@ -383,7 +383,7 @@ const connectFieldwork = async (config: PackRuntimeConnectionConfig, routing: Ro
   }, tickIntervalMs)
 
   return {
-    getSnapshot: async () => ({ simulationRunId: config.simulationRunId, objects: [...published.values()], capturedAt: nowIso() }),
+    getSnapshot: async () => ({ sceneId: config.sceneId, objects: [...published.values()], capturedAt: nowIso() }),
     subscribe: handler => {
       handlers.add(handler)
       return () => { handlers.delete(handler) }
@@ -403,8 +403,8 @@ const connectFieldwork = async (config: PackRuntimeConnectionConfig, routing: Ro
     },
     observeCommittedEvents: async events => {
       for (const event of events) {
-        if (event.type === 'object.deleted' && (current.units.has(event.objectId) || current.tasks.has(event.objectId))) deletedByRun.add(event.objectId)
-        if (event.type === 'object.upserted' && event.object.packId === fieldworkPackId) heldByRun.add(event.object.id)
+        if (event.type === 'object.deleted' && (current.units.has(event.objectId) || current.tasks.has(event.objectId))) deletedByScene.add(event.objectId)
+        if (event.type === 'object.upserted' && event.object.packId === fieldworkPackId) heldByScene.add(event.object.id)
       }
     },
     setClock: () => serialize(() => advance(clockMs())),

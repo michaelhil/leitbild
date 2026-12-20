@@ -1,5 +1,5 @@
 // Deleting what a Workspace's catalogue lists, from the Workspace page and
-// the Run view: simulations and conversations (Resources) and scenes
+// the scene view: simulations and conversations (Resources) and scenes
 // (Definitions), each through the delete Capability its own descriptor names
 // (`deleteCapabilityId`, checked by cardCapability), invoked like any
 // Capability. ConfirmDialog shows the words and runs the deletes.
@@ -14,7 +14,7 @@ import { ageText, readHostJson } from './launch-workspace.ts'
 type FetchLike = (input: string, init?: RequestInit) => Promise<Response>
 export type CatalogSubject = ModuleResourceDescriptor | ModuleDefinitionDescriptor
 
-const RUN = 'world.simulation-run'
+const SCENE = 'world.scene'
 const ROOM = 'agents.room'
 
 /**
@@ -24,7 +24,7 @@ const ROOM = 'agents.room'
  * Module is a failure, and a type not listed here has no "already gone".
  */
 const GONE_CODES: Readonly<Record<string, string>> = {
-  [RUN]: 'simulation_run_not_found',
+  [SCENE]: 'scene_not_found',
   [ROOM]: 'room_not_found',
   'world.prepared-scene': 'prepared_scene_not_found',
   'agents.room-definition': 'room_definition_not_found',
@@ -39,8 +39,8 @@ const isDefinition = (subject: CatalogSubject): subject is ModuleDefinitionDescr
 
 /**
  * What can be deleted, through the delete Capability the subject's own
- * descriptor names, or null when it offers none. Beside a Run's name go its
- * status and when it started ("Running · started 5 min ago"), so Runs of one
+ * descriptor names, or null when it offers none. Beside a scene's name go its
+ * status and when it started ("Running · started 5 min ago"), so scenes of one
  * scene, which share a name, can be told apart.
  */
 export const catalogDeleteItem = (
@@ -51,7 +51,7 @@ export const catalogDeleteItem = (
   const summary = (key: string) => isDefinition(subject) ? undefined : subject.summary.find(item => item.key === key)
   const status = summary('status')
   const started = summary('started-at')
-  const note = subject.ref.type !== RUN ? [] : [
+  const note = subject.ref.type !== SCENE ? [] : [
     ...(status === undefined ? [] : [String(status.value)]),
     ...(started?.kind === 'timestamp' ? [`started ${ageText(new Date(started.value), now)}`] : []),
   ]
@@ -67,9 +67,9 @@ export const catalogDeleteItem = (
 const allOf = (items: ReadonlyArray<CatalogDeleteItem>, type: string): boolean =>
   items.length > 0 && items.every(item => item.subject.ref.type === type)
 
-/** Runs are simulations and rooms conversations; every Definition is listed under "More scenes", so it is a scene. */
+/** Scenes are simulations and rooms conversations; every Definition is listed under "More scenes", so it is a scene. */
 export const catalogNoun = (items: ReadonlyArray<CatalogDeleteItem>): Noun =>
-  allOf(items, RUN) ? SIMULATION_NOUN : allOf(items, ROOM) ? CONVERSATION_NOUN
+  allOf(items, SCENE) ? SIMULATION_NOUN : allOf(items, ROOM) ? CONVERSATION_NOUN
     : items.length > 0 && items.every(item => isDefinition(item.subject)) ? SCENE_NOUN : ITEM_NOUN
 
 export const catalogDeleteBody = (items: ReadonlyArray<CatalogDeleteItem>): string => {

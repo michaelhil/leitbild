@@ -1,7 +1,7 @@
 <script lang="ts">
   import { LocateFixed, Play, Plus, X } from 'lucide-svelte'
   import { untrack } from 'svelte'
-  import type { SimulationRunId } from '../../core/model/index.ts'
+  import type { SceneId } from '../../core/model/index.ts'
   import type { GridContingencyScreenResult, GridRemedialEvaluationResult } from '../../packs/electric-grid/queries/contingency.ts'
   import {
     gridBranchOutageOptions,
@@ -17,10 +17,10 @@
     type GridCandidateAction,
     type GridCandidateKind,
   } from '../../packs/electric-grid/ui/operator-contingency.ts'
-  import { querySimulationRunCapability } from '../simulation-run-client.ts'
+  import { querySceneCapability } from '../scene-client.ts'
 
   interface Props {
-    readonly simulationRunId: SimulationRunId
+    readonly sceneId: SceneId
     readonly gridId: string
     /** The Grid object's revision: shown against the screened one, never a trigger to rescreen. */
     readonly revision: number
@@ -29,7 +29,7 @@
     readonly onLocate: (assetId: string) => void
   }
 
-  const { simulationRunId, gridId, revision, selectedAssetId, onLocate }: Props = $props()
+  const { sceneId, gridId, revision, selectedAssetId, onLocate }: Props = $props()
 
   let ratingBasis = $state<'normal' | 'emergency'>(gridDefaultScreening.ratingBasis)
   let branchOutage = $state<GridBranchOutage>(gridDefaultScreening.branchOutage)
@@ -61,7 +61,7 @@
     running = true
     const atRevision = revision
     try {
-      screening = await querySimulationRunCapability<GridContingencyScreenResult>(simulationRunId, 'world.electric-grid.contingency.screen', request)
+      screening = await querySceneCapability<GridContingencyScreenResult>(sceneId, 'world.electric-grid.contingency.screen', request)
       screenedRevision = atRevision
       screeningError = null
     } catch (error) {
@@ -95,7 +95,7 @@
   const evaluate = async (): Promise<void> => {
     evaluating = true
     try {
-      evaluation = await querySimulationRunCapability<GridRemedialEvaluationResult>(simulationRunId, 'world.electric-grid.remedial-actions.evaluate', {
+      evaluation = await querySceneCapability<GridRemedialEvaluationResult>(sceneId, 'world.electric-grid.remedial-actions.evaluate', {
         ...request,
         actions: candidates.map(candidate => candidate.action),
       })
@@ -118,8 +118,8 @@
       }
       void (async () => {
         try {
-          const result = await querySimulationRunCapability<{ readonly asset: { readonly id: string; readonly label: string; readonly kind: string } }>(
-            simulationRunId, 'world.electric-grid.asset.get', { gridId, assetId },
+          const result = await querySceneCapability<{ readonly asset: { readonly id: string; readonly label: string; readonly kind: string } }>(
+            sceneId, 'world.electric-grid.asset.get', { gridId, assetId },
           )
           if (selectedAssetId !== assetId) return
           selected = { id: result.asset.id, label: result.asset.label, kind: result.asset.kind }

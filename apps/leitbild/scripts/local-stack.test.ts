@@ -90,7 +90,7 @@ test('loopback proxy retains HTTP path/query/body and forwards WebSocket frames 
     const response = await fetch(`http://127.0.0.1:${proxy.port}/api/workspaces/w/world/example?value=a%20b`, { method: 'POST', body: 'payload' })
     expect(await response.json()).toEqual({ path: '/api/workspaces/w/world/example', query: '?value=a%20b', body: 'payload' })
     await new Promise<void>((resolve, reject) => {
-      const socket = new WebSocket(`ws://127.0.0.1:${proxy.port}/api/workspaces/w/world/ws?simulationRun=r`)
+      const socket = new WebSocket(`ws://127.0.0.1:${proxy.port}/api/workspaces/w/world/ws?scene=r`)
       const timer = setTimeout(() => { socket.close(); reject(new Error('Proxy WebSocket timed out')) }, 2_000)
       socket.addEventListener('error', () => { clearTimeout(timer); reject(new Error('Proxy WebSocket failed')) })
       socket.addEventListener('message', event => {

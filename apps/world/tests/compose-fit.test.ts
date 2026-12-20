@@ -9,10 +9,10 @@ import { overviewOf, scopeWithin } from '../src/features/displays/compose/topolo
 import { displaySpecSchema } from '../src/core/observation/spec.ts'
 import { assembleCard, valueItem } from '../src/features/displays/compose/card.ts'
 import { composeDefault, composeVignette } from '../src/features/displays/compose/compose.ts'
-import type { ViewRun } from '../src/features/displays/compose/view.ts'
-import { openScene } from './fixtures/role-runs.ts'
+import type { ViewScene } from '../src/features/displays/compose/view.ts'
+import { openScene } from './fixtures/role-scenes.ts'
 import { sceneOf } from './fixtures/scene.ts'
-import { fixtureComposeRun } from './fixtures/compose-runs.ts'
+import { fixtureComposeScene } from './fixtures/compose-scenes.ts'
 
 // Architecture A4: completion only adds; the fit holds the caps and never drops a subject, a named signal, an anchor or
 // a named medium, else compose refuses.
@@ -23,40 +23,40 @@ const fleet = sceneOf({ id: 'fleet', label: 'Fleet', parts: {
   ...Object.fromEntries(Array.from({ length: 10 }, (_, index) => [`unit:u${index}`, { is: 'fixture-unit', label: `Car ${index}`, at: { lon: 10.74 + index / 1000, lat: 59.93 }, set: { speedMps: 10 + index } }])),
   'task:one': task!,
 } }, { records: { fixture: { profileId: 'operations' } } })
-let fixture: Awaited<ReturnType<typeof fixtureComposeRun>>
-let run: ViewRun
-beforeAll(async () => { fixture = await fixtureComposeRun(fleet); run = await fixture.runOf() })
+let fixture: Awaited<ReturnType<typeof fixtureComposeScene>>
+let scene: ViewScene
+beforeAll(async () => { fixture = await fixtureComposeScene(fleet); scene = await fixture.sceneOf() })
 afterAll(async () => { await fixture.close() })
 
 const spec = (subjects: ReadonlyArray<unknown>, views: ReadonlyArray<unknown> = []) => displaySpecSchema.parse({ title: 'Fit', question: 'What fits?', subjects, views })
 const alert = (id: string, priority: 'caution' | 'alarm' | 'notice'): AlertState => ({
   id, kind: 'test', severity: priority === 'alarm' ? 'critical' : priority === 'caution' ? 'warning' : 'info', message: `${id} raised`, raisedAt: '2026-01-01T08:00:01.000Z' as AlertState['raisedAt'], acknowledged: false, priority, clock: 'simulation',
 })
-const withAlerts = (alerts: Record<string, ReadonlyArray<AlertState>>): ReadonlyArray<OperationalObject> => run.objects.map(object => ({ ...object, alerts: alerts[object.id] ?? object.alerts }))
+const withAlerts = (alerts: Record<string, ReadonlyArray<AlertState>>): ReadonlyArray<OperationalObject> => scene.objects.map(object => ({ ...object, alerts: alerts[object.id] ?? object.alerts }))
 
 describe('a state names at most 48 objects a view; what that cuts is counted and said (Q15)', () => {
   const crowded = sceneOf({ id: 'crowded', label: 'Crowded', parts: {
     'site:base': base!,
     ...Object.fromEntries(Array.from({ length: 50 }, (_, index) => [`task:t${index}`, { ...task!, label: `Task ${index}`, at: { lon: 10.74 + index / 1000, lat: 59.94 } }])),
   } })
-  let many: Awaited<ReturnType<typeof fixtureComposeRun>>
-  beforeAll(async () => { many = await fixtureComposeRun(crowded) })
+  let many: Awaited<ReturnType<typeof fixtureComposeScene>>
+  beforeAll(async () => { many = await fixtureComposeScene(crowded) })
   afterAll(async () => { await many.close() })
 
   test('a collection of 50 alerted tasks keeps 48 objects\' alerts and counts the other two', async () => {
-    const base = await many.runOf()
-    const crowdedRun = { ...base, objects: base.objects.map(object => object.id.startsWith('task:') ? { ...object, alerts: [alert(`a-${object.id}`, 'caution')] } : object) }
-    const outcome = await composeDefault(crowdedRun, { of: { category: 'tasks', closed: false } })
+    const base = await many.sceneOf()
+    const crowdedScene = { ...base, objects: base.objects.map(object => object.id.startsWith('task:') ? { ...object, alerts: [alert(`a-${object.id}`, 'caution')] } : object) }
+    const outcome = await composeDefault(crowdedScene, { of: { category: 'tasks', closed: false } })
     if (!outcome.ok) throw new Error(JSON.stringify(outcome.issues))
     const alerts = outcome.state.views.find(view => view.kind === 'alerts')
-    expect(alerts?.kind === 'alerts' && alerts.objectIds !== 'run' && alerts.objectIds.length).toBe(48)
+    expect(alerts?.kind === 'alerts' && alerts.objectIds !== 'scene' && alerts.objectIds.length).toBe(48)
     expect(outcome.card.adjusted).toContainEqual({ kind: 'layout', text: '2 alerts of 2 more objects not shown' })
     // Every task row and every alert is on the card or counted: 50 table rows and 50 alerts.
     expect(outcome.card.items.length + outcome.card.more).toBe(100)
   })
 
   test('an object related to 50 others lists 48 and counts the rest', async () => {
-    const base = await many.runOf()
+    const base = await many.sceneOf()
     const packs = base.packs.map(pack => ({ ...pack, presentation: { ...pack.presentation, presentObject: (object: OperationalObject, context: Parameters<typeof pack.presentation.presentObject>[1]) =>
       ({ ...pack.presentation.presentObject(object, context), ...(object.id === 'site:base' ? { related: base.objects.filter(entry => entry.id.startsWith('task:')).map(entry => ({ objectId: entry.id, role: 'served' })) } : {}) }) } }))
     const outcome = await composeDefault({ ...base, packs, objects: base.objects.map(object => ({ ...object })) }, 'site:base')
@@ -98,21 +98,21 @@ describe('an object\'s overview', () => {
 
 describe('completion only adds', () => {
   test('the subjects\' alerts at caution or above join as a view; with four views they are counted instead', async () => {
-    const alerted = { ...run, objects: withAlerts({ 'unit:u1': [alert('a1', 'caution')] }) }
+    const alerted = { ...scene, objects: withAlerts({ 'unit:u1': [alert('a1', 'caution')] }) }
     const added = await composeVignette(alerted, spec(['unit:u1'], [{ kind: 'values', signals: ['unit:u1#speed'] }]))
     expect(added.ok && added.state.views.map(view => view.kind)).toEqual(['values', 'alerts'])
-    const quiet = await composeVignette({ ...run, objects: withAlerts({ 'unit:u1': [alert('a1', 'notice')] }) }, spec(['unit:u1'], [{ kind: 'values', signals: ['unit:u1#speed'] }]))
+    const quiet = await composeVignette({ ...scene, objects: withAlerts({ 'unit:u1': [alert('a1', 'notice')] }) }, spec(['unit:u1'], [{ kind: 'values', signals: ['unit:u1#speed'] }]))
     expect(quiet.ok && quiet.state.views.map(view => view.kind)).toEqual(['values'])
     const full = await composeVignette(alerted, spec(['unit:u1'], [{ kind: 'values', signals: ['unit:u1#speed'] }, { kind: 'trend', signals: ['unit:u1#status'] }, { kind: 'map' }, { kind: 'topology' }]))
     expect(full.ok && full.card.adjusted).toEqual([{ kind: 'layout', text: '1 alerts at caution or above not shown' }])
   })
 
   test('the lead value with the shortest time to act goes first into the first values view', async () => {
-    const port: ViewRun['port'] = { ...run.port, read: async request => {
-      const read = await run.port.read(request)
+    const port: ViewScene['port'] = { ...scene.port, read: async request => {
+      const read = await scene.port.read(request)
       return { ...read, observations: read.observations.map(observation => observation.ref === 'unit:u2#status' ? { ...observation, timeToAct: { threshold: 'x', seconds: 30 } } : observation) }
     } }
-    const outcome = await composeVignette({ ...run, port }, spec(['unit:u2'], [{ kind: 'values', signals: ['unit:u2#speed'] }]))
+    const outcome = await composeVignette({ ...scene, port }, spec(['unit:u2'], [{ kind: 'values', signals: ['unit:u2#speed'] }]))
     expect(outcome.ok && outcome.state.views[0]).toMatchObject({ kind: 'values', refs: ['unit:u2#status', 'unit:u2#speed'] })
     expect(outcome.ok && outcome.card.items[1]?.reading).toContain('limit in 30 s')
   })
@@ -121,7 +121,7 @@ describe('completion only adds', () => {
 describe('fit caps and invariants', () => {
   test('a values view keeps 16, named signals first, and says what it left out', async () => {
     const names = Array.from({ length: 10 }, (_, index) => `unit:u${index}`)
-    const outcome = await composeVignette(run, spec(['unit:u9#speed'], [{ kind: 'values', signals: ['unit:u9#speed', ...names] }]))
+    const outcome = await composeVignette(scene, spec(['unit:u9#speed'], [{ kind: 'values', signals: ['unit:u9#speed', ...names] }]))
     if (!outcome.ok) throw new Error(JSON.stringify(outcome.issues))
     const [values] = outcome.state.views
     expect(values?.kind === 'values' && values.refs?.length).toBe(16)
@@ -133,19 +133,19 @@ describe('fit caps and invariants', () => {
   })
 
   test('a named signal without a record refuses a trend; recorded states fill bands of four, never a numeric axis', async () => {
-    expect(await composeVignette(run, spec(['unit:u1'], [{ kind: 'trend', signals: ['unit:u1#speed'] }]))).toMatchObject({ ok: false, issues: [{ code: 'not_observed', path: 'views.0.signals' }] })
-    const outcome = await composeVignette(run, spec(['unit:u1'], [{ kind: 'trend', signals: Array.from({ length: 6 }, (_, index) => `unit:u${index}#status`) }]))
+    expect(await composeVignette(scene, spec(['unit:u1'], [{ kind: 'trend', signals: ['unit:u1#speed'] }]))).toMatchObject({ ok: false, issues: [{ code: 'not_observed', path: 'views.0.signals' }] })
+    const outcome = await composeVignette(scene, spec(['unit:u1'], [{ kind: 'trend', signals: Array.from({ length: 6 }, (_, index) => `unit:u${index}#status`) }]))
     // Six states of one unit: bands of four and two, a row each, and the time axis (W5.4).
     expect(outcome.ok && outcome.state.views[0]).toMatchObject({ kind: 'trend', horizon: '10m', rows: 4 + 2 + 1 })
   })
 
   test('a subject no fitted view shows is refused, never dropped', async () => {
-    expect(await composeVignette(run, spec(['unit:u1', 'task:one'], [{ kind: 'values', signals: ['unit:u1#speed'] }])))
+    expect(await composeVignette(scene, spec(['unit:u1', 'task:one'], [{ kind: 'values', signals: ['unit:u1#speed'] }])))
       .toMatchObject({ ok: false, issues: [{ code: 'not_fitted', path: 'subjects.1' }] })
   })
 
   test('every issue comes back at once, each with its path', async () => {
-    const outcome = await composeVignette(run, spec(['fixture', 'no-such-thing']))
+    const outcome = await composeVignette(scene, spec(['fixture', 'no-such-thing']))
     expect(outcome.ok === false && outcome.issues.map(issue => [issue.path, issue.code])).toEqual([['subjects.0', 'pack_is_not_an_object'], ['subjects.1', 'unknown_name']])
   })
 
@@ -164,14 +164,14 @@ describe('fit caps and invariants', () => {
   })
 
   test('a count reads whole on the card, as the readout prints it', () => {
-    const object = run.objects.find(entry => entry.id === 'unit:u1')!
+    const object = scene.objects.find(entry => entry.id === 'unit:u1')!
     const count = observableSchema.parse({ ref: 'unit:u1#alarms', label: 'Active alarms', quantity: 'count', unit: '1', valueType: 'number', series: null })
     const item = valueItem({ observable: count, object }, { ref: count.ref, at: '2026-01-01T08:00:00.000Z', clock: 'simulation', value: 3, quality: 'good', priority: 'none' })
     expect([item.reading, item.numbers]).toEqual(['3', [{ value: 3, decimals: 0 }]])
   })
 
   test('a current read over decades reads on the card as the readout prints it, 4.4×10⁻⁸ A, with the number it writes (docs audit)', () => {
-    const object = run.objects.find(entry => entry.id === 'unit:u1')!
+    const object = scene.objects.find(entry => entry.id === 'unit:u1')!
     const current = observableSchema.parse({ ref: 'unit:u1#irCurrent', label: 'Intermediate range current', quantity: 'current', unit: 'A', valueType: 'number', series: null, decades: true })
     const item = valueItem({ observable: current, object }, { ref: current.ref, at: '2026-01-01T08:00:00.000Z', clock: 'simulation', value: 4.43e-8, quality: 'good', priority: 'none' })
     expect([item.reading, item.numbers]).toEqual(['4.4×10⁻⁸ A', [{ value: 4.4e-8, decimals: 9 }]])
@@ -183,7 +183,7 @@ describe('fit caps and invariants', () => {
   })
 
   test('the state names refs and object ids only, within its 4,096 characters', async () => {
-    const outcome = await composeVignette(run, spec(['unit:u1', 'unit:u2', { of: { category: 'units' } }]))
+    const outcome = await composeVignette(scene, spec(['unit:u1', 'unit:u2', { of: { category: 'units' } }]))
     if (!outcome.ok) throw new Error(JSON.stringify(outcome.issues))
     const text = JSON.stringify(outcome.state)
     expect(text.length).toBeLessThanOrEqual(4_096)

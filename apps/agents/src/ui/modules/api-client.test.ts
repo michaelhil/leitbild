@@ -38,8 +38,8 @@ describe('Agents browser API paths', () => {
 
     at('room=ordinary-room')
     expect(workspaceRealtimeUrl('session-id')).toBe(`${ws}?session=session-id`)
-    at('view=focused&room=%20run-room%20')
-    expect(workspaceRealtimeUrl('session-id')).toBe(`${ws}?session=session-id&room=run-room`)
+    at('view=focused&room=%20scene-room%20')
+    expect(workspaceRealtimeUrl('session-id')).toBe(`${ws}?session=session-id&room=scene-room`)
     at('view=focused&room=%20')
     expect(() => workspaceRealtimeUrl('session-id')).toThrow('Focused Room URL is missing its Room ID')
   })

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { BellOff, Check, LocateFixed, RefreshCw } from 'lucide-svelte'
   import { untrack } from 'svelte'
-  import type { SimulationRunId } from '../../core/model/index.ts'
+  import type { SceneId } from '../../core/model/index.ts'
   import { gridAlarmLifecycleCommandKind } from '../../packs/electric-grid/commands/alarm.ts'
   import type { GridAlarmsListResult } from '../../packs/electric-grid/queries/alarms.ts'
   import {
@@ -12,10 +12,10 @@
     type GridAlarmFilter,
     type GridAlarmLifecycleAction,
   } from '../../packs/electric-grid/ui/operator-alarms.ts'
-  import { invokeSimulationRunCapability, querySimulationRunCapability } from '../simulation-run-client.ts'
+  import { invokeSceneCapability, querySceneCapability } from '../scene-client.ts'
 
   interface Props {
-    readonly simulationRunId: SimulationRunId
+    readonly sceneId: SceneId
     readonly gridId: string
     /** Current Grid object and Pack data revisions; refreshes are event-driven. */
     readonly refreshRevision: string
@@ -24,7 +24,7 @@
     readonly onLocate: (assetId: string) => void
   }
 
-  const { simulationRunId, gridId, refreshRevision, timeZone, onLocate }: Props = $props()
+  const { sceneId, gridId, refreshRevision, timeZone, onLocate }: Props = $props()
   const pageLimit = 200
   const filters: ReadonlyArray<{ readonly value: GridAlarmFilter; readonly label: string }> = [
     { value: 'active', label: 'Active' },
@@ -47,7 +47,7 @@
     const sequence = ++loadSequence
     const states = gridAlarmFilterStates[filter]
     try {
-      const answer = await querySimulationRunCapability<GridAlarmsListResult>(simulationRunId, 'world.electric-grid.alarms.list', {
+      const answer = await querySceneCapability<GridAlarmsListResult>(sceneId, 'world.electric-grid.alarms.list', {
         gridId,
         ...(states === null ? {} : { states }),
         limit: pageLimit,
@@ -69,7 +69,7 @@
     if (alarmIds.length === 0) return
     pending = alarmIds.length === 1 ? `${action}:${alarmIds[0]}` : `${action}:all`
     try {
-      const response = await invokeSimulationRunCapability(simulationRunId, {
+      const response = await invokeSceneCapability(sceneId, {
         capabilityId: gridAlarmLifecycleCommandKind,
         input: { gridId, alarmIds, action, ...(action === 'shelve' ? { shelveSeconds } : {}) },
       })
@@ -87,7 +87,7 @@
   const actionLabel: Readonly<Record<GridAlarmLifecycleAction, string>> = { acknowledge: 'Ack', shelve: 'Shelve', unshelve: 'Unshelve' }
 
   $effect(() => {
-    simulationRunId
+    sceneId
     gridId
     refreshRevision
     untrack(() => void load())

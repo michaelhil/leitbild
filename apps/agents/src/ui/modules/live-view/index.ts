@@ -67,7 +67,7 @@ const publisher = createViewListPublisher({
   post: postToHost,
   settleMs: LIST_SETTLE_MS,
   removalGraceMs: LIST_REMOVAL_GRACE_MS,
-  setTimer: (run, delayMs) => setTimeout(run, delayMs),
+  setTimer: (scene, delayMs) => setTimeout(scene, delayMs),
   clearTimer: timer => clearTimeout(timer as ReturnType<typeof setTimeout>),
 })
 

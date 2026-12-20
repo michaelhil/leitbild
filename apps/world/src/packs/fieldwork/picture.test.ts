@@ -3,7 +3,7 @@ import { fieldworkConfigSchema } from './config-validation.ts'
 import { commandsUnit, groupUnitTypesOf, inPicture, queuesTask, type PictureTask, type PictureTypes, type PictureUnit, type PictureViewer } from './picture.ts'
 
 /**
- * The picture rules for role sets in sided Runs: the union of the held
+ * The picture rules for role sets in sided scenes: the union of the held
  * roles' pictures, each group's role commanding and queueing only within its
  * own; an operator role that is no group's commands nothing.
  */

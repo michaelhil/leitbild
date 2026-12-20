@@ -8,29 +8,29 @@ import type { SituationCall, UnitOptions } from '../situation/schema.ts'
 import { fieldworkPackId } from '../ids.ts'
 import { isUnserved, slowedRouting } from './border-demo.ts'
 import { openCardScreen, type CardScreen } from './card-harness.ts'
-import { openRun, type OpenRun } from './run-harness.ts'
+import { openScene, type OpenScene } from './scene-harness.ts'
 
 /**
- * Test-only: plays a demo scene headless on a real Run, in
- * fixed steps of Run time, by a dispatcher at a Dispatch panel screen
+ * Test-only: plays a demo scene headless on a real scene, in
+ * fixed steps of scene time, by a dispatcher at a Dispatch panel screen
  * (`card-harness.ts`): every order is given by the panel's own clicks and
  * counted. The good dispatcher takes each call it should in the list's
  * order, opens its card and taps its Dispatch, the 2-click path, while the
  * suggestion holds; at a beat it gives the beat's order by the taps the
  * beat names. The play logs what the demo's objectives are judged on.
- * Calls, units and places are found by the Run's objects, by when a cue
+ * Calls, units and places are found by the scene's objects, by when a cue
  * created them and where they stand, never by a type or template name.
  * Production code never imports this file.
  */
 
 export { slowedRouting }
 
-/** What a beat's taps read: the Run as the screen sees it, at the step the beat falls due. */
+/** What a beat's taps read: the scene as the screen sees it, at the step the beat falls due. */
 export interface BeatContext {
   readonly nowS: number
-  readonly run: OpenRun
+  readonly scene: OpenScene
   readonly screen: CardScreen
-  /** The calls a cue created at this Run second, in the order the Run holds them: the order the cues created them. */
+  /** The calls a cue created at this scene second, in the order the scene holds them: the order the cues created them. */
   readonly callsCreatedAt: (atS: number) => ReadonlyArray<OperationalObject>
   readonly units: () => ReadonlyArray<OperationalObject>
 }
@@ -86,7 +86,7 @@ export interface OrderLog {
 export interface PlayLog {
   readonly calls: ReadonlyArray<CallLog>
   readonly orders: ReadonlyArray<OrderLog>
-  readonly run: OpenRun
+  readonly scene: OpenScene
 }
 
 const isTask = (data: unknown): data is TaskData => (data as { readonly type?: unknown }).type === 'task'
@@ -127,14 +127,14 @@ export const playDemo = async (options: {
 }): Promise<PlayLog> => {
   const stepS = options.stepS ?? 5
   const reactS = options.reactS ?? 0
-  const run = await openRun({ scene: options.scene, ...(options.routing === undefined ? {} : { routing: options.routing }) })
-  const startMs = run.nowMs()
-  const screen = await openCardScreen(run)
+  const scene = await openScene({ scene: options.scene, ...(options.routing === undefined ? {} : { routing: options.routing }) })
+  const startMs = scene.nowMs()
+  const screen = await openCardScreen(scene)
   const calls = new Map<string, CallLog>()
   const orders: OrderLog[] = []
   const beatsDone = new Set<string>()
-  const nowS = () => Math.round((run.nowMs() - startMs) / 1_000)
-  const objects = () => run.run.snapshot().objects.filter(object => object.packId === fieldworkPackId)
+  const nowS = () => Math.round((scene.nowMs() - startMs) / 1_000)
+  const objects = () => scene.scene.snapshot().objects.filter(object => object.packId === fieldworkPackId)
   const secondsOf = (ms: number) => Math.round((ms - startMs) / 1_000)
 
   /** Logs the orders a move of the dispatcher gave since it began, each with the move's clicks. */
@@ -159,12 +159,12 @@ export const playDemo = async (options: {
   const divertable = async (call: SituationCall): Promise<string | null> => {
     const situation = screen.situation()
     const rankOf = (taskId: string | undefined): number => situation.calls.find(entry => entry.id === taskId)?.priority.rank ?? -1
-    const callObject = run.object(call.id)
+    const callObject = scene.object(call.id)
     if (callObject === undefined) return null
     const candidates = objects().filter(object => isUnit(object.packData) && (object.packData.phase === 'en-route' || object.packData.phase === 'mobilizing') && rankOf(object.packData.taskId) > call.priority.rank)
       .sort((a, b) => metresBetween(lonLatOf(a), lonLatOf(callObject)) - metresBetween(lonLatOf(b), lonLatOf(callObject)))
     for (const unit of candidates) {
-      const options = await run.query<UnitOptions>('world.fieldwork.unit.options', { unitId: unit.id }, screen.actor)
+      const options = await scene.query<UnitOptions>('world.fieldwork.unit.options', { unitId: unit.id }, screen.actor)
       if (options.targets.some(target => 'taskId' in target.target && target.target.taskId === call.id && target.canReplace)) return unit.id
     }
     return null
@@ -218,7 +218,7 @@ export const playDemo = async (options: {
     if (policy.kind === 'nothing') return
     const context: BeatContext = {
       nowS: nowS(),
-      run,
+      scene,
       screen,
       callsCreatedAt: atS => objects().filter(object => isTask(object.packData) && secondsOf(object.packData.createdAtMs) === atS),
       units: () => objects().filter(object => isUnit(object.packData)),
@@ -238,11 +238,11 @@ export const playDemo = async (options: {
     await screen.sync()
     await dispatch()
     observe()
-    run.forward(stepS * 1_000)
-    await run.settle()
+    scene.forward(stepS * 1_000)
+    await scene.settle()
     observe()
   }
-  return { calls: [...calls.values()], orders, run }
+  return { calls: [...calls.values()], orders, scene }
 }
 
 /**
@@ -253,10 +253,10 @@ export const playDemo = async (options: {
 export const afterNearestBusy = (name: string, atS: number): Beat => ({
   name,
   atS,
-  tap: async ({ run, screen, callsCreatedAt, units }) => {
+  tap: async ({ scene, screen, callsCreatedAt, units }) => {
     const [call] = callsCreatedAt(atS)
     if (call === undefined) throw new Error(`${name}: no call arrived at ${atS} s`)
-    const answer = await run.query<{ readonly whyNot: ReadonlyArray<{ readonly unitId: string }> }>('world.fieldwork.recommend', { taskId: call.id }, screen.actor)
+    const answer = await scene.query<{ readonly whyNot: ReadonlyArray<{ readonly unitId: string }> }>('world.fieldwork.recommend', { taskId: call.id }, screen.actor)
     const able = new Set(answer.whyNot.map(entry => entry.unitId))
     const nearest = units().filter(unit => able.has(unit.id) && isUnit(unit.packData) && unit.packData.phase === 'on-task')
       .sort((a, b) => metresBetween(lonLatOf(a), lonLatOf(call)) - metresBetween(lonLatOf(b), lonLatOf(call)))[0]
@@ -277,10 +277,10 @@ export const afterNearestBusy = (name: string, atS: number): Beat => ({
 export const bothToOne = (name: string, atS: number): Beat => ({
   name,
   atS,
-  tap: async ({ run, screen, callsCreatedAt }) => {
+  tap: async ({ scene, screen, callsCreatedAt }) => {
     const [first, second] = callsCreatedAt(atS)
     if (first === undefined || second === undefined) throw new Error(`${name}: two calls should arrive at ${atS} s`)
-    const answer = await run.query<{ readonly proposal: { readonly units: ReadonlyArray<{ readonly unitId: string }> } | null }>('world.fieldwork.recommend', { taskId: first.id }, screen.actor)
+    const answer = await scene.query<{ readonly proposal: { readonly units: ReadonlyArray<{ readonly unitId: string }> } | null }>('world.fieldwork.recommend', { taskId: first.id }, screen.actor)
     const unitId = answer.proposal?.units[0]?.unitId
     if (unitId === undefined) throw new Error(`${name}: no unit is suggested for ${first.label}`)
     await screen.mapTap(unitId)

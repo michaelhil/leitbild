@@ -3,13 +3,13 @@ import { Database } from 'bun:sqlite'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createRunHistorian, type RunHistorian } from '../src/features/historian/store.ts'
+import { createSceneHistorian, type SceneHistorian } from '../src/features/historian/store.ts'
 import type { IsoTimestamp, RecordingSeriesQuery } from '../src/core/model/index.ts'
 
 // A live display reads each trend by series id alone, an agent by runtime and
 // series, the history route also by subject or signal. Every statement of
 // such a read reaches the series' samples through recording_samples_series_time;
-// none scans the samples table, whose cost grows with the whole Run's history
+// none scans the samples table, whose cost grows with the whole scene's history
 // (a mature four-unit Halden file holds 633k samples).
 
 const at = (value: string): IsoTimestamp => value as IsoTimestamp
@@ -17,12 +17,12 @@ const second = (index: number): IsoTimestamp => at(new Date(Date.parse('2026-01-
 
 let directory: string
 let path: string
-let historian: RunHistorian
+let historian: SceneHistorian
 
 beforeAll(async () => {
   directory = await mkdtemp(join(tmpdir(), 'leitbild-historian-indexed-'))
   path = join(directory, 'history.sqlite')
-  historian = createRunHistorian(path)
+  historian = createSceneHistorian(path)
   // One series id in two runtimes, so a read by id alone selects both, as it always has.
   for (const runtimeId of ['plant.sim', 'grid.sim']) {
     historian.record(runtimeId, {
@@ -111,7 +111,7 @@ describe('Historian reads of named series', () => {
     for (const limit of [3, 4_000]) {
       const page = historian.query({ mode: 'raw', seriesId: 'shared', timeAxis: 'simulation', ...window, limit })
       if (page.mode !== 'raw') throw new Error('expected a raw page')
-      let rows: ReturnType<RunHistorian['seriesSamples']> = []
+      let rows: ReturnType<SceneHistorian['seriesSamples']> = []
       const statements = statementsOf(() => { rows = historian.seriesSamples({ seriesId: 'shared', ...window, limit }) })
       expect(rows).toEqual(page.samples)
       expect(statements).toHaveLength(1)

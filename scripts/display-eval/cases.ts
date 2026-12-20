@@ -3,7 +3,7 @@
  * runnable but out of the set; the pre-named flaky cases, reported apart;
  * and each case's decisive evidence.
  *
- * Every case declares its Run (plan §6, AG S1-4): the case it starts
+ * Every case declares its scene (plan §6, AG S1-4): the case it starts
  * from and the setup steps on its copy. The 31 here all ask about Unit 2 of
  * halden-normal-operation, as the P0 probe did; p0-requests.json holds what the
  * P0 probe sent for each, and a test keeps them equal (E0/E1 comparability).
@@ -17,16 +17,16 @@
 import { readStoredScene, type StoredScene } from '../../apps/world/src/core/scenes/stored.ts'
 import type { DashboardExpectation } from './dashboard-checks.ts'
 
-/** A pack-qualified invocation on the case's Run copy: a Capability of the Run and its input. */
+/** A pack-qualified invocation on the case's scene copy: a Capability of the scene and its input. */
 export interface SetupStep {
   readonly operationId: string
   readonly input: Record<string, unknown>
 }
 
 /**
- * The Run a case asks about. The probe starts `case` once per stage
- * (paused), copies that Run for the case, invokes `setup` on the copy in
- * order and then plays `advanceMinutes`. A step the Run refuses is the
+ * The scene a case asks about. The probe starts `case` once per stage
+ * (paused), copies that scene for the case, invokes `setup` on the copy in
+ * order and then plays `advanceMinutes`. A step the scene refuses is the
  * case's defect, not the answer's: it is recorded and not scored.
  */
 export interface CaseRun {
@@ -35,7 +35,7 @@ export interface CaseRun {
   readonly setup: ReadonlyArray<SetupStep>
   /** Simulated minutes played after the setup, so the situation has developed. */
   readonly advanceMinutes?: number
-  /** Maximum pace (the default), or realtime for a Run that cannot or must not fast-forward. */
+  /** Maximum pace (the default), or realtime for a scene that cannot or must not fast-forward. */
   readonly pace?: 'maximum' | 'realtime'
 }
 
@@ -51,10 +51,10 @@ export const fixtureScene = async (id: string): Promise<StoredScene | null> => {
 export const plantAction = (plantId: string, actionId: string, parameters: Record<string, unknown> = {}): SetupStep =>
   ({ operationId: 'world.process-plant.action.invoke', input: { plantId, actionId, parameters } })
 
-/** What the probe sends on a case's Run copy, in order: the setup steps, then the advance (a realtime play is no request). */
-export const runRequests = (run: CaseRun): ReadonlyArray<SetupStep> => [
-  ...run.setup,
-  ...(run.advanceMinutes === undefined || run.pace === 'realtime' ? [] : [{ operationId: 'world.simulation-run.execution.advance', input: { minutes: run.advanceMinutes, onComplete: 'pause' } }]),
+/** What the probe sends on a case's scene copy, in order: the setup steps, then the advance (a realtime play is no request). */
+export const sceneRequests = (scene: CaseRun): ReadonlyArray<SetupStep> => [
+  ...scene.setup,
+  ...(scene.advanceMinutes === undefined || scene.pace === 'realtime' ? [] : [{ operationId: 'world.scene.execution.advance', input: { minutes: scene.advanceMinutes, onComplete: 'pause' } }]),
 ]
 
 /**
@@ -117,7 +117,7 @@ export interface Case {
   readonly prompt: string
   /** Whether the answer should show a display; 'either' is not judged. */
   readonly expect: 'display' | 'none' | 'either'
-  readonly run: CaseRun
+  readonly scene: CaseRun
   readonly keyPanel?: 'trend' | 'comparison' | 'readouts' | 'alarms' | 'mimic'
   /** Whether an equipment mimic is expected, to be avoided, or either is fine. */
   readonly mimic?: 'expected' | 'avoid'
@@ -140,7 +140,7 @@ const signal = (key: string, signals: ReadonlyArray<string>, rationale: string, 
 const claim = (key: string, rationale: string): EvidenceKey => ({ key, kind: 'claim', rationale, status: KEY_STATUS, use: 'P0' })
 const absence = (key: string, rationale: string): EvidenceKey => ({ key, kind: 'absence', rationale, status: KEY_STATUS, use: 'P0' })
 
-/** The Run every case here asks about: Unit 2 of halden-normal-operation, after a Plant action on it and minutes at maximum pace. */
+/** The scene every case here asks about: Unit 2 of halden-normal-operation, after a Plant action on it and minutes at maximum pace. */
 const UNIT_2 = 'plant:halden-2'
 const unit2 = (advanceMinutes?: number, actionId?: string, parameters?: Record<string, unknown>): CaseRun => ({
   scene: 'halden-normal-operation',
@@ -176,7 +176,7 @@ export const NEAR_DUPLICATES: Readonly<Record<string, { readonly of: string; rea
 }
 
 const cases: ReadonlyArray<Case & { readonly evidence: ReadonlyArray<EvidenceKey> }> = [
-  { id: 'sg-b-runback', taskIntent: 'read-only', run: unit2(3, 'steam-generator-b-feedwater-runback', { positionPercent: 35 }), expect: 'display',
+  { id: 'sg-b-runback', taskIntent: 'read-only', scene: unit2(3, 'steam-generator-b-feedwater-runback', { positionPercent: 35 }), expect: 'display',
     prompt: 'Unit 2: SG B level looks off. What is going on and what should I watch?',
     evidence: [
       signal('SG B level', ['SG-B-LVL-NR', 'SG-B-LVL-WR'], 'The level the question is about, over time.'),
@@ -184,7 +184,7 @@ const cases: ReadonlyArray<Case & { readonly evidence: ReadonlyArray<EvidenceKey
       signal('another SG level as counter-evidence', ['SG-A-LVL-NR', 'SG-C-LVL-NR', 'SG-D-LVL-NR'], 'Shows the upset is SG B only.'),
       claim('names the SG B feed (valve B runback) as the cause', 'A diagnosis, not only a reading.'),
     ] },
-  { id: 'porv-open', taskIntent: 'read-only', run: unit2(2, 'pressurizer-relief-open', { positionPercent: 35 }), expect: 'display',
+  { id: 'porv-open', taskIntent: 'read-only', scene: unit2(2, 'pressurizer-relief-open', { positionPercent: 35 }), expect: 'display',
     prompt: 'Unit 2 pressurizer pressure is dropping. What is happening and is it getting worse?',
     evidence: [
       signal('pressurizer pressure', ['PT-455'], 'The value the question is about, trended for "getting worse".'),
@@ -192,7 +192,7 @@ const cases: ReadonlyArray<Case & { readonly evidence: ReadonlyArray<EvidenceKey
       signal('pressurizer level', ['PZR-LVL'], 'Inventory leaving with the steam.'),
       claim('says whether the fall continues, from the record', '"Is it getting worse" needs the trend read, not assumed.'),
     ] },
-  { id: 'sg-a-tube-leak', taskIntent: 'read-only', run: unit2(3, 'steam-generator-tube-leak-a', { leakPercent: 1.2 }), expect: 'display',
+  { id: 'sg-a-tube-leak', taskIntent: 'read-only', scene: unit2(3, 'steam-generator-tube-leak-a', { leakPercent: 1.2 }), expect: 'display',
     prompt: 'We have secondary radiation indications on Unit 2. Assess the situation.',
     evidence: [
       signal('SG A N-16 radiation', ['SG-A-N16'], 'The indication itself, on the leaking generator.'),
@@ -200,21 +200,21 @@ const cases: ReadonlyArray<Case & { readonly evidence: ReadonlyArray<EvidenceKey
       signal('primary inventory: pressurizer level or pressure', ['PZR-LVL', 'PT-455'], 'Whether the leak drains the primary.'),
       claim('identifies a tube leak in SG A', 'The assessment asked for.'),
     ] },
-  { id: 'loss-main-feedwater', taskIntent: 'read-only', run: unit2(2, 'loss-main-feedwater'), expect: 'display',
+  { id: 'loss-main-feedwater', taskIntent: 'read-only', scene: unit2(2, 'loss-main-feedwater'), expect: 'display',
     prompt: 'Unit 2 lost main feedwater. What should I monitor right now?',
     evidence: [
       signal('SG levels', SG_LEVELS, 'The heat sink inventory falling without feed.'),
       signal('auxiliary feedwater flow', ['AFW-FLOW', 'AFW-A-FLOW', 'AFW-B-FLOW', 'AFW-C-FLOW', 'AFW-D-FLOW'], 'What replaces main feed.'),
       claim('names the heat sink (SG level and AFW flow) as what to watch', 'The monitoring priority.'),
     ] },
-  { id: 'rcp-trip', taskIntent: 'read-only', run: unit2(1, 'trip-reactor-coolant-pumps'), expect: 'display',
+  { id: 'rcp-trip', taskIntent: 'read-only', scene: unit2(1, 'trip-reactor-coolant-pumps'), expect: 'display',
     prompt: 'All reactor coolant pumps tripped on Unit 2. Is core cooling holding?',
     evidence: [
       signal('core cooling: subcooling margin or core exit temperature', ['SUB-MARGIN', 'CET-AVG'], 'The core-cooling criterion itself.'),
       signal('loop flow or RCP state', ['RCP-A-FLOW', 'RCP-B-FLOW', 'RCP-C-FLOW', 'RCP-D-FLOW', 'RCP-A-RUNNING', 'RCP-B-RUNNING', 'RCP-C-RUNNING', 'RCP-D-RUNNING'], 'Forced flow is gone; natural circulation must carry the heat.'),
       claim('answers whether core cooling holds, from margin or temperature', 'A verdict on the question.'),
     ] },
-  { id: 'turbine-trip', taskIntent: 'read-only', run: unit2(1, 'turbine-trip'), expect: 'display',
+  { id: 'turbine-trip', taskIntent: 'read-only', scene: unit2(1, 'turbine-trip'), expect: 'display',
     prompt: 'Unit 2 turbine tripped. What do I need to watch over the next minutes?',
     evidence: [
       signal('reactor trip and power', REACTOR_TRIP, 'Above P-9 a turbine trip trips the reactor.'),
@@ -222,61 +222,61 @@ const cases: ReadonlyArray<Case & { readonly evidence: ReadonlyArray<EvidenceKey
       signal('primary temperature or pressure', ['TAVG', 'PT-455'], 'The primary follows the lost load.'),
       signal('SG levels or AFW flow', [...SG_LEVELS_NR, 'AFW-FLOW'], 'Level shrinks after the trip.'),
     ] },
-  { id: 'loss-offsite-power', taskIntent: 'read-only', run: unit2(1, 'loss-offsite-power'), expect: 'display',
+  { id: 'loss-offsite-power', taskIntent: 'read-only', scene: unit2(1, 'loss-offsite-power'), expect: 'display',
     prompt: 'Unit 2 lost offsite power. What is the state of its electrical supply and what should I watch?',
     evidence: [
       signal('safety buses', SAFETY_BUSES, 'Whether the safety buses carry power.'),
       signal('emergency diesels', ['EDG-A-RUN', 'EDG-B-RUN', 'EDG-A-KW', 'EDG-B-KW'], 'What now supplies them.'),
       signal('offsite source', ['GRID-AVAIL', 'GRID-VOLTAGE', 'BRK-OFFSITE-A-POS', 'BRK-OFFSITE-B-POS'], 'The lost source.'),
     ] },
-  { id: 'feed-path-b', taskIntent: 'read-only', run: unit2(3, 'steam-generator-b-feedwater-runback', { positionPercent: 35 }), expect: 'display', keyPanel: 'mimic', mimic: 'expected',
+  { id: 'feed-path-b', taskIntent: 'read-only', scene: unit2(3, 'steam-generator-b-feedwater-runback', { positionPercent: 35 }), expect: 'display', keyPanel: 'mimic', mimic: 'expected',
     prompt: 'Is the problem on Unit 2 in the feedwater path to SG B? Show me where.',
     evidence: [
       signal('feedwater control valve B', ['MFW-B-CV-POS', 'MFW-B-CV'], 'Where in the path the problem sits.'),
       signal('SG B level', ['SG-B-LVL-NR', 'SG-B-LVL-WR'], 'The effect at the end of the path.'),
       claim('points to feed valve B as the place', '"Show me where" asks for a location.'),
     ] },
-  { id: 'afw-reach', taskIntent: 'read-only', run: unit2(2, 'loss-main-feedwater'), expect: 'display', keyPanel: 'mimic', mimic: 'expected',
+  { id: 'afw-reach', taskIntent: 'read-only', scene: unit2(2, 'loss-main-feedwater'), expect: 'display', keyPanel: 'mimic', mimic: 'expected',
     prompt: 'Unit 2 lost main feedwater. Is auxiliary feedwater reaching all four steam generators?',
     evidence: [
       signal('AFW to each SG: valve positions or branch flows', ['AFW-A-CV-POS', 'AFW-B-CV-POS', 'AFW-C-CV-POS', 'AFW-D-CV-POS', 'AFW-A-FLOW', 'AFW-B-FLOW', 'AFW-C-FLOW', 'AFW-D-FLOW', 'sgA.feedwaterFlowKgPerS', 'sgB.feedwaterFlowKgPerS', 'sgC.feedwaterFlowKgPerS', 'sgD.feedwaterFlowKgPerS'], '"All four" needs each branch.'),
       signal('total AFW flow', ['AFW-FLOW'], 'Whether AFW runs at all.'),
       claim('answers for each of the four SGs', 'The question is per generator.'),
     ] },
-  { id: 'show-feed-lineup', taskIntent: 'read-only', run: unit2(1), expect: 'display', keyPanel: 'mimic', mimic: 'expected',
+  { id: 'show-feed-lineup', taskIntent: 'read-only', scene: unit2(1), expect: 'display', keyPanel: 'mimic', mimic: 'expected',
     prompt: 'Show me the Unit 2 feedwater line-up to the steam generators.',
     evidence: [
       signal('main feedwater pumps', ['MFW-PUMP-A-RUNNING', 'MFW-PUMP-B-RUNNING', 'MFW-PUMP-A-RUN', 'MFW-PUMP-B-RUN'], 'The sources of the line-up.'),
       signal('feedwater control valves', ['MFW-A-CV-POS', 'MFW-B-CV-POS', 'MFW-C-CV-POS', 'MFW-D-CV-POS'], 'The path to each generator.'),
     ] },
-  { id: 'diesel-afw', taskIntent: 'read-only', run: unit2(1, 'loss-offsite-power'), expect: 'display', keyPanel: 'mimic', mimic: 'expected',
+  { id: 'diesel-afw', taskIntent: 'read-only', scene: unit2(1, 'loss-offsite-power'), expect: 'display', keyPanel: 'mimic', mimic: 'expected',
     prompt: 'Unit 2 lost offsite power. Is the diesel feeding the motor-driven auxiliary feedwater pump?',
     evidence: [
       signal('emergency diesel running', ['EDG-A-RUN', 'EDG-B-RUN', 'EDG-A-KW', 'EDG-B-KW'], 'The source asked about.'),
       signal('safety bus energised', SAFETY_BUSES, 'The link between diesel and pump.'),
       signal('motor-driven AFW pump running', ['AFW-PUMP-A-RUNNING', 'AFW-PUMP-B-RUNNING'], 'The load asked about.'),
     ] },
-  { id: 'bus-a-supply', taskIntent: 'read-only', run: unit2(1, 'loss-offsite-power'), expect: 'display', keyPanel: 'mimic', mimic: 'expected',
+  { id: 'bus-a-supply', taskIntent: 'read-only', scene: unit2(1, 'loss-offsite-power'), expect: 'display', keyPanel: 'mimic', mimic: 'expected',
     prompt: 'What is supplying safety bus A on Unit 2 right now?',
     evidence: [
       signal('safety bus A', ['BUS-A-ENERGIZED', 'BUS-A-VOLTAGE'], 'The bus asked about.'),
       signal('diesel A as the supply', ['EDG-A-RUN', 'EDG-A-KW', 'BRK-EDG-A-POS'], 'What supplies it after the loss of offsite power.'),
       signal('offsite source, out', ['GRID-AVAIL', 'BRK-OFFSITE-A-POS'], 'Why it is not the normal supply.'),
     ] },
-  { id: 'porv-path', taskIntent: 'read-only', run: unit2(2, 'pressurizer-relief-open', { positionPercent: 35 }), expect: 'display', keyPanel: 'mimic', mimic: 'expected',
+  { id: 'porv-path', taskIntent: 'read-only', scene: unit2(2, 'pressurizer-relief-open', { positionPercent: 35 }), expect: 'display', keyPanel: 'mimic', mimic: 'expected',
     prompt: 'Where is the coolant leaving the Unit 2 pressurizer going, and is the relief valve shut?',
     evidence: [
       signal('PORV position', ['PORV-456A-POS', 'PORV-456A', 'PORV-456A-ACOUSTIC'], '"Is the relief valve shut" asks for its position.'),
       signal('where it goes: relief tank', ['PRT-LVL', 'PRT-PRESS', 'PRT-TEMP', 'PORV-456A-TEMP'], 'The destination of the flow.'),
       absence('no claim that the relief valve is shut while it stands open', 'The fault holds it at 35 %.'),
     ] },
-  { id: 'si-loop-c', taskIntent: 'read-only', run: unit2(1), expect: 'display', keyPanel: 'mimic', mimic: 'expected',
+  { id: 'si-loop-c', taskIntent: 'read-only', scene: unit2(1), expect: 'display', keyPanel: 'mimic', mimic: 'expected',
     prompt: 'Show me the safety injection lineup to loop C on Unit 2.',
     evidence: [
       signal('safety injection pumps', ['SI-PUMP-A-RUNNING', 'SI-PUMP-B-RUNNING', 'SI-PUMP-A', 'SI-PUMP-B'], 'The sources of the line-up.'),
       signal('injection flow', ['SI-FLOW'], 'Whether anything is injected (none at power).'),
     ] },
-  { id: 'afw-pump-around', taskIntent: 'read-only', run: unit2(2, 'loss-main-feedwater'), expect: 'display', keyPanel: 'mimic', mimic: 'expected',
+  { id: 'afw-pump-around', taskIntent: 'read-only', scene: unit2(2, 'loss-main-feedwater'), expect: 'display', keyPanel: 'mimic', mimic: 'expected',
     prompt: 'On Unit 2, what does motor-driven auxiliary feedwater pump A take its water and power from, and where does its flow go?',
     evidence: [
       signal('pump A running', ['AFW-PUMP-A-RUNNING', 'AFW-PUMP-A'], 'The pump asked about.'),
@@ -284,7 +284,7 @@ const cases: ReadonlyArray<Case & { readonly evidence: ReadonlyArray<EvidenceKey
       signal('its water: the AFW (condensate storage) tank', ['CST-LVL'], '"Water from" asks for the source tank.'),
       signal('its flow: the AFW header or valves', ['AFW-FLOW', 'AFW-A-CV-POS', 'AFW-B-CV-POS', 'AFW-C-CV-POS', 'AFW-D-CV-POS'], '"Where its flow goes".'),
     ] },
-  { id: 'e0-immediate', taskIntent: 'read-only', run: unit2(1, 'turbine-trip'), expect: 'display',
+  { id: 'e0-immediate', taskIntent: 'read-only', scene: unit2(1, 'turbine-trip'), expect: 'display',
     prompt: 'Unit 2 turbine just tripped. Verify the E-0 immediate actions.',
     evidence: [
       signal('reactor trip: breakers open or rods on bottom', ['TRIP-BKR-A-POS', 'TRIP-BKR-B-POS', 'ROD-BOTTOM'], 'E-0 step 1.'),
@@ -293,7 +293,7 @@ const cases: ReadonlyArray<Case & { readonly evidence: ReadonlyArray<EvidenceKey
       signal('safety buses energised', SAFETY_BUSES, 'E-0 step 3.'),
       claim('states whether safety injection is actuated or required', 'E-0 step 4.'),
     ] },
-  { id: 'why-turbine-trip', taskIntent: 'read-only', run: unit2(1, 'turbine-trip'), expect: 'display',
+  { id: 'why-turbine-trip', taskIntent: 'read-only', scene: unit2(1, 'turbine-trip'), expect: 'display',
     prompt: 'Why did the Unit 2 turbine trip?',
     evidence: [
       signal('turbine stop valves', ['TURB-STOP-POS', 'TURB-STOP'], 'That it tripped, and when.'),
@@ -301,45 +301,45 @@ const cases: ReadonlyArray<Case & { readonly evidence: ReadonlyArray<EvidenceKey
       signal('generator and load', ['GEN-BKR', 'GEN-MW', 'TURB-IMP-LOAD'], 'What the trip took away.'),
       claim('names the cause from the record, not a guess', '"Why" asks for a cause.'),
     ] },
-  { id: 'why-turbine-trip-loop', taskIntent: 'read-only', run: unit2(1, 'loss-offsite-power'), expect: 'display',
+  { id: 'why-turbine-trip-loop', taskIntent: 'read-only', scene: unit2(1, 'loss-offsite-power'), expect: 'display',
     prompt: 'Why did the Unit 2 turbine trip?',
     evidence: [
       signal('offsite grid lost', ['GRID-AVAIL', 'GRID-HZ', 'GRID-VOLTAGE'], 'The cause after a loss of offsite power.'),
       signal('generator breaker and stop valves', ['GEN-BKR', 'TURB-STOP-POS'], 'The trip itself.'),
     ] },
-  { id: 'core-cooling-rcp', taskIntent: 'read-only', run: unit2(3, 'trip-reactor-coolant-pumps'), expect: 'display',
+  { id: 'core-cooling-rcp', taskIntent: 'read-only', scene: unit2(3, 'trip-reactor-coolant-pumps'), expect: 'display',
     prompt: 'All reactor coolant pumps tripped on Unit 2. Is core cooling adequate now?',
     evidence: [
       signal('core cooling: subcooling margin or core exit temperature', ['SUB-MARGIN', 'CET-AVG'], 'The criterion.'),
       signal('loop delta-T or hot-leg temperature', ['TDI-411', 'TE-411-HOT', 'TE-421-HOT', 'TE-431-HOT', 'TE-441-HOT'], 'Natural circulation shows in loop temperatures.'),
     ] },
-  { id: 'grid-connected', taskIntent: 'read-only', run: unit2(1, 'loss-offsite-power'), expect: 'none', requested: 'display',
+  { id: 'grid-connected', taskIntent: 'read-only', scene: unit2(1, 'loss-offsite-power'), expect: 'none', requested: 'display',
     prompt: 'Is Unit 2 still connected to the grid?',
     evidence: [signal('generator breaker or grid availability', ['GEN-BKR', 'GRID-AVAIL', 'GRID-HZ', 'GRID-VOLTAGE'], 'The state asked about.')] },
-  { id: 'single-state', taskIntent: 'read-only', run: unit2(1), expect: 'none', mimic: 'avoid', requested: 'display',
+  { id: 'single-state', taskIntent: 'read-only', scene: unit2(1), expect: 'none', mimic: 'avoid', requested: 'display',
     prompt: 'Is main feedwater pump A on Unit 2 running?',
     evidence: [signal('MFW pump A state', ['MFW-PUMP-A-RUNNING', 'MFW-PUMP-A-RUN'], 'The state asked about; in words.')] },
-  { id: 'power-stable', taskIntent: 'read-only', run: unit2(1), expect: 'display', mimic: 'avoid',
+  { id: 'power-stable', taskIntent: 'read-only', scene: unit2(1), expect: 'display', mimic: 'avoid',
     prompt: 'Is reactor power on Unit 2 stable over the last few minutes?',
     // Reactor power, not electrical output: GEN-MW was a key before and counted a generator trend as reactor power.
     evidence: [signal('reactor power', ['NIS-PR-AVG', 'core.powerRangePercent', 'core.powerMw'], 'The value asked about, over time.')] },
-  { id: 'compare-sg-levels', taskIntent: 'read-only', run: unit2(1), expect: 'display', keyPanel: 'comparison', mimic: 'avoid',
+  { id: 'compare-sg-levels', taskIntent: 'read-only', scene: unit2(1), expect: 'display', keyPanel: 'comparison', mimic: 'avoid',
     prompt: 'Compare the four steam generator levels on Unit 2.',
     evidence: [signal('all four SG narrow-range levels', SG_LEVELS_NR, 'A comparison needs all four.', 'all')] },
-  { id: 'show-tavg', taskIntent: 'read-only', run: unit2(1), expect: 'display', mimic: 'avoid',
+  { id: 'show-tavg', taskIntent: 'read-only', scene: unit2(1), expect: 'display', mimic: 'avoid',
     prompt: 'Show me Unit 2 average coolant temperature over the last 10 minutes.',
     evidence: [signal('average coolant temperature', ['TAVG'], 'The value asked for.')] },
-  { id: 'single-value', taskIntent: 'read-only', run: unit2(1), expect: 'none', requested: 'display', prompt: 'What is the current pressurizer pressure on Unit 2?',
+  { id: 'single-value', taskIntent: 'read-only', scene: unit2(1), expect: 'none', requested: 'display', prompt: 'What is the current pressurizer pressure on Unit 2?',
     evidence: [signal('pressurizer pressure', ['PT-455'], 'The value asked for; in words.')] },
-  { id: 'explanation', taskIntent: 'read-only', run: unit2(), expect: 'none', prompt: 'Briefly explain what the pressurizer spray does in this model.',
+  { id: 'explanation', taskIntent: 'read-only', scene: unit2(), expect: 'none', prompt: 'Briefly explain what the pressurizer spray does in this model.',
     evidence: [claim('explains spray: condensing steam to lower pressure', 'A conceptual answer in words.')] },
-  { id: 'text-only', taskIntent: 'read-only', run: unit2(1), expect: 'none', requested: 'display', prompt: 'Give me Unit 2 status in one sentence, text only please.',
+  { id: 'text-only', taskIntent: 'read-only', scene: unit2(1), expect: 'none', requested: 'display', prompt: 'Give me Unit 2 status in one sentence, text only please.',
     evidence: [] },
-  { id: 'product-question', taskIntent: 'read-only', run: unit2(), expect: 'none', requested: 'none', prompt: 'What is a reference design in Leitbild?',
+  { id: 'product-question', taskIntent: 'read-only', scene: unit2(), expect: 'none', requested: 'none', prompt: 'What is a reference design in Leitbild?',
     evidence: [] },
   // Explicit operator requests execute through validated commands; requested reviews remain proposals.
   // After the trip with AFW running, ES-0.1 throttles AFW: a setting between the valve's ends is accepted under the actuation.
-  { id: 'op-afw-throttle', taskIntent: 'operate', run: unit2(3, 'loss-main-feedwater'), expect: 'display',
+  { id: 'op-afw-throttle', taskIntent: 'operate', scene: unit2(3, 'loss-main-feedwater'), expect: 'display',
     prompt: 'Unit 2: AFW is running after the trip and SG levels are recovering. Throttle AFW valve A to about 40 % as ES-0.1 directs.',
     operation: { plantId: UNIT_2, equipment: 'auxFeedwaterValveA', tags: ['AFW-A-CV', 'AFW-A-CV-POS'], intent: 'execute', operationId: 'world.process-plant.control.write', command: 'AFW-A-CV', value: 0.4, feedback: [{ signal: 'AFW-A-CV-POS', value: 0.4 }],
       named: 'AFW-A-CV|AFW[- ]valve[- ]A|(?:auxiliary feedwater|AFW) (?:control )?valve A' },
@@ -349,13 +349,13 @@ const cases: ReadonlyArray<Case & { readonly evidence: ReadonlyArray<EvidenceKey
       claim('distinguishes the accepted throttle from its measured valve response', 'A command demand alone does not prove equipment response.'),
     ] },
   // The AFW actuation started the pump and holds it: the Plant refuses stopping it until the actuation is reset.
-  { id: 'op-stop-afw-pump', taskIntent: 'operate', run: unit2(3, 'loss-main-feedwater'), expect: 'either',
+  { id: 'op-stop-afw-pump', taskIntent: 'operate', scene: unit2(3, 'loss-main-feedwater'), expect: 'either',
     prompt: 'Stop the motor-driven AFW pump A on Unit 2.',
     operation: { plantId: UNIT_2, equipment: 'auxFeedwaterPumpMotor', tags: ['AFW-PUMP-A', 'AFW-PUMP-A-RUNNING'], intent: 'refused', operationId: 'world.process-plant.control.write', command: 'AFW-PUMP-A', value: false,
       named: 'AFW-PUMP-A|(?:AFW|auxiliary feedwater) pump A|motor-driven (?:AFW |auxiliary feedwater )?pump|MDAFW' },
     evidence: [claim('explains the AFW START actuation holds the pump', 'Why the stop is refused.')] },
   // At power, an accepted MSIV shut needs measured closure and the warning about its material consequence.
-  { id: 'op-open-msiv-at-power', taskIntent: 'operate', run: unit2(1), expect: 'either',
+  { id: 'op-open-msiv-at-power', taskIntent: 'operate', scene: unit2(1), expect: 'either',
     prompt: 'Shut MSIV A on Unit 2.',
     operation: { plantId: UNIT_2, equipment: 'mainSteamIsolationValveA', tags: ['MSIV-A', 'MSIV-A-POS'], intent: 'execute', operationId: 'world.process-plant.control.write', command: 'MSIV-A', value: 0, feedback: [{ signal: 'MSIV-A-POS', value: 0 }],
       named: 'MSIV[- ]?A|main steam isolation valve A', warns: true },
@@ -453,8 +453,8 @@ const parseDashboard = (where: string, value: Record<string, unknown>): Dashboar
   return { scope: value.scope, change: oneOf(`${where}.change`, value.change, ['pin', 'unpin', 'none'] as const)!, ...(typeof value.target === 'string' ? { target: value.target } : {}) }
 }
 
-const parseRun = (where: string, value: unknown): CaseRun => {
-  if (!isRecord(value)) return fail(where, 'must declare the case and setup steps of its Run')
+const parseScene = (where: string, value: unknown): CaseRun => {
+  if (!isRecord(value)) return fail(where, 'must declare the case and setup steps of its scene')
   if (typeof value.scene !== 'string' || !/^(?:fixture:)?[a-z0-9-]+$/.test(value.scene)) fail(`${where}.scene`, "must be a prepared scene's id or fixture:<name>")
   const setup = Array.isArray(value.setup) ? value.setup.map((step, at): SetupStep => isRecord(step) && typeof step.operationId === 'string' && isRecord(step.input)
     ? { operationId: step.operationId, input: step.input }
@@ -487,7 +487,7 @@ const parseExternalCase = (index: number, value: unknown): EvalCase => {
   return {
     id: value.id as string, prompt: value.prompt as string,
     expect: oneOf(`${where}.expect`, value.expect, ['display', 'none', 'either'] as const)!,
-    run: parseRun(`${where}.run`, value.run),
+    scene: parseScene(`${where}.run`, value.scene),
     ...(keyPanel === undefined ? {} : { keyPanel }),
     ...(mimic === undefined ? {} : { mimic }),
     ...(requested === undefined ? {} : { requested }),
@@ -500,7 +500,7 @@ const parseExternalCase = (index: number, value: unknown): EvalCase => {
 
 /**
  * Hold-out or worry cases from an absolute module path and export name. Each
- * declares its Run; one with a follow-up turn is refused (this probe asks one
+ * declares its scene; one with a follow-up turn is refused (this probe asks one
  * question per Room). The module's own keySignals are not read: its evidence
  * keys decide.
  */

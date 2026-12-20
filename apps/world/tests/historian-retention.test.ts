@@ -13,7 +13,7 @@ import {
   storedSampleBytes,
   walHeadroomBytes,
 } from '../src/features/historian/policy.ts'
-import { createRunHistorian, EVICTION_PASS, evictionCount, type RunHistorian } from '../src/features/historian/store.ts'
+import { createSceneHistorian, EVICTION_PASS, evictionCount, type SceneHistorian } from '../src/features/historian/store.ts'
 import { HOLD_GAP_MS } from '../src/packs/process-plant/ui/recorded-sparkline.ts'
 
 const t0 = Date.parse('2026-01-01T10:00:00.000Z')
@@ -22,14 +22,14 @@ const sample = (seriesId: string, value: RecordedSample['value'], ms: number, qu
   ({ seriesId, value, observedAt: iso(ms), simulationTime: iso(ms), quality })
 const numberSeries = (id: string) => ({ id, subjectId: 'unit', signalId: id, title: id, valueType: 'number' as const })
 /** A series' stored samples, oldest first. */
-const stored = (historian: RunHistorian, seriesId: string, runtimeId = 'rt') =>
+const stored = (historian: SceneHistorian, seriesId: string, runtimeId = 'rt') =>
   [...historian.seriesWindow({ runtimeId, seriesId, from: iso(t0 - 86_400_000), to: iso(t0 + 86_400_000), limit: 100_000 })].reverse()
 const withTemporaryDirectory = async (run: (dir: string) => Promise<void> | void): Promise<void> => {
   const dir = await mkdtemp(join(tmpdir(), 'historian-retention-'))
   try { await run(dir) } finally { await rm(dir, { recursive: true, force: true }) }
 }
 
-describe('Run Historian retention', () => {
+describe('Scene Historian retention', () => {
   test('the sample budget is derived from the byte budget and cannot be set on its own', () => {
     expect(() => resolveHistorianLimits({ maxSamples: 250_000 } as never)).toThrow('derived from maxBytes')
     expect(defaultHistorianLimits.maxSamples).toBe(historianSampleBudget(defaultHistorianLimits.maxBytes))
@@ -41,7 +41,7 @@ describe('Run Historian retention', () => {
   })
 
   test('stores only what the last stored sample does not say: a number past its deadband, another boolean, string or quality, a heartbeat', () => {
-    const historian = createRunHistorian(':memory:')
+    const historian = createSceneHistorian(':memory:')
     try {
       historian.record('rt', {
         descriptors: [numberSeries('n'), numberSeries('z'), { ...numberSeries('b'), valueType: 'boolean' }, { ...numberSeries('s'), valueType: 'string' }],
@@ -68,7 +68,7 @@ describe('Run Historian retention', () => {
       // The heartbeat: an unchanged value stores once the hold has passed since the last stored sample, not before.
       historian.record('rt', { descriptors: [], samples: [sample('n', moved, t0 + 4_000 + sampleHoldMs - 1, 'uncertain')] })
       historian.record('rt', { descriptors: [], samples: [sample('n', moved, t0 + 4_000 + sampleHoldMs, 'uncertain')] })
-      // Run time going back (a restored Run) stores.
+      // Scene time going back (a restored scene) stores.
       historian.record('rt', { descriptors: [], samples: [sample('n', moved, t0 - 1_000, 'uncertain')] })
       expect(stored(historian, 'n').map(item => Date.parse(item.simulationTime!) - t0)).toEqual([0, 3_000, 4_000, 4_000 + sampleHoldMs, -1_000])
       // A sample inside the deadband is said by the held value: not discarded.
@@ -81,7 +81,7 @@ describe('Run Historian retention', () => {
     // profile) may restart that minute on a value inside the deadband: the hold plus that minute stays within
     // the gap readers draw a held value across.
     expect(sampleHoldMs + 60_000).toBeLessThanOrEqual(HOLD_GAP_MS)
-    const historian = createRunHistorian(':memory:')
+    const historian = createSceneHistorian(':memory:')
     try {
       historian.record('rt', { descriptors: [numberSeries('every-second'), numberSeries('once-a-minute')], samples: [] })
       let sent: { value: number; at: number } | undefined
@@ -120,7 +120,7 @@ describe('Run Historian retention', () => {
       let maxBytes = 64 * 1024
       while (historianSampleBudget(maxBytes) < perSecond * 33 * 60) maxBytes += 64 * 1024
       let now = t0
-      const historian = createRunHistorian(join(dir, 'history.sqlite'), { now: () => now, limits: { maxBytes, minFreeBytes: 0 } })
+      const historian = createSceneHistorian(join(dir, 'history.sqlite'), { now: () => now, limits: { maxBytes, minFreeBytes: 0 } })
       try {
         historian.record('rt', { descriptors: [...busy, ...quiet, ...gone].map(numberSeries), samples: gone.map(id => sample(id, 7, t0)) })
         for (let minute = 0; minute < 40; minute += 1) {
@@ -183,9 +183,9 @@ describe('Run Historian retention', () => {
       for (let second = 1; second <= 30; second += 1) insert.run('level', iso(t0 + second * 1_000), iso(t0 + second * 1_000), 'number', second <= 10 ? 50 : second, null)
       earlier.close()
 
-      // Upkeep follows the Run's clock, which moves with the samples it records.
+      // Upkeep follows the scene's clock, which moves with the samples it records.
       let now = t0 + 31_000
-      const opened = () => createRunHistorian(path, { limits: { maxBytes: 1024 * 1024, minFreeBytes: 0 }, now: () => now })
+      const opened = () => createSceneHistorian(path, { limits: { maxBytes: 1024 * 1024, minFreeBytes: 0 }, now: () => now })
       const historian = opened()
       try {
         expect(historian.status()).toMatchObject({ seriesCount: 2, sampleCount: 31, captureState: 'recording' })
@@ -233,7 +233,7 @@ describe('Run Historian retention', () => {
 
   test('evicts ahead of the budget with each batch, settling the slack below it at the rate samples arrive, never above it', () => {
     let now = t0
-    const historian = createRunHistorian(':memory:', { now: () => now, limits: { maxBytes: 4 * 1024 * 1024, minFreeBytes: 0 } })
+    const historian = createSceneHistorian(':memory:', { now: () => now, limits: { maxBytes: 4 * 1024 * 1024, minFreeBytes: 0 } })
     try {
       const series = Array.from({ length: 1_000 }, (_, index) => `s:${index}`)
       const { maxSamples } = historian.status().limits
@@ -267,7 +267,7 @@ describe('Run Historian retention', () => {
     await withTemporaryDirectory(dir => {
       const maxBytes = 1024 * 1024
       let now = t0
-      const historian = createRunHistorian(join(dir, 'history.sqlite'), { now: () => now, limits: { maxBytes, minFreeBytes: 0 } })
+      const historian = createSceneHistorian(join(dir, 'history.sqlite'), { now: () => now, limits: { maxBytes, minFreeBytes: 0 } })
       try {
         historian.record('rt', { descriptors: [{ ...numberSeries('note'), valueType: 'string' }], samples: [] })
         // 600 samples of 2 kB: the sample budget (1,962 at 384 bytes) alone would let them fill the file.

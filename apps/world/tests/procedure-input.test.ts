@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import type { ActorId, CommandId, ObjectId, ProcedureRunState, SimulationRunId } from '../src/core/model/index.ts'
+import type { ActorId, CommandId, ObjectId, ProcedureRunState, SceneId } from '../src/core/model/index.ts'
 import { procedureTestDocument, procedureTestRun, procedureTestRunId, deferred } from './procedure-fixtures.ts'
 import { procedureRunDocumentKey } from '../src/ui/procedures/procedure-run-selectors.ts'
 import { currentProcedureInput, procedureInputDocumentMatches, procedureInputFocusFor, procedureInputViews, readProcedureInputTarget, resolveProcedureInputFocus } from '../src/ui/procedures/procedure-input.ts'
@@ -13,7 +13,7 @@ const unit = { objectId: 'unit-2' as ObjectId, label: 'Unit 2', scope: run().sco
 const document = procedureTestDocument()
 
 describe('procedure input attention', () => {
-  test('only current driver-authored requests appear with exact Run, source, unit and step identity', () => {
+  test('only current driver-authored requests appear with exact run, source, unit and step identity', () => {
     const current = run()
     const views = procedureInputViews(procedureTestRunId, [current], new Map([[procedureRunDocumentKey(current), document]]), [unit])
     expect(views).toHaveLength(1)
@@ -29,7 +29,7 @@ describe('procedure input attention', () => {
     expect(currentProcedureInput({ ...current, currentStepId: 'second' })).toBe(false)
     expect(currentProcedureInput({ ...current, inputRequest: { ...current.inputRequest!, requestedBy: 'actor:ai:other' as ActorId } })).toBe(false)
   })
-  test('an old request never retargets another Run, revision, source, scope, step or driver', () => {
+  test('an old request never retargets another run, revision, source, scope, step or driver', () => {
     const current = run(), focus = procedureInputFocusFor(procedureTestRunId, current)!
     expect(resolveProcedureInputFocus([current], focus, unit.scope, procedureTestRunId)).toBe(current)
     for (const patch of [
@@ -38,8 +38,8 @@ describe('procedure input attention', () => {
       { inputRequest: { ...current.inputRequest!, requestId: 'request-2' as CommandId } },
     ] satisfies Partial<ProcedureRunState>[]) expect(resolveProcedureInputFocus([{ ...current, ...patch }], focus, unit.scope, procedureTestRunId)).toBeNull()
     expect(resolveProcedureInputFocus([current], focus, { plantId: 'other-unit' }, procedureTestRunId)).toBeNull()
-    expect(resolveProcedureInputFocus([current], focus, unit.scope, 'other-run' as SimulationRunId)).toBeNull()
-    expect(procedureInputViews('other-run' as SimulationRunId, [current], new Map(), [unit])[0]!.key).not.toBe(procedureInputViews(procedureTestRunId, [current], new Map(), [unit])[0]!.key)
+    expect(resolveProcedureInputFocus([current], focus, unit.scope, 'other-run' as SceneId)).toBeNull()
+    expect(procedureInputViews('other-run' as SceneId, [current], new Map(), [unit])[0]!.key).not.toBe(procedureInputViews(procedureTestRunId, [current], new Map(), [unit])[0]!.key)
   })
   test('rechecks the current request after async pinned document load before focusing', async () => {
     let runs = [run()]

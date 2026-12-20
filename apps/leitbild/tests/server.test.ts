@@ -237,7 +237,7 @@ describe('Leitbild server', () => {
       return { ok: true, value: { result: { reason: 'timeout' } } }
     } })
     const workspace = await host.create({ name: null })
-    const response = await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/world.simulation-run.wait/invoke`, {
+    const response = await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/world.scene.wait/invoke`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ input: {}, actor: { kind: 'ai', id: 'waiter' } }),
     })
     expect(response.status).toBe(200)

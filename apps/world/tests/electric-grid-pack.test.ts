@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import type { ActorId, CommandEnvelope, CommandId, IsoTimestamp, ObjectId, SimulationRunId } from '../src/core/model/index.ts'
+import type { ActorId, CommandEnvelope, CommandId, IsoTimestamp, ObjectId, SceneId } from '../src/core/model/index.ts'
 import { nowIso } from '../src/core/model/index.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { gridDerateBranchCommandKind } from '../src/packs/electric-grid/commands/branch.ts'
@@ -28,7 +28,7 @@ import { costsInReferences, referenceQuietMs } from './cpu-cost.ts'
 import { scenes } from './fixtures/scenes.ts'
 import type { PackRuntimeConnection, PackRuntimeEvent, PackRuntimeStateStore } from '../src/simulation/protocol.ts'
 
-const simulationRunId = 'run-electric-grid-test' as SimulationRunId
+const sceneId = 'scene-electric-grid-test' as SceneId
 const actorId = 'actor:electric-grid-test' as ActorId
 
 const command = (config: {
@@ -37,7 +37,7 @@ const command = (config: {
   readonly payload: unknown
 }): CommandEnvelope => ({
   id: `command:${crypto.randomUUID()}` as CommandId,
-  simulationRunId,
+  sceneId,
   actorId,
   kind: config.kind,
   targetObjectIds: [config.gridId as ObjectId],
@@ -54,7 +54,7 @@ const gridScene = () => {
 const connect = async (runtimeStateStore?: PackRuntimeStateStore): Promise<PackRuntimeConnection> => {
   const scene = gridScene()
   return await createLocalElectricGridPackRuntimeAdapter().connect({
-    simulationRunId,
+    sceneId,
     ...(runtimeStateStore === undefined ? {} : { runtimeStateStore }),
     scene: {
       preparedId: scene.id,
@@ -93,7 +93,7 @@ describe('electric grid Pack', () => {
     const rekinded = (busId: string, kind: 'substation' | 'boundary') => ({ ...halden.model, buses: halden.model.buses.map(bus => bus.id === busId ? { ...bus, kind } : bus) })
     expect(() => compileGridModelIndex(rekinded('bus:boundary-DE', 'substation'))).toThrow('bus:boundary-DE is a substation bus but external:DE uses it as a boundary bus')
     expect(() => compileGridModelIndex(rekinded(halden.model.loads[0]!.busId, 'boundary'))).toThrow(`boundary bus ${halden.model.loads[0]!.busId} belongs to no external system`)
-    // A published model is an immutable artifact used by persisted Run state; regenerating the model data, its Load Profiles or its Operating Point's demand changes this digest.
+    // A published model is an immutable artifact used by persisted scene state; regenerating the model data, its Load Profiles or its Operating Point's demand changes this digest.
     expect(halden.definitionDigest).toBe('832fd4fd83943186f9e9e6198c76b9056850e00de649c168c43c196b78907827')
     expect(() => definition('electric-grid.halden.four-unit', 'electric-grid.halden.four-unit.normal')).toThrow('unknown Grid Operating Point')
     expect(halden.model.connectionPoints).toHaveLength(4)

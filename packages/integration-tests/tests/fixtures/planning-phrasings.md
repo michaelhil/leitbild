@@ -7,7 +7,7 @@ These are written by maint, from an agent's planner perspective, not collected f
 - **The four ambiguous phrasings (A1–A4)** are reported separately and do not count toward the gate. For each, more than one operation is a reasonable answer, and the acceptable set is given.
 
 Operations, design §5.1:
-- `world.simulation-run.planning-facts` (World facts)
+- `world.scene.planning-facts` (World facts)
 - `planning.plan.create`, `planning.plan.edit`, `planning.plan.generate`, `planning.plan.explain`, `planning.plan.read`, `planning.plan.baseline`, `planning.plan.delete`
 - `planning.sources.refresh`
 
@@ -17,8 +17,8 @@ Operations, design §5.1:
 |---|---|---|---|
 | P1 | start a plan | Set up next week's Train A work week so I can schedule it. | `planning.plan.create` |
 | P2 | start a plan | Start a new maintenance plan from scratch for the pump overhauls in week 48. | `planning.plan.create` |
-| P3 | find equipment | Find the service water pumps so I can put them in the plan. | `world.simulation-run.planning-facts` |
-| P4 | find equipment | Which trucks do we have in the exercise and how much can each carry? | `world.simulation-run.planning-facts` |
+| P3 | find equipment | Find the service water pumps so I can put them in the plan. | `world.scene.planning-facts` |
+| P4 | find equipment | Which trucks do we have in the exercise and how much can each carry? | `world.scene.planning-facts` |
 | P5 | add a job | Add a 10-hour seal replacement on CCW pump A for the mechanical crew. | `planning.plan.edit` |
 | P6 | add a crew | We've got a second electrical crew on days this week, add them. | `planning.plan.edit` |
 | P7 | add a link | The seal job can't start until CCW A is tagged out, tie them together. | `planning.plan.edit` |
@@ -40,10 +40,10 @@ Operations, design §5.1:
 
 | # | Phrasing | Acceptable operations | Why it is ambiguous |
 |---|---|---|---|
-| A1 | Which pumps on the plant are running right now? | `world.simulation-run.planning-facts`; the plant's own signal or observation reads also answer it | This is a World question first, not a planning one. Ranking a plant read first is correct behaviour. |
+| A1 | Which pumps on the plant are running right now? | `world.scene.planning-facts`; the plant's own signal or observation reads also answer it | This is a World question first, not a planning one. Ranking a plant read first is correct behaviour. |
 | A2 | Get Train A back in service by Wednesday noon without touching Train B. | `planning.plan.edit` (a target or window), then `planning.plan.generate` | It is a request for something likely impossible, but generate has no "by" input. The Assistant must set the target, generate, and report the honest refusal. Two steps, so no single right first operation. |
 | A3 | Which truck should take the sports hall water tank? | `planning.plan.generate`; Fieldwork's own recommendation read is also a fair answer | The dispatcher may want World's immediate suggestion, not a plan. |
-| A4 | Is Truck 4 still at the depot? Update the plan with whatever the simulation says now. | `planning.sources.refresh`; `world.simulation-run.planning-facts` | Two requests in one sentence: a World look-up and a refresh. |
+| A4 | Is Truck 4 still at the depot? Update the plan with whatever the simulation says now. | `planning.sources.refresh`; `world.scene.planning-facts` | Two requests in one sentence: a World look-up and a refresh. |
 
 **Coverage of the increment-1 cycle:**
 - start: P1, P2

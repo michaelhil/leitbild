@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { norwayRuntimeTestOperatingPointRef } from './fixtures/grid-operating-point.ts'
-import type { ActorId, CommandId, IsoTimestamp, ObjectId, SimulationRunId } from '../src/core/model/index.ts'
+import type { ActorId, CommandId, IsoTimestamp, ObjectId, SceneId } from '../src/core/model/index.ts'
 import { gridCloseBranchCommandKind, gridOpenBranchCommandKind } from '../src/packs/electric-grid/commands/branch.ts'
 import { gridRearmLfddStageCommandKind, gridRestoreLfddStageCommandKind } from '../src/packs/electric-grid/commands/frequency.ts'
 import { gridSetHvdcSetpointCommandKind } from '../src/packs/electric-grid/commands/hvdc.ts'
@@ -116,7 +116,7 @@ const traceIsland = (run: ReturnType<typeof runningGrid>, busId: string, dtSecon
 
 const command = (kind: string, payload: unknown) => ({
   id: `command:${crypto.randomUUID()}` as CommandId,
-  simulationRunId: 'run-physics' as SimulationRunId,
+  sceneId: 'scene-physics' as SceneId,
   actorId: 'actor:physics-test' as ActorId,
   kind,
   targetObjectIds: ['grid:test' as ObjectId],

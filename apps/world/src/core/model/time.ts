@@ -7,13 +7,13 @@ export const isoTimestampSchema = z.string().datetime().transform(value => value
 export const nowIso = (): IsoTimestamp => new Date().toISOString() as IsoTimestamp
 
 export interface SimulationClockState {
-  /** Simulation epoch; advances only while this Run is loaded and unpaused. */
+  /** Simulation epoch; advances only while this scene is loaded and unpaused. */
   readonly currentTime: IsoTimestamp
   /** Wall-clock observation time of this clock reading, never a solver time. */
   readonly updatedAt: IsoTimestamp
   readonly paused: boolean
   /**
-   * Paused because no screen of this shared-screens Run is in sight (registry `watching`), not by a person: the
+   * Paused because no screen of this shared-screens scene is in sight (registry `watching`), not by a person: the
    * first screen in sight plays it on. A person's play or pause clears it.
    */
   readonly unwatched?: true
@@ -35,19 +35,19 @@ export const simulationClockUpdateSchema = z.object({
 }).strict()
 
 /**
- * Whether a clock is paused as every read says it: by a person or by the Run. A clock held for want of a watcher
+ * Whether a clock is paused as every read says it: by a person or by the scene. A clock held for want of a watcher
  * (`unwatched`) is not paused: it stands only while none of its screens is in sight, and a read comes from one.
  */
 export const pausedAsShown = (clock: SimulationClockState): boolean => clock.paused && clock.unwatched !== true
 
-/** The clock paused by a person or by the Run: not held for want of a watcher, so nothing plays it on by itself. */
+/** The clock paused by a person or by the scene: not held for want of a watcher, so nothing plays it on by itself. */
 export const pausedClock = ({ unwatched: _held, ...clock }: SimulationClockState): SimulationClockState => ({ ...clock, paused: true })
 
 /** One clock calculation for UI interpolation and incoming wire readings. */
 export const simulationTimeAt = (clock: SimulationClockState, wallTimeMs = Date.now()): IsoTimestamp =>
   new Date(Date.parse(clock.currentTime) + (clock.paused ? 0 : Math.max(0, wallTimeMs - Date.parse(clock.updatedAt)))).toISOString() as IsoTimestamp
 
-/** A local projection of the Run clock. Monotonic duration, not calendar-clock
+/** A local projection of the scene clock. Monotonic duration, not calendar-clock
  * deltas, drives elapsed simulation time between explicit clock updates. Never
  * persist the monotonic anchor; restore reanchors a saved reading at wall now. */
 export const createSimulationClock = (initial: SimulationClockState, source = {

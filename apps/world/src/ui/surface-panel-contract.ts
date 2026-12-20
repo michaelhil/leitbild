@@ -1,4 +1,4 @@
-import type { RunRoles } from '../core/model/index.ts'
+import type { SceneRoles } from '../core/model/index.ts'
 
 /**
  * The parts of the surface panel contract that name no browser type, so Pack
@@ -14,8 +14,8 @@ export interface MapCover {
   readonly left: number
 }
 
-/** The role set a screen plays in a Run that declares roles, with the Run's declaration. */
+/** The role set a screen plays in a scene that declares roles, with the scene's declaration. */
 export interface PanelRoleSet {
-  readonly declaration: RunRoles
+  readonly declaration: SceneRoles
   readonly roleIds: ReadonlyArray<string>
 }

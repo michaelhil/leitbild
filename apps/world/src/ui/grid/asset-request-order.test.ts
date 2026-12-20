@@ -8,7 +8,7 @@ const deferred = <T>() => {
 }
 
 test('a Grid revision refresh wins while the selected detail is still loading', async () => {
-  const view = { run: 'run-a', grid: 'grid-a', revision: 1, selected: 'hydro-a' }
+  const view = { scene: 'scene-a', grid: 'grid-a', revision: 1, selected: 'hydro-a' }
   const requests = createGridAssetRequestOrder(() => JSON.stringify(view))
   const old = deferred<string>(), fresh = deferred<string>()
   let shown: string | null = null
@@ -42,9 +42,9 @@ test('A → B → A and same-asset refreshes reject older successes and errors',
   expect(refreshedA.current()).toBe(true)
 })
 
-test('Run, Grid, filter and page changes retire results before the next request starts', () => {
-  for (const field of ['run', 'grid', 'text', 'kind', 'offset'] as const) {
-    const view = { run: 'run-a', grid: 'grid-a', text: 'hydro', kind: 'generator', offset: '40' }
+test('Scene, Grid, filter and page changes retire results before the next request starts', () => {
+  for (const field of ['scene', 'grid', 'text', 'kind', 'offset'] as const) {
+    const view = { scene: 'scene-a', grid: 'grid-a', text: 'hydro', kind: 'generator', offset: '40' }
     const requests = createGridAssetRequestOrder(() => JSON.stringify(view))
     const old = requests.begin()
     view[field] = 'changed'

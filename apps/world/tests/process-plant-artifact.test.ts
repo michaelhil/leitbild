@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { workspaceIdSchema } from '@leitbild/contracts'
-import type { SimulationRunId } from '../src/core/model/index.ts'
+import type { SceneId } from '../src/core/model/index.ts'
 import { answerProcessPlantQuery, compileProcessPlant, createPwrReferencePlantDefinition, plantGraphToMermaid } from '../src/packs/process-plant/index.ts'
 import type { ProcessPlantRuntimeInstance } from '../src/packs/process-plant/runtime-instance.ts'
 import { processPlantCapabilities } from '../src/packs/process-plant/capabilities.ts'
@@ -139,6 +139,6 @@ describe('selective Plant artifact evidence', () => {
       expect(JSON.parse(String(init?.body))).toEqual({ input: { ...identity, mode: 'full' } })
       return Response.json({ kind: 'query', result: full })
     }) as typeof fetch
-    expect(await readProcessPlantArtifact('run-artifact' as SimulationRunId, plant.id, 'authored-spec')).toEqual(full)
+    expect(await readProcessPlantArtifact('scene-artifact' as SceneId, plant.id, 'authored-spec')).toEqual(full)
   })
 })

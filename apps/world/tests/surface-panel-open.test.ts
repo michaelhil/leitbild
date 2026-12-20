@@ -15,7 +15,7 @@ const panelOf = (id: string, defaultOpen: boolean, hooks: Pick<PackSurfacePanelC
 
 describe('the Pack panels a page offers', () => {
   const panels = [panelOf('grid.operations', true), panelOf('orders.targets', true, { mapTargets: true }), panelOf('notes.list', false)]
-  test('the Run page offers every panel, the map alone none', () => {
+  test('the scene page offers every panel, the map alone none', () => {
     expect(surfacePanelsOffered(panels, { mapAlone: false, operatedScreen: false })).toBe(panels)
     expect(surfacePanelsOffered(panels, { mapAlone: false, operatedScreen: true })).toBe(panels)
     expect(surfacePanelsOffered(panels, { mapAlone: true, operatedScreen: false })).toEqual([])
@@ -25,7 +25,7 @@ describe('the Pack panels a page offers', () => {
     // A panel that takes map targets stays out: the map alone routes no orders.
     expect(offered.map(panel => panel.id)).toEqual(['grid.operations', 'notes.list'])
     for (const panel of offered) expect(surfacePanelIsOpen(panel, {})).toBe(false)
-    // The click that opens one is this tab's choice, as on the Run page.
+    // The click that opens one is this tab's choice, as on the scene page.
     expect(surfacePanelIsOpen(offered[0]!, { 'grid.operations': true })).toBe(true)
     // The contributions themselves are untouched.
     expect(panels[0]!.defaultOpen).toBe(true)
@@ -80,7 +80,7 @@ describe('surface panel open state', () => {
   })
 
   test('the World surface reads panel open state only through surfacePanelIsOpen', () => {
-    // fff1009a0 replaced `?? panel.defaultOpen` with `?? false` at six reads and hid the Fieldwork Board in every Run.
+    // fff1009a0 replaced `?? panel.defaultOpen` with `?? false` at six reads and hid the Fieldwork Board in every scene.
     const route = readFileSync(new URL('../src/ui/routes/ControlSurfaceRoute.svelte', import.meta.url), 'utf8')
     expect(route.match(/surfacePanelOpen\[[^\]]+\]\s*\?\?/g) ?? []).toEqual([])
   })

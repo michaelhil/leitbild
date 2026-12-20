@@ -11,12 +11,12 @@ import {
 import { createModuleCapabilityRegistry } from './index.ts'
 
 const descriptor = moduleCapabilityDescriptorSchema.parse({
-  id: 'world.simulation-run.read',
+  id: 'world.scene.read',
   moduleId: 'world',
   kind: 'query',
-  scope: { kind: 'resource', resourceType: 'world.simulation-run' },
-  title: 'Read Simulation Run',
-  description: 'Reads one Simulation Run.',
+  scope: { kind: 'resource', resourceType: 'world.scene' },
+  title: 'Read scene',
+  description: 'Reads one scene.',
   risk: 'read',
   idempotent: true,
   inputSchema: { type: 'object', additionalProperties: false },
@@ -38,14 +38,14 @@ const definitionDescriptor = moduleCapabilityDescriptorSchema.parse({
   outputSchema: { type: 'object' },
 })
 
-const invocation = (resourceType = 'world.simulation-run'): ModuleCapabilityInvocation => moduleCapabilityInvocationSchema.parse({
+const invocation = (resourceType = 'world.scene'): ModuleCapabilityInvocation => moduleCapabilityInvocationSchema.parse({
   workspaceId,
   capabilityId: descriptor.id,
   resource: {
     workspaceId,
     moduleId: 'world',
     type: resourceType,
-    id: 'run-1',
+    id: 'scene-1',
   },
   input: {},
   access: {
@@ -63,8 +63,8 @@ describe('Module Capability Registry', () => {
     }])
 
     expect(registry.descriptors).toEqual([descriptor])
-    expect(registry.idsForResourceType(resourceTypeSchema.parse('world.simulation-run'))).toEqual([descriptor.id])
-    expect(await registry.invoke(descriptor.id, { marker: 'ok' }, invocation())).toBe('run-1:ok')
+    expect(registry.idsForResourceType(resourceTypeSchema.parse('world.scene'))).toEqual([descriptor.id])
+    expect(await registry.invoke(descriptor.id, { marker: 'ok' }, invocation())).toBe('scene-1:ok')
     expect(await registry.invoke(capabilityIdSchema.parse('world.unknown'), { marker: 'ok' }, invocation())).toBeUndefined()
   })
 
@@ -76,7 +76,7 @@ describe('Module Capability Registry', () => {
 
     const registry = createModuleCapabilityRegistry(moduleIdSchema.parse('world'), [{ descriptor, invoke: async () => 'ok' }])
     expect(registry.invoke(descriptor.id, {}, invocation('world.prepared-scene')))
-      .rejects.toThrow('requires a world.simulation-run Resource')
+      .rejects.toThrow('requires a world.scene Resource')
   })
 
   test('indexes and validates Definition-scoped Capabilities', async () => {

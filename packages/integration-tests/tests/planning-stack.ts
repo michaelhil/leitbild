@@ -11,7 +11,7 @@ import {
 } from '@leitbild/contracts'
 import { createServer as createWorldServer } from '../../../apps/world/src/core/api/server.ts'
 import { createWorldModuleState } from '../../../apps/world/src/core/workspaces/module-state.ts'
-import { simulationRunIdSchema } from '../../../apps/world/src/core/model/ids.ts'
+import { sceneIdSchema } from '../../../apps/world/src/core/model/ids.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../../../apps/world/src/core/workspaces/runtime-registry.ts'
 import { createWorldApplicationAssembly, worldPacks } from '../../../apps/world/src/app-assembly.ts'
 import { compileScene } from '../../../apps/world/src/core/scenes/compile.ts'
@@ -52,8 +52,8 @@ const startWorld = async (cleanup: Array<() => Promise<void> | void>) => {
   const assembly = createWorldApplicationAssembly({ routing })
   const workspaces = createWorldWorkspaceRuntimeRegistry({
     dataDir, moduleState: createWorldModuleState({ dataDir }),
-    // Runs stay loaded for the whole test, so runEvents reads the journal a long journey started with: an idle
-    // Run is otherwise closed after its delay, and a journey of several Generates outlasts it.
+    // Scenes stay loaded for the whole test, so sceneEvents reads the journal a long journey started with: an idle
+    // Scene is otherwise closed after its delay, and a journey of several Generates outlasts it.
     idleRuntimeCloseDelayMs: -1,
     sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }),
     preparedScenes: builtinScenes,
@@ -128,8 +128,8 @@ export const createPlanningStack = async (options: {
   const operations = createPlanningOperations({
     store, definitions, solver: createRealSolver(pool),
     world: {
-      read: async (access, run, input, signal) => planningFactsOutputSchema.parse(await createPlanningHostClient({ hostUrl }).call(access, 'world.simulation-run.planning-facts', { resource: run, input }, signal)),
-      runSource: (run, signal) => createPlanningHostClient({ hostUrl }).runSource(run, signal),
+      read: async (access, scene, input, signal) => planningFactsOutputSchema.parse(await createPlanningHostClient({ hostUrl }).call(access, 'world.scene.planning-facts', { resource: scene, input }, signal)),
+      sceneSource: (scene, signal) => createPlanningHostClient({ hostUrl }).sceneSource(scene, signal),
     },
   })
   const planning = createPlanningServer({ operations, definitions, store, port: 0, uiDistPath: planningHome })
@@ -173,8 +173,8 @@ export const createPlanningStack = async (options: {
   }
   return {
     hostUrl, worldUrl: `http://127.0.0.1:${world.port}`, workspaceId, store, room, start,
-    /** How many events World's own journal holds for a Run of this Workspace. */
-    runEvents: (runId: string): number => world.workspaces.getLoaded(workspaceId)!.simulationRuns.get(simulationRunIdSchema.parse(runId))!.events().length,
+    /** How many events World's own journal holds for a scene of this Workspace. */
+    sceneEvents: (sceneId: string): number => world.workspaces.getLoaded(workspaceId)!.scenes.get(sceneIdSchema.parse(sceneId))!.events().length,
     close: async () => { for (const step of cleanup.reverse()) await step() },
   }
 }

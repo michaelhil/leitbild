@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { norwayRuntimeTestOperatingPointRef } from './fixtures/grid-operating-point.ts'
-import type { ActorId, CommandEnvelope, CommandId, IsoTimestamp, ObjectId, SimulationRunId } from '../src/core/model/index.ts'
+import type { ActorId, CommandEnvelope, CommandId, IsoTimestamp, ObjectId, SceneId } from '../src/core/model/index.ts'
 import {
   gridClearDerateCommandKind,
   gridCloseBranchCommandKind,
@@ -87,7 +87,7 @@ const harness = () => {
   const send = (kind: string, payload: Readonly<Record<string, unknown>>) => {
     const result = applyGridCommand(grid, {
       id: `command:${crypto.randomUUID()}` as CommandId,
-      simulationRunId: 'run:grid-commands' as SimulationRunId,
+      sceneId: 'run:grid-commands' as SceneId,
       actorId: 'actor:grid-commands-test' as ActorId,
       kind,
       targetObjectIds: [grid.definition.gridId as ObjectId],
@@ -376,7 +376,7 @@ describe('electric grid command state persistence', () => {
 const connectAdapter = async () => {
   const scene = scenes.find(candidate => candidate.id === 'test-grid')!
   return await createLocalElectricGridPackRuntimeAdapter().connect({
-    simulationRunId: 'run:grid-commands' as SimulationRunId,
+    sceneId: 'run:grid-commands' as SceneId,
     scene: {
       preparedId: scene.id,
       runtimeIds: [electricGridRuntimeId],
@@ -399,7 +399,7 @@ describe('electric grid command Capabilities', () => {
         const emitted: PackRuntimeEvent[] = []
         const unsubscribe = connection.subscribe(emission => emitted.push(...emission.events))
         const result = await connection.sendCommand({
-          id: `command:${crypto.randomUUID()}` as CommandId, simulationRunId: 'run:grid-commands' as SimulationRunId,
+          id: `command:${crypto.randomUUID()}` as CommandId, sceneId: 'run:grid-commands' as SceneId,
           actorId: `actor:${actor}` as ActorId, kind: gridTripGeneratorCommandKind,
           targetObjectIds: ['grid:norway' as ObjectId], payload: { assetId: kvilldalId }, issuedAt: isoAt(0),
         }, {})
@@ -439,7 +439,7 @@ describe('electric grid command Capabilities', () => {
         emitted.length = 0
         const result = await connection.sendCommand({
           id: `command:${crypto.randomUUID()}` as CommandId,
-          simulationRunId: 'run:grid-commands' as SimulationRunId,
+          sceneId: 'run:grid-commands' as SceneId,
           actorId: actorId as ActorId,
           kind,
           targetObjectIds: ['grid:norway' as ObjectId],

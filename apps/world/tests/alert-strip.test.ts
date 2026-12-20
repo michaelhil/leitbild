@@ -29,7 +29,7 @@ const present = (subject: AlertObject) => ({ label: `Label of ${subject.id}`, ca
 const stripOf = (objects: ReadonlyArray<AlertObject>, maxRows: number): AlertStrip => alertStrip(alertRows(objects, present), { maxRows })
 
 describe('alert rows', () => {
-  test('rows keep Run object order and each object\'s own order; closed objects and acknowledged returns are not alerts', () => {
+  test('rows keep scene object order and each object\'s own order; closed objects and acknowledged returns are not alerts', () => {
     const rows = alertRows([
       object('plant:b', [alert('b1', 'alarm'), alert('b2', 'caution', { returned: true, acknowledged: true })]),
       object('plant:a', [alert('a1', 'warning'), alert('a2', 'notice', { returned: true })]),
@@ -190,7 +190,7 @@ describe('the strip over 200 random transitions', () => {
 
         const rows = alertRows(objectIds.map(objectId => object(objectId, alerts.get(objectId)!)), present)
         const strip = alertStrip(rows, { maxRows })
-        // Groups keep one order, fixed by the Run's objects and the subject group, whatever the values.
+        // Groups keep one order, fixed by the scene's objects and the subject group, whatever the values.
         const keys = strip.groups.map(group => group.key)
         expect(keys).toEqual([...keys].sort((left, right) => fixedOrder(left).localeCompare(fixedOrder(right))))
         const protectedGroups = strip.groups.filter(group => group.firstOut !== null || (!group.quiet && (group.worst === 'alarm' || group.worst === 'emergency')))

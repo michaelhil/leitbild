@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Segment } from '@oicl/connector-diagram'
   import type { Observation } from '../../../core/observation/model.ts'
-  import type { SimulationRunId } from '../../../core/model/index.ts'
+  import type { SceneId } from '../../../core/model/index.ts'
   import type { AlertRow } from '../../../features/displays/alerts/rows.ts'
   import type { Palette } from '../../displays/severity.ts'
   import { runOnMount } from '../../svelte-lifecycle.svelte.ts'
@@ -43,7 +43,7 @@
   // press, Enter or Space opens its exact element faceplate. A continuation
   // names one target, or a chooser where it names several. Only the card's
   // explicit Open detail action advances the display.
-  let { section, observations, alerts, runId, from, palette, frozen = false, fit = 1 }: { section: Extract<VignetteSection, { kind: 'topology' }>; observations: ReadonlyArray<Observation>; alerts: ReadonlyArray<AlertRow>; runId: SimulationRunId; from: OpenedFrom; palette: Palette; frozen?: boolean; fit?: number } = $props()
+  let { section, observations, alerts, sceneId, from, palette, frozen = false, fit = 1 }: { section: Extract<VignetteSection, { kind: 'topology' }>; observations: ReadonlyArray<Observation>; alerts: ReadonlyArray<AlertRow>; sceneId: SceneId; from: OpenedFrom; palette: Palette; frozen?: boolean; fit?: number } = $props()
 
   const drawing = $derived(networkDrawing(section, observations, frozen))
   let presentation = $state.raw<DisplayPresentation>(UNFRAMED_PRESENTATION)
@@ -87,7 +87,7 @@
     return { destroy: () => { if (buttons.get(id) === node) buttons.delete(id) } }
   }
   let notice = $state<string | null>(null)
-  const ownerIdentity = $derived(JSON.stringify([runId, section.objectId, section.packId]))
+  const ownerIdentity = $derived(JSON.stringify([sceneId, section.objectId, section.packId]))
   let selected = $state<{ readonly owner: string; readonly element: string; readonly name: string; readonly origin: string } | null>(null)
   const inspected = $derived(selected?.owner === ownerIdentity ? selected : null)
   const room = $derived(visibleRoom(presentation, viewport))
@@ -104,7 +104,7 @@
   const open = (element: string, name: string, origin: string): void => { selected = { owner: ownerIdentity, element, name, origin } }
   const detail = async (element: string): Promise<void> => {
     closeInspection(false)
-    try { notice = await openElementDetail(embeddedDisplayFrame(), runId, from, section.objectId, element) ? null : 'No display window can show this detail from here.' }
+    try { notice = await openElementDetail(embeddedDisplayFrame(), sceneId, from, section.objectId, element) ? null : 'No display window can show this detail from here.' }
     catch (error) { notice = error instanceof Error ? error.message : String(error) }
   }
   const press = (id: string): void => {
@@ -186,7 +186,7 @@
   {/if}
   {#if inspected !== null}
     {#key JSON.stringify([ownerIdentity, inspected.element])}
-      <ElementFaceplate {runId} objectId={section.objectId} packId={section.packId} elementId={inspected.element} name={inspected.name} title={from.title} {alerts} {frozen} opening={opening?.where ?? null} {zoom} {room} {anchor}
+      <ElementFaceplate {sceneId} objectId={section.objectId} packId={section.packId} elementId={inspected.element} name={inspected.name} title={from.title} {alerts} {frozen} opening={opening?.where ?? null} {zoom} {room} {anchor}
         item={() => inspected === null || buttons.get(inspected.origin) === undefined ? [] : [buttons.get(inspected.origin)!]} onclose={closeInspection} ondetail={element => { void detail(element) }} oninspect={(element, name) => { if (inspected !== null) open(element, name, inspected.origin) }} />
     {/key}
   {/if}

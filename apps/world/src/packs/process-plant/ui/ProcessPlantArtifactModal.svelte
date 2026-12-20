@@ -1,7 +1,7 @@
 <script lang="ts">
   import { ChevronsUp, ChevronDown, ChevronUp, Copy, FileCode2, RotateCcw, Search, X, ZoomIn, ZoomOut } from 'lucide-svelte'
   import { tick } from 'svelte'
-  import type { SimulationRunId } from '../../../core/model/index.ts'
+  import type { SceneId } from '../../../core/model/index.ts'
   import {
     readProcessPlantArtifact,
     type ProcessPlantArtifact,
@@ -11,13 +11,13 @@
   } from './plant-client.ts'
 
   interface Props {
-    readonly simulationRunId: SimulationRunId
+    readonly sceneId: SceneId
     readonly plantId: string
     readonly artifact: ProcessPlantArtifactKind
     readonly close: () => void
   }
 
-  let { simulationRunId, plantId, artifact, close }: Props = $props()
+  let { sceneId, plantId, artifact, close }: Props = $props()
 
   let loading = $state(true)
   let error = $state<string | null>(null)
@@ -321,7 +321,7 @@
   }
 
   $effect(() => {
-    const selectedSimulationRunId = simulationRunId
+    const selectedSceneId = sceneId
     const selectedPlantId = plantId
     const selectedArtifact = artifact
     let cancelled = false
@@ -340,7 +340,7 @@
         renderError = null
         graphSize = null
         clearGraphView()
-        const next = await readProcessPlantArtifact(selectedSimulationRunId, selectedPlantId, selectedArtifact)
+        const next = await readProcessPlantArtifact(selectedSceneId, selectedPlantId, selectedArtifact)
         if (!cancelled) data = next
       } catch (err) {
         if (!cancelled) error = err instanceof Error ? err.message : String(err)

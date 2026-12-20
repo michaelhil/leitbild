@@ -11,7 +11,7 @@ import { liveSurfaceItems } from './scenes/live-surfaces.ts'
 /**
  * What World starts with (`src/index.ts`): the prepared scenes, as stored,
  * and the featured list and the live screens, which name them. The library's
- * values reach a scene when it begins (core/simulation-runs/registry.ts); each
+ * values reach a scene when it begins (core/scenes/registry.ts); each
  * prepared scene is checked once here (faults), so one the installed Packs and
  * their library find a fault in stops World at its start.
  */

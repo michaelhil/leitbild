@@ -19,8 +19,8 @@ describe('an error a repeating read reports', () => {
     expect(banner.shown).toBeNull()
     // Another error shown since is not the read's to take back.
     error.failed(lost)
-    banner.shown = 'Copying the Run failed'
+    banner.shown = 'Copying the scene failed'
     error.recovered()
-    expect(banner.shown).toBe('Copying the Run failed')
+    expect(banner.shown).toBe('Copying the scene failed')
   })
 })

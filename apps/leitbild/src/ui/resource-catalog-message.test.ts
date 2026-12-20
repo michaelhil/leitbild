@@ -19,7 +19,7 @@ test('only the active same-origin resource frame may invalidate its catalogue', 
 })
 
 test('stale selections and untrusted metadata cannot change the displayed resource', () => {
-  for (const change of [{ workspaceId: crypto.randomUUID() }, { moduleId: 'world', type: 'world.simulation-run' }, { type: 'planning.other' }, { id: 'plan-b' }]) {
+  for (const change of [{ workspaceId: crypto.randomUUID() }, { moduleId: 'world', type: 'world.scene' }, { type: 'planning.other' }, { id: 'plan-b' }]) {
     expect(isCurrentResourceCatalogChange({ origin, source, data }, {
       ...current, resource: workspaceResourceReferenceSchema.parse({ ...resource, ...change }),
     })).toBe(false)

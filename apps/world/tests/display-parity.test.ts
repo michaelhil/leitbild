@@ -22,7 +22,7 @@ guardPlantTests()
 // as T01 recorded it (tests/fixtures/display-characterization/old-path.json) and the faceplates' rows were recorded
 // before their deletion (tests/fixtures/display-parity/faceplate-rows.json), read on the new path: the Plant's
 // topology, observations and declarations, its controls and proposals. A difference holds only where it is listed
-// here with its reason. P4 (procedure tags) and P9 (overview and equipment defaults) read a World Run: P4 in
+// here with its reason. P4 (procedure tags) and P9 (overview and equipment defaults) read a scene: P4 in
 // procedure-tag-default.test.ts, P9 in compose-plant-parity.test.ts; P6 is process-plant-proposal-characterization.
 
 const record = await Bun.file(join(import.meta.dir, 'fixtures/display-characterization/old-path.json')).json()
@@ -57,7 +57,7 @@ const stateWord = (old: string, labels: ReadonlyArray<string>): string => {
 /** The command the old word said the item does not follow ("stopped; commanded to run", "35 % open; commanded shut disagrees"), in the new words. */
 const commandedWord = (old: string): string | null => {
   const commanded = old.match(/commanded (?:to )?(\w+)/)?.[1]
-  return commanded === undefined ? null : commandNotFollowed(STATE_WORDS[commanded === 'run' ? 'running' : commanded === 'stop' ? 'stopped' : commanded] ?? commanded.toUpperCase())
+  return commanded === undefined ? null : commandNotFollowed(STATE_WORDS[commanded === 'scene' ? 'running' : commanded === 'stop' ? 'stopped' : commanded] ?? commanded.toUpperCase())
 }
 /** What the old drawing wrote for an item that is a value, not a state (a level, what passes a header), or nothing: no state word to keep. */
 const VALUE_WORDS = /^(level |carrying flow$|no flow$|no state drawn$)/
@@ -208,7 +208,7 @@ describe('T39 plant swap parity', () => {
           operated.runtime.writeCommand({ type: 'setVariable', path: mode.control.path, value: false })
         }
         operated.runtime.tick(1_000)
-        protection.evaluate({ runtime: operated.runtime, elapsedMs: operated.runtime.elapsedMs(), simulationRunId: 'run-characterization' as never, sourceRuntimeId: 'process-plant.local' })
+        protection.evaluate({ runtime: operated.runtime, elapsedMs: operated.runtime.elapsedMs(), sceneId: 'scene-characterization' as never, sourceRuntimeId: 'process-plant.local' })
         for (const expected of CONTROLLER_AFFORDANCES) {
           const manual = query<{ readonly items: ReadonlyArray<ListedItem> }>('world.process-plant.controls.list', { plantId: PLANT_ID, items: [expected.id] }).items[0]!
           const position = manual.offered.find(control => control.control.tagId === expected.positionTag)!
@@ -327,10 +327,10 @@ const UNLIMITED_RULES: ReadonlyArray<string> = [
  * P8: the listings the window opens, as T01 recorded them, with a vignette where the process display was. Listed: the
  * old path's process display, deleted at the swap, now opens to say this window does not show it.
  */
-const { 'a process display about a Run of this Workspace': processDisplay, ...unchanged } = record.listings
+const { 'a process display about a scene of this Workspace': processDisplay, ...unchanged } = record.listings
 const LISTINGS = {
   ...unchanged,
-  'a vignette about a Run of this Workspace': processDisplay,
+  'a vignette about a scene of this Workspace': processDisplay,
   'a process display of the old path': { opens: true, shown: false, reason: 'it is a process-plant.display view, which this window does not show' },
 }
 

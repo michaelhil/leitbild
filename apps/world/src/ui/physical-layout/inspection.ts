@@ -1,6 +1,6 @@
 import { embeddedViewEnvelopeSchema, type EmbeddedViewEnvelope } from '@leitbild/contracts'
 import { z } from 'zod'
-import type { SimulationRunId } from '../../core/model/ids.ts'
+import type { SceneId } from '../../core/model/ids.ts'
 import { layoutLiveExpectedSchema, layoutLiveResponseSchema, type LayoutLiveExpected } from './read-model.ts'
 import type { LayoutLiveSnapshot } from './client.ts'
 import { LAYOUT_INSPECTION_VIEW_TYPE } from './inspection-view-type.ts'
@@ -14,7 +14,7 @@ export const layoutInspectionHostRoom = (size: { readonly width: number; readonl
 /** The 44px status/close band precedes the shared card inside its iframe. */
 export const layoutInspectionContentRoom = (width: number, availableHeight: number) => ({ x: 0, y: 44, width, height: Math.max(0, availableHeight - 44) })
 
-export const layoutInspectionStateSchema = layoutLiveExpectedSchema.omit({ runId: true }).extend({
+export const layoutInspectionStateSchema = layoutLiveExpectedSchema.omit({ sceneId: true }).extend({
   elementId: z.string().min(1).max(200), label: z.string().min(1).max(300),
   delivery: z.enum(['direct', 'host']).optional(),
   channel: z.string().uuid().optional(),
@@ -26,17 +26,17 @@ export type LayoutInspectionState = z.output<typeof layoutInspectionStateSchema>
 
 export const layoutInspectionEnvelope = (config: {
   readonly workspaceId: string
-  readonly runId: SimulationRunId
+  readonly sceneId: SceneId
   readonly state: LayoutInspectionState
 }): EmbeddedViewEnvelope => embeddedViewEnvelopeSchema.parse({
-  moduleId: 'world', subject: { workspaceId: config.workspaceId, moduleId: 'world', type: 'world.simulation-run', id: config.runId },
+  moduleId: 'world', subject: { workspaceId: config.workspaceId, moduleId: 'world', type: 'world.scene', id: config.sceneId },
   viewType: LAYOUT_INSPECTION_VIEW_TYPE, title: config.state.label, height: 400, state: JSON.stringify(layoutInspectionStateSchema.parse(config.state)),
 })
 
 export const layoutInspectionExpected = (envelope: EmbeddedViewEnvelope): { readonly state: LayoutInspectionState; readonly expected: LayoutLiveExpected } => {
-  if (envelope.moduleId !== 'world' || envelope.viewType !== LAYOUT_INSPECTION_VIEW_TYPE || envelope.subject.type !== 'world.simulation-run') throw new Error('Layout inspection must name a World Simulation Run')
+  if (envelope.moduleId !== 'world' || envelope.viewType !== LAYOUT_INSPECTION_VIEW_TYPE || envelope.subject.type !== 'world.scene') throw new Error('Layout inspection must name a World scene')
   const state = layoutInspectionStateSchema.parse(JSON.parse(envelope.state))
-  return { state, expected: layoutLiveExpectedSchema.parse({ runId: envelope.subject.id, layoutObjectId: state.layoutObjectId, revision: state.revision, objectId: state.objectId, packId: state.packId, targetsDigest: state.targetsDigest }) }
+  return { state, expected: layoutLiveExpectedSchema.parse({ sceneId: envelope.subject.id, layoutObjectId: state.layoutObjectId, revision: state.revision, objectId: state.objectId, packId: state.packId, targetsDigest: state.targetsDigest }) }
 }
 
 /** Host validates origin, actual iframe source, and exact retained scope before applying this UI message. */
@@ -87,7 +87,7 @@ export const layoutInspectionSampleMessage = (state: LayoutInspectionState, snap
     return { ...snapshot.latest, subjects: [subject], sample: { ...snapshot.latest.sample, observations: snapshot.latest.sample.observations.filter(value => refs.has(value.ref)) } }
   })()
   const stamp = snapshot.stamp === null ? null : { ...snapshot.stamp, scope: {
-    runId: snapshot.stamp.scope.runId, layoutObjectId: snapshot.stamp.scope.layoutObjectId, revision: snapshot.stamp.scope.revision,
+    sceneId: snapshot.stamp.scope.sceneId, layoutObjectId: snapshot.stamp.scope.layoutObjectId, revision: snapshot.stamp.scope.revision,
     objectId: snapshot.stamp.scope.objectId, packId: snapshot.stamp.scope.packId, targetsDigest: snapshot.stamp.scope.targetsDigest,
   } }
   return hostedSampleSchema.parse({ type: 'world:layout-inspection-sample', channel: state.channel, layoutObjectId: state.layoutObjectId, elementId: state.elementId, snapshot: { ...snapshot, stamp, latest } })
@@ -99,7 +99,7 @@ export const readHostedLayoutInspectionSample = (state: LayoutInspectionState, e
   if (state.delivery !== 'host' || message.channel !== state.channel || message.layoutObjectId !== state.layoutObjectId || message.elementId !== state.elementId) throw new Error('Inspection evidence belongs to a different host channel or target')
   const snapshot = message.snapshot
   if (snapshot.latest !== null) {
-    if ((Object.keys(expected) as Array<keyof LayoutLiveExpected>).some(key => snapshot.latest!.scope[key] !== expected[key])) throw new Error('Inspection evidence belongs to another Run, layout or owner')
+    if ((Object.keys(expected) as Array<keyof LayoutLiveExpected>).some(key => snapshot.latest!.scope[key] !== expected[key])) throw new Error('Inspection evidence belongs to another scene, layout or owner')
     if (!snapshot.latest.subjects.some(subject => subject.elementId === state.elementId)) throw new Error('Inspection evidence is missing its subject')
   }
   if (snapshot.stamp !== null) {

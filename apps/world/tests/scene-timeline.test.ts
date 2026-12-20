@@ -1,7 +1,7 @@
 import { describe,expect,test } from 'bun:test'
 import type { IsoTimestamp } from '../src/core/model/index.ts'
 import { compiledSceneSchema } from '../src/core/model/index.ts'
-import { dueSceneTimelineCues } from '../src/core/simulation-runs/timeline-runner.ts'
+import { dueSceneTimelineCues } from '../src/core/scenes/timeline-runner.ts'
 import { responseScene } from './fixtures/scenes.ts'
 
 describe('scene timeline model', () => {

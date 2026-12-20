@@ -1,6 +1,6 @@
 <script lang="ts">
-  // "Continue" (plan v2 §6.3): Runs and conversations of this Workspace, live
-  // Runs first, three at a time with "Show all N". Each card is one link with
+  // "Continue" (plan v2 §6.3): Scenes and conversations of this Workspace, live
+  // Scenes first, three at a time with "Show all N". Each card is one link with
   // its state (Running, Paused…), a visible Delete and a ⋯ for Rename and
   // Inspect. "Select" shows every card with a tick box and one Delete for the
   // ticked ones. Both delete through each Resource's own delete Capability,

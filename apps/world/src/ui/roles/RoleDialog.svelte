@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { RunRoles } from '../../core/model/index.ts'
+  import type { SceneRoles } from '../../core/model/index.ts'
   import ModalShell from '../components/ModalShell.svelte'
   import { runOnMount } from '../svelte-lifecycle.svelte.ts'
   import type { RoleCommandsDescriber } from './role-controller.ts'
@@ -18,15 +18,15 @@
 
   /**
    * The role dialog: what this screen controls and what it sees. It opens when
-   * a screen joins a Run that declares roles (`join`), and from the role bar
+   * a screen joins a scene that declares roles (`join`), and from the role bar
    * (`switch`). Presets and roles without a category are one-tap rows above a
    * tree of category, then role, with a See and a Control box per role. Every
    * row is a tap target of at least 44 px and nothing depends on hover.
    */
   interface Props {
     readonly mode: 'join' | 'switch'
-    readonly runTitle: string
-    readonly declaration: RunRoles
+    readonly sceneTitle: string
+    readonly declaration: SceneRoles
     /** The roles the screen holds now; none when joining. */
     readonly held: ReadonlyArray<string>
     /** This tab's unseen roles. */
@@ -41,7 +41,7 @@
     readonly cancel: (() => void) | undefined
   }
 
-  const { mode, runTitle, declaration, held, hidden, initialHolders, loadHolders, describeCommands, apply, cancel }: Props = $props()
+  const { mode, sceneTitle, declaration, held, hidden, initialHolders, loadHolders, describeCommands, apply, cancel }: Props = $props()
 
   const opened = (): RoleDialogDraft => openRoleDialog(declaration, held, hidden)
   let draft = $state.raw<RoleDialogDraft>(opened())
@@ -78,7 +78,7 @@
 <ModalShell
   title="Roles"
   description={mode === 'join'
-    ? `${runTitle} declares roles. Control a role to play it; See shows its objects on this screen only. Anyone may pick any role.`
+    ? `${sceneTitle} declares roles. Control a role to play it; See shows its objects on this screen only. Anyone may pick any role.`
     : 'Control a role to play it; See shows its objects on this screen only. Control includes See; an unseen role\'s objects stay hidden even where another held role commands them.'}
   size="large"
   placement="top"

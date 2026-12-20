@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 import { ld01UnitArtifactEnv } from '../src/packs/process-plant/engine/artifact.ts'
 
 // Production installs no LD-01 native artifact. There World offers no LD-01 procedure and refuses an LD-01 Plant
-// explicitly at creation; nothing falls back to the TS PWR. (The refusal of a Run's Plant is in process-plant-ld01-shell.)
+// explicitly at creation; nothing falls back to the TS PWR. (The refusal of a scene's Plant is in process-plant-ld01-shell.)
 test('without a native artifact, World lists no LD-01 procedure source and resolves no LD-01 Plant Model', async () => {
   const saved = process.env[ld01UnitArtifactEnv]
   delete process.env[ld01UnitArtifactEnv]

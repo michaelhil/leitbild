@@ -1,5 +1,5 @@
 /** T11 (plan v3.1 Appendix F): retrieval recall@8 of
- * world.simulation-run.observables.search (architecture A4) on at least 150
+ * world.scene.observables.search (architecture A4) on at least 150
  * pairs, at least 20 per pack, every pack of the integrated fixture. A pair is
  * a person's or agent's words and what they mean, matched as the pair
  * declares (lead ruling R23): an observable by its ref `objectId#signalId`
@@ -11,10 +11,10 @@
  *
  *   LEITBILD_PROBE_ORIGIN=http://127.0.0.1:<port> bun scripts/display-eval/retrieval.ts <absolute-output-dir> [--seconds=240] [--keys=<keyer sets>]
  *
- * Runs on a loopback local stack only: saves the integrated fixture in its own
+ * scenes on a loopback local stack only: saves the integrated fixture in its own
  * Workspace, plays it `--seconds` at maximum pace (the Fieldwork cues create
  * Truck 2 and tasks R-2 and U-2 by then), checks every pair's expected
- * identity exists in that Run, then asks the search in batches of 8 queries. */
+ * identity exists in that scene, then asks the search in batches of 8 queries. */
 import { mkdir } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
 import { referencePlantCatalog } from './plant-catalog.ts'
@@ -135,7 +135,7 @@ export const scoreWithKeyer = (pairs: ReadonlyArray<RetrievalPair>, results: Rea
   return { all, byPack: Object.fromEntries(PACKS.map(pack => [pack, tally(rows.filter(row => row.pack === pack))])), pass: (all.recall ?? 0) >= 0.95, misses: rows.filter(row => !row.hit).map(row => `${row.pack}: ${row.query}`) }
 }
 
-/** What exists in the Run the pairs are asked in, to find stale pairs before scoring. */
+/** What exists in the scene the pairs are asked in, to find stale pairs before scoring. */
 export interface Known {
   readonly objects: ReadonlySet<string>
   readonly elementExists: (objectId: string, element: string) => boolean
@@ -146,7 +146,7 @@ export interface Known {
 /** The object a pair's expectation is about (a ref's part before '#'). */
 const subjectOf = (expected: Expected): string => expected.kind === 'ref' ? expected.ref.split('#')[0]! : expected.objectId
 
-/** The expectations no Run object, element or signal answers: a corpus defect, fixed before any score. */
+/** The expectations no scene object, element or signal answers: a corpus defect, fixed before any score. */
 export const stalePairs = (pairs: ReadonlyArray<RetrievalPair>, known: Known) => pairs.flatMap(pair => {
   const stale = pair.expect.filter(expected => !known.objects.has(subjectOf(expected))
     || (expected.kind === 'ref' && !known.signalExists(subjectOf(expected), expected.ref.slice(expected.ref.indexOf('#') + 1)))
@@ -191,20 +191,20 @@ if (import.meta.main) {
   const { workspace } = await request('/api/workspaces', { name: 'Retrieval evaluation (local)' })
   // Making the fixture a scene is its launch: it waits at its beginning.
   const resource = (await invoke(workspace.id, 'world.scene.create', { scene })).result.scene
-  await invoke(workspace.id, 'world.simulation-run.execution.set', { playback: 'paused' }, { resource })
-  const presence = async () => (await request(`/api/workspaces/${workspace.id}/world/simulation-runs/${encodeURIComponent(resource.id)}/presence`)).execution
+  await invoke(workspace.id, 'world.scene.execution.set', { playback: 'paused' }, { resource })
+  const presence = async () => (await request(`/api/workspaces/${workspace.id}/world/scenes/${encodeURIComponent(resource.id)}/presence`)).execution
   const target = Date.parse((await presence()).currentSimulationTime) + seconds * 1_000
-  await invoke(workspace.id, 'world.simulation-run.execution.advance', { minutes: seconds / 60, onComplete: 'pause' }, { resource })
+  await invoke(workspace.id, 'world.scene.execution.advance', { minutes: seconds / 60, onComplete: 'pause' }, { resource })
   for (let waited = 0; ; waited += 2_000) { // patience, not a product limit
     const execution = await presence()
     if (execution.playback === 'paused' && Date.parse(execution.currentSimulationTime) >= target) break
-    if (waited > 300_000) throw new Error('The Run did not reach its time within the deadline')
+    if (waited > 300_000) throw new Error('The scene did not reach its time within the deadline')
     await Bun.sleep(2_000)
   }
-  const { objects } = await request(`/api/workspaces/${workspace.id}/world/simulation-runs/${encodeURIComponent(resource.id)}/objects`)
+  const { objects } = await request(`/api/workspaces/${workspace.id}/world/scenes/${encodeURIComponent(resource.id)}/objects`)
   const { weatherQuantities } = await import('../../apps/world/src/packs/weather/quantities.ts')
   const pairs = await loadPairs()
-  // The grid assets the corpus names, as elements or inside its own refs, each asked of this Run's Grid.
+  // The grid assets the corpus names, as elements or inside its own refs, each asked of this scene's Grid.
   const assets = [...new Set(pairs.flatMap(pair => pair.expect.flatMap(expected => expected.kind === 'element' ? [expected.element]
     : expected.kind === 'ref' && expected.ref.startsWith('grid:') ? [/#(.+)\.[a-z]+$/.exec(expected.ref)?.[1]].filter(id => id !== undefined && !id.startsWith('grid')) as string[] : [])))]
   const missing = new Set<string>()
@@ -217,12 +217,12 @@ if (import.meta.main) {
   const stale = stalePairs(pairs, known)
   if (stale.length > 0) {
     await Bun.write(join(directory, 'stale-pairs.json'), JSON.stringify(stale, null, 2))
-    throw new Error(`${stale.length} pairs name what this Run does not hold; see stale-pairs.json`)
+    throw new Error(`${stale.length} pairs name what this scene does not hold; see stale-pairs.json`)
   }
   const results: SearchResult[] = []
   for (let start = 0; start < pairs.length; start += 8) {
     const batch = pairs.slice(start, start + 8)
-    const { result } = await invoke(workspace.id, 'world.simulation-run.observables.search', { queries: batch.map(pair => pair.query) }, { resource })
+    const { result } = await invoke(workspace.id, 'world.scene.observables.search', { queries: batch.map(pair => pair.query) }, { resource })
     for (const [index] of batch.entries()) {
       const answer = (result.results as ReadonlyArray<{ query: number; matches: ReadonlyArray<SearchMatch>; refused?: { code: string; message: string } }>).find(entry => entry.query === index)
       results.push({ matches: answer?.matches ?? [], ...(answer?.refused === undefined ? {} : { refused: answer.refused }) })
@@ -231,7 +231,7 @@ if (import.meta.main) {
   const scored = scoreRecall(pairs, results)
   const keysPath = rest.find(argument => argument.startsWith('--keys='))?.slice('--keys='.length)
   const keyer = keysPath === undefined ? null : scoreWithKeyer(pairs, results, await Bun.file(keysPath).json() as KeyerSets)
-  await Bun.write(join(directory, 'retrieval-results.json'), JSON.stringify({ origin, seconds, runId: resource.id, results }, null, 2))
+  await Bun.write(join(directory, 'retrieval-results.json'), JSON.stringify({ origin, seconds, sceneId: resource.id, results }, null, 2))
   await Bun.write(join(directory, 'retrieval-summary.json'), JSON.stringify({ ...scored, ...(keyer === null ? {} : { keyer }) }, null, 2))
   console.log(JSON.stringify({ all: scored.all, byPack: scored.byPack, pass: scored.pass, misses: scored.misses.length, raw: scored.raw, ...(keyer === null ? {} : { keyer: { ...keyer, misses: keyer.misses.length } }) }, null, 2))
 }

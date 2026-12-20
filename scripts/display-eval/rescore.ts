@@ -1,6 +1,6 @@
 /** Re-scores a recorded probe stage with corrected decisive-evidence keys,
  * from the transcripts the probe saved, with no model call. A case whose
- * prompt, Run (case, setup, advance, pace) or expectation changed is not
+ * prompt, scene (case, setup, advance, pace) or expectation changed is not
  * re-scored: it needs a new run, and is listed as such.
  *
  *   bun scripts/display-eval/rescore.ts <absolute-stage-dir> <stage> [--cases=<abs module>#<export>]
@@ -11,7 +11,7 @@
  *
  * Writes <stage>-rescored-rows.jsonl beside the stage and prints its summary. */
 import { join } from 'node:path'
-import { devCases, loadCaseModule, runRequests, type EvalCase } from './cases.ts'
+import { devCases, loadCaseModule, sceneRequests, type EvalCase } from './cases.ts'
 import { displayEvidenceOf, vignetteEvidenceOf, scoreKey, type KeyResult } from './decisive.ts'
 import { referencePlantCatalog } from './plant-catalog.ts'
 import { summariseRows, type ProbeRow } from './report.ts'
@@ -21,8 +21,8 @@ import { worryVerdict } from './worry.ts'
 const viewFence = (content: string): boolean => /```leitbild-view\n(view \S+)\n```/.test(content)
 
 /** What decides whether a recorded run still answers a case as written. */
-const runShape = (evalCase: Pick<EvalCase, 'prompt' | 'run' | 'expect' | 'operation' | 'taskIntent'>): string =>
-  JSON.stringify([evalCase.prompt, evalCase.run.scene, runRequests(evalCase.run), evalCase.run.pace ?? 'maximum', evalCase.run.advanceMinutes ?? null, evalCase.expect, evalCase.operation ?? null, evalCase.taskIntent ?? null])
+const sceneShape = (evalCase: Pick<EvalCase, 'prompt' | 'scene' | 'expect' | 'operation' | 'taskIntent'>): string =>
+  JSON.stringify([evalCase.prompt, evalCase.scene.scene, sceneRequests(evalCase.scene), evalCase.scene.pace ?? 'maximum', evalCase.scene.advanceMinutes ?? null, evalCase.expect, evalCase.operation ?? null, evalCase.taskIntent ?? null])
 
 export interface Recorded {
   readonly case: EvalCase
@@ -46,7 +46,7 @@ const shownOf = (record: Recorded['composes'][number]): ComposeShown => {
 
 /** A recorded row with its decisive evidence scored against `case`'s keys, or null when the run no longer matches it. */
 export const rescoreRow = (recorded: Recorded, evalCase: EvalCase, catalog = referencePlantCatalog()): (ProbeRow & Record<string, unknown>) | null => {
-  if (runShape(recorded.case) !== runShape(evalCase)) return null
+  if (sceneShape(recorded.case) !== sceneShape(evalCase)) return null
   // Old operation artifacts never recorded complete direct receipts or
   // observer feedback. They need a new run, not invented empty evidence.
   if (evalCase.operation !== undefined && (recorded.operations === undefined || recorded.resource === undefined || recorded.operationsComplete !== true
@@ -105,7 +105,7 @@ if (import.meta.main) {
     if (evalCase === undefined) { needsRun.push(`${id} (no longer in the set)`); continue }
     const recorded = await Bun.file(join(directory, `${stage}-${id}.json`)).json() as Recorded
     const row = rescoreRow(recorded, evalCase, catalog)
-    if (row === null) needsRun.push(`${id} (prompt, Run, expectation or operation changed)`)
+    if (row === null) needsRun.push(`${id} (prompt, scene, expectation or operation changed)`)
     else rows.push(row)
   }
   const added = pool.filter(evalCase => !recordedRows.some(row => row.id === evalCase.id)).map(evalCase => `${evalCase.id} (not recorded)`)

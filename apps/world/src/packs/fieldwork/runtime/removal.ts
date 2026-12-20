@@ -9,7 +9,7 @@ import { byId, patch } from '../engine/values.ts'
 export const deletionActor = 'world.object.delete'
 
 /**
- * Drops records deleted from the Run. A unit committed to a deleted task is
+ * Drops records deleted from the scene. A unit committed to a deleted task is
  * released where it stands; a unit heading to or waiting at a deleted site
  * holds its load, and its deliver order, if any, finds another site; a unit
  * going to a deleted site stops where it is. Every step leading to a deleted

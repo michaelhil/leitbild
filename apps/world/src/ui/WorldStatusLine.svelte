@@ -1,13 +1,13 @@
 <script lang="ts">
   import type { SimulationClockState } from '../core/model/index.ts'
-  import type { RunExecutionState } from './types.ts'
+  import type { ScenePlaybackState } from './types.ts'
   import UpdateNotice from './release/UpdateNotice.svelte'
   import { commandFeedbackStatus, type CommandFeedbackLine } from './command-feedback.ts'
   import { wakeWorldClockAtChange, worldClockView } from './world-clock.ts'
 
   interface Props {
     readonly clock: SimulationClockState | undefined
-    readonly execution: RunExecutionState | null
+    readonly execution: ScenePlaybackState | null
     readonly feedback: CommandFeedbackLine | null
     readonly placementHint: string
     /** Why this screen's view is not live now (its channel is down or reconnecting); null while it is. */
@@ -20,8 +20,8 @@
 
   const { clock, execution, feedback, placementHint, connectionProblem, mapFocusLabel = null, planningDemoHref = null, paused = false }: Props = $props()
 
-  // The line reads the wall clock when the time it shows changes: it wakes at each new second of a playing Run, never
-  // while the Run is paused or steps at maximum pace, nor out of sight, and reads the time again when back in sight.
+  // The line reads the wall clock when the time it shows changes: it wakes at each new second of a playing scene, never
+  // while the scene is paused or steps at maximum pace, nor out of sight, and reads the time again when back in sight.
   let wakes = $state(0)
   const clockView = $derived.by(() => {
     void wakes

@@ -4,41 +4,41 @@ import { readFileSync } from 'node:fs'
 import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createSimulationRunRealtimeManager } from '../src/core/api/realtime.ts'
+import { createSceneRealtimeManager } from '../src/core/api/realtime.ts'
 import type { OperationalObject, SceneExecutionState, SimulationClockState } from '../src/core/model/index.ts'
-import type { RunExecutionState } from '../src/core/simulation-runs/execution.ts'
-import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
-import type { SimulationRunStateSnapshot } from '../src/core/simulation-runs/state-store.ts'
-import { applySimulationRunEventBatchMessage, parseSimulationRunWebSocketMessage } from '../src/ui/simulation-run-events.ts'
+import type { ScenePlaybackState } from '../src/core/scenes/execution.ts'
+import { createSceneRegistry } from '../src/core/scenes/registry.ts'
+import type { SceneStateSnapshot } from '../src/core/scenes/state-store.ts'
+import { applySceneEventBatchMessage, parseSceneWebSocketMessage } from '../src/ui/scene-events.ts'
 import { simulationTimeAt } from '../src/ui/simulation-clock.ts'
 import { createWorldClockOrder, executionClockReading, type ClockReadTicket, worldClockView } from '../src/ui/world-clock.ts'
 import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 
 /**
- * The World view's Run stores, fed as its route feeds them: the joined
+ * The World view's scene stores, fed as its route feeds them: the joined
  * snapshot, every realtime message as wire JSON, and each execution read,
  * asked for and answered, in the clock order the route keeps.
  */
-const createWorldView = (snapshot: SimulationRunStateSnapshot) => {
+const createWorldView = (snapshot: SceneStateSnapshot) => {
   const order = createWorldClockOrder()
   let objects: ReadonlyArray<OperationalObject> = snapshot.objects
   let sceneState: SceneExecutionState | undefined = snapshot.scene
   let clock: SimulationClockState | undefined = order.published(snapshot.clock)
-  let execution: RunExecutionState | null = null
-  const answer = (ticket: ClockReadTicket, next: RunExecutionState): void => {
+  let execution: ScenePlaybackState | null = null
+  const answer = (ticket: ClockReadTicket, next: ScenePlaybackState): void => {
     execution = next
     const reading = executionClockReading(next)
     if (reading && order.readApplies(ticket)) clock = reading
   }
   return {
     receive: (wire: unknown): void => {
-      const message = parseSimulationRunWebSocketMessage(JSON.stringify(wire))
+      const message = parseSceneWebSocketMessage(JSON.stringify(wire))
       if (message?.type === 'realtime.ready') {
         if (message.clock) clock = order.published(message.clock)
         return
       }
       if (message?.type !== 'events') return
-      const applied = applySimulationRunEventBatchMessage({
+      const applied = applySceneEventBatchMessage({
         objects,
         selectedControllerId: null,
         ...(sceneState === undefined ? {} : { sceneState }),
@@ -47,14 +47,14 @@ const createWorldView = (snapshot: SimulationRunStateSnapshot) => {
       if (applied.sceneUpdate) sceneState = applied.sceneUpdate
       if (applied.clockUpdate) clock = order.published(applied.clockUpdate)
     },
-    /** The route joins the Run again after it reset it, from the Run's fresh snapshot. */
-    join: (next: SimulationRunStateSnapshot): void => {
+    /** The route joins the scene again after it reset it, from the scene's fresh snapshot. */
+    join: (next: SceneStateSnapshot): void => {
       objects = next.objects
       sceneState = next.scene
       clock = order.published(next.clock)
     },
     /** A read asked for and answered at once. */
-    read: (next: RunExecutionState): void => answer(order.readAsked(), next),
+    read: (next: ScenePlaybackState): void => answer(order.readAsked(), next),
     /** A read asked for now, whose answer arrives later. */
     ask: (): ClockReadTicket => order.readAsked(),
     answer,
@@ -66,34 +66,34 @@ const createWorldView = (snapshot: SimulationRunStateSnapshot) => {
 type WorldView = ReturnType<typeof createWorldView>
 
 describe('World clock across a fixed-duration fast-forward', () => {
-  test('ends on the Run time the fast-forward reached, paused, after every fast-forward of a Run', async () => {
-    const registry = createSimulationRunRegistry({
+  test('ends on the scene time the fast-forward reached, paused, after every fast-forward of a scene', async () => {
+    const registry = createSceneRegistry({
       dataDir: await mkdtemp(join(tmpdir(), 'leitbild-world-clock-fast-forward-')),
       workspaceId: newWorkspaceId(),
       sceneRuntimeResolver: createTestSceneRuntimeResolver(),
       ...testSceneAuthoring(),
       runtimeAdapters: createTestPackRuntimeAdapters(),
     })
-    const realtime = createSimulationRunRealtimeManager<WorldView>({
+    const realtime = createSceneRealtimeManager<WorldView>({
       registry,
       perspectiveOf: () => null,
       send: (view, text) => view.receive(JSON.parse(text)),
       sendReady: (view, message) => view.receive(message),
     })
     try {
-      const run = await registry.create({ preparedId: 'test-response' })
-      const view = createWorldView(run.snapshot())
-      realtime.addClient(run.id, view)
+      const scene = await registry.create({ preparedId: 'test-response' })
+      const view = createWorldView(scene.snapshot())
+      realtime.addClient(scene.id, view)
 
       for (const minutes of [2, 3]) {
-        const started = await registry.advanceExecution(run.id, { minutes, onComplete: 'pause' })
+        const started = await registry.advanceExecution(scene.id, { minutes, onComplete: 'pause' })
         view.read(started)
         const startedMs = Date.parse(started.acceleration!.startedSimulationTime)
         // The view's one-second execution poll lands once while this fast-forward
         // runs, at a time from its middle, and next after it has completed.
-        let inFlight: RunExecutionState | null = null
+        let inFlight: ScenePlaybackState | null = null
         for (let attempt = 0; attempt < 2_000; attempt += 1) {
-          const execution = await registry.executionStatus(run.id)
+          const execution = await registry.executionStatus(scene.id)
           if (execution.acceleration?.status !== 'running') break
           if (inFlight === null && Date.parse(execution.currentSimulationTime) > startedMs) {
             inFlight = execution
@@ -101,7 +101,7 @@ describe('World clock across a fixed-duration fast-forward', () => {
           }
           await Bun.sleep(2)
         }
-        const final = await registry.executionStatus(run.id)
+        const final = await registry.executionStatus(scene.id)
         view.read(final)
 
         expect(inFlight).not.toBeNull()
@@ -109,7 +109,7 @@ describe('World clock across a fixed-duration fast-forward', () => {
         expect(final).toMatchObject({ playback: 'paused', pace: 'realtime', acceleration: { status: 'completed' } })
         expect(final.currentSimulationTime).toBe(final.acceleration!.targetSimulationTime!)
         expect(view.clock()).toMatchObject({ currentTime: final.currentSimulationTime, paused: true })
-        // Pack panels age their objects from this time; it stands still while the Run is paused.
+        // Pack panels age their objects from this time; it stands still while the scene is paused.
         expect(simulationTimeAt(view.clock(), Date.now() + 60_000)).toBe(final.currentSimulationTime)
         expect(view.shown(Date.now() + 60_000)).toEqual({
           time: `${final.currentSimulationTime.slice(11, 19)} UTC`,
@@ -124,56 +124,56 @@ describe('World clock across a fixed-duration fast-forward', () => {
   })
 
   test('a poll answer from the middle of a fast-forward that arrives after the clock it stopped at leaves the view on that clock', async () => {
-    const registry = createSimulationRunRegistry({
+    const registry = createSceneRegistry({
       dataDir: await mkdtemp(join(tmpdir(), 'leitbild-world-clock-late-read-')),
       workspaceId: newWorkspaceId(),
       sceneRuntimeResolver: createTestSceneRuntimeResolver(),
       ...testSceneAuthoring(),
       runtimeAdapters: createTestPackRuntimeAdapters(),
     })
-    const realtime = createSimulationRunRealtimeManager<WorldView>({
+    const realtime = createSceneRealtimeManager<WorldView>({
       registry,
       perspectiveOf: () => null,
       send: (view, text) => view.receive(JSON.parse(text)),
       sendReady: (view, message) => view.receive(message),
     })
     try {
-      const run = await registry.create({ preparedId: 'test-response' })
-      const view = createWorldView(run.snapshot())
-      realtime.addClient(run.id, view)
-      const started = await registry.advanceExecution(run.id, { minutes: 2, onComplete: 'pause' })
+      const scene = await registry.create({ preparedId: 'test-response' })
+      const view = createWorldView(scene.snapshot())
+      realtime.addClient(scene.id, view)
+      const started = await registry.advanceExecution(scene.id, { minutes: 2, onComplete: 'pause' })
       view.read(started)
       const startedMs = Date.parse(started.acceleration!.startedSimulationTime)
-      // The poll is asked for while the fast-forward runs; its answer is held back until the Run has stopped.
-      let late: { readonly ticket: ClockReadTicket; readonly execution: RunExecutionState } | null = null
+      // The poll is asked for while the fast-forward runs; its answer is held back until the scene has stopped.
+      let late: { readonly ticket: ClockReadTicket; readonly execution: ScenePlaybackState } | null = null
       for (let attempt = 0; attempt < 2_000; attempt += 1) {
         const ticket = view.ask()
-        const execution = await registry.executionStatus(run.id)
+        const execution = await registry.executionStatus(scene.id)
         if (execution.acceleration?.status !== 'running') break
         if (late === null && Date.parse(execution.currentSimulationTime) > startedMs) late = { ticket, execution }
         await Bun.sleep(2)
       }
-      const final = await registry.executionStatus(run.id)
+      const final = await registry.executionStatus(scene.id)
       expect(late).not.toBeNull()
       expect(late!.execution.pace).toBe('maximum')
       expect(Date.parse(late!.execution.currentSimulationTime)).toBeLessThan(Date.parse(final.currentSimulationTime))
       expect(view.clock()).toMatchObject({ currentTime: final.currentSimulationTime, paused: true })
       view.answer(late!.ticket, late!.execution)
       expect(view.clock()).toMatchObject({ currentTime: final.currentSimulationTime, paused: true })
-      // The legitimate rewind: after a reset the route joins again, and the Run's start clock applies after every read.
+      // The legitimate rewind: after a reset the route joins again, and the scene's start clock applies after every read.
       const beforeReset = view.ask()
-      // The fast-forward lets go of the Run a moment after it reports completion.
+      // The fast-forward lets go of the scene a moment after it reports completion.
       const resetWhenFree = async (attempt = 0): Promise<Awaited<ReturnType<typeof registry.reset>>> => {
         try {
-          return await registry.reset(run.id)
+          return await registry.reset(scene.id)
         } catch (error) {
-          if ((error as { readonly code?: unknown }).code !== 'simulation_run_busy' || attempt >= 500) throw error
+          if ((error as { readonly code?: unknown }).code !== 'scene_busy' || attempt >= 500) throw error
           await Bun.sleep(2)
           return await resetWhenFree(attempt + 1)
         }
       }
       const reset = await resetWhenFree()
-      // One snapshot: the restarted Run runs on, so a second read can stand a millisecond later.
+      // One snapshot: the restarted scene runs on, so a second read can stand a millisecond later.
       const restartedSnapshot = reset.snapshot()
       view.join(restartedSnapshot)
       const restarted = restartedSnapshot.clock!.currentTime
@@ -203,13 +203,13 @@ describe('World clock order in the World view', () => {
   })
 
   test('an execution read takes its ticket before it fetches and applies only if the ticket still applies', () => {
-    // The page's own read, then the application every read goes through (another screen's included, app/shared-run-poll.ts).
+    // The page's own read, then the application every read goes through (another screen's included, app/shared-scene-poll.ts).
     const start = route.indexOf('const refreshExecution = async')
     const applying = route.indexOf('const applyExecution = ', start)
     const body = route.slice(start, route.indexOf('\n  }\n', applying))
-    const order = ['clockOrder.readAsked()', 'applyExecution(await fetchRunExecution(', 'clockOrder.readApplies(ticket)', 'clock = reading'].map(part => body.indexOf(part))
+    const order = ['clockOrder.readAsked()', 'applyExecution(await fetchSceneExecution(', 'clockOrder.readApplies(ticket)', 'clock = reading'].map(part => body.indexOf(part))
     expect(order.every(index => index >= 0)).toBe(true)
     expect([...order].sort((left, right) => left - right)).toEqual(order)
-    expect(body.match(/fetchRunExecution\(/g)).toHaveLength(1)
+    expect(body.match(/fetchSceneExecution\(/g)).toHaveLength(1)
   })
 })

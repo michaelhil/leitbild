@@ -5,7 +5,7 @@
 //
 // - `leitbild:screens:setup`: the screens and what each shows per scene.
 //   Written only by the Screens panel (which is also the screen picker).
-// - `leitbild:screens:target`: the Run the screens show now. Written only by
+// - `leitbild:screens:target`: the scene the screens show now. Written only by
 //   the "Show on screens" press and by placing a surface on a screen.
 // - `leitbild:screens:bounds:<id>`: where that screen's window is and how big.
 //   Written only by that window.
@@ -34,7 +34,7 @@ export const SCREEN_ROLL_CALL_KEY = 'leitbild:screens:roll-call'
 export const SCREEN_IDENTIFY_KEY = 'leitbild:screens:identify'
 export const SCREEN_ANSWER_KEY_PREFIX = 'leitbild:screens:answer:'
 
-/** A Run that was not started from a Definition; all such Runs share one assignment. */
+/** A scene that was not started from a Definition; all such scenes share one assignment. */
 export const NO_DEFINITION_KEY = 'none'
 export const SCREEN_NAME_MAX_LENGTH = 40
 
@@ -49,8 +49,8 @@ const screenNameSchema = z.string().min(1).max(SCREEN_NAME_MAX_LENGTH)
 const definitionKeySchema = z.string().min(1).max(400)
 
 export const screenContentSchema = z.discriminatedUnion('kind', [
-  /** The Run's whole page. */
-  z.object({ kind: z.literal('run') }).strict(),
+  /** The scene's whole page. */
+  z.object({ kind: z.literal('scene') }).strict(),
   z.object({
     kind: z.literal('surface'),
     moduleId: z.literal('world'),
@@ -76,7 +76,7 @@ export type Screen = ScreenSetup['screens'][number]
 
 export const screenTargetSchema = z.object({
   workspaceId: z.uuid(),
-  runId: z.string().min(1).max(128),
+  sceneId: z.string().min(1).max(128),
   definition: definitionKeySchema,
   /** Changes with every press, so a repeated press still reaches the screen windows. */
   stamp: z.string().min(1).max(64),
@@ -250,20 +250,20 @@ export const removeScreen = (setup: ScreenSetup, screenId: string): ScreenSetup 
  * (`apps/world/src/ui/surface-route.ts`); here they are compared and stored
  * whole, never read into.
  */
-export const WORLD_SURFACES = { map: 'map:run', dashboard: 'display:dashboard' } as const
+export const WORLD_SURFACES = { map: 'map:scene', dashboard: 'display:dashboard' } as const
 
-/** What the panel's "Map" stores: the Run's map alone. */
+/** What the panel's "Map" stores: the scene's map alone. */
 export const MAP_SCREEN_CONTENT: ScreenContent = { kind: 'surface', moduleId: 'world', surface: WORLD_SURFACES.map, title: 'Map' }
 
 /** The panel's choice that a screen's content is: the map alone is "Map", never also a placed surface. */
-export const screenChoice = (content: ScreenContent | null): 'nothing' | 'map' | 'run' | 'surface' =>
-  content === null ? 'nothing' : content.kind === 'run' ? 'run' : content.surface === WORLD_SURFACES.map ? 'map' : 'surface'
+export const screenChoice = (content: ScreenContent | null): 'nothing' | 'map' | 'scene' | 'surface' =>
+  content === null ? 'nothing' : content.kind === 'scene' ? 'scene' : content.surface === WORLD_SURFACES.map ? 'map' : 'surface'
 
 // A scene with no stored assignment starts from the last one used, but
-// only with what exists in every scene: the Run's whole page, and World's
+// only with what exists in every scene: the scene's whole page, and World's
 // surfaces that name no object.
 const carriesOver = (content: ScreenContent): boolean =>
-  content.kind === 'run' || content.surface === WORLD_SURFACES.map || content.surface === WORLD_SURFACES.dashboard
+  content.kind === 'scene' || content.surface === WORLD_SURFACES.map || content.surface === WORLD_SURFACES.dashboard
 
 const own = <T>(record: Readonly<Record<string, T>>, key: string): T | undefined => Object.hasOwn(record, key) ? record[key] : undefined
 
@@ -297,38 +297,38 @@ export const assign = (setup: ScreenSetup, definition: string, screenId: string,
 }
 
 // ---------------------------------------------------------------------------
-// The Run and its scene
+// The scene and its prepared scene
 // ---------------------------------------------------------------------------
 
 interface DefinitionIdentity { readonly moduleId: string; readonly type: string; readonly id: string }
 
-/** The scene a Run belongs to: its source Definition without the revision, so an edited scene keeps its screens. */
+/** The scene a scene belongs to: its source Definition without the revision, so an edited scene keeps its screens. */
 export const definitionKeyOf = (run: { readonly sourceDefinition?: DefinitionIdentity | undefined }): string =>
   run.sourceDefinition === undefined ? NO_DEFINITION_KEY : `${run.sourceDefinition.moduleId}:${run.sourceDefinition.type}:${run.sourceDefinition.id}`
 
 /** What a person calls the scene behind a definition key. */
-export const sceneTitle = (definition: string, definitions: ReadonlyArray<{ readonly ref: DefinitionIdentity; readonly title: string }>): string => {
-  if (definition === NO_DEFINITION_KEY) return 'Runs without a scene'
+export const preparedTitle = (definition: string, definitions: ReadonlyArray<{ readonly ref: DefinitionIdentity; readonly title: string }>): string => {
+  if (definition === NO_DEFINITION_KEY) return 'Scenes without a scene'
   return definitions.find(candidate => definitionKeyOf({ sourceDefinition: candidate.ref }) === definition)?.title ?? 'this scene'
 }
 
-/** The Run open in a window, as Screens needs it. */
-export interface ScreensRun {
+/** The scene open in a window, as Screens needs it. */
+export interface ScreensScene {
   readonly workspaceId: string
-  readonly runId: string
+  readonly sceneId: string
   readonly definition: string
 }
 
-/** The "Show on screens" press: the screens now show this Run. */
-export const showOnScreens = (store: ScreenStore, run: ScreensRun, stamp: () => string = newStamp): Written =>
-  store.writeTarget({ workspaceId: run.workspaceId, runId: run.runId, definition: run.definition, stamp: stamp() })
+/** The "Show on screens" press: the screens now show this scene. */
+export const showOnScreens = (store: ScreenStore, scene: ScreensScene, stamp: () => string = newStamp): Written =>
+  store.writeTarget({ workspaceId: scene.workspaceId, sceneId: scene.sceneId, definition: scene.definition, stamp: stamp() })
 
-export const isTarget = (target: Stored<ScreenTarget>, run: ScreensRun): boolean =>
-  target.status === 'ok' && target.value.workspaceId === run.workspaceId && target.value.runId === run.runId
+export const isTarget = (target: Stored<ScreenTarget>, scene: ScreensScene): boolean =>
+  target.status === 'ok' && target.value.workspaceId === scene.workspaceId && target.value.sceneId === scene.sceneId
 
-/** The Run bar offers "Show on screens" only when this browser has a screen and the screens do not show this Run. */
-export const offersShowOnScreens = (setup: Stored<ScreenSetup>, target: Stored<ScreenTarget>, run: ScreensRun): boolean =>
-  setup.status === 'ok' && setup.value.screens.length > 0 && target.status !== 'unavailable' && target.status !== 'unreadable' && !isTarget(target, run)
+/** The scene bar offers "Show on screens" only when this browser has a screen and the screens do not show this scene. */
+export const offersShowOnScreens = (setup: Stored<ScreenSetup>, target: Stored<ScreenTarget>, scene: ScreensScene): boolean =>
+  setup.status === 'ok' && setup.value.screens.length > 0 && target.status !== 'unavailable' && target.status !== 'unreadable' && !isTarget(target, scene)
 
 // ---------------------------------------------------------------------------
 // Screen windows
@@ -344,9 +344,9 @@ export const screenOfAddress = (value: string | null): { readonly id: string | n
 }
 
 /** The canonical address of a screen window: its Workspace in the path, what it shows in the query. */
-export const screenUrl = (workspaceId: string, screenId: string, shown: { readonly runId: string; readonly content: ScreenContent } | null): string =>
+export const screenUrl = (workspaceId: string, screenId: string, shown: { readonly sceneId: string; readonly content: ScreenContent } | null): string =>
   workspaceUrl(workspaceId, shown === null ? { screen: screenId } : {
-    world: shown.runId,
+    world: shown.sceneId,
     surface: shown.content.kind === 'surface' ? shown.content.surface : null,
     screen: screenId,
   })

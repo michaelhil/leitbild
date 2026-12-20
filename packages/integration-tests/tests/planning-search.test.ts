@@ -1,5 +1,5 @@
 // Search-phrase ranking (design 9 row 5): the real workspace_explore over the combined catalogue of the real
-// World (two Runs: the Supply run and a cooling-chain plant), the real Agents and the real Planning Modules,
+// World (two scenes: the Supply run and a cooling-chain plant), the real Agents and the real Planning Modules,
 // with maint's frozen phrasings (R/maint/phrasings.md, sha256 ca09915d...). P1-P20 gate at >= 18 of 20 with
 // the expected operation in the top 3; A1-A4 are reported, not gated.
 import { afterAll, beforeAll, expect, test } from 'bun:test'
@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto'
 import { createPlanningStack } from './planning-stack.ts'
 
 const phrasingsFile = new URL('./fixtures/planning-phrasings.md', import.meta.url)
-const frozen = '69f539af0a24c42cb63092032decdc1c2c1e2a0f40ebdbfd4cc2be2de678e483'
+const frozen = 'ac895e4bf46c2a0c1580665e871563eff77469e6027b94177c690536bb8a6af6'
 const text = await Bun.file(phrasingsFile).text()
 
 /** Rows of maint's tables: scored rows name one expected operation, ambiguous rows a set. */

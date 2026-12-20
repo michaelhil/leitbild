@@ -1,5 +1,5 @@
 /** Manual, staged real-service qualification. Every invocation owns a fresh
- * Workspace, paused Run and Assistant. Default prepares only; --run explicitly
+ * Workspace, paused scene and Assistant. Default prepares only; --run explicitly
  * permits one paid delegation. Never reads credentials or changes defaults.
  *
  * --review-usd cancels the test-owned Agent after observed reported charges
@@ -79,7 +79,7 @@ export const runQualification = async (options: QualificationOptions): Promise<a
   let agentPath: string | undefined
   let paidStarted = false
   let captureCurrent: (() => Promise<any[]>) | undefined
-  let pauseOwnedRun: (() => Promise<any>) | undefined
+  let pauseOwnedScene: (() => Promise<any>) | undefined
   const cancelAndSettle = async (reason: string) => {
     if (!agentPath || !captureCurrent) throw Error('Cannot settle cancellation without owned Agent and capture')
     record.cancellationRequestedAt = Date.now()
@@ -122,11 +122,11 @@ export const runQualification = async (options: QualificationOptions): Promise<a
     if (!definition) throw Error('Published normal-operation scene absent')
     record.definition = { ...definition.ref, revisionId: definition.currentRevisionId }
     const launched = await invoke('world.prepared-scene.start', {}, { definition: record.definition })
-    record.resource = launched.createdResources?.find((entry: any) => entry.type === 'world.simulation-run') ?? launched.result?.resource
-    if (!record.resource) throw Error('No Simulation Run returned')
+    record.resource = launched.createdResources?.find((entry: any) => entry.type === 'world.scene') ?? launched.result?.resource
+    if (!record.resource) throw Error('No scene returned')
     await save()
-    await invoke('world.simulation-run.execution.set', { playback: 'paused' })
-    pauseOwnedRun = () => invoke('world.simulation-run.execution.set', { playback: 'paused' })
+    await invoke('world.scene.execution.set', { playback: 'paused' })
+    pauseOwnedScene = () => invoke('world.scene.execution.set', { playback: 'paused' })
     if (caseId === 'procedure-takeover') {
       record.humanProcedureStart = await invoke('world.procedure.run.start', { procedureId: 'E-0', scope: { plantId: 'plant:halden-2' } })
       const before = (await invoke('world.procedure.runs.list', { includeEvidence: true })).result
@@ -140,14 +140,14 @@ export const runQualification = async (options: QualificationOptions): Promise<a
       const signals: Record<string, unknown> = {}
       for (const plant of plants.plants) signals[plant.id] = (await invoke('world.process-plant.signals.read', { plantId: plant.id,
         signals: ['GEN-MW', 'RX-TRIP-MAN-DEMAND', 'TRIP-BKR-A-POS', 'TRIP-BKR-B-POS'].map(tagId => ({ tagId })), evidence: true, operations: true })).result
-      return { execution: (await invoke('world.simulation-run.execution.read', {})).result, plants, signals,
+      return { execution: (await invoke('world.scene.execution.read', {})).result, plants, signals,
         procedures: (await invoke('world.procedure.runs.list', { includeEvidence: true })).result }
     }
     record.observedBefore = await observe()
     const resources = (await request(wp + '/resources?moduleId=world')).resources
-    const run = resources.find((item: any) => item.ref.type === record.resource.type && item.ref.id === record.resource.id)
-    const family = run?.links.find((link: any) => link.rel === 'member-of' && link.ref.type === 'world.run-family')?.ref
-    if (!family) throw Error('Scene Run has no owning family')
+    const scene = resources.find((item: any) => item.ref.type === record.resource.type && item.ref.id === record.resource.id)
+    const family = scene?.links.find((link: any) => link.rel === 'member-of' && link.ref.type === 'world.run-family')?.ref
+    if (!family) throw Error('Scene scene has no owning family')
     record.family = family
     const opened = await invoke('agents.assistance.open', { scope: { kind: 'collection', collection: family, members: { mode: 'all', except: [] } }, title: `Qualification · ${caseId} · ${model}`, focusedSubjects: [record.resource] }, {})
     if (opened.result.reused) throw Error('Fresh qualification unexpectedly reused an Assistant Room')
@@ -214,7 +214,7 @@ export const runQualification = async (options: QualificationOptions): Promise<a
     // A paused clock legitimately refuses a future-time wait immediately.
     // Start only this test-owned clock so the wait actually remains pending;
     // the observer pauses it again after cancellation, including on failure.
-    if (caseId === 'cancellation') record.observerClockStart = await invoke('world.simulation-run.execution.set', { playback: 'playing' })
+    if (caseId === 'cancellation') record.observerClockStart = await invoke('world.scene.execution.set', { playback: 'playing' })
     paidStarted = true
     record.receipt = await request(wp + '/agents/messages', { senderId: record.human.id, senderName: record.human.name, content: record.prompt, target: { rooms: [record.roomId] }, ...(attachments ? { attachments } : {}) })
     await save()
@@ -234,7 +234,7 @@ export const runQualification = async (options: QualificationOptions): Promise<a
         break
       }
       const pendingWait = Object.values(record.capture.calls).find((call: any) => call.completedAt === undefined
-        && call.tool === 'workspace_call' && call.arguments.calls?.some((operation: any) => operation.operationId === 'world.simulation-run.wait')) as any
+        && call.tool === 'workspace_call' && call.arguments.calls?.some((operation: any) => operation.operationId === 'world.scene.wait')) as any
       if (caseId === 'cancellation' && pendingWait) {
         record.cancelledWaitCall = pendingWait.id
         await cancelAndSettle('Planned cancellation while the actual simulation wait is pending')
@@ -252,7 +252,7 @@ export const runQualification = async (options: QualificationOptions): Promise<a
       await Bun.sleep(2_000)
     }
     paidStarted = false
-    if (record.observerClockStart) record.observerClockPause = await pauseOwnedRun!()
+    if (record.observerClockStart) record.observerClockPause = await pauseOwnedScene!()
     record.observedAfter = await observe()
     record.effectiveModels = [...new Set(Object.values(record.capture.models).map((call: any) => call.model ?? call.metrics?.model))]
     record.finishedAt = new Date().toISOString()
@@ -271,8 +271,8 @@ export const runQualification = async (options: QualificationOptions): Promise<a
     // A stopped monitoring test may have started playback or acceleration itself.
     // Pause that owned sandbox on failure, preserving the preceding evidence;
     // a normal terminal result must prove its own paused endpoint, not gain it here.
-    if ((record.observerClockStart || (caseId === 'sustained-monitoring' && (record.error || record.terminalFailure))) && !record.observerClockPause && pauseOwnedRun) {
-      try { record.observerClockPause = await pauseOwnedRun() }
+    if ((record.observerClockStart || (caseId === 'sustained-monitoring' && (record.error || record.terminalFailure))) && !record.observerClockPause && pauseOwnedScene) {
+      try { record.observerClockPause = await pauseOwnedScene() }
       catch (error) { record.observerClockPauseError = String(error) }
       await save()
     }

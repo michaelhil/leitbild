@@ -140,7 +140,7 @@ const whatWords: Readonly<Record<ChangeRecord['what'], string>> = {
 
 /** A changed field in planner words: never a schema name such as "dataDate" (walk 3, G2). */
 const fieldOverrides: Readonly<Record<string, string>> = {
-  dataDate: 'the plan\'s now', timeZone: 'time zone', run: 'linked simulation', needs: 'who does it', durationWith: 'duration per crew or tool',
+  dataDate: 'the plan\'s now', timeZone: 'time zone', scene: 'linked simulation', needs: 'who does it', durationWith: 'duration per crew or tool',
   supportedBy: 'supported by', groupLabel: 'group name', notBefore: 'earliest start', finishBy: 'latest finish', atLeast: 'how many stay in service',
   maxJobs: 'most jobs ahead', crewSize: 'people per crew', orderBy: 'order by',
 }
@@ -215,10 +215,10 @@ export const readinessText = (item: ReadinessItem, inputs: Inputs): string => {
   const at = item.at === undefined ? '' : timeWords(item.at, zone)
   const text = (() => {
     switch (item.code) {
-      case 'link-run': return item.label === undefined
+      case 'link-scene': return item.label === undefined
         ? 'Link a running simulation so the plan can read World values.'
         : `Start the '${item.label}' simulation in World, then link it here.`
-      case 'world-unread': return inputs.settings.run === null
+      case 'world-unread': return inputs.settings.scene === null
         ? `${name}: ${item.count === 1 ? 'a World value is' : `${item.count} World values are`} not read yet; link the simulation and refresh.`
         : `${name}: ${item.count === 1 ? 'a World value is' : `${item.count} World values are`} not read yet; refresh.`
       case 'world-unusable': {

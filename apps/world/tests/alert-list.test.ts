@@ -61,7 +61,7 @@ describe('the list (W2.5)', () => {
     ])
   })
 
-  test('age in Run time: m:ss under an hour, then h mm', () => {
+  test('age in scene time: m:ss under an hour, then h mm', () => {
     expect(ageText(t0 + 179_000, row('a', 0))).toBe('2:59')
     expect(ageText(t0 + 3_900_000, row('a', 0))).toBe('1 h 05')
     expect(ageText(Number.NaN, row('a', 0))).toBeNull()
@@ -70,7 +70,7 @@ describe('the list (W2.5)', () => {
 
 describe('the trip line (W2.4)', () => {
   test('first-outs that stop an energy end lead as they came in, the other groups that hold are actuated, as OLD\'s banner and the strip order them', () => {
-    // Halden LOOP (Run A): the turbine tripped on loss of load, then the reactor on the turbine trip; AFW started and feedwater isolated.
+    // Halden LOOP (scene A): the turbine tripped on loss of load, then the reactor on the turbine trip; AFW started and feedwater isolated.
     const act = (id: string, seconds: number, label: string, ends?: ReadonlyArray<string>, firstOut = false) =>
       row(id, seconds, { latched: true, kind: 'trip', ...(firstOut ? { firstOut: { group: label, rank: 1 } } : {}) }, { action: { label, ...(ends === undefined ? {} : { ends }) } })
     const rows = [

@@ -7,7 +7,7 @@ import { makeDecoder, precedenceOrder, prepare } from './decode.ts'
 // SS and FF lags count working progress (controls review P1, P2; coordinator decision). Day shift
 // Mon-Fri 07:00-15:00 Europe/Oslo (CET); every expected time is worked out by hand in the comments.
 const plan = (links: unknown[], open: { hours: number; notBefore: string }, clean: { hours: number }) => planInputsSchema.parse({
-  settings: { title: 'Lags', timeZone: 'Europe/Oslo', window: { start: '2026-11-16T06:00:00Z', end: '2026-11-20T14:00:00Z' }, dataDate: null, grid: '30min', currency: 'NOK', run: null },
+  settings: { title: 'Lags', timeZone: 'Europe/Oslo', window: { start: '2026-11-16T06:00:00Z', end: '2026-11-20T14:00:00Z' }, dataDate: null, grid: '30min', currency: 'NOK', scene: null },
   equipment: [], groups: [],
   calendars: [{ key: 'day', label: 'Day', weekly: [{ days: ['mon', 'tue', 'wed', 'thu', 'fri'], from: '07:00', to: '15:00' }], periods: [], except: [], source: { by: 'planner' } }],
   resources: ['crew-o', 'crew-c'].map(key => ({ key, label: key, kind: 'crew', count: 1, calendar: 'day', attributes: [], source: { by: 'planner' } })),
@@ -57,7 +57,7 @@ describe('SS and FF lags count working progress', () => {
 // a ready opener the rule blocks at every slot waits until an open outage closes; when nothing else can go
 // first, the plan is reported unplaceable (a deadlock) and the opener is not placed.
 const pair = (extraLinks: unknown[]) => planInputsSchema.parse({
-  settings: { title: 'Pair', timeZone: 'Europe/Oslo', window: { start: '2026-11-16T06:00:00Z', end: '2026-11-17T06:00:00Z' }, dataDate: null, grid: '30min', currency: 'NOK', run: null },
+  settings: { title: 'Pair', timeZone: 'Europe/Oslo', window: { start: '2026-11-16T06:00:00Z', end: '2026-11-17T06:00:00Z' }, dataDate: null, grid: '30min', currency: 'NOK', scene: null },
   equipment: ['A', 'B'].map(key => ({ key, label: `Pump ${key}`, supportedBy: [], function: 'feed' })), groups: [],
   calendars: [{ key: 'always', label: 'Always', weekly: [{ days: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], from: '00:00', to: '00:00' }], periods: [], except: [], source: { by: 'planner' } }],
   resources: [{ key: 'crew', label: 'Crew', kind: 'crew', count: 2, calendar: 'always', attributes: [], source: { by: 'planner' } }],

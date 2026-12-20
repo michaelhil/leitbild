@@ -3,8 +3,8 @@ import { newWorkspaceId } from '@leitbild/contracts'
 import { createViewResolutionCache, resolveViewReference, type ViewResolution } from './resolve.ts'
 
 const workspaceId = newWorkspaceId()
-const run = { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: 'run-1' }
-const envelope = { viewType: 'process-plant.display', title: 'Pressure', height: 340, state: '{"composition":{}}', moduleId: 'world', subject: run }
+const scene = { workspaceId, moduleId: 'world', type: 'world.scene', id: 'scene-1' }
+const envelope = { viewType: 'process-plant.display', title: 'Pressure', height: 340, state: '{"composition":{}}', moduleId: 'world', subject: scene }
 const origin = { roomId: 'room-1', turnId: 'turn-1', workspaceId }
 const ref = { callId: 'call_1_0', key: 'display' }
 
@@ -36,7 +36,7 @@ describe('resolving leitbild-view references', () => {
   test('reads the envelope from the answer turn evidence, never from the fence', async () => {
     const { paths, fetchJson } = fetching(200, evidence([{ key: 'display', embeddedView: envelope }]))
     const result = await resolveViewReference(ref, origin, fetchJson)
-    expect(result).toMatchObject({ kind: 'view', envelope: { title: 'Pressure', subject: run } })
+    expect(result).toMatchObject({ kind: 'view', envelope: { title: 'Pressure', subject: scene } })
     expect(paths).toEqual(['/rooms/room-1/executions/turn-1/calls/call_1_0'])
   })
 

@@ -1,4 +1,4 @@
-// Local research measurement only. No provider calls, Run controls or credentials.
+// Local research measurement only. No provider calls, scene controls or credentials.
 import { cpus, platform, arch } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { calculateEngineeringMethod } from '../apps/agents/src/core/calculations/engineering-methods.ts'

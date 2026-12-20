@@ -8,9 +8,9 @@
   import MaintenanceSchedule from './MaintenanceSchedule.svelte'
   import { extraMaintenanceCrew, maintenanceCost, maintenanceDefinitionId, maintenanceEquipmentElement, maintenanceFinish, maintenancePlantId, maintenancePrompt, maintenanceQuestion, maintenanceVariantsFor } from './maintenance-demo.ts'
 
-  let { client, run, initialOption = null, worldHref, planHref, onAgent }: {
+  let { client, scene, initialOption = null, worldHref, planHref, onAgent }: {
     client: PlanningClient
-    run: string
+    scene: string
     initialOption?: string | null
     worldHref: (objectId: string, elementId?: string, option?: string) => string
     planHref: (plan: string) => string
@@ -80,7 +80,7 @@
       const definitions = await client.definitions()
       const definition = definitions.definitions.find(item => item.ref.id === maintenanceDefinitionId)
       if (definition === undefined) throw new Error('The maintenance demonstration is unavailable in this Workspace.')
-      const answer = await client.createDemo(definition, run, pending.signal)
+      const answer = await client.createDemo(definition, scene, pending.signal)
       const current = await read(answer.result.plan.id)
       if (current.options === null || !planOptions(current).some(option => option.fresh)) {
         await client.generate(current.id, current.revision, maintenanceVariantsFor(current), pending.signal)
@@ -126,7 +126,7 @@
     agentError = null
     clearPreview += 1
     try {
-      const room = await client.askAssistant(model.id, run, request, title)
+      const room = await client.askAssistant(model.id, scene, request, title)
       onAgent(room, selected.key)
     } catch (cause) {
       agentError = refusalText(cause)

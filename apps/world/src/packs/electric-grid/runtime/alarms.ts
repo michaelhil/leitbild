@@ -7,7 +7,7 @@ import type { GridIslandPlan, GridRuntimeInstance } from './instance.ts'
 // Persistent alarm records with stable ids `<scope>:<asset key>:<condition>`, after the process-plant
 // I&C lifecycle: a record is raised and cleared by its condition (with delays, hysteresis and a
 // minimum interval between transitions), acknowledged or shelved by command, and never cleared by
-// acknowledgement. Every transition is queued as a Simulation Run signal.
+// acknowledgement. Every transition is queued as a scene signal.
 
 export type GridAlarmScope = 'island' | 'branch' | 'generator' | 'hvdc' | 'external'
 export type GridAlarmPriority = 1 | 2 | 3

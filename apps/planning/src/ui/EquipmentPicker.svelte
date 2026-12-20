@@ -5,23 +5,23 @@
   import { addedAs, equipmentFromWorld, resourceFromWorld, wholeWindowCalendars } from './edit-forms.ts'
   import { factText, routineFact } from './format.ts'
   import MarkTag from './MarkTag.svelte'
-  import type { RunChoice } from './model.ts'
+  import type { SceneChoice } from './model.ts'
   import type { Context } from './status-text.ts'
 
   // Link a simulation the person started in World, find items in it by name, and add them as equipment
   // or as crews and tools. Planning only reads World; every value shows its basis and read time.
-  // Beside a Run (`besideRun`) an unlinked plan links that Run, and a plan linked to another Run says so.
-  let { context, runs, linkedRun, besideRun = null, busy = false, onLink, onOpenBeside, onRefresh, onOpenWorkspace, onFindRuns, onSearch, onDetail, onPreview }: {
+  // Beside a scene (`besideScene`) an unlinked plan links that scene, and a plan linked to another scene says so.
+  let { context, scenes, linkedScene, besideScene = null, busy = false, onLink, onOpenBeside, onRefresh, onOpenWorkspace, onFindScenes, onSearch, onDetail, onPreview }: {
     context: Context
-    runs: readonly RunChoice[]
-    linkedRun: string | null
-    besideRun?: string | null
+    scenes: readonly SceneChoice[]
+    linkedScene: string | null
+    besideScene?: string | null
     busy?: boolean
-    onLink: (run: string) => void
-    onOpenBeside: (run: string) => void
+    onLink: (scene: string) => void
+    onOpenBeside: (scene: string) => void
     onRefresh: () => void
     onOpenWorkspace: () => void
-    onFindRuns: () => void
+    onFindScenes: () => void
     onSearch: (text: string) => Promise<readonly PlanningSubject[]>
     onDetail: (locator: string) => Promise<PlanningSubject>
     onPreview: (edits: readonly Edit[], label: string) => void
@@ -29,7 +29,7 @@
 
   const settings = $derived(context.inputs.settings)
   const scene = $derived(settings.prepared)
-  let chosenRun = $state('')
+  let chosenScene = $state('')
   let text = $state('')
   let results = $state<readonly PlanningSubject[] | null>(null)
   let searching = $state(false)
@@ -59,45 +59,45 @@
     } catch (error) { problems = [error instanceof Error ? error.message : 'World did not answer.'] }
   }
   const wholeWindow = $derived(wholeWindowCalendars(context.inputs)[0]?.key ?? '')
-  const matching = $derived(runs.filter(run => run.matches))
-  const others = $derived(runs.filter(run => !run.matches))
+  const matching = $derived(scenes.filter(scene => scene.matches))
+  const others = $derived(scenes.filter(scene => !scene.matches))
 </script>
 
 <section class="picker" aria-labelledby="picker-title">
   <h2 id="picker-title">Equipment and World</h2>
-  {#if settings.run === null && besideRun !== null}
-    {@const beside = besideRun}
-    <p>Link this Run to read its values into the plan. Planning only reads World; it never starts, pauses or changes a simulation.</p>
-    <button type="button" class="primary" disabled={busy} onclick={() => onLink(beside)}>Link this Run</button>
-  {:else if settings.run === null}
+  {#if settings.scene === null && besideScene !== null}
+    {@const beside = besideScene}
+    <p>Link this scene to read its values into the plan. Planning only reads World; it never starts, pauses or changes a simulation.</p>
+    <button type="button" class="primary" disabled={busy} onclick={() => onLink(beside)}>Link this scene</button>
+  {:else if settings.scene === null}
     <p>Planning reads values from a simulation you start in World. It never starts, pauses or changes one.</p>
     {#if matching.length === 0 && scene !== undefined}<p class="hint">No “{scene.title}” simulation is running yet. Start it from its card on the Workspace page, then come back.</p>{/if}
     <div class="actions">
       <button type="button" onclick={onOpenWorkspace}>Open the Workspace</button>
-      <button type="button" disabled={busy} onclick={onFindRuns}>Look for running simulations again</button>
+      <button type="button" disabled={busy} onclick={onFindScenes}>Look for running simulations again</button>
     </div>
-    {#if runs.length === 0}<p class="hint">No simulation is running in this Workspace yet.</p>{/if}
-    {#if runs.length > 0}
-      <form class="mini-form" onsubmit={(event) => { event.preventDefault(); if (chosenRun !== '') onLink(chosenRun) }}>
+    {#if scenes.length === 0}<p class="hint">No simulation is running in this Workspace yet.</p>{/if}
+    {#if scenes.length > 0}
+      <form class="mini-form" onsubmit={(event) => { event.preventDefault(); if (chosenScene !== '') onLink(chosenScene) }}>
         <fieldset>
           <legend>Link the running simulation</legend>
-          {#each matching as run (run.id)}<label class="inline"><input type="radio" bind:group={chosenRun} value={run.id} /> {run.title} <small>{run.status}</small></label>{/each}
+          {#each matching as scene (scene.id)}<label class="inline"><input type="radio" bind:group={chosenScene} value={scene.id} /> {scene.title} <small>{scene.status}</small></label>{/each}
           {#if others.length > 0}
             {#if scene !== undefined}<p class="hint">Other simulations in this Workspace:</p>{/if}
-            {#each others as run (run.id)}<label class="inline"><input type="radio" bind:group={chosenRun} value={run.id} /> {run.title} <small>{run.status}</small></label>{/each}
+            {#each others as scene (scene.id)}<label class="inline"><input type="radio" bind:group={chosenScene} value={scene.id} /> {scene.title} <small>{scene.status}</small></label>{/each}
           {/if}
         </fieldset>
-        <button type="submit" class="primary" disabled={busy || chosenRun === ''}>Link and read its values</button>
+        <button type="submit" class="primary" disabled={busy || chosenScene === ''}>Link and read its values</button>
       </form>
     {/if}
   {:else}
-    {#if besideRun !== null && settings.run.id !== besideRun}
-      {@const other = settings.run.id}
-      <!-- Beside one Run, a plan linked to another says so and opens beside that one; it is not listed under this Run. -->
-      <p class="linked-elsewhere">{linkedRun === null ? 'This plan is linked to another simulation, not to this Run.' : `This plan is linked to “${linkedRun}”, not to this Run.`}</p>
-      {#if linkedRun !== null}<button type="button" disabled={busy} onclick={() => onOpenBeside(other)}>Open this plan beside “{linkedRun}”</button>{/if}
+    {#if besideScene !== null && settings.scene.id !== besideScene}
+      {@const other = settings.scene.id}
+      <!-- Beside one scene, a plan linked to another says so and opens beside that one; it is not listed under this scene. -->
+      <p class="linked-elsewhere">{linkedScene === null ? 'This plan is linked to another simulation, not to this scene.' : `This plan is linked to “${linkedScene}”, not to this scene.`}</p>
+      {#if linkedScene !== null}<button type="button" disabled={busy} onclick={() => onOpenBeside(other)}>Open this plan beside “{linkedScene}”</button>{/if}
     {/if}
-    <p><MarkTag mark={{ shape: '◉', word: 'Linked' }} tone="world" /> {linkedRun ?? 'A simulation in this Workspace'}.
+    <p><MarkTag mark={{ shape: '◉', word: 'Linked' }} tone="world" /> {linkedScene ?? 'A simulation in this Workspace'}.
       {latestRead !== null ? `Values describe simulation time ${context.format.when(latestRead)}.` : context.inputs.world.refreshedAt === null ? 'Its values are not read yet.' : 'Values read; this plan names no World items yet.'}</p>
     <button type="button" disabled={busy} onclick={onRefresh}>Read the World values again</button>
   {/if}
@@ -119,7 +119,7 @@
     {/each}
   </ul>
 
-  {#if settings.run !== null}
+  {#if settings.scene !== null}
     <form class="mini-form" onsubmit={search}>
       <h3>Find in World</h3>
       <label>Name<input bind:value={text} placeholder="e.g. pump" /></label>

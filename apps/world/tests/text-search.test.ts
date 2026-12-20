@@ -29,7 +29,7 @@ describe('word matching for near-miss names', () => {
   })
 })
 
-describe('graded word matching for Run-wide search', () => {
+describe('graded word matching for scene-wide search', () => {
   const word = (spelling: string, abbreviates = false) => ({ spellings: [spelling], abbreviates })
   test('grades the same word (plurals aside), a prefix and an abbreviation', () => {
     expect([wordMatch('pressure', word('pressure')), wordMatch('pumps', word('pump')), wordMatch('buses', word('bus'))]).toEqual([3, 3, 3])

@@ -9,7 +9,7 @@ import { retainedWorkspaceResults } from './retained-workspace-call.ts'
 // in the display window. The answer's card reads World's status.
 
 const workspaceId = '6f1c4b8e-3a2d-4c1b-9f0e-1a2b3c4d5e6f' as WorkspaceId
-const run = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.simulation-run', id: 'run-1' })
+const scene = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.scene', id: 'scene-1' })
 const proposeInput = { plantId: 'plant:halden-1', tagId: 'MOV-8000A', value: 0, reason: 'PORV-456A does not follow its SHUT demand', procedureStep: 'Isolate a leaking PORV', evidence: ['PT-455'] }
 
 const call = (id: string, calls: ReadonlyArray<unknown>, results: ReadonlyArray<unknown>): ExecutionCall => ({
@@ -18,7 +18,7 @@ const call = (id: string, calls: ReadonlyArray<unknown>, results: ReadonlyArray<
 })
 const proposalsOf = (calls: ReadonlyArray<ExecutionCall>) => proposedOperationsOf(retainedWorkspaceResults(calls))
 const proposed = call('call_1_0', [{ key: 'propose', operationId: PROPOSE_OPERATION_ID, input: proposeInput }], [
-  { key: 'propose', operationId: PROPOSE_OPERATION_ID, target: { kind: 'resource', ref: run }, success: true, data: { ok: true, commandId: 'command:p1', acceptedAt: '2026-10-12T10:02:40.000Z' } },
+  { key: 'propose', operationId: PROPOSE_OPERATION_ID, target: { kind: 'resource', ref: scene }, success: true, data: { ok: true, commandId: 'command:p1', acceptedAt: '2026-10-12T10:02:40.000Z' } },
 ])
 const refused = call('call_2_0', [{ key: 'start', operationId: PROPOSE_OPERATION_ID, input: { ...proposeInput, tagId: 'RCP-A-RUN', value: true } }], [
   { key: 'start', operationId: PROPOSE_OPERATION_ID, success: false, error: 'simulation_command_rejected: Not offered to operators: An RCP start needs seal injection and oil lift' },
@@ -37,7 +37,7 @@ describe('what a turn proposed', () => {
   test('reads each propose call\'s input, its proposal id and the Resource it went to, or World\'s refusal', () => {
     expect(proposalsOf([read, proposed, refused])).toEqual([
       { callId: 'call_1_0', key: 'propose', plantId: 'plant:halden-1', target: 'MOV-8000A', value: 0, reason: proposeInput.reason, procedureStep: proposeInput.procedureStep, evidence: ['PT-455'],
-        outcome: { kind: 'recorded', proposalId: 'command:p1', resource: run } },
+        outcome: { kind: 'recorded', proposalId: 'command:p1', resource: scene } },
       { callId: 'call_2_0', key: 'start', plantId: 'plant:halden-1', target: 'RCP-A-RUN', value: true, reason: proposeInput.reason, procedureStep: proposeInput.procedureStep, evidence: ['PT-455'],
         outcome: { kind: 'refused', reason: 'Not offered to operators: An RCP start needs seal injection and oil lift' } },
     ])
@@ -46,11 +46,11 @@ describe('what a turn proposed', () => {
   test('an actuation\'s reset is proposed by its rule id alone, and is a card too', () => {
     const resetInput = { plantId: 'plant:halden-1', reset: 'safety-injection-manual', reason: 'ES-1.1: SI termination criteria met', procedureStep: 'ES-1.1 Step 1', evidence: ['PT-455'] }
     const reset = call('call_4_0', [{ key: 'reset', operationId: PROPOSE_OPERATION_ID, input: resetInput }], [
-      { key: 'reset', operationId: PROPOSE_OPERATION_ID, target: { kind: 'resource', ref: run }, success: true, data: { ok: true, commandId: 'command:r1', acceptedAt: 'x', word: 'RESET Manual safety injection' } },
+      { key: 'reset', operationId: PROPOSE_OPERATION_ID, target: { kind: 'resource', ref: scene }, success: true, data: { ok: true, commandId: 'command:r1', acceptedAt: 'x', word: 'RESET Manual safety injection' } },
     ])
     expect(proposalsOf([reset])).toEqual([
       { callId: 'call_4_0', key: 'reset', plantId: 'plant:halden-1', target: 'safety-injection-manual', reset: true, value: undefined, reason: resetInput.reason, procedureStep: resetInput.procedureStep, evidence: ['PT-455'],
-        outcome: { kind: 'recorded', proposalId: 'command:r1', resource: run } },
+        outcome: { kind: 'recorded', proposalId: 'command:r1', resource: scene } },
     ])
   })
 
@@ -82,10 +82,10 @@ describe('where World says a proposal stands', () => {
     ] } }), requests).read(proposalsOf([proposed, refused]), agent)
     expect(requests).toEqual([{
       url: `http://127.0.0.1:4000/api/workspaces/${workspaceId}/capabilities/${PROPOSALS_OPERATION_ID}/invoke`,
-      body: { resource: run, input: { plantId: 'plant:halden-1' }, actor: { kind: 'ai', id: 'agent-7', displayName: 'Shift advisor' } },
+      body: { resource: scene, input: { plantId: 'plant:halden-1' }, actor: { kind: 'ai', id: 'agent-7', displayName: 'Shift advisor' } },
     }])
     expect(cards.map(card => card.outcome)).toEqual([
-      { kind: 'recorded', proposalId: 'command:p1', resource: run, plantElapsedMs: 70_000, proposal: expect.objectContaining({ status: 'approved', word: 'SHUT', closed: { atElapsedMs: 65_000, actorId: 'actor:human:operator', commandId: 'command:d1' } }), label: 'PZR block valve' },
+      { kind: 'recorded', proposalId: 'command:p1', resource: scene, plantElapsedMs: 70_000, proposal: expect.objectContaining({ status: 'approved', word: 'SHUT', closed: { atElapsedMs: 65_000, actorId: 'actor:human:operator', commandId: 'command:d1' } }), label: 'PZR block valve' },
       { kind: 'refused', reason: 'Not offered to operators: An RCP start needs seal injection and oil lift' },
     ])
   })
@@ -97,8 +97,8 @@ describe('where World says a proposal stands', () => {
     expect(pending[0]!.outcome).toMatchObject({ kind: 'recorded', proposal: { status: 'pending' }, review })
     const gone = await reader(() => Response.json({ result: { plantId: 'plant:halden-1', plantElapsedMs: 50_000, proposals: [] } })).read(proposalsOf([proposed]), agent)
     expect(gone[0]!.outcome).toEqual({ kind: 'unreadable', proposalId: 'command:p1', reason: 'the Plant no longer keeps this proposal' })
-    const refused = await reader(() => Response.json({ error: { code: 'ai_role_run_unsupported', message: 'AI is not supported in Runs that declare roles' } }, { status: 403 }))
+    const refused = await reader(() => Response.json({ error: { code: 'ai_role_scene_unsupported', message: 'AI is not supported in scenes that declare roles' } }, { status: 403 }))
       .read(proposalsOf([proposed]), agent)
-    expect(refused[0]!.outcome).toEqual({ kind: 'unreadable', proposalId: 'command:p1', reason: 'AI is not supported in Runs that declare roles' })
+    expect(refused[0]!.outcome).toEqual({ kind: 'unreadable', proposalId: 'command:p1', reason: 'AI is not supported in scenes that declare roles' })
   })
 })

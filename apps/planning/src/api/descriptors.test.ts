@@ -11,7 +11,7 @@ const byId = new Map(capabilities.map(entry => [String(entry.id), entry]))
 // Design §5.1: ids, scopes, kinds and risks, exactly; the searchTerms as tuned on the controls phrasings.
 const table = {
   'planning.plan.create': ['definition', 'command', 'write', ['new', 'blank', 'empty', 'template', 'example', 'demo', 'start', 'outage', 'maintenance', 'work week']],
-  'planning.plan.edit': ['resource', 'command', 'write', ['job', 'activity', 'crew', 'shift', 'calendar', 'buy', 'scope', 'supported by', 'tag-out', 'link', 'FS', 'SS', 'FF', 'lag', 'protected', 'off limits', 'keep in service', 'at least one', 'available', 'finish on or before', 'data date', 'simulation run', 'schedule']],
+  'planning.plan.edit': ['resource', 'command', 'write', ['job', 'activity', 'crew', 'shift', 'calendar', 'buy', 'scope', 'supported by', 'tag-out', 'link', 'FS', 'SS', 'FF', 'lag', 'protected', 'off limits', 'keep in service', 'at least one', 'available', 'finish on or before', 'data date', 'scene', 'schedule']],
   'planning.plan.generate': ['resource', 'command', 'write', ['optimise', 'alternatives', 'what-if', 'replan', 'reschedule', 'level', 'levelling', 'fit', 'window', 'variants', 'compress', 'overtime']],
   'planning.plan.explain': ['resource', 'query', 'read', ['why', 'late', 'critical path', 'longest path', 'driving', 'completion', 'limits', 'float', 'slack', 'held up', 'refused', 'impossible', 'why not earlier']],
   'planning.plan.read': ['resource', 'query', 'read', ['status', 'overview', 'attention', 'summary', 'rules', 'crews', 'schedule', 'history']],
@@ -71,22 +71,22 @@ describe('the Planning operations as published (design §5.1)', () => {
     }
   })
 
-  test('create and edit declare every place their input names a World Run, and no other operation names one', () => {
-    const run = (path: string) => ({ path, moduleId: 'world', type: 'world.simulation-run' })
-    expect(JSON.stringify(byId.get('planning.plan.create')!.resourceInputs)).toBe(JSON.stringify([run('demoRun'), run('edits[].run')]))
-    expect(JSON.stringify(byId.get('planning.plan.edit')!.resourceInputs)).toBe(JSON.stringify([run('edits[].run')]))
+  test('create and edit declare every place their input names a scene, and no other operation names one', () => {
+    const run = (path: string) => ({ path, moduleId: 'world', type: 'world.scene' })
+    expect(JSON.stringify(byId.get('planning.plan.create')!.resourceInputs)).toBe(JSON.stringify([run('demoScene'), run('edits[].scene')]))
+    expect(JSON.stringify(byId.get('planning.plan.edit')!.resourceInputs)).toBe(JSON.stringify([run('edits[].scene')]))
     for (const descriptor of capabilities) {
       if (descriptor.id !== 'planning.plan.create' && descriptor.id !== 'planning.plan.edit') expect(descriptor).not.toHaveProperty('resourceInputs')
     }
-    // The declared places are the published ones: `demoRun` at the top of create, and `run` on the `plan` edit
-    // alone, so `edits[].run` means a Run on every edit that can carry it.
+    // The declared places are the published ones: `demoScene` at the top of create, and `scene` on the `plan` edit
+    // alone, so `edits[].scene` means a scene on every edit that can carry it.
     type Node = { properties?: Record<string, Node & { const?: string }>; items?: Node; oneOf?: Node[] }
     const named = (schema: unknown, key: string, path = ''): string[] => schema === null || typeof schema !== 'object' ? []
       : Object.entries(schema).flatMap(([name, child]) => [...(path.endsWith('.properties') && name === key ? [`${path}.${name}`] : []), ...named(child, key, `${path}.${name}`)])
     for (const descriptor of capabilities) {
       const edits = (descriptor.inputSchema as Node).properties?.edits?.items?.oneOf
-      expect(named(descriptor.inputSchema, 'demoRun')).toEqual(descriptor.id === 'planning.plan.create' ? ['.properties.demoRun'] : [])
-      expect(named(descriptor.inputSchema, 'run')).toEqual(edits === undefined ? [] : ['.properties.edits.items.oneOf.0.properties.run'])
+      expect(named(descriptor.inputSchema, 'demoScene')).toEqual(descriptor.id === 'planning.plan.create' ? ['.properties.demoScene'] : [])
+      expect(named(descriptor.inputSchema, 'scene')).toEqual(edits === undefined ? [] : ['.properties.edits.items.oneOf.0.properties.scene'])
       if (edits !== undefined) expect(edits[0]!.properties!.edit!.const).toBe('plan')
       expect(edits === undefined).toBe(descriptor.id !== 'planning.plan.create' && descriptor.id !== 'planning.plan.edit')
     }
@@ -109,7 +109,7 @@ describe('the Planning operations as published (design §5.1)', () => {
     for (const definition of definitions) {
       expect(moduleDefinitionDescriptorSchema.safeParse(definition).success).toBe(true)
       if (!guidedPlanDefinitionIds.has(definition.ref.id)) continue
-      // The scene is the one the Definition's own settings name, and the one its demo Run must come from.
+      // The scene is the one the Definition's own settings name, and the one its demo scene must come from.
       const scene = bundledPlanDefinitions.find(entry => entry.id === definition.ref.id)!.inputs.settings.prepared!
       expect(definition.links).toEqual([{ rel: ABOUT_RELATION, ref: { workspaceId: harness.workspaceId, moduleId: 'world', type: 'world.prepared-scene', id: scene.id } }])
     }

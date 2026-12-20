@@ -16,8 +16,8 @@ import type { ViewFence } from './listing.ts'
 import type { ViewResolution } from './resolve.ts'
 
 const workspaceId = newWorkspaceId()
-const run = { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: 'run-1' }
-const envelope = (title: string) => ({ viewType: 'process-plant.display', title, height: 340, state: '{"composition":{}}', moduleId: 'world', subject: run }) as never
+const scene = { workspaceId, moduleId: 'world', type: 'world.scene', id: 'scene-1' }
+const envelope = (title: string) => ({ viewType: 'process-plant.display', title, height: 340, state: '{"composition":{}}', moduleId: 'world', subject: scene }) as never
 const listing = (key: string): EmbeddedViewListing => ({ key, envelope: envelope(key), caption: 'Answer 14:02:31' })
 
 describe('the Host announcement', () => {
@@ -70,7 +70,7 @@ describe('messages Agents builds for the Host', () => {
   })
 
   test('a dashboard a cited line names opens at that line\'s section: its own key and the section as focus, as the contract words it (R4 §2.6)', () => {
-    const board = { ...listing('room-1/tr_1/call_1_0/dashboard'), envelope: { ...listing('x').envelope, viewType: 'display.dashboard', title: 'Whole Run · dashboard', state: '{"scope":"run"}' } } as EmbeddedViewListing
+    const board = { ...listing('room-1/tr_1/call_1_0/dashboard'), envelope: { ...listing('x').envelope, viewType: 'display.dashboard', title: 'Whole scene · dashboard', state: '{"scope":"scene"}' } } as EmbeddedViewListing
     const opened = focusedListing(board, 'Halden Unit 1')
     expect(opened).toMatchObject({ key: 'room-1/tr_1/call_1_0/dashboard#Halden%20Unit%201', focus: 'Halden Unit 1', envelope: board.envelope })
     expect(embeddedViewOpenMessageSchema.parse(viewOpenMessage(opened)).view.focus).toBe('Halden Unit 1')
@@ -81,14 +81,14 @@ describe('messages Agents builds for the Host', () => {
     expect(embeddedViewOpenMessageSchema.parse(viewOpenMessage(listing('room-1/tr_1/call_1_0/a')))).toEqual({ type: 'leitbild:view-open', view: listing('room-1/tr_1/call_1_0/a') })
   })
 
-  test('a proposal\'s review asks for its element\'s default on its Run, and passes the contract (Q23)', () => {
-    const run = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.simulation-run', id: 'run-1' })
-    const message = viewSubjectOpenMessage(run, 'plant:halden-2#auxFeedwaterValveA', 'Review: THROTTLE to 40 % AFW-A-CV')
-    expect(embeddedViewSubjectOpenMessageSchema.parse(message)).toEqual({ type: 'leitbild:view-subject-open', resource: run, subject: 'plant:halden-2#auxFeedwaterValveA', title: 'Review: THROTTLE to 40 % AFW-A-CV' })
-    expect(() => viewSubjectOpenMessage(run, 'plant:halden-2', 'Review')).toThrow()
+  test('a proposal\'s review asks for its element\'s default on its scene, and passes the contract (Q23)', () => {
+    const scene = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.scene', id: 'scene-1' })
+    const message = viewSubjectOpenMessage(scene, 'plant:halden-2#auxFeedwaterValveA', 'Review: THROTTLE to 40 % AFW-A-CV')
+    expect(embeddedViewSubjectOpenMessageSchema.parse(message)).toEqual({ type: 'leitbild:view-subject-open', resource: scene, subject: 'plant:halden-2#auxFeedwaterValveA', title: 'Review: THROTTLE to 40 % AFW-A-CV' })
+    expect(() => viewSubjectOpenMessage(scene, 'plant:halden-2', 'Review')).toThrow()
   })
 
-  test('outside the Host a display links to the Workspace page with this room, never a Run', () => {
+  test('outside the Host a display links to the Workspace page with this room, never a scene', () => {
     expect(workspaceRoomHref(workspaceId, 'room/1 & 2')).toBe(`/workspaces/${workspaceId}?agents=room%2F1+%26+2`)
     expect(new URL(workspaceRoomHref(workspaceId, 'room-1'), 'https://leitbild.app').searchParams.has('world')).toBe(false)
   })

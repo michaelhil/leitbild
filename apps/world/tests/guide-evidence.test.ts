@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 import { compiledSceneSchema } from '../src/core/model/compiled-scene.ts'
 import { guideDefinitionSchema } from '../src/core/guides/model.ts'
 import { evaluateGuideCondition } from '../src/core/guides/conditions.ts'
-import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
+import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
 import type { Observation } from '../src/core/observation/model.ts'
 import { responseScene } from './fixtures/scenes.ts'
 
@@ -30,7 +30,7 @@ test('guide numeric decisions use declared quantity, actual sample quality/time,
         return { observations: [{ ref: 'plant:a#pressure', at, clock: 'simulation', quality, value: 5 }], refused: [], unknown: [], leads: [] }
       },
     }),
-  } as unknown as SimulationRunRuntime
+  } as unknown as SceneRuntime
   const evaluate = () => evaluateGuideCondition({ runtime, actor: { id: 'actor:learner' as never, label: 'Learner', role: 'operator' }, startsAt: now, canInspect: () => allowed,
     condition: { kind: 'observation', ref: 'plant:a#pressure', operator: 'gt', value: 4, quantity: 'pressure', unit: 'MPa', maxAgeSeconds: 5 } })
   expect((await evaluate()).status).toBe('satisfied')

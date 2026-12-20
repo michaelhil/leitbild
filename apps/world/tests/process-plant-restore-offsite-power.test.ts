@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import type { ElectricalConnectionDefinition, SimulationRunId } from '../src/core/model/index.ts'
+import type { ElectricalConnectionDefinition, SceneId } from '../src/core/model/index.ts'
 import {
   commandsForProcessPlantAction,
   compileProcessPlant,
@@ -39,7 +39,7 @@ describe('restoring offsite power', () => {
     const run = (seconds: number): void => {
       for (let second = 0; second < seconds; second += 1) {
         runtime.tick(1_000)
-        protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run-restore-offsite-power' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+        protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'scene-restore-offsite-power' as SceneId, sourceRuntimeId: 'process-plant.local' })
       }
     }
     const act = (actionId: string): void => {

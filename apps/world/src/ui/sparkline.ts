@@ -8,7 +8,7 @@
 // which call it. It stands outside the vignette renderer and imports none of
 // it, so the main app reaches no vignette module and no OpenBridge (T28).
 
-/** A recorded point: Run time in epoch ms and the value then. */
+/** A recorded point: Scene time in epoch ms and the value then. */
 interface SeriesPoint { readonly t: number; readonly v: number }
 
 /** A sparkline's window: what a values row draws of its reading's record. */

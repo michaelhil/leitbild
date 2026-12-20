@@ -104,8 +104,7 @@ export const renderMessage = (opts: RenderMessageOptions): void => {
 
   const isRoutineExternalMirror =
     msg.cause?.kind === 'resource-event' &&
-    !msg.content.includes('mirror error') &&
-    !msg.content.includes('SIMULATION RUN RESET')
+    !msg.content.includes('mirror error')
   if (isRoutineExternalMirror) return
 
   const isJoinLeave = msg.type === 'join' || msg.type === 'leave'

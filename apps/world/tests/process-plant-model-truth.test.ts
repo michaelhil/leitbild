@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import type { SimulationRunId } from '../src/core/model/index.ts'
+import type { SceneId } from '../src/core/model/index.ts'
 import {
   assemblePwrReferencePlantGraph,
   commandsForProcessPlantAction,
@@ -40,7 +40,7 @@ const started = (system = plant) => {
   const run = (durationMs: number, options: { readonly withIc: boolean } = { withIc: true }) => {
     for (let elapsed = 0; elapsed < durationMs; elapsed += 1_000) {
       runtime.tick(Math.min(1_000, durationMs - elapsed))
-      if (options.withIc) protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run-model-truth' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+      if (options.withIc) protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'scene-model-truth' as SceneId, sourceRuntimeId: 'process-plant.local' })
     }
   }
   const act = (actionId: string, parameters: Readonly<Record<string, unknown>> = {}) => {
@@ -224,7 +224,7 @@ describe('breakers', () => {
     const protection = createProcessPlantProtectionRunner({ system: tripped, protection: tripped.automation })
     for (let elapsed = 0; elapsed < 5_000; elapsed += 1_000) {
       runtime.tick(1_000)
-      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run-model-truth' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'scene-model-truth' as SceneId, sourceRuntimeId: 'process-plant.local' })
     }
     const tag = (tagId: string) => runtime.readVariable(resolveProcessPlantSignalBinding(tripped.graph, { tagId: tagId as never }).path)
     expect(tag('TRIP-BKR-A-POS')).toBe(false)
@@ -802,7 +802,7 @@ describe('a turbine trip', () => {
     const protection = createProcessPlantProtectionRunner({ system: halfPower, protection: halfPower.automation })
     const step = () => {
       runtime.tick(1_000)
-      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run-model-truth' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'scene-model-truth' as SceneId, sourceRuntimeId: 'process-plant.local' })
     }
     for (let second = 0; second < 5; second += 1) step()
     expect(Number(runtime.readVariable('core.powerMw' as VariablePath))).toBeLessThan(1_700)
@@ -874,7 +874,7 @@ describe('steam generator high level', () => {
     const protection = createProcessPlantProtectionRunner({ system: overfilled, protection: overfilled.automation })
     for (let second = 0; second < 10; second += 1) {
       runtime.tick(1_000)
-      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run-model-truth' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'scene-model-truth' as SceneId, sourceRuntimeId: 'process-plant.local' })
     }
     const tag = (tagId: string) => runtime.readVariable(resolveProcessPlantSignalBinding(overfilled.graph, { tagId: tagId as never }).path)
     expect(Number(tag('SG-A-LVL-NR'))).toBeGreaterThan(82)
@@ -1006,7 +1006,7 @@ describe('main steam safety valves', () => {
     let containmentInflow = read('containment.incomingMassKgPerS')
     for (let second = 0; second < 30; second += 1) {
       runtime.tick(1_000)
-      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run-model-truth' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'scene-model-truth' as SceneId, sourceRuntimeId: 'process-plant.local' })
       lift = Math.max(lift, read('mainSteamSafetyValveA.effectivePositionFraction'))
       containmentInflow = Math.max(containmentInflow, read('containment.incomingMassKgPerS'))
     }
@@ -1241,7 +1241,7 @@ describe('grid frequency ride-through', () => {
     const protection = createProcessPlantProtectionRunner({ system: plant, protection: plant.automation })
     const step = (ms = 250) => {
       runtime.tick(ms)
-      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run-model-truth' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'scene-model-truth' as SceneId, sourceRuntimeId: 'process-plant.local' })
     }
     const hold = (seconds: number, ms = 250) => { for (let elapsed = 0; elapsed < seconds * 1_000; elapsed += ms) step(ms) }
     const frequency = (hz: number) => runtime.writeCommand({ type: 'setVariable', path: 'offsiteGrid.frequencyHz' as VariablePath, value: hz })

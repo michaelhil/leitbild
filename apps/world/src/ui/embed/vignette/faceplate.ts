@@ -58,7 +58,7 @@ export const FACEPLATES_PER_STATE = 4
 export interface FaceplateReadings {
   readonly values: ReadonlyArray<VignetteValue>
   readonly observations: ReadonlyArray<Observation>
-  /** The records its readings' sparklines draw (the session keeps them, kept-series.ts), and the sample's Run time. */
+  /** The records its readings' sparklines draw (the session keeps them, kept-series.ts), and the sample's scene time. */
   readonly series: ReadonlyMap<string, DrawnSeries>
   readonly now: number
   /** The devices the element bundles (declared with it as their parent): a host lists them (W3.5). */

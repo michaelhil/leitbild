@@ -83,7 +83,7 @@ export const sendResultSchema = z.object({ message: messageSchema.required({ key
 
 export const leaveResultSchema = z.object({ left: z.literal(true) }).strict()
 
-/** The Run being viewed, passed through opaquely (Agents never interprets World types). */
+/** The scene being viewed, passed through opaquely (Agents never interprets World types). */
 export interface ViewingReference {
   readonly workspaceId: string
   readonly moduleId: string

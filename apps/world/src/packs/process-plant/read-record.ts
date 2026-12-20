@@ -193,8 +193,8 @@ const dryRun = (definition: ProcessPlantDefinition, plant: CompiledProcessPlant)
 }
 
 /**
- * The read record of a Plant definition. It compiles the definition as a Run would (an LD-01 Plant from its artifact,
- * refused without one), so it takes the values a Run takes and no others.
+ * The read record of a Plant definition. It compiles the definition as a scene would (an LD-01 Plant from its artifact,
+ * refused without one), so it takes the values a scene takes and no others.
  */
 export const processPlantReadRecord = (definition: ProcessPlantDefinition): ReadRecord => {
   const plant = compileProcessPlant(definition)

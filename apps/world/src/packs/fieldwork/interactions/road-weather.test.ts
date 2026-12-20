@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { nowIso, type IsoTimestamp, type SimulationRunId } from '../../../core/model/index.ts'
+import { nowIso, type IsoTimestamp, type SceneId } from '../../../core/model/index.ts'
 import { createSimulationClock } from '../../../core/model/time.ts'
 import { createDirectRoutingAdapter } from '../../../routing/direct-adapter.ts'
 import type { PackRuntimeAdapter, PackRuntimeQueries } from '../../../simulation/protocol.ts'
@@ -10,7 +10,7 @@ import { fieldworkQueryIds } from '../capabilities.ts'
 import { motionOf, type EngineState } from '../engine/model.ts'
 import { foggyWeather } from '../fixtures/cross-pack.ts'
 import { at, config, emptyState, engineScene, low, newTask, newUnit, runAll, start, templates, types } from '../fixtures/engine-harness.ts'
-import { compiledScene, engineSceneWith, lonLat, taskItem, unitItem } from '../fixtures/run-harness.ts'
+import { compiledScene, engineSceneWith, lonLat, taskItem, unitItem } from '../fixtures/scene-harness.ts'
 import { fieldworkPackId, fieldworkRuntimeId } from '../ids.ts'
 import { recommend } from '../recommend.ts'
 import type { RecommendAnswer } from '../recommendation-schema.ts'
@@ -19,7 +19,7 @@ import { openViewer } from '../viewer.ts'
 import { roadWeatherImpact, roadWeatherQueryId, withRoadWeather, type RoadWeatherSample } from './road-weather.ts'
 
 /**
- * Decision 3 (plan D.5): with the Weather Pack in the Run, Weather's ground
+ * Decision 3 (plan D.5): with the Weather Pack in the scene, Weather's ground
  * and visibility at a road unit's position become its route impact through
  * the engine's `setRouteImpacts`, so ETAs and `world.fieldwork.recommend`
  * reflect the weather. Units that fly straight lines are not slowed.
@@ -108,14 +108,14 @@ describe('Fieldwork road weather', () => {
     expect(etaOf(fog, 'd1')).toBe(etaOf(clear, 'd1'))
   })
 
-  test('in a Run with the Weather Pack, the runtime reads Weather as it advances: the road unit\'s object carries the impact and recommend slows by it', async () => {
+  test('in a scene with the Weather Pack, the runtime reads Weather as it advances: the road unit\'s object carries the impact and recommend slows by it', async () => {
     const things = { ...unitItem('c1', types.roadCarrier, lonLat(0)), ...unitItem('d1', types.directCarrier, lonLat(0)), ...taskItem('t1', templates.load, lonLat(0.02), { [low]: 1 }) }
     const compiled = await compiledScene(engineSceneWith({ ...foggyWeather.parts, ...things }, { conditions: { ...engineScene.arranged.conditions, ...foggyWeather.conditions } }))
     const recommendIn = async (adapters: ReadonlyArray<PackRuntimeAdapter>, advanceS = 0) => {
       const clock = createSimulationClock({ currentTime: compiled.world.startsAt, updatedAt: nowIso(), paused: true })
       const connection = await createRuntimeHub(adapters).connect({
-        simulationRunId: 'run-fieldwork-road-weather' as SimulationRunId,
-        runClock: clock,
+        sceneId: 'scene-fieldwork-road-weather' as SceneId,
+        sceneClock: clock,
         scene: {
           preparedId: compiled.id,
           runtimeIds: adapters.map(adapter => adapter.id),

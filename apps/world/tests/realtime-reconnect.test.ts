@@ -1,13 +1,13 @@
 import { describe, expect, jest, test } from 'bun:test'
 import { workspaceIdSchema } from '@leitbild/contracts'
-import type { SimulationRunId } from '../src/core/model/index.ts'
+import type { SceneId } from '../src/core/model/index.ts'
 import { createRealtimeConnectionController, reconnectDelayMs, type RealtimeConnectionCallbacks } from '../src/ui/app/realtime-connection.ts'
 import { configureActiveWorkspace } from '../src/ui/workspace-context.ts'
 
 // The walkthrough's F3: after a host suspension (an iPad's lock, for Safari) the channel closed and never came back,
 // so the screen froze with no sign. A close the screen did not ask for now reconnects and its first ready says so.
 const workspaceId = workspaceIdSchema.parse('22222222-2222-4222-8222-222222222222')
-const runId = 'run-reconnect' as SimulationRunId
+const sceneId = 'scene-reconnect' as SceneId
 configureActiveWorkspace(workspaceId)
 
 class FakeSocket {
@@ -27,7 +27,7 @@ class FakeSocket {
   open(): void { this.readyState = FakeSocket.OPEN; this.onopen?.() }
   /** The browser's close event: the server went, the network dropped, or Safari closed a locked tab's socket. */
   drop(): void { this.readyState = FakeSocket.CLOSED; this.onclose?.() }
-  receive(message: Record<string, unknown>): void { this.onmessage?.({ data: JSON.stringify({ workspaceId, simulationRunId: runId, snapshotSeq: 1, ...message }) }) }
+  receive(message: Record<string, unknown>): void { this.onmessage?.({ data: JSON.stringify({ workspaceId, sceneId: sceneId, snapshotSeq: 1, ...message }) }) }
 }
 
 const page = Object.assign(new EventTarget(), { visibilityState: 'hidden' as 'hidden' | 'visible' })
@@ -48,7 +48,7 @@ const withController = (roleIds: ReadonlyArray<string> | null, body: (seen: stri
       onReady: (_message, resumed) => { seen.push(resumed ? 'ready, resync' : 'ready') },
       onEvent: () => {}, onRuntimeRealtime: () => {}, onRoleRefused: () => {},
     }
-    connection.connect(runId, callbacks, roleIds)
+    connection.connect(sceneId, callbacks, roleIds)
     body(seen, connection)
   } finally {
     connection.disconnect()
@@ -133,7 +133,7 @@ describe('the realtime channel reconnects after a close the screen did not ask f
     })
   })
 
-  test('a role Run reconnects with the role set the Run last adopted', () => {
+  test('a role scene reconnects with the role set the scene last adopted', () => {
     const ready = (epoch: number, roleIds: ReadonlyArray<string>) => ({ type: 'realtime.ready', epoch, roleIds, snapshot: { objects: [], seq: epoch }, compiledScene: { id: 'roles', roles: [] } })
     withController(['dispatch'], () => {
       latest().open()
@@ -149,7 +149,7 @@ describe('the realtime channel reconnects after a close the screen did not ask f
 describe('out of sight the channel rests', () => {
   const rests = (socket: FakeSocket): boolean[] => socket.sent.map(data => JSON.parse(data) as { readonly type: string; readonly resting: boolean }).filter(message => message.type === 'rest').map(message => message.resting)
 
-  test('the Run is told once the channel is open, each change once, and a reconnected channel again', () => {
+  test('the scene is told once the channel is open, each change once, and a reconnected channel again', () => {
     withController(null, (_seen, connection) => {
       connection.rest(true)
       latest().open()
@@ -168,7 +168,7 @@ describe('out of sight the channel rests', () => {
     })
   })
 
-  test('a channel that never rested tells the Run nothing', () => {
+  test('a channel that never rested tells the scene nothing', () => {
     withController(null, () => {
       latest().open()
       latest().receive({ type: 'realtime.ready' })

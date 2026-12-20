@@ -26,8 +26,8 @@ const fixture = async () => {
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
   })
   await workspaces.provision(workspaceId)
-  const registry = (await workspaces.getOrLoad(workspaceId)).simulationRuns
-  const run = await registry.create({ scene: border }); await run.setClock({ paused: true })
+  const registry = (await workspaces.getOrLoad(workspaceId)).scenes
+  const scene = await registry.create({ scene: border }); await scene.setClock({ paused: true })
   const ref = (type: string, id: string) => workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type, id })
   const invoke = async (capabilityId: string, resource: WorkspaceResourceReference, input: unknown, actor: 'human' | 'ai' = 'human') => {
     const access = accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind: actor, id: `test-${actor}` } })
@@ -44,12 +44,12 @@ const fixture = async () => {
     if (!response) throw Error('World did not handle its own metadata route')
     return await response.json() as unknown
   }
-  return { directory, workspaceId, workspaces, registry, run, ref, invoke, get,
+  return { directory, workspaceId, workspaces, registry, scene, ref, invoke, get,
     close: async () => { await workspaces.shutdown(); await rm(directory, { recursive: true, force: true }) },
   }
 }
 
-test('retired Perspective operations are absent and guessed private references never become canonical Run access', async () => {
+test('retired Perspective operations are absent and guessed private references never become canonical scene access', async () => {
   const f = await fixture()
   try {
     expect(JSON.stringify(await f.get('capabilities'))).not.toContain('world.perspective.')
@@ -59,27 +59,27 @@ test('retired Perspective operations are absent and guessed private references n
         const response = await f.invoke(`world.perspective.${operation}`, privateRef, {}, actor)
         expect(response).toMatchObject({ status: 404, body: { error: { code: 'capability_not_found' } } })
       }
-      await expect(f.invoke('world.simulation-run.inspect', privateRef, {}, actor)).rejects.toThrow('requires a world.simulation-run Resource')
+      await expect(f.invoke('world.scene.inspect', privateRef, {}, actor)).rejects.toThrow('requires a world.scene Resource')
     }
-    const runRef = f.ref('world.simulation-run', f.run.id)
-    expect(await f.invoke('world.simulation-run.inspect', runRef, {}, 'ai')).toMatchObject({ status: 403, body: { error: { code: 'ai_role_run_unsupported' } } })
+    const sceneRef = f.ref('world.scene', f.scene.id)
+    expect(await f.invoke('world.scene.inspect', sceneRef, {}, 'ai')).toMatchObject({ status: 403, body: { error: { code: 'ai_role_scene_unsupported' } } })
   } finally { await f.close() }
 })
 
-test('normal discovery, Run reset/delete and Workspace reopening neither interpret nor rewrite retained private World files', async () => {
+test('normal discovery, scene reset/delete and Workspace reopening neither interpret nor rewrite retained private World files', async () => {
   const f = await fixture()
   try {
     const root = worldWorkspacePaths(f.directory, f.workspaceId).root
-    const retained = join(root, 'perspectives'), admissions = join(retained, 'admissions'), runs = join(retained, 'runs')
-    await mkdir(admissions, { recursive: true }); await mkdir(runs, { recursive: true })
+    const retained = join(root, 'perspectives'), admissions = join(retained, 'admissions'), scenes = join(retained, 'runs')
+    await mkdir(admissions, { recursive: true }); await mkdir(scenes, { recursive: true })
     // Deliberately uninterpretable bytes prove this is preservation, not a hidden
     // legacy loader, state migration, repair or conversion into public Resources.
     const admission = '{"private-retention-sentinel":', incarnation = '{"id":"retained-incarnation"}\n'
-    const admissionPath = join(admissions, 'retained-private-admission.json'), incarnationPath = join(runs, `${f.run.id}.json`)
+    const admissionPath = join(admissions, 'retained-private-admission.json'), incarnationPath = join(scenes, `${f.scene.id}.json`)
     await writeFile(admissionPath, admission); await writeFile(incarnationPath, incarnation)
     expect(JSON.stringify(await f.get('resources'))).not.toContain('retained-private-admission')
-    await f.registry.reset(f.run.id)
-    await f.registry.delete(f.run.id)
+    await f.registry.reset(f.scene.id)
+    await f.registry.delete(f.scene.id)
     await f.workspaces.close(f.workspaceId)
     await f.workspaces.getOrLoad(f.workspaceId)
     expect(JSON.stringify(await f.get('resources'))).not.toContain('retained-private-admission')
@@ -87,6 +87,6 @@ test('normal discovery, Run reset/delete and Workspace reopening neither interpr
     expect(await readFile(admissionPath, 'utf8')).toBe(admission)
     expect(await readFile(incarnationPath, 'utf8')).toBe(incarnation)
     expect(await readdir(admissions)).toEqual(['retained-private-admission.json'])
-    expect(await readdir(runs)).toEqual([`${f.run.id}.json`])
+    expect(await readdir(scenes)).toEqual([`${f.scene.id}.json`])
   } finally { await f.close() }
 })

@@ -19,13 +19,13 @@ import type { ZodError } from 'zod'
 // The Host relays the one process display window's messages between the
 // Agents frame, which lists the displays its answers composed and asks for one
 // to be opened (or a subject's default display, as a proposal card does), and
-// the World frame, whose page shows the Run's window. Views about other
+// the World frame, whose page shows the scene's window. Views about other
 // Resources open in a Host frame at their owning Module's embed route; they
-// do not require or select a World Run. One such view opens in the window
+// do not require or select a scene. One such view opens in the window
 // instead: a view whose subject the Workspace's catalogue links as about the
-// Run the World pane shows, so it appears over what it is about. While the
-// Run's plans show in place of its simulation, the World pane is not shown:
-// a view about another Resource opens in a Host frame, and a view of a Run
+// scene the World pane shows, so it appears over what it is about. While the
+// Scene's plans show in place of its simulation, the World pane is not shown:
+// a view about another Resource opens in a Host frame, and a view of a scene
 // brings the simulation back and opens in its window. The relay is
 // the only validator on that path: every message is parsed with its contract
 // schema and must name this page's Workspace, and every refusal is reported
@@ -38,7 +38,7 @@ import type { ZodError } from 'zod'
 export const PENDING_VIEW_OPEN_MS = 30_000
 
 /**
- * The World pane beside the chat: none (chat only), behind the Run's plans
+ * The World pane beside the chat: none (chat only), behind the scene's plans
  * (its document loaded, the plans shown in its place), collapsed by the split,
  * or shown.
  */
@@ -71,8 +71,8 @@ export const createViewRelay = (config: {
   /** The Workspace this page shows; a view of any other Workspace is refused. */
   readonly workspaceId: () => string
   readonly worldPane: () => WorldPane
-  /** The Run the World pane shows, collapsed or not; null without that pane. */
-  readonly shownRun: () => WorkspaceResourceReference | null
+  /** The scene the World pane shows, collapsed or not; null without that pane. */
+  readonly shownScene: () => WorkspaceResourceReference | null
   /** The Workspace's Resources as the Host last read them. The relay reads only each one's links. */
   readonly resources: () => ReadonlyArray<Pick<ModuleResourceDescriptor, 'ref' | 'links'>>
   /**
@@ -83,20 +83,20 @@ export const createViewRelay = (config: {
    */
   readonly refreshResources: () => Promise<void>
   /**
-   * Why the Run may not be opened beside the chat, or null when it may: the
+   * Why the scene may not be opened beside the chat, or null when it may: the
    * Workspace must list it (after reading the catalog again on a miss, since
    * an agent may just have started it) and the shown room's scope contain it.
    */
-  readonly runRefusal: (run: WorkspaceResourceReference) => Promise<string | null>
+  readonly sceneRefusal: (scene: WorkspaceResourceReference) => Promise<string | null>
   readonly postToWorld: (message: EmbeddedViewsMessage | WindowOpen) => void
   readonly postToAgents: (message: EmbeddedViewHostMessage) => void
-  /** Brings a collapsed World pane back beside the chat, or the Run's simulation back in place of its plans. */
+  /** Brings a collapsed World pane back beside the chat, or the scene's simulation back in place of its plans. */
   readonly showWorld: () => void
   /** The window asks for the whole Workspace area (true) or for the split back (false). */
   readonly maximiseWorld: (maximised: boolean) => void
-  /** Opens the Run in a World pane beside the chat, as switching Runs does. */
-  readonly openRun: (runId: string) => void
-  /** Frames an owner-published view without selecting a Run; null closes that frame. State stays opaque. */
+  /** Opens the scene in a World pane beside the chat, as switching scenes does. */
+  readonly openScene: (sceneId: string) => void
+  /** Frames an owner-published view without selecting a scene; null closes that frame. State stays opaque. */
   readonly openOwnedView: (view: EmbeddedViewListing | null) => void
   readonly reportError: (message: string) => void
   /** Calls `expire` after `ms` unless the returned cancel runs first. */
@@ -108,7 +108,7 @@ export const createViewRelay = (config: {
   let worldListening = false
   // The one open that waits for a World document to listen; a later open replaces it.
   let pending: { readonly open: WindowOpen; readonly cancel: () => void } | null = null
-  // Counts opens, so a Run check still running for an earlier one does nothing.
+  // Counts opens, so a scene check still running for an earlier one does nothing.
   let openSequence = 0
   // While the catalogue is read again: the opens that wait for it, in arrival order. Null when no read is running.
   let held: { readonly opens: Array<() => void>; readonly cancel: () => void } | null = null
@@ -146,7 +146,7 @@ export const createViewRelay = (config: {
     const settle = (problem: string | null): void => {
       if (held?.opens !== opens) return
       dropHeld()
-      if (problem !== null) config.reportError(`Display opened in its own frame, not in the Run's window: ${problem}`)
+      if (problem !== null) config.reportError(`Display opened in its own frame, not in the scene's window: ${problem}`)
       for (const act of opens) act()
     }
     held = { opens, cancel: config.startTimer(PENDING_VIEW_OPEN_MS, () => settle(`the Workspace's resources were not read again within ${PENDING_VIEW_OPEN_MS / 1_000} s`)) }
@@ -162,27 +162,27 @@ export const createViewRelay = (config: {
     settle(null)
   }
 
-  // A view whose subject is not a Run. It opens in the window of the Run the
-  // World pane shows where the catalogue links its subject as about that Run,
+  // A view whose subject is not a scene. It opens in the window of the scene the
+  // World pane shows where the catalogue links its subject as about that scene,
   // and in a Host frame otherwise. A subject the catalogue does not list may
   // have been created since the Host last read it, so the catalogue is read
   // again, once, before the rule is applied. A subject still unlisted after
   // that read, or after a failed one, opens in the Host frame: that is where
-  // every view that is not about the shown Run opens, with the view shown, not
-  // a fallback that hides a failure. Behind the Run's plans the World pane
-  // shows no Run, so such a view opens in a Host frame over the plans.
+  // every view that is not about the shown scene opens, with the view shown, not
+  // a fallback that hides a failure. Behind the scene's plans the World pane
+  // shows no scene, so such a view opens in a Host frame over the plans.
   const openOwned = (view: EmbeddedViewListing, readAgain: boolean): void => {
     const pane = config.worldPane()
-    const run = pane === 'shown' || pane === 'collapsed' ? config.shownRun() : null
-    const listed = run === null ? undefined : config.resources().find(resource => sameResource(resource.ref, view.envelope.subject))
-    if (run !== null && listed === undefined && readAgain) return readCatalogueAgainThen(() => openOwned(view, false))
-    if (run !== null && listed?.links.some(link => link.rel === ABOUT_RELATION && sameResource(link.ref, run))) return open(openMessage(view), run)
+    const scene = pane === 'shown' || pane === 'collapsed' ? config.shownScene() : null
+    const listed = scene === null ? undefined : config.resources().find(resource => sameResource(resource.ref, view.envelope.subject))
+    if (scene !== null && listed === undefined && readAgain) return readCatalogueAgainThen(() => openOwned(view, false))
+    if (scene !== null && listed?.links.some(link => link.rel === ABOUT_RELATION && sameResource(link.ref, scene))) return open(openMessage(view), scene)
     closeOpens()
     config.openOwnedView(view)
   }
 
   const openView = (view: EmbeddedViewListing, readAgain: boolean): void => {
-    if (view.envelope.subject.moduleId !== 'world' || view.envelope.subject.type !== 'world.simulation-run') return openOwned(view, readAgain)
+    if (view.envelope.subject.moduleId !== 'world' || view.envelope.subject.type !== 'world.scene') return openOwned(view, readAgain)
     open(openMessage(view), view.envelope.subject)
   }
 
@@ -222,7 +222,7 @@ export const createViewRelay = (config: {
     openView(view, true)
   }
 
-  // A subject's default display (a proposal's element) is relayed exactly as an open: the same Workspace and Run checks, the same refusals.
+  // A subject's default display (a proposal's element) is relayed exactly as an open: the same Workspace and scene checks, the same refusals.
   const receiveSubjectOpen = (data: unknown): void => {
     const parsed = embeddedViewSubjectOpenMessageSchema.safeParse(data)
     if (!parsed.success) return config.reportError(`Display could not be opened: ${firstIssue(parsed.error)}`)
@@ -232,16 +232,16 @@ export const createViewRelay = (config: {
     open(message, message.resource)
   }
 
-  const open = (message: WindowOpen, run: WorkspaceResourceReference): void => {
+  const open = (message: WindowOpen, scene: WorkspaceResourceReference): void => {
     const sequence = ++openSequence
     config.openOwnedView(null)
-    if (config.worldPane() === 'absent') return void openBesideChat(message, run, sequence)
+    if (config.worldPane() === 'absent') return void openBesideChat(message, scene, sequence)
     deliver(message)
   }
 
   const deliver = (message: WindowOpen): void => {
-    // A shown World pane keeps its Run: the window shows a display of another Run as it is.
-    // Behind the Run's plans its document is loaded: the simulation comes back, with no reload.
+    // A shown World pane keeps its scene: the window shows a display of another scene as it is.
+    // Behind the scene's plans its document is loaded: the simulation comes back, with no reload.
     const pane = config.worldPane()
     if (pane === 'collapsed' || pane === 'behind-plans') config.showWorld()
     if (!worldListening) return keepPending(message)
@@ -249,13 +249,13 @@ export const createViewRelay = (config: {
     config.postToWorld(message)
   }
 
-  // Chat only: open the display's Run beside the chat, then show the display
-  // once its World page listens. A Run that may not be opened there is refused
+  // Chat only: open the display's scene beside the chat, then show the display
+  // once its World page listens. A scene that may not be opened there is refused
   // visibly, never opened in a way that closes the chat.
-  const openBesideChat = async (message: WindowOpen, run: WorkspaceResourceReference, sequence: number): Promise<void> => {
+  const openBesideChat = async (message: WindowOpen, scene: WorkspaceResourceReference, sequence: number): Promise<void> => {
     let refusal: string | null
     try {
-      refusal = await config.runRefusal(run)
+      refusal = await config.sceneRefusal(scene)
     } catch (error) {
       refusal = `Display could not be opened: ${error instanceof Error ? error.message : String(error)}`
     }
@@ -264,7 +264,7 @@ export const createViewRelay = (config: {
     // A World pane opened meanwhile shows the display as any open would.
     if (config.worldPane() !== 'absent') return deliver(message)
     keepPending(message)
-    config.openRun(run.id)
+    config.openScene(scene.id)
   }
 
   const receiveReady = (data: unknown): void => {
@@ -317,7 +317,7 @@ export const createViewRelay = (config: {
       forgetViews()
     },
     /**
-     * The World frame shows another Run or closed. Its next document listens
+     * The World frame shows another scene or closed. Its next document listens
      * only once it says so, and its window starts unmaximised. A pending open
      * stays for that document or expires.
      */

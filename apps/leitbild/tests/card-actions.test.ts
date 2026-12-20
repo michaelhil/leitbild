@@ -28,8 +28,8 @@ describe('explicit catalog card actions', () => {
   test('references must be advertised by the owning Module', () => {
     expect(() => moduleDefinitionDescriptorSchema.parse({ ...definition, deleteCapabilityId: 'world.prepared-scene.delete' })).toThrow()
     expect(() => moduleResourceDescriptorSchema.parse({
-      ref: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: 'run-example' },
-      title: 'Example', capabilityIds: [], renameCapabilityId: 'world.simulation-run.rename', observedAt: new Date().toISOString(),
+      ref: { workspaceId, moduleId: 'world', type: 'world.scene', id: 'scene-example' },
+      title: 'Example', capabilityIds: [], renameCapabilityId: 'world.scene.rename', observedAt: new Date().toISOString(),
     })).toThrow()
   })
 })

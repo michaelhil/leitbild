@@ -4,11 +4,11 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
-import { displayRunOf } from '../src/core/api/display-capabilities.ts'
-import type { ActorId, IsoTimestamp, ObjectId, SimulationRunId } from '../src/core/model/index.ts'
+import { displaySceneOf } from '../src/core/api/display-capabilities.ts'
+import type { ActorId, IsoTimestamp, ObjectId, SceneId } from '../src/core/model/index.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
-import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
+import { createSceneRegistry, type SceneRegistry } from '../src/core/scenes/registry.ts'
 import { alertCensus, alertTiles } from '../src/features/displays/alerts/census.ts'
 import { composeDefault } from '../src/features/displays/compose/compose.ts'
 import type { VignetteSection } from '../src/features/displays/compose/model.ts'
@@ -50,7 +50,7 @@ const started = () => {
   const run = (seconds: number): void => {
     for (let second = 0; second < seconds; second += 1) {
       runtime.tick(1_000)
-      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run-fails-to-start' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'scene-fails-to-start' as SceneId, sourceRuntimeId: 'process-plant.local' })
     }
   }
   const act = (actionId: string): void => {
@@ -131,16 +131,16 @@ describe('MD AFW A fails to start: the pump stays stopped and the I&C says so; a
 // The needle as the evaluation sets it (needle.ts --inject=action:motor-driven-afw-pump-a-fails-to-start): a copy of
 // Run C (the featured Halden offsite-power demo at power, its switchyard busbar fault two minutes in), the fault set by
 // the instructor's action as a person, played through the loss of offsite power.
-describe('the needle in the haystack (plan v5 §5.2) on a Run like C', () => {
+describe('the needle in the haystack (plan v5 §5.2) on a scene like C', () => {
   const routing = createDirectRoutingAdapter()
   const assembly = createWorldApplicationAssembly({ routing })
   const person = { id: 'actor:human:needle' as ActorId, label: 'Instructor', role: 'operator' as const }
   const plantId = 'plant:halden-1'
-  let registry: SimulationRunRegistry
+  let registry: SceneRegistry
   let dataDir: string
   beforeAll(async () => {
     dataDir = await mkdtemp(join(tmpdir(), 'leitbild-needle-'))
-    registry = createSimulationRunRegistry({
+    registry = createSceneRegistry({
       dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
       compileScene: stored => compileScene(stored, assembly.packs, { routing }),
       runtimeAdapters: assembly.runtimeAdapters,
@@ -161,19 +161,19 @@ describe('the needle in the haystack (plan v5 §5.2) on a Run like C', () => {
       if (outcome.kind === 'command' && !outcome.result.ok) throw new Error(JSON.stringify(outcome.result))
     }
     await play(240)
-    return { run: await displayRunOf(registry, runtime, person), runtime }
+    return { scene: await displaySceneOf(registry, runtime, person), runtime }
   }
 
   test('MD AFW A framed in its drawing by a new alarm on it, not expected after the reactor trip; without the fault, none', async () => {
-    const { run, runtime } = await played(true)
-    const object = run.objects.find(entry => entry.id === plantId)!
+    const { scene, runtime } = await played(true)
+    const object = scene.objects.find(entry => entry.id === plantId)!
     const alert = object.alerts.find(entry => entry.subject !== undefined && 'element' in entry.subject && entry.subject.element === 'auxFeedwaterPumpMotor')
     expect(alert).toMatchObject({ id: `alarm:${RULE.A}:fails-to-start`, message: 'MD AFW A fails to start', priority: 'warning' })
     // Its own default draws it around it; the sample's alerts frame it at the alarm's priority, as a new alarm.
-    const outcome = await composeDefault(run, `${plantId}#auxFeedwaterPumpMotor`)
+    const outcome = await composeDefault(scene, `${plantId}#auxFeedwaterPumpMotor`)
     if (!outcome.ok) throw new Error(JSON.stringify(outcome.issues))
-    const view = await compileVignette(run, outcome.state)
-    const sample = await sampleVignette(run, outcome.state)
+    const view = await compileVignette(scene, outcome.state)
+    const sample = await sampleVignette(scene, outcome.state)
     const row = sample.alerts.find(entry => entry.alert.id === alert!.id)!
     expect(row.priority).not.toBeNull()
     expect(row.expected).toBeUndefined()
@@ -184,9 +184,9 @@ describe('the needle in the haystack (plan v5 §5.2) on a Run like C', () => {
     expect(drawn.tone).not.toBeNull()
     expect(drawn.outline).toBeNull()
     // The unit overview does not draw MD AFW A: its tile shows it (W2.2), the feedwater system's, lit by it or worse.
-    const overview = await composeDefault(run, plantId)
+    const overview = await composeDefault(scene, plantId)
     if (!overview.ok) throw new Error(JSON.stringify(overview.issues))
-    const sampled = await sampleVignette(run, overview.state)
+    const sampled = await sampleVignette(scene, overview.state)
     const own = sampled.alerts.filter(entry => entry.objectId === plantId)
     const tiles = alertTiles(own, sampled.categories?.[plantId])
     expect(tiles.map(tile => tile.key)).toEqual((sampled.categories?.[plantId] ?? []).map(entry => `category:${entry.id}`))
@@ -203,12 +203,12 @@ describe('the needle in the haystack (plan v5 §5.2) on a Run like C', () => {
     expect(alertIcon(needleRow)).toMatchObject({ kind: 'icon', acknowledged: false })
     const acked = await runtime.invokeCapability(person, { capabilityId: needleRow.acknowledge!.capabilityId, input: needleRow.acknowledge!.input })
     expect(acked.kind === 'command' && acked.result.ok).toBe(true)
-    const after = await sampleVignette(await displayRunOf(registry, runtime, person), overview.state)
+    const after = await sampleVignette(await displaySceneOf(registry, runtime, person), overview.state)
     const ackedRow = after.alerts.find(entry => entry.alert.id === alert!.id)!
     expect([ackedRow.state, ackedRow.alert.acknowledgedBy, ackedRow.acknowledge]).toEqual(['active-ack', 'person', undefined])
     expect(alertIcon(ackedRow)).toMatchObject({ kind: 'icon', acknowledged: true })
-    // The same Run without the fault: the pump runs, nothing is raised on it.
-    const control = (await played(false)).run
+    // The same scene without the fault: the pump runs, nothing is raised on it.
+    const control = (await played(false)).scene
     expect(control.objects.find(entry => entry.id === plantId)!.alerts.filter(entry => entry.subject !== undefined && 'element' in entry.subject && entry.subject.element === 'auxFeedwaterPumpMotor')).toEqual([])
   }, 300_000)
 })

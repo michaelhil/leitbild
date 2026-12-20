@@ -1,5 +1,5 @@
 // Test-only World server process whose Workspace removal answers after 16 s, as
-// one still stopping Runs may. Bun's 10 s idle timeout cuts such a request off
+// one still stopping scenes may. Bun's 10 s idle timeout cuts such a request off
 // in a server process of its own, unlike a server running inside bun test.
 // Prints `port=<port>`. Exits when the test closes its stdin, and
 // after 45 s in any case, so a killed test run cannot leave it behind.

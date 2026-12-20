@@ -1,30 +1,30 @@
 import type { IsoTimestamp, SimulationClockState } from '../core/model/index.ts'
 import { simulationTimeAt } from './simulation-clock.ts'
-import type { RunExecutionState } from './types.ts'
+import type { ScenePlaybackState } from './types.ts'
 
 /**
- * The clock an execution read gives the view. At maximum pace the Run clock
+ * The clock an execution read gives the view. At maximum pace the scene clock
  * moves in exact slices that publish no clock event each, so the view holds
  * each read's time, paused, until the next read; when a maximum-pace execution
- * stops, the Run publishes the clock it stopped at. At realtime pace the Run's
+ * stops, the scene publishes the clock it stopped at. At realtime pace the scene's
  * clock events alone carry the view's clock.
  */
 export const executionClockReading = (
-  execution: Pick<RunExecutionState, 'pace' | 'currentSimulationTime' | 'updatedAt'>,
+  execution: Pick<ScenePlaybackState, 'pace' | 'currentSimulationTime' | 'updatedAt'>,
 ): SimulationClockState | undefined =>
   execution.pace === 'maximum'
     ? { currentTime: execution.currentSimulationTime as IsoTimestamp, paused: true, updatedAt: execution.updatedAt as IsoTimestamp }
     : undefined
 
-/** An execution read as it was asked for: which Run clock the view held, and the read's place among the reads. */
+/** An execution read as it was asked for: which scene clock the view held, and the read's place among the reads. */
 export interface ClockReadTicket {
   readonly generation: number
   readonly serial: number
 }
 
 /**
- * The order of the view's clock readings, kept by the Run's own sequence of
- * clocks rather than by wall time. A clock the Run publishes (a joined
+ * The order of the view's clock readings, kept by the scene's own sequence of
+ * clocks rather than by wall time. A clock the scene publishes (a joined
  * snapshot, a ready message, a clock event, a perspective) always applies,
  * rewinds such as a reset or a restore included, and supersedes every
  * execution read still in flight. An execution read's clock applies only when
@@ -33,7 +33,7 @@ export interface ClockReadTicket {
  * one a maximum-pace execution publishes where it stops.
  */
 export interface WorldClockOrder {
-  /** A clock the Run published; returns it to apply. */
+  /** A clock the scene published; returns it to apply. */
   readonly published: (clock: SimulationClockState | undefined) => SimulationClockState | undefined
   /** An execution read is about to be asked for. */
   readonly readAsked: () => ClockReadTicket
@@ -63,16 +63,16 @@ export const createWorldClockOrder = (): WorldClockOrder => {
 }
 
 /**
- * The World view's clock: the Run's simulated time of day, which is the
- * scene's start time plus the Run time. It reads the one Run clock the view
+ * The World view's clock: the scene's simulated time of day, which is the
+ * scene's start time plus the scene time. It reads the one scene clock the view
  * already holds; between clock updates it advances with wall time while the
- * Run plays and stands still while it is paused. Like every simulation clock
- * surface, the Host's Run controls included, it shows labelled UTC.
+ * scene plays and stands still while it is paused. Like every simulation clock
+ * surface, the Host's scene controls included, it shows labelled UTC.
  */
 export interface WorldClockView {
   /** e.g. "14:32:05 UTC" */
   readonly time: string
-  /** The Run is paused, not merely stepping at maximum pace. */
+  /** The scene is paused, not merely stepping at maximum pace. */
   readonly paused: boolean
   /** The simulated date and time, e.g. "2026-09-03 14:32:05 UTC", for a tooltip. */
   readonly dateTime: string
@@ -81,11 +81,11 @@ export interface WorldClockView {
 export interface WorldClockInput {
   readonly clock: SimulationClockState | undefined
   /**
-   * The Run's last execution read, if any. While it plays at maximum pace the
-   * view holds a paused clock reading that steps with each read; that Run is
+   * The scene's last execution read, if any. While it plays at maximum pace the
+   * view holds a paused clock reading that steps with each read; that scene is
    * not paused.
    */
-  readonly execution: Pick<RunExecutionState, 'playback' | 'pace'> | null
+  readonly execution: Pick<ScenePlaybackState, 'playback' | 'pace'> | null
 }
 
 export const worldClockView = (input: WorldClockInput, wallTimeMs: number): WorldClockView | null => {
@@ -94,7 +94,7 @@ export const worldClockView = (input: WorldClockInput, wallTimeMs: number): Worl
   const time = `${at.slice(11, 19)} UTC`
   return {
     time,
-    // Held for want of a watcher is not a pause anyone made: a screen showing it is in sight, so the Run plays on now.
+    // Held for want of a watcher is not a pause anyone made: a screen showing it is in sight, so the scene plays on now.
     paused: input.clock.paused && input.clock.unwatched !== true && !(input.execution?.playback === 'playing' && input.execution.pace === 'maximum'),
     dateTime: `${at.slice(0, 10)} ${time}`,
   }
@@ -118,14 +118,14 @@ export const browserWorldClockTimers: WorldClockTimers = {
 /**
  * The wall time at which the time `clock` shows next changes: its next whole
  * second. Undefined while it cannot change by itself: no clock, or a paused
- * one (a paused Run, or a Run stepping at maximum pace, whose reading moves
+ * one (a paused scene, or a scene stepping at maximum pace, whose reading moves
  * with each execution read).
  */
 export const nextWorldClockChangeAt = (clock: SimulationClockState | undefined, nowMs: number): number | undefined => {
   if (clock === undefined || clock.paused) return undefined
   const current = Date.parse(clock.currentTime)
   const updated = Date.parse(clock.updatedAt)
-  if (!Number.isFinite(current) || !Number.isFinite(updated)) throw new Error('The Run clock reading has no valid time')
+  if (!Number.isFinite(current) || !Number.isFinite(updated)) throw new Error('The scene clock reading has no valid time')
   // As simulationTimeAt reads it: a reading from the future (the server's clock ahead of the browser's) stands until its own instant.
   const shownMs = current + Math.max(0, nowMs - updated)
   return updated + (Math.floor(shownMs / 1000) + 1) * 1000 - current

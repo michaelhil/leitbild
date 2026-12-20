@@ -4,15 +4,15 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { electricalPortFromObject, type ActorId, type IsoTimestamp, type ObjectId } from '../src/core/model/index.ts'
-import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
-import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
+import { createSceneRegistry } from '../src/core/scenes/registry.ts'
+import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
 import { electricGridPackDataSchema, type GridProjection } from '../src/packs/electric-grid/model.ts'
 import { builtinScene } from '../src/scenes/definitions.ts'
 import type { StoredScene } from '../src/core/scenes/stored.ts'
 import { createManualIdleTimer, createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 
 // Each bundled Electric Grid scene runs headless through the scene Library and a Simulation
-// Run at maximum pace (1 s Run slices), so its timeline cues execute as they do for an operator.
+// Run at maximum pace (1 s scene slices), so its timeline cues execute as they do for an operator.
 
 const operator = { id: 'actor:grid-scene-test' as ActorId, label: 'Grid scene test operator', role: 'operator' as const }
 
@@ -26,36 +26,36 @@ interface GridSample {
 // load 130 the Halden test took 13 min of wall time. A guard must outlast that, not undercut it.
 const sceneWatchdogMs = 1_200_000
 
-/** A Run of one bundled scene, paused, advanced only by `advanceTo` at maximum pace. */
-const startSceneRun = async (preparedId: string, gridId: string) => {
+/** A scene of one bundled scene, paused, advanced only by `advanceTo` at maximum pace. */
+const startScene = async (preparedId: string, gridId: string) => {
   const dataDir = await mkdtemp(join(tmpdir(), `leitbild-${preparedId}-`))
-  const registry = createSimulationRunRegistry({
+  const registry = createSceneRegistry({
     dataDir,
     workspaceId: newWorkspaceId(),
     ...testSceneAuthoring(),
     runtimeAdapters: createTestPackRuntimeAdapters(),
     sceneRuntimeResolver: createTestSceneRuntimeResolver(),
-    // The test drives the Run without a viewer's lease; idle close must not end it mid-scene.
+    // The test drives the scene without a viewer's lease; idle close must not end it mid-scene.
     idleRuntimeCloseTimer: createManualIdleTimer().arm,
   })
-  const run: SimulationRunRuntime = await registry.create({ preparedId })
-  await run.setClock({ paused: true })
-  const startedAtMs = Date.parse(run.snapshot().scene!.timeline!.startedAt)
-  const elapsedSeconds = (): number => (Date.parse(run.snapshot().clock!.currentTime) - startedAtMs) / 1_000
+  const scene: SceneRuntime = await registry.create({ preparedId })
+  await scene.setClock({ paused: true })
+  const startedAtMs = Date.parse(scene.snapshot().scene!.timeline!.startedAt)
+  const elapsedSeconds = (): number => (Date.parse(scene.snapshot().clock!.currentTime) - startedAtMs) / 1_000
   const object = (id: string) => {
-    const found = run.snapshot().objects.find(candidate => candidate.id === id as ObjectId)
-    if (!found) throw new Error(`Run has no object ${id}`)
+    const found = scene.snapshot().objects.find(candidate => candidate.id === id as ObjectId)
+    if (!found) throw new Error(`Scene has no object ${id}`)
     return found
   }
   const projection = (): GridProjection => electricGridPackDataSchema.parse(object(gridId).packData).projection
   const samples: GridSample[] = []
   const advanceTo = async (seconds: number): Promise<void> => {
-    await run.runMaximumPace(new Date(startedAtMs + seconds * 1_000).toISOString() as IsoTimestamp, {
+    await scene.runMaximumPace(new Date(startedAtMs + seconds * 1_000).toISOString() as IsoTimestamp, {
       shouldStop: () => false,
       onProgress: () => { samples.push({ seconds: elapsedSeconds(), projection: projection() }) },
     })
   }
-  const invoke = async (capabilityId: string, input: Record<string, unknown>) => run.invokeCapability(operator, { capabilityId, input: { gridId, ...input } })
+  const invoke = async (capabilityId: string, input: Record<string, unknown>) => scene.invokeCapability(operator, { capabilityId, input: { gridId, ...input } })
   const query = async <Result>(capabilityId: string, input: Record<string, unknown> = {}): Promise<Result> => {
     const outcome = await invoke(capabilityId, input)
     if (outcome.kind !== 'query') throw new Error(`${capabilityId} is not a query`)
@@ -66,9 +66,9 @@ const startSceneRun = async (preparedId: string, gridId: string) => {
     if (outcome.kind !== 'command') throw new Error(`${capabilityId} is not a command`)
     return outcome.result
   }
-  const failedCues = (): ReadonlyArray<string> => run.events().flatMap(event =>
+  const failedCues = (): ReadonlyArray<string> => scene.events().flatMap(event =>
     event.type === 'notification.emitted' && event.notification.id.startsWith('notification:scene-cue-failed:') ? [event.notification.message] : [])
-  const firedCueIds = (): ReadonlyArray<string> => run.snapshot().scene?.timeline?.firedCueIds ?? []
+  const firedCueIds = (): ReadonlyArray<string> => scene.snapshot().scene?.timeline?.firedCueIds ?? []
   const close = async (): Promise<void> => {
     await registry.shutdown()
     await rm(dataDir, { recursive: true, force: true })
@@ -76,7 +76,7 @@ const startSceneRun = async (preparedId: string, gridId: string) => {
   return { object, projection, samples, advanceTo, query, command, failedCues, firedCueIds, close }
 }
 
-type SceneRun = Awaited<ReturnType<typeof startSceneRun>>
+type StartedScene = Awaited<ReturnType<typeof startScene>>
 
 /** What happens in a scene, by name: what its events do, and what is only said. */
 const eventsOf = ({ arranged, told }: StoredScene) => [...new Set([...Object.keys(arranged.events ?? {}), ...(told.says ?? []).map(say => say.event)])]
@@ -84,7 +84,7 @@ const cueIdsOf = (preparedId: string): ReadonlyArray<string> =>
   eventsOf(builtinScene(preparedId))
 
 /** Every authored cue fired, and none was rejected by its Capability. */
-const expectTimelineExecuted = (scene: SceneRun, preparedId: string): void => {
+const expectTimelineExecuted = (scene: StartedScene, preparedId: string): void => {
   expect(scene.failedCues()).toEqual([])
   expect([...scene.firedCueIds()].sort()).toEqual([...cueIdsOf(preparedId)].sort())
 }
@@ -154,12 +154,12 @@ interface RemedialResult {
   readonly results: ReadonlyArray<ContingencyResult>
 }
 
-const trippedCount = async (scene: SceneRun, kind: 'branch' | 'generator'): Promise<number> =>
+const trippedCount = async (scene: StartedScene, kind: 'branch' | 'generator'): Promise<number> =>
   (await scene.query<AssetSearchResult>('world.electric-grid.assets.search', { kinds: [kind], status: ['tripped'], limit: 1 })).total
 
 describe('bundled Electric Grid scenes', () => {
   test('nordic-frequency-event: FCR-D arrests the Kvilldal trip above LFDD and aFRR and mFRR restore 50 Hz', async () => {
-    const scene = await startSceneRun('nordic-frequency-event', 'grid:norway')
+    const scene = await startScene('nordic-frequency-event', 'grid:norway')
     const kvilldal = 'generator:nve-hydro-222'
     const tripSeconds = 120
     try {
@@ -215,7 +215,7 @@ describe('bundled Electric Grid scenes', () => {
     result.overloadedBranches.filter(branch => branch.loadingPercent - branch.preContingencyLoadingPercent > 10)
 
   test('nordland-corridor-security: N-1 shows the Helgeland overload and sectionalising at Sjona removes it before the trip', async () => {
-    const scene = await startSceneRun('nordland-corridor-security', 'grid:norway')
+    const scene = await startScene('nordland-corridor-security', 'grid:norway')
     try {
       await scene.advanceTo(60)
       const corridor = (await scene.query<AssetGetResult>('world.electric-grid.asset.get', { assetId: svartisenRana })).asset.state
@@ -258,7 +258,7 @@ describe('bundled Electric Grid scenes', () => {
   }, sceneWatchdogMs)
 
   test('nordland-corridor-security: without a remedial action the trip overloads Helgeland and its protection disconnects load', async () => {
-    const scene = await startSceneRun('nordland-corridor-security', 'grid:norway')
+    const scene = await startScene('nordland-corridor-security', 'grid:norway')
     try {
       await scene.advanceTo(660)
       expectTimelineExecuted(scene, 'nordland-corridor-security')
@@ -273,7 +273,7 @@ describe('bundled Electric Grid scenes', () => {
 
   test('halden-offsite-power-restoration: the busbar fault de-energises the bays and reclosing returns offsite power to the Plants', async () => {
     const gridId = 'grid:halden-four-unit'
-    const scene = await startSceneRun('halden-offsite-power-restoration', gridId)
+    const scene = await startScene('halden-offsite-power-restoration', gridId)
     const plants = [1, 2, 3, 4].map(unit => ({ plantId: `plant:halden-${unit}`, bayId: `unit-${unit}-420kv` }))
     const ports = () => plants.map(({ plantId, bayId }) => ({
       bay: electricalPortFromObject(scene.object(gridId), bayId)!.state!,

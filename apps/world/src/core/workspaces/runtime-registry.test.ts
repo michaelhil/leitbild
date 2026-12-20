@@ -42,38 +42,38 @@ describe('World Workspace runtime registry', () => {
     await expect(registry.getOrLoad(newWorkspaceId())).rejects.toThrow('World Module not provisioned')
   })
 
-  test('isolates scene libraries and Simulation Runs by Workspace', async () => {
+  test('isolates scene libraries and scenes by Workspace', async () => {
     const { registry } = await createRegistry()
     const first = (await registry.provision(newWorkspaceId())).runtime
     const second = (await registry.provision(newWorkspaceId())).runtime
-    const firstRun = await first.simulationRuns.create({ preparedId: 'test-response' })
-    const secondRun = await second.simulationRuns.create({ preparedId: 'test-response' })
-    expect(firstRun.id).not.toBe(secondRun.id)
-    expect(await first.simulationRuns.listKnown()).toHaveLength(1)
-    expect(await second.simulationRuns.listKnown()).toHaveLength(1)
+    const firstScene = await first.scenes.create({ preparedId: 'test-response' })
+    const secondScene = await second.scenes.create({ preparedId: 'test-response' })
+    expect(firstScene.id).not.toBe(secondScene.id)
+    expect(await first.scenes.listKnown()).toHaveLength(1)
+    expect(await second.scenes.listKnown()).toHaveLength(1)
   })
 
-  test('runs independent Runs and Workspaces in fast-forward concurrently', async () => {
+  test('runs independent scenes and Workspaces in fast-forward concurrently', async () => {
     const { registry } = await createRegistry()
     const first = (await registry.provision(newWorkspaceId())).runtime
     const second = (await registry.provision(newWorkspaceId())).runtime
-    const firstRun = await first.simulationRuns.create({ preparedId: 'test-response' })
-    const siblingRun = await first.simulationRuns.create({ preparedId: 'test-response' })
-    const secondRun = await second.simulationRuns.create({ preparedId: 'test-response' })
+    const firstScene = await first.scenes.create({ preparedId: 'test-response' })
+    const siblingScene = await first.scenes.create({ preparedId: 'test-response' })
+    const secondScene = await second.scenes.create({ preparedId: 'test-response' })
 
     const [firstState, siblingState, secondState] = await Promise.all([
-      first.simulationRuns.setExecution(firstRun.id, { pace: 'maximum' }),
-      first.simulationRuns.setExecution(siblingRun.id, { pace: 'maximum' }),
-      second.simulationRuns.setExecution(secondRun.id, { pace: 'maximum' }),
+      first.scenes.setExecution(firstScene.id, { pace: 'maximum' }),
+      first.scenes.setExecution(siblingScene.id, { pace: 'maximum' }),
+      second.scenes.setExecution(secondScene.id, { pace: 'maximum' }),
     ])
 
     expect(firstState).toMatchObject({ playback: 'playing', pace: 'maximum' })
     expect(siblingState).toMatchObject({ playback: 'playing', pace: 'maximum' })
     expect(secondState).toMatchObject({ playback: 'playing', pace: 'maximum' })
     await Promise.all([
-      first.simulationRuns.setExecution(firstRun.id, { playback: 'paused' }),
-      first.simulationRuns.setExecution(siblingRun.id, { playback: 'paused' }),
-      second.simulationRuns.setExecution(secondRun.id, { playback: 'paused' }),
+      first.scenes.setExecution(firstScene.id, { playback: 'paused' }),
+      first.scenes.setExecution(siblingScene.id, { playback: 'paused' }),
+      second.scenes.setExecution(secondScene.id, { playback: 'paused' }),
     ])
   })
 
@@ -81,14 +81,14 @@ describe('World Workspace runtime registry', () => {
     const { dataDir, registry } = await createRegistry()
     const workspaceId = newWorkspaceId()
     const workspace = (await registry.provision(workspaceId)).runtime
-    const simulationRun = await workspace.simulationRuns.create({ preparedId: 'test-response' })
+    const scene = await workspace.scenes.create({ preparedId: 'test-response' })
     expect(await registry.close(workspaceId)).toBe(true)
-    expect((await registry.getOrLoad(workspaceId)).simulationRuns.listKnown()).resolves.toContainEqual(
-      expect.objectContaining({ id: simulationRun.id }),
+    expect((await registry.getOrLoad(workspaceId)).scenes.listKnown()).resolves.toContainEqual(
+      expect.objectContaining({ id: scene.id }),
     )
 
     expect(await registry.remove(workspaceId)).toBe(true)
     expect(registry.getOrLoad(workspaceId)).rejects.toThrow('World Module not provisioned')
-    expect(Bun.file(join(worldWorkspacePaths(dataDir, workspaceId).scenes, simulationRun.id, 'scene.json')).exists()).resolves.toBe(false)
+    expect(Bun.file(join(worldWorkspacePaths(dataDir, workspaceId).scenes, scene.id, 'scene.json')).exists()).resolves.toBe(false)
   })
 })

@@ -83,11 +83,11 @@ const unread = (shown: Shown) => shown.model.attention.filter(item => /not read 
  * after adding the trucks: their whole-window availability moves with it (walk 3, R3-1, N-C-01..05).
  */
 const supplyRunFromEmpty = async (window: { start: string; end: string }, align: boolean) => {
-  const runId = await stack.start('world.prepared-scene', 'supply-run', 'world.prepared-scene.start')
+  const sceneId = await stack.start('world.prepared-scene', 'supply-run', 'world.prepared-scene.start')
   const planId = await createFromEmpty({ title: 'Supply run from empty', windowStart: window.start, windowEnd: window.end, goals: ['finish'], grid: '30s' })
   const actions = createPlanActions(client, planId)
   let shown = await actions.load(null)
-  shown = await actions.link(shown.model, runId, null)
+  shown = await actions.link(shown.model, sceneId, null)
   expect(shown.notice).toMatch(/World values read/)
 
   // Three trucks from World, each as a tool (walk 2 D2-01..03): previewed, saved, and their values read at once.
@@ -140,12 +140,12 @@ test('T0 Supply run from the default week, aligned to the simulation through the
 }, 240_000)
 
 test('T0 plant from empty, through the screen: two World pumps, a crew, jobs with drafted brackets crewed in the preview, a link and a rule', async () => {
-  const runId = await stack.start('world.prepared-scene', 'nuclear-maintenance-planning', 'world.prepared-scene.start')
+  const sceneId = await stack.start('world.prepared-scene', 'nuclear-maintenance-planning', 'world.prepared-scene.start')
   // The plan week Train A plans for, Mon 07:00 to Sat 07:00 in the plant's zone.
   const planId = await createFromEmpty({ title: 'Pump work from empty', windowStart: localInputValue('2026-11-16T06:00:00Z', 'Europe/Oslo'), windowEnd: localInputValue('2026-11-21T06:00:00Z', 'Europe/Oslo'), goals: ['finish'], grid: '30min' })
   const actions = createPlanActions(client, planId)
   let shown = await actions.load(null)
-  shown = await actions.link(shown.model, runId, null)
+  shown = await actions.link(shown.model, sceneId, null)
 
   // Two pumps from World, as equipment.
   const found = await actions.search(shown.model, 'service water pump')

@@ -22,7 +22,7 @@ test('generic plan cards run with no input and the guided plan starts from World
         body: JSON.stringify({ definition: { ...definition.ref, revisionId: definition.currentRevisionId }, input: {} }),
       })
       expect(started.status).toBe(400)
-      expect(platformErrorSchema.parse(await started.json()).error.code).toBe('demo_run_required')
+      expect(platformErrorSchema.parse(await started.json()).error.code).toBe('demo_scene_required')
       continue
     }
     const primary = cardCapability(definition, 'primary', capabilities)!

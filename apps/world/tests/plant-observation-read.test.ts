@@ -7,8 +7,8 @@ import { createSteadyPlantRun, plantOperator, plantScene, type SteadyPlantRun } 
 
 guardPlantTests()
 
-// P3: the Plant's values as World reads them through the Run's observation
-// port, as the caller (T05, T35; since, timeToAct, expected.after). One Run:
+// P3: the Plant's values as World reads them through the scene's observation
+// port, as the caller (T05, T35; since, timeToAct, expected.after). One scene:
 // steady at power, a grid frequency held under 49 Hz, then a loss of offsite
 // power that trips the unit.
 
@@ -36,7 +36,7 @@ const facts: Record<string, any> = {}
 
 beforeAll(async () => {
   plant = await createSteadyPlantRun()
-  port = plant.run.observations(plantOperator)
+  port = plant.scene.observations(plantOperator)
   const [declaration] = await port.declarations([plant.plantId])
   refs = 'observables' in declaration! ? declaration.observables.map(observable => observable.ref) : []
   if ('observables' in declaration!) for (const observable of declaration.observables) limitsOf.set(path({ ref: observable.ref } as Observation), observable.thresholds.map(threshold => threshold.id))
@@ -70,7 +70,7 @@ beforeAll(async () => {
   await turbineTripped.runTo(10_000)
   await turbineTripped.invoke(plantOperator, 'world.process-plant.action.invoke', { actionId: 'turbine-trip', parameters: {} })
   await turbineTripped.runTo(70_000)
-  const trippedPort = turbineTripped.run.observations(plantOperator)
+  const trippedPort = turbineTripped.scene.observations(plantOperator)
   facts.afterTurbineTrip = []
   for (let at = 0; at < refs.length; at += 64) facts.afterTurbineTrip.push(...(await trippedPort.read({ refs: refs.slice(at, at + 64).map(ref => `${turbineTripped.plantId}${ref.slice(ref.indexOf('#'))}`) })).observations)
   facts.afterTurbineTripAlerts = turbineTripped.unit().alerts
@@ -207,7 +207,7 @@ describe('plant observation read (P3)', () => {
     expect(level).toMatchObject({ priority: 'none', expected: { after: 'Reactor trip' }, why: 'Steam generator A low-low level, expected after Reactor trip' })
   })
 
-  test('since: a discrete value holds from its last change in the Run\'s record; a number has none', () => {
+  test('since: a discrete value holds from its last change in the scene\'s record; a number has none', () => {
     const rods = facts.tripped.find((observation: Observation) => path(observation) === 'core.rodsOnBottom')
     expect(Date.parse(rods.since.at)).toBeGreaterThan(Date.parse('2026-01-01T10:00:25.000Z'))
     expect(Date.parse(rods.since.at)).toBeLessThanOrEqual(Date.parse('2026-01-01T10:01:30.000Z'))

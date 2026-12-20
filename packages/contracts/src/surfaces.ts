@@ -7,14 +7,14 @@ export const WORKSPACE_SURFACE_PARAMETER = 'surface'
 export const WORKSPACE_SURFACE_MAX_LENGTH = 200
 
 // A surface is one thing a Module's page can show filling its pane, addressed
-// relative to a Resource: for World, a Run's map, a unit overview or its
+// relative to a Resource: for World, a scene's map, a unit overview or its
 // procedure window. The owning Module defines, validates and renders the
 // string. The Host stores and forwards it whole and never reads into it, so a
 // browser window can be opened on exactly that surface and reopened on the
-// same surface of a later Run. The Host may know a surface that names no
+// same surface of a later scene. The Host may know a surface that names no
 // object by its whole string, to offer it itself or carry it to another
-// scene (World: the Run's map and its dashboard). The string names no
-// Workspace and no Run.
+// scene (World: the scene's map and its dashboard). The string names no
+// Workspace and no scene.
 export const workspaceSurfaceStringSchema = z.string()
   .min(3)
   .max(WORKSPACE_SURFACE_MAX_LENGTH)
@@ -22,7 +22,7 @@ export const workspaceSurfaceStringSchema = z.string()
 
 export const workspaceSurfaceSchema = z.object({
   moduleId: moduleIdSchema,
-  /** The Resource whose page shows the surface (World: the Run). */
+  /** The Resource whose page shows the surface (World: the scene). */
   subject: workspaceResourceReferenceSchema,
   surface: workspaceSurfaceStringSchema,
   /** What a person calls it, for a list of screens. */

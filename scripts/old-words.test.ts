@@ -6,6 +6,7 @@ import { expect, test } from 'bun:test'
  */
 const oldWords: ReadonlyArray<{ readonly old: RegExp; readonly now: string; readonly except?: RegExp }> = [
   { old: /einsatz/i, now: 'Fieldwork' },
+  { old: /simulation[ -]?runs?(?!ning|time)/i, now: 'scene', except: /\.rs$|wipe-old-runs|AGENTS\.md$/ },
   // The English word stays where it is not ours: the procedures' own examples, Planning's frozen
   // case, the reactor's Rust (its text is part of its digest), the script that removes the old folders by the names they have, and
   // the instructions for assistants, which only the owner changes.

@@ -15,7 +15,7 @@ import { semanticVersionSchema } from '@leitbild/contracts'
 import { stableJson } from '@leitbild/module-runtime'
 import { isObj, writtenFaults, type Scene, type Written } from '@shared/components'
 import { z } from 'zod'
-import { compiledSceneSchema, simulationRunIdSchema, type CompiledScene, type SimulationRunId } from '../model/index.ts'
+import { compiledSceneSchema, sceneIdSchema, type CompiledScene, type SceneId } from '../model/index.ts'
 import { writeAtomic } from '../storage/atomic-write.ts'
 import { sceneFileText, textsSchema, type Texts } from './form.ts'
 
@@ -122,7 +122,7 @@ export const sceneDigest = ({ arranged, told }: GivenScene | StoredScene): strin
 export const compiledSceneDigest = (compiled: CompiledScene): string =>
   createHash('sha256').update(JSON.stringify(compiledSceneSchema.parse(compiled))).digest('hex')
 
-export const scenePaths = (root: string, id: SimulationRunId) => {
+export const scenePaths = (root: string, id: SceneId) => {
   const folder = join(root, id), begins = join(folder, 'begins'), now = join(folder, 'now')
   return {
     folder,
@@ -171,7 +171,7 @@ export const writeBegan = (path: string, began: Began): Promise<void> => writeJs
  * The scenes stored under a Workspace's scene folder, one directory each, named by its id. Lists the directory only;
  * a scene it names may still prove unreadable when read. A missing folder holds none.
  */
-export const listStoredScenes = async (root: string): Promise<ReadonlyArray<SimulationRunId>> => {
+export const listStoredScenes = async (root: string): Promise<ReadonlyArray<SceneId>> => {
   let entries: ReadonlyArray<{ readonly isDirectory: () => boolean; readonly name: string }>
   try { entries = await readdir(root, { withFileTypes: true }) }
   catch (error) {
@@ -180,6 +180,6 @@ export const listStoredScenes = async (root: string): Promise<ReadonlyArray<Simu
   }
   return entries
     .filter(entry => entry.isDirectory())
-    .flatMap(entry => { const id = simulationRunIdSchema.safeParse(entry.name); return id.success ? [id.data] : [] })
+    .flatMap(entry => { const id = sceneIdSchema.safeParse(entry.name); return id.success ? [id.data] : [] })
     .sort()
 }

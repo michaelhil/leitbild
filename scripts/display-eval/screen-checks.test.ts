@@ -14,7 +14,7 @@ const screen = (lines: ReadonlyArray<ScreenLine>, window: Partial<NonNullable<Sc
 })
 const judge = (id: string, on: Screen) => E0_CHECKS.find(check => check.id === id)!.judge(on)
 
-// Production (d69fa9df5) as the screen reader read Run A at 1920 (trimmed), and R2 as the lanes' commits write it.
+// Production (d69fa9df5) as the screen reader read scene A at 1920 (trimmed), and R2 as the lanes' commits write it.
 const production = screen([
   line('Halden Unit 1', 'header', 100), line('Alarm', 'header', 101),
   line('Subcriticality (CSF) GREEN', 'chips', 124), line('Core cooling (CSF) GREEN', 'chips', 124), line('Heat sink (CSF) GREEN', 'chips', 124),
@@ -126,7 +126,7 @@ describe('what a press opened', () => {
     expect(classify(home, screen(home.lines, {}, [{ label: 'SG A: pop-over', where: 'display', x: 600, y: 260, w: 340, h: 600, pinned: false }]), [], []).kind).toBe('faceplate')
     expect(classify(home, screen(home.lines, {}, [{ label: 'Choose: ACC A check valve, ACC B', where: 'display', x: 600, y: 260, w: 200, h: 80, pinned: false }]), [], []).kind).toBe('chooser')
   })
-  test('a playing Run moving its numbers is no change; new words are', () => {
+  test('a playing scene moving its numbers is no change; new words are', () => {
     expect(classify(home, screen([line('Halden Unit 1', 'header', 100), line('sim 04:05:03', 'footer', 1037)]), [], []).kind).toBe('nothing')
     expect(classify(home, screen([...home.lines, line('Nothing opened: no display window takes it here', 'body', 140)]), [], []).kind).toBe('changed')
   })
@@ -135,7 +135,7 @@ describe('what a press opened', () => {
     const narrowed = classify(list, screen([...home.lines, line('UNACK RCP A not running NOT RUN · ALM · 2:57', 'alerts', 600)]), [], [])
     expect(narrowed.kind).toBe('changed')
   })
-  test('a dialog on the Run page (a tag dialog) is a page dialog', () => {
+  test('a dialog on the scene page (a tag dialog) is a page dialog', () => {
     expect(classify(home, home, [], ['DG-A emergency diesel generator A status'])).toEqual({ kind: 'page-dialog', label: 'DG-A emergency diesel generator A status' })
   })
 })

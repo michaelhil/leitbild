@@ -1,5 +1,5 @@
 // Each of World's prepared scenes begins exactly as it began before World compiled scenes from the form (FORM-NATIVE plan
-// 1, step 3): its beginning, compiled the way a Simulation Run begins (the registry's create), against the one saved
+// 1, step 3): its beginning, compiled the way a scene begins (the registry's create), against the one saved
 // with the old path (tests/fixtures/beginnings, written by a one-off before that path went), object by object; a kind is
 // called by the scene's own name for it.
 import { afterAll, expect, test } from 'bun:test'
@@ -11,14 +11,14 @@ import { newWorkspaceId } from '@leitbild/contracts'
 import { stableJson } from '@leitbild/module-runtime'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
-import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
+import { createSceneRegistry } from '../src/core/scenes/registry.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenes } from '../src/scenes/definitions.ts'
 
 const dataDir = await mkdtemp(join(tmpdir(), 'scene-beginnings-'))
 const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing })
-const registry = createSimulationRunRegistry({
+const registry = createSceneRegistry({
   idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
   runtimeAdapters: assembly.runtimeAdapters,
   compileScene: stored => compileScene(stored, assembly.packs, { routing }),
@@ -32,9 +32,9 @@ type Json = Record<string, unknown>
 type Kept = Json & { readonly initialObjects: ReadonlyArray<readonly [id: string, digest: string]> }
 const saved = (id: string): Promise<Kept> => Bun.file(new URL(`./fixtures/beginnings/${id}.json`, import.meta.url)).json()
 const digest = (object: unknown) => createHash('sha256').update(stableJson(object)).digest('hex')
-/** A beginning as a Run writes it down and reads it back, kept as its fixture keeps it. */
+/** A beginning as a scene writes it down and reads it back, kept as its fixture keeps it. */
 const begun = async (id: string): Promise<Kept> => {
-  const { initialObjects, ...rest } = JSON.parse(JSON.stringify(await registry.compiledSceneForRun((await registry.create({ preparedId: id })).id))) as Json & { readonly initialObjects: ReadonlyArray<Json & { readonly id: string }> }
+  const { initialObjects, ...rest } = JSON.parse(JSON.stringify(await registry.compiledSceneFor((await registry.create({ preparedId: id })).id))) as Json & { readonly initialObjects: ReadonlyArray<Json & { readonly id: string }> }
   return { ...rest, initialObjects: initialObjects.map(object => [object.id, digest(object)] as const) }
 }
 

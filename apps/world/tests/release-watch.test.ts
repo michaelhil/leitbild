@@ -24,7 +24,7 @@ const page = (options: { readonly random?: () => number; readonly served?: Serve
   let ids = 0
   let signals: OperationSignals = idle
   let served: ServedPage = options.served ?? 'own'
-  // Runs while the page's HTML is being read, before the read answers.
+  // Scenes while the page's HTML is being read, before the read answers.
   let duringRead: (() => void) | null = null
   const log: string[] = []
   const reloads: number[] = []

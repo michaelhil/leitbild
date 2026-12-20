@@ -141,7 +141,7 @@ export const trainAInputs = (cj: CaseJson, choices: CaseChoices, progress?: Case
     settings: {
       title: 'Train A work week', timeZone: 'Europe/Oslo',
       window: { start: utc(cj.window.start), end: utc(cj.window.end) },
-      dataDate: utc(cj.story.now), grid: '30min', currency: 'NOK', run: null,
+      dataDate: utc(cj.story.now), grid: '30min', currency: 'NOK', scene: null,
     },
     equipment,
     groups: groups.map(group => ({ key: group.id, label: group.label })),

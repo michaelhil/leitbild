@@ -82,7 +82,7 @@ const PRESS_KEY = (key: string, index: number) => String.raw`(() => {
   }
   return { pressed: false, reason: 'no chip' }
 })()`
-/** A dashboard's card: its board's title ("Whole Run · dashboard", "Halden Unit 3 · dashboard"), window-only. */
+/** A dashboard's card: its board's title ("Whole scene · dashboard", "Halden Unit 3 · dashboard"), window-only. */
 const WINDOW_ONLY = /· dashboard$/
 /** A dashboard board the display window shows now, and the section it marks (aria-current or .focused), if any. */
 const BOARD_OPENED = String.raw`(() => {
@@ -194,7 +194,7 @@ if (import.meta.main) {
         const open = await page.find({ sel: 'button', text: 'Open live display in the display window' })
         if (open !== null) {
           await page.click(open)
-          // Its Run may be unloaded (a fresh stack): wait for the window's display to draw, not for a fixed time.
+          // Its scene may be unloaded (a fresh stack): wait for the window's display to draw, not for a fixed time.
           await sleep(2_000)
           await waitForContent(page, 60_000)
           await sleep(1_500)

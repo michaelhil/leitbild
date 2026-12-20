@@ -40,8 +40,8 @@ export const smokeLocalStack = async (origin: string, knowledgeRevision: string)
       parts: { 'weather:local': { is: 'weather-probe', label: 'Local weather', at: { lon: 10.75, lat: 59.91 } } }, opens: { lon: 10.75, lat: 59.91, zoom: 8 },
     } } } })
     const resource = authored.result.scene
-    await invoke('world.simulation-run.execution.set', { resource, input: { playback: 'paused' } })
-    const before = (await invoke('world.simulation-run.execution.read', { resource, input: {} })).result
+    await invoke('world.scene.execution.set', { resource, input: { playback: 'paused' } })
+    const before = (await invoke('world.scene.execution.read', { resource, input: {} })).result
     if (before.playback !== 'paused' || !Number.isFinite(Date.parse(before.currentSimulationTime))) throw new Error('Run execution unavailable')
     const procedureCatalog = (await invoke('world.procedure.catalog.list', { resource, input: { sourceId: 'leitbild' } })).result
     const entry = procedureCatalog.procedures.find((item: { procedureId: string }) => item.procedureId === 'E-0')
@@ -54,10 +54,10 @@ export const smokeLocalStack = async (origin: string, knowledgeRevision: string)
     if (procedure.source.revision !== knowledgeRevision || procedure.sourcePath !== entry.sourcePath || !procedure.steps.length) {
       throw new Error('World did not return the exact prepared E-0 procedure')
     }
-    const context = (await invoke('world.simulation-run.context', { resource, input: {} })).result
-    if (!context) throw new Error('Run context unavailable')
-    const ready = await firstFrame(`${base}/world/ws?simulationRun=${resource.id}`)
-    if (ready.type !== 'realtime.ready' || ready.simulationRunId !== resource.id || ready.workspaceId !== workspace.id) throw new Error('Wrong World WebSocket scope/readiness')
+    const context = (await invoke('world.scene.context', { resource, input: {} })).result
+    if (!context) throw new Error('Scene context unavailable')
+    const ready = await firstFrame(`${base}/world/ws?scene=${resource.id}`)
+    if (ready.type !== 'realtime.ready' || ready.sceneId !== resource.id || ready.workspaceId !== workspace.id) throw new Error('Wrong World WebSocket scope/readiness')
     const resources = workspaceResourceCatalogSchema.parse(await request(`${base}/resources`)).resources
     const family = resources.find(item => item.ref.type === 'world.run-family' && item.links.some(link => link.rel === 'contains' && link.ref.id === resource.id))
     if (!family) throw new Error('Run family was not discoverable')
@@ -68,14 +68,14 @@ export const smokeLocalStack = async (origin: string, knowledgeRevision: string)
     const roomId = assistance.result.resource.id
     const snapshot = await firstFrame(`${base}/agents/ws?room=${roomId}`)
     if (snapshot.type !== 'snapshot' || snapshot.rooms.length !== 1 || snapshot.rooms[0].id !== roomId || !snapshot.agents.some((agent: { kind: string }) => agent.kind === 'ai')) throw new Error('Assistant did not initialize in its scoped room')
-    const copied = await invoke('world.simulation-run.copy', { resource, input: { name: 'Local weather copy' } })
+    const copied = await invoke('world.scene.copy', { resource, input: { name: 'Local weather copy' } })
     const copy = { ...resource, id: copied.result.id }
-    const after = (await invoke('world.simulation-run.execution.read', { resource: copy, input: {} })).result
+    const after = (await invoke('world.scene.execution.read', { resource: copy, input: {} })).result
     if (after.playback !== 'paused' || after.currentSimulationTime !== before.currentSimulationTime) throw new Error('Copy did not preserve paused time')
-    await invoke('world.simulation-run.delete', { resource: copy, input: {} })
-    await invoke('world.simulation-run.delete', { resource, input: {} })
+    await invoke('world.scene.delete', { resource: copy, input: {} })
+    await invoke('world.scene.delete', { resource, input: {} })
     const remaining = workspaceResourceCatalogSchema.parse(await request(`${base}/resources`))
-    if (remaining.resources.some(item => item.ref.type === 'world.simulation-run')) throw new Error('Run deletion incomplete')
+    if (remaining.resources.some(item => item.ref.type === 'world.scene')) throw new Error('Run deletion incomplete')
   } finally {
     await request(base, undefined, 'DELETE')
   }

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
-import type { ProcedureRunState, SimulationRunEvent, ProcedureStep } from '../src/core/model/index.ts'
-import { simulationRunEventSchema } from '../src/core/model/index.ts'
+import type { ProcedureRunState, SceneEvent, ProcedureStep } from '../src/core/model/index.ts'
+import { sceneEventSchema } from '../src/core/model/index.ts'
 import { readProcedureBranchObservation } from '../src/features/procedures/branch-assessment.ts'
 import type { ProcedureObservationPort } from '../src/features/procedures/pack-observations.ts'
 import { procedureTestRun } from './procedure-fixtures.ts'
@@ -11,8 +11,8 @@ const binding = { capabilityId: 'world.example.response.read', source: '../basis
 const step = { id: 'observe' } as ProcedureStep
 const frame = { targetObjectId: run.scope.plantId, status: 'satisfied', simulationTime: at, simTimeMs: 1000,
   evidenceKind: 'engineering-diagnostic', provenance: 'runtime-model', readings: [{ value: 42 }] }
-const base = { id: 'event:entry', simulationRunId: 'run-anchor', seq: 1, at, provenance: { source: 'operator', causedByCommandId: 'command:entry' } }
-const event = (input: unknown): SimulationRunEvent => simulationRunEventSchema.parse(input) as SimulationRunEvent
+const base = { id: 'event:entry', sceneId: 'scene-anchor', seq: 1, at, provenance: { source: 'operator', causedByCommandId: 'command:entry' } }
+const event = (input: unknown): SceneEvent => sceneEventSchema.parse(input) as SceneEvent
 const selected = (patch: Record<string, unknown> = {}) => event({ ...base,
   type: 'procedure.branch.selected', runId: run.runId, stepId: 'prepare', branchIndex: 0, outcome: 'normal', target: 'observe', targetKind: 'step', simulationTime: at,
   selectedBy: 'actor:ai:test', criterion: { branchIndex: 0, status: 'supported', simulationTime: at, readings: [], reasons: [],
@@ -21,7 +21,7 @@ const update = (command = 'command:entry') => event({ ...base, id: 'event:positi
   provenance: { source: 'operator', causedByCommandId: command }, type: 'procedure.step.updated', runId: run.runId,
   stepId: 'prepare', currentStepId: 'observe', update: { assessment: 'complete' }, updatedAt: at, updatedBy: 'actor:ai:test' })
 
-const read = async (events: ReadonlyArray<SimulationRunEvent>, current = run) => {
+const read = async (events: ReadonlyArray<SceneEvent>, current = run) => {
   const queries: unknown[] = []
   const port: ProcedureObservationPort = { readObservation: async (query: unknown) => { queries.push(query); return { status: 'satisfied' } },
     validateTags: async () => new Map(), readTags: async () => new Map(), evaluateCsfs: async () => new Map(),
@@ -38,7 +38,7 @@ test('the exact accepted entry frame reaches the native query; comments and driv
   expect(acquired.queries).toEqual([{ ...binding, input: { windowSeconds: 5, startingObservation: frame } }])
 })
 
-test('an old successful frame cannot survive manual positioning, another visit, unavailable proof or another Run', async () => {
+test('an old successful frame cannot survive manual positioning, another visit, unavailable proof or another run', async () => {
   for (const events of [[], [selected(), update('command:manual-jump')], [selected({ runId: 'procedure-run:other' }), update()],
     [selected({ target: 'elsewhere' }), update()], [selected({ criterion: { branchIndex: 0, status: 'unknown', simulationTime: at, readings: [], reasons: [] } }), update()],
     [selected(), update(), selected({ stepId: 'other' })]]) {

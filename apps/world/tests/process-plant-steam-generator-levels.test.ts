@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import type { SimulationRunId } from '../src/core/model/index.ts'
+import type { SceneId } from '../src/core/model/index.ts'
 import {
   commandsForProcessPlantAction,
   compileProcessPlant,
@@ -35,7 +35,7 @@ const started = () => {
   const run = (seconds: number): void => {
     for (let second = 0; second < seconds; second += 1) {
       runtime.tick(1_000)
-      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run-sg-levels' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'scene-sg-levels' as SceneId, sourceRuntimeId: 'process-plant.local' })
     }
   }
   const act = (actionId: string, parameters: Readonly<Record<string, unknown>> = {}): void => {

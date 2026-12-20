@@ -116,9 +116,9 @@ export interface SolverPort {
 /** World's published facts query, called through Host as the caller. A read: Planning never writes World. */
 export interface WorldFactsPort {
   /** `signal` ends the read: the refresh deadline or the caller's abort. */
-  readonly read: (access: AccessContext, run: WorkspaceResourceReference, input: PlanningFactsInput, signal: AbortSignal) => Promise<PlanningFactsOutput>
-  /** The Run's source scene, read through Host's Workspace resource catalogue. */
-  readonly runSource?: (run: WorkspaceResourceReference, signal: AbortSignal) => Promise<string | undefined>
+  readonly read: (access: AccessContext, scene: WorkspaceResourceReference, input: PlanningFactsInput, signal: AbortSignal) => Promise<PlanningFactsOutput>
+  /** The scene's source scene, read through Host's Workspace resource catalogue. */
+  readonly sceneSource?: (scene: WorkspaceResourceReference, signal: AbortSignal) => Promise<string | undefined>
 }
 
 export interface PlanningOperationsPorts {
@@ -176,12 +176,12 @@ export const storedActor = (access: AccessContext): StoredActor => {
 export const planReference = (workspaceId: WorkspaceId, planId: string): WorkspaceResourceReference =>
   workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'planning', type: 'planning.plan', id: planId })
 
-export const runReference = (workspaceId: WorkspaceId, runId: string): WorkspaceResourceReference =>
-  workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.simulation-run', id: runId })
+export const sceneReference = (workspaceId: WorkspaceId, sceneId: string): WorkspaceResourceReference =>
+  workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.scene', id: sceneId })
 
-/** One guided plan per Run, including when the launcher retries an interrupted request. */
-const demoPlanId = (run: WorkspaceResourceReference, definition: string): string => {
-  const bytes = createHash('sha256').update(JSON.stringify([run.workspaceId, run.id, definition])).digest().subarray(0, 16)
+/** One guided plan per scene, including when the launcher retries an interrupted request. */
+const demoPlanId = (scene: WorkspaceResourceReference, definition: string): string => {
+  const bytes = createHash('sha256').update(JSON.stringify([scene.workspaceId, scene.id, definition])).digest().subarray(0, 16)
   // UUID version 8, with the RFC variant for application-defined identifiers.
   bytes[6] = (bytes[6]! & 0x0f) | 0x80
   bytes[8] = (bytes[8]! & 0x3f) | 0x80
@@ -387,7 +387,7 @@ export const createPlanningOperations = (ports: PlanningOperationsPorts) => {
   }
 
   /**
-   * Reads every World value the plan names from its linked Run: at most 32 subjects per request, per Pack,
+   * Reads every World value the plan names from its linked scene: at most 32 subjects per request, per Pack,
    * every page followed, all within `deadline`. Fieldwork projects arrival facts only for units and tasks read
    * together, so a Fieldwork plan with more than 32 Fieldwork items is refused, never truncated.
    */
@@ -413,7 +413,7 @@ export const createPlanningOperations = (ports: PlanningOperationsPorts) => {
         }
         const answer = planningFactsOutputSchema.safeParse(raw)
         if (!answer.success) throw planningError(502, 'invalid_host_response', 'World answered the facts query outside its contract')
-        if (answer.data.run.id !== reference.id || answer.data.run.workspaceId !== reference.workspaceId) throw planningError(502, 'invalid_host_response', 'World answered for another simulation')
+        if (answer.data.scene.id !== reference.id || answer.data.scene.workspaceId !== reference.workspaceId) throw planningError(502, 'invalid_host_response', 'World answered for another simulation')
         // The oldest read time of the batches: every value is at least this fresh.
         if (oldestRead === undefined || Date.parse(answer.data.observedAt) < Date.parse(oldestRead)) oldestRead = answer.data.observedAt
         // An item larger than a page continues on the next one under the same locator: facts merge by locator.
@@ -424,23 +424,23 @@ export const createPlanningOperations = (ports: PlanningOperationsPorts) => {
     return { facts, observedAt: oldestRead ?? now() }
   }
 
-  const openGuidedDemo = async (definition: PlanDefinition, run: WorkspaceResourceReference, access: AccessContext, signal: AbortSignal): Promise<{ plan: Plan; created: boolean }> => {
+  const openGuidedDemo = async (definition: PlanDefinition, scene: WorkspaceResourceReference, access: AccessContext, signal: AbortSignal): Promise<{ plan: Plan; created: boolean }> => {
     const deadline = AbortSignal.any([signal, AbortSignal.timeout(refreshDeadlineMs)])
     const late = () => planningError(503, 'world_unavailable', 'World is taking longer than expected. Try opening Planning again.')
-    if (ports.world.runSource === undefined) throw planningError(503, 'world_unavailable', 'Planning could not check the World simulation.')
+    if (ports.world.sceneSource === undefined) throw planningError(503, 'world_unavailable', 'Planning could not check the World simulation.')
     let preparedId: string | undefined
-    try { preparedId = await ports.world.runSource(run, deadline) } catch (error) {
+    try { preparedId = await ports.world.sceneSource(scene, deadline) } catch (error) {
       if (deadline.aborted) throw late()
       throw error
     }
     if (deadline.aborted) throw late()
     if (preparedId !== definition.inputs.settings.prepared?.id) {
-      throw planningError(409, 'demo_run_mismatch', 'Start this plan’s matching demo in World before opening Planning.')
+      throw planningError(409, 'demo_scene_mismatch', 'Start this plan’s matching demo in World before opening Planning.')
     }
-    const workspaceId = run.workspaceId
-    const id = demoPlanId(run, definition.id)
+    const workspaceId = scene.workspaceId
+    const id = demoPlanId(scene, definition.id)
     const checkLink = (plan: Plan): Plan => {
-      if (plan.inputs.settings.run?.id !== run.id) throw planningError(409, 'demo_run_mismatch', 'This plan’s World link was changed in the full editor. Start another demo run to make a new plan.')
+      if (plan.inputs.settings.scene?.id !== scene.id) throw planningError(409, 'demo_scene_mismatch', 'This plan’s World link was changed in the full editor. Start another demo run to make a new plan.')
       return plan
     }
     const readDemoInputs = async (plan: Plan): Promise<PlanInputs> => {
@@ -448,7 +448,7 @@ export const createPlanningOperations = (ports: PlanningOperationsPorts) => {
       // pump locators as well as every input, so its running precheck is real.
       const subjects = definition.id === maintenanceDemoDefinitionId ? worldSubjects(plan.inputs)
         : [...new Set(worldRefs(plan.inputs).map(({ ref }) => ref.locator))]
-      const { facts, observedAt } = await readWorld(run, subjects, access, deadline, late)
+      const { facts, observedAt } = await readWorld(scene, subjects, access, deadline, late)
       if (deadline.aborted) throw late()
       const inputs = planInputsSchema.parse({ ...plan.inputs, world: { refreshedAt: observedAt, facts } })
       if (readinessOf({ ...plan, inputs }, new Map()).some(item => item.blocks
@@ -473,7 +473,7 @@ export const createPlanningOperations = (ports: PlanningOperationsPorts) => {
       if (!isPlanningError(error) || error.code !== 'plan_not_found') throw error
     }
 
-    const { plan } = startPlan({ definition, workspaceId, id, at: now(), by: storedActor(access), edits: [{ edit: 'plan', run: run.id }] })
+    const { plan } = startPlan({ definition, workspaceId, id, at: now(), by: storedActor(access), edits: [{ edit: 'plan', scene: scene.id }] })
     const linked = { ...plan, inputs: await readDemoInputs(plan) }
     try {
       return { plan: await store.create(workspaceId, linked), created: true }
@@ -648,18 +648,18 @@ export const createPlanningOperations = (ports: PlanningOperationsPorts) => {
 
     create: async (workspaceId: WorkspaceId, definition: { readonly id: string; readonly revisionId: string }, input: z.infer<typeof createInputSchema>, access: AccessContext, signal: AbortSignal = new AbortController().signal): Promise<{ readonly result: WriteResult; readonly created?: WorkspaceResourceReference }> => {
       const found = definitionRevision(ports.definitions, definition)
-      if (input.demoRun !== undefined) {
+      if (input.demoScene !== undefined) {
         if (!guidedPlanDefinitionIds.has(found.id) || input.edits !== undefined || input.grid !== undefined) {
-          throw planningError(400, 'invalid_request', 'demoRun applies only to a guided plan and takes no other inputs.')
+          throw planningError(400, 'invalid_request', 'demoScene applies only to a guided plan and takes no other inputs.')
         }
-        const { plan, created } = await openGuidedDemo(found, runReference(workspaceId, input.demoRun), access, signal)
+        const { plan, created } = await openGuidedDemo(found, sceneReference(workspaceId, input.demoScene), access, signal)
         return {
           result: writeResult(plan, ['Opened the linked plan with its World values']),
           ...(created ? { created: planReference(workspaceId, plan.id) } : {}),
         }
       }
       if (guidedPlanDefinitionIds.has(found.id)) {
-        throw planningError(400, 'demo_run_required', 'Start this plan’s demo from Demos, then open its plan from the World guide.')
+        throw planningError(400, 'demo_scene_required', 'Start this plan’s demo from Demos, then open its plan from the World guide.')
       }
       const { plan, changes } = startPlan({ definition: found, workspaceId, id: crypto.randomUUID(), at: now(), by: storedActor(access), edits: input.edits ?? [], ...(input.grid === undefined ? {} : { grid: input.grid }) })
       const stored = await store.create(workspaceId, plan)
@@ -741,7 +741,7 @@ export const createPlanningOperations = (ports: PlanningOperationsPorts) => {
           moved: moved.slice(0, 6).map(row => ({ job: row.job, start: row.start, finish: row.finish, because: input.edits.map((_, edit) => edit) })),
         } })
       }
-      // A plan-scoped edit never reads World: an added World item or a linked Run is saved with its values
+      // A plan-scoped edit never reads World: an added World item or a linked scene is saved with its values
       // unread, and the Workspace-scoped planning.sources.refresh reads them (the screen calls it next).
       const guard = { expectedRevision, required: true }
       const before = await readGuarded(workspaceId, planId, guard)
@@ -886,10 +886,10 @@ export const createPlanningOperations = (ports: PlanningOperationsPorts) => {
       const deadline = AbortSignal.any([signal, AbortSignal.timeout(refreshDeadlineMs)])
       const late = () => planningError(503, 'world_unavailable', `World did not answer within ${refreshDeadlineMs / 1000} s; nothing was saved. Try again.`)
       const plan = await readGuarded(workspaceId, planId, guard)
-      const run = plan.inputs.settings.run
+      const scene = plan.inputs.settings.scene
       const zone = plan.inputs.settings.timeZone
-      if (run === null) return writeResult(plan, ['Nothing read: no simulation is linked to this plan'])
-      const { facts, observedAt } = await readWorld(runReference(workspaceId, run.id), worldSubjects(plan.inputs), access, deadline, late)
+      if (scene === null) return writeResult(plan, ['Nothing read: no simulation is linked to this plan'])
+      const { facts, observedAt } = await readWorld(sceneReference(workspaceId, scene.id), worldSubjects(plan.inputs), access, deadline, late)
       const key = (fact: WorldFactCopy) => `${fact.locator}\u0000${fact.id}`
       const previous = new Map(plan.inputs.world.facts.map(fact => [key(fact), fact]))
       const valueChanged = (fact: WorldFactCopy) => {

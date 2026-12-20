@@ -6,7 +6,7 @@ import type { DatasetConfig,DatasetId } from '../../reference-data/types.ts'
 import type { RoutingAdapter } from '../../routing/protocol.ts'
 import type { SurfacePanelProps } from '../../ui/surface-panel-interaction.ts'
 import type { PackWorkspaceCapability } from '../../simulation/protocol.ts'
-import type { ElectricalConnectionDefinition,GeoJsonPoint,GeoJsonPolygon,InteractionHandler,IsoTimestamp,MapLayerId,ObjectId,OperationalObject,ProcedureId,ProcedureTag,RecordingProfileDescriptor,RunViewer,SceneRole,SceneSide,SimulationRunId } from '../model/index.ts'
+import type { ElectricalConnectionDefinition,GeoJsonPoint,GeoJsonPolygon,InteractionHandler,IsoTimestamp,MapLayerId,ObjectId,OperationalObject,ProcedureId,ProcedureTag,RecordingProfileDescriptor,SceneViewer,SceneRole,SceneSide,SceneId } from '../model/index.ts'
 import { geoJsonPointSchema,geoJsonPolygonSchema,isoTimestampSchema } from '../model/index.ts'
 import { geoJsonGeometrySchema, type GeoJsonGeometry } from '../model/geo.ts'
 import type { PackMapAppearance,PackMapLegend,PackMapLegendSwatch,PackReferenceDatasetStyle } from './reference-style.ts'
@@ -175,13 +175,13 @@ export interface PackObjectPresentationContext {
   readonly map?: PackMapRenderContext
   readonly tier?: PackObjectPresentationTier
   /**
-   * In a role Run, the roles this screen shows (the role dialog's See boxes;
+   * In a role scene, the roles this screen shows (the role dialog's See boxes;
    * every held role is shown); absent in open mode. The World view passes
    * it to every presentation hook it calls with this context: `presentObject`,
    * `contextualFields`, `mapFeatures` and `mapFeatureQueries`. A per-tab
    * display filter no server reads: a Pack may hide its own objects of roles
    * not shown, in every layer it draws, and a Pack that ignores it is
-   * unaffected. Visibility between sides stays the Run's, per side.
+   * unaffected. Visibility between sides stays the scene's, per side.
    */
   readonly seenRoleIds?: ReadonlyArray<string>
   /**
@@ -355,8 +355,8 @@ export interface PackObjectCreationContext {
 
 export interface PackTargetContext {
   readonly objects: ReadonlyArray<OperationalObject>
-  /** The screen's role view in a role Run, from the role set its connection holds; absent in open mode. */
-  readonly viewer?: RunViewer
+  /** The screen's role view in a role scene, from the role set its connection holds; absent in open mode. */
+  readonly viewer?: SceneViewer
 }
 
 export type PackRuntimeClock = 'simulation' | 'live' | 'none'
@@ -532,7 +532,7 @@ export interface PackRecordingContribution {
 
 export interface PackKnowledgeContribution {
   readonly wikiRefs: ReadonlyArray<PackWikiRef>
-  /** One line (≤ 200 characters) the Run context shows fenced as this Pack's guidance. */
+  /** One line (≤ 200 characters) the scene context shows fenced as this Pack's guidance. */
   readonly guidance?: string
   /**
    * The current identities (a model's or an automation's ref and digest) that this Pack's published procedures pin.
@@ -716,13 +716,13 @@ export interface PackEmbedContribution {
   /** The panel a display's element faceplate shows for this Pack's elements (proposal, controls, resets); World places it, the Pack implements it. */
   readonly elementActions?: () => Promise<{ readonly default: Component<PackElementActionsProps> }>
   /** Reads what a drawing in the display window marks on an object's items; the drawing asks every few seconds while shown. */
-  readonly elementMarks?: () => Promise<{ readonly read: (runId: SimulationRunId, objectId: ObjectId) => Promise<PackElementMarks> }>
+  readonly elementMarks?: () => Promise<{ readonly read: (sceneId: SceneId, objectId: ObjectId) => Promise<PackElementMarks> }>
 }
 
 /** What a Pack's element-actions panel is mounted with: the element a display's faceplate shows. */
 export interface PackElementActionsProps {
-  /** The Run its panel calls (controls, validation, writes, resets, proposals, signal reads). */
-  readonly runId: SimulationRunId
+  /** The scene its panel calls (controls, validation, writes, resets, proposals, signal reads). */
+  readonly sceneId: SceneId
   readonly objectId: ObjectId
   /** The declared element id (a topology node's `element`, or its id). */
   readonly elementId: string
@@ -743,16 +743,16 @@ export interface PackElementMarks {
   readonly pending: ReadonlyArray<{ readonly element: string; readonly ai: boolean }>
 }
 
-/** What a Pack's display-window tools are mounted with: the Run and the object whose display the window shows. */
+/** What a Pack's display-window tools are mounted with: the scene and the object whose display the window shows. */
 export interface PackWindowToolsProps {
-  readonly runId: SimulationRunId
+  readonly sceneId: SceneId
   /** The object whose display the window shows, as the page holds it now. */
   readonly object: OperationalObject
   /** Opens a subject's World default (displays/default) after the window's current display; Back returns to it. */
   readonly openDisplay: (subject: string) => void
-  /** This screen plays the Run's controller (a controller-class role, or a Run that declares no roles): only then do tools that order the Run show. */
+  /** This screen plays the scene's controller (a controller-class role, or a scene that declares no roles): only then do tools that order the scene show. */
   readonly controller: boolean
-  /** Opens the Run's Assistant room beside the page; null where the Host offers none on this page. */
+  /** Opens the scene's Assistant room beside the page; null where the Host offers none on this page. */
   readonly openAssistant: (() => void) | null
   /** The procedures the object's active runs run. */
   readonly runningProcedures: ReadonlyArray<ProcedureId>
@@ -766,7 +766,7 @@ export interface PackWindowToolsProps {
   readonly room: 'wide' | 'short' | 'folded'
   /** Gives the window the items its More menu lists while the tools are folded, null takes them back; each item calls `done` first, which closes the menu. */
   readonly menu: (items: Snippet<[done: () => void]> | null) => void
-  /** The page is out of sight (an external screen at rate 0): the tools ask the Run nothing until it is false again. */
+  /** The page is out of sight (an external screen at rate 0): the tools ask the scene nothing until it is false again. */
   readonly paused: boolean
 }
 
@@ -779,11 +779,11 @@ export interface PackUiContribution {
    * pending proposals, status): main-app components, so never OpenBridge (that is PackEmbedContribution's).
    */
   readonly windowTools?: () => Promise<{ readonly default: Component<PackWindowToolsProps> }>
-  /** A press on one of this Pack's objects (its map icon or rail row) that orders nothing opens its display in the display window, where the Run observes it. */
+  /** A press on one of this Pack's objects (its map icon or rail row) that orders nothing opens its display in the display window, where the scene observes it. */
   readonly displayOnPress?: true
   /**
    * This Pack's alerts sound as a control room's annunciator sounds them, while they are unacknowledged news
-   * (features/displays/alerts/audible.ts): every page that shows the Run knows it, one page of a browser sounds it, and
+   * (features/displays/alerts/audible.ts): every page that shows the scene knows it, one page of a browser sounds it, and
    * each shows a toggle that mutes it in that browser. A Pack without it sounds nothing.
    */
   readonly audibleAlarms?: true
@@ -884,13 +884,13 @@ export interface WorldPackView {
   readonly procedures?: PackProcedureContribution
   readonly roles?: PackRoleContribution
   readonly physicalScenes?: {
-    /** The object as a Run page's reads carry it (pageObjectsOf): what
+    /** The object as a scene page's reads carry it (pageObjectsOf): what
      * `describe` needs, without retained material that only `load` reads. */
     readonly pageObject: (object: OperationalObject) => OperationalObject
     /** Describe a page-form object among the page's objects, without the retained material. */
     readonly describe: (object: OperationalObject, objects: ReadonlyArray<OperationalObject>) => PackPhysicalSceneDescriptor | null
     /** Admit external/retained input and return a validated scene: `retained`
-     * reads the object as the Run holds it. Generic rendering and its private
+     * reads the object as the scene holds it. Generic rendering and its private
      * workers consume this projection as owned data. */
     readonly load: (object: OperationalObject, retained: () => Promise<OperationalObject>) => Promise<PackPhysicalScene>
   }
@@ -917,7 +917,7 @@ export interface PackPhysicalTargetDescription {
 export interface WorldPack extends WorldPackView {
   /** Owner-declared object references in a complete canonical object (not arbitrary text). */
   readonly inspectionReferences: (object: OperationalObject) => ReadonlyArray<string>
-  /** Refuses unsupported Pack data before a retained Run can connect or publish a snapshot. */
+  /** Refuses unsupported Pack data before a retained scene can connect or publish a snapshot. */
   readonly validateRetainedObjects?: (objects: ReadonlyArray<OperationalObject>) => void
   readonly sceneConfigSchema: z.ZodType
   /** The folders of components this Pack brings to the program's component library (packages/components, `read`). */
@@ -931,21 +931,21 @@ export interface WorldPack extends WorldPackView {
   readonly conditions?: z.ZodType
   /** What else it answers about a scene. */
   readonly answers?: PackAnswers
-  /** Exact owner operations available before a Run, including Packs with no runtime. */
+  /** Exact owner operations available before a scene, including Packs with no runtime. */
   readonly workspaceCapabilities?: ReadonlyArray<PackWorkspaceCapability>
   readonly physicalTargets?: (object: OperationalObject) => PackPhysicalTargetDescription | Promise<PackPhysicalTargetDescription>
   /**
-   * Opts this Pack into Runs whose scene declares roles; compiling a role
-   * Run with any other Pack is refused (`role_run_pack_not_role_aware`).
+   * Opts this Pack into scenes whose scene declares roles; compiling a role
+   * scene with any other Pack is refused (`role_scene_pack_not_role_aware`).
    * A role-aware Pack accepts these obligations:
    * - its Capabilities are called only by a person holding a role, or by the
    *   Scene timeline; AI callers are refused before they reach it;
-   * - its UI calls the Run through the World-direct client, which carries the
+   * - its UI calls the scene through the World-direct client, which carries the
    *   screen's role set, never through the Host broker, which carries none;
-   * - its Run-scoped UI state belongs to one perspective and is discarded when
+   * - its scene-scoped UI state belongs to one perspective and is discarded when
    *   the screen's role set changes;
-   * - it needs no other Pack that calls the Run without a role.
-   * In a Run that declares sides, readers holding a role receive their role's
+   * - it needs no other Pack that calls the scene without a role.
+   * In a scene that declares sides, readers holding a role receive their role's
    * view of the one projection: objects and events filtered by audience,
    * scene state redacted, and runtime realtime messages limited to
    * `pack.data.changed`. Pack runtimes, interaction handlers, persistence and

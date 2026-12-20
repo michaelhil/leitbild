@@ -52,7 +52,7 @@ export const keptAfter = (kept: ReadonlyMap<string, DrawnSeries>, shown: Readonl
     if (recorded === undefined) continue
     const observation = sample.observations.find(reading => reading.ref === entry.ref)
     const value = observation?.quality === 'bad' || observation?.quality === 'not-applicable' ? undefined : observation?.value
-    // A record kept that already ends in this reading at this time (the Run's time stood still) stays as it was.
+    // A record kept that already ends in this reading at this time (the scene's time stood still) stays as it was.
     const last = recorded.points.at(-1)
     const same = recorded === kept.get(entry.ref) && (typeof value === 'number' || typeof value === 'boolean'
       ? recorded.silentFrom === undefined && last?.t === at && last.v === Number(value)

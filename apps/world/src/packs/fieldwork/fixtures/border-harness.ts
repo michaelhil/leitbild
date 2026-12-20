@@ -11,7 +11,7 @@ import { readEngineState } from '../engine/objects.ts'
 import { fieldworkPackId, groupRoleId } from '../ids.ts'
 import { openViewer, type FieldworkViewer } from '../viewer.ts'
 import { capabilityOf, hasCapability } from '../unit-capabilities.ts'
-import { compiledScene, thingsMade } from './run-harness.ts'
+import { compiledScene, thingsMade } from './scene-harness.ts'
 
 /**
  * Test-only harness that plays the shipped halden-border scene headless on
@@ -31,7 +31,7 @@ export const ports: EnginePorts = { routing: createDirectRoutingAdapter() }
 /** A compiled scene's dispatch configuration. */
 export const borderConfig = (scene: CompiledScene = borderDefinitions.scripted) => fieldworkConfigSchema.parse(scene.packConfigs[fieldworkPackId])
 
-/** The engine state a compiled scene starts from: the units and tasks it made, at its start time, as a Run reads them. */
+/** The engine state a compiled scene starts from: the units and tasks it made, at its start time, as a scene reads them. */
 export const borderStart = (scene: CompiledScene = borderDefinitions.scripted): EngineState => readEngineState({
   config: borderConfig(scene),
   sides: (scene.sides ?? []).map(side => side.id),
@@ -39,7 +39,7 @@ export const borderStart = (scene: CompiledScene = borderDefinitions.scripted): 
   runtime: { timeMs: Date.parse(scene.world.startsAt), units: {}, combat: { units: {}, tracks: {} } },
 })
 
-/** An order at a Run second: a Capability and its input, as a cue or a screen sends it. */
+/** An order at a scene second: a Capability and its input, as a cue or a screen sends it. */
 export interface TimedOrder {
   readonly atS: number
   readonly capabilityId: string
@@ -131,7 +131,7 @@ export interface PlayContext {
   readonly elapsedS: number
 }
 
-/** A side's play: orders at fixed Run seconds, and orders it decides at each boundary from its own picture. */
+/** A side's play: orders at fixed scene seconds, and orders it decides at each boundary from its own picture. */
 export interface Play {
   readonly side: string
   readonly viewer: FieldworkViewer
@@ -162,7 +162,7 @@ export const runOrder = async (state: EngineState, order: Omit<TimedOrder, 'atS'
 }
 
 /**
- * Plays a compiled scene for `untilS` Run seconds in 2 s steps: at each step
+ * Plays a compiled scene for `untilS` scene seconds in 2 s steps: at each step
  * the engine advances (running the engagement step), then the timeline's
  * cues due, then the play's orders due, then what the play decides.
  */

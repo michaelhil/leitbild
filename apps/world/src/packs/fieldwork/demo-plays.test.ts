@@ -7,7 +7,7 @@ import { startingZoomFor } from '../../ui/map/map-camera.ts'
 import { fieldworkCommandIds as ids, fieldworkQueryIds } from './capabilities.ts'
 import { openCardScreen, type CardScreen } from './fixtures/card-harness.ts'
 import { afterNearestBusy, bothToOne, configOf, lonLatOf, metresBetween, playDemo, slowedRouting, type Beat, type CallLog, type PlayLog, type Policy } from './fixtures/demo-play.ts'
-import { compiledScene, openRun, thingsMade, type OpenRun } from './fixtures/run-harness.ts'
+import { compiledScene, openScene, thingsMade, type OpenScene } from './fixtures/scene-harness.ts'
 import type { RecommendAnswer } from './recommendation-schema.ts'
 import type { Situation, UnitOptions } from './situation/schema.ts'
 import { fieldworkPackView } from './ui-pack.ts'
@@ -27,7 +27,7 @@ import { capabilityOf, hasCapability } from './unit-capabilities.ts'
  * own clicks. Plays run headless on the direct router, and again with
  * travel twice and two and a half times as slow, as town roads make it, by
  * a dispatcher who reacts at once, after 30 s and after 60 s. Objectives
- * are judged when the exercise ends, from the Run's state: a call still
+ * are judged when the exercise ends, from the scene's state: a call still
  * waiting then has waited until then. Everything is found from the
  * Definitions themselves: cues by id, calls by when a cue made them, units
  * and places by their records.
@@ -44,7 +44,7 @@ const cueAt = (definition: Definition, cueId: string): number => {
   if (cue === undefined) throw new Error(`${definition.id} has no cue ${cueId}`)
   return cue.at.seconds
 }
-/** The Run second the exercise ends: the last cue, which shows its end. */
+/** The scene second the exercise ends: the last cue, which shows its end. */
 const endOf = (definition: Definition): number => Math.max(...definition.timeline.cues.map(cue => cue.at.seconds))
 /** What the objective's own words state, so the check and the text cannot drift apart. */
 const stated = (definition: Definition, index: number, pattern: RegExp): string => {
@@ -75,7 +75,7 @@ const priorityNamed = (definition: Definition, index: number): string => {
   if (found === undefined) throw new Error(`${definition.id} has no priority ${code}`)
   return found.id
 }
-/** How long a call waited for its first unit, as the Run stands when the exercise ends. */
+/** How long a call waited for its first unit, as the scene stands when the exercise ends. */
 const waitedS = (definition: Definition, call: CallLog): number => Math.min(call.firstOnSceneS ?? Number.POSITIVE_INFINITY, endOf(definition)) - call.createdS
 /** The calls the exercise holds: those a cue made before it ended. */
 const inExercise = (definition: Definition, calls: ReadonlyArray<CallLog>): ReadonlyArray<CallLog> => calls.filter(call => call.createdS <= endOf(definition))
@@ -124,7 +124,7 @@ interface Pace {
   /** The dispatcher acts this long after each call or beat. */
   readonly reactS: number
 }
-// A Run opens the scene as shipped, its unit types chosen from the library; the test reads what it compiles to.
+// A scene opens the scene as shipped, its unit types chosen from the library; the test reads what it compiles to.
 const play = async (demo: Demo, policy: Policy, pace: Pace = { factor: 1, reactS: 0 }, untilS = endOf(demo.definition)): Promise<PlayLog> => await playDemo({
   scene: builtinScene(demo.definition.id),
   policy,
@@ -219,7 +219,7 @@ for (const demo of Object.values(demos)) {
       for (const call of calls) expect(Math.min(...starts.map(start => metresBetween(start, call)))).toBeLessThanOrEqual(3_000)
     })
 
-    test('it is an open Run, its icons are catalogue symbols, and no call is one that only the Controller could close', async () => {
+    test('it is an open scene, its icons are catalogue symbols, and no call is one that only the Controller could close', async () => {
       for (const entry of [...config.unitTypes, ...config.taskTemplates]) expect(isMapSymbol(entry.icon)).toBe(true)
       // Open mode (plan C.5, decision 2): no role gate, so groups create no roles.
       expect([definition.roles ?? [], definition.rolePresets ?? []]).toEqual([[], []])
@@ -254,7 +254,7 @@ for (const demo of Object.values(demos)) {
           const moments = [...new Set([...log.calls.map(call => call.createdS), ...log.orders.map(order => order.atS), endOf(definition)])].sort((a, b) => a - b)
           expect(Math.max(...moments.slice(1).map((at, index) => at - moments[index]!))).toBeLessThanOrEqual(180)
         } finally {
-          await log.run.close()
+          await log.scene.close()
         }
       }, 120_000)
     }
@@ -265,7 +265,7 @@ for (const demo of Object.values(demos)) {
         expect(log.calls.filter(call => call.closedS === undefined).map(call => call.label)).toEqual([])
         expect(refusedOrders(log)).toEqual([])
       } finally {
-        await log.run.close()
+        await log.scene.close()
       }
     }, 120_000)
 
@@ -276,7 +276,7 @@ for (const demo of Object.values(demos)) {
           expect([policy.kind, demo.objectives(log).every(Boolean)]).toEqual([policy.kind, false])
           expect(refusedOrders(log)).toEqual([])
         } finally {
-          await log.run.close()
+          await log.scene.close()
         }
       }
     }, 120_000)
@@ -286,8 +286,8 @@ for (const demo of Object.values(demos)) {
       try {
         expect(describeLog(second)).toBe(describeLog(first))
       } finally {
-        await first.run.close()
-        await second.run.close()
+        await first.scene.close()
+        await second.scene.close()
       }
     }, 120_000)
   })
@@ -329,7 +329,7 @@ describe('halden-emergency pressure moments', () => {
       expect(createdBy(log.calls, cueAt(emergency, 'guest-harbour-fire')).onScene.has(unitId)).toBe(true)
       expect(carFire.onScene.has(unitId)).toBe(true)
     } finally {
-      await log.run.close()
+      await log.scene.close()
     }
   }, 120_000)
 
@@ -345,16 +345,16 @@ describe('halden-emergency pressure moments', () => {
       const log = await play(demo, { kind: 'recommendations', beats: [] }, { factor, reactS: 0 }, atS)
       try {
         const unitId = busyAt(log)
-        expect(log.run.unit(unitId).phase).toBe('on-task')
+        expect(log.scene.unit(unitId).phase).toBe('on-task')
         let leftS = 0
-        while (log.run.unit(unitId).phase === 'on-task' && leftS < 900) {
-          log.run.forward(5_000)
-          await log.run.settle()
+        while (log.scene.unit(unitId).phase === 'on-task' && leftS < 900) {
+          log.scene.forward(5_000)
+          await log.scene.settle()
           leftS += 5
         }
         windows.push(leftS)
       } finally {
-        await log.run.close()
+        await log.scene.close()
       }
     }
     return windows
@@ -397,7 +397,7 @@ describe('supply-run pressure moments', () => {
         [[{ taskId: harbour.id }], 'after', 'ok', 3],
       ])
     } finally {
-      await log.run.close()
+      await log.scene.close()
     }
   }, 120_000)
 
@@ -409,7 +409,7 @@ describe('supply-run pressure moments', () => {
       expect(demos.supply.objectives(log)[0]).toBe(false)
       expect(waitedS(supply, createdBy(log.calls, cueAt(supply, 'community-centre-bulk')))).toBeGreaterThan(statedS(supply, 0, minutes))
     } finally {
-      await log.run.close()
+      await log.scene.close()
     }
   }, 120_000)
 
@@ -423,38 +423,38 @@ describe('supply-run pressure moments', () => {
 
 describe('when the Dispatch panel reads the situation again', () => {
   test('on halden-emergency the screen\'s Fieldwork records change with an order, a phase and a new call, never with movement alone', async () => {
-    const run = await openRun({ scene: builtinScene(emergency.id) })
+    const scene = await openScene({ scene: builtinScene(emergency.id) })
     try {
-      const key = () => fieldworkRecordsKey(run.run.snapshot().objects)
-      const answer = await run.query<RecommendAnswer>(fieldworkQueryIds.recommend, { taskId: run.run.snapshot().objects.find(object => object.kind === 'incident')!.id })
+      const key = () => fieldworkRecordsKey(scene.scene.snapshot().objects)
+      const answer = await scene.query<RecommendAnswer>(fieldworkQueryIds.recommend, { taskId: scene.scene.snapshot().objects.find(object => object.kind === 'incident')!.id })
       const unitId = answer.proposal!.units[0]!.unitId
       const before = key()
-      expect((await run.invoke(ids.order, answer.proposal!.order)).ok).toBe(true)
-      await run.settle()
+      expect((await scene.invoke(ids.order, answer.proposal!.order)).ok).toBe(true)
+      await scene.settle()
       expect(key()).not.toBe(before)
       // Step until the unit is under way, then on: while it only moves, nothing the panel reads changed.
-      while (run.unit(unitId).phase !== 'en-route') {
-        run.forward(1_000)
-        await run.settle()
+      while (scene.unit(unitId).phase !== 'en-route') {
+        scene.forward(1_000)
+        await scene.settle()
       }
       const underWay = key()
-      const at = lonLatOf(run.object(unitId)!)
-      run.forward(5_000)
-      await run.settle()
-      expect([run.unit(unitId).phase, lonLatOf(run.object(unitId)!)]).not.toEqual(['en-route', at])
-      expect(run.unit(unitId).phase).toBe('en-route')
+      const at = lonLatOf(scene.object(unitId)!)
+      scene.forward(5_000)
+      await scene.settle()
+      expect([scene.unit(unitId).phase, lonLatOf(scene.object(unitId)!)]).not.toEqual(['en-route', at])
+      expect(scene.unit(unitId).phase).toBe('en-route')
       expect(key()).toBe(underWay)
       // The next cue's call is a new record.
-      const calls = () => run.run.snapshot().objects.filter(object => object.kind === 'incident').length
+      const calls = () => scene.scene.snapshot().objects.filter(object => object.kind === 'incident').length
       const held = calls()
       const quiet = key()
       while (calls() === held) {
-        run.forward(5_000)
-        await run.settle()
+        scene.forward(5_000)
+        await scene.settle()
       }
       expect(key()).not.toBe(quiet)
     } finally {
-      await run.close()
+      await scene.close()
     }
   }, 120_000)
 })
@@ -462,32 +462,32 @@ describe('when the Dispatch panel reads the situation again', () => {
 /** Each click budget starts with the relevant object available on the map or in the overview. */
 describe('Dispatch panel click counts', () => {
   interface Scene {
-    readonly run: OpenRun
+    readonly scene: OpenScene
     readonly screen: CardScreen
     readonly situation: Situation
     /** The call waiting at the start. */
     readonly callId: string
     readonly answer: RecommendAnswer
   }
-  const scene = async (body: (scene: Scene) => Promise<void>): Promise<void> => {
-    const run = await openRun({ scene: builtinScene(emergency.id), paused: true })
+  const playing = async (body: (scene: Scene) => Promise<void>): Promise<void> => {
+    const scene = await openScene({ scene: builtinScene(emergency.id), paused: true })
     try {
-      const screen = await openCardScreen(run)
+      const screen = await openCardScreen(scene)
       const situation = screen.situation()
       const callId = situation.calls[0]!.id
-      const answer = await run.query<RecommendAnswer>(fieldworkQueryIds.recommend, { taskId: callId })
-      await body({ run, screen, situation, callId, answer })
+      const answer = await scene.query<RecommendAnswer>(fieldworkQueryIds.recommend, { taskId: callId })
+      await body({ scene, screen, situation, callId, answer })
     } finally {
-      await run.close()
+      await scene.close()
     }
   }
   const sent = (screen: CardScreen) => screen.calls.map(call => [call.capabilityId, call.input, call.result.ok ? 'ok' : (call.result.code ?? call.result.reason)])
   const displayedPlan = (screen: CardScreen, unitId: string) =>
     planExpectation(screen.situation().units.find(unit => unit.id === unitId)!.plan)
-  const newCall = async (run: OpenRun, screen: CardScreen, callId: string, label: string, offset: number): Promise<string> => {
-    const start = run.task(callId)
-    const [east, north] = lonLatOf(run.object(callId)!)
-    expect((await run.invoke(ids.taskCreate, { template: start.template, label, at: geoPointFromLonLat(east + offset, north), loads: start.loads })).ok).toBe(true)
+  const newCall = async (scene: OpenScene, screen: CardScreen, callId: string, label: string, offset: number): Promise<string> => {
+    const start = scene.task(callId)
+    const [east, north] = lonLatOf(scene.object(callId)!)
+    expect((await scene.invoke(ids.taskCreate, { template: start.template, label, at: geoPointFromLonLat(east + offset, north), loads: start.loads })).ok).toBe(true)
     await screen.sync()
     return screen.situation().calls.find(call => call.label === label)!.id
   }
@@ -506,7 +506,7 @@ describe('Dispatch panel click counts', () => {
   })
 
   test('see what is running: 0 clicks, the Overview lists every call and unit as the panel opens', async () => {
-    await scene(async ({ screen, situation }) => {
+    await playing(async ({ screen, situation }) => {
       const lists = screen.lists()
       expect(screen.actions()).toBe(0)
       expect(lists.calls.rows.map(row => row.id)).toEqual(situation.calls.map(call => call.id))
@@ -516,7 +516,7 @@ describe('Dispatch panel click counts', () => {
   })
 
   test('dispatch the suggested unit: 2 clicks (the call, Dispatch), sending the suggestion\'s order unchanged', async () => {
-    await scene(async ({ screen, callId, answer }) => {
+    await playing(async ({ screen, callId, answer }) => {
       await screen.mapTap(callId)
       await screen.press({ kind: 'dispatch' })
       expect(screen.actions()).toBe(2)
@@ -525,7 +525,7 @@ describe('Dispatch panel click counts', () => {
   })
 
   test('a double-click on Dispatch sends the order once: the second click falls within the double-click interval and does nothing', async () => {
-    await scene(async ({ screen, callId, answer }) => {
+    await playing(async ({ screen, callId, answer }) => {
       await screen.mapTap(callId)
       await screen.press({ kind: 'dispatch' })
       await screen.press({ kind: 'dispatch' }, 120)
@@ -534,7 +534,7 @@ describe('Dispatch panel click counts', () => {
   })
 
   test('chosen free unit → call, unit first: 2 clicks (the unit, the call)', async () => {
-    await scene(async ({ screen, situation, callId, answer }) => {
+    await playing(async ({ screen, situation, callId, answer }) => {
       const unitId = chosenCarrier(situation, answer)
       await screen.mapTap(unitId)
       // A selected unit never sends anything by itself: a click to look is a look.
@@ -550,7 +550,7 @@ describe('Dispatch panel click counts', () => {
   })
 
   test('chosen unit, call first: 2 clicks (the call, an offered alternative)', async () => {
-    await scene(async ({ screen, callId, answer }) => {
+    await playing(async ({ screen, callId, answer }) => {
       const alternative = answer.alternatives.flatMap(entry => entry.units)[0]
       if (alternative === undefined) throw new Error('The start call offers no alternative')
       await screen.mapTap(callId)
@@ -561,18 +561,18 @@ describe('Dispatch panel click counts', () => {
   })
 
   test('assigned unit → next call: 3 clicks (the unit, the call, "Add to plan")', async () => {
-    await scene(async ({ run, screen, callId, answer }) => {
+    await playing(async ({ scene, screen, callId, answer }) => {
       // Set up, not counted: the suggested unit takes the start call, and a second call of the same kind comes in nearby.
       const busyId = answer.proposal!.units[0]!.unitId
-      expect((await run.invoke(ids.order, answer.proposal!.order)).ok).toBe(true)
-      const second = await newCall(run, screen, callId, 'C-9 Second call', 0.003)
+      expect((await scene.invoke(ids.order, answer.proposal!.order)).ok).toBe(true)
+      const second = await newCall(scene, screen, callId, 'C-9 Second call', 0.003)
       const expectedPlan = displayedPlan(screen, busyId)
       await screen.mapTap(busyId)
       await screen.mapTap(second)
       expect(screen.calls).toEqual([])
       expect(screen.decision()).toMatchObject({
         kind: 'order', assigned: true, target: { taskId: second },
-        currentLabel: run.object(callId)!.label, add: true,
+        currentLabel: scene.object(callId)!.label, add: true,
       })
       await screen.decide('add')
       expect(screen.actions()).toBe(3)
@@ -583,23 +583,23 @@ describe('Dispatch panel click counts', () => {
   })
 
   test('a transporting unit queues its next call in three clicks and keeps its delivery', async () => {
-    await scene(async ({ run, screen, callId, answer }) => {
+    await playing(async ({ scene, screen, callId, answer }) => {
       const unitId = answer.proposal!.units[0]!.unitId
-      expect((await run.invoke(ids.order, answer.proposal!.order)).ok).toBe(true)
-      await run.run.setClock({ paused: false })
-      for (let i = 0; i < 400 && run.unit(unitId).phase !== 'transporting'; i++) {
-        run.forward(5_000)
-        await run.settle()
+      expect((await scene.invoke(ids.order, answer.proposal!.order)).ok).toBe(true)
+      await scene.scene.setClock({ paused: false })
+      for (let i = 0; i < 400 && scene.unit(unitId).phase !== 'transporting'; i++) {
+        scene.forward(5_000)
+        await scene.settle()
       }
-      expect(run.unit(unitId).phase).toBe('transporting')
-      await run.run.setClock({ paused: true })
-      const delivery = run.unit(unitId).orders[0]!.target
-      const start = run.task(callId)
-      const position = lonLatOf(run.object(callId)!)
-      expect((await run.invoke(ids.taskCreate, { template: start.template, label: 'C-9 Next pickup', at: { type: 'Point', coordinates: [position[0] + 0.003, position[1]] }, loads: { ...start.loads, ...run.unit(unitId).load } })).ok).toBe(true)
+      expect(scene.unit(unitId).phase).toBe('transporting')
+      await scene.scene.setClock({ paused: true })
+      const delivery = scene.unit(unitId).orders[0]!.target
+      const start = scene.task(callId)
+      const position = lonLatOf(scene.object(callId)!)
+      expect((await scene.invoke(ids.taskCreate, { template: start.template, label: 'C-9 Next pickup', at: { type: 'Point', coordinates: [position[0] + 0.003, position[1]] }, loads: { ...start.loads, ...scene.unit(unitId).load } })).ok).toBe(true)
       await screen.sync()
       const next = screen.situation().calls.find(call => call.label === 'C-9 Next pickup')!.id
-      const options = await run.query<UnitOptions>('world.fieldwork.unit.options', { unitId })
+      const options = await scene.query<UnitOptions>('world.fieldwork.unit.options', { unitId })
       expect(options.targets.find(target => 'taskId' in target.target && target.target.taskId === next)).toMatchObject({ canAdd: true, canReplace: false })
       const expectedPlan = displayedPlan(screen, unitId)
       await screen.mapTap(unitId)
@@ -608,12 +608,12 @@ describe('Dispatch panel click counts', () => {
       await screen.decide('add')
       expect(screen.actions()).toBe(3)
       expect(sent(screen)).toEqual([[ids.order, { units: [unitId], stops: [{ taskId: next }], when: 'after', expectedPlan }, 'ok']])
-      expect(run.unit(unitId).orders.map(stop => stop.target)).toEqual([delivery, { taskId: next }])
+      expect(scene.unit(unitId).orders.map(stop => stop.target)).toEqual([delivery, { taskId: next }])
     })
   })
 
   test('pick up at A, deliver to chosen B, call first: 3 clicks (the call, Dispatch, a Deliver-to chip)', async () => {
-    await scene(async ({ screen, callId, answer }) => {
+    await playing(async ({ screen, callId, answer }) => {
       const carrier = answer.deliverTo[0]
       if (carrier === undefined) throw new Error('The start call\'s suggestion has no carrier to deliver')
       // The chosen site: the farthest offered, not the one the standing order would take.
@@ -630,7 +630,7 @@ describe('Dispatch panel click counts', () => {
   })
 
   test('pick up at A, deliver to chosen B, unit first: 4 clicks (the unit, the call, the site, "Add to plan")', async () => {
-    await scene(async ({ screen, situation, callId, answer }) => {
+    await playing(async ({ screen, situation, callId, answer }) => {
       const unitId = chosenCarrier(situation, answer)
       const siteId = situation.sites.filter(site => site.accepting).at(-1)!.id
       await screen.mapTap(unitId)
@@ -647,9 +647,9 @@ describe('Dispatch panel click counts', () => {
   })
 
   test('move a unit to a point: 3 clicks (the unit, the ground, "Move here")', async () => {
-    await scene(async ({ run, screen, situation, answer }) => {
+    await playing(async ({ scene, screen, situation, answer }) => {
       const unitId = chosenCarrier(situation, answer)
-      const [east, north] = lonLatOf(run.object(unitId)!)
+      const [east, north] = lonLatOf(scene.object(unitId)!)
       await screen.mapTap(unitId)
       await screen.groundTap([east + 0.004, north + 0.002])
       expect(screen.calls).toEqual([])
@@ -661,9 +661,9 @@ describe('Dispatch panel click counts', () => {
   })
 
   test('return a unit: 2 clicks (the unit, Return)', async () => {
-    await scene(async ({ run, screen, answer }) => {
+    await playing(async ({ scene, screen, answer }) => {
       const unitId = answer.proposal!.units[0]!.unitId
-      expect((await run.invoke(ids.order, answer.proposal!.order)).ok).toBe(true)
+      expect((await scene.invoke(ids.order, answer.proposal!.order)).ok).toBe(true)
       await screen.sync()
       await screen.mapTap(unitId)
       await screen.press({ kind: 'recall' })
@@ -673,7 +673,7 @@ describe('Dispatch panel click counts', () => {
   })
 
   test('undo your last order: 1 click (the receipt\'s Undo, within 8 s of the order)', async () => {
-    await scene(async ({ run, screen, situation, callId, answer }) => {
+    await playing(async ({ scene, screen, situation, callId, answer }) => {
       const unitId = chosenCarrier(situation, answer)
       await screen.mapTap(unitId)
       await screen.mapTap(callId)
@@ -684,13 +684,13 @@ describe('Dispatch panel click counts', () => {
       await screen.press({ kind: 'receipt-undo' })
       expect(screen.actions()).toBe(1)
       expect(sent(screen).at(-1)).toEqual([ids.undo, { unitId, commandId: ordered.commandId }, 'ok'])
-      expect(run.unit(unitId).orders).toEqual([])
-      expect(run.unit(unitId).phase).toBe('available')
+      expect(scene.unit(unitId).orders).toEqual([])
+      expect(scene.unit(unitId).phase).toBe('available')
     })
   })
 
   test('undo a unit\'s last order once its receipt\'s Undo is gone: 2 clicks (the unit, "Undo last order"); then it is disabled with the engine\'s reason before any click', async () => {
-    await scene(async ({ run, screen, situation, callId, answer }) => {
+    await playing(async ({ scene, screen, situation, callId, answer }) => {
       const unitId = chosenCarrier(situation, answer)
       await screen.mapTap(unitId)
       await screen.mapTap(callId)
@@ -703,7 +703,7 @@ describe('Dispatch panel click counts', () => {
       await screen.press({ kind: 'undo' })
       expect(screen.actions()).toBe(2)
       expect(sent(screen).at(-1)).toEqual([ids.undo, { unitId, commandId: ordered.commandId }, 'ok'])
-      expect(run.unit(unitId).orders).toEqual([])
+      expect(scene.unit(unitId).orders).toEqual([])
       // The Undo itself is the unit's last command now: the situation carries the engine's verdict, so the card says so without a click.
       const card = screen.card()
       if (card?.kind !== 'unit') throw new Error('The unit card is not shown')
@@ -716,16 +716,16 @@ describe('Dispatch panel click counts', () => {
   })
 
   test('the unit card\'s Undo agrees with the footer once the unit has arrived: disabled with the engine\'s reason, and nothing is sent', async () => {
-    await scene(async ({ run, screen, situation, callId, answer }) => {
+    await playing(async ({ scene, screen, situation, callId, answer }) => {
       const unitId = chosenCarrier(situation, answer)
       await screen.mapTap(unitId)
       await screen.mapTap(callId)
-      await run.run.setClock({ paused: false })
-      for (let i = 0; i < 400 && !['on-task', 'transporting'].includes(run.unit(unitId).phase); i++) {
-        run.forward(2_000)
-        await run.settle()
+      await scene.scene.setClock({ paused: false })
+      for (let i = 0; i < 400 && !['on-task', 'transporting'].includes(scene.unit(unitId).phase); i++) {
+        scene.forward(2_000)
+        await scene.settle()
       }
-      await run.run.setClock({ paused: true })
+      await scene.scene.setClock({ paused: true })
       await screen.mapTap(unitId)
       const card = screen.card()
       expect(card?.kind === 'unit' ? card.undo : null).toMatchObject({ label: dispatchWords.undoLast, enabled: false })
@@ -735,19 +735,19 @@ describe('Dispatch panel click counts', () => {
   })
 
   test('a refused Undo says why once: in the feedback slot while its unit\'s card is not shown, only beside the card\'s disabled Undo while it is', async () => {
-    await scene(async ({ run, screen, situation, callId, answer }) => {
+    await playing(async ({ scene, screen, situation, callId, answer }) => {
       const unitId = chosenCarrier(situation, answer)
       await screen.mapTap(unitId)
       await screen.mapTap(callId)
       await screen.press({ kind: 'back' })
       expect(screen.card()).toBeNull()
-      // Within the receipt's 8 s the Run moves on and the unit arrives, so the engine takes nothing back.
-      await run.run.setClock({ paused: false })
-      for (let i = 0; i < 400 && !['on-task', 'transporting'].includes(run.unit(unitId).phase); i++) {
-        run.forward(2_000)
-        await run.settle()
+      // Within the receipt's 8 s the scene moves on and the unit arrives, so the engine takes nothing back.
+      await scene.scene.setClock({ paused: false })
+      for (let i = 0; i < 400 && !['on-task', 'transporting'].includes(scene.unit(unitId).phase); i++) {
+        scene.forward(2_000)
+        await scene.settle()
       }
-      await run.run.setClock({ paused: true })
+      await scene.scene.setClock({ paused: true })
       await screen.sync()
       await screen.press({ kind: 'receipt-undo' })
       expect(sent(screen).at(-1)?.[2]).toBe('nothing_to_undo')
@@ -768,11 +768,11 @@ describe('Dispatch panel click counts', () => {
   })
 
   test('remove a stop: 2 clicks with the unit\'s card open (the × on its plan row, "Remove stop")', async () => {
-    await scene(async ({ run, screen, callId, answer }) => {
+    await playing(async ({ scene, screen, callId, answer }) => {
       const unitId = answer.proposal!.units[0]!.unitId
-      expect((await run.invoke(ids.order, answer.proposal!.order)).ok).toBe(true)
-      const second = await newCall(run, screen, callId, 'C-9 Second call', 0.003)
-      const third = await newCall(run, screen, callId, 'C-10 Third call', 0.004)
+      expect((await scene.invoke(ids.order, answer.proposal!.order)).ok).toBe(true)
+      const second = await newCall(scene, screen, callId, 'C-9 Second call', 0.003)
+      const third = await newCall(scene, screen, callId, 'C-10 Third call', 0.004)
       await screen.mapTap(unitId)
       await screen.mapTap(second)
       await screen.decide('add')
@@ -791,21 +791,21 @@ describe('Dispatch panel click counts', () => {
       expect(sent(screen).at(-1)).toEqual([
         ids.stopRemove, { unitId, stopId: firstQueued!.id, expectedPlan: before }, 'ok',
       ])
-      expect(run.unit(unitId).orders.map(stop => stop.target)).toEqual([{ taskId: callId }, { taskId: third }])
+      expect(scene.unit(unitId).orders.map(stop => stop.target)).toEqual([{ taskId: callId }, { taskId: third }])
     })
   })
 
   test('a map tap on a target already in the plan, the active stop or a queued one, gets the options read\'s plain answer: no dialog, nothing sent, no stop removed', async () => {
-    await scene(async ({ run, screen, callId, answer }) => {
+    await playing(async ({ scene, screen, callId, answer }) => {
       const unitId = answer.proposal!.units[0]!.unitId
-      expect((await run.invoke(ids.order, answer.proposal!.order)).ok).toBe(true)
-      const second = await newCall(run, screen, callId, 'C-9 Second call', 0.003)
+      expect((await scene.invoke(ids.order, answer.proposal!.order)).ok).toBe(true)
+      const second = await newCall(scene, screen, callId, 'C-9 Second call', 0.003)
       await screen.mapTap(unitId)
       await screen.mapTap(second)
       await screen.decide('add')
       const plan = displayedPlan(screen, unitId)
       expect(plan.map(stop => stop.state)).toEqual(['active', 'queued'])
-      const options = await run.query<UnitOptions>(fieldworkQueryIds.unitOptions, { unitId })
+      const options = await scene.query<UnitOptions>(fieldworkQueryIds.unitOptions, { unitId })
       for (const target of [callId, second]) {
         // The read judges a planned call by adding it again only, which the engine refuses: it is listed as refused, with that reason.
         expect(options.targets.some(entry => 'taskId' in entry.target && entry.target.taskId === target)).toBe(false)
@@ -821,10 +821,10 @@ describe('Dispatch panel click counts', () => {
   })
 
   test('a refusal lasts until the next tap is answered: a tap on another target opens its decision without the old refusal above it, and a tap on the refused target says it again', async () => {
-    await scene(async ({ run, screen, callId, answer }) => {
+    await playing(async ({ scene, screen, callId, answer }) => {
       const unitId = answer.proposal!.units[0]!.unitId
-      expect((await run.invoke(ids.order, answer.proposal!.order)).ok).toBe(true)
-      const second = await newCall(run, screen, callId, 'C-9 Second call', 0.003)
+      expect((await scene.invoke(ids.order, answer.proposal!.order)).ok).toBe(true)
+      const second = await newCall(scene, screen, callId, 'C-9 Second call', 0.003)
       await screen.mapTap(unitId)
       await screen.mapTap(callId)
       const refusal = screen.feedback()
@@ -840,7 +840,7 @@ describe('Dispatch panel click counts', () => {
   })
 
   test('close an unserved call: 3 clicks (the call, Close, its Confirm beside it)', async () => {
-    await scene(async ({ screen, callId }) => {
+    await playing(async ({ screen, callId }) => {
       await screen.mapTap(callId)
       await screen.press({ kind: 'close' })
       expect(screen.calls).toEqual([])
@@ -851,14 +851,14 @@ describe('Dispatch panel click counts', () => {
   })
 
   test('Back leaves unit targeting, then clicking a call opens its card and open ground clears it', async () => {
-    await scene(async ({ run, screen, situation, callId, answer }) => {
+    await playing(async ({ scene, screen, situation, callId, answer }) => {
       const unitId = chosenCarrier(situation, answer)
       await screen.mapTap(unitId)
       await screen.press({ kind: 'back' })
       await screen.mapTap(callId)
       expect(screen.selection()).toEqual({ kind: 'call', callId })
       expect(screen.mapSelection()).toBe(callId)
-      const [east, north] = lonLatOf(run.object(callId)!)
+      const [east, north] = lonLatOf(scene.object(callId)!)
       await screen.groundTap([east + 0.004, north + 0.002])
       expect(screen.selection()).toEqual({ kind: 'none', marked: null })
       expect(screen.mapSelection()).toBeNull()
@@ -867,7 +867,7 @@ describe('Dispatch panel click counts', () => {
   })
 
   test('a double-click on a unit keeps its card', async () => {
-    await scene(async ({ screen, situation, answer }) => {
+    await playing(async ({ screen, situation, answer }) => {
       const unitId = chosenCarrier(situation, answer)
       await screen.mapTap(unitId)
       await screen.mapTap(unitId, 120)
@@ -877,9 +877,9 @@ describe('Dispatch panel click counts', () => {
   })
 
   test('a double-click on a unit\'s row opens its card once: the second click, which lands on the map where the folded lists were, does nothing', async () => {
-    await scene(async ({ run, screen, situation, answer }) => {
+    await playing(async ({ scene, screen, situation, answer }) => {
       const unitId = chosenCarrier(situation, answer)
-      const [east, north] = lonLatOf(run.object(unitId)!)
+      const [east, north] = lonLatOf(scene.object(unitId)!)
       await screen.row({ id: unitId, kind: 'unit' })
       expect(screen.card()).toMatchObject({ kind: 'unit', id: unitId, targetsLoading: false })
       await screen.groundTap([east + 0.004, north + 0.002], 150)
@@ -892,9 +892,9 @@ describe('Dispatch panel click counts', () => {
   })
 
   test('a ground move stays pending until confirmed or cancelled', async () => {
-    await scene(async ({ run, screen, situation, answer }) => {
+    await playing(async ({ scene, screen, situation, answer }) => {
       const unitId = chosenCarrier(situation, answer)
-      const [east, north] = lonLatOf(run.object(unitId)!)
+      const [east, north] = lonLatOf(scene.object(unitId)!)
       const first = [east + 0.004, north + 0.002] as const
       const second = [east + 0.006, north + 0.003] as const
       await screen.mapTap(unitId)
@@ -911,21 +911,21 @@ describe('Dispatch panel click counts', () => {
   })
 
   test('the first click after the panel appears acts: a row tap at once opens the call\'s card', async () => {
-    await scene(async ({ screen, callId }) => {
+    await playing(async ({ screen, callId }) => {
       await screen.row({ id: callId, kind: 'call' }, 0)
       expect(screen.selection()).toEqual({ kind: 'call', callId })
     })
   })
 
   test('the first click after a refresh acts: a new call and an order change the panel, and the next command still acts; only a double-click\'s second half is ignored', async () => {
-    await scene(async ({ run, screen, callId, answer }) => {
+    await playing(async ({ scene, screen, callId, answer }) => {
       await screen.row({ id: callId, kind: 'call' })
       // Another actor's order and a new call re-lay the panel while its card is open.
       const other = answer.alternatives.flatMap(entry => entry.units)[0]!
-      expect((await run.invoke(ids.order, other.order)).ok).toBe(true)
-      const start = run.task(callId)
-      const position = lonLatOf(run.object(callId)!)
-      expect((await run.invoke(ids.taskCreate, { template: start.template, label: 'C-9 Second call', at: { type: 'Point', coordinates: [position[0] + 0.003, position[1]] }, loads: start.loads })).ok).toBe(true)
+      expect((await scene.invoke(ids.order, other.order)).ok).toBe(true)
+      const start = scene.task(callId)
+      const position = lonLatOf(scene.object(callId)!)
+      expect((await scene.invoke(ids.taskCreate, { template: start.template, label: 'C-9 Second call', at: { type: 'Point', coordinates: [position[0] + 0.003, position[1]] }, loads: start.loads })).ok).toBe(true)
       screen.wait(800)
       await screen.sync()
       // A command 50 ms after that refresh acts: Close asks its confirm.
@@ -936,7 +936,7 @@ describe('Dispatch panel click counts', () => {
   })
 
   test('a double-click on Close never confirms: Close stays in its place, the confirm stands beside it', async () => {
-    await scene(async ({ screen, callId }) => {
+    await playing(async ({ screen, callId }) => {
       await screen.mapTap(callId)
       await screen.press({ kind: 'close' })
       await screen.press({ kind: 'close' }, 120)

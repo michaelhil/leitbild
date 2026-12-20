@@ -45,7 +45,7 @@ const json = async <T>(response: Response): Promise<T> => {
   return body as T
 }
 
-/** World, Agents and the Host on real servers, with an assistance Room on a started fixture Run. */
+/** World, Agents and the Host on real servers, with an assistance Room on a started fixture scene. */
 const startChain = async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'vignette-card-world-'))
   const uiDir = await mkdtemp(join(tmpdir(), 'vignette-card-ui-'))
@@ -103,26 +103,26 @@ const startChain = async () => {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Vignette card chain' }),
   })).json() as { workspace: { id: string } }
   const { definitions } = await json<{ definitions: Array<{ ref: Record<string, string>; currentRevisionId: string }> }>(await fetch(`${baseUrl}/api/workspaces/${workspace.id}/definitions`))
-  const scene = definitions.find(definition => definition.ref.type === 'world.prepared-scene' && definition.ref.id === 'test-response')!
+  const prepared = definitions.find(definition => definition.ref.type === 'world.prepared-scene' && definition.ref.id === 'test-response')!
   const started = await json<{ result: { id: string } }>(await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/world.prepared-scene.start/invoke`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ definition: { ...scene.ref, revisionId: scene.currentRevisionId }, input: {} }),
+    body: JSON.stringify({ definition: { ...prepared.ref, revisionId: prepared.currentRevisionId }, input: {} }),
   }))
   const resources = workspaceResourceCatalogSchema.parse(await (await fetch(`${baseUrl}/api/workspaces/${workspace.id}/resources`)).json()).resources
-  const run = resources.find(resource => resource.ref.type === 'world.simulation-run' && resource.ref.id === started.result.id)!
+  const scene = resources.find(resource => resource.ref.type === 'world.scene' && resource.ref.id === started.result.id)!
   const opened = await json<{ result: { resource: { id: string } } }>(await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/agents.assistance.open/invoke`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ input: { scope: { kind: 'resource', resource: run.ref }, title: run.title }, actor: { kind: 'human', id: 'operator', displayName: 'Operator' } }),
+    body: JSON.stringify({ input: { scope: { kind: 'resource', resource: scene.ref }, title: scene.title }, actor: { kind: 'human', id: 'operator', displayName: 'Operator' } }),
   }))
   const agents = await agentsRegistry.getOrLoad(workspaceIdSchema.parse(workspace.id))
   const room = agents.rooms.getRoom(opened.result.resource.id)!
   const assistant = room.getParticipantIds().map(id => agents.team.getAgent(id)).find(agent => agent?.kind === 'ai')!
-  return { workspaceId: workspace.id, run, agents, room, assistant }
+  return { workspaceId: workspace.id, scene, agents, room, assistant }
 }
 
 describe('a vignette answer card with real Modules', () => {
   test('compose → card lines keyed for the turn → a contradicted key corrected once → the frozen card and key chips', async () => {
-    const { workspaceId, run, agents, room, assistant } = await startChain()
+    const { workspaceId, scene, agents, room, assistant } = await startChain()
     const roomId = room.profile.id
     const turnId = 'turn-cards'
     agents.executionStore.beginTurn({ id: turnId, roomId, agentId: assistant.id, startedAt: Date.now() })
@@ -139,7 +139,7 @@ describe('a vignette answer card with real Modules', () => {
       }
       return results
     }
-    const compose = (key: string, subject: string) => ({ calls: [{ key, operationId: 'world.simulation-run.display.compose', target: { kind: 'resource', ref: run.ref }, input: { title: subject, question: `How is ${subject}?`, subjects: [subject], views: [] } }] })
+    const compose = (key: string, subject: string) => ({ calls: [{ key, operationId: 'world.scene.display.compose', target: { kind: 'resource', ref: scene.ref }, input: { title: subject, question: `How is ${subject}?`, subjects: [subject], views: [] } }] })
     // The model: one vignette per round, then answers from the lines it read, first with a number its line contradicts.
     let line = ''
     let speed = 0

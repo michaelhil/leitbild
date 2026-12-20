@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Copy, FileJson2, Image, ShieldCheck, X } from 'lucide-svelte'
-  import type { SimulationRunId } from '../../../core/model/index.ts'
+  import type { SceneId } from '../../../core/model/index.ts'
   import {
     listProcessPlantCredibilityEvidence,
     readProcessPlantCredibilityArtifact,
@@ -9,7 +9,7 @@
   } from './plant-client.ts'
 
   interface Props {
-    readonly simulationRunId: SimulationRunId
+    readonly sceneId: SceneId
     readonly plantId: string
     readonly close: () => void
   }
@@ -33,7 +33,7 @@
     readonly caseResults: ReadonlyArray<SummaryCaseResult>
   }
 
-  let { simulationRunId, plantId, close }: Props = $props()
+  let { sceneId, plantId, close }: Props = $props()
 
   let loading = $state(true)
   let error = $state<string | null>(null)
@@ -113,7 +113,7 @@
   }
 
   $effect(() => {
-    const runId = simulationRunId
+    const openSceneId = sceneId
     const selectedPlantId = plantId
     let cancelled = false
 
@@ -124,7 +124,7 @@
         evidence = []
         artifactData = null
         copyStatus = null
-        const next = await listProcessPlantCredibilityEvidence(runId, selectedPlantId)
+        const next = await listProcessPlantCredibilityEvidence(openSceneId, selectedPlantId)
         if (cancelled) return
         evidence = next.evidence
         selectedEvidenceId = next.evidence[0]?.id ?? null
@@ -144,7 +144,7 @@
   })
 
   $effect(() => {
-    const runId = simulationRunId
+    const openSceneId = sceneId
     const selectedPlantId = plantId
     const evidenceId = selectedEvidenceId
     const artifactId = selectedArtifactId
@@ -163,7 +163,7 @@
         artifactError = null
         artifactData = null
         copyStatus = null
-        const next = await readProcessPlantCredibilityArtifact(runId, selectedPlantId, evidenceId, artifactId)
+        const next = await readProcessPlantCredibilityArtifact(openSceneId, selectedPlantId, evidenceId, artifactId)
         if (!cancelled) artifactData = next
       } catch (err) {
         if (!cancelled) artifactError = err instanceof Error ? err.message : String(err)

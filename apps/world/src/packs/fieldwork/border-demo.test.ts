@@ -4,18 +4,18 @@ import { builtinScene } from '../../scenes/definitions.ts'
 import { startingZoomFor } from '../../ui/map/map-camera.ts'
 import { borderConfig, borderDefinitions, borderStart, groupOf, isScout, sideTypes, timelineOf, unitsWhere } from './fixtures/border-harness.ts'
 import { addToEnd, askThenAddToEnd, commandIds, playDemo, slowedRouting, unitVerb, type Beat, type DemoContext, type DemoOutcome } from './fixtures/border-demo.ts'
-import { thingsMade } from './fixtures/run-harness.ts'
+import { thingsMade } from './fixtures/scene-harness.ts'
 import { unitTypeOf } from './engine/model.ts'
 import { panelBottomClearancePx, panelEdgeGapPx, panelLayoutFor, panelTopClearancePx } from './ui/dispatch-layout.ts'
 import { capabilityOf } from './unit-capabilities.ts'
 
 /**
- * halden-border as a demo, played headless on a real Run with every Blue
+ * halden-border as a demo, played headless on a real scene with every Blue
  * order given through the dispatch Capabilities by the first preset's desk.
  * The good dispatcher sends each call's recommended order as it arrives and
  * gives the three orders the beats call for; a Blue that does nothing gives
  * none.
- * The objectives are judged from the Run's state, on the direct router and
+ * The objectives are judged from the scene's state, on the direct router and
  * on slowed routers standing in for road timings.
  */
 
@@ -85,7 +85,7 @@ const played = (name: PlayName): Promise<DemoOutcome> => {
   return outcome
 }
 
-/** The four objectives, each judged from the play's record of the Run. */
+/** The four objectives, each judged from the play's record of the scene. */
 const objectives = (outcome: DemoOutcome) => {
   const blueCalls = [...outcome.sides].filter(([, side]) => side === blue).map(([label]) => label)
   const late = cueLabel('call-17')
@@ -97,7 +97,7 @@ const objectives = (outcome: DemoOutcome) => {
   }
 }
 
-/** The longest stretch, in Run seconds, in which a preset had nothing new to decide, from the start to the deadline. */
+/** The longest stretch, in scene seconds, in which a preset had nothing new to decide, from the start to the deadline. */
 const longestWait = (times: ReadonlyArray<number>): { readonly seconds: number; readonly from: number } => {
   const seen = [...new Set([0, ...times.filter(atS => atS <= deadlineS), deadlineS])].sort((a, b) => a - b)
   return seen.slice(1).map((atS, index) => ({ seconds: atS - seen[index]!, from: seen[index]! })).sort((a, b) => b.seconds - a.seconds)[0]!

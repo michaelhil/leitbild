@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test'
-import { actorIdSchema, isoTimestampSchema, nowIso, type SimulationRunEvent, type SimulationRunId } from '../src/core/model/index.ts'
+import { actorIdSchema, isoTimestampSchema, nowIso, type SceneEvent, type SceneId } from '../src/core/model/index.ts'
 import { createSimulationClock } from '../src/core/model/time.ts'
-import type { EventLog } from '../src/core/simulation-runs/event-log.ts'
-import { createSimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
-import { createSimulationRunStateStore, type SimulationRunStateSnapshot } from '../src/core/simulation-runs/state-store.ts'
+import type { EventLog } from '../src/core/scenes/event-log.ts'
+import { createSceneRuntime } from '../src/core/scenes/runtime.ts'
+import { createSceneStateStore, type SceneStateSnapshot } from '../src/core/scenes/state-store.ts'
 import { parseProcedureMarkdown } from '../src/features/procedures/procmd.ts'
 import { processPlantPackView } from '../src/packs/process-plant/ui-pack.ts'
 import { createLocalProcessPlantPackRuntimeAdapter } from '../src/packs/process-plant/sim/adapter.ts'
@@ -21,21 +21,21 @@ const conditionCapabilityId = 'world.process-plant.procedure-condition.evaluate'
 // tells a read cut off by the budget from one blocking on a hung transport.
 const acquisitionBudgetMs = 1_000
 
-/** Run, Hub, Process Plant and dispatch are real; only read-side transport is gated. */
-const setup = async (options: { readonly steps?: number; readonly restored?: SimulationRunStateSnapshot; readonly hangSource?: boolean; readonly timeoutMs?: number; readonly decision?: boolean; readonly foreignScope?: boolean } = {}) => {
+/** Scene, Hub, Process Plant and dispatch are real; only read-side transport is gated. */
+const setup = async (options: { readonly steps?: number; readonly restored?: SceneStateSnapshot; readonly hangSource?: boolean; readonly timeoutMs?: number; readonly decision?: boolean; readonly foreignScope?: boolean } = {}) => {
   const source = scenes.find(scene => scene.id === 'test-plant')!
   const resolved = createTestSceneRuntimeResolver().resolve(source)!
   const scene = { preparedId: resolved.preparedId, runtimeIds: resolved.runtimes.map(runtime => runtime.runtimeId),
     connections: resolved.scene.connections, world: resolved.scene.world, initialObjects: resolved.initialObjects,
     runtimeConfigByRuntimeId: resolved.runtimeConfigByRuntimeId, runtimeConfig: {} }
-  const id = `run-observation-timeout-${crypto.randomUUID()}` as SimulationRunId
-  const stateStore = createSimulationRunStateStore()
+  const id = `scene-observation-timeout-${crypto.randomUUID()}` as SceneId
+  const stateStore = createSceneStateStore()
   const clock = createSimulationClock({ currentTime: scene.world.startsAt, updatedAt: nowIso(), paused: true })
   const initial = options.restored ?? { objects: scene.initialObjects, seq: 0, clock: clock.read() }
   stateStore.hydrate(initial)
   const adapter = createLocalProcessPlantPackRuntimeAdapter()
-  const actual = await createRuntimeHub([adapter]).connect({ simulationRunId: id, scene,
-    initialObjects: initial.objects, runClock: clock, objectById: stateStore.getObject })
+  const actual = await createRuntimeHub([adapter]).connect({ sceneId: id, scene,
+    initialObjects: initial.objects, sceneClock: clock, objectById: stateStore.getObject })
   const plants = await actual.invokeQuery({ capabilityId: 'world.process-plant.plants.list', input: {} }) as { plants: Array<{ id: string; modelRef: string; modelDigest: string }> }
   const plant = plants.plants[0]!
   const document = parseProcedureMarkdown({ source: procedureTestSource, sourcePath: 'wiki/procedures/TIMEOUT.md',
@@ -65,12 +65,12 @@ ${JSON.stringify({ capabilityId: conditionCapabilityId, continuous: true, input:
   let sourceCalls = 0
   const queryGate = deferred<void>()
   const sourceGate = deferred<void>()
-  const persisted: SimulationRunEvent[] = []
+  const persisted: SceneEvent[] = []
   const eventLog: EventLog = { appendMany: async events => { persisted.push(...events) }, readAll: async () => persisted,
     readAfter: async seq => persisted.filter(event => event.seq > seq), readLast: async () => persisted.at(-1) ?? null,
     readLastSeq: async () => persisted.at(-1)?.seq ?? 0, sizeBytes: async () => JSON.stringify(persisted).length }
-  let saved: SimulationRunStateSnapshot | null = null
-  const runtime = await createSimulationRunRuntime({ id, stateStore, runClock: clock, restoredSnapshot: initial,
+  let saved: SceneStateSnapshot | null = null
+  const runtime = await createSceneRuntime({ id, stateStore, sceneClock: clock, restoredSnapshot: initial,
     runtimeConnection: { ...actual, invokeQuery: async request => {
       if (request.capabilityId !== conditionCapabilityId) return await actual.invokeQuery(request)
       queryCalls++
@@ -205,7 +205,7 @@ describe('bounded read-only procedure acquisition', () => {
       const startedAt = performance.now()
       await within(fixture.start())
       // One pass budget starts a pass's first stalled read and none after it:
-      // the start's pass, and each pass the Run's one-second observation timer
+      // the start's pass, and each pass the scene's one-second observation timer
       // coalesced meanwhile, start one read at most. A budget per binding would
       // start all twelve, leaving none "not started".
       const timerPasses = Math.floor((performance.now() - startedAt) / 1_000) + 1

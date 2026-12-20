@@ -4,30 +4,30 @@ import { join } from 'node:path'
 
 const source = (path: string): string => readFileSync(join(import.meta.dir, '..', 'src', path), 'utf8')
 
-describe('the Run page as a screen\'s surface', () => {
+describe('the scene page as a screen\'s surface', () => {
   const route = source('ui/routes/ControlSurfaceRoute.svelte')
   const markup = route.slice(route.indexOf('</script>'))
 
   test('one switch, read from the page\'s query, decides everything a surface page leaves out', () => {
     // The page's query, or for an external screen the surface its item and view name in the curated list.
     expect(route).toMatch(/const surfaceRoute: SurfaceRoute = externalScreen === null \? readSurfaceRoute\(location\.search\)\s*: routeForSurface\(screenView === null \? '' : screenView\.view\.surface\)/)
-    expect(route).toContain("const surfaceMode = surfaceRoute.kind !== 'run'")
+    expect(route).toContain("const surfaceMode = surfaceRoute.kind !== 'scene'")
     // The focus opening and the planning guide's own opening never run on a surface page.
     expect(route).toContain('const routeFocus = surfaceMode ? null : objectIdSchema.safeParse(')
     expect(route).toMatch(/if \(surfaceMode \|\| routeFocus !== null \|\| planningGuideOpened /)
     // Neither the dock nor the scene's guidance briefing is drawn.
-    expect(markup).toMatch(/\{#if !surfaceMode\}\s*<RunViewControls\b/)
+    expect(markup).toMatch(/\{#if !surfaceMode\}\s*<SceneViewControls\b/)
     expect(route).toContain('const mapGuidanceVisible = $derived(!surfaceMode && guidanceOverlayVisible')
     expect(markup).toMatch(/\{#if mapGuidanceVisible && sceneState\?\.guidance\}\s*\{#key sceneState\.guidance\.id\}\s*<SceneGuidance\b/)
   })
 
-  test('a surface page neither reads nor writes the stored Run view preferences', () => {
-    expect(route).toContain('const key = surfaceMode ? null : runViewPreferencesKey(workspaceId, route.simulationRunId)')
-    expect(route).toContain('if (key !== null) try { preferences = readRunViewPreferences(sessionStorage, key) }')
-    expect(route.match(/readRunViewPreferences\(/g)).toHaveLength(1)
+  test('a surface page neither reads nor writes the stored scene view preferences', () => {
+    expect(route).toContain('const key = surfaceMode ? null : sceneViewPreferencesKey(workspaceId, route.sceneId)')
+    expect(route).toContain('if (key !== null) try { preferences = readSceneViewPreferences(sessionStorage, key) }')
+    expect(route.match(/readSceneViewPreferences\(/g)).toHaveLength(1)
     // The one writer runs only for the key the mount set, and a surface page sets none.
-    expect(route.match(/writeRunViewPreferences\(/g)).toHaveLength(1)
-    expect(route).toMatch(/const key = viewPreferencesKey\s*if \(key === null\) return\s*try \{ writeRunViewPreferences\(sessionStorage, key,/)
+    expect(route.match(/writeSceneViewPreferences\(/g)).toHaveLength(1)
+    expect(route).toMatch(/const key = viewPreferencesKey\s*if \(key === null\) return\s*try \{ writeSceneViewPreferences\(sessionStorage, key,/)
     expect(route).toContain('viewPreferencesKey = key')
     // The record holds the panel choices and, with them, the layer groups, Weather, the category eyes and Plan or 3D.
     expect(route).toContain('{ guidance: guidancePreferences, alarms: alarmStripVisible, layout: layoutControlsVisible, panels: surfacePanelOpen, layers: mapLayerGroupVisibility, weather: weatherLayerVisible, categories: categoryMapVisibility, layoutMode }')
@@ -36,12 +36,12 @@ describe('the Run page as a screen\'s surface', () => {
     expect(route.match(/\bcategoryMapVisibility = /g)).toHaveLength(3)
   })
 
-  test('the surface\'s window opens only once the Run is joined, and what the Run cannot show is said in the pane', () => {
-    expect(route).toMatch(/const surfacePresentation = \$derived\(surfaceRoute\.kind === 'run' \|\| !startupDismissed \|\| !snapshotReady \|\| activePack === null \|\| simulationRunId === null\s*\? null\s*: presentSurface\(surfaceRoute,/)
+  test('the surface\'s window opens only once the scene is joined, and what the scene cannot show is said in the pane', () => {
+    expect(route).toMatch(/const surfacePresentation = \$derived\(surfaceRoute\.kind === 'scene' \|\| !startupDismissed \|\| !snapshotReady \|\| activePack === null \|\| sceneId === null\s*\? null\s*: presentSurface\(surfaceRoute,/)
     expect(route).toContain('requestDisplayWindow(presentation.target, false)')
     expect(markup).toMatch(/\{#if surfaceRefusal !== null\}\s*<div class="surface-refusal" role="alert"><p>\{surfaceRefusal\}<\/p><\/div>/)
     // The page asks surface-route.ts and decides nothing about surface strings itself.
-    expect(route).not.toMatch(/['"`]((display|procedures):|map:run)/)
+    expect(route).not.toMatch(/['"`]((display|procedures):|map:scene)/)
   })
 
   test('only the map surface\'s startup depends on the base map: every other surface neither waits for it nor fails with it', () => {
@@ -56,13 +56,13 @@ describe('the Run page as a screen\'s surface', () => {
     // A failed map step does not bring the startup dialog back over the surface; the dialog still lists every step.
     expect(route).toMatch(/startupModalShouldShow\(\{\s*routeMode,\s*dismissed: startupDismissed,\s*steps: awaitedStartupSteps,\s*\}\)/)
     expect(markup).toMatch(/<StartupModal\s+steps=\{startupSteps\}/)
-    // What a surface shows waits for the join, the snapshot and the Packs. Of the map it asks only whether the Run has one, never whether it is ready.
+    // What a surface shows waits for the join, the snapshot and the Packs. Of the map it asks only whether the scene has one, never whether it is ready.
     const presentation = route.slice(route.indexOf('const surfacePresentation = $derived('), route.indexOf('const surfaceRefusal'))
     expect(presentation).not.toContain('mapReady')
     expect(presentation.match(/\bmap[A-Z]\w*/g)).toEqual(['mapVisible'])
     expect(presentation).toMatch(/\}, mapVisible\)\)\s*$/)
     expect(route).toContain('const mapVisible = $derived(mapConfig !== null)')
-    // The map mounts where it is loaded, and only the Run page and the map surface load it.
+    // The map mounts where it is loaded, and only the scene page and the map surface load it.
     expect(markup).toMatch(/\{#if effectiveMapConfig && OperationalMap\}\s*<OperationalMap\b/)
     expect(markup).not.toMatch(/\{#if [^}]*surfaceMode[^}]*\}\s*<OperationalMap\b/)
   })
@@ -120,7 +120,7 @@ describe('the Run page as a screen\'s surface', () => {
     const modal = source('ui/procedures/ProcedureSystemModal.svelte')
     expect(markup).toContain('placeOnScreen={surfaceMode ? null : placeOnScreen}')
     expect(markup).toContain('placeOnScreen={surfaceMode ? undefined : () => placeOnScreen(procedureWindowSurface({ objectId: windowEntry.object.id, label: windowEntry.object.label }))}')
-    expect(route).toContain('requestSurfacePlace({ workspaceId: activeWorkspaceId(), simulationRunId: displayWindowRunId }, placed, { parent: window.parent, origin: location.origin })')
+    expect(route).toContain('requestSurfacePlace({ workspaceId: activeWorkspaceId(), sceneId: displayWindowSceneId }, placed, { parent: window.parent, origin: location.origin })')
     expect(window).toContain('const placeable = $derived(placeOnScreen === null || current === null ? null : deckEntrySurface(current))')
     // In the More menu where the header is narrow, and beside Pin where it is wide.
     const more = window.slice(window.indexOf("{:else if popover === 'more'}"))
@@ -129,7 +129,7 @@ describe('the Run page as a screen\'s surface', () => {
     expect(modal).toMatch(/\{#if placeOnScreen\}\s*<button type="button" title="Open on another screen…"[^>]*onclick=\{placeOnScreen\}/)
   })
 
-  test('the map surface is the Run\'s map alone: no rail and no Pack panel, and the map, its status line and the role bar stay', () => {
+  test('the map surface is the scene\'s map alone: no rail and no Pack panel, and the map, its status line and the role bar stay', () => {
     expect(route).toContain("const mapSurface = surfaceRoute.kind === 'surface' && surfaceRoute.surface.kind === 'map'")
     // It opens no window: the map is the surface.
     expect(route).toContain("if (presentation === null || presentation.kind === 'refused' || presentation.kind === 'map') return")
@@ -151,7 +151,7 @@ describe('the Run page as a screen\'s surface', () => {
     // The view group belongs to the map, so the map surface has the switch between light and dark mode too.
     expect(markup).toMatch(/<OperationalMap\b[\s\S]*?\{cameraButtons\}\s*onCameraAction=\{actOnCamera\}/)
     expect(markup).toMatch(/<WorldStatusLine \{clock\}/)
-    expect(markup).toMatch(/\{#if runRoles && heldRoleIds\}\s*<RoleBar\b/)
+    expect(markup).toMatch(/\{#if sceneRoles && heldRoleIds\}\s*<RoleBar\b/)
   })
 
   test('on the map surface a click orders nothing and leaves nothing selected, and a display it opens is an ordinary window', () => {
@@ -169,7 +169,7 @@ describe('the Run page as a screen\'s surface', () => {
     expect(route).toContain('const startingId = startingSelection(perspective.snapshot.objects, perspectiveContext)')
     expect(route).toContain('startingControllerId: list => startingSelection(list, targetContextFor(list)),')
     expect(source('ui/app/control-surface-session.ts')).toContain('config.setSelectedControllerId(config.startingControllerId(snapshot.objects))')
-    // The display a click opens is requested as from the Run page; only a display or dashboard surface fills the pane (pinned above).
+    // The display a click opens is requested as from the scene page; only a display or dashboard surface fills the pane (pinned above).
     expect(route).toMatch(/if \(route\.kind === 'display'\) \{[^}]*if \(placementMode === null\) openDisplayFromPress\(route\.objectId\)/)
   })
 

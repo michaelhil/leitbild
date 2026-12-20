@@ -120,7 +120,7 @@ describe('copy rules (plan v2 §4.4, §4.5, C16)', () => {
     }
   })
 
-  test('Workspace, Run and Pack are capitalised as defined terms', () => {
+  test('Workspace, scene and Pack are capitalised as defined terms', () => {
     for (const text of allText()) expect(text).not.toMatch(/\b(workspaces?|packs?)\b/)
   })
 })

@@ -177,7 +177,7 @@ describe('operator authority on the existing proportional valve controller', () 
       set('feedwaterControlValveA.controllerSetpoint', 100)
       set('feedwaterControlValveA.positionFraction', 1)
       run(1)
-      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run-controller-proof' as never, sourceRuntimeId: 'process-plant.local' })
+      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'scene-controller-proof' as never, sourceRuntimeId: 'process-plant.local' })
     }
     expect(read('feedwaterControlValveA.isolationSignal')).toBe(true)
     expect(read('feedwaterControlValveA.positionFraction')).toBe(0)

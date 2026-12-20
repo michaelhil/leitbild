@@ -52,7 +52,7 @@ export type StartState =
   | { readonly phase: 'failed'; readonly key: string; readonly moduleId: string; readonly step: StartStepId; readonly text: string; readonly action: StartFailureAction }
 
 export interface StartResult {
-  /** Where the created Run or conversation opens, or null when the Capability created nothing to open. */
+  /** Where the created scene or conversation opens, or null when the Capability created nothing to open. */
   readonly destination: string | null
 }
 
@@ -166,7 +166,7 @@ export const createStartRunner = (ports: StartRunnerPorts): StartRunner => {
 
     signal.throwIfAborted()
     step(target, 'starting')
-    const requiredResource = descriptor.ref.type === 'world.prepared-scene' ? 'world.simulation-run'
+    const requiredResource = descriptor.ref.type === 'world.prepared-scene' ? 'world.scene'
       : descriptor.ref.type === 'agents.room-definition' ? 'agents.room'
         : descriptor.ref.type === 'planning.plan-definition' ? 'planning.plan' : undefined
     const receipt = await invokeDefinitionStart({
@@ -189,7 +189,7 @@ export const createStartRunner = (ports: StartRunnerPorts): StartRunner => {
     step(target, 'opening')
     const { created } = receipt
     const opens = created.some(resource =>
-      (resource.moduleId === 'world' && resource.type === 'world.simulation-run') || (resource.moduleId === 'agents' && resource.type === 'agents.room')
+      (resource.moduleId === 'world' && resource.type === 'world.scene') || (resource.moduleId === 'agents' && resource.type === 'agents.room')
       || (resource.moduleId === 'planning' && resource.type === 'planning.plan'))
     return { destination: opens ? launchDestination(target.workspaceId, created) : null }
   }

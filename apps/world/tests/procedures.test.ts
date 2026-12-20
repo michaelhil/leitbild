@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
-import type { ActorId, CommandEnvelope, SimulationRunEvent, SimulationRunId, EventId, IsoTimestamp, ObjectId, ProcedureDocument, OperationalObject } from '../src/core/model/index.ts'
+import type { ActorId, CommandEnvelope, SceneEvent, SceneId, EventId, IsoTimestamp, ObjectId, ProcedureDocument, OperationalObject } from '../src/core/model/index.ts'
 import { nowIso } from '../src/core/model/index.ts'
-import { createSimulationRunStateStore } from '../src/core/simulation-runs/state-store.ts'
+import { createSceneStateStore } from '../src/core/scenes/state-store.ts'
 import { parseProcedureMarkdown } from '../src/features/procedures/procmd.ts'
 import { prepareProcedureCommand, type ProcedureCommitContext } from '../src/features/procedures/run-state.ts'
 
@@ -78,7 +78,7 @@ const unitBScope = {
 
 describe('procedure system', () => {
   test('owner applicability is checked against current target at serialized commit, not stale preparation', async () => {
-    const command: CommandEnvelope = { id: 'command:applicability' as CommandEnvelope['id'], simulationRunId: 'test' as SimulationRunId,
+    const command: CommandEnvelope = { id: 'command:applicability' as CommandEnvelope['id'], sceneId: 'test' as SceneId,
       actorId: 'operator:test' as ActorId, kind: 'world.procedure.run.start', targetObjectIds: [], issuedAt: nowIso(),
       payload: { sourceId: source.sourceId, sourceRevision: source.revision, procedureId: 'E-0', scope: unitAScope } }
     // Test-only minimal target isolates the owner boundary from physical mechanics.
@@ -88,7 +88,7 @@ describe('procedure system', () => {
         if ((object.packData as { model: string }).model !== 'expected') throw new Error('owner rejected changed model')
       } })
     let seq = 0
-    const context = { simulationRunId: command.simulationRunId, at: command.issuedAt, procedures: undefined, actorKind: 'person' as const,
+    const context = { sceneId: command.sceneId, at: command.issuedAt, procedures: undefined, actorKind: 'person' as const,
       objectIds: new Set([target.id]), factory: { eventId: () => `event:${++seq}` as EventId, nextSeq: () => seq } }
     expect(() => commit!({ ...context, objects: new Map([[target.id, { ...target, packData: { model: 'changed' } }]]) })).toThrow('changed model')
     expect(seq).toBe(0)
@@ -97,9 +97,9 @@ describe('procedure system', () => {
   })
   test('cross-procedure step entry selects exact pinned destination, preserves resumed history, rejects races and missing destinations atomically', async () => {
     let seq = 0
-    const simulationRunId = 'step-destination-test' as SimulationRunId
+    const sceneId = 'step-destination-test' as SceneId
     const at = nowIso()
-    const store = createSimulationRunStateStore()
+    const store = createSceneStateStore()
     store.hydrate({ objects: [], seq: 0 })
     const origin = parseProcedureMarkdown({ source, sourcePath: 'P.md', sourceUrl: '/wiki?path=P.md', rawMarkdown:
       e0Fixture.replace('[[FR-S.1]]', '[[N4#abnormal-coast]]') })
@@ -109,12 +109,12 @@ describe('procedure system', () => {
       expect(input.sourceRevision).toBe(source.revision)
       return input.procedureId === 'E-0' ? origin : target
     }
-    const base = { id: 'command:test' as CommandEnvelope['id'], simulationRunId, actorId: 'actor:test' as ActorId,
+    const base = { id: 'command:test' as CommandEnvelope['id'], sceneId, actorId: 'actor:test' as ActorId,
       targetObjectIds: [], issuedAt: at }
     const factory = { eventId: () => `event:${++seq}` as EventId, nextSeq: () => seq }
     const run = (id: string) => store.snapshot().procedures!.runs.find(run => run.procedureId === id)!
     const execute = async (command: CommandEnvelope) => {
-      const events = await procedureCommandEvents({ simulationRunId, at, command, factory, procedures: store.snapshot().procedures, readDocument })
+      const events = await procedureCommandEvents({ sceneId, at, command, factory, procedures: store.snapshot().procedures, readDocument })
       for (const event of events!) store.apply(event)
       return events!
     }
@@ -133,9 +133,9 @@ describe('procedure system', () => {
     expect(run('N4').stepStates.find(step => step.stepId === 'verify-reactor-trip')?.assessment).toBe('complete')
     expect(oldHistory.find(step => step.stepId === 'verify-reactor-trip')?.assessment).toBe('complete')
     // Independent copy/restore retains the selected branch and destination.
-    const copied = createSimulationRunStateStore(); copied.hydrate(store.snapshot())
+    const copied = createSceneStateStore(); copied.hydrate(store.snapshot())
     expect(copied.snapshot().procedures).toEqual(store.snapshot().procedures)
-    const context = { simulationRunId, at, factory, procedures: store.snapshot().procedures, actorKind: 'person' as const, objectIds: new Set(['halden-unit-a']) }
+    const context = { sceneId, at, factory, procedures: store.snapshot().procedures, actorKind: 'person' as const, objectIds: new Set(['halden-unit-a']) }
     expect(() => prepare!(context)).toThrow() // Source/destination changed after asynchronous preparation.
     const fresh = { ...store.snapshot().procedures!, runs: store.snapshot().procedures!.runs.map(run => run.procedureId === 'E-0' ? { ...run, status: 'active' as const } : run) }
     const before = store.snapshot().procedures
@@ -145,17 +145,17 @@ describe('procedure system', () => {
   })
   test('uninstalled engineering procedures cannot start, resume, or be entered by a live transition', async () => {
     let seq = 0
-    const simulationRunId = 'uninstalled-procedure-test' as SimulationRunId
+    const sceneId = 'uninstalled-procedure-test' as SceneId
     const at = nowIso()
-    const command: CommandEnvelope = { id: 'command:start' as CommandEnvelope['id'], simulationRunId,
+    const command: CommandEnvelope = { id: 'command:start' as CommandEnvelope['id'], sceneId,
       actorId: 'actor:operator' as ActorId, kind: 'world.procedure.run.start', targetObjectIds: [], issuedAt: at,
       payload: { sourceId: source.sourceId, sourceRevision: source.revision, procedureId: 'E-0', scope: unitAScope } }
-    const common = { simulationRunId, at, command, procedures: undefined,
+    const common = { sceneId, at, command, procedures: undefined,
       factory: { eventId: () => `event:${++seq}` as EventId, nextSeq: () => seq } }
     const uninstalled = { ...parseFixture(), annotations: { 'runtime-bindings': 'uninstalled' } }
     await expect(procedureCommandEvents({ ...common, readDocument: async () => uninstalled })).rejects.toThrow('uninstalled runtime bindings')
     const events = await procedureCommandEvents({ ...common, readDocument: async () => parseFixture() })
-    const store = createSimulationRunStateStore()
+    const store = createSceneStateStore()
     store.hydrate({ objects: [], seq: 0 })
     for (const event of events!) store.apply(event)
     const run = store.snapshot().procedures!.runs[0]!
@@ -221,11 +221,11 @@ describe('procedure system', () => {
 
   test('procedure commands create durable run-state events and restore into snapshots', async () => {
     let seq = 0
-    const simulationRunId = 'procedure-test' as SimulationRunId
+    const sceneId = 'procedure-test' as SceneId
     const at = nowIso()
     const command: CommandEnvelope = {
       id: 'command:procedure-start' as CommandEnvelope['id'],
-      simulationRunId,
+      sceneId,
       actorId: 'actor:operator' as ActorId,
       kind: 'world.procedure.run.start',
       targetObjectIds: [],
@@ -238,7 +238,7 @@ describe('procedure system', () => {
       issuedAt: at,
     }
     const started = await procedureCommandEvents({
-      simulationRunId,
+      sceneId,
       at,
       command,
       procedures: undefined,
@@ -249,8 +249,8 @@ describe('procedure system', () => {
       readDocument: async () => parseFixture(),
     })
     if (!started) throw new Error('procedure command was not handled')
-    const startEvent = started[0] as SimulationRunEvent
-    const store = createSimulationRunStateStore()
+    const startEvent = started[0] as SceneEvent
+    const store = createSceneStateStore()
     store.hydrate({ objects: [], seq: 0 })
     store.apply(startEvent)
     const runId = store.snapshot().procedures?.runs[0]?.runId
@@ -259,7 +259,7 @@ describe('procedure system', () => {
     expect(store.snapshot().procedures?.runs[0]?.currentStepId).toBe('verify-reactor-trip')
 
     const update = await procedureCommandEvents({
-      simulationRunId,
+      sceneId,
       at,
       command: {
         ...command,
@@ -281,7 +281,7 @@ describe('procedure system', () => {
       readDocument: async () => parseFixture(),
     })
     if (!update) throw new Error('procedure update command was not handled')
-    store.apply(update[0] as SimulationRunEvent)
+    store.apply(update[0] as SceneEvent)
     expect(store.snapshot().procedures?.runs[0]?.currentStepId).toBe('verify-turbine-trip')
 
     expect(store.snapshot().procedures?.runs[0]?.stepStates).toEqual([{
@@ -295,52 +295,52 @@ describe('procedure system', () => {
 
   test('a selected branch is kept on its step with its basis through the step update that follows, and a driver change projects onto the run', async () => {
     let seq = 0
-    const simulationRunId = 'procedure-decision-test' as SimulationRunId
+    const sceneId = 'procedure-decision-test' as SceneId
     const at = nowIso()
     const factory = { eventId: () => `event:${++seq}` as EventId, nextSeq: () => seq }
     const base: CommandEnvelope = {
-      id: 'command:decision-start' as CommandEnvelope['id'], simulationRunId, actorId: 'actor:operator' as ActorId,
+      id: 'command:decision-start' as CommandEnvelope['id'], sceneId, actorId: 'actor:operator' as ActorId,
       kind: 'world.procedure.run.start', targetObjectIds: [], issuedAt: at,
       payload: { sourceId: 'pwr-ops', sourceRevision: source.revision, procedureId: 'E-0', scope: unitAScope },
     }
-    const store = createSimulationRunStateStore()
+    const store = createSceneStateStore()
     store.hydrate({ objects: [], seq: 0 })
-    const started = await procedureCommandEvents({ simulationRunId, at, command: base, procedures: undefined, factory, readDocument: async () => parseFixture() })
-    for (const event of started ?? []) store.apply(event as SimulationRunEvent)
+    const started = await procedureCommandEvents({ sceneId, at, command: base, procedures: undefined, factory, readDocument: async () => parseFixture() })
+    for (const event of started ?? []) store.apply(event as SceneEvent)
     const runId = store.snapshot().procedures?.runs[0]?.runId
     if (!runId) throw new Error('procedure run was not projected')
     const transition = await procedureCommandEvents({
-      simulationRunId, at, factory, readDocument: async () => parseFixture(), procedures: store.snapshot().procedures,
+      sceneId, at, factory, readDocument: async () => parseFixture(), procedures: store.snapshot().procedures,
       command: { ...base, id: 'command:decision-branch' as CommandEnvelope['id'], kind: 'world.procedure.run.transition',
         payload: { runId, stepId: 'verify-reactor-trip', branchIndex: 0, basis: 'Both trip breakers read open; power falling.' } },
     })
-    for (const event of transition ?? []) store.apply(event as SimulationRunEvent)
+    for (const event of transition ?? []) store.apply(event as SceneEvent)
     const step = store.snapshot().procedures?.runs[0]?.stepStates.find(state => state.stepId === 'verify-reactor-trip')
     const branch = parseFixture().steps[0]!.branches[0]!
     expect(step?.decision).toMatchObject({ branchIndex: 0, label: branch.label, targetKind: branch.targetKind, target: branch.target, selectedBy: 'actor:operator' })
     expect(store.snapshot().procedures?.runs[0]?.currentStepId).toBe(branch.target)
 
     const driver = { kind: 'ai' as const, actorId: 'actor:ai:assistant' as ActorId, label: 'Assistant', since: at }
-    store.apply({ id: `event:${++seq}` as EventId, simulationRunId, seq, at, provenance: { source: 'ai' },
-      type: 'procedure.run.driver.changed', runId, driver, reason: 'claimed', changedAt: at, changedBy: driver.actorId } as SimulationRunEvent)
+    store.apply({ id: `event:${++seq}` as EventId, sceneId, seq, at, provenance: { source: 'ai' },
+      type: 'procedure.run.driver.changed', runId, driver, reason: 'claimed', changedAt: at, changedBy: driver.actorId } as SceneEvent)
     expect(store.snapshot().procedures?.runs[0]?.driver).toEqual(driver)
-    store.apply({ id: `event:${++seq}` as EventId, simulationRunId, seq, at, provenance: { source: 'operator' },
-      type: 'procedure.run.driver.changed', runId, reason: 'person-acted', changedAt: at, changedBy: 'actor:operator' } as SimulationRunEvent)
+    store.apply({ id: `event:${++seq}` as EventId, sceneId, seq, at, provenance: { source: 'operator' },
+      type: 'procedure.run.driver.changed', runId, reason: 'person-acted', changedAt: at, changedBy: 'actor:operator' } as SceneEvent)
     expect(store.snapshot().procedures?.runs[0]?.driver).toBeUndefined()
   })
 
   test('procedure runs are scoped per unit and reset clears only the selected unit procedure', async () => {
     let seq = 0
-    const simulationRunId = 'procedure-test' as SimulationRunId
+    const sceneId = 'procedure-test' as SceneId
     const at = nowIso()
     const baseCommand = {
-      simulationRunId,
+      sceneId,
       actorId: 'actor:operator' as ActorId,
       kind: 'world.procedure.run.start',
       targetObjectIds: [],
       issuedAt: at,
     } satisfies Omit<CommandEnvelope, 'id' | 'payload'>
-    const store = createSimulationRunStateStore()
+    const store = createSceneStateStore()
     store.hydrate({ objects: [], seq: 0 })
     const commandFactory = {
       eventId: () => `event:${++seq}` as EventId,
@@ -349,7 +349,7 @@ describe('procedure system', () => {
 
     for (const [id, scope] of [['command:start-a', unitAScope], ['command:start-b', unitBScope]] as const) {
       const events = await procedureCommandEvents({
-        simulationRunId,
+        sceneId,
         at,
         command: {
           ...baseCommand,
@@ -366,7 +366,7 @@ describe('procedure system', () => {
         readDocument: async () => parseFixture(),
       })
       if (!events) throw new Error('procedure command was not handled')
-      store.apply(events[0] as SimulationRunEvent)
+      store.apply(events[0] as SceneEvent)
     }
 
     expect(store.snapshot().procedures?.runs.map(run => run.scope.plantId).sort()).toEqual([
@@ -377,7 +377,7 @@ describe('procedure system', () => {
     let duplicate = 'accepted'
     try {
       await procedureCommandEvents({
-        simulationRunId,
+        sceneId,
         at,
         command: {
           ...baseCommand,
@@ -399,7 +399,7 @@ describe('procedure system', () => {
     expect(duplicate).toContain('reset it before starting another run')
 
     const reset = await procedureCommandEvents({
-      simulationRunId,
+      sceneId,
       at,
       command: {
         ...baseCommand,
@@ -412,13 +412,13 @@ describe('procedure system', () => {
       readDocument: async () => parseFixture(),
     })
     if (!reset) throw new Error('procedure reset command was not handled')
-    store.apply(reset[0] as SimulationRunEvent)
+    store.apply(reset[0] as SceneEvent)
 
     expect(store.snapshot().procedures?.runs.map(run => run.scope.plantId)).toEqual(['halden-unit-b'])
 
     store.apply({
       id: 'event:unit-b-deleted' as EventId,
-      simulationRunId,
+      sceneId,
       seq: ++seq,
       at,
       provenance: { source: 'operator' },

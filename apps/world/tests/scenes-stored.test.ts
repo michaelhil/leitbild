@@ -6,9 +6,9 @@ import { afterEach, expect, test } from 'bun:test'
 import { access, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { SimulationRunId } from '../src/core/model/index.ts'
+import type { SceneId } from '../src/core/model/index.ts'
 import { sceneDigest, givenSceneOf, isSceneFormRefusal, scenePaths } from '../src/core/scenes/stored.ts'
-import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
+import { createSceneRegistry } from '../src/core/scenes/registry.ts'
 import type { PackRuntimeAdapter } from '../src/simulation/protocol.ts'
 import { fixtureCommandIds, fixturePackId } from './fixtures/fixture-pack.ts'
 import { testScene } from './fixtures/scene.ts'
@@ -18,21 +18,21 @@ const folders: string[] = []
 afterEach(async () => { for (const folder of folders.splice(0)) await rm(folder, { recursive: true, force: true }) })
 
 const registryIn = (dataDir: string, workspaceId: WorkspaceId, runtimeAdapters: ReadonlyArray<PackRuntimeAdapter> = createTestPackRuntimeAdapters()) =>
-  createSimulationRunRegistry({ dataDir, workspaceId, sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), runtimeAdapters })
+  createSceneRegistry({ dataDir, workspaceId, sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), runtimeAdapters })
 const setup = async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'scenes-stored-'))
   folders.push(dataDir)
   const workspaceId = newWorkspaceId()
   return { dataDir, workspaceId, registry: registryIn(dataDir, workspaceId) }
 }
-const pathsIn = (dataDir: string, workspaceId: WorkspaceId, id: SimulationRunId) => scenePaths(join(dataDir, 'workspaces', workspaceId, 'world', 'scenes'), id)
+const pathsIn = (dataDir: string, workspaceId: WorkspaceId, id: SceneId) => scenePaths(join(dataDir, 'workspaces', workspaceId, 'world', 'scenes'), id)
 /** The response fixture as a scene of one's own in this Workspace, and the same with one unit renamed. */
 const { arranged: response, told } = testScene('test-response')
 const [unitId, unit] = Object.entries(response.parts).find(([, thing]) => thing.is === 'fixture-unit')!
 const own = givenSceneOf({ told, arranged: { ...response, id: 'own-response' } })
 const renamed = givenSceneOf({ told, arranged: { ...response, id: 'own-response', parts: { ...response.parts, [unitId]: { ...unit, label: 'Renamed unit' } } } })
 /** Advances scene `id` and waits until the advance has finished, paused. */
-const advanced = async (registry: ReturnType<typeof registryIn>, id: SimulationRunId, minutes: number) => {
+const advanced = async (registry: ReturnType<typeof registryIn>, id: SceneId, minutes: number) => {
   await registry.advanceExecution(id, { minutes, onComplete: 'pause' })
   for (let attempt = 0; attempt < 400 && (await registry.executionStatus(id)).acceleration?.status === 'running'; attempt += 1) await Bun.sleep(25)
 }
@@ -167,7 +167,7 @@ test('a now saved by an engine of another version begins again from its beginnin
   try {
     const now = await later.load(made.id)
     expect(Date.parse(now.snapshot().clock!.currentTime) - Date.parse(response.conditions.date!)).toBeLessThan(1_000)
-    expect(now.events()[0]).toMatchObject({ type: 'simulationRun.reset', reason: 'Begun again: what was saved no longer fits this release' })
+    expect(now.events()[0]).toMatchObject({ type: 'scene.reset', reason: 'Begun again: what was saved no longer fits this release' })
   } finally { await later.shutdown() }
 })
 
@@ -188,7 +188,7 @@ test('a plant saved with an earlier plant model begins again from its beginning,
   const later = registryIn(dataDir, workspaceId)
   try {
     const now = await later.load(made.id)
-    expect(now.events()[0]).toMatchObject({ type: 'simulationRun.reset', reason: 'Begun again: what was saved no longer fits this release' })
+    expect(now.events()[0]).toMatchObject({ type: 'scene.reset', reason: 'Begun again: what was saved no longer fits this release' })
   } finally { await later.shutdown() }
 })
 

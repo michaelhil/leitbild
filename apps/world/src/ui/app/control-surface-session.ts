@@ -1,13 +1,13 @@
-import type { SimulationRunId, ObjectId, OperationalObject, SceneExecutionState, SimulationClockState } from '../../core/model/index.ts'
+import type { SceneId, ObjectId, OperationalObject, SceneExecutionState, SimulationClockState } from '../../core/model/index.ts'
 import type { StartupStepId } from '../startup.ts'
-import type { SimulationRunResponse } from '../types.ts'
+import type { SceneResponse } from '../types.ts'
 
 export interface ControlSurfaceSnapshotStartupConfig {
-  readonly response: SimulationRunResponse
+  readonly response: SceneResponse
   readonly startStep: (id: StartupStepId) => void
   readonly completeStep: (id: StartupStepId) => void
   readonly setActiveStartupStep: (id: StartupStepId) => void
-  readonly setSimulationRunId: (id: SimulationRunId) => void
+  readonly setSceneId: (id: SceneId) => void
   readonly setObjects: (objects: OperationalObject[]) => void
   readonly setSceneState: (state: SceneExecutionState | undefined) => void
   readonly setClock: (clock: SimulationClockState | undefined) => void
@@ -19,21 +19,21 @@ export interface ControlSurfaceSnapshotStartupConfig {
   readonly setSnapshotReady: (ready: boolean) => void
   readonly loadSurfaceForScene: (preparedId: string) => Promise<void>
   readonly completeObjectsWhenReady: () => Promise<void>
-  readonly connectRealtime: (id: SimulationRunId) => void
+  readonly connectRealtime: (id: SceneId) => void
 }
 
 export const completeControlSurfaceStartupFromSnapshot = async (
   config: ControlSurfaceSnapshotStartupConfig,
 ): Promise<void> => {
   const snapshot = config.response.snapshot
-  config.completeStep('simulation-run')
+  config.completeStep('scene')
   config.setActiveStartupStep('snapshot')
   config.startStep('snapshot')
-  config.setSimulationRunId(config.response.id)
+  config.setSceneId(config.response.id)
   config.setObjects([...snapshot.objects])
   config.setSceneState(snapshot.scene)
   config.setClock(snapshot.clock)
-  if (!snapshot.scene?.preparedId) throw new Error('simulation run snapshot is missing scene state')
+  if (!snapshot.scene?.preparedId) throw new Error('scene snapshot is missing scene state')
   config.setExpectedRealtimePreparedId(snapshot.scene.preparedId)
   config.setSelectedControllerId(config.startingControllerId(snapshot.objects))
   config.setSeenRevisions(new Map(snapshot.objects.map(object => [object.id, object.revision])))

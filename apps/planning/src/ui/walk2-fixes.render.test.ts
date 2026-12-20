@@ -31,7 +31,7 @@ const writeOf = (model: PlanModel) => ({
 describe("maint's second walk, screen defects", () => {
   test('D2-01, D2-02, D2-03 (R2-1): adding a World truck is not refused; what Generate still needs is listed, by name', () => {
     const inputs = supplyRunInputs()
-    const model = modelOf({ ...inputs, settings: { ...inputs.settings, run: { id: 'run-1', linkedAt: '2026-09-03T08:00:00Z' } } })
+    const model = modelOf({ ...inputs, settings: { ...inputs.settings, scene: { id: 'scene-1', linkedAt: '2026-09-03T08:00:00Z' } } })
     const pending = [{ edit: 'resource' as const, key: 'Truck-9', label: 'Truck 9', kind: 'tool' as const, count: 1, calendar: 'exercise', attributes: [], locator: 'fieldwork/unit/unit%3Atruck-9', source: { by: 'planner' as const } }]
     const preview: Preview = {
       label: 'Add Truck 9 as a tool', refusal: null, asks: null,
@@ -92,7 +92,7 @@ describe("maint's second walk, screen defects", () => {
   test('T0s-01, T0s-03 (R2-6): when the linked simulation is outside the window, attention says so and offers to align it', () => {
     const inputs = trainAInputs()
     const at = '2026-09-03T08:00:00Z'
-    const model = modelOf({ ...inputs, settings: { ...inputs.settings, run: { id: 'run-1', linkedAt: at } }, world: { refreshedAt: at, facts: [{ locator: inputs.equipment.find(item => item.key === 'SWB')!.locator!, id: 'running', label: 'Running', quantity: 'state', value: true, basis: 'observed', at }] } })
+    const model = modelOf({ ...inputs, settings: { ...inputs.settings, scene: { id: 'scene-1', linkedAt: at } }, world: { refreshedAt: at, facts: [{ locator: inputs.equipment.find(item => item.key === 'SWB')!.locator!, id: 'running', label: 'Running', quantity: 'state', value: true, basis: 'observed', at }] } })
     const card = attentionCards(model, contextOf(model)).find(item => item.actions.includes('align-window'))!
     expect(card.title).toBe("The linked simulation is at Thu 3 Sep 10:00 (simulation time), outside this plan's window, Mon 16 Nov 07:00 to Sat 21 Nov 07:00.")
     // Hand calculation: the window is 5 days long; it moves to start at the simulation's hour, 08:00 UTC.

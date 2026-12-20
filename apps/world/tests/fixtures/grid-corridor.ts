@@ -3,7 +3,7 @@
 // the A path above its emergency rating and loads the B path near its rating. Reactances of lines
 // of 20–40 km keep the AC flows within 2 % of the DC ones (L's unit holds its voltage); twice
 // these, the A path's reactive losses take L to 0.8 pu and its relays trip at once.
-import type { ActorId, CommandId, IsoTimestamp, ObjectId, SimulationRunId } from '../../src/core/model/index.ts'
+import type { ActorId, CommandId, IsoTimestamp, ObjectId, SceneId } from '../../src/core/model/index.ts'
 import type { CompiledGridDefinition, GridBranchDefinition, GridBusDefinition, GridModelDefinition } from '../../src/packs/electric-grid/grid-model.ts'
 import { applyGridCommand } from '../../src/packs/electric-grid/runtime/apply-command.ts'
 import { drainGridSignals, type GridRuntimeSignal } from '../../src/packs/electric-grid/runtime/grid-signals.ts'
@@ -94,7 +94,7 @@ export const steppedGrid = (definition: CompiledGridDefinition) => {
     command: (kind: string, payload: Readonly<Record<string, unknown>>): { readonly ok: boolean; readonly reason?: string } => {
       const result = applyGridCommand(grid, {
         id: `command:${crypto.randomUUID()}` as CommandId,
-        simulationRunId: 'run-grid-protection' as SimulationRunId,
+        sceneId: 'scene-grid-protection' as SceneId,
         actorId: 'actor:protection-test' as ActorId,
         kind,
         targetObjectIds: [grid.definition.gridId as ObjectId],

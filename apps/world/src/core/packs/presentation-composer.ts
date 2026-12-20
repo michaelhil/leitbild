@@ -9,7 +9,7 @@ export interface PackPresentationComposerContext {
   readonly pack: ActivePackViews | null
   readonly objects: ReadonlyArray<OperationalObject>
   readonly currentTime?: IsoTimestamp
-  /** The roles the screen shows in a role Run (`PackObjectPresentationContext.seenRoleIds`). */
+  /** The roles the screen shows in a role scene (`PackObjectPresentationContext.seenRoleIds`). */
   readonly seenRoleIds?: ReadonlyArray<string>
 }
 

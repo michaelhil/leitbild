@@ -31,7 +31,7 @@ describe('proposal card wiring', () => {
 
   test('the route gives each proposal of a turn World\'s status, read through the Host as its proposer', async () => {
     const workspaceId = newWorkspaceId()
-    const run = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.simulation-run', id: 'run-1' })
+    const scene = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.scene', id: 'scene-1' })
     const hostRequests: unknown[] = []
     const host = Bun.serve({
       port: 0,
@@ -56,7 +56,7 @@ describe('proposal card wiring', () => {
       system.executionStore.beginTurn({ id: 'turn-1', roomId: room.profile.id, agentId: assistant.id, startedAt: 1 })
       system.executionStore.recordAttempt('turn-1', { id: 'call_0_0', tool: 'workspace_call', arguments: { calls: [{ key: 'propose', operationId: PROPOSE_OPERATION_ID, input }] }, startedAt: 2 })
       system.executionStore.recordOutcome('turn-1', 'call_0_0', { success: true, data: { results: [
-        { key: 'propose', operationId: PROPOSE_OPERATION_ID, target: { kind: 'resource', ref: run }, success: true, data: { ok: true, commandId: 'command:p1', acceptedAt: 'x' } },
+        { key: 'propose', operationId: PROPOSE_OPERATION_ID, target: { kind: 'resource', ref: scene }, success: true, data: { ok: true, commandId: 'command:p1', acceptedAt: 'x' } },
       ] } })
       system.executionStore.finishTurn('turn-1', 'completed')
 
@@ -73,7 +73,7 @@ describe('proposal card wiring', () => {
       expect(cards[0]).toMatchObject({ target: 'MOV-8000A', value: 0, outcome: { kind: 'recorded', proposalId: 'command:p1', proposal: { status: 'approved', word: 'SHUT' } } })
       expect(hostRequests).toEqual([{
         path: `/api/workspaces/${workspaceId}/capabilities/world.process-plant.control.proposals/invoke`,
-        body: { resource: run, input: { plantId: 'plant:halden-1' }, actor: { kind: 'ai', id: assistant.id, displayName: 'Shift advisor' } },
+        body: { resource: scene, input: { plantId: 'plant:halden-1' }, actor: { kind: 'ai', id: assistant.id, displayName: 'Shift advisor' } },
       }])
       expect((await call('no-such-turn')).status).toBe(404)
     } finally {

@@ -26,7 +26,7 @@
       if (!response.ok) throw new Error(body.error?.message ?? `Recorded decision unavailable (${response.status})`)
       const result = procedureTransitionDecisionSchema.parse(body.result)
       const actual = procedureDecisionLocator(result)
-      if (String(result.event.simulationRunId) !== String(shown.subject.id) || Object.entries(input).some(([key, value]) => actual[key as keyof typeof actual] !== value)) {
+      if (String(result.event.sceneId) !== String(shown.subject.id) || Object.entries(input).some(([key, value]) => actual[key as keyof typeof actual] !== value)) {
         throw new Error('Recorded decision identity does not match this view')
       }
       if (!abort.signal.aborted) decision = result

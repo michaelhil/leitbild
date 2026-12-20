@@ -3,14 +3,14 @@ import { geoJsonGeometrySchema, type GeoJsonGeometry } from './geo.ts'
 import {
   actorIdSchema,
   clientIdSchema,
-  simulationRunIdSchema,
+  sceneIdSchema,
   idSchema,
   notificationIdSchema,
   objectIdSchema,
   signalIdSchema,
   type ActorId,
   type ClientId,
-  type SimulationRunId,
+  type SceneId,
   type NotificationId,
   type ObjectId,
   type SignalId,
@@ -51,7 +51,7 @@ export type InteractionEndpoint =
 
 export interface InteractionSignal {
   readonly id: SignalId
-  readonly simulationRunId: SimulationRunId
+  readonly sceneId: SceneId
   readonly at: IsoTimestamp
   readonly source: InteractionEndpoint
   readonly targets: ReadonlyArray<InteractionEndpoint>
@@ -65,7 +65,7 @@ export interface InteractionSignal {
 
 export interface OperationalNotification {
   readonly id: NotificationId
-  readonly simulationRunId: SimulationRunId
+  readonly sceneId: SceneId
   readonly at: IsoTimestamp
   readonly title: string
   readonly message: string
@@ -140,7 +140,7 @@ export const interactionEndpointSchema = z.discriminatedUnion('kind', [
 
 export const interactionSignalSchema = z.object({
   id: signalIdSchema,
-  simulationRunId: simulationRunIdSchema,
+  sceneId: sceneIdSchema,
   at: isoTimestampSchema,
   source: interactionEndpointSchema,
   targets: z.array(interactionEndpointSchema),
@@ -154,7 +154,7 @@ export const interactionSignalSchema = z.object({
 
 export const operationalNotificationSchema = z.object({
   id: notificationIdSchema,
-  simulationRunId: simulationRunIdSchema,
+  sceneId: sceneIdSchema,
   at: isoTimestampSchema,
   title: z.string().min(1),
   message: z.string().min(1),

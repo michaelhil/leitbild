@@ -502,11 +502,11 @@ export const placeAcross = (input: AcrossInput): AcrossPlacement => {
   // and spacing; strands a partition layer fixed, the common node band and the columns a
   // bar stack forbids stay as they are. Of the ends that can be reached, the
   // one that moves the least wins.
-  const runOf = new Map(free.flatMap(run => run.map((item, index) => [item, { run, index }] as const)))
+  const sceneOf = new Map(free.flatMap(run => run.map((item, index) => [item, { run, index }] as const)))
   const makeRoom = (strand: ReadonlyArray<number>, at: number): Map<number, number> | null => {
     const moves = new Map<number, number>()
     for (const item of strand) {
-      const { run, index } = runOf.get(item)!
+      const { run, index } = sceneOf.get(item)!
       if (at < floorOf(item) || forbidden(item).has(at)) return null
       moves.set(item, at)
       for (const direction of [1, -1] as const) {

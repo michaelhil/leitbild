@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import type { SimulationRunId } from '../src/core/model/index.ts'
+import type { SceneId } from '../src/core/model/index.ts'
 import {
   commandsForProcessPlantAction,
   compileProcessPlant,
@@ -55,7 +55,7 @@ const afterFault = (fault: (act: (actionId: string) => void, write: (path: strin
   const tag = (tagId: string): number => Number(runtime.readVariable(resolveProcessPlantSignalBinding(plant.graph, { tagId: tagId as never }).path))
   const second = (): void => {
     runtime.tick(1_000)
-    protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run-reactor-coolant-flow' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+    protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'scene-reactor-coolant-flow' as SceneId, sourceRuntimeId: 'process-plant.local' })
   }
   const sample = (at: number): Sample => ({
     second: at,
@@ -141,7 +141,7 @@ describe('all four reactor coolant pumps tripped at full power', () => {
     naturalCirculationHolds(after(300), at(300))
     // Once the flywheels have all but stopped, the rise falls with the decay heat.
     expect(at(900).coreRise).toBeLessThan(at(600).coreRise)
-    // Far from the run-22 core exit rising 28 °C/min a minute in.
+    // Far from the scene-22 core exit rising 28 °C/min a minute in.
     expect((at(70).coreExit - at(50).coreExit) * 3).toBeLessThan(20)
   })
 

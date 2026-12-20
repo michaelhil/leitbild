@@ -3,30 +3,30 @@ import { RESERVED_WORKSPACE } from '@leitbild/contracts'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
-import { SHARED_SCREENS } from '../src/core/simulation-runs/shared-screens.ts'
-import { simulationRunIdSchema, type SimulationClockState, type SimulationRunId } from '../src/core/model/index.ts'
+import { createSceneRegistry, type SceneRegistry } from '../src/core/scenes/registry.ts'
+import { SHARED_SCREENS } from '../src/core/scenes/shared-screens.ts'
+import { sceneIdSchema, type SimulationClockState, type SceneId } from '../src/core/model/index.ts'
 import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 
-// Each playing demo Run's step held World's one thread 72-127 ms a second, and a Run played as long as any page held
-// its socket, a tab nobody looked at included. A shared-screens Run none of whose screens is in sight now holds its
+// Each playing demo scene's step held World's one thread 72-127 ms a second, and a scene played as long as any page held
+// its socket, a tab nobody looked at included. A shared-screens scene none of whose screens is in sight now holds its
 // clock, marked as held for want of a watcher, and plays on the moment one is in sight. A person's pause is theirs.
 
 const base32 = 'abcdefghijklmnopqrstuvwxyz234567'
 let serial = 0
-const externalId = (): SimulationRunId => {
+const externalId = (): SceneId => {
   let n = ++serial + Math.floor(Math.random() * 1e9) * 1000
   let name = ''
   for (let index = 0; index < 26; index++) { name += base32[n % 32]; n = Math.floor(n / 32) }
-  return simulationRunIdSchema.parse(`run-ext-${name}`)
+  return sceneIdSchema.parse(`scene-ext-${name}`)
 }
 
 const HOLD_MS = 30
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))
 
-const withRegistry = async (work: (registry: SimulationRunRegistry) => Promise<void>): Promise<void> => {
+const withRegistry = async (work: (registry: SceneRegistry) => Promise<void>): Promise<void> => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-unwatched-hold-'))
-  const registry = createSimulationRunRegistry({
+  const registry = createSceneRegistry({
     dataDir, workspaceId: RESERVED_WORKSPACE.id,
     sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(),
     runtimeAdapters: createTestPackRuntimeAdapters(),
@@ -39,17 +39,17 @@ const withRegistry = async (work: (registry: SimulationRunRegistry) => Promise<v
   }
 }
 
-const playing = async (registry: SimulationRunRegistry): Promise<SimulationRunId> => {
+const playing = async (registry: SceneRegistry): Promise<SceneId> => {
   const id = externalId()
   await registry.ensure(id, { preparedId: 'test-response' })
   expect((await registry.load(id)).snapshot().clock?.paused).toBe(false)
   return id
 }
 
-const clockOf = (registry: SimulationRunRegistry, id: SimulationRunId): SimulationClockState => registry.get(id)!.snapshot().clock!
+const clockOf = (registry: SceneRegistry, id: SceneId): SimulationClockState => registry.get(id)!.snapshot().clock!
 
-/** Waits until the Run's clock is as `wanted` says, at most a second. */
-const until = async (registry: SimulationRunRegistry, id: SimulationRunId, wanted: (clock: SimulationClockState) => boolean): Promise<SimulationClockState> => {
+/** Waits until the scene's clock is as `wanted` says, at most a second. */
+const until = async (registry: SceneRegistry, id: SceneId, wanted: (clock: SimulationClockState) => boolean): Promise<SimulationClockState> => {
   for (let waited = 0; waited < 1_000; waited += 5) {
     const clock = clockOf(registry, id)
     if (wanted(clock)) return clock
@@ -59,15 +59,15 @@ const until = async (registry: SimulationRunRegistry, id: SimulationRunId, wante
 }
 
 /**
- * Waits until the Run has announced `count` clock changes, at most a second: the clock is set before its change is
+ * Waits until the scene has announced `count` clock changes, at most a second: the clock is set before its change is
  * written and announced, so on a busy machine a read of the clock can come first.
  */
 const announced = async (changes: ReadonlyArray<unknown>, count: number): Promise<void> => {
   for (let waited = 0; waited < 1_000 && changes.length < count; waited += 5) await sleep(5)
 }
 
-/** The clock changes the Run announces, with who made them. */
-const clockChanges = (registry: SimulationRunRegistry, id: SimulationRunId) => {
+/** The clock changes the scene announces, with who made them. */
+const clockChanges = (registry: SceneRegistry, id: SceneId) => {
   const seen: Array<{ readonly source: string; readonly paused: boolean; readonly unwatched: boolean }> = []
   registry.get(id)!.subscribe(notification => {
     for (const event of notification.events) if (event.type === 'clock.updated') seen.push({ source: event.provenance.source, paused: event.clock.paused, unwatched: event.clock.unwatched === true })
@@ -75,7 +75,7 @@ const clockChanges = (registry: SimulationRunRegistry, id: SimulationRunId) => {
   return seen
 }
 
-describe('a shared-screens Run nobody watches', () => {
+describe('a shared-screens scene nobody watches', () => {
   test('holds its clock once no screen is in sight for the hold delay, and plays on at once when one is', async () => {
     await withRegistry(async registry => {
       const id = await playing(registry)
@@ -161,7 +161,7 @@ describe('a shared-screens Run nobody watches', () => {
     })
   }, 120_000)
 
-  test('a Leitbild operator\'s own Run plays on with no screen in sight', async () => {
+  test('a Leitbild operator\'s own scene plays on with no screen in sight', async () => {
     await withRegistry(async registry => {
       const own = await registry.create({ preparedId: 'test-response' })
       if (own.snapshot().clock?.paused === true) await registry.setExecution(own.id, { playback: 'playing' })

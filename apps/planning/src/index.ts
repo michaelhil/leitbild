@@ -13,8 +13,8 @@ if (!hostUrl) throw new Error('WORKSPACE_HOST_URL is required: Planning reads Wo
 const home = resolve(process.env.LEITBILD_PLANNING_HOME ?? './data')
 const host = createPlanningHostClient({ hostUrl })
 const world: WorldFactsPort = {
-  runSource: host.runSource,
-  read: async (access, run, input, signal) => planningFactsOutputSchema.parse(await host.call(access, 'world.simulation-run.planning-facts', { resource: run, input }, signal)),
+  sceneSource: host.sceneSource,
+  read: async (access, scene, input, signal) => planningFactsOutputSchema.parse(await host.call(access, 'world.scene.planning-facts', { resource: scene, input }, signal)),
 }
 
 // The real solver: lane S's pool and Generate, with lane K's checker and re-verifications inside each

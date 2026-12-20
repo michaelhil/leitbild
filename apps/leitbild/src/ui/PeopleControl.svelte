@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The Run bar's people control (UX SPEC §3–§5, §8): who else is in this Run,
+  // The scene bar's people control (UX SPEC §3–§5, §8): who else is in this scene,
   // my name, earlier chats, and one calm toast for a new message. A popover at
   // ≥ 640 px and a modal sheet below, as WorkspaceSwitcher. Clicks inside the
   // World and Agents iframes never reach this document, so the popover also
@@ -28,13 +28,13 @@
   const VIEWPORT_GUTTER_PX = 12
   const POPOVER_GAP_PX = 8
 
-  let { session, people, runUrl, runId, onOpenChat }: {
+  let { session, people, sceneUrl, sceneId, onOpenChat }: {
     session: PeopleSession
     people: PeopleState
-    /** The shareable link to this Run (Workspaces are public). */
-    runUrl: string
-    /** A different Run closes the popover. */
-    runId: string
+    /** The shareable link to this scene (Workspaces are public). */
+    sceneUrl: string
+    /** A different scene closes the popover. */
+    sceneId: string
     /** Opens the chat with this person and puts focus in its composer. */
     onOpenChat: (person: PersonWire) => void
   } = $props()
@@ -137,9 +137,9 @@
     }
   })
 
-  // A Run switch, or crossing the sheet breakpoint, closes it.
+  // A scene switch, or crossing the sheet breakpoint, closes it.
   $effect(() => {
-    void runId
+    void sceneId
     void narrow
     untrack(() => closePopover(false))
   })
@@ -192,10 +192,10 @@
   let copyTimer: ReturnType<typeof setTimeout> | null = null
   const copyLink = async (): Promise<void> => {
     try {
-      await navigator.clipboard.writeText(runUrl)
+      await navigator.clipboard.writeText(sceneUrl)
       copyStatus = 'Link copied.'
     } catch (cause) {
-      console.warn('Copying the Run link failed', cause)
+      console.warn('Copying the scene link failed', cause)
       copyStatus = 'Couldn’t copy the link. Copy it from the address bar.'
     }
     if (copyTimer !== null) clearTimeout(copyTimer)
@@ -346,7 +346,7 @@
   $effect(() => () => {
     for (const timer of [copyTimer, savedTimer]) if (timer !== null) clearTimeout(timer)
     stopToastTimer()
-    // Leaving the Run view removes the control with its popover. It closes as
+    // Leaving the scene view removes the control with its popover. It closes as
     // it would otherwise, saving a name typed into it, and toasts may show again.
     closePopover(false)
     session.setPopoverOpen(false)

@@ -70,7 +70,7 @@ export const createPresentationDelivery = (now: () => number = Date.now) => {
   return {
     register: (input: { subject: PresentationRecipient['subject']; clientId: string; documentId: string }, roleIds: readonly string[] = []): PresentationRecipient => {
       expire()
-      // A new document replaces the old one for this client/Run; it cannot consume old pending effects.
+      // A new document replaces the old one for this client/scene; it cannot consume old pending effects.
       for (const [id, client] of clients) if (client.clientId === input.clientId && resourceKey(client.subject) === resourceKey(input.subject)) clients.delete(id)
       const recipient = presentationRecipientSchema.parse({ ...input, leaseId: crypto.randomUUID(), expiresAt: new Date(now() + presentationLeaseMs).toISOString() })
       clients.set(recipient.leaseId, recipient)

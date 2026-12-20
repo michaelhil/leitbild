@@ -1,5 +1,5 @@
 /** TEST-ONLY multi-unit driver `ld01-multi-unit` (plan r4, X5, lanes MULTI and SOAK): N real ld01-unit children
- * through the World host, exchanged the way the Run adapter exchanges them (sim/adapter.ts
+ * through the World host, exchanged the way the scene adapter exchanges them (sim/adapter.ts
  * exchangeNativePlantsOnce): one tick, every unit's ADVANCE at once, the tick done when the last settles.
  * Nothing here is registered in a Pack, the Runtime Hub or the deployer; it needs an artifact named on its
  * command line and changes no plant, solver, pin or criterion. Contention evidence only on macOS.
@@ -17,8 +17,8 @@
  * --via    engine (default): connectNativeProcessPlantEngine for each unit, the exchange in this file.
  *          adapter: the Halden four-unit scene (src/scenes/halden-normal-operation) with its Plants made LD-01,
  *          compiled by the World's scene compiler and run through the World's runtime hub: the real Pack adapters,
- *          each tick an exact advancement followed by the Run's commit of every emission to every Pack (the
- *          maximum-pace slice of core/simulation-runs/runtime.ts), paced here. No per-unit reply header: a unit's
+ *          each tick an exact advancement followed by the scene's commit of every emission to every Pack (the
+ *          maximum-pace slice of core/scenes/runtime.ts), paced here. No per-unit reply header: a unit's
  *          ADVANCE wall is its CPU plus runnable time over the tick (proc_pid_rusage), the tick's wall bounds it.
  * --grid   on (adapter only): the scene's Electric Grid and its Electrical Connections, so each unit takes the
  *          World Grid's boundary at its exchanges as the live Pack does (R4-GRID). Off (default): no Grid.
@@ -59,7 +59,7 @@ import { createLocalProcessPlantPackRuntimeAdapter, processPlantControlWriteComm
 import { expandPlantItem, processPlantPack } from '../src/packs/process-plant/pack.ts'
 import { electricGridPack } from '../src/packs/electric-grid/pack.ts'
 import { createLocalElectricGridPackRuntimeAdapter } from '../src/packs/electric-grid/sim/adapter.ts'
-import type { ActorId, CommandEnvelope, CommandId, EventId, IsoTimestamp, SimulationRunEvent, SimulationRunId } from '../src/core/model/index.ts'
+import type { ActorId, CommandEnvelope, CommandId, EventId, IsoTimestamp, SceneEvent, SceneId } from '../src/core/model/index.ts'
 import { createSimulationClock, type SimulationClock, type SimulationClockState } from '../src/core/model/time.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
@@ -857,7 +857,7 @@ const runEngines = async (config: Config, artifact: Ld01UnitArtifact, records: R
       const deadline = t0 + (k + 1) * stepMs
       const settled = await Promise.allSettled(records.map(async (record, index) => {
         const engine = engines[index]!
-        // The engine counts the Run's whole milliseconds in frames (R4-GRID's frame rule), so each tick of `exchangeMs`
+        // The engine counts the scene's whole milliseconds in frames (R4-GRID's frame rule), so each tick of `exchangeMs`
         // is one exchange of exactly that many frames.
         const sentAt = performance.now()
         const receipt = await engine.advance(stepMs)
@@ -927,12 +927,12 @@ const runAdapter = async (config: Config, artifact: Ld01UnitArtifact, records: R
   process.env[ld01UnitArtifactEnv] = config.artifact
   const { scene, resolved } = await ld01Halden(records.length, config.grid)
   const startsAt = scene.world.startsAt
-  const simulationRunId = 'run:ld01-multi' as SimulationRunId
+  const sceneId = 'run:ld01-multi' as SceneId
   const clock: SimulationClock = createSimulationClock({ currentTime: startsAt, updatedAt: startsAt, paused: true })
   const before = new Set(childPids())
   const hub: PackRuntimeConnection = await createRuntimeHub([createLocalProcessPlantPackRuntimeAdapter(), createLocalElectricGridPackRuntimeAdapter()]).connect({
-    simulationRunId,
-    runClock: clock,
+    sceneId,
+    sceneClock: clock,
     scene: { preparedId: scene.id, runtimeIds: resolved.runtimes.map(runtime => runtime.runtimeId), connections: scene.connections, world: scene.world, initialObjects: scene.initialObjects, runtimeConfigByRuntimeId: resolved.runtimeConfigByRuntimeId, runtimeConfig: {} },
   })
   const added = childPids().filter(pid => !before.has(pid)).sort((a, b) => a - b)
@@ -945,12 +945,12 @@ const runAdapter = async (config: Config, artifact: Ld01UnitArtifact, records: R
   let stop: Stop | null = null
   let k = 0
   let lastK = 0
-  // The Run's commit: every object an emission upserts or deletes is committed and observed by every Pack, in order.
+  // The scene's commit: every object an emission upserts or deletes is committed and observed by every Pack, in order.
   let sequence = 0
   let committed: Promise<void> = Promise.resolve()
   const signals: Array<{ readonly type: string; readonly payload: unknown }> = []
   const unsubscribe = hub.subscribe(emission => {
-    const events = emission.events.flatMap((event): SimulationRunEvent[] => {
+    const events = emission.events.flatMap((event): SceneEvent[] => {
       if (event.type === 'interaction.signal') {
         const { type, payload } = event.signal
         if (!stoppingSignals.has(type)) return []
@@ -968,7 +968,7 @@ const runAdapter = async (config: Config, artifact: Ld01UnitArtifact, records: R
       }
       if (event.type !== 'object.upserted' && event.type !== 'object.deleted') return []
       sequence += 1
-      return [{ ...event, id: `event:ld01-multi:${sequence}` as EventId, simulationRunId, seq: sequence } as SimulationRunEvent]
+      return [{ ...event, id: `event:ld01-multi:${sequence}` as EventId, sceneId, seq: sequence } as SceneEvent]
     })
     if (events.length > 0) committed = committed.then(() => hub.observeCommittedEvents(events))
   })
@@ -1025,7 +1025,7 @@ const runAdapter = async (config: Config, artifact: Ld01UnitArtifact, records: R
         const { spec } = record
         if (spec.caseName !== null && spec.atS !== null && record.commandT === null && k === Math.round(spec.atS * 1_000 / stepMs)) {
           record.commandT = k * stepMs / 1_000
-          const envelope = { id: `command:${record.plantId}:${k}` as CommandId, simulationRunId, actorId: 'actor:human:multi' as ActorId, kind: processPlantControlWriteCommandKind, targetObjectIds: [], issuedAt: startsAt as IsoTimestamp, payload: { plantId: record.plantId, path: casePaths[spec.caseName]!, value: true } } satisfies CommandEnvelope
+          const envelope = { id: `command:${record.plantId}:${k}` as CommandId, sceneId, actorId: 'actor:human:multi' as ActorId, kind: processPlantControlWriteCommandKind, targetObjectIds: [], issuedAt: startsAt as IsoTimestamp, payload: { plantId: record.plantId, path: casePaths[spec.caseName]!, value: true } } satisfies CommandEnvelope
           await hub.sendCommand(envelope, { origin: 'person' })
           commanded = true
         }

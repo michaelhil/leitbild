@@ -26,7 +26,7 @@
   // only sees its rows' attributes change, and these are properties.
   let { rows, now, heading, showHistory = true }: {
     rows: ReadonlyArray<ValueRow>
-    /** The latest sample's Run time: where each sparkline ends. */
+    /** The latest sample's scene time: where each sparkline ends. */
     now: number
     /** A window default's lead rows stand under their heading, which names the sparklines' window over their column. */
     heading?: string

@@ -16,12 +16,12 @@ const planOf = (inputs: PlanInputs, revision = 1): Plan => ({
 const codes = (inputs: PlanInputs) => readiness(planOf(inputs), { staleOptions: [], now: '2026-11-12T09:00:00Z' }).map(item => item.code)
 const check = trainA.jobs.flatMap(job => job.checks.map(entry => ({ job, entry })))[0]!
 const checkLocator = trainA.equipment.find(item => item.key === check.entry.equipment)!.locator!
-const read = (inputs: PlanInputs, facts: PlanInputs['world']['facts']): PlanInputs => ({ ...inputs, settings: { ...inputs.settings, run: { id: 'run-1', linkedAt: '2026-11-12T09:00:00Z' } }, world: { refreshedAt: '2026-11-12T09:02:00Z', facts } })
+const read = (inputs: PlanInputs, facts: PlanInputs['world']['facts']): PlanInputs => ({ ...inputs, settings: { ...inputs.settings, scene: { id: 'scene-1', linkedAt: '2026-11-12T09:00:00Z' } }, world: { refreshedAt: '2026-11-12T09:02:00Z', facts } })
 
 describe('readiness: warnings only, never a score (T2)', () => {
   test('an unlinked Definition plan first asks to start its World scene and link it', () => {
     const items = readiness(planOf(trainA), { staleOptions: [], now: '2026-11-12T09:00:00Z' })
-    expect(items[0]).toMatchObject({ code: 'link-run', label: trainA.settings.prepared!.title })
+    expect(items[0]).toMatchObject({ code: 'link-scene', label: trainA.settings.prepared!.title })
     expect(readinessText(items[0]!, trainA)).toBe(`Start the '${trainA.settings.prepared!.title}' simulation in World, then link it here.`)
   })
 
@@ -100,7 +100,7 @@ describe('readiness: warnings only, never a score (T2)', () => {
     const at = '2026-09-03T08:00:00Z'
     const fact = (id: string, label: string, value: number, unit: string) => ({ id, label, quantity: id, unit, value, basis: 'observed' as const, at, locator })
     const inputs = (needs: PlanInputs['jobs'][number]['needs']): PlanInputs => planInputsSchema.parse({
-      settings: { title: 'Trucks', timeZone: 'Europe/Oslo', window: { start: at, end: '2026-09-03T10:00:00Z' }, dataDate: at, grid: '30s', currency: 'NOK', run: { id: 'run-1', linkedAt: at } },
+      settings: { title: 'Trucks', timeZone: 'Europe/Oslo', window: { start: at, end: '2026-09-03T10:00:00Z' }, dataDate: at, grid: '30s', currency: 'NOK', scene: { id: 'scene-1', linkedAt: at } },
       equipment: [], groups: [], purchases: [], methods: [], links: [], rules: [], goals: [{ metric: 'finish', tolerance: { value: 0, unit: 'h' } }],
       calendars: [{ key: 'whole', label: 'Available for the whole window', weekly: [], periods: [{ start: at, end: '2026-09-03T10:00:00Z' }], except: [], source: { by: 'planner' } }],
       resources: [{ key: 'truck-1', label: 'Truck 1', kind: 'tool', count: 1, calendar: 'whole', locator, source: { by: 'planner' }, attributes: [

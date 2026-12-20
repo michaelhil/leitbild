@@ -6,7 +6,7 @@ import { declOf, faults, type Kept, type Settings } from '@shared/components'
 import type { z } from 'zod'
 import { worldForm } from '../../scenes/definitions.ts'
 import { unitTypeSchema } from './config-schema.ts'
-import { compiledScene, engineSceneWith, lonLat, unitItem } from './fixtures/run-harness.ts'
+import { compiledScene, engineSceneWith, lonLat, unitItem } from './fixtures/scene-harness.ts'
 
 /** What saving a scene finds wrong with one unit of a component that sets these words. */
 const judged = (set: Settings, is = 'dispatch-unit'): ReadonlyArray<readonly [string, string]> =>

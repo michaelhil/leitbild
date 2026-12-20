@@ -3,7 +3,7 @@
 // body and WebSocket message they receive recorded, and the oracle that scans
 // those and every store a screen built for any id or label of an object
 // outside a side's audience and any command id another side issued. A test
-// file opens one harness on its own Workspace and Run and closes it after.
+// file opens one harness on its own Workspace and scene and closes it after.
 // Test-only: production code never imports this file.
 import { expect } from 'bun:test'
 import { rm } from 'node:fs/promises'
@@ -15,40 +15,40 @@ import {
   seesForRoleSet,
   type ObjectAudience,
   type OperationalObject,
-  type RunRoles,
-  type SimulationRunId,
+  type SceneRoles,
+  type SceneId,
 } from '../../src/core/model/index.ts'
 import type { WorldPack } from '../../src/core/packs/protocol.ts'
 import type { StoredScene } from '../../src/core/scenes/stored.ts'
-import type { SimulationRunRegistry } from '../../src/core/simulation-runs/registry.ts'
+import type { SceneRegistry } from '../../src/core/scenes/registry.ts'
 import type { WorldWorkspaceRuntimeRegistry } from '../../src/core/workspaces/runtime-registry.ts'
 import type { PackRuntimeAdapter } from '../../src/simulation/protocol.ts'
 import { createRealtimeConnectionController, type RealtimeConnectionController } from '../../src/ui/app/realtime-connection.ts'
 import { startupSceneSource } from '../../src/ui/app/startup-scene.ts'
 import { emptyCommandFeedback } from '../../src/ui/command-feedback.ts'
-import { storesForPerspective, type RunScopedStores } from '../../src/ui/roles/perspective.ts'
+import { storesForPerspective, type SceneScopedStores } from '../../src/ui/roles/perspective.ts'
 import { configureActiveRoleSet } from '../../src/ui/roles/role-session.ts'
 import {
-  invokeSimulationRunCapability,
-  joinSimulationRun,
-  querySimulationRunCapability,
-} from '../../src/ui/simulation-run-client.ts'
-import { applySimulationRunEventBatchMessage } from '../../src/ui/simulation-run-events.ts'
+  invokeSceneCapability,
+  joinScene,
+  querySceneCapability,
+} from '../../src/ui/scene-client.ts'
+import { applySceneEventBatchMessage } from '../../src/ui/scene-events.ts'
 import { configureActiveWorkspace } from '../../src/ui/workspace-context.ts'
 import { fieldworkQueryIds } from '../../src/packs/fieldwork/capabilities.ts'
 import type { RecommendAnswer as Recommendation } from '../../src/packs/fieldwork/recommendation-schema.ts'
 import type { Situation } from '../../src/packs/fieldwork/situation/schema.ts'
-import { createRoleRunWorkspaces } from './role-runs.ts'
+import { createRoleSceneWorkspaces } from './role-scenes.ts'
 import { waitForCondition } from '../helpers.ts'
 
 /** Event types a side socket may receive at all. */
-export const sideVisibleEventTypes = new Set(['object.upserted', 'object.deleted', 'telemetry.sampled', 'clock.updated', 'simulationRun.reset', 'scene.guidance.shown'])
+export const sideVisibleEventTypes = new Set(['object.upserted', 'object.deleted', 'telemetry.sampled', 'clock.updated', 'scene.reset', 'scene.guidance.shown'])
 
 export interface Screen {
   readonly name: string
   roleIds: ReadonlyArray<string>
   readonly connection: RealtimeConnectionController
-  stores: RunScopedStores | null
+  stores: SceneScopedStores | null
   epoch: number
   socket: WebSocket | null
   readonly http: Array<{ readonly method: string; readonly url: string; readonly status: number; readonly body: string }>
@@ -60,17 +60,17 @@ export interface Screen {
   readonly errors: Array<string>
 }
 
-/** The Workspace, server and Run a harness opened. */
+/** The Workspace, server and scene a harness opened. */
 interface Opened {
   readonly workspaces: WorldWorkspaceRuntimeRegistry
   readonly dataDir: string
   readonly workspaceId: WorkspaceId
   readonly server: ReturnType<typeof createServer>
   readonly base: string
-  readonly runId: SimulationRunId
+  readonly sceneId: SceneId
 }
 
-/** What a harness opens: the Packs its Workspace compiles with, its scenes, the runtimes they run on, and the scene its Run starts from. */
+/** What a harness opens: the Packs its Workspace compiles with, its scenes, the runtimes they run on, and the scene its scene starts from. */
 export interface WireOracleSetup {
   readonly packs: ReadonlyArray<WorldPack>
   readonly scenes: ReadonlyArray<StoredScene>
@@ -78,11 +78,11 @@ export interface WireOracleSetup {
   readonly preparedId: string
 }
 
-/** A wire oracle for one Run declaring these roles and sides. */
-export const createWireOracle = (declaration: RunRoles) => {
+/** A wire oracle for one scene declaring these roles and sides. */
+export const createWireOracle = (declaration: SceneRoles) => {
   let current: Opened | null = null
   const opened = (): Opened => {
-    if (current === null) throw new Error('The wire oracle has no Run open')
+    if (current === null) throw new Error('The wire oracle has no scene open')
     return current
   }
   const originalFetch = globalThis.fetch
@@ -92,11 +92,11 @@ export const createWireOracle = (declaration: RunRoles) => {
   let activeScreen: Screen | null = null
   let constructing: Screen | null = null
 
-  const registry = async (): Promise<SimulationRunRegistry> => await opened().workspaces.withRuntime(opened().workspaceId, async runtime => runtime.simulationRuns)
-  const liveRun = async () => {
-    const run = (await registry()).get(opened().runId)
-    if (!run) throw new Error('the oracle\'s Run is not loaded')
-    return run
+  const registry = async (): Promise<SceneRegistry> => await opened().workspaces.withRuntime(opened().workspaceId, async runtime => runtime.scenes)
+  const liveScene = async () => {
+    const scene = (await registry()).get(opened().sceneId)
+    if (!scene) throw new Error('the oracle\'s scene is not loaded')
+    return scene
   }
 
   /** The client modules' fetch: relative paths reach the test server; each answer is recorded for the screen that asked. */
@@ -141,26 +141,26 @@ export const createWireOracle = (declaration: RunRoles) => {
     return screen
   }
 
-  /** The Run read a joining World screen makes, and the Compiled scene it then works from. */
-  const readRun = async (screen: Screen) => await asScreen(screen, async () => {
-    const response = await joinSimulationRun(opened().runId)
-    expect(startupSceneSource(response, null, true).kind).toBe('run-read')
+  /** The scene read a joining World screen makes, and the Compiled scene it then works from. */
+  const readScene = async (screen: Screen) => await asScreen(screen, async () => {
+    const response = await joinScene(opened().sceneId)
+    expect(startupSceneSource(response, null, true).kind).toBe('scene-read')
     return response
   })
 
-  /** Joins as a World screen does: the Run read, then the realtime channel and its first ready. */
+  /** Joins as a World screen does: the scene read, then the realtime channel and its first ready. */
   const join = async (screen: Screen): Promise<void> => {
-    await readRun(screen)
+    await readScene(screen)
     constructing = screen
     try {
-      screen.connection.connect(opened().runId, {
+      screen.connection.connect(opened().sceneId, {
           onOpen: () => {},
           onClose: () => {},
           onError: message => { screen.errors.push(`error: ${message}`) },
           onInvalidMessage: message => { screen.errors.push(`invalid: ${message}`) },
           onReady: message => {
             if (!message.perspective) {
-              screen.errors.push('a role Run\'s ready without its perspective')
+              screen.errors.push('a role scene\'s ready without its perspective')
               return
             }
             screen.stores = storesForPerspective(message.perspective, { epoch: screen.epoch, roleIds: screen.roleIds, feedback: screen.stores?.commandFeedback ?? emptyCommandFeedback }, () => false)
@@ -174,7 +174,7 @@ export const createWireOracle = (declaration: RunRoles) => {
               screen.errors.push('events before the first ready')
               return
             }
-            const applied = applySimulationRunEventBatchMessage({
+            const applied = applySceneEventBatchMessage({
               objects: stores.objects,
               selectedControllerId: stores.selectedControllerId,
               ...(stores.sceneState === undefined ? {} : { sceneState: stores.sceneState }),
@@ -208,7 +208,7 @@ export const createWireOracle = (declaration: RunRoles) => {
     }))].sort()
 
   /** Everything a store holds, Maps included, as text to search. */
-  const storeText = (stores: RunScopedStores | null): string =>
+  const storeText = (stores: SceneScopedStores | null): string =>
     JSON.stringify(stores, (_key, value: unknown) => value instanceof Map ? [...value.entries()] : value)
 
   /** A Fieldwork object's record type, or undefined for any other object. */
@@ -216,9 +216,9 @@ export const createWireOracle = (declaration: RunRoles) => {
     object.packId === 'fieldwork' ? (object.packData as { readonly type?: unknown } | undefined)?.type : undefined
 
   /**
-   * Every object the Run has held, with its audience: initial ones, every
+   * Every object the scene has held, with its audience: initial ones, every
    * upsert journaled or projected since, and every object the script asked for,
-   * so an id the Run refused is still watched for. A track's label is its own
+   * so an id the scene refused is still watched for. A track's label is its own
    * side's serial, which every side numbers alike ("T-1"), so only its id names
    * it; every other label is watched like its id.
    */
@@ -230,17 +230,17 @@ export const createWireOracle = (declaration: RunRoles) => {
   /** Every command a side role issued, by the sides it sees. */
   const sideCommands = new Map<string, ReadonlyArray<string>>()
   const takeInventory = async (): Promise<void> => {
-    const run = await liveRun()
+    const scene = await liveScene()
     const record = (object: OperationalObject) => { inventory.set(object.id, { label: fieldworkType(object) === 'track' ? null : object.label, audience: object.audience }) }
-    for (const object of (await (await registry()).compiledSceneForRun(opened().runId)).initialObjects) record(object)
-    for (const event of run.events()) {
+    for (const object of (await (await registry()).compiledSceneFor(opened().sceneId)).initialObjects) record(object)
+    for (const event of scene.events()) {
       if (event.type === 'object.upserted') record(event.object)
       if (event.type === 'command.issued' && event.command.roleIds !== undefined) {
         const sees = seesForRoleSet(declaration, event.command.roleIds)
         if (sees !== 'all') sideCommands.set(event.command.id, sees)
       }
     }
-    for (const object of run.snapshot().objects) record(object)
+    for (const object of scene.snapshot().objects) record(object)
   }
 
   const forbiddenFor = (side: string): ReadonlyArray<string> => [
@@ -278,9 +278,9 @@ export const createWireOracle = (declaration: RunRoles) => {
    * once a screen has it, nothing earlier is still on the way.
    */
   const barrier = async (...waiting: ReadonlyArray<Screen>): Promise<void> => {
-    const run = await liveRun()
-    await run.setClock({ paused: true })
-    const seq = run.snapshot().seq
+    const scene = await liveScene()
+    await scene.setClock({ paused: true })
+    const seq = scene.snapshot().seq
     for (const screen of waiting) {
       await waitForCondition(`${screen.name} barrier ${seq}`, () => screen.ws.some(entry => entry.type === 'events'
         && (JSON.parse(entry.text) as { events: Array<{ seq: number }> }).events.some(event => event.seq === seq)))
@@ -291,11 +291,11 @@ export const createWireOracle = (declaration: RunRoles) => {
     screen.ws.slice(since).filter(entry => entry.type === 'events').flatMap(entry => (JSON.parse(entry.text) as { events: Array<{ type: string }> }).events)
 
   const command = async (screen: Screen, capabilityId: string, input: unknown) =>
-    await asScreen(screen, async () => await invokeSimulationRunCapability(opened().runId, { capabilityId, input }))
+    await asScreen(screen, async () => await invokeSceneCapability(opened().sceneId, { capabilityId, input }))
   const refusalOf = (outcome: Awaited<ReturnType<typeof command>>): string | null => outcome.kind === 'command' && !outcome.result.ok ? outcome.result.reason : null
 
   const recommendAs = async (screen: Screen, taskId: string): Promise<Recommendation> =>
-    await asScreen(screen, async () => await querySimulationRunCapability<Recommendation>(opened().runId, fieldworkQueryIds.recommend, { taskId }))
+    await asScreen(screen, async () => await querySceneCapability<Recommendation>(opened().sceneId, fieldworkQueryIds.recommend, { taskId }))
 
   /**
    * What the Fieldwork dispatch surface would hold on a screen: the situation
@@ -303,13 +303,13 @@ export const createWireOracle = (declaration: RunRoles) => {
    * as that screen, as text to search.
    */
   const surfaceText = async (screen: Screen): Promise<string> => {
-    if (screen.stores?.clock?.currentTime === undefined) throw new Error(`${screen.name} holds no Run`)
-    const situation = await asScreen(screen, async () => await querySimulationRunCapability<Situation>(opened().runId, fieldworkQueryIds.situation, {}))
+    if (screen.stores?.clock?.currentTime === undefined) throw new Error(`${screen.name} holds no scene`)
+    const situation = await asScreen(screen, async () => await querySceneCapability<Situation>(opened().sceneId, fieldworkQueryIds.situation, {}))
     const answers: unknown[] = []
     for (const call of situation.calls) {
       // A call outside the screen's queue has no recommendation for it; the surface shows the refusal.
       try {
-        answers.push(await asScreen(screen, async () => await querySimulationRunCapability<unknown>(opened().runId, fieldworkQueryIds.recommend, { taskId: call.id })))
+        answers.push(await asScreen(screen, async () => await querySceneCapability<unknown>(opened().sceneId, fieldworkQueryIds.recommend, { taskId: call.id })))
       } catch (error) {
         answers.push(error instanceof Error ? error.message : String(error))
       }
@@ -323,18 +323,18 @@ export const createWireOracle = (declaration: RunRoles) => {
   ].map(entry => entry.unitId))].sort()
 
   /**
-   * Opens the Workspace, the server and a paused Run, and lets the client
+   * Opens the Workspace, the server and a paused scene, and lets the client
    * modules reach that server only as one of the harness's screens.
    */
   const open = async (setup: WireOracleSetup): Promise<void> => {
-    const created = await createRoleRunWorkspaces(setup.packs, setup.scenes, setup.runtimeAdapters)
+    const created = await createRoleSceneWorkspaces(setup.packs, setup.scenes, setup.runtimeAdapters)
     const workspaceId = newWorkspaceId()
     await created.workspaces.provision(workspaceId)
     const server = createServer({ workspaces: created.workspaces, featuredDefinitions: { definitions: [], listed: [] }, port: 0, bindHost: '127.0.0.1' })
-    const runId = await created.workspaces.withRuntime(workspaceId, async runtime => (await runtime.simulationRuns.create({ preparedId: setup.preparedId })).id)
-    current = { workspaces: created.workspaces, dataDir: created.dataDir, workspaceId, server, base: `http://127.0.0.1:${server.port}`, runId }
+    const sceneId = await created.workspaces.withRuntime(workspaceId, async runtime => (await runtime.scenes.create({ preparedId: setup.preparedId })).id)
+    current = { workspaces: created.workspaces, dataDir: created.dataDir, workspaceId, server, base: `http://127.0.0.1:${server.port}`, sceneId }
     // Nothing moves or fires unless a step asks: the oracle runs on a deterministic script.
-    await (await registry()).setExecution(runId, { playback: 'paused' })
+    await (await registry()).setExecution(sceneId, { playback: 'paused' })
     configureActiveWorkspace(workspaceId)
     const globals = globalThis as unknown as Record<string, unknown>
     for (const key of ['fetch', 'WebSocket', 'location', 'window']) savedGlobals[key] = globals[key]
@@ -355,17 +355,17 @@ export const createWireOracle = (declaration: RunRoles) => {
     /** The fetch and WebSocket the client modules had before the harness took them over. */
     originalFetch,
     nativeWebSocket,
-    runId: (): SimulationRunId => opened().runId,
+    runId: (): SceneId => opened().sceneId,
     workspaceId: (): WorkspaceId => opened().workspaceId,
     workspaces: (): WorldWorkspaceRuntimeRegistry => opened().workspaces,
     base: (): string => opened().base,
     port: (): number => opened().server.port,
     screens,
     registry,
-    liveRun,
+    liveScene,
     asScreen,
     createScreen,
-    readRun,
+    readScene,
     join,
     objectIds,
     fieldworkIds,

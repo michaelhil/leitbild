@@ -61,7 +61,7 @@ const viewsOf = (scene: Read): Array<LiveSurfaceView> => {
     ...grids.map((grid, index) => grids.length === 1
       ? { id: 'grid', label: 'Grid overview', surface: `display:${grid.id}` }
       : { id: `grid-${index + 1}`, label: `Grid ${index + 1} overview`, surface: `display:${grid.id}` }),
-    ...(scene.map ? [{ id: 'map', label: 'Map', surface: 'map:run' }] : []),
+    ...(scene.map ? [{ id: 'map', label: 'Map', surface: 'map:scene' }] : []),
   ]
 }
 
@@ -93,7 +93,7 @@ export const assertLiveSurfacesBundled = (items: ReadonlyArray<LiveSurfaceItem>,
     if (source === undefined) throw new Error(`Live surface item ${item.item} names a scene that is not bundled: ${item.preparedId}`)
     const scene = read(source, form), objectIds = new Set(scene.things.map(thing => thing.id))
     for (const view of item.views) {
-      if (view.surface === 'map:run') {
+      if (view.surface === 'map:scene') {
         if (!scene.map) throw new Error(`Live surface ${item.item}/${view.id}: the scene has no map`)
         continue
       }

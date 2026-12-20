@@ -77,8 +77,8 @@ const createModule = (moduleId: ModuleId) => {
       if (resources) {
         const workspaceId = decodeURIComponent(resources[1] ?? '')
         return Response.json({ resources: moduleId === 'world' ? [{
-          ref: { workspaceId, moduleId, type: 'world.simulation-run', id: 'run-01' },
-          title: 'Run 01', capabilityIds: ['world.simulation-run.read'], observedAt: new Date().toISOString(),
+          ref: { workspaceId, moduleId, type: 'world.scene', id: 'scene-01' },
+          title: 'Scene 01', capabilityIds: ['world.scene.read'], observedAt: new Date().toISOString(),
         }] : [] })
       }
       const definitions = url.pathname.match(new RegExp(`^/internal/${moduleId}/workspaces/([^/]+)/definitions$`))
@@ -104,18 +104,18 @@ const createModule = (moduleId: ModuleId) => {
           id: 'agents.room-definition.start', moduleId, kind: 'command',
           scope: { kind: 'definition', definitionType: 'agents.room-definition' },
           title: 'Start Room', description: 'Starts the selected Room Definition.',
-          risk: 'write', idempotent: false, resourceInputs: [{ path: 'about[].run', moduleId: 'world', type: 'world.simulation-run' }],
+          risk: 'write', idempotent: false, resourceInputs: [{ path: 'about[].run', moduleId: 'world', type: 'world.scene' }],
           inputSchema: { type: 'object' }, outputSchema: { type: 'object' },
         }
         return Response.json({ capabilities: [startCapability, ...(moduleId === 'world' ? [{
-          id: 'world.simulation-run.read', moduleId, kind: 'query',
-          scope: { kind: 'resource', resourceType: 'world.simulation-run' },
-          title: 'Read Simulation Run', description: 'Reads the selected Simulation Run.',
+          id: 'world.scene.read', moduleId, kind: 'query',
+          scope: { kind: 'resource', resourceType: 'world.scene' },
+          title: 'Read scene', description: 'Reads the selected scene.',
           risk: 'read', idempotent: true, publishes: ['embedded-view'], inputSchema: { type: 'object' }, outputSchema: { type: 'object' },
         }, {
-          id: 'world.simulation-run.context', moduleId, kind: 'query',
-          scope: { kind: 'resource', resourceType: 'world.simulation-run' },
-          title: 'Read Run Context', description: 'The Run as the Assistant sees it.',
+          id: 'world.scene.context', moduleId, kind: 'query',
+          scope: { kind: 'resource', resourceType: 'world.scene' },
+          title: 'Read scene Context', description: 'The scene as the Assistant sees it.',
           risk: 'read', idempotent: true, publishes: ['context'], inputSchema: { type: 'object' }, outputSchema: { type: 'object' },
         }] : [])] })
       }
@@ -286,25 +286,25 @@ describe('Leitbild Workspace Host', () => {
     const { modules, host, store } = createFixture()
     const workspace = await host.create({ name: null })
     const resources = await host.resources(workspace.id)
-    expect(resources.resources.map(resource => String(resource.ref.id))).toEqual(['run-01'])
+    expect(resources.resources.map(resource => String(resource.ref.id))).toEqual(['scene-01'])
     const catalog = await host.capabilities(workspace.id)
     expect(catalog.capabilities.map(item => String(item.id))).toEqual([
-      'agents.room-definition.start', 'world.prepared-scene.start', 'world.simulation-run.read', 'world.simulation-run.context',
+      'agents.room-definition.start', 'world.prepared-scene.start', 'world.scene.read', 'world.scene.context',
     ])
     // What a Module declares its results publish passes through unchanged.
-    expect(catalog.capabilities.find(item => item.id === 'world.simulation-run.read')?.publishes).toEqual(['embedded-view'])
-    expect(catalog.capabilities.find(item => item.id === 'world.simulation-run.context')?.publishes).toEqual(['context'])
+    expect(catalog.capabilities.find(item => item.id === 'world.scene.read')?.publishes).toEqual(['embedded-view'])
+    expect(catalog.capabilities.find(item => item.id === 'world.scene.context')?.publishes).toEqual(['context'])
     // So does where a Module declares its input names a Resource, another Module's included; an undeclared one gains nothing.
     expect(JSON.stringify(catalog.capabilities.find(item => item.id === 'agents.room-definition.start')?.resourceInputs))
-      .toBe(JSON.stringify([{ path: 'about[].run', moduleId: 'world', type: 'world.simulation-run' }]))
+      .toBe(JSON.stringify([{ path: 'about[].run', moduleId: 'world', type: 'world.scene' }]))
     expect(catalog.capabilities.find(item => item.id === 'world.prepared-scene.start')).not.toHaveProperty('resourceInputs')
     const result = await host.invoke(
       workspace.id,
-      capabilityIdSchema.parse('world.simulation-run.read'),
+      capabilityIdSchema.parse('world.scene.read'),
       { resource: resources.resources[0]!.ref, input: { include: 'summary' } },
       accessContextSchema.parse({ workspaceId: workspace.id, requestId: newRequestId(), actor: { kind: 'ai', id: 'agent:test' } }),
     )
-    expect(result).toEqual({ result: { resourceId: 'run-01', input: { include: 'summary' } } })
+    expect(result).toEqual({ result: { resourceId: 'scene-01', input: { include: 'summary' } } })
     expect(modules.every(item => item.state.manifestRequests === 1)).toBe(true)
     store.close()
   })
@@ -373,17 +373,17 @@ describe('Leitbild Workspace Host', () => {
     world.state.invokeFailure = {
       status: 409,
       code: 'prepared_scene_revision_unavailable',
-      message: 'Simulation Run has no readable scene Revision',
+      message: 'Scene has no readable scene Revision',
     }
     const resources = await host.resources(workspace.id)
     await expect(host.invoke(
       workspace.id,
-      capabilityIdSchema.parse('world.simulation-run.read'),
+      capabilityIdSchema.parse('world.scene.read'),
       { resource: resources.resources[0]!.ref, input: {} },
       accessContextSchema.parse({ workspaceId: workspace.id, requestId: newRequestId(), actor: { kind: 'ai', id: 'agent:test' } }),
     )).rejects.toMatchObject({
       code: 'prepared_scene_revision_unavailable',
-      message: 'Simulation Run has no readable scene Revision',
+      message: 'Scene has no readable scene Revision',
     })
     store.close()
   })

@@ -2,7 +2,7 @@ import { afterAll, describe, expect, test } from 'bun:test'
 import { chmod, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { ActorId, CommandEnvelope, CommandId, IsoTimestamp, OperationalObject, SimulationRunId } from '../src/core/model/index.ts'
+import type { ActorId, CommandEnvelope, CommandId, IsoTimestamp, OperationalObject, SceneId } from '../src/core/model/index.ts'
 import { createSimulationClock, type SimulationClock } from '../src/core/model/time.ts'
 import type { PackRuntimeConnection, PackRuntimeEvent, PackRuntimeStateStore } from '../src/simulation/protocol.ts'
 import { createLocalProcessPlantPackRuntimeAdapter, processPlantControlWriteCommandKind } from '../src/packs/process-plant/index.ts'
@@ -16,7 +16,7 @@ import { topologyGraphSchema } from '../src/core/observation/topology.ts'
 import { compileOperatingGraph } from '../scripts/reference-design-operating-graph'
 import { elec, ic, packet, unitOf } from '../scripts/reference-design-operating-graph.fixture'
 
-// An LD-01 Plant through the Pack's own Run path: refused at creation without a native artifact, run on the
+// An LD-01 Plant through the Pack's own scene path: refused at creation without a native artifact, run on the
 // protocol double (tests/ld01-unit-double.ts) when an artifact names it, restored "engine unavailable" when the
 // artifact is gone, and failed at its time when its child dies. Never the TS PWR in its place.
 const cleanups: Array<() => Promise<void>> = []
@@ -27,7 +27,7 @@ afterAll(async () => {
   else process.env[ld01UnitArtifactEnv] = savedEnv
 })
 
-const simulationRunId = 'run:ld01-shell' as SimulationRunId
+const sceneId = 'run:ld01-shell' as SceneId
 const world = scenes.find(scene => scene.id === 'test-plant')!.world
 const sha256 = (text: string): string => new Bun.CryptoHasher('sha256').update(text).digest('hex')
 const graph = {
@@ -112,10 +112,10 @@ const advance = async (connection: PackRuntimeConnection, clock: SimulationClock
 }
 const connect = async (object: OperationalObject, store: PackRuntimeStateStore, clock: SimulationClock, otherObjects: ReadonlyArray<OperationalObject> = []): Promise<PackRuntimeConnection> => {
   const connection = await createLocalProcessPlantPackRuntimeAdapter().connect({
-    simulationRunId,
+    sceneId,
     scene: { preparedId: 'ld01-shell', runtimeIds: ['process-plant.local'], connections: [], world, initialObjects: [object, ...otherObjects], runtimeConfig: {} } as never,
     runtimeStateStore: store,
-    runClock: clock,
+    sceneClock: clock,
   })
   return connection
 }
@@ -129,7 +129,7 @@ const projectionOf = async (connection: PackRuntimeConnection) => {
   return projection
 }
 
-describe('an LD-01 Plant in a Run', () => {
+describe('an LD-01 Plant in a scene', () => {
   test('is refused at creation where no native artifact is installed, as on production', () => {
     delete process.env[ld01UnitArtifactEnv]
     expect(expand).toThrow('an LD-01 Plant is refused: the LD-01 native engine is not installed here: LD01_UNIT_ARTIFACT names no artifact directory')
@@ -143,7 +143,7 @@ describe('an LD-01 Plant in a Run', () => {
     const first = await connect(object, store, clock)
     await advance(first, clock, 1_000)
     expect(await read(first, 'PROTECTION.pressure')).toBeCloseTo(15.0011, 12)
-    const command = { id: 'command:trip' as CommandId, simulationRunId, actorId: 'actor:human:op' as ActorId, kind: processPlantControlWriteCommandKind, targetObjectIds: [], issuedAt: world.startsAt, payload: { plantId: 'plant:ld01', path: 'PROTECTION.manualReactorTrip', value: true } } satisfies CommandEnvelope
+    const command = { id: 'command:trip' as CommandId, sceneId, actorId: 'actor:human:op' as ActorId, kind: processPlantControlWriteCommandKind, targetObjectIds: [], issuedAt: world.startsAt, payload: { plantId: 'plant:ld01', path: 'PROTECTION.manualReactorTrip', value: true } } satisfies CommandEnvelope
     expect(await first.sendCommand(command, { origin: 'person' })).toMatchObject({ ok: true })
     await advance(first, clock, 1_000)
     expect(await read(first, 'PROTECTION.tripped')).toBe(true)
@@ -166,7 +166,7 @@ describe('an LD-01 Plant in a Run', () => {
 
   test('at maximum pace, a wall tick during a slow exchange neither rewinds nor repeats the slice (no clock-mark guard needed)', async () => {
     // Each ADVANCE takes 1.5 s of wall time, longer than the adapter's 1 s wall tick, so a tick fires while a
-    // slice's exchange is in flight and before the Run clock moves. Two 1 s slices must advance the unit 2 s.
+    // slice's exchange is in flight and before the scene clock moves. Two 1 s slices must advance the unit 2 s.
     process.env[ld01UnitArtifactEnv] = await artifactWith({ advanceDelayMs: 1_500 })
     const object = expand()
     const clock = pausedClock()
@@ -230,7 +230,7 @@ describe('an LD-01 Plant in a Run', () => {
         for (const capabilityId of ['world.process-plant.plants.list', 'world.process-plant.runtime.status', 'world.process-plant.signals.search']) {
           if (both) {
             const failure = await read(capabilityId, {}).then(() => { throw Error('No Plant runs, and nothing said so') }, error => error as Error)
-            for (const part of ['No Process Plant engine runs in this Run', runningArtifact, missingArtifact]) expect(failure.message).toContain(part)
+            for (const part of ['No Process Plant engine runs in this scene', runningArtifact, missingArtifact]) expect(failure.message).toContain(part)
           } else {
             const result = JSON.stringify(await read(capabilityId, {}))
             expect(result).toContain(running.id)
@@ -294,7 +294,7 @@ describe('an LD-01 Plant in a Run', () => {
     }
   })
 
-  test('whose ADVANCE passes the limit leaves the Run by name and releases the other LD-01 Plant', async () => {
+  test('whose ADVANCE passes the limit leaves the scene by name and releases the other LD-01 Plant', async () => {
     const claim = join(await mkdtemp(join(tmpdir(), 'leitbild-ld01-claim-')), 'hang')
     cleanups.push(async () => { await rm(join(claim, '..'), { recursive: true, force: true }) })
     process.env[ld01UnitArtifactEnv] = await artifactWith({ hangAdvanceAtS: 101.5, hangClaimPath: claim })

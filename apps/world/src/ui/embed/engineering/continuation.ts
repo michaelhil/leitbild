@@ -4,7 +4,7 @@ import { embeddedViewFragment, embeddedViewPath } from '@leitbild/contracts/embe
 const receiptWithView = engineeringContinuationReceiptSchema.extend({ view: embeddedViewPublicationSchema }).strict()
 
 export const continuationJobId = (envelope: EmbeddedViewEnvelope): string => {
-  if (envelope.moduleId !== 'world' || envelope.subject.type !== 'world.simulation-run' || envelope.viewType !== 'engineering.continuation') throw new Error('This view requires a World Run continuation')
+  if (envelope.moduleId !== 'world' || envelope.subject.type !== 'world.scene' || envelope.viewType !== 'engineering.continuation') throw new Error('This view requires a scene continuation')
   const state: unknown = JSON.parse(envelope.state)
   if (typeof state !== 'object' || state === null || Array.isArray(state) || Object.keys(state).join() !== 'jobId'
     || !('jobId' in state) || typeof state.jobId !== 'string' || !/^[0-9a-f-]{36}$/i.test(state.jobId)) throw new Error('The continuation locator is invalid')
@@ -21,7 +21,7 @@ export const continuationActive = (receipt: EngineeringContinuationReceipt): boo
   ['queued', 'running', 'cancellation-requested'].includes(receipt.status)
 
 /** A retry of a network request retains its key; an intentional new case gets a
- * new key. Replaying keeps the captured origin, refreshing captures the Run. */
+ * new key. Replaying keeps the captured origin, refreshing captures the scene. */
 export const continuationRequest = (receipt: EngineeringContinuationReceipt, refresh: boolean) => {
   const { replayJobId: _previous, ...request } = receipt.request
   return { ...request, ...(refresh ? {} : { replayJobId: receipt.jobId }) }
@@ -40,7 +40,7 @@ export const continuationClient = (envelope: EmbeddedViewEnvelope, request: type
   const readReceipt = (value: unknown, jobId?: string): EngineeringContinuationReceipt => {
     const { view, ...receipt } = receiptWithView.parse(value)
     if (continuationJobId({ ...envelope, ...view }) !== receipt.jobId) throw new Error('The published view does not match the returned continuation')
-    if (receipt.source.workspaceId !== envelope.subject.workspaceId || receipt.source.id !== envelope.subject.id || receipt.source.moduleId !== 'world') throw new Error('The returned continuation belongs to a different Run')
+    if (receipt.source.workspaceId !== envelope.subject.workspaceId || receipt.source.id !== envelope.subject.id || receipt.source.moduleId !== 'world') throw new Error('The returned continuation belongs to a different scene')
     if (jobId !== undefined && receipt.jobId !== jobId) throw new Error('The returned job does not match the requested continuation')
     return receipt
   }

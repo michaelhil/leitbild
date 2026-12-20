@@ -2,7 +2,7 @@ import { afterAll, describe, expect, test } from 'bun:test'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { allCases, devCases, FLAKY_CASE_IDS, fixtureScene, KEY_STATUS, loadCaseModule, NEAR_DUPLICATES, reviewCases, runRequests, smokeCases } from './cases.ts'
+import { allCases, devCases, FLAKY_CASE_IDS, fixtureScene, KEY_STATUS, loadCaseModule, NEAR_DUPLICATES, reviewCases, sceneRequests, smokeCases } from './cases.ts'
 import { keyNames } from './decisive.ts'
 import { referencePlantCatalog } from './plant-catalog.ts'
 import p0 from './p0-requests.json'
@@ -61,16 +61,16 @@ describe('the parametric probe (plan §6, AG S1-4)', () => {
   test('every P0 item sends what the P0 probe sent: its case, the requests on its copy, the Room focus and the prompt', () => {
     expect(allCases.map(evalCase => evalCase.id)).toEqual(p0.cases.map(entry => entry.id))
     for (const evalCase of allCases) {
-      const sent = { id: evalCase.id, scene: evalCase.run.scene, requests: runRequests(evalCase.run), focus: 'run', prompt: evalCase.prompt,
+      const sent = { id: evalCase.id, scene: evalCase.scene.scene, requests: sceneRequests(evalCase.scene), focus: 'scene', prompt: evalCase.prompt,
         operation: evalCase.operation === undefined ? null : { plantId: evalCase.operation.plantId, equipment: evalCase.operation.equipment } }
       expect(sent).toEqual(p0.cases.find(entry => entry.id === evalCase.id)! as never)
-      expect(evalCase.run.pace ?? 'maximum').toBe('maximum')
+      expect(evalCase.scene.pace ?? 'maximum').toBe('maximum')
     }
   })
 
-  test('a realtime Run sends no advance: its minutes are played, not fast-forwarded', () => {
-    expect(runRequests({ scene: 'fixture:integrated-all-packs', setup: [], advanceMinutes: 2, pace: 'realtime' })).toEqual([])
-    expect(runRequests({ scene: 'halden-normal-operation', setup: [], advanceMinutes: 2 })).toEqual([{ operationId: 'world.simulation-run.execution.advance', input: { minutes: 2, onComplete: 'pause' } }])
+  test('a realtime scene sends no advance: its minutes are played, not fast-forwarded', () => {
+    expect(sceneRequests({ scene: 'fixture:integrated-all-packs', setup: [], advanceMinutes: 2, pace: 'realtime' })).toEqual([])
+    expect(sceneRequests({ scene: 'halden-normal-operation', setup: [], advanceMinutes: 2 })).toEqual([{ operationId: 'world.scene.execution.advance', input: { minutes: 2, onComplete: 'pause' } }])
   })
 
   test('a fixture scene is read beside the World tests; a bundled id is not a fixture, and an unknown one is refused', async () => {
@@ -88,14 +88,14 @@ describe('the parametric probe (plan §6, AG S1-4)', () => {
     await writeFile(path, `export const items = ${JSON.stringify(items)}\n`)
     return loadCaseModule(path, 'items')
   }
-  const item = { id: 'ext-1', prompt: 'Anything to worry about?', expect: 'either', holdout: { evidence: [] }, run: { scene: 'halden-normal-operation', setup: [], advanceMinutes: 1 } }
+  const item = { id: 'ext-1', prompt: 'Anything to worry about?', expect: 'either', holdout: { evidence: [] }, scene: { scene: 'halden-normal-operation', setup: [], advanceMinutes: 1 } }
 
-  test('a case module outside the repository declares each Run; P0-style fields and follow-up turns are refused', async () => {
-    expect((await external([item]))[0]).toMatchObject({ id: 'ext-1', set: 'holdout', run: { scene: 'halden-normal-operation', setup: [], advanceMinutes: 1 } })
-    await expect(external([{ ...item, run: undefined }])).rejects.toThrow('must declare the case')
+  test('a case module outside the repository declares each scene; P0-style fields and follow-up turns are refused', async () => {
+    expect((await external([item]))[0]).toMatchObject({ id: 'ext-1', set: 'holdout', scene: { scene: 'halden-normal-operation', setup: [], advanceMinutes: 1 } })
+    await expect(external([{ ...item, scene: undefined }])).rejects.toThrow('must declare the case')
     await expect(external([{ ...item, fault: { actionId: 'turbine-trip' } }])).rejects.toThrow('belongs under run')
     await expect(external([{ ...item, followUp: { prompt: 'And now?' } }])).rejects.toThrow('followUp')
-    await expect(external([{ ...item, run: { ...item.run, setup: [{ operationId: 'world.electric-grid.open-branch' }] } }])).rejects.toThrow('setup[0]')
+    await expect(external([{ ...item, scene: { ...item.scene, setup: [{ operationId: 'world.electric-grid.open-branch' }] } }])).rejects.toThrow('setup[0]')
     await expect(external([{ ...item, operation: { equipment: 'x', named: 'x', tags: ['x'], proposal: 'refused' } }])).rejects.toThrow('plantId')
   })
 

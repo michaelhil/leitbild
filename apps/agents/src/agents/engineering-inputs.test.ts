@@ -5,7 +5,7 @@ import type { Tool } from '../core/types/tool.ts'
 import { assertEngineeringSeries, assertSnapshotRefresh, bindEngineeringInputs, engineeringBindingsSchema, retainedEngineeringBasis } from './engineering-inputs.ts'
 
 const workspaceId='6f1c4b8e-3a2d-4c1b-9f0e-1a2b3c4d5e6f'
-const source={workspaceId,moduleId:'world',type:'world.simulation-run',id:'run-1'}
+const source={workspaceId,moduleId:'world',type:'world.scene',id:'scene-1'}
 const basis=engineeringInputBasisSchema.parse({source,profile:'plant-thermal',subjectId:'plant:unit-1',profileRevision:'engineering-research-1',
   frame:{epoch:'ddc967e1-5ce7-4acb-ad0e-a95c945210a2',compiledDigest:'a'.repeat(64),sequence:10,simulationAt:'2026-11-08T10:00:00.000Z',observedAt:'2026-11-08T12:00:00.000Z'},
   quantities:[{id:'temperature',label:'Temperature',quantity:'temperature',unit:'K',value:450,quality:'good'}],digest:'b'.repeat(64)})
@@ -20,7 +20,7 @@ const setup=(changes:Record<string,unknown>={})=>{
   const binding={kind:'retained' as const,name:'T',turnId:'old',toolCallId:'call_1_0',key:'basis',quantityId:'temperature'}
   const invocations:unknown[]=[]
   let allowed=true
-  const workspaceCall:Tool={name:'workspace_call',contextEffect:'read',description:'test owner',parameters:{},execute:async(input)=>{invocations.push(input);return{success:true,data:{results:[{success:true,data:{allowed,...(allowed?{}:{code:'epoch_changed',reason:'Run reset'})}}]}}}}
+  const workspaceCall:Tool={name:'workspace_call',contextEffect:'read',description:'test owner',parameters:{},execute:async(input)=>{invocations.push(input);return{success:true,data:{results:[{success:true,data:{allowed,...(allowed?{}:{code:'epoch_changed',reason:'Scene reset'})}}]}}}}
   return{store,binding,workspaceCall,invocations,revoke:()=>{allowed=false}}
 }
 const context={callerId:'agent',callerName:'Agent',roomId:'room'}
@@ -32,7 +32,7 @@ test('binds original retained quantities and acquisition times, requalifying eac
   expect(result.inputs).toMatchObject([{name:'T',value:450,origin:'observation',simulationAt:basis.frame.simulationAt},{name:'C',value:120,origin:'assumption'}])
   expect(state.invocations).toMatchObject([{calls:[{operationId:'world.engineering.inputs.qualify',input:{frame:{epoch:basis.frame.epoch,compiledDigest:basis.frame.compiledDigest}}}]}])
   state.revoke()
-  await expect(bindEngineeringInputs(deps,context,[state.binding])).rejects.toThrow('Run reset')
+  await expect(bindEngineeringInputs(deps,context,[state.binding])).rejects.toThrow('Scene reset')
 })
 test('rejects cross-Room, mismatched target/profile and missing quantity without substitution',async()=>{
   const state=setup()
@@ -66,7 +66,7 @@ test('reviewed series preserve signal and trajectory lineage; snapshot refresh n
   expect(()=>assertSnapshotRefresh([basis,basis])).not.toThrow()
   // The permission tuple is shared even though sample frames/digests differ.
   expect(state.invocations).toHaveLength(1)
-  const changes=[{source:{...basis.source,id:'other-run'}},{subjectId:'plant:other'},{frame:{...later.frame,epoch:crypto.randomUUID()}},{quantities:[{...basis.quantities[0]!,id:'other-temperature'}]}]
+  const changes=[{source:{...basis.source,id:'other-scene'}},{subjectId:'plant:other'},{frame:{...later.frame,epoch:crypto.randomUUID()}},{quantities:[{...basis.quantities[0]!,id:'other-temperature'}]}]
   for(const [i,change] of changes.entries()){
     const other=record(engineeringInputBasisSchema.parse({...later,...change,digest:String(i+1).repeat(64)}),`call_2_${i}`)
     const mixed=await bindEngineeringInputs({...state,workspaceId},context,[state.binding,other])

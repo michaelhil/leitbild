@@ -12,7 +12,7 @@ import { readRetainedWorkspaceResults, type RetainedWorkspaceResult } from './re
 import { asAIAgent } from './shared.ts'
 
 const readOperation = 'world.procedure.run.step.read'
-const waitOperation = 'world.simulation-run.wait'
+const waitOperation = 'world.scene.wait'
 const viewSchema = z.object({ sequence: z.number().int().nonnegative(), run: z.object({
   runId: z.string(), procedureId: z.string(), status: z.string(), currentStepId: z.string().optional(),
   driver: z.object({ kind: z.enum(['ai', 'person']), actorId: z.string() }).optional(),
@@ -50,7 +50,7 @@ export const procedureDelegationsOf = (entries: ReadonlyArray<RetainedWorkspaceR
     const beforeSequence = previous?.sequence ?? readSequences.get(key)
     if (view.success) readSequences.set(key, view.data.sequence)
     // An accepted start/transition supplies a World-owned driver proof. A
-    // successful implicit step read also proves the caller drives that Run.
+    // successful implicit step read also proves the caller drives that run.
     const command = data.ok === true && typeof data.commandId === 'string'
     const delegated = command && ['world.procedure.run.start', 'world.procedure.run.transition', 'world.procedure.run.drive', 'world.procedure.run.request-input'].includes(operationId)
     if (!delegated && !previous) continue
@@ -139,7 +139,7 @@ export const createProcedureResumes = (deps: {
       let ai = eligible(watch)
       if (!ai) return
       // Without a receipt's driver proof, World's implicit selector proves
-      // this caller drives the exact Run; ambiguity is a visible stop.
+      // this caller drives the exact run; ambiguity is a visible stop.
       if (!watch.ownerId) {
         const owned = await deps.reader.read(watch.resource, undefined, ai, watch.abort.signal)
         if (owned.run.runId !== watch.runId || owned.run.driver?.kind !== 'ai') return
@@ -152,7 +152,7 @@ export const createProcedureResumes = (deps: {
         if (!ai) return
         const view: ProcedureResumeView = changed?.next ?? await deps.reader.read(watch.resource, watch.runId, ai, watch.abort.signal)
         if (view.run.runId !== watch.runId) {
-          // World follows a transferred Run's declared branch to the exact
+          // World follows a transferred run's declared branch to the exact
           // destination this caller now drives. Never derive it from a name.
           const humanAnswer = requestId !== undefined && changed?.events?.some(event => event.runId === watch.runId && (
             (event.type === 'procedure.branch.selected' && event.selectedBy !== watch.ownerId)

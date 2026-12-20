@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import type { CommandEnvelope,CommandResult,ElectricalConnectionDefinition,IsoTimestamp,ObjectId,OperationalObject,PackRuntimeRecordingBatch,SignalId,SimulationClockState,SimulationRunEvent } from '../../../core/model/index.ts'
+import type { CommandEnvelope,CommandResult,ElectricalConnectionDefinition,IsoTimestamp,ObjectId,OperationalObject,PackRuntimeRecordingBatch,SignalId,SimulationClockState,SceneEvent } from '../../../core/model/index.ts'
 import { electricalPortFromObject,nowIso } from '../../../core/model/index.ts'
 import { createSimulationClock } from '../../../core/model/time.ts'
 import type {
@@ -41,7 +41,7 @@ import { processPlantElectricalBoundaries } from '../electrical-ports.ts'
 import { processPlantIdForObject,processPlantPackId,processPlantUnitPackDataSchema,type ProcessPlantUnitPackData } from '../model.ts'
 import { answerProcessPlantQuery } from '../query.ts'
 import { processPlantCatalogQueryKinds } from '../queries/catalog-query.ts'
-import { defaultSimulationRunRuntimePolicy } from '../../../core/simulation-runs/runtime-persistence-policy.ts'
+import { defaultSceneRuntimePolicy } from '../../../core/scenes/runtime-persistence-policy.ts'
 import { createRuntimeStateWriter } from '../../../simulation/runtime-state-writer.ts'
 import { createProcessPlantRecordingPlan } from '../recording.ts'
 import type { ProcessPlantRuntimeInstance } from '../runtime-instance.ts'
@@ -120,7 +120,7 @@ const emitPackRuntimeEvents = (
 
 const emitRuntimeFailure = (config: {
   readonly handlers: ReadonlySet<PackRuntimeEventHandler>
-  readonly simulationRunId: PackRuntimeConnectionConfig['simulationRunId']
+  readonly sceneId: PackRuntimeConnectionConfig['sceneId']
   readonly error: unknown
 }): void => {
   const at = nowIso()
@@ -130,7 +130,7 @@ const emitRuntimeFailure = (config: {
     provenance: { source: 'simulator', adapterId: processPlantSimAdapterId },
     signal: {
       id: `process-plant-runtime-failed:${randomUUID()}` as SignalId,
-      simulationRunId: config.simulationRunId,
+      sceneId: config.sceneId,
       at,
       source: { kind: 'simulation', id: processPlantSimRuntimeId },
       targets: [{ kind: 'broadcast' }],
@@ -146,7 +146,7 @@ const emitRuntimeFailure = (config: {
 
 const emitOffsiteIsolationChange = (config: {
   readonly handlers: ReadonlySet<PackRuntimeEventHandler>
-  readonly simulationRunId: PackRuntimeConnectionConfig['simulationRunId']
+  readonly sceneId: PackRuntimeConnectionConfig['sceneId']
   readonly connection: ElectricalConnectionDefinition
   readonly isolated: boolean
   readonly cause: string
@@ -159,7 +159,7 @@ const emitOffsiteIsolationChange = (config: {
     provenance: { source: 'simulator', adapterId: processPlantSimAdapterId },
     signal: {
       id: `process-plant-offsite-isolation:${randomUUID()}` as SignalId,
-      simulationRunId: config.simulationRunId,
+      sceneId: config.sceneId,
       at,
       source: { kind: 'simulation', id: processPlantSimRuntimeId },
       targets: [{ kind: 'broadcast' }],
@@ -224,7 +224,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
     })
     const retainedStates = (): ReadonlyMap<string, ProcessPlantRuntimeStateEntry> =>
       new Map([...unavailable].flatMap(([plantId, entry]) => entry.retained === undefined ? [] : [[plantId, entry.retained] as const]))
-    /** Why a Plant the Run names takes no command or query: its engine is unavailable, or it is not a Plant here. */
+    /** Why a Plant the scene names takes no command or query: its engine is unavailable, or it is not a Plant here. */
     const missingPlant = (plantId: string): string => unavailable.get(plantId)?.reason ?? `process plant not found: ${plantId}`
     const systemConnections = systemConnectionsFor(config.scene.connections, plants)
     const connectedPlantIds = new Set(systemConnections.map(connection => String(connection.system.objectId)))
@@ -305,7 +305,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
         const plantId = String(connection.system.objectId)
         offsiteIsolations.set(plantId, [...(offsiteIsolations.get(plantId) ?? []), { portId: connection.system.portId, cause }])
         queueNetworkState(connection, lastNetworkStateByConnection.get(connectionKey(connection)) ?? deadPortState)
-        emitOffsiteIsolationChange({ handlers, simulationRunId: config.simulationRunId, connection, isolated: true, cause })
+        emitOffsiteIsolationChange({ handlers, sceneId: config.sceneId, connection, isolated: true, cause })
       }
       for (const connection of effect.clear) {
         if (isolationOf(connection) === undefined) continue
@@ -314,14 +314,14 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
         if (remaining.length === 0) offsiteIsolations.delete(plantId)
         else offsiteIsolations.set(plantId, remaining)
         queueNetworkState(connection, lastNetworkStateByConnection.get(connectionKey(connection)) ?? deadPortState)
-        emitOffsiteIsolationChange({ handlers, simulationRunId: config.simulationRunId, connection, isolated: false, cause })
+        emitOffsiteIsolationChange({ handlers, sceneId: config.sceneId, connection, isolated: false, cause })
       }
     }
 
     const persistence = createRuntimeStateWriter({
       ...(config.runtimeStateStore === undefined ? {} : { store: config.runtimeStateStore }),
       readState: () => runtimeStateForProcessPlants(plants, offsiteIsolations, { engines: nativeEngines, retained: retainedStates() }),
-      delayMs: defaultSimulationRunRuntimePolicy.runtimePrivateStateFlushIntervalMs,
+      delayMs: defaultSceneRuntimePolicy.runtimePrivateStateFlushIntervalMs,
       label: 'process-plant',
     })
     if (config.recording?.packId !== undefined && config.recording.packId !== processPlantPackId) {
@@ -332,7 +332,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
       : createProcessPlantRecordingPlan({ selection: config.recording, plants, unitLabels: unitLabelsOf(initialObjects) })
     let recordingDescriptorsPending = recordingPlan !== null
     let nextRecordingElapsedMs = recordingPlan?.intervalMs ?? Number.POSITIVE_INFINITY
-    // Composed displays say which trended signals have history in this Run.
+    // Composed displays say which trended signals have history in this scene.
     const recordedSeriesFor = (plan: typeof recordingPlan): ReadonlySet<string> => new Set(plan?.descriptors.map(descriptor => descriptor.id) ?? [])
     let recordedSeriesIds = recordedSeriesFor(recordingPlan)
     let clock: SimulationClockState = {
@@ -340,9 +340,9 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
       updatedAt: nowIso(),
       paused: false,
     }
-    clock = config.runClock?.read() ?? clock
-    const localClock = config.runClock ? null : createSimulationClock(clock)
-    const runClock = config.runClock ?? localClock!
+    clock = config.sceneClock?.read() ?? clock
+    const localClock = config.sceneClock ? null : createSimulationClock(clock)
+    const sceneClock = config.sceneClock ?? localClock!
     let clockInitialized = false
     let lastSimulationMs = Date.parse(clock.currentTime)
     const objectsById = new Map<ObjectId, OperationalObject>(
@@ -360,7 +360,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
     const aiOperationOf = (plantId: string): ProcessPlantUnitPackData['aiOperation'] =>
       processPlantUnitPackDataSchema.parse(objectsById.get(plantId as ObjectId)?.packData).aiOperation
 
-    // The operations log keeps what people and AI agents did; the Run's own writes are its scene's.
+    // The operations log keeps what people and AI agents did; the scene's own writes are its scene's.
     const recordOperation = (
       plant: ProcessPlantRuntimeInstance,
       command: CommandEnvelope,
@@ -375,7 +375,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
         commandId: command.id, actorId: command.actorId, origin: context.origin, elapsedMs: at.elapsedMs, ...write,
         ...(under.length === 0 ? {} : { throttledUnder: [...under] }),
       }, at)
-      emitPackRuntimeEvents(handlers, proposalSignalEvents(config.simulationRunId, transitions))
+      emitPackRuntimeEvents(handlers, proposalSignalEvents(config.sceneId, transitions))
     }
 
     /**
@@ -402,7 +402,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
       const events = plant.protection.resetActuation({
         ruleId,
         elapsedMs: plant.runtime.elapsedMs(),
-        simulationRunId: config.simulationRunId,
+        sceneId: config.sceneId,
         sourceRuntimeId: processPlantSimRuntimeId,
         actorId: command.actorId,
         ...(command.clientId === undefined ? {} : { clientId: command.clientId }),
@@ -416,7 +416,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
           origin: context.origin, actorId: command.actorId, elapsedMs: at.elapsedMs,
           ...(proposalId === undefined ? {} : { proposalId }),
         }, at)
-        emitPackRuntimeEvents(handlers, proposalSignalEvents(config.simulationRunId, transitions))
+        emitPackRuntimeEvents(handlers, proposalSignalEvents(config.sceneId, transitions))
       }
       return null
     }
@@ -440,7 +440,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
       provenance: { source: 'simulator', adapterId: processPlantSimAdapterId },
       signal: {
         id: `process-plant-engine-${kind}:${randomUUID()}` as SignalId,
-        simulationRunId: config.simulationRunId,
+        sceneId: config.sceneId,
         at,
         source: { kind: 'simulation', id: processPlantSimRuntimeId },
         targets: [{ kind: 'broadcast' }],
@@ -456,7 +456,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
     /**
      * An LD-01 engine failed at its time (its child died, its unit refused an exchange, or an ADVANCE passed the limit): the Plant leaves the
      * running Plants with the state it last saved, shows "engine unavailable" with the cause, and nothing
-     * restarts it. A person or an agent may restore the Run's last checkpoint.
+     * restarts it. A person or an agent may restore the scene's last checkpoint.
      */
     const failNativePlant = (plantId: string, failure: NativeEngineFailure): void => {
       const instance = plants.get(plantId)
@@ -480,7 +480,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
 
     const noExchanges: ReadonlyMap<string, { readonly simulatedMs: number; readonly wallMs: number }> = new Map()
     /**
-     * While an LD-01 exchange is in flight the wall tick does nothing: it would read a Run clock that the
+     * While an LD-01 exchange is in flight the wall tick does nothing: it would read a scene clock that the
      * maximum-pace slice awaiting this exchange has not moved yet. Only an LD-01 exchange awaits inside an
      * advance; with no LD-01 Plant this is never set, so every other Plant ticks exactly as before.
      */
@@ -519,7 +519,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
       return exchanged
     }
 
-    const advance = async (targetSimulationMs = Date.parse(runClock.read().currentTime)): Promise<void> => {
+    const advance = async (targetSimulationMs = Date.parse(sceneClock.read().currentTime)): Promise<void> => {
       if (runtimeFailureReason !== null) return
       const simulationMs = targetSimulationMs
       const elapsedMs = Math.max(0, simulationMs - lastSimulationMs)
@@ -542,11 +542,11 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
         events.push(...(protection?.evaluate({
           runtime,
           elapsedMs: runtime.elapsedMs(),
-          simulationRunId: config.simulationRunId,
+          sceneId: config.sceneId,
           sourceRuntimeId: processPlantSimRuntimeId,
         }) ?? []))
         // A proposal lapses at its plant time, never within a minute of wall time (proposals.ts).
-        events.push(...proposalSignalEvents(config.simulationRunId, operations?.expire({ elapsedMs: runtime.elapsedMs(), wallMs: Date.now() }) ?? []))
+        events.push(...proposalSignalEvents(config.sceneId, operations?.expire({ elapsedMs: runtime.elapsedMs(), wallMs: Date.now() }) ?? []))
         runtimePerformance.record({
           wallMs: exchange?.wallMs ?? performance.now() - startedAt,
           simulatedMs: tick.simulatedMs,
@@ -593,7 +593,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
           clearInterval(interval)
           emitRuntimeFailure({
             handlers,
-            simulationRunId: config.simulationRunId,
+            sceneId: config.sceneId,
             error,
           })
         }
@@ -606,7 +606,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
         failureCount: runtimeFailureReason === null ? 0 : 1, lastSuccessfulInteractionAt,
         ...(runtimeFailureReason === null ? {} : { lastFailure: { at: failureAt, operation: 'advance', message: runtimeFailureReason } }) }],
       getSnapshot: async () => ({
-        simulationRunId: config.simulationRunId,
+        sceneId: config.sceneId,
         objects: [...objectsById.values()],
         capturedAt: nowIso(),
       }),
@@ -681,14 +681,14 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
               id: payload.data.lifecycleId,
               action: payload.data.action,
               elapsedMs: plant.runtime.elapsedMs(),
-              simulationRunId: config.simulationRunId,
+              sceneId: config.sceneId,
               sourceRuntimeId: processPlantSimRuntimeId,
               actorId: command.actorId,
               ...(command.clientId === undefined ? {} : { clientId: command.clientId }),
               ...(payload.data.reason === undefined ? {} : { reason: payload.data.reason }),
               ...(payload.data.shelveDurationMs === undefined ? {} : { shelveDurationMs: payload.data.shelveDurationMs }),
             })
-            // What a person acknowledged shows at once, the Run paused or playing: its Plant's objects project again now.
+            // What a person acknowledged shows at once, the scene paused or playing: its Plant's objects project again now.
             const projected = processPlantProjectionEvents({
               objectsById, plants, at: nowIso(), simulationTime: new Date(lastSimulationMs).toISOString() as IsoTimestamp, connectedPlantIds, unavailable,
               provenance: { source: 'simulator', adapterId: processPlantSimAdapterId },
@@ -731,7 +731,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
             }, proposalPortsFor(plant, context.origin))
             if (!step.ok) return { ok: false, commandId: command.id, rejectedAt: acceptedAt, reason: step.reason! }
             plant.operations.setBook(step.book)
-            emitPackRuntimeEvents(handlers, proposalSignalEvents(config.simulationRunId, step.transitions))
+            emitPackRuntimeEvents(handlers, proposalSignalEvents(config.sceneId, step.transitions))
             await persistence.saveNow()
             // The proposer reads at once what it proposed: the control's word and what the operation takes away now.
             const recorded = step.book.proposals.find(proposal => proposal.id === command.id)!
@@ -770,7 +770,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
             at: { elapsedMs: plant.runtime.elapsedMs(), wallMs: Date.now() },
           }, proposalPortsFor(plant, context.origin))
           plant.operations.setBook(step.book)
-          emitPackRuntimeEvents(handlers, proposalSignalEvents(config.simulationRunId, step.transitions))
+          emitPackRuntimeEvents(handlers, proposalSignalEvents(config.sceneId, step.transitions))
           // An approval executes the stored write, validated again under the approver's guards, as a control write does; or the stored reset.
           if (step.ok && step.execute !== undefined) {
             plant.runtime.writeCommand({ type: 'setVariable', path: step.execute.path, value: step.execute.value })
@@ -867,7 +867,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
         if (unavailableTarget !== undefined) throw new Error(unavailableTarget.reason)
         if (plants.size === 0 && !processPlantCatalogQueryKinds.some(kind => kind === request.capabilityId)) {
           throw new Error(unavailable.size === 0 ? 'Process Plant runtime is not active for this scene'
-            : `No Process Plant engine runs in this Run: ${[...unavailable.values()].map(entry => entry.reason).join('; ')}`)
+            : `No Process Plant engine runs in this scene: ${[...unavailable.values()].map(entry => entry.reason).join('; ')}`)
         }
         return answerProcessPlantQuery({
           request,
@@ -879,7 +879,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
           ...(config.recordedHistory === undefined ? {} : { recordedHistory: config.recordedHistory }),
         })
       },
-      observeCommittedEvents: async (events: ReadonlyArray<SimulationRunEvent>): Promise<void> => {
+      observeCommittedEvents: async (events: ReadonlyArray<SceneEvent>): Promise<void> => {
         let plantRemoved = false
         for (const event of events) {
           if (event.type === 'object.upserted' && processPlantIdForObject(event.object) !== null) {
@@ -912,7 +912,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
         clockInitialized = true
         clock = nextClock
         localClock?.set(nextClock)
-        lastSimulationMs = Date.parse(runClock.read().currentTime)
+        lastSimulationMs = Date.parse(sceneClock.read().currentTime)
       },
       advanceTo: async (nextClock: SimulationClockState): Promise<void> => {
         await advance(Date.parse(nextClock.currentTime))
@@ -926,7 +926,7 @@ export const createLocalProcessPlantPackRuntimeAdapter = (): PackRuntimeAdapter 
       },
       close: async (): Promise<void> => {
         clearInterval(interval)
-        // Each LD-01 unit is snapshotted where it stands, so the Run resumes there; then its child closes.
+        // Each LD-01 unit is snapshotted where it stands, so the scene resumes there; then its child closes.
         await Promise.allSettled([...nativeEngines.values()].map(engine => engine.close()))
         await persistence.close()
         handlers.clear()

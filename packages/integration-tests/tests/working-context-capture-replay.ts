@@ -75,7 +75,7 @@ const localWorldCatalog = async (): Promise<ReadonlyArray<ModuleCapabilityDescri
     let url = new URL(`http://world.fixture.invalid/internal/workspaces/${workspaceId}`)
     const created = await handleWorldModuleApi(new Request(url.href, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ workspaceId }) }), url, registry)
     assert.equal(created?.status, 201)
-    await registry.getLoaded(workspaceId)!.simulationRuns.create({ preparedId: 'test-plant' })
+    await registry.getLoaded(workspaceId)!.scenes.create({ preparedId: 'test-plant' })
     url = new URL(`${url.href}/capabilities`)
     const response = await handleWorldModuleApi(new Request(url.href), url, registry)
     assert.equal(response?.status, 200)
@@ -124,7 +124,7 @@ const callFacts = (call: CapturedCall): CallFacts => {
   const signalInputs = operations.filter(op => op.operationId === 'world.process-plant.signals.read').map(op => object(op.input))
   const requested = signalInputs.flatMap(input => list(input.signals).map(object))
   return { sourceId: call.id, ...(time ? { time } : {}), ...(stepId ? { stepId } : {}), ...(procedureId ? { procedureId } : {}),
-    pointFrame: rowsOf(call).some(row => row.operationId === 'world.simulation-run.wait' || row.operationId === 'world.procedure.run.step.read' || row.operationId === 'world.procedure.run.transition' || row.operationId === 'world.procedure.run.start'),
+    pointFrame: rowsOf(call).some(row => row.operationId === 'world.scene.wait' || row.operationId === 'world.procedure.run.step.read' || row.operationId === 'world.procedure.run.transition' || row.operationId === 'world.procedure.run.start'),
     controllerFrame: requested.some(ref => ref.tagId === 'AFW-A-CV-POS'),
     achievedDependencies: requested.some(ref => ref.tagId === 'TDAFW-SPEED') && requested.some(ref => ref.path === 'auxFeedwaterPumpTurbine.flowKgPerS'),
     note: operations.some(op => op.operationId === 'world.procedure.step.update'),
@@ -165,7 +165,7 @@ export const createSemanticSchedule = (mode: ReplayCheckpointSchedule = 'source-
     facts.filter(f => f.sourceRead).forEach(f => keep(f, 'Exact source/Basis section and revision already acquired; not a fresh physical observation.'))
     keep(phase.findLast(f => f.fullGuidance), 'Exact current step definition and native criteria; current phase authority.')
     keep(phase.findLast(f => f.note), 'Complete latest canonical source record, Human text and acquired invocation authority.')
-    keep(phase.findLast(f => f.pointFrame), 'Latest actual current physical guard/CSFs and exact Run/source/driver scope.')
+    keep(phase.findLast(f => f.pointFrame), 'Latest actual current physical guard/CSFs and exact scene/source/driver scope.')
     keep(phase.findLast(f => f.controllerFrame), 'Latest achieved controller/valve facts for this phase, with original acquisition time.')
     keep(facts.findLast(f => f.achievedDependencies), 'Achieved AFW dependency lineup at its explicit historical acquisition time; receipts do not prove attainment.')
     const requiredTimes: string[] = []
@@ -203,7 +203,7 @@ const createOfflineBroker = (capture: Capture, capabilities: ReadonlyArray<Modul
   const ref = workspaceResourceReferenceSchema.parse(capture.resource)
   const scope: WorkspaceRoomScope = { kind: 'resource', resource: ref }
   const modules = [{ moduleId: 'world', status: 'ready' }]
-  const resources = workspaceResourceCatalogSchema.parse({ workspaceId: capture.workspaceId, modules, resources: [{ ref, title: 'Immutable replay Run',
+  const resources = workspaceResourceCatalogSchema.parse({ workspaceId: capture.workspaceId, modules, resources: [{ ref, title: 'Immutable replay scene',
     capabilityIds: capabilities.filter(op => op.scope.kind === 'resource' && op.scope.resourceType === ref.type).map(op => op.id),
     links: [], summary: [], observedAt: capture.finishedAt }] })
   const definitions = workspaceDefinitionCatalogSchema.parse({ workspaceId: capture.workspaceId, modules, definitions: [] })

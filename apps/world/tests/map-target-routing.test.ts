@@ -264,7 +264,7 @@ describe('a map shown alone, with no rail or panel to show an order or cancel it
   }
   const closed: ClosedMapTargetPanel = { panelId: 'fixture.dispatch', packId: 'fixture' }
   const panel: MapTargetPanel = { label: 'Dispatch', packId: 'fixture', onMapTarget: () => undefined, previewMapTarget: () => ({ text: 'To the site', refused: false }) }
-  // Whatever the Run page's clicks would be: a unit chosen, a Pack that takes objects and points, a panel open or closed.
+  // Whatever the scene page's clicks would be: a unit chosen, a Pack that takes objects and points, a panel open or closed.
   const pages = [
     clickContext(sendTargeting, { opensDisplay }),
     clickContext(pointing, { opensDisplay }),

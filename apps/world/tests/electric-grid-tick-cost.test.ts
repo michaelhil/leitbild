@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import type { ActorId, CommandEnvelope, CommandId, IsoTimestamp, ObjectId, SimulationRunId } from '../src/core/model/index.ts'
+import type { ActorId, CommandEnvelope, CommandId, IsoTimestamp, ObjectId, SceneId } from '../src/core/model/index.ts'
 import { gridCloseBranchCommandKind, gridOpenBranchCommandKind } from '../src/packs/electric-grid/commands/branch.ts'
 import { nordicFrequencyAutomationRef, norwayGridModelRef, norwayWinterPeakOperatingPointRef } from '../src/packs/electric-grid/definition-refs.ts'
 import { compileGridDefinition } from '../src/packs/electric-grid/definitions.ts'
@@ -42,7 +42,7 @@ const runningGrid = (definition: CompiledGridDefinition) => {
   const command = (kind: string, assetId: string): void => {
     const result = applyGridCommand(grid, {
       id: `command:${crypto.randomUUID()}` as CommandId,
-      simulationRunId: 'run:grid-tick-cost' as SimulationRunId,
+      sceneId: 'run:grid-tick-cost' as SceneId,
       actorId: 'actor:grid-tick-cost-test' as ActorId,
       kind,
       targetObjectIds: [grid.definition.gridId as ObjectId],

@@ -7,11 +7,11 @@ import type {
   ObjectId,
   OperationalObject,
   PackRuntimeRecordingBatch,
-  SimulationRunId,
+  SceneId,
 } from '../src/core/model/index.ts'
 import { createSimulationClock, type SimulationClock } from '../src/core/model/time.ts'
 import { recordingSeriesIdFor } from '../src/core/model/index.ts'
-import { createRunHistorian } from '../src/features/historian/store.ts'
+import { createSceneHistorian } from '../src/features/historian/store.ts'
 import type { PackRuntimeConnection, PackRuntimeQuery, PackRuntimeStateStore } from '../src/simulation/protocol.ts'
 import {
   createLocalProcessPlantPackRuntimeAdapter,
@@ -25,7 +25,7 @@ import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()
 
-const simulationRunId = 'run:process-plant-test' as SimulationRunId
+const sceneId = 'run:process-plant-test' as SceneId
 const issuedAt = '2026-01-01T09:00:00.000Z' as IsoTimestamp
 const builtIn = scenes.find(scene => scene.id === 'test-plant')
 if (builtIn === undefined) throw new Error('Halden Process Plant scene is required by runtime tests')
@@ -40,16 +40,16 @@ const createMemoryStateStore = (): PackRuntimeStateStore => {
   }
 }
 
-/** A paused Run clock: real-time Pack ticks see no elapsed time, so only `advance` moves the Plants. */
-const pausedRunClock = (): SimulationClock => createSimulationClock({ currentTime: builtIn.world.startsAt, updatedAt: issuedAt, paused: true })
+/** A paused scene clock: real-time Pack ticks see no elapsed time, so only `advance` moves the Plants. */
+const pausedSceneClock = (): SimulationClock => createSimulationClock({ currentTime: builtIn.world.startsAt, updatedAt: issuedAt, paused: true })
 
-/** Advances the Pack by `ms` of simulation time as the Run does at maximum pace. */
-const advance = async (connection: PackRuntimeConnection, runClock: SimulationClock, ms: number): Promise<void> => {
-  const current = runClock.read()
+/** Advances the Pack by `ms` of simulation time as the scene does at maximum pace. */
+const advance = async (connection: PackRuntimeConnection, sceneClock: SimulationClock, ms: number): Promise<void> => {
+  const current = sceneClock.read()
   const next = { ...current, currentTime: new Date(Date.parse(current.currentTime) + ms).toISOString() as IsoTimestamp }
-  if (!connection.advanceTo) throw new Error('process-plant runtime cannot advance to a Run clock')
+  if (!connection.advanceTo) throw new Error('process-plant runtime cannot advance to a scene clock')
   await connection.advanceTo(next)
-  runClock.set(next)
+  sceneClock.set(next)
 }
 
 const sceneWithPlants = (plants: ReadonlyArray<OperationalObject> = [basePlant]) => ({
@@ -68,7 +68,7 @@ const query = (capabilityId: string, input: unknown = {}): PackRuntimeQuery => (
 
 const command = (kind: string, payload: unknown): CommandEnvelope => ({
   id: `command:${crypto.randomUUID()}` as CommandId,
-  simulationRunId,
+  sceneId,
   actorId: 'actor:operator' as ActorId,
   kind,
   targetObjectIds: [],
@@ -79,7 +79,7 @@ const command = (kind: string, payload: unknown): CommandEnvelope => ({
 describe('process plant Pack runtime lifecycle', () => {
   test('discovers Plants from Operational Objects and projects live status', async () => {
     const connection = await createLocalProcessPlantPackRuntimeAdapter().connect({
-      simulationRunId,
+      sceneId,
       scene: sceneWithPlants(),
       runtimeStateStore: createMemoryStateStore(),
     })
@@ -109,12 +109,12 @@ describe('process plant Pack runtime lifecycle', () => {
       label: 'Second test Plant',
       provenance: { ...basePlant.provenance, externalId: 'plant:test-second' },
     }
-    const runClock = pausedRunClock()
+    const sceneClock = pausedSceneClock()
     const connection = await createLocalProcessPlantPackRuntimeAdapter().connect({
-      simulationRunId,
+      sceneId,
       scene: sceneWithPlants([basePlant, secondPlant]),
       runtimeStateStore: createMemoryStateStore(),
-      runClock,
+      sceneClock,
     })
     try {
       const accepted = await connection.sendCommand(command(processPlantControlWriteCommandKind, {
@@ -123,7 +123,7 @@ describe('process plant Pack runtime lifecycle', () => {
         value: false,
       }), {})
       expect(accepted.ok).toBe(true)
-      await advance(connection, runClock, 1_000)
+      await advance(connection, sceneClock, 1_000)
 
       const first = await connection.invokeQuery(query('world.process-plant.variables.read', {
         plantId: basePlant.id,
@@ -143,10 +143,10 @@ describe('process plant Pack runtime lifecycle', () => {
   test('persists queued commands and restores them against the same model', async () => {
     const stateStore = createMemoryStateStore()
     const first = await createLocalProcessPlantPackRuntimeAdapter().connect({
-      simulationRunId,
+      sceneId,
       scene: sceneWithPlants(),
       runtimeStateStore: stateStore,
-      runClock: pausedRunClock(),
+      sceneClock: pausedSceneClock(),
     })
     expect((await first.sendCommand(command(processPlantControlWriteCommandKind, {
       plantId: basePlant.id,
@@ -155,15 +155,15 @@ describe('process plant Pack runtime lifecycle', () => {
     }), {})).ok).toBe(true)
     await first.close()
 
-    const runClock = pausedRunClock()
+    const sceneClock = pausedSceneClock()
     const restored = await createLocalProcessPlantPackRuntimeAdapter().connect({
-      simulationRunId,
+      sceneId,
       scene: sceneWithPlants(),
       runtimeStateStore: stateStore,
-      runClock,
+      sceneClock,
     })
     try {
-      await advance(restored, runClock, 1_000)
+      await advance(restored, sceneClock, 1_000)
       const read = await restored.invokeQuery(query('world.process-plant.variables.read', {
         plantId: basePlant.id,
         paths: ['rcpA.running'],
@@ -175,12 +175,12 @@ describe('process plant Pack runtime lifecycle', () => {
   })
 
   test('applies typed ramps and exposes displays and automation through discovery', async () => {
-    const runClock = pausedRunClock()
+    const sceneClock = pausedSceneClock()
     const connection = await createLocalProcessPlantPackRuntimeAdapter().connect({
-      simulationRunId,
+      sceneId,
       scene: sceneWithPlants(),
       runtimeStateStore: createMemoryStateStore(),
-      runClock,
+      sceneClock,
     })
     try {
       expect((await connection.sendCommand(command(processPlantControlRampCommandKind, {
@@ -189,7 +189,7 @@ describe('process plant Pack runtime lifecycle', () => {
         targetValue: 0.5,
         durationSeconds: 1,
       }), {})).ok).toBe(true)
-      await advance(connection, runClock, 1_000)
+      await advance(connection, sceneClock, 1_000)
 
       const read = await connection.invokeQuery(query('world.process-plant.variables.read', {
         plantId: basePlant.id,
@@ -210,18 +210,18 @@ describe('process plant Pack runtime lifecycle', () => {
   })
 
   test('emits only the selected recording profile with discoverable series metadata', async () => {
-    const runClock = pausedRunClock()
+    const sceneClock = pausedSceneClock()
     const connection = await createLocalProcessPlantPackRuntimeAdapter().connect({
-      simulationRunId,
+      sceneId,
       scene: sceneWithPlants(),
       runtimeStateStore: createMemoryStateStore(),
       recording: { packId: 'process-plant', profileId: 'operations', intervalMs: 250 },
-      runClock,
+      sceneClock,
     })
     try {
       const batches: PackRuntimeRecordingBatch[] = []
       connection.subscribe(emission => { if (emission.recording) batches.push(emission.recording) })
-      await advance(connection, runClock, 250)
+      await advance(connection, sceneClock, 250)
       expect(batches).toHaveLength(1)
       const batch = batches[0]!
       expect(batch.descriptors.length).toBeGreaterThan(0)
@@ -238,22 +238,22 @@ describe('process plant Pack runtime lifecycle', () => {
     }
   })
 
-  test('a Run recorded under earlier series titles keeps recording: a title is no series semantics', async () => {
-    const runClock = pausedRunClock()
+  test('a scene recorded under earlier series titles keeps recording: a title is no series semantics', async () => {
+    const sceneClock = pausedSceneClock()
     const connection = await createLocalProcessPlantPackRuntimeAdapter().connect({
-      simulationRunId,
+      sceneId,
       scene: sceneWithPlants(),
       runtimeStateStore: createMemoryStateStore(),
       recording: { packId: 'process-plant', profileId: 'operations', intervalMs: 250 },
-      runClock,
+      sceneClock,
     })
-    const historian = createRunHistorian(':memory:')
+    const historian = createSceneHistorian(':memory:')
     try {
       const batches: PackRuntimeRecordingBatch[] = []
       connection.subscribe(emission => { if (emission.recording) batches.push(emission.recording) })
-      await advance(connection, runClock, 250)
+      await advance(connection, sceneClock, 250)
       const batch = batches[0]!
-      // The history a saved Run holds: the same series, described with the titles plants were recorded under before.
+      // The history a saved scene holds: the same series, described with the titles plants were recorded under before.
       const id = recordingSeriesIdFor(basePlant.id, 'rcpA.speedFraction')
       const current = batch.descriptors.find(descriptor => descriptor.id === id)!
       historian.record('process-plant.local', { descriptors: batch.descriptors.map(descriptor => ({ ...descriptor, title: 'Reference PWR 4-loop plant · Speed' })), samples: [] })
@@ -267,14 +267,14 @@ describe('process plant Pack runtime lifecycle', () => {
     }
   })
 
-  test('rejects unknown model refs before starting a Run', async () => {
+  test('rejects unknown model refs before starting a scene', async () => {
     const data = processPlantUnitPackDataSchema.parse(basePlant.packData)
     const invalid: OperationalObject = {
       ...structuredClone(basePlant),
       packData: { ...data, model: { ...data.model, ref: 'process-plant.unknown' } },
     }
     await expect(createLocalProcessPlantPackRuntimeAdapter().connect({
-      simulationRunId,
+      sceneId,
       scene: sceneWithPlants([invalid]),
       runtimeStateStore: createMemoryStateStore(),
     })).rejects.toThrow('unknown process plant model')

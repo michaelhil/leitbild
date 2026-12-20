@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test'
-import type { EventId, IsoTimestamp, OperationalObject, SimulationRunEvent, SimulationRunId } from '../../../core/model/index.ts'
-import { persistenceDispositionFor } from '../../../core/simulation-runs/persistence-policy.ts'
+import type { EventId, IsoTimestamp, OperationalObject, SceneEvent, SceneId } from '../../../core/model/index.ts'
+import { persistenceDispositionFor } from '../../../core/scenes/persistence-policy.ts'
 import { arrivalAt, at, config, emptyState, low, newTask, newUnit, pointOf, ports, run, runAll, send, start, templates, types, unitOf } from '../fixtures/engine-harness.ts'
 import { advanceEngine } from './engine.ts'
 import type { EngineState } from './model.ts'
 import { engineObjects, readEngineState, runtimeStateOf, transitionObject, unitObject } from './objects.ts'
 
 const isoAt = (ms: number) => new Date(ms).toISOString() as IsoTimestamp
-const upserted = (object: OperationalObject): SimulationRunEvent => ({
-  type: 'object.upserted', object, id: 'event:test' as EventId, simulationRunId: 'run-test' as SimulationRunId, seq: 1, at: object.timestamps.updatedAt, provenance: object.provenance,
+const upserted = (object: OperationalObject): SceneEvent => ({
+  type: 'object.upserted', object, id: 'event:test' as EventId, sceneId: 'scene-test' as SceneId, seq: 1, at: object.timestamps.updatedAt, provenance: object.provenance,
 })
 const objectOf = (state: EngineState, id: string, previous?: OperationalObject) =>
   unitObject(state, unitOf(state, id), state.motion.get(id)!, { at: isoAt(state.timeMs), provenance: { source: 'simulator' }, ...(previous === undefined ? {} : { previous }) })

@@ -30,7 +30,7 @@ const settled = async <T>(page: Page, expression: string): Promise<T> => {
 export const screenOf = (page: Page): Promise<Screen> => settled<Screen>(page, readScreen())
 export const targetsOf = (page: Page): Promise<ReadonlyArray<PressTarget>> => settled<ReadonlyArray<PressTarget>>(page, readTargets())
 
-/** Dialogs on the Run page itself (a tag dialog, the procedure window), outside the display frame. */
+/** Dialogs on the scene page itself (a tag dialog, the procedure window), outside the display frame. */
 const PAGE_DIALOGS = `lb.everything().map(([el]) => el).filter(el => el.getAttribute && el.getAttribute('role') === 'dialog' && lb.shown(el) && !/\\/world\\/embed\\//.test(el.ownerDocument.location.pathname)).map(el => (el.getAttribute('aria-label') || el.innerText || '').replace(/\\s+/g, ' ').slice(0, 100))`
 export const pageDialogs = (page: Page): Promise<ReadonlyArray<string>> => page.eval<ReadonlyArray<string>>(PAGE_DIALOGS)
 
@@ -69,7 +69,7 @@ export const classify = (before: Screen, after: Screen, pageBefore: ReadonlyArra
   }
   const newPage = pageAfter.filter(label => !pageBefore.includes(label))
   if (newPage.length > 0) return { kind: 'page-dialog', label: newPage[0]! }
-  // New text, not a reading that moved (a playing Run changes its numbers every sample).
+  // New text, not a reading that moved (a playing scene changes its numbers every sample).
   const shape = (text: string) => text.replace(/[\d.,:×⁻⁰¹²³⁴⁵⁶⁷⁸⁹−-]+/g, '#')
   if (shapeOf(before) !== shapeOf(after)) {
     const added = after.lines.filter(line => line.on && !before.lines.some(old => old.on && shape(old.text) === shape(line.text))).map(line => line.text)
@@ -115,7 +115,7 @@ export const press = async (page: Page, given: Pick<PressTarget, 'x' | 'y' | 'na
     await sleep(300)
     const now = await screenOf(page)
     const sig = signature(now) + shapeOf(now)
-    if (sig === last && !/Reading the element|Reading [^\n]{1,40}…|Loading|Composing|Connecting to the Run/i.test(textOf(now))) { after = now; break }
+    if (sig === last && !/Reading the element|Reading [^\n]{1,40}…|Loading|Composing|Connecting to the scene/i.test(textOf(now))) { after = now; break }
     last = sig
     after = now
   }
@@ -125,7 +125,7 @@ export const press = async (page: Page, given: Pick<PressTarget, 'x' | 'y' | 'na
 /** A reading drawn before the display's first sample: a lone "?" where its value goes. */
 const VALUE_PLACEHOLDER = /(^|\s)\?(\s|$)/
 /** Waits until the shown display has drawn its content (after a deck step or an open): drawing lines or its column's
- * values on screen with their readings (at most two "?"), and no "Connecting to the Run…" or "Reading …" line. Resolves with the ms it took, or null after
+ * values on screen with their readings (at most two "?"), and no "Connecting to the scene…" or "Reading …" line. Resolves with the ms it took, or null after
  * `timeoutMs` (a perf observation under load, not a failure of the reading itself). */
 export const waitForContent = async (page: Page, timeoutMs = 20_000): Promise<number | null> => {
   const started = Date.now()
@@ -136,7 +136,7 @@ export const waitForContent = async (page: Page, timeoutMs = 20_000): Promise<nu
       const lines = screen.lines.filter(line => line.on && (line.region === 'drawing' || line.region === 'column'))
       // Before its first sample a display draws its readings as "?" (SG A "LVL ? ?"): not content yet.
       const unread = lines.filter(line => VALUE_PLACEHOLDER.test(line.text)).length
-      if (lines.length >= 3 && unread <= 2 && !/Connecting to the Run|Reading the element|Reading [^\n]{1,40}…|Loading|Composing/i.test(text)) return Date.now() - started
+      if (lines.length >= 3 && unread <= 2 && !/Connecting to the scene|Reading the element|Reading [^\n]{1,40}…|Loading|Composing/i.test(text)) return Date.now() - started
     }
     await sleep(300)
   }
@@ -180,7 +180,7 @@ export const goHome = async (page: Page, home: Home): Promise<{ readonly home: b
   }
   return { home: await settledHome(), via }
 }
-/** The close control of a dialog on the Run page outside the display (its button named "Close …"), at its centre. */
+/** The close control of a dialog on the scene page outside the display (its button named "Close …"), at its centre. */
 const PAGE_DIALOG_CLOSE = `(() => {
   const dialogs = lb.everything().map(([el]) => el).filter(el => el.getAttribute && el.getAttribute('role') === 'dialog' && lb.shown(el) && !/\\/world\\/embed\\//.test(el.ownerDocument.location.pathname))
   for (const dialog of dialogs.reverse()) {
@@ -200,12 +200,12 @@ export const sizeSpec = (name: string): SizeSpec => {
   return { name, width: Number(match[1]), height: Number(match[2]), chat: match[3] !== undefined }
 }
 
-/** Opens the Workspace page on a Run at a size, the chat when the size asks for it, and the unit's overview from the
+/** Opens the Workspace page on a scene at a size, the chat when the size asks for it, and the unit's overview from the
  * rail; resolves once the display has drawn its values and held still. */
-export const openOverview = async (page: Page, config: { readonly origin: string; readonly workspaceId: string; readonly runId: string; readonly unit: string; readonly size: SizeSpec }): Promise<Screen> => {
+export const openOverview = async (page: Page, config: { readonly origin: string; readonly workspaceId: string; readonly sceneId: string; readonly unit: string; readonly size: SizeSpec }): Promise<Screen> => {
   const { openUnitDisplay, readDisplay } = await import('./display-dom.ts')
   await page.size(config.size.width, config.size.height)
-  await page.goto(`${config.origin}/workspaces/${config.workspaceId}?world=${encodeURIComponent(config.runId)}`)
+  await page.goto(`${config.origin}/workspaces/${config.workspaceId}?world=${encodeURIComponent(config.sceneId)}`)
   await page.waitFor({ sel: 'button', text: `Open process display for ${config.unit}` }, 120_000)
   await sleep(1_500)
   if (config.size.chat) {

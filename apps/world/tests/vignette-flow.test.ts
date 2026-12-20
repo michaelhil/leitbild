@@ -251,7 +251,7 @@ describe('flow symbols', () => {
   })
 
   test('a demand never reads as a filled state, in a drawing or a values view, AI vignettes included (W1.3, H14): "CMD yes", hollow', () => {
-    const demand = { label: 'Unit · Run command · Mover A', valueType: 'boolean' as const, unit: '', quantity: 'state' as const, thresholds: [], basis: 'command' as const }
+    const demand = { label: 'Unit · scene command · Mover A', valueType: 'boolean' as const, unit: '', quantity: 'state' as const, thresholds: [], basis: 'command' as const }
     const running = { ...demand, label: 'Unit · Running · Mover A', basis: 'instrument' as const }
     const looks = [demand, running].map(value => valueLook(value, [observation('unit:x#v', true)], 'unit:x#v'))
     expect(looks.map(look => [look.text, look.fill])).toEqual([['CMD yes', 'hollow'], ['yes', 'filled']])
@@ -309,7 +309,7 @@ describe('text room (UX audit #68; plan §5.5, containment)', () => {
 
   // Every line a drawn item writes stays inside the box its layout kept for it, as wide as Noto Sans sets it in its
   // style (W6.5): its name; its state word, or the word that says it stopped ("Rods off bottom"), and under it the
-  // command it does not follow ("commanded RUN" ran 32 px past the RCPs' boxes on Run A); each reading at the longest
+  // command it does not follow ("commanded RUN" ran 32 px past the RCPs' boxes on scene A); each reading at the longest
   // value the sizing reserves for it: a share full with its word before it ("LVL 100.0 %" ran one character past its
   // box), a quantity read in turn on each of its instruments ("8.8×10⁻¹¹ A", "PWR 100.0 %"); and every reading the
   // layout kept a line for is written, so no room taken for a word costs a drawing its readings. Generic: every item

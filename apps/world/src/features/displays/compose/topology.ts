@@ -14,7 +14,7 @@ import { networkLayout, type NetworkSizing } from '../topology/network.ts'
 import { drawingStops, scopeTopology, TOPOLOGY_REACH, withOtherMediaStopped, type ScopedTopology, type TopologyRequest } from '../topology/scope.ts'
 import { NETWORK, networkRoom, stopRoom, type NetworkDeclaredOf } from '../topology/network-room.ts'
 import { stopLabel, stopRefs, stopViews } from '../topology/stops.ts'
-import type { SearchRun } from '../observation/search.ts'
+import type { SearchScene } from '../observation/search.ts'
 import { declaredRefs } from './declared.ts'
 import type { VignetteSection } from './model.ts'
 
@@ -135,12 +135,12 @@ const scopeByReach = (graph: TopologyGraph, request: TopologyRequest): Scoped =>
 export interface Drawing { readonly layout: TopologyLayout; readonly stops: DrawnStops }
 const drawings = drawingCache<Promise<Drawing | null>>(64)
 /** A scope's drawing, kept by its graph's revision; its text is sized by what its bindings declare (their words and units), static for a revision. */
-export const drawingOf = (run: SearchRun, scoped: ScopedTopology): Promise<Drawing | null> => drawings.get(drawingKey(scoped, scoped.graph.family), async () => {
+export const drawingOf = (scene: SearchScene, scoped: ScopedTopology): Promise<Drawing | null> => drawings.get(drawingKey(scoped, scoped.graph.family), async () => {
   if (scoped.graph.family === 'flow') {
-    const declared = await declaredRefs(run, bindingRefs(scoped))
+    const declared = await declaredRefs(scene, bindingRefs(scoped))
     return flowLayout(scoped, FLOW_ROOM, ref => declared.get(ref)?.observable)
   }
-  const declared = await declaredRefs(run, bindingRefs(scoped))
+  const declared = await declaredRefs(scene, bindingRefs(scoped))
   const layout = await networkLayout(scoped, networkSizing(scoped.graph, ref => declared.get(ref)?.observable))
   const mediumOf = (edge: string): string => scoped.graph.edges.find(entry => entry.id === edge)!.medium
   return { layout, stops: Object.fromEntries(scoped.stubs.map((stop, at) => {
@@ -149,8 +149,8 @@ export const drawingOf = (run: SearchRun, scoped: ScopedTopology): Promise<Drawi
   })) }
 })
 
-export const topologyOf = async (run: SearchRun, objectId: ObjectId): Promise<TopologyGraph | null> => {
-  const graph = await run.port.topology(objectId)
+export const topologyOf = async (scene: SearchScene, objectId: ObjectId): Promise<TopologyGraph | null> => {
+  const graph = await scene.port.topology(objectId)
   return 'refused' in graph ? null : graph
 }
 

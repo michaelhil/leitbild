@@ -3,13 +3,13 @@ import { engineeringCaptureInputSchema, engineeringInputBasisSchema, engineering
 import { engineeringOwnerBasisSchema, engineeringOwnerOutputSchema } from '../../simulation/engineering-inputs.ts'
 import type { PackRuntimeQuery } from '../../simulation/protocol.ts'
 import { builtinScenes } from '../../scenes/definitions.ts'
-import type { SimulationRunRegistry } from '../simulation-runs/registry.ts'
-import type { SimulationRunId } from '../model/ids.ts'
-import type { SimulationRunStateSnapshot } from '../simulation-runs/state-store.ts'
+import type { SceneRegistry } from '../scenes/registry.ts'
+import type { SceneId } from '../model/ids.ts'
+import type { SceneStateSnapshot } from '../scenes/state-store.ts'
 import { compiledSceneDigest, textsOf, type StoredScene } from '../scenes/stored.ts'
 
 export const engineeringDigest = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex')
-export const engineeringSourceRef = (registry: SimulationRunRegistry, id: SimulationRunId) => ({ workspaceId: registry.workspaceId, moduleId: 'world' as never, type: 'world.simulation-run' as never, id })
+export const engineeringSourceRef = (registry: SceneRegistry, id: SceneId) => ({ workspaceId: registry.workspaceId, moduleId: 'world' as never, type: 'world.scene' as never, id })
 export const engineeringRefusal = (code = 'engineering_source_unavailable', reason = 'This source is outside the shared engineering research profile'): never => {
   throw Object.assign(new Error(reason), { code, status: 409 })
 }
@@ -28,7 +28,7 @@ const profiles = {
 /**
  * A stored scene's configuration, compared as it is stored. Its label is no part of it: a renamed scene is the same
  * source. Nor is where it began (`from`): a scene made from another as it stood is the same source, as one that has run
- * on is. Nor is the record's version. Maintenance admits read-only pump observations at the Run's own observed time,
+ * on is. Nor is the record's version. Maintenance admits read-only pump observations at the scene's own observed time,
  * not a private continuation: presentation (what it is about, its objectives and guide, where its map opens) and the
  * absolute clock origin (its date) do not define that Plant configuration. Every other word is kept, including its
  * parts and their settings, kept settings, events and what is said at them, connections, roles and sides. The receipt
@@ -43,7 +43,7 @@ const engineeringConfiguration = (stored: StoredScene, profile: EngineeringProfi
   return { arranged: { ...scope, conditions }, texts: said }
 }
 
-export const engineeringSourceContext = async (registry: SimulationRunRegistry, id: SimulationRunId, profile: EngineeringProfile, subjectId: string) => {
+export const engineeringSourceContext = async (registry: SceneRegistry, id: SceneId, profile: EngineeringProfile, subjectId: string) => {
   const selected = profiles[profile]
   const runtime = await registry.load(id)
   const stored = await registry.storedScene(id)
@@ -60,7 +60,7 @@ export const engineeringSourceContext = async (registry: SimulationRunRegistry, 
   return { runtime, epoch, compiledDigest, query, snapshot, compiled }
 }
 
-export const engineeringBasis = (registry: SimulationRunRegistry, id: SimulationRunId, input: { profile: EngineeringProfile; subjectId: string }, context: Awaited<ReturnType<typeof engineeringSourceContext>>, snapshot: Pick<SimulationRunStateSnapshot, 'seq'>, rawOwner: unknown): EngineeringInputBasis => {
+export const engineeringBasis = (registry: SceneRegistry, id: SceneId, input: { profile: EngineeringProfile; subjectId: string }, context: Awaited<ReturnType<typeof engineeringSourceContext>>, snapshot: Pick<SceneStateSnapshot, 'seq'>, rawOwner: unknown): EngineeringInputBasis => {
   const owner = engineeringOwnerBasisSchema.parse(rawOwner)
   const values = { profile: input.profile, subjectId: input.subjectId, source: engineeringSourceRef(registry, id), profileRevision: 'engineering-research-1' as const,
     frame: { epoch: context.epoch, compiledDigest: context.compiledDigest,
@@ -69,7 +69,7 @@ export const engineeringBasis = (registry: SimulationRunRegistry, id: Simulation
   }
   return engineeringInputBasisSchema.parse({ ...values, digest: engineeringDigest(values) })
 }
-export const captureEngineeringInputs = async (registry: SimulationRunRegistry, id: SimulationRunId, raw: unknown) => {
+export const captureEngineeringInputs = async (registry: SceneRegistry, id: SceneId, raw: unknown) => {
   const input = engineeringCaptureInputSchema.parse(raw)
   const context = await engineeringSourceContext(registry, id, input.profile, input.subjectId)
   const owner = await context.runtime.readAtBoundary(context.query('capture'))
@@ -79,7 +79,7 @@ export const captureEngineeringInputs = async (registry: SimulationRunRegistry, 
   if (after.snapshot.seq !== context.snapshot.seq || after.epoch !== context.epoch || after.compiledDigest !== context.compiledDigest) return engineeringRefusal('engineering_source_changed', 'Source changed during capture; pause or capture again')
   return engineeringBasis(registry, id, input, context, after.snapshot, owner)
 }
-export const qualifyEngineeringInputs = async (registry: SimulationRunRegistry, id: SimulationRunId, raw: unknown) => {
+export const qualifyEngineeringInputs = async (registry: SceneRegistry, id: SceneId, raw: unknown) => {
   const input = engineeringQualifyInputSchema.parse(raw)
   try {
     const context = await engineeringSourceContext(registry, id, input.profile, input.subjectId)

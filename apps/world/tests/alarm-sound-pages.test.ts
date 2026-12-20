@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test'
 import { createAlarmSound, RING_BACK_EVERY_MS, type AlarmAudio, type AlarmSoundPorts, type AlarmSoundView } from '../src/ui/alarm-sound/alarm-sound.ts'
-import { createRunAlarmSound } from '../src/ui/alarm-sound/run-alarm-sound.ts'
+import { createSceneAlarmSound } from '../src/ui/alarm-sound/scene-alarm-sound.ts'
 import { ANNUNCIATION_WAIT_MS, type AnnunciatedFact } from '../src/features/displays/alerts/audible.ts'
 import { alertStateSchema, type AlertState } from '../src/core/model/alerts.ts'
 import { alertRows } from '../src/features/displays/alerts/rows.ts'
 import type { ObjectId, PackId } from '../src/core/model/ids.ts'
 
-// One Run's alarm sound in one browser (ui/alarm-sound/alarm-sound.ts): one page sounds it, every page shows it, the
+// One scene's alarm sound in one browser (ui/alarm-sound/alarm-sound.ts): one page sounds it, every page shows it, the
 // person's mute holds it back on all of them, and a page the browser does not let sound yet asks for a press.
 
 const flush = async (): Promise<void> => { for (let turn = 0; turn < 6; turn += 1) await new Promise<void>(resolve => queueMicrotask(resolve)) }
@@ -68,14 +68,14 @@ const browser = () => {
       every: callback => { beats.add(callback); return () => beats.delete(callback) },
     }
     const views: AlarmSoundView[] = []
-    const sound = createAlarmSound({ name: 'w:run-1', ports, onView: view => views.push(view) })
+    const sound = createAlarmSound({ name: 'w:scene-1', ports, onView: view => views.push(view) })
     return { sound, played, views, view: () => views.at(-1) ?? { kind: 'quiet' } }
   }
   const tick = async (ms: number): Promise<void> => { clock += ms; for (const beat of [...beats]) beat(); await flush() }
   return { page, tick }
 }
 
-describe('one Run, several pages of one browser', () => {
+describe('one scene, several pages of one browser', () => {
   test('one page sounds what is due, every page shows it, and the sound ends when nothing is due', async () => {
     const lab = browser()
     const [a, b] = [lab.page({ allowed: true }), lab.page({ allowed: true })]
@@ -153,7 +153,7 @@ describe('one Run, several pages of one browser', () => {
   })
 })
 
-describe('a Run page from its alert rows', () => {
+describe('a scene page from its alert rows', () => {
   const at = (seconds: number) => new Date(Date.UTC(2026, 6, 12, 4, 0, seconds)).toISOString()
   const alert = (id: string, facets: Partial<AlertState> = {}): AlertState => alertStateSchema.parse({
     id, kind: 'test', severity: 'critical', priority: 'alarm', message: id, raisedAt: at(0), acknowledged: false, clock: 'simulation', ...facets,
@@ -167,7 +167,7 @@ describe('a Run page from its alert rows', () => {
     const timers: Array<{ readonly at: number; readonly callback: () => void; cancelled: boolean }> = []
     let apply: ((facts: ReadonlyMap<string, AnnunciatedFact>) => void) | null = null
     let wanted: () => boolean = () => false
-    const page = createRunAlarmSound({
+    const page = createSceneAlarmSound({
       sound: { update: next => due.push(next), rest: () => {}, press: () => {}, gesture: () => {}, stop: () => {} },
       poll: config => { apply = config.apply; wanted = config.wanted; return { stop: () => {} } },
       now: () => clock,

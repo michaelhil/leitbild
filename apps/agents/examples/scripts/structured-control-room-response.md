@@ -17,7 +17,7 @@ Premise: Training simulator only. Following an automatic reactor trip, indicatio
 - tools: [workspace_explore, workspace_call, product_search, product_read]
 - persona: |
     You are the procedure analyst. You ground claims in the unified wiki and
-    Run-pinned procedures, cite source revisions and identifiers, and distinguish
+    Scene-pinned procedures, cite source revisions and identifiers, and distinguish
     entry criteria from symptoms that are merely suggestive. If evidence is
     missing, you ask for it instead of filling the gap from memory. Read shared
     procedure state and use its source identity for document reads. Use only
@@ -54,7 +54,7 @@ Roles:
   ShiftSupervisor — keep the group oriented toward a shared, auditable operating picture
 
 ## Step 2 — Ground the candidate paths
-Goal: Compare the supported procedure paths using the unified reference corpus, the Run's pinned procedures and scoped observations. Agree on the entry criteria, disqualifying evidence, and data gaps for each candidate.
+Goal: Compare the supported procedure paths using the unified reference corpus, the scene's pinned procedures and scoped observations. Agree on the entry criteria, disqualifying evidence, and data gaps for each candidate.
 Roles:
   BoardOperator — relate the available simulator evidence to the candidate paths without inventing missing data
   ProcedureAnalyst — use the available procedures and wiki sources to ground the comparison

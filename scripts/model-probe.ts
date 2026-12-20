@@ -1,7 +1,7 @@
 /** Small, budget-capped comparison of models and reasoning efforts on the
- * production Leitbild Assistant. Creates only its own Workspace and Runs.
+ * production Leitbild Assistant. Creates only its own Workspace and scenes.
  * For each case, each setting gets a fresh Assistant Room on its own copy
- * of a paused Halden Run; the Room's Agent is switched to that setting before
+ * of a paused Halden scene; the Room's Agent is switched to that setting before
  * the question is asked. Settings alternate per case, so provider load
  * affects them alike.
  *
@@ -88,22 +88,22 @@ const workspaceId = workspace.id as string
 const agentsPath = `/api/workspaces/${workspaceId}/agents`
 const invoke = (operationId: string, input: unknown, target: Record<string, unknown> = {}) =>
   request(`/api/workspaces/${workspaceId}/capabilities/${operationId}/invoke`, { ...target, input, actor })
-const runOf = (outcome: any): Record<string, string> => {
-  const resource = outcome.createdResources?.find((entry: { type: string }) => entry.type === 'world.simulation-run') ?? outcome.result?.resource
-  if (!resource) throw new Error('Expected a Simulation Run reference')
+const sceneOf = (outcome: any): Record<string, string> => {
+  const resource = outcome.createdResources?.find((entry: { type: string }) => entry.type === 'world.scene') ?? outcome.result?.resource
+  if (!resource) throw new Error('Expected a scene reference')
   return resource
 }
 
 const { definitions } = await request(`/api/workspaces/${workspaceId}/definitions`)
 const definition = definitions.find((entry: { ref: { id: string } }) => entry.ref.id === 'halden-normal-operation')
 if (!definition) throw new Error('Expected prepared Halden scene is absent')
-const seed = runOf(await invoke('world.prepared-scene.start', {}, { definition: { ...definition.ref, revisionId: definition.currentRevisionId } }))
-await invoke('world.simulation-run.execution.set', { playback: 'paused' }, { resource: seed })
+const seed = sceneOf(await invoke('world.prepared-scene.start', {}, { definition: { ...definition.ref, revisionId: definition.currentRevisionId } }))
+await invoke('world.scene.execution.set', { playback: 'paused' }, { resource: seed })
 
 const advance = async (resource: Record<string, string>, minutes: number): Promise<void> => {
-  const presence = () => request(`/api/workspaces/${workspaceId}/world/simulation-runs/${encodeURIComponent(resource.id!)}/presence`)
+  const presence = () => request(`/api/workspaces/${workspaceId}/world/scenes/${encodeURIComponent(resource.id!)}/presence`)
   const target = Date.parse((await presence()).execution.currentSimulationTime) + minutes * 60_000
-  await invoke('world.simulation-run.execution.advance', { minutes, onComplete: 'pause' }, { resource })
+  await invoke('world.scene.execution.advance', { minutes, onComplete: 'pause' }, { resource })
   const deadline = Date.now() + 300_000 // Probe patience, not a product limit.
   while (Date.now() < deadline) {
     const state = await presence()
@@ -131,7 +131,7 @@ const composeOutcomes = async (roomId: string, turnId: string): Promise<Readonly
 }
 
 const ask = async (evalCase: Case, setting: typeof settings[number]) => {
-  const copy = runOf(await invoke('world.simulation-run.copy', { name: `Model probe · ${evalCase.id} · ${setting.label}` }, { resource: seed }))
+  const copy = sceneOf(await invoke('world.scene.copy', { name: `Model probe · ${evalCase.id} · ${setting.label}` }, { resource: seed }))
   if (evalCase.fault) await invoke('world.process-plant.action.invoke', { plantId, actionId: evalCase.fault.actionId, parameters: evalCase.fault.parameters ?? {} }, { resource: copy })
   await advance(copy, evalCase.advanceMinutes)
   const opened = await invoke('agents.assistance.open', { scope: { kind: 'resource', resource: copy }, title: `Model probe · ${evalCase.id} · ${setting.label}`, focusedSubjects: [copy] })

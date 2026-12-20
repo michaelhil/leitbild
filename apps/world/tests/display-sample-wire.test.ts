@@ -4,17 +4,17 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
-import { displayRunOf, handleDisplayRoute } from '../src/core/api/display-capabilities.ts'
+import { displaySceneOf, handleDisplayRoute } from '../src/core/api/display-capabilities.ts'
 import type { ActorId, IsoTimestamp, ObjectId } from '../src/core/model/index.ts'
 import { observationSchema } from '../src/core/observation/model.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
-import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
-import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
+import { createSceneRegistry, type SceneRegistry } from '../src/core/scenes/registry.ts'
+import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
 import type { AlertRow } from '../src/features/displays/alerts/rows.ts'
 import { composeDefault } from '../src/features/displays/compose/compose.ts'
 import type { VignetteSample, VignetteState, VignetteValue } from '../src/features/displays/compose/model.ts'
-import { sampleVignette, type ViewRun } from '../src/features/displays/compose/view.ts'
+import { sampleVignette, type ViewScene } from '../src/features/displays/compose/view.ts'
 import { decodeSample, encodeSample, type WireSample } from '../src/features/displays/compose/wire.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenes } from '../src/scenes/definitions.ts'
@@ -116,13 +116,13 @@ describe('a whole unit after a loss of offsite power, through the route', () => 
   const routing = createDirectRoutingAdapter()
   const assembly = createWorldApplicationAssembly({ routing })
   const person = { id: 'actor:human:wire' as ActorId, label: 'Wire', role: 'operator' as const }
-  let registry: SimulationRunRegistry
+  let registry: SceneRegistry
   let dataDir: string
-  let runtime: SimulationRunRuntime
-  const runNow = (): Promise<ViewRun> => displayRunOf(registry, runtime, person)
+  let runtime: SceneRuntime
+  const runNow = (): Promise<ViewScene> => displaySceneOf(registry, runtime, person)
   beforeAll(async () => {
     dataDir = await mkdtemp(join(tmpdir(), 'leitbild-sample-wire-'))
-    registry = createSimulationRunRegistry({
+    registry = createSceneRegistry({
       dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
       compileScene: stored => compileScene(stored, assembly.packs, { routing }),
       runtimeAdapters: assembly.runtimeAdapters,
@@ -161,11 +161,11 @@ describe('a whole unit after a loss of offsite power, through the route', () => 
     if (!outcome.ok) throw new Error(JSON.stringify(outcome.issues))
     const base = await runNow()
     const order: string[] = []
-    const viewRun: ViewRun = { ...base, series: (seriesId, from, to) => { order.push('record'); return base.series(seriesId, from, to) } }
+    const viewScene: ViewScene = { ...base, series: (seriesId, from, to) => { order.push('record'); return base.series(seriesId, from, to) } }
     // Another request's work, a turn at a time, for as long as the read lasts.
     let reading = true
     const other = (async () => { while (reading) { await new Promise(resolve => { setImmediate(resolve) }); order.push('other') } })()
-    const sample = await sampleVignette(viewRun, outcome.state, { fromMs: Date.parse(runtime.snapshot().clock!.currentTime) - 600_000 })
+    const sample = await sampleVignette(viewScene, outcome.state, { fromMs: Date.parse(runtime.snapshot().clock!.currentTime) - 600_000 })
     reading = false
     await other
     const records = order.flatMap((entry, at) => entry === 'record' ? [at] : [])

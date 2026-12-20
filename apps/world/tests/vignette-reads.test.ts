@@ -1,22 +1,22 @@
 import { accessContextSchema, newRequestId, newWorkspaceId, type WorkspaceId } from '@leitbild/contracts'
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { rm } from 'node:fs/promises'
-import { displayRunOf } from '../src/core/api/display-capabilities.ts'
-import { handleSimulationRunApi } from '../src/core/api/simulation-run-routes.ts'
+import { displaySceneOf } from '../src/core/api/display-capabilities.ts'
+import { handleSceneApi } from '../src/core/api/scene-routes.ts'
 import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
 import { refObjectId } from '../src/core/model/alerts.ts'
-import { type ActorId, type SimulationRunId } from '../src/core/model/index.ts'
+import { type ActorId, type SceneId } from '../src/core/model/index.ts'
 import { displaySpecSchema } from '../src/core/observation/spec.ts'
-import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
+import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
 import type { WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { composeVignette } from '../src/features/displays/compose/compose.ts'
 import { vignetteStateSchema, type VignetteState } from '../src/features/displays/compose/model.ts'
 import { planLead } from '../src/features/displays/compose/defaults.ts'
-import { compileVignette, readNow, readsOf, sampleVignette, type ViewRun } from '../src/features/displays/compose/view.ts'
+import { compileVignette, readNow, readsOf, sampleVignette, type ViewScene } from '../src/features/displays/compose/view.ts'
 import type { ObservationPort } from '../src/features/displays/observation/port.ts'
 import { recordedHoldMs } from '../src/features/historian/policy.ts'
-import { fixtureComposeRun, person } from './fixtures/compose-runs.ts'
-import { createRoleRunWorkspaces, openScene } from './fixtures/role-runs.ts'
+import { fixtureComposeScene, person } from './fixtures/compose-scenes.ts'
+import { createRoleSceneWorkspaces, openScene } from './fixtures/role-scenes.ts'
 import { sceneWith } from './fixtures/scene.ts'
 
 // T06 for vignettes (architecture A5): the view and sample read only what the state names (readsOf, plus what its
@@ -24,8 +24,8 @@ import { sceneWith } from './fixtures/scene.ts'
 // Assistant composes through its one Capability.
 
 const recorded = sceneWith(openScene, { id: 'recorded-run' }, { records: { fixture: { profileId: 'operations' } } })
-let fixture: Awaited<ReturnType<typeof fixtureComposeRun>>
-beforeAll(async () => { fixture = await fixtureComposeRun(recorded, 5) })
+let fixture: Awaited<ReturnType<typeof fixtureComposeScene>>
+beforeAll(async () => { fixture = await fixtureComposeScene(recorded, 5) })
 afterAll(async () => { await fixture.close() })
 
 /** A port that records every object and ref it is asked about. */
@@ -43,23 +43,23 @@ const recording = (port: ObservationPort) => {
   return { asked, wrapped }
 }
 const spec = (subjects: ReadonlyArray<unknown>, views: ReadonlyArray<unknown> = []) => displaySpecSchema.parse({ title: 'Reads', question: 'What is read?', subjects, views })
-const composed = async (run: ViewRun, subjects: ReadonlyArray<unknown>, views: ReadonlyArray<unknown> = []): Promise<VignetteState> => {
-  const outcome = await composeVignette(run, spec(subjects, views))
+const composed = async (scene: ViewScene, subjects: ReadonlyArray<unknown>, views: ReadonlyArray<unknown> = []): Promise<VignetteState> => {
+  const outcome = await composeVignette(scene, spec(subjects, views))
   if (!outcome.ok) throw new Error(JSON.stringify(outcome.issues))
   return outcome.state
 }
 
 describe('T06: the view and the sample read only what the state names', () => {
   test('a composed default reads its refs, its drawing\'s bindings and its objects, nothing else', async () => {
-    const run = await fixture.runOf()
-    const state = await composed(run, ['unit:one', 'unit:one#engine'])
-    const { asked, wrapped } = recording(run.port)
-    const watched = { ...run, port: wrapped }
+    const scene = await fixture.sceneOf()
+    const state = await composed(scene, ['unit:one', 'unit:one#engine'])
+    const { asked, wrapped } = recording(scene.port)
+    const watched = { ...scene, port: wrapped }
     const view = await compileVignette(watched, state)
     const sample = await sampleVignette(watched, state, { fromMs: 0 })
     // What its views show, and what its lead requests read to lead (an element's values and its stop's commands).
-    const planned = await Promise.all(state.views.flatMap(entry => entry.kind === 'values' && entry.lead !== undefined ? [planLead(run, entry.lead, entry.rows)] : []))
-    const allowedRefs = new Set([...(await readNow(run, state)).refs, ...planned.flatMap(plan => plan.refs)])
+    const planned = await Promise.all(state.views.flatMap(entry => entry.kind === 'values' && entry.lead !== undefined ? [planLead(scene, entry.lead, entry.rows)] : []))
+    const allowedRefs = new Set([...(await readNow(scene, state)).refs, ...planned.flatMap(plan => plan.refs)])
     const allowedObjects = new Set([...readsOf(state).objectIds, ...[...allowedRefs].map(refObjectId)])
     expect([...asked.refs].filter(ref => !allowedRefs.has(ref))).toEqual([])
     expect([...asked.objects].filter(id => !allowedObjects.has(id))).toEqual([])
@@ -71,34 +71,34 @@ describe('T06: the view and the sample read only what the state names', () => {
   })
 
   test('a trend\'s record is read from one hold before its window, so the value held into its start is drawn, and is served with that hold', async () => {
-    const run = await fixture.runOf()
-    const state = await composed(run, ['unit:one'], [{ kind: 'trend', signals: ['unit:one#status'] }])
-    const sample = await sampleVignette(run, state, { fromMs: 0 })
+    const scene = await fixture.sceneOf()
+    const state = await composed(scene, ['unit:one'], [{ kind: 'trend', signals: ['unit:one#status'] }])
+    const sample = await sampleVignette(scene, state, { fromMs: 0 })
     expect(Object.values(sample.series ?? {}).map(series => series.holdMs)).toEqual([recordedHoldMs])
     // The port over the Historian: asked from 00:10, it reads from 00:08:30, newest first, and serves the points oldest first.
     const queries: Array<Record<string, unknown>> = []
     const at = (time: string) => ({ simulationTime: `2026-01-01T${time}.000Z`, observedAt: `2026-01-01T${time}.000Z` })
     const runtime = {
-      id: 'run-stub', snapshot: () => ({ objects: [], clock: undefined }), packs: () => [], observations: () => run.port,
+      id: 'scene-stub', snapshot: () => ({ objects: [], clock: undefined }), packs: () => [], observations: () => scene.port,
       recordedSeriesSamples: (query: Record<string, unknown>) => { queries.push(query); return [{ ...at('00:11:00'), value: 2 }, { ...at('00:09:20'), value: 1 }] },
     }
-    const stubbed = await displayRunOf({ get: () => runtime, loadedCompiledScene: () => ({ connections: [] }) } as never, runtime as never, person)
+    const stubbed = await displaySceneOf({ get: () => runtime, loadedCompiledScene: () => ({ connections: [] }) } as never, runtime as never, person)
     expect(stubbed.series('series:x', '2026-01-01T00:10:00.000Z', '2026-01-01T00:20:00.000Z')).toEqual({
       holdMs: recordedHoldMs, points: [{ t: Date.parse('2026-01-01T00:09:20.000Z'), v: 1 }, { t: Date.parse('2026-01-01T00:11:00.000Z'), v: 2 }],
     })
     expect(queries).toEqual([{ seriesId: 'series:x', from: '2026-01-01T00:08:30.000Z', to: '2026-01-01T00:20:00.000Z', limit: 2_000 }])
   })
 
-  test('a forged state naming what is not in the Run shows none of it', async () => {
-    const run = await fixture.runOf()
+  test('a forged state naming what is not in the scene shows none of it', async () => {
+    const scene = await fixture.sceneOf()
     const forged = vignetteStateSchema.parse({ title: 'Forged', at: { at: '2026-01-01T08:00:00.000Z', clock: 'simulation' }, views: [
       { kind: 'values', refs: ['unit:nine#speed', 'unit:one#speed'], rows: 2 },
       { kind: 'slots', objectId: 'unit:nine', rows: 3 },
       { kind: 'alerts', objectIds: ['unit:nine'], rows: 2 },
       { kind: 'topology', objectId: 'unit:nine', request: { around: ['engine'] }, rows: 5 },
     ] })
-    const view = await compileVignette(run, forged)
-    const sample = await sampleVignette(run, forged)
+    const view = await compileVignette(scene, forged)
+    const sample = await sampleVignette(scene, forged)
     expect(JSON.stringify(view)).not.toContain('unit:nine')
     expect(sample.observations.map(observation => observation.ref)).toEqual(['unit:one#speed'])
     expect(sample.slots).toEqual({})
@@ -109,13 +109,13 @@ describe('T06: the view and the sample read only what the state names', () => {
 describe('the person routes and the Assistant\'s Capability', () => {
   let workspaces: WorldWorkspaceRuntimeRegistry
   let dataDir: string
-  let runtime: SimulationRunRuntime
+  let runtime: SceneRuntime
   const workspaceId = newWorkspaceId() as WorkspaceId
   const access = (kind: 'human' | 'ai') => accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind, id: `${kind}-viewer` } })
   const route = async (path: string, body: unknown, kind: 'human' | 'ai' = 'human') => {
-    const registry = workspaces.getLoaded(workspaceId)!.simulationRuns
-    const request = new Request(`http://world.test/api/workspaces/${workspaceId}/world/simulation-runs/${encodeURIComponent(runtime.id)}/displays/${path}`, { method: 'POST', body: JSON.stringify(body) })
-    const response = (await handleSimulationRunApi(request, new URL(request.url), { registry, accessContext: access(kind), roleHolders: () => ({}) }))!
+    const registry = workspaces.getLoaded(workspaceId)!.scenes
+    const request = new Request(`http://world.test/api/workspaces/${workspaceId}/world/scenes/${encodeURIComponent(runtime.id)}/displays/${path}`, { method: 'POST', body: JSON.stringify(body) })
+    const response = (await handleSceneApi(request, new URL(request.url), { registry, accessContext: access(kind), roleHolders: () => ({}) }))!
     return { status: response.status, body: await response.json() as any }
   }
   const call = async (path: string, init?: RequestInit) => {
@@ -123,14 +123,14 @@ describe('the person routes and the Assistant\'s Capability', () => {
     const response = (await handleWorldModuleApi(request, new URL(request.url), workspaces))!
     return { status: response.status, body: await response.json() as any }
   }
-  const compose = async (input: unknown) => (await call(`/internal/workspaces/${workspaceId}/capabilities/world.simulation-run.display.compose/invoke`, {
+  const compose = async (input: unknown) => (await call(`/internal/workspaces/${workspaceId}/capabilities/world.scene.display.compose/invoke`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ workspaceId, capabilityId: 'world.simulation-run.display.compose', resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: runtime.id }, input, access: access('ai') }),
+    body: JSON.stringify({ workspaceId, capabilityId: 'world.scene.display.compose', resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: runtime.id }, input, access: access('ai') }),
   }))
   beforeAll(async () => {
-    ({ workspaces, dataDir } = await createRoleRunWorkspaces())
+    ({ workspaces, dataDir } = await createRoleSceneWorkspaces())
     await call(`/internal/workspaces/${workspaceId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workspaceId }) })
-    runtime = await workspaces.getLoaded(workspaceId)!.simulationRuns.create({ preparedId: 'open-run' })
+    runtime = await workspaces.getLoaded(workspaceId)!.scenes.create({ preparedId: 'open-scene' })
   })
   afterAll(async () => { await workspaces.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
 
@@ -155,31 +155,31 @@ describe('the person routes and the Assistant\'s Capability', () => {
     expect((await route('default', { subject: 'fixture' })).body.error.code).toBe('pack_is_not_an_object')
   })
 
-  test('a display reads the scene its Run was loaded with, never the stored file again, and not a reloaded Run\'s', async () => {
-    const registry = workspaces.getLoaded(workspaceId)!.simulationRuns
-    const rereads = { ...registry, compiledSceneForRun: async () => { throw new Error('read from disk again') } }
-    expect((await displayRunOf(rereads, runtime, { id: 'actor:human:x' as ActorId, label: 'x', role: 'operator' })).connections).toEqual([])
-    const copy = await registry.create({ preparedId: 'open-run' })
+  test('a display reads the scene its scene was loaded with, never the stored file again, and not a reloaded scene\'s', async () => {
+    const registry = workspaces.getLoaded(workspaceId)!.scenes
+    const rereads = { ...registry, compiledSceneFor: async () => { throw new Error('read from disk again') } }
+    expect((await displaySceneOf(rereads, runtime, { id: 'actor:human:x' as ActorId, label: 'x', role: 'operator' })).connections).toEqual([])
+    const copy = await registry.create({ preparedId: 'open-scene' })
     await registry.close(copy.id)
     const reloaded = await registry.load(copy.id)
-    await expect(displayRunOf(registry, copy, { id: 'actor:human:x' as ActorId, label: 'x', role: 'operator' })).rejects.toThrow('was reloaded')
-    expect((await displayRunOf(registry, reloaded, { id: 'actor:human:x' as ActorId, label: 'x', role: 'operator' })).objects.length).toBeGreaterThan(0)
+    await expect(displaySceneOf(registry, copy, { id: 'actor:human:x' as ActorId, label: 'x', role: 'operator' })).rejects.toThrow('was reloaded')
+    expect((await displaySceneOf(registry, reloaded, { id: 'actor:human:x' as ActorId, label: 'x', role: 'operator' })).objects.length).toBeGreaterThan(0)
   })
 
-  test('a display of a Run that is not loaded waits: the route reports it and never loads the Run', async () => {
-    const registry = workspaces.getLoaded(workspaceId)!.simulationRuns
-    const idle = await registry.create({ preparedId: 'open-run' })
+  test('a display of a scene that is not loaded waits: the route reports it and never loads the scene', async () => {
+    const registry = workspaces.getLoaded(workspaceId)!.scenes
+    const idle = await registry.create({ preparedId: 'open-scene' })
     const state = (await route('default', { subject: 'unit:one' })).body.result.view.state as string
     await registry.close(idle.id)
-    const request = new Request(`http://world.test/api/workspaces/${workspaceId}/world/simulation-runs/${encodeURIComponent(idle.id)}/displays/sample`, { method: 'POST', body: JSON.stringify({ state }) })
-    const response = (await handleSimulationRunApi(request, new URL(request.url), { registry, accessContext: access('human'), roleHolders: () => ({}) }))!
-    expect([response.status, ((await response.json()) as { error: { code: string } }).error.code]).toEqual([409, 'simulation_run_not_loaded'])
+    const request = new Request(`http://world.test/api/workspaces/${workspaceId}/world/scenes/${encodeURIComponent(idle.id)}/displays/sample`, { method: 'POST', body: JSON.stringify({ state }) })
+    const response = (await handleSceneApi(request, new URL(request.url), { registry, accessContext: access('human'), roleHolders: () => ({}) }))!
+    expect([response.status, ((await response.json()) as { error: { code: string } }).error.code]).toEqual([409, 'scene_not_loaded'])
     expect(registry.get(idle.id)).toBeUndefined()
   })
 
   test('the Assistant composes through one embedded-view Capability', async () => {
     const catalog = (await call(`/internal/workspaces/${workspaceId}/capabilities`)).body.capabilities
-    expect(catalog.find((entry: { id: string }) => entry.id === 'world.simulation-run.display.compose')).toMatchObject({ kind: 'query', risk: 'read', publishes: ['embedded-view'] })
+    expect(catalog.find((entry: { id: string }) => entry.id === 'world.scene.display.compose')).toMatchObject({ kind: 'query', risk: 'read', publishes: ['embedded-view'] })
     const composedVignette = await compose({ title: 'Unit One speed', question: 'How fast is Unit One?', subjects: ['unit:one#speed'], views: [] })
     expect(composedVignette.status).toBe(200)
     expect(composedVignette.body.result.view).toMatchObject({ viewType: 'display.vignette', height: expect.any(Number) })
@@ -188,4 +188,4 @@ describe('the person routes and the Assistant\'s Capability', () => {
   })
 })
 
-export type { SimulationRunId }
+export type { SceneId }

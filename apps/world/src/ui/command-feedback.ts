@@ -1,13 +1,13 @@
 /**
  * The World view's feedback line: what this screen last did and what became
- * of it. Several screens can share one Run, and the realtime channel reports
+ * of it. Several screens can share one scene, and the realtime channel reports
  * every screen's command results, so the line never reads them. It holds only
  * this screen's own actions, each settled by the reply to this screen's own
- * invoke, which carries the Run's result and its commandId. A line stays
+ * invoke, which carries the scene's result and its commandId. A line stays
  * until this screen's next action replaces it.
  */
 
-/** The Run's result of a command, as the reply to this screen's invoke carries it. */
+/** The scene's result of a command, as the reply to this screen's invoke carries it. */
 export type CommandOutcome =
   | { readonly commandId: string; readonly ok: true }
   | { readonly commandId: string; readonly ok: false; readonly reason: string }
@@ -66,13 +66,13 @@ export const settleCommand = (feedback: CommandFeedback, actionId: number, outco
   }
 }
 
-/** This screen's action completed without a Run command, e.g. a scene reset. */
+/** This screen's action completed without a scene command, e.g. a scene reset. */
 export const completeAction = (feedback: CommandFeedback, actionId: number): CommandFeedback => {
   const line = currentLineFor(feedback, actionId)
   return line === null ? feedback : { ...feedback, line: { ...line, tone: 'accepted' } }
 }
 
-/** This screen's action failed before the Run answered, e.g. the request did not reach it. */
+/** This screen's action failed before the scene answered, e.g. the request did not reach it. */
 export const failAction = (feedback: CommandFeedback, actionId: number, message: string): CommandFeedback => {
   const line = currentLineFor(feedback, actionId)
   return line === null ? feedback : { ...feedback, line: { ...line, tone: 'failed', detail: message } }

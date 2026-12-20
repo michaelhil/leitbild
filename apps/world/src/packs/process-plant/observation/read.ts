@@ -20,26 +20,26 @@ import { readDerived } from './derived.ts'
 // caution or worse always has its alert, T05, and one only watched as a
 // permissive, a gate or a state stays neutral); none where that alarm came in as the expected
 // consequence of a first-out (a steam generator's shrink after a reactor
-// trip); since when a discrete value holds, from the Run's record; the time
+// trip); since when a discrete value holds, from the scene's record; the time
 // left where a named delay runs down to one of its limits; the limit it is
 // past (`past`); the limits that do not act now (`idle`: a rule of other
 // operating modes, or one whose other conditions do not hold), which a trend
 // draws faint. An operated item's state and a safety function's status are
 // read in derived.ts. Reads only: nothing here is journalled.
 
-/** How far back a discrete value's last change is looked for in the Run's record. */
+/** How far back a discrete value's last change is looked for in the scene's record. */
 const SINCE_WINDOW_MS = 30 * 60_000
 
 export interface PlantReadContext {
   readonly objectId: ObjectId
   readonly system: ProcessPlantRuntimeInstance
   readonly recording: PlantRecording
-  /** The Run time the Plant stands at. */
+  /** The scene time the Plant stands at. */
   readonly simulationTime: IsoTimestamp
   readonly history: PackRuntimeRecordedHistory | undefined
 }
 
-/** Since when a discrete value holds, as the Run recorded it: the first sample with its value after the last that differs; unknown beyond the window. */
+/** Since when a discrete value holds, as the scene recorded it: the first sample with its value after the last that differs; unknown beyond the window. */
 const sinceOf = (context: PlantReadContext, seriesId: string, value: unknown): Observation['since'] => {
   const to = Date.parse(context.simulationTime)
   const samples = context.history?.read({ seriesId, from: new Date(to - SINCE_WINDOW_MS).toISOString() as IsoTimestamp, to: context.simulationTime, limit: 64 }) ?? []

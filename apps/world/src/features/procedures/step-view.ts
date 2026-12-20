@@ -2,14 +2,14 @@ import { z } from 'zod'
 import {
   isoTimestampSchema, procedureInputRequestSchema, procedureAssessmentSchema, procedureBranchSchema, procedureRunDriverSchema,
   procedureRunIdSchema, procedureRunStatusSchema, procedureTextBlockSchema, procedureStepRunStateSchema,
-  type IsoTimestamp, type ProcedureDocument, type ProcedureRunState, type ProcedureStep, type SimulationRunEvent,
+  type IsoTimestamp, type ProcedureDocument, type ProcedureRunState, type ProcedureStep, type SceneEvent,
 } from '../../core/model/index.ts'
 import { procedureBranchAssessmentSchema, type ProcedureBranchAssessment } from '../../core/model/procedure-criteria.ts'
 import { assessProcedureBranches, readProcedureBranchEvidence } from './branch-assessment.ts'
 import { type ProcedureObservationPort, type ProcedureTagRead } from './pack-observations.ts'
 import { procedureStepDecisionViewSchema, projectProcedureStepDecision } from './step-decision-view.ts'
 
-// One step of a live procedure Run, compact enough to work through step by
+// One step of a live procedure run, compact enough to work through step by
 // step: what it says, its branches, the step's tags as World reads them on
 // the run's plant now, and the safety function colours the document
 // monitors. Empty fields are left out.
@@ -106,7 +106,7 @@ const csfSchema = z.object({
 }).strict()
 
 export const procedureStepViewSchema = z.object({
-  /** The journal sequence the view was read at: pass it to world.simulation-run.wait. */
+  /** The journal sequence the view was read at: pass it to world.scene.wait. */
   sequence: z.number().int().nonnegative(),
   simulationTime: isoTimestampSchema,
   paused: z.literal(true).optional(),
@@ -161,8 +161,8 @@ export const projectProcedureStepGuidance = (view: ProcedureStepView, includeGui
 export interface ProcedureStepViewPorts {
   readonly sequence: () => number
   readonly clock: () => { readonly currentTime: IsoTimestamp; readonly paused: boolean }
-  /** Retained Run journal, for an exact historical decision selector without new persisted identity. */
-  readonly events: () => ReadonlyArray<SimulationRunEvent>
+  /** Retained scene journal, for an exact historical decision selector without new persisted identity. */
+  readonly events: () => ReadonlyArray<SceneEvent>
   /** The run scope's observations, read as the caller. */
   readonly observations: () => ProcedureObservationPort
 }
@@ -198,7 +198,7 @@ const stepDefinition = (run: ProcedureRunState, step: ProcedureStep) => ({
     sourceRevision: run.sourceRevision, sourcePath: run.sourcePath, stepId: step.id },
 })
 
-const stepStateView = (run: ProcedureRunState, stepId: string, events: ReadonlyArray<SimulationRunEvent>) => {
+const stepStateView = (run: ProcedureRunState, stepId: string, events: ReadonlyArray<SceneEvent>) => {
   const state = run.stepStates.find(item => item.stepId === stepId)
   return state === undefined ? undefined : {
     assessment: state.assessment,

@@ -53,7 +53,7 @@ describe('Train A on the plan screen', () => {
     expect(readableText(unlinked)).toContain('Link the simulation and read its values first.')
 
     const at = '2026-11-12T09:00:00Z'
-    const linked = { ...inputs, settings: { ...inputs.settings, run: { id: 'run-1', linkedAt: at } } }
+    const linked = { ...inputs, settings: { ...inputs.settings, scene: { id: 'scene-1', linkedAt: at } } }
     expect(html(modelOf(linked))).toMatch(generate)
     expect(screen(modelOf(linked))).toContain('Read the World values first.')
 
@@ -101,7 +101,7 @@ describe('Train A on the plan screen', () => {
     const check = inputs.jobs.flatMap(job => job.checks)[0]!
     // Test input standing in for a refresh: World shows SW B running, read Thu 10:02.
     const fact = { locator: swb.locator!, id: check.fact, label: 'Running', quantity: 'state', value: check.expect, basis: 'observed' as const, at: '2026-11-12T09:02:00Z' }
-    const read = modelOf({ ...inputs, settings: { ...inputs.settings, run: { id: 'run-1', linkedAt: '2026-11-12T09:00:00Z' } }, world: { refreshedAt: '2026-11-12T09:02:00Z', facts: [fact] } })
+    const read = modelOf({ ...inputs, settings: { ...inputs.settings, scene: { id: 'scene-1', linkedAt: '2026-11-12T09:00:00Z' } }, world: { refreshedAt: '2026-11-12T09:02:00Z', facts: [fact] } })
     const text = screen(read)
     expect(text).toContain('This plan at a glance')
     expect(text).toContain('Service Water Pump B is never touched.')

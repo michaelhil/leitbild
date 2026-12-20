@@ -24,7 +24,7 @@ test('Workspace deletion drains a scene being made and refuses to make one after
   try {
     const { runtime } = await registry.provision(workspaceId)
     const scene = sceneWith(testScene('test-response'), { id: 'race-save', label: 'Pending save' })
-    const saving = runtime.simulationRuns.create({ scene: givenSceneOf(scene) })
+    const saving = runtime.scenes.create({ scene: givenSceneOf(scene) })
     saving.catch(() => undefined)
     await entered.promise
     let deleted = false
@@ -35,7 +35,7 @@ test('Workspace deletion drains a scene being made and refuses to make one after
     // The scene being made finishes its compiling; the closing Workspace begins nothing more.
     await expect(saving).rejects.toThrow('closing')
     await deleting
-    await expect(runtime.simulationRuns.create({ scene: givenSceneOf(scene) })).rejects.toThrow('closing')
+    await expect(runtime.scenes.create({ scene: givenSceneOf(scene) })).rejects.toThrow('closing')
     expect(await moduleState.get(workspaceId)).toBeNull()
     await expect(access(join(dataDir, 'workspaces', workspaceId, 'world'))).rejects.toThrow()
   } finally { gate.resolve(); await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) }
@@ -61,7 +61,7 @@ test('capacity reclamation preserves requests and stays bounded across concurren
 })
 
 // Bun's 10 s idle timeout does not cut off a server running inside bun test, but
-// does one in a process of its own, as World runs in production: so a child process.
+// does one in a process of its own, as scenes in production: so a child process.
 test('a Workspace removal that takes longer than Bun\'s 10 s idle limit still answers the Host', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'world-slow-remove-'))
   const child = Bun.spawn([process.execPath, join(import.meta.dir, 'fixtures', 'slow-workspace-removal.ts'), join(dataDir, 'maps')], { stdin: 'pipe', stdout: 'pipe', stderr: 'inherit' })

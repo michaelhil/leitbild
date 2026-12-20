@@ -20,7 +20,7 @@ export const isStandingOrderBy = (by: string): boolean => by.startsWith(standing
  */
 export const chainStepBy = standingOrderBy('chain')
 
-/** How `lastAction.by` names an AI agent's order in an open Run: this prefix and its core actor id. */
+/** How `lastAction.by` names an AI agent's order in an open scene: this prefix and its core actor id. */
 export const aiByPrefix = 'ai:'
 
 /**

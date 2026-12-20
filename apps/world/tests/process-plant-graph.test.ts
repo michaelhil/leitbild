@@ -35,7 +35,7 @@ describe('process plant model composition', () => {
     // Owner-approved cooling/support tranche: finite SG metal/dome states,
     // dual-barrier closed RHR suction and finite charger/battery support.
     // Resolved component variables, ports and semantics remain in identity.
-    // Fresh sandbox Runs only; old checkpoints and proof are never rewritten.
+    // Fresh sandbox scenes only; old checkpoints and proof are never rewritten.
     // Scope and operating semantics: wiki world/packs/process-plant/signals-and-actions.md.
     expect(system.modelDigest).toBe('d881003041d25393b3fb241e280c62c5947c1251ebfe9ddba5bf3d6d4f54acfb')
     const running = createProcessPlantRuntime({ system })

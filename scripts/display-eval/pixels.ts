@@ -1,4 +1,4 @@
-/** Pixel scans of a screenshot for the rendering matrix (plan v5 §5.5 "Colour at rest": a pixel scan of Run B finds
+/** Pixel scans of a screenshot for the rendering matrix (plan v5 §5.5 "Colour at rest": a pixel scan of scene B finds
  * no alarm, warning or caution colour). The PNG is decoded and scanned in a blank tab of the same headless Chrome
  * (createImageBitmap, OffscreenCanvas), so no image library is needed and nothing is drawn in the app's tabs. */
 import type { Page } from './browser.ts'

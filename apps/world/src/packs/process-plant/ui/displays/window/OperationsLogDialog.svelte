@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import { X } from 'lucide-svelte'
-  import type { SimulationRunId } from '../../../../../core/model/index.ts'
+  import type { SceneId } from '../../../../../core/model/index.ts'
   import { runOnMount } from '../../../../../ui/svelte-lifecycle.svelte.ts'
   import type { OperationsLogRow } from '../operation/operation-presenter.ts'
   import { readOperationsLog, type WindowPlant } from './window-operations.ts'
@@ -13,15 +13,15 @@
   // opens, and reads again every two seconds while open.
 
   interface Props {
-    readonly simulationRunId: SimulationRunId
+    readonly sceneId: SceneId
     readonly plant: WindowPlant
     readonly close: () => void
   }
 
-  let { simulationRunId, plant, close }: Props = $props()
+  let { sceneId, plant, close }: Props = $props()
 
   const target = untrack(() => plant)
-  const runId = untrack(() => simulationRunId)
+  const openSceneId = untrack(() => sceneId)
   const READ_EVERY_MS = 2_000
 
   let rows = $state.raw<ReadonlyArray<OperationsLogRow> | null>(null)
@@ -43,7 +43,7 @@
       if (reading) return
       reading = true
       try {
-        const next = await readOperationsLog(runId, target.plantId)
+        const next = await readOperationsLog(openSceneId, target.plantId)
         if (!stopped) { rows = next; failure = null }
       } catch (error) {
         if (!stopped) failure = error instanceof Error ? error.message : String(error)

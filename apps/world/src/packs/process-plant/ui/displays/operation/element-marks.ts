@@ -1,4 +1,4 @@
-import type { ObjectId, SimulationRunId } from '../../../../../core/model/index.ts'
+import type { ObjectId, SceneId } from '../../../../../core/model/index.ts'
 import type { PackElementMarks } from '../../../../../core/packs/protocol.ts'
 import type { ProcessPlantProposal } from '../../../operations/proposals.ts'
 import { operationClient, type OperationClient } from './operation-client.ts'
@@ -18,7 +18,7 @@ export const elementMarks = (proposals: ReadonlyArray<Pick<ProcessPlantProposal,
 
 /** A reader of a Plant's marks through its operation client. */
 export const createMarksReader = (client: OperationClient) =>
-  async (runId: SimulationRunId, objectId: ObjectId): Promise<PackElementMarks> =>
-    elementMarks((await client.proposals(runId, objectId)).proposals.map(entry => entry.proposal))
+  async (sceneId: SceneId, objectId: ObjectId): Promise<PackElementMarks> =>
+    elementMarks((await client.proposals(sceneId, objectId)).proposals.map(entry => entry.proposal))
 
 export const read = createMarksReader(operationClient)

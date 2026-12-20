@@ -10,7 +10,7 @@ test('a lease that lapsed while the page was suspended is registered again on th
   configureActiveWorkspace(workspaceIdSchema.parse('00000000-0000-4000-8000-000000000001'))
   Object.defineProperty(globalThis, 'window', { configurable: true, value: { parent: {} } })
   Object.defineProperty(globalThis, 'location', { configurable: true, value: { origin: 'http://world.test' } })
-  const subject = { workspaceId: '00000000-0000-4000-8000-000000000001', moduleId: 'world', type: 'world.simulation-run', id: 'run' }
+  const subject = { workspaceId: '00000000-0000-4000-8000-000000000001', moduleId: 'world', type: 'world.scene', id: 'scene' }
   const recipientOf = (lease: number) => ({ subject, clientId: 'client', documentId: 'document', leaseId: `lease-${lease}`, expiresAt: new Date(Date.now() + 60_000).toISOString() })
   let leases = 0, lapsed = false, screen: GuidanceScreen | undefined
   const polls: string[] = []
@@ -28,7 +28,7 @@ test('a lease that lapsed while the page was suspended is registered again on th
   const settle = async (): Promise<void> => { for (let turn = 0; turn < 20; turn++) await new Promise<void>(resolve => queueMicrotask(resolve)) }
   jest.useFakeTimers()
   const session = createGuidanceSession({
-    runId: 'run', perspective: '[]', apply: async () => ({ status: 'applied' }), clear: () => {}, post: () => {},
+    sceneId: 'scene', perspective: '[]', apply: async () => ({ status: 'applied' }), clear: () => {}, post: () => {},
     changed: value => { screen = value },
     storage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
   })

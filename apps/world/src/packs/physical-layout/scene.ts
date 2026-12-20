@@ -59,7 +59,7 @@ export const describePhysicalLayoutPage = (object: OperationalObject, objects: R
   }
 }
 
-/** The same description from retained objects, as the Run holds them. */
+/** The same description from retained objects, as the scene holds them. */
 export const describePhysicalLayoutScene = (object: OperationalObject, objects: ReadonlyArray<OperationalObject>): PackPhysicalSceneDescriptor | null =>
   object.packId !== physicalLayoutPackId ? null : describePhysicalLayoutPage(physicalLayoutPageObject(object), physicalLayoutPageObjects(objects))
 
@@ -72,7 +72,7 @@ export const loadPhysicalLayoutScene = async (object: OperationalObject): Promis
     anchor: data.placement.anchor, bearing: data.placement.bearing }
 }
 
-/** The retained pins and placement exactly as the Run stores them. Nothing here is computed, so two engines read the same values. */
+/** The retained pins and placement exactly as the scene stores them. Nothing here is computed, so two engines read the same values. */
 const storedIdentity = (data: PhysicalLayoutPageData | RetainedPhysicalLayoutData) => ({
   design: data.design, compiler: data.compiler, sourceDigest: data.sourceDigest, bindingDigest: data.bindingDigest, coverageDigest: data.coverageDigest,
   physicalApplicability: data.physicalApplicability, presentationDigest: data.presentationDigest, owner: data.owner, placement: data.placement,
@@ -86,6 +86,6 @@ const storedIdentity = (data: PhysicalLayoutPageData | RetainedPhysicalLayoutDat
 export const loadPhysicalLayoutPage = async (object: OperationalObject, retained: () => Promise<OperationalObject>): Promise<PackPhysicalScene> => {
   const held = pageDataFor(object), read = await retained()
   if (read.id !== object.id || read.packId !== physicalLayoutPackId) throw new Error(`The retained object read for layout ${object.id} is another object`)
-  if (canonicalPhysicalJson(storedIdentity(dataFor(read))) !== canonicalPhysicalJson(storedIdentity(held))) throw new Error(`Layout ${object.id} changed since this page described it; read the Run again`)
+  if (canonicalPhysicalJson(storedIdentity(dataFor(read))) !== canonicalPhysicalJson(storedIdentity(held))) throw new Error(`Layout ${object.id} changed since this page described it; read the scene again`)
   return await loadPhysicalLayoutScene(read)
 }

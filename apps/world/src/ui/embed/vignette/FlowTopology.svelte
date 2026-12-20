@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Segment } from '@oicl/connector-diagram'
-  import type { SimulationRunId } from '../../../core/model/index.ts'
+  import type { SceneId } from '../../../core/model/index.ts'
   import type { Observation } from '../../../core/observation/model.ts'
   import type { AlertRow } from '../../../features/displays/alerts/rows.ts'
   import type { VignetteSection } from '../../../features/displays/compose/model.ts'
@@ -83,17 +83,17 @@
   // stay, by the item they were opened on, for the browser session
   // (popover.ts readPins). One sample a second reads every faceplate's
   // readings (faceplate.ts).
-  let { section, observations, alerts, series, now, palette, frozen, runId, from, fit = 1, complete = false }: {
+  let { section, observations, alerts, series, now, palette, frozen, sceneId, from, fit = 1, complete = false }: {
     section: Extract<VignetteSection, { kind: 'topology' }>
     observations: ReadonlyArray<Observation>
     alerts: ReadonlyArray<AlertRow>
-    /** The records it traces (W6.6), kept as the samples serve them (kept-series.ts), and the latest sample's Run time. */
+    /** The records it traces (W6.6), kept as the samples serve them (kept-series.ts), and the latest sample's scene time. */
     series: ReadonlyMap<string, DrawnSeries>
     now: number
     palette: Palette
     /** The sample is frozen: everything reads as unknown, and the faceplates' controls are disabled. */
     frozen: boolean
-    runId: SimulationRunId
+    sceneId: SceneId
     /** The display this drawing stands in: an element's detail opened from it names it, and Back returns here. */
     from: OpenedFrom
     /** Scaled further to its frame's width (Sections.svelte, grid.ts frameLayout). */
@@ -225,7 +225,7 @@
     const at = new Date().toISOString()
     sessions = faceplateStates(section.objectId, elements, at).map(chunk => {
       const session = createVignetteSession({
-        runId, state: chunk.state, routes: vignetteRoutes,
+        sceneId, state: chunk.state, routes: vignetteRoutes,
         onChange: snapshot => { readings = new Map([...readings, ...readingsOf(chunk.elements, snapshot.view, snapshot.latest, snapshot.series)]) },
       })
       session.setVisible(presentation.shown)
@@ -302,7 +302,7 @@
    */
   const openDefault = async (element: string, item: string | null): Promise<void> => {
     try {
-      if (!(await openElementDetail(embeddedDisplayFrame(), runId, from, section.objectId, element)) && item !== null) openFaceplate(item)
+      if (!(await openElementDetail(embeddedDisplayFrame(), sceneId, from, section.objectId, element)) && item !== null) openFaceplate(item)
       notice = null
     } catch (error) {
       notice = `${element} cannot be opened: ${error instanceof Error ? error.message : String(error)}`
@@ -382,7 +382,7 @@
     const place = faceplatePlacement(box, { width: FACEPLATE_WIDTH, height: heights[id] ?? 300 }, room, zoom, overlays.map(entry => ({ x: entry.x, y: entry.y, width: entry.width / zoom, height: (heights[entry.item] ?? 160) / zoom })))
     show({ overlays: togglePinned(overlays, { item: id, ...place, width: FACEPLATE_WIDTH, rows: null }), ...(faceplate.kind === 'open' && faceplate.item === id ? { faceplate: FACEPLATE_CLOSED } : {}) })
   }
-  let markReader: ((runId: SimulationRunId, objectId: never) => Promise<PackElementMarks>) | null | undefined
+  let markReader: ((sceneId: SceneId, objectId: never) => Promise<PackElementMarks>) | null | undefined
   let marking = false
   /** Why the last read of the marks failed, until one succeeds. */
   let marksFailure = $state<string | null>(null)
@@ -393,7 +393,7 @@
       markReader ??= (await (await loadEmbedPack(section.packId))?.elementMarks?.())?.read as typeof markReader ?? null
       if (markReader === null || markReader === undefined) return
       // The same marks as before keep their object: nothing drawn from them is drawn again.
-      marks = kept(marks, await markReader(runId, section.objectId as never))
+      marks = kept(marks, await markReader(sceneId, section.objectId as never))
       marksFailure = null
       review()
     } catch (error) {
@@ -503,8 +503,8 @@
 {#snippet card(key: string, overlay: PinnedOverlay | null)}
   {@const element = elementOf(key)}
   {@const group = groupKey(key)}
-  {#key JSON.stringify([runId, section.objectId, section.packId, key])}
-  <Faceplate {runId} objectId={section.objectId} packId={section.packId} elementId={element} name={faceplateName(key)} word={wordOf(key)} title={from.title}
+  {#key JSON.stringify([sceneId, section.objectId, section.packId, key])}
+  <Faceplate {sceneId} objectId={section.objectId} packId={section.packId} elementId={element} name={faceplateName(key)} word={wordOf(key)} title={from.title}
     readings={group ? null : readings.get(element) ?? null} {alerts} alertElements={group ? membersOf(key).map(member => member.element) : [element]} {group} related={relatedOf(key)}
     anchor={overlay === null ? (key.startsWith('#') ? null : anchor) : null} at={overlay === null ? openedAt : null} avoid={overlay === null ? overlays.map(entry => ({ x: entry.x, y: entry.y, width: entry.width / zoom, height: (heights[entry.item] ?? 160) / zoom })) : []} {zoom} {room} {frozen} {opening} pending={pendingOf(key) !== undefined} pinned={overlay}
     onclose={closeFaceplate} onpin={place => pin(key, place)} onoverlay={(change, height) => changeOverlay(key, change, height)} ontouched={() => { if (overlay !== null) show({ overlays: raisedOverlay(overlays, key) }) }}

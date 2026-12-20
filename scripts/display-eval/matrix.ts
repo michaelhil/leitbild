@@ -2,7 +2,7 @@
  *
  *   viewport     leads, the alert count and 3 alert rows on screen (1046 with the chat open, 1280 × 800, 1440 × 900;
  *                1920 too)
- *   csf-row      the CSF and mode chips on the title row, ≤ 560 px at 1920 px while all are satisfied (Run B), and
+ *   csf-row      the CSF and mode chips on the title row, ≤ 560 px at 1920 px while all are satisfied (scene B), and
  *                wrapping whole at 1280 and 1046 (no chip cut)
  *   navigation   a body press shows the element's default with its drawing as the next deck entry; Esc = Back
  *   auto-pin     "Review" from the proposals chip opens the proposal's faceplate pinned and open on its item
@@ -10,7 +10,7 @@
  *   presses      chips open their targets; a label press opens its item; a stop with several far ends opens a
  *                chooser; a press in another frame closes an unpinned faceplate; a refused default is no button
  *
- * Each check returns pass/fail with its evidence; none changes a shared Run (auto-pin works on its own copy). */
+ * Each check returns pass/fail with its evidence; none changes a shared scene (auto-pin works on its own copy). */
 import { join } from 'node:path'
 import { sleep, type Page } from './browser.ts'
 import { readDisplay, type DisplayState, type PressTarget, type Screen } from './display-dom.ts'
@@ -33,24 +33,24 @@ export const viewport = (state: DisplayState, screen: Screen, size: SizeSpec, ro
   const pass = state.leads.length > 0 && leadsOn.length === state.leads.length && heading?.valueOn === true && rows.length >= rowsWanted
   return {
     id: `viewport-${size.name}`, release: 'R2', pass,
-    detail: `${leadsOn.length} of ${state.leads.length} lead values on screen${leadsOn.length < state.leads.length ? ` (off: ${leadLines.filter(entry => entry.line?.valueOn !== true).slice(0, 4).map(entry => entry.lead.label).join(', ')})` : ''}; alerts heading ${heading === undefined ? 'absent' : heading.valueOn ? `"${heading.text}" on screen` : 'off screen'}; ${rows.length} alert rows on screen${rowsWanted < 3 ? ` (${rowsWanted} wanted: a steady Run)` : ''}; drawing: ${screen.lines.filter(line => line.region === 'drawing' && line.behind === true).length} lines behind its scroll affordance, ${screen.lines.filter(line => line.region === 'drawing' && !line.valueOn && line.behind !== true).length} out of view with none (display ${screen.frame?.w ?? '?'} px)`,
+    detail: `${leadsOn.length} of ${state.leads.length} lead values on screen${leadsOn.length < state.leads.length ? ` (off: ${leadLines.filter(entry => entry.line?.valueOn !== true).slice(0, 4).map(entry => entry.lead.label).join(', ')})` : ''}; alerts heading ${heading === undefined ? 'absent' : heading.valueOn ? `"${heading.text}" on screen` : 'off screen'}; ${rows.length} alert rows on screen${rowsWanted < 3 ? ` (${rowsWanted} wanted: a steady scene)` : ''}; drawing: ${screen.lines.filter(line => line.region === 'drawing' && line.behind === true).length} lines behind its scroll affordance, ${screen.lines.filter(line => line.region === 'drawing' && !line.valueOn && line.behind !== true).length} out of view with none (display ${screen.frame?.w ?? '?'} px)`,
   }
 }
 
 /** CSF row: the chips' lines (on the title row where the title row holds them), their width, rows and whether each shows whole. */
-export const csfRow = (screen: Screen, size: SizeSpec, run: 'A' | 'B'): MatrixCheck => {
+export const csfRow = (screen: Screen, size: SizeSpec, scene: 'A' | 'B'): MatrixCheck => {
   const title = screen.lines.find(line => line.region === 'header' && /^Halden Unit \d$|^[A-Z].{2,60}$/.test(line.text) && line.y < (screen.frame?.y ?? 0) + 40)
   const chips = screen.lines.filter(line => (line.region === 'chips' || line.region === 'header') && CSF.test(line.text))
-  if (chips.length === 0) return { id: `csf-row-${size.name}-run-${run}`, release: 'R2', pass: false, detail: 'no CSF chips found' }
+  if (chips.length === 0) return { id: `csf-row-${size.name}-run-${scene}`, release: 'R2', pass: false, detail: 'no CSF chips found' }
   const left = Math.min(...chips.map(chip => chip.x)), right = Math.max(...chips.map(chip => chip.x + chip.w))
   const tops = [...new Set(chips.map(chip => Math.round(chip.y / 6)))].length
   const cut = chips.filter(chip => !chip.on)
   const onTitleRow = title !== undefined && chips.some(chip => Math.abs(chip.y - title.y) <= 12)
   const width = Math.round(right - left)
-  const checkWidth = size.width === 1920 && size.height === 1080 && !size.chat && run === 'B'
+  const checkWidth = size.width === 1920 && size.height === 1080 && !size.chat && scene === 'B'
   const widthOk = !checkWidth || width <= 560
   return {
-    id: `csf-row-${size.name}-run-${run}`, release: 'R2', pass: onTitleRow && widthOk && cut.length === 0,
+    id: `csf-row-${size.name}-run-${scene}`, release: 'R2', pass: onTitleRow && widthOk && cut.length === 0,
     detail: `${chips.length} chips, ${width} px wide in ${tops} row${tops === 1 ? '' : 's'}; ${onTitleRow ? 'on the title row' : `not on the title row (title at y ${title?.y ?? '?'}, chips from y ${Math.min(...chips.map(chip => chip.y))})`}${cut.length > 0 ? `; cut: ${cut.slice(0, 4).map(chip => `"${chip.text.slice(0, 24)}"`).join(', ')}` : '; none cut'}${checkWidth ? `; ${width <= 560 ? '≤' : '>'} 560 px` : ''}`,
   }
 }
@@ -131,7 +131,7 @@ const TOP_BAR_POINT = `(() => {
 })()`
 
 /** Presses: chips, a label, a stop with several far ends, a press in another frame, and refused defaults. */
-export const presses = async (page: Page, config: { readonly api: StackApi; readonly runId: string; readonly plantId: string; readonly home: ReturnType<typeof homeOf>; readonly reopen: () => Promise<Screen>; readonly chatOpen: boolean; readonly out: string; readonly tag: string }): Promise<ReadonlyArray<MatrixCheck>> => {
+export const presses = async (page: Page, config: { readonly api: StackApi; readonly sceneId: string; readonly plantId: string; readonly home: ReturnType<typeof homeOf>; readonly reopen: () => Promise<Screen>; readonly chatOpen: boolean; readonly out: string; readonly tag: string }): Promise<ReadonlyArray<MatrixCheck>> => {
   const { home, reopen } = config
   const restore = async () => { const back = await goHome(page, home); if (!back.home) await reopen() }
   const checks: MatrixCheck[] = []
@@ -210,8 +210,8 @@ export const presses = async (page: Page, config: { readonly api: StackApi; read
     let good = 0
     // Each alert's category as World's sample names it: a pressed tile's list holds its category's rows only. (In the
     // band, which shows three rows unfiltered, a tile's list may hold more rows than before: narrowing is by category.)
-    const fresh = await config.api.defaultView(config.runId, config.plantId).catch(() => null)
-    const sampled = fresh === null ? null : await config.api.sample(config.runId, fresh.state).catch(() => null)
+    const fresh = await config.api.defaultView(config.sceneId, config.plantId).catch(() => null)
+    const sampled = fresh === null ? null : await config.api.sample(config.sceneId, fresh.state).catch(() => null)
     const categories: ReadonlyArray<{ readonly words: string; readonly category: string }> = (sampled?.alerts ?? [])
       .map((entry: any) => ({ words: String(entry.alert?.message ?? '').slice(0, 20), category: String(entry.category?.label ?? '') }))
       .filter((entry: { words: string }) => entry.words.length >= 8)
@@ -241,12 +241,12 @@ export const presses = async (page: Page, config: { readonly api: StackApi; read
   // A refused default is no button: every drawn element whose default World refuses must draw no button.
   {
     const viewState = await page.eval<string | null>(`(() => { const docs = lb.documents().filter(d => d.frame && /\\/world\\/embed\\//.test(d.frame.getAttribute('src') || '') && lb.shown(d.frame)); const area = d => { const r = d.frame.getBoundingClientRect(); return r.width * r.height }; const shown = docs.sort((a, b) => area(b) - area(a))[0]; const hash = shown && (shown.frame.getAttribute('src') || '').split('#view=')[1]; if (!hash) return null; try { return JSON.parse(decodeURIComponent(hash)).state ?? null } catch { return null } })()`)
-    const view = viewState === null ? null : await config.api.view(config.runId, viewState).catch(() => null)
+    const view = viewState === null ? null : await config.api.view(config.sceneId, viewState).catch(() => null)
     const nodes: ReadonlyArray<any> = (view?.sections ?? []).filter((section: any) => section.kind === 'topology').flatMap((section: any) => section.nodes ?? [])
     const elements = [...new Set(nodes.map(node => node.element).filter((element: unknown): element is string => typeof element === 'string'))]
     const refused: string[] = []
     for (const element of elements) {
-      const ok = await config.api.defaultView(config.runId, `${config.plantId}#${element}`).then(() => true, () => false)
+      const ok = await config.api.defaultView(config.sceneId, `${config.plantId}#${element}`).then(() => true, () => false)
       if (!ok) refused.push(element)
     }
     const buttons = (await targetsOf(page)).filter(target => target.kind === 'item' || target.kind === 'magnifier')
@@ -262,13 +262,13 @@ export const presses = async (page: Page, config: { readonly api: StackApi; read
 export const autoPin = async (page: Page, config: { readonly api: StackApi; readonly origin: string; readonly workspaceId: string; readonly runA: string; readonly plantId: string; readonly unit: string; readonly size: SizeSpec; readonly shotPath: string }): Promise<MatrixCheck> => {
   const copy = await config.api.copy(config.runA, `auto-pin ${config.size.name} · ${new Date().toISOString().slice(0, 19)}`)
   await config.api.load(copy)
-  const ref = { workspaceId: config.workspaceId, moduleId: 'world', type: 'world.simulation-run', id: copy }
+  const ref = { workspaceId: config.workspaceId, moduleId: 'world', type: 'world.scene', id: copy }
   const proposed = await config.api.request(`/api/workspaces/${config.workspaceId}/capabilities/world.process-plant.control.propose/invoke`, {
     resource: ref, actor: { kind: 'ai', id: 'display-eval', displayName: 'Display evaluation (seeded proposal)' },
     input: { plantId: config.plantId, tagId: 'AFW-A-CV', value: 0.4, reason: 'Seeded for the display evaluation: throttle AFW valve A to 40 % to hold SG A level.', evidence: ['AFW-A-CV'] },
   })
   if (proposed?.result?.ok !== true) return { id: 'auto-pin', release: 'R2', pass: false, detail: `the seeded proposal was refused: ${JSON.stringify(proposed).slice(0, 200)}` }
-  await openOverview(page, { origin: config.origin, workspaceId: config.workspaceId, runId: copy, unit: config.unit, size: config.size })
+  await openOverview(page, { origin: config.origin, workspaceId: config.workspaceId, sceneId: copy, unit: config.unit, size: config.size })
   const chip = await page.waitFor({ sel: 'button', text: 'proposal' }, 15_000).catch(() => null)
   if (chip === null) return { id: 'auto-pin', release: 'R2', pass: false, detail: 'no proposals chip' }
   await page.click(chip)
@@ -297,7 +297,7 @@ export const autoPin = async (page: Page, config: { readonly api: StackApi; read
 }
 
 /** Opens the overview for the matrix checks and returns its home, at a size. */
-export const matrixHome = async (page: Page, config: { readonly origin: string; readonly workspaceId: string; readonly runId: string; readonly unit: string; readonly size: SizeSpec }) => {
+export const matrixHome = async (page: Page, config: { readonly origin: string; readonly workspaceId: string; readonly sceneId: string; readonly unit: string; readonly size: SizeSpec }) => {
   const reopen = () => openOverview(page, config)
   const screen = await reopen()
   const state = await page.eval<DisplayState>(readDisplay())

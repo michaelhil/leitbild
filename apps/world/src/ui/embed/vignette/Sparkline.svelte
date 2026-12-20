@@ -11,7 +11,7 @@
   // fades with its value.
   let { series, now, windowMs, size, tone, text, doubtful }: {
     series: DrawnSeries | undefined
-    /** The latest sample's Run time: where the line ends. */
+    /** The latest sample's scene time: where the line ends. */
     now: number
     windowMs: number
     size: { readonly width: number; readonly height: number }

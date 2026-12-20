@@ -9,7 +9,7 @@ import { stepStates } from '../steps.ts'
 
 /**
  * Wire schemas of the Fieldwork read models `world.fieldwork.situation` and
- * `world.fieldwork.unit.options`. Both are projections of the Run as the caller
+ * `world.fieldwork.unit.options`. Both are projections of the scene as the caller
  * sees it, computed on each read and never stored. Every word in them comes
  * from the configuration and its lexicon. This module imports nothing from
  * the engine, so the Dispatch panel validates each answer in the browser

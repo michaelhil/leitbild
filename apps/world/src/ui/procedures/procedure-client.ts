@@ -10,7 +10,7 @@ import {
   procedureControlStateSchema,
 } from '../../core/model/index.ts'
 import type {
-  SimulationRunId,
+  SceneId,
   ProcedureAssessment,
   ProcedureCatalog,
   ProcedureDocument,
@@ -20,7 +20,7 @@ import type {
   ProcedureTag,
 } from '../../core/model/index.ts'
 import { recordingSeriesIdFor } from '../../core/model/index.ts'
-import { invokeSimulationRunCapability, querySimulationRunCapability } from '../simulation-run-client.ts'
+import { invokeSceneCapability, querySceneCapability } from '../scene-client.ts'
 import { activeWorkspaceId, workspaceApiPath } from '../workspace-context.ts'
 import type { PackProcedureContribution } from '../../core/packs/protocol.ts'
 import { procedureChecksViewSchema, type ProcedureChecksView } from '../../features/procedures/checks-view.ts'
@@ -75,13 +75,13 @@ const assertLineNumber = (value: unknown, message: string): number => {
 }
 
 export const readProcedureSourceEvidence = async (
-  simulationRunId: SimulationRunId,
+  sceneId: SceneId,
   request: ProcedureSourceEvidenceRequest,
 ): Promise<ProcedureSourceEvidence> => {
   const workspaceId = activeWorkspaceId()
   const response = await fetch(`/api/workspaces/${encodeURIComponent(workspaceId)}/capabilities/world.procedure.source.read/invoke`, {
     method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: simulationRunId }, input: request, actor: { kind: 'human' } }),
+    body: JSON.stringify({ resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: sceneId }, input: request, actor: { kind: 'human' } }),
   })
   const body = await readJson<{ readonly result: unknown }>(response, 'retained procedure source read failed')
   const row = assertRecord(body.result, 'procedure source evidence is malformed')
@@ -107,24 +107,24 @@ const readJson = async <T>(response: Response, message: string): Promise<T> => {
 
 export interface ProcedureTrendPoint { readonly t: number; readonly v: number }
 
-/** What the Run's historian recorded of a signal in a window of Run time: its numeric samples, oldest first. */
-export const readProcedureTagHistory = async (simulationRunId: SimulationRunId, plantId: string, path: string, window: { readonly from: number; readonly to: number }): Promise<ReadonlyArray<ProcedureTrendPoint>> => {
+/** What the scene's historian recorded of a signal in a window of scene time: its numeric samples, oldest first. */
+export const readProcedureTagHistory = async (sceneId: SceneId, plantId: string, path: string, window: { readonly from: number; readonly to: number }): Promise<ReadonlyArray<ProcedureTrendPoint>> => {
   const query = new URLSearchParams({ mode: 'raw', seriesId: recordingSeriesIdFor(plantId, path), timeAxis: 'simulation', from: new Date(window.from).toISOString(), to: new Date(window.to).toISOString(), limit: '4000' })
-  const response = await fetch(`${workspaceApiPath(`/simulation-runs/${encodeURIComponent(simulationRunId)}/history/samples`)}?${query}`, { cache: 'no-store' })
+  const response = await fetch(`${workspaceApiPath(`/scenes/${encodeURIComponent(sceneId)}/history/samples`)}?${query}`, { cache: 'no-store' })
   const page = await readJson<{ readonly samples?: ReadonlyArray<{ readonly simulationTime?: string; readonly value: unknown }> }>(response, `reading the history of ${path} failed`)
   return (page.samples ?? []).flatMap(sample => typeof sample.value === 'number' && sample.simulationTime !== undefined ? [{ t: Date.parse(sample.simulationTime), v: sample.value }] : [])
     .sort((left, right) => left.t - right.t)
 }
 
 export const readProcedureChecks = async (
-  simulationRunId: SimulationRunId,
+  sceneId: SceneId,
   request: Pick<ProcedureChecksView, 'runId' | 'stepId' | 'sourceId' | 'sourceRevision' | 'sourcePath' | 'branchIndex'>,
   signal: AbortSignal,
 ): Promise<ProcedureChecksView | undefined> => {
   const workspaceId = activeWorkspaceId()
   const response = await fetch(`/api/workspaces/${encodeURIComponent(workspaceId)}/capabilities/world.procedure.run.checks.read/invoke`, {
     method: 'POST', cache: 'no-store', signal, headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: simulationRunId }, input: request, actor: { kind: 'human' } }),
+    body: JSON.stringify({ resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: sceneId }, input: request, actor: { kind: 'human' } }),
   })
   if (response.status === 409) {
     const failure = await response.json()
@@ -140,20 +140,20 @@ export const readProcedureChecks = async (
 }
 
 export const readProcedureCatalog = async (
-  simulationRunId: SimulationRunId,
+  sceneId: SceneId,
   config: { readonly sourceId?: string; readonly refresh?: boolean; readonly signal?: AbortSignal } = {},
 ): Promise<ProcedureCatalog> => {
   const params = new URLSearchParams()
   if (config.sourceId) params.set('sourceId', config.sourceId)
   if (config.refresh) params.set('refresh', 'true')
   const suffix = params.size > 0 ? `?${params.toString()}` : ''
-  const response = await fetch(workspaceApiPath(`/simulation-runs/${encodeURIComponent(simulationRunId)}/procedures${suffix}`), { cache: 'no-store', signal: config.signal ?? null })
+  const response = await fetch(workspaceApiPath(`/scenes/${encodeURIComponent(sceneId)}/procedures${suffix}`), { cache: 'no-store', signal: config.signal ?? null })
   const body = await readJson<{ readonly catalog: ProcedureCatalog }>(response, 'procedure catalog fetch failed')
   return procedureCatalogSchema.parse(body.catalog) as ProcedureCatalog
 }
 
 export const readProcedureDocument = async (
-  simulationRunId: SimulationRunId,
+  sceneId: SceneId,
   procedureId: string,
   config: {
     readonly sourceId?: string
@@ -169,31 +169,31 @@ export const readProcedureDocument = async (
   const suffix = params.size > 0 ? `?${params.toString()}` : ''
   // The browser keeps the document and revalidates it by its ETag (core/api/responses.ts revalidatedJson), so every
   // page of this browser reuses one copy while World compiles the same document.
-  const response = await fetch(workspaceApiPath(`/simulation-runs/${encodeURIComponent(simulationRunId)}/procedures/${encodeURIComponent(procedureId)}${suffix}`), { signal: config.signal ?? null })
+  const response = await fetch(workspaceApiPath(`/scenes/${encodeURIComponent(sceneId)}/procedures/${encodeURIComponent(procedureId)}${suffix}`), { signal: config.signal ?? null })
   const body = await readJson<{ readonly procedure: ProcedureDocument }>(response, 'procedure fetch failed')
   return procedureDocumentSchema.parse(body.procedure) as ProcedureDocument
 }
 
 export const readProcedureRuns = async (
-  simulationRunId: SimulationRunId,
+  sceneId: SceneId,
   signal?: AbortSignal,
 ): Promise<ProcedureRunsResponse> => {
-  const response = await fetch(workspaceApiPath(`/simulation-runs/${encodeURIComponent(simulationRunId)}/procedure-runs`), { cache: 'no-store', signal: signal ?? null })
+  const response = await fetch(workspaceApiPath(`/scenes/${encodeURIComponent(sceneId)}/procedure-runs`), { cache: 'no-store', signal: signal ?? null })
   const body = await readJson<{ readonly procedures: ProcedureRunsResponse }>(response, 'procedure runs fetch failed')
   return procedureControlStateSchema.parse(body.procedures) as ProcedureRunsResponse
 }
 
 export const transitionProcedureRun = async (
-  simulationRunId: SimulationRunId,
+  sceneId: SceneId,
   input: { readonly runId: string; readonly stepId: string; readonly branchIndex: number },
 ): Promise<void> => {
-  const response = await invokeSimulationRunCapability(simulationRunId, { capabilityId: procedureRunTransitionCommandKind, input })
+  const response = await invokeSceneCapability(sceneId, { capabilityId: procedureRunTransitionCommandKind, input })
   if (response.kind !== 'command') throw new Error('procedure transition is not a command')
   if (!response.result.ok) throw new Error(response.result.reason ?? 'procedure transition rejected')
 }
 
 export const startProcedureRun = async (
-  simulationRunId: SimulationRunId,
+  sceneId: SceneId,
   config: {
     readonly sourceId: string
     readonly sourceRevision: string
@@ -201,7 +201,7 @@ export const startProcedureRun = async (
     readonly scope: ProcedureRunScope
   },
 ): Promise<void> => {
-  const response = await invokeSimulationRunCapability(simulationRunId, {
+  const response = await invokeSceneCapability(sceneId, {
     capabilityId: procedureRunStartCommandKind,
     input: config,
   })
@@ -210,7 +210,7 @@ export const startProcedureRun = async (
 }
 
 export const updateProcedureStep = async (
-  simulationRunId: SimulationRunId,
+  sceneId: SceneId,
   config: {
     readonly runId: string
     readonly stepId: ProcedureStepId
@@ -220,7 +220,7 @@ export const updateProcedureStep = async (
     readonly currentStepId?: ProcedureStepId
   },
 ): Promise<void> => {
-  const response = await invokeSimulationRunCapability(simulationRunId, {
+  const response = await invokeSceneCapability(sceneId, {
     capabilityId: procedureStepUpdateCommandKind,
     input: config,
   })
@@ -228,13 +228,13 @@ export const updateProcedureStep = async (
   if (!response.result.ok) throw new Error(response.result.reason ?? 'procedure step update rejected')
 }
 
-/** World's command that hands a procedure Run to its driver: claim takes it (a person always may), release shares it again. */
+/** World's command that hands a procedure run to its driver: claim takes it (a person always may), release shares it again. */
 
 export const driveProcedureRun = async (
-  simulationRunId: SimulationRunId,
+  sceneId: SceneId,
   config: { readonly runId: string; readonly action: 'claim' | 'release' },
 ): Promise<void> => {
-  const response = await invokeSimulationRunCapability(simulationRunId, {
+  const response = await invokeSceneCapability(sceneId, {
     capabilityId: procedureRunDriveCommandKind,
     input: config,
   })
@@ -243,10 +243,10 @@ export const driveProcedureRun = async (
 }
 
 export const closeProcedureRun = async (
-  simulationRunId: SimulationRunId,
+  sceneId: SceneId,
   config: { readonly runId: string; readonly status: 'completed' | 'abandoned' },
 ): Promise<void> => {
-  const response = await invokeSimulationRunCapability(simulationRunId, {
+  const response = await invokeSceneCapability(sceneId, {
     capabilityId: procedureRunCloseCommandKind,
     input: config,
   })
@@ -255,10 +255,10 @@ export const closeProcedureRun = async (
 }
 
 export const resetProcedureRun = async (
-  simulationRunId: SimulationRunId,
+  sceneId: SceneId,
   config: { readonly sourceId: string; readonly procedureId: string; readonly scope: ProcedureRunScope },
 ): Promise<void> => {
-  const response = await invokeSimulationRunCapability(simulationRunId, {
+  const response = await invokeSceneCapability(sceneId, {
     capabilityId: procedureRunResetCommandKind,
     input: config,
   })
@@ -267,35 +267,35 @@ export const resetProcedureRun = async (
 }
 
 const observationPort = (
-  simulationRunId: SimulationRunId,
+  sceneId: SceneId,
   scopeId: string,
   provider: PackProcedureContribution,
 ): ProcedureObservationPort => createProcedureObservationPort({
   scopeId,
   provider,
-  query: async query => await querySimulationRunCapability(simulationRunId, query.capabilityId, query.input),
+  query: async query => await querySceneCapability(sceneId, query.capabilityId, query.input),
 })
 
 export const validateProcedureTags = async (
-  simulationRunId: SimulationRunId,
+  sceneId: SceneId,
   scopeId: string,
   tags: ReadonlyArray<ProcedureTag>,
   provider: PackProcedureContribution,
 ): Promise<ReadonlyMap<string, ProcedureTagValidation>> =>
-  await observationPort(simulationRunId, scopeId, provider).validateTags(tags)
+  await observationPort(sceneId, scopeId, provider).validateTags(tags)
 
 export const readProcedureTagValue = async (
-  simulationRunId: SimulationRunId,
+  sceneId: SceneId,
   scopeId: string,
   tag: ProcedureTag,
   provider: PackProcedureContribution,
 ): Promise<ProcedureTagValue> =>
-  await observationPort(simulationRunId, scopeId, provider).readTag(tag)
+  await observationPort(sceneId, scopeId, provider).readTag(tag)
 
 export const evaluateProcedureCsfs = async (
-  simulationRunId: SimulationRunId,
+  sceneId: SceneId,
   scopeId: string,
   csfs: ReadonlyArray<string>,
   provider: PackProcedureContribution,
 ): Promise<ReadonlyMap<string, ProcedureCsfEvaluation>> =>
-  await observationPort(simulationRunId, scopeId, provider).evaluateCsfs(csfs)
+  await observationPort(sceneId, scopeId, provider).evaluateCsfs(csfs)

@@ -89,7 +89,7 @@ const resultOf = async <T = unknown>(response: Response, status = 200): Promise<
 }
 const errorOf = async (response: Response) => ({ status: response.status, ...(await response.json() as { error: { code: string; retryable?: boolean; details?: Record<string, unknown> } }).error })
 
-const run = (workspaceId: WorkspaceId, id = 'run-1') => ({ workspaceId, moduleId: 'world', type: 'world.simulation-run', id })
+const run = (workspaceId: WorkspaceId, id = 'scene-1') => ({ workspaceId, moduleId: 'world', type: 'world.scene', id })
 
 interface Joined { token: string; me: { id: string; name: string }; preferredNameAccepted: boolean }
 interface Synced { storeId: string; cursor: number; view: string; present: Array<{ id: string; name: string }>; messages: Array<{ id: string; seq: number; text: string }>; conversations: Array<Record<string, unknown>> }

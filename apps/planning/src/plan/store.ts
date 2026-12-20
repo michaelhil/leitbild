@@ -91,7 +91,7 @@ export const ownOption = (option: NonNullable<Plan['options']>['options'][number
 export const summarize = (plan: Plan): PlanSummary => ({
   id: plan.id, title: plan.inputs.settings.title,
   ...(plan.inputs.settings.purpose === undefined ? {} : { purpose: plan.inputs.settings.purpose }),
-  revision: plan.revision, updatedAt: plan.updatedAt, linked: plan.inputs.settings.run !== null,
+  revision: plan.revision, updatedAt: plan.updatedAt, linked: plan.inputs.settings.scene !== null,
   optionCount: (plan.options?.options ?? []).filter(ownOption).length,
   optionsOutOfDate: (plan.options?.options ?? []).some(option => option.inputsRevision !== plan.revision),
 })

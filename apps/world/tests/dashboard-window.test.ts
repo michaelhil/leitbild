@@ -3,13 +3,13 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { compile } from 'svelte/compiler'
 import { embeddedViewListingSchema, type EmbeddedViewEnvelope, type WorkspaceId } from '@leitbild/contracts'
-import type { ObjectId, SimulationRunId } from '../src/core/model/index.ts'
+import type { ObjectId, SceneId } from '../src/core/model/index.ts'
 import { alertStateSchema } from '../src/core/model/alerts.ts'
 import { fitLines, listLines } from '../src/features/displays/alerts/list.ts'
 import type { AlertRow } from '../src/features/displays/alerts/rows.ts'
 import { FRAME_ROWS, vignetteStateSchema } from '../src/features/displays/compose/model.ts'
 import { createBoardVisibility, FRAME_TITLE, frameAlertRows, frameEnvelope, isPhone, leadObjectOf, PHONE_SCALE, sectionKey, sectionsShown } from '../src/ui/embed/dashboard/board.ts'
-import { dashboardEnvelope, dashboardStateSchema, pinToRunDashboard, staleText, type DashboardSection } from '../src/ui/embed/dashboard/dashboard.ts'
+import { dashboardEnvelope, dashboardStateSchema, pinToSceneDashboard, staleText, type DashboardSection } from '../src/ui/embed/dashboard/dashboard.ts'
 import { parseDisplayFrameMessage } from '../src/ui/embed/display-frame-protocol.ts'
 import { openedListing } from '../src/ui/embed/opened-display.ts'
 import { VIGNETTE_ROW_PX } from '../src/ui/embed/vignette/grid.ts'
@@ -26,31 +26,31 @@ import { configureActiveWorkspace } from '../src/ui/workspace-context.ts'
 const src = join(import.meta.dir, '../src')
 const read = (path: string): string => readFileSync(join(src, path), 'utf8')
 const workspaceId = '61ae04b5-ce61-40d6-b7d3-44c0bdf30753'
-const runId = 'run-1'
+const sceneId = 'scene-1'
 const assets: ReadonlyArray<DeckAsset> = [
   { objectId: 'plant:u1' as ObjectId, packId: 'process-plant', label: 'Unit 1' },
   { objectId: 'plant:u2' as ObjectId, packId: 'process-plant', label: 'Unit 2' },
 ]
 const collections = [{ category: 'units', label: 'Units', count: 2 }]
-const dashboard = (): EmbeddedViewEnvelope => dashboardEnvelope({ workspaceId, simulationRunId: runId, title: 'Dashboard', state: { scope: 'run', collections } })
+const dashboard = (): EmbeddedViewEnvelope => dashboardEnvelope({ workspaceId, sceneId: sceneId, title: 'Dashboard', state: { scope: 'scene', collections } })
 
 describe('the deck entry (D-H)', () => {
-  test('the whole Run\'s dashboard stands first, beside the assets\' defaults, which it does not replace', () => {
-    const entry = dashboardDeckEntry(runId, dashboard())
-    const deck = buildWindowDeck({ simulationRunId: runId, assets, listings: [], shown: null, dashboard: entry })
-    expect(deck.map(candidate => candidate.key)).toEqual([`dashboard:${runId}`, assetDeckKey(runId, 'plant:u1'), assetDeckKey(runId, 'plant:u2')])
-    expect(deck[0]).toMatchObject({ source: 'dashboard', title: 'Dashboard', caption: 'Whole Run', kind: 'generated' })
-    expect(steppedDeckEntry(deck, assetDeckKey(runId, 'plant:u1'), 'previous')?.key).toBe(`dashboard:${runId}`)
-    // It is about the whole Run: no asset's tools or procedures act on it, and the window says why.
-    expect(deckEntryAsset(deck[0]!, assets, { state: 'joined' })).toEqual({ ok: false, reason: 'The dashboard is about the whole Run' })
+  test('the whole scene\'s dashboard stands first, beside the assets\' defaults, which it does not replace', () => {
+    const entry = dashboardDeckEntry(sceneId, dashboard())
+    const deck = buildWindowDeck({ sceneId: sceneId, assets, listings: [], shown: null, dashboard: entry })
+    expect(deck.map(candidate => candidate.key)).toEqual([`dashboard:${sceneId}`, assetDeckKey(sceneId, 'plant:u1'), assetDeckKey(sceneId, 'plant:u2')])
+    expect(deck[0]).toMatchObject({ source: 'dashboard', title: 'Dashboard', caption: 'Whole scene', kind: 'generated' })
+    expect(steppedDeckEntry(deck, assetDeckKey(sceneId, 'plant:u1'), 'previous')?.key).toBe(`dashboard:${sceneId}`)
+    // It is about the whole scene: no asset's tools or procedures act on it, and the window says why.
+    expect(deckEntryAsset(deck[0]!, assets, { state: 'joined' })).toEqual({ ok: false, reason: 'The dashboard is about the whole scene' })
   })
 
-  test('its view is the dashboard view type on the Run, its state the scope and the collections it offers', () => {
+  test('its view is the dashboard view type on the scene, its state the scope and the collections it offers', () => {
     const envelope = dashboard()
-    expect(envelope).toMatchObject({ moduleId: 'world', viewType: DASHBOARD_VIEW_TYPE, subject: { type: 'world.simulation-run', id: runId } })
-    expect(dashboardStateSchema.parse(JSON.parse(envelope.state))).toEqual({ scope: 'run', collections })
+    expect(envelope).toMatchObject({ moduleId: 'world', viewType: DASHBOARD_VIEW_TYPE, subject: { type: 'world.scene', id: sceneId } })
+    expect(dashboardStateSchema.parse(JSON.parse(envelope.state))).toEqual({ scope: 'scene', collections })
     expect(listingRefusal(envelope)).toBeNull()
-    // Only the whole Run's offers collections; a scope is the Run, one object or a category.
+    // Only the whole scene's offers collections; a scope is the scene, one object or a category.
     expect(dashboardStateSchema.safeParse({ scope: { subject: 'plant:u1' }, collections }).success).toBe(false)
     expect(dashboardStateSchema.safeParse({ scope: { of: { category: 'units' } } }).success).toBe(true)
     expect(dashboardStateSchema.safeParse({ scope: 'everything' }).success).toBe(false)
@@ -61,23 +61,23 @@ describe('the deck entry (D-H)', () => {
     const state = JSON.stringify({ scope: { of: { category: 'units' } } })
     expect(parseDisplayFrameMessage({ type: 'world:display-open', state, title: 'Units · dashboard', viewType: DASHBOARD_VIEW_TYPE }))
       .toEqual({ type: 'world:display-open', state, title: 'Units · dashboard', viewType: DASHBOARD_VIEW_TYPE })
-    const opened = openedListing({ key: `dashboard:${runId}`, title: 'Dashboard', envelope }, { state, title: 'Units · dashboard', viewType: DASHBOARD_VIEW_TYPE })
+    const opened = openedListing({ key: `dashboard:${sceneId}`, title: 'Dashboard', envelope }, { state, title: 'Units · dashboard', viewType: DASHBOARD_VIEW_TYPE })
     expect(opened.envelope).toMatchObject({ viewType: DASHBOARD_VIEW_TYPE, state, title: 'Units · dashboard' })
-    expect(answerDeckEntry(runId, opened)).toMatchObject({ kind: 'generated', refusal: null, caption: 'From Dashboard' })
+    expect(answerDeckEntry(sceneId, opened)).toMatchObject({ kind: 'generated', refusal: null, caption: 'From Dashboard' })
     // A section's vignette opened from a dashboard is a vignette again: the request says so, not the frame it came from.
     const element = JSON.stringify({ title: 'SG A', at: { at: '2026-07-12T04:00:00.000Z', clock: 'simulation' }, views: [{ kind: 'values', refs: ['plant:u1#sgA.levelPercent'], rows: 1 }] })
-    expect(openedListing({ key: `dashboard:${runId}`, title: 'Dashboard', envelope }, { state: element, title: 'SG A', viewType: 'display.vignette' }).envelope.viewType as string).toBe('display.vignette')
+    expect(openedListing({ key: `dashboard:${sceneId}`, title: 'Dashboard', envelope }, { state: element, title: 'SG A', viewType: 'display.vignette' }).envelope.viewType as string).toBe('display.vignette')
   })
 
   test('the window offers it from the rail\'s categories, and pins the shown vignette in one press', () => {
     const window = read('ui/process-display/DisplayWindow.svelte')
     const route = read('ui/routes/ControlSurfaceRoute.svelte')
     expect(route).toContain('collections={dashboardCollections}')
-    expect(window).toContain('const deck = $derived(buildWindowDeck({ simulationRunId: runId, assets, listings, shown, dashboard }))')
-    expect(window).toContain('notice = pinSaid = await pinToRunDashboard(runId, { state: view.state, title })')
+    expect(window).toContain('const deck = $derived(buildWindowDeck({ sceneId: openSceneId, assets, listings, shown, dashboard }))')
+    expect(window).toContain('notice = pinSaid = await pinToSceneDashboard(openSceneId, { state: view.state, title })')
     expect(window).toContain("{ id: 'dashboard', label: 'Dashboard', entries: deck.filter(entry => entry.source === 'dashboard') },")
-    // Only a vignette of this Run pins; a dashboard's sections pin one by one.
-    expect(window).toContain("const pinnable = $derived(currentEnvelope?.viewType === VIGNETTE_VIEW_TYPE && currentEnvelope.subject.id === String(runId) ? currentEnvelope : null)")
+    // Only a vignette of this scene pins; a dashboard's sections pin one by one.
+    expect(window).toContain("const pinnable = $derived(currentEnvelope?.viewType === VIGNETTE_VIEW_TYPE && currentEnvelope.subject.id === String(openSceneId) ? currentEnvelope : null)")
   })
 })
 
@@ -112,10 +112,10 @@ describe('the run frame: W2\'s counts and tiles, sampled live, within 30 % of th
     expect(fitLines(lines, 2, true).shown.map(line => line.kind)).toEqual(['row', 'row'])
   })
 
-  test('the frame is a vignette of the whole Run\'s alerts, composed now and sampled live like any other', () => {
+  test('the frame is a vignette of the whole scene\'s alerts, composed now and sampled live like any other', () => {
     const frame = frameEnvelope(dashboard(), 10, '2026-07-12T04:00:00.000Z')
     expect(frame.viewType as string).toBe('display.vignette')
-    expect(vignetteStateSchema.parse(JSON.parse(frame.state))).toEqual({ title: FRAME_TITLE, at: { at: '2026-07-12T04:00:00.000Z', clock: 'wall' }, views: [{ kind: 'alerts', objectIds: 'run', rows: 10 }] })
+    expect(vignetteStateSchema.parse(JSON.parse(frame.state))).toEqual({ title: FRAME_TITLE, at: { at: '2026-07-12T04:00:00.000Z', clock: 'wall' }, views: [{ kind: 'alerts', objectIds: 'scene', rows: 10 }] })
   })
 
   test('one implementation: the frame is drawn by the vignette renderer, whose alerts section heads with AlertCounts and AlertTiles, the tiles standing in the frame', () => {
@@ -130,7 +130,7 @@ describe('the run frame: W2\'s counts and tiles, sampled live, within 30 % of th
     expect(alerts).toContain('<AlertTiles {tiles} {layout} {filter} onfilter={narrow} />')
     // In the frame the tiles stand while they leave the list a line ("+N more"); they give way, never cut, where they do not.
     expect(alerts).toContain('Math.min(listLines(own, open).length, frame ? 1 : LINES_BESIDE_TILES) * VIGNETTE_ROW_PX)')
-    // The worst chip on its title row is the Run-wide worst priority: the Vignette's own, over the whole Run's alerts.
+    // The worst chip on its title row is the scene-wide worst priority: the Vignette's own, over the whole scene's alerts.
     expect(vignette).toContain('const alerts = $derived(latest?.alerts ?? [])')
     expect(vignette).toContain('worstChip(observations, alerts)')
     // No second drawing of counts, tiles or the census in the dashboard.
@@ -159,7 +159,7 @@ describe('sections', () => {
   })
 
   test('a refused section has no view: it says why, and a pin keeps its Unpin', () => {
-    const refused = { id: 'pin-0a1b2c3d', by: 'agent', title: 'Unit 9', refused: { code: 'unknown_name', message: 'plant:u9 is no longer in this Run' } } as DashboardSection
+    const refused = { id: 'pin-0a1b2c3d', by: 'agent', title: 'Unit 9', refused: { code: 'unknown_name', message: 'plant:u9 is no longer in this scene' } } as DashboardSection
     expect(sectionKey(refused)).toBe('pin-0a1b2c3d')
     expect(leadObjectOf(refused)).toBeNull()
     const page = read('ui/embed/dashboard/Dashboard.svelte')
@@ -209,7 +209,7 @@ describe('phones (< 768 px) get the frame and one section (D9)', () => {
 describe('pin and unpin name a revision; a stale one is read again and said', () => {
   const originalFetch = globalThis.fetch
   afterEach(() => { globalThis.fetch = originalFetch })
-  const reading = (revision: number, stored: boolean) => ({ result: { scope: 'run', revision, stored, sections: [], card: { at: { at: '2026-07-12T04:00:00.000Z', clock: 'simulation' }, items: [], more: 0, adjusted: [] } } })
+  const reading = (revision: number, stored: boolean) => ({ result: { scope: 'scene', revision, stored, sections: [], card: { at: { at: '2026-07-12T04:00:00.000Z', clock: 'simulation' }, items: [], more: 0, adjusted: [] } } })
   const answering = (answers: ReadonlyArray<{ readonly status: number; readonly body: unknown }>) => {
     const calls: Array<{ readonly path: string; readonly body: unknown }> = []
     globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
@@ -222,14 +222,14 @@ describe('pin and unpin name a revision; a stale one is read again and said', ()
   configureActiveWorkspace(workspaceId as WorkspaceId)
 
   test('one press reads the revision and pins the shown vignette\'s state naming it', async () => {
-    const calls = answering([{ status: 200, body: reading(0, false) }, { status: 200, body: { result: { scope: 'run', revision: 1, pins: [{ id: 'pin-0a1b2c3d', by: 'person', title: 'Unit 1' }] } } }])
-    expect(await pinToRunDashboard(runId as SimulationRunId, { state: '{"title":"Unit 1"}', title: 'Unit 1' }))
+    const calls = answering([{ status: 200, body: reading(0, false) }, { status: 200, body: { result: { scope: 'scene', revision: 1, pins: [{ id: 'pin-0a1b2c3d', by: 'person', title: 'Unit 1' }] } } }])
+    expect(await pinToSceneDashboard(sceneId as SceneId, { state: '{"title":"Unit 1"}', title: 'Unit 1' }))
       .toBe('Unit 1 is pinned to the dashboard (1 of 8 pins); it shows its pins now, in place of World\'s default')
     expect(calls.map(call => call.path)).toEqual([
-      `/api/workspaces/${workspaceId}/world/simulation-runs/${runId}/displays/dashboard/read`,
-      `/api/workspaces/${workspaceId}/world/simulation-runs/${runId}/displays/dashboard/update`,
+      `/api/workspaces/${workspaceId}/world/scenes/${sceneId}/displays/dashboard/read`,
+      `/api/workspaces/${workspaceId}/world/scenes/${sceneId}/displays/dashboard/update`,
     ])
-    expect(calls[1]!.body).toEqual({ scope: 'run', expectedRevision: 0, pin: [{ state: '{"title":"Unit 1"}' }] })
+    expect(calls[1]!.body).toEqual({ scope: 'scene', expectedRevision: 0, pin: [{ state: '{"title":"Unit 1"}' }] })
   })
 
   test('a 409 is read again and the person is told; nothing is retried behind their back', async () => {
@@ -238,21 +238,21 @@ describe('pin and unpin name a revision; a stale one is read again and said', ()
       { status: 409, body: { error: { code: 'dashboard_revision_conflict', message: 'The dashboard changed: you read revision 0, it is at 1; read it again', details: { revision: 1 } } } },
       { status: 200, body: reading(1, true) },
     ])
-    expect(await pinToRunDashboard(runId as SimulationRunId, { state: '{}', title: 'Unit 1' }))
+    expect(await pinToSceneDashboard(sceneId as SceneId, { state: '{}', title: 'Unit 1' }))
       .toBe('Unit 1 was not pinned: the dashboard changed since it was read. It was read again (0 of 8 pins, revision 1); try again if you still want to.')
     expect(calls.map(call => call.path.split('/').at(-1))).toEqual(['read', 'update', 'read'])
   })
 
   test('any other refusal is said in World\'s words', async () => {
     answering([{ status: 200, body: reading(3, true) }, { status: 422, body: { error: { code: 'dashboard_full', message: 'A dashboard holds 8 pins; this change would leave 9: unpin first' } } }])
-    expect(await pinToRunDashboard(runId as SimulationRunId, { state: '{}', title: 'Unit 1' })).toBe('Unit 1 was not pinned: A dashboard holds 8 pins; this change would leave 9: unpin first')
-    answering([{ status: 403, body: { error: { code: 'dashboard_sided_run', message: 'Dashboards are not offered in a Run whose roles see different sides' } } }])
-    expect(await pinToRunDashboard(runId as SimulationRunId, { state: '{}', title: 'Unit 1' })).toBe('Unit 1 was not pinned: Dashboards are not offered in a Run whose roles see different sides')
+    expect(await pinToSceneDashboard(sceneId as SceneId, { state: '{}', title: 'Unit 1' })).toBe('Unit 1 was not pinned: A dashboard holds 8 pins; this change would leave 9: unpin first')
+    answering([{ status: 403, body: { error: { code: 'dashboard_sided_scene', message: 'Dashboards are not offered in a scene whose roles see different sides' } } }])
+    expect(await pinToSceneDashboard(sceneId as SceneId, { state: '{}', title: 'Unit 1' })).toBe('Unit 1 was not pinned: Dashboards are not offered in a scene whose roles see different sides')
   })
 
   test('unpin names the revision the dashboard shows; a 409 shows it again as it stands and says so', () => {
     const page = read('ui/embed/dashboard/Dashboard.svelte')
-    expect(page).toContain('const changed = await changeDashboard(runId, { scope: held.scope, expectedRevision: revision, unpin: [section.id] })')
+    expect(page).toContain('const changed = await changeDashboard(sceneId, { scope: held.scope, expectedRevision: revision, unpin: [section.id] })')
     expect(page).toContain("return staleText(`${section.title} was not unpinned`, again)")
     expect(staleText('Unit 1 was not unpinned', { ok: false, status: 500, code: 'x', message: 'World is down' })).toBe('Unit 1 was not unpinned: the dashboard changed since it was read. Reading it again failed: World is down; try again if you still want to.')
   })

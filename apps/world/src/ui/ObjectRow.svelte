@@ -21,7 +21,7 @@
     readonly visibleFields: ReadonlyArray<PackObjectField>
     readonly markSeen: (object: OperationalObject) => void
     readonly selectObject: (object: OperationalObject) => void
-    /** Absent where this screen may not delete: a role Run's operator-class role sets. */
+    /** Absent where this screen may not delete: a role scene's operator-class role sets. */
     readonly deleteObject?: ((object: OperationalObject) => Promise<void>) | undefined
     readonly detailPresentationFor?: ((object: OperationalObject) => PackObjectPresentation | Promise<PackObjectPresentation>) | undefined
     readonly openProcessDisplay?: ((object: OperationalObject) => void) | undefined

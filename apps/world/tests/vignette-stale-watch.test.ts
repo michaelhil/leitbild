@@ -69,9 +69,9 @@ const MINUTE: ReadonlyArray<Event> = [
   // A failed sample is stale at once; the next answer clears it.
   { at: 26_000, sample: mount => ({ ...answered(mount + 19_300), sampleError: 'World answered 503' }) },
   { at: 27_010, sample: mount => answered(mount + 27_010) },
-  // The Run stops answering for 20 s, then answers again.
+  // The scene stops answering for 20 s, then answers again.
   { at: 52_400, sample: mount => answered(mount + 52_400) },
-  // The Run is unloaded: never stale by time.
+  // The scene is unloaded: never stale by time.
   { at: 53_000, sample: mount => ({ ...answered(mount + 52_400), phase: 'inactive' }) },
   { at: 54_000, sample: mount => answered(mount + 54_000) },
 ]
@@ -103,7 +103,7 @@ describe('the vignette\'s staleness', () => {
     for (const mount of [1_764_000_000_000, 1_764_000_000_093]) {
       const { stale, wakes } = timeline(mount)
       // The 5.1 s gap never shows. Seen again at 19,100 it is not stale: the sample of 19,300 follows. Seen again at
-      // 21,000, the failed sample at 26,000 is the first that turns it stale; the Run unloaded at 53,000 is not stale
+      // 21,000, the failed sample at 26,000 is the first that turns it stale; the scene unloaded at 53,000 is not stale
       // by time.
       expect(changes(stale)).toEqual(['26000 FROZEN', '27010 LIVE', '32250 FROZEN', '52400 LIVE', '59250 FROZEN'])
       expect(wakes).toBe(2)
@@ -161,7 +161,7 @@ describe('the vignette\'s staleness', () => {
       watch.shows(shown)
       now = 3_000
       watch.setSeen(false)
-      // Ten minutes at rest: the Run held, the page drew nothing and asked for nothing.
+      // Ten minutes at rest: the scene held, the page drew nothing and asked for nothing.
       now = 603_000
       watch.setSeen(true)
       const states: Array<{ readonly at: number; readonly frozen: boolean }> = []

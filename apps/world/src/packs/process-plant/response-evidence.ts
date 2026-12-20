@@ -74,7 +74,7 @@ export const evaluateProcessPlantResponse = (config: {
   const now = config.simulationTime === undefined ? Number.NaN : Date.parse(config.simulationTime)
   const interval = config.recordingIntervalMs
   if (!Number.isFinite(now) || interval === undefined || !Number.isSafeInteger(interval) || interval <= 0 || config.recordedHistory === undefined || config.recordedSeriesIds === undefined) {
-    return failure('Run simulation time and an active Plant recording/history selection are required.')
+    return failure('Scene simulation time and an active Plant recording/history selection are required.')
   }
   const original = input.startingObservation
   if (original !== undefined) {
@@ -141,7 +141,7 @@ export const evaluateProcessPlantResponse = (config: {
         reason = binding.writable || variable.writable ? 'Writable commands/demands cannot establish a physical response.'
           : typeof variable.value !== 'number' || !Number.isFinite(variable.value) ? 'A finite numeric response reading is required.'
             : quality.status !== 'good' ? quality.reason
-              : !config.recordedSeriesIds.has(seriesId) ? 'This physical signal is not selected for recording in the Run.' : undefined
+              : !config.recordedSeriesIds.has(seriesId) ? 'This physical signal is not selected for recording in the scene.' : undefined
         if (reason === undefined) {
           value = variable.value as number
           if (original !== undefined) startingValue = startingResponseReading(original, binding).variable!.value as number
@@ -153,7 +153,7 @@ export const evaluateProcessPlantResponse = (config: {
             const sample = samples[index]!
             const at = sample.simulationTime === undefined ? Number.NaN : Date.parse(sample.simulationTime)
             const previous = samples[index - 1]
-            // Recorded elapsed time is integrated time. Acquisition Run time can
+            // Recorded elapsed time is integrated time. Acquisition scene time can
             // include a remainder short of one authored step (ISO stamps have
             // millisecond precision); do not reject honest ordinary pauses.
             const offset = sample.elapsedMs === undefined ? Number.NaN : at - sample.elapsedMs - clockOrigin

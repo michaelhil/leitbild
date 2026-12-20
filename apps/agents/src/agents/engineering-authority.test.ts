@@ -8,7 +8,7 @@ import { createEngineering } from './engineering.ts'
 
 test('actual owner transport refuses revoked reads and results revoked during computation', async () => {
   const workspaceId=newWorkspaceId()
-  const source={workspaceId,moduleId:'world',type:'world.simulation-run',id:'run'}
+  const source={workspaceId,moduleId:'world',type:'world.scene',id:'run'}
   const now='2026-11-08T12:00:00.000Z'
   const basis=engineeringInputBasisSchema.parse({source,profile:'plant-thermal',subjectId:'plant:unit',profileRevision:'engineering-research-1',frame:{epoch:crypto.randomUUID(),compiledDigest:'a'.repeat(64),sequence:1,simulationAt:now,observedAt:now},quantities:[{id:'TAVG',label:'Temperature',quantity:'temperature',unit:'degC',value:180,quality:'good'}],digest:'b'.repeat(64)})
   const ids=['world.engineering.inputs.capture','world.engineering.inputs.qualify']
@@ -17,14 +17,14 @@ test('actual owner transport refuses revoked reads and results revoked during co
   const server=Bun.serve({hostname:'127.0.0.1',port:0,async fetch(req){
     const path=new URL(req.url).pathname
     const common={workspaceId,modules:[{moduleId:'world',status:'ready'}]}
-    if(path.endsWith('/resources'))return Response.json({...common,resources:[{ref:source,title:'Research Run',capabilityIds:ids,links:[],summary:[],observedAt:now}]})
+    if(path.endsWith('/resources'))return Response.json({...common,resources:[{ref:source,title:'Research scene',capabilityIds:ids,links:[],summary:[],observedAt:now}]})
     if(path.endsWith('/definitions'))return Response.json({...common,definitions:[]})
     if(path.endsWith('/capabilities'))return Response.json({...common,capabilities:ids.map(id=>({id,moduleId:'world',kind:'query',scope:{kind:'resource',resourceType:source.type},title:id,description:'Test owner contract',risk:'read',idempotent:true,inputSchema:{type:'object'},outputSchema:{type:'object'}}))})
     if(path.endsWith('/invoke')){
       const body=await req.json() as {actor:unknown};actors.push(body.actor)
       if(path.includes('inputs.capture'))return Response.json({result:basis})
       qualificationCalls++
-      return Response.json({result:qualificationCalls>=refuseAt?{allowed:false,code:'epoch_changed',reason:'Run reset'}:{allowed:true}})
+      return Response.json({result:qualificationCalls>=refuseAt?{allowed:false,code:'epoch_changed',reason:'Scene reset'}:{allowed:true}})
     }
     return new Response('Not found',{status:404})
   }})
@@ -43,9 +43,9 @@ test('actual owner transport refuses revoked reads and results revoked during co
     expect(first.receipt.outcome).toMatchObject({status:'completed',output:{temperature:180}})
     expect(actors.at(-1)).toEqual({kind:'anonymous'})
     refuseAt=qualificationCalls+1
-    await expect(service.read('room',first.turnId,first.toolCallId,{kind:'anonymous'})).rejects.toThrow('Run reset')
+    await expect(service.read('room',first.turnId,first.toolCallId,{kind:'anonymous'})).rejects.toThrow('Scene reset')
     refuseAt=qualificationCalls+2 // admission succeeds, publication recheck refuses
-    await expect(service.runForPerson('room',{operation:'run',input},{kind:'anonymous'})).rejects.toThrow('Run reset')
+    await expect(service.runForPerson('room',{operation:'run',input},{kind:'anonymous'})).rejects.toThrow('Scene reset')
     const latest=store.listTurns('room')[0]!
     const refused=store.getCall('room',latest.id,store.listCalls('room',latest.id)[0]!.id)!
     expect(refused.result).toMatchObject({success:false,data:{code:'epoch_changed'}})
@@ -55,13 +55,13 @@ test('actual owner transport refuses revoked reads and results revoked during co
   } finally {store.close();await server.stop(true)}
 },20_000)
 
-test('a result an older release saved from a Run that is gone says its source is unavailable, and is not calculated from again', async () => {
-  const workspaceId=newWorkspaceId(), source={workspaceId,moduleId:'world',type:'world.simulation-run',id:'run-gone'}, now='2026-11-08T12:00:00.000Z'
+test('a result an older release saved from a scene that is gone says its source is unavailable, and is not calculated from again', async () => {
+  const workspaceId=newWorkspaceId(), source={workspaceId,moduleId:'world',type:'world.scene',id:'scene-gone'}, now='2026-11-08T12:00:00.000Z'
   const basis={source,profile:'plant-thermal',subjectId:'plant:unit',profileRevision:'engineering-research-1',
     // `restrictionRevision` is a word of the older release.
     frame:{epoch:crypto.randomUUID(),compiledDigest:'a'.repeat(64),restrictionRevision:0,sequence:1,simulationAt:now,observedAt:now},
     quantities:[{id:'TAVG',label:'Temperature',quantity:'temperature',unit:'degC',value:180,quality:'good'}],digest:'b'.repeat(64)}
-  // The Workspace as it is after the release: World offers the operation, and no such Run.
+  // The Workspace as it is after the release: World offers the operation, and no such scene.
   const offered=[{id:'world.engineering.inputs.qualify',moduleId:'world',kind:'query',scope:{kind:'resource',resourceType:source.type},title:'Qualify',description:'Test owner contract',risk:'read',idempotent:true,inputSchema:{type:'object'},outputSchema:{type:'object'}}]
   const server=Bun.serve({hostname:'127.0.0.1',port:0,fetch:req=>{
     const asked=new URL(req.url).pathname.split('/').at(-1)!

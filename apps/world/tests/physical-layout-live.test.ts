@@ -15,7 +15,7 @@ import { valueRows } from '../src/ui/embed/vignette/value-rows.ts'
 import { faceplateHeight } from '../src/ui/embed/vignette/popover.ts'
 import { physicalExplorerFitPadding } from '../src/ui/physical-layout/explorer-viewport.ts'
 
-const expected = layoutLiveExpectedSchema.parse({ runId: 'run-layout', layoutObjectId: 'layout:one', objectId: 'plant:one', packId: 'process-plant', targetsDigest: 'a'.repeat(64), revision: 'physical-two-room-r1' })
+const expected = layoutLiveExpectedSchema.parse({ sceneId: 'scene-layout', layoutObjectId: 'layout:one', objectId: 'plant:one', packId: 'process-plant', targetsDigest: 'a'.repeat(64), revision: 'physical-two-room-r1' })
 const at = isoTimestampSchema.parse('2026-10-24T12:00:00.000Z')
 const subject: PhysicalLayoutSubject = { packId: expected.packId, objectId: expected.objectId, elementId: 'pump', label: 'Feed pump' }
 const value: VignetteValue = { ref: 'plant:one#running', label: 'PWR · Feed pump · Running', quantity: 'state', unit: '', valueType: 'boolean', thresholds: [], series: null, states: [{ value: 'true', label: 'Running', active: true }, { value: 'false', label: 'Stopped' }] }
@@ -59,7 +59,7 @@ const harness = (overrides: Partial<LayoutLiveRoutes> = {}, demand: { readonly s
 }
 
 describe('layout acquisition stays inside the real owner scope', () => {
-  test('reads no unloaded Run, and does not turn demand into a load action', async () => {
+  test('reads no unloaded scene, and does not turn demand into a load action', async () => {
     const run = harness({ presence: async () => ({ loaded: false, displayEpoch: null, snapshotSeq: null }) })
     run.session.start(); await settle()
     expect(run.last().phase).toBe('inactive')
@@ -78,8 +78,8 @@ describe('layout acquisition stays inside the real owner scope', () => {
     run.session.close()
   })
 
-  test('rejects wrong Run/model/plant/Pack/revision replies and out-of-order sequences', async () => {
-    for (const patch of [{ runId: 'run-another' as typeof expected.runId }, { targetsDigest: 'b'.repeat(64) }, { objectId: objectIdSchema.parse('plant:two') }, { packId: 'another-pack' }, { revision: 'another-revision' }]) {
+  test('rejects wrong scene/model/plant/Pack/revision replies and out-of-order sequences', async () => {
+    for (const patch of [{ sceneId: 'scene-another' as typeof expected.sceneId }, { targetsDigest: 'b'.repeat(64) }, { objectId: objectIdSchema.parse('plant:two') }, { packId: 'another-pack' }, { revision: 'another-revision' }]) {
       const run = harness(); run.setReading(reading(patch)); run.session.start(); await settle()
       expect(run.last().phase).toBe('failed')
       expect(run.last().latest).toBeNull()
@@ -179,8 +179,8 @@ describe('layout status is the owner display meaning, not another alarm system',
     const { states: _states, ...unlabelled } = value
     expect(physicalSubjectStatus({ subject, values: [unlabelled], observations: [observation] }, [], false).word).toBeNull()
     expect(physicalSubjectStatus({ subject, values: [unlabelled], observations: [{ ...observation, value: false }] }, [], false).word).toBeNull()
-    const operation: VignetteValue = { ...value, ref: 'plant:one#operation', valueType: 'enum', states: [{ value: 'run', label: 'RUN' }, { value: 'stop', label: 'STOP' }] }
-    const running: Observation = { ...observation, ref: operation.ref, value: 'run' }
+    const operation: VignetteValue = { ...value, ref: 'plant:one#operation', valueType: 'enum', states: [{ value: 'scene', label: 'RUN' }, { value: 'stop', label: 'STOP' }] }
+    const running: Observation = { ...observation, ref: operation.ref, value: 'scene' }
     expect(physicalSubjectStatus({ subject, values: [unlabelled, operation], observations: [observation, running] }, [], false).word).toBe('RUN')
     expect(physicalSubjectStatus({ subject, values: [operation], observations: [{ ...running, value: 'unknown-state' }] }, [], false).word).toBeNull()
     const { states: _operationStates, ...openState } = operation
@@ -242,10 +242,10 @@ describe('physical inspection and local view controls', () => {
   })
 
   test('the faceplate envelope retains exact owner/model/layout scope and validates close/size messages', () => {
-    const { runId, ...state } = expected
-    const envelope = layoutInspectionEnvelope({ workspaceId: newWorkspaceId(), runId, state: { ...state, elementId: 'pump', label: 'Feed pump' } })
+    const { sceneId, ...state } = expected
+    const envelope = layoutInspectionEnvelope({ workspaceId: newWorkspaceId(), sceneId, state: { ...state, elementId: 'pump', label: 'Feed pump' } })
     expect(layoutInspectionExpected(envelope).expected).toEqual(expected)
-    expect(() => layoutInspectionExpected(embeddedViewEnvelopeSchema.parse({ ...envelope, subject: { ...envelope.subject, type: 'world.object' } }))).toThrow('Simulation Run')
+    expect(() => layoutInspectionExpected(embeddedViewEnvelopeSchema.parse({ ...envelope, subject: { ...envelope.subject, type: 'world.object' } }))).toThrow('World scene')
     expect(layoutInspectionMessageSchema.safeParse({ type: 'world:layout-inspection-size', layoutObjectId: expected.layoutObjectId, elementId: 'pump', height: 400 }).success).toBe(true)
     expect(layoutInspectionMessageSchema.safeParse({ type: 'world:layout-inspection-size', layoutObjectId: expected.layoutObjectId, elementId: 'pump', height: 12_000 }).success).toBe(true)
     expect(layoutInspectionMessageSchema.safeParse({ type: 'world:layout-inspection-size', layoutObjectId: expected.layoutObjectId, elementId: 'pump', height: Infinity }).success).toBe(false)
@@ -253,7 +253,7 @@ describe('physical inspection and local view controls', () => {
   })
 
   test('hosted inspection shares the acquired subject without another read or a renewed freshness stamp', () => {
-    const { runId: _runId, ...scope } = expected
+    const { sceneId: _runId, ...scope } = expected
     const state = layoutInspectionStateSchema.parse({ ...scope, elementId: 'pump', label: 'Feed pump', delivery: 'host', channel: crypto.randomUUID() })
     const base = reading()
     const second = { ...value, ref: 'plant:one#valve' }
@@ -269,13 +269,13 @@ describe('physical inspection and local view controls', () => {
     expect(forwarded.stamp?.receivedWallMs).toBe(100)
     expect(layoutLiveFrozen(forwarded, 5_101)).toBe(true)
     expect(() => readHostedLayoutInspectionSample({ ...state, channel: crypto.randomUUID() }, expected, message)).toThrow('channel')
-    expect(() => readHostedLayoutInspectionSample(state, { ...expected, objectId: objectIdSchema.parse('plant:other') }, message)).toThrow('another Run')
+    expect(() => readHostedLayoutInspectionSample(state, { ...expected, objectId: objectIdSchema.parse('plant:other') }, message)).toThrow('another scene')
     expect(() => readHostedLayoutInspectionSample(state, expected, { ...message, snapshot: { ...message.snapshot, stamp: { ...message.snapshot.stamp, sequence: 999 } } })).toThrow('disagree')
     expect(() => layoutInspectionStateSchema.parse({ ...scope, elementId: 'pump', label: 'Feed pump', delivery: 'host' })).toThrow('channel')
   })
 
   test('a delayed first sample can grow a short hosted card, and host shrink/grow does not feed back through its allocation', async () => {
-    const { runId: _runId, ...scope } = expected
+    const { sceneId: _runId, ...scope } = expected
     const state = layoutInspectionStateSchema.parse({ ...scope, elementId: 'pump', label: 'Feed pump', delivery: 'host', channel: crypto.randomUUID() })
     const padding = { top: 0, right: 0, bottom: 0, left: 0 }
     let firstSample!: (value: LayoutLiveResponse) => void

@@ -1,5 +1,5 @@
 /**
- * T01: an operation proposal end to end at the Capability boundary of a Run,
+ * T01: an operation proposal end to end at the Capability boundary of a scene,
  * as the Plant's element panel sees it (P5): an AI agent proposes, the
  * Plant's proposals carry it (control.proposals), the agent may not decide, a
  * person rejects, extends or approves, the proposer withdraws. Read as plain facts (ids and times
@@ -14,7 +14,7 @@
  * and the approval card are characterized on a steady Plant in
  * process-plant-proposal-characterization.test.ts, so T01 adds no second
  * steady case. The 13 s are counted from the paused clock after the approval,
- * so the valve travels exactly 13 s however far the Run played in realtime
+ * so the valve travels exactly 13 s however far the scene played in realtime
  * before the pause; no recorded fact depends on time since the scene
  * start (p1-plant's c6c0daf3e fixed tests that did).
  */
@@ -23,9 +23,9 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { ActorId, CommandResult, IsoTimestamp } from '../../src/core/model/index.ts'
-import type { Actor } from '../../src/core/simulation-runs/actors.ts'
-import { createSimulationRunRegistry } from '../../src/core/simulation-runs/registry.ts'
-import type { SimulationRunRuntime } from '../../src/core/simulation-runs/runtime.ts'
+import type { Actor } from '../../src/core/scenes/actors.ts'
+import { createSceneRegistry } from '../../src/core/scenes/registry.ts'
+import type { SceneRuntime } from '../../src/core/scenes/runtime.ts'
 import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from '../helpers.ts'
 import { citedMargin } from '../../src/packs/process-plant/ui/displays/operation/cited-reading.ts'
 
@@ -33,13 +33,13 @@ const operator: Actor = { id: 'actor:human:characterization-operator' as ActorId
 const supervisor: Actor = { id: 'actor:human:characterization-supervisor' as ActorId, label: 'Characterization supervisor', role: 'operator' }
 const agent: Actor = { id: 'actor:ai:characterization-agent' as ActorId, label: 'Characterization agent', role: 'ai_agent' }
 
-const command = async (run: SimulationRunRuntime, actor: Actor, capabilityId: string, input: Record<string, unknown>): Promise<CommandResult & Record<string, any>> => {
-  const outcome = await run.invokeCapability(actor, { capabilityId, input })
+const command = async (scene: SceneRuntime, actor: Actor, capabilityId: string, input: Record<string, unknown>): Promise<CommandResult & Record<string, any>> => {
+  const outcome = await scene.invokeCapability(actor, { capabilityId, input })
   if (outcome.kind !== 'command') throw new Error(`${capabilityId} is not a command`)
   return outcome.result as CommandResult & Record<string, any>
 }
-const query = async (run: SimulationRunRuntime, actor: Actor, capabilityId: string, input: Record<string, unknown>): Promise<any> => {
-  const outcome = await run.invokeCapability(actor, { capabilityId, input })
+const query = async (scene: SceneRuntime, actor: Actor, capabilityId: string, input: Record<string, unknown>): Promise<any> => {
+  const outcome = await scene.invokeCapability(actor, { capabilityId, input })
   if (outcome.kind !== 'query') throw new Error(`${capabilityId} is not a query`)
   return outcome.result
 }
@@ -61,36 +61,36 @@ const decisionOf = (result: CommandResult & Record<string, any>) => result.ok ? 
 
 export const observeProposalFlow = async (): Promise<Record<string, unknown>> => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-display-characterization-'))
-  const registry = createSimulationRunRegistry({
+  const registry = createSceneRegistry({
     dataDir, workspaceId: newWorkspaceId(), ...testSceneAuthoring(),
     runtimeAdapters: createTestPackRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(),
   })
   try {
-    const run = await registry.create({ preparedId: 'test-plant' })
-    await run.setClock({ paused: true })
-    const plantId = run.snapshot().objects.find(object => object.packId === 'process-plant')!.id
-    const sampleProposals = async () => ((await query(run, operator, 'world.process-plant.control.proposals', { plantId })).proposals as ReadonlyArray<any>).map(entry => shown(entry.proposal))
-    const propose = (input: Record<string, unknown>) => command(run, agent, 'world.process-plant.control.propose', { plantId, ...input })
+    const scene = await registry.create({ preparedId: 'test-plant' })
+    await scene.setClock({ paused: true })
+    const plantId = scene.snapshot().objects.find(object => object.packId === 'process-plant')!.id
+    const sampleProposals = async () => ((await query(scene, operator, 'world.process-plant.control.proposals', { plantId })).proposals as ReadonlyArray<any>).map(entry => shown(entry.proposal))
+    const propose = (input: Record<string, unknown>) => command(scene, agent, 'world.process-plant.control.propose', { plantId, ...input })
 
     const msiv = await propose({ tagId: 'MSIV-A', value: 0, reason: 'Isolate steam generator A', procedureStep: 'Isolate the faulted steam generator', evidence: ['SG-A-LVL-NR'] })
     const afterPropose = await sampleProposals()
     // The cited reading as its approval card shows it: its margin to the nearest protection limit (numbers shaped).
-    const cited = await query(run, operator, 'world.process-plant.signals.read', { plantId, signals: [{ tagId: 'SG-A-LVL-NR' }], observed: true })
+    const cited = await query(scene, operator, 'world.process-plant.signals.read', { plantId, signals: [{ tagId: 'SG-A-LVL-NR' }], observed: true })
     const citedMargins = cited.signals.map((signal: any) => citedMargin({ value: signal.variable.value, unit: signal.observed.unit, quantity: signal.observed.quantity, thresholds: signal.observed.thresholds, ...(signal.observed.observation?.past === undefined ? {} : { past: signal.observed.observation.past }), ratePerMinute: null })?.text.replace(/\d+(?:\.\d+)?/g, 'N') ?? null)
-    const agentApproves = decisionOf(await command(run, agent, 'world.process-plant.control.decide', { plantId, proposalId: msiv.commandId, decision: 'approve' }))
-    const personExtends = decisionOf(await command(run, supervisor, 'world.process-plant.control.decide', { plantId, proposalId: msiv.commandId, decision: 'extend' }))
-    const personRejects = decisionOf(await command(run, operator, 'world.process-plant.control.decide', { plantId, proposalId: msiv.commandId, decision: 'reject', reason: 'Not at power' }))
+    const agentApproves = decisionOf(await command(scene, agent, 'world.process-plant.control.decide', { plantId, proposalId: msiv.commandId, decision: 'approve' }))
+    const personExtends = decisionOf(await command(scene, supervisor, 'world.process-plant.control.decide', { plantId, proposalId: msiv.commandId, decision: 'extend' }))
+    const personRejects = decisionOf(await command(scene, operator, 'world.process-plant.control.decide', { plantId, proposalId: msiv.commandId, decision: 'reject', reason: 'Not at power' }))
     const afterReject = await sampleProposals()
 
     const block = await propose({ tagId: 'MOV-8000A', value: 0, reason: 'Isolate the relief line with its block valve', evidence: ['PT-455'] })
-    const personApproves = decisionOf(await command(run, operator, 'world.process-plant.control.decide', { plantId, proposalId: block.commandId, decision: 'approve' }))
-    const startedAt = Date.parse(run.snapshot().clock!.currentTime)
-    await run.runMaximumPace(new Date(startedAt + 13_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
-    const sample = await query(run, operator, 'world.process-plant.signals.read', { plantId, signals: [{ path: 'pressurizer.blockValveEffectivePositionFraction' }, { path: 'pressurizer.blockValvePositionFraction' }], operations: true })
+    const personApproves = decisionOf(await command(scene, operator, 'world.process-plant.control.decide', { plantId, proposalId: block.commandId, decision: 'approve' }))
+    const startedAt = Date.parse(scene.snapshot().clock!.currentTime)
+    await scene.runMaximumPace(new Date(startedAt + 13_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
+    const sample = await query(scene, operator, 'world.process-plant.signals.read', { plantId, signals: [{ path: 'pressurizer.blockValveEffectivePositionFraction' }, { path: 'pressurizer.blockValvePositionFraction' }], operations: true })
 
     const again = await propose({ tagId: 'MSIV-A', value: 0, reason: 'Isolate steam generator A', evidence: ['SG-A-LVL-NR'] })
-    const otherWithdraws = decisionOf(await command(run, operator, 'world.process-plant.control.decide', { plantId, proposalId: again.commandId, decision: 'withdraw' }))
-    const proposerWithdraws = decisionOf(await command(run, agent, 'world.process-plant.control.decide', { plantId, proposalId: again.commandId, decision: 'withdraw' }))
+    const otherWithdraws = decisionOf(await command(scene, operator, 'world.process-plant.control.decide', { plantId, proposalId: again.commandId, decision: 'withdraw' }))
+    const proposerWithdraws = decisionOf(await command(scene, agent, 'world.process-plant.control.decide', { plantId, proposalId: again.commandId, decision: 'withdraw' }))
     const refusedOffer = decisionOf(await propose({ tagId: 'RCP-A-RUN', value: true, reason: 'Restart the pump', evidence: ['PT-455'] }))
 
     return {
@@ -108,7 +108,7 @@ export const observeProposalFlow = async (): Promise<Record<string, unknown>> =>
       proposerWithdraws,
       afterWithdraw: (await sampleProposals()).map(entry => entry.status),
       refusedOffer,
-      journal: run.events().flatMap(event => event.type === 'interaction.signal.received' && event.signal.type.startsWith('process-plant.proposal.') ? [event.signal.type] : []),
+      journal: scene.events().flatMap(event => event.type === 'interaction.signal.received' && event.signal.type.startsWith('process-plant.proposal.') ? [event.signal.type] : []),
     }
   } finally {
     await registry.shutdown()

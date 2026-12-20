@@ -1,4 +1,4 @@
-import type { ProcedureCatalog, ProcedureDocument, ProcedureRunState, SimulationRunId } from '../../core/model/index.ts'
+import type { ProcedureCatalog, ProcedureDocument, ProcedureRunState, SceneId } from '../../core/model/index.ts'
 import { readProcedureCatalog, readProcedureDocument, readProcedureRuns } from './procedure-client.ts'
 import { procedureRunDocumentKey } from './procedure-run-selectors.ts'
 
@@ -19,7 +19,7 @@ export type ProcedureSession = ReturnType<typeof createProcedureSession>
 // One route owns this session. Immutable documents are shared across its windows;
 // scroll, selection and drafts remain local to each window.
 export const createProcedureSession = (config: {
-  readonly simulationRunId: SimulationRunId
+  readonly sceneId: SceneId
   readonly onError: (error: unknown) => void
   readonly readCatalog?: typeof readProcedureCatalog
   readonly readDocument?: typeof readProcedureDocument
@@ -57,7 +57,7 @@ export const createProcedureSession = (config: {
     let loading = documentLoads.get(key)
     if (!loading) {
       loading = (async () => {
-        const document = await fetchDocument(config.simulationRunId, request.procedureId, { ...request, signal: abort.signal })
+        const document = await fetchDocument(config.sceneId, request.procedureId, { ...request, signal: abort.signal })
         assertOpen()
         if (document.source.sourceId !== request.sourceId || document.source.revision !== request.sourceRevision || document.procedureId !== request.procedureId) {
           throw new Error('procedure document identity does not match request')
@@ -66,7 +66,7 @@ export const createProcedureSession = (config: {
           sourceId: document.source.sourceId, sourceRevision: document.source.revision,
           sourcePath: document.sourcePath, procedureId: document.procedureId,
         }), document)
-        // Only summaries of actual Runs need reactive document enrichment.
+        // Only summaries of actual runs need reactive document enrichment.
         if (runs.some(run => procedureRunDocumentKey(run) === procedureRunDocumentKey({
           sourceId: document.source.sourceId, sourceRevision: document.source.revision,
           sourcePath: document.sourcePath, procedureId: document.procedureId,
@@ -82,7 +82,7 @@ export const createProcedureSession = (config: {
     assertOpen()
     if (catalogLoad) return await catalogLoad
     if (catalog && !refresh) return catalog
-    const loading = fetchCatalog(config.simulationRunId, { refresh, signal: abort.signal })
+    const loading = fetchCatalog(config.sceneId, { refresh, signal: abort.signal })
     catalogLoad = loading
     try { const loaded = await loading; assertOpen(); catalog = loaded; return loaded }
     finally { if (catalogLoad === loading) catalogLoad = null }
@@ -93,7 +93,7 @@ export const createProcedureSession = (config: {
     const loading = (async () => {
       do {
         refreshQueued = false
-        const response = await fetchRuns(config.simulationRunId, abort.signal)
+        const response = await fetchRuns(config.sceneId, abort.signal)
         assertOpen()
         runs = response.runs
         notify()

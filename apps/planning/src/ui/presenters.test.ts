@@ -17,14 +17,14 @@ import { jobMark, layoutTimeline } from './timeline-layout.ts'
 const contextOf = (model: PlanModel): Context => ({ inputs: model.inputs, names: createNames(model.inputs), format: createTimeFormat(model.inputs.settings.timeZone) })
 
 describe('Needs your attention', () => {
-  test('the link card comes first until a Run is linked; then reading World; then the plan', () => {
+  test('the link card comes first until a scene is linked; then reading World; then the plan', () => {
     const unlinked = modelOf(trainAInputs())
     const cards = attentionCards(unlinked, contextOf(unlinked))
-    expect(cards[0]!.actions).toEqual(['open-workspace', 'link-run'])
+    expect(cards[0]!.actions).toEqual(['open-workspace', 'link-scene'])
     expect(cards[0]!.steps).toHaveLength(3)
 
     const inputs = trainAInputs()
-    const linked = modelOf({ ...inputs, settings: { ...inputs.settings, run: { id: 'run-1', linkedAt: '2026-11-12T09:00:00Z' } } })
+    const linked = modelOf({ ...inputs, settings: { ...inputs.settings, scene: { id: 'scene-1', linkedAt: '2026-11-12T09:00:00Z' } } })
     expect(attentionCards(linked, contextOf(linked))[0]!.actions).toEqual(['refresh'])
   })
 

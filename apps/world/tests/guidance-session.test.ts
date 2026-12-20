@@ -7,7 +7,7 @@ test('a refused Next preserves an offered prompt link; only successful progressi
   const priorRoles = currentActiveRoleSet(); configureActiveRoleSet(null)
   const originalFetch = globalThis.fetch, originalWindow = Object.getOwnPropertyDescriptor(globalThis, 'window'), originalLocation = Object.getOwnPropertyDescriptor(globalThis, 'location')
   const parent = {}, messages: any[] = [], calls: Array<{ path: string; input: any }> = []
-  const subject = { workspaceId: '00000000-0000-4000-8000-000000000001', moduleId: 'world', type: 'world.simulation-run', id: 'run-guide' }
+  const subject = { workspaceId: '00000000-0000-4000-8000-000000000001', moduleId: 'world', type: 'world.scene', id: 'scene-guide' }
   const recipient = { subject, clientId: 'client', documentId: 'document', leaseId: 'lease', expiresAt: new Date(Date.now() + 60_000).toISOString() }
   const attemptId = crypto.randomUUID(), stepAttemptId = crypto.randomUUID()
   const effect = { id: 'prompt', target: { kind: 'composer' }, action: { kind: 'draft', text: 'sitrep unit 1' }, requestId: 'request-prompt' }
@@ -40,7 +40,7 @@ test('a refused Next preserves an offered prompt link; only successful progressi
     const { configureActiveWorkspace } = await import('../src/ui/workspace-context.ts')
     const { workspaceIdSchema } = await import('@leitbild/contracts')
     configureActiveWorkspace(workspaceIdSchema.parse(subject.workspaceId))
-    session = createGuidanceSession({ runId: subject.id, perspective: 'open', apply: async () => ({ status: 'applied' }), clear: () => {}, changed: value => screen = value, post: value => messages.push(value), storage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => { storage.set(key, value) }, removeItem: key => { storage.delete(key) } } })
+    session = createGuidanceSession({ sceneId: subject.id, perspective: 'open', apply: async () => ({ status: 'applied' }), clear: () => {}, changed: value => screen = value, post: value => messages.push(value), storage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => { storage.set(key, value) }, removeItem: key => { storage.delete(key) } } })
     for (let n = 0; n < 30 && !screen?.guide; n++) await Bun.sleep(1)
     await session.action('start')
     expect(messages.some(message => message.type === 'leitbild:presentation-compose')).toBe(true)
@@ -71,7 +71,7 @@ test('a prompt offered by a step that does not wait for a reply is sent without 
   const priorRoles = currentActiveRoleSet(); configureActiveRoleSet(null)
   const originalFetch = globalThis.fetch, originalWindow = Object.getOwnPropertyDescriptor(globalThis, 'window'), originalLocation = Object.getOwnPropertyDescriptor(globalThis, 'location')
   const parent = {}, messages: any[] = [], calls: string[] = []
-  const subject = { workspaceId: '00000000-0000-4000-8000-000000000001', moduleId: 'world', type: 'world.simulation-run', id: 'run-plan-guide' }
+  const subject = { workspaceId: '00000000-0000-4000-8000-000000000001', moduleId: 'world', type: 'world.scene', id: 'scene-plan-guide' }
   const recipient = { subject, clientId: 'client', documentId: 'document', leaseId: 'lease', expiresAt: new Date(Date.now() + 60_000).toISOString() }
   const attemptId = crypto.randomUUID(), stepAttemptId = crypto.randomUUID()
   const effect = { id: 'deadline-question', target: { kind: 'composer' }, action: { kind: 'draft', text: 'Can we finish by 20:00?' }, requestId: 'request-question' }
@@ -103,7 +103,7 @@ test('a prompt offered by a step that does not wait for a reply is sent without 
     const { configureActiveWorkspace } = await import('../src/ui/workspace-context.ts')
     const { workspaceIdSchema } = await import('@leitbild/contracts')
     configureActiveWorkspace(workspaceIdSchema.parse(subject.workspaceId))
-    session = createGuidanceSession({ runId: subject.id, perspective: 'open', apply: async () => ({ status: 'applied' }), clear: () => {}, changed: value => screen = value, post: value => messages.push(value), storage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => { storage.set(key, value) }, removeItem: key => { storage.delete(key) } } })
+    session = createGuidanceSession({ sceneId: subject.id, perspective: 'open', apply: async () => ({ status: 'applied' }), clear: () => {}, changed: value => screen = value, post: value => messages.push(value), storage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => { storage.set(key, value) }, removeItem: key => { storage.delete(key) } } })
     for (let n = 0; n < 30 && !screen?.guide; n++) await Bun.sleep(1)
     await session.action('start')
     expect(messages.some(message => message.type === 'leitbild:presentation-compose')).toBe(true)

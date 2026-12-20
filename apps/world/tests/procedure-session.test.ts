@@ -13,7 +13,7 @@ describe('route-owned procedure session', () => {
   test('coalesces foreground and background reads, caches exact revisions, validates cached paths', async () => {
     const response = deferred<ProcedureDocument>()
     let calls = 0
-    const session = createProcedureSession({ simulationRunId: procedureTestRunId, onError: () => {},
+    const session = createProcedureSession({ sceneId: procedureTestRunId, onError: () => {},
       readDocument: async () => { calls++; return await response.promise } })
     try {
       const first = session.readDocument(request())
@@ -30,7 +30,7 @@ describe('route-owned procedure session', () => {
 
   test('rejects wrong identity and retries a failed foreground request', async () => {
     let calls = 0
-    const session = createProcedureSession({ simulationRunId: procedureTestRunId, onError: () => {},
+    const session = createProcedureSession({ sceneId: procedureTestRunId, onError: () => {},
       readDocument: async () => ++calls === 1 ? procedureTestDocument('WRONG') : procedureTestDocument() })
     try {
       await expect(session.readDocument(request())).rejects.toThrow('identity')
@@ -46,7 +46,7 @@ describe('route-owned procedure session', () => {
     const errors: unknown[] = []
     const seen: string[] = []
     let calls = 0
-    const session = createProcedureSession({ simulationRunId: procedureTestRunId, onError: error => errors.push(error),
+    const session = createProcedureSession({ sceneId: procedureTestRunId, onError: error => errors.push(error),
       readRuns: async () => await (++calls === 1 ? first.promise : second.promise),
       readDocument: async () => await document.promise })
     session.subscribe(state => { const step = state.runs[0]?.currentStepId; if (step) seen.push(step) })
@@ -72,13 +72,13 @@ describe('route-owned procedure session', () => {
     } finally { session.dispose() }
   })
 
-  test('loads only the selected document, pinned Run documents and requested transfer target', async () => {
+  test('loads only the selected document, pinned run documents and requested transfer target', async () => {
     const catalog = procedureTestCatalog(['E-0', 'ACTIVE', 'TARGET', 'UNOPENED'])
     const pinnedRevision = 'b'.repeat(40)
     const active = { ...procedureTestRun(), procedureId: 'ACTIVE', sourceRevision: pinnedRevision,
       sourcePath: 'wiki/procedures/ACTIVE.md' }
     const reads: Array<{ id: string; revision: string | undefined }> = []
-    const session = createProcedureSession({ simulationRunId: procedureTestRunId, onError: () => {},
+    const session = createProcedureSession({ sceneId: procedureTestRunId, onError: () => {},
       readCatalog: async () => catalog,
       readRuns: async () => ({ runs: [active] }),
       readDocument: async (_run, id, config) => {
@@ -106,7 +106,7 @@ describe('route-owned procedure session', () => {
     let signal: AbortSignal | undefined
     let notifications = 0
     let errors = 0
-    const session = createProcedureSession({ simulationRunId: procedureTestRunId, onError: () => { errors++ },
+    const session = createProcedureSession({ sceneId: procedureTestRunId, onError: () => { errors++ },
       readDocument: async (_run, _id, config) => { signal = config?.signal; return await pending.promise } })
     session.subscribe(() => { notifications++ })
     const read = session.readDocument(request())
@@ -122,7 +122,7 @@ describe('route-owned procedure session', () => {
   test('coalesces catalog loads and explicitly refreshes metadata', async () => {
     let calls = 0
     const response = deferred<ReturnType<typeof procedureTestCatalog>>()
-    const session = createProcedureSession({ simulationRunId: procedureTestRunId, onError: () => {},
+    const session = createProcedureSession({ sceneId: procedureTestRunId, onError: () => {},
       readCatalog: async () => { calls++; return await response.promise } })
     try {
       const a = session.readCatalog(); const b = session.readCatalog()

@@ -1,14 +1,14 @@
 /** Live trip acceptance (plan v5 §5.1): a unit overview opened at power stays open through the fault, and must
  * follow it within one sample. Reusable every release, on any loopback stack.
  *
- *   bun scripts/display-eval/live-trip.ts --origin=http://127.0.0.1:<port> --workspace=<id> --from=<paused Run at power>
+ *   bun scripts/display-eval/live-trip.ts --origin=http://127.0.0.1:<port> --workspace=<id> --from=<paused scene at power>
  *       --out=<dir> [--label=<stack>] [--sizes=1920x1080,1920x1080+chat] [--port=<CDP port>] [--unit="Halden Unit 1"] [--subject=plant:halden-1]
  *       [--after=90]
  *
- * For each size it copies the at-power Run (the copy keeps the case's fault ahead of it), opens the Workspace at
+ * For each size it copies the at-power scene (the copy keeps the case's fault ahead of it), opens the Workspace at
  * 1920 × 1080 (for 1046 with the Assistant's chat open, which leaves the display window 1046 px), opens the unit
  * overview from the rail, then plays the copy at realtime and reads the display every 300 ms until `after` seconds
- * of Run time past the trip. The upset's time comes from the plant's own alerts (their raised time), the mode change
+ * of scene time past the trip. The upset's time comes from the plant's own alerts (their raised time), the mode change
  * from World's sample of the unit's default; neither from the display under test.
  *
  * Checks, tagged by the release that must pass them (later releases keep the earlier checks):
@@ -19,7 +19,7 @@
  *                     (an "abnormal" outline, a command not followed, takes that outline's place); the two are
  *                     reported apart, and an outline on an element with an alert that is news fails
  *       worst-chip    the frame's worst chip shows within one sample, and stays
- *       leads         each time World's lead set for the unit changes while the Run plays (POST displays/default,
+ *       leads         each time World's lead set for the unit changes while the scene plays (POST displays/default,
  *                     read every second), the display shows the new set within one sample; it ends on World's set
  *       no-clipped    throughout: no value clipped by a box that hides overflow, or hidden sideways in a box that
  *                     scrolls (a column scrolled out of a narrow window)
@@ -39,7 +39,7 @@
  *                     through a live trip; at 1046 with the chat open it is the R2 layout's test)
  *   R3  counts        the alert counts (W2.1) within one sample of the upset, kept; at the end the UNACK count equals the
  *                     unacknowledged rows of World's sample
- * "Within one sample": by the display's own Run clock, at most 2 s after the event (a sample a second, written to
+ * "Within one sample": by the display's own scene clock, at most 2 s after the event (a sample a second, written to
  * the second). Writes <out>/<label>-live-trip.json and shots. Loopback only; no model is called. */
 import { join } from 'node:path'
 import { ensureChrome, loopbackOrigin, openPage, options, sleep, type Page } from './browser.ts'
@@ -84,7 +84,7 @@ const COUNTS = String.raw`(() => {
   return { shown: entries.length > 0, entries, unacknowledged: unack ? Number((unack.match(/^(\d+)/) || [])[1]) : null }
 })()`
 
-/** The display's Run clock ("sim 04:02:21") on the Run's date. */
+/** The display's scene clock ("sim 04:02:21") on the scene's date. */
 const simOf = (state: DisplayState, day: string): number | null => {
   const match = state.sim?.match(/(\d{2}):(\d{2}):(\d{2})/)
   return match ? Date.parse(`${day}T${match[1]}:${match[2]}:${match[3]}.000Z`) : null
@@ -158,7 +158,7 @@ const runSize = async (config: {
     }
     const modeAtPower = await modeOf()
     const playSim = Date.parse((await api.presence(copy)).execution.currentSimulationTime)
-    // World's lead rows for the unit as it composes them now, each time they change while the Run plays: the
+    // World's lead rows for the unit as it composes them now, each time they change while the scene plays: the
     // display must follow every change within one sample (a set can change again after the trip, as readings
     // leave their validity).
     const worldLeads: Array<{ readonly simMs: number; readonly labels: ReadonlyArray<string> }> = atPowerExpected === null ? [] : [{ simMs: playSim, labels: atPowerExpected }]
@@ -221,7 +221,7 @@ const runSize = async (config: {
     const nodes = (view?.sections ?? []).filter((section: any) => section.kind === 'topology').flatMap((section: any) => section.nodes ?? [])
     const elementOfItem = new Map<string, string>(nodes.map((node: any) => [String(node.id), String(node.element ?? node.id)]))
     const drawnElements = new Set(nodes.map((node: any) => String(node.element ?? node.id)))
-    // The plant's own active alerts of caution or worse on elements the drawing draws (from the Run, not the display).
+    // The plant's own active alerts of caution or worse on elements the drawing draws (from the scene, not the display).
     const active = plantAlerts.filter(alert => alert.returned !== true && (PRIORITY_RANK[alert.priority ?? ''] ?? 0) >= 1)
     const alerted = new Set<string>(active.map(alert => alert.subject?.element).filter((element: unknown): element is string => typeof element === 'string' && drawnElements.has(element)))
     /** Every active alert of caution or worse on the element is one World's sample marks expected after a first-out. */
@@ -307,7 +307,7 @@ const runSize = async (config: {
         id: 'leads', release: 'R1',
         pass: leadsTarget === null ? null : leadsFollow && sameList(shownLeads(last), leadsTarget),
         detail: leadsTarget === null ? 'World did not supply the expected lead rows'
-          : `mode changed ${modeMs === null || upsetMs === null ? '(not seen)' : `${(modeMs - upsetMs) / 1000} s after the upset`}; World's lead set changed ${leadChanges.length} times while the Run played${leadChanges.map(change => ` (at ${change.at}, shown ${change.lagS === null ? 'never' : `${change.lagS} s after`})`).join(',')}; at power: ${atPower.leads.map(lead => lead.label).join(' | ')}; World at the end: ${leadsTarget.join(' | ')}; display at the end: ${shownLeads(last).join(' | ')}`,
+          : `mode changed ${modeMs === null || upsetMs === null ? '(not seen)' : `${(modeMs - upsetMs) / 1000} s after the upset`}; World's lead set changed ${leadChanges.length} times while the scene played${leadChanges.map(change => ` (at ${change.at}, shown ${change.lagS === null ? 'never' : `${change.lagS} s after`})`).join(',')}; at power: ${atPower.leads.map(lead => lead.label).join(' | ')}; World at the end: ${leadsTarget.join(' | ')}; display at the end: ${shownLeads(last).join(' | ')}`,
         shot: shots['2-upset+10s'],
       },
       {
@@ -355,7 +355,7 @@ if (import.meta.main) {
   const argv = options(Bun.argv.slice(2))
   const origin = loopbackOrigin(argv.get('origin'))
   const workspaceId = argv.get('workspace'), from = argv.get('from'), out = argv.get('out')
-  if (workspaceId === undefined || from === undefined || out === undefined) throw new Error('usage: live-trip.ts --origin=… --workspace=<id> --from=<paused Run at power> --out=<dir> (see the header)')
+  if (workspaceId === undefined || from === undefined || out === undefined) throw new Error('usage: live-trip.ts --origin=… --workspace=<id> --from=<paused scene at power> --out=<dir> (see the header)')
   const label = argv.get('label') ?? new URL(origin).port
   const port = Number(argv.get('port') ?? 44332)
   const chrome = await ensureChrome({ port, profile: join(out, `chrome-${port}`) })

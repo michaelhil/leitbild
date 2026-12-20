@@ -39,7 +39,7 @@ export interface OperationNow {
   readonly format: (path: VariablePath, value: ProcessVariableValue) => string
 }
 
-/** A plant time as the display window writes it beside an operation ("10:03:12"): the Run's clock, which is UTC. */
+/** A plant time as the display window writes it beside an operation ("10:03:12"): the scene's clock, which is UTC. */
 const plantClock = (ms: number): string => new Date(ms).toISOString().slice(11, 19)
 
 /**
@@ -552,24 +552,24 @@ export interface ProposalCard {
 }
 
 /**
- * How the display names who acted. A Run records an actor by its id only
+ * How the display names who acted. A scene records an actor by its id only
  * (its label is the id), so the display names the kind of actor, never the
- * raw id ("actor:operator"): an operator, an AI agent, or the Run itself
+ * raw id ("actor:operator"): an operator, an AI agent, or the scene itself
  * (its scene timeline, the system).
  */
-export const actorName = (actorId: string, origin?: 'person' | 'ai' | 'system'): 'operator' | 'AI agent' | 'the Run' => {
+export const actorName = (actorId: string, origin?: 'person' | 'ai' | 'system'): 'operator' | 'AI agent' | 'the scene' => {
   const kind = actorId.split(':')[1]
   if (origin === 'ai' || kind === 'ai') return 'AI agent'
-  if (origin === 'system' || kind === 'system' || kind === 'scene-timeline') return 'the Run'
+  if (origin === 'system' || kind === 'system' || kind === 'scene-timeline') return 'the scene'
   return 'operator'
 }
 
 const capitalized = (words: string): string => `${words.charAt(0).toUpperCase()}${words.slice(1)}`
 
-/** An actor in running text: "an operator", "an AI agent", "the Run". */
+/** An actor in running text: "an operator", "an AI agent", "the scene". */
 const anActor = (actorId: string, origin?: 'person' | 'ai' | 'system'): string => {
   const name = actorName(actorId, origin)
-  return name === 'the Run' ? name : name === 'AI agent' ? 'an AI agent' : 'an operator'
+  return name === 'the scene' ? name : name === 'AI agent' ? 'an AI agent' : 'an operator'
 }
 
 const proposerText = (proposal: ProcessPlantProposal, now: OperationNow): string =>

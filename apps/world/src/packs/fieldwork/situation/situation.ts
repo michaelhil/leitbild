@@ -43,10 +43,10 @@ export const priorityRefOf = (state: EngineState, priorityId: string): PriorityR
 }
 
 /**
- * Who gave an order, in words: the roles that gave it in a sided Run, an AI
+ * Who gave an order, in words: the roles that gave it in a sided scene, an AI
  * agent, an operator, the scene, the plan going on by itself, or a
  * standing order. `isViewer` holds only where the caller can be told apart:
- * in a sided Run, by its roles. An open Run's query names no caller.
+ * in a sided scene, by its roles. An open scene's query names no caller.
  */
 export const actorWords = (by: string, viewer: FieldworkViewer): { readonly label: string; readonly isViewer: boolean } => {
   const isViewer = viewer.roles.length > 0 && by === rolesText(viewer.roles)

@@ -38,17 +38,17 @@ describe('World planning facts contract', () => {
     expect(planningProjectionInputSchema.safeParse({ subjects: locators(33), detail: 'facts' }).success).toBe(false)
   })
 
-  test('an answer names its World Run exactly and holds one bounded page', () => {
-    const run = { workspaceId: '0c4008f3-ffac-47ce-9be0-a0c71e68a781', moduleId: 'world', type: 'world.simulation-run', id: 'run-1' }
+  test('an answer names its scene exactly and holds one bounded page', () => {
+    const scene = { workspaceId: '0c4008f3-ffac-47ce-9be0-a0c71e68a781', moduleId: 'world', type: 'world.scene', id: 'scene-1' }
     const subject = (index: number) => ({ locator: `fieldwork/unit/unit%3Atruck-${index}`, label: `Truck ${index}`, kind: 'unit', facts: [fact] })
-    const answer = (fields: object) => planningFactsOutputSchema.safeParse({ run, observedAt: '2026-09-03T08:00:01Z', items: [subject(1)], ...fields }).success
+    const answer = (fields: object) => planningFactsOutputSchema.safeParse({ scene, observedAt: '2026-09-03T08:00:01Z', items: [subject(1)], ...fields }).success
     expect(answer({})).toBe(true)
     expect(answer({ items: Array.from({ length: 32 }, (_, index) => subject(index)) })).toBe(true)
     expect(answer({ items: Array.from({ length: 33 }, (_, index) => subject(index)) })).toBe(false)
-    expect(answer({ run: { ...run, extra: true } })).toBe(false)
-    expect(answer({ run: { ...run, workspaceId: 'not-a-uuid' } })).toBe(false)
-    expect(answer({ run: { ...run, moduleId: 'agents', type: 'agents.room' } })).toBe(false)
-    expect(answer({ run: { ...run, type: 'world.prepared-scene' } })).toBe(false)
+    expect(answer({ scene: { ...scene, extra: true } })).toBe(false)
+    expect(answer({ scene: { ...scene, workspaceId: 'not-a-uuid' } })).toBe(false)
+    expect(answer({ scene: { ...scene, moduleId: 'agents', type: 'agents.room' } })).toBe(false)
+    expect(answer({ scene: { ...scene, type: 'world.prepared-scene' } })).toBe(false)
     expect(planningFactsInputSchema.safeParse({ kind: '' }).success).toBe(false)
   })
 

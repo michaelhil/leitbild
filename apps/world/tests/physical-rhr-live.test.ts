@@ -5,12 +5,12 @@ import { expect, spyOn, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { handleSimulationRunApi } from '../src/core/api/simulation-run-routes.ts'
+import { handleSceneApi } from '../src/core/api/scene-routes.ts'
 import { actorIdSchema, objectIdSchema, type IsoTimestamp } from '../src/core/model/index.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { plantAt, sceneOf } from './fixtures/scene.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
-import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
+import { createSceneRegistry } from '../src/core/scenes/registry.ts'
 import { lineStateProjectionRevision } from '../src/packs/process-plant/observation/declarations.ts'
 import { processPlantPack } from '../src/packs/process-plant/pack.ts'
 import { createLocalProcessPlantPackRuntimeAdapter } from '../src/packs/process-plant/sim/adapter.ts'
@@ -24,7 +24,7 @@ import { resolvePhysicalSubjectOperation } from '../src/ui/physical-layout/opera
 const plantId = objectIdSchema.parse('plant:rhr-live'), layoutId = 'layout:rhr-live'
 const actor = { id: actorIdSchema.parse('actor:rhr-live'), label: 'RHR live inspection proof', role: 'operator' as const }
 const packs = [processPlantPack, physicalLayoutPack]
-const scene = sceneOf({ id: 'rhr-live-proof', parts: { [plantId]: plantAt('Current four-loop PWR', 11.477, 59.085, { [layoutId]: 'Current RHR unit' }) },
+const written = sceneOf({ id: 'rhr-live-proof', parts: { [plantId]: plantAt('Current four-loop PWR', 11.477, 59.085, { [layoutId]: 'Current RHR unit' }) },
   events: { 'primary-release': { at: 10, label: 'Actual primary release', do: [{ alter: { [plantId]: { set: { 'rcp-a-to-core.leak.areaFraction': .5 } } } }] } } })
 
 // The actual World/Pack admission, numerical runtime, shared owner observation
@@ -32,34 +32,34 @@ const scene = sceneOf({ id: 'rhr-live-proof', parts: { [plantId]: plantAt('Curre
 // fabricated physical-target description, process observation or topology.
 test('current R10 live map retains fresh owner source-transfer machines, routes and physical feedback', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-rhr-live-'))
-  const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), preparedScenes: [scene],
+  const registry = createSceneRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), preparedScenes: [written],
     compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }),
     sceneRuntimeResolver: createSceneRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] })
   try {
-    const run = await registry.create({ preparedId: scene.arranged.id }); await run.setClock({ paused: true })
+    const scene = await registry.create({ preparedId: written.arranged.id }); await scene.setClock({ paused: true })
     const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: plantId, loopCount: 4 })), design = await resolvePhysicalDesign(pwrShutdownCoolingUnitPhysicalDesignRef)
     if (design.profile !== 'drafting') throw Error('Expected current RHR drafting admission')
     expect(design.modelRequirement).toEqual({ modelRef: plant.modelRef, targetsDigest: physicalTargetsDigest(processPlantPhysicalTargets(plant)) })
-    const observations = run.observations.bind(run)
+    const observations = scene.observations.bind(scene)
     let ownerReads = 0
-    const counted = spyOn(run, 'observations').mockImplementation(caller => {
+    const counted = spyOn(scene, 'observations').mockImplementation(caller => {
       const port = observations(caller)
       return { ...port, read: async request => { ownerReads++; return port.read(request) } }
     })
     const read = async () => {
       const before = ownerReads
-      const request = new Request(`http://leitbild.test/api/workspaces/${registry.workspaceId}/world/simulation-runs/${run.id}/displays/layout`, {
+      const request = new Request(`http://leitbild.test/api/workspaces/${registry.workspaceId}/world/scenes/${scene.id}/displays/layout`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ layoutObjectId: layoutId, expectedRevision: pwrShutdownCoolingUnitPhysicalDesignRef.digest }),
       })
-      const response = await handleSimulationRunApi(request, new URL(request.url), { registry,
+      const response = await handleSceneApi(request, new URL(request.url), { registry,
         accessContext: accessContextSchema.parse({ workspaceId: registry.workspaceId, requestId: newRequestId(), actor: { kind: 'anonymous' } }), roleHolders: () => ({}) })
       if (!response) throw Error('RHR layout route was not handled')
       const body = await response.json()
       if (response.status !== 200) throw Error(`RHR layout API ${response.status}: ${JSON.stringify(body)}`)
       const result = layoutLiveResponseSchema.parse(body)
       expect(ownerReads - before).toBe(1)
-      expect(result.scope).toMatchObject({ runId: run.id, layoutObjectId: layoutId, revision: design.design.digest, objectId: plantId, packId: 'process-plant', targetsDigest: physicalTargetsDigest(processPlantPhysicalTargets(plant)), sequence: run.snapshot().seq })
-      expect(result.sample.at).toEqual({ at: run.snapshot().clock!.currentTime, clock: 'simulation', paused: true })
+      expect(result.scope).toMatchObject({ sceneId: scene.id, layoutObjectId: layoutId, revision: design.design.digest, objectId: plantId, packId: 'process-plant', targetsDigest: physicalTargetsDigest(processPlantPhysicalTargets(plant)), sequence: scene.snapshot().seq })
+      expect(result.sample.at).toEqual({ at: scene.snapshot().clock!.currentTime, clock: 'simulation', paused: true })
       const direct = await observations(actor).read({ refs: result.sample.observations.map(value => value.ref) })
       expect(direct.refused).toEqual([]); expect(direct.unknown).toEqual([])
       const ownerValues = new Map(direct.observations.map(value => [value.ref, value]))
@@ -71,11 +71,11 @@ test('current R10 live map retains fresh owner source-transfer machines, routes 
       return result
     }
     const advance = async (seconds: number) => {
-      const until = new Date(Date.parse(run.snapshot().clock!.currentTime) + seconds * 1_000).toISOString() as IsoTimestamp
-      await run.runMaximumPace(until, { shouldStop: () => false, onProgress: () => undefined }); await run.setClock({ paused: true })
+      const until = new Date(Date.parse(scene.snapshot().clock!.currentTime) + seconds * 1_000).toISOString() as IsoTimestamp
+      await scene.runMaximumPace(until, { shouldStop: () => false, onProgress: () => undefined }); await scene.setClock({ paused: true })
     }
     const write = async (path: string, value: number | boolean) => {
-      const outcome = await run.invokeCapability(actor, { capabilityId: 'world.process-plant.control.write', input: { plantId, path, value } })
+      const outcome = await scene.invokeCapability(actor, { capabilityId: 'world.process-plant.control.write', input: { plantId, path, value } })
       expect(outcome.kind).toBe('command')
       if (outcome.kind !== 'command') throw Error(`Expected actual control command: ${path}`)
       expect(outcome.result.ok).toBe(true)

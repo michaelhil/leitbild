@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import type { SimulationRunId, IsoTimestamp } from '../src/core/model/index.ts'
+import type { SceneId, IsoTimestamp } from '../src/core/model/index.ts'
 import {
   componentVariablePath,
   assemblePwrReferencePlantGraph,
@@ -172,7 +172,7 @@ const runWithReferenceProtection = (input: {
     protection.evaluate({
       runtime: input.runtime,
       elapsedMs: input.runtime.elapsedMs(),
-      simulationRunId: 'run-runtime-protection-test' as SimulationRunId,
+      sceneId: 'scene-runtime-protection-test' as SceneId,
       sourceRuntimeId: 'process-plant.local',
     })
     elapsedMs = nextElapsedMs
@@ -311,7 +311,7 @@ describe('process plant runtime', () => {
       protection.evaluate({
         runtime,
         elapsedMs: runtime.elapsedMs(),
-        simulationRunId: 'run-runtime-protection-test' as SimulationRunId,
+        sceneId: 'scene-runtime-protection-test' as SceneId,
         sourceRuntimeId: 'process-plant.local',
       })
       expect(activeLifecycleIds(protection.snapshot())).toEqual({
@@ -493,7 +493,7 @@ describe('process plant runtime', () => {
           protection.evaluate({
             runtime,
             elapsedMs: runtime.elapsedMs(),
-            simulationRunId: 'run-runtime-display-alarm-test' as SimulationRunId,
+            sceneId: 'scene-runtime-display-alarm-test' as SceneId,
             sourceRuntimeId: 'process-plant.local',
           })
         }
@@ -1246,7 +1246,7 @@ describe('process plant runtime', () => {
       protection.evaluate({
         runtime,
         elapsedMs: runtime.elapsedMs(),
-        simulationRunId: 'run-runtime-rps-test' as SimulationRunId,
+        sceneId: 'scene-runtime-rps-test' as SceneId,
         sourceRuntimeId: 'process-plant.local',
       })
       maxLevel = Math.max(maxLevel, Number(runtime.readVariable(valueOf('sgA.levelPercent'))))
@@ -1299,7 +1299,7 @@ describe('process plant runtime', () => {
     const protection = createProcessPlantProtectionRunner({ system, protection: system.automation })
     const step = () => {
       runtime.tick(100)
-      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run-bypass' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'scene-bypass' as SceneId, sourceRuntimeId: 'process-plant.local' })
     }
 
     for (let index = 0; index < 50; index += 1) step()

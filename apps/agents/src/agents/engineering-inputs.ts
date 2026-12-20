@@ -93,7 +93,7 @@ export const assertEngineeringSeries = (request:EngineeringMethodInput,bound:Awa
       const basis=bound.sources.find(basis=>basis.digest===ref.basisDigest)!
       return JSON.stringify([basis.source,basis.profile,basis.profileRevision,basis.subjectId,basis.frame.epoch,basis.frame.compiledDigest,ref.quantityId])
     })
-    if(new Set(identities).size>1)engineeringFailure('series_lineage_mismatch','Each reviewed time series must contain one observed signal in one Run trajectory, or only explicit assumptions')
+    if(new Set(identities).size>1)engineeringFailure('series_lineage_mismatch','Each reviewed time series must contain one observed signal in one scene trajectory, or only explicit assumptions')
   }
 }
 

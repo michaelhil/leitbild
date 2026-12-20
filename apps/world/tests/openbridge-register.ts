@@ -71,7 +71,7 @@ export const customShapes: ReadonlyArray<CustomShape> = [
     ],
     standsInFor: 'none', reason: 'A',
     evidence: 'OpenBridge has no renderer for metre-based architectural solids, hosted openings or floor cuts. These physical representations use host token roles; operational meaning remains the shared owner status and actual embedded faceplate.',
-    decision: { owner: 'approved', ref: '24 Oct 2026 native PWR map/Run integration; 25 Oct full plant/site; 26 Oct restore the original architectural Plan and 3D quality' },
+    decision: { owner: 'approved', ref: '24 Oct 2026 native PWR map/scene integration; 25 Oct full plant/site; 26 Oct restore the original architectural Plan and 3D quality' },
     ends: 'kept',
   },
   // Shapes the old renderer drew that the vignette draws too (the old renderer went at the swap, P2 architecture §D).

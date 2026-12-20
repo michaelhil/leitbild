@@ -149,7 +149,7 @@ try {
   if (rows.has('dst')) {
   const planner = { by: 'planner' as const }
   const dst = planInputsSchema.parse({
-    settings: { title: 'Daylight saving', timeZone: 'Europe/Oslo', window: { start: '2026-10-23T05:00:00Z', end: '2026-10-27T06:00:00Z' }, dataDate: null, grid: '30min', currency: 'NOK', run: null },
+    settings: { title: 'Daylight saving', timeZone: 'Europe/Oslo', window: { start: '2026-10-23T05:00:00Z', end: '2026-10-27T06:00:00Z' }, dataDate: null, grid: '30min', currency: 'NOK', scene: null },
     equipment: [], groups: [],
     calendars: [
       { key: 'day', label: 'Day shift', weekly: [{ days: ['mon', 'tue', 'wed', 'thu', 'fri'], from: '07:00', to: '15:00' }], periods: [], except: [], source: planner },

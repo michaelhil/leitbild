@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { SimulationRunId } from '../../../core/model/index.ts'
+  import type { SceneId } from '../../../core/model/index.ts'
   import { MARGIN_LINES, zoneRows, type VignetteSection, type VignetteView } from '../../../features/displays/compose/model.ts'
   import type { Palette } from '../../displays/severity.ts'
   import { runOnMount } from '../../svelte-lifecycle.svelte.ts'
@@ -34,15 +34,15 @@
   // values in columns, then its alerts' head and first rows, the drawing at
   // its size, scaled to the width or scrolled sideways under an edge fade
   // that says it continues. Frozen, values, trends and alerts read in
-  // OpenBridge's low-integrity style: they no longer follow the Run.
-  let { view, snapshot, drawings, palette, frozen, runId, from, fills, frame }: {
+  // OpenBridge's low-integrity style: they no longer follow the scene.
+  let { view, snapshot, drawings, palette, frozen, sceneId, from, fills, frame }: {
     view: VignetteView
     snapshot: VignetteSnapshot
     /** The code of each drawing the view has (drawings.ts): the vignette shows its sections only once it has loaded. */
     drawings: DrawingComponents
     palette: Palette
     frozen: boolean
-    runId: SimulationRunId
+    sceneId: SceneId
     /** The display these sections stand in, as an element's detail opened from it names it. */
     from: OpenedFrom
     /** Alerts only in a display window (grid.ts fillsWindow): its list fills the frame, its composed rows the least it has. */
@@ -149,10 +149,10 @@
         {#if section.heading !== undefined}<h2 class="owner-heading" title={section.heading} aria-label={section.heading}>{section.heading}</h2>{/if}
         {#if section.family === 'flow'}
           {@const FlowTopology = flowDrawing(drawings)}
-          <FlowTopology section={drawingSection} {observations} {alerts} {series} {now} {palette} {frozen} {runId} {from} {fit} complete={layout?.kind === 'beside' && !toRoom && opening?.where === 'window'} />
+          <FlowTopology section={drawingSection} {observations} {alerts} {series} {now} {palette} {frozen} {sceneId} {from} {fit} complete={layout?.kind === 'beside' && !toRoom && opening?.where === 'window'} />
         {:else}
           {@const NetworkTopology = networkDrawing(drawings)}
-          {#key JSON.stringify([runId, section.objectId, section.packId])}<NetworkTopology section={drawingSection} {observations} {alerts} {runId} {from} {palette} {frozen} {fit} />{/key}
+          {#key JSON.stringify([sceneId, section.objectId, section.packId])}<NetworkTopology section={drawingSection} {observations} {alerts} {sceneId} {from} {palette} {frozen} {fit} />{/key}
         {/if}
       {/if}
     </div>

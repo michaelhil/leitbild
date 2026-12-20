@@ -233,7 +233,7 @@ export const generatorStateSchema = z.object({
   reserves: gridReservesByProductSchema.describe('Reserve volumes allocated to the unit at dispatch (MW).'),
   reserveMw: finite.describe('Upward reserve allocated: FCR-N, FCR-D up, aFRR up and mFRR up (MW).'),
   frequencyHz: islandFrequencyHz,
-  synchronisesAtElapsedMs: finite.nullable().describe('Run elapsed time at which a starting unit synchronises; null otherwise.'),
+  synchronisesAtElapsedMs: finite.nullable().describe('Scene elapsed time at which a starting unit synchronises; null otherwise.'),
 }).strict()
 
 export const loadServiceStateSchema = z.enum(['normal', 'constrained', 'shed', 'outage'])

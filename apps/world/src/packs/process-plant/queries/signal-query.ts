@@ -21,10 +21,10 @@ import { readPlant } from '../observation/read.ts'
 import { processPlantEvidenceSignal, processPlantEvidenceVariable } from '../procedure-evidence-facts.ts'
 import { processPlantStatusReading, type ProcessPlantStatusReading } from '../status-signals.ts'
 
-/** The commands issued on these signals and the resets of actuations that held them, at the Run and plant time read at. */
+/** The commands issued on these signals and the resets of actuations that held them, at the scene and plant time read at. */
 const operationsOn = (config: { readonly simulationTime?: IsoTimestamp }, system: ProcessPlantRuntimeInstance, paths: ReadonlySet<string>) => {
   if (system.operations === undefined) return rejectCapabilityTarget(`Process Plant ${system.plant.id} keeps no operations record`)
-  if (config.simulationTime === undefined) throw new Error('signals.read with operations requires the Simulation Run time of the answering runtime')
+  if (config.simulationTime === undefined) throw new Error('signals.read with operations requires the scene time of the answering runtime')
   return {
     simulationTime: config.simulationTime,
     plantElapsedMs: system.runtime.elapsedMs(),
@@ -56,7 +56,7 @@ export const signalsReadQuerySchema = z.object({
     requestedUnit: z.string().trim().min(1).max(128).optional().describe('Optional presentation unit. Raw variable and quality remain unchanged; unsupported conversion returns the actual value/unit with an explicit unavailable reason.'),
   }).meta(processPlantSignalReferenceSchema.meta()!)).min(1),
   evidence: z.literal(true).optional().describe('Adds one result.evidence frame for this entire synchronous Plant batch: engineering provenance, simulationTime and model/I&C identities; does not qualify instrumentation.'),
-  operations: z.literal(true).optional().describe('Adds the commands issued on these signals and the resets of actuations that held them, with the Run and plant time read at.'),
+  operations: z.literal(true).optional().describe('Adds the commands issued on these signals and the resets of actuations that held them, with the scene and plant time read at.'),
   observed: z.literal(true).optional().describe('Adds each signal\'s observation as World reads it (priority, the limit it is past) and its declared limits.'),
 }).strict()
 
@@ -181,7 +181,7 @@ const matchesSignalSearch = (
 export const answerProcessPlantSignalQuery = (config: {
   readonly request: PackRuntimeQuery
   readonly plants: ReadonlyMap<string, ProcessPlantRuntimeInstance>
-  /** The Run time the Plants stand at; a read with its operations names it. */
+  /** The scene time the Plants stand at; a read with its operations names it. */
   readonly simulationTime?: IsoTimestamp
 }): unknown | undefined => {
   if (!processPlantSignalQueryKinds.some(kind => kind === config.request.capabilityId)) return undefined
@@ -207,7 +207,7 @@ export const answerProcessPlantSignalQuery = (config: {
     const statuses = payload.signals.map(signal => processPlantStatusReading(system, signal.tagId))
     const bindings = payload.signals.map((signal, index) => statuses[index] === undefined ? readableProcessPlantSignalBinding(system.plant.graph, signal) : undefined)
     const evidence = payload.evidence === undefined ? undefined : signalsReadEvidenceSchema.parse(processPlantEvidenceFrame(system,
-      config.simulationTime ?? rejectCapabilityTarget('signals.read with evidence needs the Run time the Plant stands at')))
+      config.simulationTime ?? rejectCapabilityTarget('signals.read with evidence needs the scene time the Plant stands at')))
     return {
       plantId: payload.plantId,
       ...(payload.detail === 'values' ? { detail: 'values' as const } : {}),
@@ -230,7 +230,7 @@ export const answerProcessPlantSignalQuery = (config: {
           quality: processPlantSignalQuality(variable, { system: system.plant, runtime: system.runtime }),
           ...(declared === undefined ? {} : { observed: declared === null ? null : {
             unit: declared.unit, quantity: declared.quantity, thresholds: declared.thresholds,
-            observation: readPlant({ objectId: payload.plantId as ObjectId, system, recording: null, simulationTime: config.simulationTime ?? rejectCapabilityTarget('signals.read with observed needs the Run time the Plants stand at'), history: undefined }, [String(binding.path)])[0],
+            observation: readPlant({ objectId: payload.plantId as ObjectId, system, recording: null, simulationTime: config.simulationTime ?? rejectCapabilityTarget('signals.read with observed needs the scene time the Plants stand at'), history: undefined }, [String(binding.path)])[0],
           } }),
           ...(signal.requestedUnit === undefined ? {} : {
             valueView: requestedSignalValueView({ unit: binding.unit, quantity: binding.quantity, value: variable.value }, signal.requestedUnit),

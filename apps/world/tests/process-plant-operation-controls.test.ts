@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import type { SimulationRunId } from '../src/core/model/index.ts'
+import type { SceneId } from '../src/core/model/index.ts'
 import {
   compilePlantGraph,
   compileProcessPlant,
@@ -285,7 +285,7 @@ describe('consequences and opposing automation, from the I&C config', () => {
     const protection = createProcessPlantProtectionRunner({ system: plant, protection: plant.automation })
     const step = () => {
       runtime.tick(1_000)
-      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run-controls' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'scene-controls' as SceneId, sourceRuntimeId: 'process-plant.local' })
     }
     const context = () => ({
       read: (path: VariablePath) => runtime.readVariable(path),

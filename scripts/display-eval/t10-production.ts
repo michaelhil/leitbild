@@ -1,10 +1,10 @@
 /** T10 on the production path (P2 E1): the model answers from the cards World's composer returns (composeDefault, as
- * the AI caller, on the frozen Runs), read as the Agents read them (re-keyed per turn, one line per item), under the
+ * the AI caller, on the frozen scenes), read as the Agents read them (re-keyed per turn, one line per item), under the
  * shipped operator-displays skill as Agents injects it; the shipped guard (apps/agents citations.ts) checks every
  * answer. Measured as in T10: exact ⟦k⟧ tokens, key use, the production guard's flags against its cited numbers
  * (hand-checked), contradictions.
  *
- *   OPENROUTER_API_KEY=… bun scripts/display-eval/t10-production.ts <absolute-out-dir> --budget=<USD> [--runs=<id,…>] [--dry]
+ *   OPENROUTER_API_KEY=… bun scripts/display-eval/t10-production.ts <absolute-out-dir> --budget=<USD> [--scenes=<id,…>] [--dry]
  *
  * --dry builds the cards and prints the contexts and card lines without calling a model. */
 import { mkdir } from 'node:fs/promises'
@@ -15,7 +15,7 @@ import { citationIssues, readingFlags } from '../../apps/agents/src/agents/citat
 import { createSkillStore, loadSkills } from '../../apps/agents/src/skills/loader.ts'
 import { createToolRegistry } from '../../apps/agents/src/core/tool-registry.ts'
 import type { DisplayCard } from '../../packages/contracts/src/index.ts'
-import { FROZEN_SPECS, freezeRun, type FrozenRun } from './frozen-runs.ts'
+import { FROZEN_SPECS, freezeScene, type FrozenScene } from './frozen-scenes.ts'
 import { productionReading, scoreCitations, type CitationCase } from './citations.ts'
 import { chat, createLedger, type ChatMessage, type ChatTool } from './openrouter.ts'
 import { wilson } from './stats.ts'
@@ -40,8 +40,8 @@ export const CITATION_CASES_E1: ReadonlyArray<CitationCase> = [
   { kind: 'since', language: 'nb', question: 'Hvor lenge har tilstandene på displayet vart?' },
 ]
 
-/** Every frozen Run but the live situation monitor: plant, grid, weather and the entity-floor packs. */
-export const PRODUCTION_RUNS = FROZEN_SPECS.map(spec => spec.id).filter(id => id !== 'norway-situation-monitor')
+/** Every frozen scene but the live situation monitor: plant, grid, weather and the entity-floor packs. */
+export const PRODUCTION_SCENES = FROZEN_SPECS.map(spec => spec.id).filter(id => id !== 'norway-situation-monitor')
 
 /** The operator-displays skill exactly as Agents injects it ("[name] description" and body, workspace-runtime.ts). */
 export const injectedSkill = async (): Promise<string> => {
@@ -51,29 +51,29 @@ export const injectedSkill = async (): Promise<string> => {
   return `[${skill.name}] ${skill.description}\n${skill.body}`
 }
 
-const COMPOSE = 'world.simulation-run.display.compose'
+const COMPOSE = 'world.scene.display.compose'
 const WORKSPACE_CALL: ChatTool = { type: 'function', function: { name: 'workspace_call', description: 'Invoke Workspace Capabilities.', parameters: { type: 'object', properties: { calls: { type: 'array', items: { type: 'object' } } }, required: ['calls'] } } }
 
-/** The assets of a Run in context order, and the World default card of an asset (refused defaults are none). */
-const assetsOf = (frozen: FrozenRun): ReadonlyArray<string> => frozen.context.text.split('\n').filter(line => /^- [a-z0-9-]+:[^ ]+ · /.test(line)).map(line => line.slice(2).split(' · ')[0]!)
-const defaultCard = async (frozen: FrozenRun, objectId: string): Promise<{ title: string; card: DisplayCard } | null> => {
-  const outcome = await composeDefault(frozen.displayRun, objectId)
+/** The assets of a scene in context order, and the World default card of an asset (refused defaults are none). */
+const assetsOf = (frozen: FrozenScene): ReadonlyArray<string> => frozen.context.text.split('\n').filter(line => /^- [a-z0-9-]+:[^ ]+ · /.test(line)).map(line => line.slice(2).split(' · ')[0]!)
+const defaultCard = async (frozen: FrozenScene, objectId: string): Promise<{ title: string; card: DisplayCard } | null> => {
+  const outcome = await composeDefault(frozen.displayScene, objectId)
   return outcome.ok ? { title: outcome.state.title, card: outcome.card } : null
 }
 
-/** The single, two-card and since cards of a Run: the first asset's default; it and the first asset of another pack.
- * A pack the context lists only by category (the entity floor) contributes its first object, in Run order, whose
+/** The single, two-card and since cards of a scene: the first asset's default; it and the first asset of another pack.
+ * A pack the context lists only by category (the entity floor) contributes its first object, in scene order, whose
  * default card shows a number. */
-export const productionCards = async (frozen: FrozenRun) => {
+export const productionCards = async (frozen: FrozenScene) => {
   const assets = assetsOf(frozen)
-  const packOf = (objectId: string) => frozen.searchRun.objects.find(object => object.id === objectId)?.packId
+  const packOf = (objectId: string) => frozen.searchScene.objects.find(object => object.id === objectId)?.packId
   const defaults: Array<{ objectId: string; title: string; card: DisplayCard }> = []
   for (const objectId of assets) {
     const composed = await defaultCard(frozen, objectId)
     if (composed !== null && composed.card.items.length > 0) defaults.push({ objectId, ...composed })
   }
   const covered = new Set(assets.map(packOf))
-  for (const object of frozen.searchRun.objects) {
+  for (const object of frozen.searchScene.objects) {
     if (covered.has(object.packId)) continue
     const composed = await defaultCard(frozen, object.id)
     if (composed === null || !composed.card.items.some(item => item.numbers.length > 0)) continue
@@ -87,14 +87,14 @@ export const productionCards = async (frozen: FrozenRun) => {
 }
 
 /** One answer: the turn as Agents shows it (one workspace_call per card, its result lines re-keyed). */
-export const productionCase = async (frozen: FrozenRun, given: ReadonlyArray<{ objectId: string; title: string; card: DisplayCard }>, question: string, skill: string, ledger: ReturnType<typeof createLedger>, seed: number) => {
+export const productionCase = async (frozen: FrozenScene, given: ReadonlyArray<{ objectId: string; title: string; card: DisplayCard }>, question: string, skill: string, ledger: ReturnType<typeof createLedger>, seed: number) => {
   const turn = createTurnCards()
   const messages: ChatMessage[] = [{ role: 'system', content: skill }, { role: 'user', content: question }]
   const cards: DisplayCard[] = []
   given.forEach((entry, index) => {
     const id = `call_${index + 1}_0`
     const input = { title: entry.title.slice(0, 80), question: question.slice(0, 300), subjects: [entry.objectId], views: [] }
-    messages.push({ role: 'assistant', content: null, tool_calls: [{ id, type: 'function', function: { name: 'workspace_call', arguments: JSON.stringify({ calls: [{ key: `v${index + 1}`, operationId: COMPOSE, target: { kind: 'resource', ref: { type: 'world.simulation-run', id: frozen.runId } }, input }] }) } }] })
+    messages.push({ role: 'assistant', content: null, tool_calls: [{ id, type: 'function', function: { name: 'workspace_call', arguments: JSON.stringify({ calls: [{ key: `v${index + 1}`, operationId: COMPOSE, target: { kind: 'resource', ref: { type: 'world.scene', id: frozen.sceneId } }, input }] }) } }] })
     const card = turn.add(entry.card)
     cards.push(card)
     messages.push({ role: 'tool', tool_call_id: id, content: JSON.stringify({ results: [{ key: `v${index + 1}`, operationId: COMPOSE, success: true, data: { view: { viewType: 'display.vignette', title: entry.title }, card: cardLines(card) }, viewRef: `${id}/v${index + 1}` }] }) })
@@ -149,27 +149,27 @@ if (import.meta.main) {
   const option = (name: string) => rest.find(argument => argument.startsWith(`--${name}=`))?.slice(name.length + 3)
   const dry = rest.includes('--dry')
   const budget = Number(option('budget') ?? 0)
-  if (!directory || !isAbsolute(directory) || (!dry && !(budget > 0))) throw new Error('Usage: t10-production.ts <absolute-out-dir> --budget=<USD> [--runs=<id,…>] [--dry]')
-  const runs = option('runs')?.split(',') ?? PRODUCTION_RUNS
+  if (!directory || !isAbsolute(directory) || (!dry && !(budget > 0))) throw new Error('Usage: t10-production.ts <absolute-out-dir> --budget=<USD> [--scenes=<id,…>] [--dry]')
+  const scenes = option('scenes')?.split(',') ?? PRODUCTION_SCENES
   const skill = await injectedSkill()
   const ledger = createLedger(dry ? 0.000001 : budget)
   await mkdir(join(directory, 'data'), { recursive: true })
   const rows: Array<Record<string, any>> = []
   const runCards: Array<Record<string, unknown>> = []
-  for (const spec of FROZEN_SPECS.filter(entry => runs.includes(entry.id))) {
-    const frozen = await freezeRun(spec, join(directory, 'data'))
+  for (const spec of FROZEN_SPECS.filter(entry => scenes.includes(entry.id))) {
+    const frozen = await freezeScene(spec, join(directory, 'data'))
     try {
       const cards = await productionCards(frozen)
-      runCards.push({ run: spec.id, context: frozen.context.text, assets: cards.assets, defaults: cards.defaults.map(entry => ({ objectId: entry.objectId, title: entry.title, lines: cardLines(entry.card), chars: cardLines(entry.card).join('\n').length, items: entry.card.items.length })) })
+      runCards.push({ scene: spec.id, context: frozen.context.text, assets: cards.assets, defaults: cards.defaults.map(entry => ({ objectId: entry.objectId, title: entry.title, lines: cardLines(entry.card), chars: cardLines(entry.card).join('\n').length, items: entry.card.items.length })) })
       if (dry) { console.log(JSON.stringify(runCards.at(-1), null, 1)); continue }
       for (const [index, testCase] of CITATION_CASES_E1.entries()) {
         const given = testCase.kind === 'single' ? cards.single : testCase.kind === 'multi' ? cards.multi : cards.since
-        if (given === null) { rows.push({ run: spec.id, case: index, ...testCase, skipped: `no ${testCase.kind} cards in this Run` }); continue }
+        if (given === null) { rows.push({ scene: spec.id, case: index, ...testCase, skipped: `no ${testCase.kind} cards in this scene` }); continue }
         const seed = 80_000 + FROZEN_SPECS.indexOf(spec) * 50 + index
         const result = await productionCase(frozen, given, testCase.question, skill, ledger, seed)
         const score = scoreProduction(result.answer, result.cards, testCase.language)
-        rows.push({ run: spec.id, case: index, seed, ...testCase, answer: result.answer, costUsd: result.costUsd, promptTokens: result.promptTokens, cards: result.cards, score })
-        console.log(JSON.stringify({ run: spec.id, case: index, kind: testCase.kind, language: testCase.language, exact: score.exact, cited: score.cited, contradictions: score.contradictions.length, flags: score.readingFlags.length, keyed: `${score.keyed}/${score.displayed}`, agrees: score.agrees, costUsd: result.costUsd }))
+        rows.push({ scene: spec.id, case: index, seed, ...testCase, answer: result.answer, costUsd: result.costUsd, promptTokens: result.promptTokens, cards: result.cards, score })
+        console.log(JSON.stringify({ scene: spec.id, case: index, kind: testCase.kind, language: testCase.language, exact: score.exact, cited: score.cited, contradictions: score.contradictions.length, flags: score.readingFlags.length, keyed: `${score.keyed}/${score.displayed}`, agrees: score.agrees, costUsd: result.costUsd }))
         await Bun.write(join(directory, 't10-production-rows.jsonl'), rows.map(entry => JSON.stringify(entry)).join('\n') + '\n')
       }
     } finally { await frozen.close() }

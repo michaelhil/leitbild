@@ -38,9 +38,9 @@ describe('Resource Summary contracts', () => {
   test('accepts typed overview facts and rejects duplicate keys', () => {
     const workspaceId = newWorkspaceId()
     const resource = {
-      ref: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: 'run-1' },
+      ref: { workspaceId, moduleId: 'world', type: 'world.scene', id: 'scene-1' },
       title: 'Exercise',
-      uiPath: `/workspaces/${workspaceId}/world/runs/run-1`,
+      uiPath: `/workspaces/${workspaceId}/world/scenes/scene-1`,
       links: [],
       capabilityIds: [],
       summary: [
@@ -63,11 +63,11 @@ describe('transient Focused Subject contract', () => {
     const focused = workspaceSubjectFocusMessageSchema.parse({
       type: 'leitbild:subject-focus',
       subjects: [
-        { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: 'run-1' },
+        { workspaceId, moduleId: 'world', type: 'world.scene', id: 'scene-1' },
         { workspaceId, moduleId: 'world', type: 'world.prepared-scene', id: 'scene-1', revisionId: 'revision-1' },
       ],
     })
-    expect(focused.subjects.map(subject => String(subject.id))).toEqual(['run-1', 'scene-1'])
+    expect(focused.subjects.map(subject => String(subject.id))).toEqual(['scene-1', 'scene-1'])
     expect(workspaceSubjectFocusMessageSchema.parse({ type: 'leitbild:subject-focus', subjects: [] }).subjects).toEqual([])
   })
 })

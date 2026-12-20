@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import type { SimulationRunId } from '../src/core/model/index.ts'
+import type { SceneId } from '../src/core/model/index.ts'
 import {
   commandsForProcessPlantAction,
   compileProcessPlant,
@@ -37,7 +37,7 @@ const started = (automation: ProcessPlantIcConfig = plant.automation) => {
   const protection = createProcessPlantProtectionRunner({ system: plant, protection: automation })
   const step = () => {
     runtime.tick(1_000)
-    protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run-protection' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+    protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'scene-protection' as SceneId, sourceRuntimeId: 'process-plant.local' })
   }
   const run = (durationMs: number) => {
     for (let elapsed = 0; elapsed < durationMs; elapsed += 1_000) step()
@@ -287,7 +287,7 @@ describe('a reactor coolant pump that stops at power', () => {
     const protection = createProcessPlantProtectionRunner({ system: partPower, protection: partPower.automation })
     const step = () => {
       runtime.tick(1_000)
-      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run-protection' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'scene-protection' as SceneId, sourceRuntimeId: 'process-plant.local' })
     }
     const tripped = () => protection.snapshot().trips.find(lifecycle => lifecycle.id === rcpTrip)?.active === true
     for (let second = 0; second < 5; second += 1) step()

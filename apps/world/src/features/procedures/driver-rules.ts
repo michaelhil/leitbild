@@ -4,17 +4,17 @@ import type { ProcedureBranchAssessment } from '../../core/model/procedure-crite
 import { procedureCheckedTagIds, procedureReadingProblem, procedureStepAsksPerson } from './branch-assessment.ts'
 import type { ProcedureTagRead } from './pack-observations.ts'
 
-// Who may work a procedure Run, and how an AI agent decides on it. An AI
-// agent that drives a Run works its current step as the procedure says: it
+// Who may work a procedure run, and how an AI agent decides on it. An AI
+// agent that drives a run works its current step as the procedure says: it
 // selects any declared branch there (a normal, response-not-obtained or
 // unknown outcome; to a step, another procedure or END) on a stated basis.
 // A person takes over by acting. Explicit placekeeping is distinct from an evidence-backed
 // branch decision; World enforces ownership and document validity at commit.
 
-/** Who issues a procedure command: an AI agent, a person, or the Run itself (its scene timeline). */
+/** Who issues a procedure command: an AI agent, a person, or the scene itself (its scene timeline). */
 export type ProcedureActorKind = 'ai' | 'person' | 'system'
 
-/** An AI agent selects a branch only of its Run's current step. */
+/** An AI agent selects a branch only of its run's current step. */
 export const assertAiWorksCurrentStep = (run: Pick<ProcedureRunState, 'currentStepId'>, step: ProcedureStep): void => {
   if (run.currentStepId === step.id) return
   throw new Error(`Step ${step.label} is not the run's current step${run.currentStepId === undefined ? '' : ` (${run.currentStepId})`}: an AI agent works only the current step; read it with world.procedure.run.step.read.`)
@@ -26,13 +26,13 @@ const drivenBy = (run: ProcedureRunState, driver: ProcedureRunDriver): Error => 
   ? new Error(`A person${driver.label === undefined ? '' : ` (${driver.label})`} drives ${runName(run)} since ${driver.since}: an AI agent only reads it until a person hands it back. Report where the procedure stands and what you would do next.`)
   : new Error(`${driver.label ?? driver.actorId}, another AI agent, drives ${runName(run)} since ${driver.since}: an AI agent changes it only after that agent or a person releases it.`)
 
-/** An AI agent may take a Run nobody drives or one it drives already. */
+/** An AI agent may take a run nobody drives or one it drives already. */
 export const assertAiMayDrive = (run: ProcedureRunState, actorId: ActorId): void => {
   if (run.driver === undefined || (run.driver.kind === 'ai' && run.driver.actorId === actorId)) return
   throw drivenBy(run, run.driver)
 }
 
-/** An AI agent changes only a Run it drives. */
+/** An AI agent changes only a run it drives. */
 export const assertAiDrives = (run: ProcedureRunState, actorId: ActorId): void => {
   if (run.driver === undefined) {
     throw new Error(`Nobody drives ${runName(run)}: claim it with world.procedure.run.drive {"runId":"${run.runId}","action":"claim"} before changing it.`)

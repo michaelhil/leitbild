@@ -1,11 +1,11 @@
 import type { EmbeddedViewEnvelope } from '@leitbild/contracts'
 import { getContext, setContext } from 'svelte'
-import type { ObjectId, SimulationRunId } from '../../../core/model/index.ts'
+import type { ObjectId, SceneId } from '../../../core/model/index.ts'
 import type { AlertRow } from '../../../features/displays/alerts/rows.ts'
 import type { VignetteState } from '../../../features/displays/compose/model.ts'
 import { defaultDisplayEnvelope, readDefaultDisplay } from '../../process-display/default-display.ts'
 import { VIGNETTE_VIEW_TYPE } from '../../process-display/display-window-messages.ts'
-import { invokeSimulationRunCapability } from '../../simulation-run-client.ts'
+import { invokeSceneCapability } from '../../scene-client.ts'
 import { activeWorkspaceId } from '../../workspace-context.ts'
 import { openedListing } from '../opened-display.ts'
 import { embeddedDisplayFrame, type DisplayOpening } from '../view-host.ts'
@@ -28,14 +28,14 @@ import { requestElement } from './selection.ts'
 export interface VignetteOpening {
   /** Where this vignette opens a display: its window, the Workspace's window through the page framing it, or nowhere. */
   readonly where: DisplayOpening | null
-  /** The Run time of the latest sample (ms), NaN before one. */
+  /** The scene time of the latest sample (ms), NaN before one. */
   readonly now: number
   /** Shows the element (selects it where drawn, or opens its detail); resolves to why it cannot be opened, or null once it is shown. */
   readonly element: (objectId: string, elementId: string, how?: 'select' | 'detail') => Promise<string | null>
   /** Opens a subject's default after this display (an object id, or an observable's ref); resolves as `element` does. */
   readonly subject: (subject: string) => Promise<string | null>
-  /** Opens the full alerts view of these objects (or the Run's) after this display. */
-  readonly alerts: (objectIds: ReadonlyArray<string> | 'run', title: string) => boolean
+  /** Opens the full alerts view of these objects (or the scene's) after this display. */
+  readonly alerts: (objectIds: ReadonlyArray<string> | 'scene', title: string) => boolean
   /** Opens this display itself in the window: a drawing too small to read in a chat (W7.3). */
   readonly self: () => boolean
   /** Whether a person acknowledges alerts here: in the display window only (D-B1, Q19), never in a chat answer or a dialog. */
@@ -64,7 +64,7 @@ const SELECT_WAIT_MS = 15_000
 
 /** The opening of the vignette that calls it, for its parts to read (vignetteOpening); call while it is set up. Returns it and its stop. */
 export const provideOpening = (config: {
-  readonly runId: () => SimulationRunId
+  readonly sceneId: () => SceneId
   readonly envelope: () => EmbeddedViewEnvelope
   /** The latest sample's time, undefined before one. */
   readonly at: () => { readonly at: string; readonly clock: 'simulation' | 'wall' } | undefined
@@ -88,8 +88,8 @@ export const provideOpening = (config: {
   const openDefault = async (subject: string): Promise<string | null> => {
     if (where === null) return 'no display window can show it from here'
     try {
-      const view = await readDefaultDisplay(config.runId(), subject)
-      const envelope = defaultDisplayEnvelope({ workspaceId: activeWorkspaceId(), simulationRunId: config.runId(), view })
+      const view = await readDefaultDisplay(config.sceneId(), subject)
+      const envelope = defaultDisplayEnvelope({ workspaceId: activeWorkspaceId(), sceneId: config.sceneId(), view })
       return openElementDefault(host, from(), envelope) ? null : 'no display window can show it from here'
     } catch (error) {
       return error instanceof Error ? error.message : String(error)
@@ -111,7 +111,7 @@ export const provideOpening = (config: {
       for (const row of rows) {
         if (row.acknowledge === undefined) continue
         try {
-          const response = await invokeSimulationRunCapability(config.runId(), { capabilityId: row.acknowledge.capabilityId, input: row.acknowledge.input })
+          const response = await invokeSceneCapability(config.sceneId(), { capabilityId: row.acknowledge.capabilityId, input: row.acknowledge.input })
           if (response.kind !== 'command') return `${row.alert.message}: not acknowledged`
           if (!response.result.ok) return `${row.alert.message}: ${response.result.reason}`
         } catch (error) {
@@ -123,7 +123,7 @@ export const provideOpening = (config: {
     alerts: (objectIds, title) => {
       const sampled = config.at()
       const at = sampled === undefined ? { at: new Date().toISOString(), clock: 'wall' as const } : { at: sampled.at, clock: sampled.clock }
-      const state: VignetteState = { title: title.slice(0, 80), at, views: [{ kind: 'alerts', objectIds: objectIds === 'run' ? 'run' : [...objectIds] as ObjectId[], rows: ALERTS_VIEW_ROWS, all: true }] }
+      const state: VignetteState = { title: title.slice(0, 80), at, views: [{ kind: 'alerts', objectIds: objectIds === 'scene' ? 'scene' : [...objectIds] as ObjectId[], rows: ALERTS_VIEW_ROWS, all: true }] }
       const text = JSON.stringify(state)
       return host.openDisplay({ state: text, title: state.title, viewType: VIGNETTE_VIEW_TYPE, listing: () => openedListing({ ...from(), envelope: config.envelope() }, { state: text, title: state.title, viewType: VIGNETTE_VIEW_TYPE }) })
     },

@@ -99,9 +99,9 @@ export const createLocalWeatherPackRuntimeAdapter = (): PackRuntimeAdapter => ({
     setWeatherObjects(field, [...objects.values()])
     const handlers = new Set<PackRuntimeEventHandler>()
     let clock: SimulationClockState = { currentTime: field.at, updatedAt: nowIso(), paused: false }
-    clock = config.runClock?.read() ?? clock
-    const localClock = config.runClock ? null : createSimulationClock(clock)
-    const runClock = config.runClock ?? localClock!
+    clock = config.sceneClock?.read() ?? clock
+    const localClock = config.sceneClock ? null : createSimulationClock(clock)
+    const sceneClock = config.sceneClock ?? localClock!
     let lastSaved = 0
     let lastRecorded = -Infinity
     const profile = config.recording
@@ -233,7 +233,7 @@ export const createLocalWeatherPackRuntimeAdapter = (): PackRuntimeAdapter => ({
     project(new Set(), false)
     // Save a fresh field before the run can become restorable.
     if (!restored) await save()
-    const targetNow = (): IsoTimestamp => runClock.read().currentTime
+    const targetNow = (): IsoTimestamp => sceneClock.read().currentTime
     const tick = (): void => {
       if (clock.paused || health.state === 'degraded') return
       try {
@@ -259,7 +259,7 @@ export const createLocalWeatherPackRuntimeAdapter = (): PackRuntimeAdapter => ({
         const schema = weatherCommandSchemas[command.kind as keyof typeof weatherCommandSchemas]
         if (!schema) throw new Error('Unknown Weather command: ' + command.kind)
         schema.parse(command.payload)
-        advanceWeather(field, runClock.read().currentTime)
+        advanceWeather(field, sceneClock.read().currentTime)
         const candidates = new Map(objects)
         const recordIds = new Set<string>()
         if (command.kind === 'world.weather.intervene-ground') {
@@ -312,7 +312,7 @@ export const createLocalWeatherPackRuntimeAdapter = (): PackRuntimeAdapter => ({
     }
     const connection: PackRuntimeConnection = {
       getSnapshot: async () => ({
-        simulationRunId: config.simulationRunId,
+        sceneId: config.sceneId,
         objects: [...objects.values()],
         capturedAt: nowIso(),
       }),

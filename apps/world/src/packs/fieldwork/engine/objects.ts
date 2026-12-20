@@ -93,10 +93,10 @@ const assertConsistent = (state: EngineState): void => {
     isPublic ? side === undefined : sided ? side !== undefined && state.sides.includes(side) : side === undefined
   for (const task of state.tasks.values()) {
     templateOf(state.catalog, task)
-    if (!sideOk(task.side, false)) fail(task.id, 'task side does not match the Run\'s declared sides')
+    if (!sideOk(task.side, false)) fail(task.id, 'task side does not match the scene\'s declared sides')
   }
   for (const unit of state.units.values()) {
-    if (!sideOk(unit.side, unitTypeOf(state.catalog, unit).public)) fail(unit.id, 'unit side does not match the Run\'s declared sides')
+    if (!sideOk(unit.side, unitTypeOf(state.catalog, unit).public)) fail(unit.id, 'unit side does not match the scene\'s declared sides')
     if (isSite(state.catalog, unit) !== (unit.accepting !== undefined && unit.received !== undefined)) fail(unit.id, 'only a site, and every site, holds acceptance and received counts')
     if (unit.taskId !== undefined) {
       const task = state.tasks.get(unit.taskId) ?? fail(unit.id, `committed to missing task ${unit.taskId}`)
@@ -165,7 +165,7 @@ export const readEngineState = (input: {
 /**
  * When, by whom and for whom an object is written; `previous` carries its
  * revision and creation time forward. `audience` is required exactly in a
- * Run that declares sides: `audienceOf` for units and tasks.
+ * scene that declares sides: `audienceOf` for units and tasks.
  */
 export interface ObjectStamp {
   readonly at: IsoTimestamp
@@ -181,14 +181,14 @@ const alertsOf = (id: string, alerts: ReadonlyArray<RecordAlert>): AlertState[] 
 }))
 
 /**
- * Whose picture a record belongs to in a Run that declares sides: a public
- * type's object reaches every side, any other only its own side. A Run
+ * Whose picture a record belongs to in a scene that declares sides: a public
+ * type's object reaches every side, any other only its own side. A scene
  * without sides writes no audience.
  */
 export const audienceOf = (state: Pick<EngineState, 'catalog' | 'sides'>, record: UnitRecord | TaskRecord): ObjectAudience | undefined => {
   if (state.sides.length === 0) return undefined
   if (record.type === 'unit' && unitTypeOf(state.catalog, record).public) return 'public'
-  if (record.side === undefined) throw new Error(`${record.id}: a record of a Run that declares sides has no side`)
+  if (record.side === undefined) throw new Error(`${record.id}: a record of a scene that declares sides has no side`)
   return [record.side]
 }
 

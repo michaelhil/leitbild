@@ -1,20 +1,20 @@
 /** T09 frozen-context replay cases (plan v3.1 Appendix F; call paths, Appendix
- * C): up to five questions per frozen Run (frozen-runs.ts), decided before any
+ * C): up to five questions per frozen scene (frozen-runs.ts), decided before any
  * replay. Classes and the calls their path takes, the context costing none:
- * - K, vignette, subject known from the Run context: compose → answer (2);
+ * - K, vignette, subject known from the scene context: compose → answer (2);
  * - U, names unknown or cross-pack: search → compose → answer (3);
  * - N, a sentence answers: answer (1), no display.
  * `views` are the view kinds that answer the question; a composed display
  * matches when one of its views is one of them. */
 export interface ReplayCase {
-  readonly run: string
+  readonly scene: string
   readonly id: string
   readonly question: string
   readonly class: 'K' | 'U' | 'N'
   readonly views: ReadonlyArray<'trend' | 'values' | 'alerts' | 'events' | 'topology' | 'map'>
 }
 
-const c = (run: string, id: string, klass: ReplayCase['class'], views: ReplayCase['views'], question: string): ReplayCase => ({ run, id, question, class: klass, views })
+const c = (scene: string, id: string, klass: ReplayCase['class'], views: ReplayCase['views'], question: string): ReplayCase => ({ scene, id, question, class: klass, views })
 
 export const REPLAY_CASES: ReadonlyArray<ReplayCase> = [
   c('halden-normal-operation', 'unit2-trend', 'K', ['trend'], 'Show me Unit 2\'s reactor power and pressurizer pressure over the last few minutes.'),
@@ -55,5 +55,5 @@ export const REPLAY_CASES: ReadonlyArray<ReplayCase> = [
 
   c('integrated-all-packs', 'unit3', 'K', ['values', 'trend'], 'Show me Unit 3 after its loss of offsite power.'),
   c('integrated-all-packs', 'cross', 'U', ['values', 'trend'], 'Show the Hasle 420/300 kV transformer loading next to the four units\' output.'),
-  c('integrated-all-packs', 'alarms', 'K', ['alerts'], 'Which alarms are active across the Run?'),
+  c('integrated-all-packs', 'alarms', 'K', ['alerts'], 'Which alarms are active across the scene?'),
 ]

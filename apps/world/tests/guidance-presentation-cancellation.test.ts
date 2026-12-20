@@ -7,7 +7,7 @@ import { configureActiveRoleSet, currentActiveRoleSet } from '../src/ui/roles/ro
 test('clearing, closing, reconnecting or manual camera interruption prevents a suspended old cue from applying later', async () => {
   for (const action of ['clear', 'stop', 'reconnect', 'manual-camera'] as const) {
     const oldFetch = globalThis.fetch, oldWindow = Object.getOwnPropertyDescriptor(globalThis, 'window'), oldLocation = Object.getOwnPropertyDescriptor(globalThis, 'location'), priorRoles = currentActiveRoleSet()
-    const subject = { workspaceId: '00000000-0000-4000-8000-000000000001', moduleId: 'world', type: 'world.simulation-run', id: 'run' }
+    const subject = { workspaceId: '00000000-0000-4000-8000-000000000001', moduleId: 'world', type: 'world.scene', id: 'scene' }
     const recipient = { subject, clientId: 'client', documentId: 'document', leaseId: 'lease', expiresAt: new Date(Date.now() + 60_000).toISOString() }
     const entered = Promise.withResolvers<void>(), release = Promise.withResolvers<void>(), ready = Promise.withResolvers<void>()
     const mutations: string[] = [], receipts: any[] = []
@@ -28,7 +28,7 @@ test('clearing, closing, reconnecting or manual camera interruption prevents a s
       return Response.json({ result: { closed: true } })
     }) as typeof fetch
     try {
-      session = createGuidanceSession({ runId: subject.id, perspective: 'open',
+      session = createGuidanceSession({ sceneId: subject.id, perspective: 'open',
         apply: async (request, signal) => { entered.resolve(); await release.promise; signal?.throwIfAborted(); mutations.push(request.id); return { status: 'applied' } },
         clear: () => {}, changed: value => { screen = value; if (screen.suggestion && !screen.busy) ready.resolve() }, post: () => {},
         storage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },

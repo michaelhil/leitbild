@@ -23,7 +23,7 @@ import {
 import { builtinScene } from '../src/scenes/definitions.ts'
 import { sceneWith, testScene } from './fixtures/scene.ts'
 import { createTestPackRuntimeAdapters,createTestSceneRuntimeResolver,testSceneAuthoring } from './helpers.ts'
-import { actorIdSchema, simulationRunIdSchema } from '../src/core/model/ids.ts'
+import { actorIdSchema, sceneIdSchema } from '../src/core/model/ids.ts'
 import { procedureTestDocument } from './procedure-fixtures.ts'
 import type { ProcedureDocument } from '../src/core/model/procedures.ts'
 import { parseProcedureMarkdown } from '../src/features/procedures/procmd.ts'
@@ -77,20 +77,20 @@ describe('World Module API', () => {
     const registry = await createRegistry()
     const workspaceId = newWorkspaceId()
     await provision(registry, workspaceId)
-    const run = await registry.getLoaded(workspaceId)!.simulationRuns.create({ preparedId: 'test-response' })
+    const scene = await registry.getLoaded(workspaceId)!.scenes.create({ preparedId: 'test-response' })
     const access = accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind: 'human', id: 'operator' } })
     const capabilityId = 'world.object.delete'
     for (const [code, message] of [
-      ['simulation_run_commit_uncertain', 'Commit outcome is uncertain: disk write failed'],
-      ['simulation_run_observer_failed', 'Events committed, but runtime observation failed; recovery required'],
-      ['simulation_run_recovery_required', 'Simulation Run requires recovery'],
-      ['simulation_run_busy', 'Simulation Run has commands preparing changes; retry copy when they finish'],
+      ['scene_commit_uncertain', 'Commit outcome is uncertain: disk write failed'],
+      ['scene_observer_failed', 'Events committed, but runtime observation failed; recovery required'],
+      ['scene_recovery_required', 'Scene requires recovery'],
+      ['scene_busy', 'Scene has commands preparing changes; retry copy when they finish'],
     ]) {
-      const failure = spyOn(run, 'invokeCapability').mockRejectedValue(Object.assign(new Error(message), { code }))
+      const failure = spyOn(scene, 'invokeCapability').mockRejectedValue(Object.assign(new Error(message), { code }))
       try {
         const result = await call(registry, `/internal/workspaces/${workspaceId}/capabilities/${capabilityId}/invoke`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ workspaceId, capabilityId, resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: run.id }, input: { objectId: run.snapshot().objects[0]!.id }, access }),
+          body: JSON.stringify({ workspaceId, capabilityId, resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: scene.id }, input: { objectId: scene.snapshot().objects[0]!.id }, access }),
         })
         expect(result.status).toBe(409)
         expect(result.body).toMatchObject({ error: { code, message } })
@@ -111,10 +111,10 @@ describe('World Module API', () => {
     const registry = await createRegistry(sources)
     const workspaceId = newWorkspaceId()
     await provision(registry, workspaceId)
-    const run = await registry.getLoaded(workspaceId)!.simulationRuns.create({ preparedId: 'test-plant' })
-    await run.setClock({ paused: true })
+    const scene = await registry.getLoaded(workspaceId)!.scenes.create({ preparedId: 'test-plant' })
+    await scene.setClock({ paused: true })
     const operator = { id: actorIdSchema.parse('operator:access'), label: 'Access operator', role: 'operator' as const }
-    const plants = await run.invokeCapability(operator, { capabilityId: 'world.process-plant.plants.list', input: {} })
+    const plants = await scene.invokeCapability(operator, { capabilityId: 'world.process-plant.plants.list', input: {} })
     if (plants.kind !== 'query') throw new Error('Expected real plant identity query')
     const plant = (plants.result as { plants: Array<{ id: string; modelRef: string; modelDigest: string }> }).plants[0]!
     const conditionInput = {
@@ -143,12 +143,12 @@ Action: Test-only handover.
     const invoke = (capabilityId: string, input: unknown, access = ai) => call<{ result: any; error?: { code: string } }>(registry,
       `/internal/workspaces/${workspaceId}/capabilities/${capabilityId}/invoke`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ workspaceId, capabilityId, resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: run.id }, input, access }),
+        body: JSON.stringify({ workspaceId, capabilityId, resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: scene.id }, input, access }),
       })
     const start = { sourceId: 'access-test', sourceRevision: revision, procedureId: 'ACCESS', scope: { plantId: plant.id } }
     expect((await invoke('world.process-plant.procedure-condition.evaluate', { ...conditionInput, targetObjectId: plant.id })).status).toBe(200)
     expect((await invoke('world.procedure.run.start', start, human)).status).toBe(200)
-    const procedureRun = run.snapshot().procedures!.runs[0]!
+    const procedureRun = scene.snapshot().procedures!.runs[0]!
     expect(procedureRun.observations?.[0]?.result.status).toBe('satisfied')
     expect((await invoke('world.procedure.step.update', { runId: procedureRun.runId, stepId: 'pump', comment: 'comment-canary' }, human)).status).toBe(200)
     expect((await invoke('world.procedure.run.transition', { runId: procedureRun.runId, stepId: 'pump', branchIndex: 0 }, human)).status).toBe(200)
@@ -161,8 +161,8 @@ Action: Test-only handover.
     expect(complete.body!.result.evidenceIncluded).toBe(true)
     expect(JSON.stringify(complete.body)).toContain('physical-evidence-canary')
     expect((await invoke('world.procedure.run.reset', start, human)).status).toBe(200)
-    expect(run.snapshot().procedures!.runs).toEqual([])
-    const history = JSON.stringify((await invoke('world.simulation-run.changes', { afterSequence: 0, limit: 200 })).body)
+    expect(scene.snapshot().procedures!.runs).toEqual([])
+    const history = JSON.stringify((await invoke('world.scene.changes', { afterSequence: 0, limit: 200 })).body)
     expect(history).toContain('physical-evidence-canary')
     expect(history).toContain('comment-canary')
   })
@@ -179,12 +179,12 @@ Action: Test-only handover.
     }))
     const workspaceId = newWorkspaceId()
     await provision(registry, workspaceId)
-    const run = await registry.getLoaded(workspaceId)!.simulationRuns.create({ preparedId: 'test-response' })
+    const scene = await registry.getLoaded(workspaceId)!.scenes.create({ preparedId: 'test-response' })
     const access = accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind: 'ai', id: 'procedure-reader' } })
     const invoke = (capabilityId: string, input: unknown) => call<{ error?: { code: string }; result?: { procedureId?: string } }>(registry,
       `/internal/workspaces/${workspaceId}/capabilities/${capabilityId}/invoke`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ workspaceId, capabilityId, resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: run.id }, input, access }),
+        body: JSON.stringify({ workspaceId, capabilityId, resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: scene.id }, input, access }),
       })
     const missingSource = await invoke('world.procedure.catalog.list', { sourceId: 'pwr-ops' })
     expect(missingSource.status).toBe(404)
@@ -211,13 +211,13 @@ Action: Test-only handover.
     const registry = await createRegistry()
     const workspaceId = newWorkspaceId()
     await provision(registry, workspaceId)
-    const run = await registry.getLoaded(workspaceId)!.simulationRuns.create({ preparedId: 'test-plant' })
+    const scene = await registry.getLoaded(workspaceId)!.scenes.create({ preparedId: 'test-plant' })
     const capabilityId = 'world.process-plant.artifact.read'
     const access = accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind: 'ai', id: 'artifact-reader' } })
     const read = (input: unknown) => call<{ result: Record<string, unknown> }>(registry,
       `/internal/workspaces/${workspaceId}/capabilities/${capabilityId}/invoke`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ workspaceId, capabilityId, resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: run.id }, input, access }),
+        body: JSON.stringify({ workspaceId, capabilityId, resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: scene.id }, input, access }),
       })
     const identity = { plantId: 'plant:halden-a1', artifact: 'authored-spec' }
     const index = await read(identity)
@@ -247,19 +247,19 @@ Action: Test-only handover.
     const registry = await createRegistry()
     const workspaceId = newWorkspaceId()
     await provision(registry, workspaceId)
-    const run = await registry.getLoaded(workspaceId)!.simulationRuns.create({ preparedId: 'test-plant' })
+    const scene = await registry.getLoaded(workspaceId)!.scenes.create({ preparedId: 'test-plant' })
     const access = accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind: 'ai', id: 'display-reader' } })
     const read = (capabilityId: string, input: unknown) => call<{ result?: Record<string, unknown>; error?: { code: string; message: string } }>(registry,
       `/internal/workspaces/${workspaceId}/capabilities/${capabilityId}/invoke`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ workspaceId, capabilityId, resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: run.id }, input, access }),
+        body: JSON.stringify({ workspaceId, capabilityId, resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: scene.id }, input, access }),
       })
     const plantId = 'plant:halden-a1'
     // A Plant's alarms are read by the Plant itself, the only selector.
     const guessedPlant = await read('world.process-plant.alarms.status', { plantId: 'plant:guessed' })
     expect(guessedPlant.status).toBe(404)
     expect(guessedPlant.body!.error).toMatchObject({ code: 'capability_target_not_found', message: expect.stringContaining(`Live Plants: ${plantId}`) })
-    expect(run.health().every(health => health.state === 'ready' && health.failureCount === 0 && health.lastFailure === undefined)).toBe(true)
+    expect(scene.health().every(health => health.state === 'ready' && health.failureCount === 0 && health.lastFailure === undefined)).toBe(true)
     expect((await read('world.process-plant.alarms.status', { plantId, unexpected: true })).status).toBe(400)
     const alarms = await read('world.process-plant.alarms.status', { plantId })
     expect(alarms.status).toBe(200)
@@ -270,7 +270,7 @@ Action: Test-only handover.
     const registry = await createRegistry()
     const workspaceId = newWorkspaceId()
     await provision(registry, workspaceId)
-    const run = await registry.getLoaded(workspaceId)!.simulationRuns.create({ preparedId: 'test-response' })
+    const scene = await registry.getLoaded(workspaceId)!.scenes.create({ preparedId: 'test-response' })
     const base = procedureTestDocument()
     const document = parseProcedureMarkdown({ ...base,
       rawMarkdown: `---
@@ -304,13 +304,13 @@ Action: Inspect «OTHER-STEP».
 `,
     })
     const original = structuredClone(document)
-    const reader = spyOn(run, 'procedureDocument').mockResolvedValue(document)
+    const reader = spyOn(scene, 'procedureDocument').mockResolvedValue(document)
     const access = accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind: 'ai', id: 'procedure-reader' } })
     const capabilityId = 'world.procedure.document.read'
     const read = (input: unknown) => call<{ result: Omit<ProcedureDocument, 'rawMarkdown'> & { rawMarkdown?: string; totalSteps: number; totalTags: number; selectedStepId?: string } }>(registry,
       `/internal/workspaces/${workspaceId}/capabilities/${capabilityId}/invoke`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ workspaceId, capabilityId, resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: run.id }, input, access }),
+        body: JSON.stringify({ workspaceId, capabilityId, resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: scene.id }, input, access }),
       })
     try {
       const full = await read({ procedureId: 'E-0' })
@@ -340,7 +340,7 @@ Action: Inspect «OTHER-STEP».
       expect((await read({ procedureId: 'E-0', sourcePath: document.sourcePath })).status).toBe(400)
       expect((await read({ procedureId: 'E-0', includeSource: 'true' })).status).toBe(400)
       expect(document).toEqual(original)
-      expect(await run.procedureDocument(pinned)).toEqual(original)
+      expect(await scene.procedureDocument(pinned)).toEqual(original)
       reader.mockResolvedValue({ ...document, steps: [document.steps[0]!, document.steps[0]!] })
       expect((await read({ ...pinned, stepId: 'first' })).status).toBe(409)
     } finally { reader.mockRestore() }
@@ -350,10 +350,10 @@ Action: Inspect «OTHER-STEP».
     const registry = await createRegistry()
     const workspaceId = newWorkspaceId()
     await provision(registry, workspaceId)
-    const runs = registry.getLoaded(workspaceId)!.simulationRuns
-    const run = await runs.create({ preparedId: 'test-response' })
+    const scenes = registry.getLoaded(workspaceId)!.scenes
+    const scene = await scenes.create({ preparedId: 'test-response' })
     const access = accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind: 'human', id: 'operator' } })
-    const resource = { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: run.id }
+    const resource = { workspaceId, moduleId: 'world', type: 'world.scene', id: scene.id }
     const invoke = async (capabilityId: string, input: unknown) => await call<{ result: {
       playback: 'playing' | 'paused'; pace: 'realtime' | 'maximum'; maximumPace: { available: boolean }
     } }>(registry, `/internal/workspaces/${workspaceId}/capabilities/${capabilityId}/invoke`, {
@@ -361,62 +361,62 @@ Action: Inspect «OTHER-STEP».
       body: JSON.stringify({ workspaceId, capabilityId, resource, input, access }),
     })
 
-    expect((await invoke('world.simulation-run.execution.read', {})).body?.result)
+    expect((await invoke('world.scene.execution.read', {})).body?.result)
       .toMatchObject({ playback: 'playing', pace: 'realtime', maximumPace: { available: true } })
-    expect((await invoke('world.simulation-run.execution.set', { playback: 'paused' })).body?.result)
+    expect((await invoke('world.scene.execution.set', { playback: 'paused' })).body?.result)
       .toMatchObject({ playback: 'paused', pace: 'realtime' })
-    expect((await invoke('world.simulation-run.execution.set', { pace: 'maximum' })).body?.result)
+    expect((await invoke('world.scene.execution.set', { pace: 'maximum' })).body?.result)
       .toMatchObject({ playback: 'paused', pace: 'maximum' })
-    expect((await invoke('world.simulation-run.execution.set', { playback: 'playing' })).body?.result)
+    expect((await invoke('world.scene.execution.set', { playback: 'playing' })).body?.result)
       .toMatchObject({ playback: 'playing', pace: 'maximum' })
-    expect((await invoke('world.simulation-run.execution.set', { playback: 'paused' })).body?.result)
+    expect((await invoke('world.scene.execution.set', { playback: 'paused' })).body?.result)
       .toMatchObject({ playback: 'paused', pace: 'maximum' })
-    expect((await invoke('world.simulation-run.execution.set', { pace: 'realtime' })).body?.result)
+    expect((await invoke('world.scene.execution.set', { pace: 'realtime' })).body?.result)
       .toMatchObject({ playback: 'paused', pace: 'realtime' })
   })
 
-  test('lists execution summaries without loading idle Simulation Runs', async () => {
+  test('lists execution summaries without loading idle scenes', async () => {
     const registry = await createRegistry()
     const workspaceId = newWorkspaceId()
     await provision(registry, workspaceId)
-    const runs = registry.getLoaded(workspaceId)!.simulationRuns
-    const run = await runs.create({ preparedId: 'test-response' })
-    await runs.close(run.id)
-    expect(runs.get(run.id)).toBeUndefined()
+    const scenes = registry.getLoaded(workspaceId)!.scenes
+    const scene = await scenes.create({ preparedId: 'test-response' })
+    await scenes.close(scene.id)
+    expect(scenes.get(scene.id)).toBeUndefined()
 
     const resources = moduleResourceCollectionSchema.parse(
       (await call(registry, `/internal/workspaces/${workspaceId}/resources`)).body,
     )
 
-    expect(resources.resources.find(resource => resource.ref.type === 'world.simulation-run' && String(resource.ref.id) === String(run.id))?.summary)
+    expect(resources.resources.find(resource => resource.ref.type === 'world.scene' && String(resource.ref.id) === String(scene.id))?.summary)
       .toContainEqual(expect.objectContaining({ label: 'Status', value: 'Running' }))
-    expect(runs.get(run.id)).toBeUndefined()
+    expect(scenes.get(scene.id)).toBeUndefined()
   })
 
   test('Agent history queries preserve simulation time and pagination through the capability boundary', async () => {
     const registry = await createRegistry()
     const workspaceId = newWorkspaceId()
     await provision(registry, workspaceId)
-    const runs = registry.getLoaded(workspaceId)!.simulationRuns
+    const scenes = registry.getLoaded(workspaceId)!.scenes
     const halden = builtinScene('halden-normal-operation')
-    const run = await runs.create({ scene: givenSceneOf(sceneWith(halden, { id: 'history-api', conditions: { ...halden.arranged.conditions, date: '2026-01-01T00:00:00.000Z' } })) })
-    for (let attempt = 0; attempt < 30 && (run.recordingStatus()?.sampleCount ?? 0) < 100; attempt++) await Bun.sleep(100)
-    expect(run.recordingStatus()!.sampleCount).toBeGreaterThan(0)
-    await run.setClock({ paused: true })
+    const scene = await scenes.create({ scene: givenSceneOf(sceneWith(halden, { id: 'history-api', conditions: { ...halden.arranged.conditions, date: '2026-01-01T00:00:00.000Z' } })) })
+    for (let attempt = 0; attempt < 30 && (scene.recordingStatus()?.sampleCount ?? 0) < 100; attempt++) await Bun.sleep(100)
+    expect(scene.recordingStatus()!.sampleCount).toBeGreaterThan(0)
+    await scene.setClock({ paused: true })
     const access = accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind: 'ai', id: 'history-reader' } })
-    const seriesCapabilityId = 'world.simulation-run.history-series.list'
+    const seriesCapabilityId = 'world.scene.history-series.list'
     const seriesCatalog = await call<{ result: { series: Array<{ runtimeId: string; id: string; subjectId: string }> } }>(registry,
       `/internal/workspaces/${workspaceId}/capabilities/${seriesCapabilityId}/invoke`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ workspaceId, capabilityId: seriesCapabilityId, resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: run.id }, input: {}, access }),
+        body: JSON.stringify({ workspaceId, capabilityId: seriesCapabilityId, resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: scene.id }, input: {}, access }),
       })
     const selectedSeries = seriesCatalog.body!.result.series[0]!
     expect(selectedSeries).toBeDefined()
-    const capabilityId = 'world.simulation-run.history-samples.read'
+    const capabilityId = 'world.scene.history-samples.read'
     const read = (input: unknown) => call<{ result: { samples: Array<{ sequence: number; runtimeId?: string; seriesId?: string }>; windowSummary: { sampleCount: number; firstSample: { sequence: number } | null }; nextBeforeSequence: number | null } }>(registry,
       `/internal/workspaces/${workspaceId}/capabilities/${capabilityId}/invoke`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ workspaceId, capabilityId, resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: run.id }, input, access }),
+        body: JSON.stringify({ workspaceId, capabilityId, resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: scene.id }, input, access }),
       })
     const series = { runtimeId: selectedSeries.runtimeId, seriesId: selectedSeries.id, mode: 'raw' }
     const missing = await read({ runtimeId: selectedSeries.runtimeId, seriesId: 'series:not-real', limit: 1 })
@@ -454,8 +454,8 @@ Action: Inspect «OTHER-STEP».
     }
     const observed = await read({ ...series, timeAxis: 'observed', to: '2026-01-02T00:00:00Z', limit: 2 })
     expect(observed.body!.result.samples).toEqual([])
-    expect(runs.leaseSummary(run.id).leasesByKind.api).toBe(0)
-  // About 2.5–3 s alone (it records a Run's history); a loaded machine needs more wall time, so the bound is sized for
+    expect(scenes.leaseSummary(scene.id).leasesByKind.api).toBe(0)
+  // About 2.5–3 s alone (it records a scene's history); a loaded machine needs more wall time, so the bound is sized for
   // load and measures nothing. The file's other cases take 0.2 s or less alone.
   }, 60_000)
   test('container admission is bounded without evicting active definition owners', async () => {
@@ -468,10 +468,10 @@ Action: Inspect «OTHER-STEP».
     const a = newWorkspaceId(), b = newWorkspaceId()
     await moduleState.provision(a); await moduleState.provision(b)
     const first = await registry.getOrLoad(a)
-    const run = await first.simulationRuns.create({ preparedId: 'test-response' })
+    const scene = await first.scenes.create({ preparedId: 'test-response' })
     await expect(registry.getOrLoad(b)).rejects.toThrow('capacity')
     expect(registry.getLoaded(a)).toBe(first)
-    await first.simulationRuns.close(run.id)
+    await first.scenes.close(scene.id)
     expect((await registry.getOrLoad(b)).workspaceId).toBe(b)
     expect(registry.getLoaded(a)).toBeUndefined()
   })
@@ -592,14 +592,14 @@ Action: Inspect «OTHER-STEP».
     )
     expect(created.status).toBe(201)
     const made = created.body!.result
-    expect(made).toMatchObject({ scene: { type: 'world.simulation-run' }, title: authored.arranged.label })
-    expect(made.uiPath).toContain(`/world/runs/${made.scene.id}`)
-    const runs = registry.getLoaded(workspaceId)!.simulationRuns
+    expect(made).toMatchObject({ scene: { type: 'world.scene' }, title: authored.arranged.label })
+    expect(made.uiPath).toContain(`/world/scenes/${made.scene.id}`)
+    const scenes = registry.getLoaded(workspaceId)!.scenes
     // A scene of one's own is a Resource, not a definition, and waits at its beginning, paused.
     expect(moduleDefinitionCollectionSchema.parse((await call(registry, `/internal/workspaces/${workspaceId}/definitions`)).body)
       .definitions.some(candidate => candidate.ref.id === authored.arranged.id)).toBe(false)
-    expect(await runs.summary(simulationRunIdSchema.parse(made.scene.id))).toMatchObject({ title: authored.arranged.label, preparedId: authored.arranged.id, from: null })
-    const scene = await runs.load(simulationRunIdSchema.parse(made.scene.id))
+    expect(await scenes.summary(sceneIdSchema.parse(made.scene.id))).toMatchObject({ title: authored.arranged.label, preparedId: authored.arranged.id, from: null })
+    const scene = await scenes.load(sceneIdSchema.parse(made.scene.id))
     expect(scene.snapshot().clock?.paused).toBe(true)
     expect(scene.snapshot().objects.length).toBeGreaterThan(0)
     // What the form has no place for is refused as the form's refusals are, with a sentence naming it; a door's input
@@ -610,13 +610,13 @@ Action: Inspect «OTHER-STEP».
       { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workspaceId, capabilityId: createId, input, access }) },
     )
     const { arranged, told } = givenSceneOf(sceneWith(halden, { id: 'restricted' }))
-    const refused = await create({ scene: { arranged: { ...arranged, agentRestrictions: { operationIds: ['world.simulation-run.inspect'], objects: [] } }, told } })
+    const refused = await create({ scene: { arranged: { ...arranged, agentRestrictions: { operationIds: ['world.scene.inspect'], objects: [] } }, told } })
     expect([refused.status, refused.body?.error.code]).toEqual([422, 'scene_form_refused'])
     expect(refused.body?.error.message).toStartWith('scene: "agentRestrictions" is not a word here')
     expect((await create({ source: { arranged, told } })).status).toBe(400)
   })
 
-  test('discovers scene Definitions, starts an exact revision, and exposes agent-safe Run context', async () => {
+  test('discovers scene Definitions, starts an exact revision, and exposes agent-safe scene context', async () => {
     const registry = await createRegistry()
     const workspaceId = newWorkspaceId()
     await provision(registry, workspaceId)
@@ -627,7 +627,7 @@ Action: Inspect «OTHER-STEP».
       'world.prepared-scene.start',
     )
     expect((capabilities.body as { capabilities: Array<{ id: string }> }).capabilities.map(item => item.id)).toContain(
-      'world.simulation-run.delete',
+      'world.scene.delete',
     )
     expect((capabilities.body as { capabilities: Array<{ id: string }> }).capabilities.map(item => item.id)).toContain(
       'world.object.delete',
@@ -638,7 +638,7 @@ Action: Inspect «OTHER-STEP».
         'world.engineering.continuation.cancel',
         'world.engineering.continuation.inspect',
         'world.engineering.continuation.submit',
-        'world.simulation-run.display.compose',
+        'world.scene.display.compose',
       ])
     const definitions = await call(registry, `/internal/workspaces/${workspaceId}/definitions`)
     const parsedDefinitions = moduleDefinitionCollectionSchema.parse(definitions.body)
@@ -651,27 +651,27 @@ Action: Inspect «OTHER-STEP».
       actor: { kind: 'ai', id: 'operator' },
     })
     const createCapabilityId = capabilityIdSchema.parse('world.prepared-scene.start')
-    const inspectSceneCapabilityId = capabilityIdSchema.parse('world.prepared-scene.inspect')
-    const sceneInspection = await call<{ result: unknown }>(
+    const inspectPreparedCapabilityId = capabilityIdSchema.parse('world.prepared-scene.inspect')
+    const preparedInspection = await call<{ result: unknown }>(
       registry,
-      `/internal/workspaces/${workspaceId}/capabilities/${inspectSceneCapabilityId}/invoke`,
+      `/internal/workspaces/${workspaceId}/capabilities/${inspectPreparedCapabilityId}/invoke`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           workspaceId,
-          capabilityId: inspectSceneCapabilityId,
+          capabilityId: inspectPreparedCapabilityId,
           definition: { ...compiled.ref, revisionId: compiled.currentRevisionId },
           input: {},
           access,
         }),
       },
     )
-    const parsedSceneInspection = inspectionViewSchema.parse(sceneInspection.body?.result)
-    expect(parsedSceneInspection.sections.map(section => section.id)).toContain('authored-definition')
-    expect(parsedSceneInspection.sections.map(section => section.id)).toContain('assets')
+    const parsedPreparedInspection = inspectionViewSchema.parse(preparedInspection.body?.result)
+    expect(parsedPreparedInspection.sections.map(section => section.id)).toContain('authored-definition')
+    expect(parsedPreparedInspection.sections.map(section => section.id)).toContain('assets')
     // D13: a scene's timeline is hidden from an AI caller (agent-hidden-faults.test.ts holds a person's view).
-    expect(parsedSceneInspection.sections.map(section => section.id)).not.toContain('timeline')
+    expect(parsedPreparedInspection.sections.map(section => section.id)).not.toContain('timeline')
 
     const created = await call<{ result: { id: string }; createdResources: Array<{ id: string }> }>(
       registry,
@@ -693,23 +693,23 @@ Action: Inspect «OTHER-STEP».
     const resources = moduleResourceCollectionSchema.parse(
       (await call(registry, `/internal/workspaces/${workspaceId}/resources`)).body,
     )
-    const run = resources.resources
-      .find(resource => resource.ref.type === 'world.simulation-run')
-    expect(String(run?.ref.id)).toBe(created.body!.result.id)
-    expect(run?.title).toBe(compiled.title)
-    expect(run?.summary.find(item => item.key === 'started-at')?.kind).toBe('timestamp')
-    expect(run?.summary.find(item => item.key === 'viewer-count')).toMatchObject({ kind: 'count', value: 0 })
-    expect(run?.summary.find(item => item.key === 'status')).toMatchObject({ kind: 'status', value: 'Running' })
+    const scene = resources.resources
+      .find(resource => resource.ref.type === 'world.scene')
+    expect(String(scene?.ref.id)).toBe(created.body!.result.id)
+    expect(scene?.title).toBe(compiled.title)
+    expect(scene?.summary.find(item => item.key === 'started-at')?.kind).toBe('timestamp')
+    expect(scene?.summary.find(item => item.key === 'viewer-count')).toMatchObject({ kind: 'count', value: 0 })
+    expect(scene?.summary.find(item => item.key === 'status')).toMatchObject({ kind: 'status', value: 'Running' })
     // A scene stands alone: no family holds it.
-    expect(resources.resources.map(resource => String(resource.ref.type))).toEqual(['world.simulation-run'])
-    expect(run?.links).toEqual([])
-    expect(String(run?.inspectionCapabilityId)).toBe('world.simulation-run.inspect')
-    expect(String(run?.renameCapabilityId)).toBe('world.simulation-run.rename')
-    const renameCapabilityId = capabilityIdSchema.parse('world.simulation-run.rename')
+    expect(resources.resources.map(resource => String(resource.ref.type))).toEqual(['world.scene'])
+    expect(scene?.links).toEqual([])
+    expect(String(scene?.inspectionCapabilityId)).toBe('world.scene.inspect')
+    expect(String(scene?.renameCapabilityId)).toBe('world.scene.rename')
+    const renameCapabilityId = capabilityIdSchema.parse('world.scene.rename')
     const renameRequest = {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ workspaceId, capabilityId: renameCapabilityId, resource: run!.ref,
-        input: { name: 'Training shift', expectedTitle: run!.title }, access }),
+      body: JSON.stringify({ workspaceId, capabilityId: renameCapabilityId, resource: scene!.ref,
+        input: { name: 'Training shift', expectedTitle: scene!.title }, access }),
     }
     const renamed = await call<{ result: { title: string } }>(registry,
       `/internal/workspaces/${workspaceId}/capabilities/${renameCapabilityId}/invoke`, renameRequest)
@@ -717,27 +717,27 @@ Action: Inspect «OTHER-STEP».
     expect(renamed.body?.result.title).toBe('Training shift')
     expect((await call(registry, `/internal/workspaces/${workspaceId}/capabilities/${renameCapabilityId}/invoke`, renameRequest)).status).toBe(409)
 
-    const inspectRunCapabilityId = capabilityIdSchema.parse('world.simulation-run.inspect')
-    const runInspection = await call<{ result: unknown }>(
+    const inspectSceneCapabilityId = capabilityIdSchema.parse('world.scene.inspect')
+    const sceneInspection = await call<{ result: unknown }>(
       registry,
-      `/internal/workspaces/${workspaceId}/capabilities/${inspectRunCapabilityId}/invoke`,
+      `/internal/workspaces/${workspaceId}/capabilities/${inspectSceneCapabilityId}/invoke`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           workspaceId,
-          capabilityId: inspectRunCapabilityId,
-          resource: run!.ref,
+          capabilityId: inspectSceneCapabilityId,
+          resource: scene!.ref,
           input: {},
           access,
         }),
       },
     )
-    const parsedRunInspection = inspectionViewSchema.parse(runInspection.body?.result)
-    expect(parsedRunInspection.sections.map(section => section.id)).toContain('live-assets')
-    expect(parsedRunInspection.sections.map(section => section.id)).not.toContain('available-capabilities')
+    const parsedSceneInspection = inspectionViewSchema.parse(sceneInspection.body?.result)
+    expect(parsedSceneInspection.sections.map(section => section.id)).toContain('live-assets')
+    expect(parsedSceneInspection.sections.map(section => section.id)).not.toContain('available-capabilities')
 
-    const contextCapabilityId = capabilityIdSchema.parse('world.simulation-run.context')
+    const contextCapabilityId = capabilityIdSchema.parse('world.scene.context')
     const context = await call<{ result: { context: { text: string; at: string; clock: string } } }>(
       registry,
       `/internal/workspaces/${workspaceId}/capabilities/${contextCapabilityId}/invoke`,
@@ -747,7 +747,7 @@ Action: Inspect «OTHER-STEP».
         body: JSON.stringify({
           workspaceId,
           capabilityId: contextCapabilityId,
-          resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: run!.ref.id },
+          resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: scene!.ref.id },
           input: {},
           access,
         }),
@@ -757,7 +757,7 @@ Action: Inspect «OTHER-STEP».
     expect(context.body?.result.context.clock).toBe('simulation')
     expect(JSON.stringify(context.body)).not.toContain('timeline')
 
-    const searchObjectsCapabilityId = capabilityIdSchema.parse('world.simulation-run.objects.search')
+    const searchObjectsCapabilityId = capabilityIdSchema.parse('world.scene.objects.search')
     const searchedObjects = await call<{ result: { total: number; objects: Array<{ id: string; packId: string }> } }>(
       registry,
       `/internal/workspaces/${workspaceId}/capabilities/${searchObjectsCapabilityId}/invoke`,
@@ -767,7 +767,7 @@ Action: Inspect «OTHER-STEP».
         body: JSON.stringify({
           workspaceId,
           capabilityId: searchObjectsCapabilityId,
-          resource: run!.ref,
+          resource: scene!.ref,
           input: { packId: 'fixture', limit: 2 },
           access,
         }),
@@ -782,7 +782,7 @@ Action: Inspect «OTHER-STEP».
     const contextDescriptor = publishedCapabilities.capabilities.find(capability => capability.id === contextCapabilityId)
     expect(contextDescriptor).toMatchObject({ publishes: ['context'], outputSchema: { type: 'object', required: ['context'], properties: { context: { type: 'object' } } } })
     const packCapability = publishedCapabilities.capabilities.find(capability => capability.id === packCapabilityId)
-    expect(packCapability).toMatchObject({ kind: 'query', scope: { kind: 'resource', resourceType: 'world.simulation-run' } })
+    expect(packCapability).toMatchObject({ kind: 'query', scope: { kind: 'resource', resourceType: 'world.scene' } })
     expect(packCapability?.outputSchema).toMatchObject({
       type: 'object',
       properties: {
@@ -800,7 +800,7 @@ Action: Inspect «OTHER-STEP».
         body: JSON.stringify({
           workspaceId,
           capabilityId: packCapabilityId,
-          resource: run!.ref,
+          resource: scene!.ref,
           input: {},
           access,
         }),
@@ -819,7 +819,7 @@ Action: Inspect «OTHER-STEP».
         body: JSON.stringify({
           workspaceId,
           capabilityId: deleteObjectCapabilityId,
-          resource: run!.ref,
+          resource: scene!.ref,
           input: { objectId: searchedObjects.body!.result.objects[0]!.id },
           access,
         }),
@@ -828,7 +828,7 @@ Action: Inspect «OTHER-STEP».
     expect(deletedObject.status).toBe(200)
     expect(deletedObject.body?.result.ok).toBe(true)
 
-    const changesCapabilityId = capabilityIdSchema.parse('world.simulation-run.changes')
+    const changesCapabilityId = capabilityIdSchema.parse('world.scene.changes')
     const changes = await call<{ result: { currentSequence: number; events: unknown[]; hasMore: boolean } }>(
       registry,
       `/internal/workspaces/${workspaceId}/capabilities/${changesCapabilityId}/invoke`,
@@ -838,7 +838,7 @@ Action: Inspect «OTHER-STEP».
         body: JSON.stringify({
           workspaceId,
           capabilityId: changesCapabilityId,
-          resource: run!.ref,
+          resource: scene!.ref,
           input: { afterSequence: 0, limit: 2 },
           access,
         }),
@@ -848,7 +848,7 @@ Action: Inspect «OTHER-STEP».
     expect(changes.body?.result.events.length).toBeLessThanOrEqual(2)
     expect(changes.body?.result.currentSequence).toBeGreaterThanOrEqual(changes.body?.result.events.length ?? 0)
 
-    const readCapabilityId = capabilityIdSchema.parse('world.simulation-run.read')
+    const readCapabilityId = capabilityIdSchema.parse('world.scene.read')
     const read = await call<{ result: { id: string } }>(
       registry,
       `/internal/workspaces/${workspaceId}/capabilities/${readCapabilityId}/invoke`,
@@ -858,7 +858,7 @@ Action: Inspect «OTHER-STEP».
         body: JSON.stringify({
           workspaceId,
           capabilityId: readCapabilityId,
-          resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: run!.ref.id },
+          resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: scene!.ref.id },
           input: {},
           access,
         }),
@@ -886,21 +886,21 @@ Action: Inspect «OTHER-STEP».
     ).definitions.some(definition => definition.ref.id === compiled.ref.id)).toBe(true)
     expect(moduleResourceCollectionSchema.parse(
       (await call(registry, `/internal/workspaces/${workspaceId}/resources`)).body,
-    ).resources.some(resource => resource.ref.type === 'world.simulation-run' && resource.ref.id === run!.ref.id)).toBe(true)
+    ).resources.some(resource => resource.ref.type === 'world.scene' && resource.ref.id === scene!.ref.id)).toBe(true)
 
-    const deleteRunCapabilityId = capabilityIdSchema.parse('world.simulation-run.delete')
-    const simulationRunId = registry.getLoaded(workspaceId)!.simulationRuns.list()[0]!.id
-    const releaseViewer = registry.getLoaded(workspaceId)!.simulationRuns.acquireLease(simulationRunId, 'realtime')
+    const deleteSceneCapabilityId = capabilityIdSchema.parse('world.scene.delete')
+    const sceneId = registry.getLoaded(workspaceId)!.scenes.list()[0]!.id
+    const releaseViewer = registry.getLoaded(workspaceId)!.scenes.acquireLease(sceneId, 'realtime')
     const deleted = await call<{ result: { deleted: boolean } }>(
       registry,
-      `/internal/workspaces/${workspaceId}/capabilities/${deleteRunCapabilityId}/invoke`,
+      `/internal/workspaces/${workspaceId}/capabilities/${deleteSceneCapabilityId}/invoke`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           workspaceId,
-          capabilityId: deleteRunCapabilityId,
-          resource: run!.ref,
+          capabilityId: deleteSceneCapabilityId,
+          resource: scene!.ref,
           input: {},
           access,
         }),
@@ -911,6 +911,6 @@ Action: Inspect «OTHER-STEP».
     releaseViewer()
     expect(moduleResourceCollectionSchema.parse(
       (await call(registry, `/internal/workspaces/${workspaceId}/resources`)).body,
-    ).resources.some(resource => resource.ref.type === 'world.simulation-run' && resource.ref.id === run!.ref.id)).toBe(false)
+    ).resources.some(resource => resource.ref.type === 'world.scene' && resource.ref.id === scene!.ref.id)).toBe(false)
   })
 })

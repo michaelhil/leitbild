@@ -56,9 +56,9 @@
   // Map clicks, the unit grid, and keyboard-accessible target rows share the same selection rules.
   const props: SurfacePanelProps = $props()
 
-  const client = $derived(runFieldworkClient(props.simulationRunId))
+  const client = $derived(runFieldworkClient(props.sceneId))
   let situation = $state.raw<Situation | null>(null)
-  /** The Run time of the situation's read, in ms; its clocks run on from there. */
+  /** The scene time of the situation's read, in ms; its clocks run on from there. */
   let readAtRunMs = $state<number | null>(null)
   let clock = $state(0)
   let problem = $state<string | null>(null)

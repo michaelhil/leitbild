@@ -36,11 +36,11 @@ const TURN_REFUSAL_CODE: Readonly<Record<TurnRefusal, DisplayRequestRefusalCode>
 // How to compose a display stays in the Agent's Skills and the owning Module;
 // the instruction only hands over the answer. An answer
 // built on tool evidence points the author back at it, so the display shows
-// the same Run and signals instead of a fresh search.
+// the same scene and signals instead of a fresh search.
 export const displayRequestInstruction = (input: { readonly requesterName: string; readonly answer: Message }): string => {
   const { requesterName, answer } = input
   const evidence = answer.toolTrace !== undefined && answer.toolTrace.length > 0
-    ? `, reusing the Run, object and signal identifiers from that answer's evidence (conversation_read messageId="${answer.id}") rather than searching again`
+    ? `, reusing the scene, object and signal identifiers from that answer's evidence (conversation_read messageId="${answer.id}") rather than searching again`
     : ''
   return [
     `[Display request] ${requesterName} asked you to show your answer below (messageId "${answer.id}") as a live display. `

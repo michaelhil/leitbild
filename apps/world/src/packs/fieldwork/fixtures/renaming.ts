@@ -11,8 +11,8 @@ import { dispatchPacks } from './engine-harness.ts'
  * dispatch word is replaced by an opaque token. Each dispatch kind the scene
  * plays is written out in full as a kept setting, so the words its component
  * gives are renamed too. Icons, positions, instance ids and timings stay. The
- * renaming also maps what a Run of the original wrote into the copy's words,
- * so the two Runs can be compared record by record. Production code never
+ * renaming also maps what a scene of the original wrote into the copy's words,
+ * so the two scenes can be compared record by record. Production code never
  * imports this file.
  */
 
@@ -24,7 +24,7 @@ export interface Renaming {
   readonly scene: StoredScene
   /** The token an original id of a namespace became. */
   readonly id: (namespace: Namespace, value: string) => string
-  /** A text of the original Run in the copy's words: every original word in it replaced by its token. */
+  /** A text of the original scene in the copy's words: every original word in it replaced by its token. */
   readonly text: (value: string) => string
 }
 

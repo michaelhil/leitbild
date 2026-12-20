@@ -49,7 +49,7 @@ test('one canonical evidence frame applies to all thirteen real feedback rows wi
   expect(instance.runtime.snapshot()).toEqual(before)
 })
 
-test('batch identity follows the actual acquired Plant and Run time, with ordered duplicate requests retained', () => {
+test('batch identity follows the actual acquired Plant and scene time, with ordered duplicate requests retained', () => {
   const instance = fixture()
   const signals = [{ tagId: 'PT-455' }, { path: 'core.powerMw' }, { tagId: 'PT-455' }]
   const first = read(instance, { signals, evidence: true })
@@ -88,7 +88,7 @@ test('evidence requires an acquisition time and the output accepts only the cano
   const instance = fixture()
   const input = { plantId: plant.id, signals: [{ tagId: 'PT-455' }], evidence: true }
   expect(() => answerProcessPlantQuery({ request: { capabilityId: capability.id, input },
-    plants: new Map([[plant.id, instance]]), objects: new Map() })).toThrow('needs the Run time')
+    plants: new Map([[plant.id, instance]]), objects: new Map() })).toThrow('needs the scene time')
   const acquired = read(instance, input)
   expect(capability.output.safeParse({ ...acquired, evidence: { ...acquired.evidence, kind: 'engineering-diagnostic' } }).success).toBe(false)
   expect(capability.output.safeParse({ ...acquired, signals: [{ ...acquired.signals[0], evidence: acquired.evidence }] }).success).toBe(false)

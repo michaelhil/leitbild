@@ -6,7 +6,7 @@ import type { MapRuntimeHandle } from './types.ts'
 
 export interface ReferenceLayerControllerRegistration {
   readonly runtime: MapRuntimeHandle
-  readonly simulationRunId: string | null
+  readonly sceneId: string | null
   readonly styles: ReadonlyArray<PackReferenceDatasetStyle>
   readonly appearance: PackMapAppearance
   readonly layerGroups: ReadonlyArray<PackMapLayerGroup>
@@ -28,7 +28,7 @@ export interface ReferenceLayerControllerConfig {
 const referenceKeyFor = (
   registration: ReferenceLayerControllerRegistration,
 ): string => [
-  registration.simulationRunId ?? 'no-simulation-run',
+  registration.sceneId ?? 'no-scene',
   registration.appearance.theme,
   registration.styles.map(style => style.datasetId).join(','),
   registration.layerGroups.map(group => `${group.id}:${group.layerIdPattern}:${group.defaultVisible}`).join(','),

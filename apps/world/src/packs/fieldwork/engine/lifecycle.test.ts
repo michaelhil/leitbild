@@ -153,7 +153,7 @@ describe('Fieldwork unit lifecycle', () => {
     expect(taskOf(state, 't2').closedAtMs).toBeUndefined()
   })
 
-  test('a fractional direct leg arrives on the millisecond Run clock without stalling', async () => {
+  test('a fractional direct leg arrives on the millisecond scene clock without stalling', async () => {
     let state = await runAll(emptyState(), [
       newUnit('u1', types.directCarrier, at(0)),
       newTask('t1', templates.load, at(0.0013), { [low]: 1 }),

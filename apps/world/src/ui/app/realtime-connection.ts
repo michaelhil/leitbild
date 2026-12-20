@@ -1,20 +1,20 @@
-import type { SimulationRunId, SimulationClockState } from '../../core/model/index.ts'
+import type { SceneId, SimulationClockState } from '../../core/model/index.ts'
 import {
-  parseSimulationRunWebSocketMessage,
+  parseSceneWebSocketMessage,
   type RoleRefusedMessage,
-  type SimulationRunEventBatchMessage,
+  type SceneEventBatchMessage,
   type RuntimeRealtimeMessageBatch,
-} from '../simulation-run-events.ts'
+} from '../scene-events.ts'
 import { createPerspectiveGate, type PerspectiveGate, type RealtimePerspective } from '../roles/perspective.ts'
 import { roleSetQueryParameter } from '../roles/role-session.ts'
 import { activeWorkspaceId, workspaceApiPath } from '../workspace-context.ts'
-import type { RunSocket } from './shared-run-socket.ts'
+import type { SceneSocket } from './shared-scene-socket.ts'
 
 export interface RealtimeReadyMessage {
-  readonly simulationRunId: SimulationRunId
+  readonly sceneId: SceneId
   readonly preparedId?: string
   readonly clock?: SimulationClockState
-  /** Role Runs: the adopted epoch's role set and the snapshot that replaces every Run store. */
+  /** Role scenes: the adopted epoch's role set and the snapshot that replaces every scene store. */
   readonly perspective?: RealtimePerspective
 }
 
@@ -32,24 +32,24 @@ export interface RealtimeConnectionCallbacks {
   readonly onInvalidMessage: (message: string) => void
   /** `resumed`: the first ready of a reconnected channel, so the screen missed what happened while it was down. */
   readonly onReady: (message: RealtimeReadyMessage, resumed: boolean) => void
-  readonly onEvent: (message: SimulationRunEventBatchMessage) => void
+  readonly onEvent: (message: SceneEventBatchMessage) => void
   readonly onRuntimeRealtime: (message: RuntimeRealtimeMessageBatch) => void
   readonly onRoleRefused: (message: RoleRefusedMessage) => void
 }
 
 export interface RealtimeConnectionController {
-  /** Opens the Run's channel; a role Run's connection carries the screen's role set. */
-  readonly connect: (id: SimulationRunId, callbacks: RealtimeConnectionCallbacks, roleIds: ReadonlyArray<string> | null) => void
+  /** Opens the scene's channel; a role scene's connection carries the screen's role set. */
+  readonly connect: (id: SceneId, callbacks: RealtimeConnectionCallbacks, roleIds: ReadonlyArray<string> | null) => void
   /**
-   * Asks the Run to swap this connection's role set in place; a ready message
+   * Asks the scene to swap this connection's role set in place; a ready message
    * of a new epoch or a role refusal answers. One switch at a time: until it is
    * answered, a second switch is refused.
    */
-  readonly setRoles: (id: SimulationRunId, roleIds: ReadonlyArray<string>) => void
+  readonly setRoles: (id: SceneId, roleIds: ReadonlyArray<string>) => void
   readonly disconnect: () => void
-  readonly sendRuntimeInput: (id: SimulationRunId, input: RuntimeInputRequest) => void
+  readonly sendRuntimeInput: (id: SceneId, input: RuntimeInputRequest) => void
   /**
-   * Out of sight (true) the Run folds what happens on this channel instead of sending it, and in sight again (false)
+   * Out of sight (true) the scene folds what happens on this channel instead of sending it, and in sight again (false)
    * it sends the fold at once (core/api/realtime.ts). Kept across reconnects: each new connection is told again.
    */
   readonly rest: (resting: boolean) => void
@@ -64,21 +64,21 @@ export interface RuntimeInputRequest {
 export const reconnectDelayMs = (attempt: number): number => Math.min(30_000, 1_000 * 2 ** (attempt - 1))
 
 interface WantedChannel {
-  readonly id: SimulationRunId
+  readonly id: SceneId
   readonly callbacks: RealtimeConnectionCallbacks
-  /** The role set to join with: the one connect() named, then the one the Run last adopted. */
+  /** The role set to join with: the one connect() named, then the one the scene last adopted. */
   roleIds: ReadonlyArray<string> | null
 }
 
 export interface RealtimeConnectionOptions {
-  /** How the channel's socket is made: a WebSocket of its own, unless the screen shares its Run's (shared-run-socket.ts). */
-  readonly openSocket?: (url: string) => RunSocket
+  /** How the channel's socket is made: a WebSocket of its own, unless the screen shares its scene's (shared-run-socket.ts). */
+  readonly openSocket?: (url: string) => SceneSocket
 }
 
 export const createRealtimeConnectionController = (options: RealtimeConnectionOptions = {}): RealtimeConnectionController => {
-  const openSocket = options.openSocket ?? ((url: string): RunSocket => new WebSocket(url) as unknown as RunSocket)
-  let socket: RunSocket | null = null
-  let socketId: SimulationRunId | null = null
+  const openSocket = options.openSocket ?? ((url: string): SceneSocket => new WebSocket(url) as unknown as SceneSocket)
+  let socket: SceneSocket | null = null
+  let socketId: SceneId | null = null
   // What connect() asked for, kept until disconnect(), so a close the screen did not ask for reconnects.
   let wanted: WantedChannel | null = null
   let failedAttempts = 0
@@ -90,7 +90,7 @@ export const createRealtimeConnectionController = (options: RealtimeConnectionOp
   let inputSequence = 0
   let inputSession: string | undefined
   let restWanted = false
-  // What the current connection's Run was told; a new connection starts awake.
+  // What the current connection's scene was told; a new connection starts awake.
   let restTold = false
   const tellRest = (): void => {
     if (socket === null) return
@@ -100,7 +100,7 @@ export const createRealtimeConnectionController = (options: RealtimeConnectionOp
     socket.send(JSON.stringify({ type: 'rest', resting: restWanted }))
     restTold = restWanted
   }
-  const canCarry = (id: SimulationRunId): boolean =>
+  const canCarry = (id: SceneId): boolean =>
     socket !== null
     && socketId === id
     && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)
@@ -132,7 +132,7 @@ export const createRealtimeConnectionController = (options: RealtimeConnectionOp
     const { id, callbacks, roleIds } = channel
     const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:'
     const roleQuery = roleIds === null || roleIds.length === 0 ? '' : `&${roleSetQueryParameter}=${encodeURIComponent(roleIds.join(','))}`
-    const nextSocket = openSocket(`${protocol}//${location.host}${workspaceApiPath('/ws')}?simulationRun=${encodeURIComponent(id)}${roleQuery}`)
+    const nextSocket = openSocket(`${protocol}//${location.host}${workspaceApiPath('/ws')}?scene=${encodeURIComponent(id)}${roleQuery}`)
     socket = nextSocket
     socketId = id
     // Epochs count per connection.
@@ -168,14 +168,14 @@ export const createRealtimeConnectionController = (options: RealtimeConnectionOp
       if (socket !== nextSocket) return
       let parsed
       try {
-        parsed = parseSimulationRunWebSocketMessage(message.data)
+        parsed = parseSceneWebSocketMessage(message.data)
       } catch (err) {
         callbacks.onInvalidMessage(err instanceof Error ? err.message : 'Invalid WebSocket message')
         return
       }
       if (!parsed) return
-      if (parsed.workspaceId !== activeWorkspaceId() || parsed.simulationRunId !== id) {
-        callbacks.onInvalidMessage('Realtime message scope does not match the active Workspace and Simulation Run')
+      if (parsed.workspaceId !== activeWorkspaceId() || parsed.sceneId !== id) {
+        callbacks.onInvalidMessage('Realtime message scope does not match the active Workspace and scene')
         return
       }
       if (parsed.type === 'realtime.ready') {
@@ -235,7 +235,7 @@ export const createRealtimeConnectionController = (options: RealtimeConnectionOp
       if (socketId !== id || socket === null || socket.readyState !== WebSocket.OPEN) {
         throw new Error('The realtime channel is not open, so the switch was not sent; this screen keeps its roles')
       }
-      if (gate.epoch() === 0) throw new Error('The Run has not answered this screen yet, so the switch was not sent; this screen keeps its roles')
+      if (gate.epoch() === 0) throw new Error('The scene has not answered this screen yet, so the switch was not sent; this screen keeps its roles')
       if (switchFromEpoch !== null) throw new Error('A role switch is already under way')
       socket.send(JSON.stringify({ type: 'role.set', roles: roleIds }))
       switchFromEpoch = gate.epoch()
@@ -246,7 +246,7 @@ export const createRealtimeConnectionController = (options: RealtimeConnectionOp
     },
     sendRuntimeInput: (id, input): void => {
       if (inputSession === undefined || socketId !== id || socket === null || socket.readyState !== WebSocket.OPEN) {
-        throw new Error('Steering requires a connected open Run')
+        throw new Error('Steering requires a connected open scene')
       }
       if (socket.bufferedAmount > 0) throw new Error('Steering connection is busy')
       socket.send(JSON.stringify({

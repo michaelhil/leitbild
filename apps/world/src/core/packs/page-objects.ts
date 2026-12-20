@@ -1,4 +1,4 @@
-import type { OperationalObject, SimulationRunEvent } from '../model/index.ts'
+import type { OperationalObject, SceneEvent } from '../model/index.ts'
 import type { WorldPackView } from './protocol.ts'
 
 type PageObjectOf = (object: OperationalObject) => OperationalObject
@@ -7,10 +7,10 @@ const pageFormsOf = (packs: ReadonlyArray<WorldPackView>): ReadonlyMap<string, P
   new Map(packs.flatMap(pack => pack.physicalScenes === undefined ? [] : [[pack.descriptor.id, pack.physicalScenes.pageObject] as const]))
 
 /**
- * The objects as a Run page's reads carry them: an object of a Pack with
+ * The objects as a scene page's reads carry them: an object of a Pack with
  * physical scenes in that Pack's page form (its scene source stays with the
- * Run until the scene loads it), every other object as the Run holds it.
- * Pack runtimes, Capabilities, AI agents and persistence read the Run itself.
+ * scene until the scene loads it), every other object as the scene holds it.
+ * Pack runtimes, Capabilities, AI agents and persistence read the scene itself.
  */
 export const pageObjectsOf = (packs: ReadonlyArray<WorldPackView>, objects: ReadonlyArray<OperationalObject>): ReadonlyArray<OperationalObject> => {
   const forms = pageFormsOf(packs)
@@ -21,8 +21,8 @@ export const pageObjectsOf = (packs: ReadonlyArray<WorldPackView>, objects: Read
   })
 }
 
-/** A Run's events as its pages' live channel carries them: each upserted object in its page form. */
-export const pageEventsOf = (packs: ReadonlyArray<WorldPackView>, events: ReadonlyArray<SimulationRunEvent>): ReadonlyArray<SimulationRunEvent> => {
+/** A scene's events as its pages' live channel carries them: each upserted object in its page form. */
+export const pageEventsOf = (packs: ReadonlyArray<WorldPackView>, events: ReadonlyArray<SceneEvent>): ReadonlyArray<SceneEvent> => {
   const forms = pageFormsOf(packs)
   if (forms.size === 0 || !events.some(event => event.type === 'object.upserted' && forms.has(event.object.packId))) return events
   return events.map(event => {

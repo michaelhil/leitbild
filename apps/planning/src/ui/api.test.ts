@@ -43,7 +43,7 @@ describe('the Host boundary', () => {
     })
   })
 
-  test('create goes through the Definition revision; refresh is Workspace scoped with the plan in its input; facts read the Run', async () => {
+  test('create goes through the Definition revision; refresh is Workspace scoped with the plan in its input; facts read the scene', async () => {
     const { client, calls } = recording({ result: write, createdResources: [{ workspaceId: workspace, moduleId: 'planning', type: 'planning.plan', id: plan }] })
     const definition = {
       ref: { workspaceId: workspace, moduleId: 'planning', type: 'planning.plan-definition', id: 'blank' }, title: 'New plan', currentRevisionId: '0123456789abcdef',
@@ -55,10 +55,10 @@ describe('the Host boundary', () => {
     expect(createInputSchema.safeParse(calls[0]!.body!.input).success).toBe(true)
     expect(calls[1]!.body).toEqual({ expectedRevision: 4, input: { plan }, actor: { kind: 'human' } })
 
-    const facts = recording({ result: { run: { workspaceId: workspace, moduleId: 'world', type: 'world.simulation-run', id: 'run-1' }, observedAt: '2026-11-12T09:00:00Z', items: [] } })
-    await facts.client.facts('run-1', { text: 'pump', limit: 10 })
-    expect(facts.calls[0]!.path).toBe(`/api/workspaces/${workspace}/capabilities/world.simulation-run.planning-facts/invoke`)
-    expect(facts.calls[0]!.body!.resource).toEqual({ workspaceId: workspace, moduleId: 'world', type: 'world.simulation-run', id: 'run-1' })
+    const facts = recording({ result: { scene: { workspaceId: workspace, moduleId: 'world', type: 'world.scene', id: 'scene-1' }, observedAt: '2026-11-12T09:00:00Z', items: [] } })
+    await facts.client.facts('scene-1', { text: 'pump', limit: 10 })
+    expect(facts.calls[0]!.path).toBe(`/api/workspaces/${workspace}/capabilities/world.scene.planning-facts/invoke`)
+    expect(facts.calls[0]!.body!.resource).toEqual({ workspaceId: workspace, moduleId: 'world', type: 'world.scene', id: 'scene-1' })
   })
 
   test('Generate can be cancelled: the abort signal reaches the request', async () => {

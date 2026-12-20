@@ -258,7 +258,7 @@ export const createPhysicalSceneControllerForViewport = (viewport: PhysicalViewp
     surface: viewport.surface,
     setSources(sources: ReadonlyArray<PhysicalSceneSource>): void {
       if (destroyed) return
-      if (new Set(sources.map(source => source.descriptor.id)).size !== sources.length) throw new Error('Physical scene IDs must be unique in a Run')
+      if (new Set(sources.map(source => source.descriptor.id)).size !== sources.length) throw new Error('Physical scene IDs must be unique in a scene')
       const next = new Set(sources.map(source => source.descriptor.id)); let changed = false
       for (const [id, entry] of entries) if (!next.has(id)) { entry.generation = ++generation; cancelPreparation(entry); cancelOverview(entry); entries.delete(id); inspectionWorkingSet.forget(id); if (highlight?.drawingId === id) clearHighlight(); changed = true }
       for (const source of sources) {

@@ -1,5 +1,5 @@
 // Test-only Host process whose Modules remove a Workspace after 16 s, as World
-// stopping Runs may. Bun's 10 s idle timeout cuts such a request off in a server
+// stopping scenes may. Bun's 10 s idle timeout cuts such a request off in a server
 // process of its own, unlike a server running inside bun test. Prints
 // `ready <json>` with the port and the Workspace id. Exits when the test closes
 // its stdin, and after 45 s in any case, so a killed test run cannot leave it behind.

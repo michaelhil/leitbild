@@ -11,7 +11,7 @@ const job = (key: string, kind: 'tag-out' | 'work' | 'test' = 'work', equipment:
   durationWith: [], needs: [{ anyOf: ['ops'], amount: 1, handover: false }], continuous: true, checks: [], tags: [],
 })
 const plan = (fields: Partial<PlanInputs>) => planInputsSchema.parse({
-  settings: { title: 'Optimality', timeZone: 'Europe/Oslo', window: { start: '2026-11-16T06:00:00Z', end: '2026-11-16T12:00:00Z' }, dataDate: null, grid: '30min', currency: 'NOK', run: null },
+  settings: { title: 'Optimality', timeZone: 'Europe/Oslo', window: { start: '2026-11-16T06:00:00Z', end: '2026-11-16T12:00:00Z' }, dataDate: null, grid: '30min', currency: 'NOK', scene: null },
   equipment: [], groups: [],
   calendars: [{ key: 'always', label: 'Always', weekly: [], periods: [{ start: '2026-11-16T06:00:00Z', end: '2026-11-16T12:00:00Z' }], except: [], source: planner }],
   resources: [{ key: 'ops', label: 'Operator', kind: 'crew', count: 1, calendar: 'always', attributes: [], source: planner }],
@@ -115,7 +115,7 @@ describe("lane S's walk-4 plan, solved by the real search", () => {
     const { searchEngine } = await import('../solve/search.ts')
     const { laneKCheck, laneKVerify, laneKVerifyBound } = await import('../solve/fixtures/lane-k.ts')
     const inputs = planInputsSchema.parse({
-      settings: { title: 'Two deliveries', timeZone: 'Europe/Oslo', window: { start: '2026-09-03T08:00:00Z', end: '2026-09-03T14:00:00Z' }, dataDate: null, grid: '30min', currency: 'NOK', run: null },
+      settings: { title: 'Two deliveries', timeZone: 'Europe/Oslo', window: { start: '2026-09-03T08:00:00Z', end: '2026-09-03T14:00:00Z' }, dataDate: null, grid: '30min', currency: 'NOK', scene: null },
       equipment: [], groups: [],
       calendars: [{ key: 'always', label: 'Always', weekly: [{ days: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], from: '00:00', to: '00:00' }], periods: [], except: [], source: planner }],
       resources: ['a', 'b'].map(key => ({ key, label: `Truck ${key}`, kind: 'crew', count: 1, calendar: 'always', attributes: [], source: planner })),

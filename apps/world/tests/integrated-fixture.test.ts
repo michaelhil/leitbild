@@ -3,9 +3,9 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { newWorkspaceId } from '@leitbild/contracts'
-import type { ActorId, IsoTimestamp, SimulationRunId } from '../src/core/model/index.ts'
-import type { Actor } from '../src/core/simulation-runs/actors.ts'
-import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
+import type { ActorId, IsoTimestamp, SceneId } from '../src/core/model/index.ts'
+import type { Actor } from '../src/core/scenes/actors.ts'
+import { createSceneRegistry } from '../src/core/scenes/registry.ts'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import type { StoredScene } from '../src/core/scenes/stored.ts'
@@ -19,7 +19,7 @@ import { guardPlantTests } from './plant-hang-guard.ts'
 guardPlantTests()
 
 // The integrated all-pack evaluation fixture (plan v3.1 §6, V14): every World pack but situation-monitor in one Halden
-// Run, for the Run context (T08), the replay (T09) and the cross-pack worry scenes. It lives beside the tests and is
+// scene, for the scene context (T08), the replay (T09) and the cross-pack worry scenes. It lives beside the tests and is
 // never in the product catalog; the display probe saves it in its own Workspace (scripts/display-eval, fixture:<name>).
 
 const routing = createDirectRoutingAdapter()
@@ -28,9 +28,9 @@ const viewer: Actor = { id: 'actor:human:integrated-fixture' as ActorId, label: 
 const cleanups: Array<() => Promise<void>> = []
 afterAll(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup() })
 
-// The test drives the Run itself and holds no registry lease, so the registry's 30 s wall-clock idle close would shut it
+// The test drives the scene itself and holds no registry lease, so the registry's 30 s wall-clock idle close would shut it
 // mid-play on a loaded machine (the full suite at 432231069): a manual idle timer that the test never advances.
-const registryOn = (dataDir: string, workspaceId: ReturnType<typeof newWorkspaceId>, fixture: StoredScene) => createSimulationRunRegistry({
+const registryOn = (dataDir: string, workspaceId: ReturnType<typeof newWorkspaceId>, fixture: StoredScene) => createSceneRegistry({
   dataDir,
   workspaceId,
   idleRuntimeCloseTimer: createManualIdleTimer().arm,
@@ -40,7 +40,7 @@ const registryOn = (dataDir: string, workspaceId: ReturnType<typeof newWorkspace
   sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }),
 })
 
-// Each object's identity, lifecycle and status: what a restored Run must give back unchanged.
+// Each object's identity, lifecycle and status: what a restored scene must give back unchanged.
 const states = (objects: ReadonlyArray<any>) => objects.map(object => `${object.id} ${object.lifecycle} ${object.operational?.status ?? '-'}`).sort()
 
 describe('the integrated all-pack fixture', () => {
@@ -54,33 +54,33 @@ describe('the integrated all-pack fixture', () => {
     const workspaceId = newWorkspaceId()
     const first = registryOn(dataDir, workspaceId, fixture)
     cleanups.push(async () => { await first.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
-    const run = await first.create({ preparedId: fixture.arranged.id })
-    await run.setClock({ paused: true })
-    expect([...first.loadedCompiledScene(run.id).packs].sort()).toEqual(['electric-grid', 'fieldwork', 'process-plant', 'weather'])
-    const packsPresent = new Set(run.snapshot().objects.map(object => String(object.packId)))
+    const scene = await first.create({ preparedId: fixture.arranged.id })
+    await scene.setClock({ paused: true })
+    expect([...first.loadedCompiledScene(scene.id).packs].sort()).toEqual(['electric-grid', 'fieldwork', 'process-plant', 'weather'])
+    const packsPresent = new Set(scene.snapshot().objects.map(object => String(object.packId)))
     expect([...packsPresent].sort()).toEqual(['electric-grid', 'fieldwork', 'process-plant', 'weather'])
-    // No live pack (situation-monitor is left out), so the Run fast-forwards: plan §6's realtime budget came from it (architecture E15).
-    expect((await first.executionStatus(run.id)).maximumPace).toEqual({ available: true })
+    // No live pack (situation-monitor is left out), so the scene fast-forwards: plan §6's realtime budget came from it (architecture E15).
+    expect((await first.executionStatus(scene.id)).maximumPace).toEqual({ available: true })
 
-    const startedAt = Date.parse(run.snapshot().clock!.currentTime)
-    await run.runMaximumPace(new Date(startedAt + 120_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
-    const played = run.snapshot()
+    const startedAt = Date.parse(scene.snapshot().clock!.currentTime)
+    await scene.runMaximumPace(new Date(startedAt + 120_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
+    const played = scene.snapshot()
     expect(Date.parse(played.clock!.currentTime)).toBeGreaterThanOrEqual(startedAt + 120_000)
     // Every cue due in the two minutes started: the supply run's. The fixture adds none:
     // each evaluation scene declares its own disturbances as setup steps.
     const due = Object.entries(fixture.arranged.events!).filter(([, event]) => event.at <= 120).map(([id]) => id).sort()
-    const started = run.events().flatMap(event => event.type === 'scene.cue.started' ? [event.cueId] : []).sort()
+    const started = scene.events().flatMap(event => event.type === 'scene.cue.started' ? [event.cueId] : []).sort()
     expect(started).toEqual(due)
     expect(due).toEqual(expect.arrayContaining(['second-truck']))
     const savedObjects = states(played.objects)
     const savedClock = played.clock!.currentTime
-    const savedEvents = run.events().length
+    const savedEvents = scene.events().length
     await first.shutdown()
 
-    // A fresh registry on the same data restores the Run as it was and plays on.
+    // A fresh registry on the same data restores the scene as it was and plays on.
     const second = registryOn(dataDir, workspaceId, fixture)
     cleanups.push(() => second.shutdown())
-    const restored = await second.load(run.id as SimulationRunId)
+    const restored = await second.load(scene.id as SceneId)
     expect(states(restored.snapshot().objects)).toEqual(savedObjects)
     expect(restored.snapshot().clock!.currentTime).toBe(savedClock)
     expect(restored.events().length).toBeGreaterThanOrEqual(savedEvents)

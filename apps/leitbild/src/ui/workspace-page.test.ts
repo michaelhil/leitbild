@@ -74,14 +74,14 @@ describe('Continue', () => {
     const [item, ...rest] = continueItems([plan, study, room('r', '2026-11-08T11:00:00.000Z')])
     expect(item?.kind).toBe('plan')
     expect(item?.status).toBe('Plan')
-    // A Run and a plan of the same name read apart: each card says what it is (maint's walk 2, D10-02).
+    // A scene and a plan of the same name read apart: each card says what it is (maint's walk 2, D10-02).
     expect([continueKindLabel(item!.kind), continueKindLabel('running'), continueKindLabel('paused'), continueKindLabel('conversation')]).toEqual(['Plan', 'Simulation', 'Simulation', 'Conversation'])
     expect(item?.resource.ref).toEqual(plan.ref)
     expect(item?.facts.map(fact => fact.key)).toEqual(['option-count', 'updated-at'])
     expect(rest.map(entry => entry.kind)).toEqual(['conversation'])
   })
 
-  test('live Runs first, then paused Runs, then conversations, newest first; nothing without a page', () => {
+  test('live scenes first, then paused scenes, then conversations, newest first; nothing without a page', () => {
     const items = continueItems([
       room('r1', '2026-10-12T21:59:00.000Z'),
       run('paused-new', 'Paused', '2026-10-12T21:50:00.000Z'),
@@ -98,24 +98,24 @@ describe('Continue', () => {
   })
 
   test('cards carry at most two facts: when, and who or how much', () => {
-    const [runItem, roomItem] = continueItems([run('a', 'Running', '2026-10-12T20:00:00.000Z'), room('b', '2026-10-12T20:00:00.000Z')])
-    expect(runItem?.facts.map(fact => fact.key)).toEqual(['started-at', 'viewer-count'])
+    const [sceneItem, roomItem] = continueItems([run('a', 'Running', '2026-10-12T20:00:00.000Z'), room('b', '2026-10-12T20:00:00.000Z')])
+    expect(sceneItem?.facts.map(fact => fact.key)).toEqual(['started-at', 'viewer-count'])
     expect(roomItem?.facts.map(fact => fact.key)).toEqual(['message-count', 'last-activity-at'])
   })
 
-  test('a card opens its Run, conversation or plan; a plan about a Run opens beside that Run', () => {
+  test('a card opens its scene, conversation or plan; a plan about a scene opens beside that scene', () => {
     const plan = (links: ReadonlyArray<unknown>) => moduleResourceDescriptorSchema.parse({
       ref: { workspaceId: WS, moduleId: 'planning', type: 'planning.plan', id: 'plan-1' }, title: 'Train A outage',
       uiPath: `/workspaces/${WS}/planning?plan=plan-1`, links, capabilityIds: [], observedAt: '2026-11-20T10:00:00.000Z',
     })
-    const runRef = (id: string) => ({ workspaceId: WS, moduleId: 'world', type: 'world.simulation-run', id })
-    expect(continueHref(WS, run('run-1', 'Running', '2026-11-20T09:00:00.000Z'))).toBe(`/workspaces/${WS}?world=run-1`)
+    const sceneRef = (id: string) => ({ workspaceId: WS, moduleId: 'world', type: 'world.scene', id })
+    expect(continueHref(WS, run('scene-1', 'Running', '2026-11-20T09:00:00.000Z'))).toBe(`/workspaces/${WS}?world=scene-1`)
     expect(continueHref(WS, room('room-1', '2026-11-20T09:00:00.000Z'))).toBe(`/workspaces/${WS}?agents=room-1`)
     expect(continueHref(WS, plan([]))).toBe(`/workspaces/${WS}?planning=plan-1`)
-    expect(continueHref(WS, plan([{ rel: 'about', ref: runRef('run-1') }]))).toBe(`/workspaces/${WS}?world=run-1&planning=plan-1`)
-    // Only an `about` link to a simulation Run places the plan beside it.
-    expect(continueHref(WS, plan([{ rel: 'copy-of', ref: runRef('run-1') }]))).toBe(`/workspaces/${WS}?planning=plan-1`)
-    expect(continueHref(WS, plan([{ rel: 'about', ref: { ...runRef('other-1'), type: 'world.other' } }]))).toBe(`/workspaces/${WS}?planning=plan-1`)
+    expect(continueHref(WS, plan([{ rel: 'about', ref: sceneRef('scene-1') }]))).toBe(`/workspaces/${WS}?world=scene-1&planning=plan-1`)
+    // Only an `about` link to a scene places the plan beside it.
+    expect(continueHref(WS, plan([{ rel: 'copy-of', ref: sceneRef('scene-1') }]))).toBe(`/workspaces/${WS}?planning=plan-1`)
+    expect(continueHref(WS, plan([{ rel: 'about', ref: { ...sceneRef('other-1'), type: 'world.other' } }]))).toBe(`/workspaces/${WS}?planning=plan-1`)
   })
 
   test('other Resources are not continued', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import type { SimulationRunId } from '../src/core/model/index.ts'
+import type { SceneId } from '../src/core/model/index.ts'
 import {
   commandsForProcessPlantAction,
   compileProcessPlant,
@@ -24,7 +24,7 @@ const atPower = (tickMs: number) => {
   const run = (ms: number): void => {
     for (let elapsed = 0; elapsed < ms; elapsed += tickMs) {
       runtime.tick(tickMs)
-      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run-manual-actuations' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'scene-manual-actuations' as SceneId, sourceRuntimeId: 'process-plant.local' })
     }
   }
   const press = (path: string): void => runtime.writeCommand({ type: 'setVariable', path: path as VariablePath, value: true })

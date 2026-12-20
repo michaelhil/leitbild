@@ -1,5 +1,5 @@
 /** The few Host and World routes the display acceptance and performance scripts call on a loopback stack, as a
- * person's page calls them: Workspace Capabilities, Run presence, the display routes. */
+ * person's page calls them: Workspace Capabilities, scene presence, the display routes. */
 import { decodeSample } from '../../apps/world/src/features/displays/compose/wire.ts'
 
 const sleep = (ms: number): Promise<void> => new Promise(resolve => setTimeout(resolve, ms))
@@ -16,25 +16,25 @@ export const createStackApi = (origin: string, workspaceId: string) => {
     return text ? JSON.parse(text) : undefined
   }
   const ws = `/api/workspaces/${workspaceId}`
-  const runPath = (runId: string, suffix = ''): string => `${ws}/world/simulation-runs/${encodeURIComponent(runId)}${suffix}`
-  const ref = (id: string) => ({ workspaceId, moduleId: 'world', type: 'world.simulation-run', id })
+  const scenePath = (sceneId: string, suffix = ''): string => `${ws}/world/scenes/${encodeURIComponent(sceneId)}${suffix}`
+  const ref = (id: string) => ({ workspaceId, moduleId: 'world', type: 'world.scene', id })
   const invoke = (operationId: string, input: unknown, target: Record<string, unknown>): Promise<any> =>
     request(`${ws}/capabilities/${operationId}/invoke`, { ...target, input, actor })
-  const onRun = (runId: string, operationId: string, input: unknown): Promise<any> => invoke(operationId, input, { resource: ref(runId) })
-  const presence = (runId: string): Promise<any> => request(runPath(runId, '/presence'))
-  const simulationMs = async (runId: string): Promise<number> => Date.parse((await presence(runId)).execution.currentSimulationTime)
-  const createdRun = (result: any): string => {
-    const resource = result.createdResources?.find((entry: { type: string }) => entry.type === 'world.simulation-run') ?? result.result?.resource ?? result.result
-    if (typeof resource?.id !== 'string') throw new Error(`no Run in the result: ${JSON.stringify(result).slice(0, 400)}`)
+  const onScene = (sceneId: string, operationId: string, input: unknown): Promise<any> => invoke(operationId, input, { resource: ref(sceneId) })
+  const presence = (sceneId: string): Promise<any> => request(scenePath(sceneId, '/presence'))
+  const simulationMs = async (sceneId: string): Promise<number> => Date.parse((await presence(sceneId)).execution.currentSimulationTime)
+  const createdScene = (result: any): string => {
+    const resource = result.createdResources?.find((entry: { type: string }) => entry.type === 'world.scene') ?? result.result?.resource ?? result.result
+    if (typeof resource?.id !== 'string') throw new Error(`no scene in the result: ${JSON.stringify(result).slice(0, 400)}`)
     return resource.id
   }
   return {
-    request, invoke, onRun, presence, simulationMs, runPath,
-    pause: (runId: string) => onRun(runId, 'world.simulation-run.execution.set', { playback: 'paused' }),
-    playRealtime: (runId: string) => onRun(runId, 'world.simulation-run.execution.set', { playback: 'playing', pace: 'realtime' }),
-    rename: async (runId: string, name: string) => onRun(runId, 'world.simulation-run.rename', { name, expectedTitle: (await presence(runId)).title }),
-    /** An independent paused copy at the Run's instant. */
-    copy: async (runId: string, name: string): Promise<string> => createdRun(await onRun(runId, 'world.simulation-run.copy', { name })),
+    request, invoke, onScene, presence, simulationMs, scenePath,
+    pause: (sceneId: string) => onScene(sceneId, 'world.scene.execution.set', { playback: 'paused' }),
+    playRealtime: (sceneId: string) => onScene(sceneId, 'world.scene.execution.set', { playback: 'playing', pace: 'realtime' }),
+    rename: async (sceneId: string, name: string) => onScene(sceneId, 'world.scene.rename', { name, expectedTitle: (await presence(sceneId)).title }),
+    /** An independent paused copy at the scene's instant. */
+    copy: async (sceneId: string, name: string): Promise<string> => createdScene(await onScene(sceneId, 'world.scene.copy', { name })),
     /** Starts a featured demo through its Definition's published Capability, as the Host's Start demo does; paused. */
     launchFeatured: async (definitionId: string): Promise<string> => {
       const featured = await request('/api/featured-definitions')
@@ -42,36 +42,36 @@ export const createStackApi = (origin: string, workspaceId: string) => {
       if (!demo) throw new Error(`featured definition ${definitionId} missing`)
       const { definitions } = await request(`${ws}/definitions?moduleId=world`)
       const descriptor = definitions.find((entry: any) => entry.ref.moduleId === 'world' && entry.ref.id === definitionId)
-      const runId = createdRun(await invoke(descriptor.primaryCapabilityId, {}, { definition: { ...descriptor.ref, revisionId: demo.revisionId } }))
-      await onRun(runId, 'world.simulation-run.execution.set', { playback: 'paused' })
-      return runId
+      const sceneId = createdScene(await invoke(descriptor.primaryCapabilityId, {}, { definition: { ...descriptor.ref, revisionId: demo.revisionId } }))
+      await onScene(sceneId, 'world.scene.execution.set', { playback: 'paused' })
+      return sceneId
     },
-    /** Advances `minutes` of Run time at maximum pace and waits until it stands paused there. */
-    advance: async (runId: string, minutes: number, onProgress?: (at: string) => void): Promise<string> => {
-      const target = await simulationMs(runId) + minutes * 60_000
-      await onRun(runId, 'world.simulation-run.execution.advance', { minutes, onComplete: 'pause' })
+    /** Advances `minutes` of scene time at maximum pace and waits until it stands paused there. */
+    advance: async (sceneId: string, minutes: number, onProgress?: (at: string) => void): Promise<string> => {
+      const target = await simulationMs(sceneId) + minutes * 60_000
+      await onScene(sceneId, 'world.scene.execution.advance', { minutes, onComplete: 'pause' })
       for (;;) {
         await sleep(3_000)
-        const state = await presence(runId)
+        const state = await presence(sceneId)
         const at = Date.parse(state.execution.currentSimulationTime)
         if (state.execution.playback === 'paused' && at >= target - 1_000) return state.execution.currentSimulationTime
         onProgress?.(state.execution.currentSimulationTime)
       }
     },
-    /** The Run's Historian status (samples held against its budget). */
-    historian: async (runId: string): Promise<any> => (await onRun(runId, 'world.simulation-run.history-series.list', { limit: 1 })).result?.status ?? null,
-    /** Loads the Run (World keeps a Run loaded only while someone uses it). */
-    load: (runId: string): Promise<any> => request(runPath(runId)),
-    objects: async (runId: string): Promise<ReadonlyArray<any>> => (await request(runPath(runId, '/objects'))).objects,
+    /** The scene's Historian status (samples held against its budget). */
+    historian: async (sceneId: string): Promise<any> => (await onScene(sceneId, 'world.scene.history-series.list', { limit: 1 })).result?.status ?? null,
+    /** Loads the scene (World keeps a scene loaded only while someone uses it). */
+    load: (sceneId: string): Promise<any> => request(scenePath(sceneId)),
+    objects: async (sceneId: string): Promise<ReadonlyArray<any>> => (await request(scenePath(sceneId, '/objects'))).objects,
     /** World's default display of a subject as it composes it now (POST displays/default), compiled (POST displays/view). */
-    defaultView: async (runId: string, subject: string): Promise<{ readonly state: string; readonly view: any }> => {
-      const { result } = await request(runPath(runId, '/displays/default'), { subject })
-      const { view } = await request(runPath(runId, '/displays/view'), { state: result.view.state })
+    defaultView: async (sceneId: string, subject: string): Promise<{ readonly state: string; readonly view: any }> => {
+      const { result } = await request(scenePath(sceneId, '/displays/default'), { subject })
+      const { view } = await request(scenePath(sceneId, '/displays/view'), { state: result.view.state })
       return { state: result.view.state, view }
     },
-    view: async (runId: string, state: string): Promise<any> => (await request(runPath(runId, '/displays/view'), { state })).view,
+    view: async (sceneId: string, state: string): Promise<any> => (await request(scenePath(sceneId, '/displays/view'), { state })).view,
     /** The sample World composed, decoded from the wire as the vignette decodes it (compose/wire.ts; a sample before it decodes to itself). */
-    sample: async (runId: string, state: string): Promise<any> => decodeSample((await request(runPath(runId, '/displays/sample'), { state })).sample),
+    sample: async (sceneId: string, state: string): Promise<any> => decodeSample((await request(scenePath(sceneId, '/displays/sample'), { state })).sample),
   }
 }
 export type StackApi = ReturnType<typeof createStackApi>

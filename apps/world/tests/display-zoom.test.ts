@@ -322,7 +322,7 @@ describe('a display shown as a screen\'s surface', () => {
     const overview = fittedDisplayZoom(generated({ body: null }))
     expect(overview).toEqual({ zoom: 1, fit: true, auto: false, corrections: 2 })
     expect(storedDisplayZoom(overview)).toBeNull()
-    // The Run dashboard and an answer's advice alike.
+    // The scene dashboard and an answer's advice alike.
     expect(fittedDisplayZoom(generated())).toMatchObject({ zoom: 1, fit: true, auto: false })
     expect(fittedDisplayZoom(advice({ body: null }))).toMatchObject({ zoom: 1, fit: true, auto: false })
     // Measured before its frame reports, it is still fitted and still owed its fit.
@@ -423,7 +423,7 @@ describe('a display shown as a screen\'s surface', () => {
     expect(awaitsFirstFit(initialDisplayZoom(generated(), { zoom: 0.75 }))).toBe(false)
   })
 
-  test('the Run dashboard opens at the fit a Fit press gives and takes the same one correction', () => {
+  test('the scene dashboard opens at the fit a Fit press gives and takes the same one correction', () => {
     const needed = { kind: 'generated' as const, minWidth: 1, width: 1050, height: 600 }
     let opened = reduceDisplayZoom(fittedDisplayZoom(generated()), { type: 'extent' }, generated({ extent: needed }))
     let pressed = reduceDisplayZoom(initialDisplayZoom(generated(), null), { type: 'extent' }, generated({ extent: needed }))
@@ -443,26 +443,26 @@ describe('a display shown as a screen\'s surface', () => {
 })
 
 describe('display zoom storage', () => {
-  test('remembers overview zoom per Run and Plant in a bounded list', () => {
+  test('remembers overview zoom per scene and Plant in a bounded list', () => {
     const storage = createMemoryStorage()
     const store = createDisplayZoomStore({ storageKey: 'zoom-test', limit: 2, storage })
-    store.write(overviewZoomKey('run-1', 'unit-a'), { zoom: 1.25 })
-    store.write(overviewZoomKey('run-1', 'unit-b'), { zoom: 0.75 })
-    store.write(overviewZoomKey('run-1', 'unit-a'), { zoom: 1.5 })
-    store.write(overviewZoomKey('run-1', 'unit-c'), { zoom: 2 })
+    store.write(overviewZoomKey('scene-1', 'unit-a'), { zoom: 1.25 })
+    store.write(overviewZoomKey('scene-1', 'unit-b'), { zoom: 0.75 })
+    store.write(overviewZoomKey('scene-1', 'unit-a'), { zoom: 1.5 })
+    store.write(overviewZoomKey('scene-1', 'unit-c'), { zoom: 2 })
 
-    expect(store.read('run-1:unit-a')).toEqual({ zoom: 1.5 })
-    expect(store.read('run-1:unit-b')).toBeNull()
-    expect(store.read('run-1:unit-c')).toEqual({ zoom: 2 })
-    store.forget('run-1:unit-a')
-    expect(store.read('run-1:unit-a')).toBeNull()
-    expect(store.read('run-1:unit-c')).toEqual({ zoom: 2 })
+    expect(store.read('scene-1:unit-a')).toEqual({ zoom: 1.5 })
+    expect(store.read('scene-1:unit-b')).toBeNull()
+    expect(store.read('scene-1:unit-c')).toEqual({ zoom: 2 })
+    store.forget('scene-1:unit-a')
+    expect(store.read('scene-1:unit-a')).toBeNull()
+    expect(store.read('scene-1:unit-c')).toEqual({ zoom: 2 })
   })
 
   test('overview zoom goes to the given local storage and answer zoom to the session storage', () => {
     const local = createMemoryStorage()
     const session = createMemoryStorage()
-    overviewZoomStore(local).write('run-1:unit-a', { zoom: 1.1 })
+    overviewZoomStore(local).write('scene-1:unit-a', { zoom: 1.1 })
     answerZoomStore(session).write('room/turn/call/key', { zoom: 0.9 })
     expect([...local.values.keys()]).toEqual(['leitbild.processDisplayZoom.v2'])
     expect([...session.values.keys()]).toEqual(['leitbild.processDisplayAnswerZoom.v2'])
@@ -471,12 +471,12 @@ describe('display zoom storage', () => {
   test('rejects unreadable storage visibly instead of overwriting it', () => {
     const storage = createMemoryStorage()
     const store = createDisplayZoomStore({ storageKey: 'zoom-test', limit: 10, storage })
-    storage.setItem('zoom-test', '[["run-1:unit-a",{"zoom":9}]]')
-    expect(() => store.read('run-1:unit-a')).toThrow('out of range')
-    expect(() => store.write('run-1:unit-b', { zoom: 1 })).toThrow('out of range')
-    storage.setItem('zoom-test', '[["run-1:unit-a",{"zoom":0.51,"fit":true}]]')
-    expect(() => store.read('run-1:unit-a')).toThrow('unknown fields: fit')
+    storage.setItem('zoom-test', '[["scene-1:unit-a",{"zoom":9}]]')
+    expect(() => store.read('scene-1:unit-a')).toThrow('out of range')
+    expect(() => store.write('scene-1:unit-b', { zoom: 1 })).toThrow('out of range')
+    storage.setItem('zoom-test', '[["scene-1:unit-a",{"zoom":0.51,"fit":true}]]')
+    expect(() => store.read('scene-1:unit-a')).toThrow('unknown fields: fit')
     storage.setItem('zoom-test', 'not json')
-    expect(() => store.read('run-1:unit-a')).toThrow('invalid JSON')
+    expect(() => store.read('scene-1:unit-a')).toThrow('invalid JSON')
   })
 })

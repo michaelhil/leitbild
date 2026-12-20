@@ -17,7 +17,7 @@
     "objectives": [
       "Build a sourced picture across Norway; distinguish observations, scheduled roadworks, warnings and camera availability.",
       "Inspect original evidence, measurement times, warning validity and provider advice. Missing coverage is not proof that nothing happened.",
-      "Open the Run Assistant to discover sources and summarize retained evidence. Media references do not give the assistant video understanding."
+      "Open the scene Assistant to discover sources and summarize retained evidence. Media references do not give the assistant video understanding."
     ],
     "guide": {
       "id": "guide:monitor",
@@ -30,7 +30,7 @@
         {"id": "summary", "title": "Ask the Assistant", "instruction": "Edit and send the suggestion. Inspect the actual response and its cited reads. If no provider is available, Skip and inspect source records manually. A camera listing does not prove image understanding.", "effects": [{"id": "prompt", "target": {"kind": "composer"}, "action": {"kind": "draft", "text": "Summarise the currently available Norway situation observations. Cite original evidence and distinguish expired, scheduled, missing and current coverage."}}], "completion": {"kind": "prompt-response", "effectId": "prompt"}},
         {"id": "gaps", "title": "Inspect a coverage gap", "instruction": "Find a missing, unavailable or expired source, or explicitly record that none is currently shown. Explain what cannot be concluded. Do not fabricate a deterministic fault or media interpretation to complete the tour.", "completion": {"kind": "acknowledge"}},
         {"id": "live-clock", "title": "Continue in live time", "instruction": "Follow source refreshes in wall time and keep original evidence links with your conclusions. This scene does not support fast-forwarding external events.", "completion": {"kind": "acknowledge"}},
-        {"id": "explore", "title": "Continue exploring", "instruction": "This guide is finished. The same Run remains available. Pause or stop guidance whenever you wish; those controls do not pause the shared simulation. Copy the Run before trying a different intervention. Acknowledgements record your choice to continue, not a qualification.", "completion": {"kind": "acknowledge"}}
+        {"id": "explore", "title": "Continue exploring", "instruction": "This guide is finished. The same scene remains available. Pause or stop guidance whenever you wish; those controls do not pause the shared simulation. Copy the scene before trying a different intervention. Acknowledgements record your choice to continue, not a qualification.", "completion": {"kind": "acknowledge"}}
       ]
     },
     "version": 0

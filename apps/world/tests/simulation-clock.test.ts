@@ -16,7 +16,7 @@ test('a Pack default simulation runtime exposes physics controls without an expl
   expect(sceneUsesSimulationTime(plant, [processPlantPackView])).toBe(true)
 })
 
-test('Run clock separates simulation epoch, monotonic elapsed duration and wall observation time', () => {
+test('Scene clock separates simulation epoch, monotonic elapsed duration and wall observation time', () => {
   let wall = Date.parse('2026-09-02T12:00:00Z')
   let mono = 1000
   const epoch = '2000-01-01T00:00:00.000Z' as IsoTimestamp

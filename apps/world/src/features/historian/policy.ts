@@ -13,13 +13,13 @@ export type HistorianLimitOverrides = Partial<Omit<HistorianLimits, 'maxSamples'
 /**
  * Disk one stored sample takes at steady state: its table row and its entries
  * in the three sample indexes, in pages that eviction churns. Measured on a
- * local four-unit Halden Run (its winter scene of the time, 3,256 series, the process
+ * local four-unit Halden scene (its winter scene of the time, 3,256 series, the process
  * plant, grid and weather recording selections on): its real 40-minute stream
  * replayed eight times over (320 simulated minutes) into a 256 MiB history
  * held 632,511 samples in 222.0 MB, 351 bytes each counting free pages (342
  * to 347 before any eviction; a v1 file written before exception recording
  * measured 356). Budgeted at 384 bytes, 9 % above, for less favourable page
- * fill on other Runs; the store also evicts when the pages in use exceed the
+ * fill on other scenes; the store also evicts when the pages in use exceed the
  * file's share, whatever the samples weigh. At 256 MiB: 633,429 samples, on
  * Halden 67 minutes of every series at steady state (149 stored a second).
  */
@@ -44,7 +44,7 @@ export const historianSampleBudget = (maxBytes: number): number => Math.floor((m
  * Exception recording. A sample is stored only where it says something the
  * series' last stored sample does not: another quality, another boolean or
  * string, or a number more than `relativeDeadband` of its magnitude away;
- * or `sampleHoldMs` of Run time has passed since that sample (a heartbeat).
+ * or `sampleHoldMs` of scene time has passed since that sample (a heartbeat).
  *
  * The heartbeat bounds every gap between a series' stored samples to the hold
  * plus the time its source stays silent: one recording interval, or up to a
@@ -73,7 +73,7 @@ export const relativeDeadband = 1e-5
  * The longest a recording series goes without a stored sample: the heartbeat
  * and the minute its source may stay silent. A reader holds a stored value
  * until the next one, across a silence up to this long and no longer: a
- * longer one is a gap in the record (nothing was offered, the Run was not
+ * longer one is a gap in the record (nothing was offered, the scene was not
  * recording). It is served with the samples a display draws, so no reader
  * guesses it from a recording interval.
  */
@@ -91,7 +91,7 @@ export const resolveHistorianLimits = (overrides: HistorianLimitOverrides = {}):
 
 export const defaultHistorianLimits: HistorianLimits = resolveHistorianLimits()
 
-export const runHistorianStatusSchema = z.object({
+export const sceneHistorianStatusSchema = z.object({
   seriesCount: z.number().int().nonnegative().nullable(),
   sampleCount: z.number().int().nonnegative().nullable(),
   firstObservedAt: z.string().nullable(), lastObservedAt: z.string().nullable(),
@@ -102,4 +102,4 @@ export const runHistorianStatusSchema = z.object({
   walBytes: z.number().int().nonnegative().nullable(),
   limits: z.object({ maxSamples: z.number(), maxAgeMs: z.number(), maxBytes: z.number(), minFreeBytes: z.number() }).strict(),
 }).strict()
-export type RunHistorianStatus = z.infer<typeof runHistorianStatusSchema>
+export type SceneHistorianStatus = z.infer<typeof sceneHistorianStatusSchema>

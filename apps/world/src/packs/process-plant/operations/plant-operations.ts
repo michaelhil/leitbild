@@ -14,7 +14,7 @@ import {
 // commands they issued that it accepted (who, when, what it wrote, and the
 // proposal an approval executed), and its proposal book. This is the Pack's
 // runtime-private index for displays, proposals and the latest accepted
-// intervention on each canonical control; the Run's durable events stay the record. It
+// intervention on each canonical control; the scene's durable events stay the record. It
 // persists with the Plant's runtime state as an optional field, written only
 // while it holds something (plan-final O-D4): a state without it has none.
 

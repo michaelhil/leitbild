@@ -7,7 +7,7 @@ export const planningLocatorSchema = z.string().min(3).max(512)
 
 /**
  * How a value is known. design: a declared model or type value. configured: set by the scene or an
- * operator and changeable during a Run (Fieldwork typed properties). observed: a reading at `at`.
+ * operator and changeable during a scene (Fieldwork typed properties). observed: a reading at `at`.
  * owner-estimate: the owning Pack's prediction.
  */
 export const planningFactBasisSchema = z.enum(['design', 'configured', 'observed', 'owner-estimate'])
@@ -49,7 +49,7 @@ export const planningProjectionOutputSchema = z.object({
 }).strict()
 export type PlanningProjectionOutput = z.infer<typeof planningProjectionOutputSchema>
 
-/** Input of world.simulation-run.planning-facts: search with text or kind, or read exact subjects. */
+/** Input of world.scene.planning-facts: search with text or kind, or read exact subjects. */
 export const planningFactsInputSchema = z.object({
   text: z.string().trim().min(1).max(120).optional().describe('Words to find in names, e.g. "feed pump" or "truck". All words must match.'),
   kind: z.string().min(1).max(80).optional().describe('Only items of this kind, as named in a previous answer, e.g. "pump".'),
@@ -64,15 +64,15 @@ export const planningFactsInputSchema = z.object({
 })
 export type PlanningFactsInput = z.infer<typeof planningFactsInputSchema>
 
-/** The World Simulation Run a facts answer was read from. */
-export const planningFactsRunSchema = workspaceResourceReferenceSchema.refine(
-  run => run.moduleId === 'world' && run.type === 'world.simulation-run',
-  'Planning facts are read from a World Simulation Run',
+/** The World scene a facts answer was read from. */
+export const planningFactsSceneSchema = workspaceResourceReferenceSchema.refine(
+  scene => scene.moduleId === 'world' && scene.type === 'world.scene',
+  'Planning facts are read from a World scene',
 )
 
 /** One page of planning facts. An item may continue on the next page under the same locator; join facts by locator. */
 export const planningFactsOutputSchema = z.object({
-  run: planningFactsRunSchema,
+  scene: planningFactsSceneSchema,
   // Wall time of the read; each fact keeps its own simulation `at`.
   observedAt: z.iso.datetime(),
   // One page: at most 32 exact subjects, or at most 20 search results.

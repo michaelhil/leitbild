@@ -23,7 +23,7 @@ export type ReadInput = z.input<typeof readInputSchema>
 export type BaselineInput = z.input<typeof baselineInputSchema>
 
 export const PLAN = 'planning.plan'
-export const RUN = 'world.simulation-run'
+export const SCENE = 'world.scene'
 
 export interface PlanningRequestError extends Error {
   readonly status: number
@@ -67,7 +67,7 @@ export const createPlanningClient = (workspaceId: string, transport: Transport =
   return {
     workspaceId,
     planRef,
-    /** Plans and simulation Runs in this Workspace, from Host's resource catalogue. */
+    /** Plans and scenes in this Workspace, from Host's resource catalogue. */
     catalog: async () => workspaceResourceCatalogSchema.parse(await request(`${base}/resources`)),
     /** Planning's Definitions, from Host's catalogue. */
     definitions: async () => workspaceDefinitionCatalogSchema.parse(await request(`${base}/definitions?moduleId=planning`)),
@@ -75,9 +75,9 @@ export const createPlanningClient = (workspaceId: string, transport: Transport =
       definition: { ...definition.ref, revisionId: definition.currentRevisionId },
       input: { ...(edits === undefined ? {} : { edits }), ...(grid === undefined ? {} : { grid }) },
     }, writeResultSchema),
-    createDemo: (definition: ModuleDefinitionDescriptor, run: string, signal?: AbortSignal) => invoke('planning.plan.create', {
+    createDemo: (definition: ModuleDefinitionDescriptor, scene: string, signal?: AbortSignal) => invoke('planning.plan.create', {
       definition: { ...definition.ref, revisionId: definition.currentRevisionId },
-      input: { demoRun: run },
+      input: { demoScene: scene },
     }, writeResultSchema, signal),
     read: async (id: string, input: ReadInput): Promise<InspectionView> =>
       (await invoke('planning.plan.read', { resource: planRef(id), input }, inspectionViewSchema)).result,
@@ -91,20 +91,20 @@ export const createPlanningClient = (workspaceId: string, transport: Transport =
       (await invoke('planning.plan.display', { resource: planRef(id), input }, scheduleDisplayResultSchema)).result,
     baseline: async (id: string, expectedRevision: number, input: BaselineInput): Promise<WriteResult> =>
       (await invoke('planning.plan.baseline', { resource: planRef(id), expectedRevision, input }, writeResultSchema)).result,
-    /** Copies the linked Run's current values into the plan. Workspace scope: the plan travels in the input. */
+    /** Copies the linked scene's current values into the plan. Workspace scope: the plan travels in the input. */
     refresh: async (id: string, expectedRevision: number): Promise<WriteResult> =>
       (await invoke('planning.sources.refresh', { expectedRevision, input: { plan: id } }, writeResultSchema)).result,
-    /** World's read-only facts query on one Run. */
-    facts: async (runId: string, input: PlanningFactsInput): Promise<PlanningFactsOutput> =>
-      (await invoke('world.simulation-run.planning-facts', { resource: workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: RUN, id: runId }), input }, planningFactsOutputSchema)).result,
-    askAssistant: async (planId: string, runId: string, prompt: string, title: string, signal?: AbortSignal): Promise<WorkspaceResourceReference> => {
+    /** World's read-only facts query on one scene. */
+    facts: async (sceneId: string, input: PlanningFactsInput): Promise<PlanningFactsOutput> =>
+      (await invoke('world.scene.planning-facts', { resource: workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: SCENE, id: sceneId }), input }, planningFactsOutputSchema)).result,
+    askAssistant: async (planId: string, sceneId: string, prompt: string, title: string, signal?: AbortSignal): Promise<WorkspaceResourceReference> => {
       const catalog = workspaceCapabilityCatalogSchema.parse(await request(`${base}/capabilities?moduleId=agents`, signal === undefined ? undefined : { signal }))
       if (!catalog.capabilities.some(capability => capability.id === 'agents.assistance.open')) {
         throw new Error('The Assistant is unavailable in this Workspace. Your schedules are saved here.')
       }
-      const run = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: RUN, id: runId })
+      const scene = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: SCENE, id: sceneId })
       const answer = await invoke('agents.assistance.open', {
-        input: { conversation: 'new', scope: { kind: 'workspace' }, title, prompt, focusedSubjects: [planRef(planId), run] },
+        input: { conversation: 'new', scope: { kind: 'workspace' }, title, prompt, focusedSubjects: [planRef(planId), scene] },
       }, z.object({ resource: workspaceResourceReferenceSchema, uiPath: relativeUiPathSchema, reused: z.boolean() }).strict(), signal)
       const room = answer.result.resource
       if (room.workspaceId !== workspaceId || room.moduleId !== 'agents' || room.type !== 'agents.room') {

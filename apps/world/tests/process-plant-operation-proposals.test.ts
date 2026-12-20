@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from 'bun:test'
-import type { SimulationRunId } from '../src/core/model/index.ts'
+import type { SceneId } from '../src/core/model/index.ts'
 import {
   commandsForProcessPlantAction,
   compileProcessPlant,
@@ -97,7 +97,7 @@ describe('proposing an operation', () => {
     expect(proposalEvent(step.transitions[0]!).type).toBe('process-plant.proposal.recorded')
   })
 
-  test('refuses what is not on offer, what the I&C refuses, uncited or unpublished evidence, and the Run itself', () => {
+  test('refuses what is not on offer, what the I&C refuses, uncited or unpublished evidence, and the scene itself', () => {
     expect(proposeOperation(emptyProposalBook, request({ write: { path: 'plant.fcv' as VariablePath, value: 0 } }), ports).reason).toBe('Not offered to operators: AUTO · L held to 55 %')
     refusal = 'Safety injection on low pressurizer pressure can be blocked only below P-11'
     expect(proposeOperation(emptyProposalBook, request(), ports).reason).toBe('Safety injection on low pressurizer pressure can be blocked only below P-11')
@@ -211,7 +211,7 @@ describe('the stuck-open PORV on the four-loop plant (demo beat 4)', () => {
     const protection = createProcessPlantProtectionRunner({ system: plant, protection: plant.automation })
     const step = () => {
       runtime.tick(1_000)
-      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run-proposals' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'scene-proposals' as SceneId, sourceRuntimeId: 'process-plant.local' })
     }
     const controls = derivePlantControls(plant)
     const plantPorts: ProposalPorts = {

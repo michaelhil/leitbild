@@ -45,7 +45,7 @@
     draft?: Write | null
     /** What is selected, so the symbol shows it activated; null when nothing is. */
     onSelected?: (path: VariablePath | null) => void
-    /** The plant time the Run accepted a command at, once the Plant's operations log has it: its travel is timed from then. */
+    /** The plant time the scene accepted a command at, once the Plant's operations log has it: its travel is timed from then. */
     acceptedAt?: (commandId: string) => number | undefined
   } = $props()
 
@@ -125,7 +125,7 @@
   const selectedOption = $derived(selectedControl === undefined || selection === null ? undefined : optionOf(selectedControl, selection.value))
   const sentControl = $derived(sent === null ? undefined : view.controls.find(control => control.path === sent!.path))
   const sentOption = $derived(sentControl === undefined || sent === null ? undefined : optionOf(sentControl, sent.value))
-  // Timed from when the Run accepted it where the log says so, else from the sample it was sent at.
+  // Timed from when the scene accepted it where the log says so, else from the sample it was sent at.
   const phase = $derived.by(() => {
     if (sent === null || sentControl === undefined || sentOption === undefined) return null
     const accepted = sent.commandId === undefined ? undefined : acceptedAt?.(sent.commandId)
@@ -171,7 +171,7 @@
     }
   }
 
-  // A RESET slid, by its actuation: sent, then the Run's answer; the reset itself shows as the hold lifting.
+  // A RESET slid, by its actuation: sent, then the scene's answer; the reset itself shows as the hold lifting.
   let resetting = $state.raw<Readonly<Record<string, 'sending' | Outcome>>>({})
   const runReset = async (ruleId: string): Promise<void> => {
     if (stale || resetting[ruleId] === 'sending') return

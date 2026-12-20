@@ -9,10 +9,10 @@ const issueMessages = (value: string): ReadonlyArray<string> => {
 describe('relative UI path contract', () => {
   test.each([
     '/',
-    '/workspaces/x/world/runs/r',
-    '/workspaces/ws-1/world/runs/r?roles=control&view=map',
+    '/workspaces/x/world/scenes/r',
+    '/workspaces/ws-1/world/scenes/r?roles=control&view=map',
     '/workspaces/ws-1/agents?room=room-1',
-    '/workspaces/a%20b/world/runs/r#timeline',
+    '/workspaces/a%20b/world/scenes/r#timeline',
     // Both resolve on the Leitbild origin: a doubled slash after a segment, and an encoded backslash, which browsers keep encoded.
     '/..//evil.example',
     '/%5Cevil.example',
@@ -21,7 +21,7 @@ describe('relative UI path contract', () => {
   })
 
   test.each([
-    ['workspaces/x/world/runs/r', 'UI path must start with /'],
+    ['workspaces/x/world/scenes/r', 'UI path must start with /'],
     ['//evil.example/x', 'UI path must not start with // or /\\'],
     ['//evil.example/x', 'UI path must stay on the Leitbild origin'],
     ['/\\evil.example', 'UI path must not start with // or /\\'],

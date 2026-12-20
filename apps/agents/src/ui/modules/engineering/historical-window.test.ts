@@ -3,7 +3,7 @@ import type { EngineeringInputBasis } from '@leitbild/contracts'
 import { calculationRequest, snapshotRefreshSupported, type CalculationReceipt } from './model.ts'
 import { renderCalculation } from './render.ts'
 
-const source = { workspaceId: '11111111-1111-4111-8111-111111111111', moduleId: 'world', type: 'world.simulation-run', id: 'run-thermal' } as EngineeringInputBasis['source']
+const source = { workspaceId: '11111111-1111-4111-8111-111111111111', moduleId: 'world', type: 'world.scene', id: 'scene-thermal' } as EngineeringInputBasis['source']
 const first: EngineeringInputBasis = { source, profile: 'plant-thermal', profileRevision: 'engineering-research-1', subjectId: 'plant:thermal', digest: 'a'.repeat(64),
   frame: { epoch: '22222222-2222-4222-8222-222222222222', compiledDigest: 'c'.repeat(64), sequence: 1, simulationAt: '2026-11-08T12:00:00.000Z', observedAt: '2026-11-08T12:00:01.000Z' },
   quantities: [{ id: 'temperature', label: 'Temperature', quantity: 'temperature', unit: 'degC', value: 180, quality: 'good' }],
@@ -24,11 +24,11 @@ describe('historical observations in the calculation pane', () => {
     expect(calculationRequest(history, new Map(), false)).toEqual(history.request)
     expect(snapshotRefreshSupported(receipt([first, { ...later, frame: { ...first.frame, sequence: 2 } }]))).toBe(false)
   })
-  test('source identity is independent of JSON key order; distinct subjects and Runs keep their own instant', () => {
+  test('source identity is independent of JSON key order; distinct subjects and scenes keep their own instant', () => {
     const reordered = { id: source.id, type: source.type, moduleId: source.moduleId, workspaceId: source.workspaceId }
     expect(snapshotRefreshSupported(receipt([first, { ...later, source: reordered }]))).toBe(false)
     expect(snapshotRefreshSupported(receipt([first, { ...later, subjectId: 'plant:other' }]))).toBe(true)
-    expect(snapshotRefreshSupported(receipt([first, { ...later, source: { ...source, id: 'run-other' as typeof source.id } }]))).toBe(true)
+    expect(snapshotRefreshSupported(receipt([first, { ...later, source: { ...source, id: 'scene-other' as typeof source.id } }]))).toBe(true)
     expect(snapshotRefreshSupported(receipt([first, { ...first, digest: 'e'.repeat(64) }]))).toBe(true)
     expect(snapshotRefreshSupported(receipt([]))).toBe(true)
   })
@@ -52,19 +52,19 @@ test('historical pane disables refresh with an explanation, preserves rerun and 
   let runs = 0
   renderCalculation(node('main') as unknown as HTMLElement, receipt([later, first]), [{ allowed: true }, { allowed: true }], { run: () => { runs += 1 } })
   expect(runs).toBe(0)
-  expect(made.find(item => item.tag === 'button' && item.textContent === 'Refresh from current Run')?.disabled).toBe(true)
+  expect(made.find(item => item.tag === 'button' && item.textContent === 'Refresh from current scene')?.disabled).toBe(true)
   expect(made.find(item => item.tag === 'button' && item.textContent === 'Rerun these inputs')?.disabled).toBe(false)
   expect(made.some(item => item.textContent.includes('captures one instant and cannot replace this interval'))).toBe(true)
   expect(made.some(item => item.textContent.includes('readings remain from the displayed simulation time'))).toBe(true)
 })
 
-test('observation names resolve their exact source digest, not input/source order or a guessed current Run', () => {
+test('observation names resolve their exact source digest, not input/source order or a guessed current scene', () => {
   testDocument()
-  const other = { ...later, source: { ...source, id: 'run-grid' as typeof source.id }, subjectId: 'grid:engineering' }
+  const other = { ...later, source: { ...source, id: 'scene-grid' as typeof source.id }, subjectId: 'grid:engineering' }
   const view = receipt([other, first])
   renderCalculation(node('main') as unknown as HTMLElement, view, [{ allowed: true }, { allowed: true }], { run: () => { throw new Error('Opening must not execute') } })
   const rows = made.filter(item => item.tag === 'tr').map(item => item.children.map(cell => cell.textContent))
-  expect(rows).toContainEqual(['finalTemperature', 'run-grid', 'grid:engineering', 'temperature'])
-  expect(rows).toContainEqual(['initialTemperature', 'run-thermal', 'plant:thermal', 'temperature'])
-  expect(made.find(item => item.tag === 'button' && item.textContent === 'Refresh from current Run')?.disabled).toBe(false)
+  expect(rows).toContainEqual(['finalTemperature', 'scene-grid', 'grid:engineering', 'temperature'])
+  expect(rows).toContainEqual(['initialTemperature', 'scene-thermal', 'plant:thermal', 'temperature'])
+  expect(made.find(item => item.tag === 'button' && item.textContent === 'Refresh from current scene')?.disabled).toBe(false)
 })

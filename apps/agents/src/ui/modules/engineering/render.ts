@@ -77,7 +77,7 @@ export const renderCalculation = (host: HTMLElement, receipt: CalculationReceipt
   inputs.append(table(['Input', 'Value', 'Unit', 'Origin', 'Quality', 'Simulation time'], receipt.inputs.map(input => [input.name, input.value, input.unit, input.origin === 'observation' ? 'Owner observation' : 'Assumption', input.quality, input.simulationAt ?? 'Not time-stamped'])))
   host.append(inputs)
   if (receipt.observationRefs?.length) {
-    inputs.append(table(['Input', 'Run', 'Subject', 'Owner quantity'], receipt.observationRefs.map(ref => {
+    inputs.append(table(['Input', 'Scene', 'Subject', 'Owner quantity'], receipt.observationRefs.map(ref => {
       const basis = receipt.sources.find(source => source.digest === ref.basisDigest)
       return [ref.name, basis?.source.id ?? 'Source unavailable', basis?.subjectId ?? 'Subject unavailable', ref.quantityId]
     })))
@@ -109,9 +109,9 @@ export const renderCalculation = (host: HTMLElement, receipt: CalculationReceipt
   const edits = () => new Map([...fields].map(([name, input]) => [name, input.value]))
   actions.append(rerun)
   if (receipt.sources.length > 0) {
-    const refresh = element('button', 'Refresh from current Run'); refresh.type = 'button'
+    const refresh = element('button', 'Refresh from current scene'); refresh.type = 'button'
     refresh.disabled = !snapshotRefreshSupported(receipt)
-    if (refresh.disabled) form.append(element('p', 'This result uses a historical sample window. Rerun retains that window. Refresh from current Run captures one instant and cannot replace this interval; acquire a new dated sample window for a current rate or balance.'))
+    if (refresh.disabled) form.append(element('p', 'This result uses a historical sample window. Rerun retains that window. Refresh from current scene captures one instant and cannot replace this interval; acquire a new dated sample window for a current rate or balance.'))
     refresh.addEventListener('click', () => { if (form.reportValidity()) handlers.run(edits(), true) }); actions.append(refresh)
   }
   if (handlers.original !== undefined) { const original = element('button', 'Return to original result'); original.type = 'button'; original.addEventListener('click', handlers.original); actions.append(original) }

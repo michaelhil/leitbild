@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import type { SignalId, SimulationRunId } from '../../../core/model/index.ts'
+import type { SignalId, SceneId } from '../../../core/model/index.ts'
 import { nowIso } from '../../../core/model/index.ts'
 import type { PackRuntimeEvent } from '../../../simulation/protocol.ts'
 import { drainGridSignals } from '../runtime/grid-signals.ts'
@@ -11,7 +11,7 @@ const signalIdFor = (gridId: string, key: string): SignalId =>
   `electric-grid:${createHash('sha256').update(`${gridId}\u0000${key}`).digest('hex').slice(0, 40)}` as SignalId
 
 /** Drains the Grids' queued alarm transitions and protection trips as journalled interaction signals. */
-export const gridSignalEvents = (grids: Iterable<GridRuntimeInstance>, simulationRunId: SimulationRunId): ReadonlyArray<PackRuntimeEvent> => {
+export const gridSignalEvents = (grids: Iterable<GridRuntimeInstance>, sceneId: SceneId): ReadonlyArray<PackRuntimeEvent> => {
   const events: PackRuntimeEvent[] = []
   for (const grid of grids) {
     for (const signal of drainGridSignals(grid)) {
@@ -22,7 +22,7 @@ export const gridSignalEvents = (grids: Iterable<GridRuntimeInstance>, simulatio
         provenance: { source: 'simulator', adapterId: electricGridAdapterId },
         signal: {
           id: signalIdFor(grid.definition.gridId, signal.key),
-          simulationRunId,
+          sceneId,
           at,
           source: { kind: 'simulation', id: electricGridRuntimeId },
           targets: [{ kind: 'broadcast' }],

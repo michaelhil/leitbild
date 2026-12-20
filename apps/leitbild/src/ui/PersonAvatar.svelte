@@ -6,7 +6,7 @@
   let { person, size, dot = null }: {
     person: { readonly id: string; readonly name: string }
     size: 20 | 24 | 28 | 40
-    /** Present (filled) or not in this Run (hollow ring). */
+    /** Present (filled) or not in this scene (hollow ring). */
     dot?: 'here' | 'away' | null
   } = $props()
 </script>

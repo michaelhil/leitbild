@@ -4,19 +4,19 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
-import { displayRunOf } from '../src/core/api/display-capabilities.ts'
+import { displaySceneOf } from '../src/core/api/display-capabilities.ts'
 import type { ActorId, IsoTimestamp } from '../src/core/model/index.ts'
 import { displaySpecSchema } from '../src/core/observation/spec.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
-import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
-import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
+import { createSceneRegistry, type SceneRegistry } from '../src/core/scenes/registry.ts'
+import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
 import { alertItem, CARD_ALERTS, withinWords } from '../src/features/displays/compose/card.ts'
 import type { AlertRow } from '../src/features/displays/alerts/rows.ts'
 import { composeVignette } from '../src/features/displays/compose/compose.ts'
 import { blockRows, elementBlocks } from '../src/features/displays/compose/element-groups.ts'
 import { FRAME_ROWS, type VignetteElement, type VignetteSection, type VignetteValue } from '../src/features/displays/compose/model.ts'
-import { compileVignette, sampleVignette, type ViewRun } from '../src/features/displays/compose/view.ts'
+import { compileVignette, sampleVignette, type ViewScene } from '../src/features/displays/compose/view.ts'
 import { answerNotices, resetSeen } from '../src/ui/embed/vignette/answer-notice.ts'
 import { underTitle } from '../src/ui/embed/vignette/format.ts'
 import { ownLabel } from '../src/ui/embed/vignette/value-rows.ts'
@@ -30,22 +30,22 @@ guardPlantTests()
 // lists the subjects' readings before alerts, the subjects' own alerts first and, past readings, the worst three
 // with a count of the rest; it writes a demand as the command it is; each line names its object once. Its view
 // names the one object it is on, groups its values by element, and says why and when it was composed, and when the
-// Run was reset or a model changed after it.
+// Scene was reset or a model changed after it.
 
 const routing = createDirectRoutingAdapter()
 const assembly = createWorldApplicationAssembly({ routing })
 const person = { id: 'actor:human:answer-card' as ActorId, label: 'Answer card', role: 'operator' as const }
 const plantId = 'plant:halden-1'
 
-let registry: SimulationRunRegistry
+let registry: SceneRegistry
 let dataDir: string
-let runtime: SimulationRunRuntime
+let runtime: SceneRuntime
 let start: number
 const play = (seconds: number) => runtime.runMaximumPace(new Date(start + seconds * 1_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
-const runNow = (): Promise<ViewRun> => displayRunOf(registry, runtime, person)
+const runNow = (): Promise<ViewScene> => displaySceneOf(registry, runtime, person)
 beforeAll(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'leitbild-answer-card-'))
-  registry = createSimulationRunRegistry({
+  registry = createSceneRegistry({
     dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     runtimeAdapters: assembly.runtimeAdapters,
@@ -98,7 +98,7 @@ describe('an answer\'s card (W7.2)', () => {
   }, 120_000)
 
   test('an alerts-only card lists what its list shows: its alerts are what the answer is about', async () => {
-    const { card } = await compose({ title: 'Anything to worry about?', question: 'Anything to worry about?', subjects: [], views: [{ kind: 'alerts', scope: 'run' }] })
+    const { card } = await compose({ title: 'Anything to worry about?', question: 'Anything to worry about?', subjects: [], views: [{ kind: 'alerts', scope: 'scene' }] })
     expect(card.items.length).toBeGreaterThan(CARD_ALERTS)
     expect(card.items.every(isAlert)).toBe(true)
   }, 120_000)
@@ -181,18 +181,18 @@ describe('an answer\'s view (W7.3, W7.4, W8.2)', () => {
     expect((await compileVignette(await runNow(), asDefault as typeof state)).answer).toBeUndefined()
   }, 120_000)
 
-  test('reset: a sample behind the answer\'s time, or behind the one before it, says the Run was reset after the answer', async () => {
+  test('reset: a sample behind the answer\'s time, or behind the one before it, says the scene was reset after the answer', async () => {
     const at = (clock: string) => ({ at: `2026-07-12T${clock}.000Z`, clock: 'simulation' as const })
     expect(resetSeen(at('04:05:00'), undefined, at('04:05:00'))).toBe(false)
     expect(resetSeen(at('04:05:00'), at('04:05:00'), at('04:06:00'))).toBe(false)
     expect(resetSeen(at('04:05:00'), undefined, at('04:00:30'))).toBe(true)
     expect(resetSeen(at('04:05:00'), at('04:09:00'), at('04:06:00'))).toBe(true)
     expect(resetSeen(at('04:05:00'), undefined, { at: '2026-07-12T04:00:00.000Z', clock: 'wall' })).toBe(false)
-    // The Run reset: its first sample stands at the scene's start, behind the answer composed five minutes in.
+    // The scene reset: its first sample stands at the scene's start, behind the answer composed five minutes in.
     const { state } = await compose(e0)
     runtime = await registry.reset(runtime.id)
     const sample = await sampleVignette(await runNow(), state)
     expect(resetSeen(state.at, undefined, sample.at)).toBe(true)
-    expect(answerNotices({ reset: true, modelChanged: false })).toEqual(['Run reset after this answer'])
+    expect(answerNotices({ reset: true, modelChanged: false })).toEqual(['Scene reset after this answer'])
   }, 120_000)
 })

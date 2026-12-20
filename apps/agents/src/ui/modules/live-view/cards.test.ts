@@ -17,8 +17,8 @@ const unit = {
     { key: 'k5', label: 'Halden Unit 1', object: 'Halden Unit 1', reading: 'alarm · Reactor trip on turbine trip · first out', numbers: [] },
   ],
 }
-// A Run's alerts (an alerts-only card): four units and the grid, alike but for their object.
-const run = {
+// A scene's alerts (an alerts-only card): four units and the grid, alike but for their object.
+const scene = {
   at, more: 126, adjusted: [],
   items: [
     ...[1, 2, 3, 4].map(unit => ({ key: `k${unit}`, label: `Halden Unit ${unit}`, object: `Halden Unit ${unit}`, reading: 'alarm · Loss of offsite power', numbers: [] })),
@@ -55,7 +55,7 @@ describe('answer cards in the chat', () => {
   })
 
   test('items alike but for their object are one line naming them all; a cited key brings its line up', () => {
-    const shown = frozenCard(run, citedKeys('All four tripped ⟦k6⟧ ⟦k7⟧ ⟦k8⟧ ⟦k9⟧ after losing offsite power ⟦k1⟧.'))
+    const shown = frozenCard(scene, citedKeys('All four tripped ⟦k6⟧ ⟦k7⟧ ⟦k8⟧ ⟦k9⟧ after losing offsite power ⟦k1⟧.'))
     expect(shown.lines.map(line => [line.keys.join(' '), line.label, line.value])).toEqual([
       ['k6 k7 k8 k9', 'Halden Unit 1, 2, 3, 4', 'alarm · Reactor trip on turbine trip · first out'],
       ['k1 k2 k3 k4', 'Halden Unit 1, 2, 3, 4', 'alarm · Loss of offsite power'],
@@ -78,7 +78,7 @@ describe('answer cards in the chat', () => {
 
   test('assistive technology reads the frozen card apart from the chip\'s actions: title, what it is, every line, what only the display holds', () => {
     expect(frozenCardText('Loading', frozenCard(card(2, 1)))).toBe('Loading. Frozen at sim 10:16:00 · AI-composed, not an operating display. Line 1 · loading: 90.0 % (k1). Line 2 · loading: 91.0 % (k2). 1 more on the live display')
-    expect(frozenCardText('Alerts', frozenCard(run))).toContain('Halden Unit 1, 2, 3, 4: alarm · Loss of offsite power (k1, k2, k3, k4)')
+    expect(frozenCardText('Alerts', frozenCard(scene))).toContain('Halden Unit 1, 2, 3, 4: alarm · Loss of offsite power (k1, k2, k3, k4)')
   })
 
   test('one read per answer turn, validated; a failed or broken read is kept as a refusal that says why', async () => {

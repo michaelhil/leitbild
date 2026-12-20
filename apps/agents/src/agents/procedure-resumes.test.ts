@@ -10,7 +10,7 @@ import { createProcedureResumes, createProcedureResumeReader, procedureDelegatio
 import { retainedWorkspaceResults } from './retained-workspace-call.ts'
 
 const workspaceId = '6f1c4b8e-3a2d-4c1b-9f0e-1a2b3c4d5e6f' as WorkspaceId
-const resource = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.simulation-run', id: 'run-1' })
+const resource = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.scene', id: 'scene-1' })
 const ownerId = 'actor:ai:owner'
 const baseView = (): ProcedureResumeView => ({ sequence: 10, run: { runId: 'procedure-run:e0', procedureId: 'E-0', status: 'active', currentStepId: 'first', driver: { kind: 'ai', actorId: ownerId } } })
 const flush = async () => { for (let i = 0; i < 10; i++) await Promise.resolve() }
@@ -74,7 +74,7 @@ describe('delegated procedure continuation', () => {
     expect(s.requested).toHaveLength(1)
     expect(s.requested[0]).toMatchObject({ inReplyTo: ['answer-one'], cause: { kind: 'resource-event', name: 'procedure input answered' }, requireView: false })
     expect(s.requested[0]!.instruction).toContain('procedure-run:e0')
-    expect(s.requested[0]!.instruction).toContain('run-1')
+    expect(s.requested[0]!.instruction).toContain('scene-1')
     expect(s.resumes.watching()).toEqual([])
     s.resumes.dispose(); s.store.close()
   })
@@ -221,7 +221,7 @@ describe('delegated procedure continuation', () => {
       const next = baseView()
       if (kind === 'other-driver') next.run.driver = { kind: 'ai', actorId: 'actor:ai:other' }
       if (kind === 'closed') next.run.status = 'completed'
-      if (kind === 'scope') s.room.setScope({ kind: 'resource', resource: workspaceResourceReferenceSchema.parse({ ...resource, id: 'run-other' }) }, s.room.profile.scopeRevision)
+      if (kind === 'scope') s.room.setScope({ kind: 'resource', resource: workspaceResourceReferenceSchema.parse({ ...resource, id: 'scene-other' }) }, s.room.profile.scopeRevision)
       await s.change(next, { type: 'procedure.run.driver.changed', seq: 11, runId: next.run.runId })
       expect(s.requested).toHaveLength(0)
       expect(s.resumes.watching()).toEqual([])

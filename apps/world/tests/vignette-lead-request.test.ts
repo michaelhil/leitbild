@@ -2,9 +2,9 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { displaySpecSchema } from '../src/core/observation/spec.ts'
 import { composeDefault, composeVignette } from '../src/features/displays/compose/compose.ts'
 import { zoneRows, type VignetteSample, type VignetteState, type VignetteView } from '../src/features/displays/compose/model.ts'
-import { compileVignette, sampleVignette, type ViewRun } from '../src/features/displays/compose/view.ts'
+import { compileVignette, sampleVignette, type ViewScene } from '../src/features/displays/compose/view.ts'
 import { viewWithLeads } from '../src/ui/embed/vignette/vignette-client.ts'
-import { fixtureComposeRun } from './fixtures/compose-runs.ts'
+import { fixtureComposeScene } from './fixtures/compose-scenes.ts'
 
 // W0.5 (UX audit H1, H2): a default's values view holds a lead request, never refs fixed as it opened. Each sample reads
 // the Pack's lead again (an object's mode-aware lead read; an element's declared lead, and once it has been stopped
@@ -23,7 +23,7 @@ const extra = [
 const added = new Set(extra.map(entry => entry.ref))
 
 /** The fixture's port with the Plant-like engine: its lead read and trip command follow `tripped`. */
-const plantLike = (base: ViewRun['port'], tripped: () => boolean): ViewRun['port'] => ({
+const plantLike = (base: ViewScene['port'], tripped: () => boolean): ViewScene['port'] => ({
   ...base,
   declarations: async (objectIds, elementIds) => (await base.declarations(objectIds, elementIds)).map(declaration => 'refused' in declaration || declaration.objectId !== 'unit:one' ? declaration : {
     ...declaration,
@@ -45,21 +45,21 @@ const plantLike = (base: ViewRun['port'], tripped: () => boolean): ViewRun['port
   },
 })
 
-let fixture: Awaited<ReturnType<typeof fixtureComposeRun>>
+let fixture: Awaited<ReturnType<typeof fixtureComposeScene>>
 let tripped = false
-let run: ViewRun
+let scene: ViewScene
 beforeAll(async () => {
-  fixture = await fixtureComposeRun()
-  const base = await fixture.runOf()
-  run = await fixture.runOf({ port: plantLike(base.port, () => tripped) })
+  fixture = await fixtureComposeScene()
+  const base = await fixture.sceneOf()
+  scene = await fixture.sceneOf({ port: plantLike(base.port, () => tripped) })
 })
 afterAll(async () => { await fixture.close() })
 
 const opened = async (subject: string): Promise<{ readonly state: VignetteState; readonly view: VignetteView }> => {
   tripped = false
-  const outcome = await composeDefault(run, subject)
+  const outcome = await composeDefault(scene, subject)
   if (!outcome.ok) throw new Error(JSON.stringify(outcome.issues))
-  return { state: outcome.state, view: await compileVignette(run, outcome.state) }
+  return { state: outcome.state, view: await compileVignette(scene, outcome.state) }
 }
 const led = (sample: VignetteSample, index = 0): ReadonlyArray<string> => (sample.leads?.[index] ?? []).map(value => value.ref)
 const shown = (view: VignetteView): ReadonlyArray<string> => {
@@ -75,10 +75,10 @@ describe('a default holds a lead request, read again each sample (W0.5)', () => 
     expect<unknown>(state.views[0]).toEqual({ kind: 'values', lead: { objectId: 'unit:one' }, zones: true, rows: 3 + zoneRows({ zones: true }) })
     expect(JSON.stringify(state)).not.toContain(ref('power'))
     expect(shown(view)).toEqual([ref('power'), ref('output'), ref('speed')])
-    const atPower = await sampleVignette(run, state)
+    const atPower = await sampleVignette(scene, state)
     expect(led(atPower)).toEqual([ref('power'), ref('output'), ref('speed')])
     tripped = true
-    const afterTrip = await sampleVignette(run, state)
+    const afterTrip = await sampleVignette(scene, state)
     expect(led(afterTrip)).toEqual([ref('flux'), ref('power'), ref('speed')])
     // Every value it leads with is read in the same sample.
     expect(led(afterTrip).every(entry => afterTrip.observations.some(observation => observation.ref === entry))).toBe(true)
@@ -98,9 +98,9 @@ describe('a default holds a lead request, read again each sample (W0.5)', () => 
     expect<unknown>(state.views[0]).toEqual({ kind: 'values', lead: { objectId: 'unit:one', element: 'engine' }, zones: true, rows: 5 + zoneRows({ zones: true }) })
     // At power: its declared lead, then its readings (instruments and states) by rank, then the rest; never its command.
     expect(shown(view)).toEqual([ref('power'), ref('output'), ref('flux'), ref('rodsIn'), ref('speed')])
-    expect(led(await sampleVignette(run, state))).toEqual(shown(view))
+    expect(led(await sampleVignette(scene, state))).toEqual(shown(view))
     tripped = true
-    const afterTrip = await sampleVignette(run, state)
+    const afterTrip = await sampleVignette(scene, state)
     expect(led(afterTrip)).toEqual([ref('rodsIn'), ref('flux'), ref('power'), ref('output'), ref('speed')])
     expect(afterTrip.observations.find(observation => observation.ref === ref('rodsIn'))?.value).toBe(true)
     const drawn = viewWithLeads(view, afterTrip)
@@ -108,25 +108,25 @@ describe('a default holds a lead request, read again each sample (W0.5)', () => 
     expect(shown(drawn)).not.toContain(ref('tripCommand'))
     // Reset, it leads as at power again.
     tripped = false
-    expect(led(await sampleVignette(run, state))).toEqual(shown(view))
+    expect(led(await sampleVignette(scene, state))).toEqual(shown(view))
   })
 
   test('an unrecorded observable reads beside three of its element\'s lead values, as they lead each sample', async () => {
     const { state } = await opened(ref('flux'))
     expect<unknown>(state.views[0]).toEqual({ kind: 'values', refs: [ref('flux')], lead: { objectId: 'unit:one', element: 'engine' }, rows: 4 })
-    expect(led(await sampleVignette(run, state))).toEqual([ref('flux'), ref('power'), ref('output'), ref('rodsIn')])
+    expect(led(await sampleVignette(scene, state))).toEqual([ref('flux'), ref('power'), ref('output'), ref('rodsIn')])
     tripped = true
-    expect(led(await sampleVignette(run, state))).toEqual([ref('flux'), ref('rodsIn'), ref('power'), ref('output')])
+    expect(led(await sampleVignette(scene, state))).toEqual([ref('flux'), ref('rodsIn'), ref('power'), ref('output')])
   })
 
   test('an answer\'s default shows the values its subjects lead with as it answers: its card and its rows stay the values it cites', async () => {
     tripped = false
-    const outcome = await composeVignette(run, displaySpecSchema.parse({ title: 'Unit one', question: 'How is unit one?', subjects: ['unit:one'], views: [] }))
+    const outcome = await composeVignette(scene, displaySpecSchema.parse({ title: 'Unit one', question: 'How is unit one?', subjects: ['unit:one'], views: [] }))
     if (!outcome.ok) throw new Error(JSON.stringify(outcome.issues))
     expect<unknown>(outcome.state.views[0]).toEqual({ kind: 'values', refs: [ref('power'), ref('output'), ref('speed')], rows: 3 })
     expect(outcome.card.items.filter(item => item.subject !== undefined && 'ref' in item.subject).map(item => (item.subject as { ref: string }).ref))
       .toEqual(expect.arrayContaining([ref('power'), ref('output'), ref('speed')]))
     tripped = true
-    expect((await sampleVignette(run, outcome.state)).leads).toBeUndefined()
+    expect((await sampleVignette(scene, outcome.state)).leads).toBeUndefined()
   })
 })

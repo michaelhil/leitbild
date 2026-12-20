@@ -1,5 +1,5 @@
 {
- "about": "T11 retrieval pairs for the process plant (mined phrases scoped to Unit 2, and names qualified by unit) (plan v3.1 Appendix F: recall@8 ≥ 0.95 on ≥ 150 pairs, ≥ 20 per pack), asked of world.simulation-run.observables.search in the integrated fixture at 240 s (scripts/display-eval/retrieval.ts). Any one expectation among the top 8 matches is a hit.",
+ "about": "T11 retrieval pairs for the process plant (mined phrases scoped to Unit 2, and names qualified by unit) (plan v3.1 Appendix F: recall@8 ≥ 0.95 on ≥ 150 pairs, ≥ 20 per pack), asked of world.scene.observables.search in the integrated fixture at 240 s (scripts/display-eval/retrieval.ts). Any one expectation among the top 8 matches is a hit.",
  "review": "Lead ruling R34, rule sha a803c45c0c791b3b813751a7c26363200324d8e66cac9483a3b005740886f61c: removed pairs stay out of the gate set and in raw recall; re-keyed pairs keep their mined expectations under rekeyed.was.",
  "pairs": [
   {"pack":"process-plant","query":{"text":"reactor trip breakers","objectId":"plant:halden-2"},"expect":[{"kind":"ref","ref":"plant:halden-2#reactorTripBreakerA.closed"},{"kind":"tag","objectId":"plant:halden-2","tag":"TRIP-BKR-A"}],"form":"procedure-phrase","source":"wiki@c61cdc1:archive/pwr-reference-model/procedures/E-0.md","review":"AI-mined, pending review"},

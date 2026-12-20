@@ -68,7 +68,7 @@ export const frameLayout = (frame: { readonly width: number; readonly drawingWid
 }
 
 /**
- * Whether a view shows alerts only (a Run's or an object's alerts, the full alerts view, an answer's alerts vignette):
+ * Whether a view shows alerts only (a scene's or an object's alerts, the full alerts view, an answer's alerts vignette):
  * in a display window its list fills the window's height, never fewer rows than the composer gave it (W2.5).
  */
 export const fillsWindow = (view: { readonly sections: ReadonlyArray<{ readonly kind: string }> }): boolean =>

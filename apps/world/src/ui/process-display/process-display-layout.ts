@@ -1,7 +1,7 @@
-import type { SimulationRunId } from '../../core/model/index.ts'
+import type { SceneId } from '../../core/model/index.ts'
 
-// Where an operator left the process display window in a Run. There is one
-// window per Run, whichever display it shows. The displays inside are drawn
+// Where an operator left the process display window in a scene. There is one
+// window per scene, whichever display it shows. The displays inside are drawn
 // for their frame and are not the operator's to move, so only the window is
 // remembered.
 
@@ -23,11 +23,11 @@ const browserStorage = (): StorageLike | null =>
   typeof localStorage === 'undefined' ? null : localStorage
 
 interface WindowAddress {
-  readonly simulationRunId: SimulationRunId
+  readonly sceneId: SceneId
 }
 
 const windowStorageKeyFor = (address: WindowAddress): string =>
-  `${windowStoragePrefix}:${address.simulationRunId}`
+  `${windowStoragePrefix}:${address.sceneId}`
 
 const isFiniteCoordinate = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value)

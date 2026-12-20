@@ -121,15 +121,15 @@ const dayWords: Readonly<Record<(typeof weekOrder)[number], string>> = { mon: 'M
 const daysText = (days: readonly (typeof weekOrder)[number][]): string => {
   const sorted = weekOrder.filter(day => days.includes(day))
   if (sorted.length === 7) return 'every day'
-  const runs: string[] = []
+  const scenes: string[] = []
   let start = 0
   for (let index = 1; index <= sorted.length; index += 1) {
     if (index < sorted.length && weekOrder.indexOf(sorted[index]!) === weekOrder.indexOf(sorted[index - 1]!) + 1) continue
     const first = sorted[start]!, last = sorted[index - 1]!
-    runs.push(first === last ? dayWords[first] : index - start === 2 ? `${dayWords[first]}, ${dayWords[last]}` : `${dayWords[first]}–${dayWords[last]}`)
+    scenes.push(first === last ? dayWords[first] : index - start === 2 ? `${dayWords[first]}, ${dayWords[last]}` : `${dayWords[first]}–${dayWords[last]}`)
     start = index
   }
-  return runs.join(', ')
+  return scenes.join(', ')
 }
 
 const listed = (texts: readonly string[], limit = 3): string =>

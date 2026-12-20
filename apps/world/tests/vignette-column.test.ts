@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import type { SimulationRunId } from '../src/core/model/ids.ts'
+import type { SceneId } from '../src/core/model/ids.ts'
 import type { Observable, Observation } from '../src/core/observation/model.ts'
 import type { SeriesPoint, VignetteSample, VignetteValue, VignetteView } from '../src/features/displays/compose/model.ts'
 import { nameFloor, nameThatFits, partsThatFit, wholeWordsThatFit } from '../src/ui/embed/vignette/fit-words.ts'
@@ -118,7 +118,7 @@ describe('rate and margin (#47, #48)', () => {
     expect(rate(turned)).toBeNull()
     // Too steady to read at its decimals.
     expect(rate(every(1_000, now - 180_000, now, () => 15.5))).toBeNull()
-    // Two minutes not yet recorded (a Run 90 s old): no rate.
+    // Two minutes not yet recorded (a scene 90 s old): no rate.
     expect(rate(every(1_000, now - 60_000, now, t => 15 - (t - now) / 60_000))).toBeNull()
   })
 
@@ -212,7 +212,7 @@ describe('kept series (W8.5)', () => {
     const view = section(['u#a', 'u#b'])
     const values = (view.sections[0] as Extract<VignetteView['sections'][number], { kind: 'values' }>).values
     const first = sampleAt(now, { 'u#a': 1, 'u#b': 2 })
-    // The Run's time standing still: the same sample keeps the last one whole, and every record with it.
+    // The scene's time standing still: the same sample keeps the last one whole, and every record with it.
     expect(keptSample(first, sampleAt(now, { 'u#a': 1, 'u#b': 2 }))).toBe(first)
     const records = keptAfter(new Map(), shownSeries(view), sampleAt(now, { 'u#a': 1, 'u#b': 2 }, { 'u.a': { holdMs: HOLD, points: [] }, 'u.b': { holdMs: HOLD, points: [] } }), true)
     expect(keptAfter(records, shownSeries(view), sampleAt(now, { 'u#a': 1, 'u#b': 2 }), false)).toBe(records)
@@ -239,7 +239,7 @@ describe('kept series (W8.5)', () => {
     const snapshots: VignetteSnapshot[] = []
     const timers: Array<{ readonly run: () => void; readonly delayMs: number }> = []
     const session = createVignetteSession({
-      runId: 'run-1' as SimulationRunId,
+      sceneId: 'scene-1' as SceneId,
       state: '{}',
       routes: {
         presence: async () => ({ loaded: true, at: new Date(runMs).toISOString() }),

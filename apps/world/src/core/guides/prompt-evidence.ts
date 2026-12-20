@@ -1,5 +1,5 @@
 import { moduleCapabilityInvocationResultSchema, presentationPromptEvidenceSchema, type PresentationPromptEvidence, type WorkspaceResourceReference } from '@leitbild/contracts'
-import type { Actor } from '../simulation-runs/actors.ts'
+import type { Actor } from '../scenes/actors.ts'
 import { guideFailure } from './errors.ts'
 import { presentationDeliveryMs } from './presentation.ts'
 

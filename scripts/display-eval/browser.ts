@@ -1,7 +1,7 @@
 /** A headless Chrome over CDP for the display acceptance and performance scripts (perf.ts, live-trip.ts,
  * containment.ts). Each caller runs its own Chrome on its own port and profile; nothing here touches a shared
  * browser. Finders search through open shadow roots and same-origin iframes and report page coordinates, so the
- * Host page, the World Run page and the display embed inside it are one search space.
+ * Host page, the scene page and the display embed inside it are one search space.
  *
  * The viewport is set with Emulation.setDeviceMetricsOverride, which holds while this session lives: keep one
  * `Page` open for a whole measurement. */

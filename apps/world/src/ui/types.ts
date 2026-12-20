@@ -1,20 +1,20 @@
-import type { CommandResult,CompiledScene,OperationalObject,SceneExecutionState,SimulationClockState,SimulationRunId } from '../core/model/index.ts'
+import type { CommandResult,CompiledScene,OperationalObject,SceneExecutionState,SimulationClockState,SceneId } from '../core/model/index.ts'
 import type { PackCreateObjectType,PackCreationGeometry,PackObjectCategory } from '../core/packs/protocol.ts'
 
-export interface SimulationRunSnapshot {
+export interface SceneSnapshot {
   readonly objects: ReadonlyArray<OperationalObject>
   readonly seq: number
   readonly scene?: SceneExecutionState
   readonly clock?: SimulationClockState
 }
 
-export interface SimulationRunResponse {
-  readonly id: SimulationRunId
-  readonly snapshot: SimulationRunSnapshot
+export interface SceneResponse {
+  readonly id: SceneId
+  readonly snapshot: SceneSnapshot
   readonly scene?: CompiledScene
 }
 
-export interface SceneResponse {
+export interface CompiledSceneResponse {
   readonly scene: CompiledScene
 }
 
@@ -37,7 +37,7 @@ export interface AccelerationState {
   readonly error?: string
 }
 
-export interface RunExecutionState {
+export interface ScenePlaybackState {
   readonly playback: 'playing' | 'paused'
   readonly pace: 'realtime' | 'maximum'
   readonly currentSimulationTime: string

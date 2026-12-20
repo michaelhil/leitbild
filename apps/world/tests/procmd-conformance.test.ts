@@ -2,10 +2,10 @@ import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { parseProcedure } from '@leitbild/procmd'
 import baseline from '../../../packages/procmd/fixtures/pwr-ops-baseline.json'
-import { procedureRunStateSchema, type ActorId, type CommandEnvelope, type EventId, type IsoTimestamp, type SimulationRunId } from '../src/core/model/index.ts'
+import { procedureRunStateSchema, type ActorId, type CommandEnvelope, type EventId, type IsoTimestamp, type SceneId } from '../src/core/model/index.ts'
 import { parseProcedureMarkdown } from '../src/features/procedures/procmd.ts'
 import { prepareProcedureCommand } from '../src/features/procedures/run-state.ts'
-import { createSimulationRunStateStore } from '../src/core/simulation-runs/state-store.ts'
+import { createSceneStateStore } from '../src/core/scenes/state-store.ts'
 
 const revision = 'e8e045f9c31f47e4c5ba0ad7f6acdfb64271c44a'
 const at = '2026-01-01T00:00:00.000Z' as IsoTimestamp
@@ -25,29 +25,29 @@ describe('World consumes the canonical format without semantic projection', () =
     expect<unknown>(world.diagnostics).toEqual(parsed.diagnostics)
   })
 
-  test('a serialized pinned Run reopens with unchanged branchIndex meaning against its source', async () => {
-    // This is the pre-consolidation persisted Run shape: no parser AST or spans are stored.
+  test('a serialized pinned scene reopens with unchanged branchIndex meaning against its source', async () => {
+    // This is the pre-consolidation persisted scene shape: no parser AST or spans are stored.
     const persisted = JSON.stringify({ runId: 'procedure-run:pinned-before-parser-change', sourceId: 'pwr-ops',
       sourceRevision: revision, sourcePath: 'wiki/procedures/E-0.md', procedureId: 'E-0', title: 'Reactor Trip or Safety Injection',
       scope: { plantId: 'plant:test' }, status: 'active', startedAt: at, startedBy: 'operator:test',
       currentStepId: 'verify-reactor-trip', stepStates: [] })
     const run = procedureRunStateSchema.parse(JSON.parse(persisted))
-    const store = createSimulationRunStateStore()
+    const store = createSceneStateStore()
     store.hydrate({ objects: [], seq: 0, procedures: { runs: [run] } })
     const requests: Array<{ sourceId: string; sourceRevision?: string; sourcePath?: string; procedureId: string }> = []
     const before = baseline.find(item => item.procedureId === 'E-0')!.steps[0]!
     const branchIndex = before.branches.findIndex(branch => branch.targetKind === 'procedure')
     expect(branchIndex).toBe(1)
     expect(before.branches[branchIndex]!.target).toBe('FR-S.1')
-    const simulationRunId = 'test:reopened-run' as SimulationRunId
-    const command: CommandEnvelope = { id: 'command:old-branch-index' as CommandEnvelope['id'], simulationRunId,
+    const sceneId = 'test:reopened-run' as SceneId
+    const command: CommandEnvelope = { id: 'command:old-branch-index' as CommandEnvelope['id'], sceneId,
       actorId: 'operator:test' as ActorId, issuedAt: at, targetObjectIds: [], kind: 'world.procedure.run.transition',
       payload: { runId: run.runId, stepId: before.id, branchIndex } }
     const commit = await prepareProcedureCommand({ command, procedures: store.snapshot().procedures,
       readDocument: async input => { requests.push(input); return document(input.procedureId) } })
     expect(commit).not.toBeNull()
     let seq = 0
-    const events = await commit!({ simulationRunId, at, procedures: store.snapshot().procedures, actorKind: 'person',
+    const events = await commit!({ sceneId, at, procedures: store.snapshot().procedures, actorKind: 'person',
       objectIds: new Set(['plant:test']), factory: { eventId: () => `event:${++seq}` as EventId, nextSeq: () => seq } })
     for (const event of events) store.apply(event)
     expect(requests[0]).toMatchObject({ sourceId: 'pwr-ops', sourceRevision: revision, sourcePath: 'wiki/procedures/E-0.md' })

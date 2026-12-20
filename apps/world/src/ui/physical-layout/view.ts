@@ -1,4 +1,4 @@
-/** Client-only inspection settings. None changes physical coordinates or Run state. */
+/** Client-only inspection settings. None changes physical coordinates or scene state. */
 export interface PhysicalLayoutView {
   readonly mode: '2d' | '3d'
   readonly levelId: string | 'all'

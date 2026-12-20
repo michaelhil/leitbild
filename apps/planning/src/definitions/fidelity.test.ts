@@ -21,7 +21,7 @@ describe('Definition fidelity', () => {
     for (const [file, scene] of [['blank', undefined], ['nuclear-maintenance-planning', 'nuclear-maintenance-planning'], ['supply-run', 'supply-run']] as const) {
       const document = await read(`./${file}.plan-definition.json`)
       const definition = bundledPlanDefinitions.find(entry => entry.id === document.id)!
-      expect(definition.inputs.settings.run).toBeNull()
+      expect(definition.inputs.settings.scene).toBeNull()
       expect(definition.inputs.settings.prepared?.id).toBe(scene)
       expect(definition.revisionId).toBe(definitionRevisionId(document))
       expect(definition.revisionId).toBe(createHash('sha256').update(stableJson(document)).digest('hex').slice(0, 16))
@@ -36,7 +36,7 @@ describe('Definition fidelity', () => {
     }
   })
 
-  test('a plan made from a case Definition is titled apart from its World Run; a title the caller gives wins (walk 2, R2-9)', () => {
+  test('a plan made from a case Definition is titled apart from its scene; a title the caller gives wins (walk 2, R2-9)', () => {
     const start = (id: string, edits: Parameters<typeof startPlan>[0]['edits'] = []) => startPlan({
       definition: bundledPlanDefinitions.find(entry => entry.id === id)!, workspaceId: workspaceIdSchema.parse('00000000-0000-4000-8000-0000000000aa'), id: '00000000-0000-4000-8000-000000000009',
       at: '2026-11-11T08:00:00Z', by: { kind: 'human' }, edits,
@@ -50,9 +50,9 @@ describe('Definition fidelity', () => {
     expect(start('blank')).toBe('New plan')
   })
 
-  test('New plan has no zone, window, Run or scene', () => {
+  test('New plan has no zone, window, scene or prepared scene', () => {
     const blank = bundledPlanDefinitions.find(entry => entry.id === 'blank')!
-    expect(blank.inputs.settings).toMatchObject({ title: 'New plan', timeZone: null, window: null, run: null, grid: '30min' })
+    expect(blank.inputs.settings).toMatchObject({ title: 'New plan', timeZone: null, window: null, scene: null, grid: '30min' })
     expect(blank.inputs.settings.prepared).toBeUndefined()
     expect([blank.inputs.jobs, blank.inputs.equipment, blank.inputs.resources, blank.inputs.rules]).toEqual([[], [], [], []])
   })

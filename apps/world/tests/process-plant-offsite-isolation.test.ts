@@ -4,8 +4,8 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { electricalPortFromObject, type ActorId, type ElectricalConnectionDefinition, type IsoTimestamp, type ObjectId } from '../src/core/model/index.ts'
-import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
-import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
+import { createSceneRegistry } from '../src/core/scenes/registry.ts'
+import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
 import type { VariablePath } from '../src/packs/process-plant/graph/index.ts'
 import { coupledBoundaryEffect, coupledBoundaryRampRefusal } from '../src/packs/process-plant/sim/offsite-isolation.ts'
 import { processPlantRuntimeStateSchema, restoredOffsiteIsolationsFor, type ProcessPlantRuntimeState } from '../src/packs/process-plant/sim/runtime-state.ts'
@@ -15,8 +15,8 @@ import { createManualIdleTimer, createTestPackRuntimeAdapters, createTestSceneRu
 // the coupling would otherwise rewrite the offsite source from the live port on every update.
 
 const operator = { id: 'actor:offsite-isolation-test' as ActorId, label: 'Offsite isolation test operator', role: 'operator' as const }
-// The Run itself, as its scene timeline writes: the only origin a boundary input takes a direct write from.
-const scene = { id: 'actor:offsite-isolation-scene' as ActorId, label: 'Offsite isolation test scene', role: 'system' as const }
+// The scene itself, as its scene timeline writes: the only origin a boundary input takes a direct write from.
+const sceneActor = { id: 'actor:offsite-isolation-scene' as ActorId, label: 'Offsite isolation test scene', role: 'system' as const }
 // Hang guard, not a cost budget: four PWR Plants run single-threaded, about load/8-fold slower in wall time.
 const watchdogMs = 1_200_000
 
@@ -56,7 +56,7 @@ describe('plant-side writes to a Grid-coupled offsite boundary', () => {
 describe('a Grid-connected Plant\'s loss of offsite power', () => {
   test('holds against the Grid port until available=true clears it, and the Grid sees the Plant disconnected meanwhile', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-offsite-isolation-'))
-    const registry = createSimulationRunRegistry({
+    const registry = createSceneRegistry({
       dataDir,
       workspaceId: newWorkspaceId(),
       ...testSceneAuthoring(),
@@ -65,24 +65,24 @@ describe('a Grid-connected Plant\'s loss of offsite power', () => {
       idleRuntimeCloseTimer: createManualIdleTimer().arm,
     })
     try {
-      const run: SimulationRunRuntime = await registry.create({ preparedId: 'halden-normal-operation' })
-      await run.setClock({ paused: true })
-      const startedAtMs = Date.parse(run.snapshot().clock!.currentTime)
+      const scene: SceneRuntime = await registry.create({ preparedId: 'halden-normal-operation' })
+      await scene.setClock({ paused: true })
+      const startedAtMs = Date.parse(scene.snapshot().clock!.currentTime)
       const advanceTo = async (seconds: number): Promise<void> => {
-        await run.runMaximumPace(new Date(startedAtMs + seconds * 1_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
+        await scene.runMaximumPace(new Date(startedAtMs + seconds * 1_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
       }
       const plantPort = () => {
-        const plant = run.snapshot().objects.find(object => object.id === 'plant:halden-1' as ObjectId)!
+        const plant = scene.snapshot().objects.find(object => object.id === 'plant:halden-1' as ObjectId)!
         return electricalPortFromObject(plant, 'grid-420kv')!.state!
       }
-      const invoke = async (capabilityId: string, input: Record<string, unknown>, actor: typeof operator | typeof scene = operator) => run.invokeCapability(actor, { capabilityId, input })
+      const invoke = async (capabilityId: string, input: Record<string, unknown>, actor: typeof operator | typeof sceneActor = operator) => scene.invokeCapability(actor, { capabilityId, input })
       const unitOnePoint = async () => {
         const outcome = await invoke('world.electric-grid.connection-points.list', { gridId: 'grid:halden-four-unit' })
         if (outcome.kind !== 'query') throw new Error('connection-points.list is not a query')
         const points = (outcome.result as { connectionPoints: ReadonlyArray<{ id: string; connected: boolean; systemActivePowerMw: number; energized: boolean }> }).connectionPoints
         return points.find(point => point.id.includes('unit-1'))!
       }
-      const signalTypes = (): ReadonlyArray<string> => run.events().flatMap(event => event.type === 'interaction.signal.received' && event.signal.type.startsWith('process-plant.offsite.') ? [event.signal.type] : [])
+      const signalTypes = (): ReadonlyArray<string> => scene.events().flatMap(event => event.type === 'interaction.signal.received' && event.signal.type.startsWith('process-plant.offsite.') ? [event.signal.type] : [])
 
       await advanceTo(10)
       expect(plantPort()).toMatchObject({ energized: true, connected: true })
@@ -101,7 +101,7 @@ describe('a Grid-connected Plant\'s loss of offsite power', () => {
       expect(signalTypes()).toEqual(['process-plant.offsite.isolated'])
 
       // The Grid's voltage and frequency stay the Grid's: even the scene's plant-side write of them is refused.
-      const voltageWrite = await invoke('world.process-plant.control.write', { plantId: 'plant:halden-1', path: 'offsiteGrid.voltageFraction', value: 0.85 }, scene)
+      const voltageWrite = await invoke('world.process-plant.control.write', { plantId: 'plant:halden-1', path: 'offsiteGrid.voltageFraction', value: 0.85 }, sceneActor)
       expect(voltageWrite).toMatchObject({ kind: 'command', result: { ok: false } })
       if (voltageWrite.kind === 'command' && !voltageWrite.result.ok) expect(voltageWrite.result.reason).toContain('is set by the Grid this Plant is connected to')
 

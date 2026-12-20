@@ -10,7 +10,7 @@
     readonly close: () => void
     readonly goToStartPage: () => void
     readonly toggleTheme: () => void
-    /** Null where this screen may not reset: a role Run screen without a controller role. */
+    /** Null where this screen may not reset: a role scene screen without a controller role. */
     readonly resetScene: (() => Promise<void>) | null
   }
 
@@ -22,7 +22,7 @@
     resetScene,
   }: Props = $props()
 
-  // Resetting replaces the Run's current state, so it asks first. While it
+  // Resetting replaces the scene's current state, so it asks first. While it
   // asks, Esc cancels the question instead of closing Settings.
   let resetRequested = $state(false)
   let resetToggle = $state<HTMLElement | null>(null)
@@ -82,7 +82,7 @@
     </section>
     {#if resetRequested}
       <InlineConfirmation
-        question="Reset this Run to its scene's start?"
+        question="Reset this scene to its scene's start?"
         confirmLabel="Reset"
         opener={resetToggle}
         confirm={confirmReset}

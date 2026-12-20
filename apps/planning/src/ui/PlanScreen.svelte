@@ -23,7 +23,7 @@
   import { planSizeLine } from './size-text.ts'
   import JobForm from './JobForm.svelte'
   import JobPanel from './JobPanel.svelte'
-  import { createNames, isWhatIf, otherWarnings, planOptions, sizeCautionOf, whatIfOptions, type Goal, type OptionView, type PlanModel, type PlanView, type RunChoice } from './model.ts'
+  import { createNames, isWhatIf, otherWarnings, planOptions, sizeCautionOf, whatIfOptions, type Goal, type OptionView, type PlanModel, type PlanView, type SceneChoice } from './model.ts'
   import OptionsTable from './OptionsTable.svelte'
   import PlanHeader from './PlanHeader.svelte'
   import type { Preview } from './preview.ts'
@@ -55,27 +55,27 @@
   const firstRefused = (plan: PlanModel | null): string | null =>
     (plan === null ? [] : planOptions(plan)).find(option => option.fresh && option.status.word !== 'validated feasible')?.key ?? null
 
-  // `besideRun`: the plan is shown beside this Run (the Run's Plans tab); the Library link returns to its plans.
-  let { client, planId, besideRun = null, initial = null, initialRuns = [], initialView = 'schedule', onChanged, onOpenWorkspace, onOpenLibrary, onOpenBeside }: {
+  // `besideScene`: the plan is shown beside this scene (the scene's Plans tab); the Library link returns to its plans.
+  let { client, planId, besideScene = null, initial = null, initialScenes = [], initialView = 'schedule', onChanged, onOpenWorkspace, onOpenLibrary, onOpenBeside }: {
     client: PlanningClient
     planId: string
-    besideRun?: string | null
+    besideScene?: string | null
     initial?: PlanModel | null
-    initialRuns?: readonly RunChoice[]
+    initialScenes?: readonly SceneChoice[]
     initialView?: PlanView
     onChanged: () => void
     onOpenWorkspace: () => void
     onOpenLibrary: () => void
-    /** Opens this plan beside the Run it is linked to. */
-    onOpenBeside: (run: string) => void
+    /** Opens this plan beside the scene it is linked to. */
+    onOpenBeside: (scene: string) => void
   } = $props()
-  const libraryWords = $derived(besideRun === null ? '← All plans' : '← Plans for this Run')
+  const libraryWords = $derived(besideScene === null ? '← All plans' : '← Plans for this scene')
 
   // The initial props seed the screen once (a test renders a plan it already has); later reads replace them.
   // svelte-ignore state_referenced_locally
   let model = $state<PlanModel | null>(initial)
   // svelte-ignore state_referenced_locally
-  let runs = $state<readonly RunChoice[]>(initialRuns)
+  let scenes = $state<readonly SceneChoice[]>(initialScenes)
   // svelte-ignore state_referenced_locally
   let view = $state<PlanView>(initialView)
   let selectedJob = $state<string | null>(null)
@@ -183,11 +183,11 @@
   const compareMore = $derived(context === null || compareMoreMoved.length === 0 ? null : moreMoved({ moved: compareMoreMoved }, context))
   const rows = $derived(model !== null && selectedOption !== null ? model.rows[selectedOption] ?? [] : [])
   const layout = $derived(model !== null && context !== null ? layoutTimeline(model.inputs, rows, context.format) : null)
-  const cards = $derived(model !== null && context !== null ? attentionCards(model, context, Date.now(), besideRun !== null) : [])
+  const cards = $derived(model !== null && context !== null ? attentionCards(model, context, Date.now(), besideScene !== null) : [])
   const banner = $derived(model !== null && context !== null ? outcomeBanner(model, context, wide ? 'on the right' : 'below') : null)
   const shifts = $derived(model !== null && context !== null ? shiftList(model.inputs, rows, context.format) : [])
   const shown = $derived(model?.options?.items.find(option => option.key === selectedOption) ?? null)
-  const linkedRun = $derived(model?.inputs.settings.run ? runs.find(run => run.id === model?.inputs.settings.run?.id)?.title ?? null : null)
+  const linkedScene = $derived(model?.inputs.settings.scene ? scenes.find(scene => scene.id === model?.inputs.settings.scene?.id)?.title ?? null : null)
   // Plainly whether this plan is inside the certified size (maint's walk 3, R2-9-01), in one line.
   const size = $derived(model?.certifiedSize ? { line: planSizeLine(model.certifiedSize, model.inputs), evidence: model.certifiedSize.evidence } : null)
   /** Whether the detail column has anything in it; when it has not, the work takes its width. */
@@ -340,10 +340,10 @@
     detailColumn.addEventListener('change', follow)
     void attempt(async () => {
       if (model === null) show(await actions.load(null))
-      runs = await actions.runs(model?.inputs.settings.prepared?.id)
-      // Beside its own Run, a linked plan whose World values were never read reads them now (readsOnOpen).
+      scenes = await actions.scenes(model?.inputs.settings.prepared?.id)
+      // Beside its own scene, a linked plan whose World values were never read reads them now (readsOnOpen).
       const current = model
-      if (current !== null && readsOnOpen(current, besideRun)) {
+      if (current !== null && readsOnOpen(current, besideScene)) {
         show(await actions.refresh(current, selectedOption))
         onChanged()
       }
@@ -378,7 +378,7 @@
     const lock = pending.find(edit => edit.edit === 'job' && 'lock' in edit)
     if (lock !== undefined && lock.edit === 'job') previewEdits([{ edit: 'job', key: lock.key, lock: instant }], preview?.label ?? 'Fix the start')
   }
-  const link = (run: string): void => withModel(async current => { show(await actions.link(current, run, selectedOption)); onChanged() })
+  const link = (scene: string): void => withModel(async current => { show(await actions.link(current, scene, selectedOption)); onChanged() })
   const refresh = (): void => withModel(async current => { show(await actions.refresh(current, selectedOption)); onChanged() })
   /**
    * Runs one use of the solver at a time (Generate, the ladder's rungs, a what-if), with Cancel in the header;
@@ -473,8 +473,8 @@
   const baseline = (option: string, name: string, note: string): void => withModel(async current => { show(await actions.baseline(current, option, name, note)); onChanged() })
   const onAction = (action: CardAction): void => {
     if (action === 'open-workspace') onOpenWorkspace()
-    else if (action === 'link-this-run') { if (besideRun !== null) link(besideRun) }
-    else if (action === 'link-run' || action === 'add-work') view = 'equipment'
+    else if (action === 'link-this-scene') { if (besideScene !== null) link(besideScene) }
+    else if (action === 'link-scene' || action === 'add-work') view = 'equipment'
     else if (action === 'refresh') refresh()
     else if (action === 'generate') generate({})
     else if (action === 'why-recommended') openChoice('why')
@@ -486,7 +486,7 @@
     }
     else explainFinish()
   }
-  const findRuns = (): void => { void attempt(async () => { runs = await actions.runs(model?.inputs.settings.prepared?.id) }) }
+  const findScenes = (): void => { void attempt(async () => { scenes = await actions.scenes(model?.inputs.settings.prepared?.id) }) }
   const search = async (text: string): Promise<readonly PlanningSubject[]> => model === null ? [] : actions.search(model, text)
   const detail = async (locator: string): Promise<PlanningSubject> => {
     if (model === null) throw new Error('The plan is not read yet.')
@@ -581,7 +581,7 @@
           {#key applied}<JobForm {context} busy={busy || generating !== null} onPreview={previewEdits} />{/key}
         {:else if view === 'equipment'}
           <!-- The World picker keeps its search and results across an Apply, so several items take one search. -->
-          <EquipmentPicker {context} {runs} {linkedRun} {besideRun} busy={busy || generating !== null} onLink={link} {onOpenBeside} onRefresh={refresh} {onOpenWorkspace} onFindRuns={findRuns} onSearch={search} onDetail={detail} onPreview={previewEdits} />
+          <EquipmentPicker {context} {scenes} {linkedScene} {besideScene} busy={busy || generating !== null} onLink={link} {onOpenBeside} onRefresh={refresh} {onOpenWorkspace} onFindScenes={findScenes} onSearch={search} onDetail={detail} onPreview={previewEdits} />
         {:else if view === 'crews'}
           {#key applied}<CrewForm {context} busy={busy || generating !== null} onPreview={previewEdits} />{/key}
         {:else if view === 'rules'}

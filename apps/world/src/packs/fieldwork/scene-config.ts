@@ -11,7 +11,7 @@ import { rolesText } from './viewer.ts'
  * - hostility is between declared sides (`unknown_side`);
  * - `lastAction.by` names a caller's roles by label, so the labels of every
  *   declared role, held at once, must fit it (`role_labels_too_long`, at the
- *   configuration as a whole): a Run must never write a record it cannot
+ *   configuration as a whole): a scene must never write a record it cannot
  *   read back;
  * - no role's label starts as `lastAction.by` names a standing order
  *   (`role_label_reserved`), so a person's order never reads as a reflex's:

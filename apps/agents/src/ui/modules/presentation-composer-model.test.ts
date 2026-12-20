@@ -3,7 +3,7 @@ import { presentationDraftMessageSchema, presentationEvidenceMessageSchema, type
 import { createPresentationComposerModel } from './presentation-composer-model.ts'
 import { parsePresentationClear, parsePresentationDraft, parsePresentationOffer } from './presentation-wire.ts'
 
-const subject = { workspaceId: '00000000-0000-4000-8000-000000000001', moduleId: 'world', type: 'world.simulation-run', id: 'run' }
+const subject = { workspaceId: '00000000-0000-4000-8000-000000000001', moduleId: 'world', type: 'world.scene', id: 'run' }
 const room = { workspaceId: subject.workspaceId, moduleId: 'agents', type: 'agents.room', id: 'assistant' }
 const make = () => {
   let now = Date.parse('2026-11-02T10:00:00Z'), roomId = room.id
@@ -74,13 +74,13 @@ test('expired/headless/foreign recipient and wrong Room never apply or fall back
   expect(model.suggestions()).toEqual([])
 })
 
-test('browser parsers follow the checked contract and reject hidden fields, wrong Room and cross-Run addresses', () => {
+test('browser parsers follow the checked contract and reject hidden fields, wrong Room and cross-scene addresses', () => {
   const { request, recipient } = make()
   const draft = { type: 'leitbild:presentation-draft', room, request }
   expect(parsePresentationDraft(draft)?.room.id).toBe(room.id)
   expect(parsePresentationOffer({ type: 'leitbild:presentation-offer', recipient })?.recipient).toEqual(recipient)
   expect(parsePresentationDraft({ ...draft, selector: '#chat-input' })).toBeNull()
-  expect(parsePresentationDraft({ ...draft, request: { ...request, target: { ...request.target, subject: { ...subject, id: 'hidden-run' } } } })).toBeNull()
+  expect(parsePresentationDraft({ ...draft, request: { ...request, target: { ...request.target, subject: { ...subject, id: 'hidden-scene' } } } })).toBeNull()
   expect(parsePresentationDraft({ ...draft, request: { ...request, source: { ...request.source, initiatingRoom: { ...room, id: 'other' } } } })).toBeNull()
   expect(parsePresentationOffer({ type: 'leitbild:presentation-offer', recipient: { ...recipient, actor: 'admin' } })).toBeNull()
   expect(parsePresentationClear({ type: 'leitbild:presentation-clear', recipient, room, requestId: request.id, clearRequestId: 'actual-clear' })).toMatchObject({ requestId: request.id, clearRequestId: 'actual-clear' })

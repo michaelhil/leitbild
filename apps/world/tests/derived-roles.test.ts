@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test'
 import { z } from 'zod'
-import { runRolesOf, viewerForRoleSet, type SceneRole } from '../src/core/model/index.ts'
+import { sceneRolesOf, viewerForRoleSet, type SceneRole } from '../src/core/model/index.ts'
 import type { PackSceneConfigContext, WorldPack } from '../src/core/packs/protocol.ts'
 import type { StoredScene } from '../src/core/scenes/stored.ts'
 import { fixtureConfigSchema } from './fixtures/fixture-pack.ts'
-import { compileWithRolePacks, declaredPresets, declaredRoles, openScene, roleAwareFixturePack, roleScene, sidedScene } from './fixtures/role-runs.ts'
+import { compileWithRolePacks, declaredPresets, declaredRoles, openScene, roleAwareFixturePack, roleScene, sidedScene } from './fixtures/role-scenes.ts'
 
 /**
  * A role-aware fixture Pack deriving one operator role per crew its authority
@@ -50,11 +50,11 @@ describe('Roles a Pack derives at compile', () => {
       { id: 'crew:bravo', label: 'Crew bravo', class: 'operator', category: 'Crews' },
     ]
     expect(compiled.roles).toEqual([...declaredRoles, ...derived])
-    // Presets stay declared, and the Run's declaration holds the derived roles like any other.
-    expect(runRolesOf(compiled)).toEqual({ roles: [...declaredRoles, ...derived], presets: [...declaredPresets] })
+    // Presets stay declared, and the scene's declaration holds the derived roles like any other.
+    expect(sceneRolesOf(compiled)).toEqual({ roles: [...declaredRoles, ...derived], presets: [...declaredPresets] })
     // Authority naming a derived role passes the Pack's check, which receives every role.
     expect(contexts.map(context => context.roles.map(role => role.id))).toEqual([['dispatch', 'field', 'control', 'crew:alpha', 'crew:bravo']])
-    expect(viewerForRoleSet(runRolesOf(compiled)!, ['crew:bravo', 'dispatch'])).toEqual({ roleIds: ['dispatch', 'crew:bravo'], class: 'operator', sees: 'all' })
+    expect(viewerForRoleSet(sceneRolesOf(compiled)!, ['crew:bravo', 'dispatch'])).toEqual({ roleIds: ['dispatch', 'crew:bravo'], class: 'operator', sees: 'all' })
   })
 
   test('see what the Pack gives them in a sided scene, checked like declared roles', async () => {
@@ -111,6 +111,6 @@ describe('Roles a Pack derives at compile', () => {
     let asked = 0
     const pack: WorldPack = { ...roleAwareFixturePack, sceneRoles: () => { asked += 1; return [{ id: 'crew:alpha', label: 'Crew alpha', class: 'operator' }] } }
     const compiled = await compileWithRolePacks(openScene, [pack])
-    expect([asked, runRolesOf(compiled)]).toEqual([0, null])
+    expect([asked, sceneRolesOf(compiled)]).toEqual([0, null])
   })
 })

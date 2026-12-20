@@ -76,7 +76,7 @@ export const editSchema = z.discriminatedUnion('edit', [
     timeZone: timeZoneSchema.optional().describe('Site time zone, e.g. Europe/Oslo'),
     window: period.optional().describe('The work or outage window'),
     dataDate: time.optional().describe('The plan\'s "now"'),
-    run: z.string().max(128).nullable().optional().describe('World Run to link; null unlinks'),
+    scene: z.string().max(128).nullable().optional().describe('Scene to link; null unlinks'),
   }).strict(),
   z.object({
     edit: z.literal('equipment'), key,

@@ -11,7 +11,7 @@ import { optionSchema } from '../plan/schema.ts'
 import { scheduleDisplayInputSchema } from './schedule-display-contract.ts'
 
 const inputs: Record<string, z.ZodType> = {
-  'world.simulation-run.planning-facts': planningFactsInputSchema,
+  'world.scene.planning-facts': planningFactsInputSchema,
   'planning.plan.create': createInputSchema,
   'planning.plan.edit': editInputSchema,
   'planning.plan.generate': generateInputSchema,

@@ -2,7 +2,7 @@
 // to offer its screens (`leitbild:surface-place`, packages/contracts
 // surfaces.ts). The Host is the only validator on that path: the message is
 // parsed with its contract schema, must come from the World frame, and must be
-// about the Run that frame shows in this page's Workspace. A refusal is told
+// about the scene that frame shows in this page's Workspace. A refusal is told
 // to the person. The surface string itself is never read.
 
 import { workspaceSurfacePlaceMessageSchema, type WorkspaceSurface } from '@leitbild/contracts'
@@ -20,8 +20,8 @@ export const readSurfacePlace = (data: unknown, page: {
   /** Whether the message's source is the World frame's window. */
   readonly fromWorld: boolean
   readonly workspaceId: string
-  /** The Run the World frame shows, or null without one. */
-  readonly runId: string | null
+  /** The scene the World frame shows, or null without one. */
+  readonly sceneId: string | null
 }): SurfacePlaceReading => {
   if (typeof data !== 'object' || data === null || (data as { readonly type?: unknown }).type !== PLACE_MESSAGE_TYPE) return { kind: 'other' }
   if (!page.fromWorld) return { kind: 'refused', message: `Screen placement refused: only the World page sends ${PLACE_MESSAGE_TYPE}` }
@@ -29,8 +29,8 @@ export const readSurfacePlace = (data: unknown, page: {
   if (!parsed.success) return { kind: 'refused', message: `Screen placement refused: ${firstIssue(parsed.error)}` }
   const { surface } = parsed.data
   if (surface.subject.workspaceId !== page.workspaceId) return { kind: 'refused', message: 'Screen placement refused: it belongs to another Workspace' }
-  if (surface.moduleId !== 'world' || surface.subject.type !== 'world.simulation-run' || surface.subject.id !== page.runId) {
-    return { kind: 'refused', message: 'Screen placement refused: it is not about the Run shown here' }
+  if (surface.moduleId !== 'world' || surface.subject.type !== 'world.scene' || surface.subject.id !== page.sceneId) {
+    return { kind: 'refused', message: 'Screen placement refused: it is not about the scene shown here' }
   }
   return { kind: 'place', surface }
 }

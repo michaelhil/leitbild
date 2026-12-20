@@ -95,7 +95,7 @@ export const physicalLayoutDataSchema = physicalLayoutDataShape.superRefine((dat
 })
 export type RetainedPhysicalLayoutData = z.infer<typeof physicalLayoutDataSchema>
 
-/** Exact source authority; resolved Run member IDs are separate from reusable Design identity. */
+/** Exact source authority; resolved scene member IDs are separate from reusable Design identity. */
 export const physicalDesignManifest = (data: RetainedPhysicalLayoutData) => ({
   sourceDigest: data.sourceDigest, bindingDigest: data.bindingDigest,
   modelRequirement: { modelRef: data.owner.modelRef, targetsDigest: data.owner.targetsDigest }, compiler: data.compiler,

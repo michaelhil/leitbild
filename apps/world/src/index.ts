@@ -8,7 +8,7 @@ import { createWorldModuleState } from './core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from './core/workspaces/runtime-registry.ts'
 import { createConfiguredProcedureSourceService } from './procedure-sources.ts'
 import { createRoutingAdapterFromEnv } from './routing/config.ts'
-import { startExternalRunSweep } from './core/workspaces/external-run-sweep.ts'
+import { startExternalSceneSweep } from './core/workspaces/external-scene-sweep.ts'
 
 const routing = createRoutingAdapterFromEnv()
 const assembly = createWorldApplicationAssembly({ routing })
@@ -38,13 +38,13 @@ const workspaces = createWorldWorkspaceRuntimeRegistry({
 const server = createServer({
   workspaces, featuredDefinitions, workspaceHostUrl, externalScreens,
 })
-const stopExternalRunSweep = startExternalRunSweep({ workspaces })
+const stopExternalSceneSweep = startExternalSceneSweep({ workspaces })
 
 let shuttingDown = false
 const shutdown = (): void => {
   if (shuttingDown) return
   shuttingDown = true
-  stopExternalRunSweep()
+  stopExternalSceneSweep()
   void server.stop().then(() => process.exit(0), error => {
     console.error('World shutdown failed:', error)
     process.exit(1)

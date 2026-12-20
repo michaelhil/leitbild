@@ -1,4 +1,4 @@
-/** Which objects of a Run a caller may inspect whole, as their audiences say (a Run's `inspectionPolicy`). Fixed once
+/** Which objects of a scene a caller may inspect whole, as their audiences say (a scene's `inspectionPolicy`). Fixed once
  * made, and never accepted from a wire payload. */
 export interface QueryReadPolicy {
   readonly key: string
@@ -11,7 +11,7 @@ export const createQueryReadPolicy = (key: string, deniedObjectIds: ReadonlyArra
   return Object.freeze({ key, restricted: denied.size > 0, canInspect: (objectId: string) => !denied.has(objectId) })
 }
 
-/** Planning facts or an engineering source this Run does not offer. */
+/** Planning facts or an engineering source this scene does not offer. */
 export const unavailableQueryReadScope = (reason: string): never => {
   throw Object.assign(new Error(reason), { code: 'query_read_scope_unavailable', status: 403 })
 }

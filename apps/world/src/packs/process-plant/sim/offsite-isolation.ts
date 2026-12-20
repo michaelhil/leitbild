@@ -9,7 +9,7 @@ import { componentVariablePath } from '../runtime/index.ts'
 // loss-offsite-power action, or a write of available=false — isolates the Plant from the Grid on its own
 // side, as a switchyard or line fault does: the isolation holds against the port, so the Plant keeps no
 // offsite voltage and its port reports disconnected to the Grid, until a write of available=true clears
-// it or the Run is reset. The Grid owns the boundary's voltage and frequency; plant-side writes of them
+// it or the scene is reset. The Grid owns the boundary's voltage and frequency; plant-side writes of them
 // are refused rather than overwritten by the next update.
 
 /** A connected port a plant-side fault has isolated, and the fault that did. */

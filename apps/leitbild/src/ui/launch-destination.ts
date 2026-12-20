@@ -1,6 +1,6 @@
 // Canonical Workspace URLs. Identity is in the path; the query only selects
-// what the Workspace shell shows (`world` Run, `agents` conversation), which
-// `surface` of the Run fills its pane, and whether the window is a `screen`.
+// what the Workspace shell shows (`world` scene, `agents` conversation), which
+// `surface` of the scene fills its pane, and whether the window is a `screen`.
 
 // The contract's surface parameter (`WORKSPACE_SURFACE_PARAMETER`). It is named
 // here because the landing page builds its URLs with this file and loads no
@@ -17,7 +17,7 @@ export interface CreatedResourceRef {
 
 export interface WorkspaceSelection {
   readonly world?: string | null
-  /** One surface of the Run's page, a string its Module owns; written only beside the Run it is relative to. */
+  /** One surface of the scene's page, a string its Module owns; written only beside the scene it is relative to. */
   readonly surface?: string | null
   readonly agents?: string | null
   readonly planning?: string | null
@@ -37,18 +37,18 @@ export const workspaceUrl = (workspaceId: string, selection: WorkspaceSelection 
 }
 
 /**
- * Where to go after a Capability created Resources: a created Run opens in the
+ * Where to go after a Capability created Resources: a created scene opens in the
  * World pane, a created conversation in the Agents pane, a created plan in
- * Planning. Without a created Run
- * the current Run stays; the current conversation stays only when no Run was
- * created (a new Run must not inherit another Run's conversation).
+ * Planning. Without a created scene
+ * the current scene stays; the current conversation stays only when no scene was
+ * created (a new scene must not inherit another scene's conversation).
  */
 export const launchDestination = (
   workspaceId: string,
   created: ReadonlyArray<CreatedResourceRef>,
   current: WorkspaceSelection = {},
 ): string => {
-  const world = created.find(resource => resource.moduleId === 'world' && resource.type === 'world.simulation-run')
+  const world = created.find(resource => resource.moduleId === 'world' && resource.type === 'world.scene')
   const agents = created.find(resource => resource.moduleId === 'agents' && resource.type === 'agents.room')
   const plan = created.find(resource => resource.moduleId === 'planning' && resource.type === 'planning.plan')
   return workspaceUrl(workspaceId, {

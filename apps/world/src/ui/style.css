@@ -193,7 +193,7 @@ body.rail-resizing {
   padding: 7px 10px;
 }
 
-.run-page {
+.scene-page {
   min-height: 100vh;
   display: grid;
   place-items: start center;
@@ -204,7 +204,7 @@ body.rail-resizing {
     linear-gradient(135deg, color-mix(in srgb, var(--bg) 86%, white), var(--bg));
 }
 
-.run-panel {
+.scene-panel {
   width: min(1120px, 100%);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -213,7 +213,7 @@ body.rail-resizing {
   overflow: hidden;
 }
 
-.run-panel header {
+.scene-panel header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -222,19 +222,19 @@ body.rail-resizing {
   border-bottom: 1px solid var(--border);
 }
 
-.run-panel .run-hero {
+.scene-panel .scene-hero {
   padding: 28px 30px;
   background:
     linear-gradient(135deg, color-mix(in srgb, var(--panel) 96%, transparent), color-mix(in srgb, var(--panel-strong) 74%, transparent));
 }
 
-.run-hero-copy {
+.scene-hero-copy {
   max-width: 860px;
   display: grid;
   gap: 10px;
 }
 
-.run-hero h1 {
+.scene-hero h1 {
   margin: 0;
   max-width: 860px;
   font-size: clamp(24px, 2.4vw, 34px);
@@ -243,11 +243,11 @@ body.rail-resizing {
   font-weight: 560;
 }
 
-.run-hero h1 strong {
+.scene-hero h1 strong {
   font-weight: 800;
 }
 
-.run-hero p {
+.scene-hero p {
   margin: 0;
   max-width: 820px;
   color: var(--muted);
@@ -255,7 +255,7 @@ body.rail-resizing {
   line-height: 1.38;
 }
 
-.run-status {
+.scene-status {
   width: fit-content;
   margin-top: 4px;
   padding: 5px 9px;
@@ -267,17 +267,17 @@ body.rail-resizing {
   font-weight: 700;
 }
 
-.run-panel .command-button {
+.scene-panel .command-button {
   width: auto;
   margin-top: 0;
 }
 
 @media (max-width: 760px) {
-  .run-page {
+  .scene-page {
     padding: 12px;
   }
 
-  .run-panel .run-hero {
+  .scene-panel .scene-hero {
     padding: 22px;
   }
 
@@ -924,7 +924,7 @@ body.rail-resizing {
   width: min(460px, calc(100vw - 36px));
 }
 
-/* A Run with roles keeps its role bar in the same corner, so the guidance sits below it. */
+/* A scene with roles keeps its role bar in the same corner, so the guidance sits below it. */
 .app-shell:has(.role-bar) .scene-guidance {
   top: 66px;
 }
@@ -1084,7 +1084,7 @@ body.rail-resizing {
   place-items: center;
 }
 
-/* Nothing behind to set apart, as when joining a role Run before its map loads: no dimmed grey page. */
+/* Nothing behind to set apart, as when joining a role scene before its map loads: no dimmed grey page. */
 .modal-backdrop.clear {
   background: transparent;
 }
@@ -2843,7 +2843,7 @@ body.rail-resizing {
   cursor: pointer;
 }
 
-/* Run badges are static: an active Run a filled green chip, a held or completed one an outline. */
+/* scene badges are static: an active scene a filled green chip, a held or completed one an outline. */
 .procedure-run-badge.active {
   min-height: 20px;
   padding: 2px 6px;
@@ -3654,7 +3654,7 @@ body.rail-resizing {
   white-space: nowrap;
 }
 
-/* Run status: a pill to read, not a button; its step part jumps to the current step. */
+/* scene status: a pill to read, not a button; its step part jumps to the current step. */
 .procedure-status-pill {
   min-height: 26px;
   display: inline-flex;
@@ -4020,7 +4020,7 @@ body.rail-resizing {
   box-shadow: inset 4px 0 0 #b45309;
 }
 
-/* Where the Run stands: an accent bar, a light header band and a CURRENT chip. */
+/* Where the scene stands: an accent bar, a light header band and a CURRENT chip. */
 .procedure-step.current {
   border-color: #1d4ed8;
   background: linear-gradient(#eff6ff, #eff6ff) top / 100% 46px no-repeat, #ffffff;
@@ -4472,7 +4472,7 @@ button.procedure-light:focus-visible { outline: 3px solid var(--accent, #1d4ed8)
   cursor: pointer;
 }
 
-/* A branch on a step that is not the current one: secondary, it asks before moving the Run. */
+/* A branch on a step that is not the current one: secondary, it asks before moving the scene. */
 .procedure-branch.off-path {
   background: transparent;
   border: 1px dashed #94a3b8;

@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { EmbeddedViewEnvelope } from '@leitbild/contracts'
-  import { simulationRunIdSchema } from '../../../core/model/ids.ts'
+  import { sceneIdSchema } from '../../../core/model/ids.ts'
   import { runOnMount } from '../../svelte-lifecycle.svelte.ts'
   import { createLayoutLiveSession, layoutLiveFrozen, layoutLiveRoutes, type LayoutLiveSession, type LayoutLiveSnapshot } from '../../physical-layout/client.ts'
   import { layoutInspectionContentRoom, layoutInspectionExpected, readHostedLayoutInspectionSample, readHostedLayoutInspectionSpace, type LayoutInspectionState } from '../../physical-layout/inspection.ts'
@@ -32,7 +32,7 @@
   let closed = $state(false)
   let failureElement = $state<HTMLElement | null>(null)
   let session: LayoutLiveSession | null = null
-  const runId = $derived(simulationRunIdSchema.parse(envelope.subject.id))
+  const sceneId = $derived(sceneIdSchema.parse(envelope.subject.id))
   const frozen = $derived(layoutLiveFrozen(snapshot, wallNow))
   const subject = $derived(snapshot.latest?.subjects.find(subject => subject.elementId === activeElement))
   const context = $derived.by(() => {
@@ -52,7 +52,7 @@
     values: subject.values, observations: snapshot.latest.sample.observations,
     operation: resolvePhysicalSubjectOperation(subject, snapshot.latest.sample.observations, frozen),
   }, snapshot.latest.sample.alerts, frozen).word)
-  const { opening, stop } = provideOpening({ runId: () => runId, envelope: () => envelope, at: () => snapshot.latest?.sample.at })
+  const { opening, stop } = provideOpening({ sceneId: () => sceneId, envelope: () => envelope, at: () => snapshot.latest?.sample.at })
 
   const hostMessage = (message: { readonly type: 'world:layout-inspection-close'; readonly returnFocus: boolean } | { readonly type: 'world:layout-inspection-size'; readonly height: number }): void => {
     if (window.parent === window || parsed === null) return
@@ -128,17 +128,17 @@
 </script>
 
 {#if !closed && parsed !== null}
-  <div class="state" role="status">{failure ?? snapshot.failure ?? (snapshot.phase === 'inactive' ? 'Not live · the Run is not loaded' : snapshot.phase === 'missing' ? 'Not live · the Run no longer exists' : frozen ? 'Not live · waiting for a fresh owner sample' : snapshot.latest?.sample.at.paused ? 'Paused · readings fresh' : 'Live owner readings')}</div>
+  <div class="state" role="status">{failure ?? snapshot.failure ?? (snapshot.phase === 'inactive' ? 'Not live · the scene is not loaded' : snapshot.phase === 'missing' ? 'Not live · the scene no longer exists' : frozen ? 'Not live · waiting for a fresh owner sample' : snapshot.latest?.sample.at.paused ? 'Paused · readings fresh' : 'Live owner readings')}</div>
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <obc-button class="close" variant="flat" title="Close layout quick look" onclick={() => close(true)}>Close</obc-button>
   {#if snapshot.phase === 'failed' && snapshot.latest === null}
     <p bind:this={failureElement} class="failure" role="alert">No current owner sample is available. This quick look will retry while visible.</p>
   {:else if parsed.state.delivery !== 'host' || hostAvailableHeight !== null}
-  {#key JSON.stringify([runId, parsed.state.objectId, parsed.state.packId, activeElement])}
+  {#key JSON.stringify([sceneId, parsed.state.objectId, parsed.state.packId, activeElement])}
   {#if subject === undefined && activeElement !== parsed.state.elementId}
     <!-- A related device is a new exact owner subject, not the housing's
          forwarded readings. One visible on-demand card reads it directly. -->
-    <ElementFaceplate {runId} objectId={parsed.state.objectId} packId={parsed.state.packId} elementId={activeElement}
+    <ElementFaceplate {sceneId} objectId={parsed.state.objectId} packId={parsed.state.packId} elementId={activeElement}
       name={activeName} title={activeName}
       alerts={snapshot.latest?.sample.alerts ?? []} {frozen} opening={where}
       zoom={1} room={layoutInspectionContentRoom(viewport.width, hostAvailableHeight ?? viewport.height)} anchor={null} item={() => []}
@@ -146,7 +146,7 @@
       onclose={close} ondetail={detail} oninspect={inspect}
       onsize={height => hostMessage({ type: 'world:layout-inspection-size', height: Math.ceil(height + 44 + 2 * FACEPLATE_MARGIN) })} />
   {:else}
-  <Faceplate {runId} objectId={parsed.state.objectId} packId={parsed.state.packId} elementId={activeElement}
+  <Faceplate {sceneId} objectId={parsed.state.objectId} packId={parsed.state.packId} elementId={activeElement}
     name={subject?.label ?? parsed.state.label} {word} title={subject?.label ?? envelope.title} {readings} {context}
     alerts={snapshot.latest?.sample.alerts ?? []} alertElements={[activeElement]} group={false}
     related={subject === undefined || subject.devices.length === 0 ? null : { heading: 'Devices', entries: subject.devices.map(device => ({ element: device.id, name: device.label })) }}

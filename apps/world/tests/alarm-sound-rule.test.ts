@@ -5,7 +5,7 @@ import type { IsoTimestamp } from '../src/core/model/time.ts'
 import { ANNUNCIATION_WAIT_MS, audible, mayBeAudible, occurrenceKey, returnedOccurrences, ringingBack, type AnnunciatedFact } from '../src/features/displays/alerts/audible.ts'
 import { alertRows, type AlertObject, type AlertRow } from '../src/features/displays/alerts/rows.ts'
 
-// What a Run's alarms sound (features/displays/alerts/audible.ts): news sounds at its worst priority until it is
+// What a scene's alarms sound (features/displays/alerts/audible.ts): news sounds at its worst priority until it is
 // acknowledged, expected alarms and quiet ones never sound, and a return to normal rings back once.
 
 const severityOf: Readonly<Record<Priority, AlertState['severity']>> = {

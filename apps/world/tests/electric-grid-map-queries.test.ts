@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { norwayRuntimeTestOperatingPointRef } from './fixtures/grid-operating-point.ts'
-import type { ActorId, CommandEnvelope, CommandId, IsoTimestamp, ObjectId, SimulationRunId } from '../src/core/model/index.ts'
+import type { ActorId, CommandEnvelope, CommandId, IsoTimestamp, ObjectId, SceneId } from '../src/core/model/index.ts'
 import { gridOpenBranchCommandKind } from '../src/packs/electric-grid/commands/branch.ts'
 import { gridTripGeneratorCommandKind } from '../src/packs/electric-grid/commands/generator.ts'
 import { gridDefinitionSchema } from '../src/packs/electric-grid/config.ts'
@@ -54,7 +54,7 @@ const withinQuietBudget = (run: () => unknown, quietMs: number, rounds: number):
 const command = (grid: GridRuntimeInstance, kind: string, payload: Readonly<Record<string, unknown>>) => {
   const result = applyGridCommand(grid, {
     id: `command:${crypto.randomUUID()}` as CommandId,
-    simulationRunId: 'run-grid-map' as SimulationRunId,
+    sceneId: 'scene-grid-map' as SceneId,
     actorId: 'actor:grid-map-test' as ActorId,
     kind,
     targetObjectIds: [grid.definition.gridId as ObjectId],

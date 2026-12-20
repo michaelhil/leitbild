@@ -15,19 +15,19 @@ import { equipmentKeyValues, isDemand, overviewKeyValues, plantNowOf, readsAsMea
 import { leadPaths } from '../src/packs/process-plant/observation/read.ts'
 import { createProcessPlantRuntimeInstances } from '../src/packs/process-plant/sim/runtime-instance-factory.ts'
 import { createProcessPlantProtectionRunner, createProcessPlantRuntime, processPlantIcConfigSchema, processPlantOperatingMode } from '../src/packs/process-plant/runtime/index.ts'
-import type { SimulationRunId } from '../src/core/model/index.ts'
+import type { SceneId } from '../src/core/model/index.ts'
 import { guardPlantTests, PLANT_HANG_GUARD_MS } from './plant-hang-guard.ts'
 
 guardPlantTests()
 
 describe('the values a unit overview leads with', () => {
-  // The reference Plant after a fault, its protection evaluated each second as a Run does.
+  // The reference Plant after a fault, its protection evaluated each second as a scene does.
   const after = (plant: CompiledProcessPlant, fault: { readonly actionId: string; readonly parameters?: Record<string, unknown> } | null, seconds: number): PlantNow => {
     const run = createProcessPlantRuntime({ system: plant })
     const protection = createProcessPlantProtectionRunner({ system: plant, protection: plant.automation })
     const step = () => {
       run.tick(1_000)
-      protection.evaluate({ runtime: run, elapsedMs: run.elapsedMs(), simulationRunId: 'run-key-values' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+      protection.evaluate({ runtime: run, elapsedMs: run.elapsedMs(), sceneId: 'scene-key-values' as SceneId, sourceRuntimeId: 'process-plant.local' })
     }
     step()
     for (const command of fault === null ? [] : commandsForProcessPlantAction({ actionId: fault.actionId, parameters: fault.parameters ?? {}, graph: plant.graph })) {
@@ -124,7 +124,7 @@ describe('the values a unit overview leads with', () => {
     const system = createProcessPlantRuntimeInstances({ compiledPlants: [plant], runtimeState: null }).get(plant.id)!
     const step = () => {
       system.runtime.tick(1_000)
-      system.protection!.evaluate({ runtime: system.runtime, elapsedMs: system.runtime.elapsedMs(), simulationRunId: 'run-lead-energy' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+      system.protection!.evaluate({ runtime: system.runtime, elapsedMs: system.runtime.elapsedMs(), sceneId: 'scene-lead-energy' as SceneId, sourceRuntimeId: 'process-plant.local' })
     }
     step()
     const atPower = overviewKeyValues(plant, plantNowOf(system))
@@ -212,7 +212,7 @@ describe('the values equipment opened from the overview leads with', () => {
     const protection = createProcessPlantProtectionRunner({ system: tripped, protection: tripped.automation })
     for (let second = 0; second < 10; second += 1) {
       run.tick(1_000)
-      protection.evaluate({ runtime: run, elapsedMs: run.elapsedMs(), simulationRunId: 'run-key-values' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+      protection.evaluate({ runtime: run, elapsedMs: run.elapsedMs(), sceneId: 'scene-key-values' as SceneId, sourceRuntimeId: 'process-plant.local' })
     }
     const afterTrip = now(tripped, run)
     expect(afterTrip.mode).toBe('hotStandby')
@@ -307,7 +307,7 @@ describe('what equipment leads with after its trip, and beside its program', () 
     const protection = createProcessPlantProtectionRunner({ system: plant, protection: plant.automation })
     const step = () => {
       run.tick(1_000)
-      protection.evaluate({ runtime: run, elapsedMs: run.elapsedMs(), simulationRunId: 'run-stopped' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+      protection.evaluate({ runtime: run, elapsedMs: run.elapsedMs(), sceneId: 'scene-stopped' as SceneId, sourceRuntimeId: 'process-plant.local' })
     }
     step()
     for (const command of commandsForProcessPlantAction({ actionId: 'turbine-trip', parameters: {}, graph: plant.graph })) run.writeCommand({ type: 'setVariable', path: command.path, value: command.value })

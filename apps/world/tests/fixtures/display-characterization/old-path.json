@@ -2651,7 +2651,7 @@
     ]
   },
   "listings": {
-    "a process display about a Run of this Workspace": {
+    "a process display about a scene of this Workspace": {
       "opens": true
     },
     "another Workspace": {
@@ -2667,10 +2667,10 @@
       "shown": false,
       "reason": "it is a electric-grid.display view, which this window does not show"
     },
-    "not about a Run": {
+    "not about a scene": {
       "opens": true,
       "shown": false,
-      "reason": "it is about a world.prepared-scene, not a Simulation Run"
+      "reason": "it is about a world.prepared-scene, not a scene"
     },
     "too tall": {
       "opens": false,

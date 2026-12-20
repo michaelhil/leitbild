@@ -2,13 +2,13 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { workspaceIdSchema } from '@leitbild/contracts'
-import { objectIdSchema, runRolesOf, type CompiledScene, type OperationalObject, type RunRoles, type SimulationRunId } from '../src/core/model/index.ts'
+import { objectIdSchema, sceneRolesOf, type CompiledScene, type OperationalObject, type SceneRoles, type SceneId } from '../src/core/model/index.ts'
 import {
   createRealtimeConnectionController,
   type RealtimeConnectionCallbacks,
 } from '../src/ui/app/realtime-connection.ts'
 import { beginAction, commandFeedbackText, emptyCommandFeedback } from '../src/ui/command-feedback.ts'
-import { createPerspectiveGate, perspectiveKey, storesForPerspective, type RealtimePerspective, type RunScopedStores } from '../src/ui/roles/perspective.ts'
+import { createPerspectiveGate, perspectiveKey, storesForPerspective, type RealtimePerspective, type SceneScopedStores } from '../src/ui/roles/perspective.ts'
 import {
   dropRole,
   idleRoleKeys,
@@ -32,14 +32,14 @@ import {
   writeStoredRoleSet,
   type RoleSetStorage,
 } from '../src/ui/roles/role-session.ts'
-import { fetchRunPresence, joinSimulationRun, worldApiErrorCode } from '../src/ui/simulation-run-client.ts'
-import { parseSimulationRunWebSocketMessage } from '../src/ui/simulation-run-events.ts'
+import { fetchScenePresence, joinScene, worldApiErrorCode } from '../src/ui/scene-client.ts'
+import { parseSceneWebSocketMessage } from '../src/ui/scene-events.ts'
 import { configureActiveWorkspace } from '../src/ui/workspace-context.ts'
-import { compileWithRolePacks, declaredPresets, declaredRoles, openScene, roleScene, sidedRoles, sides } from './fixtures/role-runs.ts'
+import { compileWithRolePacks, declaredPresets, declaredRoles, openScene, roleScene, sidedRoles, sides } from './fixtures/role-scenes.ts'
 
-const declaration: RunRoles = { roles: [...declaredRoles], presets: [...declaredPresets] }
+const declaration: SceneRoles = { roles: [...declaredRoles], presets: [...declaredPresets] }
 const workspaceId = workspaceIdSchema.parse('11111111-1111-4111-8111-111111111111')
-const runId = 'run-roles' as SimulationRunId
+const sceneId = 'scene-roles' as SceneId
 configureActiveWorkspace(workspaceId)
 
 const originalFetch = globalThis.fetch
@@ -62,7 +62,7 @@ describe('role dialog rows and role bar', () => {
       ['role', 'dispatch', '1'], ['role', 'field', '2'], ['role', 'control', '3'], ['preset', 'solo', '4'],
     ])
     const rows = roleDialogModel(declaration, openRoleDialog(declaration, ['dispatch', 'field'], []), { mode: 'join', held: [], holders: { control: 2 } }).presets
-    // A Run without sides shows no side colours.
+    // A scene without sides shows no side colours.
     expect(rows.map(row => ({ id: row.id, ticked: row.ticked, holders: row.holders, sides: row.sides }))).toEqual([
       { id: 'solo', ticked: true, holders: null, sides: [] },
       { id: 'dispatch', ticked: true, holders: 0, sides: [] },
@@ -121,7 +121,7 @@ describe('role dialog rows and role bar', () => {
 })
 
 describe('side colours and the several-sides warning', () => {
-  const sided: RunRoles = { roles: [...sidedRoles], presets: [], sides: [...sides] }
+  const sided: SceneRoles = { roles: [...sidedRoles], presets: [], sides: [...sides] }
 
   test('the dialog and the role bar show each role\'s side colour and warn when one screen sees two sides', () => {
     // The dialog lists the roles of one side at a time, and truth roles on every side.
@@ -145,7 +145,7 @@ describe('per-tab role set', () => {
     expect(searchWithRoleSet('?roles=dispatch&debugStartup=1', null)).toBe('?debugStartup=1')
     expect(searchWithRoleSet('?roles=dispatch', null)).toBe('')
     const storage = memoryStorage()
-    const storageKey = roleSetStorageKey(workspaceId, runId)
+    const storageKey = roleSetStorageKey(workspaceId, sceneId)
     writeStoredRoleSet(storage, storageKey, ['field'])
     expect(readStoredRoleSet(storage, storageKey)).toEqual(['field'])
     expect(initialRoleSet({ search: '?roles=control', storage, key: storageKey })).toEqual(['control'])
@@ -156,40 +156,40 @@ describe('per-tab role set', () => {
     expect(() => readStoredRoleSet(storage, storageKey)).toThrow('Stored role set is not a list')
   })
 
-  test('every Run-scoped request carries the active role set, and none in open mode', async () => {
+  test('every scene-scoped request carries the active role set, and none in open mode', async () => {
     const urls: string[] = []
     globalThis.fetch = (async (input: string | URL | Request) => {
       urls.push(String(input))
-      return new Response(JSON.stringify({ error: { code: 'role_required', message: 'This Run declares roles; pick a role to use it' } }), { status: 403 })
+      return new Response(JSON.stringify({ error: { code: 'role_required', message: 'This scene declares roles; pick a role to use it' } }), { status: 403 })
     }) as typeof fetch
     expect(withActiveRoleSet('/x')).toBe('/x')
     configureActiveRoleSet(['dispatch', 'control'])
     expect(withActiveRoleSet('/x?afterSeq=2')).toBe('/x?afterSeq=2&roles=dispatch%2Ccontrol')
     let error: unknown
-    try { await joinSimulationRun(runId) } catch (caught) { error = caught }
+    try { await joinScene(sceneId) } catch (caught) { error = caught }
     expect(worldApiErrorCode(error)).toBe('role_required')
-    expect(urls.at(-1)).toBe(`/api/workspaces/${workspaceId}/world/simulation-runs/${runId}?scene=declarations&roles=dispatch%2Ccontrol`)
+    expect(urls.at(-1)).toBe(`/api/workspaces/${workspaceId}/world/scenes/${sceneId}?scene=declarations&roles=dispatch%2Ccontrol`)
     configureActiveRoleSet(null)
     globalThis.fetch = (async (input: string | URL | Request) => {
       urls.push(String(input))
-      return new Response(JSON.stringify({ simulationRunId: runId, title: 'Role Run', roles: { ...declaration, holders: { control: 1 } } }), { status: 200 })
+      return new Response(JSON.stringify({ sceneId: sceneId, title: 'Role scene', roles: { ...declaration, holders: { control: 1 } } }), { status: 200 })
     }) as typeof fetch
-    expect((await fetchRunPresence(runId)).roles?.holders).toEqual({ control: 1 })
-    expect(urls.at(-1)).toBe(`/api/workspaces/${workspaceId}/world/simulation-runs/${runId}/presence`)
+    expect((await fetchScenePresence(sceneId)).roles?.holders).toEqual({ control: 1 })
+    expect(urls.at(-1)).toBe(`/api/workspaces/${workspaceId}/world/scenes/${sceneId}/presence`)
   })
 })
 
 const object = (id: string, revision = 0): OperationalObject => ({ id, revision } as unknown as OperationalObject)
 
-const roleRunScene = async (): Promise<CompiledScene> => await compileWithRolePacks(roleScene)
+const compiledRoleScene = async (): Promise<CompiledScene> => await compileWithRolePacks(roleScene)
 
 /** Everything a store holds, Maps included, as text to search for ids. */
-const storeText = (stores: RunScopedStores): string =>
+const storeText = (stores: SceneScopedStores): string =>
   JSON.stringify(stores, (_key, value: unknown) => value instanceof Map ? [...value.entries()] : value)
 
 describe('perspective epochs', () => {
-  test('a newer epoch replaces every Run store, the Compiled scene and the feedback line included', async () => {
-    const compiled = await roleRunScene()
+  test('a newer epoch replaces every scene store, the Compiled scene and the feedback line included', async () => {
+    const compiled = await compiledRoleScene()
     const gate = createPerspectiveGate()
     expect(gate.admits(undefined)).toBe(true)
     expect(gate.adopt(1)).toBe(true)
@@ -212,7 +212,7 @@ describe('perspective epochs', () => {
     }
     expect(storeText(stores)).toContain('red-1')
     expect(gate.admits(1)).toBe(true)
-    // The switch: the Run answers with epoch 2 and the new role set's snapshot and Compiled scene.
+    // The switch: the scene answers with epoch 2 and the new role set's snapshot and Compiled scene.
     expect(gate.adopt(2)).toBe(true)
     const dispatcher: RealtimePerspective = {
       epoch: 2,
@@ -248,17 +248,17 @@ describe('perspective epochs', () => {
   })
 
   test('parses epochs, ready snapshots and role refusals, and leaves open-mode messages as they were', async () => {
-    const compiled = await roleRunScene()
-    const scope = { workspaceId, simulationRunId: runId }
-    const ready = parseSimulationRunWebSocketMessage(JSON.stringify({ type: 'realtime.ready', ...scope, snapshotSeq: 4, epoch: 2, roleIds: ['control'], snapshot: { objects: [object('a')], seq: 4 }, compiledScene: compiled }))
-    expect(ready).toMatchObject({ type: 'realtime.ready', perspective: { epoch: 2, roleIds: ['control'], snapshot: { objects: [object('a')], seq: 4 }, compiledScene: { id: 'role-run', roles: [...declaredRoles] } } })
-    expect(parseSimulationRunWebSocketMessage(JSON.stringify({ type: 'realtime.ready', ...scope, snapshotSeq: 4 }))).toEqual({ type: 'realtime.ready', ...scope, snapshotSeq: 4 })
-    expect(parseSimulationRunWebSocketMessage(JSON.stringify({ type: 'events', ...scope, snapshotSeq: 4, events: [], epoch: 3 }))).toMatchObject({ epoch: 3 })
-    expect(parseSimulationRunWebSocketMessage(JSON.stringify({ type: 'events', ...scope, snapshotSeq: 4, events: [] }))).toEqual({ type: 'events', ...scope, snapshotSeq: 4, events: [] })
-    expect(parseSimulationRunWebSocketMessage(JSON.stringify({ type: 'role.refused', ...scope, code: 'unknown_role', message: 'nope', epoch: 1 }))).toEqual({ type: 'role.refused', ...scope, code: 'unknown_role', message: 'nope', epoch: 1 })
-    expect(() => parseSimulationRunWebSocketMessage(JSON.stringify({ type: 'events', ...scope, snapshotSeq: 4, events: [], epoch: 0 }))).toThrow('invalid perspective epoch')
-    expect(() => parseSimulationRunWebSocketMessage(JSON.stringify({ type: 'realtime.ready', ...scope, snapshotSeq: 4, epoch: 2, roleIds: ['control'], compiledScene: compiled }))).toThrow('without a snapshot')
-    expect(() => parseSimulationRunWebSocketMessage(JSON.stringify({ type: 'realtime.ready', ...scope, snapshotSeq: 4, epoch: 2, roleIds: ['control'], snapshot: { objects: [], seq: 4 } }))).toThrow('without a Compiled scene')
+    const compiled = await compiledRoleScene()
+    const scope = { workspaceId, sceneId: sceneId }
+    const ready = parseSceneWebSocketMessage(JSON.stringify({ type: 'realtime.ready', ...scope, snapshotSeq: 4, epoch: 2, roleIds: ['control'], snapshot: { objects: [object('a')], seq: 4 }, compiledScene: compiled }))
+    expect(ready).toMatchObject({ type: 'realtime.ready', perspective: { epoch: 2, roleIds: ['control'], snapshot: { objects: [object('a')], seq: 4 }, compiledScene: { id: 'role-scene', roles: [...declaredRoles] } } })
+    expect(parseSceneWebSocketMessage(JSON.stringify({ type: 'realtime.ready', ...scope, snapshotSeq: 4 }))).toEqual({ type: 'realtime.ready', ...scope, snapshotSeq: 4 })
+    expect(parseSceneWebSocketMessage(JSON.stringify({ type: 'events', ...scope, snapshotSeq: 4, events: [], epoch: 3 }))).toMatchObject({ epoch: 3 })
+    expect(parseSceneWebSocketMessage(JSON.stringify({ type: 'events', ...scope, snapshotSeq: 4, events: [] }))).toEqual({ type: 'events', ...scope, snapshotSeq: 4, events: [] })
+    expect(parseSceneWebSocketMessage(JSON.stringify({ type: 'role.refused', ...scope, code: 'unknown_role', message: 'nope', epoch: 1 }))).toEqual({ type: 'role.refused', ...scope, code: 'unknown_role', message: 'nope', epoch: 1 })
+    expect(() => parseSceneWebSocketMessage(JSON.stringify({ type: 'events', ...scope, snapshotSeq: 4, events: [], epoch: 0 }))).toThrow('invalid perspective epoch')
+    expect(() => parseSceneWebSocketMessage(JSON.stringify({ type: 'realtime.ready', ...scope, snapshotSeq: 4, epoch: 2, roleIds: ['control'], compiledScene: compiled }))).toThrow('without a snapshot')
+    expect(() => parseSceneWebSocketMessage(JSON.stringify({ type: 'realtime.ready', ...scope, snapshotSeq: 4, epoch: 2, roleIds: ['control'], snapshot: { objects: [], seq: 4 } }))).toThrow('without a Compiled scene')
   })
 })
 
@@ -277,10 +277,10 @@ class FakeSocket {
   send(data: string): void { this.sent.push(JSON.parse(data)) }
   close(): void { this.readyState = FakeSocket.CLOSED }
   open(): void { this.readyState = FakeSocket.OPEN; this.onopen?.() }
-  receive(message: Record<string, unknown>): void { this.onmessage?.({ data: JSON.stringify({ workspaceId, simulationRunId: runId, ...message }) }) }
+  receive(message: Record<string, unknown>): void { this.onmessage?.({ data: JSON.stringify({ workspaceId, sceneId: sceneId, ...message }) }) }
 }
 
-describe('realtime connection in a role Run', () => {
+describe('realtime connection in a role scene', () => {
   const withFakeSocket = async (body: (connection: ReturnType<typeof createRealtimeConnectionController>, seen: string[]) => Promise<void>): Promise<void> => {
     const globals = globalThis as unknown as Record<string, unknown>
     const saved = { WebSocket: globals.WebSocket, location: globals.location, window: globals.window }
@@ -295,7 +295,7 @@ describe('realtime connection in a role Run', () => {
         onRuntimeRealtime: message => { seen.push(`realtime ${message.epoch}`) },
         onRoleRefused: message => { seen.push(`refused ${message.code}`) },
       }
-      connection.connect(runId, callbacks, ['dispatch'])
+      connection.connect(sceneId, callbacks, ['dispatch'])
       await body(connection, seen)
     } finally {
       connection.disconnect()
@@ -308,16 +308,16 @@ describe('realtime connection in a role Run', () => {
 
 
   test('switches in place: the new epoch replaces the stores and late messages of the old one are ignored', async () => {
-    const compiled = await roleRunScene()
+    const compiled = await compiledRoleScene()
     await withFakeSocket(async (connection, seen) => {
       const socket = FakeSocket.last!
-      expect(socket.url).toBe(`ws://world.test/api/workspaces/${workspaceId}/world/ws?simulationRun=${runId}&roles=dispatch`)
+      expect(socket.url).toBe(`ws://world.test/api/workspaces/${workspaceId}/world/ws?scene=${sceneId}&roles=dispatch`)
       socket.open()
       socket.receive(readyMessage(compiled, 1, ['dispatch'], ['a', 'b']))
       socket.receive({ type: 'events', snapshotSeq: 2, events: [], epoch: 1 })
-      connection.setRoles(runId, ['control'])
+      connection.setRoles(sceneId, ['control'])
       expect(socket.sent.at(-1)).toEqual({ type: 'role.set', roles: ['control'] })
-      expect(() => connection.setRoles(runId, ['field'])).toThrow('A role switch is already under way')
+      expect(() => connection.setRoles(sceneId, ['field'])).toThrow('A role switch is already under way')
       // Until the new snapshot arrives the old epoch still applies; then it never does.
       socket.receive({ type: 'events', snapshotSeq: 3, events: [], epoch: 1 })
       socket.receive(readyMessage(compiled, 2, ['control'], ['c']))
@@ -325,54 +325,54 @@ describe('realtime connection in a role Run', () => {
       socket.receive({ type: 'runtime.realtime', snapshotSeq: 4, messages: [], epoch: 1 })
       socket.receive(readyMessage(compiled, 1, ['dispatch'], ['a']))
       socket.receive({ type: 'events', snapshotSeq: 5, events: [], epoch: 2 })
-      // The switch is answered, so the next one may be asked; the Run refuses it and the screen keeps epoch 2.
-      connection.setRoles(runId, ['ghost'])
+      // The switch is answered, so the next one may be asked; the scene refuses it and the screen keeps epoch 2.
+      connection.setRoles(sceneId, ['ghost'])
       socket.receive({ type: 'role.refused', code: 'unknown_role', message: 'nope', epoch: 2 })
-      connection.setRoles(runId, ['field'])
+      connection.setRoles(sceneId, ['field'])
       expect(seen).toEqual(['ready 1 dispatch 2', 'events 1', 'events 1', 'ready 2 control 1', 'events 2', 'refused unknown_role'])
     })
   })
 
   test('refuses live steering before readiness and throughout a role switch', async () => {
-    const compiled = await roleRunScene()
+    const compiled = await compiledRoleScene()
     await withFakeSocket(async connection => {
       const socket = FakeSocket.last!
       socket.open()
-      const steer = () => connection.sendRuntimeInput(runId, { type: 'fixture.steer', payload: {} })
-      expect(steer).toThrow('connected open Run')
+      const steer = () => connection.sendRuntimeInput(sceneId, { type: 'fixture.steer', payload: {} })
+      expect(steer).toThrow('connected open scene')
       socket.receive(readyMessage(compiled, 1, ['dispatch'], ['a']))
-      expect(steer).toThrow('connected open Run')
-      connection.setRoles(runId, ['control'])
-      expect(steer).toThrow('connected open Run')
+      expect(steer).toThrow('connected open scene')
+      connection.setRoles(sceneId, ['control'])
+      expect(steer).toThrow('connected open scene')
       socket.receive(readyMessage(compiled, 2, ['control'], ['c']))
-      expect(steer).toThrow('connected open Run')
+      expect(steer).toThrow('connected open scene')
       expect(socket.sent).toEqual([{ type: 'role.set', roles: ['control'] }])
     })
   })
 
-  test('sends no switch before the Run has answered the screen, and says it was not sent', async () => {
+  test('sends no switch before the scene has answered the screen, and says it was not sent', async () => {
     await withFakeSocket(async connection => {
-      expect(() => connection.setRoles(runId, ['control'])).toThrow('so the switch was not sent; this screen keeps its roles')
+      expect(() => connection.setRoles(sceneId, ['control'])).toThrow('so the switch was not sent; this screen keeps its roles')
       FakeSocket.last!.open()
-      expect(() => connection.setRoles(runId, ['control'])).toThrow('The Run has not answered this screen yet, so the switch was not sent')
+      expect(() => connection.setRoles(sceneId, ['control'])).toThrow('The scene has not answered this screen yet, so the switch was not sent')
       expect(FakeSocket.last!.sent).toEqual([])
     })
   })
 })
 
-describe('inert in a Run without roles', () => {
-  test('the role dialog and the role bar mount only for a Run that declares roles', async () => {
-    expect(runRolesOf(await compileWithRolePacks(openScene))).toBeNull()
-    expect(runRolesOf(await compileWithRolePacks(roleScene))).toEqual(declaration)
+describe('inert in a scene without roles', () => {
+  test('the role dialog and the role bar mount only for a scene that declares roles', async () => {
+    expect(sceneRolesOf(await compileWithRolePacks(openScene))).toBeNull()
+    expect(sceneRolesOf(await compileWithRolePacks(roleScene))).toEqual(declaration)
     const route = readFileSync(join(import.meta.dir, '..', 'src', 'ui', 'routes', 'ControlSurfaceRoute.svelte'), 'utf8')
     const markup = route.slice(route.indexOf('</script>'))
     expect(markup.match(/<RoleBar\b/g)).toHaveLength(1)
     expect(markup.match(/<RoleDialog\b/g)).toHaveLength(2)
     // Each mounts only under its role guard, however the markup is laid out.
-    expect(markup).toMatch(/\{#if\s+runRoles\s*&&\s*heldRoleIds\s*\}\s*<RoleBar\b/)
+    expect(markup).toMatch(/\{#if\s+sceneRoles\s*&&\s*heldRoleIds\s*\}\s*<RoleBar\b/)
     expect(markup).toMatch(/\{#if\s+rolePicker\s*\}\s*<RoleDialog\b/)
-    expect(markup).toMatch(/\{#if\s+roleDialogOpen\s*&&\s*runRoles\s*&&\s*heldRoleIds\s*\}\s*<RoleDialog\b/)
-    // The picker opens only on the Run's own refusal of a screen without (valid) roles.
+    expect(markup).toMatch(/\{#if\s+roleDialogOpen\s*&&\s*sceneRoles\s*&&\s*heldRoleIds\s*\}\s*<RoleDialog\b/)
+    // The picker opens only on the scene's own refusal of a screen without (valid) roles.
     expect(route.match(/rolePicker\s*=\s*\{/g)).toHaveLength(1)
     expect(route).toMatch(/if\s*\(\s*code\s*!==\s*'role_required'\s*&&\s*code\s*!==\s*'unknown_role'\s*\)\s*throw\s+err\b/)
     // Delete and reset are offered to everyone in open mode, where no role set exists.
@@ -381,7 +381,7 @@ describe('inert in a Run without roles', () => {
     const row = readFileSync(join(import.meta.dir, '..', 'src', 'ui', 'ObjectRow.svelte'), 'utf8')
     expect(row).toMatch(/\{#if\s+deleteObject\s*\}\s*<span\s+class="row-delete-toggle"/)
     expect(row).toMatch(/\{#if\s+deleteRequested\s*&&\s*deleteObject\s*\}/)
-    expect(markup).toMatch(/resetScene=\{\s*controllerControls\s*\?\s*resetScene\s*:\s*null\s*\}/)
-    expect(route).toMatch(/const\s+controllerControls\s*=\s*\$derived\(\s*runRoles\s*===\s*null\s*\|\|/)
+    expect(markup).toMatch(/resetScene=\{\s*controllerControls\s*\?\s*resetOpenScene\s*:\s*null\s*\}/)
+    expect(route).toMatch(/const\s+controllerControls\s*=\s*\$derived\(\s*sceneRoles\s*===\s*null\s*\|\|/)
   })
 })

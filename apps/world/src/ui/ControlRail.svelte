@@ -44,7 +44,7 @@
     readonly hasNewInfo: (object: OperationalObject) => boolean
     readonly markSeen: (object: OperationalObject) => void
     readonly selectObject: (object: OperationalObject) => void
-    /** Absent where this screen may not delete: a role Run's operator-class role sets. */
+    /** Absent where this screen may not delete: a role scene's operator-class role sets. */
     readonly deleteObject?: ((object: OperationalObject) => Promise<void>) | undefined
     readonly openProcessDisplay?: (object: OperationalObject) => void
     readonly openProcedureSystem?: (object: OperationalObject) => void
@@ -63,7 +63,7 @@
     readonly onWeatherLayerToggle?: (visible: boolean) => void
     readonly surfacePanels?: ReadonlyArray<{ readonly id: string; readonly label: string; readonly open: boolean }>
     readonly toggleSurfacePanel?: (panelId: string) => void
-    /** Whether the layout toolbar is open; absent where the Run has no physical layouts. */
+    /** Whether the layout toolbar is open; absent where the scene has no physical layouts. */
     readonly layoutControlsOpen?: boolean | undefined
     readonly toggleLayoutControls?: () => void
   }
@@ -214,7 +214,7 @@
   {/each}
 
   {#if surfacePanels.length > 0 || layoutControlsOpen !== undefined}
-    <!-- The one home of the panel toggles: each Pack panel and, in a Run with physical layouts, the layout toolbar.
+    <!-- The one home of the panel toggles: each Pack panel and, in a scene with physical layouts, the layout toolbar.
          It comes before the map layers, whose legends can be long, so the toggles stay within reach. -->
     <section class="pack-tools">
       <h2>Tools</h2>

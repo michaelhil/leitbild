@@ -21,11 +21,11 @@ const probeOutput = z.object({ records: z.array(externalRecordSchema), count: z.
 const probeTimes = new Map<string, number>()
 let activeProbes = 0
 export const situationWorkspaceCapabilities: ReadonlyArray<PackWorkspaceCapability> = [{
-  id: 'world.situation-monitor.source.probe', title: 'Test an external source', description: 'Make one bounded public-network source request and preview up to five records. Does not save a source, start a Run or retain records. Rate limited; authenticated sources must be configured in a Run.',
+  id: 'world.situation-monitor.source.probe', title: 'Test an external source', description: 'Make one bounded public-network source request and preview up to five records. Does not save a source, start a scene or retain records. Rate limited; authenticated sources must be configured in a scene.',
   kind: 'command', risk: 'write', idempotent: false, input: probeInput, output: probeOutput,
   invoke: async raw => {
     const { source } = probeInput.parse(raw)
-    if (source.credentialRef) throw new Error('Configure credentialed sources in a Run; preview does not use server secrets')
+    if (source.credentialRef) throw new Error('Configure credentialed sources in a scene; preview does not use server secrets')
     const url = sourceRequestUrl(source), origin = new URL(url).origin
     for (const [key, until] of probeTimes) if (until <= Date.now()) probeTimes.delete(key)
     if (activeProbes >= 2) throw new Error('Source previews are busy; try again shortly')
@@ -79,7 +79,7 @@ export const createSituationMonitorRuntimeAdapter = (): PackRuntimeAdapter => ({
     }
     const initial = validateIcons(situationConfigSchema.parse(config.scene.runtimeConfig))
     const raw = await config.runtimeStateStore.load()
-    if (config.initialObjects && raw === null) throw new Error('Situation Monitor checkpoint missing on restored Run')
+    if (config.initialObjects && raw === null) throw new Error('Situation Monitor checkpoint missing on restored scene')
     let state = raw === null ? { revision: 0, config: initial } : situationStateSchema.parse(raw)
     if (raw === null) await config.runtimeStateStore.save(state)
     const directory = join(config.workspace.dataDir, 'situation-monitor')
@@ -125,7 +125,7 @@ export const createSituationMonitorRuntimeAdapter = (): PackRuntimeAdapter => ({
     let commandQueue = Promise.resolve()
     let mapCache: { key: string; result: { features: ReturnType<typeof recordMapFeatures>; truncated: boolean } } | undefined
     return {
-      getSnapshot: async () => ({ simulationRunId: config.simulationRunId, objects: [], capturedAt: nowIso() }),
+      getSnapshot: async () => ({ sceneId: config.sceneId, objects: [], capturedAt: nowIso() }),
       subscribe: handler => { handlers.add(handler); return () => { handlers.delete(handler) } },
       invokeQuery: async query => {
         if (closed) throw new Error('Situation Monitor is closed')

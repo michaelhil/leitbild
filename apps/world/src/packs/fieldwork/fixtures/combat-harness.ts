@@ -69,7 +69,7 @@ export const run = async (state: EngineState, intent: Intent, actor: EngineActor
 
 export interface Stepped { readonly state: EngineState; readonly transitions: ReadonlyArray<Transition> }
 
-/** Advances to a Run time in seconds after the start. */
+/** Advances to a scene time in seconds after the start. */
 export const advanceTo = async (state: EngineState, seconds: number): Promise<Stepped> => advanceEngine(state, start + seconds * 1_000, ports)
 
 /** Advances cycle by cycle, calling `each` after every 2 s boundary. */

@@ -4,9 +4,9 @@ import { mkdtemp, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { ActorId, CommandResult, IsoTimestamp } from '../src/core/model/index.ts'
-import type { Actor } from '../src/core/simulation-runs/actors.ts'
-import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
-import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
+import type { Actor } from '../src/core/scenes/actors.ts'
+import { createSceneRegistry } from '../src/core/scenes/registry.ts'
+import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
 import { citedMargin } from '../src/packs/process-plant/ui/displays/operation/cited-reading.ts'
 import { operationNow, proposalCard, type ProposalCard } from '../src/packs/process-plant/ui/displays/operation/operation-presenter.ts'
 import { steadyPlantScene } from './steady-plant-run.ts'
@@ -17,9 +17,9 @@ import { guardPlantTests } from './plant-hang-guard.ts'
 guardPlantTests()
 
 // Proposal characterization on the old path (plan v3.1 §6.2 "characterization tests green", rt2-delivery S1-2b; the
-// plant lane's half beside T01's proposal flow): what a proposal does today, at the Capability boundary of a Run and
+// plant lane's half beside T01's proposal flow): what a proposal does today, at the Capability boundary of a scene and
 // on the approval card a person reviews it on (operation-presenter's proposalCard, which the swap moves unchanged).
-// One Run of the four-loop Plant at full power, paused and driven at maximum pace, with the wall clock pinned so the
+// One scene of the four-loop Plant at full power, paused and driven at maximum pace, with the wall clock pinned so the
 // wall floor is exact. From P2 week 2 the same facts run against the dark path.
 //
 // Where plan v3.1 §4 changes a rule on purpose, the fact here is TODAY's and T39 states the new one:
@@ -69,22 +69,22 @@ interface Facts { readonly [key: string]: any }
 const observe = async (): Promise<Facts> => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-proposal-characterization-'))
   const authoring = testSceneAuthoring()
-  const registry = createSimulationRunRegistry({
+  const registry = createSceneRegistry({
     dataDir, workspaceId: newWorkspaceId(), ...authoring, preparedScenes: [...authoring.preparedScenes, steady],
     runtimeAdapters: createTestPackRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(),
   })
   const wallAt = (offsetMs: number): void => { setSystemTime(new Date(WALL_START + offsetMs)) }
   wallAt(0)
   try {
-    const run: SimulationRunRuntime = await registry.create({ preparedId: steady.arranged.id })
-    await run.setClock({ paused: true })
-    const plantId = run.snapshot().objects.find(object => object.packId === 'process-plant')!.id
-    const start = Date.parse(run.snapshot().clock!.currentTime)
-    const runTo = (offsetMs: number) => run.runMaximumPace(new Date(start + offsetMs).toISOString() as IsoTimestamp, { shouldStop: () => false })
-    const invoke = async (actor: Actor, capabilityId: string, input: Record<string, unknown>): Promise<any> => (await run.invokeCapability(actor, { capabilityId, input: { plantId, ...input } })).result
+    const scene: SceneRuntime = await registry.create({ preparedId: steady.arranged.id })
+    await scene.setClock({ paused: true })
+    const plantId = scene.snapshot().objects.find(object => object.packId === 'process-plant')!.id
+    const start = Date.parse(scene.snapshot().clock!.currentTime)
+    const runTo = (offsetMs: number) => scene.runMaximumPace(new Date(start + offsetMs).toISOString() as IsoTimestamp, { shouldStop: () => false })
+    const invoke = async (actor: Actor, capabilityId: string, input: Record<string, unknown>): Promise<any> => (await scene.invokeCapability(actor, { capabilityId, input: { plantId, ...input } })).result
     const outcome = (result: CommandResult) => result.ok ? 'accepted' : result.reason
     // The unit's operating mode, as its object's projection names it.
-    const modeNow = (): string | null => processPlantUnitPackDataSchema.parse(run.snapshot().objects.find(object => object.id === plantId)!.packData).projection?.modeLabel ?? null
+    const modeNow = (): string | null => processPlantUnitPackDataSchema.parse(scene.snapshot().objects.find(object => object.id === plantId)!.packData).projection?.modeLabel ?? null
     const propose = (tagId: string, value: number | boolean, reason: string, evidence: string) =>
       invoke(agent, 'world.process-plant.control.propose', { tagId, value, reason, evidence: [evidence] }) as Promise<CommandResult & { readonly commandId: string }>
     const decide = async (actor: Actor, proposalId: string, decision: string, reason?: string) =>
@@ -118,7 +118,7 @@ const observe = async (): Promise<Facts> => {
         })] as const
       })))
     }
-    // Plant times count from the first proposal: a new Run plays until it is paused, so the Plant may have stepped once by then.
+    // Plant times count from the first proposal: a new scene plays until it is paused, so the Plant may have stepped once by then.
     let firstProposedAt = 0
     const expiries = async () => Object.fromEntries((await invoke(operator, 'world.process-plant.control.proposals', {})).proposals.map((entry: any) => [entry.proposal.id, entry.proposal.expiresAtElapsedMs - firstProposedAt]))
 
@@ -135,7 +135,7 @@ const observe = async (): Promise<Facts> => {
     const extended = await cards()
     const expiresAfterReads = await expiries()
 
-    // Still 10:00:00, the Run paused, ten wall minutes on: a person rejects; the decision lapses what is due first.
+    // Still 10:00:00, the scene paused, ten wall minutes on: a person rejects; the decision lapses what is due first.
     wallAt(10 * MINUTE)
     const rejection = await decide(operator, pump, 'reject', 'Not needed at power')
     const paused = await cards()
@@ -274,7 +274,7 @@ describe('proposal characterization on the old path', () => {
   })
 
   test('paused: plant time stops and the lapse with it, whatever the wall clock', () => {
-    // Ten wall minutes on, the Run paused at 10:00:00: a decision lapses what is due, and nothing is.
+    // Ten wall minutes on, the scene paused at 10:00:00: a decision lapses what is due, and nothing is.
     expect(lifecycle(facts.paused.block)).toEqual(pending({ at: '10:02:00', inMs: 120_000 }, 'SHUT MOV-8000A PORV block'))
     expect(lifecycle(facts.paused.msiv)).toEqual(pending({ at: '10:03:00', inMs: 180_000 }, 'SHUT MSIV-A MSIV A', false))
   })
@@ -337,7 +337,7 @@ describe('proposal characterization on the old path', () => {
 
   test('an AI agent may not acknowledge an alarm on a propose-only Plant; a person may', () => {
     expect(facts.acknowledgements).toEqual({
-      agent: 'This Plant explicitly requires AI operation proposals for a person to approve (world.process-plant.control.propose); direct operation is allowed only while the AI drives an active procedure Run on it',
+      agent: 'This Plant explicitly requires AI operation proposals for a person to approve (world.process-plant.control.propose); direct operation is allowed only while the AI drives an active procedure run on it',
       person: 'accepted',
     })
     expect(facts.alarmAfter).toEqual({ acknowledged: true, phase: 'activeAcknowledged' })

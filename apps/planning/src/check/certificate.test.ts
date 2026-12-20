@@ -73,7 +73,7 @@ const job = (key: string, kind: 'tag-out' | 'work' | 'test', equipment: string[]
   durationWith: [], needs: [{ anyOf: [crew], amount: 1, handover: false }], continuous: kind !== 'work', checks: [], tags: [], ...extra,
 })
 const small = (fields: Partial<PlanInputs>): PlanInputs => planInputsSchema.parse({
-  settings: { title: 'Certificates', timeZone: 'Europe/Oslo', window: { start: '2026-11-16T06:00:00Z', end: '2026-11-18T06:00:00Z' }, dataDate: null, grid: '30min', currency: 'NOK', run: null },
+  settings: { title: 'Certificates', timeZone: 'Europe/Oslo', window: { start: '2026-11-16T06:00:00Z', end: '2026-11-18T06:00:00Z' }, dataDate: null, grid: '30min', currency: 'NOK', scene: null },
   equipment: [], groups: [],
   calendars: [{ key: 'always', label: 'Always', weekly: [{ days: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], from: '00:00', to: '00:00' }], periods: [], except: [], source: planner }],
   resources: [

@@ -1,8 +1,8 @@
 <script lang="ts">
-  // The Screens panel ("Screens…" in the Run bar's More menu), which is also
+  // The Screens panel ("Screens…" in the scene bar's More menu), which is also
   // the screen picker for World's "Open on another screen…" (`placing`).
   // - It is the only writer of the stored setup: add, rename and remove a
-  //   screen, and what each shows for the scene of the Run open here.
+  //   screen, and what each shows for the prepared scene of the scene open here.
   // - Opening it calls the roll (a stamp in storage); each open screen window
   //   answers under its id, so a row can say whether its window is there.
   // - Open is one `window.open` per click, at the window's remembered
@@ -18,19 +18,19 @@
   import {
     addScreen, assign, assignmentFor, EMPTY_SCREEN_SETUP, hasStoredAssignment, isTarget, MAP_SCREEN_CONTENT, miniature, newStamp, removeScreen, renameScreen,
     openScreenWindow, SCREEN_NAME_MAX_LENGTH, screenChoice, screenName, screenStorageChange, screenUrl, showOnScreens,
-    type ScreenBounds, type ScreenContent, type ScreenSetup, type ScreenStore, type ScreenTarget, type ScreensRun, type Stored, type Written,
+    type ScreenBounds, type ScreenContent, type ScreenSetup, type ScreenStore, type ScreenTarget, type ScreensScene, type Stored, type Written,
   } from './screen-setup.ts'
 
-  let { open = $bindable(false), placing = $bindable(null), store, run, runTitle, scene, onchange }: {
+  let { open = $bindable(false), placing = $bindable(null), store, scene, sceneTitle, preparedTitle, onchange }: {
     open: boolean
     /** The surface the World page asked to show on another screen: the panel then asks which one. */
     placing: WorkspaceSurface | null
     store: ScreenStore
-    /** The Run open in this window. */
-    run: ScreensRun
-    runTitle: string
-    /** What a person calls the Run's scene. */
-    scene: string
+    /** The scene open in this window. */
+    scene: ScreensScene
+    sceneTitle: string
+    /** What a person calls the prepared scene it came from. */
+    preparedTitle: string
     /** The stored setup or target changed here, so the page reads them again. */
     onchange: () => void
   } = $props()
@@ -50,11 +50,11 @@
   let rollCall = ''
 
   const view = $derived(setup.status === 'ok' ? setup.value : setup.status === 'absent' ? EMPTY_SCREEN_SETUP : null)
-  const assignment = $derived(view === null ? {} : assignmentFor(view, run.definition))
-  const carried = $derived(view !== null && !hasStoredAssignment(view, run.definition) && Object.keys(assignment).length > 0)
+  const assignment = $derived(view === null ? {} : assignmentFor(view, scene.definition))
+  const carried = $derived(view !== null && !hasStoredAssignment(view, scene.definition) && Object.keys(assignment).length > 0)
   const targetWritable = $derived(target.status === 'ok' || target.status === 'absent')
   const targetLine = $derived(target.status === 'absent' ? 'Nothing has been shown on the screens yet.'
-    : target.status !== 'ok' ? '' : isTarget(target, run) ? 'The screens show this Run.' : 'The screens show another Run.')
+    : target.status !== 'ok' ? '' : isTarget(target, scene) ? 'The screens show this scene.' : 'The screens show another scene.')
   const placed = $derived((view?.screens ?? []).flatMap(screen => {
     const position = positions.get(screen.id)
     return position?.status === 'ok' ? [{ id: screen.id, bounds: position.value }] : []
@@ -130,12 +130,12 @@
   }
   const show = (screenId: string, choice: string): void => {
     if (view === null || choice === 'surface') return
-    save(assign(view, run.definition, screenId, choice === 'map' ? MAP_SCREEN_CONTENT : choice === 'run' ? { kind: 'run' } : null),
-      choice === 'map' ? `Screen ${screenId} shows the map.` : choice === 'run' ? `Screen ${screenId} shows the whole Run page.` : `Screen ${screenId} shows nothing.`)
+    save(assign(view, scene.definition, screenId, choice === 'map' ? MAP_SCREEN_CONTENT : choice === 'scene' ? { kind: 'scene' } : null),
+      choice === 'map' ? `Screen ${screenId} shows the map.` : choice === 'scene' ? `Screen ${screenId} shows the whole scene page.` : `Screen ${screenId} shows nothing.`)
   }
 
-  const showRun = (): void => {
-    said(showOnScreens(store, run), `The screens now show ${runTitle}.`)
+  const showScene = (): void => {
+    said(showOnScreens(store, scene), `The screens now show ${sceneTitle}.`)
     read()
     onchange()
   }
@@ -143,7 +143,7 @@
     said(store.call('identify', newStamp()), 'Every open screen window shows its letter for a few seconds.')
   }
 
-  // Placing stores the choice for this Run's scene and points the screens at this Run, so that screen shows it now.
+  // Placing stores the choice for this scene's prepared scene and points the screens at this scene, so that screen shows it now.
   const place = (onto: string | null): void => {
     if (view === null || placing === null || !targetWritable) return
     const added = onto === null ? addScreen(view) : null
@@ -151,8 +151,8 @@
     if (screenId === undefined) return
     const content: ScreenContent = { kind: 'surface', moduleId: 'world', surface: placing.surface, title: placing.title }
     const title = placing.title
-    if (!save(assign(added?.setup ?? view, run.definition, screenId, content), '')) return
-    const shown = said(showOnScreens(store, run), `Screen ${screenId} now shows ${title}.${answered.has(screenId) ? '' : ' No window answered for it: press Open.'}`)
+    if (!save(assign(added?.setup ?? view, scene.definition, screenId, content), '')) return
+    const shown = said(showOnScreens(store, scene), `Screen ${screenId} now shows ${title}.${answered.has(screenId) ? '' : ' No window answered for it: press Open.'}`)
     read()
     onchange()
     if (shown) placing = null
@@ -163,7 +163,7 @@
     const position = positions.get(screenId)
     windows = new Map(windows).set(screenId, openScreenWindow((url, name, features) => window.open(url, name, features), {
       id: screenId,
-      url: screenUrl(run.workspaceId, screenId, content === null ? null : { runId: run.runId, content }),
+      url: screenUrl(scene.workspaceId, screenId, content === null ? null : { sceneId: scene.sceneId, content }),
       bounds: position?.status === 'ok' ? position.value : null,
     }))
   }
@@ -226,8 +226,8 @@
             <figcaption>Where each screen window was when it last reported, and how big.</figcaption>
           </figure>
         {/if}
-        <h3 class="screens-heading">What each screen shows for {scene}</h3>
-        {#if carried}<p class="screens-note">Nothing is stored for this scene yet, so it starts from the last one set up. Only the map, the whole Run page and the Run dashboard carry over.</p>{/if}
+        <h3 class="screens-heading">What each screen shows for {preparedTitle}</h3>
+        {#if carried}<p class="screens-note">Nothing is stored for this scene yet, so it starts from the last one set up. Only the map, the whole scene page and the scene dashboard carry over.</p>{/if}
         {#if view.screens.length === 0}
           <p class="screens-note">No screens yet. Add one, then open its window and drag it to the display it belongs on.</p>
         {:else}
@@ -243,14 +243,14 @@
                     onchange={event => show(screen.id, event.currentTarget.value)}>
                     <option value="nothing">Nothing</option>
                     <option value="map">Map</option>
-                    <option value="run">Whole Run page</option>
+                    <option value="scene">Whole scene page</option>
                     {#if content?.kind === 'surface' && screenChoice(content) === 'surface'}<option value="surface">{content.title}</option>{/if}
                   </select>
                   <span class="screens-meta"><span class:blocked={windows.get(screen.id) === 'blocked'} class:present={answered.has(screen.id)}>{windowText(screen.id)}</span><span>{positionText(screen.id)}</span></span>
                 </div>
                 {#if removing === screen.id}
                   <div class="screens-confirm" role="group" aria-label={`Remove screen ${screen.id}`}>
-                    <span>Remove screen {screen.id} and what it shows in every scene?</span>
+                    <span>Remove screen {screen.id} and what it shows in every prepared scene?</span>
                     <button class="lb-btn lb-btn-sm lb-btn-danger" type="button" onclick={() => remove(screen.id)}>Remove</button>
                     <button class="lb-btn lb-btn-sm" type="button" onclick={() => { removing = null }}>Keep</button>
                   </div>
@@ -273,6 +273,6 @@
   {#snippet footer()}
     <span class="screens-status" role="status">{status || targetLine}</span>
     <button class="lb-btn" type="button" disabled={view === null || view.screens.length === 0} onclick={identify}>Identify</button>
-    <button class="lb-btn lb-btn-primary" type="button" disabled={view === null || view.screens.length === 0 || !targetWritable} onclick={showRun}><Icon name="screen" size={16} />Show on screens</button>
+    <button class="lb-btn lb-btn-primary" type="button" disabled={view === null || view.screens.length === 0 || !targetWritable} onclick={showScene}><Icon name="screen" size={16} />Show on screens</button>
   {/snippet}
 </Modal>

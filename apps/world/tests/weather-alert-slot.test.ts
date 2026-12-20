@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { alertStateSchema } from '../src/core/model/alerts.ts'
-import { geoPointFromLonLat, nowIso, type IsoTimestamp, type OperationalObject, type SimulationRunId } from '../src/core/model/index.ts'
+import { geoPointFromLonLat, nowIso, type IsoTimestamp, type OperationalObject, type SceneId } from '../src/core/model/index.ts'
 import { weatherAdvisories } from '../src/packs/weather/conditions.ts'
 import { weatherItemSchema, weatherPackConfigSchema, weatherPackDataSchema, type WeatherState } from '../src/packs/weather/model.ts'
 import { createWeatherObject } from '../src/packs/weather/scene.ts'
@@ -52,7 +52,7 @@ describe('weather advisories in the core alert slot', () => {
     const fog = createWeatherObject(weatherItemSchema.parse({
       pack: 'weather', type: 'weather_area', id: 'weather:fog', label: 'Fog bank', center: point, semiMajorAxisM: 3000, semiMinorAxisM: 3000, falloff: 'uniform', atmosphere: { visibilityM: 400 },
     }), at, settings, at)
-    const config = testRuntimeConnectionConfig({ simulationRunId: 'run-weather-advisories' as SimulationRunId, runtimeIds: ['weather.local'] })
+    const config = testRuntimeConnectionConfig({ sceneId: 'scene-weather-advisories' as SceneId, runtimeIds: ['weather.local'] })
     const connection = await createLocalWeatherPackRuntimeAdapter().connect({ ...config, scene: { ...config.scene, initialObjects: [probe, fog] } })
     try {
       await connection.setClock({ currentTime: at, updatedAt: nowIso(), paused: true })

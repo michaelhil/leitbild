@@ -42,7 +42,7 @@ describe('Situation Monitor source boundary', () => {
     expect(recordForSource(record!, first)).toMatchObject({ sourceId: 'first', title: 'First station', attribution: 'Custom citation', subject: { id: '10,60', label: 'First station' } })
     expect(recordForSource(record!, second)).toMatchObject({ sourceId: 'second', title: 'Second station', attribution: 'api.met.no', subject: { id: '10,60', label: 'Second station' } })
     expect(recordForSource(record!, { ...second, name: 'Renamed' }).subject?.label).toBe('Renamed')
-    expect(recordForSource({ ...record!, attribution: 'Another Run’s override' }, second).attribution).toBe('api.met.no')
+    expect(recordForSource({ ...record!, attribution: 'Another scene’s override' }, second).attribution).toBe('api.met.no')
     expect(record!.attribution).toBe('api.met.no')
   })
   test('parses RSS without inventing a location', () => { const [record] = decodeSource(rss, xml, now); expect(record!.title).toBe('Tokyo report'); expect(record!.geometry).toBeUndefined(); expect(record!.publishedAt).toBe(now) })

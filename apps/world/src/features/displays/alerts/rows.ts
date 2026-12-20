@@ -56,7 +56,7 @@ export interface AlertPresentation {
 const rowState = (alert: AlertState): AlertRowState | null =>
   alert.returned === true ? (alert.acknowledged ? null : 'returned-unack') : alert.acknowledged ? 'active-ack' : 'active-unack'
 
-/** Every alert of the objects still open (resolved and removed objects are closed, V18), in Run object order, then each object's own order. */
+/** Every alert of the objects still open (resolved and removed objects are closed, V18), in scene object order, then each object's own order. */
 export const alertRows = <T extends AlertObject>(objects: ReadonlyArray<T>, present: (object: T) => AlertPresentation): ReadonlyArray<AlertRow> =>
   objects.filter(object => object.alerts.length > 0 && object.lifecycle !== 'resolved' && object.lifecycle !== 'removed').flatMap(object => {
     const presented = present(object)
@@ -87,7 +87,7 @@ export const groupKey = (row: AlertRow): string => row.group.subjectGroup === un
 /** Undeclared lowest: no rule ranks an alert by its `severity` (R1). */
 export const priorityRank = (priority: Priority | null): number => priority === null ? -1 : priorityLevels.indexOf(priority)
 
-/** Simulation time in ms; a wall or absent clock cannot be placed on the Run's axis. */
+/** Simulation time in ms; a wall or absent clock cannot be placed on the scene's axis. */
 export const simulationMs = (row: AlertRow): number | null => row.raised?.clock === 'simulation' ? Date.parse(row.raised.at) : null
 
 /** Standing alarms and advisories never ask for attention (R43): they never count as unacknowledged nor hold a row. */

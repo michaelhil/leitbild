@@ -29,7 +29,7 @@ export const intentFields = {
   taskCreate: {
     template: configIdSchema.describe('A task template id the configuration declares (world.fieldwork.configuration).'),
     priority: configIdSchema.optional().describe('A declared priority id; without it the template\'s priority, else the lowest declared.'),
-    side: sideIdSchema.optional().describe('The task\'s side: required exactly when the Run declares sides.'),
+    side: sideIdSchema.optional().describe('The task\'s side: required exactly when the scene declares sides.'),
     at: pointSchema.describe('Where the task is, a GeoJSON point.'),
     loads: loadsSchema.optional().describe('Counted load waiting there, per declared load class id, e.g. {"<class>": 1}.'),
     label: labelSchema.describe('The task\'s label, e.g. "C-21 Harbour fall".'),
@@ -44,7 +44,7 @@ export const intentFields = {
   },
   unitCreate: {
     type: configIdSchema.describe('A unit type id the configuration declares.'),
-    side: sideIdSchema.optional().describe('The unit\'s side: required exactly when the Run declares sides, unless the type is public.'),
+    side: sideIdSchema.optional().describe('The unit\'s side: required exactly when the scene declares sides, unless the type is public.'),
     group: configIdSchema.optional().describe('A declared group id: required once the configuration declares groups, unless the type is public.'),
     at: pointSchema.describe('Where the unit is created, a GeoJSON point.'),
     base: pointSchema.optional().describe('Where it returns to; where it is created unless given.'),
@@ -128,7 +128,7 @@ export type IntentOf<K extends Intent['kind']> = Extract<Intent, { kind: K }>
 export interface EngineActor {
   /**
    * Who acted, recorded in `lastAction.by`: the labels of the roles a caller
-   * holds in a Run with roles; otherwise an id: the core actor, `scene`
+   * holds in a scene with roles; otherwise an id: the core actor, `scene`
    * for authored items, or `standing-order:<id>`. Refusal wording never shows it.
    */
   readonly by: string

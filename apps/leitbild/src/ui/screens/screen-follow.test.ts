@@ -6,7 +6,7 @@ const here = '0b4b9a52-2f7e-4c1a-9d3e-000000000001'
 const there = '0b4b9a52-2f7e-4c1a-9d3e-000000000002'
 const nuclear = 'world:world.prepared-scene:halden'
 const grid = 'world:world.prepared-scene:grid'
-const wholePage: ScreenContent = { kind: 'run' }
+const wholePage: ScreenContent = { kind: 'scene' }
 const dashboard: ScreenContent = { kind: 'surface', moduleId: 'world', surface: 'display:dashboard', title: 'Dashboard' }
 const unitOne: ScreenContent = { kind: 'surface', moduleId: 'world', surface: 'display:unit-1', title: 'Unit 1 overview' }
 const procedures: ScreenContent = { kind: 'surface', moduleId: 'world', surface: 'procedures:unit-1', title: 'Unit 1 procedures' }
@@ -18,7 +18,7 @@ const fourScreens: ScreenSetup = {
 const nothing: ScreenAddressSelection = { world: null, surface: null, planning: null }
 const stored = <T>(value: T): Stored<T> => ({ status: 'ok', value })
 const target = (overrides: Partial<ScreenTarget> = {}): Stored<ScreenTarget> =>
-  stored({ workspaceId: here, runId: 'run-2', definition: nuclear, stamp: 's1', ...overrides })
+  stored({ workspaceId: here, sceneId: 'scene-2', definition: nuclear, stamp: 's1', ...overrides })
 const shows = (overrides: {
   screenId?: string
   address?: ScreenAddressSelection
@@ -33,40 +33,40 @@ describe('what a screen window shows', () => {
   test('with no target in this browser it shows what its address says', () => {
     for (const trigger of ['load', 'storage'] as const) {
       expect(shows({ target: { status: 'absent' }, trigger })).toEqual({ kind: 'address', following: true })
-      expect(shows({ target: { status: 'absent' }, setup: { status: 'absent' }, address: { world: 'run-1', surface: 'display:unit-9', planning: null }, trigger }))
+      expect(shows({ target: { status: 'absent' }, setup: { status: 'absent' }, address: { world: 'scene-1', surface: 'display:unit-9', planning: null }, trigger }))
         .toEqual({ kind: 'address', following: true })
       // Not even an unreadable setup matters to a window that follows nothing.
       expect(shows({ target: { status: 'absent' }, setup: { status: 'unreadable', reason: 'it is not JSON' }, trigger })).toEqual({ kind: 'address', following: true })
     }
   })
 
-  test('a target in this Workspace selects its Run and this screen\'s content in the page', () => {
+  test('a target in this Workspace selects its scene and this screen\'s content in the page', () => {
     for (const trigger of ['load', 'storage'] as const) {
-      expect(shows({ trigger })).toEqual({ kind: 'select', runId: 'run-2', surface: 'display:unit-1', definition: nuclear })
-      expect(shows({ screenId: 'A', trigger })).toEqual({ kind: 'select', runId: 'run-2', surface: 'procedures:unit-1', definition: nuclear })
-      expect(shows({ screenId: 'D', trigger })).toEqual({ kind: 'select', runId: 'run-2', surface: null, definition: nuclear })
-      // The address named yesterday's Run: the target wins inside the same Workspace.
-      expect(shows({ address: { world: 'run-1', surface: 'display:unit-1', planning: null }, trigger }))
-        .toEqual({ kind: 'select', runId: 'run-2', surface: 'display:unit-1', definition: nuclear })
-      expect(shows({ screenId: 'D', address: { world: 'run-2', surface: 'display:unit-1', planning: null }, trigger }))
-        .toEqual({ kind: 'select', runId: 'run-2', surface: null, definition: nuclear })
-      expect(shows({ address: { world: 'run-2', surface: 'display:unit-1', planning: 'plan-1' }, trigger }))
-        .toEqual({ kind: 'select', runId: 'run-2', surface: 'display:unit-1', definition: nuclear })
+      expect(shows({ trigger })).toEqual({ kind: 'select', sceneId: 'scene-2', surface: 'display:unit-1', definition: nuclear })
+      expect(shows({ screenId: 'A', trigger })).toEqual({ kind: 'select', sceneId: 'scene-2', surface: 'procedures:unit-1', definition: nuclear })
+      expect(shows({ screenId: 'D', trigger })).toEqual({ kind: 'select', sceneId: 'scene-2', surface: null, definition: nuclear })
+      // The address named yesterday's scene: the target wins inside the same Workspace.
+      expect(shows({ address: { world: 'scene-1', surface: 'display:unit-1', planning: null }, trigger }))
+        .toEqual({ kind: 'select', sceneId: 'scene-2', surface: 'display:unit-1', definition: nuclear })
+      expect(shows({ screenId: 'D', address: { world: 'scene-2', surface: 'display:unit-1', planning: null }, trigger }))
+        .toEqual({ kind: 'select', sceneId: 'scene-2', surface: null, definition: nuclear })
+      expect(shows({ address: { world: 'scene-2', surface: 'display:unit-1', planning: 'plan-1' }, trigger }))
+        .toEqual({ kind: 'select', sceneId: 'scene-2', surface: 'display:unit-1', definition: nuclear })
     }
   })
 
   test('an address that already shows the target stays as it is', () => {
     for (const trigger of ['load', 'storage'] as const) {
-      expect(shows({ address: { world: 'run-2', surface: 'display:unit-1', planning: null }, trigger })).toEqual({ kind: 'address', following: true })
-      expect(shows({ screenId: 'D', address: { world: 'run-2', surface: null, planning: null }, trigger })).toEqual({ kind: 'address', following: true })
+      expect(shows({ address: { world: 'scene-2', surface: 'display:unit-1', planning: null }, trigger })).toEqual({ kind: 'address', following: true })
+      expect(shows({ screenId: 'D', address: { world: 'scene-2', surface: null, planning: null }, trigger })).toEqual({ kind: 'address', following: true })
     }
   })
 
   test('a target in another Workspace on page load is Standby with one link, never a navigation', () => {
-    const show = shows({ target: target({ workspaceId: there }), address: { world: 'run-1', surface: 'display:unit-1', planning: null } })
-    expect(show).toEqual({ kind: 'standby', reason: { kind: 'elsewhere', href: `/workspaces/${there}?world=run-2&surface=display%3Aunit-1&screen=B`, problem: null } })
+    const show = shows({ target: target({ workspaceId: there }), address: { world: 'scene-1', surface: 'display:unit-1', planning: null } })
+    expect(show).toEqual({ kind: 'standby', reason: { kind: 'elsewhere', href: `/workspaces/${there}?world=scene-2&surface=display%3Aunit-1&screen=B`, problem: null } })
     expect(shows({ screenId: 'D', target: target({ workspaceId: there }) }))
-      .toEqual({ kind: 'standby', reason: { kind: 'elsewhere', href: `/workspaces/${there}?world=run-2&screen=D`, problem: null } })
+      .toEqual({ kind: 'standby', reason: { kind: 'elsewhere', href: `/workspaces/${there}?world=scene-2&screen=D`, problem: null } })
     // A screen with nothing assigned there still only gets the link, to the screen itself.
     expect(shows({ screenId: 'E', target: target({ workspaceId: there }) }))
       .toEqual({ kind: 'standby', reason: { kind: 'elsewhere', href: `/workspaces/${there}?screen=E`, problem: null } })
@@ -76,14 +76,14 @@ describe('what a screen window shows', () => {
 
   test('a target in another Workspace on a storage event asks to navigate to the canonical address there', () => {
     expect(shows({ target: target({ workspaceId: there }), trigger: 'storage' }))
-      .toEqual({ kind: 'navigate', workspaceId: there, href: `/workspaces/${there}?world=run-2&surface=display%3Aunit-1&screen=B` })
+      .toEqual({ kind: 'navigate', workspaceId: there, href: `/workspaces/${there}?world=scene-2&surface=display%3Aunit-1&screen=B` })
     expect(shows({ screenId: 'D', target: target({ workspaceId: there }), trigger: 'storage' }))
-      .toEqual({ kind: 'navigate', workspaceId: there, href: `/workspaces/${there}?world=run-2&screen=D` })
+      .toEqual({ kind: 'navigate', workspaceId: there, href: `/workspaces/${there}?world=scene-2&screen=D` })
     expect(shows({ screenId: 'E', target: target({ workspaceId: there }), trigger: 'storage' }))
       .toEqual({ kind: 'navigate', workspaceId: there, href: `/workspaces/${there}?screen=E` })
   })
 
-  test('a screen with nothing assigned for the scene is Standby and joins no Run', () => {
+  test('a screen with nothing assigned for the scene is Standby and joins no scene', () => {
     for (const trigger of ['load', 'storage'] as const) {
       expect(shows({ screenId: 'E', trigger })).toEqual({ kind: 'standby', reason: { kind: 'unassigned', definition: nuclear } })
       expect(shows({ setup: stored(assign(fourScreens, nuclear, 'B', null)), trigger })).toEqual({ kind: 'standby', reason: { kind: 'unassigned', definition: nuclear } })
@@ -91,36 +91,36 @@ describe('what a screen window shows', () => {
     }
   })
 
-  test('a screen set to the map alone selects the Run with World\'s map surface, and a stored whole Run page still selects the Run with none', () => {
+  test('a screen set to the map alone selects the scene with World\'s map surface, and a stored whole scene page still selects the scene with none', () => {
     const withMap = stored(assign(fourScreens, nuclear, 'B', MAP_SCREEN_CONTENT))
     for (const trigger of ['load', 'storage'] as const) {
-      expect(shows({ setup: withMap, trigger })).toEqual({ kind: 'select', runId: 'run-2', surface: 'map:run', definition: nuclear })
-      expect(shows({ setup: withMap, address: { world: 'run-2', surface: 'map:run', planning: null }, trigger })).toEqual({ kind: 'address', following: true })
+      expect(shows({ setup: withMap, trigger })).toEqual({ kind: 'select', sceneId: 'scene-2', surface: 'map:scene', definition: nuclear })
+      expect(shows({ setup: withMap, address: { world: 'scene-2', surface: 'map:scene', planning: null }, trigger })).toEqual({ kind: 'address', following: true })
       // The whole page and the map alone are different things to show: an address of one does not stand for the other.
-      expect(shows({ setup: withMap, address: { world: 'run-2', surface: null, planning: null }, trigger })).toEqual({ kind: 'select', runId: 'run-2', surface: 'map:run', definition: nuclear })
-      expect(shows({ setup: withMap, screenId: 'D', address: { world: 'run-2', surface: 'map:run', planning: null }, trigger })).toEqual({ kind: 'select', runId: 'run-2', surface: null, definition: nuclear })
+      expect(shows({ setup: withMap, address: { world: 'scene-2', surface: null, planning: null }, trigger })).toEqual({ kind: 'select', sceneId: 'scene-2', surface: 'map:scene', definition: nuclear })
+      expect(shows({ setup: withMap, screenId: 'D', address: { world: 'scene-2', surface: 'map:scene', planning: null }, trigger })).toEqual({ kind: 'select', sceneId: 'scene-2', surface: null, definition: nuclear })
       // It names no object, so a scene that was never set up starts with it.
-      expect(shows({ setup: withMap, target: target({ runId: 'run-9', definition: grid }), trigger })).toEqual({ kind: 'select', runId: 'run-9', surface: 'map:run', definition: grid })
+      expect(shows({ setup: withMap, target: target({ sceneId: 'scene-9', definition: grid }), trigger })).toEqual({ kind: 'select', sceneId: 'scene-9', surface: 'map:scene', definition: grid })
     }
     expect(shows({ setup: withMap, target: target({ workspaceId: there }), trigger: 'storage' }))
-      .toEqual({ kind: 'navigate', workspaceId: there, href: `/workspaces/${there}?world=run-2&surface=map%3Arun&screen=B` })
-    expect(screenAddress({ kind: 'select', runId: 'run-2', surface: 'map:run', definition: nuclear }, { workspaceId: here, screenId: 'B', agents: null }))
-      .toBe(`/workspaces/${here}?world=run-2&surface=map%3Arun&screen=B`)
+      .toEqual({ kind: 'navigate', workspaceId: there, href: `/workspaces/${there}?world=scene-2&surface=map%3Ascene&screen=B` })
+    expect(screenAddress({ kind: 'select', sceneId: 'scene-2', surface: 'map:scene', definition: nuclear }, { workspaceId: here, screenId: 'B', agents: null }))
+      .toBe(`/workspaces/${here}?world=scene-2&surface=map%3Ascene&screen=B`)
   })
 
-  test('a scene with no assignment of its own carries over only the map, the whole Run page and the Run dashboard', () => {
-    const newScene = target({ runId: 'run-9', definition: grid })
+  test('a scene with no assignment of its own carries over only the map, the whole scene page and the scene dashboard', () => {
+    const newScene = target({ sceneId: 'scene-9', definition: grid })
     for (const trigger of ['load', 'storage'] as const) {
-      expect(shows({ screenId: 'D', target: newScene, trigger })).toEqual({ kind: 'select', runId: 'run-9', surface: null, definition: grid })
-      expect(shows({ screenId: 'C', target: newScene, trigger })).toEqual({ kind: 'select', runId: 'run-9', surface: 'display:dashboard', definition: grid })
+      expect(shows({ screenId: 'D', target: newScene, trigger })).toEqual({ kind: 'select', sceneId: 'scene-9', surface: null, definition: grid })
+      expect(shows({ screenId: 'C', target: newScene, trigger })).toEqual({ kind: 'select', sceneId: 'scene-9', surface: 'display:dashboard', definition: grid })
       expect(shows({ screenId: 'A', target: newScene, trigger })).toEqual({ kind: 'standby', reason: { kind: 'unassigned', definition: grid } })
       expect(shows({ screenId: 'B', target: newScene, trigger })).toEqual({ kind: 'standby', reason: { kind: 'unassigned', definition: grid } })
     }
     // Once something is placed for it, the scene has its own assignment.
     const placed = stored(assign(fourScreens, grid, 'B', unitOne))
-    expect(shows({ screenId: 'B', target: newScene, setup: placed })).toEqual({ kind: 'select', runId: 'run-9', surface: 'display:unit-1', definition: grid })
+    expect(shows({ screenId: 'B', target: newScene, setup: placed })).toEqual({ kind: 'select', sceneId: 'scene-9', surface: 'display:unit-1', definition: grid })
     expect(shows({ screenId: 'A', target: newScene, setup: placed })).toEqual({ kind: 'standby', reason: { kind: 'unassigned', definition: grid } })
-    expect(shows({ screenId: 'D', target: newScene, setup: placed })).toEqual({ kind: 'select', runId: 'run-9', surface: null, definition: grid })
+    expect(shows({ screenId: 'D', target: newScene, setup: placed })).toEqual({ kind: 'select', sceneId: 'scene-9', surface: null, definition: grid })
   })
 
   test('an unreadable target or setup is said on the screen, in either Workspace', () => {
@@ -147,14 +147,14 @@ describe('what a screen window shows', () => {
 describe('the address of what a screen window shows', () => {
   const page = { workspaceId: here, screenId: 'B', agents: null }
 
-  test('a selected Run and surface are written to the page\'s own Workspace, with the conversation kept beside it', () => {
-    const select: ScreenShow = { kind: 'select', runId: 'run-2', surface: 'display:unit-1', definition: nuclear }
-    expect(screenAddress(select, page)).toBe(`/workspaces/${here}?world=run-2&surface=display%3Aunit-1&screen=B`)
-    expect(screenAddress(select, { ...page, agents: 'room-1' })).toBe(`/workspaces/${here}?world=run-2&surface=display%3Aunit-1&agents=room-1&screen=B`)
-    expect(screenAddress({ ...select, surface: null }, page)).toBe(`/workspaces/${here}?world=run-2&screen=B`)
+  test('a selected scene and surface are written to the page\'s own Workspace, with the conversation kept beside it', () => {
+    const select: ScreenShow = { kind: 'select', sceneId: 'scene-2', surface: 'display:unit-1', definition: nuclear }
+    expect(screenAddress(select, page)).toBe(`/workspaces/${here}?world=scene-2&surface=display%3Aunit-1&screen=B`)
+    expect(screenAddress(select, { ...page, agents: 'room-1' })).toBe(`/workspaces/${here}?world=scene-2&surface=display%3Aunit-1&agents=room-1&screen=B`)
+    expect(screenAddress({ ...select, surface: null }, page)).toBe(`/workspaces/${here}?world=scene-2&screen=B`)
   })
 
-  test('a screen with nothing to show names no Run', () => {
+  test('a screen with nothing to show names no scene', () => {
     expect(screenAddress({ kind: 'standby', reason: { kind: 'unassigned', definition: nuclear } }, { ...page, agents: 'room-1' })).toBe(`/workspaces/${here}?screen=B`)
     expect(screenAddress({ kind: 'standby', reason: { kind: 'elsewhere', href: `/workspaces/${there}?screen=B`, problem: null } }, page)).toBe(`/workspaces/${here}?screen=B`)
   })
@@ -171,14 +171,14 @@ describe('Standby says why', () => {
 
   test('each reason has its sentence, and only another Workspace has a link', () => {
     expect(standbyText({ kind: 'unassigned', definition: nuclear }, scene)).toEqual({ why: 'Nothing assigned for Halden offsite power', link: null })
-    expect(standbyText({ kind: 'run-gone' }, scene)).toEqual({ why: 'Its Run no longer exists', link: null })
-    expect(standbyText({ kind: 'no-run' }, scene)).toEqual({ why: 'Nothing to show: this address names no Run', link: null })
+    expect(standbyText({ kind: 'scene-gone' }, scene)).toEqual({ why: 'Its scene no longer exists', link: null })
+    expect(standbyText({ kind: 'no-scene' }, scene)).toEqual({ why: 'Nothing to show: this address names no scene', link: null })
     expect(standbyText({ kind: 'elsewhere', href: `/workspaces/${there}?screen=B`, problem: null }, scene)).toEqual({
-      why: 'The screens now show a Run in another Workspace',
+      why: 'The screens now show a scene in another Workspace',
       link: { href: `/workspaces/${there}?screen=B`, label: 'Open it on this screen' },
     })
     expect(standbyText({ kind: 'elsewhere', href: `/workspaces/${there}?screen=B`, problem: 'This Workspace no longer exists.' }, scene).why)
-      .toBe('The screens now show a Run in another Workspace. This window could not go there by itself: This Workspace no longer exists.')
+      .toBe('The screens now show a scene in another Workspace. This window could not go there by itself: This Workspace no longer exists.')
     expect(standbyText({ kind: 'unreadable', what: 'setup', detail: 'it is not JSON' }, scene).why)
       .toBe('This browser\'s stored screen setup cannot be read (it is not JSON). Open Screens… in the main window to reset it.')
     expect(standbyText({ kind: 'unreadable', what: 'target', detail: 'it is not JSON' }, scene).why)

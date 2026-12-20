@@ -8,7 +8,7 @@ const current = { origin, source, workspaceId }
 const open = (address: string) => ({ type: 'leitbild:workspace-open', address })
 
 test('the frame the Host shows may show another address of this Workspace in place', () => {
-  const address = `/workspaces/${workspaceId}?world=run-1&planning=plan-1`
+  const address = `/workspaces/${workspaceId}?world=scene-1&planning=plan-1`
   expect(acceptedWorkspaceOpen({ origin, source, data: open(address) }, current)).toBe(address)
   expect(acceptedWorkspaceOpen({ origin, source, data: open(`/workspaces/${workspaceId}`) }, current)).toBe(`/workspaces/${workspaceId}`)
   // A Workspace id is compared as the path names it, decoded.

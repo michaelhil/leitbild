@@ -83,18 +83,18 @@ button, input { font: inherit; }
 .assistant-launch.busy { cursor: wait; }
 .assistant-spinner { fill: none !important; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 34 16; animation: assistant-spin .85s linear infinite; }
 @keyframes assistant-spin { to { transform: rotate(360deg); } }
-.run-room-controls { min-width: 0; display: flex; align-items: center; gap: .35rem; }
-.run-room-controls select { width: min(180px, 18vw); min-height: 32px; padding: .35rem .5rem; border: 1px solid #526056; border-radius: 8px; color: #e8f1e6; background: #223127; }
-.run-room-controls button { min-height: 32px; padding: .35rem .55rem; border-color: #526056; color: #dce9da; background: #223127; font-size: .74rem; white-space: nowrap; }
-.run-room-controls .icon-control { width: 32px; padding: 0; font-size: 1rem; }
-.run-room-controls .room-scope { min-height: 32px; display: inline-flex; align-items: center; padding: .35rem .55rem; border: 1px solid #526056; border-radius: 9px; color: #dce9da; font-size: .74rem; white-space: nowrap; cursor: default; }
-.run-room-dialog { width: min(540px, calc(100vw - 2rem)); padding: 0; border: 1px solid #aeb9ad; border-radius: 15px; color: #172019; background: #f7f9f5; box-shadow: 0 24px 80px rgba(0,0,0,.34); }
-.run-room-dialog::backdrop { background: rgba(10,15,11,.58); backdrop-filter: blur(3px); }
-.run-room-dialog form { padding: 1.15rem; display: grid; gap: .9rem; }
-.run-room-dialog header, .run-room-dialog footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.run-room-dialog header span { color: #5d725f; font-size: .68rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
-.run-room-dialog h2 { margin: .12rem 0 0; font-size: 1.25rem; }
-.run-room-dialog .scope-note { margin: 0; color: #687269; font-size: .75rem; line-height: 1.4; }
+.scene-room-controls { min-width: 0; display: flex; align-items: center; gap: .35rem; }
+.scene-room-controls select { width: min(180px, 18vw); min-height: 32px; padding: .35rem .5rem; border: 1px solid #526056; border-radius: 8px; color: #e8f1e6; background: #223127; }
+.scene-room-controls button { min-height: 32px; padding: .35rem .55rem; border-color: #526056; color: #dce9da; background: #223127; font-size: .74rem; white-space: nowrap; }
+.scene-room-controls .icon-control { width: 32px; padding: 0; font-size: 1rem; }
+.scene-room-controls .room-scope { min-height: 32px; display: inline-flex; align-items: center; padding: .35rem .55rem; border: 1px solid #526056; border-radius: 9px; color: #dce9da; font-size: .74rem; white-space: nowrap; cursor: default; }
+.scene-room-dialog { width: min(540px, calc(100vw - 2rem)); padding: 0; border: 1px solid #aeb9ad; border-radius: 15px; color: #172019; background: #f7f9f5; box-shadow: 0 24px 80px rgba(0,0,0,.34); }
+.scene-room-dialog::backdrop { background: rgba(10,15,11,.58); backdrop-filter: blur(3px); }
+.scene-room-dialog form { padding: 1.15rem; display: grid; gap: .9rem; }
+.scene-room-dialog header, .scene-room-dialog footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.scene-room-dialog header span { color: #5d725f; font-size: .68rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.scene-room-dialog h2 { margin: .12rem 0 0; font-size: 1.25rem; }
+.scene-room-dialog .scope-note { margin: 0; color: #687269; font-size: .75rem; line-height: 1.4; }
 .assistant-dialog { width: min(620px, calc(100vw - 2rem)); padding: 0; border: 1px solid #aeb9ad; border-radius: 15px; color: #172019; background: #f7f9f5; box-shadow: 0 24px 80px rgba(0,0,0,.34); }
 .assistant-dialog::backdrop { background: rgba(10,15,11,.58); backdrop-filter: blur(3px); }
 .assistant-dialog form { padding: 1.15rem; display: grid; gap: .9rem; }
@@ -168,7 +168,7 @@ button:disabled { opacity: .55; cursor: wait; }
 .agents-pane { background: #111; }
 .module-frame { width: 100%; height: 100%; display: none; border: 0; background: #fff; }
 .module-frame.active { display: block; }
-/* The Run's simulation behind its plans (WorkspaceComposer.svelte): laid out at the pane's size, so its map and 3D
+/* The scene's simulation behind its plans (WorkspaceComposer.svelte): laid out at the pane's size, so its map and 3D
    keep their real size, but not painted, hit or reachable (the frame is also inert). The plans sit on top. */
 .module-frame.behind-plans { position: absolute; inset: 0; z-index: 0; display: block; visibility: hidden; }
 .module-frame.behind-plans ~ .module-frame.active { position: relative; z-index: 1; }
@@ -323,7 +323,7 @@ button:disabled { opacity: .55; cursor: wait; }
 .inline-error { display: block; margin: .5rem 0; color: #922c26; font-size: .8rem; font-weight: 400; }
 
 /* ---------- Leitbild.ai shared primitives (landing, guide, Demos, Workspace page) ----------
-   Prefixed `lb-` so they never restyle the Run view or the existing pages. */
+   Prefixed `lb-` so they never restyle the scene view or the existing pages. */
 html { scroll-padding-top: calc(var(--lb-topbar-h) + 8px); }
 html:has(dialog.lb-modal[open]) { overflow: hidden; }
 .lb-eyebrow { font-size: var(--lb-fs-eyebrow); font-weight: 750; line-height: 1; letter-spacing: .12em; text-transform: uppercase; color: var(--lb-ink-3); }
@@ -360,7 +360,7 @@ html:has(dialog.lb-modal[open]) { overflow: hidden; }
   .lb-btn { transition: none; }
 }
 
-/* ---------- Screens (screens/ScreensPanel.svelte; the Run bar's "Show on screens") ---------- */
+/* ---------- Screens (screens/ScreensPanel.svelte; the scene bar's "Show on screens") ---------- */
 .screens-chip { flex: none; gap: .35rem; min-height: 28px; padding: 0 .55rem; border-color: #526056; border-radius: var(--lb-r-pill); color: #dce9da; background: #223127; font-size: .74rem; font-weight: 600; white-space: nowrap; }
 .screens-chip:hover { border-color: #8ba18d; color: white; background: #304336; }
 .screens-chip:focus-visible { outline: 2px solid var(--lb-focus-on-dark); outline-offset: 2px; }

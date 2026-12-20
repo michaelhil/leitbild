@@ -11,7 +11,7 @@ const aimed = (...hrefs: string[]) => {
 }
 
 test('a link to a page of Leitbild itself opens in the whole window, whichever page it is and however it is written', () => {
-  expect(aimed('/workspaces/w/world/runs/run-1', 'https://leitbild.example/wiki/world', '../planning/plans/p', '?room=other')).toEqual(Array(4).fill(['_top', '']))
+  expect(aimed('/workspaces/w/world/scenes/scene-1', 'https://leitbild.example/wiki/world', '../planning/plans/p', '?room=other')).toEqual(Array(4).fill(['_top', '']))
 })
 
 test('a link to another site opens in a tab of its own', () => {

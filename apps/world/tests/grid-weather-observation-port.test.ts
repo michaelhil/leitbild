@@ -5,18 +5,18 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { ActorId, ObjectId } from '../src/core/model/index.ts'
 import { recordingSeriesIdFor } from '../src/core/model/index.ts'
-import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
+import { createSceneRegistry, type SceneRegistry } from '../src/core/scenes/registry.ts'
 import { createManualIdleTimer, createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 
 // N2 and N5 end to end: the Grid and weather Packs declare and read through World's as-caller
 // observation port on real scenes (assembly checks their Capabilities; the port validates
-// every answer against the core shapes), with series from each Run's recording selection.
+// every answer against the core shapes), with series from each scene's recording selection.
 const operator = { id: 'actor:observation-port-test' as ActorId, label: 'Observation port test', role: 'operator' as const }
 const cleanups: Array<() => Promise<void>> = []
 afterAll(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup() })
-const registry = async (): Promise<SimulationRunRegistry> => {
+const registry = async (): Promise<SceneRegistry> => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-observation-port-'))
-  const created = createSimulationRunRegistry({
+  const created = createSceneRegistry({
     dataDir, workspaceId: newWorkspaceId(), ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(),
     sceneRuntimeResolver: createTestSceneRuntimeResolver(), idleRuntimeCloseTimer: createManualIdleTimer().arm,
   })
@@ -24,10 +24,10 @@ const registry = async (): Promise<SimulationRunRegistry> => {
   return created
 }
 
-describe('grid and weather observations through the Run\'s port', () => {
+describe('grid and weather observations through the scene\'s port', () => {
   test('the Grid of nordic-frequency-event declares and reads as the caller', async () => {
-    const run = await (await registry()).create({ preparedId: 'nordic-frequency-event' })
-    const port = run.observations(operator)
+    const scene = await (await registry()).create({ preparedId: 'nordic-frequency-event' })
+    const port = scene.observations(operator)
     const [declaration] = await port.declarations(['grid:norway' as ObjectId])
     if (declaration === undefined || 'refused' in declaration) throw new Error('the Grid declares nothing')
     expect(declaration.observables.find(observable => observable.ref === 'grid:norway#grid.frequency')!.series).toEqual({ seriesId: recordingSeriesIdFor('grid:norway', 'grid.frequency'), intervalMs: 2_000 })
@@ -43,8 +43,8 @@ describe('grid and weather observations through the Run\'s port', () => {
   }, 120_000)
 
   test('the weather areas of test-response declare and read as the caller', async () => {
-    const run = await (await registry()).create({ preparedId: 'test-response' })
-    const port = run.observations(operator)
+    const scene = await (await registry()).create({ preparedId: 'test-response' })
+    const port = scene.observations(operator)
     const [area] = await port.declarations(['weather:oslo-moving-rain-band' as ObjectId])
     if (area === undefined || 'refused' in area) throw new Error('weather declares nothing')
     expect(area.observables.find(observable => observable.ref === 'weather:oslo-moving-rain-band#airTemperatureC')).toMatchObject({ quantity: 'temperature', unit: 'degC', series: null })

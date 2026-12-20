@@ -14,7 +14,7 @@ const job = (key: string, kind: 'tag-out' | 'work' | 'test', hours: number, reso
   ...(kind === 'work' ? {} : { isolation: 'none' }),
 })
 const inputs = planInputsSchema.parse({
-  settings: { title: 'Float fixture', timeZone: 'Europe/Oslo', window: { start: '2026-11-16T06:00:00Z', end: '2026-11-19T06:00:00Z' }, dataDate: null, grid: '30min', currency: 'NOK', run: null },
+  settings: { title: 'Float fixture', timeZone: 'Europe/Oslo', window: { start: '2026-11-16T06:00:00Z', end: '2026-11-19T06:00:00Z' }, dataDate: null, grid: '30min', currency: 'NOK', scene: null },
   equipment: [{ key: 'X', label: 'Pump X', group: 'G', supportedBy: [] }],
   groups: [{ key: 'G', label: 'Group G' }],
   calendars: [

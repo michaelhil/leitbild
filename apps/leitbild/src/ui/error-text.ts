@@ -48,7 +48,7 @@ export const plainError = (error: unknown): PlainError => {
   if (code === 'workspace_capacity_exceeded' || status === 503) return result(CAPACITY_TEXT, 'wait')
   if (status === 502 || status === 504) return result(MODULE_UNAVAILABLE_TEXT, 'try-again')
   if (code === 'workspace_not_found') return result(WORKSPACE_GONE_TEXT, 'check')
-  // A Module's own refusal ("This Run is paused") is written for people: keep it.
+  // A Module's own refusal ("This scene is paused") is written for people: keep it.
   if (message && message.length <= 240 && !rawDiagnostic.test(message)) return result(message, 'try-again')
   return result(GENERIC_ERROR_TEXT, 'try-again')
 }

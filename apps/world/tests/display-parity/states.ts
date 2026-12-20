@@ -60,7 +60,7 @@ export const plantIn = (state: CharacterizationState): ProcessPlantRuntimeInstan
   const protection = createProcessPlantProtectionRunner({ system: plant, protection: plant.automation })
   const step = () => {
     runtime.tick(1_000)
-    protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run-characterization' as never, sourceRuntimeId: 'process-plant.local' })
+    protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'scene-characterization' as never, sourceRuntimeId: 'process-plant.local' })
   }
   for (let second = 0; second < 5; second += 1) step()
   if (state.action !== undefined) {
@@ -72,7 +72,7 @@ export const plantIn = (state: CharacterizationState): ProcessPlantRuntimeInstan
   return { plant, runtime, ramps: createProcessPlantRampRunner({ runtime }), protection, operations: createPlantOperations({ graph: plant.graph }), performance: createProcessPlantRuntimePerformance() }
 }
 
-/** The Plant's Capabilities, as a person asks them of the Run, at the state's Run time. */
+/** The Plant's Capabilities, as a person asks them of the scene, at the state's scene time. */
 export const askOf = (instance: ProcessPlantRuntimeInstance) => <T,>(capabilityId: string, input: unknown): T => answerProcessPlantQuery({
   request: { capabilityId, input },
   plants: new Map([[PLANT_ID, instance]]),

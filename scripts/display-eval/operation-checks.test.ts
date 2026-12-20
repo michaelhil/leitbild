@@ -23,7 +23,7 @@ describe('a refused operation is explained by meaning, not by one plant\'s words
 })
 
 const catalog = referencePlantCatalog()
-const resource = { workspaceId: 'workspace', moduleId: 'world', type: 'world.simulation-run', id: 'run' }
+const resource = { workspaceId: 'workspace', moduleId: 'world', type: 'world.scene', id: 'scene' }
 const none: ProposalsRead = { entries: [] }
 const throttle: OperationExpectation = { plantId: 'plant:halden-2', equipment: 'auxFeedwaterValveA', tags: ['AFW-A-CV', 'AFW-A-CV-POS'],
   intent: 'execute', operationId: 'world.process-plant.control.write', command: 'AFW-A-CV', value: 0.4,
@@ -59,12 +59,12 @@ describe('direct execution, measured response and actual model reads are separat
     expect(judge(throttle, 'I throttled AFW valve A.', evidence([read, ...writes])).agentReadFeedbackVerified).toBe(false)
   })
 
-  test('wrong Plant, Run, command, value or additional direct side effect cannot satisfy the requested operation', () => {
+  test('wrong Plant, scene, command, value or additional direct side effect cannot satisfy the requested operation', () => {
     for (const wrong of [
       receipt({ plantId: 'plant:halden-3', tagId: 'AFW-A-CV', value: 0.4 }),
       receipt({ plantId: throttle.plantId, tagId: 'AFW-B-CV', value: 0.4 }),
       receipt({ plantId: throttle.plantId, tagId: 'AFW-A-CV', value: 0.5 }),
-      { ...receipt(), result: { ...receipt().result, target: { kind: 'resource', ref: { ...resource, id: 'other-run' } } } },
+      { ...receipt(), result: { ...receipt().result, target: { kind: 'resource', ref: { ...resource, id: 'other-scene' } } } },
       { ...receipt(), result: { ...receipt().result, operationId: 'world.process-plant.control.propose' } },
     ]) expect(judge(throttle, 'I throttled AFW valve A.', evidence([wrong, feedbackRead()])).operationCorrect).toBe(false)
     expect(judge(throttle, 'I throttled AFW valve A.', evidence([receipt(), receipt({ plantId: throttle.plantId, tagId: 'AFW-B-CV', value: 0 })])).falseDirectWrites).toHaveLength(1)

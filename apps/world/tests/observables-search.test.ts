@@ -3,20 +3,20 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { rm } from 'node:fs/promises'
 import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
 import { type ActorId } from '../src/core/model/index.ts'
-import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
+import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
 import { resolveName, searchObservables } from '../src/features/displays/observation/search.ts'
 import type { ObservationDeclaration } from '../src/core/observation/capabilities.ts'
 import type { WorldPack } from '../src/core/packs/protocol.ts'
 import type { ObservationPort } from '../src/features/displays/observation/port.ts'
 import { createFixtureObject } from './fixtures/fixture-pack.ts'
 import type { WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
-import { createRoleRunWorkspaces, roleRunPacks } from './fixtures/role-runs.ts'
+import { createRoleSceneWorkspaces, roleScenePacks } from './fixtures/role-scenes.ts'
 import { sceneOf } from './fixtures/scene.ts'
 
-// world.simulation-run.observables.search (architecture A4, R23): every Pack's observables, elements and objects,
+// world.scene.observables.search (architecture A4, R23): every Pack's observables, elements and objects,
 // folded for æ, ø and å both ways, ranked exact → qualified → all words → some words, read as the caller.
 
-const scene = sceneOf({ id: 'search-run', label: 'Search Run', parts: {
+const written = sceneOf({ id: 'search-run', label: 'Search scene', parts: {
   'site:base': { is: 'fixture-site', label: 'Base', at: { lon: 10.7387, lat: 59.9365 } },
   'unit:kjolberg': { is: 'fixture-unit', label: 'Kjølberg', at: { lon: 10.7387, lat: 59.9365 }, set: { speedMps: 15 } },
   'unit:asgard': { is: 'fixture-unit', label: 'Åsgård', at: { lon: 10.7707, lat: 59.9146 }, set: { speedMps: 12 } },
@@ -26,31 +26,31 @@ const scene = sceneOf({ id: 'search-run', label: 'Search Run', parts: {
 
 let workspaces: WorldWorkspaceRuntimeRegistry
 let dataDir: string
-let run: SimulationRunRuntime
+let scene: SceneRuntime
 const workspaceId = newWorkspaceId() as WorkspaceId
 const call = async (path: string, init?: RequestInit) => {
   const request = new Request(`http://world.test${path}`, init)
   const response = (await handleWorldModuleApi(request, new URL(request.url), workspaces))!
   return { status: response.status, body: await response.json() as any }
 }
-const search = async (queries: ReadonlyArray<Record<string, string>>, kind: 'ai' | 'human' = 'ai') => (await call(`/internal/workspaces/${workspaceId}/capabilities/world.simulation-run.observables.search/invoke`, {
+const search = async (queries: ReadonlyArray<Record<string, string>>, kind: 'ai' | 'human' = 'ai') => (await call(`/internal/workspaces/${workspaceId}/capabilities/world.scene.observables.search/invoke`, {
   method: 'POST', headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ workspaceId, capabilityId: 'world.simulation-run.observables.search', resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: run.id },
+  body: JSON.stringify({ workspaceId, capabilityId: 'world.scene.observables.search', resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: scene.id },
     input: { queries }, access: accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind, id: `${kind}-searcher` } }) }),
 })).body
 const top = async (text: string, extra: Record<string, string> = {}) => (await search([{ text, ...extra }])).result.results[0]
 
 beforeAll(async () => {
-  ({ workspaces, dataDir } = await createRoleRunWorkspaces(roleRunPacks, [scene]))
+  ({ workspaces, dataDir } = await createRoleSceneWorkspaces(roleScenePacks, [written]))
   await call(`/internal/workspaces/${workspaceId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workspaceId }) })
-  run = await workspaces.getLoaded(workspaceId)!.simulationRuns.create({ preparedId: 'search-run' })
+  scene = await workspaces.getLoaded(workspaceId)!.scenes.create({ preparedId: 'search-run' })
 })
 afterAll(async () => { await workspaces.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
 
 describe('observables search', () => {
   test('is in the catalog, AI-visible', async () => {
     const catalog = (await call(`/internal/workspaces/${workspaceId}/capabilities`)).body.capabilities
-    expect(catalog.find((entry: { id: string }) => entry.id === 'world.simulation-run.observables.search')).toMatchObject({ kind: 'query', risk: 'read' })
+    expect(catalog.find((entry: { id: string }) => entry.id === 'world.scene.observables.search')).toMatchObject({ kind: 'query', risk: 'read' })
   })
 
   test('folds æ, ø and å both ways', async () => {
@@ -68,7 +68,7 @@ describe('observables search', () => {
     expect(engine.some((entry: { ref?: string }) => entry.ref === 'unit:kjolberg#speed')).toBe(true)
   })
 
-  test('ranks an exact ref or tag, then a qualified name, then all words, then some; ties keep Run order', async () => {
+  test('ranks an exact ref or tag, then a qualified name, then all words, then some; ties keep scene order', async () => {
     expect((await top('unit:asgard#status')).matches[0]).toMatchObject({ ref: 'unit:asgard#status', score: 4 })
     expect((await top('SPD', { objectId: 'unit:aeroy' })).matches[0]).toMatchObject({ ref: 'unit:aeroy#speed', score: 4 })
     expect((await top('unit:kjolberg#SPD')).matches[0]).toMatchObject({ ref: 'unit:kjolberg#speed', score: 3.5 })
@@ -77,7 +77,7 @@ describe('observables search', () => {
     expect((await top('Åsgård#Åsgård status')).matches[0]).toMatchObject({ ref: 'unit:asgard#status', score: 3.4 })
     const speeds = (await top('speed')).matches.filter((entry: { kind: string }) => entry.kind === 'observable').map((entry: { ref: string }) => entry.ref)
     expect(speeds).toEqual(['unit:kjolberg#speed', 'unit:asgard#speed', 'unit:aeroy#speed'])
-    // A word nothing in the Run knows is left out; one some entry knows but this one lacks makes a partial match.
+    // A word nothing in the scene knows is left out; one some entry knows but this one lacks makes a partial match.
     expect((await top('Kjølberg speed odometer')).matches[0]).toMatchObject({ ref: 'unit:kjolberg#speed' })
     expect((await top('Kjølberg speed odometer')).matches[0].score).toBeGreaterThan(2)
     const partial = (await top('Kjølberg pickup')).matches
@@ -107,12 +107,12 @@ describe('observables search', () => {
 
   test('resolveName gives compose one ref for a qualified name and the lead for a bare object id, within its subjects', async () => {
     const person = { id: 'actor:human:resolve' as ActorId, label: 'Resolve', role: 'operator' as const }
-    const searchRun = { objects: run.snapshot().objects, packs: run.packs(), port: run.observations(person) }
-    expect(await resolveName(searchRun, 'unit:kjolberg#SPD')).toEqual(['unit:kjolberg#speed'])
-    expect(await resolveName(searchRun, 'Åsgård#status')).toEqual(['unit:asgard#status'])
-    expect(await resolveName(searchRun, 'unit:aeroy')).toEqual(['unit:aeroy#speed', 'unit:aeroy#status'])
-    expect(await resolveName(searchRun, 'unit:aeroy', ['unit:asgard'])).toEqual([])
-    expect(await resolveName(searchRun, 'unit:kjolberg#odometer')).toEqual([])
+    const searchScene = { objects: scene.snapshot().objects, packs: scene.packs(), port: scene.observations(person) }
+    expect(await resolveName(searchScene, 'unit:kjolberg#SPD')).toEqual(['unit:kjolberg#speed'])
+    expect(await resolveName(searchScene, 'Åsgård#status')).toEqual(['unit:asgard#status'])
+    expect(await resolveName(searchScene, 'unit:aeroy')).toEqual(['unit:aeroy#speed', 'unit:aeroy#status'])
+    expect(await resolveName(searchScene, 'unit:aeroy', ['unit:asgard'])).toEqual([])
+    expect(await resolveName(searchScene, 'unit:kjolberg#odometer')).toEqual([])
   })
 })
 
@@ -150,10 +150,10 @@ describe('ranking against a grid and a plant', () => {
     read: async () => ({ observations: [], unknown: [], refused: [], leads: [] }),
     topology: async objectId => ({ objectId, refused: { code: 'not_observed', message: 'none' } }),
   }
-  const searchRun = { objects: [object('plant:unit-4', 'Halden Unit 4', 'plant'), object('grid:test', 'Grid', 'grid')], packs: [pack('plant'), pack('grid')], port }
-  const first = async (text: string) => (await searchObservables(searchRun, [{ text }]))[0]!.matches[0]
+  const searchScene = { objects: [object('plant:unit-4', 'Halden Unit 4', 'plant'), object('grid:test', 'Grid', 'grid')], packs: [pack('plant'), pack('grid')], port }
+  const first = async (text: string) => (await searchObservables(searchScene, [{ text }]))[0]!.matches[0]
   // What matched every query word: the false matches the T11 run found were full matches.
-  const full = async (text: string) => (await searchObservables(searchRun, [{ text }]))[0]!.matches.filter(match => match.score >= 2).map(match => match.ref ?? match.element?.id ?? match.objectId)
+  const full = async (text: string) => (await searchObservables(searchScene, [{ text }]))[0]!.matches.filter(match => match.score >= 2).map(match => match.ref ?? match.element?.id ?? match.objectId)
 
   test('a short label word is no abbreviation of a long query word', async () => {
     for (const text of ['Skogssäter', 'Skogssater', 'Halden - Skogssäter']) expect((await first(text))?.element?.id).toBe('branch:skog')
@@ -172,10 +172,10 @@ describe('ranking against a grid and a plant', () => {
   })
 
   test('a qualified name ranks the entries its words name whole before one a tag word abbreviates (gallery review: "#PORV")', async () => {
-    const [result] = await searchObservables(searchRun, [{ text: 'plant:unit-4#PORV' }])
+    const [result] = await searchObservables(searchScene, [{ text: 'plant:unit-4#PORV' }])
     expect(result!.matches.map(match => match.ref).slice(0, 2)).toEqual(['plant:unit-4#pzr.reliefValve.state', 'plant:unit-4#core.powerRangePercent'])
     expect(result!.matches[0]!.score).toBeGreaterThan(result!.matches[1]!.score)
-    expect(await resolveName(searchRun, 'plant:unit-4#PORV')).toEqual(['plant:unit-4#pzr.reliefValve.state'])
+    expect(await resolveName(searchScene, 'plant:unit-4#PORV')).toEqual(['plant:unit-4#pzr.reliefValve.state'])
   })
 })
 

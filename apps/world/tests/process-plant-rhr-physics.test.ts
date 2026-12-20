@@ -248,7 +248,7 @@ const operatingChain = () => {
       transferred.add(train)
     }
     runtime.tick(1000)
-    protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run-rhr-physics' as never, sourceRuntimeId: 'process-plant.local' })
+    protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'scene-rhr-physics' as never, sourceRuntimeId: 'process-plant.local' })
   }
   expect([...transferred].sort()).toEqual(['A', 'B'])
   for (const train of ['A', 'B']) expect(number(runtime, `rhrRwstSuctionValve${train}.effectivePositionFraction`)).toBe(0)

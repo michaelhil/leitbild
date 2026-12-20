@@ -274,7 +274,7 @@ export const createPhysicalBackend = (gl: WebGL2RenderingContext, initialPalette
       }
       // Instancing may combine contiguous placements, but must never reorder
       // A1,B,A2 into A1,A2,B: exact coplanar identity is first-source-wins in
-      // both the depth buffer and picker. Runs share the tables uploaded above.
+      // both the depth buffer and picker. Scenes share the tables uploaded above.
       const runs: { key: string; start: number; count: number; flat: boolean }[] = [], next = new Map<string, number>()
       for (const draw of draws) {
         const key = draw.asset.key, start = next.get(key) ?? 0, previous = runs.at(-1); next.set(key, start + 1)

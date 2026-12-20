@@ -15,7 +15,7 @@ export const propertyValueSchema = z.union([z.number().finite(), z.boolean(), co
 export type PropertyValue = z.output<typeof propertyValueSchema>
 
 /**
- * The longest `lastAction.by`. In a Run with roles it names the roles a
+ * The longest `lastAction.by`. In a scene with roles it names the roles a
  * caller holds by label, so compile refuses a scene whose declared roles,
  * all held at once, would name more (`role_labels_too_long`). An actor id or
  * a standing order is far shorter.
@@ -34,14 +34,14 @@ export type Leg = z.output<typeof legSchema>
 export const actionVerbs = ['create', 'send', 'divert', 'move', 'deliver', 'recall', 'release', 'adjust', 'set', 'close', 'engage', 'queue', 'remove', 'undo'] as const
 /**
  * The last order a record received: what, towards which object, by whom and
- * why, at which Run time. An order that adds or removes a step of the unit's
+ * why, at which scene time. An order that adds or removes a step of the unit's
  * plan names it in `stepId`. The command `unit.undo` names is the unit's
  * `lastCommand`, never this record, which standing orders overwrite.
  */
 export const lastActionSchema = z.object({
   verb: z.enum(actionVerbs),
   target: idSchema.optional(),
-  /** The core actor, `scene` or `standing-order:<id>`; in a Run with roles, the labels of the roles the caller holds. */
+  /** The core actor, `scene` or `standing-order:<id>`; in a scene with roles, the labels of the roles the caller holds. */
   by: z.string().trim().min(1).max(lastActionByMaxLength),
   cause: z.string().trim().min(1).max(500).optional(),
   atMs: simulationMs,
@@ -203,10 +203,10 @@ export const createCatalog = (config: FieldworkConfig): Catalog => {
   }
 }
 
-/** Everything the engine decides from: canonical records, per-cycle motion and the Run time they hold at. */
+/** Everything the engine decides from: canonical records, per-cycle motion and the scene time they hold at. */
 export interface EngineState {
   readonly catalog: Catalog
-  /** The Run's declared sides; empty in open mode. Sides are opaque ids to the engine. */
+  /** The scene's declared sides; empty in open mode. Sides are opaque ids to the engine. */
   readonly sides: ReadonlyArray<string>
   readonly timeMs: number
   readonly units: ReadonlyMap<string, UnitRecord>

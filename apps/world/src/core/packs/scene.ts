@@ -121,7 +121,7 @@ export const physicalSceneObjectSchema = z.object({
   if (object.clipToScope && !object.spatialPath) issue('A scoped spatial trace requires its actual source path')
 })
 
-/** Immutable delivery geometry; state is read separately from the owning Run. */
+/** Immutable delivery geometry; state is read separately from the owning scene. */
 export const packPhysicalSceneSchema = z.object({
   id: identifierSchema,
   revision: identifierSchema,

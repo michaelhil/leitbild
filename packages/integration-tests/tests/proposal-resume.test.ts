@@ -96,7 +96,7 @@ describe('an approved proposal resumes the procedure with real Modules', () => {
     cleanup.push(() => hostServer.stop(true))
     const baseUrl = `http://127.0.0.1:${hostServer.port}`
 
-    // What the model proposes once the Run is known.
+    // What the model proposes once the scene is known.
     const proposal = { run: undefined as unknown, input: undefined as unknown }
     // The model: proposes on the person's order, holds with its answer, and continues when resumed.
     const requests: ChatRequest[] = []
@@ -133,16 +133,16 @@ describe('an approved proposal resumes the procedure with real Modules', () => {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
       }))).result
     const { definitions } = await json<{ definitions: Array<{ ref: Record<string, string>; currentRevisionId: string }> }>(await fetch(`${baseUrl}/api/workspaces/${workspace.id}/definitions`))
-    const scene = definitions.find(definition => definition.ref.type === 'world.prepared-scene' && definition.ref.id === 'test-plant')!
-    const started = await invoke<{ id: string }>('world.prepared-scene.start', { definition: { ...scene.ref, revisionId: scene.currentRevisionId }, input: {} })
+    const prepared = definitions.find(definition => definition.ref.type === 'world.prepared-scene' && definition.ref.id === 'test-plant')!
+    const started = await invoke<{ id: string }>('world.prepared-scene.start', { definition: { ...prepared.ref, revisionId: prepared.currentRevisionId }, input: {} })
     const resources = workspaceResourceCatalogSchema.parse(await (await fetch(`${baseUrl}/api/workspaces/${workspace.id}/resources`)).json()).resources
-    const run = resources.find(resource => resource.ref.type === 'world.simulation-run' && resource.ref.id === started.id)!
+    const scene = resources.find(resource => resource.ref.type === 'world.scene' && resource.ref.id === started.id)!
     const operator = { kind: 'human', id: 'operator', displayName: 'Operator' }
     const plantId = 'plant:halden-a1'
-    proposal.run = run.ref
+    proposal.run = scene.ref
     proposal.input = { plantId, tagId: 'MOV-8000A', value: 0, reason: 'PORV-456A does not follow its SHUT demand', procedureStep: 'Isolate a leaking PORV', evidence: ['PT-455'] }
 
-    const opened = await invoke<{ resource: { id: string } }>('agents.assistance.open', { input: { scope: { kind: 'resource', resource: run.ref }, title: run.title }, actor: operator })
+    const opened = await invoke<{ resource: { id: string } }>('agents.assistance.open', { input: { scope: { kind: 'resource', resource: scene.ref }, title: scene.title }, actor: operator })
     const agentsRuntime = await agentsRegistry.getOrLoad(workspaceIdSchema.parse(workspace.id))
     const room = agentsRuntime.rooms.getRoom(opened.resource.id)!
     const assistant = room.getParticipantIds().map(id => agentsRuntime.team.getAgent(id)).find(agent => agent?.kind === 'ai') as AIAgent
@@ -157,10 +157,10 @@ describe('an approved proposal resumes the procedure with real Modules', () => {
     expect(agentsRuntime.proposalResumes!.watching()).toEqual([answer.generationTraceId!])
 
     // The person approves in the display window: World executes the stored write under their command.
-    const [pending] = (await invoke<{ proposals: Array<{ proposal: { id: string; status: string } }> }>('world.process-plant.control.proposals', { resource: run.ref, input: { plantId }, actor: operator })).proposals
+    const [pending] = (await invoke<{ proposals: Array<{ proposal: { id: string; status: string } }> }>('world.process-plant.control.proposals', { resource: scene.ref, input: { plantId }, actor: operator })).proposals
     expect(pending!.proposal.status).toBe('pending')
     expect(requests).toHaveLength(2)
-    await invoke('world.process-plant.control.decide', { resource: run.ref, input: { plantId, proposalId: pending!.proposal.id, decision: 'approve' }, actor: operator })
+    await invoke('world.process-plant.control.decide', { resource: scene.ref, input: { plantId, proposalId: pending!.proposal.id, decision: 'approve' }, actor: operator })
 
     const reply = await until(() => room.getRetainedMessages().find(message => message.cause?.kind === PROPOSAL_RESUME_CAUSE), 15_000)
     await assistant.whenIdle()

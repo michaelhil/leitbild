@@ -32,7 +32,7 @@
   const objectId = $derived.by((): string | null => {
     const drawn = view.sections.find(section => section.kind === 'topology')
     if (drawn?.kind === 'topology') return drawn.objectId
-    const listed = [...new Set(view.sections.flatMap(section => section.kind === 'alerts' && section.objectIds !== 'run' ? section.objectIds : []))]
+    const listed = [...new Set(view.sections.flatMap(section => section.kind === 'alerts' && section.objectIds !== 'scene' ? section.objectIds : []))]
     return listed.length === 1 ? listed[0]! : null
   })
   const line = $derived(objectId === null ? { leads: [], actuated: [] } : tripLine(rows, objectId))

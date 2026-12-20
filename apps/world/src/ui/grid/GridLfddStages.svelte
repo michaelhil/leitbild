@@ -1,18 +1,18 @@
 <script lang="ts">
-  import type { SimulationRunId } from '../../core/model/index.ts'
+  import type { SceneId } from '../../core/model/index.ts'
   import { gridRearmLfddStageCommandKind, gridRestoreLfddStageCommandKind } from '../../packs/electric-grid/commands/frequency.ts'
   import type { GridIslandsResult } from '../../packs/electric-grid/queries/islands.ts'
-  import { invokeSimulationRunCapability } from '../simulation-run-client.ts'
+  import { invokeSceneCapability } from '../scene-client.ts'
 
   interface Props {
-    readonly simulationRunId: SimulationRunId
+    readonly sceneId: SceneId
     readonly gridId: string
     readonly islands: GridIslandsResult['islands']
     /** Called after an accepted command, so the panel reloads its islands. */
     readonly onChanged: () => void
   }
 
-  const { simulationRunId, gridId, islands, onChanged }: Props = $props()
+  const { sceneId, gridId, islands, onChanged }: Props = $props()
 
   let pending = $state<string | null>(null)
   let status = $state<string | null>(null)
@@ -26,7 +26,7 @@
   const send = async (kind: string, islandId: string, stageId: string): Promise<void> => {
     pending = `${kind}|${islandId}|${stageId}`
     try {
-      const response = await invokeSimulationRunCapability(simulationRunId, { capabilityId: kind, input: { gridId, islandId, stageId } })
+      const response = await invokeSceneCapability(sceneId, { capabilityId: kind, input: { gridId, islandId, stageId } })
       if (response.kind !== 'command') throw new Error(`Capability ${kind} is not a command`)
       if (!response.result.ok) throw new Error(response.result.reason ?? 'LFDD command rejected')
       status = null

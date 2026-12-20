@@ -1,9 +1,9 @@
 import { resolve, normalize } from 'node:path'
 import type { ServerWebSocket } from 'bun'
 import { z } from 'zod'
-import { actorIdSchema, clientIdSchema, simulationRunIdSchema, nowIso, type ClientId, type SimulationRunId } from '../model/index.ts'
-import type { SimulationRunRegistry } from '../simulation-runs/registry.ts'
-import type { SimulationRunRuntime } from '../simulation-runs/runtime.ts'
+import { actorIdSchema, clientIdSchema, sceneIdSchema, nowIso, type ClientId, type SceneId } from '../model/index.ts'
+import type { SceneRegistry } from '../scenes/registry.ts'
+import type { SceneRuntime } from '../scenes/runtime.ts'
 import {
   createMapArtifactConfigFromEnv,
   createMapArtifactStatus,
@@ -20,16 +20,16 @@ import {
   referenceDatasetVectorTileResponse,
   type MapArtifactConfig,
 } from '../../map/artifacts.ts'
-import { handleSimulationRunApi } from './simulation-run-routes.ts'
-import { createSimulationRunRealtimeManager, emptyRealtimeStatus, type ClientPerspective, type RealtimeStatus, type SimulationRunRealtimeManager } from './realtime.ts'
-import { assertHoldsRole, isRoleGateRefusal, parseRoleSetParameter, resolveRunPerspective, roleSetParameter } from '../simulation-runs/role-gates.ts'
+import { handleSceneApi } from './scene-routes.ts'
+import { createSceneRealtimeManager, emptyRealtimeStatus, type ClientPerspective, type RealtimeStatus, type SceneRealtimeManager } from './realtime.ts'
+import { assertHoldsRole, isRoleGateRefusal, parseRoleSetParameter, resolveScenePerspective, roleSetParameter } from '../scenes/role-gates.ts'
 import { apiError, json } from './responses.ts'
 import { workspaceIdSchema, type ModuleFeaturedDefinitionCollection, type WorkspaceId } from '@leitbild/contracts'
 import { createOpenAccessContext } from '../workspaces/request-context.ts'
 import type { WorldWorkspaceRuntime, WorldWorkspaceRuntimeRegistry } from '../workspaces/runtime-registry.ts'
 import { handleWorldActivity, handleWorldFeaturedDefinitions, handleWorldModuleApi } from './workspace-module-api.ts'
 import { frameAncestorsFor } from '../external-screens.ts'
-import { sharedScreensStatus } from '../simulation-runs/shared-screens.ts'
+import { sharedScreensStatus } from '../scenes/shared-screens.ts'
 import { createExternalScreensApi, type ExternalScreens } from './external-screens-api.ts'
 
 const capabilityInvokePath = /\/capabilities\/[^/]+\/invoke$/
@@ -52,11 +52,11 @@ interface ServerConfig {
 
 interface WSData {
   readonly workspaceId: WorkspaceId
-  readonly simulationRunId: SimulationRunId
-  /** The connection's role set in a Run that declares roles; `role.set` replaces it in place. */
+  readonly sceneId: SceneId
+  /** The connection's role set in a scene that declares roles; `role.set` replaces it in place. */
   perspective: ClientPerspective | null
   clientId: ClientId
-  runtime: SimulationRunRuntime
+  runtime: SceneRuntime
   lastInputSequence: number
   closed: boolean
 }
@@ -111,7 +111,7 @@ const memoryStatus = (): {
 }
 
 export const createHealthDetails = async (config: {
-  readonly registry: SimulationRunRegistry
+  readonly registry: SceneRegistry
   readonly realtime?: RealtimeStatus
   readonly mapArtifacts: MapArtifactConfig
 }): Promise<{
@@ -122,7 +122,7 @@ export const createHealthDetails = async (config: {
     readonly uptimeSeconds: number
     readonly memory: ReturnType<typeof memoryStatus>
   }
-  readonly registry: Awaited<ReturnType<SimulationRunRegistry['status']>>
+  readonly registry: Awaited<ReturnType<SceneRegistry['status']>>
   readonly realtime: RealtimeStatus
   readonly mapArtifacts: Awaited<ReturnType<typeof createMapArtifactStatus>>
 }> => ({
@@ -201,17 +201,17 @@ export const createServer = (config: ServerConfig): { readonly stop: () => Promi
   const bindHost = config.bindHost ?? process.env.LEITBILD_BIND_HOST ?? '0.0.0.0'
   const uiDistPath = resolve(config.uiDistPath ?? `${import.meta.dir}/../../ui/dist`)
   const mapArtifacts = config.mapArtifacts ?? createMapArtifactConfigFromEnv()
-  const realtimeByWorkspace = new Map<WorkspaceId, { runtime: WorldWorkspaceRuntime; realtime: SimulationRunRealtimeManager<ServerWebSocket<WSData>> }>()
+  const realtimeByWorkspace = new Map<WorkspaceId, { runtime: WorldWorkspaceRuntime; realtime: SceneRealtimeManager<ServerWebSocket<WSData>> }>()
   const externalScreensApi = config.externalScreens === undefined ? null : createExternalScreensApi({ workspaces: config.workspaces, screens: config.externalScreens })
 
-  const realtimeFor = (workspaceRuntime: WorldWorkspaceRuntime): SimulationRunRealtimeManager<ServerWebSocket<WSData>> => {
+  const realtimeFor = (workspaceRuntime: WorldWorkspaceRuntime): SceneRealtimeManager<ServerWebSocket<WSData>> => {
     for (const [id, entry] of realtimeByWorkspace) {
       if (config.workspaces.getLoaded(id) !== entry.runtime) { entry.realtime.stop(); realtimeByWorkspace.delete(id) }
     }
     const current = realtimeByWorkspace.get(workspaceRuntime.workspaceId)
     if (current) return current.realtime
-    const realtime = createSimulationRunRealtimeManager<ServerWebSocket<WSData>>({
-      registry: workspaceRuntime.simulationRuns,
+    const realtime = createSceneRealtimeManager<ServerWebSocket<WSData>>({
+      registry: workspaceRuntime.scenes,
       send: (socket, text) => socket.send(text),
       sendReady: (socket, message, runtime) => {
         if (socket.data.runtime !== runtime) {
@@ -240,7 +240,7 @@ export const createServer = (config: ServerConfig): { readonly stop: () => Promi
     socket.send(JSON.stringify({
       type: 'runtime.input.error',
       workspaceId: socket.data.workspaceId,
-      simulationRunId: socket.data.simulationRunId,
+      sceneId: socket.data.sceneId,
       ...(inputType === undefined ? {} : { inputType }),
       message,
       ...epochStamp(epoch),
@@ -251,7 +251,7 @@ export const createServer = (config: ServerConfig): { readonly stop: () => Promi
     socket.send(JSON.stringify({
       type: 'role.refused',
       workspaceId: socket.data.workspaceId,
-      simulationRunId: socket.data.simulationRunId,
+      sceneId: socket.data.sceneId,
       code: error.code,
       message: error.message,
       ...(error.details === undefined ? {} : { details: error.details }),
@@ -262,14 +262,14 @@ export const createServer = (config: ServerConfig): { readonly stop: () => Promi
   /** Swaps a connection's role set in place and answers with a fresh ready snapshot in a new epoch. */
   const setConnectionRoles = (socket: ServerWebSocket<WSData>, requested: ReadonlyArray<string>): void => {
     const workspaceRuntime = config.workspaces.getLoaded(socket.data.workspaceId)
-    const runtime = workspaceRuntime?.simulationRuns.get(socket.data.simulationRunId)
+    const runtime = workspaceRuntime?.scenes.get(socket.data.sceneId)
     if (!workspaceRuntime || !runtime) {
-      sendRoleRefusal(socket, { code: 'simulation_run_not_found', message: 'simulation run not found' })
+      sendRoleRefusal(socket, { code: 'scene_not_found', message: 'scene not found' })
       return
     }
     let perspective
     try {
-      perspective = resolveRunPerspective(runtime.roles(), requested)
+      perspective = resolveScenePerspective(runtime.roles(), requested)
       assertHoldsRole(perspective)
     } catch (error) {
       if (!isRoleGateRefusal(error)) throw error
@@ -282,7 +282,7 @@ export const createServer = (config: ServerConfig): { readonly stop: () => Promi
     const previous = socket.data.perspective
     socket.data.perspective = { roleIds: perspective.roleIds, epoch: (previous?.epoch ?? 0) + 1 }
     try {
-      realtimeFor(workspaceRuntime).sendReady(socket.data.simulationRunId, socket)
+      realtimeFor(workspaceRuntime).sendReady(socket.data.sceneId, socket)
     } catch (error) {
       socket.data.perspective = previous
       sendRoleRefusal(socket, { code: 'realtime_unavailable', message: error instanceof Error ? error.message : String(error) })
@@ -309,15 +309,15 @@ export const createServer = (config: ServerConfig): { readonly stop: () => Promi
       return
     }
     if (parsed.type === 'rest') {
-      realtimeByWorkspace.get(socket.data.workspaceId)?.realtime.rest(socket.data.simulationRunId, socket, parsed.resting)
+      realtimeByWorkspace.get(socket.data.workspaceId)?.realtime.rest(socket.data.sceneId, socket, parsed.resting)
       return
     }
-    const { workspaceId, simulationRunId, runtime, clientId } = socket.data
+    const { workspaceId, sceneId, runtime, clientId } = socket.data
     const isCurrent = () => !socket.data.closed && socket.readyState === WebSocket.OPEN
       && socket.data.clientId === clientId && socket.data.perspective === perspective
-      && config.workspaces.getLoaded(workspaceId)?.simulationRuns.get(simulationRunId) === runtime
+      && config.workspaces.getLoaded(workspaceId)?.scenes.get(sceneId) === runtime
     if (!isCurrent() || (perspective === null && parsed.input.session !== clientId)) {
-      sendRealtimeInputError(socket, parsed.input.type, 'This connection no longer represents the active Run', epoch)
+      sendRealtimeInputError(socket, parsed.input.type, 'This connection no longer represents the active scene', epoch)
       return
     }
     if (parsed.input.sequence <= socket.data.lastInputSequence) return
@@ -360,18 +360,18 @@ export const createServer = (config: ServerConfig): { readonly stop: () => Promi
               moduleId: workspace.moduleId,
               createdAt: workspace.createdAt,
               loaded: runtime !== undefined,
-              ...(runtime === undefined ? {} : { registry: await runtime.simulationRuns.status() }),
+              ...(runtime === undefined ? {} : { registry: await runtime.scenes.status() }),
               realtime: realtimeByWorkspace.get(workspace.workspaceId)?.realtime.status() ?? emptyRealtimeStatus(),
             }
           })),
         }))
       }
       // Bun drops a request idle for 10 s. A Capability may answer later than
-      // that (world.simulation-run.wait holds up to 20 s); the Host's gateway
+      // that (world.scene.wait holds up to 20 s); the Host's gateway
       // waits 30 s, so an invocation may stay open a little longer.
       if (req.method === 'POST' && capabilityInvokePath.test(url.pathname)) serverApi.timeout(req, capabilityInvokeIdleSeconds)
       // The gateway waits as long for a Workspace lifecycle answer: a removal
-      // still stopping Runs must not be cut off and read as a lost connection.
+      // still stopping scenes must not be cut off and read as a lost connection.
       if ((req.method === 'PUT' || req.method === 'DELETE') && workspaceLifecyclePath.test(url.pathname)) serverApi.timeout(req, capabilityInvokeIdleSeconds)
       const featuredResponse = handleWorldFeaturedDefinitions(req, url, config.featuredDefinitions)
       if (featuredResponse) return secure(featuredResponse)
@@ -383,7 +383,7 @@ export const createServer = (config: ServerConfig): { readonly stop: () => Promi
           const sharedScreensRefusal = sharedScreensStatus(err)
           if (sharedScreensRefusal !== null && err instanceof Error && 'code' in err && typeof err.code === 'string') return secure(apiError(sharedScreensRefusal, err.code, err.message))
           if (err instanceof Error && err.message.startsWith('World Module not provisioned:')) return secure(apiError(404, 'workspace_not_found', 'World is not enabled in this Workspace'))
-          if (err instanceof Error && 'code' in err && (err.code === 'workspace_closing' || err.code === 'simulation_run_busy')) return secure(apiError(409, err.code, err.message))
+          if (err instanceof Error && 'code' in err && (err.code === 'workspace_closing' || err.code === 'scene_busy')) return secure(apiError(409, err.code, err.message))
           if (err instanceof Error && 'code' in err && err.code === 'workspace_capacity_exceeded') return secure(apiError(503, 'workspace_capacity_exceeded', err.message))
           if (err instanceof Error && 'code' in err && err.code === 'storage_budget_exceeded') return secure(apiError(507, 'storage_budget_exceeded', err.message))
           throw err
@@ -432,34 +432,34 @@ export const createServer = (config: ServerConfig): { readonly stop: () => Promi
         try {
           return await config.workspaces.withRuntime(workspaceId, async workspaceRuntime => {
         const realtime = realtimeFor(workspaceRuntime)
-      const simulationRunApiResponse = await handleSimulationRunApi(req, url, {
-          registry: workspaceRuntime.simulationRuns,
+      const sceneApiResponse = await handleSceneApi(req, url, {
+          registry: workspaceRuntime.scenes,
           accessContext: createOpenAccessContext(workspaceId, req),
-          roleHolders: simulationRunId => realtime.roleHolders(simulationRunId),
+          roleHolders: sceneId => realtime.roleHolders(sceneId),
       })
-      if (simulationRunApiResponse) {
+      if (sceneApiResponse) {
         realtime.reconcile()
-        return secure(simulationRunApiResponse)
+        return secure(sceneApiResponse)
       }
 
         if (url.pathname === `/api/workspaces/${encodeURIComponent(workspaceId)}/world/ws`) {
-        const rawSimulationRunId = url.searchParams.get('simulationRun')
-        if (!rawSimulationRunId) return secure(new Response('Missing simulationRun', { status: 400 }))
-          const simulationRunIdResult = simulationRunIdSchema.safeParse(rawSimulationRunId)
-          if (!simulationRunIdResult.success) return secure(new Response('Invalid Simulation Run id', { status: 400 }))
-          const simulationRunId = simulationRunIdResult.data
+        const rawSceneId = url.searchParams.get('scene')
+        if (!rawSceneId) return secure(new Response('Missing scene', { status: 400 }))
+          const sceneIdResult = sceneIdSchema.safeParse(rawSceneId)
+          if (!sceneIdResult.success) return secure(new Response('Invalid scene id', { status: 400 }))
+          const sceneId = sceneIdResult.data
           let runtime
           try {
-            runtime = await workspaceRuntime.simulationRuns.load(simulationRunId)
+            runtime = await workspaceRuntime.scenes.load(sceneId)
           } catch (err) {
-            if ((err as Error).message.startsWith('Simulation Run not found:')) {
-              return secure(new Response('Simulation Run not found', { status: 404 }))
+            if ((err as Error).message.startsWith('Scene not found:')) {
+              return secure(new Response('Scene not found', { status: 404 }))
             }
             throw err
           }
           let perspective: ClientPerspective | null
           try {
-            const resolved = resolveRunPerspective(runtime.roles(), parseRoleSetParameter(url.searchParams.get(roleSetParameter)))
+            const resolved = resolveScenePerspective(runtime.roles(), parseRoleSetParameter(url.searchParams.get(roleSetParameter)))
             assertHoldsRole(resolved)
             perspective = resolved.kind === 'roles' ? { roleIds: resolved.roleIds, epoch: 1 } : null
           } catch (err) {
@@ -467,7 +467,7 @@ export const createServer = (config: ServerConfig): { readonly stop: () => Promi
             throw err
           }
         const upgraded = serverApi.upgrade(req, { data: {
-          workspaceId, simulationRunId, perspective, runtime,
+          workspaceId, sceneId, perspective, runtime,
           clientId: newRealtimeInputSession(), lastInputSequence: -1, closed: false,
         } })
         return upgraded ? undefined : secure(new Response('WebSocket upgrade failed', { status: 400 }))
@@ -478,7 +478,7 @@ export const createServer = (config: ServerConfig): { readonly stop: () => Promi
           if ((err as Error).message.startsWith('World Module not provisioned:')) return secure(apiError(404, 'workspace_not_found', 'World is not enabled in this Workspace'))
           if (err instanceof Error && 'code' in err && err.code === 'workspace_closing') return secure(apiError(409, 'workspace_closing', err.message))
           if (err instanceof Error && 'code' in err && err.code === 'workspace_capacity_exceeded') return secure(apiError(503, 'workspace_capacity_exceeded', err.message))
-          if (err instanceof Error && 'code' in err && (err.code === 'simulation_run_failed' || err.code === 'scene_changed' || err.code === 'scene_unreadable')) return secure(apiError(409, err.code, err.message))
+          if (err instanceof Error && 'code' in err && (err.code === 'scene_failed' || err.code === 'scene_changed' || err.code === 'scene_unreadable')) return secure(apiError(409, err.code, err.message))
           const sharedScreensRefusal = sharedScreensStatus(err)
           if (sharedScreensRefusal !== null && err instanceof Error && 'code' in err && typeof err.code === 'string') return secure(apiError(sharedScreensRefusal, err.code, err.message))
           throw err
@@ -492,14 +492,14 @@ export const createServer = (config: ServerConfig): { readonly stop: () => Promi
     websocket: {
       open(socket) {
         const workspaceRuntime = config.workspaces.getLoaded(socket.data.workspaceId)
-        if (workspaceRuntime?.simulationRuns.get(socket.data.simulationRunId) !== socket.data.runtime) {
-          return socket.close(1011, 'Simulation Run runtime unavailable')
+        if (workspaceRuntime?.scenes.get(socket.data.sceneId) !== socket.data.runtime) {
+          return socket.close(1011, 'Scene runtime unavailable')
         }
-        realtimeFor(workspaceRuntime).addClient(socket.data.simulationRunId, socket)
+        realtimeFor(workspaceRuntime).addClient(socket.data.sceneId, socket)
       },
       close(socket) {
         socket.data.closed = true
-        realtimeByWorkspace.get(socket.data.workspaceId)?.realtime.removeClient(socket.data.simulationRunId, socket)
+        realtimeByWorkspace.get(socket.data.workspaceId)?.realtime.removeClient(socket.data.sceneId, socket)
       },
       message(socket, message) {
         void handleRealtimeClientMessage(socket, message)
@@ -513,7 +513,7 @@ export const createServer = (config: ServerConfig): { readonly stop: () => Promi
     stop: () => {
       stopping ??= (async () => {
         // Stop admitting work and detach viewers before draining operations and
-        // checkpointing Pack mechanics together with the final Run clock.
+        // checkpointing Pack mechanics together with the final scene clock.
         const stopped = server.stop(true)
         for (const { realtime } of realtimeByWorkspace.values()) realtime.stop()
         realtimeByWorkspace.clear()

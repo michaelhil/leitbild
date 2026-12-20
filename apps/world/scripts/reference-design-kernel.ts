@@ -165,7 +165,7 @@ export async function runNativeKernel(initializationDocument:string,hydraulicDoc
   type Checkpoint={time_s:number,x:number[],ledger_J:number,rotorNumerical_J:number,maxMass_kg:number,maxEnergy_J:number,maxResidual:number}
   const firstCheckpoint=():Checkpoint=>({time_s:0,x:[...solution.x],ledger_J:0,rotorNumerical_J:0,maxMass_kg:0,maxEnergy_J:0,maxResidual:0})
   type Mode='hold'|'heat'|'shaft'
-  // A one-step offline transaction. No scheduler, World Run state or display snapshot.
+  // A one-step offline transaction. No scheduler, World scene state or display snapshot.
   function advance(saved:Checkpoint,requestedDt:number,mode:Mode,read=evaluate):Checkpoint{
     if(!Number.isFinite(requestedDt)||requestedDt<=0||!finite([saved.time_s,saved.ledger_J,saved.rotorNumerical_J,saved.maxMass_kg,saved.maxEnergy_J,saved.maxResidual])||saved.time_s<0)throw Error('Invalid experiment step')
     const remainingPulse=basis.sourcePulse_s-saved.time_s

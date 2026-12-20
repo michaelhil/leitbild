@@ -57,7 +57,7 @@
       {:else}
         <button type="button" class="primary" disabled={busy || needsWorld} aria-describedby={needsWorld ? 'generate-needs-world' : undefined} onclick={generate}>Generate</button>
         {#if needsWorld}
-          <span class="hint" id="generate-needs-world">{settings.run === null ? 'Link the simulation and read its values first.' : 'Read the World values first.'}</span>
+          <span class="hint" id="generate-needs-world">{settings.scene === null ? 'Link the simulation and read its values first.' : 'Read the World values first.'}</span>
         {/if}
       {/if}
     </div>

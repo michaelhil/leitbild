@@ -12,7 +12,7 @@ const entry = z.object({ design: physicalDesignRefSchema,
 const describeInput = z.object({ design: physicalDesignRefSchema }).strict()
 export const physicalLayoutWorkspaceCapabilities: ReadonlyArray<PackWorkspaceCapability> = [{
   id: 'world.physical-layout.designs.list', title: 'List current Physical Designs',
-  description: 'Bounded pre-run list of exact immutable Design pins, required owner model and member roles. The optional modelRef filter does not load sources, compile geometry, start a Run or wake a renderer. Describe one exact pin before binding scene item members.',
+  description: 'Bounded pre-run list of exact immutable Design pins, required owner model and member roles. The optional modelRef filter does not load sources, compile geometry, start a scene or wake a renderer. Describe one exact pin before binding scene item members.',
   kind: 'query', risk: 'read', idempotent: true, input: listInput, output: z.object({ designs: z.array(entry) }).strict(),
   invoke: async raw => {
     const input = listInput.parse(raw)

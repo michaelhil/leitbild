@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { embeddedViewPublicationSchema } from '@leitbild/contracts'
-import { eventBaseSchema, type SimulationRunEvent } from '../../core/model/events.ts'
+import { eventBaseSchema, type SceneEvent } from '../../core/model/events.ts'
 import { procedureBranchSelectedEventSchema, procedureRunStateSchema, type ProcedureRunState } from '../../core/model/procedures.ts'
 import { PROCEDURE_DECISION_VIEW_TYPE } from './decision-view-type.ts'
 
@@ -25,7 +25,7 @@ export type ProcedureDecisionReadInput = z.infer<typeof procedureDecisionReadInp
 
 export const procedureTransitionReceiptSchema = z.object({
   run: procedureTransitionDecisionSchema.shape.run,
-  event: eventBaseSchema.pick({ id: true, simulationRunId: true, seq: true }).merge(procedureBranchSelectedEventSchema.pick({
+  event: eventBaseSchema.pick({ id: true, sceneId: true, seq: true }).merge(procedureBranchSelectedEventSchema.pick({
     runId: true, stepId: true, branchIndex: true, outcome: true, target: true, targetKind: true,
     simulationTime: true, selectedBy: true, label: true,
   })).extend({ criterionStatus: z.enum(['supported', 'contradicted', 'unknown']).optional() }),
@@ -50,8 +50,8 @@ export const procedureDecisionLocator = ({ run, event }: ProcedureTransitionDeci
   })
 
 /** Resolve the one immutable event and its historical source/scope, never the latest step state. */
-export const retainedProcedureDecision = (events: ReadonlyArray<SimulationRunEvent>, input: ProcedureDecisionReadInput): ProcedureTransitionDecision | undefined => {
-  const event = events.find((event): event is Extract<SimulationRunEvent, { type: 'procedure.branch.selected' }> =>
+export const retainedProcedureDecision = (events: ReadonlyArray<SceneEvent>, input: ProcedureDecisionReadInput): ProcedureTransitionDecision | undefined => {
+  const event = events.find((event): event is Extract<SceneEvent, { type: 'procedure.branch.selected' }> =>
     event.type === 'procedure.branch.selected' && event.id === input.eventId && event.seq === input.sequence
     && event.runId === input.runId && event.provenance.causedByCommandId === input.commandId)
   if (!event) return undefined
@@ -63,8 +63,8 @@ export const retainedProcedureDecision = (events: ReadonlyArray<SimulationRunEve
 
 export const procedureTransitionDecision = (
   run: ProcedureRunState,
-  event: Extract<SimulationRunEvent, { type: 'procedure.branch.selected' }>,
+  event: Extract<SceneEvent, { type: 'procedure.branch.selected' }>,
 ): ProcedureTransitionDecision => {
-  if (event.runId !== run.runId) throw new Error('Procedure decision receipt does not match its pinned Run')
+  if (event.runId !== run.runId) throw new Error('Procedure decision receipt does not match its pinned run')
   return procedureTransitionDecisionSchema.parse({ run, event })
 }

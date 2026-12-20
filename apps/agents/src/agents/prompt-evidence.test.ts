@@ -5,7 +5,7 @@ import { createExecutionStore } from '../core/executions/store.ts'
 import { readPromptEvidence } from './prompt-evidence.ts'
 
 const workspaceId = newWorkspaceId()
-const subject = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.simulation-run', id: 'run' })
+const subject = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.scene', id: 'run' })
 const source = { requestId: 'draft', subject, sourceId: 'attempt', sourceExecutionId: 'step' }
 
 test('prompt evidence excludes fabricated, unlinked and progress replies, retains actual errors, and never recreates deleted messages', async () => {
@@ -30,7 +30,7 @@ test('prompt evidence excludes fabricated, unlinked and progress replies, retain
     expect(result.submission?.source).toEqual(source)
     room.deleteMessage(prompt.id)
     expect(await readPromptEvidence(deps, room.profile.id, input)).toMatchObject({ found: false, responses: [] })
-    await expect(readPromptEvidence(deps, room.profile.id, { ...input, subject: { ...subject, id: 'another-run' } })).rejects.toMatchObject({ code: 'prompt_evidence_scope_mismatch' })
+    await expect(readPromptEvidence(deps, room.profile.id, { ...input, subject: { ...subject, id: 'another-scene' } })).rejects.toMatchObject({ code: 'prompt_evidence_scope_mismatch' })
     // A Room scoped to the whole Workspace is not scoped to the scene the prompt is about.
     room.setScope({ kind: 'workspace' }, room.profile.scopeRevision)
     await expect(readPromptEvidence(deps, room.profile.id, input)).rejects.toMatchObject({ code: 'prompt_evidence_scope_mismatch' })

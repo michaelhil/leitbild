@@ -113,7 +113,7 @@ export interface OperationalObject {
   readonly timestamps: ObjectTimestamps
   readonly packData?: unknown
   readonly context?: ObjectContext
-  /** Whose picture holds the object in a Run that declares sides; see ObjectAudience. */
+  /** Whose picture holds the object in a scene that declares sides; see ObjectAudience. */
   readonly audience?: ObjectAudience
 }
 

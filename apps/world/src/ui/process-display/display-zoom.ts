@@ -382,7 +382,7 @@ const OVERVIEW_ZOOM_LIMIT = 200
 const ANSWER_ZOOM_STORAGE_KEY = 'leitbild.processDisplayAnswerZoom.v2'
 const ANSWER_ZOOM_LIMIT = 100
 
-/** An asset's default display keeps its zoom beyond the session, per Run and asset. */
+/** An asset's default display keeps its zoom beyond the session, per scene and asset. */
 export const overviewZoomStore = (
   storage: StorageLike | null = typeof localStorage === 'undefined' ? null : localStorage,
 ): DisplayZoomStore => createDisplayZoomStore({ storageKey: OVERVIEW_ZOOM_STORAGE_KEY, limit: OVERVIEW_ZOOM_LIMIT, storage })
@@ -392,4 +392,4 @@ export const answerZoomStore = (
   storage: StorageLike | null = typeof sessionStorage === 'undefined' ? null : sessionStorage,
 ): DisplayZoomStore => createDisplayZoomStore({ storageKey: ANSWER_ZOOM_STORAGE_KEY, limit: ANSWER_ZOOM_LIMIT, storage })
 
-export const overviewZoomKey = (simulationRunId: string, objectId: string): string => `${simulationRunId}:${objectId}`
+export const overviewZoomKey = (sceneId: string, objectId: string): string => `${sceneId}:${objectId}`

@@ -3,8 +3,8 @@ import { geoPointFromLonLat, type GeoJsonPoint, type IsoTimestamp } from '../../
 import { createDirectRoutingAdapter } from '../../../routing/direct-adapter.ts'
 import { fieldworkConfigSchema } from '../config-validation.ts'
 import { advance, arrivalAt, at, config, configOf, controller, emptyState, low, middle, newTask, newUnit, pointOf, ports, refusalOf, run, runAll, send, start, taskOf, templates, top, types, unitOf } from '../fixtures/engine-harness.ts'
-import { engineSceneWith } from '../fixtures/run-harness.ts'
-import { fieldworkSided } from '../fixtures/sided-run.ts'
+import { engineSceneWith } from '../fixtures/scene-harness.ts'
+import { fieldworkSided } from '../fixtures/sided-scene.ts'
 import { plannedPaths } from '../chain-path.ts'
 import { recommend } from '../recommend.ts'
 import type { StepTarget } from '../steps.ts'
@@ -128,7 +128,7 @@ describe('Fieldwork job chains: steps', () => {
     expect(taskOf(state, 'b').closedAtMs).toBeDefined()
   })
 
-  test('a Run restored mid-chain from its objects and runtime state goes on exactly as the original', async () => {
+  test('a scene restored mid-chain from its objects and runtime state goes on exactly as the original', async () => {
     let state = await runAll(emptyState(), [
       newUnit('c1', types.roadCarrier, at(0)),
       newUnit('g1', types.pairServer, at(0)),
@@ -331,7 +331,7 @@ describe('Fieldwork job chains: rules', () => {
     expect(unitOf(await run(room, queue('g1', { point: at(0.4) })), 'g1').orders).toHaveLength(20)
   })
 
-  test('a loaded unit whose chain names no delivery delivers first, even in front of a full chain, and a Run restores that chain', async () => {
+  test('a loaded unit whose chain names no delivery delivers first, even in front of a full chain, and a scene restores that chain', async () => {
     let state = await runAll(emptyState(), [
       newUnit('c1', types.roadCarrier, at(0)),
       newUnit('s1', types.publicSite, at(0.02)),

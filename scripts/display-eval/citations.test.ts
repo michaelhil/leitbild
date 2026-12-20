@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import type { Card } from './cards.ts'
 import { scoreCitations } from './citations.ts'
-import { assetLineRefs } from './frozen-runs.ts'
+import { assetLineRefs } from './frozen-scenes.ts'
 
 const card: Card = {
   at: { at: '2026-01-01T10:05:00.000Z', clock: 'simulation' }, more: 0, adjusted: [],

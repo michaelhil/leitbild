@@ -4,14 +4,14 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
-import { displayRunOf } from '../src/core/api/display-capabilities.ts'
+import { displaySceneOf } from '../src/core/api/display-capabilities.ts'
 import { declarationOf } from '../src/features/displays/compose/declared.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
-import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
-import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
-import type { Actor } from '../src/core/simulation-runs/actors.ts'
-import type { ActorId, IsoTimestamp, SimulationRunId } from '../src/core/model/index.ts'
+import { createSceneRegistry } from '../src/core/scenes/registry.ts'
+import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
+import type { Actor } from '../src/core/scenes/actors.ts'
+import type { ActorId, IsoTimestamp, SceneId } from '../src/core/model/index.ts'
 import { createOperationClient } from '../src/packs/process-plant/ui/displays/operation/operation-client.ts'
 import { readElementOperation } from '../src/packs/process-plant/ui/displays/operation/element-operation.ts'
 import { commandPhase, faceplateControls, itemControlView, operationNow, optionOf, proposalCard } from '../src/packs/process-plant/ui/displays/operation/operation-presenter.ts'
@@ -19,11 +19,11 @@ import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenes } from '../src/scenes/definitions.ts'
 import { followAllowanceMs } from '../src/packs/process-plant/operations/control-settings.ts'
 
-test('real Run controller discovery, shared faceplate, stale proposal and fresh-model restart preserve exact operator authority', async () => {
+test('real scene controller discovery, shared faceplate, stale proposal and fresh-model restart preserve exact operator authority', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'leitbild-controller-flow-'))
   const workspaceId = newWorkspaceId(), routing = createDirectRoutingAdapter()
   const assembly = createWorldApplicationAssembly({ routing })
-  const makeRegistry = () => createSimulationRunRegistry({ dataDir: directory, workspaceId,
+  const makeRegistry = () => createSceneRegistry({ dataDir: directory, workspaceId,
     preparedScenes: builtinScenes,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     runtimeAdapters: assembly.runtimeAdapters,
@@ -33,14 +33,14 @@ test('real Run controller discovery, shared faceplate, stale proposal and fresh-
   const person: Actor = { id: 'actor:human:controller-test' as ActorId, role: 'operator', label: 'Controller operator' }
   const ai: Actor = { id: 'actor:ai:controller-test' as ActorId, role: 'ai_agent', label: 'Controller agent' }
   const plantId = 'plant:halden-2', item = 'feedwaterControlValveA'
-  let runtime: SimulationRunRuntime
+  let runtime: SceneRuntime
   try {
     runtime = await registry.create({ preparedId: 'halden-normal-operation' })
     await runtime.setClock({ paused: true })
     const advance = async (milliseconds = 1_000) => { const start = Date.parse(runtime.snapshot().clock!.currentTime); await runtime.runMaximumPace(new Date(start + milliseconds).toISOString() as IsoTimestamp, { shouldStop: () => false }) }
     const query = async <T,>(capabilityId: string, input: unknown): Promise<T> => { const result = await runtime.invokeCapability(person, { capabilityId, input }); if (result.kind !== 'query') throw Error('Expected query'); return result.result as T }
     const client = createOperationClient({
-      query: async <T,>(_run: SimulationRunId, capability: string, input: unknown): Promise<T> => query<T>(capability, input),
+      query: async <T,>(_run: SceneId, capability: string, input: unknown): Promise<T> => query<T>(capability, input),
       command: async (_run, capabilityId, input) => { const result = await runtime.invokeCapability(person, { capabilityId, input }); if (result.kind !== 'command') throw Error('Expected command'); return result.result.ok ? { ok: true, commandId: result.result.commandId } : { ok: false, reason: result.result.reason } },
     })
     const read = async () => { const result = await readElementOperation(client, runtime.id, plantId, item); const now = operationNow(result.read!.sample, result.read!.units); return { result, now, view: itemControlView(result.item, now, result.resets) } }
@@ -56,7 +56,7 @@ test('real Run controller discovery, shared faceplate, stale proposal and fresh-
     expect(discovery.signals.find(value => value.signal.tagId === 'MFW-A-CTRL-AUTO')).toMatchObject({ plantId, signal: { writable: true, unit: 'boolean', quantity: 'boolean' } })
     expect(discovery.signals.find(value => value.signal.tagId === 'MFW-A-CTRL-SP')).toMatchObject({ plantId, signal: { writable: true, unit: 'percent', quantity: 'ratio' } })
     expect(discovery.signals.every(value => value.plantId === plantId)).toBe(true)
-    const declaration = await declarationOf(await displayRunOf(registry, runtime, person), plantId, [item])
+    const declaration = await declarationOf(await displaySceneOf(registry, runtime, person), plantId, [item])
     for (const [tag, unit] of [['MFW-A-CTRL-AUTO', ''], ['MFW-A-CTRL-SP', '%']]) {
       expect(declaration!.observables.find(value => value.tag === tag)).toMatchObject({ basis: 'command', unit })
     }
@@ -129,10 +129,10 @@ test('real Run controller discovery, shared faceplate, stale proposal and fresh-
     expect(Math.abs(Number(physicalRelief.sample.values.find(value => value.path === position.statePath)?.value) - 0.4)).toBeLessThanOrEqual(0.01)
     await set('SG-A-ARV-AUTO', true)
 
-    const runId = runtime.id
+    const sceneId = runtime.id
     await registry.shutdown()
     registry = makeRegistry()
-    runtime = await registry.load(runId)
+    runtime = await registry.load(sceneId)
     const restored = await read()
     expect(restored.view.controls.find(control => control.path === automatic.path)?.now).toBe('AUTO')
     expect(restored.view.controls.find(control => control.path === target.path)?.setpoint?.value).toBe(60)

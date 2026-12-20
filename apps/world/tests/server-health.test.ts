@@ -6,20 +6,20 @@ import { tmpdir } from 'node:os'
 import { gunzipSync } from 'node:zlib'
 import { TileType } from 'pmtiles'
 import { writePmtilesArchive } from '../src/map/pmtiles-writer.ts'
-import { actorIdSchema, nowIso, type SimulationRunId, type SimulationRunEvent } from '../src/core/model/index.ts'
-import type { Actor } from '../src/core/simulation-runs/actors.ts'
+import { actorIdSchema, nowIso, type SceneId, type SceneEvent } from '../src/core/model/index.ts'
+import type { Actor } from '../src/core/scenes/actors.ts'
 import { createHealthDetails, createServer, staticContentTypeForPath } from '../src/core/api/server.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
-import { createSimulationRunRealtimeManager, type RealtimeEventBatchMessage, type RealtimeOutboundMessage } from '../src/core/api/realtime.ts'
-import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
+import { createSceneRealtimeManager, type RealtimeEventBatchMessage, type RealtimeOutboundMessage } from '../src/core/api/realtime.ts'
+import { createSceneRegistry, type SceneRegistry } from '../src/core/scenes/registry.ts'
 import { createLocalWeatherPackRuntimeAdapter } from '../src/packs/weather/sim/adapter.ts'
 import { createManualIdleTimer, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 import { fixtureCommandIds, createFixturePackRuntimeAdapter } from './fixtures/fixture-runtime.ts'
 import { responseScene } from './fixtures/scenes.ts'
 
 interface CapturedRealtimeClient {
-  readonly events: SimulationRunEvent[]
+  readonly events: SceneEvent[]
   readonly eventMessages: RealtimeEventBatchMessage[]
   readonly readyMessages: string[]
 }
@@ -121,7 +121,7 @@ describe('server health', () => {
       const embed = await fetch(`http://127.0.0.1:${server.port}/workspaces/${workspaceId}/world/embed/process-plant.display`)
       expect(await embed.text()).toBe('embed page')
       expect(embed.headers.get('cache-control')).toBe('no-cache')
-      const app = await fetch(`http://127.0.0.1:${server.port}/workspaces/${workspaceId}/world/runs/run-1`)
+      const app = await fetch(`http://127.0.0.1:${server.port}/workspaces/${workspaceId}/world/scenes/scene-1`)
       expect(await app.text()).toBe('app page')
     } finally { await server.stop(); await workspaces.shutdown(); await rm(dataDir, { recursive: true, force: true }) }
   })
@@ -148,7 +148,7 @@ describe('server health', () => {
       for (const path of ['/assets/world/embed-Bq3x_9Zk.js', '/assets/world/scene-previews/halden-960.04aeacb1.webp']) {
         expect([path, await cacheControl(path)]).toEqual([path, 'public, max-age=31536000, immutable'])
       }
-      for (const path of [`/workspaces/${workspaceId}/world/embed/process-plant.display`, `/workspaces/${workspaceId}/world/runs/run-1`, '/embed.html']) {
+      for (const path of [`/workspaces/${workspaceId}/world/embed/process-plant.display`, `/workspaces/${workspaceId}/world/scenes/scene-1`, '/embed.html']) {
         expect([path, await cacheControl(path)]).toEqual([path, 'no-cache'])
       }
       // Outside assets/world nothing is content-addressed: the browser's own rules apply.
@@ -164,7 +164,7 @@ describe('server health', () => {
     expect(staticContentTypeForPath('/assets/unknown.bin')).toBe('application/octet-stream')
   })
 
-  test('reports process, storage, simulation run, and realtime details', async () => {
+  test('reports process, storage, scene, and realtime details', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-health-test-'))
     const mapRoot = await mkdtemp(join(tmpdir(), 'leitbild-map-health-test-'))
     const releaseDir = join(mapRoot, 'releases', 'leitbild-osm-norway', 'health-build')
@@ -174,7 +174,7 @@ describe('server health', () => {
     await Bun.write(join(releaseDir, 'norway.pmtiles'), 'pmtiles')
     await Bun.write(join(glyphDir, '0-255.pbf'), 'glyphs')
     await symlink(releaseDir, join(mapRoot, 'current'))
-    const registry = createSimulationRunRegistry({
+    const registry = createSceneRegistry({
       dataDir,
       workspaceId: newWorkspaceId(),
       sceneRuntimeResolver: createTestSceneRuntimeResolver(),
@@ -192,14 +192,14 @@ describe('server health', () => {
       expect(details.process.memory.rssBytes).toBeGreaterThan(0)
       expect(details.registry.dataDir).toContain(`/workspaces/${registry.workspaceId}/world`)
       expect(details.registry.storage.totalBytes).toBeGreaterThan(0)
-      expect(details.registry.simulationRuns).toContainEqual(expect.objectContaining({
+      expect(details.registry.scenes).toContainEqual(expect.objectContaining({
         id: runtime.id,
         loaded: true,
         objectCount: responseScene.initialObjects.length,
         snapshotSeq: runtime.snapshot().seq,
       }))
       expect(details.realtime.websocketClientCount).toBe(0)
-      expect(details.realtime.subscribedSimulationRunCount).toBe(0)
+      expect(details.realtime.subscribedSceneCount).toBe(0)
       expect(details.mapArtifacts.status).toBe('ready')
       expect(details.mapArtifacts.activeBuildId).toBe('health-build')
       expect(details.mapArtifacts.currentPmtiles.sizeBytes).toBeGreaterThan(0)
@@ -211,9 +211,9 @@ describe('server health', () => {
     }
   })
 
-  test('resubscribes realtime clients after a simulation run reset recreates the runtime', async () => {
+  test('resubscribes realtime clients after a scene reset recreates the runtime', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-server-realtime-test-'))
-    const registry = createSimulationRunRegistry({
+    const registry = createSceneRegistry({
       dataDir,
       workspaceId: newWorkspaceId(),
       sceneRuntimeResolver: createTestSceneRuntimeResolver(),
@@ -224,7 +224,7 @@ describe('server health', () => {
       ],
     })
     const client: CapturedRealtimeClient = { events: [], eventMessages: [], readyMessages: [] }
-    const realtime = createSimulationRunRealtimeManager<CapturedRealtimeClient>({
+    const realtime = createSceneRealtimeManager<CapturedRealtimeClient>({
       registry,
       perspectiveOf: () => null,
       send: captureRealtimeMessage,
@@ -232,26 +232,26 @@ describe('server health', () => {
         targetClient.readyMessages.push(message.preparedId ?? '')
       },
     })
-    let simulationRunId: SimulationRunId | undefined
+    let sceneId: SceneId | undefined
     try {
       const runtimeBeforeReset = await registry.create({ preparedId: 'test-response' })
-      simulationRunId = runtimeBeforeReset.id
-      realtime.addClient(simulationRunId, client)
-      expect(realtime.status().subscribedSimulationRunCount).toBe(1)
+      sceneId = runtimeBeforeReset.id
+      realtime.addClient(sceneId, client)
+      expect(realtime.status().subscribedSceneCount).toBe(1)
       expect(client.readyMessages).toContain('test-response')
 
-      await registry.reset(simulationRunId)
-      const resetEvent = client.events.find(event => event.type === 'simulationRun.reset')
+      await registry.reset(sceneId)
+      const resetEvent = client.events.find(event => event.type === 'scene.reset')
       expect(resetEvent).toMatchObject({
-        type: 'simulationRun.reset',
+        type: 'scene.reset',
         previousPreparedId: 'test-response',
         preparedId: 'test-response',
       })
       realtime.reconcile()
       expect(client.readyMessages.filter(id => id === 'test-response')).toHaveLength(2)
 
-      const runtime = registry.get(simulationRunId)
-      if (!runtime) throw new Error('expected simulation run runtime after reset')
+      const runtime = registry.get(sceneId)
+      if (!runtime) throw new Error('expected scene runtime after reset')
       const outcome = await runtime.invokeCapability(operatorActor, {
         capabilityId: fixtureCommandIds.assign,
         input: { unitId: 'unit:a12', taskId: 'task:charlie' },
@@ -260,25 +260,25 @@ describe('server health', () => {
       if (outcome.kind !== 'command') throw new Error('expected command Capability result')
       expect(outcome.result.ok).toBe(true)
 
-      await registry.setExecution(simulationRunId, { pace: 'maximum' })
+      await registry.setExecution(sceneId, { pace: 'maximum' })
       await waitForMovingObjectEvent(client, 'unit:a12')
       const postResetEventMessages = client.eventMessages.filter(message =>
-        !message.events.some(event => event.type === 'simulationRun.reset'),
+        !message.events.some(event => event.type === 'scene.reset'),
       )
       expect(postResetEventMessages.every(message => message.preparedId === 'test-response')).toBe(true)
-      await registry.setExecution(simulationRunId, { playback: 'paused', pace: 'realtime' })
-      realtime.removeClient(simulationRunId, client)
-      expect(realtime.status().subscribedSimulationRunCount).toBe(0)
-      expect(registry.get(simulationRunId)).toBe(runtime)
+      await registry.setExecution(sceneId, { playback: 'paused', pace: 'realtime' })
+      realtime.removeClient(sceneId, client)
+      expect(realtime.status().subscribedSceneCount).toBe(0)
+      expect(registry.get(sceneId)).toBe(runtime)
     } finally {
       realtime.stop()
-      if (simulationRunId) await registry.close(simulationRunId)
+      if (sceneId) await registry.close(sceneId)
     }
   })
 
-  test('sends realtime ready to every client that joins an already-subscribed simulation run', async () => {
+  test('sends realtime ready to every client that joins an already-subscribed scene', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-server-second-client-test-'))
-    const registry = createSimulationRunRegistry({
+    const registry = createSceneRegistry({
       dataDir,
       workspaceId: newWorkspaceId(),
       sceneRuntimeResolver: createTestSceneRuntimeResolver(),
@@ -290,7 +290,7 @@ describe('server health', () => {
     })
     const firstClient: CapturedRealtimeClient = { events: [], eventMessages: [], readyMessages: [] }
     const secondClient: CapturedRealtimeClient = { events: [], eventMessages: [], readyMessages: [] }
-    const realtime = createSimulationRunRealtimeManager<CapturedRealtimeClient>({
+    const realtime = createSceneRealtimeManager<CapturedRealtimeClient>({
       registry,
       perspectiveOf: () => null,
       send: captureRealtimeMessage,
@@ -298,33 +298,33 @@ describe('server health', () => {
         targetClient.readyMessages.push(message.preparedId ?? '')
       },
     })
-    let simulationRunId: SimulationRunId | undefined
+    let sceneId: SceneId | undefined
     try {
       const runtime = await registry.create({ preparedId: 'test-response' })
-      simulationRunId = runtime.id
-      realtime.addClient(simulationRunId, firstClient)
+      sceneId = runtime.id
+      realtime.addClient(sceneId, firstClient)
       expect(firstClient.readyMessages).toEqual(['test-response'])
-      expect(realtime.status().subscribedSimulationRunCount).toBe(1)
+      expect(realtime.status().subscribedSceneCount).toBe(1)
 
-      realtime.addClient(simulationRunId, secondClient)
+      realtime.addClient(sceneId, secondClient)
       expect(secondClient.readyMessages).toEqual(['test-response'])
       expect(firstClient.readyMessages).toEqual(['test-response'])
       expect(realtime.status().websocketClientCount).toBe(2)
-      expect(realtime.status().subscribedSimulationRunCount).toBe(1)
+      expect(realtime.status().subscribedSceneCount).toBe(1)
 
-      await registry.reset(simulationRunId)
+      await registry.reset(sceneId)
       realtime.reconcile()
       expect(firstClient.readyMessages).toEqual(['test-response', 'test-response'])
       expect(secondClient.readyMessages).toEqual(['test-response', 'test-response'])
     } finally {
       realtime.stop()
-      if (simulationRunId) await registry.close(simulationRunId)
+      if (sceneId) await registry.close(sceneId)
     }
   })
 
   test('does not snapshot the runtime for pure realtime broadcasts', () => {
-    const simulationRunId = 'run-runtime-realtime-cache-test' as SimulationRunId
-    const handlers = new Set<Parameters<NonNullable<ReturnType<SimulationRunRegistry['get']>>['subscribe']>[0]>()
+    const sceneId = 'scene-runtime-realtime-cache-test' as SceneId
+    const handlers = new Set<Parameters<NonNullable<ReturnType<SceneRegistry['get']>>['subscribe']>[0]>()
     let snapshotSeq = 7
     let snapshotCalls = 0
     const runtime = {
@@ -336,21 +336,21 @@ describe('server health', () => {
           scene: { preparedId: 'scene:realtime-cache' },
         }
       },
-      // A Run without roles: one batch for every connection.
+      // A scene without roles: one batch for every connection.
       roles: () => null,
       packs: () => [],
-      subscribe: (handler: Parameters<NonNullable<ReturnType<SimulationRunRegistry['get']>>['subscribe']>[0]) => {
+      subscribe: (handler: Parameters<NonNullable<ReturnType<SceneRegistry['get']>>['subscribe']>[0]) => {
         handlers.add(handler)
         return () => handlers.delete(handler)
       },
-    } as unknown as NonNullable<ReturnType<SimulationRunRegistry['get']>>
+    } as unknown as NonNullable<ReturnType<SceneRegistry['get']>>
     const registry = {
-      get: (id: SimulationRunId) => id === simulationRunId ? runtime : null,
+      get: (id: SceneId) => id === sceneId ? runtime : null,
       acquireLease: () => () => {},
       watching: () => {},
-    } as unknown as SimulationRunRegistry
+    } as unknown as SceneRegistry
     const messages: RealtimeOutboundMessage[] = []
-    const realtime = createSimulationRunRealtimeManager<{ readonly id: string }>({
+    const realtime = createSceneRealtimeManager<{ readonly id: string }>({
       registry,
       perspectiveOf: () => null,
       send: (_client, text) => {
@@ -359,7 +359,7 @@ describe('server health', () => {
       sendReady: () => {},
     })
 
-    realtime.addClient(simulationRunId, { id: 'client:1' })
+    realtime.addClient(sceneId, { id: 'client:1' })
     const setupSnapshotCalls = snapshotCalls
     for (const handler of handlers) {
       handler({
@@ -378,7 +378,7 @@ describe('server health', () => {
     for (const handler of handlers) {
       handler({
         type: 'event.notification',
-        events: [{ type: 'test.event', seq: 8, at: nowIso() } as unknown as SimulationRunEvent],
+        events: [{ type: 'test.event', seq: 8, at: nowIso() } as unknown as SceneEvent],
       })
     }
     expect(snapshotCalls).toBe(setupSnapshotCalls + 1)
@@ -392,7 +392,7 @@ describe('server health', () => {
   test('closes idle runtimes after the last realtime client leaves', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-server-idle-client-test-'))
     const idle = createManualIdleTimer()
-    const registry = createSimulationRunRegistry({
+    const registry = createSceneRegistry({
       dataDir,
       workspaceId: newWorkspaceId(),
       sceneRuntimeResolver: createTestSceneRuntimeResolver(),
@@ -405,7 +405,7 @@ describe('server health', () => {
       ],
     })
     const client: CapturedRealtimeClient = { events: [], eventMessages: [], readyMessages: [] }
-    const realtime = createSimulationRunRealtimeManager<CapturedRealtimeClient>({
+    const realtime = createSceneRealtimeManager<CapturedRealtimeClient>({
       registry,
       perspectiveOf: () => null,
       send: captureRealtimeMessage,
@@ -413,24 +413,24 @@ describe('server health', () => {
         targetClient.readyMessages.push(message.preparedId ?? '')
       },
     })
-    let simulationRunId: SimulationRunId | undefined
+    let sceneId: SceneId | undefined
     try {
       const runtime = await registry.create({ preparedId: 'test-response' })
-      simulationRunId = runtime.id
-      realtime.addClient(simulationRunId, client)
-      expect(registry.get(simulationRunId)).toBe(runtime)
+      sceneId = runtime.id
+      realtime.addClient(sceneId, client)
+      expect(registry.get(sceneId)).toBe(runtime)
 
       await idle.advance(5)
-      expect(registry.get(simulationRunId)).toBe(runtime)
+      expect(registry.get(sceneId)).toBe(runtime)
 
-      realtime.removeClient(simulationRunId, client)
+      realtime.removeClient(sceneId, client)
       await idle.advance(5)
-      expect(registry.get(simulationRunId)).toBeUndefined()
+      expect(registry.get(sceneId)).toBeUndefined()
       expect(realtime.status().websocketClientCount).toBe(0)
-      expect(realtime.status().subscribedSimulationRunCount).toBe(0)
+      expect(realtime.status().subscribedSceneCount).toBe(0)
     } finally {
       realtime.stop()
-      if (simulationRunId) await registry.close(simulationRunId)
+      if (sceneId) await registry.close(sceneId)
     }
   })
 })

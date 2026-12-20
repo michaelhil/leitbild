@@ -1,13 +1,13 @@
 import { z } from 'zod'
 import { embeddedViewPublicationSchema, engineeringCaptureInputSchema, engineeringContinuationCancelSchema, engineeringContinuationCancellationSchema, engineeringContinuationInspectSchema, engineeringContinuationReceiptSchema, engineeringContinuationSubmitSchema, engineeringInputBasisSchema, engineeringQualificationResultSchema, engineeringQualifyInputSchema, moduleIdSchema, type ModuleCapabilityInvocation } from '@leitbild/contracts'
 import type { CapabilityRegistration } from '@leitbild/module-runtime'
-import type { SimulationRunRegistry } from '../simulation-runs/registry.ts'
-import { simulationRunIdSchema } from '../model/ids.ts'
+import type { SceneRegistry } from '../scenes/registry.ts'
+import { sceneIdSchema } from '../model/ids.ts'
 import { apiError, json } from './responses.ts'
 
-const readRunId = (invocation: ModuleCapabilityInvocation) => {
-  if (invocation.resource?.type !== 'world.simulation-run') throw new Error('Engineering requires a World Simulation Run')
-  return simulationRunIdSchema.parse(invocation.resource.id)
+const readSceneId = (invocation: ModuleCapabilityInvocation) => {
+  if (invocation.resource?.type !== 'world.scene') throw new Error('Engineering requires a World scene')
+  return sceneIdSchema.parse(invocation.resource.id)
 }
 const receiptWithView = engineeringContinuationReceiptSchema.extend({ view: embeddedViewPublicationSchema }).strict()
 const view = (jobId: string) => ({ viewType: 'engineering.continuation', title: 'Engineering comparison', height: 650, state: JSON.stringify({ jobId }) })
@@ -24,17 +24,17 @@ const operations = [
   { name: 'inputs.qualify', title: 'Check engineering input qualification', input: engineeringQualifyInputSchema, output: engineeringQualificationResultSchema, command: false,
     description: 'Recheck the original source epoch and profile without acquiring new readings. Qualification does not refresh the original values or timestamp.' },
   { name: 'continuation.submit', title: 'Compare conditional plant continuations', input: engineeringContinuationSubmitSchema, output: receiptWithView, command: true,
-    description: 'Capture the entire qualified research Run into a private bounded worker and compare an unchanged baseline with one timed owner-control alternative. Requires a submission key. New key with replayJobId reruns the pinned origin; without it captures current state. No action is applied to the source. Research-only; inspect reached time and refused commands.' },
+    description: 'Capture the entire qualified research scene into a private bounded worker and compare an unchanged baseline with one timed owner-control alternative. Requires a submission key. New key with replayJobId reruns the pinned origin; without it captures current state. No action is applied to the source. Research-only; inspect reached time and refused commands.' },
   { name: 'continuation.inspect', title: 'Inspect engineering comparison', input: engineeringContinuationInspectSchema, output: receiptWithView, command: false,
     description: 'Read retained comparison status and a bounded per-case sample page. Rechecks the original source qualification. Poll this read-only capability; do not resubmit to check progress.' },
   { name: 'continuation.cancel', title: 'Cancel engineering comparison', input: engineeringContinuationCancelSchema, output: z.union([receiptWithView, engineeringContinuationCancellationSchema]), command: true,
-    description: 'Stop the private worker, remove its scratch runtime, and retain bounded evidence already observed. Cancellation never changes the source Run.' },
+    description: 'Stop the private worker, remove its scratch runtime, and retain bounded evidence already observed. Cancellation never changes the source scene.' },
 ] as const
 
-export const engineeringCapabilities: ReadonlyArray<CapabilityRegistration<SimulationRunRegistry, Response>> = operations.map(operation => ({
+export const engineeringCapabilities: ReadonlyArray<CapabilityRegistration<SceneRegistry, Response>> = operations.map(operation => ({
   descriptor: {
     id: `world.engineering.${operation.name}`, moduleId: moduleIdSchema.parse('world'),
-    scope: { kind: 'resource', resourceType: 'world.simulation-run' }, kind: operation.command ? 'command' : 'query',
+    scope: { kind: 'resource', resourceType: 'world.scene' }, kind: operation.command ? 'command' : 'query',
     title: operation.title, description: operation.description, risk: operation.command ? 'write' : 'read',
     idempotent: operation.name !== 'continuation.submit',
     ...(operation.name === 'continuation.submit' ? { acceptsIdempotencyKey: true } : {}),
@@ -43,7 +43,7 @@ export const engineeringCapabilities: ReadonlyArray<CapabilityRegistration<Simul
   },
   invoke: async (registry, invocation) => {
     try {
-      const id = readRunId(invocation), input = operation.input.parse(invocation.input)
+      const id = readSceneId(invocation), input = operation.input.parse(invocation.input)
       if (operation.name === 'inputs.capture') return json({ result: await registry.engineering.capture(id, input) })
       if (operation.name === 'inputs.qualify') return json({ result: await registry.engineering.qualify(id, input) })
       const receipt = operation.name === 'continuation.submit'

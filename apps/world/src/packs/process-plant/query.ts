@@ -33,13 +33,13 @@ export const answerProcessPlantQuery = (config: {
   readonly request: PackRuntimeQuery
   readonly plants: ReadonlyMap<string, ProcessPlantRuntimeInstance>
   readonly objects: ReadonlyMap<ObjectId, Pick<OperationalObject, 'id' | 'label'>>
-  /** Simulation Run time the Plants have been advanced to; required by time-stamped views. */
+  /** Scene time the Plants have been advanced to; required by time-stamped views. */
   readonly simulationTime?: IsoTimestamp
-  /** Series the Run's historian records (empty when it records none): what its observations declare as recorded. */
+  /** Series the scene's historian records (empty when it records none): what its observations declare as recorded. */
   readonly recordedSeriesIds?: ReadonlySet<string>
-  /** The interval the Run samples them at; absent where it records none. */
+  /** The interval the scene samples them at; absent where it records none. */
   readonly recordingIntervalMs?: number
-  /** What the Run's historian holds of them, which observations read their history from. */
+  /** What the scene's historian holds of them, which observations read their history from. */
   readonly recordedHistory?: PackRuntimeRecordedHistory
 }): unknown => {
   if (config.request.capabilityId === 'world.process-plant.engineering-basis') return readProcessPlantEngineeringInputs({ plants: config.plants, input: config.request.input })

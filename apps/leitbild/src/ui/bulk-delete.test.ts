@@ -77,16 +77,16 @@ describe('already gone', () => {
   const refusal = (status: number, code: string) => Object.assign(new Error('refused'), { status, code })
 
   test('only the owner\'s own not-found code means someone deleted it first', () => {
-    expect(isAlreadyGone(refusal(404, 'simulation_run_not_found'), 'simulation_run_not_found')).toBe(true)
+    expect(isAlreadyGone(refusal(404, 'scene_not_found'), 'scene_not_found')).toBe(true)
     expect(isAlreadyGone(refusal(404, 'workspace_not_found'), 'workspace_not_found')).toBe(true)
   })
 
   test('a 404 for an unknown Capability, route or Module is a failure, as is any other refusal', () => {
     for (const code of ['capability_not_found', 'route_not_found', 'module_not_installed', 'workspace_not_found']) {
-      expect(isAlreadyGone(refusal(404, code), 'simulation_run_not_found')).toBe(false)
+      expect(isAlreadyGone(refusal(404, code), 'scene_not_found')).toBe(false)
     }
-    expect(isAlreadyGone(refusal(409, 'simulation_run_not_found'), 'simulation_run_not_found')).toBe(false)
-    expect(isAlreadyGone(new Error('Failed to fetch'), 'simulation_run_not_found')).toBe(false)
+    expect(isAlreadyGone(refusal(409, 'scene_not_found'), 'scene_not_found')).toBe(false)
+    expect(isAlreadyGone(new Error('Failed to fetch'), 'scene_not_found')).toBe(false)
   })
 })
 

@@ -86,7 +86,7 @@
             "guidance": {
               "id": "corridor-security-briefing",
               "title": "A corridor contingency is scheduled at ten minutes",
-              "message": "Use Guide to compare two futures. Copy this Run and verify the distinct identity before changing it. In the copy, use the Grid operations panel to inspect a remedy such as opening Smibelg – Sjona. If you closed the panel, reopen it under Tools in the left sidebar (in a narrow window, press Menu first). Review and confirm the actual operation. Advance both Runs to the same exact simulation time for comparison.",
+              "message": "Use Guide to compare two futures. Copy this scene and verify the distinct identity before changing it. In the copy, use the Grid operations panel to inspect a remedy such as opening Smibelg – Sjona. If you closed the panel, reopen it under Tools in the left sidebar (in a narrow window, press Menu first). Review and confirm the actual operation. Advance both scenes to the same exact simulation time for comparison.",
               "objectIds": [
                 "grid:norway"
               ],
@@ -117,7 +117,7 @@
             "guidance": {
               "id": "svartisen-rana-trip",
               "title": "Inspect the contingency outcome",
-              "message": "The scheduled Svartisen – Rana trip has been attempted. Compare actual topology, affected load, branch trips and observation times in the original and remedied Runs. The default model predicts a different cascade when Smibelg – Sjona is open; verify the result and any partial cue failure rather than assuming that prediction occurred.",
+              "message": "The scheduled Svartisen – Rana trip has been attempted. Compare actual topology, affected load, branch trips and observation times in the original and remedied scenes. The default model predicts a different cascade when Smibelg – Sjona is open; verify the result and any partial cue failure rather than assuming that prediction occurred.",
               "objectIds": [
                 "grid:norway"
               ],
@@ -132,7 +132,7 @@
   "guide": {
     "id": "guide:corridor",
     "title": "Compare two corridor futures",
-    "description": "A guided what-if exercise. Keep the unremedied and remedied Runs separate and compare the same simulation time.",
+    "description": "A guided what-if exercise. Keep the unremedied and remedied scenes separate and compare the same simulation time.",
     "startPaused": true,
     "entry": {
       "kind": "clock",
@@ -163,7 +163,7 @@
       {
         "id": "copy",
         "title": "Create an independent copy",
-        "instruction": "Use the Run copy control, name the copy Remedied, and verify its distinct Run identity and checkpoint time before changing it. Keep this original as Unremedied. Continue records acknowledgement; it does not certify that a copy exists.",
+        "instruction": "Use the scene copy control, name the copy Remedied, and verify its distinct scene identity and checkpoint time before changing it. Keep this original as Unremedied. Continue records acknowledgement; it does not certify that a copy exists.",
         "effects": [],
         "completion": {
           "kind": "acknowledge"
@@ -172,7 +172,7 @@
       {
         "id": "remedy",
         "title": "Ask the Assistant",
-        "instruction": "In the remedied copy, ask the Assistant for an evidence-based proposal. Review the exact Run and operation targets before authorising changes. A no-provider route is manual Grid inspection; Skip this optional answer task.",
+        "instruction": "In the remedied copy, ask the Assistant for an evidence-based proposal. Review the exact scene and operation targets before authorising changes. A no-provider route is manual Grid inspection; Skip this optional answer task.",
         "effects": [
           {
             "id": "prompt",
@@ -181,7 +181,7 @@
             },
             "action": {
               "kind": "draft",
-              "text": "Inspect this Run and evaluate a preventive remedy for the Nordland corridor contingency. Describe evidence and proposed actions before making changes."
+              "text": "Inspect this scene and evaluate a preventive remedy for the Nordland corridor contingency. Describe evidence and proposed actions before making changes."
             }
           }
         ],
@@ -193,7 +193,7 @@
       {
         "id": "apply",
         "title": "Apply only the reviewed remedy",
-        "instruction": "In the remedied Run use supported grid controls after reviewing their effects. Read back the resulting topology and flow. Keep the original unchanged. The guide never applies a remedy from an acknowledgement.",
+        "instruction": "In the remedied scene use supported grid controls after reviewing their effects. Read back the resulting topology and flow. Keep the original unchanged. The guide never applies a remedy from an acknowledgement.",
         "effects": [],
         "completion": {
           "kind": "acknowledge"
@@ -202,7 +202,7 @@
       {
         "id": "event-time",
         "title": "Advance the original to ten minutes",
-        "instruction": "Advance this unremedied Run to exactly ten minutes. Advance the remedied copy to the same exact target separately; do not use elapsed wall time to compare them.",
+        "instruction": "Advance this unremedied scene to exactly ten minutes. Advance the remedied copy to the same exact target separately; do not use elapsed wall time to compare them.",
         "effects": [],
         "completion": {
           "kind": "condition",
@@ -215,7 +215,7 @@
       {
         "id": "two-futures",
         "title": "Compare actual outcomes",
-        "instruction": "Compare affected load, branch trips, topology, frequency and timestamps in both Runs. Inspect the cue outcome if the scripted command failed or was uncertain. Record what actually differed and what remains unknown; Continue is an explanation checkpoint, not a claim that the remedy was successful.",
+        "instruction": "Compare affected load, branch trips, topology, frequency and timestamps in both scenes. Inspect the cue outcome if the scripted command failed or was uncertain. Record what actually differed and what remains unknown; Continue is an explanation checkpoint, not a claim that the remedy was successful.",
         "effects": [],
         "completion": {
           "kind": "acknowledge"
@@ -224,7 +224,7 @@
       {
         "id": "explore",
         "title": "Continue exploring",
-        "instruction": "This guide is finished. The same Run remains available. Pause or stop guidance whenever you wish; those controls do not pause the shared simulation. Copy the Run before trying a different intervention. Acknowledgements record your choice to continue, not a qualification.",
+        "instruction": "This guide is finished. The same scene remains available. Pause or stop guidance whenever you wish; those controls do not pause the shared simulation. Copy the scene before trying a different intervention. Acknowledgements record your choice to continue, not a qualification.",
         "effects": [],
         "completion": {
           "kind": "acknowledge"

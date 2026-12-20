@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import { procedureSourceUrlSchema } from '../src/core/model/procedures.ts'
 import { newWorkspaceId } from '@leitbild/contracts'
 import { actorIdSchema } from '../src/core/model/index.ts'
-import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
+import { createSceneRegistry } from '../src/core/scenes/registry.ts'
 import { createLocalWeatherPackRuntimeAdapter } from '../src/packs/weather/sim/adapter.ts'
 import { createFixturePackRuntimeAdapter } from './fixtures/fixture-runtime.ts'
 import { createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
@@ -203,7 +203,7 @@ describe('native local procedure publication', () => {
       expect(catalog.source.sourceId).toBe('leitbild')
       expect(catalog.source.label).toContain('reference procedures')
       expect(catalog.procedures.map(item => [item.procedureId, item.stepCount, item.tagCount])).toEqual([['E-0', 1, 0], ['E-1', 1, 0]])
-      expect(await readdir(directory)).toEqual([]) // Discovery does not select/persist a Run source.
+      expect(await readdir(directory)).toEqual([]) // Discovery does not select/persist a run source.
       const [first, second] = await Promise.all([
         service.readDocument({ procedureId: 'E-0', sourceRevision: revisionA, sourcePath: localPath('E-0') }),
         service.readDocument({ procedureId: 'E-0', sourceRevision: revisionA }),
@@ -288,12 +288,12 @@ describe('native local procedure publication', () => {
     } finally { await rm(directory, { recursive: true, force: true }) }
   })
 
-  test('real accepted Run pins survive durable restore and cross-procedure transition without the publication', async () => {
+  test('real accepted run pins survive durable restore and cross-procedure transition without the publication', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-procedure-run-source-'))
     const workspaceId = newWorkspaceId()
     let current = publication(revisionA)
     let offline = false
-    const createRegistry = () => createSimulationRunRegistry({
+    const createRegistry = () => createSceneRegistry({
       dataDir, workspaceId, sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(),
       runtimeAdapters: [createFixturePackRuntimeAdapter(), createLocalWeatherPackRuntimeAdapter()],
       procedureSourceService: createProcedureSourceService({ sources: [localSource], retentionDirectory: join(dataDir, 'procedure-publications'),

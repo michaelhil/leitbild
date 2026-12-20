@@ -2,15 +2,15 @@ import { describe, expect, test } from 'bun:test'
 import { mkdtemp, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createJsonlEventLog } from '../src/core/simulation-runs/event-log.ts'
-import type { SimulationRunId, SimulationRunEvent, EventId, ObjectId } from '../src/core/model/index.ts'
+import { createJsonlEventLog } from '../src/core/scenes/event-log.ts'
+import type { SceneId, SceneEvent, EventId, ObjectId } from '../src/core/model/index.ts'
 import { nowIso } from '../src/core/model/index.ts'
 
-const simulationRunId = 'run-event-log-test' as SimulationRunId
+const sceneId = 'scene-event-log-test' as SceneId
 
-const makeEvent = (seq: number): SimulationRunEvent => ({
+const makeEvent = (seq: number): SceneEvent => ({
   id: `event:test-${seq}` as EventId,
-  simulationRunId,
+  sceneId,
   seq,
   at: nowIso(),
   provenance: { source: 'system' },

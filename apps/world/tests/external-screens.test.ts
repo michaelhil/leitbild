@@ -1,24 +1,24 @@
 import { describe, expect, test } from 'bun:test'
 import { RESERVED_WORKSPACE, newWorkspaceId } from '@leitbild/contracts'
-import { EXTERNAL_RUN_ID_PATTERN, SCREEN_PARENT_SOURCES, frameAncestorsFor, isScreenParentOrigin } from '../src/core/external-screens.ts'
+import { EXTERNAL_SCENE_ID_PATTERN, SCREEN_PARENT_SOURCES, frameAncestorsFor, isScreenParentOrigin } from '../src/core/external-screens.ts'
 
 const reserved = `/workspaces/${RESERVED_WORKSPACE.id}/world`
-const run = `run-ext-${'a2'.repeat(13)}`
+const scene = `scene-ext-${'a2'.repeat(13)}`
 const open = "frame-ancestors 'self' https://synergon.mightwork.ai http://127.0.0.1:* http://localhost:*"
 
 describe('framing of external screens', () => {
-  test('only the reserved Workspace\'s external Run pages and their display pages may be framed by the listed sites', () => {
-    expect(frameAncestorsFor(`${reserved}/runs/${run}`)).toBe(open)
+  test('only the reserved Workspace\'s external scene pages and their display pages may be framed by the listed sites', () => {
+    expect(frameAncestorsFor(`${reserved}/scenes/${scene}`)).toBe(open)
     expect(frameAncestorsFor(`${reserved}/embed/vignette`)).toBe(open)
     expect(frameAncestorsFor(`${reserved}/embed/dashboard`)).toBe(open)
     for (const pathname of [
-      `${reserved}/runs/run-${crypto.randomUUID()}`,
-      `${reserved}/runs/run-ext-${'a'.repeat(25)}`,
-      `${reserved}/runs/run-ext-${'a'.repeat(27)}`,
-      `${reserved}/runs/run-ext-${'A'.repeat(26)}`,
-      `${reserved}/runs/${run}/`,
+      `${reserved}/scenes/scene-${crypto.randomUUID()}`,
+      `${reserved}/scenes/scene-ext-${'a'.repeat(25)}`,
+      `${reserved}/scenes/scene-ext-${'a'.repeat(27)}`,
+      `${reserved}/scenes/scene-ext-${'A'.repeat(26)}`,
+      `${reserved}/scenes/${scene}/`,
       `${reserved}`,
-      `/workspaces/${newWorkspaceId()}/world/runs/${run}`,
+      `/workspaces/${newWorkspaceId()}/world/scenes/${scene}`,
       `/workspaces/${newWorkspaceId()}/world/embed/vignette`,
       `/api/workspaces/${RESERVED_WORKSPACE.id}/world/live-surfaces`,
       '/workspaces', '/', '/map/style.json',
@@ -37,9 +37,9 @@ describe('framing of external screens', () => {
     ]) expect(isScreenParentOrigin(origin)).toBe(false)
   })
 
-  test('an external Run id is run-ext- and 26 base32 characters', () => {
-    expect(EXTERNAL_RUN_ID_PATTERN.test(run)).toBe(true)
-    expect(EXTERNAL_RUN_ID_PATTERN.test('run-ext-o4rixhaipecaxyubndzqtwzkax')).toBe(true)
-    for (const id of [`run-ext-${'a'.repeat(25)}`, `run-ext-${'1'.repeat(26)}`, `run-ext-${'a'.repeat(26)}x`, `xrun-ext-${'a'.repeat(26)}`]) expect(EXTERNAL_RUN_ID_PATTERN.test(id)).toBe(false)
+  test('an external scene id is scene-ext- and 26 base32 characters', () => {
+    expect(EXTERNAL_SCENE_ID_PATTERN.test(scene)).toBe(true)
+    expect(EXTERNAL_SCENE_ID_PATTERN.test('scene-ext-o4rixhaipecaxyubndzqtwzkax')).toBe(true)
+    for (const id of [`scene-ext-${'a'.repeat(25)}`, `scene-ext-${'1'.repeat(26)}`, `scene-ext-${'a'.repeat(26)}x`, `xrun-ext-${'a'.repeat(26)}`]) expect(EXTERNAL_SCENE_ID_PATTERN.test(id)).toBe(false)
   })
 })

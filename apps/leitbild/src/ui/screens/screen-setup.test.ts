@@ -1,17 +1,17 @@
 import { describe, expect, test } from 'bun:test'
 import {
   addScreen, assign, assignmentFor, contentFor, createBoundsReporter, createScreenStore, definitionKeyOf, EMPTY_SCREEN_SETUP, hasStoredAssignment, isTarget, MAP_SCREEN_CONTENT, miniature,
-  newStamp, nextScreenId, offersShowOnScreens, openScreenWindow, removeScreen, renameScreen, sceneTitle, SCREEN_ANSWER_KEY_PREFIX, SCREEN_BOUNDS_KEY_PREFIX,
+  newStamp, nextScreenId, offersShowOnScreens, openScreenWindow, removeScreen, renameScreen, preparedTitle, SCREEN_ANSWER_KEY_PREFIX, SCREEN_BOUNDS_KEY_PREFIX,
   SCREEN_IDENTIFY_KEY, SCREEN_ROLL_CALL_KEY, SCREEN_SETUP_KEY, SCREEN_TARGET_KEY, screenChoice, screenLabel, screenName, screenOfAddress, screenStorageChange, screenUrl,
-  screenWindowFeatures, screenWindowName, showOnScreens, windowBounds, WORLD_SURFACES, type ScreenContent, type ScreenSetup, type ScreenStorage, type ScreensRun,
+  screenWindowFeatures, screenWindowName, showOnScreens, windowBounds, WORLD_SURFACES, type ScreenContent, type ScreenSetup, type ScreenStorage, type ScreensScene,
 } from './screen-setup.ts'
 
 const workspaceId = '0b4b9a52-2f7e-4c1a-9d3e-000000000001'
 const otherWorkspaceId = '0b4b9a52-2f7e-4c1a-9d3e-000000000002'
 const nuclear = 'world:world.prepared-scene:halden'
 const grid = 'world:world.prepared-scene:grid'
-const wholePage: ScreenContent = { kind: 'run' }
-const mapAlone: ScreenContent = { kind: 'surface', moduleId: 'world', surface: 'map:run', title: 'Map' }
+const wholePage: ScreenContent = { kind: 'scene' }
+const mapAlone: ScreenContent = { kind: 'surface', moduleId: 'world', surface: 'map:scene', title: 'Map' }
 const dashboard: ScreenContent = { kind: 'surface', moduleId: 'world', surface: 'display:dashboard', title: 'Dashboard' }
 const unitOne: ScreenContent = { kind: 'surface', moduleId: 'world', surface: 'display:unit-1', title: 'Unit 1 overview' }
 const procedures: ScreenContent = { kind: 'surface', moduleId: 'world', surface: 'procedures:unit-1', title: 'Unit 1 procedures' }
@@ -20,7 +20,7 @@ const fourScreens: ScreenSetup = {
   contentByDefinition: { [nuclear]: { A: procedures, B: unitOne, C: dashboard, D: wholePage } },
   lastDefinition: nuclear,
 }
-const run: ScreensRun = { workspaceId, runId: 'run-1', definition: nuclear }
+const scene: ScreensScene = { workspaceId, sceneId: 'scene-1', definition: nuclear }
 
 const fakeStorage = (initial: Record<string, string> = {}): ScreenStorage & { data: Map<string, string> } => {
   const data = new Map(Object.entries(initial))
@@ -46,10 +46,10 @@ describe('stored screen setup', () => {
     expect(store.readBounds('B')).toEqual({ status: 'absent' })
 
     expect(store.writeSetup(fourScreens)).toEqual({ ok: true })
-    expect(store.writeTarget({ workspaceId, runId: 'run-1', definition: nuclear, stamp: 's1' })).toEqual({ ok: true })
+    expect(store.writeTarget({ workspaceId, sceneId: 'scene-1', definition: nuclear, stamp: 's1' })).toEqual({ ok: true })
     expect(store.writeBounds('B', { x: -1920, y: 0, width: 1920, height: 1080 })).toEqual({ ok: true })
     expect(store.readSetup()).toEqual({ status: 'ok', value: fourScreens })
-    expect(store.readTarget()).toEqual({ status: 'ok', value: { workspaceId, runId: 'run-1', definition: nuclear, stamp: 's1' } })
+    expect(store.readTarget()).toEqual({ status: 'ok', value: { workspaceId, sceneId: 'scene-1', definition: nuclear, stamp: 's1' } })
     expect(store.readBounds('B')).toEqual({ status: 'ok', value: { x: -1920, y: 0, width: 1920, height: 1080 } })
     expect([...storage.data.keys()].sort()).toEqual([`${SCREEN_BOUNDS_KEY_PREFIX}B`, SCREEN_SETUP_KEY, SCREEN_TARGET_KEY])
     expect(JSON.parse(storage.data.get(SCREEN_SETUP_KEY)!)).toEqual(fourScreens)
@@ -72,7 +72,7 @@ describe('stored screen setup', () => {
       expect(read.status === 'unreadable' ? read.reason.toLowerCase() : '').toContain(expected.toLowerCase())
       expect(storage.data.get(SCREEN_SETUP_KEY)).toBe(raw)
     }
-    const storage = fakeStorage({ [SCREEN_TARGET_KEY]: JSON.stringify({ workspaceId: 'ws', runId: 'run-1', definition: nuclear, stamp: 's' }), [`${SCREEN_BOUNDS_KEY_PREFIX}B`]: '{"x":0,"y":0,"width":0,"height":900}' })
+    const storage = fakeStorage({ [SCREEN_TARGET_KEY]: JSON.stringify({ workspaceId: 'ws', sceneId: 'scene-1', definition: nuclear, stamp: 's' }), [`${SCREEN_BOUNDS_KEY_PREFIX}B`]: '{"x":0,"y":0,"width":0,"height":900}' })
     expect(createScreenStore(storage).readTarget().status).toBe('unreadable')
     expect(createScreenStore(storage).readBounds('B').status).toBe('unreadable')
   })
@@ -80,7 +80,7 @@ describe('stored screen setup', () => {
   test('an unknown field makes a value unreadable: nothing is guessed about another version', () => {
     const store = createScreenStore(fakeStorage({
       [SCREEN_SETUP_KEY]: JSON.stringify({ ...fourScreens, arrangement: 'wall' }),
-      [SCREEN_TARGET_KEY]: JSON.stringify({ workspaceId, runId: 'run-1', definition: nuclear, stamp: 's', follow: true }),
+      [SCREEN_TARGET_KEY]: JSON.stringify({ workspaceId, sceneId: 'scene-1', definition: nuclear, stamp: 's', follow: true }),
       [`${SCREEN_BOUNDS_KEY_PREFIX}A`]: JSON.stringify({ x: 0, y: 0, width: 800, height: 600, screen: 1 }),
     }))
     expect(store.readSetup().status).toBe('unreadable')
@@ -91,7 +91,7 @@ describe('stored screen setup', () => {
     })).readSetup()
     expect(nested.status).toBe('unreadable')
     const content = createScreenStore(fakeStorage({
-      [SCREEN_SETUP_KEY]: JSON.stringify({ ...fourScreens, contentByDefinition: { [nuclear]: { D: { kind: 'run', zoom: 2 } } } }),
+      [SCREEN_SETUP_KEY]: JSON.stringify({ ...fourScreens, contentByDefinition: { [nuclear]: { D: { kind: 'scene', zoom: 2 } } } }),
     })).readSetup()
     expect(content.status).toBe('unreadable')
   })
@@ -112,7 +112,7 @@ describe('stored screen setup', () => {
       expect(store.readTarget().status).toBe('unavailable')
       expect(store.readBounds('A').status).toBe('unavailable')
       expect(store.writeSetup(fourScreens).ok).toBe(false)
-      expect(showOnScreens(store, run).ok).toBe(false)
+      expect(showOnScreens(store, scene).ok).toBe(false)
       expect(store.writeBounds('A', { x: 0, y: 0, width: 1, height: 1 }).ok).toBe(false)
       expect(store.resetSetup().ok).toBe(false)
       expect(store.call('identify', 's').ok).toBe(false)
@@ -203,33 +203,33 @@ describe('what each screen shows per scene', () => {
     expect(contentFor({ ...fourScreens, screens: fourScreens.screens.slice(1) }, nuclear, 'A')).toBeNull()
   })
 
-  test('the panel\'s "Map" is the map alone, a surface of World\'s; the whole Run page is what "Map" stored before', () => {
+  test('the panel\'s "Map" is the map alone, a surface of World\'s; the whole scene page is what "Map" stored before', () => {
     expect(MAP_SCREEN_CONTENT).toEqual(mapAlone)
-    expect(WORLD_SURFACES).toEqual({ map: 'map:run', dashboard: 'display:dashboard' })
+    expect(WORLD_SURFACES).toEqual({ map: 'map:scene', dashboard: 'display:dashboard' })
     expect(screenChoice(null)).toBe('nothing')
     expect(screenChoice(mapAlone)).toBe('map')
-    expect(screenChoice(wholePage)).toBe('run')
+    expect(screenChoice(wholePage)).toBe('scene')
     // Every other surface is the placed one, shown by its title; the map alone is never also offered as one.
     for (const content of [dashboard, unitOne, procedures]) expect(screenChoice(content)).toBe('surface')
     expect(screenChoice({ ...mapAlone, title: 'Wall map' })).toBe('map')
     expect(screenChoice({ ...mapAlone, surface: 'map:x' })).toBe('surface')
   })
 
-  test('a setup stored before the map-alone choice keeps its meaning: the whole Run page', () => {
-    const before = '{"screens":[{"id":"D","name":"Table"}],"contentByDefinition":{"world:world.prepared-scene:halden":{"D":{"kind":"run"}}},"lastDefinition":"world:world.prepared-scene:halden"}'
+  test('a setup stored before the map-alone choice keeps its meaning: the whole scene page', () => {
+    const before = '{"screens":[{"id":"D","name":"Table"}],"contentByDefinition":{"world:world.prepared-scene:halden":{"D":{"kind":"scene"}}},"lastDefinition":"world:world.prepared-scene:halden"}'
     const storage = fakeStorage({ [SCREEN_SETUP_KEY]: before })
     const read = createScreenStore(storage).readSetup()
     if (read.status !== 'ok') throw new Error('the stored setup was expected to read')
     const content = contentFor(read.value, nuclear, 'D')
-    expect(content).toEqual({ kind: 'run' })
-    expect(screenChoice(content)).toBe('run')
-    expect(screenUrl(workspaceId, 'D', { runId: 'run-1', content: content! })).toBe(`/workspaces/${workspaceId}?world=run-1&screen=D`)
+    expect(content).toEqual({ kind: 'scene' })
+    expect(screenChoice(content)).toBe('scene')
+    expect(screenUrl(workspaceId, 'D', { sceneId: 'scene-1', content: content! })).toBe(`/workspaces/${workspaceId}?world=scene-1&screen=D`)
     // Reading rewrites nothing, and choosing "Map" for it is the one thing that changes it.
     expect(storage.data.get(SCREEN_SETUP_KEY)).toBe(before)
     expect(contentFor(assign(read.value, nuclear, 'D', MAP_SCREEN_CONTENT), nuclear, 'D')).toEqual(mapAlone)
   })
 
-  test('a new scene starts from the last one used, carrying over only the map, the whole Run page and the Run dashboard', () => {
+  test('a new scene starts from the last one used, carrying over only the map, the whole scene page and the scene dashboard', () => {
     expect(hasStoredAssignment(fourScreens, grid)).toBe(false)
     expect(assignmentFor(fourScreens, grid)).toEqual({ C: dashboard, D: wholePage })
     expect(contentFor(fourScreens, grid, 'A')).toBeNull()
@@ -259,52 +259,52 @@ describe('what each screen shows per scene', () => {
     expect(assignmentFor(empty, grid)).toEqual({})
   })
 
-  test('the scene of a Run is its source Definition without the revision; a Run without one uses `none`', () => {
+  test('the prepared scene of a scene is its source Definition without the revision; a scene without one uses `none`', () => {
     expect(definitionKeyOf({ sourceDefinition: { moduleId: 'world', type: 'world.prepared-scene', id: 'halden' } })).toBe(nuclear)
     expect(definitionKeyOf({ sourceDefinition: { moduleId: 'world', type: 'world.prepared-scene', id: 'halden', revisionId: 'r7' } as never })).toBe(nuclear)
     expect(definitionKeyOf({})).toBe('none')
     const definitions = [{ ref: { moduleId: 'world', type: 'world.prepared-scene', id: 'halden' }, title: 'Halden offsite power' }]
-    expect(sceneTitle(nuclear, definitions)).toBe('Halden offsite power')
-    expect(sceneTitle('none', definitions)).toBe('Runs without a scene')
-    expect(sceneTitle(grid, definitions)).toBe('this scene')
+    expect(preparedTitle(nuclear, definitions)).toBe('Halden offsite power')
+    expect(preparedTitle('none', definitions)).toBe('Scenes without a scene')
+    expect(preparedTitle(grid, definitions)).toBe('this scene')
   })
 })
 
 describe('Show on screens', () => {
-  test('writes the Run as the target', () => {
+  test('writes the scene as the target', () => {
     const store = createScreenStore(fakeStorage())
-    expect(showOnScreens(store, run, () => 'stamp-1')).toEqual({ ok: true })
-    expect(store.readTarget()).toEqual({ status: 'ok', value: { workspaceId, runId: 'run-1', definition: nuclear, stamp: 'stamp-1' } })
-    expect(isTarget(store.readTarget(), run)).toBe(true)
-    expect(isTarget(store.readTarget(), { ...run, runId: 'run-2' })).toBe(false)
-    expect(isTarget(store.readTarget(), { ...run, workspaceId: otherWorkspaceId })).toBe(false)
+    expect(showOnScreens(store, scene, () => 'stamp-1')).toEqual({ ok: true })
+    expect(store.readTarget()).toEqual({ status: 'ok', value: { workspaceId, sceneId: 'scene-1', definition: nuclear, stamp: 'stamp-1' } })
+    expect(isTarget(store.readTarget(), scene)).toBe(true)
+    expect(isTarget(store.readTarget(), { ...scene, sceneId: 'scene-2' })).toBe(false)
+    expect(isTarget(store.readTarget(), { ...scene, workspaceId: otherWorkspaceId })).toBe(false)
   })
 
   test('a repeated press changes the stamp, so the stored value changes and the screens hear it', () => {
     const storage = fakeStorage()
     const store = createScreenStore(storage)
-    showOnScreens(store, run)
+    showOnScreens(store, scene)
     const first = storage.data.get(SCREEN_TARGET_KEY)
-    showOnScreens(store, run)
+    showOnScreens(store, scene)
     const second = storage.data.get(SCREEN_TARGET_KEY)
     expect(second).not.toBe(first)
     expect({ ...JSON.parse(second!), stamp: '' }).toEqual({ ...JSON.parse(first!), stamp: '' })
     expect(new Set(Array.from({ length: 200 }, () => newStamp())).size).toBe(200)
   })
 
-  test('the Run bar offers it only with at least one screen and a Run the screens do not show', () => {
+  test('the scene bar offers it only with at least one screen and a scene the screens do not show', () => {
     const setup = { status: 'ok', value: fourScreens } as const
-    const target = { status: 'ok', value: { workspaceId, runId: 'run-1', definition: nuclear, stamp: 's' } } as const
-    expect(offersShowOnScreens({ status: 'absent' }, { status: 'absent' }, run)).toBe(false)
-    expect(offersShowOnScreens({ status: 'ok', value: EMPTY_SCREEN_SETUP }, { status: 'absent' }, run)).toBe(false)
-    expect(offersShowOnScreens(setup, { status: 'absent' }, run)).toBe(true)
-    expect(offersShowOnScreens(setup, target, run)).toBe(false)
-    expect(offersShowOnScreens(setup, target, { ...run, runId: 'run-2' })).toBe(true)
-    expect(offersShowOnScreens(setup, target, { ...run, workspaceId: otherWorkspaceId })).toBe(true)
+    const target = { status: 'ok', value: { workspaceId, sceneId: 'scene-1', definition: nuclear, stamp: 's' } } as const
+    expect(offersShowOnScreens({ status: 'absent' }, { status: 'absent' }, scene)).toBe(false)
+    expect(offersShowOnScreens({ status: 'ok', value: EMPTY_SCREEN_SETUP }, { status: 'absent' }, scene)).toBe(false)
+    expect(offersShowOnScreens(setup, { status: 'absent' }, scene)).toBe(true)
+    expect(offersShowOnScreens(setup, target, scene)).toBe(false)
+    expect(offersShowOnScreens(setup, target, { ...scene, sceneId: 'scene-2' })).toBe(true)
+    expect(offersShowOnScreens(setup, target, { ...scene, workspaceId: otherWorkspaceId })).toBe(true)
     // An unreadable target is reset in the panel, never overwritten by a press.
-    expect(offersShowOnScreens(setup, { status: 'unreadable', reason: 'it is not JSON' }, run)).toBe(false)
-    expect(offersShowOnScreens({ status: 'unreadable', reason: 'it is not JSON' }, { status: 'absent' }, run)).toBe(false)
-    expect(offersShowOnScreens({ status: 'unavailable', reason: 'blocked' }, { status: 'unavailable', reason: 'blocked' }, run)).toBe(false)
+    expect(offersShowOnScreens(setup, { status: 'unreadable', reason: 'it is not JSON' }, scene)).toBe(false)
+    expect(offersShowOnScreens({ status: 'unreadable', reason: 'it is not JSON' }, { status: 'absent' }, scene)).toBe(false)
+    expect(offersShowOnScreens({ status: 'unavailable', reason: 'blocked' }, { status: 'unavailable', reason: 'blocked' }, scene)).toBe(false)
   })
 })
 
@@ -320,9 +320,9 @@ describe('screen windows', () => {
   })
 
   test('a screen window has a canonical address with its Workspace in the path', () => {
-    expect(screenUrl(workspaceId, 'D', { runId: 'run-1', content: wholePage })).toBe(`/workspaces/${workspaceId}?world=run-1&screen=D`)
-    expect(screenUrl(workspaceId, 'B', { runId: 'run-1', content: unitOne })).toBe(`/workspaces/${workspaceId}?world=run-1&surface=display%3Aunit-1&screen=B`)
-    expect(screenUrl(workspaceId, 'C', { runId: 'run-1', content: MAP_SCREEN_CONTENT })).toBe(`/workspaces/${workspaceId}?world=run-1&surface=map%3Arun&screen=C`)
+    expect(screenUrl(workspaceId, 'D', { sceneId: 'scene-1', content: wholePage })).toBe(`/workspaces/${workspaceId}?world=scene-1&screen=D`)
+    expect(screenUrl(workspaceId, 'B', { sceneId: 'scene-1', content: unitOne })).toBe(`/workspaces/${workspaceId}?world=scene-1&surface=display%3Aunit-1&screen=B`)
+    expect(screenUrl(workspaceId, 'C', { sceneId: 'scene-1', content: MAP_SCREEN_CONTENT })).toBe(`/workspaces/${workspaceId}?world=scene-1&surface=map%3Ascene&screen=C`)
     expect(screenUrl(workspaceId, 'A', null)).toBe(`/workspaces/${workspaceId}?screen=A`)
   })
 

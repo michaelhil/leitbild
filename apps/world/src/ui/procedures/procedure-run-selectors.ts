@@ -77,14 +77,14 @@ const progressForStep = (step: ProcedureStep): ProcedureRunStepProgress => ({
   name: procedureStepDisplayName(step),
 })
 
-/** The Run a unit is working to now: its latest active Run, else the latest it is held at. */
+/** The run a unit is working to now: its latest active run, else the latest it is held at. */
 export const procedureRunInEffect = (runs: ReadonlyArray<ProcedureRunState>, scope: ProcedureRunScope): ProcedureRunState | null => {
   const latest = (status: ProcedureRunState['status']) => runs.filter(run => run.status === status && sameProcedureScope(run.scope, scope))
     .sort((left, right) => Date.parse(right.startedAt) - Date.parse(left.startedAt))[0]
   return latest('active') ?? latest('transferred') ?? null
 }
 
-/** Where a transfer lands: the step its branch names, else where an open Run of the target stands, else the target's first step. */
+/** Where a transfer lands: the step its branch names, else where an open run of the target stands, else the target's first step. */
 export const procedureTransferStep = (
   branch: Pick<ProcedureBranch, 'targetStepId'>,
   target: ProcedureDocument,
@@ -121,7 +121,7 @@ export const procedureBranchActionText = (config: {
   return config.branch.target
 }
 
-/** What a confirmation for a branch on a step that is not the Run's current step says, and its action. */
+/** What a confirmation for a branch on a step that is not the run's current step says, and its action. */
 export interface ProcedureOffPathConfirmation {
   readonly title: string
   readonly body: string
@@ -129,8 +129,8 @@ export interface ProcedureOffPathConfirmation {
 }
 
 /**
- * A branch on another step than the current one moves the Run off its path:
- * the confirmation names where the Run stands and where the branch takes it.
+ * A branch on another step than the current one moves the run off its path:
+ * the confirmation names where the run stands and where the branch takes it.
  */
 export const procedureOffPathConfirmation = (config: {
   readonly document: ProcedureDocument
@@ -282,22 +282,22 @@ export const procedureActorLabel = (actorId: string, label?: string): string => 
   return name.charAt(0).toUpperCase() + name.slice(1)
 }
 
-/** A Run timestamp as the plant clock writes it ("10:14:45", or "10:14"): the Run's clock is UTC. */
+/** A scene timestamp as the plant clock writes it ("10:14:45", or "10:14"): the scene's clock is UTC. */
 export const procedurePlantTime = (iso: string, precision: 'seconds' | 'minutes' = 'seconds'): string => {
   const time = /^\d{4}-\d{2}-\d{2}T(\d{2}:\d{2})(:\d{2})/.exec(iso)
   if (!time) throw new Error(`procedure time is not an ISO timestamp: ${iso}`)
   return precision === 'minutes' ? time[1]! : `${time[1]}${time[2]}`
 }
 
-/** Who drives an active Run, as the window's driver band says it. */
+/** Who drives an active run, as the window's driver band says it. */
 export interface ProcedureDriverView {
   readonly kind: 'ai' | 'person'
   readonly label: string
-  /** When the driver took the Run, as the Run's UTC clock writes it. */
+  /** When the driver took the run, as the scene's UTC clock writes it. */
   readonly since: string
   /** Steps whose latest decision the driving AI made. */
   readonly aiSteps: number
-  /** The AI a person driving can hand the Run back to: the latest AI that decided a step. */
+  /** The AI a person driving can hand the run back to: the latest AI that decided a step. */
   readonly handBackTo: string | null
 }
 
@@ -374,8 +374,8 @@ export const procedureStepIsTerminal = (document: ProcedureDocument, step: Proce
   step.branches.some(branch => branch.targetKind === 'end') || document.steps.at(-1)?.id === step.id
 
 /**
- * What completing a Run away from a terminal step leaves undone: the steps neither
- * decided, ticked nor bypassed. Null when the Run stands at a terminal step.
+ * What completing a run away from a terminal step leaves undone: the steps neither
+ * decided, ticked nor bypassed. Null when the run stands at a terminal step.
  */
 export const procedureCompletionWarning = (document: ProcedureDocument, run: ProcedureRunState): string | null => {
   const current = procedureCurrentStep(run, document)?.step

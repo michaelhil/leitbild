@@ -35,7 +35,7 @@ export const planDefinitionDocumentSchema = z.object({
   description: z.string().trim().min(1).max(1_024),
   inputs: planInputsSchema,
 }).strict().superRefine((document, context) => {
-  if (document.inputs.settings.run !== null) context.addIssue({ code: 'custom', path: ['inputs', 'settings', 'run'], message: 'A Definition creates an unlinked plan' })
+  if (document.inputs.settings.scene !== null) context.addIssue({ code: 'custom', path: ['inputs', 'settings', 'scene'], message: 'A Definition creates an unlinked plan' })
 })
 
 /** 16 hex digits of the sha256 of the document's stable JSON. */
@@ -51,7 +51,7 @@ export const bundledPlanDefinitions: readonly PlanDefinition[] = [blank, mainten
 
 export const createPlanDefinitions = (definitions: readonly PlanDefinition[] = bundledPlanDefinitions): PlanDefinitionsPort => ({ list: () => definitions })
 
-// Only a guided plan opens beside a Run of its scene, so only it is about that scene. The other
+// Only a guided plan opens beside a scene of its prepared scene, so only it is about that prepared scene. The other
 // Definitions name a scene to start and link to nothing.
 const sceneLinks = (workspaceId: WorkspaceId, definition: PlanDefinition) => {
   const scene = guidedPlanDefinitionIds.has(definition.id) ? definition.inputs.settings.prepared : undefined

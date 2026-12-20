@@ -29,7 +29,7 @@ const indexOf = (annunciation: Annunciation): Indexed => indexes.get(annunciatio
 
 /**
  * Whether an alert row came in as the expected consequence of its object's first-out in `window.group`, and still is
- * at `nowMs` (Run time): `rows` are every alert row of its object, where the first-out is.
+ * at `nowMs` (scene time): `rows` are every alert row of its object, where the first-out is.
  */
 export const expectedAfterFirstOut = (row: AlertRow, rows: ReadonlyArray<AlertRow>, window: { readonly group: string; readonly withinMs: number }, nowMs: number): boolean => {
   const at = simulationMs(row)
@@ -50,7 +50,7 @@ export interface AnnunciationContext {
   readonly objectRows: (objectId: string) => ReadonlyArray<AlertRow>
   /** The object's own states' refs (its safety functions, its mode). */
   readonly ownStates: (objectId: string) => ReadonlySet<string>
-  /** The Run time the sample stands at; null on a wall clock, where nothing is placed after a first-out. */
+  /** The scene time the sample stands at; null on a wall clock, where nothing is placed after a first-out. */
   readonly nowMs: number | null
 }
 

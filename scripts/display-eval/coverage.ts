@@ -1,11 +1,11 @@
-/** Alert coverage on a Run (plan v5 §5.2, risk 3; for the R2 and R3 alerts organisation): of the alerts each unit
+/** Alert coverage on a scene (plan v5 §5.2, risk 3; for the R2 and R3 alerts organisation): of the alerts each unit
  * shows, how many resolve one of the annunciator systems the plant declares (the projection drops the system
  * today, projection.ts), how many count as expected after a first-out group's actuation (the Pack's own rule,
  * ic/alarm-philosophy.ts expectedAfterGroup), and how many name no observable.
  *
- *   bun scripts/display-eval/coverage.ts --origin=http://127.0.0.1:<port> --workspace=<id> --run=<Run id> [--out=<file.json>]
+ *   bun scripts/display-eval/coverage.ts --origin=http://127.0.0.1:<port> --workspace=<id> --run=<scene id> [--out=<file.json>]
  *
- * Reads the Run's plant objects (their alerts, as displays read them) and each plant's I&C status (its alarm and
+ * Reads the scene's plant objects (their alerts, as displays read them) and each plant's I&C status (its alarm and
  * trip lifecycles, which carry the annunciator) through the published routes and Capabilities, and the reference
  * PWR's compiled I&C (its declared systems and first-out groups), which every Halden unit runs. Reads only. */
 import { compileProcessPlant, createPwrReferencePlantDefinition } from '../../apps/world/src/packs/process-plant/index.ts'
@@ -15,12 +15,12 @@ import { createStackApi } from './stack-api.ts'
 
 const argv = options(Bun.argv.slice(2))
 const origin = loopbackOrigin(argv.get('origin'))
-const workspaceId = argv.get('workspace'), runId = argv.get('run')
-if (workspaceId === undefined || runId === undefined) throw new Error('usage: coverage.ts --origin=… --workspace=<id> --run=<Run id> [--out=<file.json>]')
+const workspaceId = argv.get('workspace'), sceneId = argv.get('scene')
+if (workspaceId === undefined || sceneId === undefined) throw new Error('usage: coverage.ts --origin=… --workspace=<id> --run=<scene id> [--out=<file.json>]')
 const api = createStackApi(origin, workspaceId)
-await api.load(runId)
-const at = (await api.presence(runId)).execution.currentSimulationTime
-const plants = (await api.objects(runId)).filter(object => object.packId === 'process-plant')
+await api.load(sceneId)
+const at = (await api.presence(sceneId)).execution.currentSimulationTime
+const plants = (await api.objects(sceneId)).filter(object => object.packId === 'process-plant')
 
 const share = (part: number, whole: number) => whole === 0 ? null : Math.round((part / whole) * 1000) / 10
 const units: Array<Record<string, unknown>> = []
@@ -28,12 +28,12 @@ for (const plant of plants) {
   const compiled = compileProcessPlant(createPwrReferencePlantDefinition({ id: plant.id, loopCount: 4 }))
   const automation = compiled.automation as any
   const systems = new Set<string>((automation.annunciatorSystems ?? []).map((system: { id: string }) => system.id))
-  const status = (await api.onRun(runId, 'world.process-plant.ic.status', { plantId: plant.id })).result
+  const status = (await api.onScene(sceneId, 'world.process-plant.ic.status', { plantId: plant.id })).result
   const ic = status?.ic ?? status
   const lifecycles: ReadonlyArray<any> = [...(ic?.alarms ?? []), ...(ic?.trips ?? [])]
   if (lifecycles.length === 0) throw new Error(`no I&C lifecycles for ${plant.id}: ${JSON.stringify(status).slice(0, 300)}`)
   const byId = new Map(lifecycles.map(lifecycle => [String(lifecycle.id), lifecycle]))
-  // The Plant's time now: an alert's Run time less its lifecycle's Plant time is when the Plant started.
+  // The Plant's time now: an alert's scene time less its lifecycle's Plant time is when the Plant started.
   const dated = (plant.alerts as ReadonlyArray<any>).find(alert => byId.get(String(alert.id))?.lastActiveElapsedMs !== undefined)
   const elapsedMs = dated === undefined ? 0 : Date.parse(at) - (Date.parse(dated.raisedAt) - byId.get(String(dated.id)).lastActiveElapsedMs)
   const rows = (plant.alerts as ReadonlyArray<any>).map(alert => {
@@ -66,7 +66,7 @@ for (const plant of plants) {
 }
 const all = units.flatMap(unit => unit.rows as ReadonlyArray<any>)
 const result = {
-  origin, runId, at,
+  origin, sceneId, at,
   total: {
     alerts: all.length,
     systemResolves: { count: all.filter(row => row.systemResolves).length, share: share(all.filter(row => row.systemResolves).length, all.length) },

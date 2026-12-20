@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { alertStateSchema, prioritySchema } from '../../core/model/alerts.ts'
-import { objectIdSchema, simulationRunIdSchema } from '../../core/model/ids.ts'
+import { objectIdSchema, sceneIdSchema } from '../../core/model/ids.ts'
 import { observationElementSchema } from '../../core/observation/capabilities.ts'
 import { observableSchema, observationSchema, stampSchema } from '../../core/observation/model.ts'
 import type { VignetteElement, VignetteSample, VignetteValue } from '../../features/displays/compose/model.ts'
@@ -11,7 +11,7 @@ const text = z.string().min(1).max(300)
 const digest = z.string().regex(/^[a-f0-9]{64}$/)
 
 export const layoutLiveExpectedSchema = z.object({
-  runId: simulationRunIdSchema, layoutObjectId: objectIdSchema, revision: z.string().min(1).max(200), objectId: objectIdSchema, packId: z.string().min(1).max(128), targetsDigest: digest,
+  sceneId: sceneIdSchema, layoutObjectId: objectIdSchema, revision: z.string().min(1).max(200), objectId: objectIdSchema, packId: z.string().min(1).max(128), targetsDigest: digest,
 }).strict()
 export type LayoutLiveExpected = z.output<typeof layoutLiveExpectedSchema>
 

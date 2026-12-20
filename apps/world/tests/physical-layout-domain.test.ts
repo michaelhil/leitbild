@@ -9,8 +9,8 @@ import { plantAt, sceneOf } from './fixtures/scene.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { givenSceneOf, type StoredScene } from '../src/core/scenes/stored.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
-import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
-import { handleSimulationRunApi } from '../src/core/api/simulation-run-routes.ts'
+import { createSceneRegistry } from '../src/core/scenes/registry.ts'
+import { handleSceneApi } from '../src/core/api/scene-routes.ts'
 import { geoPointFromLonLat, objectIdSchema, type OperationalObject } from '../src/core/model/index.ts'
 import { expandPhysicalLayout, physicalLayoutPack } from '../src/packs/physical-layout/pack.ts'
 import { pwrShutdownCoolingUnitPhysicalDesignRef, resolvePhysicalDesign } from '../src/packs/physical-layout/design.ts'
@@ -25,8 +25,8 @@ import type { PackPhysicalTargetDescription, WorldPack } from '../src/core/packs
 import { createLocalProcessPlantPackRuntimeAdapter } from '../src/packs/process-plant/sim/adapter.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { draftingPhysicalCompilerFiles, draftingPhysicalCompilerRef } from '../src/packs/physical-layout/compiler-identity.ts'
-import { sideViewOfSnapshot } from '../src/core/simulation-runs/side-view.ts'
-import type { SimulationRunStateSnapshot } from '../src/core/simulation-runs/state-store.ts'
+import { sideViewOfSnapshot } from '../src/core/scenes/side-view.ts'
+import type { SceneStateSnapshot } from '../src/core/scenes/state-store.ts'
 
 const packs = [physicalLayoutPack, processPlantPack]
 const layoutItem = (id: string, owner: string) => ({ type: 'site-layout', id, label: 'Current unit layout', members: { unit: owner }, design: { id: pwrShutdownCoolingUnitPhysicalDesignRef.id }, bearing: 0 })
@@ -58,7 +58,7 @@ describe('Physical layout admission and retained scene', () => {
     })
     const layout = expanded.objects[0]!
     expect(layout.audience).toEqual(owner.audience)
-    const snapshot = { seq: 0, objects: [owner, layout] } as SimulationRunStateSnapshot
+    const snapshot = { seq: 0, objects: [owner, layout] } as SceneStateSnapshot
     expect(sideViewOfSnapshot(snapshot, ['red']).objects).toEqual([])
     expect(sideViewOfSnapshot(snapshot, ['blue']).objects.map(object => object.id)).toEqual([owner.id, layout.id])
     expect(sideViewOfSnapshot(snapshot, ['blue']).objects[1]!.packData).toEqual(layout.packData)
@@ -166,47 +166,47 @@ describe('Physical layout admission and retained scene', () => {
     expect((await resolvePhysicalDesign(pwrShutdownCoolingUnitPhysicalDesignRef)).source).not.toEqual(retained.source)
   })
 
-  test('real Run restore retains exact admitted source and binding', async () => {
+  test('real scene restore retains exact admitted source and binding', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-physical-layout-'))
     const workspaceId = newWorkspaceId()
     const config = { idleRuntimeCloseDelayMs: -1, dataDir, workspaceId, preparedScenes: [], compileScene: (stored: StoredScene) => compile(stored), sceneRuntimeResolver: createSceneRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] }
-    const registry = createSimulationRunRegistry(config)
+    const registry = createSceneRegistry(config)
     try {
-      const run = await registry.create({ scene: givenSceneOf(source()) })
-      await run.setClock({ paused: true })
-      const first = find(run.snapshot().objects, 'layout:a'), firstText = canonicalPhysicalJson(first.packData)
-      await registry.close(run.id)
-      const restored = await registry.load(run.id)
+      const scene = await registry.create({ scene: givenSceneOf(source()) })
+      await scene.setClock({ paused: true })
+      const first = find(scene.snapshot().objects, 'layout:a'), firstText = canonicalPhysicalJson(first.packData)
+      await registry.close(scene.id)
+      const restored = await registry.load(scene.id)
       const after = find(restored.snapshot().objects, 'layout:a')
       expect(canonicalPhysicalJson(after.packData)).toBe(firstText)
-      const scene = await loadPhysicalLayoutScene(after)
-      expect(scene.revision).toBe(pwrShutdownCoolingUnitPhysicalDesignRef.digest)
-      expect(scene.targetObjectId).toBe(objectIdSchema.parse('plant:a'))
-      expect(scene.bearing).toBe(0)
+      const drawing = await loadPhysicalLayoutScene(after)
+      expect(drawing.revision).toBe(pwrShutdownCoolingUnitPhysicalDesignRef.digest)
+      expect(drawing.targetObjectId).toBe(objectIdSchema.parse('plant:a'))
+      expect(drawing.bearing).toBe(0)
     } finally {
       await registry.shutdown()
       await rm(dataDir, { recursive: true, force: true })
     }
   })
 
-  // Every read of a Run parses its layouts in full (page-object.ts), so the check of a stored Run before it loads does too:
+  // Every read of a scene parses its layouts in full (page-object.ts), so the check of a stored scene before it loads does too:
   // a layout an older World compiled with another compiler is refused with the same advice as a retired Design.
-  test('a stored layout of another compiler, or one this World cannot read, is refused with the advice to start a fresh Run', async () => {
+  test('a stored layout of another compiler, or one this World cannot read, is refused with the advice to start a fresh scene', async () => {
     const layout = find((await compile(source())).initialObjects, 'layout:a')
     const data = physicalLayoutDataSchema.parse(layout.packData)
     const refused = (packData: unknown) => () => physicalLayoutPack.validateRetainedObjects!([{ ...layout, packData }])
     expect(refused(data)).not.toThrow()
-    expect(refused({ ...data, compiler: { ...data.compiler, digest: 'f'.repeat(64) } })).toThrow('Start a fresh Run from a current Physical Design')
-    expect(refused({ ...data, presentation: undefined })).toThrow('Start a fresh Run from a current Physical Design')
+    expect(refused({ ...data, compiler: { ...data.compiler, digest: 'f'.repeat(64) } })).toThrow('Start a fresh scene from a current Physical Design')
+    expect(refused({ ...data, presentation: undefined })).toThrow('Start a fresh scene from a current Physical Design')
   })
 
   test('a scene saved with a retired layout begins again with the current Physical Design when opened, and says why', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-retired-layout-'))
-    const workspaceId = newWorkspaceId(), scene = source()
+    const workspaceId = newWorkspaceId(), written = source()
     const { validateRetainedObjects: _currentAdmission, ...historicalPack } = physicalLayoutPack
     const oldPacks = [historicalPack, processPlantPack]
-    const config = { dataDir, workspaceId, preparedScenes: [scene], runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] }
-    const historicalRegistry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, ...config,
+    const config = { dataDir, workspaceId, preparedScenes: [written], runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] }
+    const historicalRegistry = createSceneRegistry({ idleRuntimeCloseDelayMs: -1, ...config,
       sceneRuntimeResolver: createSceneRuntimeResolver({ packs: oldPacks }), compileScene: async stored => {
         const compiled = await compile(stored)
         return { ...compiled, initialObjects: compiled.initialObjects.map(object => {
@@ -216,23 +216,23 @@ describe('Physical layout admission and retained scene', () => {
         }) }
       },
     })
-    const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, ...config,
+    const registry = createSceneRegistry({ idleRuntimeCloseDelayMs: -1, ...config,
       sceneRuntimeResolver: createSceneRuntimeResolver({ packs }), compileScene: stored => compile(stored),
     })
     try {
-      const run = await historicalRegistry.create({ preparedId: scene.arranged.id })
-      await historicalRegistry.close(run.id)
+      const scene = await historicalRegistry.create({ preparedId: written.arranged.id })
+      await historicalRegistry.close(scene.id)
       await historicalRegistry.shutdown()
       const request = async (method: string, suffix = '') => {
-        const req = new Request(`http://leitbild.test/api/workspaces/${workspaceId}/world/simulation-runs/${run.id}${suffix}`, { method })
+        const req = new Request(`http://leitbild.test/api/workspaces/${workspaceId}/world/scenes/${scene.id}${suffix}`, { method })
         const accessContext = accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind: 'anonymous' } })
-        return (await handleSimulationRunApi(req, new URL(req.url), { registry, accessContext, roleHolders: () => ({}) }))!
+        return (await handleSceneApi(req, new URL(req.url), { registry, accessContext, roleHolders: () => ({}) }))!
       }
-      const revision = () => physicalLayoutDataSchema.parse(find(registry.get(run.id)!.snapshot().objects, 'layout:a').packData).design.revision
+      const revision = () => physicalLayoutDataSchema.parse(find(registry.get(scene.id)!.snapshot().objects, 'layout:a').packData).design.revision
       // The saved now no longer fits (the retired layout is refused): the scene begins again from what it is arranged
       // from, compiled today, and its first event says why.
       expect((await request('GET')).status).toBe(200)
-      expect(registry.get(run.id)!.events()[0]).toMatchObject({ type: 'simulationRun.reset', reason: 'Begun again: what was saved no longer fits this release' })
+      expect(registry.get(scene.id)!.events()[0]).toMatchObject({ type: 'scene.reset', reason: 'Begun again: what was saved no longer fits this release' })
       expect(revision()).not.toBe('pwr-full-unit-20261030-r9')
       expect((await request('POST', '/reset')).status).toBe(200)
       expect(revision()).not.toBe('pwr-full-unit-20261030-r9')

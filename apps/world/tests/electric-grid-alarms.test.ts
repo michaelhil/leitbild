@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { norwayRuntimeTestOperatingPointRef } from './fixtures/grid-operating-point.ts'
-import type { ActorId, CommandId, ObjectId, SimulationRunId } from '../src/core/model/index.ts'
+import type { ActorId, CommandId, ObjectId, SceneId } from '../src/core/model/index.ts'
 import { gridAlarmLifecycleCommandKind } from '../src/packs/electric-grid/commands/alarm.ts'
 import { gridDerateBranchCommandKind, gridOpenBranchCommandKind } from '../src/packs/electric-grid/commands/branch.ts'
 import { gridShedLoadCommandKind } from '../src/packs/electric-grid/commands/load.ts'
@@ -225,7 +225,7 @@ describe('electric grid alarms', () => {
   test('the adapter emits alarm transitions and protection trips as journalled interaction signals', async () => {
     const scene = scenes.find(candidate => candidate.id === 'test-grid')!
     const connection = await createLocalElectricGridPackRuntimeAdapter().connect({
-      simulationRunId: 'run-grid-alarms' as SimulationRunId,
+      sceneId: 'scene-grid-alarms' as SceneId,
       scene: { preparedId: scene.id, runtimeIds: [electricGridRuntimeId], connections: [], world: scene.world, initialObjects: scene.initialObjects, runtimeConfigByRuntimeId: {}, runtimeConfig: {} },
     })
     try {
@@ -233,7 +233,7 @@ describe('electric grid alarms', () => {
       const unsubscribe = connection.subscribe(emission => emitted.push(...emission.events))
       const send = (kind: string, payload: Readonly<Record<string, unknown>>) => connection.sendCommand({
         id: `command:${crypto.randomUUID()}` as CommandId,
-        simulationRunId: 'run-grid-alarms' as SimulationRunId,
+        sceneId: 'scene-grid-alarms' as SceneId,
         actorId: 'actor:operator' as ActorId,
         kind,
         targetObjectIds: ['grid:norway' as ObjectId],
@@ -245,7 +245,7 @@ describe('electric grid alarms', () => {
       const signals = emitted.flatMap(event => event.type === 'interaction.signal' ? [event.signal] : [])
       expect(signals.map(signal => signal.type)).toEqual(expect.arrayContaining(['electric-grid.protection.tripped', 'electric-grid.alarm.raised']))
       const raised = signals.find(signal => signal.type === 'electric-grid.alarm.raised' && (signal.payload as { alarmId: string }).alarmId === gridAlarmId('generator', unitId, 'tripped'))!
-      expect(raised).toMatchObject({ simulationRunId: 'run-grid-alarms', severity: 'warning', source: { kind: 'simulation', id: electricGridRuntimeId } })
+      expect(raised).toMatchObject({ sceneId: 'scene-grid-alarms', severity: 'warning', source: { kind: 'simulation', id: electricGridRuntimeId } })
       expect(raised.id).toMatch(/^electric-grid:[0-9a-f]{40}$/)
       emitted.length = 0
       expect((await send(gridAlarmLifecycleCommandKind, { alarmIds: [gridAlarmId('generator', unitId, 'tripped')], action: 'acknowledge' })).ok).toBe(true)

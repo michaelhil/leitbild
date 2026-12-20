@@ -105,7 +105,7 @@ describe('procedure run selectors', () => {
     expect(procedureStepDisplayName({ ...procedure.steps[0]!, title: 'Verify reactor trip' })).toBe('Verify reactor trip')
   })
 
-  test('a branch on another step than the current one names where the Run stands and where it goes', () => {
+  test('a branch on another step than the current one names where the run stands and where it goes', () => {
     const [first, sixth] = procedure.steps
     const branch = (targetKind: 'step' | 'retry' | 'end', target: string) => ({ label: 'Verified', target, targetKind, tagIds: [], sourceLine: 11 })
     expect(procedureOffPathConfirmation({ document: procedure, current: sixth!, from: first!, branch: branch('step', 'verify-phase-a-isolation') })).toEqual({
@@ -251,7 +251,7 @@ describe('procedure run selectors', () => {
     expect(procedureActorLabel('actor:ai:assistant', 'Assistant')).toBe('Assistant')
   })
 
-  test('says who drives an active Run, how many steps the driving AI decided, and whom a person can hand it back to', () => {
+  test('says who drives an active run, how many steps the driving AI decided, and whom a person can hand it back to', () => {
     const ai = 'actor:ai:assistant' as ActorId
     const decided = (stepId: string, selectedBy: ActorId, time: string, selectedByLabel?: string) => ({
       stepId, assessment: 'blank' as const, favorite: false, updatedAt: at, updatedBy: selectedBy,
@@ -288,10 +288,10 @@ describe('where a transfer lands', () => {
   const open = (status: ProcedureRunState['status'], currentStepId: string) => ({ status, currentStepId, sourceRevision: source.revision, sourcePath: procedure.sourcePath, stepStates: [] }) as unknown as ProcedureRunState
   const [first, last] = [steps[0]!, steps.at(-1)!]
 
-  test('a branch that names a step goes there, even past where a held Run stands', () => {
+  test('a branch that names a step goes there, even past where a held run stands', () => {
     expect(procedureTransferStep({ targetStepId: first.id }, procedure as unknown as ProcedureDocument, open('transferred', last.id))?.id).toBe(first.id)
   })
-  test('a branch that names none resumes an open Run where it stands, else starts at the first step', () => {
+  test('a branch that names none resumes an open run where it stands, else starts at the first step', () => {
     expect(procedureTransferStep({}, procedure as unknown as ProcedureDocument, open('transferred', last.id))?.id).toBe(last.id)
     expect(procedureTransferStep({}, procedure as unknown as ProcedureDocument, null)?.id).toBe(first.id)
     expect(procedureTransferStep({}, procedure as unknown as ProcedureDocument, open('completed', last.id))?.id).toBe(first.id)
@@ -300,12 +300,12 @@ describe('where a transfer lands', () => {
 
 describe('the procedure in effect', () => {
   const run = (procedureId: string, status: ProcedureRunState['status'], startedAt: string, plantId: string = unitScope.plantId) => ({ procedureId, status, startedAt, scope: { ...unitScope, plantId } }) as unknown as ProcedureRunState
-  test('an active Run wins over a held one, and the latest active over an earlier one', () => {
+  test('an active run wins over a held one, and the latest active over an earlier one', () => {
     const runs = [run('E-0', 'transferred', '2026-01-01T00:00:00.000Z'), run('ES-0.1', 'active', '2026-01-01T00:05:00.000Z'), run('FR-H.3', 'active', '2026-01-01T00:09:00.000Z')]
     expect(procedureRunInEffect(runs, unitScope)?.procedureId).toBe('FR-H.3')
     expect(procedureRunInEffect(runs.slice(0, 2), unitScope)?.procedureId).toBe('ES-0.1')
   })
-  test('a held Run is in effect when nothing is active, a finished one never is, and another unit does not count', () => {
+  test('a held run is in effect when nothing is active, a finished one never is, and another unit does not count', () => {
     expect(procedureRunInEffect([run('E-0', 'transferred', '2026-01-01T00:00:00.000Z'), run('FR-H.3', 'completed', '2026-01-01T00:09:00.000Z')], unitScope)?.procedureId).toBe('E-0')
     expect(procedureRunInEffect([run('FR-H.3', 'completed', '2026-01-01T00:09:00.000Z')], unitScope)).toBeNull()
     expect(procedureRunInEffect([run('E-0', 'active', '2026-01-01T00:00:00.000Z', 'halden-unit-b')], unitScope)).toBeNull()

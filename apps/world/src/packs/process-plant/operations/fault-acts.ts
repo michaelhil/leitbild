@@ -1,7 +1,7 @@
 // Which plant commands inject a fault (D-88, D13): a write to a variable the
 // model marks `faultInjection` (a tube leak, a failed valve position), and an
 // instructor action that writes one. World withholds such commands from the
-// Run's AI agents (SimulationCapability.withheldFromAgents); other instructor
+// Scene's AI agents (SimulationCapability.withheldFromAgents); other instructor
 // events, a turbine trip or a loss of offsite power, the plant shows anyway.
 import { processPlantActions } from '../actions.ts'
 import { processPlantComponentDefinitions } from '../graph/component-registry.ts'

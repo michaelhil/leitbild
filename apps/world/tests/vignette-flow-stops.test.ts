@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import type { IsoTimestamp, ObjectId, SimulationRunId } from '../src/core/model/index.ts'
+import type { IsoTimestamp, ObjectId, SceneId } from '../src/core/model/index.ts'
 import type { Observation } from '../src/core/observation/model.ts'
 import type { VignetteSection } from '../src/features/displays/compose/model.ts'
 import { bindingRefs, FLOW_ROOM, overviewOf, scopeWithin, topologySection } from '../src/features/displays/compose/topology.ts'
@@ -34,7 +34,7 @@ const drawn = (request: TopologyRequest | 'overview') => {
   return { scoped, section: topologySection(objectId, 'process-plant', scoped, layout, 38, ref => declared.get(ref)) as Topology }
 }
 
-// The Plant run on its own runtime and protection, as a Run does, read as World reads it.
+// The Plant run on its own runtime and protection, as a scene does, read as World reads it.
 const started = () => {
   const runtime = createProcessPlantRuntime({ system: plant })
   const protection = createProcessPlantProtectionRunner({ system: plant, protection: plant.automation })
@@ -42,7 +42,7 @@ const started = () => {
   const run = (seconds: number): void => {
     for (let second = 0; second < seconds; second += 1) {
       runtime.tick(1_000)
-      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run-stops' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'scene-stops' as SceneId, sourceRuntimeId: 'process-plant.local' })
     }
   }
   const act = (actionId: string): void => {

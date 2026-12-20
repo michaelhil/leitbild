@@ -11,7 +11,7 @@ describe('Fieldwork client', () => {
   test('commands go to the plan Capabilities with validated inputs and come back accepted with their commandId or refused with code and message', async () => {
     const sent: Array<[string, unknown]> = []
     const answers = [
-      accepted('cmd-1'), refused('when_required: R1 is busy on J-2 until about 5 min', 'when_required'), refused('Run is stopped'),
+      accepted('cmd-1'), refused('when_required: R1 is busy on J-2 until about 5 min', 'when_required'), refused('Scene is stopped'),
       accepted('cmd-2'), refused('newer_order_exists: A newer order changed R1\'s plan since; undo that one, or give a new order', 'newer_order_exists'),
     ]
     const client = createFieldworkClient({
@@ -23,7 +23,7 @@ describe('Fieldwork client', () => {
     })
     expect(await client.order({ units: ['r1'], stops: [{ taskId: 'j1' }] })).toEqual({ ok: true, commandId: 'cmd-1' })
     expect(await client.order({ units: ['r1'], stops: [{ taskId: 'j1' }] })).toEqual({ ok: false, code: 'when_required', text: 'R1 is busy on J-2 until about 5 min' })
-    expect(await client.recall('r1')).toEqual({ ok: false, code: null, text: 'Run is stopped' })
+    expect(await client.recall('r1')).toEqual({ ok: false, code: null, text: 'Scene is stopped' })
     // Undo names the unit and the commandId its order answered with.
     expect(await client.undo('r1', 'cmd-1')).toEqual({ ok: true, commandId: 'cmd-2' })
     expect(await client.undo('r1', 'cmd-0')).toEqual({ ok: false, code: 'newer_order_exists', text: 'A newer order changed R1\'s plan since; undo that one, or give a new order' })

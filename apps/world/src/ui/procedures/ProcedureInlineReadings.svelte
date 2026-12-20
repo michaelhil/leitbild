@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte'
-  import type { ProcedureTag, SimulationRunId } from '../../core/model/index.ts'
+  import type { ProcedureTag, SceneId } from '../../core/model/index.ts'
   import { sparkline, sparklineScale } from '../sparkline.ts'
   import { runOnMount } from '../svelte-lifecycle.svelte.ts'
   import { readProcedureTagHistory, type ProcedureTrendPoint } from './procedure-client.ts'
@@ -10,7 +10,7 @@
   // where its tags form a grid, each number with its recent trend on one scale per row.
 
   interface Props {
-    readonly simulationRunId: SimulationRunId
+    readonly sceneId: SceneId
     readonly plantId: string
     readonly tagIds: ReadonlyArray<string>
     readonly tags: ReadonlyArray<ProcedureTag>
@@ -21,7 +21,7 @@
     readonly openTag: (tagId: string) => void
   }
 
-  let { simulationRunId, plantId, tagIds, tags, indications, now, pathFor, openTag }: Props = $props()
+  let { sceneId, plantId, tagIds, tags, indications, now, pathFor, openTag }: Props = $props()
 
   const WINDOW_MS = 300_000
   /** The Historian holds an unchanged value at most this long, so a line breaks beyond it. */
@@ -43,7 +43,7 @@
     try {
       const reads = await Promise.all(numeric.flatMap(tagId => {
         const path = pathFor(tagId)
-        return path === undefined ? [] : [readProcedureTagHistory(simulationRunId, plantId, path, { from: to - WINDOW_MS - HOLD_MS, to }).then(points => [tagId, points] as const)]
+        return path === undefined ? [] : [readProcedureTagHistory(sceneId, plantId, path, { from: to - WINDOW_MS - HOLD_MS, to }).then(points => [tagId, points] as const)]
       }))
       if (!disposed) {
         histories = new Map(reads)

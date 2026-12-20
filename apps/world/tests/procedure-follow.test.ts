@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import type { ActorId, IsoTimestamp, ObjectId, ProcedureRunDriver, ProcedureRunState } from '../src/core/model/index.ts'
-import type { ProcedureRunLifecycleEvent, SimulationRunEventPayload } from '../src/ui/simulation-run-events.ts'
+import type { ProcedureRunLifecycleEvent, SceneEventPayload } from '../src/ui/scene-events.ts'
 import {
   procedureAiStartedRunIds,
   procedureAiStartsRead,
@@ -51,7 +51,7 @@ const key = 'E-0 on unit A'
 const idle = { ownWrite: false, request: null, idleForMs: Number.POSITIVE_INFINITY } as const
 
 describe('procedure window follows an AI agent', () => {
-  test('scrolls to the new current step of a Run an AI agent drives, once the person has left the window alone', () => {
+  test('scrolls to the new current step of a run an AI agent drives, once the person has left the window alone', () => {
     const before = run('E-0', { currentStepId: 's2' })
     const after = { ...before, currentStepId: 's3' }
     const mark = procedureFollowMark(key, before)
@@ -69,7 +69,7 @@ describe('procedure window follows an AI agent', () => {
       .toEqual({ kind: 'scroll', stepId: 's1' })
   })
 
-  test('leaves alone a change of its own, a document it just loaded, and a Run a person drives or shares', () => {
+  test('leaves alone a change of its own, a document it just loaded, and a run a person drives or shares', () => {
     const before = run('E-0', { currentStepId: 's2' })
     const after = { ...before, currentStepId: 's3' }
     const mark = procedureFollowMark(key, before)
@@ -83,7 +83,7 @@ describe('procedure window follows an AI agent', () => {
     expect(procedureFollowAction({ ...idle, runs: [sharedRun], shown: { documentKey: key, run: sharedRun }, mark })).toEqual({ kind: 'none' })
   })
 
-  test('goes on to the destination of a transfer an AI agent made while the window showed the Run', () => {
+  test('goes on to the destination of a transfer an AI agent made while the window showed the run', () => {
     const before = { ...transferred, status: 'active' as const }
     const runs = [transferred, destination]
     const shown = { documentKey: key, run: transferred }
@@ -91,11 +91,11 @@ describe('procedure window follows an AI agent', () => {
     expect(procedureFollowAction({ ...idle, runs, shown, mark: procedureFollowMark(key, before) })).toEqual({ kind: 'show', run: destination })
     expect(procedureFollowAction({ ...idle, runs, shown, mark: procedureFollowMark(key, before), idleForMs: 500 }))
       .toEqual({ kind: 'wait', delayMs: procedureFollowIdleMs - 500 })
-    // A Run opened already held stays where the person opened it.
+    // A run opened already held stays where the person opened it.
     expect(procedureFollowAction({ ...idle, runs, shown, mark: procedureFollowMark(key, transferred) })).toEqual({ kind: 'none' })
   })
 
-  test('follows a transfer only from an AI-driven Run to an active Run an AI agent drives', () => {
+  test('follows a transfer only from an AI-driven run to an active run an AI agent drives', () => {
     expect(procedureTransferDestination([transferred, { ...destination, driver: personDriver }], transferred)).toBeNull()
     expect(procedureTransferDestination([transferred, { ...destination, status: 'completed' }], transferred)).toBeNull()
     expect(procedureTransferDestination([transferred], transferred)).toBeNull()
@@ -107,7 +107,7 @@ describe('procedure window follows an AI agent', () => {
     expect(procedureTransferDestination([destination], { ...transferred, stepStates: [stepDecision] })).toBeNull()
   })
 
-  test('shows a Run an AI agent started on the unit when the route asks, or scrolls to it where the window shows it already', () => {
+  test('shows a run an AI agent started on the unit when the route asks, or scrolls to it where the window shows it already', () => {
     const shownE0 = { documentKey: key, run: run('E-0', { currentStepId: 's3' }) }
     expect(procedureFollowAction({ ...idle, runs: [shownE0.run, destination], shown: shownE0, mark: procedureFollowMark(key, shownE0.run), request: destination }))
       .toEqual({ kind: 'show', run: destination })
@@ -120,18 +120,18 @@ describe('procedure window follows an AI agent', () => {
   })
 })
 
-const lifecycle = (procedureRun: ProcedureRunLifecycleEvent): SimulationRunEventPayload => ({ type: procedureRun.type, procedureRun })
+const lifecycle = (procedureRun: ProcedureRunLifecycleEvent): SceneEventPayload => ({ type: procedureRun.type, procedureRun })
 const startedEvent = (started: ProcedureRunState) => lifecycle({ type: 'procedure.run.started', run: started })
 const aiStartsDriving = (runId: string) => lifecycle({ type: 'procedure.run.driver.changed', runId, driver: aiDriver, reason: 'started', changedAt: at, changedBy: ai })
 
 describe('procedure window opens on an AI agent\'s start', () => {
-  test('counts a Run an AI agent started or resumed, and no Run a person started or an AI agent merely claimed', () => {
+  test('counts a run an AI agent started or resumed, and no run a person started or an AI agent merely claimed', () => {
     const e0 = run('E-0')
     expect(procedureAiStartedRunIds([startedEvent(e0), aiStartsDriving(e0.runId)])).toEqual([e0.runId])
     expect(procedureAiStartedRunIds([startedEvent({ ...e0, startedBy: operator })])).toEqual([])
     const resumed = lifecycle({ type: 'procedure.run.resumed', runId: e0.runId, resumedAt: at, resumedBy: ai })
     expect(procedureAiStartedRunIds([resumed, aiStartsDriving(e0.runId)])).toEqual([e0.runId])
-    // An AI agent resuming a Run it still drives changes no driver.
+    // An AI agent resuming a run it still drives changes no driver.
     expect(procedureAiStartedRunIds([resumed])).toEqual([e0.runId])
     expect(procedureAiStartedRunIds([lifecycle({ type: 'procedure.run.resumed', runId: e0.runId, resumedAt: at, resumedBy: operator })])).toEqual([])
     expect(procedureAiStartedRunIds([lifecycle({ type: 'procedure.run.driver.changed', runId: e0.runId, driver: aiDriver, reason: 'claimed', changedAt: at, changedBy: ai })])).toEqual([])
@@ -147,7 +147,7 @@ describe('procedure window opens on an AI agent\'s start', () => {
     ])).toEqual([])
   })
 
-  test('shows an awaited start once its Run is read and an AI agent still drives it; a read without it keeps it awaited', () => {
+  test('shows an awaited start once its run is read and an AI agent still drives it; a read without it keeps it awaited', () => {
     const e0 = run('E-0')
     const fr = run('FR-C.1', { driver: personDriver })
     const awaited = new Set([e0.runId, fr.runId, 'procedure-run:not-read-yet'])
@@ -155,7 +155,7 @@ describe('procedure window opens on an AI agent\'s start', () => {
     expect(procedureAiStartsRead([], awaited)).toEqual({ settled: [], show: [] })
   })
 
-  test('shows the Run in the unit\'s open window in place, else opens a window on it', () => {
+  test('shows the run in the unit\'s open window in place, else opens a window on it', () => {
     const unitA = 'halden-unit-a' as ObjectId
     const unitB = 'halden-unit-b' as ObjectId
     const windows: ReadonlyArray<ProcedureSystemWindowEntry> = [

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import type { SimulationRunId } from '../src/core/model/index.ts'
+import type { SceneId } from '../src/core/model/index.ts'
 import {
   commandsForProcessPlantAction,
   compileProcessPlant,
@@ -72,7 +72,7 @@ const unit = () => {
   const step = (seconds = 1) => {
     for (let second = 0; second < seconds; second += 1) {
       runtime.tick(1_000)
-      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run-operation' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'scene-operation' as SceneId, sourceRuntimeId: 'process-plant.local' })
     }
   }
   const controls: PlantControls = plantControlsFor(plant)
@@ -299,7 +299,7 @@ describe('an AI proposal on the stuck-open PORV, from its card to the window\'s 
       action: `SHUT ${target}`,
       from: 'OPEN',
       to: 'SHUT',
-      // Who, by kind: the Run records actors by id only, never shown raw ("actor:operator").
+      // Who, by kind: the scene records actors by id only, never shown raw ("actor:operator").
       proposer: 'AI agent · 10:01:01',
       proposerOrigin: 'ai',
       reason: 'PORV-456A stuck 20 % open with no demand: isolate it with its block valve',
@@ -481,7 +481,7 @@ describe('C2a: protection pushbuttons, who acted, consequence lines and the revi
 
   test('actors are named by kind, never by raw id', () => {
     expect([actorName('actor:operator'), actorName('actor:human:u-17'), actorName('actor:ai:assistant'), actorName('op-1', 'person'), actorName('assistant', 'ai'), actorName('actor:scene-timeline')])
-      .toEqual(['operator', 'operator', 'AI agent', 'operator', 'AI agent', 'the Run'])
+      .toEqual(['operator', 'operator', 'AI agent', 'operator', 'AI agent', 'the scene'])
   })
 
   test('World\'s consequence line shows on each option that takes something away and on the stored proposal\'s card, what it may set going apart', () => {

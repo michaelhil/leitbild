@@ -206,7 +206,7 @@ const computedStore = <T, D extends ReadableAtom<unknown>[]>(
   }
 
   let timer: ReturnType<typeof setTimeout> | undefined
-  const run = isBatched
+  const scene = isBatched
     ? (): void => {
         clearTimeout(timer)
         timer = setTimeout(set)
@@ -214,7 +214,7 @@ const computedStore = <T, D extends ReadableAtom<unknown>[]>(
     : set
 
   onMount($computed, () => {
-    const unbinds = deps.map($s => $s.listen(run))
+    const unbinds = deps.map($s => $s.listen(scene))
     set()
     return () => {
       for (const unbind of unbinds) unbind()

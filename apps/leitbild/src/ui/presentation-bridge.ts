@@ -45,14 +45,14 @@ export const createPresentationBridge = (config: {
       delivery.sentGeneration = agentsGeneration
       if (delivery.request.action.kind === 'reveal') {
         delivery.acknowledged = true; delivery.receiptStatus = 'applied'; delivery.stop()
-        config.postToWorld(presentationReceiptMessageSchema.parse({ type: 'leitbild:presentation-receipt', receipt: { requestId: delivery.request.id, documentId: delivery.request.recipient.documentId, status: 'applied', reason: 'The exact Run Assistant Room is shown and its current composer document is ready', at: new Date().toISOString() } }))
+        config.postToWorld(presentationReceiptMessageSchema.parse({ type: 'leitbild:presentation-receipt', receipt: { requestId: delivery.request.id, documentId: delivery.request.recipient.documentId, status: 'applied', reason: 'The exact scene Assistant Room is shown and its current composer document is ready', at: new Date().toISOString() } }))
       } else config.postToAgents(presentationDraftMessageSchema.parse({ type: 'leitbild:presentation-draft', request: delivery.request, room }))
     }
   }
   const compose = async (request: PresentationRequest): Promise<void> => {
     if (!current(request) || deliveries.has(request.id)) return
     const reveal = request.action.kind === 'reveal' && request.target.type === 'world.control' && request.target.id === 'assistant'
-    if (!reveal && (request.target.type !== 'world.composer' || request.target.id !== 'assistant' || request.action.kind !== 'draft')) return receipt(request, 'unavailable', 'This is not the Run Assistant or its composer')
+    if (!reveal && (request.target.type !== 'world.composer' || request.target.id !== 'assistant' || request.action.kind !== 'draft')) return receipt(request, 'unavailable', 'This is not the scene Assistant or its composer')
     const expectedGeneration = generation
     const controller = new AbortController()
     try {
@@ -109,7 +109,7 @@ export const createPresentationBridge = (config: {
         const parsed = presentationOfferMessageSchema.safeParse(data)
         if (!parsed.success) return config.error('World sent an invalid presentation receiver')
         const subject = config.subject(), next = parsed.data.recipient
-        if (next && (!subject || !sameResource(subject, next.subject))) return config.error('Presentation receiver belongs to another Run')
+        if (next && (!subject || !sameResource(subject, next.subject))) return config.error('Presentation receiver belongs to another scene')
         if (recipient && (!next || !sameReceiver(recipient, next))) clear()
         recipient = next; offer(); return
       }

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import type { SimulationRunId } from '../src/core/model/index.ts'
+import type { SceneId } from '../src/core/model/index.ts'
 import {
   answerProcessPlantQuery, compileProcessPlant, createProcessPlantProtectionRunner,
   compilePlantGraph, createProcessPlantRampRunner, createProcessPlantRuntime, createPwrReferencePlantDefinition,
@@ -84,7 +84,7 @@ test('AFW command lookup preserves actual protective floors and related reset ho
   for (let tick = 0; tick < 3; tick++) {
     instance.runtime.tick(1_000)
     instance.protection!.evaluate({ runtime: instance.runtime, elapsedMs: instance.runtime.elapsedMs(),
-      simulationRunId: 'run-command-controls' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+      sceneId: 'scene-command-controls' as SceneId, sourceRuntimeId: 'process-plant.local' })
   }
   const tags = ['AFW-A-CV', 'AFW-B-CV', 'AFW-C-CV', 'AFW-D-CV']
   const before = instance.runtime.snapshot()
@@ -113,7 +113,7 @@ test('a protective pushbutton retains its own latched consequence reset even whe
   instance.runtime.writeCommand({ type: 'setVariable', path: binding('RX-TRIP-MAN').path, value: true })
   instance.runtime.tick(1_000)
   instance.protection!.evaluate({ runtime: instance.runtime, elapsedMs: instance.runtime.elapsedMs(),
-    simulationRunId: 'run-command-controls' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+    sceneId: 'scene-command-controls' as SceneId, sourceRuntimeId: 'process-plant.local' })
   const selected = list(instance, { commands: [{ tagId: 'RX-TRIP-MAN' }] })
   const reset = selected.resets.find(row => row.ruleId === 'reactor-manual-trip')
   expect(reset).toEqual(list(instance, {}).resets.find(row => row.ruleId === 'reactor-manual-trip'))

@@ -38,7 +38,7 @@ describe('plant observation declarations (P2)', () => {
     expect(declaration.revision).toBe(`${lineStateProjectionRevision(plant)}:1000ms:955`)
   })
 
-  test('T12: labels are the unit\'s own, unique within it, and unique per Run once World qualifies them (R25)', () => {
+  test('T12: labels are the unit\'s own, unique within it, and unique per scene once World qualifies them (R25)', () => {
     const labels = declaration.observables.map(entry => entry.label)
     expect(new Set(labels).size).toBe(labels.length)
     expect(labels.filter(label => label.includes('Halden'))).toEqual([])
@@ -161,7 +161,7 @@ describe('plant observation declarations (P2)', () => {
     expect(limit(plantDeclaration(objectId, removed, recording))).toBeUndefined()
   })
 
-  test('series come from the Run\'s recording, else null', () => {
+  test('series come from the scene\'s recording, else null', () => {
     expect(observable('pressurizer.pressureMPa').series).toEqual({ seriesId: recordingSeriesIdFor(objectId, 'pressurizer.pressureMPa'), intervalMs: 1_000 })
     // Recorded controls, actual cooling delivery, finite DC support and channel
     // validity; unrecorded engineering diagnostics have no series.
@@ -197,7 +197,7 @@ describe('plant observation declarations (P2)', () => {
     const relief = ask({ objectIds: [objectId], elementIds: ['pressurizer.reliefValve'] }).declarations[0]
     expect(relief.elements).toEqual([{ id: 'pressurizer.reliefValve', class: 'reliefValve', label: 'PORV', shortLabel: 'PORV', parent: 'pressurizer' }])
     expect(relief.observables.map((entry: { ref: string }) => entry.ref.slice(objectId.length + 1)).sort()).toEqual(RELIEF_VALVE_PATHS)
-    expect(() => ask({ objectIds: ['plant:nowhere'] })).toThrow('No Process Plant plant:nowhere in this Run')
+    expect(() => ask({ objectIds: ['plant:nowhere'] })).toThrow('No Process Plant plant:nowhere in this scene')
   })
 })
 

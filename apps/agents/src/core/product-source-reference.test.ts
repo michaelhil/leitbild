@@ -47,7 +47,7 @@ describe('product source references', () => {
   })
 
   test('does not mistake ordinary code, URLs, or excluded paths for sources', () => {
-    expect(parseProductSourceReference('world.simulation-run.context')).toBeNull()
+    expect(parseProductSourceReference('world.scene.context')).toBeNull()
     expect(parseProductSourceReference('https://example.com/doc.md')).toBeNull()
     expect(parseProductSourceReference('apps/leitbild/deploy/env.json')).toBeNull()
     expect(parseProductSourceReference('../README.md')).toBeNull()

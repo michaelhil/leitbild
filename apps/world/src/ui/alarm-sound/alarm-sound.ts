@@ -1,15 +1,15 @@
-// The alarm sound of one Run in one browser (features/displays/alerts/audible.ts says what is due): every page that
-// shows the Run knows what is due, and one of them sounds it, as one annunciator sounds in one control room. The page
-// holding the Run's sound lock sounds; a page asks for the lock only while the browser lets it sound and it is in
+// The alarm sound of one scene in one browser (features/displays/alerts/audible.ts says what is due): every page that
+// shows the scene knows what is due, and one of them sounds it, as one annunciator sounds in one control room. The page
+// holding the scene's sound lock sounds; a page asks for the lock only while the browser lets it sound and it is in
 // sight, so a page whose sound waits for a press never holds the lock from one that could sound. The holder says so on
 // a BroadcastChannel every second, so a page that cannot sound itself still knows the sound is heard.
 //
-// The person's mute is this browser's, for every page and Run (as the theme is): it holds a due sound back and changes
-// nothing in the Run, no acknowledgement, no alarm state, no record. A page shows its control while a sound is due,
+// The person's mute is this browser's, for every page and scene (as the theme is): it holds a due sound back and changes
+// nothing in the scene, no acknowledgement, no alarm state, no record. A page shows its control while a sound is due,
 // sounding or held back, so a muted page never looks like a quiet plant (NUREG-0700 Rev. 4, 4.3.5-1, 4.3.6-1).
 
 import type { AlarmTone } from '../../features/displays/alerts/audible.ts'
-import type { SharedRunSocketPorts } from '../app/shared-run-socket.ts'
+import type { SharedSceneSocketPorts } from '../app/shared-scene-socket.ts'
 
 /** What a page's control shows: nothing while nothing is due. */
 export type AlarmSoundView =
@@ -45,8 +45,8 @@ export interface AlarmMuteStore {
 }
 
 export interface AlarmSoundPorts {
-  readonly channel: SharedRunSocketPorts['channel']
-  readonly lock: SharedRunSocketPorts['lock']
+  readonly channel: SharedSceneSocketPorts['channel']
+  readonly lock: SharedSceneSocketPorts['lock']
   readonly mute: AlarmMuteStore
   /** Made on first need; `changed` is called when the browser starts or stops letting the page sound. */
   readonly audio: (changed: () => void) => AlarmAudio
@@ -55,7 +55,7 @@ export interface AlarmSoundPorts {
 }
 
 export interface AlarmSound {
-  /** What is due now, from the Run's alerts as this page reads them; `ringBack`: an alarm returned to normal unacknowledged since the last update. */
+  /** What is due now, from the scene's alerts as this page reads them; `ringBack`: an alarm returned to normal unacknowledged since the last update. */
   readonly update: (due: { readonly tone: AlarmTone | null; readonly ringBack: boolean }) => void
   /** The page is out of sight (an external screen at rate 0): it sounds nothing and leaves the lock to the others. */
   readonly rest: (resting: boolean) => void

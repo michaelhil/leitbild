@@ -22,7 +22,7 @@ export const underTitle = (label: string, title: string, subject?: { readonly ob
   return subject?.element !== undefined && own.endsWith(` · ${subject.element}`) ? own.slice(0, -(subject.element.length + 3)) : own
 }
 
-/** A Run time as the footer and "since" read it: hh:mm:ss. */
+/** A scene time as the footer and "since" read it: hh:mm:ss. */
 export const clockText = (at: string | number): string => new Date(at).toISOString().slice(11, 19)
 
 /** A duration as the card writes it: "45 s", "4 min", "2 h". */

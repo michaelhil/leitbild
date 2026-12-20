@@ -4,7 +4,7 @@ import type { StoredScene } from '../src/core/scenes/stored.ts'
 import { fieldworkQueryIds } from '../src/packs/fieldwork/capabilities.ts'
 import { configOf } from '../src/packs/fieldwork/fixtures/engine-harness.ts'
 import { renameScene } from '../src/packs/fieldwork/fixtures/renaming.ts'
-import { openRun } from '../src/packs/fieldwork/fixtures/run-harness.ts'
+import { openScene } from '../src/packs/fieldwork/fixtures/scene-harness.ts'
 import type { Situation } from '../src/packs/fieldwork/situation/schema.ts'
 import { builtinScene } from '../src/scenes/definitions.ts'
 
@@ -104,9 +104,9 @@ const emergency = builtinScene('halden-emergency')
 describe('Fieldwork generality', () => {
   test('a renamed copy of the dispatch demo shows exactly the renamed words in its situation, so every word comes from configuration', async () => {
     const renaming = renameScene(emergency)
-    const read = async (scene: StoredScene): Promise<Situation> => {
-      const run = await openRun({ scene, paused: true })
-      try { return await run.query<Situation>(fieldworkQueryIds.situation, {}) } finally { await run.close() }
+    const read = async (written: StoredScene): Promise<Situation> => {
+      const scene = await openScene({ scene: written, paused: true })
+      try { return await scene.query<Situation>(fieldworkQueryIds.situation, {}) } finally { await scene.close() }
     }
     const [original, renamed] = [await read(emergency), await read(renaming.scene)]
     const { words, ...rest } = shownWords(original)

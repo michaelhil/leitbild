@@ -44,7 +44,7 @@ export const isHalted = (signature: Signature, unit: UnitRecord, atMs: number): 
 
 export const firedRecently = (combat: UnitCombat, atMs: number): boolean => combat.firedAtMs !== undefined && atMs - combat.firedAtMs < firedWindowMs
 
-/** The signature factor `f` of a unit at a Run time. */
+/** The signature factor `f` of a unit at a scene time. */
 export const signatureFactor = (signature: Signature, unit: UnitRecord, combat: UnitCombat, atMs: number): number =>
   signature['signature-factor'] * (isHalted(signature, unit, atMs) ? signature['halted-factor'] : 1) * (firedRecently(combat, atMs) ? signature['fired-factor'] : 1)
 

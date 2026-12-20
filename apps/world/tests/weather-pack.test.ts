@@ -8,7 +8,7 @@ import {
   type CommandEnvelope,
   type IsoTimestamp,
   type OperationalObject,
-  type SimulationRunId,
+  type SceneId,
 } from '../src/core/model/index.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { sceneOf } from './fixtures/scene.ts'
@@ -82,7 +82,7 @@ const envelope = (kind: string, payload: unknown): CommandEnvelope =>
   commandEnvelopeSchema.parse({
     id: 'command:' + crypto.randomUUID(),
     actorId: 'actor:test',
-    simulationRunId: 'run-test',
+    sceneId: 'scene-test',
     kind,
     targetObjectIds: [],
     issuedAt: nowIso(),
@@ -90,7 +90,7 @@ const envelope = (kind: string, payload: unknown): CommandEnvelope =>
   }) as CommandEnvelope
 const connect = (objects: OperationalObject[] = [], extra: Record<string, unknown> = {}) => {
   const config = testRuntimeConnectionConfig({
-    simulationRunId: 'run-test' as SimulationRunId,
+    sceneId: 'scene-test' as SceneId,
     runtimeIds: ['weather.local'],
   })
   return createLocalWeatherPackRuntimeAdapter().connect({

@@ -52,9 +52,9 @@ const syncDirectory = async (path: string): Promise<void> => {
   try { await directory.sync() } finally { await directory.close() }
 }
 
-// This is selected Run source evidence, not a second editable knowledge catalog.
+// This is selected run source evidence, not a second editable knowledge catalog.
 // Publish without overwrite, and finish durable file/directory writes before a
-// command can accept a Run pinned to this revision. Concurrent equal writes dedupe.
+// command can accept a run pinned to this revision. Concurrent equal writes dedupe.
 const retain = async (directory: string, path: string, contents: string): Promise<void> => {
   let existing: string | undefined
   try { existing = await readFile(path, 'utf8') } catch (error) {

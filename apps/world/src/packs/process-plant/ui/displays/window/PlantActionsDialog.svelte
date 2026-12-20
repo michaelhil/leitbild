@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import { Play, X } from 'lucide-svelte'
-  import type { SimulationRunId } from '../../../../../core/model/index.ts'
+  import type { SceneId } from '../../../../../core/model/index.ts'
   import { runOnMount } from '../../../../../ui/svelte-lifecycle.svelte.ts'
   import { readProcessPlantCatalog, type ProcessPlantActionCatalogEntry } from '../../plant-client.ts'
   import type { WindowPlant } from './window-operations.ts'
@@ -14,17 +14,17 @@
   // action must never land on a Plant the instructor did not see named.
 
   interface Props {
-    readonly simulationRunId: SimulationRunId
+    readonly sceneId: SceneId
     readonly plant: WindowPlant
     readonly runningActionId: string | null
     readonly run: (plant: WindowPlant, action: ProcessPlantActionCatalogEntry, parameters: Readonly<Record<string, number>>) => void
     readonly close: () => void
   }
 
-  let { simulationRunId, plant, runningActionId, run, close }: Props = $props()
+  let { sceneId, plant, runningActionId, run, close }: Props = $props()
 
   const target = untrack(() => plant)
-  const runId = untrack(() => simulationRunId)
+  const openSceneId = untrack(() => sceneId)
 
   let actions = $state<ReadonlyArray<ProcessPlantActionCatalogEntry> | null>(null)
   let loading = $state(false)
@@ -38,7 +38,7 @@
     loading = true
     loadError = null
     try {
-      const catalog = await readProcessPlantCatalog(runId)
+      const catalog = await readProcessPlantCatalog(openSceneId)
       if (disposed) return
       actions = catalog.actions
       inputs = Object.fromEntries(catalog.actions.map(action => [

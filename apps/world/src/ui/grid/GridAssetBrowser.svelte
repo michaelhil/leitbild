@@ -1,6 +1,6 @@
 <script lang="ts">
   import { ChevronLeft, ChevronRight, LocateFixed, RefreshCw, Search } from 'lucide-svelte'
-  import type { SimulationRunId } from '../../core/model/index.ts'
+  import type { SceneId } from '../../core/model/index.ts'
   import {
     gridClearDerateCommandKind,
     gridCloseBranchCommandKind,
@@ -30,7 +30,7 @@
   import { electricGridDestructiveCommandKinds } from '../../packs/electric-grid/commands/index.ts'
   import { gridResetBranchProtectionCommandKind } from '../../packs/electric-grid/commands/protection.ts'
   import { gridHvdcSetpointGuidance, gridShedLoadPlan, type GridShedLoadPlan } from '../../packs/electric-grid/ui/operator-commands.ts'
-  import { invokeSimulationRunCapability, querySimulationRunCapability } from '../simulation-run-client.ts'
+  import { invokeSceneCapability, querySceneCapability } from '../scene-client.ts'
   import { untrack } from 'svelte'
   import { runOnMount } from '../svelte-lifecycle.svelte.ts'
   import { createGridAssetRequestOrder } from './asset-request-order.ts'
@@ -59,7 +59,7 @@
   }
 
   interface Props {
-    readonly simulationRunId: SimulationRunId
+    readonly sceneId: SceneId
     readonly gridId: string
     readonly refreshRevision: string
     /** The selected asset; the panel owns it so the map can select and highlight it too. */
@@ -68,7 +68,7 @@
     readonly onFocusMap?: (target: MapTarget) => void
   }
 
-  const { simulationRunId, gridId, refreshRevision, selectedAssetId, onSelectAsset, onFocusMap = () => undefined }: Props = $props()
+  const { sceneId, gridId, refreshRevision, selectedAssetId, onSelectAsset, onFocusMap = () => undefined }: Props = $props()
   const pageSize = 40
   const kindOptions: ReadonlyArray<{ readonly value: AssetKind | 'all'; readonly label: string }> = [
     { value: 'all', label: 'All' },
@@ -94,8 +94,8 @@
   let commandStatus = $state<string | null>(null)
   let commandEmergency = $state(false)
   let pendingConfirmation = $state<{ readonly operationId: string; readonly value: number; readonly emergency: boolean } | null>(null)
-  const listRequests = createGridAssetRequestOrder(() => JSON.stringify([simulationRunId, gridId, refreshRevision, searchText, kind, offset]))
-  const detailRequests = createGridAssetRequestOrder(() => JSON.stringify([simulationRunId, gridId, refreshRevision, selectedAssetId]))
+  const listRequests = createGridAssetRequestOrder(() => JSON.stringify([sceneId, gridId, refreshRevision, searchText, kind, offset]))
+  const detailRequests = createGridAssetRequestOrder(() => JSON.stringify([sceneId, gridId, refreshRevision, selectedAssetId]))
   let searchTimer: ReturnType<typeof setTimeout> | null = null
 
   const numberField = (fields: Readonly<Record<string, unknown>> | undefined, key: string): number => {
@@ -140,7 +140,7 @@
   const pageCount = $derived(Math.max(1, Math.ceil(total / pageSize)))
 
   const queryResult = async (requestKind: string, payload: unknown): Promise<unknown> => {
-    return await querySimulationRunCapability(simulationRunId, requestKind, payload)
+    return await querySceneCapability(sceneId, requestKind, payload)
   }
 
   const loadDetail = async (assetId: string): Promise<void> => {
@@ -300,11 +300,11 @@
   const invokeOperation = async (operationId: string, value: number, emergency: boolean): Promise<void> => {
     if (!detail) return
     pendingConfirmation = null
-    const requestedRunId = simulationRunId, requestedGridId = gridId, requestedAssetId = detail.id
-    const stillSelected = (): boolean => simulationRunId === requestedRunId && gridId === requestedGridId && selectedAssetId === requestedAssetId
+    const requestedSceneId = sceneId, requestedGridId = gridId, requestedAssetId = detail.id
+    const stillSelected = (): boolean => sceneId === requestedSceneId && gridId === requestedGridId && selectedAssetId === requestedAssetId
     commandStatus = 'Sending…'
     try {
-      const response = await invokeSimulationRunCapability(simulationRunId, {
+      const response = await invokeSceneCapability(sceneId, {
         capabilityId: operationId,
         input: payloadFor(operationId, value, emergency),
       })
@@ -400,14 +400,14 @@
   }
 
   $effect(() => {
-    simulationRunId
+    sceneId
     gridId
     refreshRevision
     untrack(() => void loadAssets(false))
   })
 
   $effect(() => {
-    simulationRunId
+    sceneId
     gridId
     selectedAssetId
     untrack(() => {
@@ -419,7 +419,7 @@
   })
 
   $effect(() => {
-    simulationRunId
+    sceneId
     gridId
     refreshRevision
     const assetId = selectedAssetId

@@ -950,7 +950,7 @@
       {
         "id": "explore",
         "title": "Judge the 30 minutes",
-        "instruction": "Calls keep coming for 30 minutes. At any stopping point, compare actual arrival times from history with the objectives: P1 within 8 min, the guest harbour car fire within 4 min and P2 within 12 min. Copy the Run before trying a different approach. Acknowledging this card records your choice to continue, not a score.",
+        "instruction": "Calls keep coming for 30 minutes. At any stopping point, compare actual arrival times from history with the objectives: P1 within 8 min, the guest harbour car fire within 4 min and P2 within 12 min. Copy the scene before trying a different approach. Acknowledging this card records your choice to continue, not a score.",
         "effects": [],
         "completion": {
           "kind": "acknowledge"

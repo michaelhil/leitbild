@@ -100,7 +100,7 @@ export const stub = (end: Point, to: Point, box: Box): ReadonlyArray<Point> => {
 }
 
 
-/** A network drawing; `frozen`: the sample no longer follows the Run, so no alert colour and no reading shows (W8.1). */
+/** A network drawing; `frozen`: the sample no longer follows the scene, so no alert colour and no reading shows (W8.1). */
 export const networkDrawing = (section: Topology, observations: ReadonlyArray<Observation>, frozen = false): NetworkDrawing => {
   const px = (grid: number): number => grid * VIGNETTE_ROW_PX
   const byId = new Map(section.nodes.map(node => [node.id, node]))

@@ -23,8 +23,8 @@ export type ProcessPlantUnitProjectionField = z.infer<typeof processPlantUnitPro
 
 /**
  * A rate the Plant's model declares on an energy source or sink, as read at
- * a Run time. The projection's `updatedAt` is wall time; `simulationTime` is
- * the Run time the historian records the same variable at, so a trend can
+ * a scene time. The projection's `updatedAt` is wall time; `simulationTime` is
+ * the scene time the historian records the same variable at, so a trend can
  * continue its recorded series with these readings.
  */
 export const processPlantUnitEnergyReadingSchema = z.object({

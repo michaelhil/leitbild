@@ -94,9 +94,9 @@ export const normaliseMermaidSource = (src: string): string => {
     // offsets stay aligned (not strictly required for `replace`, but
     // makes the regex math straightforward).
     const masks: string[] = []
-    const masked = line.replace(/"[^"\n]*"/g, run => {
+    const masked = line.replace(/"[^"\n]*"/g, scene => {
       const idx = masks.length
-      masks.push(run)
+      masks.push(scene)
       return `__MMQ__${idx}__MMQ__`
     })
     const quoted = masked.replace(

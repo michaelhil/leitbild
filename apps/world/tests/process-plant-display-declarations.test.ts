@@ -158,7 +158,7 @@ describe('presentation of states and pushbuttons', () => {
     expect(processGraphPresentationSchema.safeParse({ momentary: [] }).success).toBe(false)
   })
 
-  test('pushbutton marks and aspect words leave the Plant identity that persisted Runs are bound to', () => {
+  test('pushbutton marks and aspect words leave the Plant identity that persisted scenes are bound to', () => {
     const definition = createPwrReferencePlantDefinition({ id: 'plant:declarations', loopCount: 4 })
     const spec = presenting('safetyInjectionBlockLogic', { momentary: ['blockPushbutton'] })
     const worded = { ...spec, components: spec.components.map(entry => String(entry.id) === 'turbine' ? { ...entry, metadata: { ...entry.metadata, presentation: { ...entry.metadata?.presentation, states: { outputBreakerClosed: { on: 'ON LINE', off: 'OFF LINE' } } } } } : entry) }

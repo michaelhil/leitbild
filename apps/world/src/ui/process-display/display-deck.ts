@@ -4,14 +4,14 @@ import type { WorldPackDescriptor } from '../../core/packs/protocol.ts'
 import { DASHBOARD_VIEW_TYPE, listingRefusal } from './display-window-messages.ts'
 import type { DisplayKind } from './display-zoom.ts'
 
-// The displays the one display window steps through: the Run's dashboard
+// The displays the one display window steps through: the scene's dashboard
 // (R4, D-H: beside the defaults, not in their place), World's default display
-// of each asset the Run observes, in rail order, then the displays the
+// of each asset the scene observes, in rail order, then the displays the
 // conversation's answers composed, oldest first. New answers append, but
 // positions do shift: the conversation lists only its 30 most recent displays,
 // so the oldest drops off the front, and the defaults are inserted ahead of
-// the answers as the Run's assets load. The window never changes what it shows
-// by itself: the shown display stays (and says why) when it leaves the Run or
+// the answers as the scene's assets load. The window never changes what it shows
+// by itself: the shown display stays (and says why) when it leaves the scene or
 // the conversation, and a new answer only raises "New".
 
 /** Mounted display frames: the shown one and the three most recently shown. */
@@ -21,14 +21,14 @@ export const DISPLAY_DECK_MOUNTED_LIMIT = 4
 export const packObserves = (descriptor: Pick<WorldPackDescriptor, 'contributions'>): boolean =>
   descriptor.contributions.some(contribution => contribution.kind === 'observation')
 
-/** The Run's observed assets in rail order, then those the rail does not list. */
+/** The scene's observed assets in rail order, then those the rail does not list. */
 export const observedAssetsOf = <O extends { readonly id: string }>(rail: ReadonlyArray<O>, all: ReadonlyArray<O>, observed: (object: O) => boolean): ReadonlyArray<O> => {
   const inRail = rail.filter(observed)
   const railIds = new Set(inRail.map(object => object.id))
   return [...inRail, ...all.filter(object => observed(object) && !railIds.has(object.id))]
 }
 
-/** An observed asset of the Run, as the rail lists it. */
+/** An observed asset of the scene, as the rail lists it. */
 export interface DeckAsset {
   readonly objectId: ObjectId
   readonly packId: string
@@ -45,22 +45,22 @@ interface DeckEntryBase {
 export interface AssetDeckEntry extends DeckEntryBase {
   readonly source: 'asset'
   readonly asset: DeckAsset
-  /** False once the asset left the Run while its display was shown. */
-  readonly inRun: boolean
+  /** False once the asset left the scene while its display was shown. */
+  readonly inScene: boolean
 }
 
 export interface AnswerDeckEntry extends DeckEntryBase {
   readonly source: 'answer'
   readonly listing: EmbeddedViewListing
-  /** The display is about another Run than the one this window belongs to. */
-  readonly otherRun: boolean
+  /** The display is about another scene than the one this window belongs to. */
+  readonly otherScene: boolean
   /** False while the conversation does not list it (it left, or was opened before the list caught up). */
   readonly listed: boolean
   /** Why this window cannot show it (another view type), said in place of its frame; null where it can. */
   readonly refusal: string | null
 }
 
-/** The whole Run's dashboard (ui/embed/dashboard): first in the deck, beside the assets' defaults. */
+/** The whole scene's dashboard (ui/embed/dashboard): first in the deck, beside the assets' defaults. */
 export interface DashboardDeckEntry extends DeckEntryBase {
   readonly source: 'dashboard'
   readonly envelope: EmbeddedViewEnvelope
@@ -77,24 +77,24 @@ export interface ShownDeckEntry {
 }
 
 export const ASSET_CAPTION = 'Overview'
-export const LEFT_RUN_CAPTION = 'No longer in this Run'
+export const LEFT_SCENE_CAPTION = 'No longer in this scene'
 export const LEFT_CONVERSATION_CAPTION = 'No longer in the conversation'
-const OTHER_RUN_SUFFIX = ' · other Run'
+const OTHER_SCENE_SUFFIX = ' · other scene'
 
-export const assetDeckKey = (simulationRunId: string, objectId: string): string => `asset:${simulationRunId}:${objectId}`
+export const assetDeckKey = (sceneId: string, objectId: string): string => `asset:${sceneId}:${objectId}`
 
 // Agents' keys are its own; a prefix keeps them apart from asset keys.
 export const answerDeckKey = (listingKey: string): string => `answer:${listingKey}`
 
 export const DASHBOARD_TITLE = 'Dashboard'
-export const DASHBOARD_CAPTION = 'Whole Run'
+export const DASHBOARD_CAPTION = 'Whole scene'
 
-/** The whole Run's dashboard as the deck lists it; `envelope` is its view (ui/embed/dashboard/dashboard.ts dashboardEnvelope). */
-export const dashboardDeckEntry = (simulationRunId: string, envelope: EmbeddedViewEnvelope): DashboardDeckEntry =>
-  ({ source: 'dashboard', key: `dashboard:${simulationRunId}`, title: DASHBOARD_TITLE, caption: DASHBOARD_CAPTION, kind: 'generated', envelope })
+/** The whole scene's dashboard as the deck lists it; `envelope` is its view (ui/embed/dashboard/dashboard.ts dashboardEnvelope). */
+export const dashboardDeckEntry = (sceneId: string, envelope: EmbeddedViewEnvelope): DashboardDeckEntry =>
+  ({ source: 'dashboard', key: `dashboard:${sceneId}`, title: DASHBOARD_TITLE, caption: DASHBOARD_CAPTION, kind: 'generated', envelope })
 
 // Listings keep their identity until the next list replaces them, so each
-// state is read once however often the Run's objects change.
+// state is read once however often the scene's objects change.
 const namedObjects = new WeakMap<EmbeddedViewListing, ReadonlySet<string>>()
 
 /** The objects a vignette's state names, in order: its refs' and chips' objects and its views' object ids; a state that is no JSON names none (its frame says why). */
@@ -117,28 +117,28 @@ const objectsOf = (listing: EmbeddedViewListing): ReadonlySet<string> => {
   return named
 }
 
-const assetEntry = (simulationRunId: string, asset: DeckAsset): AssetDeckEntry => ({
+const assetEntry = (sceneId: string, asset: DeckAsset): AssetDeckEntry => ({
   source: 'asset',
-  key: assetDeckKey(simulationRunId, asset.objectId),
+  key: assetDeckKey(sceneId, asset.objectId),
   title: asset.label,
   caption: ASSET_CAPTION,
   kind: 'generated',
   asset,
-  inRun: true,
+  inScene: true,
 })
 
-export const answerDeckEntry = (simulationRunId: string, listing: EmbeddedViewListing): AnswerDeckEntry => {
-  const otherRun = listing.envelope.subject.type === 'world.simulation-run' && listing.envelope.subject.id !== simulationRunId
+export const answerDeckEntry = (sceneId: string, listing: EmbeddedViewListing): AnswerDeckEntry => {
+  const otherScene = listing.envelope.subject.type === 'world.scene' && listing.envelope.subject.id !== sceneId
   const refusal = listingRefusal(listing.envelope)
   return {
     source: 'answer',
     key: answerDeckKey(listing.key),
     title: listing.envelope.title,
-    caption: `${listing.caption}${otherRun ? OTHER_RUN_SUFFIX : ''}`,
-    // A dashboard (another scope's, opened from the Run's) is drawn for its frame; a vignette is advice.
+    caption: `${listing.caption}${otherScene ? OTHER_SCENE_SUFFIX : ''}`,
+    // A dashboard (another scope's, opened from the scene's) is drawn for its frame; a vignette is advice.
     kind: listing.envelope.viewType === DASHBOARD_VIEW_TYPE ? 'generated' : 'advice',
     listing,
-    otherRun,
+    otherScene,
     listed: true,
     refusal,
   }
@@ -151,30 +151,30 @@ const insertAt = <T>(items: ReadonlyArray<T>, index: number, item: T): ReadonlyA
 
 /** The assets' defaults in rail order, then the answers' displays oldest first, with the shown entry kept where it was. */
 export const buildDisplayDeck = (input: {
-  readonly simulationRunId: string
+  readonly sceneId: string
   readonly assets: ReadonlyArray<DeckAsset>
   readonly listings: ReadonlyArray<EmbeddedViewListing>
   readonly shown: ShownDeckEntry | null
 }): ReadonlyArray<DeckEntry> => {
-  let defaults: ReadonlyArray<DeckEntry> = input.assets.map(asset => assetEntry(input.simulationRunId, asset))
-  let answers: ReadonlyArray<DeckEntry> = input.listings.map(listing => answerDeckEntry(input.simulationRunId, listing))
+  let defaults: ReadonlyArray<DeckEntry> = input.assets.map(asset => assetEntry(input.sceneId, asset))
+  let answers: ReadonlyArray<DeckEntry> = input.listings.map(listing => answerDeckEntry(input.sceneId, listing))
   const shown = input.shown
   if (shown !== null) {
     const { entry } = shown
     if (entry.source === 'asset' && !defaults.some(candidate => candidate.key === entry.key)) {
-      defaults = insertAt(defaults, shown.groupIndex, { ...entry, caption: LEFT_RUN_CAPTION, inRun: false })
+      defaults = insertAt(defaults, shown.groupIndex, { ...entry, caption: LEFT_SCENE_CAPTION, inScene: false })
     }
     if (entry.source === 'answer' && !answers.some(candidate => candidate.key === entry.key)) {
       const caption = shown.wasListed
-        ? `${LEFT_CONVERSATION_CAPTION}${entry.otherRun ? OTHER_RUN_SUFFIX : ''}`
-        : answerDeckEntry(input.simulationRunId, entry.listing).caption
+        ? `${LEFT_CONVERSATION_CAPTION}${entry.otherScene ? OTHER_SCENE_SUFFIX : ''}`
+        : answerDeckEntry(input.sceneId, entry.listing).caption
       answers = insertAt(answers, shown.groupIndex, { ...entry, caption, listed: false })
     }
   }
   return [...defaults, ...answers]
 }
 
-/** The window's deck: the whole Run's dashboard first, then the display deck (buildDisplayDeck). */
+/** The window's deck: the whole scene's dashboard first, then the display deck (buildDisplayDeck). */
 export const buildWindowDeck = (input: Parameters<typeof buildDisplayDeck>[0] & { readonly dashboard: DashboardDeckEntry }): ReadonlyArray<DeckEntry> =>
   [input.dashboard, ...buildDisplayDeck(input)]
 
@@ -352,33 +352,33 @@ export type DeckAssetTarget =
   | { readonly ok: false; readonly reason: string }
 
 /**
- * Whether the page has opened the window's Run. Its assets' tools and
- * procedures need the opened Run; a display does not, since it samples its
- * Run itself, so the window shows displays while the Run opens or after it
+ * Whether the page has opened the window's scene. Its assets' tools and
+ * procedures need the opened scene; a display does not, since it samples its
+ * scene itself, so the window shows displays while the scene opens or after it
  * failed to, and says why the tools are off.
  */
-export type DeckRunJoin =
+export type DeckSceneJoin =
   | { readonly state: 'joining' }
   | { readonly state: 'joined' }
   | { readonly state: 'failed'; readonly reason: string }
 
-const runJoinReason = (join: DeckRunJoin): string | null =>
-  join.state === 'joined' ? null : join.state === 'joining' ? 'This Run is still opening' : `This Run could not be opened: ${join.reason}`
+const sceneJoinReason = (join: DeckSceneJoin): string | null =>
+  join.state === 'joined' ? null : join.state === 'joining' ? 'This scene is still opening' : `This scene could not be opened: ${join.reason}`
 
-export const deckEntryAsset = (entry: DeckEntry, assets: ReadonlyArray<DeckAsset>, join: DeckRunJoin): DeckAssetTarget => {
-  if (entry.source === 'dashboard') return { ok: false, reason: 'The dashboard is about the whole Run' }
+export const deckEntryAsset = (entry: DeckEntry, assets: ReadonlyArray<DeckAsset>, join: DeckSceneJoin): DeckAssetTarget => {
+  if (entry.source === 'dashboard') return { ok: false, reason: 'The dashboard is about the whole scene' }
   if (entry.source === 'answer' && ['engineering.result', 'engineering.continuation'].includes(entry.listing.envelope.viewType)) return { ok: false, reason: 'Engineering evidence has no live asset controls' }
   if (entry.source === 'answer' && entry.refusal !== null) return { ok: false, reason: `Not a display this window shows: ${entry.refusal}` }
-  if (entry.source === 'answer' && entry.otherRun) return { ok: false, reason: 'Belongs to another Run' }
-  const waiting = runJoinReason(join)
+  if (entry.source === 'answer' && entry.otherScene) return { ok: false, reason: 'Belongs to another scene' }
+  const waiting = sceneJoinReason(join)
   if (waiting !== null) return { ok: false, reason: waiting }
   if (entry.source === 'asset') {
     const asset = assets.find(candidate => candidate.objectId === entry.asset.objectId)
-    return asset ? { ok: true, asset } : { ok: false, reason: `${entry.asset.label} is no longer in this Run` }
+    return asset ? { ok: true, asset } : { ok: false, reason: `${entry.asset.label} is no longer in this scene` }
   }
-  // An answer's display is about the assets of the Run it names (a ref's object before its '#'), its lead subject first.
+  // An answer's display is about the assets of the scene it names (a ref's object before its '#'), its lead subject first.
   const named = [...objectsOf(entry.listing)].flatMap(objectId => assets.filter(candidate => candidate.objectId === objectId))
-  if (named.length === 0) return { ok: false, reason: 'The display names no asset of this Run' }
+  if (named.length === 0) return { ok: false, reason: 'The display names no asset of this scene' }
   return named.length === 1 ? { ok: true, asset: named[0]! } : { ok: true, asset: named[0]!, among: named.length }
 }
 
@@ -406,7 +406,7 @@ export type DisplayWindowTarget =
   | { readonly kind: 'dashboard' }
   | { readonly kind: 'asset'; readonly objectId: string; readonly select?: string }
   | { readonly kind: 'listing'; readonly listing: EmbeddedViewListing }
-  | { readonly kind: 'subject'; readonly runId: string; readonly subject: string; readonly title?: string }
+  | { readonly kind: 'subject'; readonly sceneId: string; readonly subject: string; readonly title?: string }
 
 export interface DisplayWindowRequest {
   /** Distinguishes repeated requests for the same target. */
@@ -419,7 +419,7 @@ export interface DisplayWindowRequest {
 /** The entry a request opens: the deck's own when present, else the self-contained listing. */
 export const requestedDeckEntry = (
   deck: ReadonlyArray<DeckEntry>,
-  simulationRunId: string,
+  sceneId: string,
   target: Exclude<DisplayWindowTarget, { readonly kind: 'subject' }>,
 ): DeckEntry | null => {
   if (target.kind === 'dashboard') return deck.find(entry => entry.source === 'dashboard') ?? null
@@ -427,5 +427,5 @@ export const requestedDeckEntry = (
     return deck.find(entry => entry.source === 'asset' && entry.asset.objectId === target.objectId) ?? null
   }
   const key = answerDeckKey(target.listing.key)
-  return deck.find(entry => entry.key === key) ?? { ...answerDeckEntry(simulationRunId, target.listing), listed: false }
+  return deck.find(entry => entry.key === key) ?? { ...answerDeckEntry(sceneId, target.listing), listed: false }
 }

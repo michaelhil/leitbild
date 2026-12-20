@@ -14,5 +14,5 @@
       "includeContext": {"participants": true, "activity": false, "knownAgents": false}
     }]
   },
-  "deck": {"entries": [{"id": "investigate", "label": "Investigate engineering options", "description": "Discover supported research evidence and propose a quantitative investigation.", "action": {"kind": "post-message", "content": "Discover the engineering research capabilities in this Room's scope. Explain the permitted evidence and propose a useful quantitative investigation with explicit assumptions. Do not change the live Run."}}]}
+  "deck": {"entries": [{"id": "investigate", "label": "Investigate engineering options", "description": "Discover supported research evidence and propose a quantitative investigation.", "action": {"kind": "post-message", "content": "Discover the engineering research capabilities in this Room's scope. Explain the permitted evidence and propose a useful quantitative investigation with explicit assumptions. Do not change the live scene."}}]}
 }

@@ -46,7 +46,7 @@ export const isViewHostAnnouncement = (event: ViewHostEvent, page: ViewHostPage)
 
 export const viewOpenMessage = (view: EmbeddedViewListing): EmbeddedViewOpenMessage => ({ type: 'leitbild:view-open', view })
 
-/** Asks the window for one subject's default display on its Run (a proposal's element, `<objectId>#<item>`), with Back to what it shows (Q23). */
+/** Asks the window for one subject's default display on its scene (a proposal's element, `<objectId>#<item>`), with Back to what it shows (Q23). */
 export const viewSubjectOpenMessage = (resource: WorkspaceResourceReference, subject: string, title: string): EmbeddedViewSubjectOpenMessage =>
   embeddedViewSubjectOpenMessageSchema.parse({ type: 'leitbild:view-subject-open', resource, subject, title })
 
@@ -91,7 +91,7 @@ export const focusedListing = (listing: EmbeddedViewListing, at: string | undefi
 /** What this page tells an inline display once the Host relays for it: what it opens reaches the window. */
 export const inlineHostAnnouncement = (): EmbeddedViewHostMessage => ({ type: 'leitbild:view-host' })
 
-/** Where a display opens when this page is not inside the Host: the Workspace page with this room, never a Run. */
+/** Where a display opens when this page is not inside the Host: the Workspace page with this room, never a scene. */
 export const workspaceRoomHref = (workspaceId: string, roomId: string): string =>
   `/workspaces/${encodeURIComponent(workspaceId)}?${new URLSearchParams({ agents: roomId })}`
 

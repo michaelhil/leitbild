@@ -33,7 +33,7 @@ test('leitbild.app sets the framing headers on every path but World\'s, which se
   const world = single(/^\s*@world path_regexp world (.+)$/gm)
   expect(single(/^\s*@notWorld not path_regexp (.+)$/gm)).toBe(world)
   const routedToWorld = new RegExp(world)
-  for (const path of [`/workspaces/${RESERVED_WORKSPACE.id}/world/runs/run-ext-${'a'.repeat(26)}`, `/workspaces/${RESERVED_WORKSPACE.id}/world/embed/vignette`, '/assets/world/index.js', '/map/style.json']) {
+  for (const path of [`/workspaces/${RESERVED_WORKSPACE.id}/world/scenes/scene-ext-${'a'.repeat(26)}`, `/workspaces/${RESERVED_WORKSPACE.id}/world/embed/vignette`, '/assets/world/index.js', '/map/style.json']) {
     expect(routedToWorld.test(path)).toBe(true)
   }
   for (const path of ['/workspaces', `/workspaces/${RESERVED_WORKSPACE.id}`, '/wiki', '/api/workspaces', '/assets/index.js', `/workspaces/${RESERVED_WORKSPACE.id}/agents`]) {

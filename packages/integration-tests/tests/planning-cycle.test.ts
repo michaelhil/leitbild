@@ -1,6 +1,6 @@
 // The scripted Assistant cycle (design 9 row 5): facts, create, link, refresh, edits, generate, explain,
 // baseline, then a read from a new Room, all through Host with the Agents workspace tools, against World's
-// real planning facts query on a real Supply run. The Run's journal gains nothing from Planning, and every
+// real planning facts query on a real Supply run. The scene's journal gains nothing from Planning, and every
 // result stays within 4 KB. Generate runs on the real solver and checker.
 import { afterAll, expect, test } from 'bun:test'
 import { planInputsSchema } from '../../../apps/planning/src/plan/schema.ts'
@@ -10,7 +10,7 @@ const supplyRun = planInputsSchema.parse(await Bun.file(new URL('../../../apps/p
 const stack = await createPlanningStack()
 afterAll(() => stack.close())
 // A person starts the Definition's World scene through Host's normal launch (A1); Planning never does.
-const runId = await stack.start('world.prepared-scene', supplyRun.settings.prepared!.id, 'world.prepared-scene.start')
+const sceneId = await stack.start('world.prepared-scene', supplyRun.settings.prepared!.id, 'world.prepared-scene.start')
 
 const bytes = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).byteLength
 const one = async (room: ReturnType<typeof stack.room>, call: Record<string, unknown>) => {
@@ -23,13 +23,13 @@ const one = async (room: ReturnType<typeof stack.room>, call: Record<string, unk
 }
 
 test('the whole plan cycle through Host, with no World write', async () => {
-  const journal = stack.runEvents(runId)
+  const journal = stack.sceneEvents(sceneId)
   const assistant = stack.room('room-1')
   const scope = await assistant.explore({ view: 'scope' }) as { data: { definitions: any[]; resources: any[] } }
-  const run = scope.data.resources.find(resource => resource.target.ref.type === 'world.simulation-run' && resource.target.ref.id === runId).target
+  const scene = scope.data.resources.find(resource => resource.target.ref.type === 'world.scene' && resource.target.ref.id === sceneId).target
   const supplyDefinition = scope.data.definitions.find(definition => definition.target.ref.id === 'supply-run').target
 
-  const found = await one(assistant, { operationId: 'world.simulation-run.planning-facts', target: run, input: { text: 'truck' } })
+  const found = await one(assistant, { operationId: 'world.scene.planning-facts', target: scene, input: { text: 'truck' } })
   expect(found.items.length).toBeGreaterThan(0)
 
   const created = await one(assistant, { operationId: 'planning.plan.create', target: supplyDefinition, input: {} })
@@ -38,7 +38,7 @@ test('the whole plan cycle through Host, with no World write', async () => {
   expect(plan).toEqual({ kind: 'resource', ref: { workspaceId: stack.workspaceId, moduleId: 'planning', type: 'planning.plan', id: created.plan.id } })
   expect(created.attention[0].kind).toBe('world')
 
-  const linked = await one(assistant, { operationId: 'planning.plan.edit', target: plan, input: { edits: [{ edit: 'plan', run: runId }] }, expectedRevision: 1 })
+  const linked = await one(assistant, { operationId: 'planning.plan.edit', target: plan, input: { edits: [{ edit: 'plan', scene: sceneId }] }, expectedRevision: 1 })
   // A plan-scoped edit never reads World: the link is saved with the values unread, and the Workspace-scoped refresh reads them.
   expect(linked.plan.revision).toBe(2)
   expect(linked.problems.length > 0 && linked.problems.every((problem: { code: string }) => problem.code === 'world-unread')).toBe(true)
@@ -69,9 +69,9 @@ test('the whole plan cycle through Host, with no World write', async () => {
   expect([stored.revision, stored.baselines.length, stored.options?.options.length]).toEqual([4, 1, 1])
   expect(stored.changes.map(change => change.kinds)).toEqual([[], ['plan'], ['refresh'], ['job'], [], []])
 
-  // Every value the case names came from World's real answer, and the Run's journal is as before.
+  // Every value the case names came from World's real answer, and the scene's journal is as before.
   expect(stored.inputs.world.facts.length).toBeGreaterThan(0)
-  expect(stack.runEvents(runId)).toBe(journal)
+  expect(stack.sceneEvents(sceneId)).toBe(journal)
 })
 
 test('refusals through Host carry their cause and the current revision', async () => {

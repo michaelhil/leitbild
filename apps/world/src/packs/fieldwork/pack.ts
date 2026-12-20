@@ -13,15 +13,15 @@ import { fieldworkPackView } from './ui-pack.ts'
  * The Fieldwork World Pack, registered with its runtime adapter in the World
  * application assembly beside the other road Pack, on the same routing.
  *
- * It is role-aware: in a Run that declares sides every object it writes
+ * It is role-aware: in a scene that declares sides every object it writes
  * carries its side, or `public` for a public type; its queries and refusals
  * answer within the viewer core stamps; a public object holds counts only;
  * a command id stays on objects its caller's view holds; and it emits no
  * realtime messages. In a scene with sides each declared group becomes
- * an operator role (`groups.ts`); without sides a Run is open.
+ * an operator role (`groups.ts`); without sides a scene is open.
  *
  * One link to another Pack, through what that Pack publishes: with the
- * Weather Pack in the Run road units move at the pace the weather at their
+ * Weather Pack in the scene road units move at the pace the weather at their
  * position allows (`interactions/road-weather.ts`, read by the runtime).
  */
 export const fieldworkPack: WorldPack = {

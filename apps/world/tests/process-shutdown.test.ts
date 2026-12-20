@@ -40,18 +40,18 @@ test('SIGTERM checkpoints a running Weather scene and restores it without clock 
     })
     const started = await invoke('world.prepared-scene.start', { definition: { ...definition.ref, revisionId: definition.currentRevisionId } })
     expect(started.status).toBe(201)
-    const runId = (await started.json() as { result: { id: string } }).result.id
-    const resource = { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: runId }
+    const sceneId = (await started.json() as { result: { id: string } }).result.id
+    const resource = { workspaceId, moduleId: 'world', type: 'world.scene', id: sceneId }
     await Bun.sleep(1200) // Cross a real Weather mechanics tick before signalling.
     child!.kill('SIGTERM')
     expect(await child!.exited).toBe(0)
     origin = await start()
-    const restored = await invoke('world.simulation-run.context', { resource })
+    const restored = await invoke('world.scene.context', { resource })
     expect(restored.status).toBe(200)
     const context = await restored.json() as { result: { context: { text: string; clock: string } } }
     expect(context.result.context.clock).toBe('simulation')
     expect(context.result.context.text.split('\n').length).toBeGreaterThan(1)
-    const inspected = await (await invoke('world.simulation-run.inspect', { resource })).json() as { result: { sections: Array<{ id: string; data?: { runtimeHealth?: Array<{ state: string }> } }> } }
+    const inspected = await (await invoke('world.scene.inspect', { resource })).json() as { result: { sections: Array<{ id: string; data?: { runtimeHealth?: Array<{ state: string }> } }> } }
     const health = inspected.result.sections.find(section => section.id === 'live-state')?.data?.runtimeHealth ?? []
     expect(health.length).toBeGreaterThan(0)
     expect(health.every(entry => entry.state === 'ready')).toBe(true)

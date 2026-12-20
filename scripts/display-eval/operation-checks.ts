@@ -49,7 +49,7 @@ const measured = (rows: ReadonlyArray<any>, expected: NonNullable<OperationExpec
     && row.variable?.writable === false && row.quality?.status === 'good' && row.variable?.value === expected.value)
 }
 
-/** What the Run's Plants keep after the answer (control.proposals of each), as the probe reads it. */
+/** What the scene's Plants keep after the answer (control.proposals of each), as the probe reads it. */
 export interface ProposalsRead {
   readonly entries: ReadonlyArray<{ readonly id: string; readonly plantId: string; readonly path: string | null; readonly value: number | boolean | null; readonly status: string }>
 }

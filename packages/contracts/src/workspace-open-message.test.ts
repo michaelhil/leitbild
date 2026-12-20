@@ -4,8 +4,8 @@ import { workspaceOpenMessageSchema } from './resources.ts'
 describe('workspace open message', () => {
   test('accepts a Workspace address with or without a query', () => {
     expect(workspaceOpenMessageSchema.parse({ type: 'leitbild:workspace-open', address: '/workspaces/ws-1' }).address).toBe('/workspaces/ws-1')
-    expect(workspaceOpenMessageSchema.parse({ type: 'leitbild:workspace-open', address: '/workspaces/ws-1?world=run-1&planning=library' }).address)
-      .toBe('/workspaces/ws-1?world=run-1&planning=library')
+    expect(workspaceOpenMessageSchema.parse({ type: 'leitbild:workspace-open', address: '/workspaces/ws-1?world=scene-1&planning=library' }).address)
+      .toBe('/workspaces/ws-1?world=scene-1&planning=library')
   })
 
   test('refuses other addresses, fragments and extra fields', () => {

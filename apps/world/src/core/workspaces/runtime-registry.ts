@@ -5,8 +5,8 @@ import type { ProcedureSourceService } from '../../features/procedures/source.ts
 import type { PackRuntimeAdapter, PackWorkspaceCapability } from '../../simulation/protocol.ts'
 import type { CompiledScene } from '../model/index.ts'
 import type { SceneRuntimeResolver } from '../scenes/runtime-resolver.ts'
-import { createSimulationRunRegistry,type SimulationRunRegistry } from '../simulation-runs/registry.ts'
-import { SHARED_SCREENS } from '../simulation-runs/shared-screens.ts'
+import { createSceneRegistry,type SceneRegistry } from '../scenes/registry.ts'
+import { SHARED_SCREENS } from '../scenes/shared-screens.ts'
 import { listStoredScenes, type StoredScene } from '../scenes/stored.ts'
 import { mapWithConcurrency, workspaceFanOutLimit } from '../storage/bounded-fan-out.ts'
 import { createKeyedOperations } from '../storage/keyed-operations.ts'
@@ -15,16 +15,16 @@ import { worldWorkspacePaths } from './paths.ts'
 
 export interface WorldWorkspaceRuntime {
   readonly workspaceId: WorkspaceId
-  readonly simulationRuns: SimulationRunRegistry
+  readonly scenes: SceneRegistry
 }
 
-/** A provisioned Workspace's Simulation Runs: how many it stores and how many advance now. */
+/** A provisioned Workspace's scenes: how many it stores and how many advance now. */
 export interface WorldWorkspaceActivity {
   readonly workspaceId: WorkspaceId
-  /** Its Run directories, together with any Run loaded in memory. */
-  readonly storedRuns: number
-  /** Its loaded Runs whose clock plays or that maximum pace advances; a Run not loaded advances nothing. */
-  readonly advancingRuns: number
+  /** Its scene directories, together with any scene loaded in memory. */
+  readonly storedScenes: number
+  /** Its loaded scenes whose clock plays or that maximum pace advances; a scene not loaded advances nothing. */
+  readonly advancingScenes: number
 }
 
 export interface WorldWorkspaceRuntimeRegistry {
@@ -37,8 +37,8 @@ export interface WorldWorkspaceRuntimeRegistry {
   readonly withRuntime: <T>(id: WorkspaceId, work: (runtime: WorldWorkspaceRuntime) => Promise<T>) => Promise<T>
   readonly getLoaded: (id: WorkspaceId) => WorldWorkspaceRuntime | undefined
   /**
-   * Every provisioned Workspace's Simulation Run activity, from memory and one
-   * Run directory listing per Workspace. It loads no Workspace runtime or Run
+   * Every provisioned Workspace's scene activity, from memory and one
+   * scene directory listing per Workspace. It loads no Workspace runtime or scene
    * and changes no last-use order, lease or idle-close countdown.
    */
   readonly activity: () => Promise<ReadonlyArray<WorldWorkspaceActivity>>
@@ -71,7 +71,7 @@ export const createWorldWorkspaceRuntimeRegistry = (config: {
   let shuttingDown = false
   const build = (workspaceId: WorkspaceId): WorldWorkspaceRuntime => ({
     workspaceId,
-    simulationRuns: createSimulationRunRegistry({
+    scenes: createSceneRegistry({
       dataDir: config.dataDir,
       workspaceId,
       storageBudget,
@@ -83,7 +83,7 @@ export const createWorldWorkspaceRuntimeRegistry = (config: {
       ...(config.workspaceCapabilities === undefined ? {} : { workspaceCapabilities: config.workspaceCapabilities }),
       ...(config.idleRuntimeCloseDelayMs === undefined ? {} : { idleRuntimeCloseDelayMs: config.idleRuntimeCloseDelayMs }),
       ...(config.procedureSourceService === undefined ? {} : { procedureSourceService: config.procedureSourceService }),
-      // The reserved Workspace holds the Runs other sites show on their screens, under its own policy.
+      // The reserved Workspace holds the scenes other sites show on their screens, under its own policy.
       ...(workspaceId === RESERVED_WORKSPACE.id ? { sharedScreens: SHARED_SCREENS } : {}),
     }),
   })
@@ -94,11 +94,11 @@ export const createWorldWorkspaceRuntimeRegistry = (config: {
     if (current) { loaded.delete(id); loaded.set(id, current); return current }
     if (!await config.moduleState.get(id)) throw new Error(`World Module not provisioned: ${id}`)
     while (loaded.size >= maxLoadedWorkspaces) {
-      const candidate = [...loaded].find(([key, runtime]) => operations.get(key)!.activeCount() === 0 && runtime.simulationRuns.isIdle())
+      const candidate = [...loaded].find(([key, runtime]) => operations.get(key)!.activeCount() === 0 && runtime.scenes.isIdle())
       if (!candidate) throw Object.assign(new Error(`World Workspace runtime capacity (${maxLoadedWorkspaces}) is occupied by active work`), { code: 'workspace_capacity_exceeded' })
       await lifecycle.run(candidate[0], async () => {
         const runtime = loaded.get(candidate[0])
-        if (runtime && operations.get(candidate[0])!.activeCount() === 0 && runtime.simulationRuns.isIdle()) await closeLoaded(candidate[0])
+        if (runtime && operations.get(candidate[0])!.activeCount() === 0 && runtime.scenes.isIdle()) await closeLoaded(candidate[0])
       })
     }
     const runtime = build(id)
@@ -126,11 +126,11 @@ export const createWorldWorkspaceRuntimeRegistry = (config: {
   const closeLoaded = async (id: WorkspaceId): Promise<boolean> => {
     const runtime = loaded.get(id)
     if (!runtime) return false
-    // Waits on this Workspace's Runs end at once, so draining its requests does
-    // not sit out a 20 s wait; every other request finishes before the Runs close.
-    runtime.simulationRuns.beginClose()
+    // Waits on this Workspace's scenes end at once, so draining its requests does
+    // not sit out a 20 s wait; every other request finishes before the scenes close.
+    runtime.scenes.beginClose()
     await operations.get(id)!.close()
-    await runtime.simulationRuns.shutdown()
+    await runtime.scenes.shutdown()
     loaded.delete(id)
     operations.delete(id)
     return true
@@ -139,14 +139,14 @@ export const createWorldWorkspaceRuntimeRegistry = (config: {
 
   const activityOf = async (workspaceId: WorkspaceId): Promise<WorldWorkspaceActivity> => {
     const stored = await listStoredScenes(worldWorkspacePaths(config.dataDir, workspaceId).scenes)
-    // Read after the listing, so the loaded Runs are as current as the answer.
+    // Read after the listing, so the loaded scenes are as current as the answer.
     const runtime = loaded.get(workspaceId)
-    if (!runtime) return { workspaceId, storedRuns: stored.length, advancingRuns: 0 }
-    const runs = runtime.simulationRuns.activity()
+    if (!runtime) return { workspaceId, storedScenes: stored.length, advancingScenes: 0 }
+    const scenes = runtime.scenes.activity()
     return {
       workspaceId,
-      storedRuns: new Set([...stored, ...runs.loadedRunIds]).size,
-      advancingRuns: runs.advancingRunIds.length,
+      storedScenes: new Set([...stored, ...scenes.loadedSceneIds]).size,
+      advancingScenes: scenes.advancingSceneIds.length,
     }
   }
 

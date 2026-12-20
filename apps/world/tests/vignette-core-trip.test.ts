@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import type { IsoTimestamp, ObjectId, SimulationRunId } from '../src/core/model/index.ts'
+import type { IsoTimestamp, ObjectId, SceneId } from '../src/core/model/index.ts'
 import type { Observation } from '../src/core/observation/model.ts'
 import type { VignetteSection } from '../src/features/displays/compose/model.ts'
 import { bindingRefs, FLOW_ROOM, overviewOf, topologySection } from '../src/features/displays/compose/topology.ts'
@@ -34,7 +34,7 @@ const started = () => {
   const run = (seconds: number): void => {
     for (let second = 0; second < seconds; second += 1) {
       runtime.tick(1_000)
-      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run-core-trip' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'scene-core-trip' as SceneId, sourceRuntimeId: 'process-plant.local' })
     }
   }
   const act = (actionId: string): void => {
@@ -75,7 +75,7 @@ describe('the core on the unit overview (W1.2)', () => {
     const { text, vessel } = core(plantRun.sampled())
     const lines = text.lines.map(line => line.text)
     expect(lines.slice(0, 2)).toEqual(['Core', 'Rods on bottom'])
-    // Three minutes after a loss of offsite power, as Run A stands: "Rods on bottom 4.4×10⁻⁷ A" (plan v5 W1.2).
+    // Three minutes after a loss of offsite power, as scene A stands: "Rods on bottom 4.4×10⁻⁷ A" (plan v5 W1.2).
     expect(`${lines[1]} ${lines[2]}`).toMatch(/^Rods on bottom \d\.\d×10⁻[¹²³⁴⁵⁶⁷⁸⁹⁰]+ A$/)
     expect(text.outline).toBeNull()
     expect(vessel.parts).toEqual([[1, 1, 1, 1], [1, 1, 1, 1]])

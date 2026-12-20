@@ -20,7 +20,7 @@ const job = (key: string, crews: readonly string[]) => ({
 })
 const crew = (key: string) => ({ key, label: `Truck ${key}`, kind: 'crew' as const, count: 1, calendar: 'always', attributes: [], source: planner })
 const plan = (crews: readonly string[], rules: PlanInputs['rules'], jobCrews: readonly string[]): PlanInputs => planInputsSchema.parse({
-  settings: { title: 'Two deliveries', timeZone: 'Europe/Oslo', window: { start: '2026-09-03T08:00:00Z', end: '2026-09-03T14:00:00Z' }, dataDate: null, grid: '30min', currency: 'NOK', run: null },
+  settings: { title: 'Two deliveries', timeZone: 'Europe/Oslo', window: { start: '2026-09-03T08:00:00Z', end: '2026-09-03T14:00:00Z' }, dataDate: null, grid: '30min', currency: 'NOK', scene: null },
   equipment: [], groups: [],
   calendars: [{ key: 'always', label: 'Always', weekly: [{ days: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], from: '00:00', to: '00:00' }], periods: [], except: [], source: planner }],
   resources: crews.map(crew), purchases: [], methods: [], links: [], rules,

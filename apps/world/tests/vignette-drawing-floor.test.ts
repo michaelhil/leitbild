@@ -4,16 +4,16 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
-import { displayRunOf } from '../src/core/api/display-capabilities.ts'
+import { displaySceneOf } from '../src/core/api/display-capabilities.ts'
 import type { ActorId, IsoTimestamp, ObjectId } from '../src/core/model/index.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
-import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
+import { createSceneRegistry, type SceneRegistry } from '../src/core/scenes/registry.ts'
 import { composeDefault, composeVignette } from '../src/features/displays/compose/compose.ts'
 import { declarationOf } from '../src/features/displays/compose/declared.ts'
 import { DRAWING_SCALE_FLOOR, drawingScale, FRAME_ROWS, VIGNETTE_MAX_ROWS, type VignetteSection } from '../src/features/displays/compose/model.ts'
 import { displaySpecSchema } from '../src/core/observation/spec.ts'
-import { compileVignette, type ViewRun } from '../src/features/displays/compose/view.ts'
+import { compileVignette, type ViewScene } from '../src/features/displays/compose/view.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenes } from '../src/scenes/definitions.ts'
 import { DRAWING_TEXT_PX, TEXT_FLOOR_PX, VIGNETTE_ROW_PX } from '../src/ui/embed/vignette/grid.ts'
@@ -24,7 +24,7 @@ guardPlantTests()
 // A drawing taller than its frame is never shrunk by rows below its text floor (R3 eval: the Tokke koblingsstasjon
 // 300 kV detail of the Halden connection drawn at 65 %, its text 7.8 px). The composer scales a tall drawing to its rows
 // only down to the floor (12 px text at 11 px); rows that do not hold it there show it at the floor, scrolling within
-// them, and its card says so. On the Runs' own scene, as the display window composes every default. In a window
+// them, and its card says so. On the scenes' own scene, as the display window composes every default. In a window
 // a drawing taller than the stack leaves stands beside a column of the other views (Q20), a network drawing as a flow
 // drawing does: its rows are the frame's less its own, not what its values and alerts leave under them.
 
@@ -39,18 +39,18 @@ const FLOOR = TEXT_FLOOR_PX / DRAWING_TEXT_PX
 const TALL = ['bus:osm-relation-7883882@300', 'bus:osm-relation-7847764@420', 'branch:osm-122f7f1419547b5f'] as const
 /** Of those, the two the frame's whole height beside their column holds only at their floor, the line whole and the station scrolling. */
 const TALLEST = TALL.slice(1)
-let registry: SimulationRunRegistry
+let registry: SceneRegistry
 let dataDir: string
-let run: ViewRun
+let scene: ViewScene
 
 /**
  * A default as the window composes it: its drawing as compiled, the rows the vignette takes, whether the drawing stands
  * beside a column of the other views and the rows that column takes, and what its card says of its layout.
  */
 const composed = async (subject: string): Promise<{ readonly section: Topology | undefined; readonly rows: number; readonly beside: boolean; readonly column: number; readonly layout: ReadonlyArray<string> }> => {
-  const outcome = await composeDefault(run, subject)
+  const outcome = await composeDefault(scene, subject)
   if (!outcome.ok) throw new Error(`${subject}: ${JSON.stringify(outcome.issues)}`)
-  const view = await compileVignette(run, outcome.state)
+  const view = await compileVignette(scene, outcome.state)
   const section = view.sections.find((entry): entry is Topology => entry.kind === 'topology')
   const column = outcome.state.views.reduce((sum, entry) => sum + (entry.kind === 'topology' ? 0 : entry.rows), 0)
   return { section, rows: outcome.rows, beside: outcome.state.beside === true, column, layout: outcome.card.adjusted.filter(entry => entry.kind === 'layout').map(entry => entry.text) }
@@ -67,7 +67,7 @@ const standing = (section: Topology) => {
 
 beforeAll(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'leitbild-drawing-floor-'))
-  registry = createSimulationRunRegistry({
+  registry = createSceneRegistry({
     dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     runtimeAdapters: assembly.runtimeAdapters,
@@ -76,7 +76,7 @@ beforeAll(async () => {
   const runtime = await registry.create({ preparedId: 'halden-offsite-power-restoration' })
   await runtime.setClock({ paused: true })
   await runtime.runMaximumPace(new Date(Date.parse(runtime.snapshot().clock!.currentTime) + 10_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
-  run = await displayRunOf(registry, runtime, person)
+  scene = await displaySceneOf(registry, runtime, person)
 }, 240_000)
 afterAll(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
 
@@ -100,7 +100,7 @@ describe('a drawing taller than its frame (R3 eval)', () => {
   test('no default of an element the grid\'s overview or its tall details draw, nor of a unit\'s, draws its text below the floor; whichever scrolls, its card says so', async () => {
     const drawings = await Promise.all([GRID, ...TALL.map(element => `${GRID}#${element}`)].map(async subject => (await composed(subject)).section!))
     const drawnElements = [...new Set(drawings.flatMap(drawing => drawing.nodes.flatMap(node => node.element === undefined ? [] : [node.element])))]
-    const unit = (await declarationOf(run, UNIT))!.elements.map(element => element.id)
+    const unit = (await declarationOf(scene, UNIT))!.elements.map(element => element.id)
     expect(drawnElements.length).toBeGreaterThan(40)
     expect(unit.length).toBeGreaterThan(50)
     const below: string[] = []
@@ -130,7 +130,7 @@ describe('a network drawing beside its column in a window (Q20)', () => {
   })
 
   test('in a chat the same detail stacks under its values and alerts, in the rows they leave it (W7.3)', async () => {
-    const outcome = await composeVignette(run, displaySpecSchema.parse({ title: 'Tokke', question: 'What is around Tokke?', subjects: [`${GRID}#${TALL[0]}`], views: [] }))
+    const outcome = await composeVignette(scene, displaySpecSchema.parse({ title: 'Tokke', question: 'What is around Tokke?', subjects: [`${GRID}#${TALL[0]}`], views: [] }))
     if (!outcome.ok) throw new Error(JSON.stringify(outcome.issues))
     const drawing = outcome.state.views.find(view => view.kind === 'topology')!
     const column = outcome.state.views.reduce((sum, view) => sum + (view === drawing ? 0 : view.rows), 0)
@@ -144,7 +144,7 @@ describe('a network drawing beside its column in a window (Q20)', () => {
   test('every default the grid\'s overview or its tall details draw, and a unit\'s, either stacks with its drawing whole or stands it beside its column; only a drawing the whole frame does not hold scrolls', async () => {
     const drawings = await Promise.all([GRID, ...TALL.map(element => `${GRID}#${element}`)].map(async subject => (await composed(subject)).section!))
     const drawnElements = [...new Set(drawings.flatMap(drawing => drawing.nodes.flatMap(node => node.element === undefined ? [] : [node.element])))]
-    const unit = (await declarationOf(run, UNIT))!.elements.map(element => element.id)
+    const unit = (await declarationOf(scene, UNIT))!.elements.map(element => element.id)
     const cut: string[] = []
     const scrolling: string[] = []
     let besides = 0

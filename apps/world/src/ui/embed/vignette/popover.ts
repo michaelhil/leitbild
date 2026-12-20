@@ -1,5 +1,5 @@
 import type { EmbeddedViewEnvelope } from '@leitbild/contracts'
-import type { SimulationRunId } from '../../../core/model/index.ts'
+import type { SceneId } from '../../../core/model/index.ts'
 import { defaultDisplayEnvelope, readDefaultDisplay } from '../../process-display/default-display.ts'
 import { VIGNETTE_VIEW_TYPE } from '../../process-display/display-window-messages.ts'
 import { activeWorkspaceId } from '../../workspace-context.ts'
@@ -245,7 +245,7 @@ export const openElementDefault = (host: Pick<ViewHost, 'openDisplay'>, from: Op
  * An element's detail (L3): World composes its default (`<objectId>#<elementId>`) and the display it is opened from
  * opens it after itself (openElementDefault). False where nothing opens it; a default World refuses throws its words.
  */
-export const openElementDetail = async (host: Pick<ViewHost, 'openDisplay'>, runId: SimulationRunId, from: OpenedFrom, objectId: string, elementId: string): Promise<boolean> => {
-  const view = await readDefaultDisplay(runId, `${objectId}#${elementId}`)
-  return openElementDefault(host, from, defaultDisplayEnvelope({ workspaceId: activeWorkspaceId(), simulationRunId: runId, view }))
+export const openElementDetail = async (host: Pick<ViewHost, 'openDisplay'>, sceneId: SceneId, from: OpenedFrom, objectId: string, elementId: string): Promise<boolean> => {
+  const view = await readDefaultDisplay(sceneId, `${objectId}#${elementId}`)
+  return openElementDefault(host, from, defaultDisplayEnvelope({ workspaceId: activeWorkspaceId(), sceneId: sceneId, view }))
 }

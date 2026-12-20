@@ -11,7 +11,7 @@ import {
 // What the Host relays to the World page that shows the process display
 // window: the conversation's current list of displays, requests to open one,
 // and requests to open a subject's default display (a proposal's element,
-// Q23), which the window composes on the Run named. Only the Host (this page's parent, same origin) may send them, and each
+// Q23), which the window composes on the scene named. Only the Host (this page's parent, same origin) may send them, and each
 // is validated with the contract schema. Listings are judged one by one: a
 // listing about another Workspace is refused on its own, and a view this
 // window cannot show (another view type) is listed with the reason in place of
@@ -19,7 +19,7 @@ import {
 
 /** World's vignettes, any object of any Pack (ui/embed/vignette): what the window shows. */
 export const VIGNETTE_VIEW_TYPE = 'display.vignette'
-/** A Run's shared dashboard of one scope (ui/embed/dashboard): the window shows it beside the assets' defaults (D-H). */
+/** A scene's shared dashboard of one scope (ui/embed/dashboard): the window shows it beside the assets' defaults (D-H). */
 export const DASHBOARD_VIEW_TYPE = 'display.dashboard'
 export type WorldViewType = typeof VIGNETTE_VIEW_TYPE | typeof DASHBOARD_VIEW_TYPE
 
@@ -32,8 +32,8 @@ export interface RefusedListing {
 export type DisplayWindowHostMessage =
   | { readonly kind: 'views'; readonly views: ReadonlyArray<EmbeddedViewListing>; readonly refused: ReadonlyArray<RefusedListing> }
   | { readonly kind: 'open'; readonly view: EmbeddedViewListing }
-  /** A subject's default display on a Run of this Workspace: `<objectId>#<item>`. */
-  | { readonly kind: 'subject-open'; readonly runId: string; readonly subject: string; readonly title: string }
+  /** A subject's default display on a scene of this Workspace: `<objectId>#<item>`. */
+  | { readonly kind: 'subject-open'; readonly sceneId: string; readonly subject: string; readonly title: string }
   /** A message of ours that must not be used; the reason is shown, never swallowed. */
   | { readonly kind: 'rejected'; readonly reason: string }
 
@@ -65,7 +65,7 @@ export const listingRefusal = (envelope: EmbeddedViewEnvelope): string | null =>
     case VIGNETTE_VIEW_TYPE:
     case DASHBOARD_VIEW_TYPE:
       if (envelope.moduleId !== 'world') return `it is a ${envelope.viewType} view published by ${envelope.moduleId}, not by World`
-      if (envelope.subject.type !== 'world.simulation-run') return `it is about a ${envelope.subject.type}, not a Simulation Run`
+      if (envelope.subject.type !== 'world.scene') return `it is about a ${envelope.subject.type}, not a scene`
       return null
     default:
       return `it is a ${envelope.viewType} view, which this window does not show`
@@ -110,8 +110,8 @@ export const readDisplayWindowHostMessage = (event: MessageLike, expected: Expec
     if (!parsed.success) return { kind: 'rejected', reason: `display request is invalid: ${issueText(parsed.error.issues)}` }
     const { resource, subject, title } = parsed.data
     if (resource.workspaceId !== expected.workspaceId) return { kind: 'rejected', reason: `display request refused: ${subject} belongs to another Workspace` }
-    if (resource.type !== 'world.simulation-run') return { kind: 'rejected', reason: `display request refused: ${subject} is on a ${resource.type}, not a Simulation Run` }
-    return { kind: 'subject-open', runId: resource.id, subject, title }
+    if (resource.type !== 'world.scene') return { kind: 'rejected', reason: `display request refused: ${subject} is on a ${resource.type}, not a scene` }
+    return { kind: 'subject-open', sceneId: resource.id, subject, title }
   }
   return null
 }

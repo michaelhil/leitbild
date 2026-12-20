@@ -1,10 +1,10 @@
 import type { Priority } from '../../../core/model/alerts.ts'
 import { asksAttention, priorityRank, type AlertRow } from './rows.ts'
 
-// What a Run's alarms sound now, as a main control room's annunciator sounds
+// What a scene's alarms sound now, as a main control room's annunciator sounds
 // them (NUREG-0700 Rev. 4 §4.2.3, §4.2.6.3, §4.3; NUREG/CR-6684 §4.6.3;
 // ISA-18.1 sequences A and R), pure over the alert rows, so every page of a
-// browser that shows the Run reaches the same answer:
+// browser that shows the scene reaches the same answer:
 //
 // - Only news sounds: an alert that came in and is not yet acknowledged, asks
 //   attention (never a standing alarm or an advisory) and has a declared
@@ -24,7 +24,7 @@ import { asksAttention, priorityRank, type AlertRow } from './rows.ts'
 //   alarm, and not for an expected one.
 //
 // An emergency sounds the alarm pattern: the guidance keeps a distinct signal
-// for evacuation, which nothing in a Run raises.
+// for evacuation, which nothing in a scene raises.
 
 export type AlarmTone = 'caution' | 'warning' | 'alarm'
 

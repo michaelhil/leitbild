@@ -1,4 +1,4 @@
-// A scene compiled into what a Simulation Run begins from (FORM-NATIVE plan 1, step 3). It is checked with the library
+// A scene compiled into what a scene begins from (FORM-NATIVE plan 1, step 3). It is checked with the library
 // and the plugins first (faults), so a scene with a fault never begins. Each thing is made by the plugin that plays it
 // (PackSceneSupport.make) from its settings in force, after the things it points at and stands in; each plugin's
 // configuration is the conditions it owns with what its share of the scene says (config); and each event becomes the
@@ -75,8 +75,8 @@ const assertRolePacks = (roles: ReadonlyArray<SceneRole> | undefined, packs: Rea
   refused(packs.filter(pack => pack.roleAware !== true).map(pack => ({
     code: 'custom' as const,
     path: ['packs', pack.descriptor.id, 'id'],
-    message: `role_run_pack_not_role_aware: Pack ${pack.descriptor.id} is not role-aware, so it cannot run in a scene that declares roles`,
-    params: { code: 'role_run_pack_not_role_aware' },
+    message: `role_scene_pack_not_role_aware: Pack ${pack.descriptor.id} is not role-aware, so it cannot run in a scene that declares roles`,
+    params: { code: 'role_scene_pack_not_role_aware' },
   })))
 }
 
@@ -84,13 +84,13 @@ const assertRolePacks = (roles: ReadonlyArray<SceneRole> | undefined, packs: Rea
 interface DerivedRole { readonly pack: WorldPack; readonly role: SceneRole }
 
 /**
- * The Run's roles: those the scene declares, then the operator roles each plugin derives from its parsed configuration
+ * The scene's roles: those the scene declares, then the operator roles each plugin derives from its parsed configuration
  * (WorldPack.sceneRoles), in the scene's plugin order. A scene without roles is open mode and gets none. A derived
  * role must be a valid role (`derived_role_invalid`), an operator role (`derived_role_not_operator`) and have an id no
  * other role has (`duplicate_role`); each is refused at its plugin's configuration. What it sees is checked after the
  * plugin's own configuration check (`assertDerivedRoles`), which says more precisely what is wrong.
  */
-const runRolesFor = (declared: ReadonlyArray<SceneRole> | undefined, sides: ReadonlyArray<SceneSide>, packs: ReadonlyArray<WorldPack>, packConfigs: Raw): { readonly roles: ReadonlyArray<SceneRole>; readonly derived: ReadonlyArray<DerivedRole> } | undefined => {
+const sceneRolesFor = (declared: ReadonlyArray<SceneRole> | undefined, sides: ReadonlyArray<SceneSide>, packs: ReadonlyArray<WorldPack>, packConfigs: Raw): { readonly roles: ReadonlyArray<SceneRole>; readonly derived: ReadonlyArray<DerivedRole> } | undefined => {
   if (declared === undefined) return undefined
   const roles: SceneRole[] = [...declared], derived: DerivedRole[] = [], issues: Issue[] = []
   for (const pack of packs) {
@@ -112,13 +112,13 @@ const runRolesFor = (declared: ReadonlyArray<SceneRole> | undefined, sides: Read
 }
 
 /**
- * The Run's roles, once each plugin has checked its configuration: what each derived role sees follows the role rules
+ * The scene's roles, once each plugin has checked its configuration: what each derived role sees follows the role rules
  * (`derived_role_invalid`, at its plugin's configuration), and every role a preset names is a declared or a derived role.
  */
-const assertDerivedRoles = (runRoles: { readonly roles: ReadonlyArray<SceneRole>; readonly derived: ReadonlyArray<DerivedRole> }, presets: ReadonlyArray<SceneRolePreset> | undefined, sides: ReadonlyArray<SceneSide> | undefined): void => {
-  refused(runRoles.derived.flatMap(({ pack, role }) => roleSeesIssues(role, sides).map(issue =>
+const assertDerivedRoles = (sceneRoles: { readonly roles: ReadonlyArray<SceneRole>; readonly derived: ReadonlyArray<DerivedRole> }, presets: ReadonlyArray<SceneRolePreset> | undefined, sides: ReadonlyArray<SceneSide> | undefined): void => {
+  refused(sceneRoles.derived.flatMap(({ pack, role }) => roleSeesIssues(role, sides).map(issue =>
     configIssue(pack, 'derived_role_invalid', `derives the role ${role.id}, which breaks a role rule: ${issue.message}`))))
-  refused(roleDeclarationIssues(runRoles.roles, presets, sides, 'complete').map(issue => ({ code: 'custom' as const, path: [...issue.path], message: issue.message, ...issueParams(issue) })))
+  refused(roleDeclarationIssues(sceneRoles.roles, presets, sides, 'complete').map(issue => ({ code: 'custom' as const, path: [...issue.path], message: issue.message, ...issueParams(issue) })))
 }
 
 /** Each plugin's own check of its parsed configuration against the scene's roles, derived ones included, and sides. */
@@ -416,7 +416,7 @@ export const compileScene = async (
   refuseUnfit(cast)
   const { order, packConfigs } = sceneConfigs(scene, texts, form, cast)
 
-  // Its roles and sides, as World's Runs hold them. A role that plays things takes on each thing's own role; a name that is
+  // Its roles and sides, as World's scenes hold them. A role that plays things takes on each thing's own role; a name that is
   // both a role and such a thing is refused, for which of the two is played decides what a person sees.
   const roleOf = (id: string): string => {
     const x = things.find(candidate => candidate.thing.id === id), own = x?.pack.scene?.role?.(x.thing)
@@ -438,9 +438,9 @@ export const compileScene = async (
     : [parsedAt(sceneRolePresetSchema, { id, ...role, roles: plays.map(roleOf) }, ['roles', id])])
   const presets = presetList.length > 0 ? presetList : undefined
   assertRolePacks(declared, order)
-  const runRoles = runRolesFor(declared, sides ?? [], order, packConfigs)
-  assertPackConfigs(order, cast, packConfigs, runRoles?.roles, sides ?? [])
-  if (runRoles !== undefined) assertDerivedRoles(runRoles, presets, sides)
+  const sceneRoles = sceneRolesFor(declared, sides ?? [], order, packConfigs)
+  assertPackConfigs(order, cast, packConfigs, sceneRoles?.roles, sides ?? [])
+  if (sceneRoles !== undefined) assertDerivedRoles(sceneRoles, presets, sides)
 
   // Its things made, each after the things it points at and stands in, plugin by plugin in the scene's order.
   const startsAt = scene.conditions.date as IsoTimestamp | undefined
@@ -497,7 +497,7 @@ export const compileScene = async (
     title: scene.label,
     ...(scene.about === undefined ? {} : { description: scene.about }),
     objectives: texts.objectives ?? [],
-    ...(runRoles === undefined ? {} : { roles: runRoles.roles }),
+    ...(sceneRoles === undefined ? {} : { roles: sceneRoles.roles }),
     ...(presets === undefined ? {} : { rolePresets: presets }),
     ...(sides === undefined ? {} : { sides }),
     packs: order.map(pack => pack.descriptor.id),

@@ -2,8 +2,8 @@
  * in every drawn item's faceplate (the pop-over before R2), at each size of the rendering matrix; and the matrix's R2
  * rows (matrix.ts): the viewport rule, the CSF row, navigation, auto-pin and presses. Reusable every release.
  *
- *   bun scripts/display-eval/containment.ts --origin=http://127.0.0.1:<port> --workspace=<id> --run=<Run A> --out=<dir>
- *       [--steady=<Run B>] [--label=<stack>] [--sizes=1920x1080,1920x1080+chat,1440x900,1280x800] [--port=<CDP port>] [--unit="Halden Unit 1"]
+ *   bun scripts/display-eval/containment.ts --origin=http://127.0.0.1:<port> --workspace=<id> --run=<scene A> --out=<dir>
+ *       [--steady=<scene B>] [--label=<stack>] [--sizes=1920x1080,1920x1080+chat,1440x900,1280x800] [--port=<CDP port>] [--unit="Halden Unit 1"]
  *       [--plant=plant:halden-1] [--items=<n>] [--no-matrix] [--no-faceplates]
  *
  * A value fails when a box that hides overflow clips any of its text, when a drawn reading runs past the room its
@@ -15,9 +15,9 @@
  * fully in view, nothing sideways. Faceplates are opened one by one on every drawn item —
  * by its magnifier where it has one (R2: a body press opens the detail), else by a press on the item — and read once
  * their content has drawn. Faceplates are read at 1920 and 1046 only. The matrix rows: viewport and CSF row at
- * every size (on Run B too where --steady names it; the CSF width is judged on Run B at 1920), navigation and
+ * every size (on scene B too where --steady names it; the CSF width is judged on scene B at 1920), navigation and
  * presses at 1920 and 1046, auto-pin at 1046 (on its own copy with a seeded AI proposal; no model is called).
- * Writes <out>/<label>-containment.json and shots. Loopback only; the shared Runs are only read. */
+ * Writes <out>/<label>-containment.json and shots. Loopback only; the shared scenes are only read. */
 import { join } from 'node:path'
 import { ensureChrome, loopbackOrigin, openPage, options, sleep, type Page } from './browser.ts'
 import { readDisplay, type DisplayState, type ValueBox } from './display-dom.ts'
@@ -58,12 +58,12 @@ const openFaceplate = async (page: Page, home: ReturnType<typeof homeOf>, item: 
   return { opened: false, how: `${magnifier ? 'magnifier' : 'body'} → ${outcome.kind}` }
 }
 
-const runSize = async (config: { origin: string; workspaceId: string; runId: string; steady: string | undefined; port: number; size: SizeSpec; out: string; label: string; unit: string; plantId: string; maxItems: number; matrix: boolean; faceplates: boolean; api: StackApi }) => {
+const runSize = async (config: { origin: string; workspaceId: string; sceneId: string; steady: string | undefined; port: number; size: SizeSpec; out: string; label: string; unit: string; plantId: string; maxItems: number; matrix: boolean; faceplates: boolean; api: StackApi }) => {
   const { size, out, label } = config
   const tag = `${label}-${size.name}`
   const page = await openPage(config.port, size.width, size.height)
   try {
-    const reopen = () => openOverview(page, { origin: config.origin, workspaceId: config.workspaceId, runId: config.runId, unit: config.unit, size })
+    const reopen = () => openOverview(page, { origin: config.origin, workspaceId: config.workspaceId, sceneId: config.sceneId, unit: config.unit, size })
     const screen = await reopen()
     await sleep(1_000)
     const home = homeOf(screen)
@@ -112,13 +112,13 @@ const runSize = async (config: { origin: string; workspaceId: string; runId: str
     }
     if (config.matrix && fullHd) {
       matrix.push(await navigation(page, home, reopen, join(out, `${tag}-navigation.png`)))
-      matrix.push(...await presses(page, { api: config.api, runId: config.runId, plantId: config.plantId, home, reopen, chatOpen: size.chat, out, tag }))
+      matrix.push(...await presses(page, { api: config.api, sceneId: config.sceneId, plantId: config.plantId, home, reopen, chatOpen: size.chat, out, tag }))
     }
     if (config.matrix && fullHd && size.chat) {
-      matrix.push(await autoPin(page, { api: config.api, origin: config.origin, workspaceId: config.workspaceId, runA: config.runId, plantId: config.plantId, unit: config.unit, size, shotPath: join(out, `${tag}-auto-pin.png`) }))
+      matrix.push(await autoPin(page, { api: config.api, origin: config.origin, workspaceId: config.workspaceId, runA: config.sceneId, plantId: config.plantId, unit: config.unit, size, shotPath: join(out, `${tag}-auto-pin.png`) }))
     }
     if (config.matrix && config.steady !== undefined) {
-      const steadyScreen = await openOverview(page, { origin: config.origin, workspaceId: config.workspaceId, runId: config.steady, unit: config.unit, size })
+      const steadyScreen = await openOverview(page, { origin: config.origin, workspaceId: config.workspaceId, sceneId: config.steady, unit: config.unit, size })
       const steadyState = await page.eval<DisplayState>(readDisplay())
       await page.shot(join(out, `${tag}-steady-window.png`))
       matrix.push({ ...viewport(steadyState, steadyScreen, size, 0), id: `viewport-${size.name}-run-B` }, csfRow(steadyScreen, size, 'B'))
@@ -147,8 +147,8 @@ const runSize = async (config: { origin: string; workspaceId: string; runId: str
 if (import.meta.main) {
   const argv = options(Bun.argv.slice(2))
   const origin = loopbackOrigin(argv.get('origin'))
-  const workspaceId = argv.get('workspace'), runId = argv.get('run'), out = argv.get('out')
-  if (workspaceId === undefined || runId === undefined || out === undefined) throw new Error('usage: containment.ts --origin=… --workspace=<id> --run=<Run A> --out=<dir> (see the header)')
+  const workspaceId = argv.get('workspace'), sceneId = argv.get('scene'), out = argv.get('out')
+  if (workspaceId === undefined || sceneId === undefined || out === undefined) throw new Error('usage: containment.ts --origin=… --workspace=<id> --run=<scene A> --out=<dir> (see the header)')
   const label = argv.get('label') ?? new URL(origin).port
   const port = Number(argv.get('port') ?? 44333)
   const chrome = await ensureChrome({ port, profile: join(out, `chrome-${port}`) })
@@ -157,9 +157,9 @@ if (import.meta.main) {
   try {
     for (const name of (argv.get('sizes') ?? '1920x1080,1920x1080+chat,1440x900,1280x800').split(',')) {
       const size = sizeSpec(name)
-      const result = await runSize({ origin, workspaceId, runId, steady: argv.get('steady'), port, size, out, label, unit: argv.get('unit') ?? 'Halden Unit 1', plantId: argv.get('plant') ?? 'plant:halden-1', maxItems: Number(argv.get('items') ?? 200), matrix: !argv.has('no-matrix'), faceplates: !argv.has('no-faceplates'), api })
+      const result = await runSize({ origin, workspaceId, sceneId, steady: argv.get('steady'), port, size, out, label, unit: argv.get('unit') ?? 'Halden Unit 1', plantId: argv.get('plant') ?? 'plant:halden-1', maxItems: Number(argv.get('items') ?? 200), matrix: !argv.has('no-matrix'), faceplates: !argv.has('no-faceplates'), api })
       results.push(result)
-      await Bun.write(join(out, `${label}-containment.json`), JSON.stringify({ label, origin, runId, steady: argv.get('steady') ?? null, results }, null, 2))
+      await Bun.write(join(out, `${label}-containment.json`), JSON.stringify({ label, origin, sceneId, steady: argv.get('steady') ?? null, results }, null, 2))
       const w = result.window, p = result.faceplates
       console.log(`${label} ${name} ${result.pass ? 'PASS' : 'FAIL'}  window ${w.failing}/${w.values} failing (clipped ${w.clipped}, overrun ${w.overrun}, sideways ${w.sideways}; ${w.belowFold} below the fold; ${w.behindAffordance} drawing readings behind the drawing's scroll affordance)${p.of > 0 ? `  faceplates ${p.failing}/${p.values} failing in ${p.withFailing} of ${p.opened} opened (${p.of} items; clipped ${p.clipped}, overrun ${p.overrun}, sideways ${p.sideways}, ${p.belowFold} below the fold)` : ''}`)
       for (const value of w.failingValues.slice(0, 8)) console.log(`   window ${value.where} "${value.label}" ${value.text} ${value.status} by ${value.by} ${value.px} px`)

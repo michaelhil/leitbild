@@ -3,7 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { newWorkspaceId } from '@leitbild/contracts'
-import { createSimulationRunRegistry } from '../../core/simulation-runs/registry.ts'
+import { createSceneRegistry } from '../../core/scenes/registry.ts'
 import { createSceneRuntimeResolver } from '../../core/scenes/runtime-resolver.ts'
 import { compileScene } from '../../core/scenes/compile.ts'
 import { formGiven } from '../../core/scenes/components.ts'
@@ -15,11 +15,11 @@ import { situationStatusSchema, situationCapabilities } from './capabilities.ts'
 import { situationSourceSchema } from './model.ts'
 import type { ActorId } from '../../core/model/index.ts'
 
-test('monitor-only Run uses native compilation, persists edits, isolates siblings and restores without physical objects', async () => {
+test('monitor-only scene uses native compilation, persists edits, isolates siblings and restores without physical objects', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-situation-runtime-'))
   const workspaceId = newWorkspaceId(), packs = [situationMonitorPack]
   const scene = sceneOf({ id: 'monitor', parts: { tokyo: { is: 'watched-area', label: 'Tokyo', set: { bounds: [139, 35, 140, 36] } } } })
-  const registry = createSimulationRunRegistry({ dataDir, workspaceId, preparedScenes: [scene], runtimeAdapters: [createSituationMonitorRuntimeAdapter()], sceneRuntimeResolver: createSceneRuntimeResolver({ packs }), compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }) })
+  const registry = createSceneRegistry({ dataDir, workspaceId, preparedScenes: [scene], runtimeAdapters: [createSituationMonitorRuntimeAdapter()], sceneRuntimeResolver: createSceneRuntimeResolver({ packs }), compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }) })
   const actor = { id: 'actor:test' as ActorId, label: 'Test', role: 'operator' as const }
   try {
     const first = await registry.create({ preparedId: 'monitor' }), second = await registry.create({ preparedId: 'monitor' })

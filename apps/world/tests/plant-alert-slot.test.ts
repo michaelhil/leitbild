@@ -14,7 +14,7 @@ import { createSteadyPlantRun, plantOperator, plantScene, type SteadyPlantRun } 
 guardPlantTests()
 
 // P4: the Plant's alarms and trips in the core alert slot (plan v3.1 §2.2,
-// A2; R11, R21, R27; T14, T36). One Run: the offsite voltage degraded to
+// A2; R11, R21, R27; T14, T36). One scene: the offsite voltage degraded to
 // 0.85 raises one warning that stands once acknowledged; then offsite power
 // is lost, the unit trips, and offsite power returns. Then (Q7) the
 // critical safety functions a challenge raises an alert for: a loss of main
@@ -27,7 +27,7 @@ const degraded = 'alarm:offsite-grid-degraded-voltage:offsite-grid-degraded-volt
 const find = (alerts: ReadonlyArray<AlertState>, id: string) => alerts.find(alert => alert.id === id)
 const reference = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:standing', loopCount: 4 }))
 
-// Thirteen minutes of a Plant's Run in one hook: the suite's 120 s watchdog, not the 30 s hook default (it takes about
+// Thirteen minutes of a Plant's scene in one hook: the suite's 120 s watchdog, not the 30 s hook default (it takes about
 // 16 s alone and passed 30 s only under a full suite beside other builds).
 beforeAll(async () => {
   plant = await createSteadyPlantRun()
@@ -187,7 +187,7 @@ describe('critical safety function challenges in the slot (Q7)', () => {
       await fed.invoke(plantOperator, 'world.process-plant.action.invoke', { actionId: 'loss-main-feedwater', parameters: {} })
       await fed.runTo(60_000)
       challenge.alerts = fed.unit().alerts.filter(alert => alert.kind === 'safety-function')
-      challenge.read = (await fed.run.observations(plantOperator).read({ refs: [`${fed.plantId}#csf.heat-sink`] })).observations[0]
+      challenge.read = (await fed.scene.observations(plantOperator).read({ refs: [`${fed.plantId}#csf.heat-sink`] })).observations[0]
       const seen = new Set<string>()
       for (let step = 1; step <= 100; step += 1) {
         await fed.runTo(60_000 + step * 333)

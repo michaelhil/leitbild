@@ -10,7 +10,7 @@
 /** MessageCause kind stamped on the reply of a turn an approved proposal resumed. */
 export const PROPOSAL_RESUME_CAUSE = 'proposal-approved'
 
-/** The Skill whose turns work a procedure Run; a proposal of such a turn resumes it. */
+/** The Skill whose turns work a procedure run; a proposal of such a turn resumes it. */
 export const PROCEDURE_RUNNER_SKILL = 'procedure-runner'
 
 /** Caption of a resumed turn's reply; the cause's name says who approved what. */

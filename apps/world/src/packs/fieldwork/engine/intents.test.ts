@@ -17,7 +17,7 @@ const sidedState = () => runAll(emptyState(['north', 'south']), [
 ])
 
 describe('Fieldwork same-side linkage', () => {
-  test('a side is required exactly when the Run declares sides, and a public type takes none', async () => {
+  test('a side is required exactly when the scene declares sides, and a public type takes none', async () => {
     const sided = await sidedState()
     expect((await refusalOf(sided, newTask('x', templates.load, at(0), { [low]: 1 }))).reason).toBe('side_required: Name a side: north, south')
     expect((await refusalOf(sided, newTask('x', templates.load, at(0), { [low]: 1 }, { side: 'west' }))).code).toBe('side_not_declared')

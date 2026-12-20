@@ -34,7 +34,7 @@ export interface GuidanceSession {
 
 /** Browser delivery is transient. Only an opaque attempt reference is retained; World owns all progress. */
 export const createGuidanceSession = (config: {
-  runId: string
+  sceneId: string
   perspective: string
   apply: (request: PresentationRequest, signal: AbortSignal, cameraAllowed: boolean) => Promise<PresentationApplication>
   clear: (request: PresentationRequest) => void
@@ -42,8 +42,8 @@ export const createGuidanceSession = (config: {
   post: (message: unknown) => void
   storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 }): GuidanceSession => {
-  const key = `leitbild.guide-attempt:${activeWorkspaceId()}:${config.runId}:${config.perspective}`
-  const apiRoot = workspaceApiPath(`/simulation-runs/${encodeURIComponent(config.runId)}`)
+  const key = `leitbild.guide-attempt:${activeWorkspaceId()}:${config.sceneId}:${config.perspective}`
+  const apiRoot = workspaceApiPath(`/scenes/${encodeURIComponent(config.sceneId)}`)
   const ownRoles = currentActiveRoleSet()
   const roleQuery = searchWithRoleSet('', ownRoles)
   let referenceForgotten = false
@@ -90,7 +90,7 @@ export const createGuidanceSession = (config: {
       if ((error as { code?: string }).code === 'guide_attempt_unavailable' && readingAttempt !== null) {
         attempt = null
         try { config.storage.removeItem(key) } catch { /* A denied store cannot hold a resumable reference for this document. */ }
-        update({ guide: null, restored: false, error: 'The previous guide attempt no longer exists in this Run. Start a new eligible attempt.' })
+        update({ guide: null, restored: false, error: 'The previous guide attempt no longer exists in this scene. Start a new eligible attempt.' })
         await readGuide()
         return
       }

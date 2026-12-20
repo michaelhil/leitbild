@@ -16,7 +16,7 @@ const definitionOf = (id: string, inputs: PlanInputs): PlanDefinition => {
 /** The Train A case as a Definition that starts on its own. */
 export const trainACase = definitionOf('train-a-case', trainAInputs())
 
-/** The same case with the World values a refresh would read already in it, for a plan that links no Run. */
+/** The same case with the World values a refresh would read already in it, for a plan that links no scene. */
 export const trainACaseRead = definitionOf('train-a-case-read', trainAInputs({ read: true }))
 
 /** The bundled Definitions and the Train A case, for a harness whose plans need the full case. */

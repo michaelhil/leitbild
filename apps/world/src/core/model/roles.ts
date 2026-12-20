@@ -4,7 +4,7 @@ import { idSchema } from './ids.ts'
 /**
  * Roles are a scene's play perspectives: a screen holds a set of them and
  * plays their union. They are an honour system, not authentication; anyone may
- * pick any role. A Run without roles is open mode, where every screen plays
+ * pick any role. A scene without roles is open mode, where every screen plays
  * everything as today.
  *
  * A scene with roles may also declare sides. A side is only a visibility
@@ -53,15 +53,15 @@ export const sceneRolePresetSchema = z.object({
 }).strict()
 export type SceneRolePreset = z.infer<typeof sceneRolePresetSchema>
 
-/** The roles (and sides) a Run declares, fixed when its scene is compiled. */
-export interface RunRoles {
+/** The roles (and sides) a scene declares, fixed when its scene is compiled. */
+export interface SceneRoles {
   readonly roles: ReadonlyArray<SceneRole>
   readonly presets: ReadonlyArray<SceneRolePreset>
   /** Present only when the scene declares sides. */
   readonly sides?: ReadonlyArray<SceneSide>
 }
 
-export const runRolesSchema = z.object({
+export const sceneRolesSchema = z.object({
   roles: z.array(sceneRoleSchema).min(1),
   presets: z.array(sceneRolePresetSchema),
   sides: z.array(sceneSideSchema).min(1).optional(),
@@ -113,7 +113,7 @@ const seesIssues = (
 
 /**
  * Which roles a preset may name. `complete`: the roles given are every role
- * of the Run (a Compiled scene, a Run's state), so a preset names only
+ * of the scene (a Compiled scene, a scene's state), so a preset names only
  * those. `declared`: the roles given are a Definition's declared roles, and
  * the roles Packs derive join them only at compile, so a preset may also
  * name a role not given here; compile checks it against the merged roles.
@@ -123,7 +123,7 @@ export type PresetMembers = 'complete' | 'declared'
 /**
  * Every problem in one role declaration, with paths relative to the object
  * that holds `roles`, `rolePresets` and `sides` (a Definition or Compiled
- * Scene). `presetMembers` says whether the roles given are all the Run's.
+ * Scene). `presetMembers` says whether the roles given are all the scene's.
  */
 export const roleDeclarationIssues = (
   roles: ReadonlyArray<SceneRole> | undefined,
@@ -163,12 +163,12 @@ export const roleDeclarationIssues = (
   return issues
 }
 
-/** The Run's declaration, or null for open mode. */
-export const runRolesOf = (source: {
+/** The scene's declaration, or null for open mode. */
+export const sceneRolesOf = (source: {
   readonly roles?: ReadonlyArray<SceneRole>
   readonly rolePresets?: ReadonlyArray<SceneRolePreset>
   readonly sides?: ReadonlyArray<SceneSide>
-}): RunRoles | null =>
+}): SceneRoles | null =>
   source.roles === undefined ? null : {
     roles: source.roles,
     presets: source.rolePresets ?? [],
@@ -176,7 +176,7 @@ export const runRolesOf = (source: {
   }
 
 /** An Actor's class from the roles it holds: controller when any held role is. */
-export const roleClassForRoleSet = (declaration: RunRoles, roleIds: ReadonlyArray<string>): RoleClass =>
+export const roleClassForRoleSet = (declaration: SceneRoles, roleIds: ReadonlyArray<string>): RoleClass =>
   declaration.roles.some(role => role.class === 'controller' && roleIds.includes(role.id)) ? 'controller' : 'operator'
 
 /**
@@ -184,7 +184,7 @@ export const roleClassForRoleSet = (declaration: RunRoles, roleIds: ReadonlyArra
  * role that sees 'all' makes the set a truth view, and without sides every
  * role is a truth role. Sides come back in declaration order.
  */
-export const seesForRoleSet = (declaration: RunRoles, roleIds: ReadonlyArray<string>): RoleSees => {
+export const seesForRoleSet = (declaration: SceneRoles, roleIds: ReadonlyArray<string>): RoleSees => {
   if (declaration.sides === undefined) return 'all'
   const held = declaration.roles.filter(role => roleIds.includes(role.id))
   if (held.some(role => role.sees === 'all')) return 'all'
@@ -196,17 +196,17 @@ export const seesForRoleSet = (declaration: RunRoles, roleIds: ReadonlyArray<str
 export const isSideView = (sees: RoleSees): sees is ReadonlyArray<string> => sees !== 'all'
 
 /**
- * Who reads or acts in a role Run, as core stamps it for Packs from the
+ * Who reads or acts in a role scene, as core stamps it for Packs from the
  * caller's connection (never from input): the role set held, its class, and
- * what it sees. A Run without roles, and the scene timeline, have none.
+ * what it sees. A scene without roles, and the scene timeline, have none.
  */
-export interface RunViewer {
+export interface SceneViewer {
   readonly roleIds: ReadonlyArray<string>
   readonly class: RoleClass
   readonly sees: RoleSees
 }
 
-export const viewerForRoleSet = (declaration: RunRoles, roleIds: ReadonlyArray<string>): RunViewer => ({
+export const viewerForRoleSet = (declaration: SceneRoles, roleIds: ReadonlyArray<string>): SceneViewer => ({
   roleIds: declaration.roles.map(role => role.id).filter(roleId => roleIds.includes(roleId)),
   class: roleClassForRoleSet(declaration, roleIds),
   sees: seesForRoleSet(declaration, roleIds),

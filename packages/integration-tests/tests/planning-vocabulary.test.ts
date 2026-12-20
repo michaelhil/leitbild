@@ -1,5 +1,5 @@
 // Planning's search vocabulary, scored on the real Workspace catalogue the Assistant searches: World, Agents
-// and Planning as published through Host, with a maintenance plant's Run and a plan in the Workspace, ranked by the
+// and Planning as published through Host, with a maintenance plant's scene and a plan in the Workspace, ranked by the
 // Agents workspace_explore tool itself. Each phrasing is one search; its rank is where the first expected
 // operation lands.
 //
@@ -27,7 +27,7 @@ const search = async (query: string): Promise<ReadonlyArray<string>> => {
 const controls: ReadonlyArray<readonly [string, string, ReadonlyArray<string>]> = [
   ['H1', 'Set up the Train A work week outage schedule from the example template so I can look around.', ['planning.plan.create']],
   ['H2', "New blank schedule for next week's pump overhaul. Site time Oslo, window Monday 07:00 to Friday 19:00.", ['planning.plan.create']],
-  ['H3', 'Which train A pumps and heat exchangers can I pull into scope from the running simulation?', ['world.simulation-run.planning-facts']],
+  ['H3', 'Which train A pumps and heat exchangers can I pull into scope from the running simulation?', ['world.scene.planning-facts']],
   ['H4', 'Put CCW pump A and the CCW A heat exchanger in scope. CCW A is cooled by service water pump A, so it goes down when SW A is out.', ['planning.plan.edit']],
   ['H5', 'Add an activity "Replace mechanical seal, CCW pump A": 6 hours, one station mechanical crew, done inside the isolation.', ['planning.plan.edit']],
   ['H6', 'Make a calendar for day shift, Mon to Fri 07:00 to 15:00, and assign it to the station electricians, 2 people per crew.', ['planning.plan.edit']],
@@ -37,7 +37,7 @@ const controls: ReadonlyArray<readonly [string, string, ReadonlyArray<string>]> 
   ['H10', "The cooling chain can't be out of service for more than 72 hours in one stretch.", ['planning.plan.edit']],
   ['H11', 'Always keep at least one of the two aux feedwater pumps available.', ['planning.plan.edit']],
   ['H12', 'Put a finish-on-or-before on the diesel surveillance run: it must be done by Wednesday 12:00, no exceptions.', ['planning.plan.edit']],
-  ['H13', "Hook this schedule up to the simulation run that's going for Train A.", ['planning.plan.edit']],
+  ['H13', "Hook this schedule up to the simulation that's going for Train A.", ['planning.plan.edit']],
   ['H14', 'Pull the latest equipment status and durations from the simulator. Has anything changed since I last looked?', ['planning.sources.refresh']],
   ['H15', 'Level it and give me a few alternatives: with the contractor night crew and without.', ['planning.plan.generate']],
   ['H16', 'Why is the eddy-current test sitting on Friday and not Wednesday?', ['planning.plan.explain']],
@@ -67,24 +67,24 @@ test('the controls phrasings find their Planning operation: at least 17 of 20 fi
 // Modules): Planning's vocabulary must not put a Planning operation above any of them.
 const others: ReadonlyArray<readonly [string, string]> = [
   ['start the scene', 'world.prepared-scene.start'],
-  ['delete the simulation run', 'world.simulation-run.delete'],
-  ['advance the run by ten minutes', 'world.simulation-run.execution.advance'],
+  ['delete the scene', 'world.scene.delete'],
+  ['advance the run by ten minutes', 'world.scene.execution.advance'],
   ['which alarms are active', 'world.process-plant.alarms.status'],
   ['create a new room', 'agents.room.create'],
   ['create an agent', 'agents.agent.create'],
-  ['pin this trend to the dashboard', 'world.simulation-run.dashboard.update'],
+  ['pin this trend to the dashboard', 'world.scene.dashboard.update'],
   ['read the procedure document', 'world.procedure.document.read'],
   ['start a procedure run', 'world.procedure.run.start'],
   ['trip the turbine', 'world.process-plant.action.invoke'],
   ['search plant signals for pressurizer level', 'world.process-plant.signals.search'],
-  ['copy this simulation run', 'world.simulation-run.copy'],
+  ['copy this scene', 'world.scene.copy'],
   ['list installed agent packs', 'agents.packs.list'],
   ['propose a control operation', 'world.process-plant.control.propose'],
   ['next procedure step', 'world.procedure.run.step.read'],
   ['write a new scene', 'world.scene.create'],
-  ['planning facts for equipment in the run', 'world.simulation-run.planning-facts'],
+  ['planning facts for equipment in the run', 'world.scene.planning-facts'],
   ['fail the feedwater pump', 'world.process-plant.action.invoke'],
-  ['show me a display of the steam generator levels', 'world.simulation-run.display.compose'],
+  ['show me a display of the steam generator levels', 'world.scene.display.compose'],
 ]
 
 test('World and Agents operations still rank above every Planning operation for their own words', async () => {

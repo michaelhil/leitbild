@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { commandEnvelopeSchema, commandResultSchema, type CommandEnvelope, type CommandResult } from './commands.ts'
-import { eventIdSchema, objectIdSchema, simulationRunIdSchema, type ActorId, type EventId, type ObjectId, type SimulationRunId } from './ids.ts'
+import { eventIdSchema, objectIdSchema, sceneIdSchema, type ActorId, type EventId, type ObjectId, type SceneId } from './ids.ts'
 import { operationalObjectSchema, type OperationalObject } from './object.ts'
 import { objectAudienceSchema, type ObjectAudience } from './audience.ts'
 import { provenanceSchema, type Provenance } from './provenance.ts'
@@ -12,13 +12,13 @@ import { procedureInputRequestedEventSchema, procedureObservationUpdatedEventSch
 
 export interface EventEnvelopeBase {
   readonly id: EventId
-  readonly simulationRunId: SimulationRunId
+  readonly sceneId: SceneId
   readonly seq: number
   readonly at: IsoTimestamp
   readonly provenance: Provenance
 }
 
-export type SimulationRunEvent =
+export type SceneEvent =
   | (EventEnvelopeBase & z.infer<typeof procedureObservationUpdatedEventSchema>)
   | (EventEnvelopeBase & z.infer<typeof procedureRunResumedEventSchema>)
   | (EventEnvelopeBase & z.infer<typeof procedureBranchSelectedEventSchema>)
@@ -32,7 +32,7 @@ export type SimulationRunEvent =
       readonly type: 'object.deleted'
       readonly objectId: ObjectId
       /**
-       * The deleted object's audience, written at commit in a Run that
+       * The deleted object's audience, written at commit in a scene that
        * declares sides. Without it the event reaches truth roles only.
        */
       readonly audience?: ObjectAudience
@@ -83,7 +83,7 @@ export type SimulationRunEvent =
       readonly guidance: SceneGuidance
     })
   | (EventEnvelopeBase & {
-      readonly type: 'simulationRun.reset'
+      readonly type: 'scene.reset'
       readonly previousSeq: number
       readonly previousPreparedId?: string
       readonly preparedId?: string
@@ -125,13 +125,13 @@ export type SimulationRunEvent =
 
 export const eventBaseSchema = z.object({
   id: eventIdSchema,
-  simulationRunId: simulationRunIdSchema,
+  sceneId: sceneIdSchema,
   seq: z.number().int().nonnegative(),
   at: isoTimestampSchema,
   provenance: provenanceSchema,
 })
 
-export const simulationRunEventSchema = z.discriminatedUnion('type', [
+export const sceneEventSchema = z.discriminatedUnion('type', [
   eventBaseSchema.extend({
     type: z.literal('object.upserted'),
     object: operationalObjectSchema,
@@ -183,7 +183,7 @@ export const simulationRunEventSchema = z.discriminatedUnion('type', [
     guidance: sceneGuidanceSchema,
   }),
   eventBaseSchema.extend({
-    type: z.literal('simulationRun.reset'),
+    type: z.literal('scene.reset'),
     previousSeq: z.number().int().nonnegative(),
     previousPreparedId: z.string().min(1).optional(),
     preparedId: z.string().min(1).optional(),

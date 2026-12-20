@@ -16,8 +16,8 @@ import {
 import type { ViewResolution } from './resolve.ts'
 
 const workspaceId = newWorkspaceId()
-const run = { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: 'run-1' }
-const envelope = (title: string) => ({ viewType: 'process-plant.display', title, height: 340, state: '{"composition":{}}', moduleId: 'world', subject: run }) as never
+const scene = { workspaceId, moduleId: 'world', type: 'world.scene', id: 'scene-1' }
+const envelope = (title: string) => ({ viewType: 'process-plant.display', title, height: 340, state: '{"composition":{}}', moduleId: 'world', subject: scene }) as never
 const at = (hours: number, minutes: number, seconds: number): number => new Date(2026, 9, 10, hours, minutes, seconds).getTime()
 
 const fence = (ref: string): string => `\`\`\`leitbild-view\nview ${ref}\n\`\`\``

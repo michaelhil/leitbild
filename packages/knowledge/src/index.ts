@@ -24,7 +24,7 @@ export const safeKnowledgeImagePath = (path: string): boolean =>
 const searchStopWords = new Set('a an and are as at be by can could do does for from how i in is it me of on or see that the this to use was what when where which with would you your'.split(' '))
 const searchWord = '[\\p{L}\\p{N}_]'
 // A phrase may vary its articles and helper words. Keep linking words such
-// as “of” significant so “copy of a Run” isn't ranked as an instruction.
+// as “of” significant so “copy of a scene” isn't ranked as an instruction.
 const searchPhraseSeparator = '[^\\p{L}\\p{N}_]+(?:(?:a|an|are|be|can|do|is|see|the|this|to|use)[^\\p{L}\\p{N}_]+)*'
 const wholeSearchTerm = (pattern: string): RegExp => new RegExp(`(?<!${searchWord})${pattern}(?!${searchWord})`, 'u')
 const escapeSearchTerm = (term: string): string => term.replaceAll('.', '\\.')

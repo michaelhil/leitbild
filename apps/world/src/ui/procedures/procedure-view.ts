@@ -383,14 +383,14 @@ export const procedureFoldoutItems = (text: string): ReadonlyArray<ProcedureFold
   return items
 }
 
-/** Whether a foldout has yet to apply: its heading names the step it starts from, and the Run has not reached it. */
+/** Whether a foldout has yet to apply: its heading names the step it starts from, and the run has not reached it. */
 export const procedureFoldoutBeforeStart = (title: string, steps: ReadonlyArray<Pick<ProcedureStep, 'id' | 'label'>>, currentStepId: string | undefined): boolean => {
   const label = /\bSteps? ([\d.]+[a-z]?)/i.exec(title)?.[1]
   const start = steps.findIndex(step => step.label === label)
   return start >= 0 && steps.findIndex(step => step.id === currentStepId) < start
 }
 
-/** The foldout a reference document inherits: back along the transfers that led to it, to the nearest procedure that has one. All of it from the Runs as they stand. */
+/** The foldout a reference document inherits: back along the transfers that led to it, to the nearest procedure that has one. All of it from the runs as they stand. */
 export const procedurePriorFoldout = (
   runs: ReadonlyArray<ProcedureRunState>,
   documentFor: (run: ProcedureRunState) => Pick<ProcedureDocument, 'procedureId' | 'foldout' | 'tags' | 'annotations'> | undefined,
@@ -662,7 +662,7 @@ export const procedureElapsedText = (elapsedMs: number): string => {
   return `+${pad(Math.floor(seconds / 3600))}:${pad(Math.floor(seconds / 60) % 60)}:${pad(seconds % 60)}`
 }
 
-/** Where the Run is in its document: the step's place over the number of steps. A label can run past it (E-0 labels its last of 19 steps 18). */
+/** Where the run is in its document: the step's place over the number of steps. A label can run past it (E-0 labels its last of 19 steps 18). */
 export const procedureStepCounterText = (steps: ReadonlyArray<Pick<ProcedureStep, 'id'>>, stepId: string): string =>
   `step ${steps.findIndex(step => step.id === stepId) + 1}/${steps.length}`
 

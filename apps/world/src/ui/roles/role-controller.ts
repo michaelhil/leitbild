@@ -1,4 +1,4 @@
-import { seesForRoleSet, type RoleClass, type RunRoles, type SceneSide } from '../../core/model/index.ts'
+import { seesForRoleSet, type RoleClass, type SceneRoles, type SceneSide } from '../../core/model/index.ts'
 
 /**
  * The role bar's interaction logic, free of the DOM. A screen holds a set of
@@ -21,23 +21,23 @@ export interface RoleEntry {
   readonly key: string | null
 }
 
-export const roleEntries = (declaration: RunRoles): ReadonlyArray<RoleEntry> => [
+export const roleEntries = (declaration: SceneRoles): ReadonlyArray<RoleEntry> => [
   ...declaration.roles.map(role => ({ kind: 'role' as const, id: role.id, label: role.label, roleIds: [role.id], roleClass: role.class })),
   ...declaration.presets.map(preset => ({ kind: 'preset' as const, id: preset.id, label: preset.label, roleIds: preset.roles, roleClass: null })),
 ].map((entry, index) => ({ ...entry, key: index < 9 ? String(index + 1) : null }))
 
 /** A set of declared role ids in declaration order, without repeats or unknown ids. */
-export const orderedRoleSet = (declaration: RunRoles, roleIds: ReadonlyArray<string>): ReadonlyArray<string> =>
+export const orderedRoleSet = (declaration: SceneRoles, roleIds: ReadonlyArray<string>): ReadonlyArray<string> =>
   declaration.roles.map(role => role.id).filter(roleId => roleIds.includes(roleId))
 
-export const roleLabels = (declaration: RunRoles, roleIds: ReadonlyArray<string>): ReadonlyArray<string> =>
+export const roleLabels = (declaration: SceneRoles, roleIds: ReadonlyArray<string>): ReadonlyArray<string> =>
   declaration.roles.filter(role => roleIds.includes(role.id)).map(role => role.label)
 
 /**
  * The sides whose pictures a set of roles plays, in declaration order: none
- * for a truth view (it sees everything) and none in a Run without sides.
+ * for a truth view (it sees everything) and none in a scene without sides.
  */
-export const sidesSeen = (declaration: RunRoles, roleIds: ReadonlyArray<string>): ReadonlyArray<SceneSide> => {
+export const sidesSeen = (declaration: SceneRoles, roleIds: ReadonlyArray<string>): ReadonlyArray<SceneSide> => {
   const sees = seesForRoleSet(declaration, roleIds)
   return sees === 'all' ? [] : (declaration.sides ?? []).filter(side => sees.includes(side.id))
 }
@@ -47,7 +47,7 @@ export const sidesSeen = (declaration: RunRoles, roleIds: ReadonlyArray<string>)
  * sides oppose each other is a Pack's notion; core warns on any two, since
  * one screen then shows what fair play keeps apart.
  */
-export const sidesWarning = (declaration: RunRoles, roleIds: ReadonlyArray<string>): string | null => {
+export const sidesWarning = (declaration: SceneRoles, roleIds: ReadonlyArray<string>): string | null => {
   const seen = sidesSeen(declaration, roleIds)
   return seen.length < 2 ? null : `This screen sees ${seen.map(side => side.label).join(' and ')} together: play fair`
 }
@@ -63,11 +63,11 @@ export type RoleSetChange =
 const changeTo = (held: ReadonlyArray<string>, next: ReadonlyArray<string>): RoleSetChange =>
   next.length === held.length && next.every(roleId => held.includes(roleId)) ? { kind: 'unchanged' } : { kind: 'set', roleIds: next }
 
-const entryFor = (declaration: RunRoles, entryId: string): RoleEntry | undefined =>
+const entryFor = (declaration: SceneRoles, entryId: string): RoleEntry | undefined =>
   roleEntries(declaration).find(entry => entry.id === entryId)
 
 /** `×`: stop holding a role. A screen always keeps at least one. */
-export const dropRole = (declaration: RunRoles, held: ReadonlyArray<string>, roleId: string): RoleSetChange => {
+export const dropRole = (declaration: SceneRoles, held: ReadonlyArray<string>, roleId: string): RoleSetChange => {
   if (!held.includes(roleId)) return { kind: 'unchanged' }
   const next = orderedRoleSet(declaration, held.filter(candidate => candidate !== roleId))
   if (next.length === 0) return { kind: 'refused', reason: 'A screen keeps at least one role; add another before dropping this one' }
@@ -75,7 +75,7 @@ export const dropRole = (declaration: RunRoles, held: ReadonlyArray<string>, rol
 }
 
 /** P then digit: hold exactly this role or preset. */
-export const switchToEntry = (declaration: RunRoles, held: ReadonlyArray<string>, entryId: string): RoleSetChange => {
+export const switchToEntry = (declaration: SceneRoles, held: ReadonlyArray<string>, entryId: string): RoleSetChange => {
   const entry = entryFor(declaration, entryId)
   if (!entry) return { kind: 'refused', reason: `Unknown role or preset: ${entryId}` }
   return changeTo(held, orderedRoleSet(declaration, entry.roleIds))
@@ -109,7 +109,7 @@ export interface RoleBarModel {
   readonly sidesWarning: string | null
 }
 
-export const roleBarModel = (declaration: RunRoles, held: ReadonlyArray<string>): RoleBarModel => {
+export const roleBarModel = (declaration: SceneRoles, held: ReadonlyArray<string>): RoleBarModel => {
   const chips = declaration.roles.filter(role => held.includes(role.id)).map(role => ({
     id: role.id, label: role.label, roleClass: role.class, droppable: held.length > 1, sides: sidesSeen(declaration, [role.id]),
   }))
@@ -146,7 +146,7 @@ export interface RoleKeyStep {
 export const roleKeyStep = (
   state: RoleKeyState,
   input: RoleKeyInput,
-  declaration: RunRoles,
+  declaration: SceneRoles,
   held: ReadonlyArray<string>,
 ): RoleKeyStep => {
   if (input.inert || input.modified || input.repeat) return { state: idleRoleKeys, handled: false, change: null }
@@ -160,5 +160,5 @@ export const roleKeyStep = (
 }
 
 /** The bar's own words for a held set, e.g. "EMS dispatcher + Police dispatcher". */
-export const roleSetText = (declaration: RunRoles, roleIds: ReadonlyArray<string>): string =>
+export const roleSetText = (declaration: SceneRoles, roleIds: ReadonlyArray<string>): string =>
   roleLabels(declaration, roleIds).join(' + ')

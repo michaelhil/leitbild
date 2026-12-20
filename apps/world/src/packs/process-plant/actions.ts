@@ -200,7 +200,7 @@ export const processPlantActions: ReadonlyArray<ProcessPlantActionDefinition> = 
     ],
   },
   {
-    // The offsite source returns; its voltage and frequency are the boundary's (in a Grid-connected Run the Grid's,
+    // The offsite source returns; its voltage and frequency are the boundary's (in a Grid-connected scene the Grid's,
     // which refuses a plant-side write of them), and reclosing the offsite and unit bus breakers stays the operators'.
     id: 'restore-offsite-power',
     title: 'Restore offsite power',

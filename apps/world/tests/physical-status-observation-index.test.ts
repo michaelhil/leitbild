@@ -10,8 +10,8 @@ import type { VignetteValue } from '../src/features/displays/compose/model.ts'
 import type { AlertRow } from '../src/features/displays/alerts/rows.ts'
 import { physicalSubjectStatus, type PhysicalSubjectReading } from '../src/ui/physical-layout/status.ts'
 import { physicalSubjectStatus as priorStatus } from './fixtures/physical-layout/status-before-observation-index.ts'
-import { handleSimulationRunApi } from '../src/core/api/simulation-run-routes.ts'
-import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
+import { handleSceneApi } from '../src/core/api/scene-routes.ts'
+import { createSceneRegistry } from '../src/core/scenes/registry.ts'
 import { plantAt, sceneOf } from './fixtures/scene.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
@@ -73,12 +73,12 @@ test('varied duplicate/missing/ref order, first state words and worst quality eq
 })
 
 test('actual acquired current source-transfer subjects retain all live/frozen statuses against the prior filter', async () => {
-  const packs = [processPlantPack, physicalLayoutPack], scene = sceneOf({ id: 'status-index-proof', parts: { 'plant:proof': plantAt('PWR', 11.47, 59.087, { 'layout:proof': 'Full unit' }) } })
-  const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-status-index-')), workspaceId = newWorkspaceId(), registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId, preparedScenes: [scene], compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }), sceneRuntimeResolver: createSceneRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] })
+  const packs = [processPlantPack, physicalLayoutPack], written = sceneOf({ id: 'status-index-proof', parts: { 'plant:proof': plantAt('PWR', 11.47, 59.087, { 'layout:proof': 'Full unit' }) } })
+  const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-status-index-')), workspaceId = newWorkspaceId(), registry = createSceneRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId, preparedScenes: [written], compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }), sceneRuntimeResolver: createSceneRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] })
   try {
-    const run = await registry.create({ preparedId: scene.arranged.id }); await run.setClock({ paused: true })
-    const request = new Request(`http://leitbild.test/api/workspaces/${workspaceId}/world/simulation-runs/${run.id}/displays/layout`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ layoutObjectId: 'layout:proof', expectedRevision: pwrShutdownCoolingUnitPhysicalDesignRef.digest }) })
-    const response = await handleSimulationRunApi(request, new URL(request.url), { registry, accessContext: accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind: 'anonymous' } }), roleHolders: () => ({}) })
+    const scene = await registry.create({ preparedId: written.arranged.id }); await scene.setClock({ paused: true })
+    const request = new Request(`http://leitbild.test/api/workspaces/${workspaceId}/world/scenes/${scene.id}/displays/layout`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ layoutObjectId: 'layout:proof', expectedRevision: pwrShutdownCoolingUnitPhysicalDesignRef.digest }) })
+    const response = await handleSceneApi(request, new URL(request.url), { registry, accessContext: accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind: 'anonymous' } }), roleHolders: () => ({}) })
     expect(response?.status).toBe(200); const acquired = layoutLiveResponseSchema.parse(await response!.json())
     expect(acquired.subjects.length).toBeGreaterThan(100)
     for (const current of acquired.subjects) compare({ subject: { objectId: acquired.scope.objectId, packId: acquired.scope.packId, elementId: current.elementId, label: current.label }, values: current.values, observations: acquired.sample.observations }, acquired.sample.alerts)

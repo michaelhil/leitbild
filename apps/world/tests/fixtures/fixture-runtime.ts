@@ -1,5 +1,5 @@
 // The fixture Pack's local runtime: real commands, queries, motion and
-// recording on the Run clock, kept small enough to read in one sitting.
+// recording on the scene clock, kept small enough to read in one sitting.
 import { z } from 'zod'
 import {
   audienceVisibleTo,
@@ -18,7 +18,7 @@ import {
   type OperationalObject,
   type PackRuntimeRecordingBatch,
   type RecordingSeriesDescriptor,
-  type RunViewer,
+  type SceneViewer,
   type SceneRecordingSelection,
 } from '../../src/core/model/index.ts'
 import { defineObservationCapability, observationShapes, type ObservationDeclaration } from '../../src/core/observation/capabilities.ts'
@@ -155,11 +155,11 @@ const unitTopology = (unit: OperationalObject): TopologyGraph => ({
   edges: [{ id: 'feed', rank: '1', from: { node: 'tank', port: 'out' }, to: { node: 'engine', port: 'in' }, medium: 'fuel', directed: true, bindings: [] }],
 })
 
-/** Realtime cadence of motion and recording between explicit Run advances. */
+/** Realtime cadence of motion and recording between explicit scene advances. */
 const tickIntervalMs = 500
 
 /** The one private mechanic: when the next recording sample falls due. Every
- * other fact is canonical object state or the Run clock. */
+ * other fact is canonical object state or the scene clock. */
 const checkpointSchema = z.object({ nextRecordingAt: isoTimestampSchema.nullable() }).strict()
 
 interface Change {
@@ -216,7 +216,7 @@ const stateOf = (objects: ReadonlyArray<OperationalObject>): z.infer<typeof stat
 const refusal = (code: string, message: string): Error => new Error(`${code}: ${message}`)
 
 /** A role-aware Pack answers only within the stamped viewer's picture; without a viewer it sees everything. */
-const inPicture = (object: { readonly audience?: OperationalObject['audience'] }, viewer: RunViewer | undefined): boolean =>
+const inPicture = (object: { readonly audience?: OperationalObject['audience'] }, viewer: SceneViewer | undefined): boolean =>
   viewer === undefined || audienceVisibleTo(object.audience, viewer.sees)
 
 const createRecorder = (selection: SceneRecordingSelection, startsAtMs: number) => {
@@ -250,8 +250,8 @@ export const createFixturePackRuntimeAdapter = (): PackRuntimeAdapter => ({
   capabilities,
   requiredQueries: runtimeConfig => fixtureConfigSchema.parse(runtimeConfig).requiredQueries,
   connect: async config => {
-    const runClock = config.runClock
-    if (!runClock) throw new Error('The fixture runtime runs only on its Run clock')
+    const sceneClock = config.sceneClock
+    if (!sceneClock) throw new Error('The fixture runtime runs only on its scene clock')
     const objects = new Map((config.initialObjects ?? config.scene.initialObjects)
       .filter(object => object.packId === fixturePackId)
       .map(object => [object.id, validated(object)]))
@@ -261,8 +261,8 @@ export const createFixturePackRuntimeAdapter = (): PackRuntimeAdapter => ({
     const authority = fixtureConfigSchema.parse(config.scene.runtimeConfig).authority
     const store = config.runtimeStateStore
     const saved = await store?.load() ?? null
-    if (config.initialObjects && store && saved === null) throw new Error('Fixture runtime checkpoint is missing on a restored Run')
-    let simulationMs = Date.parse(runClock.read().currentTime)
+    if (config.initialObjects && store && saved === null) throw new Error('Fixture runtime checkpoint is missing on a restored scene')
+    let simulationMs = Date.parse(sceneClock.read().currentTime)
     const savedNextRecordingAt = saved === null ? null : checkpointSchema.parse(saved).nextRecordingAt
     let nextRecordingMs = !recorder ? Number.POSITIVE_INFINITY
       : savedNextRecordingAt === null ? simulationMs + recorder.intervalMs : Date.parse(savedNextRecordingAt)
@@ -287,7 +287,7 @@ export const createFixturePackRuntimeAdapter = (): PackRuntimeAdapter => ({
       }
     }
 
-    const typed = <T extends FixtureData['type']>(id: ObjectId, type: T, viewer?: RunViewer) => {
+    const typed = <T extends FixtureData['type']>(id: ObjectId, type: T, viewer?: SceneViewer) => {
       const object = objects.get(id)
       // A side view learns nothing of what it cannot see: a missing object and
       // one outside its picture are refused alike, without echoing the id.
@@ -299,7 +299,7 @@ export const createFixturePackRuntimeAdapter = (): PackRuntimeAdapter => ({
     }
 
     /** With authority declared, an operator view commands only the crews its roles are given. */
-    const assertCommands = (crew: string | undefined, viewer: RunViewer | undefined): void => {
+    const assertCommands = (crew: string | undefined, viewer: SceneViewer | undefined): void => {
       if (viewer === undefined || viewer.class === 'controller' || authority === undefined) return
       if (crew !== undefined && authority.some(entry => viewer.roleIds.includes(entry.roleId) && entry.crews.includes(crew))) return
       throw refusal('unit_not_authorized', 'none of your roles commands this unit')
@@ -334,9 +334,9 @@ export const createFixturePackRuntimeAdapter = (): PackRuntimeAdapter => ({
       }
       emit(changes, recording)
     }
-    const advanceToRunClock = (): void => advance(Date.parse(runClock.read().currentTime))
+    const advanceToSceneClock = (): void => advance(Date.parse(sceneClock.read().currentTime))
 
-    const apply = (command: CommandEnvelope, viewer: RunViewer | undefined): Change[] => {
+    const apply = (command: CommandEnvelope, viewer: SceneViewer | undefined): Change[] => {
       if (command.kind === fixtureCommandIds.createItem) {
         const { item } = createItemInput.parse(command.payload)
         // Every picture check comes before construction, which would say an id
@@ -370,12 +370,12 @@ export const createFixturePackRuntimeAdapter = (): PackRuntimeAdapter => ({
     }
 
     // Observation reads answer within the stamped viewer's picture, as every fixture query does.
-    const unitFor = (objectId: ObjectId, viewer: RunViewer | undefined): OperationalObject => {
+    const unitFor = (objectId: ObjectId, viewer: SceneViewer | undefined): OperationalObject => {
       const object = objects.get(objectId)
       if (!object || !inPicture(object, viewer) || fixtureDataOf(object).type !== 'unit') throw new Error(`${objectId} is not a unit in this picture`)
       return object
     }
-    const observationHandlers: Readonly<Record<string, (raw: unknown, viewer: RunViewer | undefined) => unknown>> = {
+    const observationHandlers: Readonly<Record<string, (raw: unknown, viewer: SceneViewer | undefined) => unknown>> = {
       [fixtureObservationIds.declarations]: (raw, viewer) => {
         const input = observationShapes.declarations.input.parse(raw)
         return { declarations: input.objectIds.map(objectId => input.known?.[objectId] === observationRevision
@@ -384,7 +384,7 @@ export const createFixturePackRuntimeAdapter = (): PackRuntimeAdapter => ({
       },
       [fixtureObservationIds.read]: (raw, viewer) => {
         const input = observationShapes.read.input.parse(raw)
-        const at = runClock.read().currentTime
+        const at = sceneClock.read().currentTime
         const values = new Map(input.refs.flatMap(ref => unitObservations(unitFor(objectIdSchema.parse(ref.slice(0, ref.indexOf('#'))), viewer), at)).map(entry => [entry.ref, entry]))
         const observations = input.refs.flatMap(ref => values.get(ref) ?? [])
         // A unit leads with its speed, then its status; those not already read are appended.
@@ -402,16 +402,16 @@ export const createFixturePackRuntimeAdapter = (): PackRuntimeAdapter => ({
       },
     }
 
-    const interval = setInterval(advanceToRunClock, tickIntervalMs)
+    const interval = setInterval(advanceToSceneClock, tickIntervalMs)
 
     return {
-      getSnapshot: async () => ({ simulationRunId: config.simulationRunId, objects: [...objects.values()], capturedAt: nowIso() }),
+      getSnapshot: async () => ({ sceneId: config.sceneId, objects: [...objects.values()], capturedAt: nowIso() }),
       subscribe: handler => {
         handlers.add(handler)
         return () => { handlers.delete(handler) }
       },
       sendCommand: async (command, context) => {
-        advanceToRunClock()
+        advanceToSceneClock()
         if (command.kind === fixtureCommandIds.announce) {
           const { text } = announceInput.parse(command.payload)
           emit([], undefined, [{ type: fixtureAnnouncementType, at: nowIso(), payload: { text } }])
@@ -460,7 +460,7 @@ export const createFixturePackRuntimeAdapter = (): PackRuntimeAdapter => ({
           }
         }
       },
-      setClock: async () => { advanceToRunClock() },
+      setClock: async () => { advanceToSceneClock() },
       advanceTo: async clock => { advance(Date.parse(clock.currentTime)) },
       checkpoint,
       close: async () => {

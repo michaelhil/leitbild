@@ -40,7 +40,7 @@ export const smallInstance = (seed: number): SmallInstance => {
     continuous: next() < 0.5, checks: [], tags: [],
   })
   const inputs = planInputsSchema.parse({
-    settings: { title: `Small ${seed}`, timeZone: 'Europe/Oslo', window: { start: at(0), end: at(slots) }, dataDate: at(0), grid: '30min', currency: 'NOK', run: null },
+    settings: { title: `Small ${seed}`, timeZone: 'Europe/Oslo', window: { start: at(0), end: at(slots) }, dataDate: at(0), grid: '30min', currency: 'NOK', scene: null },
     equipment: [{ key: 'P', label: 'Item P', group: 'G', supportedBy: [] }, { key: 'Q', label: 'Item Q', group: 'G', supportedBy: supported ? ['P'] : [] }],
     groups: [{ key: 'G', label: 'Group G' }],
     calendars: [

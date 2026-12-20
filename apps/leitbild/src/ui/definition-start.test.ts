@@ -11,9 +11,9 @@ const capabilitiesPath = `/api/workspaces/${WS}/capabilities?moduleId=world`
 const invokePath = `/api/workspaces/${WS}/capabilities/world.prepared-scene.start/invoke`
 const ready = [{ moduleId: 'world', status: 'ready' }]
 const target: StartTarget = { key: 'row:supply-run', workspaceId: WS, definition: { moduleId: 'world', type: 'world.prepared-scene', id: 'supply-run' } }
-const runRef = { workspaceId: WS, moduleId: 'world', type: 'world.simulation-run', id: 'run-1' }
+const sceneRef = { workspaceId: WS, moduleId: 'world', type: 'world.scene', id: 'scene-1' }
 const otherWorkspace = '0b4b9a52-2f7e-4c1a-9d3e-00000000000b'
-const started = () => json({ result: {}, createdResources: [runRef] }, 201)
+const started = () => json({ result: {}, createdResources: [sceneRef] }, 201)
 
 const fakeScheduler = () => {
   let now = 0
@@ -82,13 +82,13 @@ describe('steps', () => {
 describe('starting a scene from the Workspace page', () => {
   quietConsole()
 
-  test('re-reads the Definition, invokes its declared primary Capability with the current revision, and opens the Run', async () => {
+  test('re-reads the Definition, invokes its declared primary Capability with the current revision, and opens the scene', async () => {
     const host = catalogHost().on('POST', invokePath, started())
     const runner = createStartRunner({ fetch: host.fetch, scheduler: fakeScheduler().scheduler })
     const seen: string[] = []
     runner.subscribe(state => { if (state.phase === 'busy') seen.push(state.step) })
     const result = await runner.start(target)
-    expect(result).toEqual({ destination: `/workspaces/${WS}?world=run-1` })
+    expect(result).toEqual({ destination: `/workspaces/${WS}?world=scene-1` })
     expect(seen).toEqual(['checking', 'starting', 'opening'])
     expect(host.calls.map(call => `${call.method} ${call.path}`)).toEqual([`GET ${definitionsPath}`, `GET ${capabilitiesPath}`, `POST ${invokePath}`])
     expect(host.calls[2]?.body).toEqual({
@@ -100,7 +100,7 @@ describe('starting a scene from the Workspace page', () => {
   test('a featured demo starts its featured revision, also when this Workspace edited it', async () => {
     const host = catalogHost().on('POST', invokePath, started())
     const runner = createStartRunner({ fetch: host.fetch, scheduler: fakeScheduler().scheduler })
-    expect(await runner.start({ ...target, featured: true, revisionId: revision('a') })).toEqual({ destination: `/workspaces/${WS}?world=run-1` })
+    expect(await runner.start({ ...target, featured: true, revisionId: revision('a') })).toEqual({ destination: `/workspaces/${WS}?world=scene-1` })
     expect((host.calls[2]?.body as { definition: { revisionId: string } }).definition.revisionId).toBe(revision('a'))
   })
 
@@ -132,7 +132,7 @@ describe('starting a scene from the Workspace page', () => {
     expect(await runner.start({ ...target, key: 'row:other' })).toBeNull()
     await Bun.sleep(0)
     release()
-    expect(await first).toEqual({ destination: `/workspaces/${WS}?world=run-1` })
+    expect(await first).toEqual({ destination: `/workspaces/${WS}?world=scene-1` })
     expect(host.calls.filter(call => call.method === 'POST')).toHaveLength(1)
   })
 
@@ -241,9 +241,9 @@ describe('start failures are explicit', () => {
     ['Host internal error', () => hostError(500, 'internal_error', 'Internal Workspace Host error')],
     ['unexplained proxy failure', () => new Response('unavailable', { status: 503 })],
     ['invalid JSON', () => new Response('truncated', { status: 201 })],
-    ['missing Run', () => json({ result: {} }, 201)],
-    ['wrong Workspace', () => json({ result: {}, createdResources: [{ ...runRef, workspaceId: otherWorkspace }] }, 201)],
-    ['ambiguous Run', () => json({ result: {}, createdResources: [runRef, { ...runRef, id: 'run-2' }] }, 201)],
+    ['missing scene', () => json({ result: {} }, 201)],
+    ['wrong Workspace', () => json({ result: {}, createdResources: [{ ...sceneRef, workspaceId: otherWorkspace }] }, 201)],
+    ['ambiguous scene', () => json({ result: {}, createdResources: [sceneRef, { ...sceneRef, id: 'scene-2' }] }, 201)],
   ] as const)('%s after dispatch asks to check without another POST', async (_label, answer) => {
     const host = catalogHost().on('POST', invokePath, answer)
     const runner = createStartRunner({ fetch: host.fetch })
@@ -260,11 +260,11 @@ describe('start failures are explicit', () => {
 
     const host = catalogHost().on('POST', invokePath,
       hostError(409, 'run_limit', 'This Workspace already runs eight simulations.'),
-      json({ result: {}, createdResources: [{ workspaceId: WS, moduleId: 'world', type: 'world.simulation-run', id: 'run-2' }] }, 201))
+      json({ result: {}, createdResources: [{ workspaceId: WS, moduleId: 'world', type: 'world.scene', id: 'scene-2' }] }, 201))
     const runner = createStartRunner({ fetch: host.fetch, scheduler: fakeScheduler().scheduler })
     await runner.start(target)
     expect(failed(runner)).toMatchObject({ text: 'This Workspace already runs eight simulations.', action: 'try-again' })
-    expect(await runner.retry()).toEqual({ destination: `/workspaces/${WS}?world=run-2` })
+    expect(await runner.retry()).toEqual({ destination: `/workspaces/${WS}?world=scene-2` })
     expect(host.calls.map(call => call.method)).toEqual(['GET', 'GET', 'POST', 'GET', 'GET', 'POST'])
     runner.dismiss()
   })

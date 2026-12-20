@@ -4,15 +4,15 @@ import type {
   ActorId,
   CommandEnvelope,
   CommandId,
-  SimulationRunId,
+  SceneId,
   IsoTimestamp,
   SimulationClockState,
   ObjectId,
   PackId,
   OperationalObject,
-  SimulationRunEvent,
+  SceneEvent,
 } from '../src/core/model/index.ts'
-import { operationalObjectSchema, simulationRunEventSchema } from '../src/core/model/index.ts'
+import { operationalObjectSchema, sceneEventSchema } from '../src/core/model/index.ts'
 import { createRuntimeHub } from '../src/simulation/runtime-hub.ts'
 import type {
   PackRuntimeAdapter,
@@ -73,7 +73,7 @@ const createStubAdapter = (
       connectCount += 1
       return {
         getSnapshot: async () => ({
-          simulationRunId: config.simulationRunId,
+          sceneId: config.sceneId,
           objects: [],
           capturedAt: '2026-01-01T00:00:00.000Z' as IsoTimestamp,
         }),
@@ -109,7 +109,7 @@ const createStubAdapter = (
 
 const command = (kind: string): CommandEnvelope => ({
   id: `command:${kind}` as CommandId,
-  simulationRunId: 'run-test' as SimulationRunId,
+  sceneId: 'scene-test' as SceneId,
   actorId: 'actor:test' as ActorId,
   kind,
   targetObjectIds: [],
@@ -118,7 +118,7 @@ const command = (kind: string): CommandEnvelope => ({
 })
 
 const connectionConfig = (runtimeIds: ReadonlyArray<string>): PackRuntimeConnectionConfig => ({
-  simulationRunId: 'run-test' as SimulationRunId,
+  sceneId: 'scene-test' as SceneId,
   scene: {
     preparedId: 'scene:test',
     runtimeIds,
@@ -139,10 +139,10 @@ const testObject = (packId: string, revision = 1): OperationalObject => operatio
   alerts: [], provenance: { source: 'simulator' }, packData: {},
   timestamps: { createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' },
 }) as OperationalObject
-const committedUpsert = (object: OperationalObject, seq: number): SimulationRunEvent => simulationRunEventSchema.parse({
-  id: `event:${seq}`, seq, simulationRunId: 'run-test', type: 'object.upserted', object,
+const committedUpsert = (object: OperationalObject, seq: number): SceneEvent => sceneEventSchema.parse({
+  id: `event:${seq}`, seq, sceneId: 'scene-test', type: 'object.upserted', object,
   at: '2026-01-01T00:00:00Z', provenance: object.provenance,
-}) as SimulationRunEvent
+}) as SceneEvent
 
 describe('createRuntimeHub', () => {
   test('retains static Pack canonical objects beside runtime objects, including restored updates and committed deletion', async () => {
@@ -150,7 +150,7 @@ describe('createRuntimeHub', () => {
     let observed: ReadonlyArray<OperationalObject> = []
     const adapter = withConnection(createStubAdapter('active.runtime', 'active-pack', 'world.active.command'), (connection, config) => ({
       ...connection,
-      getSnapshot: async () => ({ simulationRunId: config.simulationRunId, objects: [runtimeObject], capturedAt: '2026-01-01T00:00:00Z' as IsoTimestamp }),
+      getSnapshot: async () => ({ sceneId: config.sceneId, objects: [runtimeObject], capturedAt: '2026-01-01T00:00:00Z' as IsoTimestamp }),
       observeInitialSnapshot: async objects => { observed = objects },
     }))
     const config = connectionConfig(['active.runtime'])
@@ -161,7 +161,7 @@ describe('createRuntimeHub', () => {
       const updated = testObject('static-layout', 5)
       await connection.observeCommittedEvents([committedUpsert(updated, 1)])
       expect((await connection.getSnapshot()).objects).toEqual([updated, runtimeObject])
-      const deletion = simulationRunEventSchema.parse({ id: 'event:2', seq: 2, simulationRunId: 'run-test', type: 'object.deleted', objectId: restored.id, at: '2026-01-01T00:00:00Z', provenance: { source: 'operator' } }) as SimulationRunEvent
+      const deletion = sceneEventSchema.parse({ id: 'event:2', seq: 2, sceneId: 'scene-test', type: 'object.deleted', objectId: restored.id, at: '2026-01-01T00:00:00Z', provenance: { source: 'operator' } }) as SceneEvent
       await connection.observeCommittedEvents([deletion])
       expect((await connection.getSnapshot()).objects).toEqual([runtimeObject])
     } finally { await connection.close() }
@@ -173,7 +173,7 @@ describe('createRuntimeHub', () => {
     const hub = createRuntimeHub([active, inactive])
 
     const connection = await hub.connect({
-      simulationRunId: 'run-test' as SimulationRunId,
+      sceneId: 'scene-test' as SceneId,
       scene: {
         preparedId: 'scene:test',
         runtimeIds: ['active.runtime'],
@@ -436,7 +436,7 @@ describe('createRuntimeHub', () => {
       emit([{ ...base, type: 'telemetry.sampled', objectId: own.id, telemetry: { signals: {} } }])
       expect(received).toHaveLength(2)
       emit([{ ...base, type: 'interaction.signal', signal: {
-        id: 'signal:test' as import('../src/core/model/index.ts').SignalId, simulationRunId: 'run-test' as SimulationRunId,
+        id: 'signal:test' as import('../src/core/model/index.ts').SignalId, sceneId: 'scene-test' as SceneId,
         at, type: 'test', source: { kind: 'object', id: own.id }, targets: [{ kind: 'object', id: foreign.id }], payload: {},
       } }])
       expect(received).toHaveLength(3)

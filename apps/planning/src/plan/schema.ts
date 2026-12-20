@@ -231,7 +231,7 @@ export const planInputsSchema = z.object({
     timeZone: timeZoneSchema.nullable(), window: periodSchema.nullable(), dataDate: instantSchema.nullable(),
     grid: gridSchema,
     currency: currencySchema,
-    run: z.object({ id: z.string().min(1).max(128), linkedAt: instantSchema }).strict().nullable(),
+    scene: z.object({ id: z.string().min(1).max(128), linkedAt: instantSchema }).strict().nullable(),
     prepared: z.object({ id: z.string().min(1).max(128), title: labelSchema }).strict().optional(),   // the prepared scene to start and link
   }).strict(),
   equipment: z.array(equipmentSchema).max(500),

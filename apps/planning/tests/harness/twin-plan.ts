@@ -221,7 +221,7 @@ export const twinPlan = (bench: Bench, options: TwinOptions): TwinPlan => {
   if (bench.links.some((link: any) => link.max !== undefined)) notes.push('maximum lags are not written: the plan schema has none')
 
   const inputs = planInputsSchema.parse({
-    settings: { title: options.title, timeZone: options.zone, window: { start: at(0), end: at(horizon) }, dataDate: at(0), grid: '30min', currency: options.currency, run: null },
+    settings: { title: options.title, timeZone: options.zone, window: { start: at(0), end: at(horizon) }, dataDate: at(0), grid: '30min', currency: options.currency, scene: null },
     equipment, groups: groupSpans.map((span: any) => ({ key: span.id, label: span.name.replace(/: allowed outage time$/, '') })),
     calendars, resources, purchases, methods: [], jobs, links, rules, goals: options.goals, world: { refreshedAt: null, facts: [] },
   })

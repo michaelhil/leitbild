@@ -15,8 +15,8 @@ export const createPlanningHostClient = (config: { readonly hostUrl: string; rea
   const base = origin.href.replace(/\/$/, '')
   const transport = config.fetch ?? fetch
   return {
-    runSource: async (run: WorkspaceResourceReference, signal: AbortSignal): Promise<string | undefined> => {
-      const url = `${base}/api/workspaces/${encodeURIComponent(run.workspaceId)}/resources?moduleId=world`
+    sceneSource: async (scene: WorkspaceResourceReference, signal: AbortSignal): Promise<string | undefined> => {
+      const url = `${base}/api/workspaces/${encodeURIComponent(scene.workspaceId)}/resources?moduleId=world`
       let response: Response
       try { response = await transport(url, { signal, redirect: 'error' }) } catch {
         throw planningError(503, 'world_unavailable', 'Could not read the World simulations in this Workspace.')
@@ -27,8 +27,8 @@ export const createPlanningHostClient = (config: { readonly hostUrl: string; rea
         throw planningError(503, 'world_unavailable', 'World is temporarily unavailable. Try again in a moment.')
       }
       const definition = catalog.resources.find(item =>
-        item.ref.workspaceId === run.workspaceId && item.ref.moduleId === run.moduleId
-        && item.ref.type === run.type && item.ref.id === run.id,
+        item.ref.workspaceId === scene.workspaceId && item.ref.moduleId === scene.moduleId
+        && item.ref.type === scene.type && item.ref.id === scene.id,
       )?.sourceDefinition
       return definition?.moduleId === 'world' && definition.type === 'world.prepared-scene' ? definition.id : undefined
     },

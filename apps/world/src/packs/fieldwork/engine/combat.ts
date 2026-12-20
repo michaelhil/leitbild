@@ -15,7 +15,7 @@ import { isDestroyed, isMoving } from './rules.ts'
 import { byId, patch, sameValue } from './values.ts'
 
 /**
- * The engagement step, run at each absolute 2 s boundary of a Run that
+ * The engagement step, run at each absolute 2 s boundary of a scene that
  * declares sides, in this order: posture, then detection (tracks, fixes),
  * then the fire gate on the tracks as detection left them, then fire-seconds
  * from every shooter at once, from positions and integrity at the start of
@@ -39,7 +39,7 @@ export const stepTaskFailedCode = 'step_task_failed'
 const hasAlert = (unit: UnitRecord, code: string): boolean => unit.alerts.some(alert => alert.code === code)
 
 /**
- * Whether the engagement step has anything to do: only in a Run with sides,
+ * Whether the engagement step has anything to do: only in a scene with sides,
  * while a sensor or effector exists, a track lives, or a unit still shows
  * fire it gave or took. While it does, the engine stops at every 2 s boundary.
  */

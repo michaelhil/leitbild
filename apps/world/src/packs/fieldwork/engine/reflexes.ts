@@ -33,7 +33,7 @@ export interface DueReflex {
 }
 
 /**
- * The absolute Run-time boundary, every 2 s, at which a failed reflex is
+ * The absolute scene-time boundary, every 2 s, at which a failed reflex is
  * evaluated again. The engagement step (detection, fire gate, fire,
  * transitions) runs at the same boundaries.
  */
@@ -56,7 +56,7 @@ const withdrawPending = (catalog: Catalog, unit: UnitRecord): boolean => {
 const idlePhases: ReadonlyArray<UnitRecord['phase']> = ['available', 'holding', 'returning']
 
 /**
- * The reflex a unit waits on, and the Run time from which it may fire. A
+ * The reflex a unit waits on, and the scene time from which it may fire. A
  * loaded unit delivers first: by its chain when the next step leads to a
  * site, else by its deliver order; a next step it cannot take loaded is
  * started only to be skipped.

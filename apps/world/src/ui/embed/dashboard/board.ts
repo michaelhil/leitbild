@@ -1,6 +1,6 @@
 // How a dashboard stands on its page (plan v5 R4 B4): its run frame, a
-// vignette of the whole Run's alerts sampled live (W2's counts, tiles and
-// list, its worst chip the Run-wide worst priority), within 30 % of the
+// vignette of the whole scene's alerts sampled live (W2's counts, tiles and
+// list, its worst chip the scene-wide worst priority), within 30 % of the
 // screen's height (T17); its sections, each a vignette the dashboard samples
 // only while it can be seen; on a phone the frame and one section (D9).
 import { embeddedViewEnvelopeSchema, type EmbeddedViewEnvelope } from '@leitbild/contracts'
@@ -27,8 +27,8 @@ export const FRAME_SHARE = 0.3
 export const FRAME_PAGE_SHARE = 0.5
 /** The fewest rows its alerts list gets: its head, a line and "+N more". */
 export const FRAME_MIN_ROWS = 3
-/** The frame's title: it is the whole Run's on every scope. */
-export const FRAME_TITLE = 'Whole Run'
+/** The frame's title: it is the whole scene's on every scope. */
+export const FRAME_TITLE = 'Whole scene'
 
 /**
  * The rows the frame's alerts list gets: what 30 % of the screen's height holds at the window's zoom (T17), and no
@@ -37,16 +37,16 @@ export const FRAME_TITLE = 'Whole Run'
 export const frameAlertRows = (room: { readonly screen: number; readonly page: number; readonly zoom: number }, rowPx: number): number =>
   Math.max(FRAME_MIN_ROWS, Math.floor(Math.min((FRAME_SHARE * room.screen) / room.zoom, FRAME_PAGE_SHARE * room.page) / rowPx) - FRAME_ROWS)
 
-/** The run frame: the whole Run's alerts as a vignette of `rows`, composed now on the wall clock and sampled live. */
+/** The run frame: the whole scene's alerts as a vignette of `rows`, composed now on the wall clock and sampled live. */
 export const frameEnvelope = (dashboard: EmbeddedViewEnvelope, rows: number, at: string): EmbeddedViewEnvelope => embeddedViewEnvelopeSchema.parse({
   ...dashboard,
   viewType: VIGNETTE_VIEW_TYPE,
   title: FRAME_TITLE,
   height: dashboard.height,
-  state: JSON.stringify({ title: FRAME_TITLE, at: { at, clock: 'wall' }, views: [{ kind: 'alerts', objectIds: 'run', rows }] }),
+  state: JSON.stringify({ title: FRAME_TITLE, at: { at, clock: 'wall' }, views: [{ kind: 'alerts', objectIds: 'scene', rows }] }),
 })
 
-/** A section's vignette on the dashboard's Run. */
+/** A section's vignette on the dashboard's scene. */
 export const sectionEnvelope = (dashboard: EmbeddedViewEnvelope, view: NonNullable<DashboardSection['view']>): EmbeddedViewEnvelope =>
   embeddedViewEnvelopeSchema.parse({ ...dashboard, viewType: view.viewType, title: view.title, height: view.height, state: view.state })
 
@@ -71,7 +71,7 @@ export const leadObjectOf = (section: DashboardSection): string | null => {
 
 /** What World's default of a scope is, in words. */
 export const defaultText = (scope: DashboardScope): string =>
-  scope === 'run' ? 'World\'s default: each observed asset\'s leads' : 'subject' in scope ? 'World\'s default of this object' : 'World\'s default: its members side by side'
+  scope === 'scene' ? 'World\'s default: each observed asset\'s leads' : 'subject' in scope ? 'World\'s default of this object' : 'World\'s default: its members side by side'
 
 /**
  * Which parts of a dashboard sample: the frame and the sections while the page can be seen (its window shows it), a

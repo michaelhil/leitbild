@@ -10,7 +10,7 @@
     "dataDate": "2026-11-12T09:00:00Z",
     "grid": "30min",
     "currency": "NOK",
-    "run": null,
+    "scene": null,
     "prepared": {
       "id": "train-a-work-week",
       "title": "Train A work week (reference PWR, paused at full power)"

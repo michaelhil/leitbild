@@ -4,7 +4,7 @@
   import { clockText } from './format.ts'
 
   // An answer's vignette, in its one reserved row under the title (plan v5
-  // W8.2): first what makes it stale, "Run reset after this answer" (said
+  // W8.2): first what makes it stale, "Scene reset after this answer" (said
   // from the first sample behind the answer's time, or a sample behind the one
   // before it, and kept) and "Model changed after this answer"; then when it
   // was composed and why. The reason gives way by its end; its whole text

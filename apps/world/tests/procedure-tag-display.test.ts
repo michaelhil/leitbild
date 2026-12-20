@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { embeddedViewFragment, workspaceIdSchema } from '@leitbild/contracts'
-import type { SimulationRunId } from '../src/core/model/index.ts'
+import type { SceneId } from '../src/core/model/index.ts'
 import type { ProcedureTagValidation, ProcedureTagValue } from '../src/ui/procedures/procedure-client.ts'
 import {
   procedureTagBindingLine,
@@ -13,7 +13,7 @@ import { defaultDisplayEnvelope } from '../src/ui/process-display/default-displa
 import { createEmbeddedFrameHost } from '../src/ui/process-display/embedded-frame-host.ts'
 
 const workspaceId = workspaceIdSchema.parse('11111111-1111-4111-8111-111111111111')
-const runId = 'run-test' as SimulationRunId
+const sceneId = 'scene-test' as SceneId
 const resolved: ProcedureTagValidation = {
   id: 'PT-455',
   status: 'resolved-with-warnings',
@@ -39,19 +39,19 @@ describe("a clicked procedure tag's display", () => {
     expect(procedureTagDisplayPlan('plant:a', 'PT-455', unbound)).toEqual({ kind: 'display', subject: 'plant:a#PT-455' })
   })
 
-  test('frames the composed view as a read-only embedded view of the Run, at the height World gave it', () => {
+  test('frames the composed view as a read-only embedded view of the scene, at the height World gave it', () => {
     const view = { viewType: 'display.vignette', title: 'PT-455', height: 480, state: '{"title":"PT-455"}' }
-    const envelope = defaultDisplayEnvelope({ workspaceId, simulationRunId: runId, view })
+    const envelope = defaultDisplayEnvelope({ workspaceId, sceneId: sceneId, view })
     expect(JSON.parse(JSON.stringify(envelope))).toEqual({
       moduleId: 'world',
-      subject: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: runId },
+      subject: { workspaceId, moduleId: 'world', type: 'world.scene', id: sceneId },
       viewType: 'display.vignette',
       title: 'PT-455',
       height: 480,
       state: view.state,
     })
     expect(procedureTagDisplaySource(envelope)).toBe(`/workspaces/${workspaceId}/world/embed/display.vignette${embeddedViewFragment(envelope)}`)
-    expect(() => defaultDisplayEnvelope({ workspaceId, simulationRunId: runId, view: { ...view, title: 'x'.repeat(121) } })).toThrow()
+    expect(() => defaultDisplayEnvelope({ workspaceId, sceneId: sceneId, view: { ...view, title: 'x'.repeat(121) } })).toThrow()
   })
 
   test("writes the tag's binding and every warning on it in one line", () => {
@@ -91,7 +91,7 @@ describe('the tag dialog hosts its frame as the chat page does', () => {
   const origin = 'https://leitbild.test'
   const view = {
     key: 'tag/PT-455/opened', caption: 'From PT-455',
-    envelope: { moduleId: 'world', subject: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: runId }, viewType: 'display.vignette', title: 'Pressurizer', height: 480, state: '{"title":"Pressurizer"}' },
+    envelope: { moduleId: 'world', subject: { workspaceId, moduleId: 'world', type: 'world.scene', id: sceneId }, viewType: 'display.vignette', title: 'Pressurizer', height: 480, state: '{"title":"Pressurizer"}' },
   }
   const host = () => {
     const posted: Array<{ readonly to: unknown; readonly message: unknown }> = []

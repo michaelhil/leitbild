@@ -8,7 +8,7 @@ import { safetyFunctionRef } from './derived.ts'
 // equipment its status tree's readings are measured on, the one most of them
 // are, the first in the Plant's order among equals (a heat sink read on every
 // steam generator alike names the first). A press on the function's chip
-// opens it. Static: read from the declared trees, never from a Run.
+// opens it. Static: read from the declared trees, never from a scene.
 
 const decidedByPlant = new WeakMap<CompiledProcessPlant, ReadonlyMap<string, string>>()
 

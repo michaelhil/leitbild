@@ -15,7 +15,7 @@ export const definitionRevision = (definitions: PlanDefinitionsPort, reference: 
 }
 
 /**
- * Builds the plan: the Definition's inputs with no Run, then the caller's edits. Create takes no
+ * Builds the plan: the Definition's inputs with no scene, then the caller's edits. Create takes no
  * authority, so an edit that weakens a rule is refused here; make it afterwards with planning.plan.edit.
  */
 export const startPlan = (start: {
@@ -33,7 +33,7 @@ export const startPlan = (start: {
   // never shows two cards with one title (walk 2, R2-9); the caller's own title edit still wins.
   const settings = definition.inputs.settings
   const title = settings.prepared === undefined ? settings.title : `${settings.title}: plan`
-  const inputs = planInputsSchema.parse({ ...structuredClone(definition.inputs), settings: { ...settings, title, run: null, grid: start.grid ?? settings.grid } })
+  const inputs = planInputsSchema.parse({ ...structuredClone(definition.inputs), settings: { ...settings, title, scene: null, grid: start.grid ?? settings.grid } })
   const outcome = start.edits.length === 0 ? { inputs, changes: [], weakens: [], drafts: [] } : applyEdits(inputs, start.edits, { now: at, by })
   requireAuthority(outcome.weakens, undefined, inputs)
   const summary = `Created from '${definition.title}'${outcome.changes.length === 0 ? '' : `; ${changeSummary(outcome.changes, outcome.inputs)}`}`

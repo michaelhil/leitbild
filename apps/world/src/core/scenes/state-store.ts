@@ -1,0 +1,276 @@
+import { z } from 'zod'
+import { projectTimelineProgress } from '../model/timeline-progress.ts'
+import { sameProcedureScope, operationalObjectSchema, procedureControlStateSchema, sceneExecutionStateSchema, simulationClockStateSchema, type SceneEvent, type ObjectId, type OperationalObject, type ProcedureControlState, type ProcedureId, type ProcedureRunScope, type ProcedureRunState, type ProcedureSourceId, type ProcedureStepDecision, type ProcedureStepRunState, type SceneExecutionState, type SimulationClockState } from '../model/index.ts'
+
+export interface SceneStateSnapshot {
+  readonly objects: ReadonlyArray<OperationalObject>
+  readonly seq: number
+  readonly scene?: SceneExecutionState
+  readonly clock?: SimulationClockState
+  readonly procedures?: ProcedureControlState
+}
+
+export const sceneStateSnapshotSchema = z.object({
+  objects: z.array(operationalObjectSchema),
+  seq: z.number().int().nonnegative(),
+  scene: sceneExecutionStateSchema.optional(),
+  clock: simulationClockStateSchema.optional(),
+  procedures: procedureControlStateSchema.optional(),
+})
+
+export interface SceneStateStore {
+  readonly apply: (event: SceneEvent) => void
+  readonly hydrate: (snapshot: SceneStateSnapshot) => void
+  readonly snapshot: () => SceneStateSnapshot
+  readonly getObject: (id: ObjectId) => OperationalObject | undefined
+}
+
+export const createSceneStateStore = (): SceneStateStore => {
+  const objects = new Map<ObjectId, OperationalObject>()
+  let seq = 0
+  let scene: SceneExecutionState | undefined
+  let clock: SimulationClockState | undefined
+  let procedures: ProcedureControlState | undefined
+
+  const updateScene = (update: (current: SceneExecutionState) => SceneExecutionState): void => {
+    if (!scene) throw new Error('scene event received before scene state was initialized')
+    scene = update(scene)
+  }
+
+  const apply = (event: SceneEvent): void => {
+    seq = Math.max(seq, event.seq)
+    if (event.type === 'object.upserted') {
+      objects.set(event.object.id, event.object)
+      return
+    }
+    if (event.type === 'object.deleted') {
+      objects.delete(event.objectId)
+      if (procedures) {
+        procedures = {
+          runs: procedures.runs.filter(run =>
+            run.scope.targetObjectId !== event.objectId
+              && run.scope.plantId !== String(event.objectId)),
+        }
+      }
+      return
+    }
+    if (event.type === 'telemetry.sampled') {
+      const current = objects.get(event.objectId)
+      if (!current) {
+        throw new Error(`telemetry event referenced unknown object: ${event.objectId}`)
+      }
+      objects.set(event.objectId, {
+        ...current,
+        telemetry: event.telemetry,
+      })
+      return
+    }
+    if (event.type === 'clock.updated') {
+      clock = event.clock
+      return
+    }
+    if (event.type === 'scene.cue.started' || event.type === 'scene.cue.action' || event.type === 'scene.cue.finished') {
+      updateScene(current => ({
+        ...current,
+        timeline: projectTimelineProgress(current.timeline, event),
+      }))
+      return
+    }
+    if (event.type === 'scene.guidance.shown') {
+      updateScene(current => ({
+        ...current,
+        guidance: event.guidance,
+      }))
+      return
+    }
+    if (event.type === 'procedure.run.started') {
+      const current = procedures ?? { runs: [] }
+      procedures = {
+        runs: [
+          ...current.runs.filter(run => run.runId !== event.run.runId),
+          event.run,
+        ],
+      }
+      return
+    }
+    if (event.type === 'procedure.step.updated') {
+      const current = procedures ?? { runs: [] }
+      procedures = {
+        runs: current.runs.map(run => run.runId === event.runId
+          ? updateProcedureRunStep(run, {
+              stepId: event.stepId,
+              update: event.update,
+              currentStepId: event.currentStepId,
+              updatedAt: event.updatedAt,
+              updatedBy: event.updatedBy,
+            })
+          : run),
+      }
+      return
+    }
+    if (event.type === 'procedure.run.closed') {
+      const current = procedures ?? { runs: [] }
+      procedures = {
+        runs: current.runs.map(run => run.runId === event.runId
+          ? {
+              ...withoutProcedureInputRequest(run),
+              status: event.status,
+              closedAt: event.closedAt,
+              closedBy: event.closedBy,
+            }
+          : run),
+      }
+      return
+    }
+    if (event.type === 'procedure.run.resumed') {
+      const current = procedures ?? { runs: [] }
+      procedures = { runs: current.runs.map(run => {
+        if (run.runId !== event.runId) return run
+        const { closedAt: _at, closedBy: _by, ...resumed } = run
+        return { ...resumed, status: 'active' as const }
+      }) }
+      return
+    }
+    // The step keeps its latest decision; the journal keeps every one.
+    if (event.type === 'procedure.branch.selected') {
+      const current = procedures ?? { runs: [] }
+      procedures = { runs: current.runs.map(run => run.runId !== event.runId ? run : recordProcedureDecision(run, event)) }
+      return
+    }
+    if (event.type === 'procedure.run.driver.changed') {
+      const current = procedures ?? { runs: [] }
+      procedures = { runs: current.runs.map(run => {
+        if (run.runId !== event.runId) return run
+        const { driver: _previous, ...rest } = event.driver?.kind === 'ai' && event.driver.actorId === run.inputRequest?.requestedBy
+          ? run : withoutProcedureInputRequest(run)
+        return event.driver === undefined ? rest : { ...rest, driver: event.driver }
+      }) }
+      return
+    }
+    if (event.type === 'procedure.run.input.requested') {
+      const current = procedures ?? { runs: [] }
+      procedures = { runs: current.runs.map(run => run.runId !== event.runId ? run : { ...run, inputRequest: event.request }) }
+      return
+    }
+    if (event.type === 'procedure.observation.updated') {
+      const current = procedures ?? { runs: [] }
+      procedures = { runs: current.runs.map(run => run.runId !== event.runId ? run : {
+        ...run, observations: [...(run.observations ?? []).filter(item => item.stepId !== event.observation.stepId), event.observation],
+      }) }
+      return
+    }
+    if (event.type === 'procedure.run.reset') {
+      const current = procedures ?? { runs: [] }
+      procedures = {
+        runs: current.runs.filter(run => !procedureRunMatchesScope(run, {
+          sourceId: event.sourceId,
+          procedureId: event.procedureId,
+          scope: event.scope,
+        })),
+      }
+    }
+  }
+
+  const hydrate = (snapshot: SceneStateSnapshot): void => {
+    objects.clear()
+    for (const object of snapshot.objects) objects.set(object.id, object)
+    seq = snapshot.seq
+    scene = snapshot.scene
+    clock = snapshot.clock
+    procedures = snapshot.procedures
+  }
+
+  return {
+    apply,
+    hydrate,
+    snapshot: () => ({
+      objects: [...objects.values()],
+      seq,
+      ...(scene === undefined ? {} : { scene }),
+      ...(clock === undefined ? {} : { clock }),
+      ...(procedures === undefined ? {} : { procedures }),
+    }),
+    getObject: (id: ObjectId) => objects.get(id),
+  }
+}
+
+const procedureRunMatchesScope = (
+  run: ProcedureRunState,
+  config: {
+    readonly sourceId: ProcedureSourceId
+    readonly procedureId: ProcedureId
+    readonly scope: ProcedureRunScope
+  },
+): boolean =>
+  run.sourceId === config.sourceId
+    && run.procedureId === config.procedureId
+    && sameProcedureScope(run.scope, config.scope)
+
+const withoutProcedureInputRequest = (run: ProcedureRunState): ProcedureRunState => {
+  const { inputRequest: _request, ...rest } = run
+  return rest
+}
+
+const recordProcedureDecision = (
+  run: ProcedureRunState,
+  event: Extract<SceneEvent, { readonly type: 'procedure.branch.selected' }>,
+): ProcedureRunState => {
+  const existing = run.stepStates.find(step => step.stepId === event.stepId)
+  const decision: ProcedureStepDecision = {
+    branchIndex: event.branchIndex,
+    ...(event.label === undefined ? {} : { label: event.label }),
+    ...(event.outcome === undefined ? {} : { outcome: event.outcome }),
+    targetKind: event.targetKind,
+    target: event.target,
+    ...(event.basis === undefined ? {} : { basis: event.basis }),
+    ...(event.evidence === undefined ? {} : { evidence: event.evidence }),
+    ...(event.criterion === undefined ? {} : { criterion: event.criterion }),
+    selectedBy: event.selectedBy,
+    ...(event.selectedByLabel === undefined ? {} : { selectedByLabel: event.selectedByLabel }),
+    simulationTime: event.simulationTime,
+  }
+  const nextStep: ProcedureStepRunState = existing === undefined
+    ? { stepId: event.stepId, assessment: 'blank', favorite: false, decision, updatedAt: event.at, updatedBy: event.selectedBy }
+    : { ...existing, decision }
+  return {
+    ...(run.inputRequest?.stepId === event.stepId ? withoutProcedureInputRequest(run) : run),
+    stepStates: existing === undefined
+      ? [...run.stepStates, nextStep]
+      : run.stepStates.map(step => step.stepId === event.stepId ? nextStep : step),
+  }
+}
+
+const updateProcedureRunStep = (
+  run: ProcedureRunState,
+  config: {
+    readonly stepId: string
+    readonly update: {
+      readonly assessment?: ProcedureStepRunState['assessment']
+      readonly comment?: string
+      readonly favorite?: boolean
+    }
+    readonly currentStepId?: ProcedureRunState['currentStepId']
+    readonly updatedAt: ProcedureStepRunState['updatedAt']
+    readonly updatedBy: ProcedureStepRunState['updatedBy']
+  },
+): ProcedureRunState => {
+  const existing = run.stepStates.find(step => step.stepId === config.stepId)
+  const nextStep: ProcedureStepRunState = {
+    stepId: config.stepId as ProcedureStepRunState['stepId'],
+    assessment: config.update.assessment ?? existing?.assessment ?? 'blank',
+    ...(config.update.comment === undefined
+      ? existing?.comment === undefined ? {} : { comment: existing.comment }
+      : config.update.comment.trim().length === 0 ? {} : { comment: config.update.comment }),
+    favorite: config.update.favorite ?? existing?.favorite ?? false,
+    ...(existing?.decision === undefined ? {} : { decision: existing.decision }),
+    updatedAt: config.updatedAt,
+    updatedBy: config.updatedBy,
+  }
+  return {
+    ...(config.currentStepId !== undefined && config.currentStepId !== run.inputRequest?.stepId ? withoutProcedureInputRequest(run) : run),
+    ...(config.currentStepId === undefined ? {} : { currentStepId: config.currentStepId }),
+    stepStates: existing === undefined
+      ? [...run.stepStates, nextStep]
+      : run.stepStates.map(step => step.stepId === config.stepId ? nextStep : step),
+  }
+}

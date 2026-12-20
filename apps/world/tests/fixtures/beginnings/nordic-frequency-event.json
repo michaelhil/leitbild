@@ -145,7 +145,7 @@
       {
         "id": "trip-time",
         "title": "Advance to two minutes",
-        "instruction": "Advance the shared Run to the two-minute generator trip. Check the cue journal and the actual generator state.",
+        "instruction": "Advance the shared scene to the two-minute generator trip. Check the cue journal and the actual generator state.",
         "effects": [],
         "completion": {
           "kind": "condition",
@@ -194,7 +194,7 @@
       {
         "id": "explore",
         "title": "Continue exploring",
-        "instruction": "This guide is finished. The same Run remains available. Pause or stop guidance whenever you wish; those controls do not pause the shared simulation. Copy the Run before trying a different intervention. Acknowledgements record your choice to continue, not a qualification.",
+        "instruction": "This guide is finished. The same scene remains available. Pause or stop guidance whenever you wish; those controls do not pause the shared simulation. Copy the scene before trying a different intervention. Acknowledgements record your choice to continue, not a qualification.",
         "effects": [],
         "completion": {
           "kind": "acknowledge"

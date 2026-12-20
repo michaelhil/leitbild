@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import type { SimulationRunId } from '../src/core/model/index.ts'
+import type { SceneId } from '../src/core/model/index.ts'
 import { compileProcessPlant, createPwrReferencePlantDefinition } from '../src/packs/process-plant/index.ts'
 import { resolveProcessPlantSignalBinding } from '../src/packs/process-plant/signals.ts'
 import { createProcessPlantRuntimeInstances } from '../src/packs/process-plant/sim/runtime-instance-factory.ts'
@@ -20,7 +20,7 @@ const started = () => {
   const step = () => {
     instance.ramps.apply(instance.runtime.elapsedMs() + 1_000)
     instance.runtime.tick(1_000)
-    instance.protection!.evaluate({ runtime: instance.runtime, elapsedMs: instance.runtime.elapsedMs(), simulationRunId: 'run-ramp-protection' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+    instance.protection!.evaluate({ runtime: instance.runtime, elapsedMs: instance.runtime.elapsedMs(), sceneId: 'scene-ramp-protection' as SceneId, sourceRuntimeId: 'process-plant.local' })
   }
   return { ...instance, step }
 }

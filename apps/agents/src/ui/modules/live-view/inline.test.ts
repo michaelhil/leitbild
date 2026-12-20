@@ -8,7 +8,7 @@ import { fitInline, hideInline, showInline } from './inline.ts'
 
 const envelope = {
   moduleId: 'world', viewType: 'display.vignette', title: 'Unit 1 · AFW valve A', height: 624, state: '{"views":[]}',
-  subject: { workspaceId: '61ae04b5-ce61-40d6-b7d3-44c0bdf30753', moduleId: 'world', type: 'world.simulation-run', id: 'run-1' },
+  subject: { workspaceId: '61ae04b5-ce61-40d6-b7d3-44c0bdf30753', moduleId: 'world', type: 'world.scene', id: 'scene-1' },
 } as unknown as EmbeddedViewEnvelope
 
 type Style = { cssText: string; height: string }

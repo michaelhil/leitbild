@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { geoPointFromLonLat, nowIso, runRolesOf, type ObjectId, type OperationalObject, type PackId, type RunRoles, type SceneRole, type SceneRolePreset, type SceneSide } from '../src/core/model/index.ts'
+import { geoPointFromLonLat, nowIso, sceneRolesOf, type ObjectId, type OperationalObject, type PackId, type SceneRoles, type SceneRole, type SceneRolePreset, type SceneSide } from '../src/core/model/index.ts'
 import { createActivePackViews } from '../src/core/packs/active-views.ts'
 import { createPackPresentationComposer } from '../src/core/packs/presentation-composer.ts'
 import { createWorldPackDescriptor, emptyPackSceneConfigSchema, type PackObjectPresentationContext, type WorldPack } from '../src/core/packs/protocol.ts'
@@ -30,14 +30,14 @@ import { hiddenRolesStorageKey, readStoredHiddenRoles, writeStoredHiddenRoles, t
  */
 
 /**
- * A Run's role declaration as compile gives it: its declared roles, then the role the dispatch plugin derives for each
- * group in a Run with sides (`group:<id>`, an operator under the group's category, seeing the group's side: groups.test.ts
+ * A scene's role declaration as compile gives it: its declared roles, then the role the dispatch plugin derives for each
+ * group in a scene with sides (`group:<id>`, an operator under the group's category, seeing the group's side: groups.test.ts
  * holds compile to this shape); its presets, which may bundle both; and its sides. The dialog reads only this.
  */
 const declaration = (
   source: { readonly roles: ReadonlyArray<SceneRole>; readonly rolePresets?: ReadonlyArray<SceneRolePreset>; readonly sides?: ReadonlyArray<SceneSide> },
   groups: ReadonlyArray<{ readonly id: string; readonly label: string; readonly category: string; readonly side: string }>,
-): RunRoles => runRolesOf({
+): SceneRoles => sceneRolesOf({
   ...source,
   roles: [...source.roles, ...groups.map(group => ({
     id: `group:${group.id}`,
@@ -78,9 +78,9 @@ const unsided = declaration({
   ],
 }, [])
 
-const model = (declaration: RunRoles, draft: RoleDialogDraft, held: ReadonlyArray<string> = [], mode: 'join' | 'switch' = 'switch') =>
+const model = (declaration: SceneRoles, draft: RoleDialogDraft, held: ReadonlyArray<string> = [], mode: 'join' | 'switch' = 'switch') =>
   roleDialogModel(declaration, draft, { mode, held, holders: { 'group:n-haul': 2 } })
-const tree = (declaration: RunRoles, draft: RoleDialogDraft) =>
+const tree = (declaration: SceneRoles, draft: RoleDialogDraft) =>
   model(declaration, draft).categories.map(category => [category.label, category.rows.map(row => `${row.id}:${row.see ? 'S' : '-'}${row.control ? 'C' : '-'}`)])
 
 describe('the role dialog', () => {
@@ -142,7 +142,7 @@ describe('the role dialog', () => {
     expect(shown.applyText).toBe('Play North haulers + South haulers')
   })
 
-  test('applies as the role set to hold and this tab\'s unseen roles, asking the Run only when the set changed', () => {
+  test('applies as the role set to hold and this tab\'s unseen roles, asking the scene only when the set changed', () => {
     const draft = toggleSee(sided, openRoleDialog(sided, ['group:n-haul'], []), 'group:n-guard')
     expect(roleDialogResult(draft)).toEqual({ roleIds: ['group:n-haul'], hidden: ['group:n-guard'] })
     expect(roleDialogChange(['group:n-haul'], roleDialogResult(draft))).toEqual({ kind: 'unchanged' })
@@ -155,7 +155,7 @@ describe('the role dialog', () => {
     expect(model(sided, more, [], 'join').applyText).toBe('Join as North haulers + North haulers 2')
   })
 
-  test('a Run without sides lists every role, with no side to choose', () => {
+  test('a scene without sides lists every role, with no side to choose', () => {
     const draft = openRoleDialog(unsided, [], [])
     expect(draft.side).toBeNull()
     const shown = model(unsided, draft)
@@ -172,8 +172,8 @@ describe('the role dialog', () => {
   test('unseen roles live per tab in sessionStorage, and a malformed entry is an error', () => {
     const values = new Map<string, string>()
     const storage: RoleSetStorage = { getItem: key => values.get(key) ?? null, setItem: (key, value) => { values.set(key, value) }, removeItem: key => { values.delete(key) } }
-    const key = hiddenRolesStorageKey('w1', 'run-1')
-    expect(key).toBe('leitbild.world.hidden-roles:w1:run-1')
+    const key = hiddenRolesStorageKey('w1', 'scene-1')
+    expect(key).toBe('leitbild.world.hidden-roles:w1:scene-1')
     expect(readStoredHiddenRoles(storage, key)).toEqual([])
     writeStoredHiddenRoles(storage, key, ['crew-a'])
     expect(readStoredHiddenRoles(storage, key)).toEqual(['crew-a'])
@@ -215,7 +215,7 @@ describe('the role dialog', () => {
     const route = readFileSync(join(import.meta.dir, '..', 'src', 'ui', 'routes', 'ControlSurfaceRoute.svelte'), 'utf8')
     const markup = route.slice(route.indexOf('</script>'))
     expect(markup).toMatch(/\{#if\s+rolePicker\s*\}\s*<RoleDialog\s+mode="join"/)
-    expect(markup).toMatch(/\{#if\s+roleDialogOpen\s*&&\s*runRoles\s*&&\s*heldRoleIds\s*\}\s*<RoleDialog\s+mode="switch"/)
+    expect(markup).toMatch(/\{#if\s+roleDialogOpen\s*&&\s*sceneRoles\s*&&\s*heldRoleIds\s*\}\s*<RoleDialog\s+mode="switch"/)
     expect(markup).toMatch(/<Panel\b[^>]*\{seenRoleIds\}/)
     const bar = readFileSync(join(import.meta.dir, '..', 'src', 'ui', 'roles', 'RoleBar.svelte'), 'utf8')
     expect(bar).not.toContain('role-add')
@@ -231,7 +231,7 @@ describe('the role dialog', () => {
   })
 })
 
-const seenRoleIds = (declaration: RunRoles): ReadonlyArray<string> => seenRoleIdsFor(declaration, [], [])
+const seenRoleIds = (declaration: SceneRoles): ReadonlyArray<string> => seenRoleIdsFor(declaration, [], [])
 
 describe('the See hook for Packs', () => {
   const object: OperationalObject = {

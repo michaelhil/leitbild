@@ -8,12 +8,12 @@ import { builtinScene } from '../src/scenes/definitions.ts'
 import type { StoredScene } from '../src/core/scenes/stored.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
-import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
-import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
-import { handleSimulationRunApi } from '../src/core/api/simulation-run-routes.ts'
+import { createSceneRegistry, type SceneRegistry } from '../src/core/scenes/registry.ts'
+import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
+import { handleSceneApi } from '../src/core/api/scene-routes.ts'
 import { actorIdSchema, geoPointFromLonLat, objectIdSchema, type IsoTimestamp, type OperationalObject } from '../src/core/model/index.ts'
-import { sideViewOfSnapshot } from '../src/core/simulation-runs/side-view.ts'
-import type { SimulationRunStateSnapshot } from '../src/core/simulation-runs/state-store.ts'
+import { sideViewOfSnapshot } from '../src/core/scenes/side-view.ts'
+import type { SceneStateSnapshot } from '../src/core/scenes/state-store.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { processPlantPack } from '../src/packs/process-plant/pack.ts'
 import { electricGridPack } from '../src/packs/electric-grid/pack.ts'
@@ -40,18 +40,18 @@ const changed = (things: Readonly<Record<string, Thing | undefined>>): StoredSce
 }
 const thing = (id: string): Thing => source().arranged.parts[id]!
 const objectFor = (objects: ReadonlyArray<OperationalObject>, id: string): OperationalObject => objects.find(object => object.id === id) ?? (() => { throw new Error(`Missing test object ${id}`) })()
-const withRun = async (work: (registry: SimulationRunRegistry, run: SimulationRunRuntime) => Promise<void>) => {
+const withScene = async (work: (registry: SceneRegistry, scene: SceneRuntime) => Promise<void>) => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-campus-api-'))
   const livePacks = [processPlantPack, electricGridPack, weatherPack, physicalLayoutPack]
-  const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), preparedScenes: [source()], compileScene: stored => compileScene(stored, livePacks, { routing: createDirectRoutingAdapter() }),
+  const registry = createSceneRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), preparedScenes: [source()], compileScene: stored => compileScene(stored, livePacks, { routing: createDirectRoutingAdapter() }),
     sceneRuntimeResolver: createSceneRuntimeResolver({ packs: livePacks }),
     runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter(), createLocalElectricGridPackRuntimeAdapter(), createLocalWeatherPackRuntimeAdapter()] })
-  try { const run = await registry.create({ preparedId: 'halden-normal-operation' }); await run.setClock({ paused: true }); await work(registry, run) }
+  try { const scene = await registry.create({ preparedId: 'halden-normal-operation' }); await scene.setClock({ paused: true }); await work(registry, scene) }
   finally { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) }
 }
-const read = async (registry: SimulationRunRegistry, run: SimulationRunRuntime, layoutObjectId: string, expectedRevision: string) => {
-  const request = new Request(`http://leitbild.test/api/workspaces/${registry.workspaceId}/world/simulation-runs/${run.id}/displays/layout`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ layoutObjectId, expectedRevision }) })
-  const response = await handleSimulationRunApi(request, new URL(request.url), { registry, accessContext: accessContextSchema.parse({ workspaceId: registry.workspaceId, requestId: newRequestId(), actor: { kind: 'anonymous' } }), roleHolders: () => ({}) })
+const read = async (registry: SceneRegistry, scene: SceneRuntime, layoutObjectId: string, expectedRevision: string) => {
+  const request = new Request(`http://leitbild.test/api/workspaces/${registry.workspaceId}/world/scenes/${scene.id}/displays/layout`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ layoutObjectId, expectedRevision }) })
+  const response = await handleSceneApi(request, new URL(request.url), { registry, accessContext: accessContextSchema.parse({ workspaceId: registry.workspaceId, requestId: newRequestId(), actor: { kind: 'anonymous' } }), roleHolders: () => ({}) })
   if (!response) throw new Error('Layout route was not handled')
   return { status: response.status, body: await response.json() as unknown }
 }
@@ -139,7 +139,7 @@ describe('Full PWR and shared campus admission', () => {
     })
     const expanded = await expand(objects), layout = expanded.objects[0]!
     expect(layout.audience).toEqual(['blue'])
-    const snapshot = { seq: 0, objects: [...objects.filter(object => object.id !== layout.id), layout] } as SimulationRunStateSnapshot
+    const snapshot = { seq: 0, objects: [...objects.filter(object => object.id !== layout.id), layout] } as SceneStateSnapshot
     expect(sideViewOfSnapshot(snapshot, ['red']).objects.some(object => object.id === layout.id)).toBe(false)
     expect(sideViewOfSnapshot(snapshot, ['blue']).objects.some(object => object.id === layout.id)).toBe(true)
     await expect(expand(objects.map(object => object.id !== 'plant:halden-2' ? object : { ...object, audience: ['red'] }))).rejects.toThrow('no shared audience')
@@ -147,28 +147,28 @@ describe('Full PWR and shared campus admission', () => {
 })
 
 describe('Real full-plant and shared-yard acquisition', () => {
-  test('a changed physical layout dependency is refused before owner observations', async () => withRun(async (registry, run) => {
-    const originalSnapshot = run.snapshot.bind(run), originalObservations = run.observations.bind(run)
-    const snapshotSpy = spyOn(run, 'snapshot').mockImplementation(() => { const snapshot = originalSnapshot(); return { ...snapshot, objects: snapshot.objects.map(object => {
+  test('a changed physical layout dependency is refused before owner observations', async () => withScene(async (registry, scene) => {
+    const originalSnapshot = scene.snapshot.bind(scene), originalObservations = scene.observations.bind(scene)
+    const snapshotSpy = spyOn(scene, 'snapshot').mockImplementation(() => { const snapshot = originalSnapshot(); return { ...snapshot, objects: snapshot.objects.map(object => {
       if (object.id !== 'layout:halden-1') return object
       const data = physicalLayoutDataSchema.parse(object.packData)
       return { ...object, packData: { ...data, placement: { ...data.placement, bearing: 90 } } }
     }) } })
     let reads = 0
-    const observationSpy = spyOn(run, 'observations').mockImplementation(actor => { const port = originalObservations(actor); return { ...port, read: async input => { reads++; return port.read(input) } } })
+    const observationSpy = spyOn(scene, 'observations').mockImplementation(actor => { const port = originalObservations(actor); return { ...port, read: async input => { reads++; return port.read(input) } } })
     try {
-      const result = await read(registry, run, 'layout:halden-campus', pwrShutdownCoolingCampusPhysicalDesignRef.digest)
+      const result = await read(registry, scene, 'layout:halden-campus', pwrShutdownCoolingCampusPhysicalDesignRef.digest)
       expect(result.status).toBe(409)
       expect(result.body).toMatchObject({ error: { code: 'layout_location_mismatch' } })
       expect(reads).toBe(0)
     } finally { observationSpy.mockRestore(); snapshotSpy.mockRestore() }
   }), 120_000)
 
-  test('restore retains canonical topology and layout pins, while a mismatched loaded connection picture is refused before observation', async () => withRun(async (registry, run) => {
-    const before = registry.loadedCompiledScene(run.id).connections
-    const sourceBefore = canonicalPhysicalJson(objectFor(run.snapshot().objects, 'layout:halden-campus').packData)
-    await registry.close(run.id)
-    const restored = await registry.load(run.id)
+  test('restore retains canonical topology and layout pins, while a mismatched loaded connection picture is refused before observation', async () => withScene(async (registry, scene) => {
+    const before = registry.loadedCompiledScene(scene.id).connections
+    const sourceBefore = canonicalPhysicalJson(objectFor(scene.snapshot().objects, 'layout:halden-campus').packData)
+    await registry.close(scene.id)
+    const restored = await registry.load(scene.id)
     await restored.setClock({ paused: true })
     expect(registry.loadedCompiledScene(restored.id).connections).toEqual(before)
     expect(canonicalPhysicalJson(objectFor(restored.snapshot().objects, 'layout:halden-campus').packData)).toBe(sourceBefore)
@@ -188,12 +188,12 @@ describe('Real full-plant and shared-yard acquisition', () => {
     } finally { observationSpy.mockRestore(); sceneSpy.mockRestore() }
   }), 120_000)
 
-  test('full unit and Grid bindings read complete bounded owner samples, and internal core alarms locate at their housing', async () => withRun(async (registry, run) => {
+  test('full unit and Grid bindings read complete bounded owner samples, and internal core alarms locate at their housing', async () => withScene(async (registry, scene) => {
     const elapsed: number[] = []
-    const retainedSubjects = physicalLayoutDataSchema.parse(objectFor(run.snapshot().objects, 'layout:halden-1').packData).coverage.representedSubjectIds
-    let sample = layoutLiveResponseSchema.parse((await read(registry, run, 'layout:halden-1', pwrShutdownCoolingUnitPhysicalDesignRef.digest)).body)
+    const retainedSubjects = physicalLayoutDataSchema.parse(objectFor(scene.snapshot().objects, 'layout:halden-1').packData).coverage.representedSubjectIds
+    let sample = layoutLiveResponseSchema.parse((await read(registry, scene, 'layout:halden-1', pwrShutdownCoolingUnitPhysicalDesignRef.digest)).body)
     for (let index = 0; index < 3; index++) {
-      const started = performance.now(), response = await read(registry, run, 'layout:halden-1', pwrShutdownCoolingUnitPhysicalDesignRef.digest)
+      const started = performance.now(), response = await read(registry, scene, 'layout:halden-1', pwrShutdownCoolingUnitPhysicalDesignRef.digest)
       elapsed.push(performance.now() - started)
       expect(response.status).toBe(200); sample = layoutLiveResponseSchema.parse(response.body)
       expect(new Set(sample.subjects.map(subject => subject.elementId))).toEqual(new Set(retainedSubjects))
@@ -201,7 +201,7 @@ describe('Real full-plant and shared-yard acquisition', () => {
       expect(sample.subjects.every(subject => subject.values.length <= 8 && subject.values.every(value => acquired.has(value.ref)))).toBe(true)
     }
     console.log(`Full PWR owner layout acquisition, warm local milliseconds: ${elapsed.map(value => value.toFixed(1)).join(', ')}; ${sample.sample.observations.length} acquired observations`)
-    const yard = await read(registry, run, 'layout:halden-campus', pwrShutdownCoolingCampusPhysicalDesignRef.digest)
+    const yard = await read(registry, scene, 'layout:halden-campus', pwrShutdownCoolingCampusPhysicalDesignRef.digest)
     expect(yard.status).toBe(200)
     const grid = layoutLiveResponseSchema.parse(yard.body)
     expect(grid.subjects).toHaveLength(11)
@@ -209,30 +209,30 @@ describe('Real full-plant and shared-yard acquisition', () => {
     expect(grid.subjects.some(subject => subject.elementId === 'branch:curated-halden-pwr-hasle-1' && subject.values.length > 0)).toBe(true)
 
     const actor = { id: actorIdSchema.parse('actor:campus-proof'), label: 'Campus proof', role: 'operator' as const }
-    const command = await run.invokeCapability(actor, { capabilityId: 'world.process-plant.action.invoke', input: { plantId: 'plant:halden-1', actionId: 'turbine-trip', parameters: {} } })
+    const command = await scene.invokeCapability(actor, { capabilityId: 'world.process-plant.action.invoke', input: { plantId: 'plant:halden-1', actionId: 'turbine-trip', parameters: {} } })
     expect(command.kind).toBe('command')
-    const target = new Date(Date.parse(run.snapshot().clock!.currentTime) + 2_000).toISOString() as IsoTimestamp
-    await run.runMaximumPace(target, { shouldStop: () => false, onProgress: () => undefined }); await run.setClock({ paused: true })
-    const after = layoutLiveResponseSchema.parse((await read(registry, run, 'layout:halden-1', pwrShutdownCoolingUnitPhysicalDesignRef.digest)).body)
+    const target = new Date(Date.parse(scene.snapshot().clock!.currentTime) + 2_000).toISOString() as IsoTimestamp
+    await scene.runMaximumPace(target, { shouldStop: () => false, onProgress: () => undefined }); await scene.setClock({ paused: true })
+    const after = layoutLiveResponseSchema.parse((await read(registry, scene, 'layout:halden-1', pwrShutdownCoolingUnitPhysicalDesignRef.digest)).body)
     const coreAlerts = after.sample.alerts.filter(row => subjectOf(row) === 'core')
     expect(coreAlerts.length).toBeGreaterThan(0)
-    const layout = objectFor(run.snapshot().objects, 'layout:halden-1'), scene = await loadPhysicalLayoutScene(layout)
+    const layout = objectFor(scene.snapshot().objects, 'layout:halden-1'), drawing = await loadPhysicalLayoutScene(layout)
     const summary = physicalLayoutStatusSummary({ owners: [{ packId: 'process-plant', objectId: 'plant:halden-1' }], alerts: coreAlerts,
-      occurrences: scene.objects.map(object => ({ id: object.id, disposition: 'installed', subjects: object.subjectIds.map(elementId => ({ packId: 'process-plant', objectId: 'plant:halden-1', elementId, label: elementId })) })), visibleOccurrenceIds: new Set(scene.objects.map(object => object.id)) })
+      occurrences: drawing.objects.map(object => ({ id: object.id, disposition: 'installed', subjects: object.subjectIds.map(elementId => ({ packId: 'process-plant', objectId: 'plant:halden-1', elementId, label: elementId })) })), visibleOccurrenceIds: new Set(drawing.objects.map(object => object.id)) })
     expect(summary.unlocatedAlerts).toBe(0)
     expect(summary.affectedLocations).toBe(1)
-    expect(scene.objects.find(object => object.subjectIds.includes('core'))?.id).toBe('equipment/vessel')
+    expect(drawing.objects.find(object => object.subjectIds.includes('core'))?.id).toBe('equipment/vessel')
   }), 120_000)
 
-  test('a changed related owner model is refused before the shared Grid owner is observed', async () => withRun(async (registry, run) => {
-    const realPacks = run.packs(), provider = processPlantPack.physicalTargets!
+  test('a changed related owner model is refused before the shared Grid owner is observed', async () => withScene(async (registry, scene) => {
+    const realPacks = scene.packs(), provider = processPlantPack.physicalTargets!
     // A connection rejoined to another port: a change to what the layout reads of the member (step 8).
-    const packSpy = spyOn(run, 'packs').mockImplementation(() => realPacks.map(pack => pack.descriptor.id !== 'process-plant' ? pack : { ...pack, physicalTargets: async (object: OperationalObject) => { const description = await provider(object); return { ...description, connections: description.connections!.map((connection, index) => index === 0 ? { ...connection, to: { ...connection.to, port: 'elsewhere' } } : connection) } } }))
-    const original = run.observations.bind(run)
+    const packSpy = spyOn(scene, 'packs').mockImplementation(() => realPacks.map(pack => pack.descriptor.id !== 'process-plant' ? pack : { ...pack, physicalTargets: async (object: OperationalObject) => { const description = await provider(object); return { ...description, connections: description.connections!.map((connection, index) => index === 0 ? { ...connection, to: { ...connection.to, port: 'elsewhere' } } : connection) } } }))
+    const original = scene.observations.bind(scene)
     let reads = 0
-    const observations = spyOn(run, 'observations').mockImplementation(actor => { const port = original(actor); return { ...port, read: async input => { reads++; return port.read(input) } } })
+    const observations = spyOn(scene, 'observations').mockImplementation(actor => { const port = original(actor); return { ...port, read: async input => { reads++; return port.read(input) } } })
     try {
-      const result = await read(registry, run, 'layout:halden-campus', pwrShutdownCoolingCampusPhysicalDesignRef.digest)
+      const result = await read(registry, scene, 'layout:halden-campus', pwrShutdownCoolingCampusPhysicalDesignRef.digest)
       expect(result.status).toBe(409)
       expect(result.body).toMatchObject({ error: { code: 'layout_member_mismatch' } })
       expect(reads).toBe(0)

@@ -12,8 +12,8 @@
 
   const actionWords: Readonly<Record<CardAction, string>> = {
     'open-workspace': 'Open the Workspace',
-    'link-run': 'Link the running simulation',
-    'link-this-run': 'Link this Run',
+    'link-scene': 'Link the running simulation',
+    'link-this-scene': 'Link this scene',
     refresh: 'Read the World values',
     'add-work': 'Add equipment and jobs',
     generate: 'Generate',

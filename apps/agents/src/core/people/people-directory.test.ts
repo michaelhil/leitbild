@@ -32,8 +32,8 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true })
 })
 
-const RUN_1 = 'world|world.simulation-run|run-1'
-const RUN_2 = 'world|world.simulation-run|run-2'
+const SCENE_1 = 'world|world.scene|scene-1'
+const SCENE_2 = 'world|world.scene|scene-2'
 
 /** Wall and monotonic time advance together; the monotonic origin is long past process start. */
 const clock = () => {
@@ -77,7 +77,7 @@ const answered = (value: SyncResult | typeof SYNC_ABORTED): SyncResult => {
 const screen = () => crypto.randomUUID()
 
 /** First sync of a screen, then a long-poll continuing from it. */
-const syncer = (directory: PeopleDirectory, token: string, screenId = screen(), viewingKey = RUN_1) => {
+const syncer = (directory: PeopleDirectory, token: string, screenId = screen(), viewingKey = SCENE_1) => {
   let last: SyncResult | undefined
   const input = (waitMs: number): SyncInput => ({
     token, screen: screenId, viewingKey, waitMs,
@@ -114,7 +114,7 @@ describe('People directory', () => {
     const file = Buffer.from(await Bun.file(path).bytes())
     expect(file.includes(first.token)).toBe(false)
     expect(file.includes(new Bun.CryptoHasher('sha256').update(first.token).digest('hex'))).toBe(true)
-    expect(await failureCode(() => directory.sync({ token: 'unknown', screen: screen(), viewingKey: RUN_1, waitMs: 0 }, live()))).toBe('person_token_invalid')
+    expect(await failureCode(() => directory.sync({ token: 'unknown', screen: screen(), viewingKey: SCENE_1, waitMs: 0 }, live()))).toBe('person_token_invalid')
   })
 
   test('renames: a case change of one\'s own name is allowed, a taken or invalid name is refused with a reason', async () => {
@@ -200,7 +200,7 @@ describe('People directory', () => {
     const ann = await directory.join({})
     const ben = await directory.join({})
     const annSync = syncer(directory, ann.token)
-    const benSync = syncer(directory, ben.token, screen(), RUN_2)
+    const benSync = syncer(directory, ben.token, screen(), SCENE_2)
     await annSync.now()
     await benSync.now()
     const waiting = [annSync.wait(15_000), benSync.wait(15_000)]
@@ -233,7 +233,7 @@ describe('People directory', () => {
     expect(error).toMatchObject({ code: 'workspace_closing' })
   })
 
-  test('presence is per Run: arrival, Run switch, a second screen elsewhere, leave and expiry after the timeout', async () => {
+  test('presence is per scene: arrival, scene switch, a second screen elsewhere, leave and expiry after the timeout', async () => {
     const { directory, time } = make()
     const ann = await directory.join({ preferredName: 'Ann' })
     const ben = await directory.join({ preferredName: 'Ben' })
@@ -245,13 +245,13 @@ describe('People directory', () => {
     expect((await benSync.now()).present).toEqual([ann.me])
     expect((await arrival).present).toEqual([ben.me])
 
-    // Ben's screen switches to another Run.
+    // Ben's screen switches to another scene.
     const departure = annSync.wait()
-    const benElsewhere = syncer(directory, ben.token, benScreen, RUN_2)
+    const benElsewhere = syncer(directory, ben.token, benScreen, SCENE_2)
     expect((await benElsewhere.now()).present).toEqual([])
     expect((await departure).present).toEqual([])
 
-    // A second tab of Ben in Run 1 shows him in both Runs.
+    // A second tab of Ben in scene 1 shows him in both scenes.
     const secondTab = screen()
     const back = annSync.wait()
     await syncer(directory, ben.token, secondTab).now()
@@ -313,13 +313,13 @@ describe('People directory', () => {
     expect(superseded.me).toEqual(ann.me)
     expect(directory.stats().waiters).toBe(MAX_WAITERS_PER_PERSON)
     expect(metrics.snapshot().syncsSuperseded).toBe(1)
-    // Ben and Cid view other Runs, so their arrival changes nothing Ann sees.
-    const benSync = syncer(directory, ben.token, screen(), RUN_2)
+    // Ben and Cid view other scenes, so their arrival changes nothing Ann sees.
+    const benSync = syncer(directory, ben.token, screen(), SCENE_2)
     await benSync.now()
     const benWaiting = benSync.wait(15_000)
     await Bun.sleep(5)
     expect(budget.held()).toBe(MAX_WAITERS_PER_PERSON + 1)
-    const cidSync = syncer(directory, cid.token, screen(), 'world|world.simulation-run|run-3')
+    const cidSync = syncer(directory, cid.token, screen(), 'world|world.scene|scene-3')
     await cidSync.now()
     const overflow = await cidSync.wait(15_000)
     expect(overflow.me).toEqual(cid.me)
@@ -378,7 +378,7 @@ describe('People directory', () => {
     for (let i = 0; i < 20; i++) {
       time.advance(1_000)
       await annSync.now()
-      await syncer(directory, ben.token, screen(), i % 2 ? RUN_1 : RUN_2).now()
+      await syncer(directory, ben.token, screen(), i % 2 ? SCENE_1 : SCENE_2).now()
     }
     await annSync.wait(30)
     directory.leave({ token: ann.token, screen: annScreen })
@@ -496,7 +496,7 @@ describe('People directory', () => {
     const rest = await annSync.now()
     expect(rest.messages.map(message => message.text)).toEqual(['m100'])
     expect(rest.more).toBe(false)
-    const replaced = answered(await directory.sync({ token: ann.token, screen: screen(), viewingKey: RUN_1, waitMs: 5_000, after: 3, storeId: 'another-store', view: rest.view }, live()))
+    const replaced = answered(await directory.sync({ token: ann.token, screen: screen(), viewingKey: SCENE_1, waitMs: 5_000, after: 3, storeId: 'another-store', view: rest.view }, live()))
     expect(replaced).toMatchObject({ storeId: start.storeId, messages: [], cursor: rest.cursor })
   })
 
@@ -517,7 +517,7 @@ describe('People directory', () => {
     const fresh = await directory.join({})
     expect(fresh.me.name).toBe('User1')
     expect(metrics.snapshot().peoplePruned).toBe(2)
-    expect(await failureCode(() => directory.sync({ token: idle.token, screen: screen(), viewingKey: RUN_1, waitMs: 0 }, live()))).toBe('person_token_invalid')
+    expect(await failureCode(() => directory.sync({ token: idle.token, screen: screen(), viewingKey: SCENE_1, waitMs: 0 }, live()))).toBe('person_token_invalid')
     directory.close()
     expect((await stillWatching).me).toEqual(watching.me)
   })

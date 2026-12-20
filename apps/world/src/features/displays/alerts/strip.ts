@@ -2,7 +2,7 @@ import type { Priority } from '../../../core/model/alerts.ts'
 import { asksAttention, groupKey, priorityRank, simulationMs, worstFirst, type AlertRow } from './rows.ts'
 
 // The alarm strip (plan v3.1 §2.7; architecture A6): one row per group, the
-// cap on rows, never on groups. Groups keep the Run's object order, then the
+// cap on rows, never on groups. Groups keep the scene's object order, then the
 // subject group id, so they never reorder on a value or alarm change. Alarm,
 // emergency and first-out groups always keep their row; the others fill the
 // rows left, warning before caution, and the rest share one row, "+N groups ·

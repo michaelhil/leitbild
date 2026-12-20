@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 import type { ProcedureAssessmentCondition } from '@leitbild/procmd'
-import { isoTimestampSchema, actorIdSchema, type CommandEnvelope, type EventId, type SimulationRunId } from '../src/core/model/index.ts'
+import { isoTimestampSchema, actorIdSchema, type CommandEnvelope, type EventId, type SceneId } from '../src/core/model/index.ts'
 import { assessProcedureBranches } from '../src/features/procedures/branch-assessment.ts'
 import { parseProcedureMarkdown } from '../src/features/procedures/procmd.ts'
 import { prepareProcedureCommand, type ProcedureCommitContext } from '../src/features/procedures/run-state.ts'
@@ -20,9 +20,9 @@ const observation = (value: number): ProcedureTagRead => ({ tagId: 'PT-455', bin
   evidence: { kind: 'engineering-diagnostic', sampledAt: time, provenance: 'runtime-model' },
 } })
 const run = () => ({ ...procedureTestRun('verify'), procedureId: 'TEST', sourcePath: 'procedures/TEST.md', driver: { kind: 'ai' as const, actorId, since: time } })
-const command = (): CommandEnvelope => ({ id: 'command:guard' as CommandEnvelope['id'], simulationRunId: 'run:guard' as SimulationRunId, actorId, issuedAt: time,
+const command = (): CommandEnvelope => ({ id: 'command:guard' as CommandEnvelope['id'], sceneId: 'run:guard' as SceneId, actorId, issuedAt: time,
   kind: 'world.procedure.run.transition', targetObjectIds: [], payload: { runId: run().runId, stepId: 'verify', branchIndex: 0, basis: 'Current pressure is below the explicit threshold.', evidenceTagIds: ['PT-455'] } })
-const context = (port: ProcedureObservationPort): ProcedureCommitContext => ({ simulationRunId: 'run:guard' as SimulationRunId, at: time, simulationTime: time, actorKind: 'ai',
+const context = (port: ProcedureObservationPort): ProcedureCommitContext => ({ sceneId: 'run:guard' as SceneId, at: time, simulationTime: time, actorKind: 'ai',
   procedures: { runs: [run()] }, objectIds: new Set([plantId]), factory: { eventId: () => 'event:guard' as EventId, nextSeq: () => 1 }, observations: () => port })
 
 test('changed physical state during pinned-source preparation is re-read at commit; the stale assertion cannot advance the run', async () => {

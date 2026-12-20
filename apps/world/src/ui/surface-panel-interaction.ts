@@ -1,4 +1,4 @@
-import type { GeoJsonPoint, IsoTimestamp, ObjectId, OperationalObject, SimulationRunId } from '../core/model/index.ts'
+import type { GeoJsonPoint, IsoTimestamp, ObjectId, OperationalObject, SceneId } from '../core/model/index.ts'
 import type { ActivePackViews } from '../core/packs/active-views.ts'
 import type { PackMapTarget, PackSurfacePanelContribution, PackTargetContext, PackTargetPreview, WorldPackView } from '../core/packs/protocol.ts'
 import type { PanelKey } from './keys/panel-key.ts'
@@ -137,8 +137,8 @@ export const cameraPaddingFor = (covers: ReadonlyArray<MapCover>): MapCover => (
 
 /** The props the World surface passes to every surface panel. */
 export interface SurfacePanelProps {
-  readonly simulationRunId: SimulationRunId
-  /** The screen's projection: for a role, its own view of the Run. */
+  readonly sceneId: SceneId
+  /** The screen's projection: for a role, its own view of the scene. */
   readonly objects: ReadonlyArray<OperationalObject>
   readonly mapView: MapView | null
   /** The newest `pack.data.changed` revision of the panel's Pack (the panel id's first segment). */
@@ -147,7 +147,7 @@ export interface SurfacePanelProps {
   readonly onSelectItem: (itemId: string | null) => void
   readonly onClose: () => void
   readonly onFocusMap: (target: MapFocusTarget) => void
-  /** Simulation time now, read on demand; it stands still while the Run is paused. */
+  /** Simulation time now, read on demand; it stands still while the scene is paused. */
   readonly currentTime: () => IsoTimestamp | undefined
   /** The one selection the panel shares with the map. */
   readonly selectedObjectId: ObjectId | null
@@ -157,7 +157,7 @@ export interface SurfacePanelProps {
   readonly connectInteraction: (interaction: SurfacePanelInteraction) => () => void
   /** False while the World window lacks focus, so no key can reach the panel. */
   readonly keysActive: boolean
-  /** The role set this screen plays; null in a Run that declares no roles. A role switch remounts the panel. */
+  /** The role set this screen plays; null in a scene that declares no roles. A role switch remounts the panel. */
   readonly roleSet: PanelRoleSet | null
   /**
    * Reports how far the panel reaches over the map, from its observed size;
@@ -166,10 +166,10 @@ export interface SurfacePanelProps {
    */
   readonly onMapCover: (cover: MapCover) => void
   /**
-   * In a role Run, the roles this screen shows (the role dialog's See boxes;
+   * In a role scene, the roles this screen shows (the role dialog's See boxes;
    * every held role is shown); null in open mode. A display filter only: the
    * panel may hide its own Pack's objects of roles not shown, never anything
-   * the Run's per-side visibility decides.
+   * the scene's per-side visibility decides.
    */
   readonly seenRoleIds: ReadonlyArray<string> | null
   /**
@@ -201,14 +201,14 @@ export const assertPanelInteraction = (panel: PackSurfacePanelContribution, inte
 }
 
 /**
- * The Pack panels a Run page offers. The Run page offers them all; the map
+ * The Pack panels a scene page offers. The scene page offers them all; the map
  * shown alone (a screen's map surface, `surface-route.ts`) offers none.
  *
  * One exception: the map alone on another site's screen, while a person
  * operates it (`external-screen/greeting.ts`, `use`). That map is the only
- * place its site shows the Run's map, so a click on a Pack's map feature (a
+ * place its site shows the scene's map, so a click on a Pack's map feature (a
  * power line, a generator) opens the feature's panel there as it does on the
- * Run page. Each panel starts closed, whatever its `defaultOpen`: the screen
+ * scene page. Each panel starts closed, whatever its `defaultOpen`: the screen
  * stays the map until such a click, and is the map alone again when the
  * person stops. A panel that takes map targets stays out, because the map
  * alone routes no orders (`map-target-routing.ts`, `mapAloneClicks`).

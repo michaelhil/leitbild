@@ -3,7 +3,7 @@ import { compileProcessPlant, createProcessPlantRampRunner, createProcessPlantRu
 import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/packs/process-plant/runtime-instance.ts'
 import { evaluateProcessPlantResponse, processPlantResponseQuerySchema } from '../src/packs/process-plant/response-evidence.ts'
 import { createProcessPlantRecordingPlan } from '../src/packs/process-plant/recording.ts'
-import { createRunHistorian, recordedHistoryOf } from '../src/features/historian/store.ts'
+import { createSceneHistorian, recordedHistoryOf } from '../src/features/historian/store.ts'
 import { processPlantCapabilities } from '../src/packs/process-plant/capabilities.ts'
 import { answerProcessPlantQuery } from '../src/packs/process-plant/query.ts'
 import { recordingSeriesIdFor, type IsoTimestamp, type RecordedSample } from '../src/core/model/index.ts'
@@ -109,7 +109,7 @@ describe('explicitly sampled Plant response', () => {
     expect(evaluateProcessPlantResponse({ ...config(), input: foreign })).toMatchObject({ status: 'unknown', reason: expect.stringContaining('does not match') })
   })
 
-  test('ordinary Run-time remainders use the authored integration step rather than assuming elapsed and acquired clocks coincide', () => {
+  test('ordinary scene-time remainders use the authored integration step rather than assuming elapsed and acquired clocks coincide', () => {
     const partial = instance()
     partial.runtime.tick(120_043)
     const rows = [{ ...sample(0), simulationTime: at(0.011) }, { ...sample(60), simulationTime: at(60.057) }, { ...sample(120), simulationTime: at(120.043) }]
@@ -255,7 +255,7 @@ describe('explicitly sampled Plant response', () => {
 
   test('actual operations-profile samples survive historian restoration and remain explicitly sampled', () => {
     const live = instance()
-    const history = createRunHistorian(':memory:')
+    const history = createSceneHistorian(':memory:')
     try {
       const plan = createProcessPlantRecordingPlan({ selection: { packId: 'process-plant', profileId: 'operations' }, plants: new Map([[compiled.id, live]]), unitLabels: new Map([[compiled.id, 'Recorded test unit']]) })
       history.record(processPlantSimRuntimeId, { descriptors: [...plan.descriptors], samples: [] })

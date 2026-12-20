@@ -1,6 +1,6 @@
 import { geoPointFromLonLat, type CommandResult, type OperationalObject } from '../../../core/model/index.ts'
 import type { PackMapTarget } from '../../../core/packs/protocol.ts'
-import type { Actor } from '../../../core/simulation-runs/actors.ts'
+import type { Actor } from '../../../core/scenes/actors.ts'
 import { routeGroundClick, routeObjectClick, type MapClickContext, type MapClickRoute, type MapTargetPanel } from '../../../ui/map-target-routing.ts'
 import { fieldworkPackId } from '../ids.ts'
 import type { Stop, UnitOrderInput } from '../order-schema.ts'
@@ -42,20 +42,20 @@ import {
   type SelectionEvent,
   type SelectionState,
 } from '../ui/selection.ts'
-import { operator, type OpenRun } from './run-harness.ts'
+import { operator, type OpenScene } from './scene-harness.ts'
 
 /**
- * Test-only: a Dispatch panel screen on a real Run, built on the panel's own
+ * Test-only: a Dispatch panel screen on a real scene, built on the panel's own
  * pure modules: the selection table (`ui/selection.ts`) decides what each
  * click does, the presenters (`ui/presenters.ts`) what the card, lists and
  * receipts show, and the panel's client (`ui/fieldwork-client.ts`) what is
  * read and sent, validated with the Capabilities' own schemas. It performs
  * the selection effects as `DispatchPanel.svelte` does. It reads the
- * situation, and the shown unit's options, after every action and Run step
+ * situation, and the shown unit's options, after every action and scene step
  * (the panel reads only when a Fieldwork record it sees changed,
  * `fieldworkRecordsKey`, and carries waiting times and ETAs on its own clock
  * between reads; the harness has no clock, so it reads each time); it pins
- * the call card's proposal; and it sends every order through the Run's
+ * the call card's proposal; and it sends every order through the scene's
  * Capability path as the screen's actor. Map taps are routed as the World
  * surface routes them with the panel open (`ui/map-target-routing.ts`,
  * the Pack's own targeting), so a tap selects, reaches the panel as a map
@@ -105,7 +105,7 @@ export interface CardScreen {
   /** Operator actions so far. */
   readonly actions: () => number
   readonly resetActions: () => void
-  /** Every command this screen sent, with the Run's answer. */
+  /** Every command this screen sent, with the scene's answer. */
   readonly calls: ReadonlyArray<ScreenCall>
   readonly situation: () => Situation
   readonly selection: () => Selection
@@ -143,13 +143,13 @@ const panel: MapTargetPanel = {
 
 const messageOf = (error: unknown): string => error instanceof Error ? error.message : String(error)
 
-export const openCardScreen = async (run: OpenRun, options: { readonly actor?: Actor } = {}): Promise<CardScreen> => {
+export const openCardScreen = async (scene: OpenScene, options: { readonly actor?: Actor } = {}): Promise<CardScreen> => {
   const actor = options.actor ?? operator
   const calls: ScreenCall[] = []
   const client: FieldworkClient = createFieldworkClient({
-    query: async (capabilityId, input) => await run.query<unknown>(capabilityId, input, actor),
+    query: async (capabilityId, input) => await scene.query<unknown>(capabilityId, input, actor),
     invoke: async (capabilityId, input) => {
-      const outcome = await run.run.invokeCapability(actor, { capabilityId, input })
+      const outcome = await scene.scene.invokeCapability(actor, { capabilityId, input })
       if (outcome.kind !== 'command') throw new Error(`${capabilityId} is not a command`)
       calls.push({ capabilityId, input, result: outcome.result })
       return { kind: 'command', result: outcome.result, replayed: false }
@@ -171,7 +171,7 @@ export const openCardScreen = async (run: OpenRun, options: { readonly actor?: A
   let mapSelection: string | null = null
   let quietFromMs: number | null = null
 
-  const objects = (): ReadonlyArray<OperationalObject> => run.run.snapshot().objects
+  const objects = (): ReadonlyArray<OperationalObject> => scene.scene.snapshot().objects
   const kindOf = (objectId: string) => {
     const object = objects().find(entry => entry.id === objectId)
     return object === undefined ? null : dispatchKindOf(object)

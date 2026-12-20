@@ -119,7 +119,7 @@ describe('trend strip', () => {
     const steady = [0, 30_000, 118_000, 150_000, 210_000, 298_000, 330_000, 390_000, 450_000, 538_000, 570_000, 600_000].map(t => ({ t, v: 50 }))
     expect(pieces(drawn(steady).pens[0]!.path)).toBe(1)
     expect(drawn(steady).unrecorded).toBeNull()
-    // Nothing stored for 150 s (the Run was not recording): the trace holds 90 s, then breaks until the next sample.
+    // Nothing stored for 150 s (the scene was not recording): the trace holds 90 s, then breaks until the next sample.
     const gap = [...steady.filter(point => point.t <= 330_000), ...steady.filter(point => point.t >= 480_000)]
     expect(pieces(drawn(gap).pens[0]!.path)).toBe(2)
     expect(drawn(gap).pens[0]!.path).toContain('L420.0')
@@ -129,7 +129,7 @@ describe('trend strip', () => {
 
   test('the time before the record starts is hatched; a value held into the window\'s start leaves nothing hatched', () => {
     const drawn = (points: ReadonlyArray<{ t: number; v: number }>) => stripDrawing({ pens: [level], series: new Map([[level.ref, { holdMs: recordedHoldMs, points }]]), observations: [], now: 600_000, horizonMs: 600_000, width: 600, height: 72, ...laid })!
-    // A Run that started 90 s ago: hatched up to its first sample, and the trace starts there.
+    // A scene that started 90 s ago: hatched up to its first sample, and the trace starts there.
     const young = drawn([{ t: 510_000, v: 50 }, { t: 540_000, v: 50 }, { t: 600_000, v: 50 }])
     expect(young.unrecorded).toEqual({ width: 510 })
     expect(young.pens[0]!.path.startsWith('M510.0')).toBe(true)
@@ -355,7 +355,7 @@ describe('alerts', () => {
     expect(alertIcon({ ...row('a', 'one', 'alarm', { firstOut: { group: 'g', rank: 1 } }), expected: { after: 'RX TRIP' } })).toEqual({ kind: 'icon', type: 'alarm', acknowledged: false, active: true })
     expect(alertIcon(row('a', 'one', 'notice'))).toEqual({ kind: 'word', word: 'Notice' })
     expect(alertIcon(row('a', 'one', null))).toEqual({ kind: 'word', word: 'Warning · priority not declared' })
-    // Before a sample's time is known a row says its clock time; then its age in Run time.
+    // Before a sample's time is known a row says its clock time; then its age in scene time.
     expect(alertDetail({ ...row('a', 'one', 'caution', { standing: true, acknowledged: true, acknowledgedBy: 'ai' }), state: 'active-ack' }, Number.NaN)).toBe('standing · acknowledged by Assistant · 10:00:00 UTC')
     expect(alertDetail(row('a', 'one', 'caution'), Date.parse(at) + 179_000)).toBe('2:59')
   })
@@ -442,7 +442,7 @@ describe('alerts', () => {
     const opening = source('opening.svelte.ts')
     expect(opening).toContain("get acknowledges() { return where === 'window' }")
     expect(opening).toContain("if (where !== 'window') return 'alerts are acknowledged in the display window'")
-    expect(opening).toContain('invokeSimulationRunCapability(config.runId(), { capabilityId: row.acknowledge.capabilityId, input: row.acknowledge.input })')
+    expect(opening).toContain('invokeSceneCapability(config.sceneId(), { capabilityId: row.acknowledge.capabilityId, input: row.acknowledge.input })')
     for (const file of ['AlertsSection.svelte', 'AlertsView.svelte']) expect(source(file)).toContain('const acks = $derived(opening?.acknowledges === true)')
     expect(source('acknowledging.svelte.ts')).toContain('if (by === undefined || !by.acknowledges || asked.length === 0) return')
     expect(source('AlertRowLine.svelte')).toContain('{#if parts.ack === true && onack !== undefined}')
@@ -466,13 +466,13 @@ describe('alerts', () => {
     expect(ids({ objectIds: ['one'], elements: ['pump-a'] })).toEqual(['on-pump'])
     expect(ids({ objectIds: ['one'], refs: ['one#level'] })).toEqual(['on-level'])
     expect(ids({ objectIds: ['one'], elements: ['pump-a'], refs: ['one#level'] })).toEqual(['on-pump', 'on-level'])
-    expect(ids({ objectIds: 'run' })).toEqual(['on-pump', 'on-level', 'elsewhere', 'other-object'])
+    expect(ids({ objectIds: 'scene' })).toEqual(['on-pump', 'on-level', 'elsewhere', 'other-object'])
   })
 
   test('the worst chip opens the full alerts view of what the vignette is about; the full view opens no other', () => {
     const alerts = { kind: 'alerts' as const, rows: 5, objectIds: ['one'] }
     expect(alertsTarget({ sections: [alerts] }, [row('a', 'one', 'alarm')])).toEqual({ objectIds: ['one'], title: 'Alerts · one' })
-    expect(alertsTarget({ sections: [{ ...alerts, objectIds: 'run' }] }, [])).toEqual({ objectIds: 'run', title: 'Alerts in the Run' })
+    expect(alertsTarget({ sections: [{ ...alerts, objectIds: 'scene' }] }, [])).toEqual({ objectIds: 'scene', title: 'Alerts in the scene' })
     expect(alertsTarget({ sections: [{ ...alerts, all: true }] }, [])).toBeNull()
     expect(alertsTarget({ sections: [{ kind: 'map', rows: 2 }] }, [])).toBeNull()
   })

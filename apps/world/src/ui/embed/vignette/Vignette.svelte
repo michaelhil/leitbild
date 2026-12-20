@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { EmbeddedViewEnvelope } from '@leitbild/contracts'
   import { refObjectId } from '../../../core/model/alerts.ts'
-  import { simulationRunIdSchema } from '../../../core/model/index.ts'
+  import { sceneIdSchema } from '../../../core/model/index.ts'
   import type { VignetteValue } from '../../../features/displays/compose/model.ts'
   import { severityStyle, severityTable, type Palette } from '../../displays/severity.ts'
   import { runOnMount } from '../../svelte-lifecycle.svelte.ts'
@@ -27,8 +27,8 @@
   // and its object's own states as compact chips, state-chip.ts, which wrap
   // under the title where the row is short and are never cut); its sections,
   // each within the rows the composer allotted; and a footer saying whether
-  // it is LIVE, PAUSED (the Run's clock stopped) or FROZEN (nothing updates:
-  // the Run is gone or not loaded, or its samples fail), with the Run's
+  // it is LIVE, PAUSED (the scene's clock stopped) or FROZEN (nothing updates:
+  // the scene is gone or not loaded, or its samples fail), with the scene's
   // time, and what it is: generated from the model or AI-composed, never an
   // operating display (provenanceMark), in the window, inline in chat and in
   // a procedure tag's dialog alike. Frozen, its values, trends and alerts read
@@ -52,11 +52,11 @@
   /** Why the last chip press opened nothing. */
   let unopened = $state<string | null>(null)
 
-  const runId = $derived(simulationRunIdSchema.parse(envelope.subject.id))
+  const sceneId = $derived(sceneIdSchema.parse(envelope.subject.id))
   /** This display, as an element's pop-over names it when it opens the element's default in the display window. */
   const from = $derived({ key: envelope.state, title: envelope.title })
   // What its alerts, trip line and worst chip open (opening.svelte.ts).
-  const { opening, stop: stopOpening } = provideOpening({ runId: () => runId, envelope: () => envelope, at: () => snapshot.latest?.at })
+  const { opening, stop: stopOpening } = provideOpening({ sceneId: () => sceneId, envelope: () => envelope, at: () => snapshot.latest?.at })
   runOnMount(() => {
     // Staleness is judged on the wall clock, so it shows even while no sample arrives: the wall time steps a quarter
     // second at a time from here, which freezes the display within 5.25 s of its last sample (W8.1), not up to a second
@@ -74,7 +74,7 @@
       },
     })
     const session = createVignetteSession({
-      runId,
+      sceneId,
       state: envelope.state,
       routes: vignetteRoutes,
       onChange: gate.receive,
@@ -114,7 +114,7 @@
   const footer = $derived.by((): { readonly word: 'LIVE' | 'PAUSED' | 'FROZEN'; readonly why?: string } => {
     const stale = sampleStale(snapshot, wallNow)
     if (snapshot.phase === 'live' && !stale) return { word: latest?.at.paused === true ? 'PAUSED' : 'LIVE' }
-    const why = snapshot.sampleError ?? (stale ? 'no answer from the Run for over 5 s' : snapshot.phase === 'inactive' ? 'the Run is not loaded' : snapshot.phase === 'missing' ? 'the Run no longer exists' : undefined)
+    const why = snapshot.sampleError ?? (stale ? 'no answer from the scene for over 5 s' : snapshot.phase === 'inactive' ? 'the scene is not loaded' : snapshot.phase === 'missing' ? 'the scene no longer exists' : undefined)
     return why === undefined ? { word: 'FROZEN' } : { word: 'FROZEN', why }
   })
   const frozen = $derived(footer.word === 'FROZEN')
@@ -146,7 +146,7 @@
 <article class="vignette" class:fill={fills} style:width={canvasWidth === null ? undefined : `${canvasWidth}px`} style:height={fills && room !== null ? `${room}px` : undefined} style:--inset={`${VIGNETTE_INSET_PX}px`} style:--row={`${VIGNETTE_ROW_PX}px`} aria-label={view?.title ?? envelope.title}>
   <header>
     <h1 title={view?.title ?? envelope.title} use:wholeWords={view?.title ?? envelope.title}></h1>
-    {#if view?.by === 'assistant'}<span class="ai" title="Composed by the Assistant from what the Run declares"><obi-ai></obi-ai>Assistant</span>{/if}
+    {#if view?.by === 'assistant'}<span class="ai" title="Composed by the Assistant from what the scene declares"><obi-ai></obi-ai>Assistant</span>{/if}
     {#if worst !== null || chips.length > 0}
       <!-- The worst it shows (a press opens every alert, by category), then the object's own states (an operating mode first), right-aligned; they wrap, never cut. -->
       <div class="states" role="list" aria-label="States">
@@ -170,13 +170,13 @@
 
   {#if view === undefined}
     <p class="status">
-      {#if snapshot.phase === 'missing'}This Run no longer exists.
-      {:else if snapshot.phase === 'inactive'}The Run is not loaded; this display starts when it is.
+      {#if snapshot.phase === 'missing'}This scene no longer exists.
+      {:else if snapshot.phase === 'inactive'}The scene is not loaded; this display starts when it is.
       {:else if snapshot.phase === 'failed'}This display cannot be shown: {snapshot.failure}
-      {:else}Connecting to the Run…{/if}
+      {:else}Connecting to the scene…{/if}
     </p>
   {:else}
-    <Sections {view} {snapshot} {drawings} {palette} {frozen} {runId} {from} {fills} frame={board?.frame === true} />
+    <Sections {view} {snapshot} {drawings} {palette} {frozen} {sceneId} {from} {fills} frame={board?.frame === true} />
   {/if}
 
   <footer title={footer.why}>
@@ -185,7 +185,7 @@
     {#if footer.why !== undefined}<span class="why" use:wholeWords={footer.why}></span>{/if}
     <span class="mark" title={provenanceMark(view)} aria-label={provenanceMark(view)} use:firstFitting={provenanceMarks(view)}>{provenanceMark(view)}</span>
   </footer>
-  <!-- Said once when the display freezes and once when it is live again: what is drawn has stopped following the Run. -->
+  <!-- Said once when the display freezes and once when it is live again: what is drawn has stopped following the scene. -->
   <p class="announce" role="status">{frozen ? `Display frozen${footer.why === undefined ? '' : `: ${footer.why}`}. Values, trends and alerts are the last received${latest === undefined ? '' : `, at ${clockText(latest.at.at)}`}.` : ''}</p>
 </article>
 </div>

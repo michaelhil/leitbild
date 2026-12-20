@@ -2126,7 +2126,7 @@
       {
         "id": "ready",
         "title": "Agree readiness before shared time",
-        "instruction": "Keep the Run paused while players choose their roles and inspect their own picture. Each player tells the instructor when ready. The controller explicitly starts the shared clock after agreement. Guide acknowledgement is local progress and never a shared readiness vote.",
+        "instruction": "Keep the scene paused while players choose their roles and inspect their own picture. Each player tells the instructor when ready. The controller explicitly starts the shared clock after agreement. Guide acknowledgement is local progress and never a shared readiness vote.",
         "effects": [],
         "completion": {
           "kind": "acknowledge"
@@ -2238,7 +2238,7 @@
       {
         "id": "explore",
         "title": "Continue exploring",
-        "instruction": "This guide is finished. The same Run remains available. Pause or stop guidance whenever you wish; those controls do not pause the shared simulation. Copy the Run before trying a different intervention. Acknowledgements record your choice to continue, not a qualification.",
+        "instruction": "This guide is finished. The same scene remains available. Pause or stop guidance whenever you wish; those controls do not pause the shared simulation. Copy the scene before trying a different intervention. Acknowledgements record your choice to continue, not a qualification.",
         "effects": [],
         "completion": {
           "kind": "acknowledge"

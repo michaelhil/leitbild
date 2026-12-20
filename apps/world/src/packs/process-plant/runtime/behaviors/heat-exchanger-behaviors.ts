@@ -99,7 +99,7 @@ export const heatExchangerBehaviorDefinitions: ReadonlyArray<ComponentBehaviorDe
 ]
 
 // Algebraic heat transfer is already determined by solved initial link flows
-// and temperatures. A paused fresh Run must not show placeholder zero flows
+// and temperatures. A paused fresh scene must not show placeholder zero flows
 // or a nonexistent startup heat pulse until its first numerical step.
 const initialThermalTransfer = heatExchangerBehaviorDefinitions[0]!
 export const heatExchangerInitialReconciliationDefinitions: ReadonlyArray<ComponentInitialReconciliationDefinition> = [{

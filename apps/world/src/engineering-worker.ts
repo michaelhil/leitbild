@@ -10,14 +10,14 @@ import { electricGridPack } from './packs/electric-grid/pack.ts'
 import { createLocalElectricGridPackRuntimeAdapter } from './packs/electric-grid/sim/adapter.ts'
 import { weatherPack } from './packs/weather/pack.ts'
 import { createLocalWeatherPackRuntimeAdapter } from './packs/weather/sim/adapter.ts'
-import { createSimulationRunRegistry } from './core/simulation-runs/registry.ts'
+import { createSceneRegistry } from './core/scenes/registry.ts'
 import { createSceneRuntimeResolver } from './core/scenes/runtime-resolver.ts'
 import { compileScene } from './core/scenes/compile.ts'
 import { createDirectRoutingAdapter } from './routing/direct-adapter.ts'
 import { writeAtomic } from './core/storage/atomic-write.ts'
 
 // Fixed trusted runner, no HTTP server, account environment, Agent, tool broker,
-// generated code, public Run registration or access to the parent's data root.
+// generated code, public scene registration or access to the parent's data root.
 const [inputPath, outputPath, scratch] = process.argv.slice(2)
 if (!inputPath || !outputPath || !scratch) throw new Error('Continuation worker requires three private paths')
 const input = continuationWorkerInputSchema.parse(JSON.parse(await readFile(inputPath, 'utf8')))
@@ -46,7 +46,7 @@ for (const caseId of ['baseline', 'variant'] as const) {
   const result: EngineeringContinuationCase = { id: caseId, label: caseId === 'baseline' ? 'Unchanged baseline' : request.variant.label,
     status: 'running', reachedSeconds: 0, modelElapsedMs: 0, interventions: [], sampleCount: 0, samples: [] }
   receipt.cases.push(result)
-  const registry = createSimulationRunRegistry({ dataDir: join(scratch, caseId), workspaceId: receipt.source.workspaceId,
+  const registry = createSceneRegistry({ dataDir: join(scratch, caseId), workspaceId: receipt.source.workspaceId,
     preparedScenes: [], sceneRuntimeResolver: createSceneRuntimeResolver({ packs }),
     compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }),
     runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter(), createLocalElectricGridPackRuntimeAdapter(), createLocalWeatherPackRuntimeAdapter()],

@@ -29,7 +29,7 @@ describe('discovery memo wiring', () => {
 
   test('a later turn in the Room starts with the operation the first one explored and used', async () => {
     const workspaceId = newWorkspaceId()
-    const run = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.simulation-run', id: 'run-1' })
+    const scene = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.scene', id: 'scene-1' })
     const read = 'world.process-plant.plants.list'
     const inputSchema = { type: 'object', properties: { detail: { type: 'string' } }, additionalProperties: false }
     const host = Bun.serve({
@@ -38,11 +38,11 @@ describe('discovery memo wiring', () => {
         const path = new URL(request.url).pathname
         const modules = [{ moduleId: 'world', status: 'ready' }]
         if (path.endsWith('/resources')) return Response.json({ workspaceId, modules, resources: [
-          { ref: run, title: 'Halden', capabilityIds: [read], links: [], summary: [], observedAt: new Date().toISOString() },
+          { ref: scene, title: 'Halden', capabilityIds: [read], links: [], summary: [], observedAt: new Date().toISOString() },
         ] })
         if (path.endsWith('/definitions')) return Response.json({ workspaceId, modules, definitions: [] })
         if (path.endsWith('/capabilities')) return Response.json({ workspaceId, modules, capabilities: [
-          { id: read, moduleId: 'world', kind: 'query', scope: { kind: 'resource', resourceType: run.type }, title: 'plants · list', description: 'List the Plants of the Run.', risk: 'read', idempotent: true, inputSchema, outputSchema: { type: 'object' } },
+          { id: read, moduleId: 'world', kind: 'query', scope: { kind: 'resource', resourceType: scene.type }, title: 'plants · list', description: 'List the Plants of the scene.', risk: 'read', idempotent: true, inputSchema, outputSchema: { type: 'object' } },
         ] })
         return Response.json({ result: { plants: [{ plantId: 'plant:halden-2' }] } })
       },
@@ -95,7 +95,7 @@ describe('discovery memo wiring', () => {
       expect(previousFullReads).toBe(0)
       const memo = systemText(requests[3]!)
       expect(memo).toContain('Workspace operations you used earlier in this conversation')
-      expect(memo).toContain(`- ${read} · target ${JSON.stringify({ kind: 'resource', ref: run })} · input schema ${JSON.stringify(inputSchema)}`)
+      expect(memo).toContain(`- ${read} · target ${JSON.stringify({ kind: 'resource', ref: scene })} · input schema ${JSON.stringify(inputSchema)}`)
       expect(previousTurns.flatMap(turn => system.executionStore.listCalls(room.profile.id, turn.id)
         .map(call => system.executionStore.getCall(room.profile.id, turn.id, call.id)))).toEqual(retained)
     } finally {

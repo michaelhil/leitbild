@@ -6,14 +6,14 @@ import type { StoredScene } from '../../../core/scenes/stored.ts'
 import { fieldworkCommandIds as ids, fieldworkQueryIds } from '../capabilities.ts'
 import type { RecommendAnswer as Recommendation } from '../recommendation-schema.ts'
 import { low, start, templates, types } from '../fixtures/engine-harness.ts'
-import { groupThing } from '../fixtures/groups-run.ts'
-import { compiledScene, engineSceneWith, isoAt, lonLat, openRun, screenOf, taskItem, unitItem, type OpenRun } from '../fixtures/run-harness.ts'
+import { groupThing } from '../fixtures/groups-scene.ts'
+import { compiledScene, engineSceneWith, isoAt, lonLat, openScene, screenOf, taskItem, unitItem, type OpenScene } from '../fixtures/scene-harness.ts'
 import { fieldworkAdapterId, groupRoleId, standingOrderBy } from '../ids.ts'
 import { refusalCode } from '../refusal.ts'
 import { causedBy, type Commander } from './adapter.ts'
 
 /**
- * Fieldwork in role Runs, on a real Run: sides on items, creates and objects,
+ * Fieldwork in role scenes, on a real scene: sides on items, creates and objects,
  * the commandable set and queues of each held role, refusals worded within
  * the caller's picture, the same-side invariant for every caller, command
  * ids kept to the caller's view, and the configuration's checks against the
@@ -58,27 +58,27 @@ const items: Readonly<Record<string, Thing>> = {
 const sidedScene = (more: Readonly<Record<string, Thing>> = {}, events?: StoredScene['arranged']['events']): StoredScene => engineSceneWith({ ...groups, ...items, ...more }, {
   roles, sides: { north: { ...sides.north!, hostile: ['south'] }, south: { ...sides.south!, hostile: ['north'] } }, ...(events === undefined ? {} : { events }),
 })
-const scene = sidedScene()
+const written = sidedScene()
 
 const screens = {
-  northGround: screenOf(scene, groupRoleId('north-ground')),
-  northAir: screenOf(scene, groupRoleId('north-air')),
-  crossed: screenOf(scene, groupRoleId('north-air'), groupRoleId('south-ground')),
-  umpire: screenOf(scene, 'umpire'),
-  control: screenOf(scene, 'control'),
+  northGround: screenOf(written, groupRoleId('north-ground')),
+  northAir: screenOf(written, groupRoleId('north-air')),
+  crossed: screenOf(written, groupRoleId('north-air'), groupRoleId('south-ground')),
+  umpire: screenOf(written, 'umpire'),
+  control: screenOf(written, 'control'),
 }
 
-const withRun = async (options: Parameters<typeof openRun>[0], body: (run: OpenRun) => Promise<void>): Promise<void> => {
-  const run = await openRun(options)
-  try { await body(run) } finally { await run.close() }
+const withScene = async (options: Parameters<typeof openScene>[0], body: (scene: OpenScene) => Promise<void>): Promise<void> => {
+  const scene = await openScene(options)
+  try { await body(scene) } finally { await scene.close() }
 }
-const withSidedRun = (body: (run: OpenRun) => Promise<void>) => withRun({ scene, paused: true }, body)
+const withSidedScene = (body: (scene: OpenScene) => Promise<void>) => withScene({ scene: written, paused: true }, body)
 
 const send = (units: ReadonlyArray<string>, to: unknown) => ({ units, stops: [to] })
-const recommendFor = (run: OpenRun, taskId: string, actor = screens.control) => run.query<Recommendation>(fieldworkQueryIds.recommend, { taskId }, actor)
-const queryRefusal = async (run: OpenRun, taskId: string, actor: Parameters<OpenRun['query']>[2]): Promise<string> => {
+const recommendFor = (scene: OpenScene, taskId: string, actor = screens.control) => scene.query<Recommendation>(fieldworkQueryIds.recommend, { taskId }, actor)
+const queryRefusal = async (scene: OpenScene, taskId: string, actor: Parameters<OpenScene['query']>[2]): Promise<string> => {
   try {
-    await run.query<Recommendation>(fieldworkQueryIds.recommend, { taskId }, actor)
+    await scene.query<Recommendation>(fieldworkQueryIds.recommend, { taskId }, actor)
   } catch (error) {
     return (error as Error).message
   }
@@ -109,112 +109,112 @@ describe('Fieldwork sides', () => {
     await expect(compile(unitItem('x', types.publicSite, lonLat(0), sided('north')))).rejects.toThrow('public_takes_no_side')
   })
 
-  test('every object carries its side as its audience, a public type\'s every side\'s, and a create names its side exactly when the Run declares sides', async () => {
-    await withSidedRun(async run => {
-      const audience = (id: string) => run.object(id)?.audience
+  test('every object carries its side as its audience, a public type\'s every side\'s, and a create names its side exactly when the scene declares sides', async () => {
+    await withSidedScene(async scene => {
+      const audience = (id: string) => scene.object(id)?.audience
       expect(['n1', 's1', 'clinic', 'ncamp', 'tn', 'ts'].map(audience)).toEqual([['north'], ['south'], 'public', ['north'], ['north'], ['south']])
       const create = { type: types.roadCarrier, at: { type: 'Point', coordinates: lonLat(0.001) }, label: 'Reserve' }
-      expect((await run.refusal(ids.unitCreate, create, screens.control)).reason).toBe('side_required: Name a side: north, south')
-      expect((await run.refusal(ids.unitCreate, { ...create, side: 'east' }, screens.control)).reason).toBe('side_not_declared: Side "east" is not declared')
-      expect((await run.refusal(ids.taskCreate, { template: templates.load, at: create.at, loads: { [low]: 1 }, label: 'Late' }, screens.control)).code).toBe('side_required')
-      expect(await run.invoke(ids.unitCreate, { ...create, side: 'south', group: 'south-ground' }, screens.control)).toMatchObject({ ok: true })
-      expect(run.object('unit:1')).toMatchObject({ label: 'Reserve', audience: ['south'], packData: { side: 'south', lastAction: { verb: 'create', by: 'Control' } } })
+      expect((await scene.refusal(ids.unitCreate, create, screens.control)).reason).toBe('side_required: Name a side: north, south')
+      expect((await scene.refusal(ids.unitCreate, { ...create, side: 'east' }, screens.control)).reason).toBe('side_not_declared: Side "east" is not declared')
+      expect((await scene.refusal(ids.taskCreate, { template: templates.load, at: create.at, loads: { [low]: 1 }, label: 'Late' }, screens.control)).code).toBe('side_required')
+      expect(await scene.invoke(ids.unitCreate, { ...create, side: 'south', group: 'south-ground' }, screens.control)).toMatchObject({ ok: true })
+      expect(scene.object('unit:1')).toMatchObject({ label: 'Reserve', audience: ['south'], packData: { side: 'south', lastAction: { verb: 'create', by: 'Control' } } })
     })
   })
 
-  test('a Run without sides writes no audience; there only a controller commands, since groups make no roles', async () => {
+  test('a scene without sides writes no audience; there only a controller commands, since groups make no roles', async () => {
     const unsided = engineSceneWith({ ...unitItem('n1', types.roadCarrier, lonLat(0)), ...unitItem('n2', types.directCarrier, lonLat(0)), ...taskItem('tn', templates.load, lonLat(0.01), { [low]: 1 }) }, { roles })
-    await withRun({ scene: unsided, paused: true }, async run => {
-      expect(run.object('n1')?.audience).toBeUndefined()
-      expect((await run.refusal(ids.order, send(['n2'], { taskId: 'tn' }), screenOf(unsided, 'umpire'))).reason).toBe('unit_not_authorized: Umpire does not command N2, and no operator role does')
-      expect(await run.invoke(ids.order, send(['n1'], { taskId: 'tn' }), screenOf(unsided, 'control'))).toMatchObject({ ok: true })
-      expect(run.unit('n1').lastAction).toMatchObject({ verb: 'send', by: 'Control' })
+    await withScene({ scene: unsided, paused: true }, async scene => {
+      expect(scene.object('n1')?.audience).toBeUndefined()
+      expect((await scene.refusal(ids.order, send(['n2'], { taskId: 'tn' }), screenOf(unsided, 'umpire'))).reason).toBe('unit_not_authorized: Umpire does not command N2, and no operator role does')
+      expect(await scene.invoke(ids.order, send(['n1'], { taskId: 'tn' }), screenOf(unsided, 'control'))).toMatchObject({ ok: true })
+      expect(scene.unit('n1').lastAction).toMatchObject({ verb: 'send', by: 'Control' })
     })
   })
 })
 
-describe('Fieldwork group roles in a sided Run', () => {
+describe('Fieldwork group roles in a sided scene', () => {
   test('a side screen commands and asks only within its picture, and no refusal echoes what it cannot see', async () => {
-    await withSidedRun(async run => {
+    await withSidedScene(async scene => {
       for (const input of [send(['s1'], { taskId: 'tn' }), send(['n1'], { taskId: 'ts' }), send(['n1'], { siteId: 's1' })]) {
-        expect((await run.refusal(ids.order, input, screens.northGround)).reason).toBe('not_in_picture: Not in your picture')
+        expect((await scene.refusal(ids.order, input, screens.northGround)).reason).toBe('not_in_picture: Not in your picture')
       }
-      expect((await run.refusal(ids.taskClose, { taskId: 'ts' }, screens.northGround)).reason).toBe('not_in_picture: Not in your picture')
-      expect(await queryRefusal(run, 'ts', screens.northGround)).toBe('not_in_picture: Not in your picture')
-      expect((await run.refusal(ids.order, send(['n2'], { taskId: 'tn' }), screens.northGround)).reason)
+      expect((await scene.refusal(ids.taskClose, { taskId: 'ts' }, screens.northGround)).reason).toBe('not_in_picture: Not in your picture')
+      expect(await queryRefusal(scene, 'ts', screens.northGround)).toBe('not_in_picture: Not in your picture')
+      expect((await scene.refusal(ids.order, send(['n2'], { taskId: 'tn' }), screens.northGround)).reason)
         .toBe('unit_not_authorized: North ground does not command N2. It belongs to North air: add that role to command it')
-      expect((await run.refusal(ids.order, send(['n1'], { taskId: 'tn' }), screens.crossed)).reason)
+      expect((await scene.refusal(ids.order, send(['n1'], { taskId: 'tn' }), screens.crossed)).reason)
         .toBe('unit_not_authorized: North air and South ground do not command N1. It belongs to North ground: add that role to command it')
-      expect(await queryRefusal(run, 'rn', screens.northAir)).toBe('task_not_in_role_queue: RN is not in the queue of North air')
-      expect(refusalCode(await queryRefusal(run, 'tn', screens.umpire))).toBe('task_not_in_role_queue')
-      expect((await run.refusal(ids.unitCreate, { type: types.roadCarrier, side: 'north', at: { type: 'Point', coordinates: lonLat(0) } }, screens.northGround)).reason)
+      expect(await queryRefusal(scene, 'rn', screens.northAir)).toBe('task_not_in_role_queue: RN is not in the queue of North air')
+      expect(refusalCode(await queryRefusal(scene, 'tn', screens.umpire))).toBe('task_not_in_role_queue')
+      expect((await scene.refusal(ids.unitCreate, { type: types.roadCarrier, side: 'north', at: { type: 'Point', coordinates: lonLat(0) } }, screens.northGround)).reason)
         .toBe('role_controller_only: Creating a unit needs a controller role')
-      expect(await run.invoke(ids.order, send(['n1'], { taskId: 'tn' }), screens.northGround)).toMatchObject({ ok: true })
-      expect(run.unit('n1').lastAction).toMatchObject({ verb: 'send', target: 'tn', by: 'North ground' })
+      expect(await scene.invoke(ids.order, send(['n1'], { taskId: 'tn' }), screens.northGround)).toMatchObject({ ok: true })
+      expect(scene.unit('n1').lastAction).toMatchObject({ verb: 'send', target: 'tn', by: 'North ground' })
     })
   })
 
   test('recommendations take candidates only from the task\'s side and the caller\'s commandable set', async () => {
-    await withSidedRun(async run => {
-      const asNorth = await recommendFor(run, 'tn', screens.northGround)
+    await withSidedScene(async scene => {
+      const asNorth = await recommendFor(scene, 'tn', screens.northGround)
       expect(asNorth.proposal?.units.map(entry => entry.unitId)).toEqual(['n1'])
       expect(listed(asNorth)).toEqual(['n1'])
-      const asControl = await recommendFor(run, 'tn')
+      const asControl = await recommendFor(scene, 'tn')
       expect(listed(asControl)).toEqual(['n1', 'n2'])
-      expect(listed(await recommendFor(run, 'ts'))).toEqual(['s1'])
+      expect(listed(await recommendFor(scene, 'ts'))).toEqual(['s1'])
       expect(JSON.stringify(asNorth)).not.toContain('S1')
     })
   })
 
   test('the same-side invariant holds for the Controller and the timeline: a cross-side order is refused', async () => {
     const cross = { at: 5, do: [{ tell: 'unit.order', by: 'fieldwork', with: { units: ['s1'], stops: [{ taskId: 'tn' }] } }] }
-    await withRun({ scene: sidedScene({}, { cross }), paused: true }, async run => {
-      expect((await run.refusal(ids.order, send(['s1'], { taskId: 'tn' }), screens.control)).reason).toBe('cross_side_reference: S1 cannot serve another side\'s TN')
-      expect((await run.refusal(ids.order, send(['s1'], { siteId: 'ncamp' }), screens.control)).reason).toBe('cross_side_reference: S1 cannot use another side\'s NCAMP')
-      await run.run.runMaximumPace(isoAt(start + 10_000), { shouldStop: () => false })
-      const results = run.journal.flatMap(event => event.type === 'command.result' && !event.result.ok ? [event.result.reason] : [])
+    await withScene({ scene: sidedScene({}, { cross }), paused: true }, async scene => {
+      expect((await scene.refusal(ids.order, send(['s1'], { taskId: 'tn' }), screens.control)).reason).toBe('cross_side_reference: S1 cannot serve another side\'s TN')
+      expect((await scene.refusal(ids.order, send(['s1'], { siteId: 'ncamp' }), screens.control)).reason).toBe('cross_side_reference: S1 cannot use another side\'s NCAMP')
+      await scene.scene.runMaximumPace(isoAt(start + 10_000), { shouldStop: () => false })
+      const results = scene.journal.flatMap(event => event.type === 'command.result' && !event.result.ok ? [event.result.reason] : [])
       expect(results.map(refusalCode)).toContain('cross_side_reference')
-      expect(run.unit('s1')).toMatchObject({ phase: 'available' })
-      expect(run.task('tn').coverage.loads).toEqual([{ classId: low, waiting: 1, covered: 0 }])
+      expect(scene.unit('s1')).toMatchObject({ phase: 'available' })
+      expect(scene.task('tn').coverage.loads).toEqual([{ classId: low, waiting: 1, covered: 0 }])
     })
   })
 
   test('only a role whose queue holds a task closes it, since closing releases every unit on it; the side\'s other roles see it read-only', async () => {
-    await withSidedRun(async run => {
-      expect(await run.invoke(ids.order, send(['n1'], { taskId: 'tn' }), screens.northGround)).toMatchObject({ ok: true })
-      expect((await run.refusal(ids.taskClose, { taskId: 'rn' }, screens.northAir)).reason).toBe('task_not_in_role_queue: RN is not in the queue of North air')
-      expect(run.unit('n1')).toMatchObject({ taskId: 'tn', lastAction: { verb: 'send', target: 'tn', by: 'North ground' } })
-      expect(run.task('tn').closedAtMs).toBeUndefined()
-      expect(await run.invoke(ids.taskClose, { taskId: 'rn' }, screens.control)).toMatchObject({ ok: true })
-      expect(await run.invoke(ids.taskClose, { taskId: 'tn' }, screens.northGround)).toMatchObject({ ok: true })
-      expect(run.unit('n1')).toMatchObject({ phase: 'available', lastAction: { verb: 'release', target: 'tn', by: 'North ground' } })
+    await withSidedScene(async scene => {
+      expect(await scene.invoke(ids.order, send(['n1'], { taskId: 'tn' }), screens.northGround)).toMatchObject({ ok: true })
+      expect((await scene.refusal(ids.taskClose, { taskId: 'rn' }, screens.northAir)).reason).toBe('task_not_in_role_queue: RN is not in the queue of North air')
+      expect(scene.unit('n1')).toMatchObject({ taskId: 'tn', lastAction: { verb: 'send', target: 'tn', by: 'North ground' } })
+      expect(scene.task('tn').closedAtMs).toBeUndefined()
+      expect(await scene.invoke(ids.taskClose, { taskId: 'rn' }, screens.control)).toMatchObject({ ok: true })
+      expect(await scene.invoke(ids.taskClose, { taskId: 'tn' }, screens.northGround)).toMatchObject({ ok: true })
+      expect(scene.unit('n1')).toMatchObject({ phase: 'available', lastAction: { verb: 'release', target: 'tn', by: 'North ground' } })
     })
   })
 
   test('a side role commands no public unit, so its command never changes a public object or another side\'s, and a command id stays on objects its caller sees', async () => {
-    await withSidedRun(async run => {
-      expect((await run.refusal(ids.siteSet, { siteId: 'clinic', accepting: false }, screens.northGround)).reason)
+    await withSidedScene(async scene => {
+      expect((await scene.refusal(ids.siteSet, { siteId: 'clinic', accepting: false }, screens.northGround)).reason)
         .toBe('unit_not_authorized: North ground does not command CLINIC, and no operator role does')
-      expect(run.unit('clinic')).toMatchObject({ accepting: true })
-      expect(run.object('clinic')?.provenance).toEqual({ source: 'simulator', adapterId: fieldworkAdapterId, externalId: 'clinic' })
-      const sent = await run.invoke(ids.order, send(['n1'], { taskId: 'tn' }), screens.northGround)
-      expect(run.object('n1')?.provenance.causedByCommandId).toBe(sent.commandId)
-      expect(run.object('tn')?.provenance.causedByCommandId).toBe(sent.commandId)
-      const closed = await run.invoke(ids.siteSet, { siteId: 'clinic', accepting: false }, screens.control)
+      expect(scene.unit('clinic')).toMatchObject({ accepting: true })
+      expect(scene.object('clinic')?.provenance).toEqual({ source: 'simulator', adapterId: fieldworkAdapterId, externalId: 'clinic' })
+      const sent = await scene.invoke(ids.order, send(['n1'], { taskId: 'tn' }), screens.northGround)
+      expect(scene.object('n1')?.provenance.causedByCommandId).toBe(sent.commandId)
+      expect(scene.object('tn')?.provenance.causedByCommandId).toBe(sent.commandId)
+      const closed = await scene.invoke(ids.siteSet, { siteId: 'clinic', accepting: false }, screens.control)
       expect(closed).toMatchObject({ ok: true })
-      expect(run.unit('clinic')).toMatchObject({ accepting: false, lastAction: { verb: 'set', by: 'Control' } })
-      expect(run.object('clinic')?.provenance.causedByCommandId).toBe(closed.commandId)
+      expect(scene.unit('clinic')).toMatchObject({ accepting: false, lastAction: { verb: 'set', by: 'Control' } })
+      expect(scene.object('clinic')?.provenance.causedByCommandId).toBe(closed.commandId)
     })
   })
 
   test('a role set spanning both sides stamps one command\'s id on the objects of each side it sees', async () => {
-    await withSidedRun(async run => {
-      const moved = await run.invoke(ids.order, send(['n2', 's1'], { point: { type: 'Point', coordinates: lonLat(0.012) } }), screens.crossed)
+    await withSidedScene(async scene => {
+      const moved = await scene.invoke(ids.order, send(['n2', 's1'], { point: { type: 'Point', coordinates: lonLat(0.012) } }), screens.crossed)
       expect(moved).toMatchObject({ ok: true })
-      expect(['n2', 's1'].map(id => run.object(id)?.audience)).toEqual([['north'], ['south']])
+      expect(['n2', 's1'].map(id => scene.object(id)?.audience)).toEqual([['north'], ['south']])
       for (const id of ['n2', 's1']) {
-        expect(run.object(id)?.provenance.causedByCommandId).toBe(moved.commandId)
-        expect(run.unit(id).lastAction).toMatchObject({ verb: 'move', by: 'North air and South ground' })
+        expect(scene.object(id)?.provenance.causedByCommandId).toBe(moved.commandId)
+        expect(scene.unit(id).lastAction).toMatchObject({ verb: 'move', by: 'North air and South ground' })
       }
     })
   })
@@ -245,7 +245,7 @@ describe('Fieldwork configuration against the scene', () => {
     engineSceneWith(compiled.sides === undefined ? {} : ungrouped, { roles: compiled.roles, ...(compiled.sides === undefined ? {} : { sides: compiled.sides }) })
   const config = 'packs.fieldwork.config'
 
-  test('the labels of every declared role, held at once, fit lastAction.by, so a Run never writes an order it cannot read back', async () => {
+  test('the labels of every declared role, held at once, fit lastAction.by, so a scene never writes an order it cannot read back', async () => {
     const labelled = (count: number): Readonly<Record<string, Role>> => Object.fromEntries(Array.from({ length: count }, (_, index) =>
       [`role-${index}`, { label: `${String(index).padStart(2, '0')} ${'w'.repeat(77)}`, class: 'operator', sees: ['north'] }]))
     await expect(compiledScene(withRoles({ roles: labelled(12), sides }))).resolves.toBeDefined()

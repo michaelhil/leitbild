@@ -18,7 +18,7 @@ test('World discovery includes scripts, source and tests with Bun names, excludi
   expect(discoverWorldTests(root)).toEqual(paths.sort())
 }))
 
-test('complete World runs use distinct OS processes and finish every file', async () => withFixture(async root => {
+test('complete scenes use distinct OS processes and finish every file', async () => withFixture(async root => {
   for (const name of ['a', 'b']) await Bun.write(join(root, `${name}.test.ts`), `import { test, expect } from 'bun:test'; test('real test', async () => { await Bun.write(${JSON.stringify(join(root, `${name}.pid`))}, String(process.pid)); expect(2 + 2).toBe(4) });`)
   const child = launch(root)
   const [code, output] = await Promise.all([child.exited, new Response(child.stdout).text(), new Response(child.stderr).text()])

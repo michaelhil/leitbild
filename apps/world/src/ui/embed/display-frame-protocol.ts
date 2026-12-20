@@ -60,7 +60,7 @@ export type DisplayFrameZoomRequest =
   | { readonly type: 'world:display-zoom'; readonly factor: number }
 
 /**
- * Frame -> window: show this display of the same Run in the window, after
+ * Frame -> window: show this display of the same scene in the window, after
  * this one (equipment a safety function chip or a banner label names, opened
  * from an answer's display; a dashboard of another scope, opened from a
  * dashboard); Back returns here.
@@ -77,7 +77,7 @@ export interface DisplayFrameOpen {
 /**
  * Frame -> window: frame the live map on these bounds, [west, south] and
  * [east, north] in degrees (a vignette's "Show on map"; World computed them
- * from the Run's objects).
+ * from the scene's objects).
  */
 export interface DisplayFrameMap {
   readonly type: 'world:display-map'

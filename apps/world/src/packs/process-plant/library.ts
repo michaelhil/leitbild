@@ -17,7 +17,7 @@ import { processPlantComponentBehaviorSourcePathByKind } from './runtime/behavio
 /**
  * The Pack's plant components (component library programme, step 7), generated from the code and committed:
  * one component per kind in the code registry, one composite per compiled Plant of the bundled scenes, and each
- * composite's read record (read-record.ts). They describe the code, which stays the authority: nothing in a Run reads
+ * composite's read record (read-record.ts). They describe the code, which stays the authority: nothing in a scene reads
  * them, and a test fails when they differ from a fresh generation (scripts/process-plant/plant-library.ts writes them).
  *
  * A kind states its label, its ports and the names of its parameters, required or not, and carries its code name and

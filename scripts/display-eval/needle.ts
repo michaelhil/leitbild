@@ -1,13 +1,13 @@
 /** Needle in the haystack (plan v5 §5.2): a loss of offsite power plus MD AFW A failing to start, set by Instructor
  * action on a copy (no AI). The unit overview is open at power and stays open through the fault.
  *
- *   bun scripts/display-eval/needle.ts --origin=http://127.0.0.1:<port> --workspace=<id> --from=<paused Run at power>
+ *   bun scripts/display-eval/needle.ts --origin=http://127.0.0.1:<port> --workspace=<id> --from=<paused scene at power>
  *       --out=<dir> [--label=<stack>] [--inject=action:<instructor action id> | --inject=write:<path>=<value>]
  *       [--size=1920x1080] [--port=<CDP port>] [--unit="Halden Unit 1"] [--plant=plant:halden-1] [--element=auxFeedwaterPumpMotor]
  *       [--name="MD AFW A"] [--window=300] [--after=330]
  *
- * It copies the at-power Run (the copy keeps the case's LOOP ahead of it), sets the needle on the copy before
- * the fault — an Instructor action (`world.process-plant.action.invoke`, as a person), or a write as the Run's own
+ * It copies the at-power scene (the copy keeps the case's LOOP ahead of it), sets the needle on the copy before
+ * the fault — an Instructor action (`world.process-plant.action.invoke`, as a person), or a write as the scene's own
  * system (`world.process-plant.control.write` with a system actor, as a case timeline writes a fault) — opens
  * the overview, plays at realtime and reads the display every 400 ms until `after` seconds past the upset.
  *
@@ -53,7 +53,7 @@ if (import.meta.main) {
   const argv = options(Bun.argv.slice(2))
   const origin = loopbackOrigin(argv.get('origin'))
   const workspaceId = argv.get('workspace'), from = argv.get('from'), out = argv.get('out')
-  if (workspaceId === undefined || from === undefined || out === undefined) throw new Error('usage: needle.ts --origin=… --workspace=<id> --from=<paused Run at power> --out=<dir> (see the header)')
+  if (workspaceId === undefined || from === undefined || out === undefined) throw new Error('usage: needle.ts --origin=… --workspace=<id> --from=<paused scene at power> --out=<dir> (see the header)')
   const label = argv.get('label') ?? new URL(origin).port
   const port = Number(argv.get('port') ?? 44331)
   const unit = argv.get('unit') ?? 'Halden Unit 1', plantId = argv.get('plant') ?? 'plant:halden-1'
@@ -72,7 +72,7 @@ if (import.meta.main) {
   try {
     await api.load(copy)
     const day = String((await api.presence(copy)).execution.currentSimulationTime).slice(0, 10)
-    const ref = { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: copy }
+    const ref = { workspaceId, moduleId: 'world', type: 'world.scene', id: copy }
     // ---- set the needle (before the fault) ----
     let setUp: { readonly how: string; readonly accepted: boolean; readonly reply: string } = { how: 'none', accepted: false, reply: 'no --inject given: the Pack offers no Instructor action that fails MD AFW A to start (see the report)' }
     if (inject !== undefined) {
@@ -83,7 +83,7 @@ if (import.meta.main) {
       setUp = { how: inject, accepted: reply?.result?.ok === true, reply: JSON.stringify(reply).slice(0, 400) }
     }
     console.log(`${tag} needle set-up: ${setUp.how} → ${setUp.accepted ? 'accepted' : 'not accepted'} ${setUp.accepted ? '' : setUp.reply.slice(0, 200)}`)
-    await openOverview(page, { origin, workspaceId, runId: copy, unit, size })
+    await openOverview(page, { origin, workspaceId, sceneId: copy, unit, size })
     await shot('0-at-power')
     const known = new Set(((await api.objects(copy)).find(object => object.id === plantId)?.alerts ?? []).map((alert: any) => alert.id))
     const playSim = Date.parse((await api.presence(copy)).execution.currentSimulationTime)
@@ -171,7 +171,7 @@ if (import.meta.main) {
       await sleep(POLL_MS)
     }
     await shot('5-end')
-    // The element as the plant reads it at the end: demanded and running (signals of the Run, not the display).
+    // The element as the plant reads it at the end: demanded and running (signals of the scene, not the display).
     const variables = await api.request(`/api/workspaces/${workspaceId}/capabilities/world.process-plant.variables.read/invoke`, { resource: ref, actor: { kind: 'human', id: 'display-eval' }, input: { plantId, paths: [`${element}.running`, `${element}.runningState`] } }).catch(error => ({ error: String(error) }))
     elementState = variables?.result ?? variables
     await api.pause(copy)
@@ -210,13 +210,13 @@ if (import.meta.main) {
     const gatheredBy = [...new Set(polls.map(poll => expectedGathering(poll.screen)?.how).filter(how => how !== undefined))].join(' and ') || 'nothing'
     const checks = [
       { id: 'set-up', release: 'R2', pass: setUp.accepted, detail: `${setUp.how}: ${setUp.accepted ? 'accepted' : setUp.reply.slice(0, 240)}; ${element} at the end: ${JSON.stringify(elementState).slice(0, 200)}` },
-      { id: 'needle-alert', release: 'R2', pass: needleAlert !== null, detail: needleAlert === null ? `no alert on ${element} in the Run (the Pack declares none for a pump that does not start)` : `"${needleAlert.message}" raised ${new Date(needleAlert.raisedMs).toISOString().slice(11, 19)}` },
+      { id: 'needle-alert', release: 'R2', pass: needleAlert !== null, detail: needleAlert === null ? `no alert on ${element} in the scene (the Pack declares none for a pump that does not start)` : `"${needleAlert.message}" raised ${new Date(needleAlert.raisedMs).toISOString().slice(11, 19)}` },
       {
         id: 'needle-frame', release: 'R2',
         pass: needleAlert === null ? false : drawn ? frameLag !== null && frameLag <= ONE_SAMPLE_S : detail !== null && detail.title !== null && detail.tone !== null,
         detail: needleAlert === null ? 'no alert, so no frame'
           : drawn ? (frameLag === null ? 'drawn on the overview, never framed' : `framed on the overview ${frameLag} s after its alert (${framedNeedle(after(needleAlert.raisedMs).find(poll => framedNeedle(poll))!)?.tone})`)
-          : `${name} is not drawn on the overview (its tile there is R3, W2.2); one press on its row → ${detail === null ? 'never pressed' : `${detail.outcome}${detail.title === null ? ' (not its detail)' : ''}; ${detail.tone === null ? `${name} not framed there` : `framed ${detail.tone} at the first read${detail.framedSimMs === null ? '' : `, ${(detail.framedSimMs - needleAlert.raisedMs) / 1000} s of Run time after its alert`}`}; back home: ${detail.home}`}`,
+          : `${name} is not drawn on the overview (its tile there is R3, W2.2); one press on its row → ${detail === null ? 'never pressed' : `${detail.outcome}${detail.title === null ? ' (not its detail)' : ''}; ${detail.tone === null ? `${name} not framed there` : `framed ${detail.tone} at the first read${detail.framedSimMs === null ? '' : `, ${(detail.framedSimMs - needleAlert.raisedMs) / 1000} s of scene time after its alert`}`}; back home: ${detail.home}`}`,
       },
       { id: 'needle-row', release: 'R2', pass: needleAlert === null ? false : rowLag !== null && rowLag <= ONE_SAMPLE_S, detail: needleAlert === null ? 'no alert, so no row' : rowLag === null ? `its row never stood ${gatheredBy === 'count' ? 'among the band\'s rows above its "+N more"' : 'above an expected aggregate'} (expected gathered by ${gatheredBy})` : `${gatheredBy === 'count' ? 'in the band above its "+N more"' : 'above the expected aggregate'} ${rowLag} s after its alert` },
       {

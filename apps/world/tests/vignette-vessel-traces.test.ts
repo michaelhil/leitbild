@@ -23,7 +23,7 @@ type Topology = Extract<VignetteSection, { kind: 'topology' }>
 const objectId = 'plant:traces' as ObjectId
 const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: objectId, loopCount: 4 }))
 const graph = servedPlantTopology(objectId, plant)
-// Recorded as a Run records its Plant: the traced levels and the core-exit temperature have their series.
+// Recorded as a scene records its Plant: the traced levels and the core-exit temperature have their series.
 const recording = { seriesIds: new Set(recordedPlantVariables(plant, 'operations').map(variable => recordingSeriesIdFor(plant.id, variable.path))), intervalMs: 1_000 }
 const declared = new Map(plantDeclaration(objectId, plant, recording).observables.map(observable => [observable.ref, observable]))
 const scoped = overviewOf(graph)!

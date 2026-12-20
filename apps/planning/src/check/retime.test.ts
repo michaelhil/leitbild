@@ -19,7 +19,7 @@ const jobs: Job[] = [
 const limit = (key: string, value: number) => ({ kind: 'span-limit' as const, key, group: 'G', limit: { value, unit: 'h' as const }, singleEntry: true, words: `X back within ${value} h`, source: planner })
 const due = (key: string, finishBy: string) => ({ kind: 'due' as const, key, job: 'R', finishBy, words: 'X back by then', source: planner })
 const plan = (rules: PlanInputs['rules']): PlanInputs => planInputsSchema.parse({
-  settings: { title: 'Re-timing', timeZone: 'Europe/Oslo', window: { start: '2026-11-16T06:00:00Z', end: '2026-11-18T06:00:00Z' }, dataDate: null, grid: '30min', currency: 'NOK', run: null },
+  settings: { title: 'Re-timing', timeZone: 'Europe/Oslo', window: { start: '2026-11-16T06:00:00Z', end: '2026-11-18T06:00:00Z' }, dataDate: null, grid: '30min', currency: 'NOK', scene: null },
   equipment: [{ key: 'X', label: 'Item X', group: 'G', supportedBy: [] }], groups: [{ key: 'G', label: 'Group G' }],
   calendars: [{ key: 'always', label: 'Always', weekly: [{ days: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], from: '00:00', to: '00:00' }], periods: [], except: [], source: planner }],
   resources: ['ops', 'helper'].map(key => ({ key, label: key, kind: 'crew', count: 1, calendar: 'always', attributes: [], source: planner })),
@@ -173,7 +173,7 @@ describe('the continued calendars are bounded: the window\'s length again past t
   // local (Fri 20 Nov 08:00Z on), past that bound. With W at its high 4 h, R is ready at 11:00Z; within the
   // bound a 1 h test fits no later than 09:00Z, so none of the team's time fits from 09:00:30Z.
   const fine = (): PlanInputs => planInputsSchema.parse({
-    settings: { title: 'Fine grid', timeZone: 'Europe/Oslo', window: { start: at(6), end: at(30) }, dataDate: null, grid: '30s', currency: 'NOK', run: null },
+    settings: { title: 'Fine grid', timeZone: 'Europe/Oslo', window: { start: at(6), end: at(30) }, dataDate: null, grid: '30s', currency: 'NOK', scene: null },
     equipment: [{ key: 'X', label: 'Item X', group: 'G', supportedBy: [] }], groups: [{ key: 'G', label: 'Group G' }],
     calendars: [
       { key: 'always', label: 'Always', weekly: [{ days: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], from: '00:00', to: '00:00' }], periods: [], except: [], source: planner },

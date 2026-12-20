@@ -229,7 +229,7 @@ describe('finite DC supply and actual support dependencies', () => {
     write(r, 'manualReactorTrip.pushbutton', true)
     for (let second = 0; second < 120; second++) {
       r.tick(1000)
-      protection.evaluate({ runtime: r, elapsedMs: r.elapsedMs(), simulationRunId: 'dc-blackout-test' as never, sourceRuntimeId: 'process-plant.local' })
+      protection.evaluate({ runtime: r, elapsedMs: r.elapsedMs(), sceneId: 'dc-blackout-test' as never, sourceRuntimeId: 'process-plant.local' })
     }
     for (const train of ['A', 'B']) {
       expect(r.readVariable(path(`safetyBus${train}.energized`))).toBe(false)

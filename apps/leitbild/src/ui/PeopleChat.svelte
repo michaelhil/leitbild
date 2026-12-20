@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  /** Drafts per person, for this page: kept when the chat closes, the Run changes or the Run view is left. */
+  /** Drafts per person, for this page: kept when the chat closes, the scene changes or the scene view is left. */
   const drafts = new Map<string, string>()
   /** The last open request that moved focus into a composer, so a re-mounted chat does not take focus again. */
   let focusedRequest = -1
@@ -25,7 +25,7 @@
   /** Keeps MapLibre's bottom-right zoom, compass and ⓘ column clickable. */
   const MAP_CONTROLS_INSET_PX = 56
   const EDGE_PX = 16
-  /** The Run bar's height (styles.css `.workspace-bar`), the top of the panes. */
+  /** The scene bar's height (styles.css `.workspace-bar`), the top of the panes. */
   const BAR_HEIGHT_PX = 42
   /** The narrowest World pane that holds the window at its bottom-right, clear of the map controls. */
   const WORLD_PANE_FITS_PX = CHAT_WIDTH_PX + MAP_CONTROLS_INSET_PX + EDGE_PX

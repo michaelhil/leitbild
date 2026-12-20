@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import type { SimulationRunId } from '../src/core/model/index.ts'
+import type { SceneId } from '../src/core/model/index.ts'
 import {
   commandsForProcessPlantAction,
   compileProcessPlant,
@@ -31,7 +31,7 @@ const started = (system: CompiledProcessPlant = plant) => {
   const tag = (tagId: string): number => Number(runtime.readVariable(resolveProcessPlantSignalBinding(system.graph, { tagId: tagId as never }).path))
   const alarmed = (): ReadonlyArray<string> => protection.snapshot().alarms.filter(lifecycle => lifecycle.active).map(lifecycle => lifecycle.id)
   const evaluate = (): void => {
-    protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run-hotwell' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+    protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'scene-hotwell' as SceneId, sourceRuntimeId: 'process-plant.local' })
   }
   const run = (seconds: number, each?: () => void): void => {
     for (let second = 0; second < seconds; second += 1) {

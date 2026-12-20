@@ -5,7 +5,7 @@ import { Database } from 'bun:sqlite'
 import type { PackRuntimeConnectionConfig } from '../src/simulation/protocol.ts'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
+import { createSceneRegistry } from '../src/core/scenes/registry.ts'
 import { createManualIdleTimer, createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring, waitForCondition } from './helpers.ts'
 import { createRuntimeHub } from '../src/simulation/runtime-hub.ts'
 import { electricalPortsFromObject } from '../src/core/model/electrical.ts'
@@ -19,7 +19,7 @@ test('Grid private-save then journal failure quarantines restore before reconnec
   const dataDir = await mkdtemp(join(tmpdir(), 'world-grid-commit-failure-'))
   let failEmission = false
   let connectCount = 0
-  let runDir = ''
+  let sceneDir = ''
   const adapters = createTestPackRuntimeAdapters().map(adapter => ({ ...adapter, connect: async (config: PackRuntimeConnectionConfig) => {
     connectCount++
     const connection = await adapter.connect(config)
@@ -28,46 +28,46 @@ test('Grid private-save then journal failure quarantines restore before reconnec
         failEmission = false
         // The installed Grid saves private state before emitting. Fail only the
         // subsequent journal append, retaining the prior bytes as evidence.
-        renameSync(join(runDir, 'events.jsonl'), join(runDir, 'events-before-failure.jsonl'))
-        mkdirSync(join(runDir, 'events.jsonl'))
+        renameSync(join(sceneDir, 'events.jsonl'), join(sceneDir, 'events-before-failure.jsonl'))
+        mkdirSync(join(sceneDir, 'events.jsonl'))
       }
       handler(emission)
     }) }
   } }))
-  const registry = createSimulationRunRegistry({ dataDir, workspaceId, ...testSceneAuthoring(), runtimeAdapters: adapters,
+  const registry = createSceneRegistry({ dataDir, workspaceId, ...testSceneAuthoring(), runtimeAdapters: adapters,
     sceneRuntimeResolver: createTestSceneRuntimeResolver(), idleRuntimeCloseDelayMs: -1 })
   const errors = spyOn(console, 'error').mockImplementation(() => {})
   try {
-    const run = await registry.create({ preparedId: 'test-grid' })
-    await run.setClock({ paused: true })
-    runDir = join(dataDir, 'workspaces', workspaceId, 'world', 'scenes', run.id, 'now')
+    const scene = await registry.create({ preparedId: 'test-grid' })
+    await scene.setClock({ paused: true })
+    sceneDir = join(dataDir, 'workspaces', workspaceId, 'world', 'scenes', scene.id, 'now')
     const actor = { id: 'actor:grid-failure' as never, role: 'operator' as const, label: 'Operator' }
-    const query = await run.invokeCapability(actor, { capabilityId: 'world.electric-grid.assets.search', input: { gridId: 'grid:norway', kinds: ['generator'], limit: 1 } })
+    const query = await scene.invokeCapability(actor, { capabilityId: 'world.electric-grid.assets.search', input: { gridId: 'grid:norway', kinds: ['generator'], limit: 1 } })
     if (query.kind !== 'query') throw new Error('expected query')
     const assetId = (query.result as { assets: { id: string }[] }).assets[0]!.id
-    await run.checkpointForCopy()
-    const privatePath = join(runDir, 'runtimes', 'electric-grid.local.json')
+    await scene.checkpointForCopy()
+    const privatePath = join(sceneDir, 'runtimes', 'electric-grid.local.json')
     const before = await readFile(privatePath, 'utf8')
     failEmission = true
-    await expect(run.invokeCapability(actor, { capabilityId: 'world.electric-grid.trip-generator', input: { gridId: 'grid:norway', assetId } })).rejects.toMatchObject({ code: 'simulation_run_commit_uncertain' })
+    await expect(scene.invokeCapability(actor, { capabilityId: 'world.electric-grid.trip-generator', input: { gridId: 'grid:norway', assetId } })).rejects.toMatchObject({ code: 'scene_commit_uncertain' })
     expect(await readFile(privatePath, 'utf8')).not.toBe(before)
-    expect(run.health()).toContainEqual(expect.objectContaining({ runtimeId: 'world.core', state: 'failed' }))
-    await registry.close(run.id)
+    expect(scene.health()).toContainEqual(expect.objectContaining({ runtimeId: 'world.core', state: 'failed' }))
+    await registry.close(scene.id)
     const connectedBeforeLoad = connectCount
-    await expect(registry.load(run.id)).rejects.toThrow('requires recovery')
+    await expect(registry.load(scene.id)).rejects.toThrow('requires recovery')
     expect(connectCount).toBe(connectedBeforeLoad)
-    expect((await registry.listKnown()).find(item => item.id === run.id)?.loadError).toContain('requires recovery')
+    expect((await registry.listKnown()).find(item => item.id === scene.id)?.loadError).toContain('requires recovery')
     // Reset is never refused: the now goes with its marker, and the scene begins again from its stored form.
-    const again = await registry.reset(run.id)
+    const again = await registry.reset(scene.id)
     expect(again.health().some(health => health.state === 'failed')).toBe(false)
-    expect((await registry.listKnown()).find(item => item.id === run.id)?.loadError).toBeUndefined()
-    expect(await registry.delete(run.id)).toBe(true)
+    expect((await registry.listKnown()).find(item => item.id === scene.id)?.loadError).toBeUndefined()
+    expect(await registry.delete(scene.id)).toBe(true)
   } finally { errors.mockRestore(); await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) }
 })
 
-test('shutdown waits for healthy sibling checkpoints before reporting a failed Run close', async () => {
+test('shutdown waits for healthy sibling checkpoints before reporting a failed scene close', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'world-shutdown-drain-'))
-  const registry = createSimulationRunRegistry({ dataDir, workspaceId, ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(), idleRuntimeCloseDelayMs: -1 })
+  const registry = createSceneRegistry({ dataDir, workspaceId, ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(), idleRuntimeCloseDelayMs: -1 })
   const first = await registry.create({ preparedId: 'test-response' })
   const second = await registry.create({ preparedId: 'test-response' })
   const gate = deferred(), entered = deferred()
@@ -93,28 +93,28 @@ test('shutdown waits for healthy sibling checkpoints before reporting a failed R
 })
 
 test('damaged optional history does not prevent checkpoint restore or masquerade as empty history', async () => {
-  const dataDir = await mkdtemp(join(tmpdir(), 'run-unavailable-history-'))
-  const registry = createSimulationRunRegistry({ dataDir, workspaceId, ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(), idleRuntimeCloseDelayMs: -1 })
+  const dataDir = await mkdtemp(join(tmpdir(), 'scene-unavailable-history-'))
+  const registry = createSceneRegistry({ dataDir, workspaceId, ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(), idleRuntimeCloseDelayMs: -1 })
   try {
-    const run = await registry.create({ preparedId: 'test-response' })
-    const objectIds = run.snapshot().objects.map(object => object.id)
-    await registry.close(run.id)
-    const path = join(dataDir, 'workspaces', workspaceId, 'world', 'scenes', run.id, 'now', 'history.sqlite')
+    const scene = await registry.create({ preparedId: 'test-response' })
+    const objectIds = scene.snapshot().objects.map(object => object.id)
+    await registry.close(scene.id)
+    const path = join(dataDir, 'workspaces', workspaceId, 'world', 'scenes', scene.id, 'now', 'history.sqlite')
     const damaged = new Database(path)
     damaged.exec('DROP TABLE recording_samples')
     damaged.close()
     const original = await readFile(path)
-    const restored = await registry.load(run.id)
+    const restored = await registry.load(scene.id)
     expect(restored.snapshot().objects.map(object => object.id)).toEqual(objectIds)
     expect(restored.recordingStatus()).toMatchObject({ captureState: 'unavailable', sampleCount: null, lastError: expect.stringContaining('recording_samples') })
     expect(() => restored.recordedSamples({ mode: 'raw' })).toThrow('Historian unavailable')
     await restored.setClock({ paused: false })
-    await registry.close(run.id)
+    await registry.close(scene.id)
     expect(await readFile(path)).toEqual(original)
   } finally { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) }
 })
 
-test('regression: deleting during cold load does not resurrect a deleted Run', async () => {
+test('regression: deleting during cold load does not resurrect a deleted scene', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'audit-run-race-'))
   const entered = deferred(), gate = deferred()
   let delay = false
@@ -123,7 +123,7 @@ test('regression: deleting during cold load does not resurrect a deleted Run', a
     if (delay) { entered.resolve(); await gate.promise }
     return connection
   }}))
-  const registry = createSimulationRunRegistry({ dataDir, workspaceId, ...testSceneAuthoring(), runtimeAdapters: adapters, sceneRuntimeResolver: createTestSceneRuntimeResolver(), idleRuntimeCloseDelayMs: -1 })
+  const registry = createSceneRegistry({ dataDir, workspaceId, ...testSceneAuthoring(), runtimeAdapters: adapters, sceneRuntimeResolver: createTestSceneRuntimeResolver(), idleRuntimeCloseDelayMs: -1 })
   try {
     const first = await registry.create({ preparedId: 'test-response' })
     await registry.close(first.id)
@@ -137,67 +137,67 @@ test('regression: deleting during cold load does not resurrect a deleted Run', a
     const loadedAfterDelete = registry.get(first.id) !== undefined
     expect(deleted).toBe(true)
     expect(loadedAfterDelete).toBe(false)
-  } finally { gate.resolve(); for(const run of registry.list()) await registry.close(run.id); await rm(dataDir,{recursive:true,force:true}) }
+  } finally { gate.resolve(); for(const scene of registry.list()) await registry.close(scene.id); await rm(dataDir,{recursive:true,force:true}) }
 })
 
 test('regression: failed initial snapshot closes successful Pack connections', async () => {
   let closes = 0
   const hub = createRuntimeHub([{ id:'audit',version:'1.0.0',packId:'audit',clock:'simulation',capabilities:[],connect:async()=>({getSnapshot:async()=>{throw new Error('snapshot failure')},close:async()=>{closes++}} as never) }])
-  await expect(hub.connect({ simulationRunId:'run-audit' as never,scene:{preparedId:'audit',runtimeIds:['audit'],world:{startsAt:'2026-01-01T00:00:00.000Z' as never},initialObjects:[],connections:[],runtimeConfig:{}} })).rejects.toThrow('snapshot failure')
+  await expect(hub.connect({ sceneId:'scene-audit' as never,scene:{preparedId:'audit',runtimeIds:['audit'],world:{startsAt:'2026-01-01T00:00:00.000Z' as never},initialObjects:[],connections:[],runtimeConfig:{}} })).rejects.toThrow('snapshot failure')
   expect(closes).toBe(1)
 })
 
 test('regression: pause longer than peer TTL preserves electrical connection on resume', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'audit-paused-grid-'))
-  const registry = createSimulationRunRegistry({ dataDir,workspaceId,...testSceneAuthoring(),runtimeAdapters:createTestPackRuntimeAdapters(),sceneRuntimeResolver:createTestSceneRuntimeResolver(),idleRuntimeCloseDelayMs:-1 })
+  const registry = createSceneRegistry({ dataDir,workspaceId,...testSceneAuthoring(),runtimeAdapters:createTestPackRuntimeAdapters(),sceneRuntimeResolver:createTestSceneRuntimeResolver(),idleRuntimeCloseDelayMs:-1 })
   try {
-    const run = await registry.create({preparedId:'halden-normal-operation'})
-    await run.setClock({paused:false}) // The guided Definition deliberately starts paused; this regression needs advancing peers.
+    const scene = await registry.create({preparedId:'halden-normal-operation'})
+    await scene.setClock({paused:false}) // The guided Definition deliberately starts paused; this regression needs advancing peers.
     // Each Pack tick commits events and exchanges connection states; a loaded machine delays ticks, so wait for them.
-    const ticked = (label: string, afterSeq: number) => waitForCondition(label, () => run.snapshot().seq > afterSeq, { timeoutMs: 20_000 })
+    const ticked = (label: string, afterSeq: number) => waitForCondition(label, () => scene.snapshot().seq > afterSeq, { timeoutMs: 20_000 })
     await Bun.sleep(2100)
     await ticked('Packs observe one another before the pause', 0)
-    await run.setClock({paused:true})
-    const states = () => run.snapshot().objects.flatMap(o=>electricalPortsFromObject(o).map(p=>({object:o.id,port:p.id,state:p.state})))
+    await scene.setClock({paused:true})
+    const states = () => scene.snapshot().objects.flatMap(o=>electricalPortsFromObject(o).map(p=>({object:o.id,port:p.id,state:p.state})))
     const before = states()
     await Bun.sleep(5500) // The property: a wall-clock pause longer than the former 5 s peer TTL.
-    await run.setClock({paused:false})
-    const resumedSeq = run.snapshot().seq
+    await scene.setClock({paused:false})
+    const resumedSeq = scene.snapshot().seq
     await Bun.sleep(2200)
     await ticked('Packs tick after resuming', resumedSeq)
-    await run.setClock({paused:true})
+    await scene.setClock({paused:true})
     expect(before).toHaveLength(8)
     expect(before.every(p => p.state?.connected === true)).toBe(true)
     expect(states().every(p => p.state?.connected === true)).toBe(true)
-  } finally { for(const run of registry.list())await registry.close(run.id);await rm(dataDir,{recursive:true,force:true}) }
-},120_000) // A watchdog: at load 100 creating the four-unit Run alone takes seconds.
+  } finally { for(const scene of registry.list())await registry.close(scene.id);await rm(dataDir,{recursive:true,force:true}) }
+},120_000) // A watchdog: at load 100 creating the four-unit scene alone takes seconds.
 
 test('regression: API-only run lifetime honors idle policy and recent access', async () => {
   const dataDir = await mkdtemp(join(tmpdir(),'audit-run-leases-'))
   const idle = createManualIdleTimer()
-  const registry = createSimulationRunRegistry({dataDir,workspaceId,...testSceneAuthoring(),runtimeAdapters:createTestPackRuntimeAdapters(),sceneRuntimeResolver:createTestSceneRuntimeResolver(),idleRuntimeCloseDelayMs:80,idleRuntimeCloseTimer:idle.arm})
+  const registry = createSceneRegistry({dataDir,workspaceId,...testSceneAuthoring(),runtimeAdapters:createTestPackRuntimeAdapters(),sceneRuntimeResolver:createTestSceneRuntimeResolver(),idleRuntimeCloseDelayMs:80,idleRuntimeCloseTimer:idle.arm})
   try {
-    const run=await registry.create({preparedId:'test-response'})
+    const scene=await registry.create({preparedId:'test-response'})
     await idle.advance(80)
-    const stillLoadedWithoutLeases=registry.get(run.id)!==undefined
-    await registry.load(run.id)
-    const release=registry.acquireLease(run.id,'realtime')
+    const stillLoadedWithoutLeases=registry.get(scene.id)!==undefined
+    await registry.load(scene.id)
+    const release=registry.acquireLease(scene.id,'realtime')
     release()
     await idle.advance(55)
-    await registry.load(run.id)
+    await registry.load(scene.id)
     await idle.advance(55)
-    const loadedAfterRecentLoad=registry.get(run.id)!==undefined
+    const loadedAfterRecentLoad=registry.get(scene.id)!==undefined
     expect(stillLoadedWithoutLeases).toBe(false)
     expect(loadedAfterRecentLoad).toBe(true)
-  } finally {for(const run of registry.list())await registry.close(run.id);await rm(dataDir,{recursive:true,force:true})}
+  } finally {for(const scene of registry.list())await registry.close(scene.id);await rm(dataDir,{recursive:true,force:true})}
 })
 
 test('regression: unrelated observation does not clear health during a persistent runtime fault', async () => {
   const adapter = { id:'audit.health',version:'1.0.0',packId:'audit',clock:'none',capabilities:[{id:'world.audit.status',kind:'query'}],connect:async(config:any)=>({
-    getSnapshot:async()=>({simulationRunId:config.simulationRunId,objects:[],capturedAt:'2026-09-02T00:00:00.000Z'}),
+    getSnapshot:async()=>({sceneId:config.sceneId,objects:[],capturedAt:'2026-09-02T00:00:00.000Z'}),
     subscribe:()=>()=>{},close:async()=>{},observeCommittedEvents:async()=>{},setClock:async()=>{},invokeQuery:async()=>{throw new Error('solver permanently stopped')},
   })}
-  const hub = await createRuntimeHub([adapter as never]).connect({simulationRunId:'audit-health' as never,scene:{preparedId:'audit',runtimeIds:[adapter.id],world:{startsAt:'2026-09-02T00:00:00.000Z' as never},initialObjects:[],connections:[],runtimeConfig:{}}})
+  const hub = await createRuntimeHub([adapter as never]).connect({sceneId:'audit-health' as never,scene:{preparedId:'audit',runtimeIds:[adapter.id],world:{startsAt:'2026-09-02T00:00:00.000Z' as never},initialObjects:[],connections:[],runtimeConfig:{}}})
   try {
     await expect(hub.invokeQuery({ capabilityId:'world.audit.status',input:{}})).rejects.toThrow('solver permanently stopped')
     expect(hub.health?.()[0]?.state).toBe('degraded')
@@ -209,7 +209,7 @@ test('regression: unrelated observation does not clear health during a persisten
 
 test('boundary: Save still rejects a separate unfinished event after another event is fixed',async()=>{
   const dataDir=await mkdtemp(join(tmpdir(),'audit-editor-'))
-  const registry=createSimulationRunRegistry({dataDir,workspaceId,...testSceneAuthoring(),runtimeAdapters:createTestPackRuntimeAdapters(),sceneRuntimeResolver:createTestSceneRuntimeResolver()})
+  const registry=createSceneRegistry({dataDir,workspaceId,...testSceneAuthoring(),runtimeAdapters:createTestPackRuntimeAdapters(),sceneRuntimeResolver:createTestSceneRuntimeResolver()})
   try {
     const {arranged,told}=givenSceneOf(testScene('test-response'))
     const fixed={at:60,do:[{tell:'set-priority',by:'fixture',with:{taskId:'task:bravo',priority:'high'}}]}
@@ -219,32 +219,32 @@ test('boundary: Save still rejects a separate unfinished event after another eve
   } finally {await rm(dataDir,{recursive:true,force:true})}
 })
 
-test('request and explicit background ownership protect a Run until released', async () => {
-  const dataDir = await mkdtemp(join(tmpdir(), 'run-ownership-'))
+test('request and explicit background ownership protect a scene until released', async () => {
+  const dataDir = await mkdtemp(join(tmpdir(), 'scene-ownership-'))
   const idle = createManualIdleTimer()
-  const registry = createSimulationRunRegistry({ dataDir, workspaceId, ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(), idleRuntimeCloseDelayMs: 40, idleRuntimeCloseTimer: idle.arm })
+  const registry = createSceneRegistry({ dataDir, workspaceId, ...testSceneAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(), idleRuntimeCloseDelayMs: 40, idleRuntimeCloseTimer: idle.arm })
   try {
-    const run = await registry.create({ preparedId: 'test-response' })
-    const release = registry.acquireLease(run.id, 'api')
-    await expect(registry.reset(run.id)).rejects.toThrow('active requests')
+    const scene = await registry.create({ preparedId: 'test-response' })
+    const release = registry.acquireLease(scene.id, 'api')
+    await expect(registry.reset(scene.id)).rejects.toThrow('active requests')
     await idle.advance(80)
-    expect(registry.get(run.id)).toBe(run)
-    await registry.setBackgroundExecution(run.id, true)
+    expect(registry.get(scene.id)).toBe(scene)
+    await registry.setBackgroundExecution(scene.id, true)
     release()
     await idle.advance(80)
-    expect(registry.get(run.id)).toBe(run)
-    expect(registry.leaseSummary(run.id).leasesByKind.background).toBe(1)
-    await registry.setBackgroundExecution(run.id, false)
+    expect(registry.get(scene.id)).toBe(scene)
+    expect(registry.leaseSummary(scene.id).leasesByKind.background).toBe(1)
+    await registry.setBackgroundExecution(scene.id, false)
     await idle.advance(39)
-    expect(registry.get(run.id)).toBe(run)
+    expect(registry.get(scene.id)).toBe(scene)
     await idle.advance(1)
-    expect(registry.get(run.id)).toBeUndefined()
-    // Deleting is explicit: it stops a Run under a request in flight instead of refusing.
+    expect(registry.get(scene.id)).toBeUndefined()
+    // Deleting is explicit: it stops a scene under a request in flight instead of refusing.
     const requested = await registry.create({ preparedId: 'test-response' })
     const releaseRequested = registry.acquireLease(requested.id, 'api')
     expect(await registry.delete(requested.id)).toBe(true)
     releaseRequested()
     expect(registry.get(requested.id)).toBeUndefined()
-    expect((await registry.listKnown()).map(summary => summary.id)).toEqual([run.id])
+    expect((await registry.listKnown()).map(summary => summary.id)).toEqual([scene.id])
   } finally { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) }
 })

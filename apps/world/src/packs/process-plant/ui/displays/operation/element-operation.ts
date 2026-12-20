@@ -1,4 +1,4 @@
-import type { SimulationRunId } from '../../../../../core/model/index.ts'
+import type { SceneId } from '../../../../../core/model/index.ts'
 import type { ProcessPlantProposal, ProposalReview } from '../../../operations/proposals.ts'
 import type { OperationClient, PlantRead } from './operation-client.ts'
 import type { ListedItem, ListedReset } from './operation-presenter.ts'
@@ -19,8 +19,8 @@ export interface ElementOperation {
 }
 
 /** The items the Plant operates, by id: an element that is none has no actions. */
-export const operatedItems = async (client: OperationClient, runId: SimulationRunId, objectId: string): Promise<ReadonlySet<string>> =>
-  new Set((await client.controls(runId, objectId, null)).items.map(entry => entry.id))
+export const operatedItems = async (client: OperationClient, sceneId: SceneId, objectId: string): Promise<ReadonlySet<string>> =>
+  new Set((await client.controls(sceneId, objectId, null)).items.map(entry => entry.id))
 
 // What its controls write and read, what it withholds, what holds it and what its proposals cite: the read names its time.
 const pathsOf = (entry: ListedItem, holding: ReadonlyArray<ListedReset>, cited: ReadonlyArray<ProcessPlantProposal>): ReadonlyArray<string> => [...new Set([
@@ -31,8 +31,8 @@ const pathsOf = (entry: ListedItem, holding: ReadonlyArray<ListedReset>, cited: 
 ])]
 
 /** One read of an operated element: controls.list for it, the Plant's proposals, and signals.read with its operations (and observations where it has proposals). */
-export const readElementOperation = async (client: OperationClient, runId: SimulationRunId, objectId: string, elementId: string): Promise<ElementOperation> => {
-  const [listed, held] = await Promise.all([client.controls(runId, objectId, [elementId]), client.proposals(runId, objectId)])
+export const readElementOperation = async (client: OperationClient, sceneId: SceneId, objectId: string, elementId: string): Promise<ElementOperation> => {
+  const [listed, held] = await Promise.all([client.controls(sceneId, objectId, [elementId]), client.proposals(sceneId, objectId)])
   const item = listed.items[0]!
   const resets = listed.resets.filter(reset => reset.items.includes(elementId))
   const proposals = held.proposals.map(entry => entry.proposal).filter(proposal => proposal.item === elementId)
@@ -42,6 +42,6 @@ export const readElementOperation = async (client: OperationClient, runId: Simul
     resets,
     proposals,
     reviews: new Map(held.proposals.flatMap(entry => entry.review === undefined ? [] : [[entry.proposal.id, entry.review] as const])),
-    read: paths.length === 0 ? null : await client.read(runId, objectId, paths, proposals.length > 0),
+    read: paths.length === 0 ? null : await client.read(sceneId, objectId, paths, proposals.length > 0),
   }
 }

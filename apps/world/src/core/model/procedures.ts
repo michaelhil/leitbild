@@ -187,7 +187,7 @@ export const procedureCatalogSchema = z.object({
 })
 export type ProcedureCatalog = z.infer<typeof procedureCatalogSchema>
 
-/** Who works a procedure Run. Absent: shared, anyone may. A person driving holds AI agents to reading it. */
+/** Who works a procedure run. Absent: shared, anyone may. A person driving holds AI agents to reading it. */
 export const procedureRunDriverSchema = z.object({
   kind: z.enum(['ai', 'person']),
   actorId: actorIdSchema,
@@ -278,7 +278,7 @@ export const procedureControlStateSchema = z.object({
 })
 export type ProcedureControlState = z.infer<typeof procedureControlStateSchema>
 
-/** Without sourceId and sourceRevision, the Run's only procedure source at its current publication, which the run pins. */
+/** Without sourceId and sourceRevision, the scene's only procedure source at its current publication, which the run pins. */
 export const procedureRunStartPayloadSchema = z.object({
   sourceId: procedureSourceIdSchema.optional(),
   sourceRevision: sourceRevisionSchema.optional(),
@@ -318,7 +318,7 @@ export const procedureRunTransitionPayloadSchema = z.object({
   branchIndex: z.number().int().nonnegative(),
 }).merge(procedureDecisionBasisSchema).strict()
 
-/** Claim a Run to work it, or release it to be shared again. */
+/** Claim a run to work it, or release it to be shared again. */
 export const procedureRunDrivePayloadSchema = z.object({
   runId: procedureRunIdSchema,
   action: z.enum(['claim', 'release']),
@@ -400,7 +400,7 @@ export const procedureBranchSelectedEventSchema = z.object({
 export const procedureRunDriverChangedEventSchema = z.object({
   type: z.literal('procedure.run.driver.changed'),
   runId: procedureRunIdSchema,
-  /** Absent: nobody drives; the Run is shared again. */
+  /** Absent: nobody drives; the run is shared again. */
   driver: procedureRunDriverSchema.optional(),
   reason: z.enum(['claimed', 'released', 'person-acted', 'started']),
   changedAt: isoTimestampSchema,

@@ -42,7 +42,7 @@ describe('a due time no plan can meet is said in the preview\'s words (walk 4, R
   // The walk's case: the window opens Thu 3 Sep 10:00 (Oslo); a 1 h delivery is due at 10:30.
   const start = '2026-09-03T08:00:00Z', end = '2026-09-03T16:00:00Z'
   const supply = planInputsSchema.parse({
-    settings: { title: 'Supply run T0', timeZone: 'Europe/Oslo', window: { start, end }, dataDate: start, grid: '30s', currency: 'NOK', run: null },
+    settings: { title: 'Supply run T0', timeZone: 'Europe/Oslo', window: { start, end }, dataDate: start, grid: '30s', currency: 'NOK', scene: null },
     equipment: [], groups: [], purchases: [], methods: [], links: [], goals: [{ metric: 'finish', tolerance: { value: 0, unit: 'h' } }], world: { refreshedAt: null, facts: [] },
     calendars: [{ key: 'whole', label: 'Available for the whole window', weekly: [], periods: [{ start, end }], except: [], source: { by: 'planner' } }],
     resources: [{ key: 'truck-1', label: 'Truck 1', kind: 'tool', count: 1, calendar: 'whole', attributes: [], source: { by: 'planner' } }],

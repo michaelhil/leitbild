@@ -2,22 +2,22 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { composeDefault, composeVignette } from '../src/features/displays/compose/compose.ts'
-import { compileVignette, sampleVignette, type ViewRun } from '../src/features/displays/compose/view.ts'
+import { compileVignette, sampleVignette, type ViewScene } from '../src/features/displays/compose/view.ts'
 import { displaySpecSchema } from '../src/core/observation/spec.ts'
-import { fixtureComposeRun } from './fixtures/compose-runs.ts'
+import { fixtureComposeScene } from './fixtures/compose-scenes.ts'
 
 // Plan v4: a Pack World knows nothing about gets vignettes from what it declares, with no World code. The fixture Pack
 // stands in for it: units declare speed and status on an engine fed from a tank; sites and tasks are entity-floor objects.
 
-let fixture: Awaited<ReturnType<typeof fixtureComposeRun>>
-let run: ViewRun
-beforeAll(async () => { fixture = await fixtureComposeRun(); run = await fixture.runOf() })
+let fixture: Awaited<ReturnType<typeof fixtureComposeScene>>
+let scene: ViewScene
+beforeAll(async () => { fixture = await fixtureComposeScene(); scene = await fixture.sceneOf() })
 afterAll(async () => { await fixture.close() })
 
 const opened = async (subject: Parameters<typeof composeDefault>[1]) => {
-  const outcome = await composeDefault(run, subject)
+  const outcome = await composeDefault(scene, subject)
   if (!outcome.ok) throw new Error(JSON.stringify(outcome.issues))
-  return { ...outcome, view: await compileVignette(run, outcome.state), sample: await sampleVignette(run, outcome.state) }
+  return { ...outcome, view: await compileVignette(scene, outcome.state), sample: await sampleVignette(scene, outcome.state) }
 }
 
 describe('an unknown Pack gets vignettes from its declarations alone', () => {
@@ -53,7 +53,7 @@ describe('an unknown Pack gets vignettes from its declarations alone', () => {
   })
 
   test('the Assistant composes across its objects with named views', async () => {
-    const outcome = await composeVignette(run, displaySpecSchema.parse({ title: 'Units now', question: 'Where are the units?', subjects: [{ of: { category: 'units' } }, 'unit:one'],
+    const outcome = await composeVignette(scene, displaySpecSchema.parse({ title: 'Units now', question: 'Where are the units?', subjects: [{ of: { category: 'units' } }, 'unit:one'],
       views: [{ kind: 'values', of: { category: 'units' } }, { kind: 'map', of: { category: 'units' } }, { kind: 'values', signals: ['unit:one#SPD', 'Unit Two#speed'] }] }))
     if (!outcome.ok) throw new Error(JSON.stringify(outcome.issues))
     expect(outcome.state.views.map(view => view.kind)).toEqual(['collection', 'map', 'values'])

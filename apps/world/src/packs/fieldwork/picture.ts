@@ -8,8 +8,8 @@ import { capabilityOf } from './unit-capabilities.ts'
  * over the configuration. They import nothing from the engine, so the
  * browser may apply them exactly as written here.
  *
- * There are two Run kinds. An open Run (no sides, so no roles) has no
- * viewer roles: everyone commands every unit. A sided Run plays roles:
+ * There are two scene kinds. An open scene (no sides, so no roles) has no
+ * viewer roles: everyone commands every unit. A sided scene plays roles:
  *
  * - The picture is the union of the held roles' `sees`: the whole truth, or
  *   the records of the sides seen and every public unit.
@@ -22,7 +22,7 @@ import { capabilityOf } from './unit-capabilities.ts'
  * - A group's role (`group:<id>`, derived from a declared group) commands
  *   exactly the units of its group, and queues the tasks of its picture that
  *   those units can serve: a requirement one of their types provides, or a
- *   load class one of them carries. Which types a group holds is Run state,
+ *   load class one of them carries. Which types a group holds is scene state,
  *   so the queue reads it from the units the caller holds (`GroupUnitTypes`).
  */
 

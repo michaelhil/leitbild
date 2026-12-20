@@ -66,7 +66,7 @@ export const displayEvidenceOf = (record: ComposeRecord): DisplayEvidence => {
   return { agentNames, agentEquipment, shown, added, drawn, panels: panels.map(panel => String(panel.kind)), shownValues }
 }
 
-/** The vignette an accepted world.simulation-run.display.compose call produced: what its state reads and its card shows,
+/** The vignette an accepted world.scene.display.compose call produced: what its state reads and its card shows,
  * and, when its compiled view is given (POST displays/view), the elements its topology draws and the refs bound to
  * them: a drawn element carries a key measured on it, as a mimic did. */
 export const vignetteEvidenceOf = (record: ComposeRecord, view?: { readonly sections?: ReadonlyArray<any> } | null): DisplayEvidence => {

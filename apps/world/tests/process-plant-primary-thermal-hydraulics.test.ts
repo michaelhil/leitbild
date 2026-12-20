@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import type { SimulationRunId } from '../src/core/model/index.ts'
+import type { SceneId } from '../src/core/model/index.ts'
 import {
   commandsForProcessPlantAction,
   compileProcessPlant,
@@ -27,7 +27,7 @@ const started = (automation: ProcessPlantIcConfig = plant.automation) => {
   const protection = createProcessPlantProtectionRunner({ system: plant, protection: automation })
   const read = (path: string): number => Number(runtime.readVariable(path as VariablePath))
   const evaluate = (): void => {
-    protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run-primary-th' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+    protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'scene-primary-th' as SceneId, sourceRuntimeId: 'process-plant.local' })
   }
   const run = (seconds: number, each?: () => void): void => {
     for (let second = 0; second < seconds; second++) {

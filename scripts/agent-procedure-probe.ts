@@ -5,7 +5,7 @@
  *   [--case normal|loop|si|all] [--run] [--model openai/gpt-6-sol]
  *   [--patience-minutes 30] [--loop-settle-seconds 60]
  *
- * Default: prepare fresh isolated Workspaces/Runs/Rooms for all three cases,
+ * Default: prepare fresh isolated Workspaces/scenes/Rooms for all three cases,
  * configure the requested model at medium effort, and post no Agent message.
  * --run explicitly permits paid calls: one natural delegation per case, no
  * manual procedure writes or coaching. Full proof is captured by the external
@@ -120,7 +120,7 @@ export const runProcedureProbe = async (options: ProcedureProbeOptions): Promise
     if (!response.ok) throw Error(`${response.status} ${path}: ${JSON.stringify(value)}`)
     return value
   }
-  const resourceOf = (receipt: any) => receipt.createdResources?.find((item: any) => item.type === 'world.simulation-run') ?? receipt.result?.resource
+  const resourceOf = (receipt: any) => receipt.createdResources?.find((item: any) => item.type === 'world.scene') ?? receipt.result?.resource
   const scenes = { normal: 'halden-normal-operation', loop: 'halden-offsite-power-restoration', si: 'halden-normal-operation' }
   const results: any[] = []
 
@@ -137,7 +137,7 @@ export const runProcedureProbe = async (options: ProcedureProbeOptions): Promise
         await checkpoint()
         for (;;) {
           // Let the owning Capability apply its published wait default.
-          const waited = (await invoke('world.simulation-run.wait', { untilSimulationTime: target })).result
+          const waited = (await invoke('world.scene.wait', { untilSimulationTime: target })).result
           record.preparation.lastWait = waited
           await checkpoint()
           if (waited.reason === 'simulation-time') break
@@ -153,17 +153,17 @@ export const runProcedureProbe = async (options: ProcedureProbeOptions): Promise
       // Human-only setup discovers the scene fault time; none of this script/timeline enters the AI request.
       record.sceneScene = (await invoke('world.prepared-scene.read', {}, { definition })).result.scene
       record.resource = resourceOf(await invoke('world.prepared-scene.start', {}, { definition }))
-      if (!record.resource) throw Error('Scene launch returned no Run Resource')
-      await invoke('world.simulation-run.execution.set', { playback: 'paused' })
+      if (!record.resource) throw Error('Scene launch returned no scene Resource')
+      await invoke('world.scene.execution.set', { playback: 'paused' })
       if (kind === 'loop') {
         const events: any[] = Object.values(record.sceneScene.arranged.events ?? {})
         const faultEvents = events.filter(event => event.do.some((act: any) => act.tell === 'open-branch'))
         if (!faultEvents.length) throw Error('LOOP setup has no declared grid fault event')
         const faultAt = Math.max(...faultEvents.map(event => event.at))
-        record.preparationAdvance = (await invoke('world.simulation-run.execution.advance', { minutes: (faultAt + settleSeconds) / 60, onComplete: 'pause' })).result
+        record.preparationAdvance = (await invoke('world.scene.execution.advance', { minutes: (faultAt + settleSeconds) / 60, onComplete: 'pause' })).result
         const target = record.preparationAdvance.acceleration.targetSimulationTime
         await waitForPreparation('LOOP', target)
-        await invoke('world.simulation-run.execution.set', { playback: 'paused' })
+        await invoke('world.scene.execution.set', { playback: 'paused' })
       }
       record.plants = (await invoke('world.process-plant.plants.list', {})).result
       record.unit = record.plants.plants.find((plant: any) => plant.label === 'Halden Unit 2')
@@ -177,10 +177,10 @@ export const runProcedureProbe = async (options: ProcedureProbeOptions): Promise
         if (!actuate) throw Error('Canonical SI-MAN ACTUATE option is not offered; refusing to invent a command')
         record.siPreparationWrite = (await invoke('world.process-plant.control.write', { plantId: record.unit.id, tagId: offered.control.tagId, value: actuate.value })).result
         const responseSeconds = Math.max(1, (actuate.travelMs ?? 0) / 1000)
-        record.siPreparationAdvance = (await invoke('world.simulation-run.execution.advance', { minutes: responseSeconds / 60, onComplete: 'pause' })).result
+        record.siPreparationAdvance = (await invoke('world.scene.execution.advance', { minutes: responseSeconds / 60, onComplete: 'pause' })).result
         const target = record.siPreparationAdvance.acceleration.targetSimulationTime
         await waitForPreparation('SI', target)
-        await invoke('world.simulation-run.execution.set', { playback: 'paused' })
+        await invoke('world.scene.execution.set', { playback: 'paused' })
         record.siPreparationFeedback = (await invoke('world.process-plant.signals.read', { plantId: record.unit.id, signals: [
           { tagId: 'TRIP-BKR-A-POS' }, { tagId: 'TRIP-BKR-B-POS' }, { tagId: 'SI-MAN-DEMAND' },
           { tagId: 'SI-PUMP-A-RUNNING' }, { tagId: 'SI-PUMP-B-RUNNING' },
@@ -188,7 +188,7 @@ export const runProcedureProbe = async (options: ProcedureProbeOptions): Promise
       }
       record.operationCatalog = (await request(`/api/workspaces/${workspaceId}/capabilities`)).capabilities.map(({ id, kind, risk }: any) => ({ id, kind, risk }))
       record.beforeProcedure = (await invoke('world.procedure.runs.list', { includeEvidence: true })).result
-      if (record.beforeProcedure.runs.length !== 0) throw Error('Fresh rehearsal Run already has procedure state; refusing contaminated preparation')
+      if (record.beforeProcedure.runs.length !== 0) throw Error('Fresh rehearsal scene already has procedure state; refusing contaminated preparation')
       record.e0Document = (await invoke('world.procedure.document.read', { procedureId: 'E-0', includeSource: true })).result
       const opened = await invoke('agents.assistance.open', { scope: { kind: 'resource', resource: record.resource }, title: `E-0 ${kind} · full criterion rehearsal`, focusedSubjects: [record.resource] }, {})
       record.roomId = opened.result.resource.id

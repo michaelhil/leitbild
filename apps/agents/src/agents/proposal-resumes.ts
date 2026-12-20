@@ -5,7 +5,7 @@
 // it in World's display window. World records the decision but cannot reach
 // Agents, so Agents watches through the Workspace Host. When an answer posts
 // whose turn proposed for a procedure (a propose carrying procedureStep, or a
-// turn of a procedure-runner Agent that worked a procedure Run), each recorded
+// turn of a procedure-runner Agent that worked a procedure run), each recorded
 // proposal's status is read as its card reads it, every few seconds, until
 // World closes it. Approved, the same Agent is asked for one turn in that Room
 // (AIAgent.requestTurn) whose transient instruction names what was approved;
@@ -30,8 +30,8 @@ import { actorWords, PROPOSALS_OPERATION_ID, proposedOperationsOf, type Proposal
 import { readRetainedWorkspaceResults, type RetainedWorkspaceResult } from './retained-workspace-call.ts'
 import { asAIAgent } from './shared.ts'
 
-/** Operations of a procedure Run (World); a turn that calls one works a procedure. */
-// Dated exception (P0, 2026-10-20): names a World operation id, against the platform rule that Agents discover Capabilities at runtime, until the swap (plan v3.1 §7), when World's procedure Run says which turns drive it.
+/** Operations of a procedure run (World); a turn that calls one works a procedure. */
+// Dated exception (P0, 2026-10-20): names a World operation id, against the platform rule that Agents discover Capabilities at runtime, until the swap (plan v3.1 §7), when World's procedure run says which turns drive it.
 const PROCEDURE_OPERATION_PREFIX = 'world.procedure.'
 
 // An approval resumes the agent within a few seconds; the display window
@@ -106,7 +106,7 @@ const proposalResumeInstruction = (approved: ReadonlyArray<Approved>, answerId: 
     // 10 plant seconds after a trip, so the runner held at E-0 step 1).
     // Dated exception (P0, 2026-10-20): names a World operation id, against the platform rule that Agents discover Capabilities at runtime, until the swap (plan v3.1 §7), when the World proposal vignette carries how to wait.
     + 'The plant may not show its effect yet: where a reading you judge by has not responded, wait in plant seconds '
-    + '(world.simulation-run.wait with procedureRunId) before you judge a step or hold on it. '
+    + '(world.scene.wait with procedureRunId) before you judge a step or hold on it. '
     + 'Continue the procedure as you would on "continue": read where it stands, say what changed that you did not do, and carry on.'
 }
 
@@ -114,7 +114,7 @@ const record = (value: unknown): value is Record<string, unknown> => typeof valu
 const ownerKey = (resource: WorkspaceResourceReference, plantId: string): string =>
   JSON.stringify([resource.workspaceId, resource.moduleId, resource.type, resource.id, plantId])
 
-/** Actual matched results retain the Resource and World-owned Run identity;
+/** Actual matched results retain the Resource and World-owned scene identity;
  * a successful read is useful for identity, never proof of progression. */
 const procedureResults = (entries: ReadonlyArray<RetainedWorkspaceResult>) => entries.flatMap(({ operationId, success, resource, data, input, startedAt, completedAt }) => {
   if (!success || !operationId.startsWith(PROCEDURE_OPERATION_PREFIX) || !resource || !record(input) || !record(data)) return []

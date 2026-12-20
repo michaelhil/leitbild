@@ -55,8 +55,8 @@ export const speedFactor = (impacts: ReadonlyArray<RouteImpact>): number => Math
 export const hasArrived = (leg: Leg, progressMs: number): boolean => progressMs >= leg.durationMs - arrivalToleranceMs
 
 /**
- * Run milliseconds until arrival at the current pace, or undefined while
- * stopped. Route durations may be fractional while the Run clock counts whole
+ * scene milliseconds until arrival at the current pace, or undefined while
+ * stopped. Route durations may be fractional while the scene clock counts whole
  * milliseconds, so the arrival boundary rounds up: adding a fractional
  * remainder to an epoch time can produce the same number and stall the clock.
  */

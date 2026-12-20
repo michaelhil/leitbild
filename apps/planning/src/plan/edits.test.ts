@@ -69,12 +69,12 @@ describe('field-level edits (S1)', () => {
     expect(refusal(() => apply(trainA, { edit: 'equipment', key: supported.supportedBy[0]!, supportedBy: [supported.key] })).message).toContain('cycle')
   })
 
-  test('linking a Run stores only its reference and clears copies of another Run', () => {
-    const read = { ...supplyRun, settings: { ...supplyRun.settings, run: { id: 'run-1', linkedAt: '2026-09-03T08:00:00Z' } }, world: { refreshedAt: '2026-09-03T08:00:05Z', facts: [{ id: 'f', label: 'f', quantity: 'state', value: true, basis: 'observed' as const, at: '2026-09-03T08:00:00Z', locator: 'fieldwork/unit/x' }] } }
-    const linked = apply(read, { edit: 'plan', run: 'run-2' })
-    expect(linked.inputs.settings.run).toEqual({ id: 'run-2', linkedAt: '2026-11-12T09:02:00Z' })
+  test('linking a scene stores only its reference and clears copies of another scene', () => {
+    const read = { ...supplyRun, settings: { ...supplyRun.settings, scene: { id: 'scene-1', linkedAt: '2026-09-03T08:00:00Z' } }, world: { refreshedAt: '2026-09-03T08:00:05Z', facts: [{ id: 'f', label: 'f', quantity: 'state', value: true, basis: 'observed' as const, at: '2026-09-03T08:00:00Z', locator: 'fieldwork/unit/x' }] } }
+    const linked = apply(read, { edit: 'plan', scene: 'scene-2' })
+    expect(linked.inputs.settings.scene).toEqual({ id: 'scene-2', linkedAt: '2026-11-12T09:02:00Z' })
     expect(linked.inputs.world).toEqual({ refreshedAt: null, facts: [] })
-    expect(linked.runChanged).toBe(true)
+    expect(linked.sceneChanged).toBe(true)
   })
 
   test('a World value is stored as references, never as a number; a unit Planning cannot convert is refused', () => {
@@ -156,7 +156,7 @@ describe('the plan window and whole-window availability (walk 3, R3-1, N-C-05)',
   test('aligning the window moves every calendar that is exactly the old window; shifts and partial periods stay', () => {
     const old = { start: '2026-11-12T06:00:00Z', end: '2026-11-17T06:00:00Z' }
     const base = planInputsSchema.parse({
-      settings: { title: 'Supply', timeZone: 'Europe/Oslo', window: old, dataDate: null, grid: '30s', currency: 'NOK', run: null },
+      settings: { title: 'Supply', timeZone: 'Europe/Oslo', window: old, dataDate: null, grid: '30s', currency: 'NOK', scene: null },
       equipment: [], groups: [], purchases: [], methods: [], jobs: [], links: [], rules: [], goals: [{ metric: 'finish', tolerance: { value: 0, unit: 'h' } }], world: { refreshedAt: null, facts: [] },
       calendars: [
         { key: 'whole', label: 'Available for the whole window', weekly: [], periods: [old], except: [], source: { by: 'planner' } },

@@ -77,7 +77,7 @@ const assertObservationContribution = (pack: WorldPack, adapters: ReadonlyArray<
       if (capability.kind !== 'query' || capability.risk !== 'read' || capability.audience !== 'system') {
         throw new Error(`Observation Capability ${capabilityId} must be a system-audience read query`)
       }
-      // The core's own schema and inspect rule instances, so the Run's parse is the core validation (defineObservationCapability).
+      // The core's own schema and inspect rule instances, so the scene's parse is the core validation (defineObservationCapability).
       if (capability.input !== shape.input || capability.output !== shape.output || capability.inspectObjectIds !== shape.inspectObjectIds) {
         throw new Error(`Observation Capability ${capabilityId} differs from the core ${kind} shape`)
       }
@@ -94,7 +94,7 @@ export const validateWorldAssembly = (config: {
   const workspaceCapabilities = [...config.packs.flatMap(pack => pack.workspaceCapabilities ?? []), ...config.runtimeAdapters.flatMap(adapter => adapter.workspaceCapabilities ?? [])]
   assertUnique(workspaceCapabilities.map(capability => capability.id), 'Workspace Capability id across owners')
   const runtimeCapabilityIds = new Set(config.runtimeAdapters.flatMap(adapter => adapter.capabilities.map(capability => capability.id)))
-  for (const capability of workspaceCapabilities) if (runtimeCapabilityIds.has(capability.id)) throw new Error('Capability exists in both Workspace and Run scope: ' + capability.id)
+  for (const capability of workspaceCapabilities) if (runtimeCapabilityIds.has(capability.id)) throw new Error('Capability exists in both Workspace and scene scope: ' + capability.id)
   for (const pack of config.packs) {
     for (const capability of pack.workspaceCapabilities ?? []) {
       if (!capability.id.startsWith(`world.${pack.descriptor.id}.`)) throw new Error('Workspace Capability is not owned by its Pack: ' + capability.id)

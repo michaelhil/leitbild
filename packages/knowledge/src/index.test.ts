@@ -58,12 +58,12 @@ describe('published knowledge', () => {
     const knowledge = createKnowledge({ revision, documents: [
       { path: 'index.md', content: '# Leitbild\n\nHome.' },
       { path: 'world/index.md', content: '# World\n\nExplore [runs](runs.md)\nand **assets**.' },
-      { path: 'world/runs.md', content: '# Runs\n\nRunning a simulation.' },
+      { path: 'world/scenes.md', content: '# Scenes\n\nRunning a simulation.' },
       { path: 'world/packs/index.md', content: '# Packs\n\nExtensions.' },
       { path: 'world/packs/plant/index.md', content: '# Plant\n\nPlant models.' },
     ] })
     expect(knowledge.read('index.md').children.map(child => child.path)).toEqual(['world/index.md'])
-    expect(knowledge.read('world/index.md').children.map(child => child.title)).toEqual(['Runs', 'Packs'])
+    expect(knowledge.read('world/index.md').children.map(child => child.title)).toEqual(['Scenes', 'Packs'])
     expect(knowledge.read('index.md').children.find(entry => entry.path === 'world/index.md')?.summary).toBe('Explore runs and assets.')
     expect(knowledge.read('world/packs/plant/index.md').parent).toBe('world/packs/index.md')
     expect(knowledge.read('world/index.md').content).toContain('**assets**')
@@ -112,13 +112,13 @@ describe('published knowledge', () => {
   })
   test('workflow search prefers a useful instruction to incidental mentions', () => {
     const knowledge = createKnowledge({ revision, documents: [
-      { path: 'archive/pwr/clock.md', content: '# Archived experiment\n\nHere is how to copy a Run for the historical experiment.' },
-      { path: 'engineering-analysis/studies.md', content: '# Proposed studies\n\nCopy the observation. Start a fresh Run.' },
-      { path: 'user-interface/people.md', content: '# People\n\nA copy of a Run has its own list of people.' },
-      { path: 'world/time-and-copies.md', content: '# Time and copies\n\n## Copies\nTo copy a Run, choose More.' },
+      { path: 'archive/pwr/clock.md', content: '# Archived experiment\n\nHere is how to copy a scene for the historical experiment.' },
+      { path: 'engineering-analysis/studies.md', content: '# Proposed studies\n\nCopy the observation. Start a fresh scene.' },
+      { path: 'user-interface/people.md', content: '# People\n\nA copy of a scene has its own list of people.' },
+      { path: 'world/time-and-copies.md', content: '# Time and copies\n\n## Copies\nTo copy a scene, choose More.' },
       { path: 'licensing.md', content: '# Credits\n\nA copyright may apply.' },
     ] })
-    const results = knowledge.search('How do I copy a Run?')
+    const results = knowledge.search('How do I copy a scene?')
     expect(results.matches[0]).toMatchObject({ path: 'world/time-and-copies.md', section: 'copies' })
     expect(knowledge.search('copy').matches.map(match => match.path)).not.toContain('licensing.md')
   })

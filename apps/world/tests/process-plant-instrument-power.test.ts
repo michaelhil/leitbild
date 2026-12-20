@@ -28,7 +28,7 @@ const create = () => {
   const set = (p: string, value: boolean | number) => runtime.writeCommand({ type: 'setVariable', path: path(p), value })
   const run = (seconds: number, protection = false) => { for (let i = 0; i < seconds; i++) {
     runtime.tick(1000)
-    if (protection) instance.protection!.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'instrument-test' as never, sourceRuntimeId: 'process-plant.local' })
+    if (protection) instance.protection!.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'instrument-test' as never, sourceRuntimeId: 'process-plant.local' })
   } }
   return { instance, runtime, plant, set, run }
 }

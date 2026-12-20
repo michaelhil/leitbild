@@ -26,7 +26,7 @@ const basis = { modelRef: model.modelRef, modelDigest: model.modelDigest, source
 const loops = ['A', 'B', 'C', 'D']
 // The persistence fixture without its intentional off-design overrides: this
 // protocol needs the same reference model identity as its native basis.
-const scene = steadyPlantScene('fixed-observation-plant')
+const written = steadyPlantScene('fixed-observation-plant')
 const pressure = { type: 'comparison', signal: { tagId: 'PT-455' }, operator: '>', value: 0, unit: 'MPa' }
 const guard = { type: 'all', conditions: [pressure, ...loops.map(loop => ({ type: 'comparison', signal: { tagId: `SG-${loop}-N16` }, operator: '<=', value: .03, unit: 'mSv/h' }))] }
 const responseQuery = { basis, condition: guard, startingCondition: guard, windowSeconds: 5,
@@ -66,21 +66,21 @@ const setup = async () => {
     { path: 'basis.md', content: '# Basis\n## Protocol\nTest-only fixed observation, native acquisition and serialized admission.' },
   ] })
   registry = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState: createWorldModuleState({ dataDir }),
-    sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), preparedScenes: [scene], runtimeAdapters: createTestPackRuntimeAdapters(),
+    sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(), preparedScenes: [written], runtimeAdapters: createTestPackRuntimeAdapters(),
     procedureSourceService: createProcedureSourceService({ sources: [{ sourceId, label: 'Fixed observation fixture', repository: 'test', ref: 'publication', procedurePath: 'procedures' }],
       retentionDirectory: join(dataDir, 'publications'), loadKnowledge: async () => knowledge }) })
   const workspaceId = newWorkspaceId()
   const provision = new Request(`http://world.test/internal/workspaces/${workspaceId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workspaceId }) })
   expect((await handleWorldModuleApi(provision, new URL(provision.url), registry))!.status).toBe(201)
-  const runs = registry.getLoaded(workspaceId)!.simulationRuns
-  const run = await runs.create({ preparedId: scene.arranged.id }); await run.setClock({ paused: true })
-  const plantId = run.snapshot().objects.find(object => object.packId === 'process-plant')!.id
+  const scenes = registry.getLoaded(workspaceId)!.scenes
+  const scene = await scenes.create({ preparedId: written.arranged.id }); await scene.setClock({ paused: true })
+  const plantId = scene.snapshot().objects.find(object => object.packId === 'process-plant')!.id
   const actor = { kind: 'ai', id: 'fixed-observation-agent' }
   const invoke = async (capabilityId: string, input: unknown, human = false): Promise<{ status: number; body: Wire }> => {
     const access = accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: human ? { kind: 'human', displayName: 'Protocol operator' } : actor })
     const request = new Request(`http://world.test/internal/workspaces/${workspaceId}/capabilities/${capabilityId}/invoke`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workspaceId, capabilityId,
-        resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: run.id }, input, access }) })
+        resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: scene.id }, input, access }) })
     const result = await handleWorldModuleApi(request, new URL(request.url), registry!)
     return { status: result!.status, body: await result!.json() }
   }
@@ -91,13 +91,13 @@ const setup = async () => {
     return response.body.result
   }
   const advance = async (seconds: number) => {
-    const started = await good('world.simulation-run.execution.advance', { minutes: seconds / 60, onComplete: 'pause' })
+    const started = await good('world.scene.execution.advance', { minutes: seconds / 60, onComplete: 'pause' })
     const target = started.acceleration.targetSimulationTime
-    let waited = await good('world.simulation-run.wait', { untilSimulationTime: target })
-    while (waited.reason === 'timeout') waited = await good('world.simulation-run.wait', { untilSimulationTime: target })
+    let waited = await good('world.scene.wait', { untilSimulationTime: target })
+    while (waited.reason === 'timeout') waited = await good('world.scene.wait', { untilSimulationTime: target })
     expect(waited.reason).toBe('simulation-time')
-    while ((await runs.executionStatus(run.id)).acceleration?.status === 'running') await new Promise<void>(resolve => setImmediate(resolve))
-    expect(run.snapshot().clock!.paused).toBe(true)
+    while ((await scenes.executionStatus(scene.id)).acceleration?.status === 'running') await new Promise<void>(resolve => setImmediate(resolve))
+    expect(scene.snapshot().clock!.paused).toBe(true)
   }
   const pinned = (await good('world.procedure.run.start', { procedureId, scope: { plantId } })).pinned
   const transition = (stepId: string) => invoke('world.procedure.run.transition', { runId: pinned.runId, stepId, branchIndex: 0,
@@ -108,12 +108,12 @@ const setup = async () => {
     return result.checks[0] as Wire
   }
   const refused = async () => {
-    const before = run.events().filter(event => event.type === 'procedure.branch.selected').length
+    const before = scene.events().filter(event => event.type === 'procedure.branch.selected').length
     const result = await transition('observe')
     expect(result.status).toBe(409)
     expect(result.body.error.code).toBe('procedure_branch_not_supported')
-    expect(run.events().filter(event => event.type === 'procedure.branch.selected')).toHaveLength(before)
-    expect(run.snapshot().procedures!.runs[0]!.currentStepId).toBe('observe')
+    expect(scene.events().filter(event => event.type === 'procedure.branch.selected')).toHaveLength(before)
+    expect(scene.snapshot().procedures!.runs[0]!.currentStepId).toBe('observe')
     return result.body.error.details.assessment as Wire
   }
   const enter = async () => {
@@ -125,7 +125,7 @@ const setup = async () => {
   }
   const partialQuery = () => good('world.process-plant.response.evaluate', { targetObjectId: plantId, basis, condition: pressure,
     windowSeconds: 1, comparisons: [{ signal: { tagId: 'PT-455' }, statistic: 'minimum', operator: '>', value: 0, unit: 'MPa' }] })
-  return { run, plantId, pinned, good, advance, enter, transition, check, refused, partialQuery }
+  return { scene, plantId, pinned, good, advance, enter, transition, check, refused, partialQuery }
 }
 
 test('World admission and operator checks use the complete authored interval, irrespective of a successful partial query', async () => {
@@ -181,7 +181,7 @@ test('a restored SG D indication cannot roll its earlier failed sample out of th
   const fault = async (value: number) => {
     // An explicit scene-owned tube-leak control creates actual native N16
     // response. No derived reading or historian sample is replaced by the test.
-    const result = await c.run.invokeCapability({ id: actorIdSchema.parse('actor:fixed-observation-scene'), label: 'Test tube leak', role: 'system' },
+    const result = await c.scene.invokeCapability({ id: actorIdSchema.parse('actor:fixed-observation-scene'), label: 'Test tube leak', role: 'system' },
       { capabilityId: 'world.process-plant.control.write', input: { plantId: c.plantId, path: 'sgD.tubeLeakFraction', value } })
     expect(result.result).toMatchObject({ ok: true })
   }

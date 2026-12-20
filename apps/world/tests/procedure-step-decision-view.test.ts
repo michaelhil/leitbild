@@ -1,22 +1,22 @@
 import { expect, test } from 'bun:test'
-import { procedureStepDecisionSchema, simulationRunEventSchema, type SimulationRunEvent } from '../src/core/model/index.ts'
+import { procedureStepDecisionSchema, sceneEventSchema, type SceneEvent } from '../src/core/model/index.ts'
 import { projectProcedureStepDecision } from '../src/features/procedures/step-decision-view.ts'
 import { retainedProcedureDecision } from '../src/features/procedures/transition-receipt.ts'
 import { procedureTestRun } from './procedure-fixtures.ts'
 
 const at = '2026-10-31T04:10:00.000Z'
 const run = procedureTestRun('first')
-const base = { simulationRunId: 'run-decision-projection', at, provenance: { source: 'ai', causedByCommandId: 'command:projection' } }
-const started = simulationRunEventSchema.parse({ ...base, id: 'event:start', seq: 1, type: 'procedure.run.started', run }) as SimulationRunEvent
-const selected = (value: number, id = 'event:chosen', seq = 2) => simulationRunEventSchema.parse({ ...base, id, seq,
+const base = { sceneId: 'scene-decision-projection', at, provenance: { source: 'ai', causedByCommandId: 'command:projection' } }
+const started = sceneEventSchema.parse({ ...base, id: 'event:start', seq: 1, type: 'procedure.run.started', run }) as SceneEvent
+const selected = (value: number, id = 'event:chosen', seq = 2) => sceneEventSchema.parse({ ...base, id, seq,
   type: 'procedure.branch.selected', runId: run.runId, stepId: 'first', branchIndex: 0, label: 'Observed response', outcome: 'normal',
   targetKind: 'retry', target: 'first', basis: 'Actual retained physical feedback.', selectedBy: 'actor:ai:reader', simulationTime: at,
   evidence: [{ tagId: 'PRESSURE', reading: `${value} MPa` }],
   criterion: { branchIndex: 0, status: 'supported', simulationTime: at, readings: [], reasons: [],
     observation: { capabilityId: 'world.test.observe', input: { exact: 'authored-query' }, source: 'test-owner.md#pressure', maxAgeSeconds: 2,
       result: { retainedHistoricalFacts: { value, unit: 'MPa', quality: 'good' } } } },
-}) as Extract<SimulationRunEvent, { type: 'procedure.branch.selected' }>
-const decision = (event: SimulationRunEvent) => procedureStepDecisionSchema.parse(event)
+}) as Extract<SceneEvent, { type: 'procedure.branch.selected' }>
+const decision = (event: SceneEvent) => procedureStepDecisionSchema.parse(event)
 
 test('an operational decision references its exact immutable source event without duplicating or changing its full proof', () => {
   const event = selected(7.4), events = [started, event], canonical = decision(event), before = structuredClone(events)

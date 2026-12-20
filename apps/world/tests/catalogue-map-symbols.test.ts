@@ -122,7 +122,7 @@ describe('operational map icons', () => {
     expect((layers.find(layer => layer.id === 'leitbild-area-catalogue-symbols')?.props.data as ReadonlyArray<{ readonly id: string }>).map(symbol => symbol.id)).toEqual(['area-symbol:area'])
   })
 
-  test('an object arriving mid-Run gives the disk and halo layers new data, so deck sizes their buffers for it; a move alone updates them in place', () => {
+  test('an object arriving mid-scene gives the disk and halo layers new data, so deck sizes their buffers for it; a move alone updates them in place', () => {
     const store = createMapFeatureStore()
     const input = (objects: ReadonlyArray<OperationalObject>) => ({
       objects,

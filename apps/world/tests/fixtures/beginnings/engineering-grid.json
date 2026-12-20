@@ -63,7 +63,7 @@
       {
         "id": "explore",
         "title": "Inspect the alternatives",
-        "instruction": "Compare the owner's screening results and inspect the assumptions behind interval energy. Preserve any refused or unchanged alternative in the explanation. This guide is finished. The Run remains available for further research.",
+        "instruction": "Compare the owner's screening results and inspect the assumptions behind interval energy. Preserve any refused or unchanged alternative in the explanation. This guide is finished. The scene remains available for further research.",
         "effects": [],
         "completion": {
           "kind": "acknowledge"

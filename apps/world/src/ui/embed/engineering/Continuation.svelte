@@ -65,7 +65,7 @@
 
 <main>
   <header><p class="eyebrow">Private model continuation · research only</p><h1>{envelope.title}</h1>
-    <p>The cases start from one captured Run state. Their results are conditional model evidence.</p>
+    <p>The cases start from one captured scene state. Their results are conditional model evidence.</p>
     {#if permalink !== null}<a href={permalink} target="_blank" rel="noopener">Open this result</a>{/if}</header>
   {#if failure}<p role="alert" class="failure">{failure}</p>{#if receipt === null && current !== ''}
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
@@ -79,7 +79,7 @@
       <h2>{receipt.status.replaceAll('-', ' ')} · requested {receipt.request.horizonSeconds} s</h2>
       {#if receipt.reason}<p>{receipt.reason}</p>{/if}
       <p>Source simulation time: <strong>{receipt.origin.frame.simulationAt}</strong><br/>Captured: {receipt.origin.frame.observedAt}</p>
-      <div class="table-scroll"><table><caption>Achieved coverage, independently for each case</caption><thead><tr><th>Case</th><th>State</th><th>Run time reached</th><th>Model time reached</th></tr></thead>
+      <div class="table-scroll"><table><caption>Achieved coverage, independently for each case</caption><thead><tr><th>Case</th><th>State</th><th>Scene time reached</th><th>Model time reached</th></tr></thead>
       <tbody>{#each receipt.cases as item}<tr><th>{item.label}</th><td>{item.status}{#if item.reason}<small>{item.reason}</small>{/if}</td><td>{number(item.reachedSeconds)} / {receipt.request.horizonSeconds} s</td><td>{number(item.modelElapsedMs / 1000)} s</td></tr>{/each}</tbody></table></div>
       <p class="note">Missing time has no established result. Compared values below share the same elapsed time; no remainder is extrapolated.</p>
     </section>
@@ -93,7 +93,7 @@
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
         <obc-button disabled={busy} onclick={() => void act('rerun')}>Rerun captured state</obc-button>
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-        <obc-button disabled={busy} onclick={() => void act('refresh')}>Refresh from current Run</obc-button>
+        <obc-button disabled={busy} onclick={() => void act('refresh')}>Refresh from current scene</obc-button>
       {/if}
     </div>
     <p class="note">Rerun creates a new attempt from the retained origin. Refresh captures a new origin. These controls affect private cases.</p>

@@ -215,7 +215,7 @@ export const electricalComponentDefinitions: ReadonlyArray<ComponentDefinition> 
     // power it steps through its load blocks, one each step interval: step 1
     // as the bus is re-energized, step 2 an interval later, on to its last
     // step, where it stays until the bus is lost again. Step 0 is a bus not
-    // lost since the Run began, or lost and still dead. The I&C closes each
+    // lost since the scene began, or lost and still dead. The I&C closes each
     // block's loads at its step; the sequencer only counts.
     ports: {},
     parametersSchema: z.object({

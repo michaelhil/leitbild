@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test'
-import type { Actor } from '../src/core/simulation-runs/actors.ts'
+import type { Actor } from '../src/core/scenes/actors.ts'
 import {
   createCommandIdempotencyStore,
   issueCommandWithIdempotency,
-} from '../src/core/simulation-runs/command-idempotency.ts'
-import type { ActorId, ClientId, CommandEnvelope, CommandId, CommandResult, SimulationRunId, IsoTimestamp, ObjectId } from '../src/core/model/index.ts'
+} from '../src/core/scenes/command-idempotency.ts'
+import type { ActorId, ClientId, CommandEnvelope, CommandId, CommandResult, SceneId, IsoTimestamp, ObjectId } from '../src/core/model/index.ts'
 
 const actor: Actor = {
   id: 'actor:test' as ActorId,
@@ -19,7 +19,7 @@ const command = (config: {
   readonly expectedRevision?: number
 }): CommandEnvelope => ({
   id: config.id as CommandId,
-  simulationRunId: 'run-test' as SimulationRunId,
+  sceneId: 'scene-test' as SceneId,
   actorId: actor.id,
   clientId: 'client:test' as ClientId,
   ...(config.idempotencyKey === undefined ? {} : { idempotencyKey: config.idempotencyKey }),

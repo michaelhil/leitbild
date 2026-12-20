@@ -1,7 +1,7 @@
 // Start demo (plan v2 §5.3): a featured demo, or a scene a Module lists
 // beside its demos (More scenes), starts through the target Workspace's own
 // Definition and its published primary Capability, then the page opens the new
-// Run. The Host keeps no demo or scene list: the featured catalogue is the
+// scene. The Host keeps no demo or scene list: the featured catalogue is the
 // Modules' own, re-read at click time. Both start the same way; only the noun
 // in the texts differs ("demo" or "scene").
 //
@@ -14,7 +14,7 @@
 // 5 cardCapability(…, 'primary') or a visible error, never a no-op.
 // 6 Invoke. A lost or timed-out invoke may have started the demo: the user is
 //   sent to check, never offered a second start.
-// 7 The caller navigates to the Run; the Workspace is remembered first.
+// 7 The caller navigates to the scene; the Workspace is remembered first.
 //
 // Every request carries the caller's AbortSignal: × aborts the client flow and
 // nothing navigates later.
@@ -122,7 +122,7 @@ export interface DemoLaunchPorts {
 export interface DemoLaunchResult {
   readonly workspace: Workspace
   readonly created: boolean
-  readonly runId: string
+  readonly sceneId: string
   /** `/workspaces/<ws>?world=<run>`; the caller navigates with `location.assign`. */
   readonly destination: string
   /** The Workspace had edited the demo or scene, so the featured or listed revision was started. */
@@ -182,16 +182,16 @@ const startFeaturedInWorkspace = async (
     fetch: ports.fetch,
     signal: ports.signal,
     onDispatch: () => { invoked = true },
-    requiredResource: 'world.simulation-run',
+    requiredResource: 'world.scene',
   })
   const reached = { ...at, invoked }
   if (receipt.kind !== 'accepted') throw launchError(receipt.kind, reached, receipt.cause)
   if (ports.signal?.aborted) throw launchError('aborted', reached)
-  const run = receipt.created.find(resource => resource.type === 'world.simulation-run')!
-  const destination = workspaceUrl(workspace.id, { world: run.id })
+  const scene = receipt.created.find(resource => resource.type === 'world.scene')!
+  const destination = workspaceUrl(workspace.id, { world: scene.id })
   ports.memory.remember(workspace.id, 'launched')
   ports.onstep?.({ kind: 'opening', workspace, destination })
-  return { workspace, created: context.created, runId: run.id, destination, original, notice: context.notice }
+  return { workspace, created: context.created, sceneId: scene.id, destination, original, notice: context.notice }
 }
 
 const movedText = (from: Pick<Workspace, 'id' | 'name'>, noun: LaunchNoun, missingModule?: string): string =>

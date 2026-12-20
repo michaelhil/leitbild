@@ -292,7 +292,7 @@ describe('operator names', () => {
     expect(() => compilePlantGraph(core({ noSuchReading: 'CET' }), processPlantComponentRegistry)).toThrow('names a reading noSuchReading, which is not one of its variables')
   })
 
-  test('renaming equipment never changes the Plant identity that persisted Runs are bound to', () => {
+  test('renaming equipment never changes the Plant identity that persisted scenes are bound to', () => {
     const spec = assemblePwrReferencePlantGraph({ loopCount: 4 })
     const renamed: PlantGraphSpec = {
       ...spec,

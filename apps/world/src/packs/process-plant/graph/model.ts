@@ -284,7 +284,7 @@ export type PortDefinition = z.infer<typeof portDefinitionSchema>
 
 /**
  * How operators name equipment. Presentation only: it is not part of a Plant's
- * identity, so its digest (and every persisted Run checkpoint) ignores it.
+ * identity, so its digest (and every persisted scene checkpoint) ignores it.
  */
 export const processGraphPresentationSchema = z.object({
   /** The operator's short name ("FCV B"). */

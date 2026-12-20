@@ -62,7 +62,7 @@ const valuesFromBits = (bits: string): Float64Array => {
 const timeBits = (t: number): string => valuesToBits(Float64Array.of(t))
 
 /**
- * What the Run persists of an LD-01 Plant: the unit's start time (Plant time zero), its snapshot
+ * What the scene persists of an LD-01 Plant: the unit's start time (Plant time zero), its snapshot
  * (null: the unit as LOAD composes it, at its first frame) and the observation frame at that state.
  */
 export const nativeProcessPlantCheckpointSchema = z.object({
@@ -70,7 +70,7 @@ export const nativeProcessPlantCheckpointSchema = z.object({
   /** The artifact the state belongs to (SHA-256 of its manifest); another artifact refuses it. */
   artifactSha256: z.string().regex(/^[a-f0-9]{64}$/u),
   originBits: z.string().regex(/^[0-9a-f]{16}$/u),
-  /** The Run's time asked for on the frame grid: the snapshot's frame plus the whole ms short of the next (frame-grid.ts). */
+  /** The scene's time asked for on the frame grid: the snapshot's frame plus the whole ms short of the next (frame-grid.ts). */
   requested: z.object({ frame: z.number().int().nonnegative(), remainderMs: z.number().int().nonnegative() }).strict(),
   snapshot: z.record(z.string(), z.unknown()).nullable(),
   frame: z.object({ tBits: z.string().regex(/^[0-9a-f]{16}$/u), valuesBits: z.string() }).strict(),
@@ -158,8 +158,8 @@ export const connectNativeProcessPlantEngine = async (config: {
   let originS = Number.NaN
   /**
    * The unit's I&C frames, named by index (frame-grid.ts): the frame the unit's start stands on, the frame it stands
-   * at now (the one the engine's last ADVANCE asked for) and where the Run's time has reached. The driver stops at
-   * every frame, so an exchange that ends on one adds no stop of its own: however the Run slices its time (wall-paced
+   * at now (the one the engine's last ADVANCE asked for) and where the scene's time has reached. The driver stops at
+   * every frame, so an exchange that ends on one adds no stop of its own: however the scene slices its time (wall-paced
    * ticks, maximum pace), the unit makes the same steps, and a copy continues bit for bit.
    */
   let grid: Ld01FrameGrid
@@ -225,7 +225,7 @@ export const connectNativeProcessPlantEngine = async (config: {
       frameAt = requested.frame
     }
     if (!(requested.frame === frameAt && requested.remainderMs < grid.periodMs)) {
-      throw new Error(`the Run's time (frame ${requested.frame} and ${requested.remainderMs} ms) is not within frame ${frameAt}, where the unit stands`)
+      throw new Error(`the scene's time (frame ${requested.frame} and ${requested.remainderMs} ms) is not within frame ${frameAt}, where the unit stands`)
     }
     if (!grid.within(frameAt, state.t)) throw new Error(`the unit stands at ${state.t} s, outside frame ${frameAt} (${grid.instant(frameAt)} s)`)
     persisted = restored ?? {
@@ -299,7 +299,7 @@ export const connectNativeProcessPlantEngine = async (config: {
     tick: () => { throw new Error(`LD-01 Plant ${plant.id} advances through its native engine, not tick`) },
     domainEnd: () => ended?.reason ?? null,
     elapsedMs,
-    // Plant time asked for in all: the frames exchanged and the remainder short of the next, so Run time minus it is fixed.
+    // Plant time asked for in all: the frames exchanged and the remainder short of the next, so scene time minus it is fixed.
     advancedMs: () => (requested.frame - originFrame) * grid.periodMs + requested.remainderMs,
     resolveVariableHandle: resolve,
     readVariable: path => readHandle(resolve(path)),
@@ -379,7 +379,7 @@ export const connectNativeProcessPlantEngine = async (config: {
     runtime,
     advance: (advanceMs: number) => exclusive(async (): Promise<NativeAdvanceReceipt> => {
       if (!Number.isSafeInteger(advanceMs) || advanceMs <= 0) throw new Error(`LD-01 advance must be a positive whole number of ms, got ${advanceMs}`)
-      // R4-ENDED: past a named end the Run's time goes on, the unit does not; reads hold at the last frame.
+      // R4-ENDED: past a named end the scene's time goes on, the unit does not; reads hold at the last frame.
       if (ended !== null) {
         requested = grid.reach(requested, advanceMs)
         return { simulatedMs: 0, frame: null, cost: { wallS: 0, cpuS: 0 } }

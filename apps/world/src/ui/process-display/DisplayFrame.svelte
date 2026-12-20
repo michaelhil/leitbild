@@ -22,7 +22,7 @@
   } from './display-zoom.ts'
 
   // One display in the process display window: its own page in a frame, so
-  // OpenBridge's styles stay with the drawing and it samples the Run itself.
+  // OpenBridge's styles stay with the drawing and it samples the scene itself.
   // Frames of displays shown recently stay mounted and are hidden, never
   // removed from layout, so returning to one is instant and it keeps its
   // drill-down. A hidden frame keeps the size it was hidden at, so resizing

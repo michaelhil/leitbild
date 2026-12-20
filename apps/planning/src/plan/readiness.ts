@@ -11,7 +11,7 @@ type Option = NonNullable<Plan['options']>['options'][number]
 
 export type ReadinessKind = 'not-ready' | 'warning' | 'world' | 'decision' | 'stale'
 export type ReadinessCode =
-  | 'link-run' | 'world-unread' | 'world-unusable' | 'world-duration'
+  | 'link-scene' | 'world-unread' | 'world-unusable' | 'world-duration'
   | 'no-crew' | 'no-tag-out' | 'no-test' | 'not-returned'
   | 'precondition-unmet' | 'precondition-unread' | 'below-minimum'
   | 'order-by' | 'order-passed' | 'assumption' | 'assumptions' | 'redundancy' | 'rounded' | 'options-stale'
@@ -37,7 +37,7 @@ export interface ReadinessItem {
 
 const order: Readonly<Record<ReadinessCode, number>> = {
   // Out-of-date options come right after the link card: every status shown depends on them.
-  'link-run': 0, 'options-stale': 1, 'world-unread': 2, 'world-unusable': 2, 'below-minimum': 2, 'no-tag-out': 3, 'no-test': 3, 'not-returned': 4,
+  'link-scene': 0, 'options-stale': 1, 'world-unread': 2, 'world-unusable': 2, 'below-minimum': 2, 'no-tag-out': 3, 'no-test': 3, 'not-returned': 4,
   'precondition-unmet': 5, 'precondition-unread': 5, 'order-passed': 6, 'order-by': 7, 'no-crew': 8,
   'assumption': 9, 'redundancy': 10, 'assumptions': 11, 'world-duration': 12, 'rounded': 13,
 }
@@ -165,8 +165,8 @@ export const readiness = (plan: Plan, context: { readonly staleOptions: readonly
   const items: ReadinessItem[] = []
   const refs = usedWorldRefs(inputs)
   const located = inputs.equipment.some(item => item.locator !== undefined) || inputs.resources.some(resource => resource.locator !== undefined)
-  if (inputs.settings.run === null && (refs.length > 0 || located || inputs.settings.prepared !== undefined)) {
-    items.push({ kind: 'world', code: 'link-run', about: [], blocks: false, ...(inputs.settings.prepared === undefined ? {} : { label: inputs.settings.prepared.title }) })
+  if (inputs.settings.scene === null && (refs.length > 0 || located || inputs.settings.prepared !== undefined)) {
+    items.push({ kind: 'world', code: 'link-scene', about: [], blocks: false, ...(inputs.settings.prepared === undefined ? {} : { label: inputs.settings.prepared.title }) })
   }
   const unread = new Map<string, string[]>()
   const proxies: ReadinessItem[] = []

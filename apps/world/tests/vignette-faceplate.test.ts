@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { embeddedViewOpenMessageSchema, newWorkspaceId, type EmbeddedViewHeightMessage, type EmbeddedViewOpenMessage } from '@leitbild/contracts'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import type { SimulationRunId } from '../src/core/model/index.ts'
+import type { SceneId } from '../src/core/model/index.ts'
 import type { AlertRow } from '../src/features/displays/alerts/rows.ts'
 import type { VignetteSample, VignetteValue, VignetteView } from '../src/features/displays/compose/model.ts'
 import { defaultDisplayEnvelope } from '../src/ui/process-display/default-display.ts'
@@ -21,7 +21,7 @@ import {
 
 const origin = 'https://leitbild.test'
 const workspaceId = newWorkspaceId()
-const runId = 'run-1' as SimulationRunId
+const sceneId = 'scene-1' as SceneId
 
 const framed = () => {
   const posted: Array<DisplayFrameMessage | EmbeddedViewOpenMessage | EmbeddedViewHeightMessage> = []
@@ -35,7 +35,7 @@ const framed = () => {
   return { host, posted, offer: () => elementOffer(opening), fromParent: (data: unknown) => receive!({ origin, source: parent, data }) }
 }
 
-const valve = defaultDisplayEnvelope({ workspaceId, simulationRunId: runId, view: { viewType: 'display.vignette', title: 'PORV 1', height: 420, state: '{"subjects":["plant:a#porv1"]}' } })
+const valve = defaultDisplayEnvelope({ workspaceId, sceneId: sceneId, view: { viewType: 'display.vignette', title: 'PORV 1', height: 420, state: '{"subjects":["plant:a#porv1"]}' } })
 const from = { key: '{"subjects":["plant:a"]}', title: 'Pressurizer' }
 
 describe('an element\'s faceplate by where its display is shown', () => {
@@ -74,7 +74,7 @@ describe('an element\'s faceplate by where its display is shown', () => {
     const guard = source.indexOf("if (offer === 'actions' && !group) {")
     expect(guard).toBeGreaterThan(0)
     expect(source.indexOf('loadEmbedPack(packId)')).toBeGreaterThan(guard)
-    expect(source).toContain('<Actions {runId} objectId={objectIdSchema.parse(objectId)} {elementId} {frozen} pinned={pinned !== null} {short} />')
+    expect(source).toContain('<Actions {sceneId} objectId={objectIdSchema.parse(objectId)} {elementId} {frozen} pinned={pinned !== null} {short} />')
   })
 })
 

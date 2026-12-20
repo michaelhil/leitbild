@@ -1,4 +1,4 @@
-import type { CommandEnvelope,CommandResult,OperationalObject,SimulationRunEvent } from '../core/model/index.ts'
+import type { CommandEnvelope,CommandResult,OperationalObject,SceneEvent } from '../core/model/index.ts'
 import { nowIso } from '../core/model/index.ts'
 import { capabilityIds } from './capabilities.ts'
 import { isExpectedCapabilityRejection } from './capability-rejection.ts'
@@ -87,7 +87,7 @@ export const createRuntimeHub = (adapters: ReadonlyArray<PackRuntimeAdapter>): P
       const unavailableObservers = new Set<string>()
       const assertAvailable = (runtimeId: string): void => {
         if (unavailableObservers.has(runtimeId)) throw Object.assign(
-          new Error(`Pack Runtime ${runtimeId} missed committed state; recover the Simulation Run state before using it`),
+          new Error(`Pack Runtime ${runtimeId} missed committed state; recover the scene state before using it`),
           { code: 'runtime_observer_unavailable' },
         )
       }
@@ -126,9 +126,9 @@ export const createRuntimeHub = (adapters: ReadonlyArray<PackRuntimeAdapter>): P
                 return providerAvailable.get(owner)?.() ?? true
               },
               objectById: config.objectById ?? (objectId => committedObjects.get(objectId)),
-              simulationRunId: config.simulationRunId,
+              sceneId: config.sceneId,
               ...(config.workspace ? { workspace: config.workspace } : {}),
-              ...(config.runClock ? { runClock: config.runClock } : {}),
+              ...(config.sceneClock ? { sceneClock: config.sceneClock } : {}),
               queries,
               scene,
               initialWorldObjects: [...committedObjects.values()],
@@ -225,7 +225,7 @@ export const createRuntimeHub = (adapters: ReadonlyArray<PackRuntimeAdapter>): P
           if (emission.runtimeId !== adapter.id) throw new Error(`claimed runtime ${emission.runtimeId}`)
           const candidates = new Map<string, string | undefined>()
           for (const event of emission.events) {
-            // Cross-Pack interactions are validated by the Run's interaction path.
+            // Cross-Pack interactions are validated by the scene's interaction path.
             if (event.type === 'interaction.signal') continue
             const id = event.type === 'object.upserted' ? event.object.id : event.objectId
             const owner = candidates.has(id) ? candidates.get(id) : committedObjects.get(id)?.packId ?? pendingUpserts.get(id)?.packId
@@ -267,7 +267,7 @@ export const createRuntimeHub = (adapters: ReadonlyArray<PackRuntimeAdapter>): P
           throw new Error(`duplicate runtime object ids from runtimes: ${duplicates.join(', ')}`)
         }
         return {
-          simulationRunId: config.simulationRunId,
+          sceneId: config.sceneId,
           objects,
           capturedAt: nowIso(),
         }
@@ -344,7 +344,7 @@ export const createRuntimeHub = (adapters: ReadonlyArray<PackRuntimeAdapter>): P
         validateObjectDeletion: (objectId, objects): void => {
           for (const { connection } of connections) connection.validateObjectDeletion?.(objectId, objects)
         },
-        observeCommittedEvents: async (events: ReadonlyArray<SimulationRunEvent>): Promise<void> => {
+        observeCommittedEvents: async (events: ReadonlyArray<SceneEvent>): Promise<void> => {
           for (const event of events) {
             if (event.type === 'object.upserted') {
               committedObjects.set(event.object.id, event.object)
@@ -395,7 +395,7 @@ export const createRuntimeHub = (adapters: ReadonlyArray<PackRuntimeAdapter>): P
           if (unsupported.length > 0) throw new Error(`Pack Runtimes do not support exact advancement: ${unsupported.map(({ adapter }) => adapter.id).join(', ')}`)
           await Promise.all(connections.map(({ connection }) => connection.validateClock?.(clock)))
           // One boundary is presented to every Pack before consequences are
-          // committed by the Run. This preserves symmetric peer coupling.
+          // committed by the scene. This preserves symmetric peer coupling.
           const results = await Promise.allSettled(simulated.map(({ connection }) => connection.advanceTo!(clock)))
           results.forEach((result, index) => {
             if (result.status === 'rejected') markFailure(simulated[index]!.adapter.id, 'advance-to', result.reason)

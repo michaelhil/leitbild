@@ -7,8 +7,8 @@ describe('Workspace focus messaging', () => {
     const subject = new Proxy({
       workspaceId: newWorkspaceId(),
       moduleId: 'world',
-      type: 'world.simulation-run',
-      id: 'run-1',
+      type: 'world.scene',
+      id: 'scene-1',
     } as WorkspaceSubjectReference, {})
 
     expect(() => structuredClone({ type: 'leitbild:subject-focus', subjects: [subject] })).toThrow()

@@ -76,7 +76,7 @@ const grossGenerationMw = (plant: ProcessPlantRuntimeInstance): number =>
 
 /**
  * An LD-01 port: the net power the unit reports and the boundary it holds. Lost offsite (S3-D10), it is dead for
- * the rest of the Run: 1.0 has no offsite restoration, so the port never returns with a re-energised bay.
+ * the rest of the scene: 1.0 has no offsite restoration, so the port never returns with a re-energised bay.
  */
 const nativePortAt = (config: {
   readonly plant: ProcessPlantRuntimeInstance

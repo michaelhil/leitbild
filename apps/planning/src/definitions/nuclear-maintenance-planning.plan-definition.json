@@ -14,7 +14,7 @@
       "dataDate": "2026-11-18T06:00:00Z",
       "grid": "30min",
       "currency": "NOK",
-      "run": null,
+      "scene": null,
       "prepared": {
         "id": "nuclear-maintenance-planning",
         "title": "Nuclear maintenance and outage planning"

@@ -139,7 +139,7 @@ const startPlatform = async () => {
     })
     return { status: response.status, body: await response.json() as { result?: unknown; error?: { code: string } } }
   }
-  const run = { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: 'run-people-lab' }
+  const scene = { workspaceId, moduleId: 'world', type: 'world.scene', id: 'scene-people-lab' }
   const joinPerson = async (): Promise<{ readonly token: string; readonly me: Person }> => {
     const joined = await invoke('agents.people.join', {})
     // The Host answers every completed invocation with 200; the Module's 201 stays internal.
@@ -147,17 +147,17 @@ const startPlatform = async () => {
     return joined.body.result as { token: string; me: Person }
   }
   const sync = async (token: string, screen: string, extra: Record<string, unknown> = {}): Promise<SyncResult> => {
-    const synced = await invoke('agents.people.sync', { token, screen, viewing: run, waitMs: 0, ...extra })
+    const synced = await invoke('agents.people.sync', { token, screen, viewing: scene, waitMs: 0, ...extra })
     expect(synced.status).toBe(200)
     return synced.body.result as SyncResult
   }
-  return { baseUrl, workspaceId, agentsRegistry, run, invoke, joinPerson, sync }
+  return { baseUrl, workspaceId, agentsRegistry, scene, invoke, joinPerson, sync }
 }
 
 describe('People and direct chat through the Host', () => {
-  test('two people see each other on a Run, chat without duplicates, and never wake the Agents runtime', async () => {
+  test('two people see each other on a scene, chat without duplicates, and never wake the Agents runtime', async () => {
     const platform = await startPlatform()
-    const { invoke, joinPerson, sync, workspaceId, agentsRegistry, run } = platform
+    const { invoke, joinPerson, sync, workspaceId, agentsRegistry, scene } = platform
 
     const catalog = await (await fetch(`${platform.baseUrl}/api/workspaces/${workspaceId}/capabilities?moduleId=agents`)).json() as { capabilities: Array<{ id: string }> }
     expect(catalog.capabilities.map(capability => capability.id)).toEqual(expect.arrayContaining([
@@ -180,7 +180,7 @@ describe('People and direct chat through the Host', () => {
     // Anna waits; Ben's message answers her pending sync at once.
     const started = performance.now()
     const pending = invoke('agents.people.sync', {
-      token: anna.token, screen: annaScreen, viewing: run, waitMs: 20_000,
+      token: anna.token, screen: annaScreen, viewing: scene, waitMs: 20_000,
       after: annaFirst.cursor, storeId: annaFirst.storeId, view: annaFirst.view,
     })
     await Bun.sleep(150)
@@ -209,9 +209,9 @@ describe('People and direct chat through the Host', () => {
     expect(afterRename.conversations.find(entry => entry.with.id === ben.me.id)?.unread).toBe(0)
 
     // A token is no identity in another Workspace's sense: an invented one is refused.
-    expect((await invoke('agents.people.sync', { token: 'not-a-token', screen: annaScreen, viewing: run, waitMs: 0 })).body.error?.code).toBe('person_token_invalid')
+    expect((await invoke('agents.people.sync', { token: 'not-a-token', screen: annaScreen, viewing: scene, waitMs: 0 })).body.error?.code).toBe('person_token_invalid')
 
-    // Leaving takes Ben out of the Run at once.
+    // Leaving takes Ben out of the scene at once.
     expect((await invoke('agents.people.leave', { token: ben.token, screen: benScreen })).status).toBe(200)
     expect((await sync(anna.token, annaScreen)).present).toEqual([])
 
@@ -220,14 +220,14 @@ describe('People and direct chat through the Host', () => {
   }, 120_000)
 
   test('a sync held for 12 s with no change answers through the Host and its Module gateway', async () => {
-    const { joinPerson, sync, invoke, run } = await startPlatform()
+    const { joinPerson, sync, invoke, scene } = await startPlatform()
     const anna = await joinPerson()
     const screen = crypto.randomUUID()
     const first = await sync(anna.token, screen)
     const hold = async (from: SyncResult) => {
       const started = performance.now()
       const held = await invoke('agents.people.sync', {
-        token: anna.token, screen, viewing: run, waitMs: 12_000, after: from.cursor, storeId: from.storeId, view: from.view,
+        token: anna.token, screen, viewing: scene, waitMs: 12_000, after: from.cursor, storeId: from.storeId, view: from.view,
       })
       expect(held.status).toBe(200)
       return { ms: performance.now() - started, answer: held.body.result as SyncResult }
@@ -240,14 +240,14 @@ describe('People and direct chat through the Host', () => {
   }, 120_000)
 
   test('deleting the Workspace answers a pending sync and removes the People file', async () => {
-    const { baseUrl, workspaceId, joinPerson, sync, invoke, run } = await startPlatform()
+    const { baseUrl, workspaceId, joinPerson, sync, invoke, scene } = await startPlatform()
     const anna = await joinPerson()
     const screen = crypto.randomUUID()
     const first = await sync(anna.token, screen)
     const peopleFile = workspaceModulePaths(workspaceId).agents.people
     expect(existsSync(peopleFile)).toBe(true)
     const pending = invoke('agents.people.sync', {
-      token: anna.token, screen, viewing: run, waitMs: 20_000, after: first.cursor, storeId: first.storeId, view: first.view,
+      token: anna.token, screen, viewing: scene, waitMs: 20_000, after: first.cursor, storeId: first.storeId, view: first.view,
     })
     await Bun.sleep(150)
     const started = performance.now()

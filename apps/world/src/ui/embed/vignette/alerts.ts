@@ -85,7 +85,7 @@ export const wordsThatFit = (text: string, fits: (shown: string) => boolean): st
 
 /**
  * What a row says after its message, by part: its tag; its notes (what it is expected after, standing or advisory, its
- * state where UNACK does not say it); its age in Run time, else its clock time.
+ * state where UNACK does not say it); its age in scene time, else its clock time.
  */
 export interface RowDetail { readonly tag?: string; readonly notes: ReadonlyArray<string>; readonly age: string }
 
@@ -119,9 +119,9 @@ export const alertTitle = (row: AlertRow, nowMs: number): string =>
 
 type AlertsSection = Pick<Extract<VignetteSection, { kind: 'alerts' }>, 'objectIds' | 'elements' | 'refs'>
 
-/** Whether a row belongs to a section: one of its objects (any in the Run), and where it names elements or observables, on one of them. */
+/** Whether a row belongs to a section: one of its objects (any in the scene), and where it names elements or observables, on one of them. */
 export const inSection = (section: AlertsSection) => (row: AlertRow): boolean => {
-  if (section.objectIds !== 'run' && !section.objectIds.includes(row.objectId)) return false
+  if (section.objectIds !== 'scene' && !section.objectIds.includes(row.objectId)) return false
   if (section.elements === undefined && section.refs === undefined) return true
   // A row on an element, or on a group its Pack declares as an element (a Grid island), is that element's.
   return (subjectOf(row) !== undefined && (section.elements ?? []).includes(subjectOf(row)!)) || (row.alert.observable !== undefined && (section.refs ?? []).includes(row.alert.observable))
@@ -189,14 +189,14 @@ export const fitRow = (parts: RowParts, width: number, measure: (text: string, f
 }
 
 /**
- * What a vignette's full alerts view lists (W2.6): the objects its alerts and drawings are about, or the Run's, and its
+ * What a vignette's full alerts view lists (W2.6): the objects its alerts and drawings are about, or the scene's, and its
  * title; null where it lists no alerts.
  */
-export const alertsTarget = (view: Pick<VignetteView, 'sections'>, rows: ReadonlyArray<AlertRow>): { readonly objectIds: ReadonlyArray<string> | 'run'; readonly title: string } | null => {
+export const alertsTarget = (view: Pick<VignetteView, 'sections'>, rows: ReadonlyArray<AlertRow>): { readonly objectIds: ReadonlyArray<string> | 'scene'; readonly title: string } | null => {
   // The full view itself opens no other.
   if (view.sections.some(section => section.kind === 'alerts' && section.all === true)) return null
-  if (view.sections.some(section => section.kind === 'alerts' && section.objectIds === 'run')) return { objectIds: 'run', title: 'Alerts in the Run' }
-  const objectIds = [...new Set(view.sections.flatMap(section => section.kind === 'alerts' && section.objectIds !== 'run' ? section.objectIds : section.kind === 'topology' ? [section.objectId] : []))]
+  if (view.sections.some(section => section.kind === 'alerts' && section.objectIds === 'scene')) return { objectIds: 'scene', title: 'Alerts in the scene' }
+  const objectIds = [...new Set(view.sections.flatMap(section => section.kind === 'alerts' && section.objectIds !== 'scene' ? section.objectIds : section.kind === 'topology' ? [section.objectId] : []))]
   if (objectIds.length === 0) return null
   const label = objectIds.length === 1 ? rows.find(row => row.objectId === objectIds[0])?.objectLabel : undefined
   return { objectIds, title: label === undefined ? 'Alerts' : `Alerts · ${label}` }

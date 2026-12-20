@@ -59,13 +59,13 @@
     {:else}
       <h3>{guide.title}</h3>
       {#if finished}
-        <p>{guide.status === 'completed' ? 'You finished this guide.' : 'You ended this guide.'} Keep exploring this Run, or start a new attempt.</p>
+        <p>{guide.status === 'completed' ? 'You finished this guide.' : 'You ended this guide.'} Keep exploring this scene, or start a new attempt.</p>
       {:else if !guide.attemptId}
-        <p>{guide.description ?? 'Learn this Run one step at a time.'}</p>
+        <p>{guide.description ?? 'Learn this scene one step at a time.'}</p>
       {/if}
     {/if}
   {:else if !screen.busy && !screen.error && !screen.suggestion && !screen.cue}
-    <p class="meta">This Run has no step-by-step guide.</p>
+    <p class="meta">This scene has no step-by-step guide.</p>
   {/if}
 
   {#if screen.error || guide?.problem}<p class="notice" role="status">{screen.error ?? guide?.problem}</p>{/if}
@@ -73,7 +73,7 @@
     <p class="notice" role="status">This step couldn’t show one of its cues.</p>
   {/if}
   {#if workingStep && step?.completion === 'condition' && guide?.condition}
-    <p class="status" role="status">{guide.condition.status === 'satisfied' ? 'The current Run meets this check.' : guide.condition.reason}</p>
+    <p class="status" role="status">{guide.condition.status === 'satisfied' ? 'The current scene meets this check.' : guide.condition.reason}</p>
   {/if}
   {#if workingStep && isPrompt && guide?.prompt}
     <p class="status" role="status">{guide.prompt.status === 'responded' ? 'The Assistant replied. You can continue.'
@@ -90,7 +90,7 @@
         <button class:primary={!planningDemoHref && !(isPrompt && primary.action === 'read')} class:quiet={isPrompt && primary.action === 'read'} type="button" bind:this={primaryButton} aria-disabled={screen.busy || !session} onclick={runPrimary}>{primary.label}</button>
       {/if}
       {#if guide && (!guide.attemptId || finished)}
-        <button class="quiet" type="button" onclick={explore}>{finished ? 'Back to the Run' : 'Explore on my own'}</button>
+        <button class="quiet" type="button" onclick={explore}>{finished ? 'Back to the scene' : 'Explore on my own'}</button>
       {:else if screen.recipient && workingStep && step}
         {#if mayShow && primary?.action !== 'show'}
           <button class="quiet" type="button" disabled={screen.busy} onclick={() => void session?.action('show')}>{showLabel}</button>
@@ -111,7 +111,7 @@
           {/if}
           <button class="quiet" type="button" disabled={screen.busy || !screen.recipient} onclick={event => changeStep('stop', event)}>End guide</button>
         </div>
-        <p class="meta">Pause and End affect this guide. Use the Run’s time controls for the simulation.</p>
+        <p class="meta">Pause and End affect this guide. Use the scene’s time controls for the simulation.</p>
       </details>
     {/if}
     {#if guide.attemptId}

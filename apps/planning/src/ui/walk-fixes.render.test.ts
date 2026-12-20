@@ -99,7 +99,7 @@ describe('maint walk defects on the plan screen', () => {
       { locator: swb.locator!, id: 'where', label: 'Task', quantity: 'item', value: 'fieldwork/task/task%3Afield-kitchen', basis: 'observed' as const, at },
       { locator: swb.locator!, id: 'running', label: 'Running', quantity: 'state', value: true, basis: 'observed' as const, at },
     ]
-    const model = modelOf({ ...inputs, settings: { ...inputs.settings, run: { id: 'run-1', linkedAt: at } }, world: { refreshedAt: at, facts } })
+    const model = modelOf({ ...inputs, settings: { ...inputs.settings, scene: { id: 'scene-1', linkedAt: at } }, world: { refreshedAt: at, facts } })
     for (const view of ['schedule', 'equipment', 'rules', 'crews'] as const) {
       const text = screen(model, view)
       expect({ view, breaches: routineBreaches(text, identifiers(model.inputs), [...inputs.equipment.map(item => item.label), ...inputs.jobs.map(job => job.title)]).filter(breach => !breach.startsWith('id ')) }).toEqual({ view, breaches: [] })

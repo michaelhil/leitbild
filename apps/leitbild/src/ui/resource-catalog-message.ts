@@ -1,5 +1,5 @@
 import { resourceCatalogChangedMessageSchema, type WorkspaceResourceReference } from '@leitbild/contracts'
-import { sameResource } from './run-room-scope.ts'
+import { sameResource } from './scene-room-scope.ts'
 
 export const isCurrentResourceCatalogChange = (
   event: Pick<MessageEvent, 'origin' | 'source' | 'data'>,

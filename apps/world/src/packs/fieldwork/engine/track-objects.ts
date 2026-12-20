@@ -78,10 +78,10 @@ export const sightingOf = (combat: Pick<CombatState, 'sightings'>, trackId: stri
 }
 
 /**
- * Why the Run may not delete an object the engine holds as a track or a
+ * Why the scene may not delete an object the engine holds as a track or a
  * track index, or nothing for any other id. A track ages out on its own: a
  * deleted one would come back with its next sighting, and its index would
- * name a track the Run no longer holds, so the Run could not be restored. A
+ * name a track the scene no longer holds, so the scene could not be restored. A
  * track the engine drops is gone from its state before the deletion is
  * published, so that deletion passes.
  */
@@ -123,7 +123,7 @@ export const readCombatState = (objects: ReadonlyArray<OperationalObject>, runti
     tracks.set(object.id, { ...data, id: object.id, label: object.label, side: owner.side, subjectId: owner.subjectId })
     sightings.set(object.id, { point: position.point, observedAtMs: Date.parse(position.observedAt), ...(fixAtMs === undefined ? {} : { fixAtMs }) })
   }
-  for (const trackId of owners.keys()) if (!tracks.has(trackId)) fail(trackId, 'a track index names a track the Run does not hold')
+  for (const trackId of owners.keys()) if (!tracks.has(trackId)) fail(trackId, 'a track index names a track the scene does not hold')
   const units = new Map(Object.entries(runtime.units).map(([id, entry]): [string, UnitCombat] => [id, {
     fireS: entry.fireS,
     ...(entry.firedAtMs === undefined ? {} : { firedAtMs: entry.firedAtMs }),

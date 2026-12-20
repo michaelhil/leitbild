@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import type { SimulationRunId } from '../src/core/model/index.ts'
+import type { SceneId } from '../src/core/model/index.ts'
 import {
   compileProcessPlant,
   createProcessPlantProtectionRunner,
@@ -19,7 +19,7 @@ guardPlantTests()
 // A protection actuation writes its effects once, on entering. While it
 // stands active or sealed in, a person's or an AI agent's command against
 // what it wrote is refused, naming it (plan-final QA-2); once it is reset the
-// equipment is the operators' again. The Run itself is not held.
+// equipment is the operators' again. The scene itself is not held.
 
 const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:protection-hold', loopCount: 4 }))
 const path = (tagId: string) => resolveProcessPlantSignalBinding(plant.graph, { tagId: tagId as never }).path
@@ -29,7 +29,7 @@ const started = () => {
   const protection = createProcessPlantProtectionRunner({ system: plant, protection: plant.automation })
   const step = () => {
     runtime.tick(1_000)
-    protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run-protection-hold' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+    protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'scene-protection-hold' as SceneId, sourceRuntimeId: 'process-plant.local' })
   }
   return { runtime, protection, step }
 }
@@ -77,7 +77,7 @@ describe('a command against a standing protection actuation', () => {
 })
 
 describe('after a real safety injection', () => {
-  test('a person\'s and an agent\'s pump stop is refused while SI stands; the Run\'s own write is not held', () => {
+  test('a person\'s and an agent\'s pump stop is refused while SI stands; the scene\'s own write is not held', () => {
     const plantRun = started()
     plantRun.runtime.writeCommand({ type: 'setVariable', path: path('PZR-HTR'), value: 0 })
     let seconds = 0

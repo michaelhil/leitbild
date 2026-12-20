@@ -51,8 +51,8 @@ export interface EditOutcome {
   readonly inputs: Inputs
   readonly changes: readonly ChangeRecord[]
   readonly weakens: readonly Weakening[]
-  /** The Run reference changed, so World copies of the previous Run were cleared. */
-  readonly runChanged: boolean
+  /** The scene reference changed, so World copies of the previous scene were cleared. */
+  readonly sceneChanged: boolean
   /** The plan's drafted brackets after the edits, sorted: drafting adds; any edit or removal of one ends it. */
   readonly drafts: readonly string[]
 }
@@ -135,7 +135,7 @@ interface Working {
   /** Brackets drafted by this edit list, and those a later edit in the list then changed. */
   readonly drafted: Set<string>
   readonly draftsEdited: Set<string>
-  runChanged: boolean
+  sceneChanged: boolean
 }
 
 const record = (state: Working, verb: ChangeRecord['verb'], what: ChangeRecord['what'], key: string, fields: readonly string[]): void => {
@@ -174,15 +174,15 @@ const editPlan = (state: Working, edit: EditOf<'plan'>, context: EditContext): v
   assign(settings, 'window', edit.window === undefined ? undefined : period(edit.window), fields)
   moveWholeWindowCalendars(state, before, settings.window)
   assign(settings, 'dataDate', edit.dataDate === undefined ? undefined : utc(edit.dataDate), fields)
-  if (edit.run !== undefined && edit.run !== (settings.run?.id ?? null)) {
-    settings.run = edit.run === null ? null : { id: edit.run, linkedAt: utc(context.now) }
-    // The copies describe the previous Run; the next refresh reads the new one.
+  if (edit.scene !== undefined && edit.scene !== (settings.scene?.id ?? null)) {
+    settings.scene = edit.scene === null ? null : { id: edit.scene, linkedAt: utc(context.now) }
+    // The copies describe the previous scene; the next refresh reads the new one.
     if (state.next.world.refreshedAt !== null || state.next.world.facts.length > 0) {
       state.next.world = { refreshedAt: null, facts: [] }
       fields.push('world values cleared')
     }
-    state.runChanged = true
-    fields.push('run')
+    state.sceneChanged = true
+    fields.push('scene')
   }
   record(state, 'changed', 'plan', 'plan', fields)
 }
@@ -688,7 +688,7 @@ const dropRedundantDrafts = (state: Working): void => {
  * in a preview).
  */
 export const applyEdits = (inputs: Inputs, edits: readonly Edit[], context: EditContext): EditOutcome => {
-  const state: Working = { next: structuredClone(inputs), changes: [], weakens: [], touchedTests: new Set(), drafts: new Set(context.drafts ?? []), drafted: new Set(), draftsEdited: new Set(), runChanged: false }
+  const state: Working = { next: structuredClone(inputs), changes: [], weakens: [], touchedTests: new Set(), drafts: new Set(context.drafts ?? []), drafted: new Set(), draftsEdited: new Set(), sceneChanged: false }
   edits.forEach((edit, index) => {
     switch (edit.edit) {
       case 'plan': return editPlan(state, edit, context)
@@ -730,7 +730,7 @@ export const applyEdits = (inputs: Inputs, edits: readonly Edit[], context: Edit
     if (state.touchedTests.has(key)) weakens.push({ code: 'below_minimum', edit: edits.findLastIndex(edit => edit.edit === 'job' && edit.key === key), about: [key], what: 'below-minimum' })
   }
   const drafts = [...state.drafts].filter(key => parsed.data.jobs.some(job => job.key === key)).sort()
-  return { inputs: parsed.data, changes: state.changes, weakens, runChanged: state.runChanged, drafts }
+  return { inputs: parsed.data, changes: state.changes, weakens, sceneChanged: state.sceneChanged, drafts }
 }
 
 /** Who could lift a protection, for the refusal (walk 2, T20): in words, with no plan key. */

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 import { workspaceIdSchema } from '@leitbild/contracts'
 import { readFileSync } from 'node:fs'
-import { isoTimestampSchema, type SimulationRunId } from '../src/core/model/index.ts'
+import { isoTimestampSchema, type SceneId } from '../src/core/model/index.ts'
 import { evaluateProcedureCsfs, readProcedureCatalog, readProcedureDocument, readProcedureRuns, readProcedureTagValue, readProcedureSourceEvidence, validateProcedureTags } from '../src/ui/procedures/procedure-client.ts'
 import { driveProcedureRun } from '../src/ui/procedures/procedure-client.ts'
 import { processPlantPackView } from '../src/packs/process-plant/ui-pack.ts'
@@ -31,21 +31,21 @@ describe('procedure client', () => {
     globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
       expect(String(input)).toBe(`/api/workspaces/${workspaceId}/capabilities/world.procedure.source.read/invoke`)
       expect(JSON.parse(String(init?.body))).toEqual({
-        resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: 'run-test' }, input: request, actor: { kind: 'human' },
+        resource: { workspaceId, moduleId: 'world', type: 'world.scene', id: 'scene-test' }, input: request, actor: { kind: 'human' },
       })
       return Response.json({ result: valid })
     }) as typeof fetch
-    expect(await readProcedureSourceEvidence('run-test' as SimulationRunId, request)).toEqual(valid)
+    expect(await readProcedureSourceEvidence('scene-test' as SceneId, request)).toEqual(valid)
     for (const result of [
       { ...valid, revision: 'b'.repeat(40) }, { ...valid, path: 'other.md' },
       { ...valid, startLine: 6 }, { ...valid, endLine: 6 }, { ...valid, nextLine: 4 },
     ]) {
       globalThis.fetch = (async (_input: string | URL | Request): Promise<Response> => Response.json({ result })) as typeof fetch
-      await expect(readProcedureSourceEvidence('run-test' as SimulationRunId, request)).rejects.toThrow()
+      await expect(readProcedureSourceEvidence('scene-test' as SceneId, request)).rejects.toThrow()
     }
     let calls = 0
     globalThis.fetch = (async (_input: string | URL | Request): Promise<Response> => { calls++; return Response.json({ error: 'retained source unavailable' }, { status: 404 }) }) as typeof fetch
-    await expect(readProcedureSourceEvidence('run-test' as SimulationRunId, request)).rejects.toThrow('retained procedure source read failed')
+    await expect(readProcedureSourceEvidence('scene-test' as SceneId, request)).rejects.toThrow('retained procedure source read failed')
     expect(calls).toBe(1)
   })
 
@@ -74,7 +74,7 @@ describe('procedure client', () => {
         { id: 'qualified', title: 'Qualified', status: 'green', qualification: 'qualified-criterion', path: [] },
       ] } })
     }) as typeof fetch
-    const id = 'run-test' as SimulationRunId
+    const id = 'scene-test' as SceneId
     expect((await validateProcedureTags(id, 'example:one', [{ id: 'T' }], independent)).get('T')?.status).toBe('resolved')
     expect((await readProcedureTagValue(id, 'example:one', { id: 'T' }, independent)).formatted).toBe('21 degC')
     const results = await evaluateProcedureCsfs(id, 'example:one', ['unqualified', 'observation', 'reference', 'qualified'], independent)
@@ -91,16 +91,16 @@ describe('procedure client', () => {
     expect(queries.every(url => !url.includes('process-plant'))).toBe(true)
   })
 
-  test('rejects malformed catalog, document and Run HTTP responses', async () => {
-    const id = 'run-test' as SimulationRunId
+  test('rejects malformed catalog, document and run HTTP responses', async () => {
+    const id = 'scene-test' as SceneId
     globalThis.fetch = (async (_input: string | URL | Request): Promise<Response> => Response.json({ catalog: { source: 'invalid' }, procedure: { procedureId: 42 }, procedures: { runs: [{ status: 'imaginary' }] } })) as typeof fetch
     await expect(readProcedureCatalog(id)).rejects.toThrow()
     await expect(readProcedureDocument(id, 'E-0')).rejects.toThrow()
     await expect(readProcedureRuns(id)).rejects.toThrow()
   })
 
-  test('a procedure document is read through the browser cache; the catalog and the procedure Runs are not', async () => {
-    const id = 'run-test' as SimulationRunId
+  test('a procedure document is read through the browser cache; the catalog and the procedure runs are not', async () => {
+    const id = 'scene-test' as SceneId
     const caches = new Map<string, RequestCache | undefined>()
     const document = parseProcedureMarkdown({ source: procedureTestSource, sourcePath: 'wiki/procedures/E-0.md', sourceUrl: 'https://example.test/E-0.md',
       rawMarkdown: readFileSync(`${import.meta.dir}/../../../packages/procmd/fixtures/pwr-ops/E-0.md`, 'utf8') })
@@ -114,14 +114,14 @@ describe('procedure client', () => {
     await readProcedureCatalog(id)
     await readProcedureDocument(id, 'E-0', { sourceId: document.source.sourceId, sourceRevision: document.source.revision })
     await readProcedureRuns(id)
-    // The document's answer carries its ETag and `private, no-cache` (simulation-run-api.test.ts); the read follows them.
+    // The document's answer carries its ETag and `private, no-cache` (scene-api.test.ts); the read follows them.
     expect(Object.fromEntries(caches)).toEqual({ procedures: 'no-store', 'E-0': undefined, 'procedure-runs': 'no-store' })
   })
 
   test('validates all tags through one tolerant Process Plant query', async () => {
     const requests: unknown[] = []
     globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
-      expect(String(input)).toBe(`/api/workspaces/${workspaceId}/world/simulation-runs/run-test/capabilities/world.process-plant.procedure-tags.validate/invoke`)
+      expect(String(input)).toBe(`/api/workspaces/${workspaceId}/world/scenes/scene-test/capabilities/world.process-plant.procedure-tags.validate/invoke`)
       requests.push(JSON.parse(String(init?.body)))
       return new Response(JSON.stringify({
         kind: 'query',
@@ -136,7 +136,7 @@ describe('procedure client', () => {
     }) as typeof fetch
 
     const validation = await validateProcedureTags(
-      'run-test' as SimulationRunId,
+      'scene-test' as SceneId,
       'plant:test',
       [
         { id: 'PT-455', units: 'psig' },
@@ -165,7 +165,7 @@ describe('procedure client', () => {
       { id: 'SI-SIG', status: 'missing', measuredOn: 'pressurizer', warnings: [] },
     ]) {
       globalThis.fetch = (async (_input: string | URL | Request): Promise<Response> => Response.json({ kind: 'query', result: { plantId: 'plant:test', tags: [row] } })) as typeof fetch
-      await expect(validateProcedureTags('run-test' as SimulationRunId, 'plant:test', [{ id: row.id }], provider)).rejects.toThrow()
+      await expect(validateProcedureTags('scene-test' as SceneId, 'plant:test', [{ id: row.id }], provider)).rejects.toThrow()
     }
   })
 
@@ -186,15 +186,15 @@ describe('procedure client', () => {
       globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
         const url = String(input)
         if (url.endsWith('/procedures/E-0')) return Response.json({ procedure: parsed })
-        expect(url).toBe(`/api/workspaces/${workspaceId}/world/simulation-runs/run-test/capabilities/world.process-plant.procedure-tags.validate/invoke`)
+        expect(url).toBe(`/api/workspaces/${workspaceId}/world/scenes/scene-test/capabilities/world.process-plant.procedure-tags.validate/invoke`)
         const body = JSON.parse(String(init?.body)) as { input: { plantId: string; tags: Record<string, unknown>[] } }
         requests.push(body.input)
         const result = answerProcessPlantQuery({ request: { capabilityId: 'world.process-plant.procedure-tags.validate', input: body.input }, plants, objects: new Map() })
         return Response.json({ kind: 'query', result })
       }) as typeof fetch
-      const document = await readProcedureDocument('run-test' as SimulationRunId, 'E-0')
+      const document = await readProcedureDocument('scene-test' as SceneId, 'E-0')
       expect(document.tags[0]!.annotations).toEqual(rawMarkdown === frozenSource ? {} : { 'operator-note': 'reference only' })
-      const validation = await validateProcedureTags('run-test' as SimulationRunId, plant.id, document.tags, provider)
+      const validation = await validateProcedureTags('scene-test' as SceneId, plant.id, document.tags, provider)
       expect(requests).toHaveLength(1)
       expect(requests[0]!.tags).toEqual(document.tags.map(tag => Object.fromEntries(Object.entries({
         id: tag.id, description: tag.description, simPath: tag.simPath, units: tag.units, equipment: tag.equipment, source: tag.source, range: tag.range,
@@ -243,7 +243,7 @@ describe('procedure client', () => {
       [absolute.tagId!, 'degF'],
       [delta.tagId!, 'degF'],
     ] as const) {
-      const result = await readProcedureTagValue('run-test' as SimulationRunId, plant.id, { id, units }, provider)
+      const result = await readProcedureTagValue('scene-test' as SceneId, plant.id, { id, units }, provider)
       const row = responses.at(-1)!
       expect(requests.at(-1)).toEqual({ plantId: plant.id, evidence: true, signals: [{ tagId: id, requestedUnit: units }] })
       expect(result).toMatchObject({ value: row.valueView!.value, unit: row.valueView!.unit, conversionStatus: row.valueView!.status, quality: row.quality.status, path: row.signal.path })
@@ -257,7 +257,7 @@ describe('procedure client', () => {
         expect(result).not.toHaveProperty('warning')
       }
     }
-    const native = await readProcedureTagValue('run-test' as SimulationRunId, plant.id, { id: 'NIS-PR-AVG' }, provider)
+    const native = await readProcedureTagValue('scene-test' as SceneId, plant.id, { id: 'NIS-PR-AVG' }, provider)
     expect(requests.at(-1)).toEqual({ plantId: plant.id, evidence: true, signals: [{ tagId: 'NIS-PR-AVG' }] })
     expect(responses.at(-1)).not.toHaveProperty('valueView')
     expect(native).toMatchObject({ value: responses.at(-1)!.variable.value, unit: 'percent' })
@@ -279,21 +279,21 @@ describe('procedure client', () => {
       globalThis.fetch = (async (_input: string | URL | Request): Promise<Response> => Response.json({
         kind: 'query', result: { signals: [{ ...native, ...(view === undefined ? {} : { valueView: view }) }] },
       })) as typeof fetch
-      await expect(readProcedureTagValue('run-test' as SimulationRunId, 'plant:test', { id: 'NIS-PR-AVG', units: 'percent' }, provider)).rejects.toThrow()
+      await expect(readProcedureTagValue('scene-test' as SceneId, 'plant:test', { id: 'NIS-PR-AVG', units: 'percent' }, provider)).rejects.toThrow()
     }
   })
 
-  test('claims and releases a procedure Run through the drive command and surfaces its refusal', async () => {
+  test('claims and releases a procedure run through the drive command and surfaces its refusal', async () => {
     const calls: Array<{ readonly url: string; readonly body: unknown }> = []
     let refusal: string | undefined
     globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
       calls.push({ url: String(input), body: JSON.parse(String(init?.body)) })
       return Response.json({ kind: 'command', result: refusal === undefined ? { ok: true } : { ok: false, reason: refusal } })
     }) as typeof fetch
-    await driveProcedureRun('run-a' as SimulationRunId, { runId: 'procedure-run:a', action: 'claim' })
+    await driveProcedureRun('scene-a' as SceneId, { runId: 'procedure-run:a', action: 'claim' })
     expect(calls[0]!.url).toContain('/capabilities/world.procedure.run.drive/invoke')
     expect(calls[0]!.body).toEqual({ input: { runId: 'procedure-run:a', action: 'claim' } })
-    refusal = 'Only the driver or a person may release this Run.'
-    await expect(driveProcedureRun('run-a' as SimulationRunId, { runId: 'procedure-run:a', action: 'release' })).rejects.toThrow(refusal)
+    refusal = 'Only the driver or a person may release this run.'
+    await expect(driveProcedureRun('scene-a' as SceneId, { runId: 'procedure-run:a', action: 'release' })).rejects.toThrow(refusal)
   })
 })

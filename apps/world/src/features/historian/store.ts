@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, statfsSync, statSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { Database } from 'bun:sqlite'
-import { relativeDeadband, resolveHistorianLimits, sampleHoldMs, walHeadroomBytes, type HistorianLimitOverrides, type RunHistorianStatus } from './policy.ts'
+import { relativeDeadband, resolveHistorianLimits, sampleHoldMs, walHeadroomBytes, type HistorianLimitOverrides, type SceneHistorianStatus } from './policy.ts'
 import {
   packRuntimeRecordingBatchSchema,
   recordingSeriesQuerySchema,
@@ -86,7 +86,7 @@ export interface SeriesWindowQuery {
   readonly withOldest?: boolean
 }
 
-export interface RunHistorian {
+export interface SceneHistorian {
   readonly record: (runtimeId: string, batch: PackRuntimeRecordingBatch) => void
   readonly listSeries: () => ReadonlyArray<RecordingSeriesDescriptor & { readonly runtimeId: string }>
   readonly query: (query: RecordingSeriesQuery) => RecordingPage
@@ -97,7 +97,7 @@ export interface RunHistorian {
    * simulation time returns, without its window summary and retained bounds (a display draws the rows only).
    */
   readonly seriesSamples: (query: SeriesSamplesQuery) => ReadonlyArray<RecordedSample>
-  readonly status: () => RunHistorianStatus
+  readonly status: () => SceneHistorianStatus
   readonly close: () => void
 }
 
@@ -106,7 +106,7 @@ export interface RunHistorian {
  * the limit, and its oldest where asked: what a Pack runtime reads of what it
  * recorded (the PackRuntimeRecordedHistory port).
  */
-export const recordedHistoryOf = (historian: Pick<RunHistorian, 'seriesWindow'>, runtimeId: string) => ({
+export const recordedHistoryOf = (historian: Pick<SceneHistorian, 'seriesWindow'>, runtimeId: string) => ({
   read: (query: Omit<SeriesWindowQuery, 'runtimeId'>): ReadonlyArray<RecordedSample> => historian.seriesWindow({ ...query, runtimeId }),
 })
 
@@ -114,7 +114,7 @@ const currentSchema = 1
 
 /**
  * The most samples an eviction pass removes beyond what its batch needs to fit
- * the budget (createRunHistorian evict). On a mature four-unit Halden file
+ * the budget (createSceneHistorian evict). On a mature four-unit Halden file
  * (633k samples, about 200 stored a second) one pass of 5,000 every 25 s held
  * the event loop 110-480 ms; passes of at most 500 run with most batches, 3 ms
  * at the median and 71 ms at most, measured on a loaded machine.
@@ -152,14 +152,14 @@ const historyStorage = (path: string) => {
 }
 
 /** Optional storage may fail independently. Never invent empty successful history or repair its files. */
-export const openRunHistorian = (path: string, options: Parameters<typeof createRunHistorian>[1] = {}): RunHistorian => {
+export const openSceneHistorian = (path: string, options: Parameters<typeof createSceneHistorian>[1] = {}): SceneHistorian => {
   const limits = resolveHistorianLimits(options.limits)
-  try { return createRunHistorian(path, options) }
+  try { return createSceneHistorian(path, options) }
   catch (error) {
     const message = `Historian unavailable: ${error instanceof Error ? error.message : String(error)}`
     console.error(message)
     let discardedSinceOpen = 0
-    const status = (): RunHistorianStatus => ({
+    const status = (): SceneHistorianStatus => ({
       seriesCount: null, sampleCount: null, firstObservedAt: null, lastObservedAt: null,
       captureState: 'unavailable', lastError: message, discardedSinceOpen,
       storageBytes: null, databaseBytes: null, walBytes: null,
@@ -192,7 +192,7 @@ const valueFromRow = (row: SampleRow): RecordedSample['value'] => {
 interface HeldSample {
   readonly value: RecordedSample['value']
   readonly quality: RecordedSample['quality']
-  /** Run time in epoch milliseconds (capture time where the sample has none). */
+  /** Scene time in epoch milliseconds (capture time where the sample has none). */
   readonly at: number
 }
 
@@ -214,7 +214,7 @@ const descriptorFromRow = (row: SeriesRow): RecordingSeriesDescriptor & { readon
   ...(row.unit === null ? {} : { unit: row.unit }),
 })
 
-export const createRunHistorian = (path: string, options: { readonly limits?: HistorianLimitOverrides; readonly now?: () => number; readonly captureAdmission?: () => string | null } = {}): RunHistorian => {
+export const createSceneHistorian = (path: string, options: { readonly limits?: HistorianLimitOverrides; readonly now?: () => number; readonly captureAdmission?: () => string | null } = {}): SceneHistorian => {
   const limits = resolveHistorianLimits(options.limits)
   const now = options.now ?? Date.now
   if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true })
@@ -283,7 +283,7 @@ export const createRunHistorian = (path: string, options: { readonly limits?: Hi
   const catchingUpMessage = 'Sample retention maintenance is catching up; capture is paused'
   if (oversizedAtOpen) lastError = storageLimitMessage
   // Large existing histories remain untouched: calculate their bounds once,
-  // never build a new multi-million-row index or prune them during Run startup.
+  // never build a new multi-million-row index or prune them during scene startup.
   const frozenBounds = oversizedAtOpen ? database.query<{ first: string | null; last: string | null }, []>('SELECT MIN(observed_at) AS first, MAX(observed_at) AS last FROM recording_samples').get() : null
   // Eviction keeps the store this far below its budget, so a burst of samples
   // (every series' heartbeat falls due together) lands in room already made.
@@ -348,7 +348,7 @@ export const createRunHistorian = (path: string, options: { readonly limits?: Hi
    *
    * A pass removes what `incoming` needs to fit the budget, and otherwise at
    * most EVICTION_PASS samples towards the slack below it (evictionCount), so
-   * the Run's event loop is held briefly and the next batch carries on.
+   * the scene's event loop is held briefly and the next batch carries on.
    */
   const evict = (incoming: number): void => {
     overBytesAtEviction = usedDatabaseBytes() > databaseBudgetBytes
@@ -575,7 +575,7 @@ export const createRunHistorian = (path: string, options: { readonly limits?: Hi
     },
     // The same rows a raw query by simulation time returns for the series,
     // without its window summary and retained bounds, which cost more than
-    // the rows on a long Run.
+    // the rows on a long scene.
     seriesWindow: (query): ReadonlyArray<RecordedSample> => {
       const from = new Date(query.from).toISOString()
       const to = new Date(query.to).toISOString()
@@ -601,7 +601,7 @@ export const createRunHistorian = (path: string, options: { readonly limits?: Hi
       ORDER BY sequence DESC
       LIMIT ?
     `).all(query.seriesId, new Date(query.from).toISOString(), new Date(query.to).toISOString(), query.limit).map(sampleFromRow),
-    status: (): RunHistorianStatus => {
+    status: (): SceneHistorianStatus => {
       const first = frozenBounds ? { observed_at: frozenBounds.first } : database.query<{ observed_at: string }, []>('SELECT observed_at FROM recording_samples ORDER BY observed_at LIMIT 1').get()
       const last = frozenBounds ? { observed_at: frozenBounds.last } : database.query<{ observed_at: string }, []>('SELECT observed_at FROM recording_samples ORDER BY observed_at DESC LIMIT 1').get()
       return {

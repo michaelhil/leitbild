@@ -164,7 +164,7 @@ export const answerProcessPlantControlQuery = (config: {
   }
   const payload = processPlantControlWritePayloadSchema.parse(config.request.input)
   const system = requirePlant(config.plants, payload.plantId)
-  // As a person's or an AI agent's write: the Run's own writes are not previewed.
+  // As a person's or an AI agent's write: the scene's own writes are not previewed.
   return validateOperatorWrite({
     system: system.plant,
     runtime: system.runtime,

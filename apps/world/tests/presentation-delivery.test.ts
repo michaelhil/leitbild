@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 import { moduleIdSchema, workspaceResourceReferenceSchema } from '@leitbild/contracts'
 import { createPresentationDelivery, presentationDeliveryMs, presentationLeaseMs, presentationMaxPending } from '../src/core/guides/presentation.ts'
 
-const subject = workspaceResourceReferenceSchema.parse({ workspaceId: '00000000-0000-4000-8000-000000000001', moduleId: 'world', type: 'world.simulation-run', id: 'run-test' })
+const subject = workspaceResourceReferenceSchema.parse({ workspaceId: '00000000-0000-4000-8000-000000000001', moduleId: 'world', type: 'world.scene', id: 'scene-test' })
 const source = { moduleId: moduleIdSchema.parse('world'), kind: 'agent' as const, id: 'analyst', label: 'Analyst' }
 
 test('delivery is per-document, rechecks revoked access, retains actual terminal result and never means physical success', () => {

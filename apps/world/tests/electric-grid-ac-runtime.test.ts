@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import type { ActorId, CommandId, IsoTimestamp, ObjectId, SimulationRunId } from '../src/core/model/index.ts'
+import type { ActorId, CommandId, IsoTimestamp, ObjectId, SceneId } from '../src/core/model/index.ts'
 import { gridCloseBranchCommandKind, gridOpenBranchCommandKind } from '../src/packs/electric-grid/commands/branch.ts'
 import { gridBlockHvdcCommandKind, gridDeblockHvdcCommandKind, gridSetHvdcSetpointCommandKind } from '../src/packs/electric-grid/commands/hvdc.ts'
 import { gridShedLoadCommandKind } from '../src/packs/electric-grid/commands/load.ts'
@@ -196,7 +196,7 @@ describe('Grid AC load flow that does not converge', () => {
 
     // Shedding the load to 40 MW, within the line's AC limit, lets the island converge again.
     const shed = applyGridCommand(grid, {
-      id: 'command:ac-shed' as CommandId, simulationRunId: 'run:ac' as SimulationRunId, actorId: 'actor:ac-test' as ActorId,
+      id: 'command:ac-shed' as CommandId, sceneId: 'run:ac' as SceneId, actorId: 'actor:ac-test' as ActorId,
       kind: gridShedLoadCommandKind, targetObjectIds: [grid.definition.gridId as ObjectId], payload: { assetId: 'load:l', targetDemandMw: 40, emergency: true }, issuedAt: iso(2),
     })
     expect(shed.ok).toBe(true)
@@ -220,7 +220,7 @@ describe('HVDC converters on an island whose AC load flow does not converge', ()
     hvdcLinks: [{ id: 'hvdc:weak-de', label: 'Weak–Germany', fromBusId: 'bus:l', toBusId: 'bus:boundary-DE', ratingMw: 200, lossPercent: 2, rampMwPerMinute: 600, osmWayIds: [], provenance }],
   }
   const command = (grid: GridRuntimeInstance, kind: string, payload: Readonly<Record<string, unknown>>, seconds: number) => applyGridCommand(grid, {
-    id: `command:${kind}-${seconds}` as CommandId, simulationRunId: 'run:ac-hvdc' as SimulationRunId, actorId: 'actor:ac-hvdc-test' as ActorId,
+    id: `command:${kind}-${seconds}` as CommandId, sceneId: 'run:ac-hvdc' as SceneId, actorId: 'actor:ac-hvdc-test' as ActorId,
     kind, targetObjectIds: [grid.definition.gridId as ObjectId], payload, issuedAt: iso(seconds),
   })
 
@@ -259,7 +259,7 @@ describe('HVDC converters on an island whose AC load flow does not converge', ()
 
 describe('Nordic boundary ties opening and closing in any order', () => {
   const command = (grid: GridRuntimeInstance, kind: string, assetId: string, seconds: number) => applyGridCommand(grid, {
-    id: `command:${kind}-${assetId}-${seconds}` as CommandId, simulationRunId: 'run:ties' as SimulationRunId, actorId: 'actor:ties-test' as ActorId,
+    id: `command:${kind}-${assetId}-${seconds}` as CommandId, sceneId: 'run:ties' as SceneId, actorId: 'actor:ties-test' as ActorId,
     kind, targetObjectIds: [grid.definition.gridId as ObjectId], payload: { assetId }, issuedAt: iso(seconds),
   })
 
@@ -358,7 +358,7 @@ describe('Halden switchyard after a total trip of its Plants', () => {
     const switchyard = 'bus:curated-halden-pwr-switchyard@420'
     for (const branch of grid.definition.index.branchesByBus.get(switchyard)!) {
       const result = applyGridCommand(grid, {
-        id: `command:isolate-${branch.id}` as CommandId, simulationRunId: 'run:ac' as SimulationRunId, actorId: 'actor:ac-test' as ActorId,
+        id: `command:isolate-${branch.id}` as CommandId, sceneId: 'run:ac' as SceneId, actorId: 'actor:ac-test' as ActorId,
         kind: gridOpenBranchCommandKind, targetObjectIds: [grid.definition.gridId as ObjectId], payload: { assetId: branch.id }, issuedAt: iso(seconds),
       })
       expect(result.ok).toBe(true)

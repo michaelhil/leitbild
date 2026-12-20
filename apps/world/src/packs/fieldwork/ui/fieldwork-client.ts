@@ -1,6 +1,6 @@
-import type { SimulationRunId } from '../../../core/model/index.ts'
+import type { SceneId } from '../../../core/model/index.ts'
 import { missingArtworkMessage } from '../../../ui/map-runtime/catalogue-symbol-atlas.ts'
-import { invokeSimulationRunCapability, querySimulationRunCapability } from '../../../ui/simulation-run-client.ts'
+import { invokeSceneCapability, querySceneCapability } from '../../../ui/scene-client.ts'
 import type { CapabilityInvocationResponse } from '../../../ui/types.ts'
 import type { FieldworkCommandId, fieldworkQueryIds } from '../capabilities.ts'
 import { unitOrderInputSchema, unitRecallInputSchema, unitStopRemoveInputSchema, unitUndoInputSchema, type PlanExpectation, type UnitOrderInput } from '../order-schema.ts'
@@ -9,7 +9,7 @@ import { refusalText } from './presenters.ts'
 import { situationInputSchema, situationSchema, unitOptionsInputSchema, unitOptionsSchema, type Situation, type UnitOptions } from '../situation/schema.ts'
 
 /**
- * The Dispatch panel's calls to its Run, through the World-direct run-scoped
+ * The Dispatch panel's calls to its scene, through the World-direct scene-scoped
  * invoke, which carries the screen's role set (never the Host broker, which
  * carries none). Every input is validated with the schema its Capability
  * declares before it is sent, and every answer when it arrives.
@@ -90,10 +90,10 @@ export const createFieldworkClient = (ports: FieldworkClientPorts): FieldworkCli
   }
 }
 
-/** The client of one Run, as this screen. */
-export const runFieldworkClient = (simulationRunId: SimulationRunId): FieldworkClient => createFieldworkClient({
-  query: async (capabilityId, input) => await querySimulationRunCapability<unknown>(simulationRunId, capabilityId, input),
-  invoke: async (capabilityId, input) => await invokeSimulationRunCapability(simulationRunId, { capabilityId, input }),
+/** The client of one scene, as this screen. */
+export const runFieldworkClient = (sceneId: SceneId): FieldworkClient => createFieldworkClient({
+  query: async (capabilityId, input) => await querySceneCapability<unknown>(sceneId, capabilityId, input),
+  invoke: async (capabilityId, input) => await invokeSceneCapability(sceneId, { capabilityId, input }),
 })
 
 // ——— Icons ———

@@ -32,7 +32,7 @@ describe('Supply run on the generic screen', () => {
     expect(components.filter(name => /supply|truck|fieldwork|request|dispatch/i.test(name))).toEqual([])
   })
 
-  test('before a Run is linked, the first card guides start, link and read; World durations are not read yet', () => {
+  test('before a scene is linked, the first card guides start, link and read; World durations are not read yet', () => {
     const model = modelOf(supplyRunInputs())
     const text = screen(model)
     const scene = model.inputs.settings.prepared!.title

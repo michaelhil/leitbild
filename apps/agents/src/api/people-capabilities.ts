@@ -1,5 +1,5 @@
 // ============================================================================
-// People Capabilities — the humans in a Workspace, their presence on a Run and
+// People Capabilities — the humans in a Workspace, their presence on a scene and
 // direct chat between them, published as ordinary Agents Capabilities that the
 // Host UI invokes through the Host's capability endpoint.
 //
@@ -79,7 +79,7 @@ const joinResultSchema = z.object({
 const syncInputSchema = z.object({
   token: tokenSchema,
   screen: screenSchema,
-  viewing: workspaceResourceReferenceSchema.describe('The Run this screen shows. Presence is per Run.'),
+  viewing: workspaceResourceReferenceSchema.describe('The scene this screen shows. Presence is per scene.'),
   after: z.number().int().nonnegative().optional().describe('The cursor of the previous result; absent on the first sync.'),
   view: z.string().min(1).max(OPAQUE_MAX_LENGTH).optional().describe('The view of the previous result.'),
   storeId: z.string().min(1).max(OPAQUE_MAX_LENGTH).optional().describe('The storeId of the previous result.'),
@@ -191,13 +191,13 @@ export const peopleCapabilities = createModuleCapabilityRegistry<PeopleContext, 
     descriptor: descriptor({
       name: 'sync', kind: 'command', risk: 'write', idempotent: true,
       title: 'Sync People and messages',
-      description: 'Marks this screen as viewing a Run and returns who else is here, every conversation with unread counts, and messages after the cursor. With waitMs it waits for a change.',
+      description: 'Marks this screen as viewing a scene and returns who else is here, every conversation with unread counts, and messages after the cursor. With waitMs it waits for a change.',
       input: syncInputSchema, output: syncResultSchema,
     }),
     invoke: async ({ directory, signal }, invocation) => {
       const input = syncInputSchema.parse(invocation.input)
       if (input.viewing.workspaceId !== invocation.workspaceId) {
-        throw peopleError({ status: 409, code: 'workspace_scope_mismatch', message: 'The viewed Run belongs to another Workspace' })
+        throw peopleError({ status: 409, code: 'workspace_scope_mismatch', message: 'The viewed scene belongs to another Workspace' })
       }
       const result = await directory.sync({
         token: input.token,

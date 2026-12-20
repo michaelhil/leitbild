@@ -134,7 +134,7 @@
       {
         "id": "release-time",
         "title": "Advance to the initiating event",
-        "instruction": "Advance the shared Run ten simulation seconds. Inspect the admitted cue and actual feedback; a failed or uncertain cue is not a completed initiating event.",
+        "instruction": "Advance the shared scene ten simulation seconds. Inspect the admitted cue and actual feedback; a failed or uncertain cue is not a completed initiating event.",
         "effects": [],
         "completion": {
           "kind": "condition",
@@ -188,7 +188,7 @@
       {
         "id": "comparison",
         "title": "Keep the comparison independent",
-        "instruction": "Copy the Run before trying loss of cooling, a wrong order or source restoration. Confirm the new Run identity and checkpoint. Compare achieved response at equivalent times; never reset this Run merely to make a guide fit.",
+        "instruction": "Copy the scene before trying loss of cooling, a wrong order or source restoration. Confirm the new scene identity and checkpoint. Compare achieved response at equivalent times; never reset this scene merely to make a guide fit.",
         "effects": [],
         "completion": {
           "kind": "acknowledge"
@@ -206,7 +206,7 @@
       {
         "id": "explore",
         "title": "Continue exploring",
-        "instruction": "This guide is finished. The same Run remains available. Pause or stop guidance whenever you wish; those controls do not pause the shared simulation. Copy the Run before trying a different intervention. Acknowledgements record your choice to continue, not a qualification.",
+        "instruction": "This guide is finished. The same scene remains available. Pause or stop guidance whenever you wish; those controls do not pause the shared simulation. Copy the scene before trying a different intervention. Acknowledgements record your choice to continue, not a qualification.",
         "effects": [],
         "completion": {
           "kind": "acknowledge"

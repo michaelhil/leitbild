@@ -4,16 +4,16 @@ import { createExternalScreensApi, externalScreensFor, fromLeitbildPage } from '
 import type { WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import type { StoredScene } from '../src/core/scenes/stored.ts'
 import { builtinScenes, worldForm } from '../src/scenes/definitions.ts'
-import { LIVE_SURFACE_PAGE, LIVE_SURFACE_RUNS, liveSurfaceItem, liveSurfaceItems, liveSurfaceListSchema, lookUpLiveSurface, servedLiveSurfaceList } from '../src/scenes/live-surfaces.ts'
+import { LIVE_SURFACE_PAGE, LIVE_SURFACE_SCENES, liveSurfaceItem, liveSurfaceItems, liveSurfaceListSchema, lookUpLiveSurface, servedLiveSurfaceList } from '../src/scenes/live-surfaces.ts'
 import { assertLiveSurfacesBundled, catalogueLiveSurfaceItems, liveSurfaceItemsFor } from '../src/scenes/live-surfaces-catalogue.ts'
 
 const listPath = `/api/workspaces/${RESERVED_WORKSPACE.id}/world/live-surfaces`
-const run = `run-ext-${'k3m9q2w7x5'.replace(/[0-9]/g, 'a')}${'b'.repeat(16)}`
+const scene = `scene-ext-${'k3m9q2w7x5'.replace(/[0-9]/g, 'a')}${'b'.repeat(16)}`
 
 describe('the curated list of external screens', () => {
   test('every item names a bundled scene, and every view a surface it has', () => {
     expect(() => assertLiveSurfacesBundled(liveSurfaceItems, builtinScenes, worldForm)).not.toThrow()
-    // That Runs start from the revision every Workspace stores is checked with the installed Packs in featured.test.ts.
+    // That scenes start from the revision every Workspace stores is checked with the installed Packs in featured.test.ts.
     expect(() => assertLiveSurfacesBundled([{ ...liveSurfaceItems[0]!, views: [{ id: 'x', label: 'X', surface: 'display:plant:nowhere' }] }], builtinScenes, worldForm)).toThrow('has no item plant:nowhere')
     expect(() => assertLiveSurfacesBundled([{ ...liveSurfaceItems[0]!, preparedId: 'not-bundled' }], builtinScenes, worldForm)).toThrow('not bundled')
   })
@@ -44,7 +44,7 @@ describe('the curated list of external screens', () => {
       { id: 'unit-2', label: 'Unit 2 overview', surface: 'display:plant:halden-2' },
       { id: 'procedures-1', label: 'Unit 1 procedures', surface: 'procedures:plant:halden-1' },
       { id: 'grid', label: 'Grid overview', surface: 'display:grid:halden-four-unit' },
-      { id: 'map', label: 'Map', surface: 'map:run' },
+      { id: 'map', label: 'Map', surface: 'map:scene' },
     ])
     // A single-unit scene has that unit's views; a dispatch scene its dashboard and map; weather has none.
     expect(liveSurfaceItem(liveSurfaceItems, 'cold-leg-recirculation')!.views.map(view => view.id)).toEqual(['dashboard', 'unit-2', 'procedures-2', 'map'])
@@ -86,29 +86,29 @@ describe('the curated list of external screens', () => {
       ['procedures-reference', 'Reference plant procedures', 'procedures:plant:reference'],
       ['grid-1', 'Grid 1 overview', 'display:grid:north'],
       ['grid-2', 'Grid 2 overview', 'display:grid:south'],
-      ['map', 'Map', 'map:run'],
+      ['map', 'Map', 'map:scene'],
     ])
     expect(items[1]!.views.map(view => view.id)).toEqual(['dashboard'])
     expect(() => liveSurfaceItemsFor([{ preparedId: 'missing' }], sources, worldForm)).toThrow('is not bundled')
     expect(() => liveSurfaceItemsFor([{ preparedId: 'r' }], [scene('r', 'Roles: a game', {}, { roles: { red: { label: 'Red' } } })], worldForm)).toThrow('declares roles')
   })
 
-  test('the served list carries the neutral ids, labels, the page and the Runs route, and no internal id or surface', () => {
+  test('the served list carries the neutral ids, labels, the page and the scenes route, and no internal id or surface', () => {
     const served = servedLiveSurfaceList(liveSurfaceItems)
     expect(served).toEqual({
       format: 'live-surfaces/1', label: 'Leitbild',
-      items: liveSurfaceItems.map(item => ({ id: item.item, label: item.label, page: LIVE_SURFACE_PAGE, runs: LIVE_SURFACE_RUNS, views: item.views.map(view => ({ id: view.id, label: view.label })) })),
+      items: liveSurfaceItems.map(item => ({ id: item.item, label: item.label, page: LIVE_SURFACE_PAGE, scenes: LIVE_SURFACE_SCENES, views: item.views.map(view => ({ id: view.id, label: view.label })) })),
     })
-    expect(LIVE_SURFACE_PAGE).toBe(`/workspaces/${RESERVED_WORKSPACE.id}/world/runs/run-ext-{run}?item={item}&view={view}&theme=dark`)
-    expect(LIVE_SURFACE_RUNS).toBe(`/api/workspaces/${RESERVED_WORKSPACE.id}/world/live-surfaces/runs`)
+    expect(LIVE_SURFACE_PAGE).toBe(`/workspaces/${RESERVED_WORKSPACE.id}/world/scenes/scene-ext-{scene}?item={item}&view={view}&theme=dark`)
+    expect(LIVE_SURFACE_SCENES).toBe(`/api/workspaces/${RESERVED_WORKSPACE.id}/world/live-surfaces/scenes`)
     const text = JSON.stringify(served)
     for (const item of liveSurfaceItems) for (const view of item.views) expect(text).not.toContain(view.surface)
-    expect(text).not.toContain('scene')
+    expect(text).not.toContain('prepared')
     expect(text).not.toContain('halden-')
   })
 
   test('a screen\'s item and view map to the surface it shows, or to the sentence it shows instead', () => {
-    expect(lookUpLiveSurface(liveSurfaceItems, 'offsite-power', 'map')).toMatchObject({ kind: 'view', view: { surface: 'map:run' } })
+    expect(lookUpLiveSurface(liveSurfaceItems, 'offsite-power', 'map')).toMatchObject({ kind: 'view', view: { surface: 'map:scene' } })
     expect(lookUpLiveSurface(liveSurfaceItems, 'offsite-power', null)).toMatchObject({ kind: 'view', view: { id: 'dashboard' } })
     expect(lookUpLiveSurface(liveSurfaceItems, 'offsite-power', 'nope')).toEqual({ kind: 'refused', reason: 'Halden: loss of offsite power has no view of this name.' })
     expect(lookUpLiveSurface(liveSurfaceItems, 'nope', 'map')).toEqual({ kind: 'refused', reason: 'Leitbild has nothing to show under this name.' })
@@ -116,15 +116,15 @@ describe('the curated list of external screens', () => {
   })
 })
 
-const fakeWorkspaces = (answer: (run: string) => Promise<string>) => {
-  const calls: Array<{ workspaceId: string; run: string; preparedId: string }> = []
+const fakeWorkspaces = (answer: (scene: string) => Promise<string>) => {
+  const calls: Array<{ workspaceId: string; scene: string; preparedId: string }> = []
   const workspaces = {
-    // The reserved Workspace is not loaded: the Runs route lists none and loads nothing.
+    // The reserved Workspace is not loaded: the scenes route lists none and loads nothing.
     getLoaded: () => undefined,
     withRuntime: async (workspaceId: string, work: (runtime: unknown) => Promise<unknown>) => await work({
-      simulationRuns: {
+      scenes: {
         ensure: async (id: string, request: { preparedId: string }) => {
-          calls.push({ workspaceId, run: id, preparedId: request.preparedId })
+          calls.push({ workspaceId, scene: id, preparedId: request.preparedId })
           return await answer(id)
         },
       },
@@ -151,34 +151,34 @@ describe('the external screens routes', () => {
     expect(await response.json()).toEqual(servedLiveSurfaceList(liveSurfaceItems))
     const other = `/api/workspaces/${newWorkspaceId()}/world/live-surfaces`
     expect((await api(new Request(`http://127.0.0.1${other}`), new URL(`http://127.0.0.1${other}`)))!.status).toBe(404)
-    expect(await api(new Request('http://127.0.0.1/api/workspaces/x/world/simulation-runs'), new URL('http://127.0.0.1/api/workspaces/x/world/simulation-runs'))).toBeNull()
-    const runs = (await api(new Request(`http://127.0.0.1${listPath}/runs`), new URL(`http://127.0.0.1${listPath}/runs`)))!
-    expect(runs.headers.get('access-control-allow-origin')).toBe('*')
-    expect(await runs.json()).toEqual([])
+    expect(await api(new Request('http://127.0.0.1/api/workspaces/x/world/scenes'), new URL('http://127.0.0.1/api/workspaces/x/world/scenes'))).toBeNull()
+    const scenes = (await api(new Request(`http://127.0.0.1${listPath}/scenes`), new URL(`http://127.0.0.1${listPath}/scenes`)))!
+    expect(scenes.headers.get('access-control-allow-origin')).toBe('*')
+    expect(await scenes.json()).toEqual([])
   })
 
-  test('ensure answers with the Run\'s state for Leitbild\'s own page, in the reserved Workspace, from the item\'s scene', async () => {
+  test('ensure answers with the scene\'s state for Leitbild\'s own page, in the reserved Workspace, from the item\'s scene', async () => {
     const { workspaces, calls } = fakeWorkspaces(async () => 'created')
     const api = createExternalScreensApi({ workspaces, screens })
-    const request = post({ run, item: 'offsite-power' })
+    const request = post({ scene, item: 'offsite-power' })
     const response = (await api(request, new URL(request.url)))!
     expect(response.status).toBe(201)
-    expect(await response.json()).toEqual({ run, state: 'created' })
-    expect(calls).toEqual([{ workspaceId: RESERVED_WORKSPACE.id, run, preparedId: liveSurfaceItems[0]!.preparedId }])
+    expect(await response.json()).toEqual({ scene, state: 'created' })
+    expect(calls).toEqual([{ workspaceId: RESERVED_WORKSPACE.id, scene, preparedId: liveSurfaceItems[0]!.preparedId }])
   })
 
   test('ensure refuses another site, a form or text body, a bad run id, an unknown item and another Workspace', async () => {
     const { workspaces, calls } = fakeWorkspaces(async () => 'existing')
     const api = createExternalScreensApi({ workspaces, screens })
     const status = async (request: Request) => (await api(request, new URL(request.url)))!.status
-    expect(await status(post({ run, item: 'offsite-power' }, { Origin: 'https://synergon.mightwork.ai' }))).toBe(403)
-    expect(await status(post({ run, item: 'offsite-power' }, { Origin: 'http://localhost:4173' }))).toBe(403)
-    expect(await status(new Request(`http://127.0.0.1${listPath}/ensure`, { method: 'POST', headers: { Origin: 'https://leitbild.app', 'Content-Type': 'text/plain' }, body: JSON.stringify({ run, item: 'offsite-power' }) }))).toBe(415)
-    expect(await status(post({ run: 'run-123', item: 'offsite-power' }))).toBe(400)
-    expect(await status(post({ run, item: 'offsite-power', extra: 1 }))).toBe(400)
+    expect(await status(post({ scene, item: 'offsite-power' }, { Origin: 'https://synergon.mightwork.ai' }))).toBe(403)
+    expect(await status(post({ scene, item: 'offsite-power' }, { Origin: 'http://localhost:4173' }))).toBe(403)
+    expect(await status(new Request(`http://127.0.0.1${listPath}/ensure`, { method: 'POST', headers: { Origin: 'https://leitbild.app', 'Content-Type': 'text/plain' }, body: JSON.stringify({ scene, item: 'offsite-power' }) }))).toBe(415)
+    expect(await status(post({ scene: 'scene-123', item: 'offsite-power' }))).toBe(400)
+    expect(await status(post({ scene, item: 'offsite-power', extra: 1 }))).toBe(400)
     expect(await status(post('{not json'))).toBe(400)
-    expect(await status(post({ run, item: 'nothing-here' }))).toBe(404)
-    expect(await status(post({ run, item: 'offsite-power' }, {}, `/api/workspaces/${newWorkspaceId()}/world/live-surfaces/ensure`))).toBe(404)
+    expect(await status(post({ scene, item: 'nothing-here' }))).toBe(404)
+    expect(await status(post({ scene, item: 'offsite-power' }, {}, `/api/workspaces/${newWorkspaceId()}/world/live-surfaces/ensure`))).toBe(404)
     expect(await status(new Request(`http://127.0.0.1${listPath}/ensure`, { headers: { Origin: 'https://leitbild.app' } }))).toBe(405)
     expect(calls).toHaveLength(0)
   })

@@ -15,16 +15,16 @@ import { operationConsequenceSchema, type OperationConsequence } from './consequ
 // that stored write, validated again, under the approver's own command; World
 // never regenerates it from the proposer's text. A proposal lapses at a fixed
 // plant time, extended once only by a person's explicit command (plan QA-9),
-// never by a read; it never lapses within a minute of wall time, so a Run at
+// never by a read; it never lapses within a minute of wall time, so a scene at
 // maximum pace leaves a person time to decide. These are pure transitions on
 // the Plant's proposal book; the Pack adapter persists the book and journals
-// each transition as a durable Run event.
+// each transition as a durable scene event.
 
 /** Plant time a proposal stands for unless a person extends it (plan §4.4). */
 export const PROPOSAL_LIFETIME_MS = 120_000
 /** The one extension a person may give it. */
 export const PROPOSAL_EXTENSION_MS = 60_000
-/** Wall time a proposal stands at least, whatever the Run's pace. */
+/** Wall time a proposal stands at least, whatever the scene's pace. */
 export const PROPOSAL_WALL_FLOOR_MS = 60_000
 export const PROPOSAL_REASON_MAX_LENGTH = 300
 export const PROPOSAL_PROCEDURE_STEP_MAX_LENGTH = 120
@@ -32,7 +32,7 @@ export const PROPOSAL_EVIDENCE_MAX = 6
 /** Closed proposals the book keeps for the operations log; open ones are never dropped. */
 export const CLOSED_PROPOSALS_KEPT = 32
 
-/** Who a command comes from, as core tells the Pack from the caller's actor: a person, an AI agent, or the Run itself (scene, automation). */
+/** Who a command comes from, as core tells the Pack from the caller's actor: a person, an AI agent, or the scene itself (scene, automation). */
 export const operationOriginSchema = z.enum(['person', 'ai', 'system'])
 export type OperationOrigin = z.infer<typeof operationOriginSchema>
 
@@ -101,7 +101,7 @@ export interface ProposalWrite {
 
 export type ProposalTransitionType = 'recorded' | 'extended' | Exclude<ProposalStatus, 'pending'>
 
-/** A change to one proposal, for the durable Run event the adapter journals. */
+/** A change to one proposal, for the durable scene event the adapter journals. */
 export interface ProposalTransition {
   readonly type: ProposalTransitionType
   readonly proposal: ProcessPlantProposal
@@ -343,7 +343,7 @@ export const reviewProposal = (proposal: ProcessPlantProposal, ports: Pick<Propo
   }
 }
 
-/** The durable Run event a transition is journaled as: its signal type and payload. */
+/** The durable scene event a transition is journaled as: its signal type and payload. */
 export const proposalEvent = (transition: ProposalTransition): { readonly type: string; readonly payload: Readonly<Record<string, unknown>> } => ({
   type: `process-plant.proposal.${transition.type}`,
   payload: {

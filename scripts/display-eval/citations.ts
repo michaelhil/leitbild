@@ -10,11 +10,11 @@
  * Round 2 (R40) adds guard v2; round 3 (R41) asks with the citation-format line and adds guard v3; P2 E0 adds
  * guard v3 with pack-neutral naming (v3n), which P2 ships.
  *
- *   OPENROUTER_API_KEY=… bun scripts/display-eval/citations.ts <absolute-out-dir> --budget=<USD> [--runs=<id,…>] [--round=2|3]
+ *   OPENROUTER_API_KEY=… bun scripts/display-eval/citations.ts <absolute-out-dir> --budget=<USD> [--scenes=<id,…>] [--round=2|3]
  */
 import { mkdir } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
-import { FROZEN_SPECS, freezeRun, type FrozenRun } from './frozen-runs.ts'
+import { FROZEN_SPECS, freezeScene, type FrozenScene } from './frozen-scenes.ts'
 import { buildCard, cardLimits, cardText, type Card } from './cards.ts'
 import { chat, createLedger, type ChatMessage, type Ledger } from './openrouter.ts'
 import { REPLAY_SKILL, REPLAY_TOOLS } from './replay.ts'
@@ -280,7 +280,7 @@ export const CITATION_CASES: ReadonlyArray<CitationCase> = [
   { kind: 'since', language: 'nb', question: 'Siden når har disse tilstandene vart?' },
 ]
 
-/** Round 2 (R40): fresh questions that ask for values, seeds per case, two-card cases only on Runs with two assets. */
+/** Round 2 (R40): fresh questions that ask for values, seeds per case, two-card cases only on scenes with two assets. */
 export const CITATION_CASES_R2: ReadonlyArray<CitationCase> = [
   { kind: 'single', language: 'en', question: 'Report the readings that matter most, each with its value.' },
   { kind: 'single', language: 'en', question: 'Which readings are furthest from normal, and by how much?' },
@@ -320,43 +320,43 @@ export const CITATION_CASES_R3: ReadonlyArray<CitationCase> = [
   { kind: 'since', language: 'nb', question: 'Hvilken tilstand er eldst, og hva viser den?' },
 ]
 
-/** The Runs with observation content (plant, grid or weather): T10 needs numbers on its cards. */
-export const CITATION_RUNS = ['halden-normal-operation', 'halden-offsite-power-restoration', 'nordic-frequency-event', 'nordland-corridor-security', 'integrated-all-packs']
+/** The scenes with observation content (plant, grid or weather): T10 needs numbers on its cards. */
+export const CITATION_SCENES = ['halden-normal-operation', 'halden-offsite-power-restoration', 'nordic-frequency-event', 'nordland-corridor-security', 'integrated-all-packs']
 
-/** The cards of one frozen Run: the first two observed assets' lead values, and states with their `since`. */
-export const cardsOf = async (frozen: FrozenRun) => {
+/** The cards of one frozen scene: the first two observed assets' lead values, and states with their `since`. */
+export const cardsOf = async (frozen: FrozenScene) => {
   const assets = frozen.context.text.split('\n').filter(line => / · lead: /.test(line)).map(line => line.slice(2).split(' · ')[0]!)
-  const leadOf = async (objectId: string) => [...(await frozen.searchRun.port.read({ leads: [{ objectId: objectId as never, count: 8 }] })).leads[0] ?? []]
+  const leadOf = async (objectId: string) => [...(await frozen.searchScene.port.read({ leads: [{ objectId: objectId as never, count: 8 }] })).leads[0] ?? []]
   const first = assets[0]!
-  // The second card: an asset of another pack where there is one, else the next asset; a Run with one asset has none.
-  const packOf = (objectId: string) => frozen.searchRun.objects.find(object => object.id === objectId)?.packId
+  // The second card: an asset of another pack where there is one, else the next asset; a scene with one asset has none.
+  const packOf = (objectId: string) => frozen.searchScene.objects.find(object => object.id === objectId)?.packId
   const second = assets.find(objectId => objectId !== first && packOf(objectId) !== packOf(first)) ?? assets.find(objectId => objectId !== first) ?? null
-  const single = await buildCard(frozen.searchRun, await leadOf(first), 1)
-  const other = second === null ? null : await buildCard(frozen.searchRun, await leadOf(second), single.items.length + 1)
+  const single = await buildCard(frozen.searchScene, await leadOf(first), 1)
+  const other = second === null ? null : await buildCard(frozen.searchScene, await leadOf(second), single.items.length + 1)
   // States with a `since`: the declared observables of the assets, in context order, whose read carries one, up to 6.
   const withSince: string[] = []
   for (const objectId of assets) {
-    const [declaration] = await frozen.searchRun.port.declarations([objectId as never])
+    const [declaration] = await frozen.searchScene.port.declarations([objectId as never])
     const refs = declaration !== undefined && !('refused' in declaration) ? declaration.observables.map(observable => observable.ref) : []
     for (let start = 0; start < refs.length && withSince.length < 6; start += 64) {
-      for (const observation of (await frozen.searchRun.port.read({ refs: refs.slice(start, start + 64) })).observations) if (observation.since !== undefined && withSince.length < 6) withSince.push(observation.ref)
+      for (const observation of (await frozen.searchScene.port.read({ refs: refs.slice(start, start + 64) })).observations) if (observation.since !== undefined && withSince.length < 6) withSince.push(observation.ref)
     }
     if (withSince.length >= 6) break
   }
-  const since = withSince.length === 0 ? null : await buildCard(frozen.searchRun, withSince, 1)
+  const since = withSince.length === 0 ? null : await buildCard(frozen.searchScene, withSince, 1)
   return { single, multi: other === null ? null : [single, other] as const, since }
 }
 
-export const citationCase = async (frozen: FrozenRun, cards: ReadonlyArray<Card>, question: string, language: 'en' | 'nb', ledger: Ledger, seed?: number, format?: string) => {
+export const citationCase = async (frozen: FrozenScene, cards: ReadonlyArray<Card>, question: string, language: 'en' | 'nb', ledger: Ledger, seed?: number, format?: string) => {
   const messages: ChatMessage[] = [{ role: 'system', content: format === undefined ? REPLAY_SKILL : `${REPLAY_SKILL}\n${format}` }, { role: 'user', content: question }]
   cards.forEach((card, index) => {
     const id = `call_card_${index + 1}`
-    messages.push({ role: 'assistant', content: null, tool_calls: [{ id, type: 'function', function: { name: 'display_compose', arguments: JSON.stringify({ title: `Display ${index + 1}`, subjects: [card.items[0]?.subject && 'ref' in card.items[0].subject ? card.items[0].subject.ref.split('#')[0] : 'run'] }) } }] })
+    messages.push({ role: 'assistant', content: null, tool_calls: [{ id, type: 'function', function: { name: 'display_compose', arguments: JSON.stringify({ title: `Display ${index + 1}`, subjects: [card.items[0]?.subject && 'ref' in card.items[0].subject ? card.items[0].subject.ref.split('#')[0] : 'scene'] }) } }] })
     messages.push({ role: 'tool', tool_call_id: id, content: cardText(card) })
   })
   const result = await chat(ledger, messages, REPLAY_TOOLS, 4_000, 'none', seed)
   const answer = result.message.content ?? ''
-  const limits = new Map((await Promise.all(cards.map(card => cardLimits(frozen.searchRun, card)))).flatMap(map => [...map]))
+  const limits = new Map((await Promise.all(cards.map(card => cardLimits(frozen.searchScene, card)))).flatMap(map => [...map]))
   return { answer, costUsd: result.costUsd, score: scoreCitations(answer, cards, language, limits), limits: Object.fromEntries(limits) }
 }
 
@@ -393,8 +393,8 @@ if (import.meta.main) {
   const [directory, ...rest] = Bun.argv.slice(2)
   const option = (name: string) => rest.find(argument => argument.startsWith(`--${name}=`))?.slice(name.length + 3)
   const budget = Number(option('budget'))
-  if (!directory || !isAbsolute(directory) || !(budget > 0)) throw new Error('Usage: citations.ts <absolute-out-dir> --budget=<USD> [--runs=<id,…>] [--round=2|3]')
-  const runs = option('runs')?.split(',') ?? CITATION_RUNS
+  if (!directory || !isAbsolute(directory) || !(budget > 0)) throw new Error('Usage: citations.ts <absolute-out-dir> --budget=<USD> [--scenes=<id,…>] [--round=2|3]')
+  const scenes = option('scenes')?.split(',') ?? CITATION_SCENES
   // Round 2 (R40): its own questions, a seed per case, and a second pass of the single and two-card questions (seed
   // + 1000) only if the first leaves fewer than 200 cited numbers (pre-registered). Round 3 (R41): the same with its
   // own questions, seeds from 60 000, the citation-format line, and 300 numbers cited by guard v3.
@@ -406,18 +406,18 @@ if (import.meta.main) {
   const citedSoFar = () => rows.reduce((sum, row) => sum + (round === 3 ? row.score?.v3.cited ?? 0 : row.score?.v2.cited ?? 0), 0)
   for (const pass of round >= 2 ? [0, 1] : [0]) {
     if (pass === 1 && citedSoFar() >= (round === 3 ? 300 : 200)) break
-    for (const spec of FROZEN_SPECS.filter(entry => runs.includes(entry.id))) {
-    const frozen = await freezeRun(spec, join(directory, 'data'))
+    for (const spec of FROZEN_SPECS.filter(entry => scenes.includes(entry.id))) {
+    const frozen = await freezeScene(spec, join(directory, 'data'))
     try {
       const cards = await cardsOf(frozen)
       for (const [index, testCase] of cases.entries()) {
         if (pass === 1 && testCase.kind === 'since') continue
         const given = testCase.kind === 'single' ? [cards.single] : testCase.kind === 'multi' ? (cards.multi === null ? null : [...cards.multi]) : cards.since === null ? null : [cards.since]
-        if (given === null) { rows.push({ run: spec.id, case: index, pass, ...testCase, skipped: testCase.kind === 'multi' ? 'one asset in this Run' : 'no observed state with a since in this Run' }); continue }
+        if (given === null) { rows.push({ scene: spec.id, case: index, pass, ...testCase, skipped: testCase.kind === 'multi' ? 'one asset in this scene' : 'no observed state with a since in this scene' }); continue }
         const seed = round >= 2 ? (round === 3 ? 60_000 : 40_000) + pass * 1_000 + FROZEN_SPECS.indexOf(spec) * 50 + index : undefined
         const result = await citationCase(frozen, given, testCase.question, testCase.language, ledger, seed, round === 3 ? CITATION_FORMAT : undefined)
-        rows.push({ run: spec.id, case: index, pass, seed, ...testCase, ...result, cards: given })
-        console.log(JSON.stringify({ run: spec.id, case: index, kind: testCase.kind, language: testCase.language, exact: result.score.exact, malformed: result.score.malformed, flagged: result.score.flagged.length, v3: `${result.score.v3.flagged.length}/${result.score.v3.cited}`, keyed: `${result.score.keyedDisplayed}/${result.score.displayedNumbers}`, costUsd: result.costUsd }))
+        rows.push({ scene: spec.id, case: index, pass, seed, ...testCase, ...result, cards: given })
+        console.log(JSON.stringify({ scene: spec.id, case: index, kind: testCase.kind, language: testCase.language, exact: result.score.exact, malformed: result.score.malformed, flagged: result.score.flagged.length, v3: `${result.score.v3.flagged.length}/${result.score.v3.cited}`, keyed: `${result.score.keyedDisplayed}/${result.score.displayedNumbers}`, costUsd: result.costUsd }))
         await Bun.write(join(directory, 't10-rows.jsonl'), rows.map(entry => JSON.stringify(entry)).join('\n') + '\n')
       }
     } finally { await frozen.close() }

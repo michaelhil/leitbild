@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { SimulationRunId } from '../../core/model/ids.ts'
+import type { SceneId } from '../../core/model/ids.ts'
 import { withActiveRoleSet } from '../roles/role-session.ts'
 import { workspaceApiPath } from '../workspace-context.ts'
 import { layoutLiveResponseSchema, type LayoutLiveExpected, type LayoutLiveResponse } from './read-model.ts'
@@ -12,7 +12,7 @@ export interface LayoutPresence {
 }
 
 export interface LayoutLiveRoutes {
-  readonly presence: (runId: SimulationRunId, signal: AbortSignal) => Promise<LayoutPresence | null>
+  readonly presence: (sceneId: SceneId, signal: AbortSignal) => Promise<LayoutPresence | null>
   readonly read: (expected: LayoutLiveExpected, signal: AbortSignal) => Promise<unknown>
 }
 
@@ -31,7 +31,7 @@ const timer: Timer = (callback, delayMs) => { const id = setTimeout(callback, de
 
 /**
  * One acquisition per visible scope, with presence confirmed before demand and
- * every five samples. It never loads/resumes a Run. A hidden/replaced view
+ * every five samples. It never loads/resumes a scene. A hidden/replaced view
  * cancels its request and cannot absorb a late reply. Role changes recreate
  * the session, so a retained sample never acquires the new role's authority.
  */
@@ -81,17 +81,17 @@ export const createLayoutLiveSession = (config: {
     let delay = 1_000
     try {
       if (confirmedEpoch === null || acquired % 5 === 0) {
-        const presence = await config.routes.presence(config.expected.runId, active.signal)
+        const presence = await config.routes.presence(config.expected.sceneId, active.signal)
         if (!current()) return
-        if (presence === null) { update({ phase: 'missing', failure: 'This Run no longer exists' }); return }
+        if (presence === null) { update({ phase: 'missing', failure: 'This scene no longer exists' }); return }
         if (!presence.loaded) { confirmedEpoch = null; update({ phase: 'inactive', failure: null }); delay = 5_000; return }
-        if (presence.displayEpoch === null || presence.snapshotSeq === null) throw new Error('The loaded Run did not confirm its display epoch and sequence')
+        if (presence.displayEpoch === null || presence.snapshotSeq === null) throw new Error('The loaded scene did not confirm its display epoch and sequence')
         confirmedEpoch = presence.displayEpoch
       }
       const response = layoutLiveResponseSchema.parse(await config.routes.read(config.expected, active.signal))
       if (!current()) return
       if (now() - requestedWallMs > 5_000) throw new Error('Layout acquisition took over five seconds; its evidence is not current')
-      if ((Object.keys(config.expected) as ReadonlyArray<keyof LayoutLiveExpected>).some(key => config.expected[key] !== response.scope[key])) throw new Error('The layout response belongs to a different Run, model or binding')
+      if ((Object.keys(config.expected) as ReadonlyArray<keyof LayoutLiveExpected>).some(key => config.expected[key] !== response.scope[key])) throw new Error('The layout response belongs to a different scene, model or binding')
       const receivedSubjects = new Set(response.subjects.map(subject => subject.elementId))
       if (subjectIds !== null && (receivedSubjects.size !== subjectIds.size || [...receivedSubjects].some(id => !subjectIds.has(id)))) throw new Error('The layout response does not contain the complete admitted subject set')
       if (config.requiredSubjectId !== undefined && !receivedSubjects.has(config.requiredSubjectId)) throw new Error('The requested component is absent from the layout owner response')
@@ -99,7 +99,7 @@ export const createLayoutLiveSession = (config: {
         // The owner may have reset while this request was in flight. Confirm
         // its new epoch through presence, then acquire a whole fresh sample.
         confirmedEpoch = null
-        update({ phase: 'connecting', failure: 'Run changed; confirming a fresh sample' })
+        update({ phase: 'connecting', failure: 'Scene changed; confirming a fresh sample' })
         // Even a persistently inconsistent owner must not turn this bounded
         // reader into an immediate presence/read loop.
         delay = 1_000
@@ -138,7 +138,7 @@ export const createLayoutLiveSession = (config: {
 
 export type LayoutLiveSession = ReturnType<typeof createLayoutLiveSession>
 
-const runPath = (runId: SimulationRunId, suffix: string): string => withActiveRoleSet(workspaceApiPath(`/simulation-runs/${encodeURIComponent(runId)}${suffix}` as `/${string}`))
+const scenePath = (sceneId: SceneId, suffix: string): string => withActiveRoleSet(workspaceApiPath(`/scenes/${encodeURIComponent(sceneId)}${suffix}` as `/${string}`))
 
 const responseBody = async (response: Response, action: string): Promise<unknown> => {
   const body: unknown = await response.json()
@@ -148,14 +148,14 @@ const responseBody = async (response: Response, action: string): Promise<unknown
 }
 
 export const layoutLiveRoutes: LayoutLiveRoutes = {
-  presence: async (runId, signal) => {
-    const response = await fetch(runPath(runId, '/presence'), { signal })
+  presence: async (sceneId, signal) => {
+    const response = await fetch(scenePath(sceneId, '/presence'), { signal })
     if (response.status === 404) return null
     const body = z.object({ loaded: z.boolean(), displayEpoch: z.string().min(1).nullable().optional(), snapshotSeq: z.number().int().nonnegative().nullable().optional() }).passthrough()
-      .parse(await responseBody(response, 'Reading Run presence'))
+      .parse(await responseBody(response, 'Reading scene presence'))
     return { loaded: body.loaded, displayEpoch: body.displayEpoch ?? null, snapshotSeq: body.snapshotSeq ?? null }
   },
-  read: async (expected, signal) => responseBody(await fetch(runPath(expected.runId, '/displays/layout'), {
+  read: async (expected, signal) => responseBody(await fetch(scenePath(expected.sceneId, '/displays/layout'), {
     method: 'POST', signal, headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ layoutObjectId: expected.layoutObjectId, expectedRevision: expected.revision }),
   }), 'Reading layout status'),

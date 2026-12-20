@@ -5,14 +5,14 @@ import { runsOnNativeEngine } from '../engine/port.ts'
 import { compileProcessPlants, type CompiledProcessPlant } from '../plant-compiler.ts'
 import { restoredNativeCheckpointFor, restoredRuntimeCheckpointFor, restoredRuntimeStateEntryFor, type ProcessPlantRuntimeState, type ProcessPlantRuntimeStateEntry } from './runtime-state.ts'
 
-// A Run's Plants as its connect finds them: compiled, each LD-01 Plant with its native engine connected. A
-// fresh Run with an LD-01 Plant the engine cannot serve is refused (its creation refused it already). A restored
-// Run's LD-01 Plant whose engine is unavailable (no artifact here, another artifact, a refused RESTORE) connects
+// A scene's Plants as its connect finds them: compiled, each LD-01 Plant with its native engine connected. A
+// fresh scene with an LD-01 Plant the engine cannot serve is refused (its creation refused it already). A restored
+// Scene's LD-01 Plant whose engine is unavailable (no artifact here, another artifact, a refused RESTORE) connects
 // as "engine unavailable": it keeps its saved state unchanged, and nothing runs in its place.
 
 export interface UnavailableProcessPlant {
   readonly reason: string
-  /** Its state as last saved, kept unchanged and saved again with the Run's, for a later restore. */
+  /** Its state as last saved, kept unchanged and saved again with the scene's, for a later restore. */
   readonly retained?: ProcessPlantRuntimeStateEntry
 }
 
@@ -23,10 +23,10 @@ export interface ConnectedProcessPlants {
 }
 
 /**
- * A restored Run whose TS Plant was saved under another model identity (component library programme, step 8: the
+ * A restored scene whose TS Plant was saved under another model identity (component library programme, step 8: the
  * digest's sorted keys, or any changed model or library default) is refused whole, before any engine starts or any
  * slot is read: the saved values belong to another variable table, and there is no migration (AGENTS.md). The
- * adapter's refuseRestore asks it before any Pack of the Run connects, so no file of the Run is written, and the
+ * adapter's refuseRestore asks it before any Pack of the scene connects, so no file of the scene is written, and the
  * scene begins again from its beginning and says why (registry.ts, checkSaved); connect asks again.
  */
 export const refuseCheckpointsOfAnotherModel = (compiled: ReadonlyArray<CompiledProcessPlant>, runtimeState: ProcessPlantRuntimeState | null): void => {
@@ -36,7 +36,7 @@ export const refuseCheckpointsOfAnotherModel = (compiled: ReadonlyArray<Compiled
     return saved === undefined || saved.modelDigest === plant.modelDigest ? [] : [`${plant.id} (saved ${saved.modelDigest.slice(0, 12)}, now ${plant.modelDigest.slice(0, 12)})`]
   })
   if (changed.length === 0) return
-  throw Object.assign(new Error(`This Run was saved with an earlier plant model and cannot be restored: ${changed.join(', ')}. Saved plant Runs are not converted to a new model. Start a fresh Run.`), { code: 'simulation_run_failed' })
+  throw Object.assign(new Error(`This scene was saved with an earlier plant model and cannot be restored: ${changed.join(', ')}. Saved plant scenes are not converted to a new model. Start a fresh scene.`), { code: 'scene_failed' })
 }
 
 export const connectProcessPlants = async (config: {

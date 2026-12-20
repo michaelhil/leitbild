@@ -61,7 +61,7 @@ describe('what a press on an alert row opens', () => {
 
   test('the alerts section and the entity table open them through the vignette\'s opening', () => {
     const section = readFileSync(join(import.meta.dir, '../src/ui/embed/vignette/AlertsSection.svelte'), 'utf8')
-    expect(section).toContain("const target = alertRowTarget(row, section.objectIds === 'run' || section.objectIds.length > 1, section.elements)")
+    expect(section).toContain("const target = alertRowTarget(row, section.objectIds === 'scene' || section.objectIds.length > 1, section.elements)")
     expect(section).toContain("target.kind === 'element' ? opening.element(target.objectId, target.elementId) : opening.subject(target.subject)")
     const table = readFileSync(join(import.meta.dir, '../src/ui/embed/vignette/EntityTable.svelte'), 'utf8')
     expect(table).toContain('void opening?.subject(row.objectId)')

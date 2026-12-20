@@ -1,9 +1,9 @@
 <script lang="ts">
-  import type { SimulationRunId } from '../../../core/model/index.ts'
+  import type { SceneId } from '../../../core/model/index.ts'
   import { recordsPageSchema } from '../capabilities.ts'
   import type { ExternalRecord } from '../model.ts'
   import { invokeSituation } from './client.ts'
-  const { simulationRunId, sourceId, subjectId, dataRevision }: { simulationRunId: SimulationRunId; sourceId: string; subjectId: string; dataRevision: number } = $props()
+  const { sceneId, sourceId, subjectId, dataRevision }: { sceneId: SceneId; sourceId: string; subjectId: string; dataRevision: number } = $props()
   let records = $state<ExternalRecord[]>([]), error = $state(''), selected = $state(''), limited = $state(false)
   const quantityKey = (measure: { id: string; unit: string }) => JSON.stringify([measure.id, measure.unit])
   const quantities = $derived([...new Map(records.flatMap(record => record.measurements.map(measure => [quantityKey(measure), measure] as const))).values()])
@@ -15,7 +15,7 @@
   $effect(() => {
     dataRevision
     let active = true
-    void invokeSituation('records.search', { sourceId, subjectId, limit: 200 }, { simulationRunId }).then(recordsPageSchema.parse).then(page => { if (active) { records = page.records; limited = page.hasMore; error = '' } }).catch(cause => { if (active) error = String(cause) })
+    void invokeSituation('records.search', { sourceId, subjectId, limit: 200 }, { sceneId }).then(recordsPageSchema.parse).then(page => { if (active) { records = page.records; limited = page.hasMore; error = '' } }).catch(cause => { if (active) error = String(cause) })
     return () => { active = false }
   })
 </script>

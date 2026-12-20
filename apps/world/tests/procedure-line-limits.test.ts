@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { actorIdSchema, isoTimestampSchema, type CommandEnvelope, type EventId, type ProcedureStep, type SimulationRunEvent, type SimulationRunId } from '../src/core/model/index.ts'
+import { actorIdSchema, isoTimestampSchema, type CommandEnvelope, type EventId, type ProcedureStep, type SceneEvent, type SceneId } from '../src/core/model/index.ts'
 import { canInspectProcedureBranchCheck, readProcedureChecks } from '../src/features/procedures/checks-view.ts'
 import { parseProcedureMarkdown } from '../src/features/procedures/procmd.ts'
 import { composeProcedureStepView, projectProcedureStepGuidance } from '../src/features/procedures/step-view.ts'
@@ -157,19 +157,19 @@ const unbound = (tagId: string): ProcedureObservationPort => {
   const base = port()
   return { ...base, validateTags: async tags => new Map(tags.map(tag => [tag.id, { id: tag.id, status: tag.id === tagId ? 'missing' as const : 'resolved' as const, warnings: [] }])) }
 }
-const commit = async (stepId: string, branchIndex: number, observations: ProcedureObservationPort, by = ai, front?: string, basis: string | null = 'Stated basis.'): Promise<ReadonlyArray<SimulationRunEvent>> => {
+const commit = async (stepId: string, branchIndex: number, observations: ProcedureObservationPort, by = ai, front?: string, basis: string | null = 'Stated basis.'): Promise<ReadonlyArray<SceneEvent>> => {
   const run = runAt(stepId, by)
   const procedures = { runs: [run] }
-  const command: CommandEnvelope = { id: 'command:limits' as CommandEnvelope['id'], simulationRunId: 'run:limits' as SimulationRunId, actorId: by, issuedAt: time,
+  const command: CommandEnvelope = { id: 'command:limits' as CommandEnvelope['id'], sceneId: 'run:limits' as SceneId, actorId: by, issuedAt: time,
     kind: 'world.procedure.run.transition', targetObjectIds: [], payload: { runId: run.runId, stepId, branchIndex, ...(basis === null ? {} : { basis }) } }
   const actorKind = by === ai ? 'ai' as const : 'person' as const
   const prepared = await prepareProcedureCommand({ command, procedures, readDocument: async config => config.procedureId === 'OTHER' ? { ...document(front), procedureId: 'OTHER' } : document(front), observations: () => observations, actorKind })
   let seq = 1
-  const context: ProcedureCommitContext = { simulationRunId: 'run:limits' as SimulationRunId, at: time, simulationTime: time, actorKind, procedures, objectIds: new Set([plantId]),
+  const context: ProcedureCommitContext = { sceneId: 'run:limits' as SceneId, at: time, simulationTime: time, actorKind, procedures, objectIds: new Set([plantId]),
     factory: { eventId: () => `event:${seq}` as EventId, nextSeq: () => seq++ }, observations: () => observations }
   return await prepared!(context)
 }
-const selected = (events: ReadonlyArray<SimulationRunEvent>) => events.find((event): event is Extract<SimulationRunEvent, { type: 'procedure.branch.selected' }> => event.type === 'procedure.branch.selected')!
+const selected = (events: ReadonlyArray<SceneEvent>) => events.find((event): event is Extract<SceneEvent, { type: 'procedure.branch.selected' }> => event.type === 'procedure.branch.selected')!
 
 test('limits and the foldout survive the World schema; block text and step tags stay as renderers read them', () => {
   const parsed = document()
@@ -303,12 +303,12 @@ test('a person restarts a finished marked procedure with one start; an AI, and a
   const start = async (by: typeof ai, front?: string) => {
     const finished = { ...runAt('trip', by), status: 'completed' as const, driver: undefined }
     const procedures = { runs: [finished] }
-    const command: CommandEnvelope = { id: 'command:restart' as CommandEnvelope['id'], simulationRunId: 'run:limits' as SimulationRunId, actorId: by, issuedAt: time, kind: 'world.procedure.run.start', targetObjectIds: [],
+    const command: CommandEnvelope = { id: 'command:restart' as CommandEnvelope['id'], sceneId: 'run:limits' as SceneId, actorId: by, issuedAt: time, kind: 'world.procedure.run.start', targetObjectIds: [],
       payload: { sourceId: finished.sourceId, procedureId: 'TEST', scope: finished.scope } }
     const actorKind = by === ai ? 'ai' as const : 'person' as const
     const prepared = await prepareProcedureCommand({ command, procedures, readDocument: async () => document(front), observations: () => port(), actorKind })
     let seq = 1
-    return await prepared!({ simulationRunId: 'run:limits' as SimulationRunId, at: time, simulationTime: time, actorKind, procedures, objectIds: new Set([plantId]), factory: { eventId: () => `event:${seq}` as EventId, nextSeq: () => seq++ } })
+    return await prepared!({ sceneId: 'run:limits' as SceneId, at: time, simulationTime: time, actorKind, procedures, objectIds: new Set([plantId]), factory: { eventId: () => `event:${seq}` as EventId, nextSeq: () => seq++ } })
   }
   const events = await start(person)
   expect(events.map(event => event.type)).toEqual(['procedure.run.reset', 'procedure.run.started'])
@@ -329,7 +329,7 @@ describe('an unmarked document behaves as today', () => {
 })
 
 test('a person pressing a normal branch against a contradicted criterion leaves a failed mark, not a completed one', async () => {
-  const assessed = (events: ReadonlyArray<SimulationRunEvent>) => events.flatMap(event => event.type === 'procedure.step.updated' ? [event.update.assessment] : [])
+  const assessed = (events: ReadonlyArray<SceneEvent>) => events.flatMap(event => event.type === 'procedure.step.updated' ? [event.update.assessment] : [])
   expect(assessed(await commit('trip', 0, port({ 'BKR-A': true }), person))).toEqual(['failed'])
   expect(assessed(await commit('trip', 0, port(), person))).toEqual(['complete'])
   expect(assessed(await commit('trip', 0, port({ POWER: new Error('no reading') }), person))).toEqual(['complete'])
@@ -337,7 +337,7 @@ test('a person pressing a normal branch against a contradicted criterion leaves 
 })
 
 test('a decision on a marked document keeps the step\'s readings by itself', async () => {
-  const kept = (events: ReadonlyArray<SimulationRunEvent>) => selected(events).evidence
+  const kept = (events: ReadonlyArray<SceneEvent>) => selected(events).evidence
   expect(kept(await commit('judge', 0, port(), person))).toEqual([{ tagId: 'PRESSURE', reading: '14' }])
   expect(kept(await commit('judge', 0, port({ PRESSURE: new Error('no reading') }), person))).toEqual([{ tagId: 'PRESSURE', reading: 'unavailable: no reading' }])
   expect(kept(await commit('fork', 0, port({ SI: true }), person))!.map(item => item.tagId)).toEqual(['SI', 'PRESSURE'])

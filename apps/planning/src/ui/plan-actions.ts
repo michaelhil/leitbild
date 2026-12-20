@@ -4,12 +4,12 @@
 import type { PlanningSubject } from '@leitbild/contracts'
 import type { Edit } from '../plan/edit-schema.ts'
 import { staleRefusalPreface, type VersusFacts } from '../api/contract.ts'
-import { isRequestError, refusalAuthority, refusalNearest, refusalText, RUN, type ExplainResult, type GenerateInput, type PlanningClient } from './api.ts'
+import { isRequestError, refusalAuthority, refusalNearest, refusalText, SCENE, type ExplainResult, type GenerateInput, type PlanningClient } from './api.ts'
 import type { BuysPage } from './ladder.ts'
 import { whatIfRequest, type WhatIfVariant } from './what-if.ts'
 import { finishChain, mostLimiting, whyStart, type FinishStep, type Part, type WhyStart } from './explain-text.ts'
 import { createTimeFormat } from './format.ts'
-import { createNames, namesInEdits, planOptions, type DatedRow, type OptionView, type PlanModel, type RunChoice } from './model.ts'
+import { createNames, namesInEdits, planOptions, type DatedRow, type OptionView, type PlanModel, type SceneChoice } from './model.ts'
 import type { Preview } from './preview.ts'
 import { loadPlan, loadRows, readAll } from './read-plan.ts'
 import type { Context } from './status-text.ts'
@@ -33,15 +33,15 @@ export const worldReadNotice = (model: PlanModel): string => {
 }
 
 /**
- * Beside its own Run, a linked plan whose World values were never read reads them when it opens, so a refused
- * read is said on the plan screen: the Library opens a new plan for the Run even when its first read was refused.
+ * Beside its own scene, a linked plan whose World values were never read reads them when it opens, so a refused
+ * read is said on the plan screen: the Library opens a new plan for the scene even when its first read was refused.
  */
-export const readsOnOpen = (model: PlanModel, besideRun: string | null): boolean =>
-  besideRun !== null && model.inputs.settings.run?.id === besideRun && model.inputs.world.refreshedAt === null
+export const readsOnOpen = (model: PlanModel, besideScene: string | null): boolean =>
+  besideScene !== null && model.inputs.settings.scene?.id === besideScene && model.inputs.world.refreshedAt === null
 
-/** An edit that names a World item or links a Run: World values are read again after it is saved. */
+/** An edit that names a World item or links a scene: World values are read again after it is saved. */
 export const readsWorld = (edits: readonly Edit[]): boolean =>
-  edits.some(edit => ('locator' in edit && typeof edit.locator === 'string') || (edit.edit === 'plan' && typeof edit.run === 'string'))
+  edits.some(edit => ('locator' in edit && typeof edit.locator === 'string') || (edit.edit === 'plan' && typeof edit.scene === 'string'))
 
 /**
  * A change the screen already knows weakens a hard rule: removing a rule, or moving a due time later.
@@ -95,7 +95,7 @@ export const createPlanActions = (client: PlanningClient, planId: string, progre
   }
   /**
    * After a saved edit. A plan edit never reads World (a plan-only Room must not see World data), so an
-   * edit that names a World item or links a Run saves it unread; the screen then reads its values at
+   * edit that names a World item or links a scene saves it unread; the screen then reads its values at
    * once with the Workspace-scoped refresh, at the edit's new revision, so "not read yet" is never left.
    */
   const afterWrite = async (edits: readonly Edit[], linked: boolean, revision: number, keep: string | null, notice: string): Promise<Shown> => {
@@ -108,8 +108,8 @@ export const createPlanActions = (client: PlanningClient, planId: string, progre
 
   return {
     load,
-    runs: async (scene: string | undefined): Promise<readonly RunChoice[]> =>
-      (await client.catalog()).resources.filter(resource => resource.ref.type === RUN).map(resource => ({
+    scenes: async (scene: string | undefined): Promise<readonly SceneChoice[]> =>
+      (await client.catalog()).resources.filter(resource => resource.ref.type === SCENE).map(resource => ({
         id: resource.ref.id, title: resource.title,
         status: String(resource.summary.find(item => item.key === 'status')?.value ?? ''),
         matches: scene !== undefined && resource.sourceDefinition?.id === scene,
@@ -128,11 +128,11 @@ export const createPlanActions = (client: PlanningClient, planId: string, progre
     },
     apply: async (model: PlanModel, edits: readonly Edit[], authority: { name: string; reason: string } | null, keep: string | null, label: string): Promise<Shown> => {
       const saved = await client.edit(planId, model.revision, { edits: [...edits], ...(authority === null ? {} : { authority }) })
-      return afterWrite(edits, model.inputs.settings.run !== null, saved.plan.revision, keep, `Saved: ${label}.`)
+      return afterWrite(edits, model.inputs.settings.scene !== null, saved.plan.revision, keep, `Saved: ${label}.`)
     },
-    /** Links a Run the person started in World, then reads its values. */
-    link: async (model: PlanModel, run: string, keep: string | null): Promise<Shown> => {
-      const edits: Edit[] = [{ edit: 'plan', run }]
+    /** Links a scene the person started in World, then reads its values. */
+    link: async (model: PlanModel, scene: string, keep: string | null): Promise<Shown> => {
+      const edits: Edit[] = [{ edit: 'plan', scene }]
       const saved = await client.edit(planId, model.revision, { edits })
       return afterWrite(edits, true, saved.plan.revision, keep, 'Linked.')
     },
@@ -243,19 +243,19 @@ export const createPlanActions = (client: PlanningClient, planId: string, progre
       await client.baseline(planId, model.revision, { option, name, ...(note === '' ? {} : { note }) })
       return load(option, `Baseline “${name}” saved.`)
     },
-    /** Finds World items by name in the linked Run, with all their values read together. */
+    /** Finds World items by name in the linked scene, with all their values read together. */
     search: async (model: PlanModel, text: string): Promise<readonly PlanningSubject[]> => {
-      const run = model.inputs.settings.run?.id
-      if (run === undefined) throw new Error('Link a simulation first.')
-      const found = (await client.facts(run, { text, limit: 10 })).items
+      const scene = model.inputs.settings.scene?.id
+      if (scene === undefined) throw new Error('Link a simulation first.')
+      const found = (await client.facts(scene, { text, limit: 10 })).items
       if (found.length === 0) return found
-      const values = await client.facts(run, { subjects: found.map(item => item.locator) })
+      const values = await client.facts(scene, { subjects: found.map(item => item.locator) })
       return found.map(item => values.items.find(read => read.locator === item.locator) ?? item)
     },
     detail: async (model: PlanModel, locator: string): Promise<PlanningSubject> => {
-      const run = model.inputs.settings.run?.id
-      if (run === undefined) throw new Error('Link a simulation first.')
-      const found = (await client.facts(run, { subjects: [locator] })).items.find(item => item.locator === locator)
+      const scene = model.inputs.settings.scene?.id
+      if (scene === undefined) throw new Error('Link a simulation first.')
+      const found = (await client.facts(scene, { subjects: [locator] })).items.find(item => item.locator === locator)
       if (found === undefined) throw new Error('World no longer has this item.')
       return found
     },

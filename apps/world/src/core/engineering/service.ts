@@ -4,8 +4,8 @@ import { dirname, join } from 'node:path'
 import { expendableChild, type StorageBudget } from '@leitbild/module-runtime'
 import { z } from 'zod'
 import { engineeringContinuationCancelSchema, engineeringContinuationInspectSchema, engineeringContinuationReceiptSchema, engineeringContinuationSubmitSchema, type EngineeringContinuationReceipt } from '@leitbild/contracts'
-import type { SimulationRunRegistry } from '../simulation-runs/registry.ts'
-import { simulationRunIdSchema, type SimulationRunId } from '../model/ids.ts'
+import type { SceneRegistry } from '../scenes/registry.ts'
+import { sceneIdSchema, type SceneId } from '../model/ids.ts'
 import { writeAtomic } from '../storage/atomic-write.ts'
 import { captureEngineeringInputs, engineeringBasis, engineeringDigest, engineeringRefusal, engineeringSourceContext, qualifyEngineeringInputs } from './source.ts'
 import { continuationSeedSchema, continuationWorkerOutputSchema } from './worker-protocol.ts'
@@ -28,7 +28,7 @@ let queueTail: Promise<void> = Promise.resolve()
 let queued = 0
 const unavailable = (message: string): never => engineeringRefusal('engineering_job_unavailable', message)
 
-export const createEngineeringService = ({ registry, root, storageBudget }: { registry: SimulationRunRegistry; root: string; storageBudget: StorageBudget }) => {
+export const createEngineeringService = ({ registry, root, storageBudget }: { registry: SceneRegistry; root: string; storageBudget: StorageBudget }) => {
   const records = new Map<string, Record>()
   /** Comparisons saved in a form this release does not read: each is refused, and its file stays as it is. */
   const unreadable = new Set<string>()
@@ -134,10 +134,10 @@ export const createEngineeringService = ({ registry, root, storageBudget }: { re
   const qualify = async (record: Record) => {
     const basis = record.receipt.origin
     const { epoch, compiledDigest } = basis.frame
-    const result = await qualifyEngineeringInputs(registry, simulationRunIdSchema.parse(record.receipt.source.id), { profile: basis.profile, subjectId: basis.subjectId, profileRevision: basis.profileRevision, frame: { epoch, compiledDigest } })
+    const result = await qualifyEngineeringInputs(registry, sceneIdSchema.parse(record.receipt.source.id), { profile: basis.profile, subjectId: basis.subjectId, profileRevision: basis.profileRevision, frame: { epoch, compiledDigest } })
     if (!result.allowed) return unavailable(result.reason ?? 'Original source is unavailable')
   }
-  const get = async (id: SimulationRunId, jobId: string) => {
+  const get = async (id: SceneId, jobId: string) => {
     await ready
     if (unreadable.has(jobId)) return unavailable('This comparison was saved by another release and can no longer be read; compare again')
     const record = records.get(jobId)
@@ -211,9 +211,9 @@ export const createEngineeringService = ({ registry, root, storageBudget }: { re
     }
   }
   return {
-    capture: (id: SimulationRunId, input: unknown) => captureEngineeringInputs(registry, id, input),
-    qualify: (id: SimulationRunId, input: unknown) => qualifyEngineeringInputs(registry, id, input),
-    submit: (id: SimulationRunId, actor: string, key: string | undefined, raw: unknown) => exclusive(async () => {
+    capture: (id: SceneId, input: unknown) => captureEngineeringInputs(registry, id, input),
+    qualify: (id: SceneId, input: unknown) => qualifyEngineeringInputs(registry, id, input),
+    submit: (id: SceneId, actor: string, key: string | undefined, raw: unknown) => exclusive(async () => {
       await ready; await reap()
       if (closed) return unavailable('Engineering service is closing')
       if (!key || key.length > 200) return engineeringRefusal('engineering_key_required', 'Supply a nonempty idempotency key for this submission')
@@ -282,13 +282,13 @@ export const createEngineeringService = ({ registry, root, storageBudget }: { re
       return page(record)
       } finally { if (!scheduled) queued-- }
     }),
-    inspect: async (id: SimulationRunId, raw: unknown) => {
+    inspect: async (id: SceneId, raw: unknown) => {
       const input = engineeringContinuationInspectSchema.parse(raw), record = await get(id, input.jobId)
       if (record.receipt.status === 'running') await output(record)
       await qualify(record)
       return page(record, input.offset, input.limit)
     },
-    cancel: async (id: SimulationRunId, raw: unknown) => {
+    cancel: async (id: SceneId, raw: unknown) => {
       const input = engineeringContinuationCancelSchema.parse(raw)
       await ready
       const record = records.get(input.jobId)
@@ -302,7 +302,7 @@ export const createEngineeringService = ({ registry, root, storageBudget }: { re
     },
     // Lifecycle-owned cleanup does not read/qualify the disappearing parent.
     // Increment before the first await to fence an in-flight admission too.
-    invalidateSource: async (id: SimulationRunId, remove: boolean, hold = false) => {
+    invalidateSource: async (id: SceneId, remove: boolean, hold = false) => {
       if (hold) blockedSources.add(id)
       sourceGenerations.set(id, (sourceGenerations.get(id) ?? 0) + 1)
       await ready
@@ -311,7 +311,7 @@ export const createEngineeringService = ({ registry, root, storageBudget }: { re
       if (remove) for (const [jobId] of matching) { await rm(folder(jobId), { recursive: true, force: true }); records.delete(jobId); writes.delete(jobId) }
       if (hold) for (const [key, expired] of expiredKeys) if (expired.sourceId === String(id)) { await rm(folder(expired.jobId), { recursive: true, force: true }); expiredKeys.delete(key) }
     },
-    releaseSource: (id: SimulationRunId) => { blockedSources.delete(id) },
+    releaseSource: (id: SceneId) => { blockedSources.delete(id) },
     busy: () => running.size > 0,
     close: async () => {
       closed = true; await ready; await serial

@@ -1,6 +1,6 @@
 import { describe, expect, spyOn, test } from 'bun:test'
 import { Database } from 'bun:sqlite'
-import { createRunHistorian, type RunHistorian } from '../src/features/historian/store.ts'
+import { createSceneHistorian, type SceneHistorian } from '../src/features/historian/store.ts'
 import { historianSampleBudget } from '../src/features/historian/policy.ts'
 import type { IsoTimestamp, RecordingSeriesQuery } from '../src/core/model/index.ts'
 import { mkdtemp, readFile, rm, stat } from 'node:fs/promises'
@@ -8,15 +8,15 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 const at = (value: string): IsoTimestamp => value as IsoTimestamp
-const rawPage = (historian: RunHistorian, query: Omit<RecordingSeriesQuery, 'mode'> = {}) => {
+const rawPage = (historian: SceneHistorian, query: Omit<RecordingSeriesQuery, 'mode'> = {}) => {
   const page = historian.query({ ...query, mode: 'raw' })
   if (page.mode !== 'raw') throw new Error('Expected raw historian page')
   return page
 }
 
-describe('Run Historian', () => {
+describe('Scene Historian', () => {
   test('default summary matches the whole raw interval, retains interior excursions and quality, and skips raw-page SQL', () => {
-    const historian = createRunHistorian(':memory:')
+    const historian = createSceneHistorian(':memory:')
     try {
       historian.record('plant.local', { descriptors: [{ id: 'power', subjectId: 'plant', signalId: 'power', title: 'Power', valueType: 'number', unit: 'MW' }], samples: [10, 100, 10].map((value, index) => ({ seriesId: 'power', value, quality: (['good', 'bad', 'uncertain'] as const)[index]!, observedAt: at(`2026-01-01T00:00:0${index + 1}.000Z`) })) })
       const scope = { runtimeId: 'plant.local', seriesId: 'power', from: '2026-01-01T00:00:01Z', to: '2026-01-01T00:00:03Z' }
@@ -34,7 +34,7 @@ describe('Run Historian', () => {
   })
 
   for (const timeAxis of ['observed', 'simulation'] as const) test(`equal timestamps paginate without duplication and page-two summary covers the whole ${timeAxis} interval`, () => {
-    const historian = createRunHistorian(':memory:')
+    const historian = createSceneHistorian(':memory:')
     try {
       const observedAt = at('2026-01-01T00:00:01.000Z')
       const simulationTime = at('2026-01-01T10:00:01.000Z')
@@ -53,7 +53,7 @@ describe('Run Historian', () => {
   })
 
   test('a series window reads the newest up to its limit, and with them the window\'s oldest where asked, never the rows between', () => {
-    const historian = createRunHistorian(':memory:')
+    const historian = createSceneHistorian(':memory:')
     try {
       const second = (index: number) => at(`2026-01-01T10:00:${String(index).padStart(2, '0')}.000Z`)
       historian.record('plant.local', { descriptors: [{ id: 'level', subjectId: 'sg', signalId: 'level', title: 'Level', valueType: 'number', unit: '%' }], samples: Array.from({ length: 30 }, (_, index) => ({ seriesId: 'level', value: index, observedAt: second(index), simulationTime: second(index), quality: 'good' as const })) })
@@ -69,7 +69,7 @@ describe('Run Historian', () => {
   })
 
   test('raw wide exports retain row identities but do not numerically combine multiple actual series', () => {
-    const historian = createRunHistorian(':memory:')
+    const historian = createSceneHistorian(':memory:')
     try {
       const observedAt = at('2026-01-01T00:00:01.000Z')
       for (const [runtimeId, value, unit] of [['plant.one', 10, 'MW'], ['plant.two', 1000, 'kW']] as const) {
@@ -83,7 +83,7 @@ describe('Run Historian', () => {
   })
 
   test('later appends change live whole-window aggregates without changing the meaning of a raw cursor', () => {
-    const historian = createRunHistorian(':memory:')
+    const historian = createSceneHistorian(':memory:')
     try {
       const scope = { runtimeId: 'test.local', seriesId: 'signal' }
       const sample = (value: number) => ({ seriesId: 'signal', value, observedAt: at(`2026-01-01T00:00:0${value}.000Z`), quality: 'good' as const })
@@ -99,7 +99,7 @@ describe('Run Historian', () => {
   })
 
   test('summary requires exact scope and rejects raw cursors at the store boundary', () => {
-    const historian = createRunHistorian(':memory:')
+    const historian = createSceneHistorian(':memory:')
     try {
       for (const query of [{}, { runtimeId: 'test.local' }, { seriesId: 'signal' }, { runtimeId: 'test.local', seriesId: 'signal', beforeSequence: 2 }, { runtimeId: 'test.local', seriesId: 'signal', from: 'invalid' }, { runtimeId: 'test.local', seriesId: 'signal', from: '2026-01-02T00:00:00Z', to: '2026-01-01T00:00:00Z' }]) expect(() => historian.query(query)).toThrow()
       expect(() => rawPage(historian, { beforeSequence: 0 })).toThrow()
@@ -109,7 +109,7 @@ describe('Run Historian', () => {
   })
 
   test('an empty interval has no sampled series, numeric values or endpoints and preserves known retained bounds', () => {
-    const historian = createRunHistorian(':memory:')
+    const historian = createSceneHistorian(':memory:')
     try {
       const scope = { runtimeId: 'test.local', seriesId: 'signal' }
       historian.record(scope.runtimeId, { descriptors: [{ id: scope.seriesId, subjectId: 'asset', signalId: 'signal', title: 'Signal', valueType: 'number' }], samples: [{ seriesId: scope.seriesId, value: 8, observedAt: at('2026-01-01T00:00:01.000Z'), quality: 'good' }] })
@@ -123,7 +123,7 @@ describe('Run Historian', () => {
   test('storage accounting includes live WAL and shared-memory files', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'historian-wal-'))
     const path = join(dir, 'history.sqlite')
-    const historian = createRunHistorian(path, { limits: { minFreeBytes: 0 } })
+    const historian = createSceneHistorian(path, { limits: { minFreeBytes: 0 } })
     try {
       historian.record('test', { descriptors: [{ id: 's', subjectId: 'asset', signalId: 'n', title: 'N', valueType: 'number' }], samples: [{ seriesId: 's', value: 1, observedAt: at(new Date().toISOString()), quality: 'good' }] })
       const status = historian.status()
@@ -138,12 +138,12 @@ describe('Run Historian', () => {
     const path = join(dir, 'history.sqlite')
     try {
       const descriptor = { id: 'series:text', subjectId: 'asset', signalId: 'text', title: 'Text', valueType: 'string' as const }
-      const original = createRunHistorian(path, { limits: { minFreeBytes: 0 } })
+      const original = createSceneHistorian(path, { limits: { minFreeBytes: 0 } })
       original.record('test', { descriptors: [descriptor], samples: Array.from({ length: 200 }, (_, index) => ({ seriesId: descriptor.id, observedAt: at('2026-01-01T00:00:00.000Z'), value: `${index} ${'x'.repeat(1000)}`, quality: 'good' as const })) })
       original.close()
       expect((await stat(path)).size).toBeGreaterThan(64 * 1024)
       const before = await readFile(path)
-      const limited = createRunHistorian(path, { limits: { maxBytes: 64 * 1024, minFreeBytes: 0 } })
+      const limited = createSceneHistorian(path, { limits: { maxBytes: 64 * 1024, minFreeBytes: 0 } })
       try {
         limited.record('test', { descriptors: [], samples: [{ seriesId: descriptor.id, observedAt: at(new Date().toISOString()), value: 'new', quality: 'good' }] })
         expect(limited.status()).toMatchObject({ sampleCount: 200, captureState: 'limited', discardedSinceOpen: 1 })
@@ -153,7 +153,7 @@ describe('Run Historian', () => {
     } finally { await rm(dir, { recursive: true, force: true }) }
   })
   test('rejects changed units and mismatched value types atomically', () => {
-    const historian = createRunHistorian(':memory:')
+    const historian = createSceneHistorian(':memory:')
     const descriptor = { id: 'series:power', subjectId: 'plant', signalId: 'power', title: 'Power', valueType: 'number' as const, unit: 'MW' }
     historian.record('plant.local', { descriptors: [descriptor], samples: [] })
     expect(() => historian.record('plant.local', { descriptors: [{ ...descriptor, unit: 'kW' }], samples: [] })).toThrow('semantics changed')
@@ -165,7 +165,7 @@ describe('Run Historian', () => {
   test('retains a bounded recent window and paginates equal times by sequence on either time axis', () => {
     let now = Date.parse('2026-01-01T00:00:10.000Z')
     // The smallest byte budget: its sample budget is derived, a hundred-odd samples.
-    const historian = createRunHistorian(':memory:', { limits: { maxBytes: 64 * 1024, maxAgeMs: 20_000 }, now: () => now })
+    const historian = createSceneHistorian(':memory:', { limits: { maxBytes: 64 * 1024, maxAgeMs: 20_000 }, now: () => now })
     const { maxSamples } = historian.status().limits
     expect(maxSamples).toBe(historianSampleBudget(64 * 1024))
     const observedAt = at('2026-01-01T00:00:10.000Z')
@@ -210,7 +210,7 @@ describe('Run Historian', () => {
     historian.close()
   })
   test('persists typed samples, exposes descriptors, and applies bounded filters', () => {
-    const historian = createRunHistorian(':memory:')
+    const historian = createSceneHistorian(':memory:')
     try {
       historian.record('process-plant.local', {
         descriptors: [{
@@ -271,7 +271,7 @@ describe('Run Historian', () => {
   })
 
   test('rejects samples whose series has not been described', () => {
-    const historian = createRunHistorian(':memory:')
+    const historian = createSceneHistorian(':memory:')
     try {
       expect(() => historian.record('process-plant.local', {
         descriptors: [],

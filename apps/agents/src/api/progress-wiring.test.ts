@@ -34,7 +34,7 @@ describe('progress line wiring', () => {
 
   test('an accepted change posts its say line while the turn runs, and the answer follows as the only reply', async () => {
     const workspaceId = newWorkspaceId()
-    const run = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.simulation-run', id: 'run-1' })
+    const scene = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.scene', id: 'scene-1' })
     const transition = 'world.procedure.run.transition'
     const observedAt = new Date().toISOString()
     const invoked: unknown[] = []
@@ -43,11 +43,11 @@ describe('progress line wiring', () => {
       fetch: async request => {
         const path = new URL(request.url).pathname
         if (path.endsWith('/resources')) return Response.json({ workspaceId, modules: [{ moduleId: 'world', status: 'ready' }], resources: [
-          { ref: run, title: 'Unit 1', capabilityIds: [transition], links: [], summary: [], observedAt },
+          { ref: scene, title: 'Unit 1', capabilityIds: [transition], links: [], summary: [], observedAt },
         ] })
         if (path.endsWith('/definitions')) return Response.json({ workspaceId, modules: [{ moduleId: 'world', status: 'ready' }], definitions: [] })
         if (path.endsWith('/capabilities')) return Response.json({ workspaceId, modules: [{ moduleId: 'world', status: 'ready' }], capabilities: [
-          { id: transition, moduleId: 'world', kind: 'command', scope: { kind: 'resource', resourceType: run.type }, title: 'Transition', description: 'Answer the current step.', risk: 'write', idempotent: false, inputSchema: { type: 'object' }, outputSchema: { type: 'object' } },
+          { id: transition, moduleId: 'world', kind: 'command', scope: { kind: 'resource', resourceType: scene.type }, title: 'Transition', description: 'Answer the current step.', risk: 'write', idempotent: false, inputSchema: { type: 'object' }, outputSchema: { type: 'object' } },
         ] })
         invoked.push(await request.json())
         return Response.json({ result: { ok: true, next: { stepId: '2' } } })
@@ -97,8 +97,8 @@ describe('progress line wiring', () => {
       // One turn of two passes: neither the line nor the answer started another.
       expect(requests).toHaveLength(2)
       expect(invoked).toEqual([
-        expect.objectContaining({ resource: run, input: { stepId: '1', branchIndex: 0 } }),
-        expect.objectContaining({ resource: run, input: { stepId: '2', branchIndex: 0 } }),
+        expect.objectContaining({ resource: scene, input: { stepId: '1', branchIndex: 0 } }),
+        expect.objectContaining({ resource: scene, input: { stepId: '2', branchIndex: 0 } }),
       ])
       expect(JSON.stringify(invoked)).not.toContain('RTB-A')
       // Live: the line was in the Room before the turn's next model pass.

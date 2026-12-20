@@ -1,6 +1,6 @@
 // Increment 2 "Choose", the journey's steps 1-4 (design §7, §8 "Journey, batch 2"), through the plan screen's
 // own client (ui/api.ts: Host's invoke route, actor kind human) on real World, Host and Planning, from the
-// frozen Train A case (its World values already read, so the plan links no Run): understand, first plan,
+// frozen Train A case (its World values already read, so the plan links no scene): understand, first plan,
 // explore, change and compare. Every result fits 4 KB. Planning runs on lane S's solver and lane K's checker; lane K's own judge
 // (buysHonesty) reads every "what overtime buys" section.
 import { afterAll, expect, test } from 'bun:test'

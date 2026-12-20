@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test'
-import type { SimulationRunId } from '../src/core/model/ids.ts'
+import type { SceneId } from '../src/core/model/ids.ts'
 import type { VignetteSample, VignetteView } from '../src/features/displays/compose/model.ts'
 import type { WireSample } from '../src/features/displays/compose/wire.ts'
 import { stripDrawing } from '../src/ui/embed/vignette/trend.ts'
-import { createVignetteSession, GAP_MS, INACTIVE_RETRY_MS, SAMPLE_BACKOFF_MS, SAMPLE_INTERVAL_MS, sampleStale, STALE_AFTER_MS, type RunPresence, type VignetteSnapshot } from '../src/ui/embed/vignette/vignette-client.ts'
+import { createVignetteSession, GAP_MS, INACTIVE_RETRY_MS, SAMPLE_BACKOFF_MS, SAMPLE_INTERVAL_MS, sampleStale, STALE_AFTER_MS, type ScenePresence, type VignetteSnapshot } from '../src/ui/embed/vignette/vignette-client.ts'
 
-// The vignette's link to its Run (architecture B1): presence before anything,
-// never loading a Run; the view once; the values first, then the history with
+// The vignette's link to its scene (architecture B1): presence before anything,
+// never loading a scene; the view once; the values first, then the history with
 // the sample asked straight after them, on open and again after a gap; one
 // sample a second while shown, none while hidden.
 
@@ -15,16 +15,16 @@ const levelPen: Pen = { ref: 'unit-1#level', label: 'Unit 1 · Level', quantity:
 const trendOf = (pens: ReadonlyArray<Pen>): VignetteView => ({ title: 'Level', sections: [{ kind: 'trend', rows: 4, horizonMs: 600_000, strips: [pens] }] })
 const view = trendOf([levelPen])
 
-const harness = (presence: (at: string) => RunPresence | null, readHistory = true) => {
+const harness = (presence: (at: string) => ScenePresence | null, readHistory = true) => {
   let wall = 0
   let runMs = Date.parse('2026-10-21T10:00:00.000Z')
   const timers: Array<{ at: number; run: () => void; cancelled: boolean }> = []
   const calls: string[] = []
-  /** How long the Run takes to answer a sample, on the fake clock. */
+  /** How long the scene takes to answer a sample, on the fake clock. */
   let latencyMs = 0
   /** The quality the level reads with. */
   let quality: VignetteSample['observations'][number]['quality'] = 'good'
-  /** How long the Run takes to answer a sample asked at this wall time: `latencyMs`, unless a test says otherwise. */
+  /** How long the scene takes to answer a sample asked at this wall time: `latencyMs`, unless a test says otherwise. */
   let answering = (_wall: number): number => latencyMs
   const later = <T>(value: () => T): Promise<T> => {
     const ms = answering(wall)
@@ -38,7 +38,7 @@ const harness = (presence: (at: string) => RunPresence | null, readHistory = tru
     ...(history === undefined ? {} : { series: { 'unit-1.level': { holdMs: 90_000, points: [{ t: history.fromMs + 1_000, v: 30 }] } } }),
   })
   const session = createVignetteSession({
-    runId: 'run-1' as SimulationRunId,
+    sceneId: 'scene-1' as SceneId,
     state: '{"title":"Level"}',
     readHistory,
     routes: {
@@ -76,7 +76,7 @@ const harness = (presence: (at: string) => RunPresence | null, readHistory = tru
   }
 }
 
-const loaded = (at: string): RunPresence => ({ loaded: true, at })
+const loaded = (at: string): ScenePresence => ({ loaded: true, at })
 
 describe('vignette session', () => {
   test('a current-value-only inspection never acquires records, including after a hidden gap', async () => {
@@ -107,7 +107,7 @@ describe('vignette session', () => {
     await run.advance(0)
     expect(run.calls).toEqual(['presence', 'view', 'sample', 'history 600000'])
     expect(run.last().recordsDue).toBeUndefined()
-    // The record keeps the hold the Run served it with.
+    // The record keeps the hold the scene served it with.
     expect(run.last().series.get('unit-1#level')).toMatchObject({ holdMs: 90_000 })
     expect(run.last().series.get('unit-1#level')?.points.length).toBe(2)
     await run.advance(3 * SAMPLE_INTERVAL_MS)
@@ -117,7 +117,7 @@ describe('vignette session', () => {
     run.session.close()
   })
 
-  test('hidden, it asks the Run nothing; shown again after a gap it reads presence, its values, then the history again', async () => {
+  test('hidden, it asks the scene nothing; shown again after a gap it reads presence, its values, then the history again', async () => {
     const run = harness(loaded)
     run.session.start()
     await run.settle()
@@ -145,7 +145,7 @@ describe('vignette session', () => {
     const timers: Array<{ delayMs: number; run: () => void }> = []
     const plain: VignetteView = { title: 'Level', sections: [{ kind: 'values', rows: 2, values: [{ ...levelPen, series: null }] }] }
     const session = createVignetteSession({
-      runId: 'run-1' as SimulationRunId, state: '{"title":"Level"}', onChange: () => {}, wallNow: () => 0, schedule: (run, delayMs) => { timers.push({ delayMs, run }); return () => {} },
+      sceneId: 'scene-1' as SceneId, state: '{"title":"Level"}', onChange: () => {}, wallNow: () => 0, schedule: (run, delayMs) => { timers.push({ delayMs, run }); return () => {} },
       routes: {
         presence: async () => { calls.push('presence'); return loaded(at) },
         view: async () => { calls.push('view'); return plain },
@@ -161,7 +161,7 @@ describe('vignette session', () => {
     session.close()
   })
 
-  test('a Run that is not loaded is never loaded: it is asked about again, and drawn once someone loads it', async () => {
+  test('a scene that is not loaded is never loaded: it is asked about again, and drawn once someone loads it', async () => {
     let isLoaded = false
     const run = harness(at => ({ loaded: isLoaded, at }))
     run.session.start()
@@ -185,7 +185,7 @@ describe('vignette session', () => {
     return null
   }
 
-  test('a Run that answers every sample in 1.9 s reads as live for a minute: the longest wait leaves room for it', async () => {
+  test('a scene that answers every sample in 1.9 s reads as live for a minute: the longest wait leaves room for it', async () => {
     expect(SAMPLE_BACKOFF_MS.at(-1)! + 2_000).toBeLessThanOrEqual(STALE_AFTER_MS)
     const run = harness(loaded)
     run.session.start()
@@ -195,7 +195,7 @@ describe('vignette session', () => {
     run.session.close()
   })
 
-  test('a Run that stops answering reads as stale once its last sample is 5 s old', async () => {
+  test('a scene that stops answering reads as stale once its last sample is 5 s old', async () => {
     const run = harness(loaded)
     run.session.start()
     await run.settle()
@@ -239,13 +239,13 @@ describe('vignette session', () => {
     run.session.close()
   })
 
-  test('a pen whose record the Run did not serve draws nothing, its live readings included: its hold is never guessed', async () => {
+  test('a pen whose record the scene did not serve draws nothing, its live readings included: its hold is never guessed', async () => {
     const withFlow = trendOf([levelPen, { ...levelPen, ref: 'unit-1#flow', label: 'Unit 1 · Flow', quantity: 'flow', unit: 'kg/s', series: { seriesId: 'unit-1.flow', intervalMs: 1_000 } }])
     const at = '2026-10-21T10:00:00.000Z'
     const snapshots: VignetteSnapshot[] = []
     const session = createVignetteSession({
       // Only the sample asked at once for the records runs: no other.
-      runId: 'run-1' as SimulationRunId, state: '{"title":"Level"}', onChange: snapshot => { snapshots.push(snapshot) }, wallNow: () => 0, schedule: (run, delayMs) => { if (delayMs === 0) queueMicrotask(run); return () => {} },
+      sceneId: 'scene-1' as SceneId, state: '{"title":"Level"}', onChange: snapshot => { snapshots.push(snapshot) }, wallNow: () => 0, schedule: (run, delayMs) => { if (delayMs === 0) queueMicrotask(run); return () => {} },
       routes: {
         presence: async () => loaded(at),
         view: async () => withFlow,
@@ -262,9 +262,9 @@ describe('vignette session', () => {
     session.close()
   })
 
-  test('a Run that steps once a second holds the display for one step, not one a second: after one, it asks just after the next', async () => {
+  test('a scene that steps once a second holds the display for one step, not one a second: after one, it asks just after the next', async () => {
     const run = harness(loaded)
-    // The Run's step: every 1,002 ms (its timer runs a little late each time) it holds World for 100 ms; a request that
+    // The scene's step: every 1,002 ms (its timer runs a little late each time) it holds World for 100 ms; a request that
     // comes during a step is answered 10 ms after it ends, any other in 10 ms. Its steps start where a test puts them.
     const STEP_MS = 1_002, HOLD_MS = 100, ANSWER_MS = 10
     let stepsFrom = 500
@@ -293,12 +293,12 @@ describe('vignette session', () => {
     run.session.close()
     // It waited that step out, then asked 120 ms after the next step's end and a second after each request since. Asking
     // a second after the request that met the step, it met one every second, waiting 70 ms, then 72, 74 … (each request
-    // 2 ms further from the step's end, its seconds 2 ms shorter than the Run's).
+    // 2 ms further from the step's end, its seconds 2 ms shorter than the scene's).
     expect(waits.length - asked).toBeGreaterThan(45)
     expect(waits.slice(asked).filter(wait => wait > 0)).toEqual([70])
   })
 
-  test('a quick Run is asked a second after each request, whatever its answers take', async () => {
+  test('a quick scene is asked a second after each request, whatever its answers take', async () => {
     const run = harness(loaded)
     const asked: number[] = []
     run.answerBy(wall => { asked.push(wall); return 7 + (asked.length % 3) * 4 })
@@ -312,7 +312,7 @@ describe('vignette session', () => {
     expect(gaps.slice(1)).toEqual(gaps.slice(1).map(() => 1_000))
   })
 
-  test('a Run that is gone stops the vignette', async () => {
+  test('a scene that is gone stops the vignette', async () => {
     const run = harness(() => null)
     run.session.start()
     await run.settle()

@@ -108,7 +108,7 @@ export const renderMermaidBlocks = async (container: HTMLElement): Promise<void>
 // registry, preserving the prior const-array order.
 addPostRenderProcessor('mermaid', renderMermaidBlocks)
 
-// Re-render every live mermaid diagram with the current theme. Runs in
+// Re-render every live mermaid diagram with the current theme. Scenes in
 // parallel — serial rendering was noticeable flicker for pages with many
 // diagrams.
 export const reRenderAllMermaid = async (): Promise<void> => {

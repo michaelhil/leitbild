@@ -7,7 +7,7 @@ import { checkPlan, type CheckRow } from './check.ts'
 // Europe/Oslo: CET (+01:00) until 2026-03-29 01:00Z, CEST (+02:00) until 2026-10-25 01:00Z, then CET.
 const planner = { by: 'planner' as const }
 const plan = (zone: string, window: { start: string; end: string }, jobs: PlanInputs['jobs'], links: PlanInputs['links'] = []): PlanInputs => planInputsSchema.parse({
-  settings: { title: 'Daylight saving', timeZone: zone, window, dataDate: null, grid: '30min', currency: 'NOK', run: null },
+  settings: { title: 'Daylight saving', timeZone: zone, window, dataDate: null, grid: '30min', currency: 'NOK', scene: null },
   equipment: [], groups: [],
   calendars: [
     { key: 'day', label: 'Day shift', weekly: [{ days: ['mon', 'tue', 'wed', 'thu', 'fri'], from: '07:00', to: '15:00' }], periods: [], except: [], source: planner },

@@ -3,10 +3,10 @@ import { assessmentLeaves } from '@leitbild/procmd'
 import { z } from 'zod'
 import {
   isoTimestampSchema, procedureRunIdSchema, procedureRunScopeSchema, procedureSourceIdSchema, procedureStepIdSchema,
-  type ProcedureDocument, type ProcedureRunState, type ProcedureStep, type SimulationRunEvent,
+  type ProcedureDocument, type ProcedureRunState, type ProcedureStep, type SceneEvent,
 } from '../../core/model/index.ts'
 import { procedureBranchAssessmentSchema, procedureCriterionReadingSchema } from '../../core/model/procedure-criteria.ts'
-import type { SimulationRunStateSnapshot } from '../../core/simulation-runs/state-store.ts'
+import type { SceneStateSnapshot } from '../../core/scenes/state-store.ts'
 import { assessProcedureBranch, procedureCheckedTagIds, readProcedureBranchObservation } from './branch-assessment.ts'
 import { readProcedureTags, type ProcedureObservationPort, type ProcedureTagRead } from './pack-observations.ts'
 
@@ -54,19 +54,19 @@ const changed = () => Object.assign(
   { status: 409, code: 'procedure_checks_superseded' },
 )
 
-/** An advisory read for the exact current step of an active Run, without acquiring branch/CSF or historical proof views. */
+/** An advisory read for the exact current step of an active run, without acquiring branch/CSF or historical proof views. */
 export const readProcedureChecks = async (config: {
   readonly input: z.infer<typeof procedureChecksReadInputSchema>
-  readonly snapshot: () => Pick<SimulationRunStateSnapshot, 'procedures' | 'clock' | 'seq'>
+  readonly snapshot: () => Pick<SceneStateSnapshot, 'procedures' | 'clock' | 'seq'>
   readonly document: (run: ProcedureRunState) => Promise<ProcedureDocument>
   readonly observations: (plantId: string) => ProcedureObservationPort
-  readonly events?: () => ReadonlyArray<SimulationRunEvent>
+  readonly events?: () => ReadonlyArray<SceneEvent>
 }): Promise<ProcedureChecksView> => {
   const { input } = config
   const selectedRun = (snapshot: ReturnType<typeof config.snapshot>) =>
     snapshot.procedures?.runs.find(run => run.runId === input.runId)
   const run = selectedRun(config.snapshot())
-  if (run === undefined) throw Object.assign(new Error('This procedure Run was not found.'), { status: 404, code: 'procedure_run_not_found' })
+  if (run === undefined) throw Object.assign(new Error('This procedure run was not found.'), { status: 404, code: 'procedure_run_not_found' })
   const plantId = run.scope.plantId
   if (run.status !== 'active' || run.currentStepId !== input.stepId || run.sourceId !== input.sourceId ||
       run.sourceRevision !== input.sourceRevision || run.sourcePath !== input.sourcePath) throw changed()
@@ -99,7 +99,7 @@ export const readProcedureChecks = async (config: {
 
   const after = config.snapshot()
   if (selectedRun(after) !== run || after.seq !== before.seq) throw changed()
-  if (after.clock === undefined) throw new Error('Simulation Run clock is not initialized')
+  if (after.clock === undefined) throw new Error('Scene clock is not initialized')
   const simulationTime = after.clock.currentTime
   const checks = decisions.map(decision => {
     const { assessment, observationApplies, validThrough } = assessProcedureBranch({

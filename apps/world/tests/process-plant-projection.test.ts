@@ -155,7 +155,7 @@ describe('a Plant\'s projection, which colours it on the map', () => {
     expect(processPlantUnitPackDataSchema.safeParse({ ...data, projection: stored }).success).toBe(true)
   })
 
-  test('reads the energy its model declares on sources and sinks by variable, at the Run time, as its summary words them', () => {
+  test('reads the energy its model declares on sources and sinks by variable, at the scene time, as its summary words them', () => {
     const simulationTime = '2026-10-14T06:30:00.000Z' as IsoTimestamp
     const projection = projectionOf(projectedProcessPlantUnit({ object: unit, plant: plantWith(quiet), at, simulationTime }))
     expect(projection.energy.map(reading => [reading.path, reading.role, reading.unit, reading.simulationTime])).toEqual([
@@ -166,7 +166,7 @@ describe('a Plant\'s projection, which colours it on the map', () => {
     expect(projectionOf(projectedProcessPlantUnit({ object: unit, plant: undefined, at, simulationTime })).energy).toEqual([])
   })
 
-  test('a projection stored before the energy readings were projected no longer restores: the owner chose to restart such Runs (14 Oct 2026)', () => {
+  test('a projection stored before the energy readings were projected no longer restores: the owner chose to restart such scenes (14 Oct 2026)', () => {
     const projected = projectedProcessPlantUnit({ object: unit, plant: plantWith(quiet), at, simulationTime: at })
     const data = processPlantUnitPackDataSchema.parse(projected.packData)
     const { energy, ...stored } = projectionOf(projected)

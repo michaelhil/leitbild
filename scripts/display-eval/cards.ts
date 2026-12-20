@@ -1,10 +1,10 @@
 /** Cards shaped by the contracts display card, built by the eval harness
- * from P1's real observation reads on a frozen Run (lead ruling R9): each item
+ * from P1's real observation reads on a frozen scene (lead ruling R9): each item
  * a key, its declared label, a reading, its unit and every number the reading
  * shows at its typed precision (World's unitDecimals). */
 import { DISPLAY_CARD_MAX_TEXT, displayCardSchema, displayCardTextLength, type DisplayCard, type DisplayCardItem } from '../../packages/contracts/src/index.ts'
 import { decimalsFor } from '../../apps/world/src/core/observation/model.ts'
-import type { SearchRun } from '../../apps/world/src/features/displays/observation/search.ts'
+import type { SearchScene } from '../../apps/world/src/features/displays/observation/search.ts'
 
 export type Card = DisplayCard
 export type CardItem = DisplayCardItem
@@ -12,15 +12,15 @@ export type CardItem = DisplayCardItem
 const clockOf = (at: string): string => at.slice(11, 19)
 
 /** Labels, units and states of every observable of the objects the refs name, from their declarations. */
-const declared = async (run: SearchRun, refs: ReadonlyArray<string>) => {
+const declared = async (scene: SearchScene, refs: ReadonlyArray<string>) => {
   const objectIds = [...new Set(refs.map(ref => ref.slice(0, ref.indexOf('#'))))]
   const byRef = new Map<string, { label: string; unit: string; states?: ReadonlyArray<{ value: string; label: string }>; thresholds: ReadonlyArray<number> }>()
-  const add = (declaration: Awaited<ReturnType<SearchRun['port']['declarations']>>[number]) => {
+  const add = (declaration: Awaited<ReturnType<SearchScene['port']['declarations']>>[number]) => {
     if ('refused' in declaration) return
-    const objectLabel = run.objects.find(object => object.id === declaration.objectId)?.label ?? declaration.objectId
+    const objectLabel = scene.objects.find(object => object.id === declaration.objectId)?.label ?? declaration.objectId
     for (const observable of declaration.observables) byRef.set(observable.ref, { label: `${objectLabel} · ${observable.label}`.slice(0, 80), unit: observable.unit, thresholds: observable.thresholds.map(threshold => threshold.value), ...(observable.states === undefined ? {} : { states: observable.states }) })
   }
-  const base = await run.port.declarations(objectIds as never)
+  const base = await scene.port.declarations(objectIds as never)
   base.forEach(add)
   // A grid declares each element's observables only when that element is asked for: ask for the elements the
   // missing refs are on (the declared element whose id the ref carries), at most 256 per object.
@@ -28,17 +28,17 @@ const declared = async (run: SearchRun, refs: ReadonlyArray<string>) => {
     if ('refused' in declaration) continue
     const missing = refs.filter(ref => ref.startsWith(`${declaration.objectId}#`) && !byRef.has(ref))
     const elementIds = declaration.elements.filter(element => missing.some(ref => ref.includes(`#${element.id}.`))).map(element => element.id).slice(0, 256)
-    if (elementIds.length > 0) (await run.port.declarations([declaration.objectId] as never, elementIds)).forEach(add)
+    if (elementIds.length > 0) (await scene.port.declarations([declaration.objectId] as never, elementIds)).forEach(add)
   }
   return byRef
 }
 
-/** One card over the refs (in order), keys numbered from `firstKey`; refs the Run does not read are left out, and
+/** One card over the refs (in order), keys numbered from `firstKey`; refs the scene does not read are left out, and
  * items past the contracts' text cap (1,900 characters of lines, Q14) are counted in `more` and stated, as World's
  * composer does: never cut silently. */
-export const buildCard = async (run: SearchRun, refs: ReadonlyArray<string>, firstKey = 1): Promise<Card> => {
-  const labels = await declared(run, refs)
-  const read = await run.port.read({ refs: [...refs].slice(0, 48) })
+export const buildCard = async (scene: SearchScene, refs: ReadonlyArray<string>, firstKey = 1): Promise<Card> => {
+  const labels = await declared(scene, refs)
+  const read = await scene.port.read({ refs: [...refs].slice(0, 48) })
   const items: CardItem[] = []
   for (const ref of refs) {
     const observation = read.observations.find(entry => entry.ref === ref)
@@ -74,9 +74,9 @@ export const cardText = (card: Card): string => [
 ].join('\n')
 
 /** Each card item's declared threshold values at the item's typed precision (guard v2, rule 5), by key. */
-export const cardLimits = async (run: SearchRun, card: Card): Promise<ReadonlyMap<string, CardItem['numbers']>> => {
+export const cardLimits = async (scene: SearchScene, card: Card): Promise<ReadonlyMap<string, CardItem['numbers']>> => {
   const refs = card.items.flatMap(item => item.subject !== undefined && 'ref' in item.subject ? [item.subject.ref] : [])
-  const labels = await declared(run, refs)
+  const labels = await declared(scene, refs)
   return new Map(card.items.flatMap(item => {
     const meta = item.subject !== undefined && 'ref' in item.subject ? labels.get(item.subject.ref) : undefined
     return meta === undefined ? [] : [[item.key, meta.thresholds.map(value => ({ value, decimals: decimalsFor(meta.unit, value) }))] as const]

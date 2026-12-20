@@ -3,10 +3,10 @@ import { describe, expect, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { ActorId, CommandEnvelope, CommandId, CommandResult, IsoTimestamp, OperationalObject, SimulationRunId } from '../src/core/model/index.ts'
-import type { Actor } from '../src/core/simulation-runs/actors.ts'
-import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
-import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
+import type { ActorId, CommandEnvelope, CommandId, CommandResult, IsoTimestamp, OperationalObject, SceneId } from '../src/core/model/index.ts'
+import type { Actor } from '../src/core/scenes/actors.ts'
+import { createSceneRegistry } from '../src/core/scenes/registry.ts'
+import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
 import type { CommandOrigin, PackRuntimeConnection } from '../src/simulation/protocol.ts'
 import {
   createLocalProcessPlantPackRuntimeAdapter,
@@ -20,21 +20,21 @@ import { guardPlantTests } from './plant-hang-guard.ts'
 guardPlantTests()
 
 // Core tells the Plant who issues each command (a person, an AI agent, or
-// the Run itself), and journals an AI agent's command as the AI's
+// the scene itself), and journals an AI agent's command as the AI's
 // (plan-final S3). A fault the scene injects and a condition outside the
 // Plant are the instructor's: neither a person's nor an AI agent's control
 // write or ramp reaches them, while a person's instructor action and the
-// Run's own write do. AI agents use the same validated operations by default;
+// Scene's own write do. AI agents use the same validated operations by default;
 // an explicitly authored propose policy requires review outside a driven procedure.
 
 const operator: Actor = { id: 'actor:human:origin-operator' as ActorId, label: 'Origin test operator', role: 'operator' }
 const agent: Actor = { id: 'actor:ai:origin-agent' as ActorId, label: 'Origin test agent', role: 'ai_agent' }
-const scene: Actor = { id: 'actor:origin-scene' as ActorId, label: 'Origin test scene', role: 'system' }
-const proposeOnly = 'This Plant explicitly requires AI operation proposals for a person to approve (world.process-plant.control.propose); direct operation is allowed only while the AI drives an active procedure Run on it'
+const sceneActor: Actor = { id: 'actor:origin-scene' as ActorId, label: 'Origin test scene', role: 'system' }
+const proposeOnly = 'This Plant explicitly requires AI operation proposals for a person to approve (world.process-plant.control.propose); direct operation is allowed only while the AI drives an active procedure run on it'
 
-const withRun = async (body: (run: SimulationRunRuntime, plantId: string) => Promise<void>): Promise<void> => {
+const withScene = async (body: (scene: SceneRuntime, plantId: string) => Promise<void>): Promise<void> => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-command-origin-'))
-  const registry = createSimulationRunRegistry({
+  const registry = createSceneRegistry({
     dataDir,
     workspaceId: newWorkspaceId(),
     ...testSceneAuthoring(),
@@ -42,18 +42,18 @@ const withRun = async (body: (run: SimulationRunRuntime, plantId: string) => Pro
     sceneRuntimeResolver: createTestSceneRuntimeResolver(),
   })
   try {
-    const run = await registry.create({ preparedId: 'test-plant' })
-    await run.setClock({ paused: true })
-    const plantId = run.snapshot().objects.find(object => object.packId === 'process-plant')!.id
-    await body(run, plantId)
+    const scene = await registry.create({ preparedId: 'test-plant' })
+    await scene.setClock({ paused: true })
+    const plantId = scene.snapshot().objects.find(object => object.packId === 'process-plant')!.id
+    await body(scene, plantId)
   } finally {
     await registry.shutdown()
     await rm(dataDir, { recursive: true, force: true })
   }
 }
 
-const commandResult = async (run: SimulationRunRuntime, actor: Actor, capabilityId: string, input: Record<string, unknown>): Promise<CommandResult> => {
-  const outcome = await run.invokeCapability(actor, { capabilityId, input })
+const commandResult = async (scene: SceneRuntime, actor: Actor, capabilityId: string, input: Record<string, unknown>): Promise<CommandResult> => {
+  const outcome = await scene.invokeCapability(actor, { capabilityId, input })
   if (outcome.kind !== 'command') throw new Error(`${capabilityId} is not a command`)
   return outcome.result
 }
@@ -64,7 +64,7 @@ const withPlantConnection = async (policy: 'direct' | 'propose' | undefined, bod
   const plant = builtIn.initialObjects.find(object => object.packId === 'process-plant')!
   const object: OperationalObject = policy === undefined ? plant : { ...plant, packData: { ...(plant.packData as Record<string, unknown>), aiOperation: policy } }
   const connection = await createLocalProcessPlantPackRuntimeAdapter().connect({
-    simulationRunId: 'run:command-origin' as SimulationRunId,
+    sceneId: 'run:command-origin' as SceneId,
     scene: { preparedId: builtIn.id, runtimeIds: ['process-plant.local'], connections: [], world: builtIn.world, initialObjects: [object], runtimeConfig: {} },
   })
   try {
@@ -77,7 +77,7 @@ const withPlantConnection = async (policy: 'direct' | 'propose' | undefined, bod
 const send = async (connection: PackRuntimeConnection, kind: string, payload: unknown, origin: CommandOrigin, procedureDriven?: ReadonlySet<string>): Promise<CommandResult> =>
   await connection.sendCommand({
     id: `command:${crypto.randomUUID()}` as CommandId,
-    simulationRunId: 'run:command-origin' as SimulationRunId,
+    sceneId: 'run:command-origin' as SceneId,
     actorId: 'actor:ai:origin-agent' as ActorId,
     kind,
     targetObjectIds: [],
@@ -87,35 +87,35 @@ const send = async (connection: PackRuntimeConnection, kind: string, payload: un
 
 describe('who issues a Plant command', () => {
   test('an AI agent\'s command is journaled as the AI\'s, a person\'s as the operator\'s', async () => {
-    await withRun(async (run, plantId) => {
-      await commandResult(run, operator, 'world.process-plant.control.write', { plantId, tagId: 'CHG-PUMP-B', value: true })
-      await commandResult(run, agent, 'world.process-plant.control.write', { plantId, tagId: 'CHG-PUMP-B', value: false })
-      const issued = run.events().flatMap(event => event.type === 'command.issued' ? [[event.command.actorId, event.provenance.source]] : [])
+    await withScene(async (scene, plantId) => {
+      await commandResult(scene, operator, 'world.process-plant.control.write', { plantId, tagId: 'CHG-PUMP-B', value: true })
+      await commandResult(scene, agent, 'world.process-plant.control.write', { plantId, tagId: 'CHG-PUMP-B', value: false })
+      const issued = scene.events().flatMap(event => event.type === 'command.issued' ? [[event.command.actorId, event.provenance.source]] : [])
       expect(issued).toEqual([[operator.id, 'operator'], [agent.id, 'ai']])
     })
   })
 
-  test('a fault and the offsite boundary refuse a person\'s direct write and ramp, and take the Run\'s', async () => {
-    await withRun(async (run, plantId) => {
+  test('a fault and the offsite boundary refuse a person\'s direct write and ramp, and take the scene\'s', async () => {
+    await withScene(async (scene, plantId) => {
       const fault = { plantId, path: 'pressurizer.reliefValveFailureActive', value: true }
-      expect(await commandResult(run, operator, 'world.process-plant.control.write', fault)).toMatchObject({
+      expect(await commandResult(scene, operator, 'world.process-plant.control.write', fault)).toMatchObject({
         ok: false, reason: 'pressurizer.reliefValveFailureActive is a fault the scene injects: only instructor actions and the scene set it',
       })
-      const ramp = await commandResult(run, operator, 'world.process-plant.control.ramp', { plantId, path: 'offsiteGrid.voltageFraction', targetValue: 0.9, durationSeconds: 30 })
+      const ramp = await commandResult(scene, operator, 'world.process-plant.control.ramp', { plantId, path: 'offsiteGrid.voltageFraction', targetValue: 0.9, durationSeconds: 30 })
       expect(ramp.ok).toBe(false)
       if (!ramp.ok) expect(ramp.reason).toContain('is a condition outside the Plant: only instructor actions and the scene set it')
-      expect((await commandResult(run, scene, 'world.process-plant.control.write', fault)).ok).toBe(true)
+      expect((await commandResult(scene, sceneActor, 'world.process-plant.control.write', fault)).ok).toBe(true)
       // A person's instructor action injects the fault.
-      expect((await commandResult(run, operator, 'world.process-plant.action.invoke', { plantId, actionId: 'pressurizer-relief-open', parameters: { positionPercent: 20 } })).ok).toBe(true)
+      expect((await commandResult(scene, operator, 'world.process-plant.action.invoke', { plantId, actionId: 'pressurizer-relief-open', parameters: { positionPercent: 20 } })).ok).toBe(true)
     })
   })
 
   test('by default an AI agent executes authorized controls with the same validation as a person', async () => {
-    await withRun(async (run, plantId) => {
-      expect((await commandResult(run, agent, 'world.process-plant.control.write', { plantId, tagId: 'CHG-PUMP-B', value: true })).ok).toBe(true)
-      expect((await commandResult(run, agent, 'world.process-plant.control.ramp', { plantId, tagId: 'RCP-A-SPD', targetValue: 0.9, durationSeconds: 30 })).ok).toBe(true)
-      expect((await commandResult(run, agent, 'world.process-plant.action.invoke', { plantId, actionId: 'turbine-trip', parameters: {} })).ok).toBe(true)
-      const invalid = await commandResult(run, agent, 'world.process-plant.control.write', { plantId, tagId: 'CHG-PUMP-B', value: 0.5 })
+    await withScene(async (scene, plantId) => {
+      expect((await commandResult(scene, agent, 'world.process-plant.control.write', { plantId, tagId: 'CHG-PUMP-B', value: true })).ok).toBe(true)
+      expect((await commandResult(scene, agent, 'world.process-plant.control.ramp', { plantId, tagId: 'RCP-A-SPD', targetValue: 0.9, durationSeconds: 30 })).ok).toBe(true)
+      expect((await commandResult(scene, agent, 'world.process-plant.action.invoke', { plantId, actionId: 'turbine-trip', parameters: {} })).ok).toBe(true)
+      const invalid = await commandResult(scene, agent, 'world.process-plant.control.write', { plantId, tagId: 'CHG-PUMP-B', value: 0.5 })
       expect(invalid.ok).toBe(false)
     })
   })
@@ -138,7 +138,7 @@ describe('who issues a Plant command', () => {
     })
   })
 
-  test('an AI agent operates the controls of a Plant whose procedure Run it drives, but sets up no event and reaches no fault', async () => {
+  test('an AI agent operates the controls of a Plant whose procedure run it drives, but sets up no event and reaches no fault', async () => {
     await withPlantConnection('propose', async (connection, plantId) => {
       const driving = new Set([plantId])
       expect((await send(connection, processPlantControlWriteCommandKind, { plantId, tagId: 'CHG-PUMP-B', value: true }, 'ai', driving)).ok).toBe(true)
@@ -147,7 +147,7 @@ describe('who issues a Plant command', () => {
       const fault = await send(connection, processPlantControlWriteCommandKind, { plantId, path: 'pressurizer.reliefValveFailureActive', value: true }, 'ai', driving)
       expect(fault).toMatchObject({ ok: false, reason: 'pressurizer.reliefValveFailureActive is a fault the scene injects: only instructor actions and the scene set it' })
       expect(await send(connection, processPlantActionInvokeCommandKind, { plantId, actionId: 'turbine-trip', parameters: {} }, 'ai', driving)).toMatchObject({
-        ok: false, reason: 'An instructor action is a person\'s or the scene\'s: driving a procedure Run lets an AI agent operate the Plant\'s controls, not set up the event the procedure answers',
+        ok: false, reason: 'An instructor action is a person\'s or the scene\'s: driving a procedure run lets an AI agent operate the Plant\'s controls, not set up the event the procedure answers',
       })
     })
   })

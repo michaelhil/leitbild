@@ -10,7 +10,7 @@ import { stepTargetId } from '../steps.ts'
 import { inPicture, type FieldworkViewer } from '../viewer.ts'
 
 // The map refreshes every few seconds. Reuse geometry from the same endpoints
-// within a Run, and leave time for the map's 1.5 s query deadline.
+// within a scene, and leave time for the map's 1.5 s query deadline.
 const maximumEntries = 128
 const readBudgetMs = 1_000
 const failureRetryMs = 3_000

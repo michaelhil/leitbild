@@ -3,7 +3,7 @@
     "format": "scene/1",
     "id": "integrated-all-packs",
     "label": "Halden integrated: all packs (evaluation fixture)",
-    "about": "Evaluation fixture for the display work (plan v3.1 §6, V14), never a product scene: the Halden four-unit power complex with its Grid and weather and the Fieldwork supply run in open mode (supply-run), composed into one Run as proto-universal did on 19 Oct 2026, without situation-monitor, whose live external feeds are national, wall-clock and not reproducible. It adds nothing of its own: each evaluation scene declares its disturbances as setup steps. Weather is observable context; it does not change Plant or Grid physics.",
+    "about": "Evaluation fixture for the display work (plan v3.1 §6, V14), never a product scene: the Halden four-unit power complex with its Grid and weather and the Fieldwork supply run in open mode (supply-run), composed into one scene as proto-universal did on 19 Oct 2026, without situation-monitor, whose live external feeds are national, wall-clock and not reproducible. It adds nothing of its own: each evaluation scene declares its disturbances as setup steps. Weather is observable context; it does not change Plant or Grid physics.",
     "conditions": {
       "date": "2026-01-01T10:00:00.000Z",
       "gridResolution": 8,
@@ -63,7 +63,7 @@
   },
   "told": {
     "objectives": [
-      "Evaluation only: give the Assistant and the displays one Run in which every World pack is present and active at once."
+      "Evaluation only: give the Assistant and the displays one scene in which every World pack is present and active at once."
     ],
     "says": [
       {"event": "exercise-end", "at": 1800, "label": "End of the exercise", "guidance": {"id": "exercise-end", "title": "End of the exercise", "message": "30 minutes in, the exercise is over. Check the objectives: a heavy truck at every urgent bulk request within 4 minutes, and no request waiting more than 10 minutes for a truck.", "tone": "update"}}

@@ -52,7 +52,7 @@ export const manualCurtailmentMw = (definition: GridLoadDefinition, loads: GridL
   return Math.min(requestedMw, remainingMw)
 }
 
-/** Records emergency shedding as a Simulation Run signal next to the command that set it. */
+/** Records emergency shedding as a scene signal next to the command that set it. */
 export const queueEmergencyShed = (grid: GridRuntimeInstance, definition: GridLoadDefinition, state: GridLoadState): void => {
   const clock = grid.alarms.clock
   if (clock === null) throw new Error(`Grid ${grid.definition.gridId} has not been solved yet; advance the Grid first`)

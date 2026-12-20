@@ -1,7 +1,7 @@
 /** E-0, 11 of 11, scripted (plan v5 §5.3): the post-trip E-0 / ES-0.1 checks of the hmi audit (hmi.md §1), on a unit
- * overview of Run A (LOOP +3 min, paused), at 1920 px and at 1046 px with the chat open. Reusable every release.
+ * overview of scene A (LOOP +3 min, paused), at 1920 px and at 1046 px with the chat open. Reusable every release.
  *
- *   bun scripts/display-eval/e0.ts --origin=http://127.0.0.1:<port> --workspace=<id> --run=<Run A> --out=<dir>
+ *   bun scripts/display-eval/e0.ts --origin=http://127.0.0.1:<port> --workspace=<id> --run=<scene A> --out=<dir>
  *       [--label=<stack>] [--sizes=1920x1080,1920x1080+chat] [--port=<CDP port>] [--unit="Halden Unit 1"]
  *
  * At a glance (checks 1, 2, 4, 5 total, 7, 8, 9, 11): read from the overview as it opens, with no press; a check
@@ -12,7 +12,7 @@
  * and the view is restored (Esc, then Back). A one-click check passes when some single press shows its answer.
  * The same sweep records what each press opened, so presses that open nothing are counted as dead ends.
  *
- * Writes <out>/<label>-e0.json and shots. Loopback only; reads only (the Run is not changed); no model is called. */
+ * Writes <out>/<label>-e0.json and shots. Loopback only; reads only (the scene is not changed); no model is called. */
 import { join } from 'node:path'
 import { ensureChrome, loopbackOrigin, openPage, options, sleep, type Page } from './browser.ts'
 import { behindAffordance, expectedGathering, graphicsOnScreen, onScreen, type PressTarget, type Screen, type ScreenLine } from './display-dom.ts'
@@ -182,11 +182,11 @@ export const sweep = async (page: Page, config: { readonly checks: ReadonlyArray
   return { entries, firstHits }
 }
 
-const runSize = async (config: { readonly origin: string; readonly workspaceId: string; readonly runId: string; readonly port: number; readonly size: SizeSpec; readonly out: string; readonly label: string; readonly unit: string }) => {
+const runSize = async (config: { readonly origin: string; readonly workspaceId: string; readonly sceneId: string; readonly port: number; readonly size: SizeSpec; readonly out: string; readonly label: string; readonly unit: string }) => {
   const tag = `${config.label}-${config.size.name}`
   const page = await openPage(config.port, config.size.width, config.size.height)
   try {
-    const reopen = () => openOverview(page, { origin: config.origin, workspaceId: config.workspaceId, runId: config.runId, unit: config.unit, size: config.size })
+    const reopen = () => openOverview(page, { origin: config.origin, workspaceId: config.workspaceId, sceneId: config.sceneId, unit: config.unit, size: config.size })
     const glance = await reopen()
     const glanceShot = join(config.out, `${tag}-e0-glance.png`)
     await page.shot(glanceShot)
@@ -227,17 +227,17 @@ const runSize = async (config: { readonly origin: string; readonly workspaceId: 
 if (import.meta.main) {
   const argv = options(Bun.argv.slice(2))
   const origin = loopbackOrigin(argv.get('origin'))
-  const workspaceId = argv.get('workspace'), runId = argv.get('run'), out = argv.get('out')
-  if (workspaceId === undefined || runId === undefined || out === undefined) throw new Error('usage: e0.ts --origin=… --workspace=<id> --run=<Run A> --out=<dir> (see the header)')
+  const workspaceId = argv.get('workspace'), sceneId = argv.get('scene'), out = argv.get('out')
+  if (workspaceId === undefined || sceneId === undefined || out === undefined) throw new Error('usage: e0.ts --origin=… --workspace=<id> --run=<scene A> --out=<dir> (see the header)')
   const label = argv.get('label') ?? new URL(origin).port
   const port = Number(argv.get('port') ?? 44335)
   const chrome = await ensureChrome({ port, profile: join(out, `chrome-${port}`) })
   const results: Array<Record<string, unknown>> = []
   try {
     for (const name of (argv.get('sizes') ?? '1920x1080,1920x1080+chat').split(',')) {
-      const result = await runSize({ origin, workspaceId, runId, port, size: sizeSpec(name), out, label, unit: argv.get('unit') ?? 'Halden Unit 1' })
+      const result = await runSize({ origin, workspaceId, sceneId, port, size: sizeSpec(name), out, label, unit: argv.get('unit') ?? 'Halden Unit 1' })
       results.push(result)
-      await Bun.write(join(out, `${label}-e0.json`), JSON.stringify({ label, origin, runId, results }, null, 2))
+      await Bun.write(join(out, `${label}-e0.json`), JSON.stringify({ label, origin, sceneId, results }, null, 2))
       console.log(`${label} ${name} E-0: ${result.score.glance} at a glance + ${result.score.click} in one click of ${result.score.of} rows (11 checks; 5 per SG counted per SG); ${result.presses.deadEnds} of ${result.presses.total} presses opened nothing`)
       for (const row of result.results) console.log(`  ${row.n.padEnd(9)} ${row.mode.padEnd(6)} ${row.pass ? 'PASS' : 'FAIL'}  ${row.evidence.slice(0, 200)}`)
     }

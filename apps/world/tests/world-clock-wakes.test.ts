@@ -3,14 +3,14 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { compile } from 'svelte/compiler'
 import type { IsoTimestamp, SimulationClockState } from '../src/core/model/index.ts'
-import type { RunExecutionState } from '../src/ui/types.ts'
+import type { ScenePlaybackState } from '../src/ui/types.ts'
 import { executionClockReading, nextWorldClockChangeAt, wakeWorldClockAtChange, worldClockView, type WorldClockInput } from '../src/ui/world-clock.ts'
 import { createTestTimers } from './sample-timers.ts'
 
 // The status line (WorldStatusLine.svelte) once read the wall clock every
-// 250 ms, so the time it showed lagged the Run's by up to a quarter second. It
+// 250 ms, so the time it showed lagged the scene's by up to a quarter second. It
 // now wakes once, at the instant the time it shows changes. These tests hold it
-// to the Run's own time at every millisecond its screen is in sight, and count
+// to the scene's own time at every millisecond its screen is in sight, and count
 // the wakes.
 
 interface LineProps {
@@ -42,7 +42,7 @@ const statusLine = (clock: Timers, props: LineProps): Line => {
 
 const iso = (ms: number): IsoTimestamp => new Date(ms).toISOString() as IsoTimestamp
 
-/** Drives the line through one minute of events and compares its text with the Run's time at every millisecond in sight. */
+/** Drives the line through one minute of events and compares its text with the scene's time at every millisecond in sight. */
 const runMinute = (startMs: number, initial: LineProps, events: ReadonlyMap<number, (props: LineProps) => void>) => {
   const timers = createTestTimers(startMs)
   const props = { ...initial }
@@ -66,8 +66,8 @@ const start = Date.parse('2026-12-03T10:00:00.137Z')
 const simStart = Date.parse('2026-09-03T08:00:00.420Z')
 
 describe('World status line clock', () => {
-  test('at pace 1 shows the Run\'s time at every millisecond in sight, through clock events, a pause, a rewind and the screen going out of sight', () => {
-    // The Run's own clock: it runs from simStart, pauses at 20.071 s, plays again at 26.333 s and is reset to its start at 52.019 s.
+  test('at pace 1 shows the scene\'s time at every millisecond in sight, through clock events, a pause, a rewind and the screen going out of sight', () => {
+    // The scene's own clock: it runs from simStart, pauses at 20.071 s, plays again at 26.333 s and is reset to its start at 52.019 s.
     let simAtWall = (wall: number): number => simStart + (wall - start)
     const published = (wall: number, latency: number, paused = false): SimulationClockState =>
       ({ currentTime: iso(simAtWall(wall - latency)), updatedAt: iso(wall - latency), paused })
@@ -103,19 +103,19 @@ describe('World status line clock', () => {
     expect(result.wakes).toBeLessThan(55)
   })
 
-  test('at maximum pace shows the Run\'s time at every millisecond, and wakes not once: the time moves with each execution read', () => {
-    // An execution read every second at 0.061 s, 1.061 s, …; each finds the Run 7.3 s of Run time further on.
+  test('at maximum pace shows the scene\'s time at every millisecond, and wakes not once: the time moves with each execution read', () => {
+    // An execution read every second at 0.061 s, 1.061 s, …; each finds the scene 7.3 s of scene time further on.
     const events = new Map<number, (props: LineProps) => void>()
     let lastReadSimulated = simStart
     for (let index = 0, at = 61; at < 45_000; index++, at += 1_000) {
-      const execution: RunExecutionState = {
+      const execution: ScenePlaybackState = {
         playback: 'playing', pace: 'maximum', currentSimulationTime: iso(simStart + 7_300 * (index + 1)), updatedAt: iso(start + at),
         maximumPace: { available: true }, acceleration: null,
       }
       lastReadSimulated = simStart + 7_300 * (index + 1)
       events.set(at, props => { props.execution = execution; props.clock = executionClockReading(execution) })
     }
-    // Out of sight for 6 s; at 45.5 s the Run stops at maximum pace and publishes the clock it stopped at, then plays in real time.
+    // Out of sight for 6 s; at 45.5 s the scene stops at maximum pace and publishes the clock it stopped at, then plays in real time.
     events.set(12_000, props => { props.paused = true })
     events.set(18_000, props => { props.paused = false })
     const stopped: SimulationClockState = { currentTime: iso(lastReadSimulated), updatedAt: iso(start + 45_500), paused: false }
@@ -123,21 +123,21 @@ describe('World status line clock', () => {
     const result = runMinute(start, { clock: undefined, execution: null, paused: false }, events)
 
     expect(result.differences).toEqual([])
-    // A new second at each read in sight, then a second a second once the Run plays in real time.
+    // A new second at each read in sight, then a second a second once the scene plays in real time.
     // 'no clock', the 39 reads in sight, and the latest read shown when back in sight.
     expect(result.changes.filter(([at]) => at < 45_000).length).toBe(41)
     expect(result.changes.filter(([at]) => at > 45_500).length).toBe(15)
     expect(result.wakes).toBe(15)
   })
 
-  test('on a still Run page wakes once a second at pace 1, and not at all while the Run is paused, steps at maximum pace or its screen is out of sight', () => {
+  test('on a still scene page wakes once a second at pace 1, and not at all while the scene is paused, steps at maximum pace or its screen is out of sight', () => {
     const still = (props: LineProps) => runMinute(start, props, new Map())
     const playing: SimulationClockState = { currentTime: iso(simStart), updatedAt: iso(start - 80), paused: false }
     const paused: SimulationClockState = { ...playing, paused: true }
 
     const cases = {
       'pace 1': still({ clock: playing, execution: { playback: 'playing', pace: 'realtime' }, paused: false }),
-      'paused Run': still({ clock: paused, execution: { playback: 'paused', pace: 'realtime' }, paused: false }),
+      'paused scene': still({ clock: paused, execution: { playback: 'paused', pace: 'realtime' }, paused: false }),
       'maximum pace': still({ clock: paused, execution: { playback: 'playing', pace: 'maximum' }, paused: false }),
       'out of sight': still({ clock: playing, execution: { playback: 'playing', pace: 'realtime' }, paused: true }),
       'no clock yet': still({ clock: undefined, execution: null, paused: false }),
@@ -145,7 +145,7 @@ describe('World status line clock', () => {
 
     for (const result of Object.values(cases)) expect(result.differences).toEqual([])
     expect(Object.fromEntries(Object.entries(cases).map(([name, result]) => [name, result.wakes]))).toEqual({
-      'pace 1': 60, 'paused Run': 0, 'maximum pace': 0, 'out of sight': 0, 'no clock yet': 0,
+      'pace 1': 60, 'paused scene': 0, 'maximum pace': 0, 'out of sight': 0, 'no clock yet': 0,
     })
   })
 

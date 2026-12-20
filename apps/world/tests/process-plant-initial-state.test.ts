@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import type { SimulationRunId } from '../src/core/model/index.ts'
+import type { SceneId } from '../src/core/model/index.ts'
 import {
   compileProcessPlant,
   createProcessPlantProtectionRunner,
@@ -11,7 +11,7 @@ import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()
 
-// A display opened on a fresh or paused Run reads the initial state. Every
+// A display opened on a fresh or paused scene reads the initial state. Every
 // derived variable must already read what the model derives from that state,
 // not an initializer's placeholder: a subcooling margin of 0 °C there reads
 // as "subcooling lost". At the steady full-power operating point nothing
@@ -45,7 +45,7 @@ describe('the deployed four-loop plant before its first step', () => {
     const initial = new Map(derived.map(variable => [variable.path, runtime.readVariable(variable.path as VariablePath)]))
 
     runtime.tick(1_000)
-    protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run-initial-state' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+    protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'scene-initial-state' as SceneId, sourceRuntimeId: 'process-plant.local' })
 
     const differing = derived.flatMap(variable => {
       const before = initial.get(variable.path)

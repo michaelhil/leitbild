@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { capabilityIdSchema, newWorkspaceId, workspaceResourceReferenceSchema, type WorkspaceRoomScope } from '@leitbild/contracts'
 import { createAIAgent, type AgentTurnStart, type Decision } from './ai-agent.ts'
-import { createRunContextFetcher } from './run-context.ts'
+import { createSceneContextFetcher } from './scene-context.ts'
 import { estimateTokens } from './context-builder.ts'
 import { OUTPUT_RESERVE, SAFETY_MARGIN } from './budget.ts'
 import { createExecutionStore } from '../core/executions/store.ts'
@@ -11,8 +11,8 @@ import type { EvalEvent } from '../core/types/agent-eval.ts'
 import type { ChatRequest, LLMProvider } from '../core/types/llm.ts'
 
 const workspaceId = newWorkspaceId()
-const ref = (id: string) => workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.simulation-run', id })
-const operationId = capabilityIdSchema.parse('world.simulation-run.context')
+const ref = (id: string) => workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.scene', id })
+const operationId = capabilityIdSchema.parse('world.scene.context')
 const at = '2026-10-29T08:00:00.000Z'
 const answer = { content: 'Current evidence is available.', generationMs: 1, tokensUsed: { prompt: 1, completion: 1 } }
 const config = { name: 'Advisor', model: 'preferred', persona: 'Use current scoped evidence.', skills: ['advice'], historyLimit: 10 }
@@ -25,8 +25,8 @@ describe('Scheduled Agent turn preparation', () => {
     const store = createExecutionStore(':memory:')
     const starts: AgentTurnStart[] = [], requests: ChatRequest[] = [], events: EvalEvent[] = [], readActors: unknown[] = []
     const metadata: string[] = []
-    let owner = 'run-a', capacity = 12_000, sample = 0
-    const fetchRunContext = createRunContextFetcher({
+    let owner = 'scene-a', capacity = 12_000, sample = 0
+    const fetchSceneContext = createSceneContextFetcher({
       publishers: async () => [{ operationId, resource: ref(owner) }],
       read: async (publisher, actor) => {
         readActors.push(actor)
@@ -42,7 +42,7 @@ describe('Scheduled Agent turn preparation', () => {
     const room = makeRoom()
     const decisions: Decision[] = []
     const agent = createAIAgent(config, provider, decision => decisions.push(decision), {
-      executionStore: store, fetchRunContext, toolDefinitions: definitions,
+      executionStore: store, fetchSceneContext, toolDefinitions: definitions,
       resolveEffectiveModel: () => ({ model: 'fallback', fallback: true, reason: 'preferred_unavailable' }),
       getSkills: () => 'Current advice skill',
       getActiveSkillsDeclarations: () => [{ name: 'advice', declaredTools: ['read_state', 'missing_tool'] }],
@@ -56,15 +56,15 @@ describe('Scheduled Agent turn preparation', () => {
     }
     try {
       await run('Report current conditions first.')
-      owner = 'run-b'; capacity = 20_000
+      owner = 'scene-b'; capacity = 20_000
       await run('Report current conditions again.')
       expect(metadata).toEqual(['fallback', 'fallback'])
       expect(sample).toBe(2)
       expect(readActors).toEqual([{ id: agent.id, name: config.name }, { id: agent.id, name: config.name }])
       expect(decisions.map(decision => decision.response.action)).toEqual(['respond', 'respond'])
-      expect(requests.map(textOf)[0]).toContain('Live run-a sample 1')
-      expect(requests.map(textOf)[1]).toContain('Live run-b sample 2')
-      expect(requests.map(textOf)[1]).not.toContain('Live run-a sample 1')
+      expect(requests.map(textOf)[0]).toContain('Live scene-a sample 1')
+      expect(requests.map(textOf)[1]).toContain('Live scene-b sample 2')
+      expect(requests.map(textOf)[1]).not.toContain('Live scene-a sample 1')
       expect(requests.every(request => textOf(request).includes('Current advice skill'))).toBe(true)
       const prompts = ['Report current conditions first.', 'Report current conditions again.']
       for (const [index, request] of requests.entries()) expect(request.messages.at(-1)?.content.endsWith(prompts[index]!)).toBe(true)
@@ -91,7 +91,7 @@ describe('Scheduled Agent turn preparation', () => {
     } finally { store.close() }
   })
 
-  test.each(['metadata', 'run-context'] as const)('cancelling a trigger during %s prevents stale preparation from dispatching beside a new turn', async phase => {
+  test.each(['metadata', 'scene-context'] as const)('cancelling a trigger during %s prevents stale preparation from dispatching beside a new turn', async phase => {
     const entered = Promise.withResolvers<void>(), release = Promise.withResolvers<void>()
     const requests: ChatRequest[] = [], starts: AgentTurnStart[] = [], events: EvalEvent[] = []
     let metadataCalls = 0, contextCalls = 0
@@ -105,9 +105,9 @@ describe('Scheduled Agent turn preparation', () => {
       chat: async request => { requests.push(request); return answer },
     }
     const agent = createAIAgent(config, provider, () => {}, {
-      fetchRunContext: async () => {
+      fetchSceneContext: async () => {
         const first = ++contextCalls === 1
-        if (phase === 'run-context' && first) { entered.resolve(); await release.promise; return 'STALE cancelled context' }
+        if (phase === 'scene-context' && first) { entered.resolve(); await release.promise; return 'STALE cancelled context' }
         return 'CURRENT new context'
       },
       onTurnStart: async input => { starts.push(input) },
@@ -136,7 +136,7 @@ describe('Scheduled Agent turn preparation', () => {
     let reads = 0
     const provider: LLMProvider = { models: async () => ['preferred'], chat: async request => { requests.push(request); return answer } }
     const agent = createAIAgent(config, provider, () => {}, {
-      fetchRunContext: async () => {
+      fetchSceneContext: async () => {
         if (++reads === 1) { entered.resolve(); await release.promise }
         return `Current observation ${reads}`
       },
@@ -166,7 +166,7 @@ describe('Scheduled Agent turn preparation', () => {
       models: async () => ['preferred'], chat: async request => { requests.push(request); return answer },
     }, () => {}, {
       getScriptContext: () => ({ systemDoc: 'The current living script', dialogue: [] }),
-      fetchRunContext: async () => { contextReads++; return 'Do not fetch a live Run for a scripted turn' },
+      fetchSceneContext: async () => { contextReads++; return 'Do not fetch a live scene for a scripted turn' },
     })
     await agent.fireTriggerExecute!('A transient script cue', 'room')
     expect(contextReads).toBe(0)
@@ -183,13 +183,13 @@ describe('Scheduled Agent turn preparation', () => {
       const path = new URL(request.url).pathname
       if (path.endsWith('/resources')) {
         entered.resolve(); await release.promise
-        return Response.json({ workspaceId, modules: [{ moduleId: 'world', status: 'ready' }], resources: ['run-a', 'run-b'].map(id => ({
+        return Response.json({ workspaceId, modules: [{ moduleId: 'world', status: 'ready' }], resources: ['scene-a', 'scene-b'].map(id => ({
           ref: ref(id), title: id, capabilityIds: [operationId], links: [], summary: [], observedAt: at,
         })) })
       }
       if (path.endsWith('/definitions')) return Response.json({ workspaceId, modules: [{ moduleId: 'world', status: 'ready' }], definitions: [] })
       if (path.endsWith('/capabilities')) return Response.json({ workspaceId, modules: [{ moduleId: 'world', status: 'ready' }], capabilities: [{
-        id: operationId, moduleId: 'world', kind: 'query', scope: { kind: 'resource', resourceType: 'world.simulation-run' }, title: 'Run context', description: 'Read current context',
+        id: operationId, moduleId: 'world', kind: 'query', scope: { kind: 'resource', resourceType: 'world.scene' }, title: 'Scene context', description: 'Read current context',
         risk: 'read', idempotent: true, publishes: ['context'], inputSchema: {}, outputSchema: {},
       }] })
       const body = await request.json() as { resource: { id: string }; actor: { id: string; kind: string } }
@@ -197,15 +197,15 @@ describe('Scheduled Agent turn preparation', () => {
       expect(body.actor.kind).toBe('ai')
       return Response.json({ result: { context: { text: `Only current ${body.resource.id}`, at, clock: 'simulation' } } })
     }) as typeof fetch
-    const fetchRunContext = createRunContextFetcher(createContextPublisherLookup({ workspaceId, hostBaseUrl: 'https://host.test', getRoomScope: () => scope, fetchImpl }))
-    const agent = createAIAgent(config, { models: async () => ['preferred'], chat: async request => { requests.push(request); return answer } }, () => {}, { fetchRunContext })
+    const fetchSceneContext = createSceneContextFetcher(createContextPublisherLookup({ workspaceId, hostBaseUrl: 'https://host.test', getRoomScope: () => scope, fetchImpl }))
+    const agent = createAIAgent(config, { models: async () => ['preferred'], chat: async request => { requests.push(request); return answer } }, () => {}, { fetchSceneContext })
     const trigger = agent.fireTriggerExecute!('Report the current scoped situation', 'room')
     await entered.promise
-    scope = { kind: 'resource', resource: ref('run-b') }
+    scope = { kind: 'resource', resource: ref('scene-b') }
     release.resolve()
     await trigger
-    expect(invoked).toEqual(['run-b'])
-    expect(textOf(requests[0]!)).toContain('Only current run-b')
-    expect(textOf(requests[0]!)).not.toContain('run-a')
+    expect(invoked).toEqual(['scene-b'])
+    expect(textOf(requests[0]!)).toContain('Only current scene-b')
+    expect(textOf(requests[0]!)).not.toContain('scene-a')
   })
 })

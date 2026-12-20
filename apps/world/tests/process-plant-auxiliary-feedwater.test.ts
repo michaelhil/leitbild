@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import type { SimulationRunId } from '../src/core/model/index.ts'
+import type { SceneId } from '../src/core/model/index.ts'
 import {
   commandsForProcessPlantAction,
   compileProcessPlant,
@@ -37,7 +37,7 @@ const started = (withIc = true, system = plant) => {
   const run = (seconds: number, each?: () => void): void => {
     for (let second = 0; second < seconds; second += 1) {
       runtime.tick(1_000)
-      if (withIc) protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run-afw' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+      if (withIc) protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'scene-afw' as SceneId, sourceRuntimeId: 'process-plant.local' })
       each?.()
     }
   }

@@ -161,7 +161,7 @@ export const settle = (draft: Draft): void => {
   }
 }
 
-/** The next Run time something happens: a timed phase ends, a unit arrives, a standing order falls due, or an engagement step runs. */
+/** The next scene time something happens: a timed phase ends, a unit arrives, a standing order falls due, or an engagement step runs. */
 const nextEventMs = (draft: Draft, targetMs: number): number => {
   let next = engagementActive(draft) ? Math.min(targetMs, nextBoundaryMs(draft.timeMs)) : targetMs
   for (const unit of draft.units.values()) {
@@ -199,10 +199,10 @@ export interface StepResult {
 
 /**
  * Advances deterministically towards `targetMs`, stepping to each phase
- * deadline and arrival (rounded up to the Run clock's millisecond) and, while
+ * deadline and arrival (rounded up to the scene clock's millisecond) and, while
  * engagement is active, to each absolute 2 s boundary, where the engagement
  * step runs once after the transitions due then. It stops
- * early, at the exact Run time, when standing orders fall due; they need
+ * early, at the exact scene time, when standing orders fall due; they need
  * routes, so the caller runs them and continues. Large and small steps reach
  * the same state.
  */

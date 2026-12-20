@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import type { SimulationRunId } from '../src/core/model/index.ts'
+import type { SceneId } from '../src/core/model/index.ts'
 import {
   compileProcessPlant,
   createProcessPlantProtectionRunner,
@@ -41,7 +41,7 @@ const started = () => {
   const run = (seconds: number, each?: (second: number) => void): void => {
     for (let second = 1; second <= seconds; second++) {
       runtime.tick(1_000)
-      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run-post-trip-neutronics' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
+      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'scene-post-trip-neutronics' as SceneId, sourceRuntimeId: 'process-plant.local' })
       each?.(second)
     }
   }

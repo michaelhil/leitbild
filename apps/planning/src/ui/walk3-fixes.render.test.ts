@@ -49,10 +49,10 @@ describe("maint's third walk, screen defects", () => {
   test('N-C-05, N-B-02 (R3-1 screen part, R3-7): aligning the window moves the whole-window calendars with it, and the picker offers one whole-window choice', () => {
     const inputs = supplyRunInputs()
     const november = { start: '2026-11-12T07:00:00.000Z', end: '2026-11-12T07:30:00.000Z' }
-    // The Supply run moved to a November window, its "exercise" calendar with it; the Run is in September.
+    // The Supply run moved to a November window, its "exercise" calendar with it; the scene is in September.
     const moved = modelOf({
       ...inputs,
-      settings: { ...inputs.settings, window: november, dataDate: null, run: { id: 'run-1', linkedAt: at } },
+      settings: { ...inputs.settings, window: november, dataDate: null, scene: { id: 'scene-1', linkedAt: at } },
       calendars: inputs.calendars.map(calendar => calendar.key === 'exercise' ? { ...calendar, periods: [november] } : calendar),
       world: { refreshedAt: at, facts: [{ locator: 'fieldwork/unit/unit%3Atruck-1', id: 'unit:truck-1/property/payloadKg', label: 'Payload', quantity: 'mass', unit: 'kg', value: 300, basis: 'configured', at }] },
     })
@@ -68,7 +68,7 @@ describe("maint's third walk, screen defects", () => {
     // The announced joins are not the window: they stay where they were.
     for (const join of ['joins-0802', 'joins-08053']) expect(periods(join)).toEqual(moved.inputs.calendars.find(calendar => calendar.key === join)!.periods.map(period => [Date.parse(period.start), Date.parse(period.end)]))
     const picker = readableText(renderHtml(EquipmentPicker, {
-      context: contextOf(moved), runs: [], linkedRun: 'Supply run', onLink: none, onRefresh: none, onOpenWorkspace: none, onFindRuns: none,
+      context: contextOf(moved), scenes: [], linkedScene: 'Supply run', onLink: none, onRefresh: none, onOpenWorkspace: none, onFindScenes: none,
       onSearch: async () => [truck], onDetail: async () => truck, onPreview: none,
     }))
     expect(picker.match(/whole window/g)?.length ?? 0).toBeLessThanOrEqual(1)
@@ -112,9 +112,9 @@ describe("maint's third walk, screen defects", () => {
     const cards = attentionCards(stale, contextOf(stale)).map(card => card.title)
     expect(cards.filter(title => /before the latest change|generate again/.test(title))).toEqual(['The options were made before the latest change; generate again.'])
     const inputs = supplyRunInputs()
-    const readNone = modelOf({ ...inputs, settings: { ...inputs.settings, run: { id: 'run-1', linkedAt: at } }, world: { refreshedAt: at, facts: [] } })
+    const readNone = modelOf({ ...inputs, settings: { ...inputs.settings, scene: { id: 'scene-1', linkedAt: at } }, world: { refreshedAt: at, facts: [] } })
     const picker = readableText(renderHtml(EquipmentPicker, {
-      context: contextOf(readNone), runs: [], linkedRun: 'Supply run', onLink: none, onRefresh: none, onOpenWorkspace: none, onFindRuns: none,
+      context: contextOf(readNone), scenes: [], linkedScene: 'Supply run', onLink: none, onRefresh: none, onOpenWorkspace: none, onFindScenes: none,
       onSearch: async () => [], onDetail: async () => truck, onPreview: none,
     }))
     expect(picker).toContain('Values read; this plan names no World items yet.')

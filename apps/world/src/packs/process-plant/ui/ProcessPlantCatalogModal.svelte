@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Copy, Search, X } from 'lucide-svelte'
-  import type { SimulationRunId } from '../../../core/model/index.ts'
+  import type { SceneId } from '../../../core/model/index.ts'
   import {
     readProcessPlantCatalog,
     type ProcessPlantCatalog,
@@ -9,7 +9,7 @@
   } from './plant-client.ts'
 
   interface Props {
-    readonly simulationRunId: SimulationRunId
+    readonly sceneId: SceneId
     readonly close: () => void
   }
 
@@ -21,7 +21,7 @@
 
   type CatalogEntry = ProcessPlantCatalogEntry | ProcessPlantActionCatalogEntry
 
-  let { simulationRunId, close }: Props = $props()
+  let { sceneId, close }: Props = $props()
   let loading = $state(true)
   let error = $state<string | null>(null)
   let catalog = $state<ProcessPlantCatalog | null>(null)
@@ -76,13 +76,13 @@
   }
 
   $effect(() => {
-    const runId = simulationRunId
+    const openSceneId = sceneId
     let cancelled = false
     const load = async (): Promise<void> => {
       try {
         loading = true
         error = null
-        catalog = await readProcessPlantCatalog(runId)
+        catalog = await readProcessPlantCatalog(openSceneId)
       } catch (err) {
         if (!cancelled) error = err instanceof Error ? err.message : String(err)
       } finally {

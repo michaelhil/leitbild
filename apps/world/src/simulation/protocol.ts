@@ -1,10 +1,10 @@
 import type { z } from 'zod'
-import type { ActorId,ClientId,CommandEnvelope,CommandResult,ElectricalConnectionDefinition,InteractionSignal,IsoTimestamp,ObjectId,OperationalObject,PackRuntimeRecordingBatch,Provenance,RecordedSample,RunViewer,SceneRecordingSelection,SceneRole,SceneSide,SceneWorldDefinition,SimulationClockState,SimulationRunEvent,SimulationRunId,TelemetryState } from '../core/model/index.ts'
+import type { ActorId,ClientId,CommandEnvelope,CommandResult,ElectricalConnectionDefinition,InteractionSignal,IsoTimestamp,ObjectId,OperationalObject,PackRuntimeRecordingBatch,Provenance,RecordedSample,SceneViewer,SceneRecordingSelection,SceneRole,SceneSide,SceneWorldDefinition,SimulationClockState,SceneEvent,SceneId,TelemetryState } from '../core/model/index.ts'
 import type { PackRuntimeClock } from '../core/packs/protocol.ts'
 import type { CapabilityPublication } from '@leitbild/contracts'
 
 export interface PackRuntimeSnapshot {
-  readonly simulationRunId: SimulationRunId
+  readonly sceneId: SceneId
   readonly objects: ReadonlyArray<OperationalObject>
   readonly capturedAt: IsoTimestamp
 }
@@ -49,7 +49,7 @@ export interface PackRuntimeRealtimeInput {
   readonly at: IsoTimestamp
   readonly actorId: ActorId
   readonly clientId: ClientId
-  /** World-owned fence for the exact connection, perspective and loaded Run. */
+  /** World-owned fence for the exact connection, perspective and loaded scene. */
   readonly isCurrent: () => boolean
   readonly payload: unknown
 }
@@ -84,16 +84,16 @@ export interface PackRuntimeConnection {
   readonly receiveRealtimeInput?: (input: PackRuntimeRealtimeInput) => Promise<void>
   readonly commandEventHistory?: (command: CommandEnvelope) => PackRuntimeEventHistory
   readonly invokeQuery: (query: PackRuntimeQuery) => Promise<unknown>
-  readonly observeCommittedEvents: (events: ReadonlyArray<SimulationRunEvent>) => Promise<void>
+  readonly observeCommittedEvents: (events: ReadonlyArray<SceneEvent>) => Promise<void>
   /** Read peer providers only after every Pack has applied this committed batch.
    * Emitted consequences are a new batch, never a recursive partial commit. */
-  readonly afterCommittedEvents?: (events: ReadonlyArray<SimulationRunEvent>) => Promise<void>
+  readonly afterCommittedEvents?: (events: ReadonlyArray<SceneEvent>) => Promise<void>
   readonly observeInitialSnapshot?: (objects: ReadonlyArray<OperationalObject>) => Promise<void>
   /** Pure pre-commit constraint check against canonical candidate state. Packs
    * without cross-object deletion constraints deliberately omit this hook. */
   readonly validateObjectDeletion?: (objectId: ObjectId, objects: ReadonlyArray<OperationalObject>) => void
   readonly setClock: (clock: SimulationClockState) => Promise<void>
-  /** Advance simulated mechanics exactly to this paused Run boundary. This is
+  /** Advance simulated mechanics exactly to this paused scene boundary. This is
    * distinct from changing wall-paced clock controls. */
   readonly advanceTo?: (clock: SimulationClockState) => Promise<void>
   /** Flush all private mechanics needed to reconstruct this exact boundary. */
@@ -110,30 +110,30 @@ export interface PackRuntimeQuery {
   readonly capabilityId: string
   readonly input: unknown
   /**
-   * The caller's role view in a Run that declares roles, stamped by core from
+   * The caller's role view in a scene that declares roles, stamped by core from
    * the caller's connection, never from input. Absent in open mode, for the
    * Scene timeline and for queries between Packs.
    */
-  readonly viewer?: RunViewer
+  readonly viewer?: SceneViewer
 }
 
-/** Who issues a command: a person, an AI agent, or the Run itself (its scene timeline, a system caller). */
+/** Who issues a command: a person, an AI agent, or the scene itself (its scene timeline, a system caller). */
 export type CommandOrigin = 'person' | 'ai' | 'system'
 
 /** What core tells a Pack about a command's caller beyond the journaled envelope. */
 export interface PackCommandContext {
   /** As PackRuntimeQuery.viewer: from the caller's connection, absent in open mode and for the timeline. */
-  readonly viewer?: RunViewer
+  readonly viewer?: SceneViewer
   /**
    * From the caller's Actor role, stamped by core on every command it issues;
-   * absent only where no Run issues it (a Pack test driving its connection),
-   * which a Pack grants nothing reserved to a person, an agent or the Run.
+   * absent only where no scene issues it (a Pack test driving its connection),
+   * which a Pack grants nothing reserved to a person, an agent or the scene.
    */
   readonly origin?: CommandOrigin
   /**
-   * The objects whose active procedure Run the caller drives, stamped by core
+   * The objects whose active procedure run the caller drives, stamped by core
    * on every command it issues: a Pack may let an AI agent operate them as
-   * that procedure's operator, until a person takes the Run over.
+   * that procedure's operator, until a person takes the scene over.
    */
   readonly procedureDriven?: ReadonlySet<string>
   /** Active human procedure drivers hold these objects against AI operation;
@@ -176,7 +176,7 @@ export interface SimulationCapability {
     readonly payload: unknown
   }
   /**
-   * Whether a command with this payload sets up what the Run's AI agents are not to learn of (an injected fault,
+   * Whether a command with this payload sets up what the scene's AI agents are not to learn of (an injected fault,
    * D-88, D13): its journal events reach an AI caller only as a count. People and the instructor see them whole.
    */
   readonly withheldFromAgents?: (payload: unknown) => boolean
@@ -188,7 +188,7 @@ export interface PackRuntimeAdapter {
   readonly packId: string
   readonly clock: PackRuntimeClock
   readonly capabilities: ReadonlyArray<SimulationCapability>
-  /** Pack-owned operations needed before a Run exists, such as validating a source. */
+  /** Pack-owned operations needed before a scene exists, such as validating a source. */
   readonly workspaceCapabilities?: ReadonlyArray<PackWorkspaceCapability>
   /** Conditional read-only dependencies, validated before saving or loading. */
   readonly requiredQueries?: (runtimeConfig: unknown) => ReadonlyArray<string>
@@ -196,9 +196,9 @@ export interface PackRuntimeAdapter {
   readonly commandEventHistory?: Readonly<Record<string, PackRuntimeEventHistory>>
   readonly connect: (config: PackRuntimeConnectionConfig) => Promise<PackRuntimeConnection>
   /**
-   * Refuses a restored Run this Pack cannot take (a Plant saved under another model), given the Run's retained objects
+   * Refuses a restored scene this Pack cannot take (a Plant saved under another model), given the scene's retained objects
    * of this Pack and its retained runtime state. The registry asks every Pack before any of them connects and before
-   * any file of the Run is opened for writing, so a refused Run is refused whole and stays as it was. Reads only.
+   * any file of the scene is opened for writing, so a refused scene is refused whole and stays as it was. Reads only.
    */
   readonly refuseRestore?: (retained: { readonly objects: ReadonlyArray<OperationalObject>; readonly runtimeState: unknown }) => void
 }
@@ -225,7 +225,7 @@ export interface PackSceneRuntimeConfig {
   readonly runtimeConfigByRuntimeId?: Readonly<Record<string, unknown>>
   readonly runtimeConfig: unknown
   /**
-   * The scene's roles and sides, fixed for the Run's lifetime, for a
+   * The scene's roles and sides, fixed for the scene's lifetime, for a
    * role-aware runtime that words and judges by them. Each is absent when the
    * Scene declares none.
    */
@@ -234,7 +234,7 @@ export interface PackSceneRuntimeConfig {
 }
 
 /**
- * The samples this runtime recorded in its Run's historian, read by
+ * The samples this runtime recorded in its scene's historian, read by
  * simulation time: one series and window per read, the newest up to the
  * limit; with `withOldest`, the window's oldest sample after them where it is
  * not among them, so a reader learns how far back the record reaches without
@@ -263,11 +263,11 @@ export interface PackRuntimeConnectionConfig {
   readonly isObjectProviderAvailable?: (objectId: ObjectId) => boolean
   /** Current committed object projection, including other Packs. Never mutable peer mechanics. */
   readonly objectById?: (objectId: ObjectId) => OperationalObject | undefined
-  /** The owning Run's clock. Standalone Pack hosts may own a local clock instead. */
-  readonly runClock?: import('../core/model/time.ts').SimulationClockReader
+  /** The owning scene's clock. Standalone Pack hosts may own a local clock instead. */
+  readonly sceneClock?: import('../core/model/time.ts').SimulationClockReader
   /** Read-only, schema-validated access to active providers within this run. */
   readonly queries?: PackRuntimeQueries
-  readonly simulationRunId: SimulationRunId
+  readonly sceneId: SceneId
   readonly scene: PackSceneRuntimeConfig
   /** Restored Pack objects when resuming a run. Fresh runs use the compiled
    * Scene objects in `scene.initialObjects`. */
@@ -279,7 +279,7 @@ export interface PackRuntimeConnectionConfig {
   readonly runtimeStateStores?: Readonly<Record<string, PackRuntimeStateStore>>
   readonly recording?: SceneRecordingSelection
   readonly recordingByRuntimeId?: Readonly<Record<string, SceneRecordingSelection>>
-  /** What this runtime has recorded so far; present with `recording` where the Run keeps a historian. */
+  /** What this runtime has recorded so far; present with `recording` where the scene keeps a historian. */
   readonly recordedHistory?: PackRuntimeRecordedHistory
   readonly recordedHistoryByRuntimeId?: Readonly<Record<string, PackRuntimeRecordedHistory>>
 }

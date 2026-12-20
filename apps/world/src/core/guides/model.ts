@@ -47,7 +47,7 @@ export const guideStepSchema = z.object({
   title: z.string().min(1).max(120),
   instruction: z.string().min(1).max(2_000),
   help: z.string().min(1).max(2_000).optional(),
-  // In a role Run this step is eligible only for one of these held roles; omitted means public.
+  // In a role scene this step is eligible only for one of these held roles; omitted means public.
   roles: z.array(idSchema).min(1).optional(),
   effects: z.array(guideEffectSchema).default([]),
   completion: z.discriminatedUnion('kind', [

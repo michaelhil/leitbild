@@ -3,7 +3,7 @@
 // by whole words), its look, its 10-min record for the registered sparkline
 // where it has a series, its rate where the 30 s and 2 min slopes agree, and
 // its margin to a limit in force it is near or past. A frozen display's rows
-// are doubtful and state no rate or margin: they no longer follow the Run.
+// are doubtful and state no rate or margin: they no longer follow the scene.
 import { numberStep, type Observation } from '../../../core/observation/model.ts'
 import type { VignetteValue, VignetteView } from '../../../features/displays/compose/model.ts'
 import { underTitle } from './format.ts'
@@ -75,7 +75,7 @@ export const valueRows = (input: {
   readonly values: ReadonlyArray<VignetteValue>
   readonly observations: ReadonlyArray<Observation>
   readonly series: ReadonlyMap<string, DrawnSeries>
-  /** The latest sample's Run time. */
+  /** The latest sample's scene time. */
   readonly now: number
   readonly title: string
   /** The one object (and element) the vignette is about, which a label drops (W7.3). */

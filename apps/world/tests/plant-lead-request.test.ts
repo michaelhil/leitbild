@@ -4,16 +4,16 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
-import { displayRunOf } from '../src/core/api/display-capabilities.ts'
+import { displaySceneOf } from '../src/core/api/display-capabilities.ts'
 import type { ActorId, IsoTimestamp, ObjectId } from '../src/core/model/index.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
-import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
-import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
+import { createSceneRegistry, type SceneRegistry } from '../src/core/scenes/registry.ts'
+import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
 import { composeDefault } from '../src/features/displays/compose/compose.ts'
 import { leadRefs, planElementLeads, planLead, readLeads } from '../src/features/displays/compose/defaults.ts'
 import { zoneRows, type VignetteState, type VignetteView } from '../src/features/displays/compose/model.ts'
-import { compileVignette, sampleVignette, type ViewRun } from '../src/features/displays/compose/view.ts'
+import { compileVignette, sampleVignette, type ViewScene } from '../src/features/displays/compose/view.ts'
 import { OBSERVATION_READ_REFS, observationShapes } from '../src/core/observation/capabilities.ts'
 import { requestPort, type ObservationPort } from '../src/features/displays/observation/port.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
@@ -34,15 +34,15 @@ const person = { id: 'actor:human:leads' as ActorId, label: 'Leads', role: 'oper
 const plantId = 'plant:halden-1' as ObjectId
 const path = (ref: string) => ref.slice(ref.indexOf('#') + 1)
 
-let registry: SimulationRunRegistry
+let registry: SceneRegistry
 let dataDir: string
-let runtime: SimulationRunRuntime
+let runtime: SceneRuntime
 let start: number
 const play = (seconds: number) => runtime.runMaximumPace(new Date(start + seconds * 1_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
-const runNow = (): Promise<ViewRun> => displayRunOf(registry, runtime, person)
+const runNow = (): Promise<ViewScene> => displaySceneOf(registry, runtime, person)
 beforeAll(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'leitbild-lead-request-'))
-  registry = createSimulationRunRegistry({
+  registry = createSceneRegistry({
     dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     runtimeAdapters: assembly.runtimeAdapters,
@@ -70,9 +70,9 @@ test('whole-plant lead planning batches declarations without changing readings, 
   expect(observationShapes.declarations.input.parse({ objectIds: [plantId], elementIds: elements }).elementIds).toEqual(elements)
   const collect = async (bulk: boolean, ids = elements, objectId = plantId) => {
     const port = runtime.observations(person), calls: Array<ReadonlyArray<string> | undefined> = []
-    const run: ViewRun = { ...current, port: requestPort({ ...port, declarations: async (objects, ids) => { calls.push(ids); return port.declarations(objects, ids) } }) }
-    const plans = bulk ? await planElementLeads(run, objectId, ids) : await Promise.all(ids.map(element => planLead(run, { objectId, element })))
-    const reading = await readLeads(run, plans)
+    const scene: ViewScene = { ...current, port: requestPort({ ...port, declarations: async (objects, ids) => { calls.push(ids); return port.declarations(objects, ids) } }) }
+    const plans = bulk ? await planElementLeads(scene, objectId, ids) : await Promise.all(ids.map(element => planLead(scene, { objectId, element })))
+    const reading = await readLeads(scene, plans)
     return { calls, refs: plans.map(plan => plan.refs), tables: plans.map(plan => plan.table), reading }
   }
   const before = await collect(false), after = await collect(true)
@@ -95,12 +95,12 @@ test('whole-plant lead planning batches declarations without changing readings, 
   const gridBefore = await collect(false, gridElements, grid.id), gridAfter = await collect(true, gridElements, grid.id)
   expect(gridAfter.refs).toEqual(gridBefore.refs)
   expect(gridAfter.reading).toEqual(gridBefore.reading)
-  const refused: ViewRun = { ...current, port: { ...current.port, declarations: async (objects, ids) => ids === undefined ? current.port.declarations(objects) : objects.map(objectId => ({ objectId, refused: { code: 'restricted', message: 'Not admitted' } })) } }
+  const refused: ViewScene = { ...current, port: { ...current.port, declarations: async (objects, ids) => ids === undefined ? current.port.declarations(objects) : objects.map(objectId => ({ objectId, refused: { code: 'restricted', message: 'Not admitted' } })) } }
   await expect(planElementLeads(refused, plantId, elements)).rejects.toThrow('did not admit')
-  const changed: ViewRun = { ...current, port: { ...current.port, declarations: async (objects, ids) => (await current.port.declarations(objects, ids)).map(entry => ids !== undefined && !('refused' in entry) ? { ...entry, revision: 'changed' } : entry) } }
+  const changed: ViewScene = { ...current, port: { ...current.port, declarations: async (objects, ids) => (await current.port.declarations(objects, ids)).map(entry => ids !== undefined && !('refused' in entry) ? { ...entry, revision: 'changed' } : entry) } }
   await expect(planElementLeads(changed, plantId, elements)).rejects.toThrow('changed during')
   let goneCalls = 0
-  const gone: ViewRun = { ...current, objects: current.objects.filter(object => object.id !== plantId), port: { ...current.port, declarations: async () => { goneCalls++; throw new Error('An owner that is not in the Run must not be queried') } } }
+  const gone: ViewScene = { ...current, objects: current.objects.filter(object => object.id !== plantId), port: { ...current.port, declarations: async () => { goneCalls++; throw new Error('An owner that is not in the scene must not be queried') } } }
   const gonePlans = await planElementLeads(gone, plantId, elements)
   expect(gonePlans.every(plan => plan.refs.length === 0)).toBe(true)
   expect(goneCalls).toBe(0)
@@ -138,13 +138,13 @@ describe('a display opened at power and left open through a trip (W0.5)', () => 
     // A sample each second, as the window takes them: each leads as the Plant leads at that moment, never a sample late.
     for (let second = 31; second <= 45; second += 1) {
       await play(second)
-      const run = await runNow()
-      const own = new Set((await run.port.declarations([plantId]).then(([declaration]) => declaration === undefined || 'refused' in declaration ? []
+      const scene = await runNow()
+      const own = new Set((await scene.port.declarations([plantId]).then(([declaration]) => declaration === undefined || 'refused' in declaration ? []
         : declaration.observables.filter(observable => observable.quantity === 'state' && observable.element === undefined).map(observable => observable.ref))))
-      const unitSample = await sampleVignette(run, unit.state)
-      expect(unitSample.leads?.[0]?.map(value => value.ref)).toEqual((await leadRefs(run, plantId, 16)).filter(ref => !own.has(ref)).slice(0, 8))
+      const unitSample = await sampleVignette(scene, unit.state)
+      expect(unitSample.leads?.[0]?.map(value => value.ref)).toEqual((await leadRefs(scene, plantId, 16)).filter(ref => !own.has(ref)).slice(0, 8))
       for (const [subject, entry] of Object.entries(opened)) {
-        const sample = subject === plantId ? unitSample : await sampleVignette(run, entry.state)
+        const sample = subject === plantId ? unitSample : await sampleVignette(scene, entry.state)
         const next = viewWithLeads(drawn[subject]!, sample)
         // No layout jump: the same sections in the same rows; only the lead rows' values change, every other section is the one drawn.
         expect(rowsOf(next)).toEqual(rowsOf(entry.view))
@@ -184,9 +184,9 @@ describe('a display opened at power and left open through a trip (W0.5)', () => 
   // R1 perf: each Pack query pays a fixed cost, so a sample asks the Plant once for values: its views' refs, its
   // drawing's bindings and its lead request's (the unit's lead; an element's values and its stop's commands) in one read.
   test('each sample reads the Plant once: its views\' values and its lead request\'s in one call', async () => {
-    const run = await runNow()
+    const scene = await runNow()
     for (const subject of [plantId, `${plantId}#core`, `${plantId}#turbine`]) {
-      const outcome = await composeDefault(run, subject)
+      const outcome = await composeDefault(scene, subject)
       if (!outcome.ok) throw new Error(JSON.stringify(outcome.issues))
       const reads: Array<{ readonly objects: ReadonlyArray<string>; readonly refs: number; readonly leads: number }> = []
       const plain = runtime.observations(person)
@@ -199,7 +199,7 @@ describe('a display opened at power and left open through a trip (W0.5)', () => 
       expect(reads[0]!.objects).toEqual([plantId])
       expect(reads[0]!.refs).toBeLessThanOrEqual(OBSERVATION_READ_REFS)
       expect(reads[0]!.leads).toBe(subject === plantId ? 1 : 0)
-      // And it shows what a sample read through the Run's own request port shows.
+      // And it shows what a sample read through the scene's own request port shows.
       expect(sample).toEqual(await sampleVignette(await runNow(), outcome.state))
     }
   }, 120_000)

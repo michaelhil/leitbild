@@ -11,7 +11,7 @@ import { dispatchWords } from './dispatch-words.ts'
 import { canTarget, matchingOptions, selectedObjectOf, stopKey, stopObjectId, type CurrentJob, type DispatchObjectKind, type Selection } from './selection.ts'
 
 /**
- * What the Dispatch panel shows, as plain view models over the Run's own
+ * What the Dispatch panel shows, as plain view models over the scene's own
  * read models: `world.fieldwork.situation` for the lists and cards,
  * `world.fieldwork.unit.options` for the selected unit and the call card's pinned
  * `world.fieldwork.recommend`. The panel never holds the configuration: every
@@ -22,8 +22,8 @@ import { canTarget, matchingOptions, selectedObjectOf, stopKey, stopObjectId, ty
  * one with no sensor or effector no contacts.
  *
  * Times the situation gives at the moment it was read (`waitingS`, ETAs,
- * `phaseDueInS`) run on by `elapsedS`, the Run seconds since that read, so
- * the panel's clocks follow the Run clock between reads.
+ * `phaseDueInS`) run on by `elapsedS`, the scene seconds since that read, so
+ * the panel's clocks follow the scene clock between reads.
  */
 
 /** How long a receipt of this screen's own order offers Undo. The card's "Undo last order" is enabled while the engine would take the order back. */
@@ -148,7 +148,7 @@ export const trackAgeText = (object: Pick<OperationalObject, 'spatial'>, nowMs: 
 
 /**
  * When the panel reads the situation again: the Fieldwork records the
- * screen's own projection holds, as a key that changes whenever the Run
+ * screen's own projection holds, as a key that changes whenever the scene
  * commits a change to one (a call made, served or closed, an order, a phase,
  * a site opened or closed) and never for movement alone, which the panel's
  * clocks carry between reads. Fieldwork announces no Pack data revision (its
@@ -363,7 +363,7 @@ export interface ProposalView {
   readonly remainder: string | null
   /** The order the button sends: the pinned one, less the dropped units; null when it may not be sent. */
   readonly order: UnitOrderInput | null
-  /** True once the Run has invalidated the pinned proposal. */
+  /** True once the scene has invalidated the pinned proposal. */
   readonly stale: boolean
   /** True while the chips and alternatives take no tap: the answer is on its way or being read again. */
   readonly waiting: boolean

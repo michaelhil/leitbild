@@ -1,0 +1,596 @@
+import { newWorkspaceId,type WorkspaceId } from '@leitbild/contracts'
+import { describe,expect,test } from 'bun:test'
+import { access,mkdir,mkdtemp,readdir,readFile,writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import type {
+  ActorId,
+  InteractionSignal,
+  SignalId,
+  SceneEvent,
+  SceneId,
+} from '../src/core/model/index.ts'
+import { deleteObjectCommandKind,nowIso,sceneIdSchema } from '../src/core/model/index.ts'
+import { createSceneRegistry } from '../src/core/scenes/registry.ts'
+import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
+import { fixtureDataOf, fixturePackId } from './fixtures/fixture-pack.ts'
+import { fixtureCommandIds } from './fixtures/fixture-runtime.ts'
+import { responseScene } from './fixtures/scenes.ts'
+import { sceneWith, testScene } from './fixtures/scene.ts'
+
+/** The response fixture as a scene written in this Workspace, not a prepared scene. */
+const ownResponse = sceneWith(testScene('test-response'), { id: 'own-response' })
+import { createTestPackRuntimeAdapters,createTestSceneRuntimeResolver,testSceneAuthoring } from './helpers.ts'
+import { givenSceneOf } from '../src/core/scenes/stored.ts'
+
+const createRegistry = (dataDir: string, workspaceId: WorkspaceId = newWorkspaceId()) =>
+  createSceneRegistry({
+    dataDir,
+    workspaceId,
+    sceneRuntimeResolver: createTestSceneRuntimeResolver(),
+    ...testSceneAuthoring(),
+    runtimeAdapters: createTestPackRuntimeAdapters(),
+  })
+
+const sceneDir = (
+  dataDir: string,
+  workspaceId: WorkspaceId,
+  sceneId: SceneId,
+): string => join(dataDir, 'workspaces', workspaceId, 'world', 'scenes', sceneId)
+
+const issueDispatchCommand = async (runtime: SceneRuntime): Promise<void> => {
+  const snapshot = runtime.snapshot()
+  const unit = snapshot.objects.find(object =>
+    object.kind === 'mobile_entity' && object.operational.status === 'available')
+  const task = snapshot.objects.find(object => {
+    if (object.packId !== fixturePackId) return false
+    const data = fixtureDataOf(object)
+    return data.type === 'task' && data.unitId === undefined
+  })
+  if (!unit || !task) throw new Error('Scene missing an available unit or an unassigned task')
+  const outcome = await runtime.invokeCapability(
+    { id: 'actor:test-operator' as ActorId, label: 'Test Operator', role: 'operator' },
+    {
+      capabilityId: fixtureCommandIds.assign,
+      input: { unitId: unit.id, taskId: task.id },
+    },
+  )
+  expect(outcome.kind).toBe('command')
+  if (outcome.kind !== 'command') throw new Error('expected command Capability result')
+  expect(outcome.result.ok).toBe(true)
+}
+
+describe('Scene registry', () => {
+  test('execution status reopens an unloaded scene before reading its clock', async () => {
+    const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-execution-reopen-'))
+    const registry = createRegistry(dataDir)
+    try {
+      const source = await registry.create({ preparedId: 'test-response' })
+      await source.setClock({ paused: false })
+      await registry.close(source.id)
+      expect(registry.get(source.id)).toBeUndefined()
+
+      const execution = await registry.executionStatus(source.id)
+
+      expect(execution).toMatchObject({ playback: 'playing', pace: 'realtime' })
+      expect(registry.get(source.id)?.snapshot().clock).toMatchObject({ paused: false })
+    } finally { await registry.shutdown() }
+  })
+
+  test('composes concurrent playback and pace commands without losing either axis', async () => {
+    const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-independent-execution-controls-'))
+    const registry = createRegistry(dataDir)
+    try {
+      const scene = await registry.create({ preparedId: 'test-response' })
+
+      await Promise.all([
+        registry.setExecution(scene.id, { playback: 'paused' }),
+        registry.setExecution(scene.id, { pace: 'maximum' }),
+      ])
+
+      expect(await registry.executionStatus(scene.id)).toMatchObject({ playback: 'paused', pace: 'maximum' })
+      await registry.setExecution(scene.id, { pace: 'realtime' })
+    } finally { await registry.shutdown() }
+  })
+
+  test('copies a coherent independent scene and fast-forwards it to an exact paused horizon', async () => {
+    const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-copy-'))
+    const workspaceId = newWorkspaceId()
+    const registry = createRegistry(dataDir, workspaceId)
+    try {
+      const source = await registry.create({ preparedId: 'test-response' })
+      await source.setClock({ paused: true })
+      const sourceBefore = structuredClone(source.snapshot())
+      const copy = await registry.copy(source.id, { name: 'What-if' })
+      await registry.advanceExecution(copy.id, { minutes: 0.01, onComplete: 'pause' })
+      for (let attempt = 0; attempt < 120; attempt += 1) {
+        if ((await registry.executionStatus(copy.id)).acceleration?.status !== 'running') break
+        await Bun.sleep(25)
+      }
+      const completed = await registry.executionStatus(copy.id)
+      expect(completed.acceleration?.currentSimulationTime).toBe(completed.acceleration?.targetSimulationTime)
+      expect(copy.snapshot().clock).toMatchObject({ paused: true, currentTime: completed.acceleration?.targetSimulationTime })
+      expect(source.snapshot().clock?.currentTime).toBe(sourceBefore.clock?.currentTime)
+      expect(source.snapshot().objects).toEqual(sourceBefore.objects)
+      expect((await registry.summary(copy.id)).title).toBe('What-if')
+      const stored = JSON.parse(await readFile(join(sceneDir(dataDir, workspaceId, copy.id), 'scene.json'), 'utf8')) as { arranged: { from?: unknown; label: string }; told: { version: number } }
+      expect(stored.arranged).toMatchObject({ label: 'What-if', from: { scene: source.id, at: expect.any(Number) } })
+      expect(stored.told.version).toBe(0)
+      expect((await registry.summary(copy.id)).from).toEqual(stored.arranged.from as never)
+      // The copy's journal starts empty; it holds only the clock its own fast-forward stopped at.
+      const journal = (await readFile(join(sceneDir(dataDir, workspaceId, copy.id), 'now', 'events.jsonl'), 'utf8'))
+        .trim().split('\n').map(line => JSON.parse(line) as SceneEvent)
+      expect(journal.map(event => event.type === 'clock.updated' ? event.clock : event.type)).toEqual([
+        { currentTime: completed.acceleration!.targetSimulationTime!, paused: true, updatedAt: expect.any(String) },
+      ])
+    } finally { await registry.shutdown() }
+  })
+  test('stops fast-forward without overshooting its current slice', async () => {
+    const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-fast-forward-pause-'))
+    const registry = createRegistry(dataDir)
+    try {
+      const source = await registry.create({ preparedId: 'test-response' })
+      await source.setClock({ paused: true })
+      const copy = await registry.copy(source.id, {})
+      await registry.advanceExecution(copy.id, { minutes: 1, onComplete: 'pause' })
+      await registry.setExecution(copy.id, { playback: 'paused' })
+      for (let attempt = 0; attempt < 120; attempt += 1) {
+        if ((await registry.executionStatus(copy.id)).acceleration?.status !== 'running') break
+        await Bun.sleep(25)
+      }
+      const paused = await registry.executionStatus(copy.id)
+      expect(paused).toMatchObject({ playback: 'paused', pace: 'maximum', acceleration: { status: 'paused' } })
+      expect(Date.parse(paused.currentSimulationTime)).toBeLessThan(Date.parse(paused.acceleration!.targetSimulationTime!))
+      expect(copy.snapshot().clock).toMatchObject({ paused: true, currentTime: paused.currentSimulationTime })
+      await registry.setExecution(copy.id, { playback: 'playing' })
+      for (let attempt = 0; attempt < 240; attempt += 1) {
+        if ((await registry.executionStatus(copy.id)).acceleration?.status !== 'running') break
+        await Bun.sleep(25)
+      }
+      expect(await registry.executionStatus(copy.id)).toMatchObject({
+        playback: 'paused', pace: 'realtime', acceleration: { status: 'completed' },
+      })
+    } finally { await registry.shutdown() }
+  })
+  test('copies a continuously fast-forwarding scene at a coherent boundary', async () => {
+    const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-copy-fast-forward-'))
+    const registry = createRegistry(dataDir)
+    try {
+      const source = await registry.create({ preparedId: 'test-response' })
+      await registry.setExecution(source.id, { pace: 'maximum' })
+      for (let attempt = 0; attempt < 120; attempt += 1) {
+        if ((await registry.executionStatus(source.id)).acceleration?.simulatedMs) break
+        await Bun.sleep(10)
+      }
+
+      const copy = await registry.copy(source.id, { name: 'Live branch' })
+
+      expect(await registry.executionStatus(source.id)).toMatchObject({ playback: 'playing', pace: 'maximum' })
+      expect(await registry.executionStatus(copy.id)).toMatchObject({ playback: 'paused', pace: 'realtime' })
+      expect(copy.snapshot().objects.length).toBeGreaterThan(0)
+      await registry.setExecution(source.id, { playback: 'paused' })
+    } finally { await registry.shutdown() }
+  })
+  test('fast-forwards an existing running scene and admits commands at exact step boundaries', async () => {
+    const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-in-place-fast-forward-'))
+    const registry = createRegistry(dataDir)
+    try {
+      const runtime = await registry.create({ preparedId: 'test-response' })
+      expect(runtime.snapshot().clock?.paused).toBe(false)
+      await registry.advanceExecution(runtime.id, { minutes: 1, onComplete: 'pause' })
+      await expect(runtime.setClock({ paused: false })).rejects.toThrow('Pause maximum-pace')
+      await issueDispatchCommand(runtime)
+      await registry.setExecution(runtime.id, { playback: 'paused' })
+      for (let attempt = 0; attempt < 120; attempt += 1) {
+        if ((await registry.executionStatus(runtime.id)).acceleration?.status !== 'running') break
+        await Bun.sleep(10)
+      }
+      expect(await registry.executionStatus(runtime.id)).toMatchObject({ playback: 'paused', pace: 'maximum', acceleration: { status: 'paused' } })
+      expect(runtime.snapshot().clock).toMatchObject({ paused: true })
+    } finally { await registry.shutdown() }
+  })
+  test('continuous fast-forward remains fully operable and deletes a connected Plant at a shared boundary', async () => {
+    const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-fast-forward-delete-'))
+    const registry = createRegistry(dataDir)
+    try {
+      const runtime = await registry.create({ preparedId: 'halden-normal-operation' })
+      await registry.setExecution(runtime.id, { playback: 'playing', pace: 'maximum' })
+      for (let attempt = 0; attempt < 80; attempt += 1) {
+        if ((await registry.executionStatus(runtime.id)).acceleration?.simulatedMs) break
+        await Bun.sleep(10)
+      }
+      const before = await runtime.invokeCapability(
+        { id: 'actor:test-operator' as ActorId, label: 'Test Operator', role: 'operator' },
+        { capabilityId: 'world.electric-grid.connection-points.list', input: { gridId: 'grid:halden-four-unit' } },
+      )
+      expect((before.result as { connectionPoints: unknown[] }).connectionPoints).toHaveLength(4)
+
+      const deletion = await runtime.invokeCapability(
+        { id: 'actor:test-operator' as ActorId, label: 'Test Operator', role: 'operator' },
+        { capabilityId: deleteObjectCommandKind, input: { objectId: 'plant:halden-1' } },
+      )
+      expect(deletion.kind === 'command' && deletion.result.ok).toBe(true)
+      expect(runtime.snapshot().objects.some(object => object.id === 'plant:halden-1')).toBe(false)
+      const after = await runtime.invokeCapability(
+        { id: 'actor:test-operator' as ActorId, label: 'Test Operator', role: 'operator' },
+        { capabilityId: 'world.electric-grid.connection-points.list', input: { gridId: 'grid:halden-four-unit' } },
+      )
+      const points = (after.result as { connectionPoints: ReadonlyArray<{ system: { objectId: string }; connected: boolean; systemActivePowerMw: number }> }).connectionPoints
+      expect(points.find(point => point.system.objectId === 'plant:halden-1')).toMatchObject({ connected: false, systemActivePowerMw: 0 })
+      expect(points.filter(point => point.connected)).toHaveLength(3)
+      expect(await registry.executionStatus(runtime.id)).toMatchObject({ playback: 'playing', pace: 'maximum' })
+      await registry.setExecution(runtime.id, { playback: 'paused' })
+    } finally { await registry.shutdown() }
+  })
+  test('a copy is a scene of its own: it names the one it was made from, keeps that name unless given one, and outlives it', async () => {
+    const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-copies-'))
+    const workspaceId = newWorkspaceId()
+    const registry = createRegistry(dataDir, workspaceId)
+    try {
+      const original = await registry.create({ preparedId: 'test-response' })
+      const first = await registry.copy(original.id, {})
+      const second = await registry.copy(first.id, { name: 'Second try' })
+      await registry.delete(original.id)
+      const third = await registry.copy(second.id, {})
+      const origins = await Promise.all([first.id, second.id, third.id].map(async id => (await registry.summary(id)).from))
+      expect(origins).toEqual([
+        expect.objectContaining({ scene: original.id }),
+        expect.objectContaining({ scene: first.id }),
+        expect.objectContaining({ scene: second.id }),
+      ])
+      const originalTitle = (await registry.summary(first.id)).title
+      expect((await registry.summary(second.id)).title).toBe('Second try')
+      expect((await registry.summary(third.id)).title).toBe('Second try')
+      expect(originalTitle).not.toContain('copy')
+    } finally { await registry.shutdown() }
+  })
+  test('deleting a fast-forwarding scene stops its work and removes all persisted state', async () => {
+    const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-delete-fast-forward-run-'))
+    const workspaceId = newWorkspaceId()
+    const registry = createRegistry(dataDir, workspaceId)
+    try {
+      const runtime = await registry.create({ preparedId: 'test-response' })
+      await registry.advanceExecution(runtime.id, { minutes: 10, onComplete: 'pause' })
+      expect(await registry.delete(runtime.id)).toBe(true)
+      expect(await registry.listKnown()).toEqual([])
+      await expect(access(sceneDir(dataDir, workspaceId, runtime.id))).rejects.toThrow()
+    } finally { await registry.shutdown() }
+  })
+  test('fast-forwards the coupled four-unit Plant, Grid, and Weather scene through one scene boundary', async () => {
+    const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-fast-forward-halden-'))
+    const registry = createRegistry(dataDir)
+    try {
+      const source = await registry.create({ preparedId: 'halden-normal-operation' })
+      await source.setClock({ paused: true })
+      const copy = await registry.copy(source.id, {})
+      await registry.advanceExecution(copy.id, { minutes: 0.01, onComplete: 'pause' })
+      for (let attempt = 0; attempt < 400; attempt += 1) {
+        if ((await registry.executionStatus(copy.id)).acceleration?.status !== 'running') break
+        await Bun.sleep(25)
+      }
+      expect(await registry.executionStatus(copy.id)).toMatchObject({ playback: 'paused', pace: 'realtime', acceleration: { status: 'completed' } })
+      const snapshot = copy.snapshot()
+      expect(snapshot.objects.filter(object => object.packId === 'process-plant' && object.kind === 'facility')).toHaveLength(4)
+      expect(snapshot.objects.some(object => object.id === 'grid:halden-four-unit')).toBe(true)
+      expect(snapshot.objects.some(object => object.id === 'weather:halden-shower')).toBe(true)
+    } finally { await registry.shutdown() }
+  })
+  test('an unreadable stored scene does not hide healthy sibling scenes or rewrite retained state', async () => {
+    const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-unreadable-'))
+    const workspaceId = newWorkspaceId()
+    const registry = createRegistry(dataDir, workspaceId)
+    const damaged = await registry.create({ preparedId: 'test-response' })
+    const healthy = await registry.create({ preparedId: 'test-response' })
+    await registry.close(damaged.id)
+    await registry.close(healthy.id)
+    const path = join(sceneDir(dataDir, workspaceId, damaged.id), 'scene.json')
+    await writeFile(path, '{"unsupported":true}')
+    const reopened = createRegistry(dataDir, workspaceId)
+    await reopened.summary(healthy.id)
+    const summaries = await reopened.listKnown()
+    expect(summaries.find(scene => scene.id === damaged.id)).toMatchObject({ loadError: expect.stringContaining('unreadable'), loaded: false })
+    expect(summaries.find(scene => scene.id === healthy.id)).toMatchObject({ title: responseScene.title, loaded: false })
+    expect(summaries.find(scene => scene.id === healthy.id)?.loadError).toBeUndefined()
+    await expect(reopened.load(damaged.id)).rejects.toThrow()
+    expect(await readFile(path, 'utf8')).toBe('{"unsupported":true}')
+  })
+  test('a scene\'s name is its label: kept over conflicts, reset and restart; none gives back its prepared scene\'s', async () => {
+    const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-names-'))
+    const workspaceId = newWorkspaceId()
+    const registry = createRegistry(dataDir, workspaceId)
+    const first = await registry.create({ preparedId: 'test-response' })
+    const second = await registry.create({ preparedId: 'test-response' })
+    const own = await registry.create({ scene: givenSceneOf(ownResponse) })
+    const scenePath = join(sceneDir(dataDir, workspaceId, first.id), 'scene.json')
+    try {
+      const results = await Promise.allSettled([
+        registry.rename(first.id, 'Operations A', responseScene.title),
+        registry.rename(first.id, 'Operations B', responseScene.title),
+      ])
+      expect(results.map(result => result.status)).toEqual(['fulfilled', 'rejected'])
+      expect((await registry.listKnown()).find(scene => scene.id === second.id)?.title).toBe(responseScene.title)
+      const named = await readFile(scenePath, 'utf8')
+      expect((JSON.parse(named) as { arranged: { label: string } }).arranged.label).toBe('Operations A')
+      await registry.reset(first.id)
+      expect((await registry.listKnown()).find(scene => scene.id === first.id)?.title).toBe('Operations A')
+      expect(await readFile(scenePath, 'utf8')).toBe(named)
+      await expect(registry.rename(own.id, null, responseScene.title)).rejects.toThrow('give it a name')
+    } finally {
+      await registry.shutdown()
+    }
+    const reopened = createRegistry(dataDir, workspaceId)
+    expect((await reopened.listKnown()).find(scene => scene.id === first.id)).toMatchObject({ title: 'Operations A', loaded: false })
+    const restored = await reopened.rename(first.id, null, 'Operations A')
+    expect(restored.title).toBe(responseScene.title)
+    expect(reopened.list()).toEqual([])
+    await reopened.delete(first.id)
+    await expect(reopened.rename(first.id, 'Must not resurrect', responseScene.title)).rejects.toThrow('not found')
+    expect((await reopened.listKnown()).map(scene => scene.id).sort()).toEqual([second.id, own.id].sort())
+  })
+
+  test('stores the scene in the form, and what its now began from beside its own files', async () => {
+    const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-scene-registry-'))
+    const workspaceId = newWorkspaceId()
+    const registry = createRegistry(dataDir, workspaceId)
+    const runtime = await registry.create({ preparedId: 'test-response' })
+    try {
+      expect(runtime.id).toMatch(/^scene-[0-9a-f-]{36}$/)
+      const folder = sceneDir(dataDir, workspaceId, runtime.id)
+      const stored = JSON.parse(await readFile(join(folder, 'scene.json'), 'utf8')) as Record<string, { readonly format?: string; readonly id?: string }>
+      expect(Object.keys(stored).sort()).toEqual(['arranged', 'told'])
+      expect(stored.arranged).toMatchObject({ format: 'scene/1', id: 'test-response', label: responseScene.title })
+      const began = JSON.parse(await readFile(join(folder, 'now', 'began.json'), 'utf8')) as {
+        readonly compiled: { readonly id: string }
+        readonly digest: string
+        readonly epoch: string
+        readonly packs: ReadonlyArray<{ readonly id: string; readonly version: string }>
+        readonly engines: ReadonlyArray<{ readonly id: string; readonly version: string; readonly clock: string }>
+      }
+      expect(began.compiled.id).toBe('test-response')
+      expect(began.digest).toBe((await registry.summary(runtime.id)).digest!)
+      expect(began.epoch).toBe((await registry.sourceEpoch(runtime.id))!)
+      expect(began.packs.every(pack => pack.version.length > 0)).toBe(true)
+      expect(began.engines.every(engine => engine.version.length > 0)).toBe(true)
+      expect(began.engines.map(engine => engine.clock).sort()).toEqual(['simulation', 'simulation'])
+      expect((await readdir(folder)).sort()).toEqual(['now', 'scene.json'])
+    } finally {
+      await registry.close(runtime.id)
+    }
+  })
+
+  test('keeps mutable state isolated between scenes', async () => {
+    const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-scene-registry-'))
+    const registry = createRegistry(dataDir)
+    const changed = await registry.create({ preparedId: 'test-response' })
+    const untouched = await registry.create({ preparedId: 'test-response' })
+    try {
+      await issueDispatchCommand(changed)
+      // The core deletion veto asks the Pack runtime before an assigned task goes.
+      const assignedTask = changed.snapshot().objects.find(object => {
+        if (object.packId !== fixturePackId) return false
+        const data = fixtureDataOf(object)
+        return data.type === 'task' && data.unitId !== undefined
+      })
+      if (!assignedTask) throw new Error('dispatch left no assigned task')
+      const vetoed = await changed.invokeCapability(
+        { id: 'actor:test-operator' as ActorId, label: 'Test Operator', role: 'operator' },
+        { capabilityId: deleteObjectCommandKind, input: { objectId: assignedTask.id } },
+      )
+      expect(vetoed).toMatchObject({ kind: 'command', result: { ok: false, reason: expect.stringContaining('is assigned to') } })
+      expect(changed.snapshot().objects.some(object => object.id === assignedTask.id)).toBe(true)
+      expect(changed.snapshot().seq).toBeGreaterThan(untouched.snapshot().seq)
+      expect(untouched.snapshot().objects).toHaveLength(responseScene.initialObjects.length)
+      expect(untouched.snapshot().objects.find(object => object.id === 'unit:a12')?.operational.status).toBe('available')
+    } finally {
+      await registry.close(changed.id)
+      await registry.close(untouched.id)
+    }
+  })
+
+  test('loads a persisted run by its opaque id and coalesces loaded joins', async () => {
+    const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-scene-registry-'))
+    const workspaceId = newWorkspaceId()
+    const firstRegistry = createRegistry(dataDir, workspaceId)
+    const first = await firstRegistry.create({ preparedId: 'test-response' })
+    const id = first.id
+    await issueDispatchCommand(first)
+    await first.setClock({ paused: true })
+    const expectedSeq = first.snapshot().seq
+    await firstRegistry.close(id)
+
+    const secondRegistry = createRegistry(dataDir, workspaceId)
+    const [loaded, joined] = await Promise.all([secondRegistry.load(id), secondRegistry.load(id)])
+    try {
+      expect(joined).toBe(loaded)
+      expect(loaded.snapshot().seq).toBe(expectedSeq)
+      expect(loaded.events().some(event => event.type === 'command.issued')).toBe(true)
+      expect(secondRegistry.list()).toEqual([loaded])
+    } finally {
+      await secondRegistry.close(id)
+    }
+  })
+
+  test('reset keeps the stored scene and begins its now again from its beginning', async () => {
+    const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-scene-registry-'))
+    const workspaceId = newWorkspaceId()
+    const registry = createRegistry(dataDir, workspaceId)
+    const before = await registry.create({ preparedId: 'test-response' })
+    const id = before.id
+    const scenePath = join(sceneDir(dataDir, workspaceId, id), 'scene.json')
+    const sceneBefore = await readFile(scenePath, 'utf8')
+    await issueDispatchCommand(before)
+
+    const after = await registry.reset(id)
+    try {
+      expect(after).not.toBe(before)
+      expect(after.snapshot().scene?.preparedId).toBe('test-response')
+      expect(after.snapshot().objects.some(object => object.id === 'site:north')).toBe(true)
+      expect(await readFile(scenePath, 'utf8')).toBe(sceneBefore)
+    } finally {
+      await registry.close(id)
+    }
+  })
+
+  test('lists unloaded runs with what they are arranged from', async () => {
+    const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-scene-registry-'))
+    const workspaceId = newWorkspaceId()
+    const firstRegistry = createRegistry(dataDir, workspaceId)
+    const runtime = await firstRegistry.create({ preparedId: 'test-response' })
+    const id = runtime.id
+    const snapshotSeq = runtime.snapshot().seq
+    await firstRegistry.close(id)
+
+    const known = await createRegistry(dataDir, workspaceId).listKnown()
+    expect(known).toEqual([expect.objectContaining({
+      id,
+      preparedId: 'test-response',
+      digest: expect.stringMatching(/^[a-f0-9]{64}$/),
+      createdAt: expect.any(String),
+      loaded: false,
+      snapshotSeq: expect.any(Number),
+      objectCount: responseScene.initialObjects.length,
+      from: null,
+    })])
+    expect(known[0]!.snapshotSeq).toBeGreaterThanOrEqual(snapshotSeq)
+  })
+
+  test('deletes loaded and persisted state immediately', async () => {
+    const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-scene-registry-'))
+    const workspaceId = newWorkspaceId()
+    const registry = createRegistry(dataDir, workspaceId)
+    const runtime = await registry.create({ preparedId: 'test-response' })
+    const id = runtime.id
+    const folder = sceneDir(dataDir, workspaceId, id)
+
+    expect(await registry.delete(id)).toBe(true)
+    await expect(access(folder)).rejects.toThrow()
+    expect(registry.get(id)).toBeUndefined()
+    expect(await registry.listKnown()).toEqual([])
+    expect(await registry.delete(id)).toBe(false)
+  })
+
+  test('reports a scene folder without its scene and refuses to invent its identity', async () => {
+    const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-scene-registry-'))
+    const workspaceId = newWorkspaceId()
+    const id = sceneIdSchema.parse('scene-orphan')
+    await mkdir(sceneDir(dataDir, workspaceId, id), { recursive: true })
+    const registry = createRegistry(dataDir, workspaceId)
+
+    expect(await registry.listKnown()).toEqual([expect.objectContaining({
+      id,
+      preparedId: null,
+      digest: null,
+      loadError: 'This scene has no scene.json',
+    })])
+    await expect(registry.load(id)).rejects.toThrow(`Scene not found: ${id}`)
+  })
+
+  // A now that no longer fits begins again from its beginning, and its first event says why (the detail is logged).
+  const begunAgain = (runtime: SceneRuntime) =>
+    expect(runtime.events()[0]).toMatchObject({ type: 'scene.reset', reason: 'Begun again: what was saved no longer fits this release' })
+
+  test('a now whose snapshot cannot be read begins again', async () => {
+    const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-scene-registry-'))
+    const workspaceId = newWorkspaceId()
+    const firstRegistry = createRegistry(dataDir, workspaceId)
+    const runtime = await firstRegistry.create({ preparedId: 'test-response' })
+    const id = runtime.id
+    await firstRegistry.close(id)
+    await writeFile(join(sceneDir(dataDir, workspaceId, id), 'now', 'snapshot.json'), '{', 'utf8')
+
+    begunAgain(await createRegistry(dataDir, workspaceId).load(id))
+  })
+
+  test('a scene of one\'s own is listed by its label, without compiling it', async () => {
+    const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-scene-registry-'))
+    const workspaceId = newWorkspaceId()
+    const registry = createRegistry(dataDir, workspaceId)
+    const runtime = await registry.create({ scene: givenSceneOf(ownResponse) })
+    const id = runtime.id
+    await registry.close(id)
+
+    expect(await createRegistry(dataDir, workspaceId).listKnown()).toEqual([expect.objectContaining({
+      id,
+      preparedId: 'own-response',
+      title: 'Response fixture',
+    })])
+  })
+
+  test('a now begun with other Pack versions begins again', async () => {
+    const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-scene-registry-'))
+    const workspaceId = newWorkspaceId()
+    const firstRegistry = createRegistry(dataDir, workspaceId)
+    const runtime = await firstRegistry.create({ preparedId: 'test-response' })
+    const id = runtime.id
+    await firstRegistry.close(id)
+    const beganPath = join(sceneDir(dataDir, workspaceId, id), 'now', 'began.json')
+    const began = JSON.parse(await readFile(beganPath, 'utf8')) as {
+      packs: Array<{ id: string; version: string }>
+      [key: string]: unknown
+    }
+    if (!began.packs[0]) throw new Error('expected resolved Pack')
+    began.packs[0].version = '99.0.0'
+    await writeFile(beganPath, `${JSON.stringify(began, null, 2)}\n`, 'utf8')
+
+    begunAgain(await createRegistry(dataDir, workspaceId).load(id))
+  })
+
+  test('rejects cross-run interaction signals', async () => {
+    const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-scene-registry-'))
+    const registry = createRegistry(dataDir)
+    const runtime = await registry.create({ preparedId: 'test-response' })
+    try {
+      const beforeCount = runtime.events().length
+      const signal: InteractionSignal = {
+        id: `signal:${crypto.randomUUID()}` as SignalId,
+        sceneId: sceneIdSchema.parse('scene-other'),
+        at: nowIso(),
+        source: { kind: 'actor', id: 'actor:test-operator' as ActorId },
+        targets: [{ kind: 'broadcast' }],
+        type: 'test.signal',
+        payload: {},
+      }
+      await expect(runtime.publishInteractionSignal(signal, { source: 'operator' }))
+        .rejects.toThrow('interaction signal scene mismatch')
+      expect(runtime.events()).toHaveLength(beforeCount)
+    } finally {
+      await registry.close(runtime.id)
+    }
+  })
+
+  test('a now whose event log names another scene begins again', async () => {
+    const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-scene-registry-'))
+    const workspaceId = newWorkspaceId()
+    const firstRegistry = createRegistry(dataDir, workspaceId)
+    const runtime = await firstRegistry.create({ preparedId: 'test-response' })
+    const id = runtime.id
+    await issueDispatchCommand(runtime)
+    const events = runtime.events()
+    if (!events[0]) throw new Error('expected persisted event')
+    await firstRegistry.close(id)
+    const wrongEvent: SceneEvent = {
+      ...events[0],
+      sceneId: sceneIdSchema.parse('scene-other'),
+    }
+    await writeFile(
+      join(sceneDir(dataDir, workspaceId, id), 'now', 'events.jsonl'),
+      `${JSON.stringify(wrongEvent)}\n`,
+      'utf8',
+    )
+
+    begunAgain(await createRegistry(dataDir, workspaceId).load(id))
+  })
+})
+
+
+test('pause control retains simulation progress', async () => {
+  const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-weather-clock-'))
+  const registry = createRegistry(dataDir)
+  const runtime = await registry.create({ preparedId: 'test-response' })
+  try {
+    await runtime.setClock({ paused: true })
+    const before = runtime.snapshot().clock
+    expect(runtime.snapshot().clock?.currentTime).toBe(before?.currentTime)
+    expect(runtime.snapshot().clock?.paused).toBe(true)
+  } finally { await registry.close(runtime.id) }
+})

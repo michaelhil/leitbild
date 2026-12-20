@@ -73,7 +73,7 @@ export const createPwrReferencePlantDefinition = (config: {
 })
 
 /**
- * The LD-01 unit's graph, from the native artifact this World runs it on. Without a usable artifact an LD-01
+ * The LD-01 unit's graph, from the native artifact this runs it on. Without a usable artifact an LD-01
  * Plant is refused, explicitly: it never runs on the TS PWR or anything else instead.
  */
 const resolveLd01Model = (selection: ProcessPlantModelSelection): PlantGraphSpec => {

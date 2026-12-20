@@ -75,7 +75,7 @@ import { createDocumentManager, type DocumentManager } from './documents/manager
 import type { DocumentMetadata } from './documents/types.ts'
 import { dirname, join } from 'node:path'
 import { createComparisons } from './agents/comparisons.ts'
-import { createRunContextFetcher } from './agents/run-context.ts'
+import { createSceneContextFetcher } from './agents/scene-context.ts'
 import { displayRequestOffered, requestDisplay, type DisplayRequestDeps } from './agents/display-requests.ts'
 import { requestDiagramRevision } from './agents/diagram-requests.ts'
 import type { DiagramRequestBody, DiagramRequestAccepted } from './core/diagram-request.ts'
@@ -662,7 +662,7 @@ export const createAgentsWorkspaceRuntime = (options: CreateAgentsWorkspaceRunti
     ])
 
     // Cross-Module interaction is Host-routed. Room Scope is the durable access
-    // boundary; target Modules enforce their own limits, such as a Run's roles.
+    // boundary; target Modules enforce their own limits, such as a scene's roles.
     let engineering: EngineeringService | undefined
     if (options.workspaceId !== undefined && options.workspaceHostUrl !== undefined) {
       const workspaceTools = createWorkspaceCapabilityTools({
@@ -838,9 +838,9 @@ export const createAgentsWorkspaceRuntime = (options: CreateAgentsWorkspaceRunti
         : undefined,
     }
 
-    // Each turn reads its Room Scope's Run context through the same Host (agents/run-context.ts).
-    const fetchRunContext = options.workspaceId !== undefined && options.workspaceHostUrl !== undefined
-      ? createRunContextFetcher(createContextPublisherLookup({
+    // Each turn reads its Room Scope's scene context through the same Host (agents/scene-context.ts).
+    const fetchSceneContext = options.workspaceId !== undefined && options.workspaceHostUrl !== undefined
+      ? createSceneContextFetcher(createContextPublisherLookup({
           workspaceId: options.workspaceId,
           hostBaseUrl: options.workspaceHostUrl,
           getRoomScope: roomId => rooms.getRoom(roomId)?.profile.scope,
@@ -853,7 +853,7 @@ export const createAgentsWorkspaceRuntime = (options: CreateAgentsWorkspaceRunti
         ...options,
         executionStore,
         executionGrowth,
-        ...(fetchRunContext ? { fetchRunContext } : {}),
+        ...(fetchSceneContext ? { fetchSceneContext } : {}),
         onTurnStart: comparisons.capture,
         onTurnMessageLinked: input => {
           // Absent without a Workspace Host (see proposalResumes above).

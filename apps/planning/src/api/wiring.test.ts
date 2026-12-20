@@ -30,7 +30,7 @@ const planOf = async (inputs: PlanInputs): Promise<string> => {
   })
   return (await harness.store.create(harness.workspaceId, plan)).id
 }
-/** The Train A case after linking its Run and a refresh: World shows each precondition as expected. */
+/** The Train A case after linking its scene and a refresh: World shows each precondition as expected. */
 const refreshedFlagship = (): PlanInputs => {
   const inputs = flagshipInputs()
   const at = inputs.settings.dataDate ?? inputs.settings.window!.start
@@ -38,7 +38,7 @@ const refreshedFlagship = (): PlanInputs => {
     id: check.fact, label: check.words, quantity: 'state', value: check.expect, basis: 'observed' as const, at,
     locator: inputs.equipment.find(item => item.key === check.equipment)!.locator!,
   })))
-  return { ...inputs, settings: { ...inputs.settings, run: { id: 'run-train-a', linkedAt: at } }, world: { refreshedAt: at, facts } }
+  return { ...inputs, settings: { ...inputs.settings, scene: { id: 'scene-train-a', linkedAt: at } }, world: { refreshedAt: at, facts } }
 }
 type GeneratedOption = { key: string; label: string; status: { word: string; goals: Array<{ word: string; value: number; unit: string }>; cause?: { kind: string; requiredHours?: number; availableHours?: number } }; span?: number; cost?: number; warnings: unknown[] }
 const summary = (options: GeneratedOption[]) => options.map(option => ({ label: option.label, word: option.status.word, span: option.span, cost: option.cost, goals: option.status.goals.map(goal => `${goal.value} ${goal.unit} (${goal.word})`), warnings: option.warnings.length }))
@@ -185,7 +185,7 @@ describe('a lock judged on every violation it brings (adversary recheck 3)', () 
     durationWith: [], needs: [{ anyOf: ['ops'], amount: 1, handover: false }], continuous: true, checks: [], tags: [],
   })
   const inputs = planInputsSchema.parse({
-    settings: { title: 'Span check', timeZone: 'Europe/Oslo', window: { start: at, end: '2026-11-22T00:00:00Z' }, dataDate: at, grid: '30min', currency: 'NOK', run: null },
+    settings: { title: 'Span check', timeZone: 'Europe/Oslo', window: { start: at, end: '2026-11-22T00:00:00Z' }, dataDate: at, grid: '30min', currency: 'NOK', scene: null },
     equipment: [{ key: 'X', label: 'Pump X', group: 'G', supportedBy: [] }], groups: [{ key: 'G', label: 'Group G' }],
     calendars: [{ key: 'always', label: 'Always', weekly: [], periods: [{ start: at, end: '2026-11-22T00:00:00Z' }], except: [], source: planner }],
     resources: [{ key: 'ops', label: 'Crew', kind: 'crew', count: 1, calendar: 'always', attributes: [], source: planner }],

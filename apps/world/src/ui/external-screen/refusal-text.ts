@@ -10,7 +10,7 @@ const passedOn = new Set<string>(Object.values(SHARED_SCREENS_SENTENCES))
 const stepSentences: Readonly<Record<StartupStepId, string>> = {
   route: 'Leitbild could not open this screen.',
   interface: 'Leitbild could not open this screen.',
-  'simulation-run': 'Leitbild could not open the simulation for this screen.',
+  'scene': 'Leitbild could not open the simulation for this screen.',
   snapshot: 'Leitbild could not load the simulation for this screen.',
   map: 'The map could not load its tiles.',
   objects: 'Leitbild could not load the simulation for this screen.',

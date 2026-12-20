@@ -6,7 +6,7 @@ The observations come from a headless play on the Fieldwork Board controller (`b
 
 ## Setup
 
-- Start a Run of the Definition on an iPad in landscape. The groups dialog opens: tap a preset row, then Join. Presets: "Blue (one person)" (EMS, Police, Fire, Blue recce, Blue armour), "Civil desks" (EMS, Police, Fire) and "Blue military" (Blue recce, Blue armour). The Controller row stays for an instructor. Red's groups read "Red recce (scripted)" and "Red armour (scripted)": they are not for players.
+- Start a scene of the Definition on an iPad in landscape. The groups dialog opens: tap a preset row, then Join. Presets: "Blue (one person)" (EMS, Police, Fire, Blue recce, Blue armour), "Civil desks" (EMS, Police, Fire) and "Blue military" (Blue recce, Blue armour). The Controller row stays for an instructor. Red's groups read "Red recce (scripted)" and "Red armour (scripted)": they are not for players.
 - Every screen: Board open on the right, map on the left with every object in view (the starting camera fits them beside the Board).
 - The good dispatcher: tap each unserved call as it appears, then the Dispatch button; on a divert, tap again to confirm. Besides that, three beats (below): pull B-Recce 1 back at 11:00, + on P1 then C-11 at 13:55, F1 then C-12 then Add to end at 14:40.
 - The exercise ends at **30:00** (**exact**): every call, civil and military, should be closed by then.

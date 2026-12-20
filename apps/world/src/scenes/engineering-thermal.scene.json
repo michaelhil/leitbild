@@ -13,14 +13,14 @@
   "told": {
     "objectives": [
       "Capture dated thermal readings and test a calculation.",
-      "Compare a baseline and an explicitly chosen control alternative without changing the source Run."
+      "Compare a baseline and an explicitly chosen control alternative without changing the source scene."
     ],
     "guide": {
       "id": "engineering-thermal-guide",
       "title": "Inspect a conditional thermal comparison",
       "steps": [
-        {"id": "compare", "title": "Capture and compare", "instruction": "Read the engineering input capture, inspect offered plant controls, and compare a baseline with a declared alternative. The comparison never acts on this Run. Reached time, failed controls and assumptions remain part of its evidence.", "completion": {"kind": "acknowledge"}},
-        {"id": "explore", "title": "Inspect the evidence", "instruction": "Inspect the retained calculation or case comparison. Check the source time, assumptions and actual model coverage before trying another alternative. This guide is finished. The Run remains available for further research.", "completion": {"kind": "acknowledge"}}
+        {"id": "compare", "title": "Capture and compare", "instruction": "Read the engineering input capture, inspect offered plant controls, and compare a baseline with a declared alternative. The comparison never acts on this scene. Reached time, failed controls and assumptions remain part of its evidence.", "completion": {"kind": "acknowledge"}},
+        {"id": "explore", "title": "Inspect the evidence", "instruction": "Inspect the retained calculation or case comparison. Check the source time, assumptions and actual model coverage before trying another alternative. This guide is finished. The scene remains available for further research.", "completion": {"kind": "acknowledge"}}
       ]
     },
     "version": 0

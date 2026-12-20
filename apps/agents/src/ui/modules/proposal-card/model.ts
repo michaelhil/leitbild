@@ -2,7 +2,7 @@
 // stands (agents/proposal-cards.ts): the action and its target, who proposed
 // it, and its status in World's words, never the agent's prose. A person
 // approves only in the display window, so the card offers no Approve; it
-// offers the default display of the proposal's element on its Run, where the
+// offers the default display of the proposal's element on its scene, where the
 // element's pop-over carries the proposal (Q23). Pure: no DOM, no network.
 import type { WorkspaceResourceReference } from '@leitbild/contracts'
 import { actorWords, type ProposalCard } from '../../../agents/proposal-cards.ts'
@@ -28,7 +28,7 @@ export interface ProposalCardView {
   readonly review?: string
   /** Still awaiting a person: its status is read again until it closes. */
   readonly live: boolean
-  /** A pending proposal's review: its element's default display on the Run it was proposed on (`<plantId>#<item>`). */
+  /** A pending proposal's review: its element's default display on the scene it was proposed on (`<plantId>#<item>`). */
   readonly reviewAt?: { readonly resource: WorkspaceResourceReference; readonly subject: string; readonly title: string }
 }
 

@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test'
 import { alertStateSchema, priorityLevels, type Priority } from '../src/core/model/alerts.ts'
-import { simulationRunEventSchema } from '../src/core/model/events.ts'
+import { sceneEventSchema } from '../src/core/model/events.ts'
 import type { IsoTimestamp, ObjectId } from '../src/core/model/index.ts'
 import { createFixtureObject } from './fixtures/fixture-pack.ts'
 
-// Alert facets (plan v3.1 §2.2, architecture A2, R11): optional beside today's record, which every saved Run's
+// Alert facets (plan v3.1 §2.2, architecture A2, R11): optional beside today's record, which every saved scene's
 // alerts parse through; a facet only survives a save and restore if alerts.ts declares it.
 
 const at = '2026-10-20T08:00:00.000Z' as IsoTimestamp
@@ -23,10 +23,10 @@ describe('alert facets', () => {
     const object = createFixtureObject({ type: 'site', id: 'site-1' as ObjectId, label: 'Site 1', position: [10.7, 59.9] }, { at, objectById: () => undefined })
     const alert = { ...record, ...facets, acknowledged: true, acknowledgedBy: 'ai' as const }
     const event = {
-      id: 'evt-1', simulationRunId: 'run-facets', seq: 1, at, provenance: object.provenance, type: 'object.upserted',
+      id: 'evt-1', sceneId: 'scene-facets', seq: 1, at, provenance: object.provenance, type: 'object.upserted',
       object: { ...object, alerts: [alert, { ...record, id: 'a2', subject: { group: 'island-north' } }] },
     }
-    const restored = simulationRunEventSchema.parse(JSON.parse(JSON.stringify(event)))
+    const restored = sceneEventSchema.parse(JSON.parse(JSON.stringify(event)))
     expect(restored.type === 'object.upserted' && restored.object.alerts).toEqual([alert, { ...record, id: 'a2', subject: { group: 'island-north' } }])
   })
 

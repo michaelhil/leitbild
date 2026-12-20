@@ -3,10 +3,10 @@
  * (dead ends) and a verdict: ✔ done within its budget, ◐ done beyond it or only by a workaround, ✖ not possible in
  * the display window. The new display may have no ✖.
  *
- *   bun scripts/display-eval/walks.ts --origin=http://127.0.0.1:<port> --workspace=<id> --run=<Run A> --out=<dir>
+ *   bun scripts/display-eval/walks.ts --origin=http://127.0.0.1:<port> --workspace=<id> --run=<scene A> --out=<dir>
  *       [--label=<stack>] [--tasks=T1,T2,…] [--port=<CDP port>] [--unit="Halden Unit 1"] [--plant=plant:halden-1]
  *
- * Every walk runs on its own paused copy of Run A ("walk <task> …"), so the shared Runs are never operated: T2 opens
+ * Every walk runs on its own paused copy of scene A ("walk <task> …"), so the shared scenes are never operated: T2 opens
  * the PORV and T3 approves a proposal there. T1 and T3 also run live (the copy playing at realtime).
  *
  * How a walk finds its way: from the unit overview it presses what a person would press, the most relevant first
@@ -20,7 +20,7 @@
  *       faceplates pinned, Approve is on screen at 1046 px (1920 × 1080 + chat) and at 1440 × 900 + chat (live)
  *   T4  a procedure tag (E-0 step 3, DG-A) opens the element it is measured on (EDG A), and its "Open in display
  *       window" brings the window forward
- *   T5  the four units' SG levels compared side by side: the Run's dashboard, its "Compare Process plants (4) ›" (R4)
+ *   T5  the four units' SG levels compared side by side: the scene's dashboard, its "Compare Process plants (4) ›" (R4)
  *   T6  why a grid line alarms: the grid overview in the deck, an alarmed element pressed (grid buttons are R3, W9.1)
  *   T7  "Anything to worry about?": every cited key resolves. Needs an Assistant answer: reported as R3 (paired eval)
  *   T8  an alert row selects its element (faceplate or detail), and "+N more" opens the full list (L4)
@@ -55,7 +55,7 @@ interface TaskResult {
   readonly size?: string
 }
 
-/** Presses that operate the plant or the Run: never made by a search. */
+/** Presses that operate the plant or the scene: never made by a search. */
 const OPERATES = /^(OPEN|SHUT|CLOSE|START|STOP|TRIP|RESET|THROTTLE|RUN|ACTUATE|BLOCK|ARM|ENABLE|DISABLE|SET)\b|approve|reject|withdraw|extend|execute|\bsend\b|delete|remove|acknowledge|\back\b|shelve|suppress|slide/i
 const describe = (outcome: Outcome): string => outcome.kind === 'detail' ? `detail "${outcome.title ?? ''}" (${outcome.position ?? ''})` : 'label' in outcome ? `${outcome.kind} "${outcome.label.slice(0, 60)}"` : outcome.kind === 'changed' ? `changed: ${outcome.what.slice(0, 60)}` : outcome.kind
 
@@ -71,19 +71,19 @@ interface Ctx {
   readonly runA: string
   /** The CDP port, for a scratch tab that decodes screenshots (T11). */
   readonly port: number
-  /** One paused copy of Run A that the walks which only look share (made on first use). */
+  /** One paused copy of scene A that the walks which only look share (made on first use). */
   shared?: string
 }
 
-/** A copy of Run A for a walk, opened at a size: its own when it operates or plays, else the shared one. */
-const session = async (ctx: Ctx, task: string, size: SizeSpec, live = false, own = live): Promise<{ readonly runId: string; readonly home: Home; readonly reopen: () => Promise<Screen> }> => {
-  const runId = own ? await ctx.api.copy(ctx.runA, `walk ${task} ${size.name} · ${new Date().toISOString().slice(0, 19)}`)
+/** A copy of scene A for a walk, opened at a size: its own when it operates or plays, else the shared one. */
+const session = async (ctx: Ctx, task: string, size: SizeSpec, live = false, own = live): Promise<{ readonly sceneId: string; readonly home: Home; readonly reopen: () => Promise<Screen> }> => {
+  const sceneId = own ? await ctx.api.copy(ctx.runA, `walk ${task} ${size.name} · ${new Date().toISOString().slice(0, 19)}`)
     : ctx.shared ??= await ctx.api.copy(ctx.runA, `walks (look only) · ${new Date().toISOString().slice(0, 19)}`)
-  await ctx.api.load(runId)
-  const reopen = () => openOverview(ctx.page, { origin: ctx.origin, workspaceId: ctx.workspaceId, runId, unit: ctx.unit, size })
+  await ctx.api.load(sceneId)
+  const reopen = () => openOverview(ctx.page, { origin: ctx.origin, workspaceId: ctx.workspaceId, sceneId, unit: ctx.unit, size })
   const screen = await reopen()
-  if (live) await ctx.api.playRealtime(runId)
-  return { runId, home: homeOf(screen), reopen }
+  if (live) await ctx.api.playRealtime(sceneId)
+  return { sceneId, home: homeOf(screen), reopen }
 }
 
 /** Replays a path of target keys from the home view; false where a step's target is gone. */
@@ -163,7 +163,7 @@ const titleIs = (screen: Screen, pattern: RegExp) => pattern.test((screen.window
 
 const t1 = async (ctx: Ctx, live: boolean): Promise<TaskResult> => {
   const size = sizeSpec('1920x1080')
-  const { runId, home, reopen } = await session(ctx, live ? 'T1-live' : 'T1', size, live)
+  const { sceneId, home, reopen } = await session(ctx, live ? 'T1-live' : 'T1', size, live)
   try {
     const goal = (screen: Screen) => stateOf(screen, /\bMD AFW A\b|MD AFW A\/B|motor-driven auxiliary feedwater pump( A)?\b/i)
     const already = goal(await screenOf(ctx.page))
@@ -178,11 +178,11 @@ const t1 = async (ctx: Ctx, live: boolean): Promise<TaskResult> => {
       verdict: clicks === null ? '✖' : clicks <= 2 ? '✔' : '◐', budget: 2, clicks, path: found.path === null ? [] : stepsOf(found.path), deadEnds: found.deadEnds, searched: found.searched,
       detail: found.evidence === null ? `MD AFW A's state not found within 3 presses (${found.searched} presses searched): ${found.tried.slice(0, 12).join('; ')}` : `"${found.evidence}"`, shots,
     }
-  } finally { if (live) await ctx.api.pause(runId).catch(() => undefined) }
+  } finally { if (live) await ctx.api.pause(sceneId).catch(() => undefined) }
 }
 
 const t2 = async (ctx: Ctx): Promise<TaskResult> => {
-  const { runId, home, reopen } = await session(ctx, 'T2', sizeSpec('1920x1080'), false, true)
+  const { sceneId, home, reopen } = await session(ctx, 'T2', sizeSpec('1920x1080'), false, true)
   // A view with the PORV's own OPEN command: a faceplate or detail of the PORV itself (PORV-456A), not its block
   // valve (the block's faceplate names PORV too, and its OPEN is disabled while the block stands open), with OPEN.
   const porvItself = (text: string) => /\bPORV\b(?!\s*block)|PORV-456A|power-operated relief valve(?!\s*block)/i.test(text) && !/\bblock\b/i.test(text)
@@ -238,13 +238,13 @@ const t2 = async (ctx: Ctx): Promise<TaskResult> => {
   } else detail = `the PORV's faceplate offers no enabled OPEN (controls: ${(await targetsOf(ctx.page)).filter(target => target.kind === 'control').map(target => target.name.slice(0, 30)).slice(0, 12).join(' | ')})`
   const clicks = steps.length
   const shots = [await shotOf(ctx, 'T2')]
-  await ctx.api.pause(runId).catch(() => undefined)
+  await ctx.api.pause(sceneId).catch(() => undefined)
   return { id: 'T2', title: '"OPEN PORV-456A" in ≤ 5 actions from the overview', verdict: !opened ? '✖' : clicks <= 5 ? '✔' : '◐', budget: 5, clicks: opened ? clicks : null, path: steps, deadEnds: found.deadEnds, searched: found.searched, detail, shots }
 }
 
 /** Seeds a pending AI proposal on a copy (World's propose Capability with an AI actor; no model is called). */
-const seedProposal = async (ctx: Ctx, runId: string): Promise<string> => {
-  const ref = { workspaceId: ctx.workspaceId, moduleId: 'world', type: 'world.simulation-run', id: runId }
+const seedProposal = async (ctx: Ctx, sceneId: string): Promise<string> => {
+  const ref = { workspaceId: ctx.workspaceId, moduleId: 'world', type: 'world.scene', id: sceneId }
   const result = await ctx.api.request(`/api/workspaces/${ctx.workspaceId}/capabilities/world.process-plant.control.propose/invoke`, {
     resource: ref, actor: { kind: 'ai', id: 'display-eval', displayName: 'Display evaluation (seeded proposal)' },
     input: { plantId: ctx.plantId, tagId: 'AFW-A-CV', value: 0.4, reason: 'Seeded for the display evaluation: throttle AFW valve A to 40 % to hold SG A level.', evidence: ['AFW-A-CV'] },
@@ -258,11 +258,11 @@ const where = (found: { whole: boolean; reaches: boolean } | null) => found === 
 const t3 = async (ctx: Ctx, sizeName: string): Promise<TaskResult> => {
   const size = sizeSpec(sizeName)
   const id = `T3-${sizeName}`
-  const runId = await ctx.api.copy(ctx.runA, `walk ${id} · ${new Date().toISOString().slice(0, 19)}`)
-  await ctx.api.load(runId)
-  await seedProposal(ctx, runId)
-  const screen = await openOverview(ctx.page, { origin: ctx.origin, workspaceId: ctx.workspaceId, runId, unit: ctx.unit, size })
-  await ctx.api.playRealtime(runId)
+  const sceneId = await ctx.api.copy(ctx.runA, `walk ${id} · ${new Date().toISOString().slice(0, 19)}`)
+  await ctx.api.load(sceneId)
+  await seedProposal(ctx, sceneId)
+  const screen = await openOverview(ctx.page, { origin: ctx.origin, workspaceId: ctx.workspaceId, sceneId, unit: ctx.unit, size })
+  await ctx.api.playRealtime(sceneId)
   const steps: Step[] = []
   const shots: string[] = []
   try {
@@ -330,13 +330,13 @@ const t3 = async (ctx: Ctx, sizeName: string): Promise<TaskResult> => {
       detail: `display ${screen.frame?.w ?? '?'} px wide; after the review Approve ${where(approveFirst)}; with the second faceplate ${where(approve)}; ${pins.length} pin presses, ${pinnedNow} faceplates read as pinned${pins.length === 0 ? ' (no pin control)' : ''}`,
       shots,
     }
-  } finally { await ctx.api.pause(runId).catch(() => undefined) }
+  } finally { await ctx.api.pause(sceneId).catch(() => undefined) }
 }
 
 const t4 = async (ctx: Ctx): Promise<TaskResult> => {
-  const { runId } = await session(ctx, 'T4', sizeSpec('1920x1080'))
+  const { sceneId } = await session(ctx, 'T4', sizeSpec('1920x1080'))
   const steps: Step[] = []
-  const expected = (await ctx.api.defaultView(runId, `${ctx.plantId}#dieselGeneratorA`)).view.title as string
+  const expected = (await ctx.api.defaultView(sceneId, `${ctx.plantId}#dieselGeneratorA`)).view.title as string
   const procedures = await ctx.page.waitFor({ sel: 'button', text: `Computer-based procedures for ${ctx.unit}` }, 15_000).catch(() => null)
   if (procedures === null) return { id: 'T4', title: 'A procedure tag opens the element it is measured on', verdict: '✖', budget: null, clicks: null, path: [], deadEnds: 0, searched: 0, detail: 'no procedures button', shots: [] }
   await ctx.page.click(procedures)
@@ -427,7 +427,7 @@ interface DashboardRead {
   readonly compare: ReadonlyArray<string>
 }
 const isDashboard = (screen: Screen) => /^Dashboard\b|· dashboard\b/i.test(screen.window?.title ?? '')
-/** From the unit overview, back through the deck to the Run's dashboard (its first entry): the presses it took. */
+/** From the unit overview, back through the deck to the scene's dashboard (its first entry): the presses it took. */
 const toDashboard = async (ctx: Ctx, steps: Step[]): Promise<boolean> => {
   for (let i = 0; i < 8; i += 1) {
     const screen = await screenOf(ctx.page)
@@ -470,7 +470,7 @@ const t5 = async (ctx: Ctx): Promise<TaskResult> => {
   const readAll = sections.length >= 4 && levels.every(level => level.level !== null)
   const allOn = readAll && levels.every(level => level.onScreen)
   const per = sections.map(section => `${section.title}: ${section.levels.map(level => level.level ?? '?').join(' / ')} %${section.levels.every(level => level.onScreen) ? '' : ` (${section.levels.filter(level => !level.onScreen).length} off screen)`}`)
-  // From the overview: back to the Run's dashboard (the deck's first entry), then its "Compare …" once.
+  // From the overview: back to the scene's dashboard (the deck's first entry), then its "Compare …" once.
   return {
     id: 'T5', title, verdict: allOn ? '✔' : readAll ? '◐' : '✖', budget: null, clicks: steps.length, path: steps, deadEnds: 0, searched: 0,
     detail: `"${read?.title ?? '?'}": ${sections.length} sections side by side; ${per.join('; ')}${allOn ? '; all 16 levels on one screen' : ''}`,
@@ -609,7 +609,7 @@ const t9 = async (ctx: Ctx): Promise<TaskResult> => {
 
 const t10 = async (ctx: Ctx, t8Result: TaskResult | undefined, t6Result: TaskResult | undefined): Promise<TaskResult> => {
   // The plant side: every drawn item and alert row a person presses opens content (the E-0 sweep counts them all;
-  // here the overview's items and rows once each), then the other Packs (grid: T6; Fieldwork tables: no such Run here).
+  // here the overview's items and rows once each), then the other Packs (grid: T6; Fieldwork tables: no such scene here).
   const { home, reopen } = await session(ctx, 'T10', sizeSpec('1920x1080'))
   const targets = (await targetsOf(ctx.page)).filter(target => ['item', 'label', 'row', 'more'].includes(target.kind) && !OPERATES.test(target.name))
   let opened = 0, dead = 0
@@ -623,7 +623,7 @@ const t10 = async (ctx: Ctx, t8Result: TaskResult | undefined, t6Result: TaskRes
   const plantOk = dead === 0
   return {
     id: 'T10', title: 'The same gesture everywhere: drawn items, labels, alert rows; grid elements', verdict: plantOk ? (t6Result?.verdict === '✔' ? '✔' : '◐') : '✖', budget: 1, clicks: 1, path: [], deadEnds: dead, searched: targets.length,
-    detail: `plant overview: ${opened} of ${targets.length} items, labels and rows open content${latencies.length === 0 ? '' : ` (first change ${[...latencies].sort((a, b) => a - b)[Math.floor(latencies.length / 2)]} ms median, ${Math.max(...latencies)} ms most)`}${dead > 0 ? `; open nothing: ${nothing.slice(0, 12).join(', ')}${nothing.length > 12 ? ` (+${nothing.length - 12})` : ''}` : ''}; alert row → ${t8Result?.detail.split(';')[0] ?? '(T8 not run)'}; grid: ${t6Result?.detail ?? '(T6 not run)'} (W9.1, R3); Fieldwork table rows: no Fieldwork Run on this stack (W9.2, R3)`,
+    detail: `plant overview: ${opened} of ${targets.length} items, labels and rows open content${latencies.length === 0 ? '' : ` (first change ${[...latencies].sort((a, b) => a - b)[Math.floor(latencies.length / 2)]} ms median, ${Math.max(...latencies)} ms most)`}${dead > 0 ? `; open nothing: ${nothing.slice(0, 12).join(', ')}${nothing.length > 12 ? ` (+${nothing.length - 12})` : ''}` : ''}; alert row → ${t8Result?.detail.split(';')[0] ?? '(T8 not run)'}; grid: ${t6Result?.detail ?? '(T6 not run)'} (W9.1, R3); Fieldwork table rows: no Fieldwork scene on this stack (W9.2, R3)`,
     shots: [],
   }
 }
@@ -639,11 +639,11 @@ const t11 = async (ctx: Ctx, sizeName = '1920x1080'): Promise<TaskResult> => {
   const id = sizeName === '1920x1080' ? 'T11' : `T11-${sizeName}`
   const title = "A press on the unit's map icon opens its overview display; no Plant card"
   const size = sizeSpec(sizeName)
-  const runId = ctx.shared ??= await ctx.api.copy(ctx.runA, `walks (look only) · ${new Date().toISOString().slice(0, 19)}`)
-  await ctx.api.load(runId)
+  const sceneId = ctx.shared ??= await ctx.api.copy(ctx.runA, `walks (look only) · ${new Date().toISOString().slice(0, 19)}`)
+  await ctx.api.load(sceneId)
   const { page } = ctx
   await page.size(size.width, size.height)
-  await page.goto(`${ctx.origin}/workspaces/${ctx.workspaceId}?world=${encodeURIComponent(runId)}`)
+  await page.goto(`${ctx.origin}/workspaces/${ctx.workspaceId}?world=${encodeURIComponent(sceneId)}`)
   await page.waitFor({ sel: 'button', text: `Open process display for ${ctx.unit}` }, 120_000)
   if (size.chat) {
     await page.click({ sel: 'button', text: 'Open Leitbild Assistant' })
@@ -695,8 +695,8 @@ export const TASKS = ['T1', 'T1-live', 'T2', 'T3-1920x1080+chat', 'T3-1440x900+c
 if (import.meta.main) {
   const argv = options(Bun.argv.slice(2))
   const origin = loopbackOrigin(argv.get('origin'))
-  const workspaceId = argv.get('workspace'), runA = argv.get('run'), out = argv.get('out')
-  if (workspaceId === undefined || runA === undefined || out === undefined) throw new Error('usage: walks.ts --origin=… --workspace=<id> --run=<Run A> --out=<dir> (see the header)')
+  const workspaceId = argv.get('workspace'), runA = argv.get('scene'), out = argv.get('out')
+  if (workspaceId === undefined || runA === undefined || out === undefined) throw new Error('usage: walks.ts --origin=… --workspace=<id> --run=<scene A> --out=<dir> (see the header)')
   const label = argv.get('label') ?? new URL(origin).port
   const port = Number(argv.get('port') ?? 44324)
   const wanted = (argv.get('tasks') ?? TASKS.join(',')).split(',')

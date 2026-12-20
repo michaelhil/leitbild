@@ -6,7 +6,7 @@ import { workspaceIdSchema } from '@leitbild/contracts'
 
 test('Stop stays available during delivery and waits for this document’s earlier receipt before choosing its expected revision', async () => {
   const priorFetch = globalThis.fetch, priorRoles = currentActiveRoleSet(); configureActiveRoleSet(null)
-  const subject = { workspaceId: workspaceIdSchema.parse('00000000-0000-4000-8000-000000000001'), moduleId: 'world', type: 'world.simulation-run', id: 'run-order' }
+  const subject = { workspaceId: workspaceIdSchema.parse('00000000-0000-4000-8000-000000000001'), moduleId: 'world', type: 'world.scene', id: 'scene-order' }
   configureActiveWorkspace(subject.workspaceId)
   const recipient = { subject, clientId: 'client', documentId: 'document', leaseId: 'lease', expiresAt: new Date(Date.now() + 60_000).toISOString() }
   const attemptId = crypto.randomUUID(), stepAttemptId = crypto.randomUUID()
@@ -23,7 +23,7 @@ test('Stop stays available during delivery and waits for this document’s earli
     return Response.json({ result: { closed: true } })
   }) as typeof fetch
   const storage = new Map<string, string>()
-  const session = createGuidanceSession({ runId: subject.id, perspective: 'open', post: () => {}, changed: value => screen = value, clear: () => {}, apply: async () => ({ status: 'applied' }), storage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => { storage.set(key, value) }, removeItem: key => { storage.delete(key) } } })
+  const session = createGuidanceSession({ sceneId: subject.id, perspective: 'open', post: () => {}, changed: value => screen = value, clear: () => {}, apply: async () => ({ status: 'applied' }), storage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => { storage.set(key, value) }, removeItem: key => { storage.delete(key) } } })
   const until = async (predicate: () => unknown) => { const start = performance.now(); while (!predicate() && performance.now() - start < 1_000) await Bun.sleep(1); expect(Boolean(predicate())).toBe(true) }
   try {
     await until(() => screen?.guide)

@@ -6,7 +6,7 @@ import { builtinScene } from '../../scenes/definitions.ts'
 import { mapCameraInteractionFor, openPanelDeclaring, railStartsCollapsed, surfacePanelPackId } from '../../ui/surface-panel-interaction.ts'
 import { borderDefinitions } from './fixtures/border-harness.ts'
 import { at, blue, config, cycles, place, red, stateWith, types } from './fixtures/combat-harness.ts'
-import { compiledScene, engineSceneWith, lonLat, openRun, taskItem, unitItem } from './fixtures/run-harness.ts'
+import { compiledScene, engineSceneWith, lonLat, openScene, taskItem, unitItem } from './fixtures/scene-harness.ts'
 import { trackDataSchema } from './engine/combat-model.ts'
 import { engineObjects } from './engine/objects.ts'
 import { config as engineConfig, low, templates, types as engineTypes } from './fixtures/engine-harness.ts'
@@ -136,19 +136,19 @@ describe('Fieldwork UI declarations', () => {
     for (const object of objects) expect(targeting.isController(object)).toBe(recordType(object) === 'unit' && object.kind === 'mobile_entity')
     expect(objects.some(object => targeting.isController(object))).toBe(true)
 
-    const run = await openRun({ scene: engineSceneWith({ ...unitItem('u1', engineTypes.roadCarrier, lonLat(0)), ...unitItem('u2', engineTypes.roadCarrier, lonLat(0.001)), ...unitItem('h1', engineTypes.publicSite, lonLat(0.02)), ...taskItem('t1', templates.load, lonLat(0.01), { [low]: 2 }) }), paused: true })
+    const scene = await openScene({ scene: engineSceneWith({ ...unitItem('u1', engineTypes.roadCarrier, lonLat(0)), ...unitItem('u2', engineTypes.roadCarrier, lonLat(0.001)), ...unitItem('h1', engineTypes.publicSite, lonLat(0.02)), ...taskItem('t1', templates.load, lonLat(0.01), { [low]: 2 }) }), paused: true })
     try {
-      const listed = run.run.snapshot().objects
+      const listed = scene.scene.snapshot().objects
       expect(['u1', 'h1', 't1'].map(id => targeting.isController(listed.find(object => object.id === id)!))).toEqual([true, false, false])
     } finally {
-      await run.close()
+      await scene.close()
     }
   })
 
   test('the map fades committed units and fully covered calls and keeps completed calls as history dots', async () => {
-    const run = await openRun({ scene: engineSceneWith({ ...unitItem('u1', engineTypes.roadCarrier, lonLat(0)), ...unitItem('u2', engineTypes.roadCarrier, lonLat(0.001)), ...unitItem('h1', engineTypes.publicSite, lonLat(0.02)), ...taskItem('t1', templates.load, lonLat(0.01), { [low]: 2 }) }), paused: true })
+    const scene = await openScene({ scene: engineSceneWith({ ...unitItem('u1', engineTypes.roadCarrier, lonLat(0)), ...unitItem('u2', engineTypes.roadCarrier, lonLat(0.001)), ...unitItem('h1', engineTypes.publicSite, lonLat(0.02)), ...taskItem('t1', templates.load, lonLat(0.01), { [low]: 2 }) }), paused: true })
     try {
-      const objects = run.run.snapshot().objects
+      const objects = scene.scene.snapshot().objects
       const objectOf = (id: string) => objects.find(object => object.id === id)!
       const present = (object: OperationalObject) => presentObject(object, { objects })
       const iconOf = (typeId: string) => engineConfig.unitTypes.find(type => type.id === typeId)!.icon
@@ -159,15 +159,15 @@ describe('Fieldwork UI declarations', () => {
       expect(present(objectOf('t1'))).toMatchObject({ mapLabel: 'T1', icon: engineConfig.taskTemplates.find(template => template.id === templates.load)!.icon })
       // Every unit is drawn: no screen-side filter hides one.
       for (const object of objects) expect(present(object).mapIconVisible).not.toBe(false)
-      const current = (id: string) => presentObject(run.object(id)!, { objects: run.run.snapshot().objects })
+      const current = (id: string) => presentObject(scene.object(id)!, { objects: scene.scene.snapshot().objects })
       const closed = { ...objectOf('h1'), packData: { ...(objectOf('h1').packData as object), accepting: false } } as OperationalObject
       expect(present(closed)).toMatchObject({ mapLabel: 'H1 · closed', mapMarker: 'muted' })
       expect(present(objectOf('t1')).status).toEqual({ tone: 'idle', label: 'open', indicator: { shape: 'dot', pulse: true } })
-      expect((await run.invoke(fieldworkCommandIds.order, { units: ['u1'], stops: [{ taskId: 't1' }] })).ok).toBe(true)
+      expect((await scene.invoke(fieldworkCommandIds.order, { units: ['u1'], stops: [{ taskId: 't1' }] })).ok).toBe(true)
       expect(current('u1')).toMatchObject({ mapMarker: 'muted', status: { tone: 'working' } })
       expect(current('t1').mapMarker).toBeUndefined()
       expect(current('t1').status?.indicator.pulse).toBe(true)
-      expect((await run.invoke(fieldworkCommandIds.order, { units: ['u2'], stops: [{ taskId: 't1' }] })).ok).toBe(true)
+      expect((await scene.invoke(fieldworkCommandIds.order, { units: ['u2'], stops: [{ taskId: 't1' }] })).ok).toBe(true)
       expect(current('t1')).toMatchObject({ mapMarker: 'muted', glance: [expect.any(String), 'All needs covered'] })
       expect(current('t1').status).toBeUndefined()
 
@@ -175,7 +175,7 @@ describe('Fieldwork UI declarations', () => {
       expect(history).toMatchObject({ mapMarker: 'dot', muted: true, color: '#b46e50', glance: [expect.any(String), 'Completed'] })
       expect(history.mapLabel).toBeUndefined()
     } finally {
-      await run.close()
+      await scene.close()
     }
 
     const objects = await engagementObjects()
@@ -195,9 +195,9 @@ describe('Fieldwork UI declarations', () => {
   })
 
   test('a place that never moves is labelled with its name alone: no phase such as "AV", and no free or committed dot', async () => {
-    const run = await openRun({ scene: builtinScene('halden-border'), paused: true })
+    const scene = await openScene({ scene: builtinScene('halden-border'), paused: true })
     try {
-      const objects = run.run.snapshot().objects
+      const objects = scene.scene.snapshot().objects
       const places = objects.filter(object => recordType(object) === 'unit' && object.kind === 'facility')
       expect(places.length).toBeGreaterThan(0)
       for (const object of places) {
@@ -206,7 +206,7 @@ describe('Fieldwork UI declarations', () => {
         expect(presentation.mapLabel === object.label || presentation.mapLabel === `${object.label} · closed`).toBe(true)
       }
     } finally {
-      await run.close()
+      await scene.close()
     }
   })
 })

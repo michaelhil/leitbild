@@ -1,7 +1,7 @@
 {
   "id": "supply-run",
   "title": "Plan: Supply run",
-  "description": "A Fieldwork supply run: five trucks with their payloads serve an urgent bulk request and a routine request on target, while at least one heavy truck stays free. Arrival and unloading times come from World. Start it from the Plans of a \"Supply run\" Run to link that simulation and read its values at once.",
+  "description": "A Fieldwork supply run: five trucks with their payloads serve an urgent bulk request and a routine request on target, while at least one heavy truck stays free. Arrival and unloading times come from World. Start it from the Plans of a \"Supply run\" scene to link that simulation and read its values at once.",
   "inputs": {
     "settings": {
       "title": "Supply run",
@@ -14,7 +14,7 @@
       "dataDate": "2026-09-03T08:00:00Z",
       "grid": "30s",
       "currency": "NOK",
-      "run": null,
+      "scene": null,
       "prepared": {
         "id": "supply-run",
         "title": "Supply run"

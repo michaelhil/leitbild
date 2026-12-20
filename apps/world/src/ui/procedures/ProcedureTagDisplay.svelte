@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import type { EmbeddedViewEnvelope, EmbeddedViewListing } from '@leitbild/contracts'
-  import type { ProcedureTag, SimulationRunId } from '../../core/model/index.ts'
+  import type { ProcedureTag, SceneId } from '../../core/model/index.ts'
   import type { PackProcedureContribution } from '../../core/packs/protocol.ts'
   import { runOnMount } from '../svelte-lifecycle.svelte.ts'
   import { activeWorkspaceId } from '../workspace-context.ts'
@@ -23,7 +23,7 @@
   // the dialog.
 
   interface Props {
-    readonly simulationRunId: SimulationRunId
+    readonly sceneId: SceneId
     /** The unit the procedure runs for: the Pack's scope id its tags are read in. */
     readonly plantId: string
     readonly unitLabel: string
@@ -38,7 +38,7 @@
     readonly openView?: ((view: EmbeddedViewListing) => void) | undefined
   }
 
-  let { simulationRunId, plantId, unitLabel, tag, validation, provider, close, openInDisplayWindow, openView }: Props = $props()
+  let { sceneId, plantId, unitLabel, tag, validation, provider, close, openInDisplayWindow, openView }: Props = $props()
 
   // How often the header reads the tag while the dialog is open.
   const READ_EVERY_MS = 2_000
@@ -75,7 +75,7 @@
   // Composed first: a display World cannot compose is refused with its reason, never framed empty.
   const draw = async (key: string, subject: string): Promise<void> => {
     try {
-      const envelope = defaultDisplayEnvelope({ workspaceId: activeWorkspaceId(), simulationRunId, view: await readDefaultDisplay(simulationRunId, subject) })
+      const envelope = defaultDisplayEnvelope({ workspaceId: activeWorkspaceId(), sceneId, view: await readDefaultDisplay(sceneId, subject) })
       if (!disposed && drawn?.key === key) drawn = { key, phase: { kind: 'shown', envelope, source: procedureTagDisplaySource(envelope) } }
     } catch (error) {
       if (!disposed && drawn?.key === key) drawn = { key, phase: { kind: 'refused', reason: messageOf(error) } }
@@ -96,7 +96,7 @@
     if (readInFlight || disposed || validation?.status === 'missing') return
     readInFlight = true
     try {
-      const value = await readProcedureTagValue(simulationRunId, plantId, tag, provider)
+      const value = await readProcedureTagValue(sceneId, plantId, tag, provider)
       if (!disposed) {
         reading = value
         readingError = null

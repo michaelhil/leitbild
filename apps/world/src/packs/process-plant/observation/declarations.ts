@@ -21,14 +21,14 @@ import { elementLeads, elementStops, leadDigest } from './leads.ts'
 import {lineStateSignals} from './line-state.ts'
 
 // What a Plant declares to World's observation layer (plan v3.1 §2.2, A1):
-// every signal it publishes and every signal the Run records, addressed
+// every signal it publishes and every signal the scene records, addressed
 // `<plant object id>#<variable path>` (the Historian's signal id), with the
 // I&C tag beside it, the equipment it is measured on, its limits projected
 // from the I&C rules (ic/thresholds.ts, the one reading of them), its
 // recorded series, and whether it reads over decades (its span's). Labels are the unit's own: World writes "<object label> ·
 // <label>" (R25).
 
-/** What the Run records of a Plant: its series ids and the interval they are sampled at; null where it records none. */
+/** What the scene records of a Plant: its series ids and the interval they are sampled at; null where it records none. */
 export type PlantRecording = { readonly seriesIds: ReadonlySet<string>; readonly intervalMs: number } | null
 
 /** The one table from the Plant's unit strings to core's unit codes (core/observation/model.ts quantityUnits, R26). */
@@ -250,7 +250,7 @@ export const lineStateProjectionRevision=(plant:CompiledProcessPlant):string=>{
 const revisions = new WeakMap<ReadonlySet<string>, WeakMap<CompiledProcessPlant, string>>()
 
 /**
- * Includes the physical model and exact primary-line read projection, what the Run records of it (one Run's series set is
+ * Includes the physical model and exact primary-line read projection, what the scene records of it (one scene's series set is
  * fixed) and, where the operating mode is given, its elements' lead lists in that mode (a digest: the lists depend on
  * the mode only, so a trip changes nothing here and the compose caches hold).
  */

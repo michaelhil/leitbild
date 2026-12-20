@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import type { SimulationRunId } from '../src/core/model/index.ts'
+import type { SceneId } from '../src/core/model/index.ts'
 import {
   readProcessDisplayWindowBounds,
   storeProcessDisplayWindowBounds,
@@ -17,25 +17,25 @@ const createMemoryStorage = () => {
 }
 
 describe('process display window storage', () => {
-  test('stores the one window bounds per Simulation Run', () => {
+  test('stores the one window bounds per scene', () => {
     const storage = createMemoryStorage()
-    const simulationRunId = 'run-window-test' as SimulationRunId
+    const sceneId = 'scene-window-test' as SceneId
     storeProcessDisplayWindowBounds({
-      simulationRunId,
+      sceneId,
       bounds: { x: 40, y: 50, width: 900, height: 640 },
     }, storage)
 
-    expect(readProcessDisplayWindowBounds({ simulationRunId }, storage)).toEqual({ x: 40, y: 50, width: 900, height: 640 })
-    expect(readProcessDisplayWindowBounds({ simulationRunId: 'run-other' as SimulationRunId }, storage)).toBeNull()
-    expect([...storage.values.keys()]).toEqual(['leitbild.processDisplayWindow.v2:run-window-test'])
+    expect(readProcessDisplayWindowBounds({ sceneId }, storage)).toEqual({ x: 40, y: 50, width: 900, height: 640 })
+    expect(readProcessDisplayWindowBounds({ sceneId: 'scene-other' as SceneId }, storage)).toBeNull()
+    expect([...storage.values.keys()]).toEqual(['leitbild.processDisplayWindow.v2:scene-window-test'])
   })
 
   test('rejects corrupted window bounds visibly', () => {
     const storage = createMemoryStorage()
-    storage.setItem('leitbild.processDisplayWindow.v2:run-window-test', '{"x":1,"y":2,"width":"wide","height":4}')
+    storage.setItem('leitbild.processDisplayWindow.v2:scene-window-test', '{"x":1,"y":2,"width":"wide","height":4}')
 
     expect(() => readProcessDisplayWindowBounds({
-      simulationRunId: 'run-window-test' as SimulationRunId,
+      sceneId: 'scene-window-test' as SceneId,
     }, storage)).toThrow('invalid coordinates')
   })
 })

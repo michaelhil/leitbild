@@ -44,7 +44,7 @@ const resolveAssistanceRevision = async (
 }
 
 // The shared and explicitly created Assistance Rooms are named after their
-// subject (a Run's title, or plain "Assistance"); the Module suffix keeps the
+// subject (a scene's title, or plain "Assistance"); the Module suffix keeps the
 // conversation apart from the Resource it discusses.
 const subjectRoomName = (title: string): string => `${title.slice(0, 115)} · Agents`
 

@@ -71,7 +71,7 @@ export interface ScreenGreetingPorts {
 
 export const createScreenGreeting = (config: {
   readonly ports: ScreenGreetingPorts
-  readonly run: string
+  readonly scene: string
   /** The view the address names; null where it names none the protocol's pattern allows. */
   readonly view: string | null
   readonly onRate: (fps: number) => void
@@ -81,7 +81,7 @@ export const createScreenGreeting = (config: {
   let text: string | null = null
   let stop: (() => void) | null = null
   const post = (message: Record<string, unknown>): void => config.ports.parent.postMessage({ protocol: GREETING_PROTOCOL, ...message }, config.ports.parentOrigin)
-  const sendStatus = (): void => post({ type: 'status', state, run: config.run, ...(config.view === null ? {} : { view: config.view }), ...(text === null ? {} : { text }) })
+  const sendStatus = (): void => post({ type: 'status', state, scene: config.scene, ...(config.view === null ? {} : { view: config.view }), ...(text === null ? {} : { text }) })
   const receive = (event: { readonly origin: string; readonly source: unknown; readonly data: unknown }): void => {
     if (event.source !== config.ports.parent || event.origin !== config.ports.parentOrigin) return
     const message = parseSiteMessage(event.data)

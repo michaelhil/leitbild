@@ -17,7 +17,7 @@ const call = (id: string, operationId: string, input: Record<string, unknown>, d
   result: { success: true, data: { results: [{ key: 'value', operationId, success: true, data }] },
     effects: [{ kind: operationId === 'world.procedure.step.update' ? 'change' : 'read', outcome: 'returned', operationId }] },
 })
-const point = (seconds: number) => call(`point-${seconds}`, 'world.simulation-run.wait', {}, { simulationTime: time(seconds), next: {
+const point = (seconds: number) => call(`point-${seconds}`, 'world.scene.wait', {}, { simulationTime: time(seconds), next: {
   simulationTime: time(seconds), run: { procedureId: 'ES-0.1', currentStepId: 'establish-auxiliary-feed', sourceRevision: 'exact-source',
     driver: { kind: 'ai', actorId: 'actor:ai:agent' } }, native: { comparison: '<', threshold: 82, currentValue: 14.123456789012345,
     quality: { status: 'good' }, status: 'supported' }, csfs: [{ id: 'heat-sink', status: 'green' }] } })
@@ -81,7 +81,7 @@ test('offline source policy distinguishes initial history from monitoring origin
   schedule.observe(note(20), 'note-20')
   schedule.prepare()
   for (const seconds of [25, 30]) {
-    const frame = call(`frame-${seconds}`, 'world.simulation-run.wait', {}, { simulationTime: time(seconds),
+    const frame = call(`frame-${seconds}`, 'world.scene.wait', {}, { simulationTime: time(seconds),
       run: { procedureId: 'ES-0.1', currentStepId: 'monitor-secondary-cooling' } })
     schedule.observe(frame, frame.id); schedule.observe(note(seconds), `note-${seconds}`)
     const selected = schedule.prepare()
@@ -140,7 +140,7 @@ test('delayed archival order is not invocation chronology even when the receipt 
 
 test('future nested metadata cannot be relabeled as the actual current source acquisition clock', () => {
   const schedule = createSemanticSchedule()
-  const malformed = call('future', 'world.simulation-run.wait', {}, { simulationTime: time(20), next: { simulationTime: time(20),
+  const malformed = call('future', 'world.scene.wait', {}, { simulationTime: time(20), next: { simulationTime: time(20),
     run: { procedureId: 'ES-0.1', currentStepId: 'establish-auxiliary-feed' }, observation: { simulationTime: time(25) } } })
   expect(() => schedule.observe(malformed, malformed.id)).toThrow('Nested future time cannot become current evidence')
 })

@@ -4,7 +4,7 @@ import { createPresentationBridge } from '../src/ui/presentation-bridge.ts'
 
 const harness = () => {
   const workspaceId = newWorkspaceId()
-  const subject = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.simulation-run', id: 'run' })
+  const subject = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.scene', id: 'scene' })
   const room = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'agents', type: 'agents.room', id: 'room' })
   const recipient = presentationRecipientSchema.parse({ subject, clientId: 'client', documentId: 'document', leaseId: 'lease', expiresAt: new Date(Date.now() + 60_000).toISOString() })
   const world: any[] = [], agents: any[] = []

@@ -18,7 +18,7 @@ const SEVERITY_STEPS = ['notice', 'adverse', 'hazard'] as const
 /** A weather object's data, or a refusal naming where object ids come from. */
 export const weatherObjectData = (objects: WeatherObjects, objectId: string): WeatherPackData => {
   const object = objects.get(objectId)
-  return object === undefined ? rejectCapabilityTarget(`No weather probe or area ${objectId}; weather object ids are this Run's objects of the weather category.`) : weatherPackDataSchema.parse(object.packData)
+  return object === undefined ? rejectCapabilityTarget(`No weather probe or area ${objectId}; weather object ids are this scene's objects of the weather category.`) : weatherPackDataSchema.parse(object.packData)
 }
 
 export const declareWeather = (objectId: string, data: WeatherPackData, recording: SceneRecordingSelection | undefined): ObservationDeclaration => {

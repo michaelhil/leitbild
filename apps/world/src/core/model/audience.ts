@@ -3,9 +3,9 @@ import { idSchema } from './ids.ts'
 import type { RoleSees, SceneSide } from './roles.ts'
 
 /**
- * Whose picture holds an object in a Run that declares sides: every side
+ * Whose picture holds an object in a scene that declares sides: every side
  * ('public'), truth roles only ([]), or the named sides. Core requires it on
- * every object of a sided Run and never lets it change; a Run without sides
+ * every object of a sided scene and never lets it change; a scene without sides
  * ignores it entirely.
  */
 export type ObjectAudience = 'public' | ReadonlyArray<string>
@@ -46,7 +46,7 @@ export interface AudienceIssue {
 }
 
 /**
- * Why a sided Run refuses this object, or null when it may be committed: it
+ * Why a sided scene refuses this object, or null when it may be committed: it
  * must carry an audience, name only declared sides, and keep the audience its
  * earlier revision had.
  */
@@ -57,11 +57,11 @@ export const sidedObjectAudienceIssue = (
 ): AudienceIssue | null => {
   const issue = (code: AudienceRefusalCode, message: string): AudienceIssue => ({ code, message: `${code}: ${message}`, objectId: object.id })
   if (object.audience === undefined) {
-    return issue('audience_required', `a ${object.packId} object has no audience; every object of a Run that declares sides says whose picture it belongs to`)
+    return issue('audience_required', `a ${object.packId} object has no audience; every object of a scene that declares sides says whose picture it belongs to`)
   }
   if (object.audience !== 'public') {
     const undeclared = object.audience.filter(sideId => !sides.some(side => side.id === sideId))
-    if (undeclared.length > 0) return issue('audience_undeclared_side', `a ${object.packId} object names sides this Run does not declare: ${undeclared.join(', ')}`)
+    if (undeclared.length > 0) return issue('audience_undeclared_side', `a ${object.packId} object names sides this scene does not declare: ${undeclared.join(', ')}`)
   }
   if (previous !== undefined && !sameAudience(previous.audience, object.audience)) {
     return issue('audience_changed', `a ${object.packId} object cannot change its audience`)

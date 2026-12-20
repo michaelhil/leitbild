@@ -2,9 +2,9 @@
   import type { z } from 'zod'
   import type { Players } from '../../../core/scenes/components.ts'
   import type { GivenScene } from '../../../core/scenes/stored.ts'
-  import type { SimulationRunId } from '../../../core/model/index.ts'
+  import type { SceneId } from '../../../core/model/index.ts'
   import { runOnMount } from '../../../ui/svelte-lifecycle.svelte.ts'
-  import { parseControlSurfaceRoute } from '../../../ui/simulation-run-route.ts'
+  import { parseControlSurfaceRoute } from '../../../ui/scene-route.ts'
   import { situationStatusSchema, recordsPageSchema } from '../capabilities.ts'
   import { geometryBounds, situationPackId, type ExternalRecord, type SituationConfig } from '../model.ts'
   import { arrangedWith } from '../scene-share.ts'
@@ -15,7 +15,7 @@
   import { invokeWorld } from '../../../ui/workspace-capability-client.ts'
   import MeasurementChart from './MeasurementChart.svelte'
   import type { MapView } from '../../../ui/map-view.ts'
-  const { simulationRunId, onClose, onFocusMap = () => {}, dataRevision = 0, selectedItemId = null, mapView = null }: { simulationRunId: SimulationRunId; onClose: () => void; onFocusMap?: (target: { kind: 'bounds'; bounds: readonly [readonly [number, number], readonly [number, number]] }) => void; dataRevision?: number; selectedItemId?: string | null; mapView?: MapView | null } = $props()
+  const { sceneId, onClose, onFocusMap = () => {}, dataRevision = 0, selectedItemId = null, mapView = null }: { sceneId: SceneId; onClose: () => void; onFocusMap?: (target: { kind: 'bounds'; bounds: readonly [readonly [number, number], readonly [number, number]] }) => void; dataRevision?: number; selectedItemId?: string | null; mapView?: MapView | null } = $props()
   const workspaceId = parseControlSurfaceRoute(location.pathname).workspaceId
   let status = $state<z.infer<typeof situationStatusSchema> | null>(null)
   let page = $state<z.infer<typeof recordsPageSchema> | null>(null)
@@ -31,11 +31,11 @@
     const request = ++sequence
     loading = true
     const inspecting = selected
-    const inspection = inspecting ? invokeSituation<ExternalRecord | null>('record.inspect', { sourceId: inspecting.sourceId, recordId: inspecting.id }, { simulationRunId }).catch(cause => ({ error: String(cause) })) : Promise.resolve(null)
+    const inspection = inspecting ? invokeSituation<ExternalRecord | null>('record.inspect', { sourceId: inspecting.sourceId, recordId: inspecting.id }, { sceneId }).catch(cause => ({ error: String(cause) })) : Promise.resolve(null)
     try {
       const [nextStatus, nextPage, nextSelected] = await Promise.all([
-        invokeSituation('status', {}, { simulationRunId }).then(situationStatusSchema.parse),
-        invokeSituation('records.search', { text, ...(sourceId ? { sourceId } : {}), offset, limit: 50 }, { simulationRunId }).then(recordsPageSchema.parse),
+        invokeSituation('status', {}, { sceneId }).then(situationStatusSchema.parse),
+        invokeSituation('records.search', { text, ...(sourceId ? { sourceId } : {}), offset, limit: 50 }, { sceneId }).then(recordsPageSchema.parse),
         inspection,
       ])
       if (disposed || request !== sequence) return
@@ -51,32 +51,32 @@
   function search() { offset = 0; void refresh() }
   async function save() {
     if (!edited || editRevision === null) return
-    try { await invokeSituation('configuration.replace', { expectedRevision: editRevision, config: edited }, { simulationRunId }); edited = null; editRevision = null; notice = 'Saved to this scene as it plays now. Its arrangement is unchanged.'; await refresh() }
+    try { await invokeSituation('configuration.replace', { expectedRevision: editRevision, config: edited }, { sceneId }); edited = null; editRevision = null; notice = 'Saved to this scene as it plays now. Its arrangement is unchanged.'; await refresh() }
     catch (cause) { error = String(cause) }
   }
   async function refreshSource(id: string) {
-    try { await invokeSituation('source.refresh', { sourceId: id }, { simulationRunId }); await refresh() } catch (cause) { error = String(cause) }
+    try { await invokeSituation('source.refresh', { sourceId: id }, { sceneId }); await refresh() } catch (cause) { error = String(cause) }
   }
   async function saveScene() {
     if (!status || !confirm('Make these sources and watched areas part of this scene\'s arrangement? A Reset then begins it with them.')) return
     savingScene = true; error = ''; notice = ''
     try {
-      const response = await fetch(`/api/workspaces/${encodeURIComponent(workspaceId)}/world/simulation-runs/${encodeURIComponent(simulationRunId)}/arrangement`, { cache: 'no-store' })
+      const response = await fetch(`/api/workspaces/${encodeURIComponent(workspaceId)}/world/scenes/${encodeURIComponent(sceneId)}/arrangement`, { cache: 'no-store' })
       const current = await response.json() as { scene?: GivenScene; digest?: string; players?: Players; error?: { message?: string } }
       if (!response.ok || !current.scene || !current.digest || !current.players) throw new Error(current.error?.message ?? `Request failed: ${response.status}`)
       const scene = { ...current.scene, arranged: arrangedWith(current.scene.arranged, status!.config, current.players, situationPackId) }
-      await invokeWorld('world.simulation-run.arrange', { scene, seen: current.digest }, { simulationRunId })
+      await invokeWorld('world.scene.arrange', { scene, seen: current.digest }, { sceneId })
       notice = 'Saved to this scene\'s arrangement: a Reset begins it with these sources.'
     } catch (cause) { error = String(cause) }
     finally { savingScene = false }
   }
   async function background(enabled: boolean) {
-    try { await invokeWorld('world.simulation-run.background.set', { background: enabled }, { simulationRunId }); notice = enabled ? 'Background execution enabled until disabled, unloaded or the service restarts.' : 'Background execution disabled; normal viewer/API leases still apply.' }
+    try { await invokeWorld('world.scene.background.set', { background: enabled }, { sceneId }); notice = enabled ? 'Background execution enabled until disabled, unloaded or the service restarts.' : 'Background execution disabled; normal viewer/API leases still apply.' }
     catch (cause) { error = String(cause) }
   }
   async function showSource(id: string, visible: boolean) {
     if (!status) return
-    try { await invokeSituation('configuration.replace', { expectedRevision: status.revision, config: { ...status.config, sources: status.config.sources.map(source => source.id === id ? { ...source, map: { ...source.map, visible } } : source) } }, { simulationRunId }); await refresh() }
+    try { await invokeSituation('configuration.replace', { expectedRevision: status.revision, config: { ...status.config, sources: status.config.sources.map(source => source.id === id ? { ...source, map: { ...source.map, visible } } : source) } }, { sceneId }); await refresh() }
     catch (cause) { error = String(cause) }
   }
   function focus(record: ExternalRecord) { if (record.geometry) { const [w,s,e,n] = geometryBounds(record.geometry); onFocusMap({ kind: 'bounds', bounds: [[w,s],[e,n]] }) } }
@@ -91,7 +91,7 @@
     if (!selectedItemId) return
     const [sourceId, recordId] = JSON.parse(selectedItemId) as [string, string]
     let active = true
-    void invokeSituation<ExternalRecord | null>('record.inspect', { sourceId, recordId }, { simulationRunId }).then(record => { if (active) { selected = record; tab = 'records'; if (record === null) notice = 'Selected evidence is no longer retained or its source was removed.' } }).catch(cause => { if (active) error = String(cause) })
+    void invokeSituation<ExternalRecord | null>('record.inspect', { sourceId, recordId }, { sceneId }).then(record => { if (active) { selected = record; tab = 'records'; if (record === null) notice = 'Selected evidence is no longer retained or its source was removed.' } }).catch(cause => { if (active) error = String(cause) })
     return () => { active = false }
   })
 </script>
@@ -102,9 +102,9 @@
   {#if error}<p role="alert">{error}</p>{/if}{#if notice}<p role="status">{notice}</p>{/if}
   {#if status && tab === 'sources'}
     <SourceEditor config={edited ?? status.config} {workspaceId} {mapView} onchange={value => { if (editRevision === null) editRevision = status!.revision; edited = value; notice = '' }} />
-    {#if edited}<div class="row"><button onclick={save}>Save Run configuration</button><button onclick={() => { edited = null; editRevision = null }}>Discard changes</button></div>{/if}
+    {#if edited}<div class="row"><button onclick={save}>Save scene configuration</button><button onclick={() => { edited = null; editRevision = null }}>Discard changes</button></div>{/if}
     <button onclick={saveScene} disabled={savingScene || edited !== null}>{savingScene ? 'Saving…' : 'Save sources to this scene'}</button>
-    <details><summary>Execution lifetime</summary><p>Collection runs while this Run is loaded. Without viewers or API activity, the normal idle-unload policy applies. Background execution lasts until disabled, unloaded or the service restarts; it is not a permanent scheduled monitor.</p><div class="row"><button onclick={() => background(true)}>Keep running without viewers</button><button onclick={() => background(false)}>Use normal idle policy</button></div></details>
+    <details><summary>Execution lifetime</summary><p>Collection runs while this scene is loaded. Without viewers or API activity, the normal idle-unload policy applies. Background execution lasts until disabled, unloaded or the service restarts; it is not a permanent scheduled monitor.</p><div class="row"><button onclick={() => background(true)}>Keep running without viewers</button><button onclick={() => background(false)}>Use normal idle policy</button></div></details>
     <h3>Collection status</h3>
     {#each status.sources as source}<article><strong>{status.config.sources.find(item => item.id === source.sourceId)?.name}</strong><p>{source.state} · {source.recordCount} retained records</p><small>Last success: {source.lastSuccessAt ? new Date(source.lastSuccessAt).toLocaleString() : 'Never'}<br />Next eligible request: {source.nextAttemptAt ? new Date(source.nextAttemptAt).toLocaleString() : '—'}</small>{#if source.error}<p role="alert">{source.error}</p>{/if}<button disabled={source.state === 'paused'} onclick={() => refreshSource(source.sourceId)}>Request refresh</button></article>{/each}
     <p>{(status.storage.bytes / 1024 ** 2).toFixed(1)} / {Math.round(status.storage.maxBytes / 1024 ** 2)} MiB shared Workspace cache · maximum {status.storage.maxRecords.toLocaleString()} records.</p>
@@ -114,7 +114,7 @@
     <form onsubmit={event => { event.preventDefault(); search() }}><input aria-label="Search external records" bind:value={text} placeholder="Search retained reports…" /><button>Search</button></form>
     <select aria-label="Filter source" bind:value={sourceId} onchange={search}><option value="">All sources</option>{#each status?.config.sources ?? [] as source}<option value={source.id}>{source.name}</option>{/each}</select>
     {#if selected}<article class="inspector"><div class="row"><h3>{selected.title}</h3><button aria-label="Close record" onclick={() => selected = null}>×</button></div><p>{selected.summary}</p><dl><dt>Source</dt><dd>{selected.sourceId}</dd><dt>Snapshot fetched</dt><dd>{new Date(selected.retrievedAt).toLocaleString()}</dd>{#if selected.publishedAt}<dt>Published</dt><dd>{new Date(selected.publishedAt).toLocaleString()}</dd>{/if}{#if selected.updatedAt}<dt>Updated</dt><dd>{new Date(selected.updatedAt).toLocaleString()}</dd>{/if}{#if selected.validAt}<dt>Valid at</dt><dd>{new Date(selected.validAt).toLocaleString()}</dd>{/if}{#if selected.observedAt}<dt>Observed / image updated</dt><dd>{new Date(selected.observedAt).toLocaleString()}</dd>{/if}{#if selected.validFrom}<dt>Valid from</dt><dd>{new Date(selected.validFrom).toLocaleString()}</dd>{/if}{#if selected.validUntil}<dt>Valid until</dt><dd>{new Date(selected.validUntil).toLocaleString()}{Date.parse(selected.validUntil) < Date.now() ? ' · Expired' : ''}</dd>{/if}{#if selected.severity}<dt>Severity</dt><dd>{selected.severity}</dd>{/if}{#each selected.measurements as measure}<dt>{measure.id}</dt><dd>{measure.value} {measure.unit}</dd>{/each}</dl>{#each Object.entries(selected.details) as [label, detail]}{#if detail}<p class="detail"><strong>{label}</strong><br />{detail}</p>{/if}{/each}<a href={selected.url} target="_blank" rel="noopener noreferrer">Original source ↗</a><p>{selected.attribution}</p>{#if selected.geometry}<button onclick={() => focus(selected!)}>Show on map</button>{/if}{#each selected.media as media (selected.sourceId + selected.id + media.format + media.url)}<MediaPlayer {media} title={selected.title} observedAt={selected.observedAt} />{/each}<details><summary>All record data</summary><pre>{JSON.stringify(selected, null, 2)}</pre></details></article>{/if}
-    {#if selected?.measurements.length && selected.subject}{#key selected.sourceId + selected.subject.id}<MeasurementChart {simulationRunId} sourceId={selected.sourceId} subjectId={selected.subject.id} {dataRevision} />{/key}{/if}
+    {#if selected?.measurements.length && selected.subject}{#key selected.sourceId + selected.subject.id}<MeasurementChart {sceneId} sourceId={selected.sourceId} subjectId={selected.subject.id} {dataRevision} />{/key}{/if}
     {#if page?.records.length}{#each page.records as record (record.sourceId + '\u0000' + record.id)}<button class="record" onclick={() => selected = record}><strong>{record.title}</strong><small>{record.kind} · {status?.config.sources.find(source => source.id === record.sourceId)?.name ?? record.sourceId} · {new Date(record.validAt ?? record.observedAt ?? record.publishedAt ?? record.retrievedAt).toLocaleString()}{record.geometry ? ' · Located' : ''}</small><span>{record.summary.slice(0, 180)}</span></button>{/each}{:else if !loading}<p>No retained records match. Open Sources to configure collection or inspect errors. An empty result does not establish that nothing happened.</p>{/if}
     <div class="row"><button disabled={offset === 0} onclick={() => { offset = Math.max(0, offset - 50); void refresh() }}>Previous</button><span>{page?.total ?? 0} records</span><button disabled={!page?.hasMore} onclick={() => { offset += 50; void refresh() }}>Next</button></div>
   {/if}

@@ -40,7 +40,7 @@ const command = (runtime: Runtime, protection: Protection, path: string, value: 
 }
 const tick = (runtime: Runtime, protection: Protection, milliseconds: number) => {
   runtime.tick(milliseconds)
-  protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run:shutdown-cooling-numerical-qualification' as never, sourceRuntimeId: 'process-plant.local' })
+  protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'run:shutdown-cooling-numerical-qualification' as never, sourceRuntimeId: 'process-plant.local' })
 }
 const sample = (runtime: Runtime) => ({
   elapsedS: runtime.elapsedMs() / 1000,
@@ -91,7 +91,7 @@ for (let elapsed = 0; elapsed < 6 * 3600; elapsed++) {
   if (elapsed % 10 === 0) {
     const resetContext = { elapsedMs: runtime.elapsedMs(), holds: (condition: Parameters<typeof evaluateProcessPlantIcCondition>[0]['condition']) => evaluateProcessPlantIcCondition({ system: plant, runtime, condition }).matches }
     for (const reset of actuationResets(plant, protection.snapshot(), resetContext).filter(reset => reset.offered && reset.action === 'AFW START')) {
-      protection.resetActuation({ ruleId: reset.ruleId, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run:shutdown-cooling-numerical-qualification' as never, sourceRuntimeId: 'process-plant.local' })
+      protection.resetActuation({ ruleId: reset.ruleId, elapsedMs: runtime.elapsedMs(), sceneId: 'run:shutdown-cooling-numerical-qualification' as never, sourceRuntimeId: 'process-plant.local' })
       operations.push({ phase, elapsedMs: runtime.elapsedMs(), resetRuleId: reset.ruleId })
     }
     const held = actuationResets(plant, protection.snapshot(), resetContext).some(reset => reset.action === 'AFW START')

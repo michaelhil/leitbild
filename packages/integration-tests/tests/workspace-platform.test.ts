@@ -12,7 +12,7 @@ import {
   workspaceResourceCatalogSchema,
   workspaceSchema,
 } from '@leitbild/contracts'
-import { simulationRunIdSchema } from '../../../apps/world/src/core/model/index.ts'
+import { sceneIdSchema } from '../../../apps/world/src/core/model/index.ts'
 import { createServer as createWorldServer } from '../../../apps/world/src/core/api/server.ts'
 import { createWorldModuleState } from '../../../apps/world/src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../../../apps/world/src/core/workspaces/runtime-registry.ts'
@@ -186,7 +186,7 @@ describe('Workspace Host with real Modules', () => {
     }).definitions.find(
       (definition) => definition.ref.type === 'world.prepared-scene' && definition.ref.id === 'halden-normal-operation',
     )!
-    const createRunResponse = await fetch(
+    const createSceneResponse = await fetch(
       `${baseUrl}/api/workspaces/${workspace.id}/capabilities/world.prepared-scene.start/invoke`,
       {
         method: 'POST',
@@ -197,61 +197,61 @@ describe('Workspace Host with real Modules', () => {
         }),
       },
     )
-    expect(createRunResponse.status).toBe(200)
-    const runId = (await createRunResponse.json() as { result: { id: string } }).result.id
+    expect(createSceneResponse.status).toBe(200)
+    const sceneId = (await createSceneResponse.json() as { result: { id: string } }).result.id
     const agentsRuntime = await leitbildRegistry.getOrLoad(workspaceIdSchema.parse(workspace.id))
     expect(agentsRuntime.rooms.listAllRooms()).toHaveLength(0)
     expect(agentsRuntime.team.listByKind('ai')).toHaveLength(0)
 
     // Exercise the same discovery → Host broker → Agents Definition → Room
-    // path as opening a World run in the browser, with both real Modules.
+    // path as opening a scene in the browser, with both real Modules.
     const resources = workspaceResourceCatalogSchema.parse(await (await fetch(`${baseUrl}/api/workspaces/${workspace.id}/resources`)).json()).resources
-    const worldRun = resources.find(resource => resource.ref.type === 'world.simulation-run' && resource.ref.id === runId)!
+    const worldScene = resources.find(resource => resource.ref.type === 'world.scene' && resource.ref.id === sceneId)!
     const assistanceResponse = await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/agents.assistance.open/invoke`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         input: {
-          scope: { kind: 'resource', resource: worldRun.ref },
-          title: worldRun.title,
-          focusedSubjects: [worldRun.ref],
+          scope: { kind: 'resource', resource: worldScene.ref },
+          title: worldScene.title,
+          focusedSubjects: [worldScene.ref],
         },
         actor: { kind: 'human', id: 'operator', displayName: 'Operator' },
       }),
     })
     const assistanceBody: unknown = await assistanceResponse.json()
     if (assistanceResponse.status !== 200) throw new Error(`Expected HTTP 200, received ${assistanceResponse.status}: ${JSON.stringify(assistanceBody)}`)
-    const runAssistantRef = (assistanceBody as { result: { resource: { id: string } } }).result.resource
-    const runAssistantRoom = agentsRuntime.rooms.getRoom(runAssistantRef.id)!
-    const assistant = runAssistantRoom.getParticipantIds().map(id => agentsRuntime.team.getAgent(id)).find(agent => agent?.kind === 'ai')!
-    expect(runAssistantRoom.getParticipantIds()).toHaveLength(2)
-    expect(JSON.stringify(asAIAgent(assistant)!.getConfig())).not.toContain(runId)
-    const runAssistantContext = { callerId: assistant.id, callerName: assistant.name, roomId: runAssistantRef.id }
-    const runAssistantDiscovery = await agentsRuntime.toolRegistry.get('workspace_explore')!.execute({ view: 'scope', moduleId: 'world' }, runAssistantContext)
-    expect(runAssistantDiscovery).toMatchObject({ success: true, data: { scope: { kind: 'resource', resource: worldRun.ref } } })
+    const sceneAssistantRef = (assistanceBody as { result: { resource: { id: string } } }).result.resource
+    const sceneAssistantRoom = agentsRuntime.rooms.getRoom(sceneAssistantRef.id)!
+    const assistant = sceneAssistantRoom.getParticipantIds().map(id => agentsRuntime.team.getAgent(id)).find(agent => agent?.kind === 'ai')!
+    expect(sceneAssistantRoom.getParticipantIds()).toHaveLength(2)
+    expect(JSON.stringify(asAIAgent(assistant)!.getConfig())).not.toContain(sceneId)
+    const sceneAssistantContext = { callerId: assistant.id, callerName: assistant.name, roomId: sceneAssistantRef.id }
+    const sceneAssistantDiscovery = await agentsRuntime.toolRegistry.get('workspace_explore')!.execute({ view: 'scope', moduleId: 'world' }, sceneAssistantContext)
+    expect(sceneAssistantDiscovery).toMatchObject({ success: true, data: { scope: { kind: 'resource', resource: worldScene.ref } } })
     expect(await agentsRuntime.toolRegistry.get('workspace_call')!.execute({
-      calls: [{ key: 'context', operationId: 'world.simulation-run.context', target: { kind: 'resource', ref: worldRun.ref }, input: {} }],
-    }, runAssistantContext)).toMatchObject({ success: true, data: { results: [{ key: 'context', success: true }] } })
+      calls: [{ key: 'context', operationId: 'world.scene.context', target: { kind: 'resource', ref: worldScene.ref }, input: {} }],
+    }, sceneAssistantContext)).toMatchObject({ success: true, data: { results: [{ key: 'context', success: true }] } })
 
     // A later what-if copy is a scene of its own, outside the Room scoped to
     // the original until the Room's scope is widened to the Workspace.
-    const copyResponse = await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/world.simulation-run.copy/invoke`, {
+    const copyResponse = await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/world.scene.copy/invoke`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ resource: worldRun.ref, input: { name: 'Power complex · what-if' } }),
+      body: JSON.stringify({ resource: worldScene.ref, input: { name: 'Power complex · what-if' } }),
     })
     expect(copyResponse.status).toBe(200)
     const copyId = (await copyResponse.json() as { result: { id: string } }).result.id
     const refreshedResources = workspaceResourceCatalogSchema.parse(await (await fetch(`${baseUrl}/api/workspaces/${workspace.id}/resources`)).json()).resources
-    const copiedRun = refreshedResources.find(resource => resource.ref.type === 'world.simulation-run' && resource.ref.id === copyId)!
-    expect(copiedRun.links).toContainEqual({ rel: 'copy-of', ref: worldRun.ref })
+    const copiedScene = refreshedResources.find(resource => resource.ref.type === 'world.scene' && resource.ref.id === copyId)!
+    expect(copiedScene.links).toContainEqual({ rel: 'copy-of', ref: worldScene.ref })
     expect(agentsRuntime.rooms.listAllRooms()).toHaveLength(1)
     expect(agentsRuntime.team.listByKind('ai')).toHaveLength(1)
     const copyContext = () => agentsRuntime.toolRegistry.get('workspace_call')!.execute({
-      calls: [{ key: 'copy-context', operationId: 'world.simulation-run.context', target: { kind: 'resource', ref: copiedRun.ref }, input: {} }],
-    }, runAssistantContext)
+      calls: [{ key: 'copy-context', operationId: 'world.scene.context', target: { kind: 'resource', ref: copiedScene.ref }, input: {} }],
+    }, sceneAssistantContext)
     expect(await copyContext()).toMatchObject({ success: true, data: { results: [{ key: 'copy-context', success: false, error: expect.stringContaining('target_out_of_scope') }] } })
 
-    const roomRef = { workspaceId: workspace.id, moduleId: 'agents', type: 'agents.room', id: runAssistantRef.id }
+    const roomRef = { workspaceId: workspace.id, moduleId: 'agents', type: 'agents.room', id: sceneAssistantRef.id }
     const setScope = (scope: unknown, expectedRevision: number) => fetch(
       `${baseUrl}/api/workspaces/${workspace.id}/capabilities/agents.room.scope.set/invoke`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -260,13 +260,13 @@ describe('Workspace Host with real Modules', () => {
     )
     expect((await setScope({ kind: 'workspace' }, 0)).status).toBe(200)
     expect(await copyContext()).toMatchObject({ success: true, data: { results: [{ key: 'copy-context', success: true }] } })
-    expect((await setScope({ kind: 'resource', resource: worldRun.ref }, 1)).status).toBe(200)
+    expect((await setScope({ kind: 'resource', resource: worldScene.ref }, 1)).status).toBe(200)
     expect(await agentsRuntime.toolRegistry.get('workspace_call')!.execute({
-      calls: [{ key: 'describe', operationId: 'world.weather.describe', target: { kind: 'resource', ref: worldRun.ref }, input: {} }],
-    }, runAssistantContext)).toMatchObject({ success: true, data: { results: [{ key: 'describe', success: true }] } })
+      calls: [{ key: 'describe', operationId: 'world.weather.describe', target: { kind: 'resource', ref: worldScene.ref }, input: {} }],
+    }, sceneAssistantContext)).toMatchObject({ success: true, data: { results: [{ key: 'describe', success: true }] } })
     expect(await agentsRuntime.toolRegistry.get('workspace_call')!.execute({
-      calls: [{ key: 'enable', operationId: 'world.weather.set-enabled', target: { kind: 'resource', ref: worldRun.ref }, input: { objectId: 'weather:halden-shower', enabled: true } }],
-    }, runAssistantContext)).toMatchObject({ success: true, data: { results: [{ key: 'enable', success: true }] } })
+      calls: [{ key: 'enable', operationId: 'world.weather.set-enabled', target: { kind: 'resource', ref: worldScene.ref }, input: { objectId: 'weather:halden-shower', enabled: true } }],
+    }, sceneAssistantContext)).toMatchObject({ success: true, data: { results: [{ key: 'enable', success: true }] } })
 
     // The Host launcher is only a generic Capability call. Agents owns the
     // reusable Room lifecycle and carries the current World Resource as
@@ -277,18 +277,18 @@ describe('Workspace Host with real Modules', () => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          input: { prompt, focusedSubjects: [worldRun.ref] },
+          input: { prompt, focusedSubjects: [worldScene.ref] },
           actor: { kind: 'human', id: 'operator', displayName: 'Operator' },
         }),
       },
     )
-    const assistantResponse = await openAssistant('Explain this Run.')
+    const assistantResponse = await openAssistant('Explain this scene.')
     if (assistantResponse.status !== 200) throw new Error(await assistantResponse.text())
     expect(assistantResponse.status).toBe(200)
     const assistantRoomId = (await assistantResponse.json() as { result: { resource: { id: string }; reused: boolean } }).result.resource.id
     const assistantRoom = agentsRuntime.rooms.getRoom(assistantRoomId)!
-    const assistantPrompt = assistantRoom.getRecent(10).find(message => message.content === 'Explain this Run.')!
-    expect(messageFocus(assistantPrompt)).toEqual([worldRun.ref])
+    const assistantPrompt = assistantRoom.getRecent(10).find(message => message.content === 'Explain this scene.')!
+    expect(messageFocus(assistantPrompt)).toEqual([worldScene.ref])
     const generalAssistant = assistantRoom.getParticipantIds()
       .map(id => agentsRuntime.team.getAgent(id))
       .find(agent => agent?.kind === 'ai')!
@@ -327,26 +327,26 @@ describe('Workspace Host with real Modules', () => {
     })
     expect(agentsRuntime.rooms.listAllRooms().filter(room => room.sourceDefinition?.id === 'leitbild-assistant')).toHaveLength(2)
     expect(agentsRuntime.rooms.getRoom(assistantRoomId)?.profile.scope).toEqual({ kind: 'workspace' })
-    expect(agentsRuntime.rooms.getRoom(runAssistantRef.id)?.profile.scope).toEqual({ kind: 'resource', resource: worldRun.ref })
+    expect(agentsRuntime.rooms.getRoom(sceneAssistantRef.id)?.profile.scope).toEqual({ kind: 'resource', resource: worldScene.ref })
 
     const runtime = agentsRuntime
-    const context = runAssistantContext
+    const context = sceneAssistantContext
     const discover = runtime.toolRegistry.get('workspace_explore')
     const invoke = runtime.toolRegistry.get('workspace_call')
     expect(discover).toBeDefined()
     expect(invoke).toBeDefined()
     const discovered = await discover!.execute({ view: 'scope' }, context)
     expect(discovered.success).toBe(true)
-    const currentRun = (discovered.data as {
+    const currentScene = (discovered.data as {
       resources: Array<{
         target: { kind: 'resource'; ref: { workspaceId: string; moduleId: string; type: string; id: string } }
         summary: Array<{ key: string; kind: string; value: unknown }>
       }>
     }).resources.find(resource =>
-      resource.target.ref.type === 'world.simulation-run' && resource.target.ref.id === runId,
+      resource.target.ref.type === 'world.scene' && resource.target.ref.id === sceneId,
     )!
-    expect(currentRun.target.ref.id).toBe(runId)
-    expect(currentRun.summary.find(item => item.key === 'viewer-count')).toMatchObject({ kind: 'count', value: 0 })
+    expect(currentScene.target.ref.id).toBe(sceneId)
+    expect(currentScene.summary.find(item => item.key === 'viewer-count')).toMatchObject({ kind: 'count', value: 0 })
 
     const invokeOne = async (call: Record<string, unknown>) => {
       const response = await invoke!.execute({ calls: [{ key: 'result', ...call }] }, context)
@@ -358,18 +358,18 @@ describe('Workspace Host with real Modules', () => {
     }
 
     const read = await invokeOne({
-      operationId: 'world.simulation-run.read',
-      target: currentRun.target,
+      operationId: 'world.scene.read',
+      target: currentScene.target,
       input: {},
     })
     expect(read.success).toBe(true)
-    expect((read.data as { id: string }).id).toBe(runId)
+    expect((read.data as { id: string }).id).toBe(sceneId)
 
     // Real Agent tool → Host broker → World query and command, without any
-    // model call or stored Run ID in the profile.
+    // model call or stored scene ID in the profile.
     const weatherPoint = { type: 'Point', coordinates: [11.41, 59.13] }
     const weatherRead = await invokeOne(
-      { operationId: 'world.weather.sample-at-point', target: currentRun.target, input: { point: weatherPoint } },
+      { operationId: 'world.weather.sample-at-point', target: currentScene.target, input: { point: weatherPoint } },
     )
     expect(weatherRead.success).toBe(true)
     expect((weatherRead.data as { quality: { model: string } }).quality.model).toBe(
@@ -378,7 +378,7 @@ describe('Workspace Host with real Modules', () => {
     const intervention = await invokeOne(
       {
         operationId: 'world.weather.intervene-ground',
-        target: currentRun.target,
+        target: currentScene.target,
         input: {
           area: {
             type: 'Polygon',
@@ -398,12 +398,12 @@ describe('Workspace Host with real Modules', () => {
     )
     expect(intervention).toMatchObject({ success: true })
     const afterWeather = await invokeOne(
-      { operationId: 'world.weather.sample-at-point', target: currentRun.target, input: { point: weatherPoint } },
+      { operationId: 'world.weather.sample-at-point', target: currentScene.target, input: { point: weatherPoint } },
     )
     expect(afterWeather.success).toBe(true)
     expect((afterWeather.data as { state: { surface: { ice: number } } }).state.surface.ice).toBeCloseTo(0.8, 1)
 
-    // A Fieldwork Run starts through the Host broker like any built-in
+    // A Fieldwork scene starts through the Host broker like any built-in
     // Scene: the open-mode supply-run, where every caller plays everything.
     // The Workspace-scoped Assistant discovers its tasks, asks for a
     // recommendation, sends it, sees the task served, and a second send of the
@@ -420,9 +420,9 @@ describe('Workspace Host with real Modules', () => {
       body: JSON.stringify({ definition: { ...supplyScene.ref, revisionId: supplyScene.currentRevisionId }, input: {} }),
     })
     expect(supplyStart.status).toBe(200)
-    const supplyRunId = (await supplyStart.json() as { result: { id: string } }).result.id
+    const supplySceneId = (await supplyStart.json() as { result: { id: string } }).result.id
     const workspaceAssistantContext = { callerId: generalAssistant.id, callerName: generalAssistant.name, roomId: assistantRoomId }
-    const supplyTarget = { kind: 'resource' as const, ref: { workspaceId: workspace.id, moduleId: 'world', type: 'world.simulation-run', id: supplyRunId } }
+    const supplyTarget = { kind: 'resource' as const, ref: { workspaceId: workspace.id, moduleId: 'world', type: 'world.scene', id: supplySceneId } }
     const onSupplyRun = async (operationId: string, input: unknown) => {
       const response = await invoke!.execute({ calls: [{ key: 'result', operationId, target: supplyTarget, input }] }, workspaceAssistantContext)
       expect(response.success).toBe(true)
@@ -431,7 +431,7 @@ describe('Workspace Host with real Modules', () => {
     const fieldworkConfiguration = await onSupplyRun('world.fieldwork.configuration', {})
     expect(fieldworkConfiguration).toMatchObject({ success: true, data: { revision: 0 } })
     expect((fieldworkConfiguration.data as { config: { taskTemplates: unknown[] } }).config.taskTemplates.length).toBeGreaterThan(0)
-    const searchedTasks = await onSupplyRun('world.simulation-run.objects.search', { packId: 'fieldwork', kind: 'incident' })
+    const searchedTasks = await onSupplyRun('world.scene.objects.search', { packId: 'fieldwork', kind: 'incident' })
     expect(searchedTasks.success).toBe(true)
     const [taskId, otherTaskId] = (searchedTasks.data as { objects: Array<{ id: string }> }).objects.map(object => object.id)
     expect(taskId).toBeDefined()
@@ -443,7 +443,7 @@ describe('Workspace Host with real Modules', () => {
     expect(proposal.length).toBeGreaterThan(0)
     expect(await onSupplyRun('world.fieldwork.unit.order', order)).toMatchObject({ success: true, data: { ok: true } })
     expect(await onSupplyRun('world.fieldwork.recommend', { taskId })).toMatchObject({ success: true, data: { taskId, proposal: null } })
-    const sentUnit = (await onSupplyRun('world.simulation-run.objects.search', { packId: 'fieldwork', text: proposal[0] })).data as { objects: Array<{ id: string; status: string }> }
+    const sentUnit = (await onSupplyRun('world.scene.objects.search', { packId: 'fieldwork', text: proposal[0] })).data as { objects: Array<{ id: string; status: string }> }
     const committedUnit = sentUnit.objects.find(object => object.id === proposal[0])
     expect(committedUnit).toBeDefined()
     expect(['mobilizing', 'en-route']).toContain(committedUnit!.status)
@@ -460,34 +460,34 @@ describe('Workspace Host with real Modules', () => {
       body: JSON.stringify({ definition: { ...rolesScene.ref, revisionId: rolesScene.currentRevisionId }, input: {}, actor: { kind: 'human' } }),
     })
     expect(roleStart.status).toBe(200)
-    const roleRunId = (await roleStart.json() as { result: { id: string } }).result.id
-    const roleTarget = { kind: 'resource' as const, ref: { workspaceId: workspace.id, moduleId: 'world', type: 'world.simulation-run', id: roleRunId } }
-    const roleRead = await invoke!.execute({ calls: [{ key: 'role-read', operationId: 'world.simulation-run.read', target: roleTarget, input: {} }] }, workspaceAssistantContext)
-    expect(roleRead).toMatchObject({ success: true, data: { results: [{ success: false, error: expect.stringContaining('ai_role_run_unsupported') }] } })
+    const roleSceneId = (await roleStart.json() as { result: { id: string } }).result.id
+    const roleTarget = { kind: 'resource' as const, ref: { workspaceId: workspace.id, moduleId: 'world', type: 'world.scene', id: roleSceneId } }
+    const roleRead = await invoke!.execute({ calls: [{ key: 'role-read', operationId: 'world.scene.read', target: roleTarget, input: {} }] }, workspaceAssistantContext)
+    expect(roleRead).toMatchObject({ success: true, data: { results: [{ success: false, error: expect.stringContaining('ai_role_scene_unsupported') }] } })
     const retired = await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/world.perspective.prepare/invoke`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ resource: { ...roleTarget.ref, type: 'world.perspective', id: 'retired-unregistered' }, input: {} }),
     })
     expect(retired.status).toBe(404)
-    expect((await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/world.simulation-run.delete/invoke`, {
+    expect((await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/world.scene.delete/invoke`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ resource: roleTarget.ref, input: {} }),
     })).status).toBe(200)
 
-    const deleteRun = await fetch(
-      `${baseUrl}/api/workspaces/${workspace.id}/capabilities/world.simulation-run.delete/invoke`,
+    const deleteScene = await fetch(
+      `${baseUrl}/api/workspaces/${workspace.id}/capabilities/world.scene.delete/invoke`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ resource: currentRun.target.ref, input: {} }),
+        body: JSON.stringify({ resource: currentScene.target.ref, input: {} }),
       },
     )
-    expect(deleteRun.status).toBe(200)
-    expect(agentsRuntime.rooms.getRoom(runAssistantRef.id)).toBeDefined()
+    expect(deleteScene.status).toBe(200)
+    expect(agentsRuntime.rooms.getRoom(sceneAssistantRef.id)).toBeDefined()
     const resourcesAfterDelete = await fetch(`${baseUrl}/api/workspaces/${workspace.id}/resources`)
     expect(resourcesAfterDelete.status).toBe(200)
     expect((await resourcesAfterDelete.json() as {
       resources: Array<{ ref: { type: string; id: string } }>
-    }).resources.some(resource => resource.ref.type === 'world.simulation-run' && resource.ref.id === runId)).toBe(false)
+    }).resources.some(resource => resource.ref.type === 'world.scene' && resource.ref.id === sceneId)).toBe(false)
 
     expect((await fetch(`${baseUrl}/api/workspaces/${workspace.id}`, { method: 'DELETE' })).status).toBe(204)
     expect(await worldRegistry.list()).toEqual([])
@@ -600,20 +600,20 @@ describe('Workspace Host with real Modules', () => {
         body: JSON.stringify({ definition: { ...descriptor!.ref, revisionId: featured.revisionId }, input: { playback: 'playing' }, actor: { kind: 'human' } }),
       })
       expect(invoked.status).toBe(200)
-      const runId = (await invoked.json() as { result: { id: string } }).result.id
+      const sceneId = (await invoked.json() as { result: { id: string } }).result.id
 
-      // 5. The Run plays immediately or as soon as its first player takes a role.
-      const { simulationRuns: registry } = await worldRegistry.getOrLoad(workspace.id)
-      const runtime = await registry.load(simulationRunIdSchema.parse(runId))
+      // 5. The scene plays immediately or as soon as its first player takes a role.
+      const { scenes: registry } = await worldRegistry.getOrLoad(workspace.id)
+      const runtime = await registry.load(sceneIdSchema.parse(sceneId))
       if (registry.loadedCompiledScene(runtime.id).roles?.length) {
         expect(runtime.snapshot().clock?.paused).toBe(true)
         await registry.screenJoined(runtime.id)
       }
       expect(runtime.snapshot().clock?.paused, featured.definition.id).toBe(false)
 
-      // 6. The Run exists in that Workspace.
+      // 6. The scene exists in that Workspace.
       const resources = workspaceResourceCatalogSchema.parse(await (await fetch(`${baseUrl}/api/workspaces/${workspace.id}/resources?moduleId=${moduleId}`)).json())
-      expect(resources.resources.some(resource => resource.ref.type === 'world.simulation-run' && resource.ref.id === runId)).toBe(true)
+      expect(resources.resources.some(resource => resource.ref.type === 'world.scene' && resource.ref.id === sceneId)).toBe(true)
     }
   }, 300_000)
 
@@ -695,30 +695,30 @@ describe('Workspace Host with real Modules', () => {
     const workspace = workspaceSchema.parse((await created.json() as { workspace: unknown }).workspace)
     expect(await activityOf(workspace.id)).toBeUndefined()
 
-    // A Run starts through the scene's own published primary Capability.
+    // A scene starts through the scene's own published primary Capability.
     const definitions = workspaceDefinitionCatalogSchema.parse(await (await fetch(`${baseUrl}/api/workspaces/${workspace.id}/definitions?moduleId=world`)).json())
     const capabilities = workspaceCapabilityCatalogSchema.parse(await (await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities?moduleId=world`)).json())
-    const scene = definitions.definitions.find(definition => definition.ref.type === 'world.prepared-scene' && definition.ref.id === 'supply-run')!
-    const start = cardCapability(scene, 'primary', capabilities.capabilities)!
+    const prepared = definitions.definitions.find(definition => definition.ref.type === 'world.prepared-scene' && definition.ref.id === 'supply-run')!
+    const start = cardCapability(prepared, 'primary', capabilities.capabilities)!
     const started = await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/${start.id}/invoke`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ definition: { ...scene.ref, revisionId: scene.currentRevisionId }, input: {}, actor: { kind: 'human' } }),
+      body: JSON.stringify({ definition: { ...prepared.ref, revisionId: prepared.currentRevisionId }, input: {}, actor: { kind: 'human' } }),
     })
     expect(started.status).toBe(200)
-    const runId = (await started.json() as { result: { id: string } }).result.id
+    const sceneId = (await started.json() as { result: { id: string } }).result.id
     expect(await activityOf(workspace.id)).toEqual([
       { moduleId: 'world', key: 'simulations', label: '1 simulation', count: 1, active: false },
     ])
 
     // Guided exercises wait for an explicit shared-clock start.
     const resources = workspaceResourceCatalogSchema.parse(await (await fetch(`${baseUrl}/api/workspaces/${workspace.id}/resources?moduleId=world`)).json())
-    const run = resources.resources.find(resource => resource.ref.type === 'world.simulation-run' && resource.ref.id === runId)!
-    expect(run.capabilityIds.map(String)).toContain('world.simulation-run.execution.set')
-    const playing = await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/world.simulation-run.execution.set/invoke`, {
+    const scene = resources.resources.find(resource => resource.ref.type === 'world.scene' && resource.ref.id === sceneId)!
+    expect(scene.capabilityIds.map(String)).toContain('world.scene.execution.set')
+    const playing = await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/world.scene.execution.set/invoke`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ resource: run.ref, input: { playback: 'playing' }, actor: { kind: 'human' } }),
+      body: JSON.stringify({ resource: scene.ref, input: { playback: 'playing' }, actor: { kind: 'human' } }),
     })
     expect(playing.status).toBe(200)
     expect(await activityOf(workspace.id)).toEqual([
@@ -726,11 +726,11 @@ describe('Workspace Host with real Modules', () => {
       { moduleId: 'world', key: 'simulations', label: '1 simulation', count: 1, active: false },
     ])
 
-    // Paused through the Run's own published Capability, it is stored but no longer running.
-    const paused = await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/world.simulation-run.execution.set/invoke`, {
+    // Paused through the scene's own published Capability, it is stored but no longer running.
+    const paused = await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/world.scene.execution.set/invoke`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ resource: run.ref, input: { playback: 'paused' }, actor: { kind: 'human' } }),
+      body: JSON.stringify({ resource: scene.ref, input: { playback: 'paused' }, actor: { kind: 'human' } }),
     })
     expect(paused.status).toBe(200)
     expect(await activityOf(workspace.id)).toEqual([{ moduleId: 'world', key: 'simulations', label: '1 simulation', count: 1, active: false }])

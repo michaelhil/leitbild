@@ -15,7 +15,7 @@ const wire=()=>{
   const flow=value('flow'),alternate=value('alternate'),guard=value('guard',true),running=value('running',true)
   const incident={id:'pipe',from:{elementId:'pump',label:'Pump',port:'outlet'},to:{elementId:'tank',label:'Tank',port:'inlet'},medium:{id:'water',label:'Water',kind:'fluid'},directed:true}
   return {
-    scope:{runId:'run-wire',layoutObjectId:'layout:wire',revision:'exact-layout',objectId:owner,packId:'process-plant',targetsDigest:'a'.repeat(64),epoch:'owner-epoch',sequence:77},acquiredAt:at,
+    scope:{sceneId:'scene-wire',layoutObjectId:'layout:wire',revision:'exact-layout',objectId:owner,packId:'process-plant',targetsDigest:'a'.repeat(64),epoch:'owner-epoch',sequence:77},acquiredAt:at,
     sample:{at:{at,clock:'simulation',paused:true},observations:[{ref:flow.ref,value:12},{ref:alternate.ref,value:-4},{ref:guard.ref,value:false},{ref:running.ref,value:true}].map(observation=>({...observation,at,clock:'simulation',quality:'good',priority:'none'})),alerts:[],entities:{},slots:{},maps:{}},
     subjects:[
       {elementId:'pump',label:'Pump',values:[running],word:null,devices:[],topology:{kind:'node',class:'mover',equipmentKind:'centrifugal-pump',connections:[incident],values:[running],bindings:[{role:'running',ref:running.ref}]}},
@@ -117,7 +117,7 @@ test('valid wire shape still requires exact expected owner/model/Design and the 
   }
 })
 
-test('layout transport carries the captured Workspace, Run and explicit role query without forging role fields',async()=>{
+test('layout transport carries the captured Workspace, scene and explicit role query without forging role fields',async()=>{
   const priorFetch=globalThis.fetch,priorRoles=currentActiveRoleSet(),workspace=newWorkspaceId(),calls:Array<{url:string;body:unknown;signal:AbortSignal|null}> = []
   configureActiveWorkspace(workspace)
   globalThis.fetch=(async(input:string|URL|Request,init?:RequestInit)=>{const url=String(input);calls.push({url,body:init?.body?JSON.parse(String(init.body)):null,signal:init?.signal??null});return Response.json(url.includes('/presence')?{loaded:true,displayEpoch:'owner-epoch',snapshotSeq:77}:jsonWire())}) as typeof fetch
@@ -125,9 +125,9 @@ test('layout transport carries the captured Workspace, Run and explicit role que
     const {epoch:_epoch,sequence:_sequence,...scope}=wire().scope,expected=layoutLiveExpectedSchema.parse(scope),request=new AbortController()
     for(const roles of [['operator'],['controller','instructor']]){
       configureActiveRoleSet(roles)
-      expect(await layoutLiveRoutes.presence(expected.runId,request.signal)).toEqual({loaded:true,displayEpoch:'owner-epoch',snapshotSeq:77})
+      expect(await layoutLiveRoutes.presence(expected.sceneId,request.signal)).toEqual({loaded:true,displayEpoch:'owner-epoch',snapshotSeq:77})
       expect(layoutLiveResponseSchema.parse(await layoutLiveRoutes.read(expected,request.signal)).subjects).toHaveLength(2)
-      const suffix=`?roles=${encodeURIComponent(roles.join(','))}`,prefix=`/api/workspaces/${workspace}/world/simulation-runs/${expected.runId}`
+      const suffix=`?roles=${encodeURIComponent(roles.join(','))}`,prefix=`/api/workspaces/${workspace}/world/scenes/${expected.sceneId}`
       expect(calls.at(-2)!.url).toBe(prefix+'/presence'+suffix);expect(calls.at(-1)!.url).toBe(prefix+'/displays/layout'+suffix)
       expect(calls.at(-1)!.body).toEqual({layoutObjectId:expected.layoutObjectId,expectedRevision:expected.revision});expect(calls.at(-1)!.signal).toBe(request.signal)
     }

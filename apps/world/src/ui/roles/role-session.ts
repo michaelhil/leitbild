@@ -1,8 +1,8 @@
 /**
- * The role set this World frame plays in a Run that declares roles. It lives
+ * The role set this World frame plays in a scene that declares roles. It lives
  * per tab: in the World frame's own URL query (`?roles=a,b`) and in
  * sessionStorage, never in a cookie and never in the Host URL; the Workspace
- * stays in the path. Every Run-scoped World-direct request carries it.
+ * stays in the path. Every scene-scoped World-direct request carries it.
  */
 
 export const roleSetQueryParameter = 'roles'
@@ -13,8 +13,8 @@ export interface RoleSetStorage {
   readonly removeItem: (key: string) => void
 }
 
-export const roleSetStorageKey = (workspaceId: string, simulationRunId: string): string =>
-  `leitbild.world.roles:${workspaceId}:${simulationRunId}`
+export const roleSetStorageKey = (workspaceId: string, sceneId: string): string =>
+  `leitbild.world.roles:${workspaceId}:${sceneId}`
 
 const roleIdsFromList = (raw: string): ReadonlyArray<string> =>
   [...new Set(raw.split(',').map(value => value.trim()).filter(value => value.length > 0))]
@@ -65,8 +65,8 @@ export const initialRoleSet = (config: {
  * display filter only. Like the role set it lives per tab in sessionStorage,
  * never in a cookie; a tab that stored none sees every role.
  */
-export const hiddenRolesStorageKey = (workspaceId: string, simulationRunId: string): string =>
-  `leitbild.world.hidden-roles:${workspaceId}:${simulationRunId}`
+export const hiddenRolesStorageKey = (workspaceId: string, sceneId: string): string =>
+  `leitbild.world.hidden-roles:${workspaceId}:${sceneId}`
 
 export const readStoredHiddenRoles = (storage: RoleSetStorage, key: string): ReadonlyArray<string> => {
   const raw = storage.getItem(key)
@@ -88,14 +88,14 @@ export const sameRoleSet = (left: ReadonlyArray<string> | null, right: ReadonlyA
 
 let activeRoleSet: ReadonlyArray<string> | null = null
 
-/** Sets the role set Run-scoped requests carry; null in a Run without roles. */
+/** Sets the role set scene-scoped requests carry; null in a scene without roles. */
 export const configureActiveRoleSet = (roleIds: ReadonlyArray<string> | null): void => {
   activeRoleSet = roleIds === null || roleIds.length === 0 ? null : [...roleIds]
 }
 
 export const currentActiveRoleSet = (): ReadonlyArray<string> | null => activeRoleSet
 
-/** A Run-scoped World-direct path with the active role set as its query. */
+/** A scene-scoped World-direct path with the active role set as its query. */
 export const withActiveRoleSet = (path: string): string => {
   if (activeRoleSet === null) return path
   const separator = path.includes('?') ? '&' : '?'

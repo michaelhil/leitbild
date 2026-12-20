@@ -109,13 +109,13 @@ const layoutItem = (thing: PackSceneThing): Record<string, unknown> => ({
 
 export const physicalLayoutPack: WorldPack = {
   inspectionReferences: object => { const data = physicalLayoutDataSchema.parse(object.packData); return [data.owner.objectId, ...data.relatedMembers.map(member => member.objectId)] },
-  // The whole retained layout, as every read of the Run parses it (page-object.ts): a layout this World no longer
-  // reads, of a retired Design or another compiler, refuses the Run before a read would fail.
+  // The whole retained layout, as every read of the scene parses it (page-object.ts): a layout this World no longer
+  // reads, of a retired Design or another compiler, refuses the scene before a read would fail.
   validateRetainedObjects: objects => {
     for (const object of objects) {
       const retained = physicalLayoutDataSchema.safeParse(object.packData)
       if (!retained.success || !isCurrentPhysicalDesign(retained.data.design)) {
-        throw Object.assign(new Error('This Run uses an unavailable Physical Design. Start a fresh Run from a current Physical Design.'), { code: 'simulation_run_failed' })
+        throw Object.assign(new Error('This scene uses an unavailable Physical Design. Start a fresh scene from a current Physical Design.'), { code: 'scene_failed' })
       }
     }
   },

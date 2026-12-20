@@ -13,7 +13,7 @@ const fixture = async (config: { seed?: string; read?: (input: any) => Promise<R
   configureActiveWorkspace(workspaceIdSchema.parse('00000000-0000-4000-8000-000000000001')); configureActiveRoleSet(['role-a'])
   Object.defineProperty(globalThis, 'window', { configurable: true, value: { parent: {} } })
   Object.defineProperty(globalThis, 'location', { configurable: true, value: { origin: 'http://world.test' } })
-  const subject = { workspaceId: '00000000-0000-4000-8000-000000000001', moduleId: 'world', type: 'world.simulation-run', id: 'run' }
+  const subject = { workspaceId: '00000000-0000-4000-8000-000000000001', moduleId: 'world', type: 'world.scene', id: 'scene' }
   const recipient = { subject, clientId: 'client', documentId: 'document', leaseId: 'lease', expiresAt: new Date(Date.now() + 60_000).toISOString() }
   const storage = new Map<string, string>(), calls: Array<{ path: string; roles: string | null; input: any }> = []
   let seeded = false, screen: GuidanceScreen | undefined
@@ -27,7 +27,7 @@ const fixture = async (config: { seed?: string; read?: (input: any) => Promise<R
     if (url.pathname.endsWith('/guide/start')) return config.start ? config.start() : Response.json({ result: reading(newId) })
     return Response.json({ result: { closed: true } })
   }) as typeof fetch
-  const session = createGuidanceSession({ runId: 'run', perspective: '["role-a"]', apply: async () => ({ status: 'applied' }), clear: () => {}, post: () => {},
+  const session = createGuidanceSession({ sceneId: 'scene', perspective: '["role-a"]', apply: async () => ({ status: 'applied' }), clear: () => {}, post: () => {},
     changed: value => { screen = value; if (value.recipient && !value.busy) ready.resolve() },
     storage: { getItem: key => { if (!seeded && config.seed) { storage.set(key, config.seed); seeded = true }; return storage.get(key) ?? null }, setItem: (key, value) => { storage.set(key, value) }, removeItem: key => { storage.delete(key) } },
   })

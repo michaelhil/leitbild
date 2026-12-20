@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import type { SimulationRunId } from '../src/core/model/index.ts'
+import type { SceneId } from '../src/core/model/index.ts'
 import { createMarksReader, elementMarks } from '../src/packs/process-plant/ui/displays/operation/element-marks.ts'
 import type { OperationClient } from '../src/packs/process-plant/ui/displays/operation/operation-client.ts'
 
@@ -23,8 +23,8 @@ describe('element marks', () => {
       proposals: async () => { asked.proposals += 1; return { plantElapsedMs: 0, proposals: [{ proposal: proposal('rcpA', 10, 'pending', 'person') }] } },
     } as unknown as OperationClient
     const read = createMarksReader(client)
-    expect(await read('run-1' as SimulationRunId, 'plant:a' as never)).toEqual({ pending: [{ element: 'rcpA', ai: false }] })
-    await read('run-1' as SimulationRunId, 'plant:a' as never)
+    expect(await read('scene-1' as SceneId, 'plant:a' as never)).toEqual({ pending: [{ element: 'rcpA', ai: false }] })
+    await read('scene-1' as SceneId, 'plant:a' as never)
     expect(asked).toEqual({ controls: 0, proposals: 2 })
   })
 })

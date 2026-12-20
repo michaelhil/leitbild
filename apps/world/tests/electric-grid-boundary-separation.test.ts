@@ -172,7 +172,7 @@ describe('a separated boundary bus of a synchronous external system', () => {
       .toBe('external:nordic-remainder is coupled to no Norwegian island: all its ties are open, so there is nothing to exchange with; close a tie to it first (close-branch, under the synchro-check)')
     expect(largestIslandInjectionSumMw(run.grid)).toBeLessThan(1e-6)
 
-    // A persisted Run restores the separation: the island alone, the void exchange, the buses held by the remainder.
+    // A persisted scene restores the separation: the island alone, the void exchange, the buses held by the remainder.
     const { gridId, definitionDigest } = run.grid.definition
     const stored = electricGridRuntimeStateSchema.parse(JSON.parse(JSON.stringify(runtimeStateForElectricGrids(new Map([[gridId, run.grid]])))))
     const restored = createGridRuntimeInstance({ definition: run.grid.definition, at: isoAt(20_000), restored: restoredGridRuntimeStateFor(stored, gridId, definitionDigest)! })

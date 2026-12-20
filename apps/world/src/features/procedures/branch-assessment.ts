@@ -1,5 +1,5 @@
 import type { ProcedureAssessmentCondition, ProcedureDecision, ProcedureDecisionObservation } from '@leitbild/procmd'
-import type { IsoTimestamp, ProcedureStep, ProcedureRunState, SimulationRunEvent } from '../../core/model/index.ts'
+import type { IsoTimestamp, ProcedureStep, ProcedureRunState, SceneEvent } from '../../core/model/index.ts'
 import type { ProcedureBranchAssessment, ProcedureCriterionReading as CriterionReading, ProcedureCriterionStatus } from '../../core/model/procedure-criteria.ts'
 import type { ProcedureDocument } from '../../core/model/index.ts'
 import { readProcedureTags, type ProcedureObservationPort, type ProcedureTagRead, type ProcedureTagValue } from './pack-observations.ts'
@@ -176,7 +176,7 @@ export const assessProcedureBranches = (config: CriterionAcquisition & {
 
 export const readProcedureBranchObservation = async (
   port: () => ProcedureObservationPort, binding: ProcedureDecisionObservation,
-  context?: { readonly run: ProcedureRunState; readonly step: ProcedureStep; readonly events: ReadonlyArray<SimulationRunEvent> },
+  context?: { readonly run: ProcedureRunState; readonly step: ProcedureStep; readonly events: ReadonlyArray<SceneEvent> },
 ): Promise<AcquiredObservation> => {
   try {
     if (binding.afterStep === undefined) return { result: await port().readObservation(binding) }
@@ -227,7 +227,7 @@ export const readProcedureBranchEvidence = async (config: {
   readonly observations: () => ProcedureObservationPort
   readonly branchIndex?: number
   readonly run?: ProcedureRunState
-  readonly events?: ReadonlyArray<SimulationRunEvent>
+  readonly events?: ReadonlyArray<SceneEvent>
 }): Promise<{ readonly reads: ReadonlyArray<ProcedureTagRead>; readonly observations: ReadonlyMap<number, AcquiredObservation> }> => {
   const reads = await readProcedureTags({ observations: config.observations, declared: config.document.tags, tagIds: config.step.tagIds })
   const observations = new Map<number, AcquiredObservation>()

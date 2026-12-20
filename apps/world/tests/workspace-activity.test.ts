@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createServer } from '../src/core/api/server.ts'
 import { handleWorldActivity, worldModuleManifest } from '../src/core/api/workspace-module-api.ts'
-import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
+import { createSceneRegistry } from '../src/core/scenes/registry.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { worldWorkspacePaths } from '../src/core/workspaces/paths.ts'
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
@@ -43,7 +43,7 @@ const running = (count: number) => ({ key: 'simulations-running', label: `${coun
 const stored = (count: number) => ({ key: 'simulations', label: `${count} simulation${count === 1 ? '' : 's'}`, count, active: false })
 
 describe('World Workspace activity', () => {
-  test('counts a loaded playing Run as running and a paused one only as stored, and leaves out a Workspace without Runs', async () => {
+  test('counts a loaded playing scene as running and a paused one only as stored, and leaves out a Workspace without scenes', async () => {
     const { dataDir, workspaces } = await createWorkspaces()
     const server = createServer({ workspaces, featuredDefinitions: { definitions: [], listed: [] }, port: 0, bindHost: '127.0.0.1', mapArtifacts: { rootDir: join(dataDir, 'maps') } })
     cleanups.push(() => server.stop())
@@ -51,47 +51,47 @@ describe('World Workspace activity', () => {
     const empty = newWorkspaceId()
     const { runtime } = await workspaces.provision(busy)
     await workspaces.provision(empty)
-    const playing = await runtime.simulationRuns.create({ preparedId: 'test-response' })
-    const paused = await runtime.simulationRuns.create({ preparedId: 'test-response' })
-    await runtime.simulationRuns.setExecution(paused.id, { playback: 'paused' })
+    const playing = await runtime.scenes.create({ preparedId: 'test-response' })
+    const paused = await runtime.scenes.create({ preparedId: 'test-response' })
+    await runtime.scenes.setExecution(paused.id, { playback: 'paused' })
 
     const response = await fetch(`http://127.0.0.1:${server.port}${worldModuleManifest.endpoints.activity}`)
     expect(response.status).toBe(200)
     const activity = moduleActivitySchema.parse(await response.json())
     expect(activity.workspaces).toEqual([{ workspaceId: busy, items: [running(1), stored(2)] }])
 
-    await runtime.simulationRuns.setExecution(playing.id, { playback: 'paused' })
+    await runtime.scenes.setExecution(playing.id, { playback: 'paused' })
     expect(itemsOf(await readActivity(workspaces), busy)).toEqual([stored(2)])
-    await runtime.simulationRuns.setExecution(playing.id, { playback: 'playing' })
-    await runtime.simulationRuns.setExecution(paused.id, { playback: 'playing' })
+    await runtime.scenes.setExecution(playing.id, { playback: 'playing' })
+    await runtime.scenes.setExecution(paused.id, { playback: 'playing' })
     expect(itemsOf(await readActivity(workspaces), busy)).toEqual([running(2), stored(2)])
   })
 
-  test('counts a Run advancing at maximum pace as running although its clock is paused', async () => {
+  test('counts a scene advancing at maximum pace as running although its clock is paused', async () => {
     const { workspaces } = await createWorkspaces()
     const workspaceId = newWorkspaceId()
     const { runtime } = await workspaces.provision(workspaceId)
-    const run = await runtime.simulationRuns.create({ preparedId: 'test-response' })
-    await runtime.simulationRuns.setExecution(run.id, { pace: 'maximum' })
-    expect(await runtime.simulationRuns.executionStatus(run.id)).toMatchObject({ playback: 'playing', pace: 'maximum', acceleration: { status: 'running' } })
-    expect(run.snapshot().clock?.paused).toBe(true)
+    const scene = await runtime.scenes.create({ preparedId: 'test-response' })
+    await runtime.scenes.setExecution(scene.id, { pace: 'maximum' })
+    expect(await runtime.scenes.executionStatus(scene.id)).toMatchObject({ playback: 'playing', pace: 'maximum', acceleration: { status: 'running' } })
+    expect(scene.snapshot().clock?.paused).toBe(true)
     expect(itemsOf(await readActivity(workspaces), workspaceId)).toEqual([running(1), stored(1)])
 
-    await runtime.simulationRuns.setExecution(run.id, { playback: 'paused' })
+    await runtime.scenes.setExecution(scene.id, { playback: 'paused' })
     expect(itemsOf(await readActivity(workspaces), workspaceId)).toEqual([stored(1)])
   })
 
-  test('an idle-closed Run whose saved clock plays is stored but not running, and reading loads neither it nor its Workspace', async () => {
+  test('an idle-closed scene whose saved clock plays is stored but not running, and reading loads neither it nor its Workspace', async () => {
     const { workspaces } = await createWorkspaces(1)
     const workspaceId = newWorkspaceId()
     const { runtime } = await workspaces.provision(workspaceId)
-    const run = await runtime.simulationRuns.create({ preparedId: 'test-response' })
-    await waitForCondition('the Run closes when idle', () => runtime.simulationRuns.get(run.id) === undefined)
+    const scene = await runtime.scenes.create({ preparedId: 'test-response' })
+    await waitForCondition('the scene closes when idle', () => runtime.scenes.get(scene.id) === undefined)
     // Its descriptor still says playing: only the loaded runtimes say what advances.
-    expect(await runtime.simulationRuns.executionOverview(run.id)).toMatchObject({ playback: 'playing' })
+    expect(await runtime.scenes.executionOverview(scene.id)).toMatchObject({ playback: 'playing' })
 
     expect(itemsOf(await readActivity(workspaces), workspaceId)).toEqual([stored(1)])
-    expect(runtime.simulationRuns.get(run.id)).toBeUndefined()
+    expect(runtime.scenes.get(scene.id)).toBeUndefined()
 
     expect(await workspaces.close(workspaceId)).toBe(true)
     expect(itemsOf(await readActivity(workspaces), workspaceId)).toEqual([stored(1)])
@@ -104,7 +104,7 @@ describe('World Workspace activity', () => {
     const kept = newWorkspaceId()
     for (const workspaceId of [removed, kept]) {
       const { runtime } = await workspaces.provision(workspaceId)
-      await runtime.simulationRuns.create({ preparedId: 'test-response' })
+      await runtime.scenes.create({ preparedId: 'test-response' })
     }
     expect((await readActivity(workspaces)).workspaces.map(workspace => workspace.workspaceId).sort()).toEqual([removed, kept].sort())
 
@@ -112,24 +112,24 @@ describe('World Workspace activity', () => {
     expect((await readActivity(workspaces)).workspaces).toEqual([{ workspaceId: kept, items: [running(1), stored(1)] }])
   })
 
-  test('a Run registry reads its activity without moving a lease or an idle-close countdown', async () => {
+  test('a scene registry reads its activity without moving a lease or an idle-close countdown', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'world-activity-registry-'))
     directories.push(dataDir)
     const timer = createManualIdleTimer()
-    const registry = createSimulationRunRegistry({ dataDir, workspaceId: newWorkspaceId(), ...testSceneAuthoring(),
+    const registry = createSceneRegistry({ dataDir, workspaceId: newWorkspaceId(), ...testSceneAuthoring(),
       runtimeAdapters: createTestPackRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(),
       idleRuntimeCloseDelayMs: 1_000, idleRuntimeCloseTimer: timer.arm })
     cleanups.push(() => registry.shutdown())
-    const run = await registry.create({ preparedId: 'test-response' })
+    const scene = await registry.create({ preparedId: 'test-response' })
     await timer.advance(600)
-    const leases = registry.leaseSummary(run.id)
-    expect(registry.activity()).toEqual({ loadedRunIds: [run.id], advancingRunIds: [run.id] })
-    expect(registry.leaseSummary(run.id)).toEqual(leases)
-    // A read that re-armed the countdown would keep the Run loaded past its first schedule.
+    const leases = registry.leaseSummary(scene.id)
+    expect(registry.activity()).toEqual({ loadedSceneIds: [scene.id], advancingSceneIds: [scene.id] })
+    expect(registry.leaseSummary(scene.id)).toEqual(leases)
+    // A read that re-armed the countdown would keep the scene loaded past its first schedule.
     await timer.advance(400)
-    expect(registry.get(run.id)).toBeUndefined()
-    expect(registry.activity()).toEqual({ loadedRunIds: [], advancingRunIds: [] })
-    expect(registry.get(run.id)).toBeUndefined()
+    expect(registry.get(scene.id)).toBeUndefined()
+    expect(registry.activity()).toEqual({ loadedSceneIds: [], advancingSceneIds: [] })
+    expect(registry.get(scene.id)).toBeUndefined()
   })
 
   test('answers every provisioned Workspace past the file fan-out limit, without loading any', async () => {
@@ -138,7 +138,7 @@ describe('World Workspace activity', () => {
     const ids = Array.from({ length: 40 }, () => newWorkspaceId())
     for (const workspaceId of ids) {
       await moduleState.provision(workspaceId)
-      await mkdir(join(worldWorkspacePaths(dataDir, workspaceId).scenes, `run-${crypto.randomUUID()}`), { recursive: true })
+      await mkdir(join(worldWorkspacePaths(dataDir, workspaceId).scenes, `scene-${crypto.randomUUID()}`), { recursive: true })
     }
     const activity = await readActivity(workspaces)
     expect(activity.workspaces.map(workspace => workspace.workspaceId).sort()).toEqual([...ids].sort())

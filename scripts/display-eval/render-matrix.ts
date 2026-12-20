@@ -1,9 +1,9 @@
-/** The rendering matrix (plan v5 §5.5), R3's rows, on any loopback stack: every size, day and dusk, Runs A and B,
+/** The rendering matrix (plan v5 §5.5), R3's rows, on any loopback stack: every size, day and dusk, scenes A and B,
  * the unit overview and the details a person opens from it. Interaction rows (faceplate, navigation, auto-pin,
  * presses) stay in containment.ts; the chat card at 480 px is chat-cards.ts.
  *
- *   bun scripts/display-eval/render-matrix.ts --origin=http://127.0.0.1:<port> --workspace=<id> --runA=<Run A> --runB=<Run B>
- *       --out=<dir> [--label=<stack>] [--sizes=1920x1080,1440x900,1280x800,1920x1080+chat] [--themes=day,dusk] [--runs=A,B]
+ *   bun scripts/display-eval/render-matrix.ts --origin=http://127.0.0.1:<port> --workspace=<id> --runA=<scene A> --runB=<scene B>
+ *       --out=<dir> [--label=<stack>] [--sizes=1920x1080,1440x900,1280x800,1920x1080+chat] [--themes=day,dusk] [--scenes=A,B]
  *       [--details=Pressurizer,Steam Generator A,Reactor Core,deck:4] [--port=<CDP port>] [--unit="Halden Unit 1"]
  * A detail "deck:<n>" is the n-th display after the overview in the window's deck (deck:4: the grid, W9.3).
  *
@@ -14,13 +14,13 @@
  *                       for the view and sample, against the glyph boxes the page rendered)
  *   stubs, vessel-gap   every stopped pipe ends on ≥ 16 px of straight; a pipe into a vessel stops ≤ 1 px short of
  *                       what the vessel draws
- *   colour-at-rest      (Run B) no pixel of the theme's alarm, warning, caution or critical colour in the display frame
- *   trends              ≤ 2 path pieces per pen on Run B (steady); limit names in value order; no text colliding or
+ *   colour-at-rest      (scene B) no pixel of the theme's alarm, warning, caution or critical colour in the display frame
+ *   trends              ≤ 2 path pieces per pen on scene B (steady); limit names in value order; no text colliding or
  *                       clipped in a plot; no legend name cut
  *   font                Noto Sans loaded and the drawing's text rendered in it; the composer's width for each drawn
  *                       line within 5 % of the rendered width (none wider than its estimate by more than 5 %)
- *   drawn-content       a sparkline in every lead row whose value has a series; a margin line (Run A); a stub reading
- *                       LIVE or DEAD (Run A); "<0 %" and a WR substitute wherever World's sample reads off span
+ *   drawn-content       a sparkline in every lead row whose value has a series; a margin line (scene A); a stub reading
+ *                       LIVE or DEAD (scene A); "<0 %" and a WR substitute wherever World's sample reads off span
  * Writes <out>/<label>-render-matrix.json. Loopback only; no model is called; nothing is operated. */
 import { join } from 'node:path'
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -70,7 +70,7 @@ const composerWidth = async (): Promise<{ readonly how: string; readonly of: (te
 }
 
 interface ViewResult {
-  readonly size: string; readonly theme: Theme; readonly run: RunName; readonly view: string; readonly title: string | null; readonly shot: string
+  readonly size: string; readonly theme: Theme; readonly scene: RunName; readonly view: string; readonly title: string | null; readonly shot: string
   readonly checks: ReadonlyArray<MatrixCheck>
   readonly data: { readonly geometry: GeometryResult | null; readonly trends: TrendsRead; readonly column: ColumnRead; readonly fonts: FontsRead | null; readonly theme: ThemeRead; readonly drawing: Pick<RenderedDrawing, 'found' | 'scale' | 'font'> }
 }
@@ -79,11 +79,11 @@ const check = (id: string, pass: boolean | null, detail: string): MatrixCheck =>
 const listed = (items: ReadonlyArray<string>, n = 4) => items.length === 0 ? '' : `: ${items.slice(0, n).join('; ')}${items.length > n ? `; +${items.length - n} more` : ''}`
 
 /** Judges the view on screen now. */
-const judgeView = async (ctx: { readonly page: Page; readonly scratch: Page; readonly api: StackApi; readonly runId: string; readonly size: SizeSpec; readonly theme: Theme; readonly run: RunName; readonly view: string; readonly out: string; readonly label: string; readonly width: Awaited<ReturnType<typeof composerWidth>> }): Promise<ViewResult> => {
-  const { page, scratch, api, size, theme, run, view } = ctx
+const judgeView = async (ctx: { readonly page: Page; readonly scratch: Page; readonly api: StackApi; readonly sceneId: string; readonly size: SizeSpec; readonly theme: Theme; readonly scene: RunName; readonly view: string; readonly out: string; readonly label: string; readonly width: Awaited<ReturnType<typeof composerWidth>> }): Promise<ViewResult> => {
+  const { page, scratch, api, size, theme, scene, view } = ctx
   const state = await page.eval<DisplayState>(readDisplay())
   const screen = await page.eval<Screen>(readScreen())
-  const shotPath = join(ctx.out, `${ctx.label}-${size.name}-${theme}-${run}-${view.replace(/[^A-Za-z0-9]+/g, '-').toLowerCase()}.png`)
+  const shotPath = join(ctx.out, `${ctx.label}-${size.name}-${theme}-${scene}-${view.replace(/[^A-Za-z0-9]+/g, '-').toLowerCase()}.png`)
   const png = (await page.send('Page.captureScreenshot', { format: 'png' })).data as string
   mkdirSync(ctx.out, { recursive: true })
   writeFileSync(shotPath, Buffer.from(png, 'base64'))
@@ -94,11 +94,11 @@ const judgeView = async (ctx: { readonly page: Page; readonly scratch: Page; rea
   const fonts = await page.eval<FontsRead | null>(readFonts())
   const words = await page.eval<ReadonlyArray<{ where: string; text: string; lowIntegrity: boolean }>>(readWords())
   const viewState = await shownViewState(page)
-  const compiled = viewState === null ? null : await api.view(ctx.runId, viewState).catch(() => null)
-  const sample = viewState === null ? null : await api.sample(ctx.runId, viewState).catch(() => null)
+  const compiled = viewState === null ? null : await api.view(ctx.sceneId, viewState).catch(() => null)
+  const sample = viewState === null ? null : await api.sample(ctx.sceneId, viewState).catch(() => null)
   const checks: MatrixCheck[] = []
 
-  if (view === 'overview') checks.push({ ...viewport(state, screen, size, run === 'B' ? 0 : 3), release: 'R3' }, { ...csfRow(screen, size, run), release: 'R3' })
+  if (view === 'overview') checks.push({ ...viewport(state, screen, size, scene === 'B' ? 0 : 3), release: 'R3' }, { ...csfRow(screen, size, scene), release: 'R3' })
   // Containment: every value inside its box.
   const bad = state.values.filter(value => value.status === 'clipped' || value.status === 'overrun' || value.status === 'scrolled-x')
   checks.push(check('containment', bad.length === 0, `${state.values.length - bad.length} of ${state.values.length} values inside their boxes${listed(bad.map(value => `${value.where} "${value.label}" ${value.text} ${value.status} by ${value.by ?? '?'} ${value.px ?? '?'} px`))}`))
@@ -131,19 +131,19 @@ const judgeView = async (ctx: { readonly page: Page; readonly scratch: Page; rea
     checks.push(check('network-fit', faults.hidden.length === 0, `${room}; ${behind} text lines past it behind a visible "drawing continues" mark (${(network.marks ?? []).join(', ') || 'none'}); ${faults.hidden.length} past it with none${listed([...faults.hidden])}`))
   }
 
-  // Colour at rest (Run B): no alert colour anywhere in the display frame.
-  if (run === 'B' && themeRead.frame !== null) {
+  // Colour at rest (scene B): no alert colour anywhere in the display frame.
+  if (scene === 'B' && themeRead.frame !== null) {
     const hits = await colourScan(scratch, png, themeRead.frame, themeRead.colours)
     const found = hits.filter(hit => hit.pixels > 3)
     // At rest: a view whose own sample holds no active alert of caution or worse that is news. One in alarm (the grid
-    // overloads in Run B) may draw its alarm colours: reported, not judged.
+    // overloads in scene B) may draw its alarm colours: reported, not judged.
     const PRIORITY = ['caution', 'warning', 'alarm', 'critical', 'emergency']
     const news = (sample?.alerts ?? []).filter((row: any) => row.expected === undefined && PRIORITY.includes(String(row.priority)) && String(row.state).startsWith('active'))
     if (news.length > 0) checks.push(check('colour-at-rest', null, `not at rest: ${news.length} active alerts in this view (${[...new Set(news.map((row: any) => row.priority))].join(', ')}); ${hits.map(hit => `${hit.colour.replace(/^alert-|-color$/g, '')} ${hit.pixels} px`).join(', ')}`))
     else checks.push(check('colour-at-rest', Object.keys(themeRead.colours).length === 0 ? null : found.length === 0, Object.keys(themeRead.colours).length === 0 ? 'the theme names no alert colours' : `${themeRead.theme ?? '?'} theme; ${hits.map(hit => `${hit.colour.replace(/^alert-|-color$/g, '')} ${hit.pixels} px`).join(', ')}${found.length === 0 ? '' : `; where: ${found.map(hit => `${hit.colour.replace(/^alert-|-color$/g, '')} at ${hit.cells.slice(0, 4).map(cell => `(${cell.x},${cell.y}) ${cell.pixels}`).join(' ')}`).join('; ')}`}`))
   }
 
-  // Trends: pieces per pen (Run B), limit names in value order, no collisions or clipped texts, no legend name cut.
+  // Trends: pieces per pen (scene B), limit names in value order, no collisions or clipped texts, no legend name cut.
   if (trends.strips.length === 0 && view !== 'overview' && !view.startsWith('deck')) checks.push(check('trend-labels', null, 'no trend strip read in this detail (none drawn, or markup the reader does not know)'))
   if (trends.strips.length > 0) {
     const pieces = trends.strips.flatMap(strip => strip.pens.filter(pen => pen.pieces > 2).map(pen => `strip ${strip.index} ${pen.cls} ${pen.pieces} pieces`))
@@ -161,7 +161,7 @@ const judgeView = async (ctx: { readonly page: Page; readonly scratch: Page; rea
       for (const text of strip.texts) if (text.x < -1 || text.y < -1 || text.x + text.w > strip.width + 1 || text.y + text.h > strip.height + 1) clipped.push(`strip ${strip.index}: "${text.text}"`)
     }
     const cut = trends.strips.flatMap(strip => strip.legend.filter(entry => entry.cut).map(entry => `strip ${strip.index}: "${entry.name}"`))
-    if (run === 'B') checks.push(check('trend-pieces', pieces.length === 0, `${trends.strips.reduce((n, strip) => n + strip.pens.length, 0)} pens in ${trends.strips.length} strips; ${pieces.length} drawn in more than 2 pieces${listed(pieces)}`))
+    if (scene === 'B') checks.push(check('trend-pieces', pieces.length === 0, `${trends.strips.reduce((n, strip) => n + strip.pens.length, 0)} pens in ${trends.strips.length} strips; ${pieces.length} drawn in more than 2 pieces${listed(pieces)}`))
     checks.push(check('trend-labels', order.length + collide.length + clipped.length === 0, `limit names out of value order ${order.length}, texts colliding ${collide.length}, clipped ${clipped.length}${listed([...order, ...collide, ...clipped])}`))
     checks.push(check('trend-legend', cut.length === 0, `${trends.strips.reduce((n, strip) => n + strip.legend.length, 0)} legend entries, ${cut.length} cut${listed(cut)}`))
   }
@@ -196,14 +196,14 @@ const judgeView = async (ctx: { readonly page: Page; readonly scratch: Page; rea
     const matched = byIndex || column.rows.some((row, index) => valueOf(row, index) !== undefined)
     checks.push(check('sparklines', !matched ? null : missing.length === 0, `${column.rows.length} lead rows, ${column.rows.filter(row => row.spark !== null).length} with a sparkline;${matched ? '' : ' no row matched to a lead value of the sample (not judged);'} ${withSeries.size} numbers with a series (${byIndex ? 'row by row' : 'by label'}); with a series but no sparkline${listed(missing.map(row => `"${row.label}"`), 6) || ': none'}${stateRows.length === 0 ? '' : `; state rows with a series (not judged): ${stateRows.map(row => `"${row.label}"${row.spark === null ? '' : ' (sparkline)'}`).join(', ')}`}`))
   }
-  if (run === 'A' && view === 'overview') checks.push(check('margin-line', column.margins.length > 0, column.margins.length > 0 ? `"${column.margins.slice(0, 3).join('" · "')}"` : 'no margin line ("… above/below LO … ") in the display'))
+  if (scene === 'A' && view === 'overview') checks.push(check('margin-line', column.margins.length > 0, column.margins.length > 0 ? `"${column.margins.slice(0, 3).join('" · "')}"` : 'no margin line ("… above/below LO … ") in the display'))
   const live = words.filter(word => word.where === 'drawing' && /\b(LIVE|DEAD)\b/.test(word.text))
-  if (run === 'A' && view !== 'overview') checks.push(check('stub-live-dead', null, live.length > 0 ? `${live.length} drawn items read LIVE/DEAD: ${live.slice(0, 4).map(word => `"${word.text}"`).join(', ')}` : 'no drawn item reads LIVE or DEAD here'))
+  if (scene === 'A' && view !== 'overview') checks.push(check('stub-live-dead', null, live.length > 0 ? `${live.length} drawn items read LIVE/DEAD: ${live.slice(0, 4).map(word => `"${word.text}"`).join(', ')}` : 'no drawn item reads LIVE or DEAD here'))
   const offSpan = words.filter(word => /<\s?0\s?%|\bWR\s+-?\d/.test(word.text))
   if (offSpan.length > 0) checks.push(check('off-span', offSpan.every(word => !/<\s?0\s?%/.test(word.text) || word.lowIntegrity), `${offSpan.length} values read off span: ${offSpan.slice(0, 4).map(word => `${word.where} "${word.text.slice(0, 60)}"${word.lowIntegrity ? ' (low integrity)' : ''}`).join(', ')}`))
 
   return {
-    size: size.name, theme, run, view, title: screen.window?.title ?? state.title, shot: shotPath, checks,
+    size: size.name, theme, scene, view, title: screen.window?.title ?? state.title, shot: shotPath, checks,
     data: { geometry, trends, column, fonts, theme: themeRead, drawing: { found: rendered.found, scale: rendered.scale, font: rendered.font } },
   }
 }
@@ -212,13 +212,13 @@ if (import.meta.main) {
   const argv = options(Bun.argv.slice(2))
   const origin = loopbackOrigin(argv.get('origin'))
   const workspaceId = argv.get('workspace'), runA = argv.get('runA'), runB = argv.get('runB'), out = argv.get('out')
-  if (workspaceId === undefined || runA === undefined || runB === undefined || out === undefined) throw new Error('usage: render-matrix.ts --origin=… --workspace=<id> --runA=<Run A> --runB=<Run B> --out=<dir> (see the header)')
+  if (workspaceId === undefined || runA === undefined || runB === undefined || out === undefined) throw new Error('usage: render-matrix.ts --origin=… --workspace=<id> --runA=<scene A> --runB=<scene B> --out=<dir> (see the header)')
   const label = argv.get('label') ?? new URL(origin).port
   const port = Number(argv.get('port') ?? 44334)
   const unit = argv.get('unit') ?? 'Halden Unit 1'
   const sizes = (argv.get('sizes') ?? '1920x1080,1440x900,1280x800,1920x1080+chat').split(',').map(sizeSpec)
   const themes = (argv.get('themes') ?? 'day,dusk').split(',') as Theme[]
-  const runs = (argv.get('runs') ?? 'A,B').split(',') as RunName[]
+  const scenes = (argv.get('scenes') ?? 'A,B').split(',') as RunName[]
   const details = (argv.get('details') ?? 'Pressurizer,Steam Generator A,Reactor Core,deck:4').split(',').filter(Boolean)
   const api = createStackApi(origin, workspaceId)
   const chrome = await ensureChrome({ port, profile: join(out, `chrome-${port}`) })
@@ -231,16 +231,16 @@ if (import.meta.main) {
       const page = await openPage(port, size.width, size.height)
       try {
         await setTheme(page, origin, theme)
-        for (const run of runs) {
-          const runId = run === 'A' ? runA : runB
-          await api.load(runId)
-          const reopen = () => openOverview(page, { origin, workspaceId, runId, unit, size })
+        for (const scene of scenes) {
+          const sceneId = scene === 'A' ? runA : runB
+          await api.load(sceneId)
+          const reopen = () => openOverview(page, { origin, workspaceId, sceneId, unit, size })
           const home = homeOf(await reopen())
           await sleep(1_000)
-          const ctx = { page, scratch, api, runId, size, theme, run, out, label, width }
+          const ctx = { page, scratch, api, sceneId, size, theme, scene, out, label, width }
           const log = (result: ViewResult) => {
             results.push(result)
-            for (const entry of result.checks) console.log(`${label} ${size.name} ${theme} ${run} ${result.view.padEnd(18)} ${entry.id.padEnd(15)} ${entry.pass === null ? 'info' : entry.pass ? 'PASS' : 'FAIL'}  ${entry.detail.slice(0, 220)}`)
+            for (const entry of result.checks) console.log(`${label} ${size.name} ${theme} ${scene} ${result.view.padEnd(18)} ${entry.id.padEnd(15)} ${entry.pass === null ? 'info' : entry.pass ? 'PASS' : 'FAIL'}  ${entry.detail.slice(0, 220)}`)
           }
           log(await judgeView({ ...ctx, view: 'overview' }))
           await save()
@@ -257,9 +257,9 @@ if (import.meta.main) {
               continue
             }
             const target = (await targetsOf(page)).find(entry => entry.kind === 'item' && entry.name.toLowerCase().startsWith(name.toLowerCase()))
-            if (target === undefined) { console.log(`${label} ${size.name} ${theme} ${run} ${name}: no item to press`); continue }
+            if (target === undefined) { console.log(`${label} ${size.name} ${theme} ${scene} ${name}: no item to press`); continue }
             const { outcome } = await press(page, target, 6_000)
-            if (outcome.kind !== 'detail') { console.log(`${label} ${size.name} ${theme} ${run} ${name}: the body press opened ${outcome.kind}, not its detail`); await goHome(page, home); continue }
+            if (outcome.kind !== 'detail') { console.log(`${label} ${size.name} ${theme} ${scene} ${name}: the body press opened ${outcome.kind}, not its detail`); await goHome(page, home); continue }
             await waitForContent(page)
             await sleep(1_000)
             log(await judgeView({ ...ctx, view: name }))
@@ -283,6 +283,6 @@ if (import.meta.main) {
   for (const id of ids) {
     const judged = results.flatMap(result => result.checks.filter(entry => entry.id === id && entry.pass !== null).map(entry => ({ result, entry })))
     const failed = judged.filter(({ entry }) => !entry.pass)
-    console.log(`  ${id.padEnd(16)} ${judged.length - failed.length} / ${judged.length}${failed.length === 0 ? '' : `  failing: ${failed.slice(0, 6).map(({ result }) => `${result.size} ${result.theme} ${result.run} ${result.view}`).join('; ')}${failed.length > 6 ? ` +${failed.length - 6}` : ''}`}`)
+    console.log(`  ${id.padEnd(16)} ${judged.length - failed.length} / ${judged.length}${failed.length === 0 ? '' : `  failing: ${failed.slice(0, 6).map(({ result }) => `${result.size} ${result.theme} ${result.scene} ${result.view}`).join('; ')}${failed.length > 6 ? ` +${failed.length - 6}` : ''}`}`)
   }
 }

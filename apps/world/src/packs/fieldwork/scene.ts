@@ -45,7 +45,7 @@ export const taskItemSchema = z.object({
 const itemSchema = z.discriminatedUnion('type', [unitItemSchema, taskItemSchema])
 type Item = z.output<typeof itemSchema>
 
-/** Initial objects are authored, not ordered by anyone in the Run. */
+/** Initial objects are authored, not ordered by anyone in the scene. */
 const authored: EngineActor = { by: 'scene', commandable: commandsEveryUnit }
 
 const intentOf = (item: Item): Intent => {

@@ -18,12 +18,12 @@ export const compilePhysicalSourceInWorker = (data: RetainedPhysicalLayoutData):
 
 const pending = new Map<string, Promise<PackPhysicalScene>>()
 // Weak ownership: the renderer/scene instances retain used assets. This cache
-// shares content across hosts without keeping closed Runs' geometry alive.
+// shares content across hosts without keeping closed scenes' geometry alive.
 const assets = new Map<string, WeakRef<PackPhysicalScene['objects']>>()
 type IntrinsicScene = Omit<PackPhysicalScene,'id'|'revision'|'targetObjectId'|'anchor'|'bearing'|'group'>
 // The objects array is retained by delivered placement wrappers. Its ephemeron
 // owns the entire intrinsic delivery, including drafting and future facets;
-// neither cache independently keeps a closed Run's objects alive.
+// neither cache independently keeps a closed scene's objects alive.
 const intrinsic = new WeakMap<PackPhysicalScene['objects'],IntrinsicScene>()
 const retainIntrinsic = (scene: PackPhysicalScene): void => {
   const {id:_id,revision:_revision,targetObjectId:_owner,anchor:_anchor,bearing:_bearing,group:_group,...body}=scene

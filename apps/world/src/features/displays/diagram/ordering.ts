@@ -282,7 +282,7 @@ const transpose = (model: Model, layering: Layering, layers: number[][], block: 
     return sum + count + meetings[g]!.reduce((all, groups) => all + straddles(groups), 0) + commonMeetings[g]!.reduce((all, groups) => all + commonStraddles(groups), 0)
   }, 0) + bars.reduce((sum, bar) => sum + barCount(bar), 0)
 
-  const runOf = (layer: ReadonlyArray<number>, item: number): readonly [number, number] => {
+  const sceneOf = (layer: ReadonlyArray<number>, item: number): readonly [number, number] => {
     let low = layer.indexOf(item)
     let high = low
     while (low > 0 && block[layer[low - 1]!] === block[item]) low--
@@ -329,7 +329,7 @@ const transpose = (model: Model, layering: Layering, layers: number[][], block: 
       // A unit keeps its own order at either end: to the front, its last item moves first.
       const move = (end: 'front' | 'back'): void => {
         for (const item of end === 'front' ? [...dummies].reverse() : dummies) {
-          const [low, high] = runOf(layers[items[item]!.layer]!, item)
+          const [low, high] = sceneOf(layers[items[item]!.layer]!, item)
           moveTo(item, end === 'front' ? low : high)
         }
       }
@@ -354,7 +354,7 @@ const transpose = (model: Model, layering: Layering, layers: number[][], block: 
     for (const layer of layers) {
       for (const item of [...layer]) {
         const from = layer.indexOf(item)
-        const [low, high] = runOf(layer, item)
+        const [low, high] = sceneOf(layer, item)
         if (low === high) continue
         let best = from
         let bestCost = local(item)

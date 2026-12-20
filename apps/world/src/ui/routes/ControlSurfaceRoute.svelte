@@ -2,12 +2,12 @@
   import { packDataChangedSchema } from '../../core/packs/protocol.ts'
   import type { MapFocusTarget, MapView } from '../map-view.ts'
   import type { EmbeddedViewListing } from '@leitbild/contracts'
-  import { initialRunViewPreferences, readRunViewPreferences, runViewPreferencesKey, writeRunViewPreferences, type RunViewPreferences } from '../run-view-preferences.ts'
-  import RunViewControls from '../RunViewControls.svelte'
+  import { initialSceneViewPreferences, readSceneViewPreferences, sceneViewPreferencesKey, writeSceneViewPreferences, type SceneViewPreferences } from '../scene-view-preferences.ts'
+  import SceneViewControls from '../SceneViewControls.svelte'
   import GuidePanel from '../GuidePanel.svelte'
   import { createGuidanceSession, type GuidanceSession, type GuidanceScreen, type PresentationApplication } from '../guidance-session.ts'
   import type { PresentationRequest } from '@leitbild/contracts'
-  import { fitObjectsTarget, runViewButtons, type RunViewActionId } from '../run-view-actions.ts'
+  import { fitObjectsTarget, sceneViewButtons, type SceneViewActionId } from '../scene-view-actions.ts'
   import { alertRows, unacknowledged } from '../../features/displays/alerts/rows.ts'
   import type { Component } from 'svelte'
   import { tick, untrack } from 'svelte'
@@ -15,7 +15,7 @@
     GeoJsonPoint,
     IsoTimestamp,
     OperationalObject,
-    SimulationRunId,
+    SceneId,
     ObjectId,
     ProcedureDocument,
     ProcedureId,
@@ -23,11 +23,11 @@
     ProcedureRunScope,
     ProcedureRunState,
     CompiledScene,
-    RunRoles,
+    SceneRoles,
     SceneExecutionState,
     SimulationClockState,
   } from '../../core/model/index.ts'
-  import { deleteObjectCommandKind, idSchema, objectIdSchema, roleClassForRoleSet, runRolesOf, viewerForRoleSet } from '../../core/model/index.ts'
+  import { deleteObjectCommandKind, idSchema, objectIdSchema, roleClassForRoleSet, sceneRolesOf, viewerForRoleSet } from '../../core/model/index.ts'
   import { createPackPresentationComposer } from '../../core/packs/presentation-composer.ts'
   import type { PackCreateObjectType, PackMapFeatureQuery, PackObjectPresentation, PackObjectPresentationTier, PackObjectStatusPresentation, PackPresentationContribution, PackProcedureContribution, PackSurfacePanelContribution, PackTargetContext, PackTargetPreview } from '../../core/packs/protocol.ts'
   import type { PackLiveMapLayerBinding } from '../map-runtime/pack-live-layer.ts'
@@ -35,30 +35,30 @@
   import { physicalExplorerOperationalCapture } from '../physical-layout/explorer-interaction.ts'
   import type { ActivePackViews } from '../../core/packs/active-views.ts'
   import {
-    fetchScene,
-    joinSimulationRun as joinSimulationRunClient,
-    joinSimulationRunShared,
-    resetSimulationRun,
-    invokeSimulationRunCapability,
-    querySimulationRunCapability,
-    fetchRunExecution,
-    fetchRunPresence,
-    syncSimulationRunSnapshot as syncSimulationRunSnapshotClient,
+    fetchPreparedScene,
+    joinScene as joinSceneClient,
+    joinSceneShared,
+    resetScene,
+    invokeSceneCapability,
+    querySceneCapability,
+    fetchSceneExecution,
+    fetchScenePresence,
+    syncSceneSnapshot as syncSceneSnapshotClient,
     worldApiErrorCode,
-    ensureExternalRun,
-  } from '../simulation-run-client.ts'
+    ensureExternalScene,
+  } from '../scene-client.ts'
   import { readExternalScreen } from '../external-screen/screen-address.ts'
-  import { EXTERNAL_RUN_ID_PATTERN } from '../../core/external-screens.ts'
+  import { EXTERNAL_SCENE_ID_PATTERN } from '../../core/external-screens.ts'
   import { createScreenGreeting, onUnusedEscape, screenParentOrigin, type ScreenGreeting } from '../external-screen/greeting.ts'
   import { createPageRest } from '../page-rest.ts'
   import { startRefusal, viewRefusal } from '../external-screen/refusal-text.ts'
   import {
     parseControlSurfaceRoute,
-  } from '../simulation-run-route.ts'
+  } from '../scene-route.ts'
   import {
-    applySimulationRunEventBatchMessage,
-    type SimulationRunEventBatchMessage,
-  } from '../simulation-run-events.ts'
+    applySceneEventBatchMessage,
+    type SceneEventBatchMessage,
+  } from '../scene-events.ts'
   import RoleBar from '../roles/RoleBar.svelte'
   import RoleDialog from '../roles/RoleDialog.svelte'
   import { roleSetText, type RoleCommandsDescriber, type RoleSetChange } from '../roles/role-controller.ts'
@@ -71,8 +71,8 @@
   import { createRealtimeConnectionController } from '../app/realtime-connection.ts'
   import { lookForRelease, noteScreenInUse } from '../release/page-release.ts'
   import UpdateNotice from '../release/UpdateNotice.svelte'
-  import { browserSharedRunSocketPorts, browserSharesRunSockets, createSharedRunSocket } from '../app/shared-run-socket.ts'
-  import { createSharedPoll } from '../app/shared-run-poll.ts'
+  import { browserSharedSceneSocketPorts, browserSharesSceneSockets, createSharedSceneSocket } from '../app/shared-scene-socket.ts'
+  import { createSharedPoll } from '../app/shared-scene-poll.ts'
   import { completeControlSurfaceStartupFromSnapshot } from '../app/control-surface-session.ts'
   import { startupSceneSource } from '../app/startup-scene.ts'
   import { loadActivePackViews } from '../pack-loader.ts'
@@ -97,11 +97,11 @@
   import AlertStrip from '../displays/AlertStrip.svelte'
   import AlarmSoundButton from '../alarm-sound/AlarmSoundButton.svelte'
   import type { AlarmSoundView } from '../alarm-sound/alarm-sound.ts'
-  import { startPageAlarmSound, type PageAlarmSound } from '../alarm-sound/run-page.ts'
+  import { startPageAlarmSound, type PageAlarmSound } from '../alarm-sound/scene-page.ts'
   import StartupModal from '../StartupModal.svelte'
-  import { observedAssetsOf, packObserves, type DeckRunJoin, type DisplayWindowRequest, type DisplayWindowTarget } from '../process-display/display-deck.ts'
+  import { observedAssetsOf, packObserves, type DeckSceneJoin, type DisplayWindowRequest, type DisplayWindowTarget } from '../process-display/display-deck.ts'
   import { displayWindowReadyMessage, readDisplayWindowHostMessage } from '../process-display/display-window-messages.ts'
-  import { readRunAssistantOffer, requestRunAssistant } from '../run-assistant-messages.ts'
+  import { readSceneAssistantOffer, requestSceneAssistant } from '../scene-assistant-messages.ts'
   import { presentSurface, procedureWindowSurface, readSurfaceRoute, requestSurfacePlace, routeForSurface, surfaceRouteQuery, type SurfaceRoute, type TitledSurface } from '../surface-route.ts'
   import { createProcedureSession, type ProcedureSession } from '../procedures/procedure-session.ts'
   import ProcedureInputRequests from '../procedures/ProcedureInputRequests.svelte'
@@ -151,7 +151,7 @@
     type InternalDiagnosticsSnapshot,
     type LongTaskDiagnosticsMonitor,
   } from '../internal-diagnostics.ts'
-  import type { CategoryRow, SimulationRunResponse, CreateDraft, RunExecutionState } from '../types.ts'
+  import type { CategoryRow, SceneResponse, CreateDraft, ScenePlaybackState } from '../types.ts'
 
   const appVersion = __LEITBILD_VERSION__
   const emptyStringArray: ReadonlyArray<string> = []
@@ -169,37 +169,37 @@
     readonly index: number
   }
   let activePack = $state<ActivePackViews | null>(null)
-  let simulationRunId = $state<SimulationRunId | null>(null)
+  let sceneId = $state<SceneId | null>(null)
   let objects = $state<OperationalObject[]>([])
   let sceneState = $state<SceneExecutionState | undefined>(undefined)
   let clock = $state<SimulationClockState | undefined>(undefined)
-  // Clocks the Run publishes always apply; an execution read's only if none arrived since it was asked for.
+  // Clocks the scene publishes always apply; an execution read's only if none arrived since it was asked for.
   const clockOrder = createWorldClockOrder()
   let sceneDefinition = $state<CompiledScene | null>(null)
   let selectedControllerId = $state<ObjectId | null>(null)
   let status = $state('Starting')
   let mapWarnings = $state('')
   let commandFeedback = $state.raw<CommandFeedback>(emptyCommandFeedback)
-  const routeMode = 'simulation-run'
+  const routeMode = 'scene'
   let seenRevisions = $state(new Map<string, number>())
   let expectedRealtimePreparedId = $state<string | null>(null)
   let realtimeAttached = $state(false)
-  /** Said on the status line from a close the screen did not ask for until the reconnected screen has read the Run again. */
+  /** Said on the status line from a close the screen did not ask for until the reconnected screen has read the scene again. */
   let liveUpdatesProblem = $state<string | null>(null)
   let routeRevision = $state(0)
   let procedureRevision = $state(0)
   let procedureEvidenceRevision = $state(0)
   let packDataRevisions = $state<Record<string, number>>({})
   let packPanelSelections = $state<Record<string, string | null>>({})
-  // Role Runs only: the role set this screen plays, a switch awaiting its fresh
+  // Role scenes only: the role set this screen plays, a switch awaiting its fresh
   // snapshot, the connection's perspective epoch, and the picker shown to a
-  // screen that holds no role. A Run without roles leaves all of them empty.
-  // Until the Run answers a switch the screen shows, and its requests carry,
+  // screen that holds no role. A scene without roles leaves all of them empty.
+  // Until the scene answers a switch the screen shows, and its requests carry,
   // the held set; it issues no command of its own meanwhile.
   let heldRoleIds = $state<ReadonlyArray<string> | null>(null)
   let pendingRoleIds = $state<ReadonlyArray<string> | null>(null)
   let perspectiveEpoch = $state(0)
-  let rolePicker = $state<{ readonly runTitle: string; readonly declaration: RunRoles; readonly holders: Readonly<Record<string, number>> } | null>(null)
+  let rolePicker = $state<{ readonly sceneTitle: string; readonly declaration: SceneRoles; readonly holders: Readonly<Record<string, number>> } | null>(null)
   // This tab's unseen roles (the role dialog's See boxes), a display filter no
   // server reads, and whether the role bar opened the dialog.
   let hiddenRoleIds = $state<ReadonlyArray<string>>([])
@@ -212,7 +212,7 @@
   let startupStatusModalOpen = $state(false)
   let settingsModalOpen = $state(false)
   let resettingScene = false
-  let executionState = $state<RunExecutionState | null>(null)
+  let executionState = $state<ScenePlaybackState | null>(null)
   // The types of the components loaded on demand: a type query loads nothing.
   type OperationalMapComponent = typeof import('../OperationalMap.svelte').default
   type CreateObjectModalComponent = typeof import('../CreateObjectModal.svelte').default
@@ -227,15 +227,15 @@
   let ProcedureSystemModal = $state<ProcedureSystemModalComponent | null>(null)
   // The one process display window. The Host relays the conversation's
   // displays and requests to open one; both are kept here from the start, so
-  // nothing is lost while the window's code or the Run is still loading. The
-  // window needs only the Run named in the address: a display samples its Run
-  // itself, so it shows while this page still opens the Run, or after that
+  // nothing is lost while the window's code or the scene is still loading. The
+  // window needs only the scene named in the address: a display samples its scene
+  // itself, so it shows while this page still opens the scene, or after that
   // failed (the window says why its Plant controls are off), and a display of
-  // another Run needs nothing from this one.
-  let displayWindowRunId = $state<SimulationRunId | null>(null)
+  // another scene needs nothing from this one.
+  let displayWindowSceneId = $state<SceneId | null>(null)
   let displayWindowOpen = $state(false)
-  // Whether the Host offers the Run's Assistant room on this page (`run-assistant-messages.ts`).
-  let runAssistantOffered = $state(false)
+  // Whether the Host offers the scene's Assistant room on this page (`scene-assistant-messages.ts`).
+  let sceneAssistantOffered = $state(false)
   let guidanceSession: GuidanceSession | null = $state.raw(null)
   let guidanceScreen: GuidanceScreen = $state.raw({ recipient: null, guide: null, suggestion: null, cue: null, busy: false, error: null, restored: false, explored: false })
   let viewControls: { revealGuide: (focus?: boolean) => Promise<void>; dismiss: () => void } | null = $state(null)
@@ -253,7 +253,7 @@
   let procedureSession = $state<ProcedureSession | null>(null)
   let procedureRuns = $state<ReadonlyArray<ProcedureRunState>>([])
   let procedureRunDocuments = $state<ReadonlyMap<string, ProcedureDocument>>(new Map())
-  /** Runs AI agents started or resumed live, awaiting the Run read that holds them. */
+  /** Scenes AI agents started or resumed live, awaiting the scene read that holds them. */
   const aiStartedProcedureRunIds = new Set<ProcedureRunId>()
   let theme = $state<ThemeMode>('light')
   let weatherLayerVisible = $state(true)
@@ -262,27 +262,27 @@
   let displayWindowLoadPromise: Promise<DisplayWindowComponent> | null = null
   const surfacePanelLoadPromises = new Map<string, Promise<Component<SurfacePanelProps>>>()
   let surfacePanelOpen = $state<Record<string, boolean>>({})
-  let guidancePreferences = $state<RunViewPreferences['guidance']>(initialRunViewPreferences().guidance)
+  let guidancePreferences = $state<SceneViewPreferences['guidance']>(initialSceneViewPreferences().guidance)
   let timedCardRequested = $state(false)
-  // A screen's surface (surface-route.ts): one window of this Run fills the pane. The one switch for all a surface page
+  // A screen's surface (surface-route.ts): one window of this scene fills the pane. The one switch for all a surface page
   // leaves out: the dock, the guidance briefing, the stored view preferences, the focus and planning-guide openings,
   // and placing on another screen.
   // An external screen (external-screen/screen-address.ts): another site frames this page on one of its screens. Its
   // address names an item and view of the curated list; the view names the surface. It is a surface page, and more:
-  // its Run is made ready when missing, it greets the site that frames it, and it leaves out what that site has no use
-  // for (the Run Assistant, the deck's navigation and zoom until a person operates the screen).
+  // its scene is made ready when missing, it greets the site that frames it, and it leaves out what that site has no use
+  // for (the scene Assistant, the deck's navigation and zoom until a person operates the screen).
   const externalScreen = readExternalScreen(location)
   const screenView = externalScreen?.kind === 'screen' ? externalScreen : null
   const surfaceRoute: SurfaceRoute = externalScreen === null ? readSurfaceRoute(location.search)
     : routeForSurface(screenView === null ? '' : screenView.view.surface)
-  const surfaceMode = surfaceRoute.kind !== 'run'
+  const surfaceMode = surfaceRoute.kind !== 'scene'
   let screenGreeting: ScreenGreeting | null = null
   /** A person operates the screen (the framing site said `use`). */
   let screenUsing = $state(false)
-  /** The screen is out of sight (the framing site said `rate 0`): displays and the clock poll stop, the page draws nothing and its Run's channel rests. */
+  /** The screen is out of sight (the framing site said `rate 0`): displays and the clock poll stop, the page draws nothing and its scene's channel rests. */
   let screenPaused = $state(false)
   const screenChromeless = $derived(externalScreen !== null && !screenUsing)
-  // The map surface is the Run's map alone. It leaves out the rail and the Pack panels too, waits for the map at
+  // The map surface is the scene's map alone. It leaves out the rail and the Pack panels too, waits for the map at
   // startup, and its clicks order and select nothing (`mapAloneClicks`).
   const mapSurface = surfaceRoute.kind === 'surface' && surfaceRoute.surface.kind === 'map'
   // One exception: on an external screen, while a person operates it, a click on a Pack's map feature (a power line,
@@ -295,8 +295,8 @@
   let planningGuideOpened = false
   const planningDemoHref = $derived.by(() => {
     const definition = guidanceScreen.guide?.planningDefinitionId
-    if (!definition || !simulationRunId) return null
-    const params = new URLSearchParams({ planning: 'demo', definition, run: simulationRunId })
+    if (!definition || !sceneId) return null
+    const params = new URLSearchParams({ planning: 'demo', definition, scene: sceneId })
     const current = new URLSearchParams(location.search)
     for (const key of ['agents', 'option']) {
       const value = idSchema.safeParse(current.get(key)).data
@@ -316,7 +316,7 @@
   let alarmStripVisible = $state(false)
   let layoutControlsVisible = $state(false)
   // The physical layouts' Plan or 3D, as the map's 3D switch last reported it; a reload brings a remembered 3D back.
-  let layoutMode = $state<RunViewPreferences['layoutMode']>('2d')
+  let layoutMode = $state<SceneViewPreferences['layoutMode']>('2d')
   let viewPreferencesKey = $state<string | null>(null)
   let appliedSurfacePanelKey = ''
   let procedureSystemModalLoadPromise: Promise<ProcedureSystemModalComponent> | null = null
@@ -329,11 +329,11 @@
   let mapFocusRevision = 0
   let cancelledMapFocusRevision = $state<number | null>(null)
   let longTaskMonitor: LongTaskDiagnosticsMonitor | null = null
-  // The screens of one Run that another site frames share one live connection (app/shared-run-socket.ts); an item that
+  // The screens of one scene that another site frames share one live connection (app/shared-scene-socket.ts); an item that
   // names roles keeps a socket of its own per screen, since a role switch and steering need one.
-  const sharesRunConnection = screenView !== null && screenView.item.roles === undefined && browserSharesRunSockets()
-  const realtimeConnection = createRealtimeConnectionController(sharesRunConnection
-    ? { openSocket: url => createSharedRunSocket(url, browserSharedRunSocketPorts()) }
+  const sharesSceneConnection = screenView !== null && screenView.item.roles === undefined && browserSharesSceneSockets()
+  const realtimeConnection = createRealtimeConnectionController(sharesSceneConnection
+    ? { openSocket: url => createSharedSceneSocket(url, browserSharedSceneSocketPorts()) }
     : {})
   const railLayout = createRailLayoutState()
   $effect(() => { if (physicalOperationalCapture && railLayout.drawer) railLayout.collapse() })
@@ -355,7 +355,7 @@
   const createDraft = $derived(placement.draft)
   // Targeting acts as the screen's role view, from the role set its connection holds.
   const targetContextFor = (list: ReadonlyArray<OperationalObject>): PackTargetContext => {
-    const declaration = sceneDefinition ? runRolesOf(sceneDefinition) : null
+    const declaration = sceneDefinition ? sceneRolesOf(sceneDefinition) : null
     return declaration !== null && heldRoleIds !== null ? { objects: list, viewer: viewerForRoleSet(declaration, heldRoleIds) } : { objects: list }
   }
   const targetContext = $derived(targetContextFor(objects))
@@ -383,7 +383,7 @@
   const footerVisible = true
   // The briefing card's bottom edge, as it last measured itself: the alarm strip starts below it while it shows.
   let guidanceBottom = $state(0)
-  // Only the eyes this tab switched, restored with the Run view record; every reader shows a category absent here.
+  // Only the eyes this tab switched, restored with the scene view record; every reader shows a category absent here.
   let categoryMapVisibility = $state<Record<string, boolean>>({})
   const surfacePanels = $derived(surfacePanelsOffered(activePack?.surfacePanels ?? [], { mapAlone: mapSurface, operatedScreen: screenView !== null && screenUsing }))
   const surfacePanelLaunchers = $derived(surfacePanels.map(panel => ({ id: panel.id, label: panel.label, open: surfacePanelIsOpen(panel, surfacePanelOpen) })))
@@ -437,9 +437,9 @@
     mapSurface || !activePack ? null : startingControllerId(list, activePack, context, isSurfacePanelOpen)
   const physicalOperationalCapture = $derived(physicalExplorerOperationalCapture({ placement: placementMode !== null, targetPicking: targetPickingWanted(mapClickContext), controllerSelected: selectedControllerId !== null }))
   const mapStartupFailed = $derived(startupSteps.find(step => step.id === 'map')?.status === 'failed')
-  const displayRunJoin = $derived.by<DeckRunJoin>(() => {
-    if (simulationRunId !== null) return { state: 'joined' }
-    const step = startupSteps.find(candidate => candidate.id === 'simulation-run')
+  const displaySceneJoin = $derived.by<DeckSceneJoin>(() => {
+    if (sceneId !== null) return { state: 'joined' }
+    const step = startupSteps.find(candidate => candidate.id === 'scene')
     return step?.status === 'failed' ? { state: 'failed', reason: step.error ?? `${step.label} failed` } : { state: 'joining' }
   })
   const richOperationalUiReady = $derived(!mapVisible || mapReady || mapStartupFailed)
@@ -462,7 +462,7 @@
   )
   // A surface that fills the pane with a window needs nothing from the base map: its startup neither waits for the
   // map nor fails with it. The map still starts underneath and reports where it always does. The map surface shows
-  // the map, so it waits for it as the Run page does.
+  // the map, so it waits for it as the scene page does.
   const startupAwaitsMap = $derived(mapVisible && (!surfaceMode || mapSurface))
   const awaitedStartupSteps = $derived(startupStepsAwaited(startupSteps, { map: !surfaceMode || mapSurface }))
   const startupModalVisible = $derived(rolePicker === null && (startupModalShouldShow({
@@ -470,9 +470,9 @@
     dismissed: startupDismissed,
     steps: awaitedStartupSteps,
   }) || startupStatusModalOpen))
-  const runRoles = $derived(sceneDefinition ? runRolesOf(sceneDefinition) : null)
+  const sceneRoles = $derived(sceneDefinition ? sceneRolesOf(sceneDefinition) : null)
   // A surface panel plays the screen's role set; a role switch remounts it.
-  const panelRoleSet = $derived(runRoles !== null && heldRoleIds !== null ? { declaration: runRoles, roleIds: heldRoleIds } : null)
+  const panelRoleSet = $derived(sceneRoles !== null && heldRoleIds !== null ? { declaration: sceneRoles, roleIds: heldRoleIds } : null)
   const describeRoleCommands = $derived.by<RoleCommandsDescriber | undefined>(() => {
     const compiled = sceneDefinition
     const views = activePack?.packs.flatMap(view => view.roles ? [{ packId: view.descriptor.id, roles: view.roles }] : []) ?? []
@@ -480,10 +480,10 @@
     return roleId => views.flatMap(({ packId, roles }) => roles.commandsLine(roleId, compiled.packConfigs[packId]) ?? []).join(' · ') || null
   })
   // The roles this screen shows Packs: every declared role but the unseen ones, and always the held ones.
-  const seenRoleIds = $derived(runRoles !== null && heldRoleIds !== null ? seenRoleIdsFor(runRoles, heldRoleIds, hiddenRoleIds) : null)
-  // Reset, signal and delete are controller acts in a role Run; open mode offers them to everyone.
-  const controllerControls = $derived(runRoles === null || (heldRoleIds !== null && roleClassForRoleSet(runRoles, heldRoleIds) === 'controller'))
-  // Pack map features belong to one perspective, like every Run store, and are drawn for the roles this tab sees.
+  const seenRoleIds = $derived(sceneRoles !== null && heldRoleIds !== null ? seenRoleIdsFor(sceneRoles, heldRoleIds, hiddenRoleIds) : null)
+  // Reset, signal and delete are controller acts in a role scene; open mode offers them to everyone.
+  const controllerControls = $derived(sceneRoles === null || (heldRoleIds !== null && roleClassForRoleSet(sceneRoles, heldRoleIds) === 'controller'))
+  // Pack map features belong to one perspective, like every scene store, and are drawn for the roles this tab sees.
   // The map presents objects again when the roles the screen sees change; constant in open mode.
   const mapPresentationKey = $derived(JSON.stringify(seenRoleIds))
   const mapFeatureDataKey = $derived(JSON.stringify([perspectiveEpoch, packDataRevisions, seenRoleIds]))
@@ -556,8 +556,8 @@
         // An element may be absent from the whole asset's overview. Ask the
         // owner to resolve its default detail and local topology instead of
         // trying to select it on a drawing that does not contain it.
-        if (simulationRunId === null) throw new Error('Equipment focus requires a joined Simulation Run')
-        requestDisplayWindow({ kind: 'subject', runId: simulationRunId, subject: `${object.id}#${routeElement}` }, false)
+        if (sceneId === null) throw new Error('Equipment focus requires a joined scene')
+        requestDisplayWindow({ kind: 'subject', sceneId: sceneId, subject: `${object.id}#${routeElement}` }, false)
       }
     })
   })
@@ -584,11 +584,11 @@
   let alarmStripBottom = $state(0)
   const setAlarmStripBounds = (box: { readonly bottom: number } | null): void => { alarmStripBottom = box?.bottom ?? 0 }
   const queryLiveMapLayer = async (request: PackMapFeatureQuery, signal: AbortSignal): Promise<unknown> => {
-    const runId = simulationRunId
-    if (!runId) throw new Error('live map layers query a Simulation Run, and none is joined')
-    return await querySimulationRunCapability(runId, request.capabilityId, request.input, { signal })
+    const openSceneId = sceneId
+    if (!openSceneId) throw new Error('live map layers query a scene, and none is joined')
+    return await querySceneCapability(openSceneId, request.capabilityId, request.input, { signal })
   }
-  // Only the choices this tab made, restored with the Run view record; every reader gives a group absent here its `defaultVisible`.
+  // Only the choices this tab made, restored with the scene view record; every reader gives a group absent here its `defaultVisible`.
   let mapLayerGroupVisibility = $state<Record<string, boolean>>({})
   const toggleMapLayerGroup = (groupId: string): void => {
     mapLayerGroupVisibility = {
@@ -627,9 +627,9 @@
   const fitSelectedTarget = $derived(fitObjectsTarget(selectedControllerId === null ? [] : objects.filter(object => object.id === selectedControllerId)))
   // The map's view group (`camera-control.ts`): the switch between light and dark mode and, with a selection on the map, Fit selection.
   const selectionOnMap = $derived(fitSelectedTarget !== null)
-  const cameraButtons = $derived(runViewButtons({ theme, selectionOnMap }))
+  const cameraButtons = $derived(sceneViewButtons({ theme, selectionOnMap }))
   const viewAlarmCount = $derived(alertRows(objects, object => ({ label: object.label, categoryId: presentationFor(object).categoryId })).filter(row => row.priority !== 'none' && unacknowledged(row)).length)
-  // The Run's alarm sound (alarm-sound/run-page.ts), from the alerts of the Packs that annunciate audibly. Its toggle
+  // The scene's alarm sound (alarm-sound/scene-page.ts), from the alerts of the Packs that annunciate audibly. Its toggle
   // stands in the map's lower-right control stack where the map's corner is in sight, else alone in the screen's
   // lower-right corner: on a display, dashboard or procedure screen, and under a display window that fills the page.
   let alarmSoundView = $state.raw<AlarmSoundView>({ kind: 'quiet' })
@@ -644,16 +644,16 @@
   $effect(() => {
     const key = viewPreferencesKey
     if (key === null) return
-    try { writeRunViewPreferences(sessionStorage, key, { guidance: guidancePreferences, alarms: alarmStripVisible, layout: layoutControlsVisible, panels: surfacePanelOpen, layers: mapLayerGroupVisibility, weather: weatherLayerVisible, categories: categoryMapVisibility, layoutMode }) } catch { /* A denied storage getter must not prevent local presentation. */ }
+    try { writeSceneViewPreferences(sessionStorage, key, { guidance: guidancePreferences, alarms: alarmStripVisible, layout: layoutControlsVisible, panels: surfacePanelOpen, layers: mapLayerGroupVisibility, weather: weatherLayerVisible, categories: categoryMapVisibility, layoutMode }) } catch { /* A denied storage getter must not prevent local presentation. */ }
   })
-  const actOnCamera = (id: RunViewActionId): void => {
+  const actOnCamera = (id: SceneViewActionId): void => {
     if (id === 'theme') { toggleTheme(); return }
     const target = fitSelectedTarget
     if (!target) throw new Error(`Camera action is unavailable: ${id}`)
     guidanceSession?.manualCamera()
     focusMapTarget(target)
   }
-  const setGuidanceMode = (mode: RunViewPreferences['guidance']['mode']): void => {
+  const setGuidanceMode = (mode: SceneViewPreferences['guidance']['mode']): void => {
     guidancePreferences = { ...guidancePreferences, mode, ...(mode === 'running' ? { dismissedId: null } : {}) }
   }
   const markGuidancePresented = (id: string): void => {
@@ -708,7 +708,7 @@
       return { status: 'applied' }
     }
     if (target.type === 'world.control') {
-      if (target.id === 'assistant') throw new Error('Use a composer draft to open the exact Run Assistant with acknowledged delivery; this control cannot confirm opening')
+      if (target.id === 'assistant') throw new Error('Use a composer draft to open the exact scene Assistant with acknowledged delivery; this control cannot confirm opening')
       if (target.id === 'dashboard') {
         if (action.kind !== 'reveal') throw new Error('The dashboard control supports reveal; highlight an exact displayed object or element')
         requestDisplayWindow({ kind: 'dashboard' }, false)
@@ -725,8 +725,8 @@
       await tick()
       current()
       requireWorldControls()
-      const controlId = action.kind === 'highlight' ? `run-${target.id}-trigger`
-        : target.id === 'guide' ? 'run-guide-options' : 'run-alert-strip'
+      const controlId = action.kind === 'highlight' ? `scene-${target.id}-trigger`
+        : target.id === 'guide' ? 'scene-guide-options' : 'scene-alert-strip'
       const element = document.getElementById(controlId)
       if (!element) throw new Error('The World control is not mounted')
       if (action.kind === 'highlight') markPresentation(request, element)
@@ -750,7 +750,7 @@
     const object = objects.find(object => object.id === target.id)
     if (!object) throw new Error('The target is not available in this inspection picture')
     if (action.kind === 'reveal' && observedAssetObjects.some(asset => asset.id === object.id) || target.part !== undefined && (action.kind === 'highlight' || action.kind === 'reveal')) {
-      if (!observedAssetObjects.some(asset => asset.id === object.id)) throw new Error('This object has no default display in the current Run')
+      if (!observedAssetObjects.some(asset => asset.id === object.id)) throw new Error('This object has no default display in the current scene')
       // The display itself confirms mounting and exact element selection, independently of admission.
       requestDisplayWindow({ kind: 'asset', objectId: object.id, ...(target.part === undefined ? {} : { select: target.part }) }, false)
       return waitForPresentation(request, signal, presentationDisplayWaiters, displayWindowRequestSequence)
@@ -769,12 +769,12 @@
     throw new Error('This object action is unsupported')
   }
   $effect(() => {
-    const runId = simulationRunId, epoch = perspectiveEpoch, roles = JSON.stringify([...(heldRoleIds ?? [])].sort()), ready = richOperationalUiReady && activePack !== null && sceneDefinition !== null
+    const openSceneId = sceneId, epoch = perspectiveEpoch, roles = JSON.stringify([...(heldRoleIds ?? [])].sort()), ready = richOperationalUiReady && activePack !== null && sceneDefinition !== null
     void epoch
     // An external screen has no Leitbild Host above it: no guidance session registers, polls or posts to its parent.
-    if (!runId || !ready || externalScreen !== null) return
+    if (!openSceneId || !ready || externalScreen !== null) return
     const session = untrack(() => createGuidanceSession({
-      runId, perspective: roles,
+      sceneId: openSceneId, perspective: roles,
       apply: applyPresentation, clear: clearPresentation,
       changed: screen => { guidanceScreen = screen },
       post: message => window.parent.postMessage(message, location.origin),
@@ -783,8 +783,8 @@
     guidanceSession = session
     return () => {
       session.stop()
-      for (const settle of presentationMapWaiters.values()) settle({ status: 'unavailable', reason: 'The Run or perspective changed' })
-      for (const settle of presentationDisplayWaiters.values()) settle({ status: 'unavailable', reason: 'The Run or perspective changed' })
+      for (const settle of presentationMapWaiters.values()) settle({ status: 'unavailable', reason: 'The scene or perspective changed' })
+      for (const settle of presentationDisplayWaiters.values()) settle({ status: 'unavailable', reason: 'The scene or perspective changed' })
       guidanceSession = null
       guidanceScreen = { recipient: null, guide: null, suggestion: null, cue: null, busy: false, error: null, restored: false, explored: false }
     }
@@ -799,11 +799,11 @@
 
   const detailPresentationFor = async (object: OperationalObject): Promise<PackObjectPresentation> => {
     const presentation = presentationFor(object, { tier: 'detail' })
-    const runId = simulationRunId
-    if (!runId) return presentation
+    const openSceneId = sceneId
+    if (!openSceneId) return presentation
     const requests = activePack?.presentation.contextualFieldQueries?.(object) ?? []
     const fields = await Promise.all(requests.map(async request => {
-      const result = await invokeSimulationRunCapability(runId, { capabilityId: request.capabilityId, input: request.input })
+      const result = await invokeSceneCapability(openSceneId, { capabilityId: request.capabilityId, input: request.input })
       return request.toFields(result.result)
     }))
     return { ...presentation, fields: [...presentation.fields, ...fields.flat()] }
@@ -822,7 +822,7 @@
   const mapFeaturesFor = createMapFeatureLoader({
     pack: () => activePack,
     objects: () => objects,
-    simulationRunId: () => simulationRunId,
+    sceneId: () => sceneId,
     currentTime: currentPackTime,
     seenRoleIds: () => seenRoleIds,
     selectedObjectId: () => selectedControllerId,
@@ -882,15 +882,15 @@
         steps: startupSteps,
         marks: startupDebugMarks,
       },
-      simulationRun: {
-        id: simulationRunId,
+      scene: {
+        id: sceneId,
         expectedPreparedId: expectedRealtimePreparedId,
         snapshotReady,
         realtimeAttached,
         mapReady,
         selectedControllerId,
       },
-      scene: sceneDiagnosticsFor(sceneDefinition, objects),
+      compiled: sceneDiagnosticsFor(sceneDefinition, objects),
       presentation: presentationComposer.diagnostics(),
       map: {
         visible: mapVisible,
@@ -988,7 +988,7 @@
     })()
   }
 
-  // A display or procedures surface opens its window as soon as the Run is joined: its code loads while the page joins.
+  // A display or procedures surface opens its window as soon as the scene is joined: its code loads while the page joins.
   const preloadSurfaceWindow = (): void => {
     if (surfaceRoute.kind !== 'surface') return
     const kind = surfaceRoute.surface.kind
@@ -1163,16 +1163,16 @@
   }
 
   const refreshExecution = async (): Promise<void> => {
-    if (!simulationRunId) return
+    if (!sceneId) return
     try {
       const ticket = clockOrder.readAsked()
-      applyExecution(await fetchRunExecution(simulationRunId), ticket)
+      applyExecution(await fetchSceneExecution(sceneId), ticket)
     } catch (err) {
       status = err instanceof Error ? err.message : String(err)
     }
   }
-  /** An execution read: this page's own, or one another screen of the Run asked for (a read counts from its arrival). */
-  const applyExecution = (state: RunExecutionState, ticket: ReturnType<typeof clockOrder.readAsked> = clockOrder.readAsked()): void => {
+  /** An execution read: this page's own, or one another screen of the scene asked for (a read counts from its arrival). */
+  const applyExecution = (state: ScenePlaybackState, ticket: ReturnType<typeof clockOrder.readAsked> = clockOrder.readAsked()): void => {
     executionState = state
     const reading = executionClockReading(state)
     if (reading && clockOrder.readApplies(ticket)) clock = reading
@@ -1225,10 +1225,10 @@
     requestDisplayWindow({ kind: 'asset', objectId: object.id }, true)
   }
 
-  // The Run's Assistant room, which the display window's Pack tools offer where the Host offers it on this page.
-  const openRunAssistant = (): void => {
-    if (simulationRunId === null) throw new Error('the Run\'s Assistant was offered before the Run was joined')
-    requestRunAssistant({ workspaceId: activeWorkspaceId(), simulationRunId }, { parent: window.parent, origin: location.origin })
+  // The scene's Assistant room, which the display window's Pack tools offer where the Host offers it on this page.
+  const openSceneAssistant = (): void => {
+    if (sceneId === null) throw new Error('the scene\'s Assistant was offered before the scene was joined')
+    requestSceneAssistant({ workspaceId: activeWorkspaceId(), sceneId }, { parent: window.parent, origin: location.origin })
   }
 
   /** An alarm strip group's unit display, its first-out selected (W2.8); undefined where the object has none. */
@@ -1251,7 +1251,7 @@
         }]
   }))
 
-  // The window steps through the defaults of the assets the Run observes (their Pack declares observations), in
+  // The window steps through the defaults of the assets the scene observes (their Pack declares observations), in
   // rail order; those the rail does not list follow.
   const observedAssetObjects = $derived.by<ReadonlyArray<OperationalObject>>(() => {
     const pack = activePack
@@ -1259,7 +1259,7 @@
     return observedAssetsOf(categoryRows.flatMap(row => row.objects), objects, object => packObserves(pack.packForObject(object).descriptor))
   })
 
-  // The rail's categories holding several observed assets: the Run's dashboard offers to compare each side by side (R4 B4).
+  // The rail's categories holding several observed assets: the scene's dashboard offers to compare each side by side (R4 B4).
   const dashboardCollections = $derived(categoryRows.flatMap(row => {
     const count = row.objects.filter(object => observedAssetObjects.includes(object)).length
     return count >= 2 ? [{ category: row.category.id, label: row.category.label, count }] : []
@@ -1274,7 +1274,7 @@
       return plantId === null || provider === undefined ? [] : [{ ...entry, object, plantId, provider, index }]
     }),
   )
-  const foregroundProcedure = $derived(Boolean(ProcedureSystemModal && simulationRunId && procedureSession && procedureSystemWindowModels.length))
+  const foregroundProcedure = $derived(Boolean(ProcedureSystemModal && sceneId && procedureSession && procedureSystemWindowModels.length))
   const mapGuidanceVisible = $derived(!surfaceMode && guidanceOverlayVisible && !displayWindowOpen && !foregroundProcedure)
   const visibleGuidanceBottom = $derived(mapGuidanceVisible ? guidanceBottom : 0)
   const timelineOutcome = $derived(sceneState?.timeline?.executions?.filter(cue => cue.status !== 'complete')
@@ -1284,7 +1284,7 @@
     const guidance = sceneState?.guidance
     if (!guidance) return
     guidancePreferences = { ...guidancePreferences, dismissedId: guidance.id }
-    if (document.activeElement?.closest('.scene-guidance')) document.getElementById('run-guide-trigger')?.focus({ preventScroll: true })
+    if (document.activeElement?.closest('.scene-guidance')) document.getElementById('scene-guide-trigger')?.focus({ preventScroll: true })
   }
   const dismissMapNotice = (event: KeyboardEvent): void => {
     if (event.key !== 'Escape' || event.defaultPrevented || foregroundProcedure || displayWindowOpen) return
@@ -1344,9 +1344,9 @@
     void loadProcedureSystemModal()
   }
 
-  // The surface's window opens once the Run is joined, and again after a reset or a role change closed it; a surface
-  // this Run cannot show is said in the pane instead (surface-route.ts decides which).
-  const surfacePresentation = $derived(surfaceRoute.kind === 'run' || !startupDismissed || !snapshotReady || activePack === null || simulationRunId === null
+  // The surface's window opens once the scene is joined, and again after a reset or a role change closed it; a surface
+  // this scene cannot show is said in the pane instead (surface-route.ts decides which).
+  const surfacePresentation = $derived(surfaceRoute.kind === 'scene' || !startupDismissed || !snapshotReady || activePack === null || sceneId === null
     ? null
     : presentSurface(surfaceRoute, objectId => {
         const object = objectById.get(objectId)
@@ -1369,7 +1369,7 @@
       // The unit shown may have been changed inside the window: it stays the surface's window while it is open.
       if (procedureSystemWindows.some(entry => entry.id === surfaceProcedureWindowId)) return
       const object = objectById.get(presentation.objectId)
-      if (object === undefined) throw new Error('A procedures surface was presented for an object the Run does not hold')
+      if (object === undefined) throw new Error('A procedures surface was presented for an object the scene does not hold')
       openProcedureWindowAt(object)
       surfaceProcedureWindowId = procedureSystemWindows.find(entry => entry.objectId === object.id)?.id ?? null
     })
@@ -1392,7 +1392,7 @@
   })
   $effect(() => {
     // The map surface shows once the map is ready, a procedures surface once its window is open. Out of sight
-    // (rate 0) nothing draws, so the joined Run with its surface ready to open is live already: the site cuts the
+    // (rate 0) nothing draws, so the joined scene with its surface ready to open is live already: the site cuts the
     // screen's hole on live and only then shows the screen, which draws once it is in sight again.
     if (surfaceOpens && (screenPaused || (mapSurface && mapReady) || (surfacePresentation?.kind === 'procedures' && surfaceProcedureWindowId !== null))) untrack(screenShown)
   })
@@ -1407,22 +1407,22 @@
   })
 
   const placeOnScreen = (placed: TitledSurface): void => {
-    if (displayWindowRunId === null) throw new Error('A surface was placed before the page knew its Run')
-    requestSurfacePlace({ workspaceId: activeWorkspaceId(), simulationRunId: displayWindowRunId }, placed, { parent: window.parent, origin: location.origin })
+    if (displayWindowSceneId === null) throw new Error('A surface was placed before the page knew its scene')
+    requestSurfacePlace({ workspaceId: activeWorkspaceId(), sceneId: displayWindowSceneId }, placed, { parent: window.parent, origin: location.origin })
   }
 
-  const procedureInputRequests = $derived(simulationRunId === null ? [] : procedureInputViews(
-    simulationRunId, procedureRuns, procedureRunDocuments,
+  const procedureInputRequests = $derived(sceneId === null ? [] : procedureInputViews(
+    sceneId, procedureRuns, procedureRunDocuments,
     procedureUnitContexts.map(unit => ({ objectId: unit.targetObjectId, label: unit.label, scope: { plantId: unit.plantId, targetObjectId: unit.targetObjectId } })),
   ))
 
   const openProcedureInputRequest = async (request: ProcedureInputView): Promise<boolean> => {
-    const id = simulationRunId, epoch = perspectiveEpoch, session = procedureSession, object = objectById.get(request.objectId)
+    const id = sceneId, epoch = perspectiveEpoch, session = procedureSession, object = objectById.get(request.objectId)
     const scope = object ? procedureScopeForObject(object) : null
     if (!id || !session || !object || !scope) { status = 'The unit for this procedure request is no longer available.'; return false }
     const current = () => {
       const unit = objectById.get(request.objectId), latestScope = unit ? procedureScopeForObject(unit) : null
-      return simulationRunId === id && perspectiveEpoch === epoch && procedureSession === session && latestScope ? resolveProcedureInputFocus(session.snapshot().runs, request.focus, latestScope, id) : null
+      return sceneId === id && perspectiveEpoch === epoch && procedureSession === session && latestScope ? resolveProcedureInputFocus(session.snapshot().runs, request.focus, latestScope, id) : null
     }
     const unavailable = (): false => { status = 'This procedure input request is no longer current. No step was opened.'; return false }
     if (!current()) return unavailable()
@@ -1450,7 +1450,7 @@
     procedureSystemWindows = procedureSystemWindows.filter(entry => entry.id !== windowId)
   }
 
-  // An AI agent's Run shows in its unit's procedure window, opened if need be, never focused.
+  // An AI agent's scene shows in its unit's procedure window, opened if need be, never focused.
   const showAiProcedureRun = (run: ProcedureRunState): void => {
     const object = objects.find(candidate => procedureScopeForObject(candidate)?.plantId === run.scope.plantId)
     if (object === undefined) return
@@ -1472,7 +1472,7 @@
     settingsModalOpen = false
   }
 
-  const prepareRunStartup = (nextStatus: 'Starting' | 'Resetting'): void => {
+  const prepareSceneStartup = (nextStatus: 'Starting' | 'Resetting'): void => {
     realtimeConnection.disconnect()
     realtimeAttached = false
     liveUpdatesProblem = null
@@ -1481,13 +1481,13 @@
     postReadyPreloadStarted = false
     startupDismissed = false
     latestMapRuntimeDiagnostics = null
-    startupSteps = resetStartupStepsAfter(startupSteps, 'simulation-run')
+    startupSteps = resetStartupStepsAfter(startupSteps, 'scene')
     snapshotReady = false
     mapReady = false
     sceneDefinition = null
     activePack = null
     status = nextStatus
-    startStep('simulation-run')
+    startStep('scene')
   }
 
   const activeRoute = () => parseControlSurfaceRoute(location.pathname)
@@ -1499,12 +1499,12 @@
 
   const loadSceneDefinitionAndPack = async (preparedId: string): Promise<CompiledScene> => {
     markStartup('scene-fetch:start')
-    const body = await fetchScene(preparedId)
+    const body = await fetchPreparedScene(preparedId)
     markStartup('scene-fetch:done')
     return await loadSceneDefinitionAndPackFromDefinition(body.scene)
   }
 
-  // A Pack's start-state layout hint applies once per set of active Packs. The key outlives a Run
+  // A Pack's start-state layout hint applies once per set of active Packs. The key outlives a scene
   // reset, which reinstalls the same Packs, so the operator's own rail choice stays.
   let appliedSurfaceLayoutKey = ''
   const applySurfaceLayoutHint = (pack: ActivePackViews): void => {
@@ -1530,22 +1530,22 @@
     return creation.defaultObjectLabel(type.id, { objects })
   }
 
-  const syncSimulationRunSnapshot = async (): Promise<void> => {
-    if (!simulationRunId) return
+  const syncSceneSnapshot = async (): Promise<void> => {
+    if (!sceneId) return
     const askedAs = perspectiveKey(currentActiveRoleSet())
-    const body = await syncSimulationRunSnapshotClient(simulationRunId)
+    const body = await syncSceneSnapshotClient(sceneId)
     if (perspectiveKey(currentActiveRoleSet()) !== askedAs) return
     objects = [...body.snapshot.objects]
     sceneState = body.snapshot.scene
     clock = clockOrder.published(body.snapshot.clock)
   }
 
-  /** A reconnected channel without a perspective missed what happened while it was down: read the Run again, as joining did. */
+  /** A reconnected channel without a perspective missed what happened while it was down: read the scene again, as joining did. */
   const resyncAfterReconnect = async (): Promise<void> => {
     try {
-      await syncSimulationRunSnapshot()
+      await syncSceneSnapshot()
     } catch (err) {
-      if (realtimeAttached) liveUpdatesProblem = `Live updates are back, but the Run could not be read again: ${err instanceof Error ? err.message : String(err)}`
+      if (realtimeAttached) liveUpdatesProblem = `Live updates are back, but the scene could not be read again: ${err instanceof Error ? err.message : String(err)}`
       return
     }
     routeRevision += 1
@@ -1561,13 +1561,13 @@
   }
 
   const sendCommand = async (capabilityId: string, input: unknown, subject: string): Promise<void> => {
-    if (!simulationRunId) return
+    if (!sceneId) return
     if (switchUnderWay()) return
     const issued = beginAction(commandFeedback, subject)
     commandFeedback = issued.feedback
     let body
     try {
-      body = await invokeSimulationRunCapability(simulationRunId, { capabilityId, input })
+      body = await invokeSceneCapability(sceneId, { capabilityId, input })
     } catch (err) {
       commandFeedback = failAction(commandFeedback, issued.actionId, err instanceof Error ? err.message : String(err))
       return
@@ -1577,7 +1577,7 @@
       return
     }
     commandFeedback = settleCommand(commandFeedback, issued.actionId, body.result)
-    if (body.result.ok) await syncSimulationRunSnapshot()
+    if (body.result.ok) await syncSceneSnapshot()
   }
 
   const deleteObject = async (object: OperationalObject): Promise<void> => {
@@ -1686,7 +1686,7 @@
     return panelInteractions[panel.id]?.onKey?.(key) ?? false
   }
 
-  const connectWebSocket = (id: SimulationRunId): void => {
+  const connectWebSocket = (id: SceneId): void => {
     startStep('realtime')
     realtimeAttached = false
     status = 'Connecting realtime updates'
@@ -1698,7 +1698,7 @@
         realtimeAttached = false
         liveUpdatesProblem = `Live updates lost · reconnecting${retry.attempt > 1 ? ` (attempt ${retry.attempt})` : ''}`
         if (startupSteps.find(step => step.id === 'realtime')?.status !== 'failed') failStep('realtime', 'Realtime channel disconnected')
-        if (pendingRoleIds !== null) failRoleSwitch(pendingRoleIds, 'The realtime channel closed before the Run answered; this screen keeps its roles')
+        if (pendingRoleIds !== null) failRoleSwitch(pendingRoleIds, 'The realtime channel closed before the scene answered; this screen keeps its roles')
       },
       onError: (message) => {
         status = message
@@ -1714,8 +1714,8 @@
           failStep('realtime', message)
           if (resumed) liveUpdatesProblem = message
         }
-        if (parsed.simulationRunId !== id) {
-          refuse(`Realtime attached to ${parsed.simulationRunId}, expected ${id}`)
+        if (parsed.sceneId !== id) {
+          refuse(`Realtime attached to ${parsed.sceneId}, expected ${id}`)
           return
         }
         if (expectedRealtimePreparedId !== null && parsed.preparedId !== expectedRealtimePreparedId) {
@@ -1723,7 +1723,7 @@
           return
         }
         realtimeAttached = true
-        // Batches held out of sight belong to the connection before; a ready that resumes reads the Run afresh.
+        // Batches held out of sight belong to the connection before; a ready that resumes reads the scene afresh.
         heldBatches = []
         heldOverflowed = false
         if (screenLive) screenGreeting?.status('live')
@@ -1733,25 +1733,25 @@
         status = 'Connected'
         completeStep('realtime')
         completeReadyWhenReady()
-        // A role Run's ready carries the perspective's snapshot, and adoptPerspective has already read it in.
+        // A role scene's ready carries the perspective's snapshot, and adoptPerspective has already read it in.
         if (resumed) {
           if (parsed.perspective) liveUpdatesProblem = null
           else void resyncAfterReconnect()
         }
       },
       onEvent: (parsed) => {
-        if (parsed.simulationRunId !== id) return
+        if (parsed.sceneId !== id) return
         if (expectedRealtimePreparedId !== null && parsed.preparedId !== expectedRealtimePreparedId) return
         if (!realtimeAttached) return
         // Out of sight the page changes nothing: the batches wait, in order, and apply at once when it is in sight.
         if (screenPaused) { holdWhilePaused(parsed); return }
-        applyRunEvents(parsed)
+        applySceneEvents(parsed)
       },
       onRoleRefused: (parsed) => {
         if (pendingRoleIds !== null) failRoleSwitch(pendingRoleIds, parsed.message)
       },
       onRuntimeRealtime: (parsed) => {
-        if (parsed.simulationRunId !== id) return
+        if (parsed.sceneId !== id) return
         if (expectedRealtimePreparedId !== null && parsed.preparedId !== expectedRealtimePreparedId) return
         if (!realtimeAttached) return
         for (const message of parsed.messages) if (message.type === 'pack.data.changed') {
@@ -1762,11 +1762,11 @@
     }, currentActiveRoleSet())
   }
 
-  // The event batches an out-of-sight external screen holds; past HELD_BATCHES_MAX it reads the Run afresh instead.
+  // The event batches an out-of-sight external screen holds; past HELD_BATCHES_MAX it reads the scene afresh instead.
   const HELD_BATCHES_MAX = 600
-  let heldBatches: SimulationRunEventBatchMessage[] = []
+  let heldBatches: SceneEventBatchMessage[] = []
   let heldOverflowed = false
-  const holdWhilePaused = (batch: SimulationRunEventBatchMessage): void => {
+  const holdWhilePaused = (batch: SceneEventBatchMessage): void => {
     if (heldOverflowed) return
     if (heldBatches.length >= HELD_BATCHES_MAX) { heldBatches = []; heldOverflowed = true; return }
     heldBatches.push(batch)
@@ -1778,12 +1778,12 @@
       heldBatches = []
       heldOverflowed = false
       if (overflowed) void resyncAfterReconnect()
-      else for (const batch of batches) applyRunEvents(batch)
+      else for (const batch of batches) applySceneEvents(batch)
     })
   })
 
-  const applyRunEvents = (parsed: SimulationRunEventBatchMessage): void => {
-    const applied = applySimulationRunEventBatchMessage({ objects, selectedControllerId, sceneState }, parsed)
+  const applySceneEvents = (parsed: SceneEventBatchMessage): void => {
+    const applied = applySceneEventBatchMessage({ objects, selectedControllerId, sceneState }, parsed)
     if (applied.objectUpdate) {
       objects = [...applied.objectUpdate.objects]
       selectedControllerId = applied.objectUpdate.selectedControllerId
@@ -1801,13 +1801,13 @@
     // upserting its object or moving the simulation clock.
     if (parsed.events.some(event => event.type === 'command.result' && event.result?.ok === true)) procedureEvidenceRevision += 1
     if (parsed.events.some(event => event.type.startsWith('procedure.') || event.type === 'object.deleted')) {
-      // Only a live batch opens a window: the snapshot and Run reads never do.
+      // Only a live batch opens a window: the snapshot and scene reads never do.
       for (const runId of procedureAiStartedRunIds(parsed.events)) aiStartedProcedureRunIds.add(runId)
       procedureRevision += 1
     }
   }
 
-  /** A fresh snapshot of a new perspective replaces every Run-scoped store; the map view and panel sizes stay. */
+  /** A fresh snapshot of a new perspective replaces every scene-scoped store; the map view and panel sizes stay. */
   const adoptPerspective = (perspective: RealtimePerspective): void => {
     if (heldRoleIds !== null && !sameRoleSet(heldRoleIds, perspective.roleIds)) {
       guidanceSession?.forgetAttemptReference()
@@ -1822,7 +1822,7 @@
       aiStartedProcedureRunIds.clear()
       status = 'The exercise role changed. Private windows were closed.'
     }
-    const declaration = runRolesOf(perspective.compiledScene)
+    const declaration = sceneRolesOf(perspective.compiledScene)
     const perspectiveContext: PackTargetContext = declaration !== null
       ? { objects: perspective.snapshot.objects, viewer: viewerForRoleSet(declaration, perspective.roleIds) }
       : { objects: perspective.snapshot.objects }
@@ -1832,7 +1832,7 @@
       { epoch: perspectiveEpoch, roleIds: heldRoleIds, feedback: commandFeedback },
       object => object.id === startingId,
     )
-    // A join or reset still installing the Run's scene and Packs installs
+    // A join or reset still installing the compiled scene and Packs installs
     // this same perspective's Compiled scene itself: no switch can be asked
     // for (or under way) while it runs.
     if (sceneDefinition !== null) sceneDefinition = stores.compiledScene
@@ -1859,14 +1859,14 @@
 
   const failRoleSwitch = (roleIds: ReadonlyArray<string>, reason: string): void => {
     pendingRoleIds = null
-    const subject = runRoles ? `Switching to ${roleSetText(runRoles, roleIds)}` : 'Switching roles'
+    const subject = sceneRoles ? `Switching to ${roleSetText(sceneRoles, roleIds)}` : 'Switching roles'
     const issued = beginAction(commandFeedback, subject)
     commandFeedback = failAction(issued.feedback, issued.actionId, reason)
   }
 
   const roleSetKey = (): string => {
     const route = activeRoute()
-    return roleSetStorageKey(route.workspaceId, route.mode === 'simulation-run' ? route.simulationRunId : '')
+    return roleSetStorageKey(route.workspaceId, route.mode === 'scene' ? route.sceneId : '')
   }
 
   /** This tab's role set lives in the World frame URL and sessionStorage, never in a cookie. */
@@ -1877,10 +1877,10 @@
 
   const hiddenRolesKey = (): string => {
     const route = activeRoute()
-    return hiddenRolesStorageKey(route.workspaceId, route.mode === 'simulation-run' ? route.simulationRunId : '')
+    return hiddenRolesStorageKey(route.workspaceId, route.mode === 'scene' ? route.sceneId : '')
   }
 
-  /** This tab's unseen roles live in sessionStorage only: a display filter, never sent to the Run. */
+  /** This tab's unseen roles live in sessionStorage only: a display filter, never sent to the scene. */
   const keepHiddenRoles = (roleIds: ReadonlyArray<string>): void => {
     const changed = roleIds.length !== hiddenRoleIds.length || roleIds.some(roleId => !hiddenRoleIds.includes(roleId))
     hiddenRoleIds = roleIds
@@ -1889,7 +1889,7 @@
     if (changed) routeRevision += 1
   }
 
-  /** The role bar's dialog: keep what this tab sees, and ask the Run for the role set when it changed. */
+  /** The role bar's dialog: keep what this tab sees, and ask the scene for the role set when it changed. */
   const applyRoleDialog = (result: RoleDialogResult): void => {
     if (!heldRoleIds) throw new Error('The role dialog applies to a screen that holds roles')
     roleDialogOpen = false
@@ -1904,41 +1904,41 @@
       commandFeedback = noteAction(commandFeedback, change.reason)
       return
     }
-    if (!simulationRunId || !runRoles) throw new Error('A role change needs a joined Run that declares roles')
+    if (!sceneId || !sceneRoles) throw new Error('A role change needs a joined scene that declares roles')
     if (pendingRoleIds !== null) {
       commandFeedback = noteAction(commandFeedback, 'A role switch is already under way')
       return
     }
     try {
-      realtimeConnection.setRoles(simulationRunId, change.roleIds)
+      realtimeConnection.setRoles(sceneId, change.roleIds)
     } catch (err) {
       failRoleSwitch(change.roleIds, err instanceof Error ? err.message : String(err))
       return
     }
     pendingRoleIds = change.roleIds
-    commandFeedback = beginAction(commandFeedback, `Switching to ${roleSetText(runRoles, change.roleIds)}`).feedback
+    commandFeedback = beginAction(commandFeedback, `Switching to ${roleSetText(sceneRoles, change.roleIds)}`).feedback
   }
 
-  /** A role Run refused this screen's role set: show the picker from the public presence. */
-  const openRolePicker = async (id: SimulationRunId): Promise<void> => {
-    const presence = await fetchRunPresence(id)
+  /** A role scene refused this screen's role set: show the picker from the public presence. */
+  const openRolePicker = async (id: SceneId): Promise<void> => {
+    const presence = await fetchScenePresence(id)
     if (!presence.roles) {
-      // The Run declares no roles; the URL named some. Play it in open mode.
+      // The scene declares no roles; the URL named some. Play it in open mode.
       keepRoleSet(null)
       configureActiveRoleSet(null)
-      commandFeedback = noteAction(commandFeedback, 'This Run declares no roles')
-      await joinSimulationRun()
+      commandFeedback = noteAction(commandFeedback, 'This scene declares no roles')
+      await joinScene()
       return
     }
     keepRoleSet(null)
-    rolePicker = { runTitle: presence.title, declaration: presence.roles, holders: presence.roles.holders }
+    rolePicker = { sceneTitle: presence.title, declaration: presence.roles, holders: presence.roles.holders }
   }
 
   const loadRoleHolders = async (): Promise<Readonly<Record<string, number>>> => {
     const route = activeRoute()
-    if (route.mode !== 'simulation-run') throw new Error('simulation run route expected')
-    const presence = await fetchRunPresence(route.simulationRunId)
-    if (!presence.roles) throw new Error('This Run no longer declares roles')
+    if (route.mode !== 'scene') throw new Error('scene route expected')
+    const presence = await fetchScenePresence(route.sceneId)
+    if (!presence.roles) throw new Error('This scene no longer declares roles')
     return presence.roles.holders
   }
 
@@ -1946,21 +1946,21 @@
     keepRoleSet(result.roleIds)
     keepHiddenRoles(result.hidden)
     rolePicker = null
-    void joinSimulationRun()
+    void joinScene()
   }
 
-  const simulationRunIdFromPath = (): SimulationRunId => {
+  const sceneIdFromPath = (): SceneId => {
     const route = activeRoute()
-    if (route.mode !== 'simulation-run') throw new Error('simulation run route expected')
+    if (route.mode !== 'scene') throw new Error('scene route expected')
     if (location.pathname !== route.canonicalPath) {
       const search = new URLSearchParams({ ...(routeFocus === null ? {} : { focus: routeFocus }), ...surfaceRouteQuery(surfaceRoute) }).toString()
       history.replaceState(null, '', `${route.canonicalPath}${searchWithRoleSet(search, roleSetFromSearch(location.search))}`)
     }
-    return route.simulationRunId
+    return route.sceneId
   }
 
   const completeStartupFromResponse = async (
-    response: SimulationRunResponse,
+    response: SceneResponse,
     config: {
       readonly setActiveStartupStep: (id: StartupStepId) => void
     },
@@ -1969,7 +1969,7 @@
     const preparedId = source.kind === 'scene-fetch' ? source.preparedId : source.scene.id
     const packScene = source.kind === 'installed'
       ? source.scene
-      : source.kind === 'run-read'
+      : source.kind === 'scene-read'
         ? await loadSceneDefinitionAndPackFromDefinition(source.scene)
         : await loadSceneDefinitionAndPack(source.preparedId)
     if (packScene.id !== preparedId || !activePack) throw new Error(`scene packs failed to load for ${preparedId}`)
@@ -1978,8 +1978,8 @@
       startStep,
       completeStep,
       setActiveStartupStep: config.setActiveStartupStep,
-      setSimulationRunId: id => {
-        simulationRunId = id
+      setSceneId: id => {
+        sceneId = id
       },
       setObjects: nextObjects => {
         objects = nextObjects
@@ -2009,14 +2009,14 @@
     })
   }
 
-  const joinSimulationRun = async (): Promise<void> => {
+  const joinScene = async (): Promise<void> => {
     if (resettingScene) return
-    prepareRunStartup('Starting')
-    let activeStartupStep: StartupStepId = 'simulation-run'
+    prepareSceneStartup('Starting')
+    let activeStartupStep: StartupStepId = 'scene'
     try {
-      const id = simulationRunIdFromPath()
+      const id = sceneIdFromPath()
       const route = activeRoute()
-      if (route.mode !== 'simulation-run') throw new Error('simulation run route expected')
+      if (route.mode !== 'scene') throw new Error('scene route expected')
       let requestedRoleIds: ReadonlyArray<string> | null
       try {
         requestedRoleIds = initialRoleSet({ search: location.search, storage: sessionStorage, key: roleSetKey() })
@@ -2039,12 +2039,12 @@
       perspectiveEpoch = 0
       markStartup('join-request:start')
       let body
-      // An external screen's Run is made ready first (loaded, or made fresh under its own name), then joined, so a
-      // new Run costs no failed join.
-      if (screenView !== null) await ensureExternalRun(id, screenView.item.item)
+      // An external screen's scene is made ready first (loaded, or made fresh under its own name), then joined, so a
+      // new scene costs no failed join.
+      if (screenView !== null) await ensureExternalScene(id, screenView.item.item)
       try {
-        // The screens of one Run that a site frames start together and take one read of it.
-        body = await (sharesRunConnection ? joinSimulationRunShared(id, browserSharedRunSocketPorts()) : joinSimulationRunClient(id))
+        // The screens of one scene that a site frames start together and take one read of it.
+        body = await (sharesSceneConnection ? joinSceneShared(id, browserSharedSceneSocketPorts()) : joinSceneClient(id))
       } catch (err) {
         const code = worldApiErrorCode(err)
         // An external screen never shows the role picker: its item names its roles.
@@ -2066,17 +2066,17 @@
     }
   }
 
-  const resetScene = async (): Promise<void> => {
-    if (!simulationRunId || resettingScene || switchUnderWay()) return
+  const resetOpenScene = async (): Promise<void> => {
+    if (!sceneId || resettingScene || switchUnderWay()) return
     resettingScene = true
     closeSettings()
     const reset = beginAction(commandFeedback, 'Resetting scene')
     commandFeedback = reset.feedback
     let activeStartupStep: StartupStepId | null = null
     try {
-      const body = await resetSimulationRun(simulationRunId)
-      activeStartupStep = 'simulation-run'
-      prepareRunStartup('Resetting')
+      const body = await resetScene(sceneId)
+      activeStartupStep = 'scene'
+      prepareSceneStartup('Resetting')
       await completeStartupFromResponse(body, {
         setActiveStartupStep: id => {
           activeStartupStep = id
@@ -2126,7 +2126,7 @@
     let route
     try {
       route = activeRoute()
-      if (route.mode !== 'simulation-run') throw new Error('control surface route expected')
+      if (route.mode !== 'scene') throw new Error('control surface route expected')
     } catch (err) {
       failStep('route', err)
       return () => {
@@ -2138,13 +2138,13 @@
       }
     }
     if (window.self === window.top) {
-      const search = new URLSearchParams({ world: route.simulationRunId })
+      const search = new URLSearchParams({ world: route.sceneId })
       if (routeFocus !== null) search.set('focus', routeFocus)
       if (externalScreen === null || screenView !== null) for (const [name, value] of Object.entries(surfaceRouteQuery(surfaceRoute))) search.set(name, value)
       const target = `/workspaces/${encodeURIComponent(route.workspaceId)}?${search}`
-      // An external screen opened on its own makes its Run ready first, so the Host's page opens a Run that exists.
+      // An external screen opened on its own makes its scene ready first, so the Host's page opens a scene that exists.
       if (screenView === null) window.location.replace(target)
-      else void ensureExternalRun(route.simulationRunId, screenView.item.item).then(
+      else void ensureExternalScene(route.sceneId, screenView.item.item).then(
         () => window.location.replace(target),
         (err: unknown) => failStep('route', err),
       )
@@ -2157,12 +2157,12 @@
       }
     }
     // Before any awaited startup: the Host may relay displays as soon as this page listens.
-    displayWindowRunId = route.simulationRunId
+    displayWindowSceneId = route.sceneId
     const workspaceId = route.workspaceId
     // A surface page neither reads nor writes them: a window opened from another starts with a copy of its opener's session storage.
-    const key = surfaceMode ? null : runViewPreferencesKey(workspaceId, route.simulationRunId)
-    let preferences = initialRunViewPreferences()
-    if (key !== null) try { preferences = readRunViewPreferences(sessionStorage, key) } catch { /* Storage can be denied. */ }
+    const key = surfaceMode ? null : sceneViewPreferencesKey(workspaceId, route.sceneId)
+    let preferences = initialSceneViewPreferences()
+    if (key !== null) try { preferences = readSceneViewPreferences(sessionStorage, key) } catch { /* Storage can be denied. */ }
     guidancePreferences = preferences.guidance
     alarmStripVisible = preferences.alarms
     layoutControlsVisible = preferences.layout
@@ -2187,25 +2187,25 @@
         return
       }
       if (message.kind === 'subject-open') {
-        requestDisplayWindow({ kind: 'subject', runId: message.runId, subject: message.subject, title: message.title }, false)
+        requestDisplayWindow({ kind: 'subject', sceneId: message.sceneId, subject: message.subject, title: message.title }, false)
         return
       }
       requestDisplayWindow({ kind: 'listing', listing: message.view }, false)
     }
-    // The Host answers the ready message below with whether the Run offers its Assistant room.
-    const receiveRunAssistantOffer = (event: MessageEvent): void => {
-      const offer = readRunAssistantOffer(event, { origin: location.origin, parent: window.parent })
+    // The Host answers the ready message below with whether the scene offers its Assistant room.
+    const receiveSceneAssistantOffer = (event: MessageEvent): void => {
+      const offer = readSceneAssistantOffer(event, { origin: location.origin, parent: window.parent })
       if (offer === null) return
       if (offer.kind === 'rejected') {
-        status = `Run Assistant: ${offer.reason}`
+        status = `Scene Assistant: ${offer.reason}`
         return
       }
-      runAssistantOffered = offer.available
+      sceneAssistantOffered = offer.available
     }
     const receivePresentationMessage = (event: MessageEvent): void => guidanceSession?.receive(event)
     window.addEventListener('message', receivePresentationMessage)
     window.addEventListener('message', receiveDisplayWindowMessage)
-    window.addEventListener('message', receiveRunAssistantOffer)
+    window.addEventListener('message', receiveSceneAssistantOffer)
     window.addEventListener('storage', followStoredTheme)
     // Only Leitbild's own shell hears it: framed by another site, a message for Leitbild's origin would only be refused.
     if (externalScreen === null) window.parent.postMessage(displayWindowReadyMessage(), location.origin)
@@ -2226,13 +2226,13 @@
             return () => window.removeEventListener('message', listener)
           },
         },
-        run: route.simulationRunId,
+        scene: route.sceneId,
         view: screenView?.view.id ?? (viewId !== null && /^[A-Za-z0-9._:-]{1,64}$/.test(viewId) ? viewId : null),
         onRate: fps => {
           screenPaused = fps === 0
           if (screenPaused) pageRest.rest()
           else pageRest.wake()
-          // The Run sends this screen nothing while it is out of sight, and what it missed when it is in sight again.
+          // The scene sends this screen nothing while it is out of sight, and what it missed when it is in sight again.
           realtimeConnection.rest(screenPaused)
         },
         onUse: active => { screenUsing = active; noteScreenInUse(active) },
@@ -2240,10 +2240,10 @@
       screenGreeting = greeting
       greeting.start()
       stopLeaving = onUnusedEscape(window, () => greeting.leave())
-    } else if (externalScreen !== null || (route.mode === 'simulation-run' && EXTERNAL_RUN_ID_PATTERN.test(route.simulationRunId))) {
-      // No site tells this page a rate: a screen no listed site frames, or a shared-screens Run shown in Leitbild's own
-      // page, where a screen opened on its own lands. It is out of sight while its tab is hidden; then it asks the Run
-      // nothing, and a shared-screens Run whose every page is so holds its clock (registry `watching`). A visible one
+    } else if (externalScreen !== null || (route.mode === 'scene' && EXTERNAL_SCENE_ID_PATTERN.test(route.sceneId))) {
+      // No site tells this page a rate: a screen no listed site frames, or a shared-screens scene shown in Leitbild's own
+      // page, where a screen opened on its own lands. It is out of sight while its tab is hidden; then it asks the scene
+      // nothing, and a shared-screens scene whose every page is so holds its clock (registry `watching`). A visible one
       // counts as watched however long nobody touches it: a wall screen shows the demo to a room with no input.
       const followTab = (): void => {
         if (externalScreen !== null) screenPaused = document.hidden
@@ -2256,7 +2256,7 @@
     completeStep('route')
     completeStep('interface')
     if (externalScreen?.kind === 'refused') {
-      // An address that names nothing of the list is said in the pane and to the site; there is no Run to join.
+      // An address that names nothing of the list is said in the pane and to the site; there is no scene to join.
       startupDismissed = true
       screenGreeting?.status('refused', externalScreen.reason)
       return () => {
@@ -2265,7 +2265,7 @@
         screenGreeting?.stop()
         window.removeEventListener('message', receivePresentationMessage)
         window.removeEventListener('message', receiveDisplayWindowMessage)
-        window.removeEventListener('message', receiveRunAssistantOffer)
+        window.removeEventListener('message', receiveSceneAssistantOffer)
         cleanupInternalDiagnosticsGlobal()
         longTaskMonitor?.stop()
         longTaskMonitor = null
@@ -2275,19 +2275,19 @@
     }
     preloadOperationalMapModule()
     preloadSurfaceWindow()
-    void joinSimulationRun()
-    // Out of sight, an external screen asks the Run nothing. The screens of one Run share one read a second.
-    const executionPoll = sharesRunConnection
+    void joinScene()
+    // Out of sight, an external screen asks the scene nothing. The screens of one scene share one read a second.
+    const executionPoll = sharesSceneConnection
       ? createSharedPoll({
-          name: `${route.workspaceId}:${route.simulationRunId}:execution`,
+          name: `${route.workspaceId}:${route.sceneId}:execution`,
           everyMs: 1_000,
-          read: () => fetchRunExecution(route.simulationRunId),
+          read: () => fetchSceneExecution(route.sceneId),
           apply: applyExecution,
-          wanted: () => !screenPaused && simulationRunId !== null,
-          ports: browserSharedRunSocketPorts(),
+          wanted: () => !screenPaused && sceneId !== null,
+          ports: browserSharedSceneSocketPorts(),
         })
       : (() => { const id = window.setInterval(() => { if (!screenPaused) void refreshExecution() }, 1_000); return { stop: () => window.clearInterval(id) } })()
-    const alarmSound = startPageAlarmSound({ workspaceId: route.workspaceId, runId: route.simulationRunId, onView: view => { alarmSoundView = view } })
+    const alarmSound = startPageAlarmSound({ workspaceId: route.workspaceId, sceneId: route.sceneId, onView: view => { alarmSoundView = view } })
     pageAlarmSound = alarmSound
     return () => {
       viewPreferencesKey = null
@@ -2295,7 +2295,7 @@
       screenGreeting?.stop()
       window.removeEventListener('message', receivePresentationMessage)
       window.removeEventListener('message', receiveDisplayWindowMessage)
-      window.removeEventListener('message', receiveRunAssistantOffer)
+      window.removeEventListener('message', receiveSceneAssistantOffer)
       window.removeEventListener('storage', followStoredTheme)
       cleanupInternalDiagnosticsGlobal()
       longTaskMonitor?.stop()
@@ -2333,11 +2333,11 @@
   })
 
   $effect(() => {
-    const id = simulationRunId
+    const id = sceneId
     void perspectiveEpoch
     if (!id) return
     const next = createProcedureSession({
-      simulationRunId: id,
+      sceneId: id,
       onError: error => { console.warn('Background procedure document load failed; selecting it will retry.', error) },
     })
     untrack(() => {
@@ -2348,7 +2348,7 @@
     return () => { next.dispose() }
   })
 
-  // An AI agent's live start shows once its Run is read: once per start, so a
+  // An AI agent's live start shows once its scene is read: once per start, so a
   // window the person closes stays closed until an AI agent starts again.
   $effect(() => {
     const runs = procedureRuns
@@ -2478,7 +2478,7 @@
           onCameraGesture={() => { focusedMapObjectId = null; guidanceSession?.manualCamera() }}
           onMapError={handleMapError}
           onMapDiagnostic={handleMapDiagnostic}
-          {simulationRunId}
+          {sceneId}
           packDataRevisionKey={mapFeatureRevisionKey}
           paused={screenPaused}
           {perspectiveEpoch}
@@ -2516,17 +2516,17 @@
         <div class="surface-empty"></div>
       {/if}
       {#if activePack && alarmStripVisible && !foregroundProcedure}
-        <AlertStrip onClose={() => { alarmStripVisible = false; document.getElementById('run-alarms-trigger')?.focus({ preventScroll: true }) }} {objects} categoryOf={object => presentationFor(object).categoryId} openDisplay={openStripDisplay} {theme} raised={displayWindowOpen} onBounds={setAlarmStripBounds} belowRoles={Boolean(runRoles && heldRoleIds)} railWidth={railVisible ? railLayout.width : 0} clear={{ left: mapCameraPadding.left, right: mapCameraPadding.right, top: visibleGuidanceBottom }} />
+        <AlertStrip onClose={() => { alarmStripVisible = false; document.getElementById('scene-alarms-trigger')?.focus({ preventScroll: true }) }} {objects} categoryOf={object => presentationFor(object).categoryId} openDisplay={openStripDisplay} {theme} raised={displayWindowOpen} onBounds={setAlarmStripBounds} belowRoles={Boolean(sceneRoles && heldRoleIds)} railWidth={railVisible ? railLayout.width : 0} clear={{ left: mapCameraPadding.left, right: mapCameraPadding.right, top: visibleGuidanceBottom }} />
       {/if}
       {#if !surfaceMode}
-      <RunViewControls bind:this={viewControls} alarms={viewAlarmCount} alarmsVisible={alarmStripVisible} showAlarms={visible => alarmStripVisible = visible}
+      <SceneViewControls bind:this={viewControls} alarms={viewAlarmCount} alarmsVisible={alarmStripVisible} showAlarms={visible => alarmStripVisible = visible}
         guidance={{ available: Boolean(sceneState?.guidance), visible: mapGuidanceVisible, unread: guidanceUnread, instruction: sceneState?.guidance ?? null }} setGuidance={mode => { timedCardRequested = mode === 'running'; setGuidanceMode(mode) }}
         clear={mapCameraPadding} ready={mapReady} raised={displayWindowOpen} onReadUpdate={markGuidancePresented}
         hasGuide={Boolean(guidanceScreen.guide)} {guideBadge} {foregroundProcedure}>
         {#snippet guideContent()}
           <GuidePanel screen={guidanceScreen} session={guidanceSession} {planningDemoHref} explore={() => { guidanceSession?.explore(); viewControls?.dismiss() }} />
         {/snippet}
-      </RunViewControls>
+      </SceneViewControls>
       {/if}
       {#if timelineOutcome && dismissedTimelineOutcome !== timelineOutcome && !foregroundProcedure && !displayWindowOpen}
         <div class="timeline-outcome">
@@ -2535,20 +2535,20 @@
         </div>
       {/if}
       <WorldStatusLine {clock} paused={screenPaused} execution={executionState} feedback={commandFeedback.line} placementHint={placement.placementText()} connectionProblem={liveUpdatesProblem} mapFocusLabel={focusedMapObjectLabel} planningDemoHref={routeFocus === null || displayWindowOpen ? null : planningDemoHref} />
-      {#if runRoles && heldRoleIds}
-        <RoleBar declaration={runRoles} held={heldRoleIds} switchingTo={pendingRoleIds} request={requestRoleChange} openDialog={() => { roleDialogOpen = true }} />
+      {#if sceneRoles && heldRoleIds}
+        <RoleBar declaration={sceneRoles} held={heldRoleIds} switchingTo={pendingRoleIds} request={requestRoleChange} openDialog={() => { roleDialogOpen = true }} />
       {/if}
       {#if keymapPanel}
         <!-- RoleBar listens in the capture phase, so a key it consumes (P, then a digit) arrives here defaultPrevented and never reaches the panel. -->
         <PanelKeyRouter placementActive={() => placementMode !== null} deliver={deliverPanelKey} onActiveChange={(active: boolean) => { panelKeysActive = active }} />
       {/if}
-      {#if richOperationalUiReady && simulationRunId}
-        <!-- A panel's own Run stores belong to one perspective: a role switch remounts it. -->
+      {#if richOperationalUiReady && sceneId}
+        <!-- A panel's own scene stores belong to one perspective: a role switch remounts it. -->
         {#key perspectiveEpoch}
         {#each surfacePanels as panel (panel.id)}
           {@const Panel = surfacePanelComponents[panel.id]}
           {#if surfacePanelIsOpen(panel, surfacePanelOpen) && Panel}
-            <div id={`world-panel-${panel.id}`} class="presentation-panel-host"><Panel {simulationRunId} {objects} {seenRoleIds} mapView={panelMapView} dataRevision={packDataRevisions[panel.id.split('.')[0]! ] ?? 0} selectedItemId={packPanelSelections[panel.id] ?? null} onSelectItem={(itemId: string | null) => { packPanelSelections = { ...packPanelSelections, [panel.id]: itemId } }} onClose={() => setSurfacePanelOpen(panel.id, false)} onFocusMap={focusMapTarget} currentTime={currentPackTime} selectedObjectId={selectedControllerId} onSelectObject={selectObjectById} connectInteraction={(interaction: SurfacePanelInteraction) => connectPanelInteraction(panel, interaction)} keysActive={panelKeysActive} roleSet={panelRoleSet} onMapCover={(cover: MapCover) => { panelMapCovers = { ...panelMapCovers, [panel.id]: assertMapCover(panel.id, cover) } }} onMapPrompt={(prompt: MapPrompt | null) => { panelMapPrompts = { ...panelMapPrompts, [panel.id]: prompt === null ? null : assertMapPrompt(panel.id, prompt) } }} onMapTargeting={(targeting: MapTargeting | null) => { panelMapTargetings = { ...panelMapTargetings, [panel.id]: targeting === null ? null : assertMapTargeting(panel.id, targeting) } }} /></div>
+            <div id={`world-panel-${panel.id}`} class="presentation-panel-host"><Panel {sceneId} {objects} {seenRoleIds} mapView={panelMapView} dataRevision={packDataRevisions[panel.id.split('.')[0]! ] ?? 0} selectedItemId={packPanelSelections[panel.id] ?? null} onSelectItem={(itemId: string | null) => { packPanelSelections = { ...packPanelSelections, [panel.id]: itemId } }} onClose={() => setSurfacePanelOpen(panel.id, false)} onFocusMap={focusMapTarget} currentTime={currentPackTime} selectedObjectId={selectedControllerId} onSelectObject={selectObjectById} connectInteraction={(interaction: SurfacePanelInteraction) => connectPanelInteraction(panel, interaction)} keysActive={panelKeysActive} roleSet={panelRoleSet} onMapCover={(cover: MapCover) => { panelMapCovers = { ...panelMapCovers, [panel.id]: assertMapCover(panel.id, cover) } }} onMapPrompt={(prompt: MapPrompt | null) => { panelMapPrompts = { ...panelMapPrompts, [panel.id]: prompt === null ? null : assertMapPrompt(panel.id, prompt) } }} onMapTargeting={(targeting: MapTargeting | null) => { panelMapTargetings = { ...panelMapTargetings, [panel.id]: targeting === null ? null : assertMapTargeting(panel.id, targeting) } }} /></div>
           {/if}
         {/each}
         {/key}
@@ -2572,10 +2572,10 @@
   <div class="surface-refusal" role="alert"><p>{surfaceRefusal}</p></div>
 {/if}
 
-{#if DisplayWindow && displayWindowRunId && displayWindowOpen && displayWindowRequest}
+{#if DisplayWindow && displayWindowSceneId && displayWindowOpen && displayWindowRequest}
   <DisplayWindow
-    simulationRunId={displayWindowRunId}
-    runJoin={displayRunJoin}
+    sceneId={displayWindowSceneId}
+    sceneJoin={displaySceneJoin}
     assetObjects={observedAssetObjects}
     collections={dashboardCollections}
     statusOf={statusPresentationFor}
@@ -2586,7 +2586,7 @@
     procedureSummariesFor={procedureSummariesForObject}
     {openProcedureWindowAt}
     controller={controllerControls}
-    openAssistant={runAssistantOffered && simulationRunId !== null && externalScreen === null ? openRunAssistant : null}
+    openAssistant={sceneAssistantOffered && sceneId !== null && externalScreen === null ? openSceneAssistant : null}
     focusMap={focusMapTarget}
     close={closeDisplayWindow}
     planningDemoHref={routeFocus === null ? null : planningDemoHref}
@@ -2610,13 +2610,13 @@
   clearBelow={alarmSoundView.kind !== 'quiet'}
   requests={procedureInputRequests}
   open={openProcedureInputRequest}
-  openChat={runAssistantOffered && simulationRunId !== null && externalScreen === null ? openRunAssistant : undefined}
+  openChat={sceneAssistantOffered && sceneId !== null && externalScreen === null ? openSceneAssistant : undefined}
 />
 
-{#if ProcedureSystemModal && simulationRunId && procedureSession}
+{#if ProcedureSystemModal && sceneId && procedureSession}
   {#each procedureSystemWindowModels as windowEntry (windowEntry.id)}
     <ProcedureSystemModal
-      {simulationRunId}
+      {sceneId}
       plantId={windowEntry.plantId}
       provider={windowEntry.provider}
       unitName={windowEntry.object.label}
@@ -2646,7 +2646,7 @@
 {#if rolePicker}
   <RoleDialog
     mode="join"
-    runTitle={rolePicker.runTitle}
+    sceneTitle={rolePicker.sceneTitle}
     declaration={rolePicker.declaration}
     held={[]}
     hidden={hiddenRoleIds}
@@ -2658,11 +2658,11 @@
   />
 {/if}
 
-{#if roleDialogOpen && runRoles && heldRoleIds}
+{#if roleDialogOpen && sceneRoles && heldRoleIds}
   <RoleDialog
     mode="switch"
-    runTitle={sceneDefinition?.title ?? ''}
-    declaration={runRoles}
+    sceneTitle={sceneDefinition?.title ?? ''}
+    declaration={sceneRoles}
     held={heldRoleIds}
     hidden={hiddenRoleIds}
     initialHolders={null}
@@ -2677,7 +2677,7 @@
   <StartupModal
     steps={startupSteps}
     tone={systemStatusTone}
-    retry={joinSimulationRun}
+    retry={joinScene}
     close={closeStartupModal}
     closeWhenReadyOnly={!startupStatusModalOpen}
   />
@@ -2693,7 +2693,7 @@
     close={closeSettings}
     {goToStartPage}
     {toggleTheme}
-    resetScene={controllerControls ? resetScene : null}
+    resetScene={controllerControls ? resetOpenScene : null}
   />
 {/if}
 
@@ -2704,7 +2704,7 @@
   .presentation-panel-host { position: absolute; inset: 0; pointer-events: none; }
   :global(:where(.presentation-panel-host) > :where(*)) { pointer-events: auto; }
   :global(.world-presentation-target) { outline: 3px solid var(--accent) !important; outline-offset: 3px; }
-  /* A surface this Run cannot show, said over the whole pane: above the map and its chrome, below the dialogs and windows. */
+  /* A surface this scene cannot show, said over the whole pane: above the map and its chrome, below the dialogs and windows. */
   .surface-refusal { position: fixed; inset: 0; z-index: 39; display: grid; place-items: center; padding: 24px; background: var(--panel); color: var(--text); }
   .surface-refusal p { max-width: 56ch; margin: 0; font-size: 18px; line-height: 1.45; text-align: center; overflow-wrap: anywhere; }
 

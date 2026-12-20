@@ -7,8 +7,8 @@ import {
   type CompiledScene,
   type EventId,
   type ObjectId,
-  type SimulationRunEvent,
-  type SimulationRunId,
+  type SceneEvent,
+  type SceneId,
 } from '../src/core/model/index.ts'
 import type { Link } from '@shared/components'
 import { compileScene } from '../src/core/scenes/compile.ts'
@@ -32,7 +32,7 @@ import { createRuntimeHub } from '../src/simulation/runtime-hub.ts'
 import { scenes } from './fixtures/scenes.ts'
 import { builtinScene } from '../src/scenes/definitions.ts'
 
-const simulationRunId = 'run:halden-four-unit-integration' as SimulationRunId
+const sceneId = 'run:halden-four-unit-integration' as SceneId
 const packs = [processPlantPack, physicalLayoutPack, electricGridPack, weatherPack]
 const compile = (scene: StoredScene) => compileScene(scene, packs, { routing: createDirectRoutingAdapter() })
 const connectScene = (compiled: CompiledScene) => {
@@ -42,7 +42,7 @@ const connectScene = (compiled: CompiledScene) => {
     createLocalElectricGridPackRuntimeAdapter(),
     createLocalWeatherPackRuntimeAdapter(),
   ]).connect({
-    simulationRunId,
+    sceneId,
     scene: {
       preparedId: compiled.id,
       runtimeIds: resolved.runtimes.map(runtime => runtime.runtimeId),
@@ -114,15 +114,15 @@ describe('electrical Pack connection', () => {
     let sequence = 0
     let committed = Promise.resolve()
     const unsubscribe = connection.subscribe(emission => {
-      const events: SimulationRunEvent[] = emission.events.flatMap(event => {
+      const events: SceneEvent[] = emission.events.flatMap(event => {
         if (event.type !== 'object.upserted' && event.type !== 'object.deleted') return []
         sequence += 1
         return [{
           ...event,
           id: `event:electrical-integration:${sequence}` as EventId,
-          simulationRunId,
+          sceneId,
           seq: sequence,
-        } as SimulationRunEvent]
+        } as SceneEvent]
       })
       committed = committed.then(() => connection.observeCommittedEvents(events))
     })
@@ -164,7 +164,7 @@ describe('electrical Pack connection', () => {
 
       const trip = await connection.sendCommand({
         id: 'command:trip-halden-unit-1' as CommandId,
-        simulationRunId,
+        sceneId,
         actorId: 'actor:integration-test' as ActorId,
         kind: processPlantActionInvokeCommandKind,
         targetObjectIds: ['plant:halden-1' as ObjectId],
@@ -192,7 +192,7 @@ describe('electrical Pack connection', () => {
       expect(projectionAfter.frequencyHz!).toBeGreaterThan(49)
       // The rest of the grid takes up the lost output, so the total barely moves: the tripped unit's own output is what falls.
       expect(electricalPortFromObject(plantAfter, 'grid-420kv')!.state!.activePowerMw!).toBeLessThanOrEqual(0.05 * plantPortBefore!.state!.activePowerMw!)
-      // The Grid advances on the Run's simulation clock only: a connected Plant's committed port
+      // The Grid advances on the scene's simulation clock only: a connected Plant's committed port
       // update, whatever time its envelope carries, never moves it to the wall clock's date and hour.
       const simulationSecondsAfter = (Date.parse((summaryAfter as { projection: { updatedAt: string } }).projection.updatedAt) - Date.parse(compiled.world.startsAt)) / 1_000
       expect(simulationSecondsAfter).toBeGreaterThanOrEqual(0)
@@ -213,16 +213,16 @@ describe('electrical Pack connection', () => {
     let sequence = 0
     let committed = Promise.resolve()
     const unsubscribe = connection.subscribe(emission => {
-      const events: SimulationRunEvent[] = emission.events.flatMap(event => {
+      const events: SceneEvent[] = emission.events.flatMap(event => {
         if (event.type !== 'object.upserted' && event.type !== 'object.deleted') return []
         sequence += 1
-        return [{ ...event, id: `event:offsite-power:${sequence}` as EventId, simulationRunId, seq: sequence } as SimulationRunEvent]
+        return [{ ...event, id: `event:offsite-power:${sequence}` as EventId, sceneId, seq: sequence } as SceneEvent]
       })
       committed = committed.then(() => connection.observeCommittedEvents(events))
     })
     const gridCommand = async (kind: string, assetId: string) => connection.sendCommand({
       id: `command:offsite-power-${crypto.randomUUID()}` as CommandId,
-      simulationRunId,
+      sceneId,
       actorId: 'actor:integration-test' as ActorId,
       kind,
       targetObjectIds: ['grid:halden-four-unit' as ObjectId],
@@ -283,7 +283,7 @@ describe('electrical Pack connection', () => {
       const deletedAt = nowIso()
       await connection.observeCommittedEvents([{
         id: 'event:delete-halden-unit-1' as EventId,
-        simulationRunId,
+        sceneId,
         seq: 1,
         at: deletedAt,
         provenance: { source: 'operator' },

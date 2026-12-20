@@ -23,8 +23,8 @@ export const actionBy = (draft: Draft, actor: EngineActor, verb: LastAction['ver
 
 /**
  * "A2 now en route to C-20", worded from the unit's phase and task. It names
- * no actor: outside role Runs `lastAction.by` records a core actor id or a
- * standing order, not a word for people, and a Run without roles holds no
+ * no actor: outside role scenes `lastAction.by` records a core actor id or a
+ * standing order, not a word for people, and a scene without roles holds no
  * role to name, since every screen acts as the same operator.
  */
 export const committedText = (state: EngineState, unit: UnitRecord): string => {
@@ -45,11 +45,11 @@ export const immobile = (state: EngineState, unit: UnitRecord): Refused | undefi
 
 /**
  * Side rules for a new record: a public type takes no side; otherwise a
- * side is required exactly when the Run declares sides, and must be one.
+ * side is required exactly when the scene declares sides, and must be one.
  */
 export const sideRefusal = (state: EngineState, side: string | undefined, isPublic: boolean, label: string): Refused | undefined => {
   if (isPublic) return side === undefined ? undefined : refused('public_takes_no_side', `${label} is public and belongs to no side`)
-  if (state.sides.length === 0) return side === undefined ? undefined : refused('side_not_declared', `This Run declares no sides, so "${side}" is not one`)
+  if (state.sides.length === 0) return side === undefined ? undefined : refused('side_not_declared', `This scene declares no sides, so "${side}" is not one`)
   if (side === undefined) return refused('side_required', `Name a side: ${state.sides.join(', ')}`)
   return state.sides.includes(side) ? undefined : refused('side_not_declared', `Side "${side}" is not declared`)
 }

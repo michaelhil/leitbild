@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import type { SimulationRunId, IsoTimestamp, OperationalObject } from '../src/core/model/index.ts'
+import type { SceneId, IsoTimestamp, OperationalObject } from '../src/core/model/index.ts'
 import { geoPointFromLonLat } from '../src/core/model/index.ts'
 import {
   createWorldPackDescriptor,
@@ -11,7 +11,7 @@ import {
   type PackMapFeatureQuery,
 } from '../src/core/packs/protocol.ts'
 import { createMapFeatureLoader } from '../src/ui/app/map-feature-loader.ts'
-import type { SimulationRunRequestOptions } from '../src/ui/simulation-run-client.ts'
+import type { SceneRequestOptions } from '../src/ui/scene-client.ts'
 import { createActivePackViews } from '../src/core/packs/active-views.ts'
 
 const generatedAt = '2026-05-30T00:00:00.000Z' as IsoTimestamp
@@ -71,7 +71,7 @@ describe('MapFeatureLoader', () => {
     let recovered = false
     const loader = createMapFeatureLoader({
       pack: () => createActivePackViews([createPack([{ capabilityId: 'world.weather-test.good', input: {} }, { capabilityId: 'world.weather-test.broken', input: {} }])]),
-      objects: () => [], simulationRunId: () => 'run-test' as SimulationRunId, currentTime: () => generatedAt, seenRoleIds: () => null, selectedObjectId: () => null, dataRevision: () => 'r1',
+      objects: () => [], sceneId: () => 'scene-test' as SceneId, currentTime: () => generatedAt, seenRoleIds: () => null, selectedObjectId: () => null, dataRevision: () => 'r1',
       queryCapability: async (_id, request) => { if (!recovered && request.capabilityId === 'world.weather-test.broken') throw new Error('Test provider failed'); return { features: [featureFor('good')], truncated: !recovered } },
       onWarnings: messages => { warnings = messages },
     })
@@ -89,9 +89,9 @@ describe('MapFeatureLoader', () => {
     let activeQueries = 0
     let maxActiveQueries = 0
     const queryCapability = async (
-      _simulationRunId: SimulationRunId,
+      _sceneId: SceneId,
       request: PackMapFeatureQuery,
-      options?: SimulationRunRequestOptions,
+      options?: SceneRequestOptions,
     ): Promise<unknown> => {
       expect(options?.signal).toBeInstanceOf(AbortSignal)
       activeQueries += 1
@@ -103,7 +103,7 @@ describe('MapFeatureLoader', () => {
     const loader = createMapFeatureLoader({
       pack: () => createActivePackViews([createPack(requests)]),
       objects: () => [],
-      simulationRunId: () => 'run-test' as SimulationRunId,
+      sceneId: () => 'scene-test' as SceneId,
       currentTime: () => generatedAt,
       seenRoleIds: () => null,
       selectedObjectId: () => null, dataRevision: () => 'r1',
@@ -120,7 +120,7 @@ describe('MapFeatureLoader', () => {
       'query-feature:world.weather-test.second',
     ])
   })
-  test('hands a Pack\'s map features and map-area queries the roles a role Run\'s screen sees, and none in open mode', async () => {
+  test('hands a Pack\'s map features and map-area queries the roles a role scene\'s screen sees, and none in open mode', async () => {
     const asked: Array<readonly [string, ReadonlyArray<string> | undefined]> = []
     const seeing: WorldPack = {
       ...createPack([]),
@@ -134,7 +134,7 @@ describe('MapFeatureLoader', () => {
     const loader = createMapFeatureLoader({
       pack: () => createActivePackViews([seeing]),
       objects: () => [],
-      simulationRunId: () => 'run-test' as SimulationRunId,
+      sceneId: () => 'scene-test' as SceneId,
       currentTime: () => generatedAt,
       seenRoleIds: () => seen,
       selectedObjectId: () => null, dataRevision: () => 'r1',
@@ -179,7 +179,7 @@ describe('MapFeatureLoader', () => {
     const loader = createMapFeatureLoader({
       pack: () => views,
       objects: () => [],
-      simulationRunId: () => 'run-test' as SimulationRunId,
+      sceneId: () => 'scene-test' as SceneId,
       currentTime: () => generatedAt,
       seenRoleIds: () => null,
       selectedObjectId: () => selected,
@@ -194,7 +194,7 @@ describe('MapFeatureLoader', () => {
     ])
   })
 
-  test('a selection change asks the Run nothing: the synchronous features redraw and the last query results stay; new objects or data ask again', async () => {
+  test('a selection change asks the scene nothing: the synchronous features redraw and the last query results stay; new objects or data ask again', async () => {
     let queries = 0
     let selected: string | null = null
     let objects: ReadonlyArray<OperationalObject> = []
@@ -202,7 +202,7 @@ describe('MapFeatureLoader', () => {
     const loader = createMapFeatureLoader({
       pack: () => createActivePackViews([createPack([{ capabilityId: 'world.weather-test.area', input: { layers: ['wind'] } }])]),
       objects: () => objects,
-      simulationRunId: () => 'run-test' as SimulationRunId,
+      sceneId: () => 'scene-test' as SceneId,
       currentTime: () => generatedAt,
       seenRoleIds: () => null,
       selectedObjectId: () => selected,
@@ -247,7 +247,7 @@ describe('MapFeatureLoader', () => {
     const loader = createMapFeatureLoader({
       pack: () => views,
       objects: () => objects,
-      simulationRunId: () => 'run-test' as SimulationRunId,
+      sceneId: () => 'scene-test' as SceneId,
       currentTime: () => generatedAt,
       seenRoleIds: () => null,
       selectedObjectId: () => selected,

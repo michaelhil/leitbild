@@ -125,5 +125,5 @@ test('values cannot reveal injected faults or fault truth, repair invalid refere
   expect(capability.input.safeParse({ plantId: plant.id, signals: [{ tagId: 'PT-455', path: 'pressurizer.pressureMPa' }], detail: 'values' }).success).toBe(false)
   expect(capability.output.safeParse({ plantId: plant.id, detail: 'full', signals: [] }).success).toBe(false)
   expect(() => answerProcessPlantQuery({ request: { capabilityId: capability.id, input: { plantId: plant.id, signals: [{ tagId: 'PT-455' }], detail: 'values', evidence: true } },
-    plants: new Map([[plant.id, instance]]), objects: new Map() })).toThrow('needs the Run time')
+    plants: new Map([[plant.id, instance]]), objects: new Map() })).toThrow('needs the scene time')
 })

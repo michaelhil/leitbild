@@ -1,15 +1,15 @@
-import { seesForRoleSet, type RoleClass, type RoleSees, type RunRoles, type SceneRole, type SceneSide } from '../../core/model/index.ts'
+import { seesForRoleSet, type RoleClass, type RoleSees, type SceneRoles, type SceneRole, type SceneSide } from '../../core/model/index.ts'
 import { orderedRoleSet, roleSetText, sidesSeen, sidesWarning, type RoleSetChange } from './role-controller.ts'
 import { sameRoleSet } from './role-session.ts'
 
 /**
  * The role dialog's interaction logic, free of the DOM: the Groups dialog of
  * owner amendment A9, generic over any Pack's roles. It opens when a screen
- * joins a Run that declares roles and from the role bar.
+ * joins a scene that declares roles and from the role bar.
  *
  * - A tree lists the roles that carry a category under their category, each
  *   with two boxes. **Control** holds the role: the screen's role set, which
- *   the Run enforces with union semantics. **See** is this tab's display
+ *   the scene enforces with union semantics. **See** is this tab's display
  *   filter, which no server reads; a Pack may hide its own objects of unseen
  *   roles. Control implies See: ticking Control ticks See, and unticking See
  *   unticks Control. See is per role: an unseen role's objects stay hidden
@@ -17,14 +17,14 @@ import { sameRoleSet } from './role-session.ts'
  * - Presets and the roles without a category are one-tap rows above the tree;
  *   a row ticks Control (and See) of all its roles, or unticks them when all
  *   are ticked already.
- * - In a Run with sides the dialog lists the roles of one chosen side: those
+ * - In a scene with sides the dialog lists the roles of one chosen side: those
  *   that see it, and every truth role. Choosing another side is the honour
  *   system: the roles held stay held, and a set seeing two sides shows the
  *   role bar's warning.
  */
 
 export interface RoleDialogDraft {
-  /** The side whose roles are listed; null in a Run without sides. */
+  /** The side whose roles are listed; null in a scene without sides. */
   readonly side: string | null
   /** Control: the roles the screen is to hold, in declaration order. */
   readonly control: ReadonlyArray<string>
@@ -38,52 +38,52 @@ export interface RoleDialogResult {
   readonly hidden: ReadonlyArray<string>
 }
 
-const roleById = (declaration: RunRoles, roleId: string): SceneRole => {
+const roleById = (declaration: SceneRoles, roleId: string): SceneRole => {
   const role = declaration.roles.find(entry => entry.id === roleId)
   if (role === undefined) throw new Error(`Unknown role: ${roleId}`)
   return role
 }
 
-const declaredHidden = (declaration: RunRoles, hidden: ReadonlyArray<string>, control: ReadonlyArray<string>): ReadonlyArray<string> =>
+const declaredHidden = (declaration: SceneRoles, hidden: ReadonlyArray<string>, control: ReadonlyArray<string>): ReadonlyArray<string> =>
   orderedRoleSet(declaration, hidden).filter(roleId => !control.includes(roleId))
 
 /**
  * The dialog as it opens: the roles held ticked, the unseen roles unticked,
  * and the first side the held roles see, or else the first side declared.
  */
-export const openRoleDialog = (declaration: RunRoles, held: ReadonlyArray<string>, hidden: ReadonlyArray<string>): RoleDialogDraft => {
+export const openRoleDialog = (declaration: SceneRoles, held: ReadonlyArray<string>, hidden: ReadonlyArray<string>): RoleDialogDraft => {
   const control = orderedRoleSet(declaration, held)
   const side = declaration.sides === undefined ? null : (sidesSeen(declaration, control)[0] ?? declaration.sides[0]!).id
   return { side, control, hidden: declaredHidden(declaration, hidden, control) }
 }
 
-export const chooseSide = (declaration: RunRoles, draft: RoleDialogDraft, sideId: string): RoleDialogDraft => {
+export const chooseSide = (declaration: SceneRoles, draft: RoleDialogDraft, sideId: string): RoleDialogDraft => {
   if (!(declaration.sides ?? []).some(side => side.id === sideId)) throw new Error(`Unknown side: ${sideId}`)
   return { ...draft, side: sideId }
 }
 
 /** Control on: the role is held, and so seen. Control off: the role stays seen. */
-export const toggleControl = (declaration: RunRoles, draft: RoleDialogDraft, roleId: string): RoleDialogDraft => {
+export const toggleControl = (declaration: SceneRoles, draft: RoleDialogDraft, roleId: string): RoleDialogDraft => {
   roleById(declaration, roleId)
   if (draft.control.includes(roleId)) return { ...draft, control: draft.control.filter(entry => entry !== roleId) }
   return { ...draft, control: orderedRoleSet(declaration, [...draft.control, roleId]), hidden: draft.hidden.filter(entry => entry !== roleId) }
 }
 
 /** See off: the role is unseen and no longer held. See on: it is seen again. */
-export const toggleSee = (declaration: RunRoles, draft: RoleDialogDraft, roleId: string): RoleDialogDraft => {
+export const toggleSee = (declaration: SceneRoles, draft: RoleDialogDraft, roleId: string): RoleDialogDraft => {
   roleById(declaration, roleId)
   if (draft.hidden.includes(roleId)) return { ...draft, hidden: draft.hidden.filter(entry => entry !== roleId) }
   return { ...draft, control: draft.control.filter(entry => entry !== roleId), hidden: orderedRoleSet(declaration, [...draft.hidden, roleId]) }
 }
 
-const presetRoleIds = (declaration: RunRoles, entryId: string): ReadonlyArray<string> => {
+const presetRoleIds = (declaration: SceneRoles, entryId: string): ReadonlyArray<string> => {
   const preset = declaration.presets.find(entry => entry.id === entryId)
   if (preset !== undefined) return preset.roles
   return [roleById(declaration, entryId).id]
 }
 
 /** A preset row: holds (and sees) all its roles, or drops them all, Control and See, when all are held. */
-export const togglePreset = (declaration: RunRoles, draft: RoleDialogDraft, entryId: string): RoleDialogDraft => {
+export const togglePreset = (declaration: SceneRoles, draft: RoleDialogDraft, entryId: string): RoleDialogDraft => {
   const roleIds = presetRoleIds(declaration, entryId)
   // Unticked, the preset lets go of its roles altogether: Control and the See it gave them.
   if (roleIds.every(roleId => draft.control.includes(roleId))) {
@@ -98,7 +98,7 @@ export const togglePreset = (declaration: RunRoles, draft: RoleDialogDraft, entr
 
 export const roleDialogResult = (draft: RoleDialogDraft): RoleDialogResult => ({ roleIds: draft.control, hidden: draft.hidden })
 
-/** The change a role bar asks the Run for: none when the dialog left the role set as it was. */
+/** The change a role bar asks the scene for: none when the dialog left the role set as it was. */
 export const roleDialogChange = (held: ReadonlyArray<string>, result: RoleDialogResult): RoleSetChange =>
   sameRoleSet(held, result.roleIds) ? { kind: 'unchanged' } : { kind: 'set', roleIds: result.roleIds }
 
@@ -117,7 +117,7 @@ export const hiddenOnceHeld = (hidden: ReadonlyArray<string>, held: ReadonlyArra
  * Seeing is per role, not per object: a Pack hides the objects of an unseen
  * role even when another held role commands them.
  */
-export const seenRoleIdsFor = (declaration: RunRoles, held: ReadonlyArray<string>, hidden: ReadonlyArray<string>): ReadonlyArray<string> =>
+export const seenRoleIdsFor = (declaration: SceneRoles, held: ReadonlyArray<string>, hidden: ReadonlyArray<string>): ReadonlyArray<string> =>
   declaration.roles.map(role => role.id).filter(roleId => held.includes(roleId) || !hidden.includes(roleId))
 
 /** Whether a role or role set seeing this is listed for the chosen side: one that sees it, or the truth. */
@@ -162,7 +162,7 @@ export interface RoleDialogCategory {
 }
 
 export interface RoleDialogModel {
-  /** Empty in a Run without sides. */
+  /** Empty in a scene without sides. */
   readonly sides: ReadonlyArray<RoleDialogSide>
   readonly presets: ReadonlyArray<RoleDialogPresetRow>
   /** Categories in the order their first role is declared. */
@@ -179,7 +179,7 @@ export interface RoleDialogModel {
 export const roleDialogInitialFocus = (mode: 'join' | 'switch', model: Pick<RoleDialogModel, 'canApply'>): 'apply' | 'first-choice' | null =>
   mode === 'switch' ? null : model.canApply ? 'apply' : 'first-choice'
 
-export const roleDialogModel = (declaration: RunRoles, draft: RoleDialogDraft, context: {
+export const roleDialogModel = (declaration: SceneRoles, draft: RoleDialogDraft, context: {
   readonly mode: 'join' | 'switch'
   /** The roles the screen holds now; none when joining. */
   readonly held: ReadonlyArray<string>

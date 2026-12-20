@@ -60,7 +60,7 @@ export const subjectLayoutAlerts = (rows: ReadonlyArray<AlertRow>, subject: Phys
 
 interface IndexedObservation { readonly observation: Observation; readonly ordinal: number }
 // One index belongs to an immutable acquired sample, not a source ID or visited
-// Run cache. Keep duplicates and their original positions for the generic API.
+// scene cache. Keep duplicates and their original positions for the generic API.
 const observationIndices = new WeakMap<ReadonlyArray<Observation>, ReadonlyMap<string, ReadonlyArray<IndexedObservation>>>()
 const selectedObservations = (values: ReadonlyArray<VignetteValue>, observations: ReadonlyArray<Observation>): ReadonlyArray<Observation> => {
   const refs = new Set<string>(); values.forEach(value => refs.add(value.ref))
@@ -171,7 +171,7 @@ export const physicalLayoutStatusSummary = (input: {
 
 /** Admission is independent of clocks: a lower simulation time never proves a reset. */
 export interface PhysicalLiveScope {
-  readonly runId: string
+  readonly sceneId: string
   readonly layoutObjectId: string
   readonly revision: string
   readonly objectId: string

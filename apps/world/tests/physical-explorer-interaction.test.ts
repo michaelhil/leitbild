@@ -67,7 +67,7 @@ const collectionLine = { collection: ['ready', 'ready'] as const, focused: { sta
 const focusedLine = { ...collectionLine, collection: null, live: fresh, frozen: false, ownerAlerts: 2, floors: 3 }
 
 test('the status line is quiet only for the all-ready collection and the focused steady text', () => {
-  expect(physicalExplorerStatusLine(collectionLine)).toEqual({ text: '2 layouts ready · 0 loading · 0 unavailable · owner-qualified alarms remain in Run', quiet: true })
+  expect(physicalExplorerStatusLine(collectionLine)).toEqual({ text: '2 layouts ready · 0 loading · 0 unavailable · owner-qualified alarms remain in scene', quiet: true })
   expect(physicalExplorerStatusLine(focusedLine)).toEqual({ text: 'Live · 3 modelled subjects · 2 owner alerts', quiet: true })
   expect(physicalExplorerStatusLine({ ...focusedLine, live: paused })).toEqual({ text: 'Paused · fresh · 3 modelled subjects · 2 owner alerts', quiet: true })
   // A steady 3D floor is as quiet as a Plan floor; only the whole stack carries a hint.
@@ -78,17 +78,17 @@ test('the status line is quiet only for the all-ready collection and the focused
 test('every other status text is shown', () => {
   const shown = (input: Parameters<typeof physicalExplorerStatusLine>[0], text: string): void => expect(physicalExplorerStatusLine(input)).toEqual({ text, quiet: false })
   for (const other of ['loading', 'unavailable', 'distant', 'hidden'] as const) expect(physicalExplorerStatusLine({ ...collectionLine, collection: ['ready', other] }).quiet).toBe(false)
-  shown({ ...collectionLine, collection: ['ready', 'loading', 'unavailable', 'distant'] }, '1 layouts ready · 1 loading · 1 unavailable · owner-qualified alarms remain in Run')
-  shown({ ...collectionLine, collection: [] }, '0 layouts ready · 0 loading · 0 unavailable · owner-qualified alarms remain in Run')
+  shown({ ...collectionLine, collection: ['ready', 'loading', 'unavailable', 'distant'] }, '1 layouts ready · 1 loading · 1 unavailable · owner-qualified alarms remain in scene')
+  shown({ ...collectionLine, collection: [] }, '0 layouts ready · 0 loading · 0 unavailable · owner-qualified alarms remain in scene')
   shown({ ...focusedLine, focused: { status: 'loading', view } }, 'Loading this physical layout…')
   shown({ ...focusedLine, focused: { status: 'distant', view } }, 'Explore on map to load this physical layout')
   shown({ ...focusedLine, focused: { status: 'hidden', view } }, 'Physical detail hidden by view settings')
   shown({ ...focusedLine, focused: { status: 'unavailable', view } }, 'Layout unavailable')
   shown({ ...focusedLine, focused: { status: 'unavailable', reason: 'The source failed validation', view } }, 'The source failed validation')
   shown({ ...focusedLine, live: { ...fresh, phase: 'failed', failure: 'Layout live read failed' }, frozen: true }, 'Layout live read failed')
-  shown({ ...focusedLine, live: { ...fresh, phase: 'connecting', failure: 'Run changed; confirming a fresh sample' }, frozen: true }, 'Run changed; confirming a fresh sample')
-  shown({ ...focusedLine, live: { ...fresh, phase: 'inactive' }, frozen: true }, 'Run not loaded; layout is not live')
-  shown({ ...focusedLine, live: { ...fresh, phase: 'missing' }, frozen: true }, 'Run missing')
+  shown({ ...focusedLine, live: { ...fresh, phase: 'connecting', failure: 'Scene changed; confirming a fresh sample' }, frozen: true }, 'Scene changed; confirming a fresh sample')
+  shown({ ...focusedLine, live: { ...fresh, phase: 'inactive' }, frozen: true }, 'Scene not loaded; layout is not live')
+  shown({ ...focusedLine, live: { ...fresh, phase: 'missing' }, frozen: true }, 'Scene missing')
   shown({ ...focusedLine, live: null, frozen: true }, 'Waiting for live owner status')
   shown({ ...focusedLine, live: { phase: 'connecting', failure: null, stamp: null, latest: null }, frozen: true }, 'Waiting for live owner status')
   shown({ ...focusedLine, frozen: true, wallNowMs: 19_900 }, 'Not live · live · last acquired 9 s ago')

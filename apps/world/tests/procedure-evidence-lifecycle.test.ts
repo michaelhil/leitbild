@@ -5,9 +5,9 @@ import { join } from 'node:path'
 import { newWorkspaceId } from '@leitbild/contracts'
 import { createKnowledge } from '@leitbild/knowledge'
 import { actorIdSchema, deleteObjectCommandKind, type ProcedureRunState } from '../src/core/model/index.ts'
-import type { Actor } from '../src/core/simulation-runs/actors.ts'
-import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
-import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
+import type { Actor } from '../src/core/scenes/actors.ts'
+import { createSceneRegistry } from '../src/core/scenes/registry.ts'
+import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
 import { createProcedureSourceService } from '../src/features/procedures/source.ts'
 import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring, waitForCondition } from './helpers.ts'
 
@@ -39,19 +39,19 @@ Action: Record a handover comment; the earlier continuous observation remains ac
 - Review ended [outcome: normal] → END
 `
 
-const query = async <T>(runtime: SimulationRunRuntime, capabilityId: string, input: unknown = {}, actor = agent): Promise<T> => {
+const query = async <T>(runtime: SceneRuntime, capabilityId: string, input: unknown = {}, actor = agent): Promise<T> => {
   const response = await runtime.invokeCapability(actor, { capabilityId, input })
   if (response.kind !== 'query') throw new Error(`Expected query: ${capabilityId}`)
   return response.result as T
 }
-const command = async (runtime: SimulationRunRuntime, capabilityId: string, input: unknown, actor = operator): Promise<void> => {
+const command = async (runtime: SceneRuntime, capabilityId: string, input: unknown, actor = operator): Promise<void> => {
   const response = await runtime.invokeCapability(actor, { capabilityId, input })
   if (response.kind !== 'command') throw new Error(`Expected command: ${capabilityId}`)
   expect(response.result.ok).toBe(true)
   if (!response.result.ok) throw new Error(response.result.reason)
 }
 
-describe('procedure evidence through the real Run and process-plant runtime', () => {
+describe('procedure evidence through the real scene and process-plant runtime', () => {
   test('acquires without a browser, retains simulation-time evidence and selected-branch provenance, restores, copies and deletes independently', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-procedure-evidence-lifecycle-'))
     const workspaceId = newWorkspaceId()
@@ -60,7 +60,7 @@ describe('procedure evidence through the real Run and process-plant runtime', ()
       sources: [{ sourceId, label: 'Integration evidence fixture', repository: 'test-fixture', ref: 'publication', procedurePath: 'procedures' }],
       retentionDirectory: join(dataDir, 'procedure-publications'), loadKnowledge: async () => publication,
     })
-    const registry = createSimulationRunRegistry({ dataDir, workspaceId,
+    const registry = createSceneRegistry({ dataDir, workspaceId,
       sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(),
       runtimeAdapters: createTestPackRuntimeAdapters(), procedureSourceService: source,
     })

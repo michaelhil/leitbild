@@ -10,7 +10,7 @@ export const openView = (listing: EmbeddedViewListing): void => {
 }
 
 /**
- * Opens one subject's default display on its Run in the window (a proposal's
+ * Opens one subject's default display on its scene in the window (a proposal's
  * element). False outside the Host, which no window answers.
  */
 export const openSubjectDefault = (resource: WorkspaceResourceReference, subject: string, title: string): boolean => {

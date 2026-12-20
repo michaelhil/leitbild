@@ -4,7 +4,7 @@ import { geoJsonPointSchema,type GeoJsonPoint } from './geo.ts'
 import { idSchema,objectIdSchema,type ObjectId } from './ids.ts'
 import { operationalObjectSchema,type OperationalObject } from './object.ts'
 import { sceneRecordingSelectionSchema,type SceneRecordingSelection } from './recording.ts'
-import { roleDeclarationIssues,runRolesSchema,sceneRolePresetSchema,sceneRoleSchema,sceneSideSchema,seesForRoleSet,type RoleDeclarationIssue,type RunRoles,type SceneRole,type SceneRolePreset,type SceneSide } from './roles.ts'
+import { roleDeclarationIssues,sceneRolesSchema,sceneRolePresetSchema,sceneRoleSchema,sceneSideSchema,seesForRoleSet,type RoleDeclarationIssue,type SceneRoles,type SceneRole,type SceneRolePreset,type SceneSide } from './roles.ts'
 import { audienceVisibleTo,sidedObjectAudienceIssue,type ObjectAudience } from './audience.ts'
 import { refObjectId } from './alerts.ts'
 import { isoTimestampSchema,type IsoTimestamp } from './time.ts'
@@ -62,8 +62,8 @@ export interface SceneCueExecution {
 
 export interface SceneExecutionState {
   readonly preparedId: string
-  /** The Run's roles, copied from its Compiled scene; absent in open mode. */
-  readonly roles?: RunRoles
+  /** The scene's roles, copied from its Compiled scene; absent in open mode. */
+  readonly roles?: SceneRoles
   readonly guidance?: SceneGuidance
   readonly timeline?: SceneTimelineProgressState
 }
@@ -162,7 +162,7 @@ export const sceneTimelineProgressStateSchema = z.object({
 
 export const sceneExecutionStateSchema = z.object({
   preparedId: idSchema,
-  roles: runRolesSchema.optional(),
+  roles: sceneRolesSchema.optional(),
   guidance: sceneGuidanceSchema.optional(),
   timeline: sceneTimelineProgressStateSchema.optional(),
 }).strict().superRefine((state, ctx) => {

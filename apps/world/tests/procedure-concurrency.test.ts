@@ -3,10 +3,10 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { newWorkspaceId } from '@leitbild/contracts'
-import { actorIdSchema, deleteObjectCommandKind, type SimulationRunEvent } from '../src/core/model/index.ts'
-import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
-import { createSimulationRunStateStore } from '../src/core/simulation-runs/state-store.ts'
-import { createSimulationRunRealtimeManager, type RealtimeOutboundMessage } from '../src/core/api/realtime.ts'
+import { actorIdSchema, deleteObjectCommandKind, type SceneEvent } from '../src/core/model/index.ts'
+import { createSceneRegistry } from '../src/core/scenes/registry.ts'
+import { createSceneStateStore } from '../src/core/scenes/state-store.ts'
+import { createSceneRealtimeManager, type RealtimeOutboundMessage } from '../src/core/api/realtime.ts'
 import { createLocalWeatherPackRuntimeAdapter } from '../src/packs/weather/sim/adapter.ts'
 import { createFixturePackRuntimeAdapter } from './fixtures/fixture-runtime.ts'
 import { createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
@@ -20,7 +20,7 @@ describe('procedure commands through the real publish queue and realtime project
     const actorA = { id: actorIdSchema.parse('operator:a'), label: 'A', role: 'operator' as const }
     const actorB = { id: actorIdSchema.parse('operator:b'), label: 'B', role: 'operator' as const }
     let readDocument: ProcedureSourceService['readDocument'] = async input => procedureTestDocument(input.procedureId, input.sourceRevision)
-    const registry = createSimulationRunRegistry({
+    const registry = createSceneRegistry({
       dataDir, workspaceId: newWorkspaceId(), sceneRuntimeResolver: createTestSceneRuntimeResolver(), ...testSceneAuthoring(),
       runtimeAdapters: [
         createFixturePackRuntimeAdapter(),
@@ -29,9 +29,9 @@ describe('procedure commands through the real publish queue and realtime project
       procedureSourceService: { listSources: () => [], readCatalog: async () => procedureTestCatalog(), readDocument: async input => await readDocument(input), readEvidence: async () => { throw new Error('No retained evidence in this concurrency fixture') } },
     })
     const runtime = await registry.create({ preparedId: 'test-response' })
-    const clients = [createSimulationRunStateStore(), createSimulationRunStateStore()]
-    const batches: ReadonlyArray<SimulationRunEvent>[] = []
-    const realtime = createSimulationRunRealtimeManager<(typeof clients)[number]>({ registry, perspectiveOf: () => null,
+    const clients = [createSceneStateStore(), createSceneStateStore()]
+    const batches: ReadonlyArray<SceneEvent>[] = []
+    const realtime = createSceneRealtimeManager<(typeof clients)[number]>({ registry, perspectiveOf: () => null,
       send: (client, text) => {
         const message = JSON.parse(text) as RealtimeOutboundMessage
         if (message.type === 'events') { batches.push(message.events); for (const event of message.events) client.apply(event) }
@@ -55,7 +55,7 @@ describe('procedure commands through the real publish queue and realtime project
       await runtime.setClock({ paused: true })
       for (const client of clients) { client.hydrate(runtime.snapshot()); realtime.addClient(runtime.id, client) }
 
-      // Both requests prepare against the same state. Only one may commit a new Run.
+      // Both requests prepare against the same state. Only one may commit a new run.
       const gate = deferred<void>()
       const bothReading = deferred<void>()
       let reads = 0

@@ -4,7 +4,7 @@ import { alignedContinuationSamples, continuationActive, continuationClient, con
 
 const workspaceId = '11111111-1111-4111-8111-111111111111'
 const jobId = '22222222-2222-4222-8222-222222222222'
-const source = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.simulation-run', id: 'run' })
+const source = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.scene', id: 'scene' })
 const fakeFetch = (implementation: (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => Promise<Response>): typeof fetch => implementation as unknown as typeof fetch
 const envelope = { moduleId: 'world', subject: source, viewType: 'engineering.continuation', title: 'Cases', height: 650, state: JSON.stringify({ jobId }) } as EmbeddedViewEnvelope
 const at = '2026-11-08T12:00:00.000Z'
@@ -56,11 +56,11 @@ describe('operator continuation evidence', () => {
     expect(calls[1]!.body).toEqual(calls[2]!.body)
     expect(calls[1]!.body).toMatchObject({ resource: source, idempotencyKey: 'same-key', input: { replayJobId: jobId }, actor: { kind: 'human' } })
   })
-  test('owner failures and cross-Run results are refused', async () => {
+  test('owner failures and cross-scene results are refused', async () => {
     const denied = continuationClient(envelope, fakeFetch(async () => Response.json({ error: { message: 'Origin expired' } }, { status: 409 })))
     await expect(denied.inspect(jobId)).rejects.toThrow('Origin expired')
-    const forged = continuationClient(envelope, fakeFetch(async () => Response.json({ result: { ...published, source: { ...source, id: 'another-run' } } })))
-    await expect(forged.inspect(jobId)).rejects.toThrow('different Run')
+    const forged = continuationClient(envelope, fakeFetch(async () => Response.json({ result: { ...published, source: { ...source, id: 'another-scene' } } })))
+    await expect(forged.inspect(jobId)).rejects.toThrow('different scene')
     expect(() => continuationJobId({ ...envelope, state: JSON.stringify({ jobId, url: 'https://untrusted.invalid' }) })).toThrow('locator is invalid')
   })
   test('a revoked-source cancellation acknowledges termination without protected evidence', async () => {

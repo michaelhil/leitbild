@@ -7,7 +7,7 @@
     GeoJsonPoint,
     GeoJsonPolygon,
     IsoTimestamp,
-    SimulationRunId,
+    SceneId,
     OperationalObject,
     SimulationClockState,
     MapLayerId,
@@ -46,7 +46,7 @@
   import { createAlarmSoundControl, type AlarmSoundControl } from './map/alarm-sound-control.ts'
   import type { AlarmSoundView } from './alarm-sound/alarm-sound.ts'
   import type { ViewMode } from './map/view-mode-control.ts'
-  import type { RunViewActionId, RunViewButton } from './run-view-actions.ts'
+  import type { SceneViewActionId, SceneViewButton } from './scene-view-actions.ts'
   import { createMapStackChooser } from './map/map-stack-chooser.ts'
   import { needsSingleTargetChoice, objectsUnder, stackPick } from './map/map-stack.ts'
   import { disksPickFor, hoverCardsFor, pickingRadiusFor } from './map/map-pointer.ts'
@@ -125,7 +125,7 @@
     readonly onCameraGesture?: () => void
     readonly onMapError: (message: string) => void
     readonly onMapDiagnostic?: (snapshot: MapRuntimeDiagnosticsSnapshot) => void
-    readonly simulationRunId?: string | null
+    readonly sceneId?: string | null
     readonly mapLayerGroups?: ReadonlyArray<PackMapLayerGroup>
     readonly mapLayerGroupVisibility?: Readonly<Record<string, boolean>>
     readonly referenceStyles?: ReadonlyArray<PackReferenceDatasetStyle>
@@ -149,7 +149,7 @@
     readonly packDataRevisionKey?: string
     /** The page is out of sight (an external screen at rate 0): the map's live layers and Pack features ask nothing. */
     readonly paused?: boolean
-    /** A role Run's perspective epoch: a hover card of an earlier one is never left showing. */
+    /** A role scene's perspective epoch: a hover card of an earlier one is never left showing. */
     readonly perspectiveEpoch?: number
     readonly onPackFeatureSelected?: (selection: NonNullable<PackMapFeature['selection']>) => void
     /** Camera gestures on or off; only an active Pack switches one off. */
@@ -157,9 +157,9 @@
     /** How far open surface panels reach over the map: the camera centres and fits clear of them, and so do the map's own controls. */
     readonly cameraPadding?: MapCover
     /** The view group's buttons (the theme switch, Fit selection), in the map's lower-right control stack above the 3D switch (`camera-control.ts`). */
-    readonly cameraButtons: ReadonlyArray<RunViewButton>
-    readonly onCameraAction: (id: RunViewActionId) => void
-    /** The Run's alarm sound, where the page shows its toggle on the map: the lowest of the lower-right stack, while a sound is due (`alarm-sound-control.ts`). */
+    readonly cameraButtons: ReadonlyArray<SceneViewButton>
+    readonly onCameraAction: (id: SceneViewActionId) => void
+    /** The scene's alarm sound, where the page shows its toggle on the map: the lowest of the lower-right stack, while a sound is due (`alarm-sound-control.ts`). */
     readonly alarmSound?: { readonly view: AlarmSoundView; readonly press: () => void } | undefined
     /**
      * Whether map taps pick targets for an order, so each must reach exactly
@@ -218,7 +218,7 @@
     onCameraGesture = () => {},
     onMapError,
     onMapDiagnostic = () => undefined,
-    simulationRunId = null,
+    sceneId = null,
     mapLayerGroups = [],
     mapLayerGroupVisibility = {},
     referenceStyles = [],
@@ -514,7 +514,7 @@
     try {
       liveLayerController.sync({
         map: maplibreLiveMapPort(currentRuntime.map),
-        bindings: simulationRunId === null ? [] : liveMapLayers,
+        bindings: sceneId === null ? [] : liveMapLayers,
         objects,
         appearance: { theme: liveStyleTheme },
         groupVisible: liveLayerGroupVisible,
@@ -654,7 +654,7 @@
     if (!currentRuntime) return
     referenceLayerController.register({
       runtime: currentRuntime,
-      simulationRunId,
+      sceneId,
       styles: referenceStyles,
       appearance: { theme },
       layerGroups: mapLayerGroups,
@@ -1034,7 +1034,7 @@
     runtime
     referenceStyles
     mapLayerGroups
-    simulationRunId
+    sceneId
     untrack(() => registerReferenceLayers())
   })
 
@@ -1050,7 +1050,7 @@
     mapLayerGroupVisibility
     referenceStyles
     packSelections
-    simulationRunId
+    sceneId
     untrack(() => syncLiveLayers())
   })
 </script>
@@ -1062,12 +1062,12 @@
   style:--map-cover-left={`${cameraPadding.left}px`}
   bind:this={mapElement}
 ></div>
-{#if runtime !== null && simulationRunId !== null && physicalLayoutBindings.length > 0}
+{#if runtime !== null && sceneId !== null && physicalLayoutBindings.length > 0}
   {#key runtime.map}
-  {#key simulationRunId}
+  {#key sceneId}
   {#await import('./physical-layout/PhysicalExplorer.svelte') then { default: PhysicalExplorer }}
     <PhysicalExplorer suspendPickingForNavigation={runtime.suspendPickingForNavigation} bind:controlsOpen={physicalLayoutControlsOpen} rememberedMode={physicalLayoutMode} onmode={changedPhysicalLayoutMode} map={runtime.map} {objects} bindings={physicalLayoutBindings} hiddenCategoryIds={hiddenObjectCategoryIds}
-      {presentationFor} runId={simulationRunId as SimulationRunId} {perspectiveEpoch} {theme} clearTop={layoutClearTop} reservedPadding={cameraPadding} onDetailedOwners={setDetailedLayoutOwners}
+      {presentationFor} sceneId={sceneId as SceneId} {perspectiveEpoch} {theme} clearTop={layoutClearTop} reservedPadding={cameraPadding} onDetailedOwners={setDetailedLayoutOwners}
       suspended={physicalLayoutSuspended}
       onoverview={onObjectSelected} onopen={onPhysicalDisplay} onerror={onMapError} onconnect={interaction => physicalLayoutInteraction = interaction} />
   {:catch error}

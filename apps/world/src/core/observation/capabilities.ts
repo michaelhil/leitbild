@@ -22,7 +22,7 @@ const readingSchema = z.object({ ref: observableRefSchema, value: z.union([z.boo
 /**
  * What an element leads with once it has been stopped (D-E, amending D-86): `lead`, what verifies the stop, first. It
  * has been stopped while every reading of one of the `when` sets holds (the commands one action that stops it writes,
- * as that action wrote them). Static: World reads the `when` refs each sample, so no Run stores a stop.
+ * as that action wrote them). Static: World reads the `when` refs each sample, so no scene stores a stop.
  */
 export const stoppedLeadSchema = z.object({
   when: z.array(z.array(readingSchema).min(1).max(16)).min(1).max(4),

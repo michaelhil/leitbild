@@ -1,7 +1,7 @@
 export type StartupStepId =
   | 'route'
   | 'interface'
-  | 'simulation-run'
+  | 'scene'
   | 'snapshot'
   | 'map'
   | 'objects'
@@ -28,7 +28,7 @@ export interface StartupStep {
 export const createStartupSteps = (nowMs = performance.now()): ReadonlyArray<StartupStep> => [
   { id: 'route', label: 'Read route', status: 'pending' },
   { id: 'interface', label: 'Prepare interface', status: 'pending' },
-  { id: 'simulation-run', label: 'Open Simulation Run', status: 'pending' },
+  { id: 'scene', label: 'Open scene', status: 'pending' },
   { id: 'snapshot', label: 'Load snapshot', status: 'pending' },
   { id: 'map', label: 'Start map', status: 'pending', startedAtMs: nowMs },
   { id: 'objects', label: 'Render operational objects', status: 'pending' },
@@ -148,10 +148,10 @@ export const startupHasFailed = (steps: ReadonlyArray<StartupStep>): boolean =>
 
 /** The startup checklist shows while steps run or after one failed; once every step succeeded there is nothing to read. */
 export const startupModalShouldShow = (config: {
-  readonly routeMode: 'picker' | 'simulation-run'
+  readonly routeMode: 'picker' | 'scene'
   readonly dismissed: boolean
   readonly steps: ReadonlyArray<StartupStep>
 }): boolean =>
-  config.routeMode === 'simulation-run'
+  config.routeMode === 'scene'
   && !config.dismissed
   && !startupIsReady(config.steps)

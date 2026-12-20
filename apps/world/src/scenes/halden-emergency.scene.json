@@ -83,7 +83,7 @@
       "title": "Judge the exercise",
       "description": "Optional. The Dispatch panel needs no guide; this one card says how to judge your 30 minutes.",
       "steps": [
-        {"id": "explore", "title": "Judge the 30 minutes", "instruction": "Calls keep coming for 30 minutes. At any stopping point, compare actual arrival times from history with the objectives: P1 within 8 min, the guest harbour car fire within 4 min and P2 within 12 min. Copy the Run before trying a different approach. Acknowledging this card records your choice to continue, not a score.", "completion": {"kind": "acknowledge"}}
+        {"id": "explore", "title": "Judge the 30 minutes", "instruction": "Calls keep coming for 30 minutes. At any stopping point, compare actual arrival times from history with the objectives: P1 within 8 min, the guest harbour car fire within 4 min and P2 within 12 min. Copy the scene before trying a different approach. Acknowledging this card records your choice to continue, not a score.", "completion": {"kind": "acknowledge"}}
       ]
     },
     "says": [

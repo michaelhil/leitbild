@@ -23,7 +23,7 @@ export const relaxToward = (current: number, target: number, dtSeconds: number, 
 
 /**
  * The read record's instrument (process-plant/read-record.ts): told of every code default the helpers below
- * return, with the component and the key. It is set only by a dry run that describes a Plant, never in a Run; with it
+ * return, with the component and the key. It is set only by a dry run that describes a Plant, never in a scene; with it
  * unset the helpers do exactly what they did before.
  */
 let codeDefaultObserver: ((component: ParameterHolder, key: string, value: unknown) => void) | null = null

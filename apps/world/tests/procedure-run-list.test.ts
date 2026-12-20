@@ -16,7 +16,7 @@ const state = procedureControlStateSchema.parse({ runs: [{ ...procedureTestRun('
   observations: [{ stepId: 'first', simulationTime: at, result: { status: 'satisfied', evidence: [{ retained: 'historical-observation-proof-canary' }] } }],
 }] })
 
-test('the default Run list preserves placekeeping, authority, source pins and decision actors without duplicating historical proof', () => {
+test('the default run list preserves placekeeping, authority, source pins and decision actors without duplicating historical proof', () => {
   const before = structuredClone(state)
   const input = procedureRunsListInputSchema.parse({})
   const result = projectProcedureRuns(state, input.includeEvidence)

@@ -1,15 +1,15 @@
 import type { CompiledScene, ObjectId, OperationalObject, SceneExecutionState, SimulationClockState } from '../../core/model/index.ts'
-import { runRolesOf } from '../../core/model/index.ts'
+import { sceneRolesOf } from '../../core/model/index.ts'
 import { noteAction, type CommandFeedback } from '../command-feedback.ts'
 import { roleSetText } from './role-controller.ts'
 import { sameRoleSet } from './role-session.ts'
 
 /**
- * A connection to a role Run tags every message with the epoch of the role
+ * A connection to a role scene tags every message with the epoch of the role
  * set it was produced for. The gate admits messages of the current epoch and
  * later ones; a ready message of a newer epoch carries a fresh snapshot that
- * replaces every Run-scoped store, and nothing from an older epoch is applied
- * after that. A Run without roles sends no epochs and the gate admits all.
+ * replaces every scene-scoped store, and nothing from an older epoch is applied
+ * after that. A scene without roles sends no epochs and the gate admits all.
  * Epochs count per connection: a new connection starts a new gate.
  */
 export interface PerspectiveGate {
@@ -17,7 +17,7 @@ export interface PerspectiveGate {
   readonly epoch: () => number
   /** Whether a message tagged with this epoch may still be applied. */
   readonly admits: (epoch: number | undefined) => boolean
-  /** A ready message: true when its snapshot must replace the Run stores. */
+  /** A ready message: true when its snapshot must replace the scene stores. */
   readonly adopt: (epoch: number) => boolean
 }
 
@@ -41,7 +41,7 @@ export interface PerspectiveSnapshot {
   readonly clock?: SimulationClockState
 }
 
-/** A role Run's ready message: its epoch, the role set it began, and everything the screen keeps of the Run. */
+/** A role scene's ready message: its epoch, the role set it began, and everything the screen keeps of the scene. */
 export interface RealtimePerspective {
   readonly epoch: number
   readonly roleIds: ReadonlyArray<string>
@@ -51,10 +51,10 @@ export interface RealtimePerspective {
 }
 
 /**
- * Every Run-scoped store a World screen keeps for one perspective. Map
- * viewport, panel sizes, theme and rail width are not Run-scoped and stay.
+ * Every scene-scoped store a World screen keeps for one perspective. Map
+ * viewport, panel sizes, theme and rail width are not scene-scoped and stay.
  */
-export interface RunScopedStores {
+export interface SceneScopedStores {
   readonly compiledScene: CompiledScene
   readonly objects: ReadonlyArray<OperationalObject>
   readonly sceneState: SceneExecutionState | undefined
@@ -84,10 +84,10 @@ export const storesForPerspective = (
   screen: ScreenPerspective,
   /** Whether an object may be the starting selection; the first that may is selected. */
   startsSelected: (object: OperationalObject) => boolean,
-): RunScopedStores => {
+): SceneScopedStores => {
   const { snapshot, compiledScene } = perspective
-  const declaration = runRolesOf(compiledScene)
-  if (declaration === null) throw new Error(`A role perspective arrived for a Run whose scene declares no roles: ${compiledScene.id}`)
+  const declaration = sceneRolesOf(compiledScene)
+  if (declaration === null) throw new Error(`A role perspective arrived for a scene whose scene declares no roles: ${compiledScene.id}`)
   const played = roleSetText(declaration, perspective.roleIds)
   return {
     compiledScene,
@@ -105,7 +105,7 @@ export const storesForPerspective = (
 }
 
 /**
- * The perspective a screen's Run-scoped requests belong to. A request's
+ * The perspective a screen's scene-scoped requests belong to. A request's
  * answer is applied only while the screen still holds the role set it was
  * asked under.
  */

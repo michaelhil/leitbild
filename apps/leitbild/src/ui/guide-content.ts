@@ -119,9 +119,9 @@ export const GUIDE_PAGES: ReadonlyArray<GuidePage> = [
       },
       {
         id: 'workspaces', title: 'Workspaces',
-        body: 'A Workspace holds the scenes you can start, your running simulations (Runs) and your AI conversations. There are no accounts: anyone can create one, and each has its own address to bookmark or share. Workspaces are public: anyone can see, open, change or delete them.',
-        why: 'An experiment’s Runs and conversations stay together under one link.',
-        media: { kind: 'diagram', diagram: 'workspaces', alt: 'A Workspace at its own address holds World (scenes, Runs, what-if copies) and Agents (conversations, the Assistant, your AI agents).' },
+        body: 'A Workspace holds the scenes you can start, your running simulations (scenes) and your AI conversations. There are no accounts: anyone can create one, and each has its own address to bookmark or share. Workspaces are public: anyone can see, open, change or delete them.',
+        why: 'An experiment’s scenes and conversations stay together under one link.',
+        media: { kind: 'diagram', diagram: 'workspaces', alt: 'A Workspace at its own address holds World (scenes, what-if copies) and Agents (conversations, the Assistant, your AI agents).' },
         action: { kind: 'demo', label: 'Try a demo', demo: null, helper: 'A demo creates a Workspace for you.' },
         wiki: [wiki('getting-started.md', 'Getting started'), wiki('user-interface/index.md', 'User interface')],
       },

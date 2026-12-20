@@ -115,11 +115,11 @@ describe('finite closed-primary RHR delivery', () => {
   test('actual high-temperature/full-pressure protection holds both finite barriers despite open demands', () => {
     const runtime = createProcessPlantRuntime({ system })
     const protection = createProcessPlantProtectionRunner({ system, protection: system.automation })
-    protection.evaluate({ runtime, elapsedMs: 0, simulationRunId: 'run:sdc-barriers' as never, sourceRuntimeId: 'process-plant.local' })
+    protection.evaluate({ runtime, elapsedMs: 0, sceneId: 'run:sdc-barriers' as never, sourceRuntimeId: 'process-plant.local' })
     for (const train of ['A', 'B']) for (const barrier of [1, 2]) runtime.writeCommand({ type: 'setVariable', path: `rhrShutdownSuctionValve${train}${barrier}.positionFraction` as VariablePath, value: 1 })
     for (let second = 0; second < 10; second++) {
       runtime.tick(1000)
-      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run:sdc-barriers' as never, sourceRuntimeId: 'process-plant.local' })
+      protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'run:sdc-barriers' as never, sourceRuntimeId: 'process-plant.local' })
     }
     for (const train of ['A', 'B']) {
       for (const barrier of [1, 2]) {

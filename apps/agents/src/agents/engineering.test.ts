@@ -29,7 +29,7 @@ const receiptFrom=(result:unknown):EngineeringReceipt=>(result as {data:{results
 test('recorded flow evidence drives heat-transport arithmetic and changed assumptions through actual tools',async()=>{
   // The owner fixture tests the Agents boundary; World tests admit and acquire
   // the actual maintenance profile. No model provider or plant is simulated here.
-  const source={workspaceId:'6f1c4b8e-3a2d-4c1b-9f0e-1a2b3c4d5e6f',moduleId:'world',type:'world.simulation-run',id:'flow-fixture'}
+  const source={workspaceId:'6f1c4b8e-3a2d-4c1b-9f0e-1a2b3c4d5e6f',moduleId:'world',type:'world.scene',id:'flow-fixture'}
   const basis=engineeringInputBasisSchema.parse({source,profile:'plant-thermal',subjectId:'plant:flow-fixture',profileRevision:'engineering-research-1',
     frame:{epoch:crypto.randomUUID(),compiledDigest:'a'.repeat(64),sequence:12,simulationAt:'2026-11-18T09:00:00.000Z',observedAt:'2026-11-18T10:00:00.000Z'},
     quantities:[{id:'pump.flowKgPerS',label:'Pump mass flow',quantity:'mass-flow',unit:'kg/s',value:350,quality:'good'}],digest:'b'.repeat(64)})
@@ -37,7 +37,7 @@ test('recorded flow evidence drives heat-transport arithmetic and changed assump
   const qualifications:unknown[]=[]
   const owner:Tool={name:'workspace_call',description:'Test-only owner qualification',parameters:{},execute:async(input)=>{
     qualifications.push(input)
-    return{success:true,data:{results:[{success:true,data:{allowed,...(allowed?{}:{code:'epoch_changed',reason:'Run reset'})}}]}}
+    return{success:true,data:{results:[{success:true,data:{allowed,...(allowed?{}:{code:'epoch_changed',reason:'Scene reset'})}}]}}
   }}
   const {service,registry,store}=fixture(owner)
   store.beginTurn({id:'capture',roomId:'room',agentId:'agent',startedAt:1})
@@ -66,7 +66,7 @@ test('recorded flow evidence drives heat-transport arithmetic and changed assump
   expect(receiptFrom(changed).inputDigest).not.toBe(receipt.inputDigest)
   expect(store.getCall('room','heat','call_1_0')?.result).toEqual(first)
   allowed=false
-  expect(await run('refused',input)).toMatchObject({success:false,data:{code:'epoch_changed'},error:'Run reset'})
+  expect(await run('refused',input)).toMatchObject({success:false,data:{code:'epoch_changed'},error:'Scene reset'})
   expect(qualifications).toHaveLength(5)
 },15_000)
 

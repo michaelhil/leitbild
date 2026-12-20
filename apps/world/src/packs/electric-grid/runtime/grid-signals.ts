@@ -1,7 +1,7 @@
 import type { GridRuntimeInstance } from './instance.ts'
 
 /**
- * A discrete Grid event for the Simulation Run journal: an alarm transition or a protection trip.
+ * A discrete Grid event for the scene journal: an alarm transition or a protection trip.
  * The runtime queues it; the adapter drains the queue after every advance or command and emits it
  * as an interaction signal.
  */

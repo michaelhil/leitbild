@@ -9,7 +9,7 @@ import type { ObservationDeclaration } from '../src/core/observation/capabilitie
 import { observableSchema, quantityUnits } from '../src/core/observation/model.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
-import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
+import { createSceneRegistry } from '../src/core/scenes/registry.ts'
 import { observationProviderFor } from '../src/features/displays/observation/port.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenes } from '../src/scenes/definitions.ts'
@@ -19,7 +19,7 @@ import { guardPlantTests } from './plant-hang-guard.ts'
 guardPlantTests()
 
 // T12, core half (plan v3.1 §2.2, Appendix F; rulings R25, R26): every declaring Pack names its observables with the
-// core quantities and unit codes; labels are unique within each object, "<object label> · <label>" is unique per Run,
+// core quantities and unit codes; labels are unique within each object, "<object label> · <label>" is unique per scene,
 // and so are object labels; plant `power` and grid `active-power` meet as `electric-power`. Measured on the two
 // four-unit Halden scenes, the power complex (with weather) and the loss of offsite power, and on the integrated
 // fixture of every Pack.
@@ -33,18 +33,18 @@ afterAll(async () => { for (const cleanup of cleanups.splice(0).reverse()) await
 describe('T12: observation coverage on the four-unit Halden', () => {
   for (const [preparedId, packs] of [['halden-normal-operation', ['process-plant', 'electric-grid', 'weather']], ['halden-offsite-power-restoration', ['process-plant', 'electric-grid']], [integrated.arranged.id, ['process-plant', 'electric-grid', 'weather']]] as const) test(`${preparedId}: core quantities and codes, unique labels, one electric power`, async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-coverage-'))
-    const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1,
+    const registry = createSceneRegistry({ idleRuntimeCloseDelayMs: -1,
       dataDir, workspaceId: newWorkspaceId(), preparedScenes: [...builtinScenes, integrated],
       compileScene: stored => compileScene(stored, assembly.packs, { routing }),
       runtimeAdapters: assembly.runtimeAdapters,
       sceneRuntimeResolver: createSceneRuntimeResolver({ packs: assembly.packs }),
     })
     cleanups.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
-    const run = await registry.create({ preparedId })
-    await run.setClock({ paused: true })
-    const port = run.observations({ id: 'actor:human:coverage' as ActorId, label: 'Coverage', role: 'operator' })
-    const objects = run.snapshot().objects
-    const observed = objects.filter(object => observationProviderFor(run.packs())(object) !== undefined)
+    const scene = await registry.create({ preparedId })
+    await scene.setClock({ paused: true })
+    const port = scene.observations({ id: 'actor:human:coverage' as ActorId, label: 'Coverage', role: 'operator' })
+    const objects = scene.snapshot().objects
+    const observed = objects.filter(object => observationProviderFor(scene.packs())(object) !== undefined)
     expect(new Set<string>(observed.map(object => object.packId))).toEqual(new Set(packs))
     expect(observed.filter(object => object.packId === 'process-plant')).toHaveLength(4)
 

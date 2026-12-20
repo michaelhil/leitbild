@@ -2,7 +2,7 @@
   import { tick, untrack } from 'svelte'
   import { embeddedViewFragment, embeddedViewPath, type EmbeddedViewListing } from '@leitbild/contracts'
   import type { Map as MapLibreMap } from 'maplibre-gl'
-  import type { OperationalObject, SimulationRunId } from '../../core/model/index.ts'
+  import type { OperationalObject, SceneId } from '../../core/model/index.ts'
   import { objectIdSchema } from '../../core/model/index.ts'
   import type { PackPhysicalScene } from '../../core/packs/scene.ts'
   import type { PackObjectPresentation } from '../../core/packs/protocol.ts'
@@ -40,11 +40,11 @@
   import { physicalScopeRegions } from '../map/physical-scene/scope-regions.ts'
   import { drawPhysicalFlowMark, type PhysicalFlowGlyph } from '../displays/physical-flow-marks.ts'
   import { physicalLayoutSources, type PhysicalLayoutBinding, type PhysicalLayoutMapInteraction } from './sources.ts'
-  import { readSimulationRunObject } from '../simulation-run-client.ts'
-  let { suspendPickingForNavigation, controlsOpen = $bindable(false), rememberedMode = '2d', onmode = () => {}, map, active = true, objects, bindings, hiddenCategoryIds, presentationFor, runId, perspectiveEpoch, suspended, theme, clearTop = 0, reservedPadding = { top: 0, right: 0, bottom: 0, left: 0 }, onDetailedOwners = () => {}, onoverview, onopen, onerror, onconnect = () => {} }: {
+  import { readSceneObject } from '../scene-client.ts'
+  let { suspendPickingForNavigation, controlsOpen = $bindable(false), rememberedMode = '2d', onmode = () => {}, map, active = true, objects, bindings, hiddenCategoryIds, presentationFor, sceneId, perspectiveEpoch, suspended, theme, clearTop = 0, reservedPadding = { top: 0, right: 0, bottom: 0, left: 0 }, onDetailedOwners = () => {}, onoverview, onopen, onerror, onconnect = () => {} }: {
     suspendPickingForNavigation?: (() => (() => void)) | undefined
     controlsOpen?: boolean
-    /** The representation remembered for this Run: 3D is brought back once, as a press on the switch would bring it. */
+    /** The representation remembered for this scene: 3D is brought back once, as a press on the switch would bring it. */
     rememberedMode?: ViewMode
     /** The map's 3D switch changed the representation. */
     onmode?: (mode: ViewMode) => void
@@ -54,7 +54,7 @@
     bindings: ReadonlyArray<PhysicalLayoutBinding>
     hiddenCategoryIds: ReadonlyArray<string>
     presentationFor: (object: OperationalObject) => PackObjectPresentation
-    runId: SimulationRunId
+    sceneId: SceneId
     perspectiveEpoch: number
     suspended: boolean
     theme: 'light' | 'dark'
@@ -209,7 +209,7 @@
   })
   const inspectionSource = $derived.by(() => {
     if (inspectionState === null) return null
-    const envelope = layoutInspectionEnvelope({ workspaceId: activeWorkspaceId(), runId, state: inspectionState })
+    const envelope = layoutInspectionEnvelope({ workspaceId: activeWorkspaceId(), sceneId, state: inspectionState })
     return `${embeddedViewPath(envelope)}${embeddedViewFragment(envelope)}`
   })
   const closeInspection = (returnFocus = false): void => {
@@ -261,7 +261,7 @@
     origin: location.origin, frame: () => inspectionFrame?.contentWindow ?? null,
     post: (frame, message) => (frame as Window).postMessage(message, location.origin),
     open: listing => {
-      if (listing.envelope.subject.workspaceId !== activeWorkspaceId() || String(listing.envelope.subject.id) !== String(runId) || listing.envelope.moduleId !== 'world') return onerror('Physical layout inspection requested a display outside this Run')
+      if (listing.envelope.subject.workspaceId !== activeWorkspaceId() || String(listing.envelope.subject.id) !== String(sceneId) || listing.envelope.moduleId !== 'world') return onerror('Physical layout inspection requested a display outside this scene')
       onopen(listing)
       closeInspection()
     },
@@ -286,8 +286,8 @@
 
   $effect(() => {
     const current = controller
-    const run = runId
-    const sources = physicalLayoutSources({ bindings, objects, hiddenCategoryIds, presentationFor, readObject: objectId => readSimulationRunObject(run, objectId) })
+    const scene = sceneId
+    const sources = physicalLayoutSources({ bindings, objects, hiddenCategoryIds, presentationFor, readObject: objectId => readSceneObject(scene, objectId) })
     untrack(() => current?.setSources(sources))
   })
   $effect(() => { void theme; const element = controller?.surface.element; if (!element) return; const palette = untrack(() => physicalLayoutPalette(element)); draftingPalette = palette; untrack(() => { controller?.setPalette(palette); overviewLayer?.setPalette(palette) }); const color = (role: string) => `rgb(${palette.materials[role]!.map(channel => channel * 255).join(' ')})`; draftingColors = { line: color('line'), allowance: color('outage'), access: color('access') } })
@@ -296,7 +296,7 @@
     const current = controller, target = draftingCanvas, colors = draftingColors, palette = draftingPalette, width = size.width, height = size.height
     if (!target || !current || !colors || !palette) { paintQueue.cancel(); return }
     const sceneViews = paintScenes, marks = flowMarks, selection = highlighted, scopeId = focusedScopeId
-    const intent = { scene: annotationSceneKey, screen: screenRevision, style: paintRevision, focus: focusedId, group: focusedGroupId, active, suspended, documentVisible, theme, runId, perspectiveEpoch, objects, bindings, hiddenCategoryIds, covers: controlCovers }
+    const intent = { scene: annotationSceneKey, screen: screenRevision, style: paintRevision, focus: focusedId, group: focusedGroupId, active, suspended, documentVisible, theme, sceneId, perspectiveEpoch, objects, bindings, hiddenCategoryIds, covers: controlCovers }
     const pose = JSON.stringify(current.cameraPose()), ratio = window.devicePixelRatio || 1
     const covers = controlCovers
     const drafting = !active || suspended || !documentVisible ? [] : sceneViews.flatMap(presentation => {
@@ -313,7 +313,7 @@
         || focusedId !== intent.focus || focusedGroupId !== intent.group || focusedScopeId !== scopeId
         || active !== intent.active || suspended !== intent.suspended || documentVisible !== intent.documentVisible
         || theme !== intent.theme || draftingPalette !== palette || draftingColors !== colors
-        || runId !== intent.runId || perspectiveEpoch !== intent.perspectiveEpoch || objects !== intent.objects || bindings !== intent.bindings || hiddenCategoryIds !== intent.hiddenCategoryIds
+        || sceneId !== intent.sceneId || perspectiveEpoch !== intent.perspectiveEpoch || objects !== intent.objects || bindings !== intent.bindings || hiddenCategoryIds !== intent.hiddenCategoryIds
         || controlCovers !== intent.covers || flowMarks !== marks || highlighted !== selection
         || size.width !== width || size.height !== height || (window.devicePixelRatio || 1) !== ratio
         || JSON.stringify(current.cameraPose()) !== pose
@@ -336,7 +336,7 @@
   $effect(() => { overviewLayer?.update(!active || suspended ? [] : scenes) })
   $effect(() => { onDetailedOwners(!active || suspended ? [] : scenes.filter(scene => scene.status === 'ready').map(scene => scene.descriptor.targetObjectId)) })
   $effect(() => {
-    void scenes; void objects; void runId; void perspectiveEpoch; void suspended; void documentVisible; void active; void inspected
+    void scenes; void objects; void sceneId; void perspectiveEpoch; void suspended; void documentVisible; void active; void inspected
     untrack(() => {
     const needed = new Set<string>()
     for (const [id, snapshot] of snapshots) {
@@ -349,7 +349,7 @@
       if (!physicalExplorerNeedsLive({ active, documentVisible, suspended, sourceLoaded: Boolean(controller?.scene(scene.descriptor.id)), locationValid: scene.descriptor.locationValid, representation: scene.status, statusLayer: scene.view.live, drawingId: scene.descriptor.id, inspectedDrawingId: inspected?.drawingId ?? null })) continue
       const owner = objects.find(object => object.id === scene.descriptor.targetObjectId)
       if (owner === undefined) continue
-      const expected = { runId, layoutObjectId: objectIdSchema.parse(scene.descriptor.id), revision: scene.descriptor.revision, objectId: owner.id, packId: owner.packId, targetsDigest: scene.descriptor.targetsDigest }
+      const expected = { sceneId, layoutObjectId: objectIdSchema.parse(scene.descriptor.id), revision: scene.descriptor.revision, objectId: owner.id, packId: owner.packId, targetsDigest: scene.descriptor.targetsDigest }
       const key = JSON.stringify([expected, perspectiveEpoch])
       needed.add(scene.descriptor.id)
       if (sessions.get(scene.descriptor.id)?.key === key) continue

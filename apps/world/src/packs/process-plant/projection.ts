@@ -93,7 +93,7 @@ const activeLifecycles = (
     .filter(lifecycle => lifecycle.active && !lifecycle.shelved && !lifecycle.suppressed && !lifecycle.outOfService)
 }
 
-// A declared energy rate as it reads now, at the Run time the runtime stands
+// A declared energy rate as it reads now, at the scene time the runtime stands
 // at. The compiler declares every rate a solved power, so it reads a number.
 const energyReading = (
   plant: ProcessPlantRuntimeInstance,
@@ -158,7 +158,7 @@ const membersOf = (plant: CompiledProcessPlant, group: string): number => {
   return known.get(group) ?? 0
 }
 
-// Who an actor id names, by the kind in it: an AI agent, the Run itself (its scene timeline), or a person.
+// Who an actor id names, by the kind in it: an AI agent, the scene itself (its scene timeline), or a person.
 const actorKind = (actorId: string): NonNullable<AlertState['acknowledgedBy']> => {
   const kind = actorId.split(':')[1]
   return kind === 'ai' ? 'ai' : kind === 'system' || kind === 'scene-timeline' ? 'system' : 'person'
@@ -168,7 +168,7 @@ const actorKind = (actorId: string): NonNullable<AlertState['acknowledgedBy']> =
  * The unit's alarms and trips in the core alert slot (plan v3.1 §2.2, A2):
  * those annunciating, and those returned to normal still unacknowledged, with
  * their facets. Every field is a pure function of the persisted I&C state:
- * `raisedAt` is the occurrence's plant time (`lastActiveElapsedMs`) at the Run
+ * `raisedAt` is the occurrence's plant time (`lastActiveElapsedMs`) at the scene
  * time the Plant started, so an entry holds while its state does (A3).
  */
 const alertsOf = (objectId: string, plant: ProcessPlantRuntimeInstance, simulationTime: IsoTimestamp): ReadonlyArray<AlertState> => {
@@ -215,7 +215,7 @@ const alertsOf = (objectId: string, plant: ProcessPlantRuntimeInstance, simulati
  * One alert per challenged critical safety function (lead ruling Q7): its
  * path's colour as its priority, its status in words that hold while the
  * path does (no live value), its function's observable named. Each path is
- * one occurrence, which keeps the Run time it came in at from the object's
+ * one occurrence, which keeps the scene time it came in at from the object's
  * own alerts while the tree ends there. The I&C annunciates no status tree,
  * so nothing acknowledges one: it reads until the function is no longer
  * challenged that way.
@@ -257,7 +257,7 @@ export const projectedProcessPlantUnit = (config: {
   readonly plant: ProcessPlantRuntimeInstance | undefined
   /** Wall time, for `updatedAt`. */
   readonly at: IsoTimestamp
-  /** The Run time the Plant's runtime stands at, for its readings. */
+  /** The scene time the Plant's runtime stands at, for its readings. */
   readonly simulationTime: IsoTimestamp
   readonly connected?: boolean
   /** Why the Plant's engine does not run (an LD-01 Plant with no usable native engine, or one that failed). */
@@ -351,7 +351,7 @@ export const projectedProcessPlantUnit = (config: {
 }
 
 // What makes a projection new: everything but its wall time. Its energy
-// readings carry their Run time, so a running Plant's are new each step.
+// readings carry their scene time, so a running Plant's are new each step.
 export const processPlantProjectionKey = (object: OperationalObject): string => {
   const parsed = processPlantUnitPackDataSchema.safeParse(object.packData)
   const projection = parsed.success ? parsed.data.projection : undefined

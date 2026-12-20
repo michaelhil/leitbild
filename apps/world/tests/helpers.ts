@@ -1,5 +1,5 @@
-import type { SimulationRunId } from '../src/core/model/index.ts'
-import type { IdleRuntimeCloseTimer } from '../src/core/simulation-runs/registry.ts'
+import type { SceneId } from '../src/core/model/index.ts'
+import type { IdleRuntimeCloseTimer } from '../src/core/scenes/registry.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import type { StoredScene } from '../src/core/scenes/stored.ts'
 import { createSceneRuntimeResolver,type SceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
@@ -19,7 +19,7 @@ export const createTestSceneRuntimeResolver = (): SceneRuntimeResolver => create
 })
 
 export const testSceneAuthoring = () => ({
-  // A test uses its Run without a lease. The app closes such a Run after 30 s, which a test passes on a busy machine; a test of
+  // A test uses its scene without a lease. The app closes such a scene after 30 s, which a test passes on a busy machine; a test of
   // that closing sets its own delay after these fields.
   idleRuntimeCloseDelayMs: -1,
   preparedScenes: testScenes,
@@ -36,16 +36,16 @@ export const createTestPackRuntimeAdapters = (): ReadonlyArray<PackRuntimeAdapte
   ]
 }
 
-export const testSimulationRunId = (suffix: string): SimulationRunId =>
-  `run-${suffix}` as SimulationRunId
+export const testSceneId = (suffix: string): SceneId =>
+  `scene-${suffix}` as SceneId
 
 export const testRuntimeConnectionConfig = (config: {
-  readonly simulationRunId: SimulationRunId
+  readonly sceneId: SceneId
   readonly runtimeIds: ReadonlyArray<string>
   readonly initialObjects?: PackSceneRuntimeConfig['initialObjects']
   readonly runtimeConfig?: unknown
 }): PackRuntimeConnectionConfig => ({
-  simulationRunId: config.simulationRunId,
+  sceneId: config.sceneId,
   scene: {
     preparedId: 'scene:test-runtime',
     runtimeIds: config.runtimeIds,
@@ -58,7 +58,7 @@ export const testRuntimeConnectionConfig = (config: {
 })
 
 /**
- * A Run registry's idle-close countdowns on virtual time: a test advances it
+ * A scene registry's idle-close countdowns on virtual time: a test advances it
  * explicitly and each close that falls due has finished when advance returns.
  */
 export const createManualIdleTimer = () => {

@@ -9,7 +9,7 @@
   import { simulationTimeAt } from '../simulation-clock.ts'
   import { procedureViewKey, procedureCategories, procedureOperatorRows, procedureLineChecks, procedureLineCheckEvidence, procedureCheckVersion, procedureChipTarget, procedureUsageHref, procedureTagLabels, procedureJudgementLine, procedureFoldoutBeforeStart, procedurePriorFoldout, procedureDecisionAgainst, procedureLightRows, procedureLightTone, procedureReferenceNotice, procedureStepCounterText, procedureReadingName, procedureReadingText, procedureRequirementText, procedureEvidenceStatusWord, type ProcedureLineCheck, type StepItem, procedureStepTagBindings, procedureTextSegments, procedureBlockLabel, procedureObservationEvidence, procedureSampledEvidence, procedureObservationBasis, procedureObservationLabel, procedureSourceEvidenceRequest, procedureUnitJump } from './procedure-view.ts'
   import type {
-    SimulationRunId,
+    SceneId,
     SimulationClockState,
     OperationalObject,
     ObjectId,
@@ -95,7 +95,7 @@
   } from '../window-bounds.ts'
 
   interface Props {
-    readonly simulationRunId: SimulationRunId
+    readonly sceneId: SceneId
     readonly plantId: string
     readonly provider: PackProcedureContribution
     readonly unitName?: string
@@ -112,7 +112,7 @@
     /** Raised by the route when this unit's procedures are opened again: focus this window (and its requested procedure). */
     readonly inputFocus?: ProcedureInputFocus | undefined
     readonly focusRequest?: number
-    /** The Run an AI agent last started on this unit, a new object per start: shown without raising or focusing this window. */
+    /** The run an AI agent last started on this unit, a new object per start: shown without raising or focusing this window. */
     readonly aiStart?: { readonly runId: ProcedureRunId } | undefined
     readonly selectUnit: (objectId: ObjectId) => void
     /** Opens a display in the Workspace's process display window, where it can be operated. */
@@ -121,7 +121,7 @@
     readonly asSurface?: boolean
     /** Asks the Host to show this unit's procedures on another screen; absent on a page that is itself a screen's surface. */
     readonly placeOnScreen?: (() => void) | undefined
-    /** The page is out of sight (an external screen at rate 0): the window asks the Run nothing until it is false again. */
+    /** The page is out of sight (an external screen at rate 0): the window asks the scene nothing until it is false again. */
     readonly paused?: boolean
     readonly close: () => void
   }
@@ -171,7 +171,7 @@
   }
 
   let {
-    simulationRunId,
+    sceneId,
     plantId,
     provider,
     unitName = undefined,
@@ -264,7 +264,7 @@
   /** The unit the shown document was loaded for; its scroll position is remembered under that unit. */
   let documentScope: ProcedureRunScope | null = null
   const procedureScrollPositions = new Map<string, number>()
-  /** What this window last showed of its Run; an AI agent's move is the difference it follows. */
+  /** What this window last showed of its run; an AI agent's move is the difference it follows. */
   let followMark: ProcedureFollowMark | null = null
   let followTimer: number | null = null
   /** The AI start this window was asked to show, until it does; and the last start taken. */
@@ -349,7 +349,7 @@
   let refreshVisibleCheck: (() => Promise<void>) | undefined
   $effect(() => {
     const request = checkRequest
-    const runId = simulationRunId
+    const runId = sceneId
     checkSample = undefined
     if (!request) return
     const abort = new AbortController()
@@ -416,7 +416,7 @@
     const sample = checkSample
     return sample && checkRequest && sample.view.runId === checkRequest.runId && sample.view.stepId === checkRequest.stepId && sample.revision === checkVersion ? sample.view.indications ?? [] : []
   }
-  const lineReadKey = (tagId: string) => JSON.stringify([simulationRunId, plantId, document?.source.revision, document?.sourcePath, tagId])
+  const lineReadKey = (tagId: string) => JSON.stringify([sceneId, plantId, document?.source.revision, document?.sourcePath, tagId])
   let lineReadings = $state<Record<string, string>>({})
   const readLineIndications = async (line: ProcedureLineCheck): Promise<void> => {
     const unit = currentUnitContext
@@ -426,7 +426,7 @@
       const key = lineReadKey(tagId)
       let formatted: string
       try {
-        formatted = procedureDisplayReading((await readProcedureTagValue(simulationRunId, unit.plantId, tag, unit.provider ?? provider)).formatted)
+        formatted = procedureDisplayReading((await readProcedureTagValue(sceneId, unit.plantId, tag, unit.provider ?? provider)).formatted)
       } catch {
         formatted = 'Unavailable'
       }
@@ -435,7 +435,7 @@
   }
   const driverView = $derived(procedureDriverView(selectedProcedureRun))
   const requestedInputRun = $derived(selectedProcedureRun && currentProcedureInput(selectedProcedureRun) ? selectedProcedureRun : null)
-  const displayedInputFocus = $derived(requestedInputRun ? procedureInputFocusFor(simulationRunId, requestedInputRun) : null)
+  const displayedInputFocus = $derived(requestedInputRun ? procedureInputFocusFor(sceneId, requestedInputRun) : null)
   const displayedInputMatches = $derived(displayedInputFocus !== null && procedureInputDocumentMatches(document, displayedInputFocus))
   const inputStepLabel = $derived(requestedInputRun?.inputRequest ? runDocuments.get(procedureRunDocumentKey(requestedInputRun))?.steps.find(step => step.id === requestedInputRun.inputRequest!.stepId)?.label : undefined)
   let handledInputFocus: ProcedureInputFocus | undefined
@@ -447,7 +447,7 @@
   const foldoutSidePaneWidth = 1080
   let documentPaneWidth = $state(0)
   type TagOwner = Pick<ProcedureDocument, 'tags' | 'annotations'>
-  // A document's own foldout, or on a reference document the foldout of the procedure that sent the Run there.
+  // A document's own foldout, or on a reference document the foldout of the procedure that sent the run there.
   const pinnedFoldout = $derived.by(() => {
     if (!document) return null
     const wide = documentPaneWidth >= foldoutSidePaneWidth
@@ -784,7 +784,7 @@
       const loadTagValidation = async (): Promise<ReadonlyMap<string, ProcedureTagValidation>> => {
         try {
           setLoadStage('tags', 'running', `${nextDocument.tags.length} tags`)
-          const nextTagValidation = await validateProcedureTags(simulationRunId, targetUnit.plantId, nextDocument.tags, targetUnit.provider ?? provider)
+          const nextTagValidation = await validateProcedureTags(sceneId, targetUnit.plantId, nextDocument.tags, targetUnit.provider ?? provider)
           const missingCount = [...nextTagValidation.values()].filter(validation => validation.status === 'missing').length
           if (!disposed && requestId === latestProcedureLoadRequest) setLoadStage('tags', 'done', missingCount === 0
             ? `${nextDocument.tags.length} tags resolved`
@@ -799,7 +799,7 @@
         try {
           setLoadStage('csfs', 'running', `${csfIds.length} functions`)
           const nextCsfEvaluations = csfIds.length > 0
-            ? await evaluateProcedureCsfs(simulationRunId, targetUnit.plantId, csfIds, targetUnit.provider ?? provider)
+            ? await evaluateProcedureCsfs(sceneId, targetUnit.plantId, csfIds, targetUnit.provider ?? provider)
             : new Map<string, ProcedureCsfEvaluation>()
           if (!disposed && requestId === latestProcedureLoadRequest) setLoadStage('csfs', 'done', `${nextCsfEvaluations.size} functions evaluated`)
           return nextCsfEvaluations
@@ -830,7 +830,7 @@
     const request = latestProcedureLoadRequest
     if (!current) return
     await recording('run', async () => { try {
-      await startProcedureRun(simulationRunId, {
+      await startProcedureRun(sceneId, {
         sourceId: current.source.sourceId,
         sourceRevision: current.source.revision,
         procedureId: current.procedureId,
@@ -846,7 +846,7 @@
     const request = latestProcedureLoadRequest
     if (!activeRun) return false
     try {
-      await closeProcedureRun(simulationRunId, { runId: activeRun.runId, status })
+      await closeProcedureRun(sceneId, { runId: activeRun.runId, status })
       await refreshRuns()
       return !disposed && request === latestProcedureLoadRequest
     } catch (err) {
@@ -889,7 +889,7 @@
     })
   }
 
-  // An AI agent driving the shown Run moves this window on with it, once the
+  // An AI agent driving the shown run moves this window on with it, once the
   // person has left the window alone; it never takes focus.
   const followAiDriver = (): void => {
     if (disposed || !document) return
@@ -912,7 +912,7 @@
     aiStartRunId = null
     followMark = procedureFollowMark(shown.documentKey, shown.run)
     if (action.kind === 'scroll') scrollToProcedureStep(action.stepId)
-    // A Run shown opens at its current step, as the person's own confirmed transfer opens its destination.
+    // A run shown opens at its current step, as the person's own confirmed transfer opens its destination.
     if (action.kind === 'show') void loadProcedure(action.run.procedureId, true, {
       sourceId: action.run.sourceId,
       sourceRevision: action.run.sourceRevision,
@@ -1053,10 +1053,10 @@
       error = `Procedure branch target step not found: ${branch.target}`
       return
     }
-    await transitionProcedureRun(simulationRunId, { runId: selectedRun.runId, stepId: fromStep.id, branchIndex: fromStep.branches.indexOf(branch) })
+    await transitionProcedureRun(sceneId, { runId: selectedRun.runId, stepId: fromStep.id, branchIndex: fromStep.branches.indexOf(branch) })
     await refreshRuns()
     scrollToProcedureStep(targetStep.id)
-    // Keyboard focus follows the Run to its new current step.
+    // Keyboard focus follows the run to its new current step.
     await tick()
     procedureDocumentBodyElement?.querySelector<HTMLElement>(`[data-procedure-step-id="${CSS.escape(targetStep.id)}"] h3`)?.focus({ preventScroll: true })
   }
@@ -1113,7 +1113,7 @@
   }
 
   // Only the current step's branches act at once; another step's branch first says
-  // where the Run stands and where the branch takes it.
+  // where the run stands and where the branch takes it.
   const branchIsOffPath = (step: ProcedureStep): boolean =>
     currentProcedureStep !== null && currentProcedureStep.step.id !== step.id
 
@@ -1134,7 +1134,7 @@
       if (branch.targetKind === 'step') await completeStepAndJump(fromStep, branch)
       else if (branch.targetKind === 'procedure') await openProcedureTransition(fromStep, branch)
       else if (branch.targetKind !== 'unknown') {
-        await transitionProcedureRun(simulationRunId, { runId: selectedRun.runId, stepId: fromStep.id, branchIndex: fromStep.branches.indexOf(branch) })
+        await transitionProcedureRun(sceneId, { runId: selectedRun.runId, stepId: fromStep.id, branchIndex: fromStep.branches.indexOf(branch) })
         await refreshRuns()
         // A finished procedure hands the screen back to whatever is in effect, as a Return says.
         const inEffect = branch.targetKind === 'end' ? procedureRunInEffect(runs, currentScope) : null
@@ -1175,7 +1175,7 @@
     if (!transition || busy) return
     try {
       pendingControl = branchControlKey(transition.fromStep, transition.branch)
-      await transitionProcedureRun(simulationRunId, {
+      await transitionProcedureRun(sceneId, {
         runId: transition.sourceRunId,
         stepId: transition.fromStep.id,
         branchIndex: transition.fromStep.branches.indexOf(transition.branch),
@@ -1209,13 +1209,13 @@
     })
   }
 
-  // Take over (claim as a person) also pauses an AI driver; hand back (release) shares the Run again.
+  // Take over (claim as a person) also pauses an AI driver; hand back (release) shares the run again.
   const driveSelectedRun = async (action: 'claim' | 'release'): Promise<void> => {
     const run = activeRun
     const request = latestProcedureLoadRequest
     if (!run) return
     await recording('drive', async () => { try {
-      await driveProcedureRun(simulationRunId, { runId: run.runId, action })
+      await driveProcedureRun(sceneId, { runId: run.runId, action })
       await refreshRuns()
     } catch (err) {
       if (!disposed && request === latestProcedureLoadRequest) error = errorMessage(err)
@@ -1227,7 +1227,7 @@
     const request = latestProcedureLoadRequest
     if (!current) return
     await recording('reset', async () => { try {
-      await resetProcedureRun(simulationRunId, {
+      await resetProcedureRun(sceneId, {
         sourceId: current.source.sourceId,
         procedureId: current.procedureId,
         scope: currentScope,
@@ -1331,7 +1331,7 @@
     if (!selectedRun) return false
     const request = latestProcedureLoadRequest
     try {
-      await updateProcedureStep(simulationRunId, {
+      await updateProcedureStep(sceneId, {
         runId: selectedRun.runId,
         stepId: step.id,
         ...update,
@@ -1346,7 +1346,7 @@
 
   const cycleStepAssessment = async (step: ProcedureStep): Promise<void> => {
     const current = stepStates.get(step.id)
-    // A checkmark records a judgement on its step; only a branch moves the Run.
+    // A checkmark records a judgement on its step; only a branch moves the run.
     await recording(`assess:${step.id}`, async () => { await updateStep(step, { assessment: assessmentAfter(current?.assessment) }) })
   }
 
@@ -1386,7 +1386,7 @@
     const unit = currentUnitContext.plantId
     try {
       csfRefreshInFlight = true
-      const result = await evaluateProcedureCsfs(simulationRunId, unit, csfs, currentProvider)
+      const result = await evaluateProcedureCsfs(sceneId, unit, csfs, currentProvider)
       if (!disposed && request === latestProcedureLoadRequest && unit === currentUnitContext.plantId) {
         csfEvaluations = result
         csfReadAt = new Date().toISOString()
@@ -1415,7 +1415,7 @@
       if (!tag || validationFor(tagId)?.status === 'missing') continue
       void (async () => {
         try {
-          const value = await readProcedureTagValue(simulationRunId, unit.plantId, tag, unit.provider ?? provider)
+          const value = await readProcedureTagValue(sceneId, unit.plantId, tag, unit.provider ?? provider)
           if (!disposed && generation === stepInfoGeneration) stepInfoReadings = { ...stepInfoReadings, [tagId]: { formatted: value.formatted } }
         } catch (err) {
           if (!disposed && generation === stepInfoGeneration) stepInfoReadings = { ...stepInfoReadings, [tagId]: { error: errorMessage(err) } }
@@ -1438,15 +1438,15 @@
   // A tag goes straight to its display window. Where the unit has no display for it or no window is offered, the dialog says why.
   const openTagDisplay = async (tagId: ProcedureTagId): Promise<void> => {
     const plan = procedureTagDisplayPlan(currentUnitContext.plantId, tagId, validationFor(tagId))
-    // A tag of a pinned foldout belongs to the procedure that sent the Run here, so this document cannot state why it has no display.
+    // A tag of a pinned foldout belongs to the procedure that sent the run here, so this document cannot state why it has no display.
     const foreign = tagFor(tagId) === undefined
     if (openDisplay === undefined || (plan.kind !== 'display' && !foreign)) {
       openTagId = tagId
       return
     }
     try {
-      const view = await readDefaultDisplay(simulationRunId, plan.kind === 'display' ? plan.subject : `${currentUnitContext.plantId}#${tagId}`)
-      openDisplay(tagDisplayListing(tagId, defaultDisplayEnvelope({ workspaceId: activeWorkspaceId(), simulationRunId, view })))
+      const view = await readDefaultDisplay(sceneId, plan.kind === 'display' ? plan.subject : `${currentUnitContext.plantId}#${tagId}`)
+      openDisplay(tagDisplayListing(tagId, defaultDisplayEnvelope({ workspaceId: activeWorkspaceId(), sceneId, view })))
     } catch (err) {
       // The dialog composes the same display and states the refusal.
       if (foreign) error = errorMessage(err)
@@ -1469,7 +1469,7 @@
     basisError = null
     basisLoading = true
     try {
-      const evidence = await readProcedureSourceEvidence(simulationRunId, request)
+      const evidence = await readProcedureSourceEvidence(sceneId, request)
       if (!disposed && generation === basisReadGeneration) basisEvidence = evidence
     } catch (err) {
       if (!disposed && generation === basisReadGeneration) basisError = errorMessage(err)
@@ -1485,7 +1485,7 @@
       `Step: ${step.label} (${step.id})`,
       `Source: ${document.sourceUrl}`,
       `Source revision: ${document.source.revision}`,
-      `Leitbild simulation run: ${simulationRunId}`,
+      `Leitbild scene: ${sceneId}`,
       '',
       'Describe the procedure text or procedure-system problem here:',
     ].join('\n')
@@ -1537,7 +1537,7 @@
     }
   })
 
-  // Each Run read, document load and unit change may show an AI agent's move.
+  // Each run read, document load and unit change may show an AI agent's move.
   $effect(() => {
     runs
     document
@@ -1567,13 +1567,13 @@
 
   const showCurrentInputStep = (): void => {
     const run = requestedInputRun
-    const focus = run ? procedureInputFocusFor(simulationRunId, run) : null
+    const focus = run ? procedureInputFocusFor(sceneId, run) : null
     if (!focus || !procedureInputDocumentMatches(document, focus)) return
-    scrollToProcedureStep(focus.stepId, 'auto', true, () => procedureInputDocumentMatches(document, focus) && resolveProcedureInputFocus(runs, focus, currentScope, simulationRunId) !== null)
+    scrollToProcedureStep(focus.stepId, 'auto', true, () => procedureInputDocumentMatches(document, focus) && resolveProcedureInputFocus(runs, focus, currentScope, sceneId) !== null)
   }
 
   const focusRequestedInput = async (focus: ProcedureInputFocus): Promise<void> => {
-    const current = () => resolveProcedureInputFocus(runs, focus, currentScope, simulationRunId)
+    const current = () => resolveProcedureInputFocus(runs, focus, currentScope, sceneId)
     const run = current()
     if (!run) { error = 'This procedure input request is no longer current. No step was opened.'; return }
     // Opening the request is a deliberate human interaction. Hold automatic
@@ -1611,7 +1611,7 @@
   })
 
   $effect(() => {
-    const key = JSON.stringify([simulationRunId, currentScope.plantId, currentScope.targetObjectId])
+    const key = JSON.stringify([sceneId, currentScope.plantId, currentScope.targetObjectId])
     if (observationScopeKey === key) return
     const previous = observationScopeKey
     observationScopeKey = key
@@ -1743,7 +1743,7 @@
   {#if judgement}
     {judgement.text}
     <ProcedureInlineReadings
-      {simulationRunId}
+      {sceneId}
       plantId={currentUnitContext.plantId}
       tagIds={judgement.tagIds}
       tags={document?.tags ?? []}
@@ -1797,7 +1797,7 @@
       class:off-path={activeRun !== null && branchIsOffPath(step)}
       class:busy={busy}
       disabled={!activeRun || busy || item.branch.targetKind === 'unknown'}
-      title={!selectedRun ? 'Start the procedure to use branch actions' : branchIsOffPath(step) ? `Step ${step.label} is not the current step: asks before moving ${document?.procedureId ?? 'the Run'}` : branchActionTextFor(item.branch)}
+      title={!selectedRun ? 'Start the procedure to use branch actions' : branchIsOffPath(step) ? `Step ${step.label} is not the current step: asks before moving ${document?.procedureId ?? 'the run'}` : branchActionTextFor(item.branch)}
       onclick={() => void requestBranch(step, item.branch)}
     >
       <strong>{#if taken}<span class="procedure-taken-mark" aria-hidden="true">{against ? '✗' : '✓'}</span>{/if}{item.branch.label}</strong>
@@ -2421,7 +2421,7 @@
       {#if openTag}
         {#key `${currentUnitContext.plantId}:${openTagId}`}
           <ProcedureTagDisplay
-            {simulationRunId}
+            {sceneId}
             plantId={currentUnitContext.plantId}
             unitLabel={displayUnitName}
             tag={openTag}

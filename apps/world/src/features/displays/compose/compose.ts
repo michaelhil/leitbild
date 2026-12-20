@@ -13,7 +13,7 @@ import { blockRows, valueBlocks } from './element-groups.ts'
 import { declarationOf, declaredRefs, same, valueOf, visibleObject } from './declared.ts'
 import { defaultViews, elementRefs, LEAD_ROWS, leadNow, leadRefs, ownStates, planLead, readLeads, recordedOf, tableRows, type DraftView } from './defaults.ts'
 import { drawingScale, FRAME_ROWS, VIGNETTE_MAX_ROWS, vignetteStateSchema, zoneRows, type ComposeIssue, type ResolvedView, type VignetteState } from './model.ts'
-import { isIssue, resolveSubject, subjectObjects, type ComposeRun, type Subject } from './resolve.ts'
+import { isIssue, resolveSubject, subjectObjects, type ComposeScene, type Subject } from './resolve.ts'
 import { TOPOLOGY_REACH } from '../topology/scope.ts'
 import { drawingOf, scopeWithin, topologyOf } from './topology.ts'
 import { stripsOf, trendRows } from './strips.ts'
@@ -36,19 +36,19 @@ const notObserved = (path: string, message: string): ComposeIssue => ({ path, co
 interface Kept { readonly refs: Set<string>; readonly explicit: Set<number> }
 
 /** Signal names to refs: an observable is itself (and named); an element its observables by rank; a declared object its lead. */
-const signalRefs = async (run: ComposeRun, names: ReadonlyArray<string>, path: string, within: ReadonlyArray<ObjectId>, kept: Kept, recorded: boolean): Promise<ReadonlyArray<string> | ComposeIssue> => {
+const signalRefs = async (scene: ComposeScene, names: ReadonlyArray<string>, path: string, within: ReadonlyArray<ObjectId>, kept: Kept, recorded: boolean): Promise<ReadonlyArray<string> | ComposeIssue> => {
   const refs: string[] = []
   for (const [index, name] of names.entries()) {
-    const subject = await resolveSubject(run, name, `${path}.${index}`, within)
+    const subject = await resolveSubject(scene, name, `${path}.${index}`, within)
     if (isIssue(subject)) return subject
     if (subject.kind === 'observable') { refs.push(subject.ref); kept.refs.add(subject.ref); continue }
-    const found = subject.kind === 'element' ? await elementRefs(run, subject.objectId, subject.elementId)
-      : subject.kind === 'object' && subject.observed ? await leadRefs(run, subject.objectId) : null
+    const found = subject.kind === 'element' ? await elementRefs(scene, subject.objectId, subject.elementId)
+      : subject.kind === 'object' && subject.observed ? await leadRefs(scene, subject.objectId) : null
     if (found === null) return notObserved(`${path}.${index}`, `"${name}" names no measured values; name it as a subject for its default`)
-    refs.push(...(recorded ? await recordedOf(run, found, 4, subject.kind === 'element' ? subject.elementId : undefined) : found))
+    refs.push(...(recorded ? await recordedOf(scene, found, 4, subject.kind === 'element' ? subject.elementId : undefined) : found))
   }
   if (recorded) {
-    const declared = await declaredRefs(run, refs)
+    const declared = await declaredRefs(scene, refs)
     const unrecorded = refs.find(ref => kept.refs.has(ref) && declared.get(ref)?.observable.series == null)
     if (unrecorded !== undefined) return notObserved(path, `${unrecorded} is not recorded, so no trend is promised; show it in a values view`)
   }
@@ -69,14 +69,14 @@ const interleaveOwners = (refs: ReadonlyArray<string>): string[] => {
  * or a value a node binds; else a line (an edge by its element or a value it binds), which a route from starts where
  * it begins, one to ends where it ends, and around takes both ends of.
  */
-const nodesFor = async (run: ComposeRun, graph: NonNullable<Awaited<ReturnType<typeof topologyOf>>>, name: string, path: string, role: 'from' | 'to' | 'around'): Promise<ReadonlyArray<string> | ComposeIssue> => {
+const nodesFor = async (scene: ComposeScene, graph: NonNullable<Awaited<ReturnType<typeof topologyOf>>>, name: string, path: string, role: 'from' | 'to' | 'around'): Promise<ReadonlyArray<string> | ComposeIssue> => {
   const local = name.startsWith(`${graph.objectId}#`) ? name.slice(graph.objectId.length + 1) : name
   const node = graph.nodes.find(entry => entry.id === local || entry.element === local || same(entry.label, local) || (entry.shortLabel !== undefined && same(entry.shortLabel, local)))
   if (node !== undefined) return [node.id]
-  const subject = await resolveSubject(run, name, path, [graph.objectId])
+  const subject = await resolveSubject(scene, name, path, [graph.objectId])
   if (isIssue(subject)) return subject
   const ref = subject.kind === 'observable' ? subject.ref : undefined
-  const element = subject.kind === 'element' ? subject.elementId : ref !== undefined ? (await declaredRefs(run, [ref])).get(ref)?.element?.id : undefined
+  const element = subject.kind === 'element' ? subject.elementId : ref !== undefined ? (await declaredRefs(scene, [ref])).get(ref)?.element?.id : undefined
   const binds = (bindings: ReadonlyArray<{ readonly ref: string }>): boolean => ref !== undefined && bindings.some(binding => binding.ref === ref)
   const found = graph.nodes.find(entry => (entry.element ?? entry.id) === element) ?? graph.nodes.find(entry => binds(entry.bindings))
   if (found !== undefined) return [found.id]
@@ -85,21 +85,21 @@ const nodesFor = async (run: ComposeRun, graph: NonNullable<Awaited<ReturnType<t
   return { path, code: 'unknown_name', message: `"${name}" is not drawn in ${graph.objectId}'s topology` }
 }
 
-const topologyView = async (run: ComposeRun, view: Extract<View, { kind: 'topology' }>, path: string, subjects: ReadonlyArray<Subject>): Promise<DraftView | ComposeIssue> => {
+const topologyView = async (scene: ComposeScene, view: Extract<View, { kind: 'topology' }>, path: string, subjects: ReadonlyArray<Subject>): Promise<DraftView | ComposeIssue> => {
   const owners = new Set<string>()
   const aroundOwner = view.around?.length === 1 ? view.around[0] : undefined
-  const exactOwner = aroundOwner === undefined ? undefined : run.objects.find(object => object.id === aroundOwner)
-  const whole = exactOwner !== undefined ? [exactOwner] : aroundOwner === undefined ? [] : run.objects.filter(object => same(object.label, aroundOwner))
+  const exactOwner = aroundOwner === undefined ? undefined : scene.objects.find(object => object.id === aroundOwner)
+  const whole = exactOwner !== undefined ? [exactOwner] : aroundOwner === undefined ? [] : scene.objects.filter(object => same(object.label, aroundOwner))
   const overviewOwner = whole.length === 1 ? whole[0]!.id : undefined
   if (overviewOwner !== undefined) {
-    const subject = await resolveSubject(run, overviewOwner, `${path}.around.0`)
+    const subject = await resolveSubject(scene, overviewOwner, `${path}.around.0`)
     if (isIssue(subject)) return subject
     owners.add(overviewOwner)
     if (view.from !== undefined || view.to !== undefined) return { path, code: 'unknown_name', message: 'a whole-owner overview cannot also name route ends; name equipment anchors for a route' }
   }
   for (const [key, names] of [['from', view.from], ['to', view.to], ['around', view.around]] as const) for (const [index, name] of (names ?? []).entries()) {
     if (!name.includes('#')) continue
-    const anchor = await resolveSubject(run, name, `${path}.${key}.${index}`)
+    const anchor = await resolveSubject(scene, name, `${path}.${key}.${index}`)
     if (isIssue(anchor)) return anchor
     for (const owner of subjectObjects(anchor)) owners.add(owner)
   }
@@ -111,14 +111,14 @@ const topologyView = async (run: ComposeRun, view: Extract<View, { kind: 'topolo
     if (subject.kind === 'connection' || subject.kind === 'collection') continue
     if (visited.has(subject.objectId)) continue
     visited.add(subject.objectId)
-    const graph = await topologyOf(run, subject.objectId)
+    const graph = await topologyOf(scene, subject.objectId)
     if (graph === null) continue
     const nodes = async (names: ReadonlyArray<string> | undefined, key: 'from' | 'to' | 'around'): Promise<ReadonlyArray<string> | undefined | ComposeIssue> => {
       if (key === 'around' && overviewOwner === graph.objectId) return undefined
       if (names === undefined) return undefined
       const ids: string[] = []
       for (const [index, name] of names.entries()) {
-        const found = await nodesFor(run, graph, name, `${path}.${key}.${index}`, key)
+        const found = await nodesFor(scene, graph, name, `${path}.${key}.${index}`, key)
         if (isIssue(found)) return found
         ids.push(...found)
       }
@@ -130,7 +130,7 @@ const topologyView = async (run: ComposeRun, view: Extract<View, { kind: 'topolo
       const ids = names.map(name => pool.find(entry => entry.id === name || entry.names.some(label => same(label, name)))?.id)
       const missing = names.find((_, index) => ids[index] === undefined)
       return missing === undefined ? ids as string[] : { path: `${path}.${key}`, code: 'unknown_name', message: `"${missing}" is not one of ${graph.objectId}'s ${key}`,
-        didYouMean: [{ pack: run.objects.find(object => object.id === graph.objectId)!.packId, suggestions: pool.slice(0, 3).map(entry => entry.names[0]!) }] }
+        didYouMean: [{ pack: scene.objects.find(object => object.id === graph.objectId)!.packId, suggestions: pool.slice(0, 3).map(entry => entry.names[0]!) }] }
     }
     const parts = [await nodes(view.from, 'from'), await nodes(view.to, 'to'), await nodes(view.around, 'around'), pick(view.media, 'media'), pick(view.groups, 'groups')]
     const issue = parts.find(isIssue)
@@ -138,7 +138,7 @@ const topologyView = async (run: ComposeRun, view: Extract<View, { kind: 'topolo
     const [from, to, around, media, groups] = (parts as ReadonlyArray<ReadonlyArray<string> | undefined>).map(ids => ids === undefined ? undefined : [...ids])
     const named = from !== undefined || to !== undefined || around !== undefined
     const fallback = named ? undefined : overviewOwner === graph.objectId ? { request: { overview: true as const } }
-      : (await defaultViews(run, subject)).find((entry): entry is Extract<DraftView, { kind: 'topology' }> => entry.kind === 'topology')
+      : (await defaultViews(scene, subject)).find((entry): entry is Extract<DraftView, { kind: 'topology' }> => entry.kind === 'topology')
     if (!named && fallback === undefined) continue
     const request = { ...fallback?.request, ...(named ? { from, to, around } : {}), ...(media === undefined ? {} : { media }), ...(groups === undefined ? {} : { groups }), ...(view.reach === undefined ? {} : { reach: view.reach }) }
     resolved.push({ kind: 'topology', objectId: graph.objectId, request })
@@ -148,15 +148,15 @@ const topologyView = async (run: ComposeRun, view: Extract<View, { kind: 'topolo
   return issues[0] ?? notObserved(path, 'none of the subjects declares a topology')
 }
 
-const resolveView = async (run: ComposeRun, view: View, path: string, subjects: ReadonlyArray<Subject>, kept: Kept): Promise<DraftView | ComposeIssue> => {
+const resolveView = async (scene: ComposeScene, view: View, path: string, subjects: ReadonlyArray<Subject>, kept: Kept): Promise<DraftView | ComposeIssue> => {
   const within = subjects.flatMap(subjectObjects)
   if (view.kind === 'trend') {
-    const refs = await signalRefs(run, view.signals, `${path}.signals`, within, kept, true)
+    const refs = await signalRefs(scene, view.signals, `${path}.signals`, within, kept, true)
     return isIssue(refs) ? refs : refs.length === 0 ? notObserved(`${path}.signals`, 'none of these is recorded') : { kind: 'trend', refs: [...refs], horizon: view.horizon ?? '10m' }
   }
   if (view.kind === 'values') {
     if (view.of !== undefined) {
-      const collection = await resolveSubject(run, { of: view.of }, path)
+      const collection = await resolveSubject(scene, { of: view.of }, path)
       return isIssue(collection) ? collection : { kind: 'collection', of: (collection as Extract<Subject, { kind: 'collection' }>).of }
     }
     const names = view.signals ?? subjects.flatMap(subject => subject.kind === 'observable' ? [subject.ref] : subject.kind === 'object' && subject.observed ? [subject.objectId]
@@ -165,25 +165,25 @@ const resolveView = async (run: ComposeRun, view: View, path: string, subjects: 
       const entity = subjects.find((subject): subject is Extract<Subject, { kind: 'object' }> => subject.kind === 'object' && !subject.observed)
       return entity === undefined ? notObserved(path, 'the subjects declare no values; name signals') : { kind: 'slots', objectId: entity.objectId }
     }
-    const refs = await signalRefs(run, names, `${path}.signals`, within, kept, false)
+    const refs = await signalRefs(scene, names, `${path}.signals`, within, kept, false)
     return isIssue(refs) ? refs : { kind: 'values', refs: view.signals === undefined ? interleaveOwners(refs) : [...refs] }
   }
   if (view.kind === 'alerts') {
-    if (view.scope === 'run') return { kind: 'alerts', objectIds: 'run' }
+    if (view.scope === 'scene') return { kind: 'alerts', objectIds: 'scene' }
     const collection = subjects.find((subject): subject is Extract<Subject, { kind: 'collection' }> => subject.kind === 'collection')
-    const members = collection === undefined ? [] : (await defaultViews(run, collection)).flatMap(entry => entry.kind === 'alerts' && entry.objectIds !== 'run' ? entry.objectIds : [])
-    const objectIds = [...new Set([...within, ...members])].filter(id => visibleObject(run, id) !== undefined)
+    const members = collection === undefined ? [] : (await defaultViews(scene, collection)).flatMap(entry => entry.kind === 'alerts' && entry.objectIds !== 'scene' ? entry.objectIds : [])
+    const objectIds = [...new Set([...within, ...members])].filter(id => visibleObject(scene, id) !== undefined)
     return objectIds.length === 0 ? notObserved(path, 'the subjects have no objects to show alerts of') : { kind: 'alerts', objectIds }
   }
-  if (view.kind === 'topology') return topologyView(run, view, path, subjects)
+  if (view.kind === 'topology') return topologyView(scene, view, path, subjects)
   if (view.of !== undefined) {
-    const collection = await resolveSubject(run, { of: view.of }, path)
+    const collection = await resolveSubject(scene, { of: view.of }, path)
     return isIssue(collection) ? collection : { kind: 'map', of: (collection as Extract<Subject, { kind: 'collection' }>).of, ...(view.within === undefined ? {} : { within: view.within }) }
   }
   if (view.around !== undefined) {
     const around: ObjectId[] = []
     for (const [index, name] of view.around.entries()) {
-      const subject = await resolveSubject(run, name, `${path}.around.${index}`, within)
+      const subject = await resolveSubject(scene, name, `${path}.around.${index}`, within)
       if (isIssue(subject)) return subject
       if (subject.kind === 'collection') return { path: `${path}.around.${index}`, code: 'unknown_name', message: `"${name}" is a collection; use "of"` }
       around.push(...subjectObjects(subject))
@@ -192,7 +192,7 @@ const resolveView = async (run: ComposeRun, view: View, path: string, subjects: 
   }
   const collection = subjects.find((subject): subject is Extract<Subject, { kind: 'collection' }> => subject.kind === 'collection')
   if (collection !== undefined) return { kind: 'map', of: collection.of, ...(view.within === undefined ? {} : { within: view.within }) }
-  const placed = within.filter(id => visibleObject(run, id)?.spatial.position !== undefined)
+  const placed = within.filter(id => visibleObject(scene, id)?.spatial.position !== undefined)
   return placed.length === 0 ? notObserved(path, 'none of the subjects has a position') : { kind: 'map', objectIds: [...new Set(placed)], ...(view.within === undefined ? {} : { within: view.within }) }
 }
 
@@ -200,10 +200,10 @@ const resolveView = async (run: ComposeRun, view: View, path: string, subjects: 
  * A default as an answer shows it: each lead request as the values it leads with now, so the card an answer cites and
  * the rows its vignette draws stay the same values (a window's default reads its requests again each sample).
  */
-const answered = async (run: ComposeRun, drafts: ReadonlyArray<DraftView>): Promise<ReadonlyArray<DraftView>> => Promise.all(drafts.map(async view => {
+const answered = async (scene: ComposeScene, drafts: ReadonlyArray<DraftView>): Promise<ReadonlyArray<DraftView>> => Promise.all(drafts.map(async view => {
   if (view.kind !== 'values' || view.lead === undefined) return view
   const rows = view.rows ?? LEAD_ROWS
-  const refs = [...new Set([...view.refs ?? [], ...(await leadNow(run, view.lead, rows)).refs])].slice(0, rows)
+  const refs = [...new Set([...view.refs ?? [], ...(await leadNow(scene, view.lead, rows)).refs])].slice(0, rows)
   return { kind: 'values', refs } as DraftView
 }))
 
@@ -215,7 +215,7 @@ const mergeDefaults = (lists: ReadonlyArray<ReadonlyArray<DraftView>>, quiet: (v
     const known = merged.find(entry => entry.kind === view.kind)
     if (known?.kind === 'values' && view.kind === 'values') merged[merged.indexOf(known)] = { kind: 'values', refs: [...new Set([...known.refs ?? [], ...view.refs ?? []])] }
     else if (known?.kind === 'trend' && view.kind === 'trend') known.refs.splice(0, Infinity, ...new Set([...known.refs, ...view.refs]))
-    else if (known?.kind === 'alerts' && view.kind === 'alerts' && known.objectIds !== 'run' && view.objectIds !== 'run') {
+    else if (known?.kind === 'alerts' && view.kind === 'alerts' && known.objectIds !== 'scene' && view.objectIds !== 'scene') {
       merged[merged.indexOf(known)] = { kind: 'alerts', objectIds: [...new Set([...known.objectIds, ...view.objectIds])] }
     } else if (known?.kind === 'map' && view.kind === 'map' && known.objectIds !== undefined && view.objectIds !== undefined) known.objectIds.splice(0, Infinity, ...new Set([...known.objectIds, ...view.objectIds]))
     else if (known === undefined || view.kind === 'slots') merged.push(structuredClone(view) as DraftView)
@@ -234,16 +234,16 @@ const mergeDefaults = (lists: ReadonlyArray<ReadonlyArray<DraftView>>, quiet: (v
   return { views: sorted.filter(view => !giving.has(view)).slice(0, 4), adjusted }
 }
 
-const covers = (views: ReadonlyArray<ResolvedView>, subject: Subject, alertsOnly: boolean, runAlertOwners: ReadonlySet<string>): boolean => views.some(view => {
-  // A pure Run-alert request deliberately needs no subject values. In a
+const covers = (views: ReadonlyArray<ResolvedView>, subject: Subject, alertsOnly: boolean, sceneAlertOwners: ReadonlySet<string>): boolean => views.some(view => {
+  // A pure scene-alert request deliberately needs no subject values. In a
   // mixed display, its global scope must not hide a quietly missing owner.
-  if (view.kind === 'alerts' && view.objectIds === 'run') return alertsOnly
-    || (subject.kind === 'object' && runAlertOwners.has(subject.objectId))
+  if (view.kind === 'alerts' && view.objectIds === 'scene') return alertsOnly
+    || (subject.kind === 'object' && sceneAlertOwners.has(subject.objectId))
   if (subject.kind === 'collection') return (view.kind === 'collection' || view.kind === 'map') && JSON.stringify(view.of) === JSON.stringify(subject.of)
   if (subject.kind === 'observable' && (view.kind === 'values' || view.kind === 'trend')) return view.refs?.includes(subject.ref) === true
   const objects: ReadonlyArray<string> = view.kind === 'values' ? [...(view.refs ?? []).map(refObjectId), ...view.lead === undefined ? [] : [view.lead.objectId]]
     : view.kind === 'trend' ? view.refs.map(refObjectId) : view.kind === 'slots' || view.kind === 'topology' ? [view.objectId]
-    : view.kind === 'entity' ? view.objectIds : view.kind === 'alerts' && view.objectIds !== 'run' ? view.objectIds : view.kind === 'map' ? view.objectIds ?? [] : []
+    : view.kind === 'entity' ? view.objectIds : view.kind === 'alerts' && view.objectIds !== 'scene' ? view.objectIds : view.kind === 'map' ? view.objectIds ?? [] : []
   return subjectObjects(subject).some(objectId => objects.includes(objectId))
 })
 
@@ -259,8 +259,8 @@ const WATCHED_ALERT_LINES = 4
 /** Defaults fit a compact frame; requested views form a scrollable document.
  * The publication height remains a viewport hint, not a content admission cap. */
 type Frame = 'chat' | 'window' | 'requested'
-/** `onDashboard`: a dashboard section's (A4), whose run frame carries the Run's alerts: completion adds no alerts view, and one asked for stays. */
-const finish = async (run: ComposeRun, title: string, by: 'assistant' | undefined, subjects: ReadonlyArray<Subject>, drafts: ReadonlyArray<DraftView>, kept: Kept, frame: Frame, chipped: ReadonlyArray<string> = [], why?: string, onDashboard?: true, adjustments: ReadonlyArray<DisplayCardAdjustment> = []): Promise<ComposeOutcome> => {
+/** `onDashboard`: a dashboard section's (A4), whose run frame carries the scene's alerts: completion adds no alerts view, and one asked for stays. */
+const finish = async (scene: ComposeScene, title: string, by: 'assistant' | undefined, subjects: ReadonlyArray<Subject>, drafts: ReadonlyArray<DraftView>, kept: Kept, frame: Frame, chipped: ReadonlyArray<string> = [], why?: string, onDashboard?: true, adjustments: ReadonlyArray<DisplayCardAdjustment> = []): Promise<ComposeOutcome> => {
   const adjusted: DisplayCardAdjustment[] = [...adjustments]
   const requestedDocument = frame === 'requested'
   /** What the fit leaves out, counted on the card (Q15: never silent). */
@@ -268,18 +268,18 @@ const finish = async (run: ComposeRun, title: string, by: 'assistant' | undefine
   const views = drafts.map(view => structuredClone(view) as DraftView)
   const topologyHeadingRows = views.filter(view => view.kind === 'topology').length > 1 ? 1 : 0
   // Completion: the subjects' alerts at caution or above, but on a dashboard, whose run frame shows them.
-  const subjectIds = [...new Set(subjects.flatMap(subjectObjects))].filter(id => visibleObject(run, id) !== undefined)
-  const pressing = onDashboard === true ? [] : subjectIds.flatMap(id => visibleObject(run, id)!.alerts.filter(alert => atLeastCaution(alert.priority)))
+  const subjectIds = [...new Set(subjects.flatMap(subjectObjects))].filter(id => visibleObject(scene, id) !== undefined)
+  const pressing = onDashboard === true ? [] : subjectIds.flatMap(id => visibleObject(scene, id)!.alerts.filter(alert => atLeastCaution(alert.priority)))
   if (pressing.length > 0 && !views.some(view => view.kind === 'alerts')) {
-    if (views.length < 4) views.push({ kind: 'alerts', objectIds: subjectIds.filter(id => visibleObject(run, id)!.alerts.length > 0) })
+    if (views.length < 4) views.push({ kind: 'alerts', objectIds: subjectIds.filter(id => visibleObject(scene, id)!.alerts.length > 0) })
     else { dropped += pressing.length; countAdjustment(adjusted, { kind: 'layout', text: `${pressing.length} alerts at caution or above not shown` }) }
   }
   // Completion: the lead, the shortest time to act among the subjects' lead values, in the first values or trend view;
   // a lead request leads as its Pack ranks each sample, so a vignette holding one is not completed.
   const requested = views.some(view => view.kind === 'values' && view.lead !== undefined)
-  const leads = requested ? [] : (await Promise.all(subjects.flatMap(subject => subject.kind === 'object' && subject.observed ? [leadRefs(run, subject.objectId)] : []))).flat()
+  const leads = requested ? [] : (await Promise.all(subjects.flatMap(subject => subject.kind === 'object' && subject.observed ? [leadRefs(scene, subject.objectId)] : []))).flat()
   const shown = views.flatMap(view => view.kind === 'values' || view.kind === 'trend' ? view.refs ?? [] : [])
-  const acting = leads.length === 0 ? [] : (await run.port.read({ refs: [...new Set([...leads, ...shown])] })).observations.filter(observation => observation.timeToAct !== undefined)
+  const acting = leads.length === 0 ? [] : (await scene.port.read({ refs: [...new Set([...leads, ...shown])] })).observations.filter(observation => observation.timeToAct !== undefined)
   const lead = [...acting].sort((left, right) => left.timeToAct!.seconds - right.timeToAct!.seconds)[0]
   const first = views.findIndex(view => view.kind === 'values' || view.kind === 'trend')
   const into = views[first]
@@ -292,7 +292,7 @@ const finish = async (run: ComposeRun, title: string, by: 'assistant' | undefine
   const alertsNeed = new Map<ResolvedView, number>()
   /** Each fitted drawing's height as its layout reaches, in grid rows (a half row too): what the renderer scrolls by. */
   const heights = new Map<ResolvedView, number>()
-  const declared = await declaredRefs(run, views.flatMap(view => view.kind === 'values' || view.kind === 'trend' ? view.refs ?? [] : []))
+  const declared = await declaredRefs(scene, views.flatMap(view => view.kind === 'values' || view.kind === 'trend' ? view.refs ?? [] : []))
   const trim = (path: string, refs: ReadonlyArray<string>, cap: number, what: string): ReadonlyArray<string> => {
     const readable = refs.filter(ref => declared.has(ref))
     const hidden = refs.length - readable.length
@@ -310,8 +310,8 @@ const finish = async (run: ComposeRun, title: string, by: 'assistant' | undefine
       // may lead with (stopped or not), at most its own cap or the column's eight.
       // Each criterion it may lead with takes a row beyond the column's eight; its element's table its own rows after them.
       const refs = trim(path, view.refs ?? [], 16, 'value')
-      const plan = await planLead(run, view.lead)
-      const led = (await readLeads(run, [plan])).led[0]!
+      const plan = await planLead(scene, view.lead)
+      const led = (await readLeads(scene, [plan])).led[0]!
       const pool = led.pool.filter(ref => !refs.includes(ref))
       const rows = Math.min(view.rows ?? refs.length + LEAD_ROWS + led.criteria.length, refs.length + pool.length)
       const table = view.table === true ? tableRows(plan.table) : 0
@@ -339,42 +339,42 @@ const finish = async (run: ComposeRun, title: string, by: 'assistant' | undefine
     } else if (view.kind === 'alerts') {
       // A state names at most 48 objects: those whose alerts lead in the context's order stay, the rest are counted.
       let objectIds = view.objectIds
-      if (objectIds !== 'run' && objectIds.length > MAX_OBJECTS) {
-        const leading = [...new Set(alertsOf(run, { ...view, objectIds, rows: 1 }).map(row => row.objectId))]
+      if (objectIds !== 'scene' && objectIds.length > MAX_OBJECTS) {
+        const leading = [...new Set(alertsOf(scene, { ...view, objectIds, rows: 1 }).map(row => row.objectId))]
         const keep = [...leading, ...objectIds.filter(id => !leading.includes(id))].slice(0, MAX_OBJECTS)
         const cut = objectIds.filter(id => !keep.includes(id))
-        const lost = alertsOf(run, { ...view, objectIds: cut, rows: 1 }).length
+        const lost = alertsOf(scene, { ...view, objectIds: cut, rows: 1 }).length
         dropped += lost
         countAdjustment(adjusted, { kind: 'layout', text: `${lost} alerts of ${cut.length} more objects not shown` })
         objectIds = objectIds.filter(id => keep.includes(id))
       }
-      const needed = alertRowsFor(run, { ...view, objectIds, rows: 1 })
+      const needed = alertRowsFor(scene, { ...view, objectIds, rows: 1 })
       // A World default is watched: its alerts keep room for the first of those still to come (an element's, an observable's too).
       const watched: ResolvedView = { ...view, objectIds, rows: frame === 'window' ? Math.max(1 + WATCHED_ALERT_LINES, needed) : needed }
       alertsNeed.set(watched, needed)
       fitted.push(watched)
     } else if (view.kind === 'slots') {
-      const object = visibleObject(run, view.objectId)
-      if (object !== undefined) fitted.push({ ...view, rows: Math.max(1, slotsOf(run, object).length) })
+      const object = visibleObject(scene, view.objectId)
+      if (object !== undefined) fitted.push({ ...view, rows: Math.max(1, slotsOf(scene, object).length) })
     } else if (view.kind === 'entity' || view.kind === 'collection') {
       if (view.kind === 'entity' && view.objectIds.length > MAX_OBJECTS) {
         dropped += view.objectIds.length - MAX_OBJECTS
         countAdjustment(adjusted, { kind: 'layout', text: `${view.objectIds.length - MAX_OBJECTS} of ${view.objectIds.length} related objects not listed` })
         view.objectIds.splice(MAX_OBJECTS)
       }
-      const count = entityRows(run, { ...view, rows: VIGNETTE_MAX_ROWS } as Extract<ResolvedView, { kind: 'entity' | 'collection' }>).rows.length
+      const count = entityRows(scene, { ...view, rows: VIGNETTE_MAX_ROWS } as Extract<ResolvedView, { kind: 'entity' | 'collection' }>).rows.length
       fitted.push({ ...view, rows: 1 + Math.max(1, Math.min(ENTITY_ROWS, count)) + (count > ENTITY_ROWS ? 1 : 0) } as ResolvedView)
     } else if (view.kind === 'topology') {
-      const graph = await topologyOf(run, view.objectId)
+      const graph = await topologyOf(scene, view.objectId)
       let request = view.request
       let scoped = graph === null ? null : scopeWithin(graph, request)
-      let drawing = scoped?.ok === true ? await drawingOf(run, scoped.scoped) : null
+      let drawing = scoped?.ok === true ? await drawingOf(scene, scoped.scoped) : null
       // A one-ended or around request whose drawing does not verify draws nearer, a link less at a time, as named otherwise.
       if (graph !== null && drawing === null && scoped?.ok === true && request.overview !== true && !(request.from !== undefined && request.to !== undefined)) {
         for (let reach = (scoped.reach ?? request.reach ?? TOPOLOGY_REACH) - 1; reach >= 1; reach -= 1) {
           const asked = { ...request, reach }
           const narrowed = scopeWithin(graph, asked)
-          const drawn = narrowed.ok ? await drawingOf(run, narrowed.scoped) : null
+          const drawn = narrowed.ok ? await drawingOf(scene, narrowed.scoped) : null
           if (!narrowed.ok || drawn === null) continue
           countAdjustment(adjusted, { kind: 'scope', text: `drawn ${reach} ${reach === 1 ? 'link' : 'links'} out to fit` })
           ;[request, scoped, drawing] = [asked, { ok: true, scoped: narrowed.scoped }, drawn]
@@ -393,7 +393,7 @@ const finish = async (run: ComposeRun, title: string, by: 'assistant' | undefine
         for (const step of ladder) {
           const asked = { ...request, media: [...step.media], reach: step.reach }
           const narrowed = scopeWithin(graph, asked)
-          const drawn = narrowed.ok ? await drawingOf(run, narrowed.scoped) : null
+          const drawn = narrowed.ok ? await drawingOf(scene, narrowed.scoped) : null
           if (!narrowed.ok || drawn === null) continue
           if (step.media.length < services.length) countAdjustment(adjusted, { kind: 'scope', text: `drawn for ${name(step.media[0]!)} only; also: ${services.filter(other => other !== step.media[0]).map(name).join(', ')}`.slice(0, 200) })
           const reach = narrowed.reach ?? step.reach
@@ -430,11 +430,11 @@ const finish = async (run: ComposeRun, title: string, by: 'assistant' | undefine
   if (issues.length > 0) return refuse(issues)
   // Rows: alerts and tables give way first, then the frame does not fit and compose refuses.
   // The chips: the object's own states the caller can read, in declared order, on the title row (W4.1).
-  const readableChips = await declaredRefs(run, chipped)
+  const readableChips = await declaredRefs(scene, chipped)
   const chips = chipped.filter(ref => readableChips.has(ref))
   // The frame: title and footer, the trip line's row of a view about one object that can trip (keepsTripLine: empty at
   // rest, so nothing moves when one trips), an answer's notice line (W8.2).
-  const frameRows = FRAME_ROWS + (await keepsTripLine(run, fitted) ? 1 : 0) + (by === 'assistant' ? 1 : 0)
+  const frameRows = FRAME_ROWS + (await keepsTripLine(scene, fitted) ? 1 : 0) + (by === 'assistant' ? 1 : 0)
   const stacked = (): number => fitted.reduce((sum, view) => sum + view.rows, 0)
   // In a window, a drawing taller than the stack leaves, a flow's or a network's, stands beside a column of every other
   // view (Q20): its rows are then the frame's less its own, not what the column leaves under it.
@@ -498,16 +498,16 @@ const finish = async (run: ComposeRun, title: string, by: 'assistant' | undefine
     countAdjustment(adjusted, { kind: 'layout', text: 'Display continues vertically; scroll to see every requested view' })
   }
   const alertsOnly = drafts.every(view => view.kind === 'alerts')
-  const runAlertOwners = new Set(fitted.flatMap(view => view.kind === 'alerts' && view.objectIds === 'run' ? alertsOf(run, view).map(row => row.objectId) : []))
-  const uncovered = subjects.findIndex(subject => !covers(fitted, subject, alertsOnly, runAlertOwners))
+  const sceneAlertOwners = new Set(fitted.flatMap(view => view.kind === 'alerts' && view.objectIds === 'scene' ? alertsOf(scene, view).map(row => row.objectId) : []))
+  const uncovered = subjects.findIndex(subject => !covers(fitted, subject, alertsOnly, sceneAlertOwners))
   if (fitted.length === 0 || uncovered >= 0) return refuse([unfit(uncovered >= 0 ? `subjects.${uncovered}` : 'views', 'nothing this vignette can show is about this subject')])
 
-  const at = run.clock === undefined ? { at: new Date().toISOString(), clock: 'wall' as const } : { at: run.clock.currentTime, clock: 'simulation' as const }
+  const at = scene.clock === undefined ? { at: new Date().toISOString(), clock: 'wall' as const } : { at: scene.clock.currentTime, clock: 'simulation' as const }
   // An answer's vignette keeps the model each object it reads or draws had (its topology's revision, which changes only
   // with the model, never with a mode or a sample), to say when it changed after the answer (W8.2).
   const modelled = [...new Set(fitted.flatMap(view => view.kind === 'values' ? [...(view.refs ?? []).map(refObjectId), ...view.lead === undefined ? [] : [view.lead.objectId]]
     : view.kind === 'trend' ? view.refs.map(refObjectId) : view.kind === 'topology' || view.kind === 'slots' ? [view.objectId] : []))]
-  const models = by !== 'assistant' ? {} : Object.fromEntries((await Promise.all(modelled.map(async objectId => [objectId, (await topologyOf(run, objectId))?.revision] as const)))
+  const models = by !== 'assistant' ? {} : Object.fromEntries((await Promise.all(modelled.map(async objectId => [objectId, (await topologyOf(scene, objectId))?.revision] as const)))
     .filter((entry): entry is readonly [ObjectId, string] => entry[1] !== undefined))
   const state = vignetteStateSchema.parse({
     title: title.slice(0, 80), ...(by === undefined ? {} : { by }), at, ...(chips.length === 0 ? {} : { chips }), ...(beside ? { beside: true } : {}),
@@ -518,7 +518,7 @@ const finish = async (run: ComposeRun, title: string, by: 'assistant' | undefine
     elements: subjects.flatMap(subject => subject.kind === 'element' ? [{ objectId: subject.objectId, elementId: subject.elementId }] : []),
     refs: subjects.flatMap(subject => subject.kind === 'observable' ? [subject.ref] : []),
   }
-  return { ok: true, state, card: await cardOf(run, state, kept, adjusted, dropped, about), rows: total() }
+  return { ok: true, state, card: await cardOf(scene, state, kept, adjusted, dropped, about), rows: total() }
 }
 
 /**
@@ -526,19 +526,19 @@ const finish = async (run: ComposeRun, title: string, by: 'assistant' | undefine
  * out is counted and said. The subjects' readings come before alerts, and past readings, alerts past the worst three
  * are a count (W7.2).
  */
-const cardOf = async (run: ComposeRun, state: VignetteState, kept: Kept, fitted: ReadonlyArray<DisplayCardAdjustment>, dropped: number, about: CardSubjects): Promise<DisplayCard> => {
+const cardOf = async (scene: ComposeScene, state: VignetteState, kept: Kept, fitted: ReadonlyArray<DisplayCardAdjustment>, dropped: number, about: CardSubjects): Promise<DisplayCard> => {
   // Named values first, then the chips' and the views' own values, then what a drawing binds on the subjects; the rest
   // of what a drawing binds comes after the alerts and tables.
-  const { leads, refs: read, observations } = await readNow(run, state)
+  const { leads, refs: read, observations } = await readNow(scene, state)
   const own = readsOf(state, leads).refs
-  const declared = await declaredRefs(run, read)
+  const declared = await declaredRefs(scene, read)
   const named = [...new Set([...read.filter(ref => kept.refs.has(ref)), ...own])].filter(ref => read.includes(ref))
   const refs = [...named, ...read.filter(ref => !named.includes(ref) && onSubjects(about, declared.get(ref)))]
   const bound = read.filter(ref => !refs.includes(ref))
   // The devices each alerts view's objects bundle: an alert on a subject element's device is the subject's own.
   const parents = new Map<string, ReadonlyMap<string, string>>()
-  for (const objectId of new Set(state.views.flatMap(view => view.kind === 'alerts' && view.objectIds !== 'run' ? view.objectIds : []))) {
-    parents.set(objectId, new Map(((await declarationOf(run, objectId))?.elements ?? []).flatMap(element => element.parent === undefined ? [] : [[element.id, element.parent] as const])))
+  for (const objectId of new Set(state.views.flatMap(view => view.kind === 'alerts' && view.objectIds !== 'scene' ? view.objectIds : []))) {
+    parents.set(objectId, new Map(((await declarationOf(scene, objectId))?.elements ?? []).flatMap(element => element.parent === undefined ? [] : [[element.id, element.parent] as const])))
   }
   const parentOf = (objectId: string, elementId: string): string | undefined => parents.get(objectId)?.get(elementId)
   const valueItems = (list: ReadonlyArray<string>) => list.flatMap(ref => declared.has(ref) ? [valueItem(declared.get(ref)!, observations.find(observation => observation.ref === ref))] : [])
@@ -553,7 +553,7 @@ const cardOf = async (run: ComposeRun, state: VignetteState, kept: Kept, fitted:
     ...valueItems(refs),
     ...state.views.flatMap(view => {
       if (view.kind !== 'alerts') return []
-      const rows = alertsOf(run, view)
+      const rows = alertsOf(scene, view)
       const listed = cardAlerts(rows, view.rows - 1, refs.length > 0, about, parentOf)
       // Past readings the card lists three of the alerts its display shows; alone, what its list shows.
       left(rows.length - listed.length, rows.length, 'alerts', refs.length > 0 ? 'not on the card' : 'not shown')
@@ -561,14 +561,14 @@ const cardOf = async (run: ComposeRun, state: VignetteState, kept: Kept, fitted:
     }),
     ...state.views.flatMap(view => {
       if (view.kind === 'entity' || view.kind === 'collection') {
-        const { rows, more } = entityRows(run, view)
-        const category = view.kind === 'collection' ? run.packs.find(pack => pack.descriptor.id === view.of.packId)?.presentation.categories.find(entry => entry.id === view.of.categoryId)?.label : undefined
+        const { rows, more } = entityRows(scene, view)
+        const category = view.kind === 'collection' ? scene.packs.find(pack => pack.descriptor.id === view.of.packId)?.presentation.categories.find(entry => entry.id === view.of.categoryId)?.label : undefined
         left(more, rows.length + more, category ?? 'objects')
         return rows.map(entityItem)
       }
-      const object = view.kind === 'slots' ? visibleObject(run, view.objectId) : undefined
+      const object = view.kind === 'slots' ? visibleObject(scene, view.objectId) : undefined
       if (object === undefined) return []
-      const slots = slotsOf(run, object)
+      const slots = slotsOf(scene, object)
       const signals = Object.keys(object.telemetry?.signals ?? {}).length
       left(signals - slots.filter(slot => slot.key.startsWith('telemetry:')).length, signals, 'telemetry signals')
       return slotItems(object.id, object.label, slots, Object.fromEntries(slots.map(({ key, value, since }) => [key, { value, ...(since === undefined ? {} : { since }) }])))
@@ -579,40 +579,40 @@ const cardOf = async (run: ComposeRun, state: VignetteState, kept: Kept, fitted:
 }
 
 /** `onDashboard`: composed to pin on a dashboard (A4), so completion adds no alerts view (finish). */
-export const composeVignette = async (run: ComposeRun, spec: DisplaySpec, onDashboard?: true): Promise<ComposeOutcome> => {
+export const composeVignette = async (scene: ComposeScene, spec: DisplaySpec, onDashboard?: true): Promise<ComposeOutcome> => {
   const subjects: Subject[] = []
   const issues: ComposeIssue[] = []
   for (const [index, name] of spec.subjects.entries()) {
-    const subject = await resolveSubject(run, name, `subjects.${index}`)
+    const subject = await resolveSubject(scene, name, `subjects.${index}`)
     if (isIssue(subject)) issues.push(subject)
     else subjects.push(subject)
   }
   if (issues.length > 0) return refuse(issues)
   const kept: Kept = { refs: new Set(subjects.flatMap(subject => subject.kind === 'observable' ? [subject.ref] : [])), explicit: new Set() }
   if (spec.views.length === 0) {
-    const defaults = await Promise.all(subjects.map(async subject => answered(run, await defaultViews(run, subject))))
-    const quiet = (view: DraftView): boolean => view.kind === 'alerts' && view.objectIds !== 'run' && alertsOf(run, { ...view, rows: 1 }).length === 0
+    const defaults = await Promise.all(subjects.map(async subject => answered(scene, await defaultViews(scene, subject))))
+    const quiet = (view: DraftView): boolean => view.kind === 'alerts' && view.objectIds !== 'scene' && alertsOf(scene, { ...view, rows: 1 }).length === 0
     const merged = mergeDefaults(defaults, quiet)
-    return finish(run, spec.title, 'assistant', subjects, merged.views, kept, 'chat', await chipsOf(run, subjects), whyOf(spec), onDashboard, merged.adjusted)
+    return finish(scene, spec.title, 'assistant', subjects, merged.views, kept, 'chat', await chipsOf(scene, subjects), whyOf(spec), onDashboard, merged.adjusted)
   }
   const views: DraftView[] = []
   for (const [index, view] of spec.views.entries()) {
-    const resolved = await resolveView(run, view, `views.${index}`, subjects, kept)
+    const resolved = await resolveView(scene, view, `views.${index}`, subjects, kept)
     if (isIssue(resolved)) issues.push(resolved)
     else { if (view.kind === 'topology' && (view.from ?? view.to ?? view.around ?? view.media) !== undefined) kept.explicit.add(views.length); views.push(resolved) }
   }
-  return issues.length > 0 ? refuse(issues) : finish(run, spec.title, 'assistant', subjects, views, kept, 'requested', [], whyOf(spec), onDashboard)
+  return issues.length > 0 ? refuse(issues) : finish(scene, spec.title, 'assistant', subjects, views, kept, 'requested', [], whyOf(spec), onDashboard)
 }
 
 /** Why an answer's vignette was composed: its question, and its need where given (W8.2). */
 const whyOf = (spec: DisplaySpec): string => spec.need === undefined ? spec.question : `${spec.question} — ${spec.need}`
 
 /** A subject's World default: what a person opens from the map, a procedure tag or the display window. */
-export const composeDefault = async (run: ComposeRun, name: string | Extract<DisplaySpec['subjects'][number], { of: unknown }>): Promise<ComposeOutcome> => {
-  const subject = await resolveSubject(run, name, 'subject')
+export const composeDefault = async (scene: ComposeScene, name: string | Extract<DisplaySpec['subjects'][number], { of: unknown }>): Promise<ComposeOutcome> => {
+  const subject = await resolveSubject(scene, name, 'subject')
   if (isIssue(subject)) return refuse([subject])
   const kept: Kept = { refs: new Set(subject.kind === 'observable' ? [subject.ref] : []), explicit: new Set() }
-  return finish(run, await titleOf(run, subject), undefined, [subject], await defaultViews(run, subject), kept, 'window', await chipsOf(run, [subject]))
+  return finish(scene, await titleOf(scene, subject), undefined, [subject], await defaultViews(scene, subject), kept, 'window', await chipsOf(scene, [subject]))
 }
 
 /**
@@ -620,39 +620,39 @@ export const composeDefault = async (run: ComposeRun, name: string | Extract<Dis
  * (its parts' readings) as values, named so they lead its card, framed as a window frames a default; no alerts view, as
  * the dashboard's run frame shows them.
  */
-export const composeLeads = async (run: ComposeRun, objectId: ObjectId, parts: ReadonlyArray<ReadonlyArray<string>>): Promise<ComposeOutcome> => {
-  const subject = await resolveSubject(run, objectId, 'subject')
+export const composeLeads = async (scene: ComposeScene, objectId: ObjectId, parts: ReadonlyArray<ReadonlyArray<string>>): Promise<ComposeOutcome> => {
+  const subject = await resolveSubject(scene, objectId, 'subject')
   if (isIssue(subject)) return refuse([subject])
   const named = parts.slice(0, 3)
   const drafts: DraftView[] = [{ kind: 'values', lead: { objectId } }, ...named.map((refs): DraftView => ({ kind: 'values', refs: [...refs] }))]
-  return finish(run, await titleOf(run, subject), undefined, [subject], drafts, { refs: new Set(named.flat()), explicit: new Set() }, 'window', [], undefined, true)
+  return finish(scene, await titleOf(scene, subject), undefined, [subject], drafts, { refs: new Set(named.flat()), explicit: new Set() }, 'window', [], undefined, true)
 }
 
 /** The rows a fitted state takes, its frame counted as finish counts it: a stored dashboard pin's. */
-export const stateRows = async (run: ComposeRun, state: VignetteState): Promise<number> => {
+export const stateRows = async (scene: ComposeScene, state: VignetteState): Promise<number> => {
   const left = state.beside === true ? state.views.find(view => view.kind === 'topology') : undefined
   const column = state.views.reduce((sum, view) => sum + (view === left ? 0 : view.rows), 0)
-  return FRAME_ROWS + (await keepsTripLine(run, state.views) ? 1 : 0) + (state.by === 'assistant' ? 1 : 0) + Math.max(left?.rows ?? 0, column)
+  return FRAME_ROWS + (await keepsTripLine(scene, state.views) ? 1 : 0) + (state.by === 'assistant' ? 1 : 0) + Math.max(left?.rows ?? 0, column)
 }
 
 /** A state's card as it reads now, the values it names first: a stored dashboard pin's. */
-export const cardOfState = (run: ComposeRun, state: VignetteState): Promise<DisplayCard> =>
-  cardOf(run, state, { refs: new Set(state.views.flatMap(view => view.kind === 'values' ? view.refs ?? [] : [])), explicit: new Set() }, [], 0, { elements: [], refs: [] })
+export const cardOfState = (scene: ComposeScene, state: VignetteState): Promise<DisplayCard> =>
+  cardOf(scene, state, { refs: new Set(state.views.flatMap(view => view.kind === 'values' ? view.refs ?? [] : [])), explicit: new Set() }, [], 0, { elements: [], refs: [] })
 
 /** A whole-object default's chips: each declared object's own states, at most eight. */
-const chipsOf = async (run: ComposeRun, subjects: ReadonlyArray<Subject>): Promise<ReadonlyArray<string>> =>
-  (await Promise.all(subjects.flatMap(subject => subject.kind === 'object' && subject.observed ? [ownStates(run, subject.objectId)] : []))).flat().slice(0, 8)
+const chipsOf = async (scene: ComposeScene, subjects: ReadonlyArray<Subject>): Promise<ReadonlyArray<string>> =>
+  (await Promise.all(subjects.flatMap(subject => subject.kind === 'object' && subject.observed ? [ownStates(scene, subject.objectId)] : []))).flat().slice(0, 8)
 
 /** A default's title from what is declared or presented: never a word World adds. */
-const titleOf = async (run: ComposeRun, subject: Subject): Promise<string> => {
-  if (subject.kind === 'collection') return run.packs.find(pack => pack.descriptor.id === subject.of.packId)!.presentation.categories.find(category => category.id === subject.of.categoryId)!.label
-  if (subject.kind === 'connection') return [subject.connection.system.objectId, subject.connection.network.objectId].map(id => visibleObject(run, id)?.label ?? id).join(' – ')
-  const object = visibleObject(run, subject.objectId)!
-  if (subject.kind === 'observable') return (await declaredRefs(run, [subject.ref])).get(subject.ref)?.observable.label ?? object.label
+const titleOf = async (scene: ComposeScene, subject: Subject): Promise<string> => {
+  if (subject.kind === 'collection') return scene.packs.find(pack => pack.descriptor.id === subject.of.packId)!.presentation.categories.find(category => category.id === subject.of.categoryId)!.label
+  if (subject.kind === 'connection') return [subject.connection.system.objectId, subject.connection.network.objectId].map(id => visibleObject(scene, id)?.label ?? id).join(' – ')
+  const object = visibleObject(scene, subject.objectId)!
+  if (subject.kind === 'observable') return (await declaredRefs(scene, [subject.ref])).get(subject.ref)?.observable.label ?? object.label
   if (subject.kind === 'element') {
     // A declared element by its label; a device that is only a topology node by the node's.
-    const label = (await declarationOf(run, subject.objectId))?.elements.find(entry => entry.id === subject.elementId)?.label
-      ?? (await topologyOf(run, subject.objectId))?.nodes.find(node => node.id === subject.elementId)?.label
+    const label = (await declarationOf(scene, subject.objectId))?.elements.find(entry => entry.id === subject.elementId)?.label
+      ?? (await topologyOf(scene, subject.objectId))?.nodes.find(node => node.id === subject.elementId)?.label
     return label === undefined ? object.label : `${object.label} · ${label}`
   }
   return object.label

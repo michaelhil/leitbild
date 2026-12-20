@@ -3,13 +3,13 @@ import { ABOUT_RELATION, embeddedViewListingSchema, moduleResourceDescriptorSche
 import { createViewRelay, PENDING_VIEW_OPEN_MS, type WorldPane } from '../src/ui/view-relay.ts'
 
 const workspaceId = newWorkspaceId()
-const runRef = (id: string, inWorkspace: string = workspaceId) => ({ workspaceId: inWorkspace, moduleId: 'world', type: 'world.simulation-run', id })
-const listing = (key: string, runId = 'run-1', inWorkspace: string = workspaceId) => ({
+const sceneRef = (id: string, inWorkspace: string = workspaceId) => ({ workspaceId: inWorkspace, moduleId: 'world', type: 'world.scene', id })
+const listing = (key: string, sceneId = 'scene-1', inWorkspace: string = workspaceId) => ({
   key,
   envelope: {
     moduleId: 'world',
     viewType: 'process-plant.display',
-    subject: runRef(runId, inWorkspace),
+    subject: sceneRef(sceneId, inWorkspace),
     title: `Display ${key}`,
     height: 300,
     state: '{"composition":{}}',
@@ -30,7 +30,7 @@ const calculation = (inWorkspace: string = workspaceId) => embeddedViewListingSc
   },
   caption: 'Answer 14:02:31',
 })
-// A view of another Module whose subject, a plan, the catalogue may link as about a Run.
+// A view of another Module whose subject, a plan, the catalogue may link as about a scene.
 const planRef = (id = 'plan-1') => ({ workspaceId, moduleId: 'planning', type: 'planning.plan', id })
 const schedule = (planId = 'plan-1') => embeddedViewListingSchema.parse({
   key: 'schedule',
@@ -44,22 +44,22 @@ const schedule = (planId = 'plan-1') => embeddedViewListingSchema.parse({
   },
   caption: 'Answer 14:02:31',
 })
-const listed = (ref: ReturnType<typeof runRef>, links: ReadonlyArray<{ readonly rel: string; readonly ref: ReturnType<typeof runRef> }> = []) =>
+const listed = (ref: ReturnType<typeof sceneRef>, links: ReadonlyArray<{ readonly rel: string; readonly ref: ReturnType<typeof sceneRef> }> = []) =>
   moduleResourceDescriptorSchema.parse({ ref, title: `Resource ${ref.id}`, links, capabilityIds: [], observedAt: '2026-11-18T07:00:00.000Z' })
-const about = (runId: string) => ({ rel: ABOUT_RELATION, ref: runRef(runId) })
+const about = (sceneId: string) => ({ rel: ABOUT_RELATION, ref: sceneRef(sceneId) })
 const roomRef = { workspaceId, moduleId: 'agents', type: 'agents.room', id: 'research-room' }
 const ready = { type: 'leitbild:view-window-ready' }
 
-// Lets the relay's asynchronous Run check settle.
+// Lets the relay's asynchronous scene check settle.
 const settle = async (): Promise<void> => { for (let turn = 0; turn < 3; turn += 1) await Promise.resolve() }
 
-const harness = (options: { pane?: WorldPane; runs?: ReadonlyArray<string>; refusal?: string; shownRun?: string | null; resources?: ReadonlyArray<ModuleResourceDescriptor> } = {}) => {
+const harness = (options: { pane?: WorldPane; scenes?: ReadonlyArray<string>; refusal?: string; shownScene?: string | null; resources?: ReadonlyArray<ModuleResourceDescriptor> } = {}) => {
   const state = {
     pane: options.pane ?? 'shown' as WorldPane,
     world: [] as Array<{ readonly type: string; readonly views?: ReadonlyArray<{ readonly key: string }>; readonly view?: { readonly key: string } }>,
     agents: [] as Array<{ readonly type: string }>,
     errors: [] as string[],
-    openedRuns: [] as string[],
+    openedScenes: [] as string[],
     shownWorld: 0,
     maximised: [] as boolean[],
     timers: [] as Array<{ readonly ms: number; readonly expire: () => void; cancelled: boolean }>,
@@ -70,24 +70,24 @@ const harness = (options: { pane?: WorldPane; runs?: ReadonlyArray<string>; refu
     // Re-reads of the catalogue the relay asked for, each settled by its test.
     rereads: [] as Array<{ readonly done: () => void; readonly fail: (error: Error) => void }>,
   }
-  const runs = new Set(options.runs ?? [])
+  const runs = new Set(options.scenes ?? [])
   const relay = createViewRelay({
     workspaceId: () => workspaceId,
     worldPane: () => state.pane,
-    // The composer names its Run whatever the pane's state; the relay judges the pane itself.
-    shownRun: () => options.shownRun === null ? null : workspaceResourceReferenceSchema.parse(runRef(options.shownRun ?? 'run-1')),
+    // The composer names its scene whatever the pane's state; the relay judges the pane itself.
+    shownScene: () => options.shownScene === null ? null : workspaceResourceReferenceSchema.parse(sceneRef(options.shownScene ?? 'scene-1')),
     resources: () => state.resources,
     refreshResources: () => new Promise<void>((done, fail) => { state.rereads.push({ done, fail }) }),
-    runRefusal: async (run: WorkspaceResourceReference) => {
+    sceneRefusal: async (scene: WorkspaceResourceReference) => {
       state.runChecks += 1
       if (options.refusal !== undefined) return options.refusal
-      return run.workspaceId === workspaceId && run.type === 'world.simulation-run' && runs.has(run.id) ? null : 'The display\'s Run is not in this Workspace'
+      return scene.workspaceId === workspaceId && scene.type === 'world.scene' && runs.has(scene.id) ? null : 'The display\'s scene is not in this Workspace'
     },
     postToWorld: message => { state.world.push(message) },
     postToAgents: message => { state.agents.push(message) },
     showWorld: () => { state.shownWorld += 1; state.pane = 'shown' },
     maximiseWorld: maximised => { state.maximised.push(maximised) },
-    openRun: runId => { state.openedRuns.push(runId); state.pane = 'shown' },
+    openScene: sceneId => { state.openedScenes.push(sceneId); state.pane = 'shown' },
     openOwnedView: view => { state.owned = view },
     reportError: message => { state.errors.push(message) },
     startTimer: (ms, expire) => {
@@ -101,7 +101,7 @@ const harness = (options: { pane?: WorldPane; runs?: ReadonlyArray<string>; refu
 }
 
 describe('process display relay', () => {
-  test.each(['absent', 'behind-plans', 'collapsed', 'shown'] as const)('a Room-owned calculation opens its owner view with the World pane %s, without selecting a Run', pane => {
+  test.each(['absent', 'behind-plans', 'collapsed', 'shown'] as const)('a Room-owned calculation opens its owner view with the World pane %s, without selecting a scene', pane => {
     const { relay, state, liveTimers } = harness({ pane })
     const received = calculation()
     relay.fromAgents(open(received))
@@ -109,7 +109,7 @@ describe('process display relay', () => {
     expect(state.owned).not.toBe(received)
     expect(state.owned?.envelope.state).toBe(received.envelope.state)
     expect(state.runChecks).toBe(0)
-    expect(state.openedRuns).toEqual([])
+    expect(state.openedScenes).toEqual([])
     expect(state.pane).toBe(pane)
     expect(state.shownWorld).toBe(0)
     expect(state.world).toEqual([])
@@ -133,7 +133,7 @@ describe('process display relay', () => {
     expect(state.runChecks).toBe(0)
   })
 
-  test('opening an owner view supersedes both a pending World delivery and an asynchronous Run admission', async () => {
+  test('opening an owner view supersedes both a pending World delivery and an asynchronous scene admission', async () => {
     const waiting = harness()
     waiting.relay.fromAgents(open(listing('old')))
     expect(waiting.liveTimers()).toHaveLength(1)
@@ -143,36 +143,36 @@ describe('process display relay', () => {
     expect(waiting.state.world).toEqual([views()])
     expect(waiting.state.owned).toEqual(calculation())
 
-    const checking = harness({ pane: 'absent', runs: ['run-2'] })
-    checking.relay.fromAgents(open(listing('old', 'run-2')))
+    const checking = harness({ pane: 'absent', scenes: ['scene-2'] })
+    checking.relay.fromAgents(open(listing('old', 'scene-2')))
     checking.relay.fromAgents(open(calculation()))
     await settle()
-    expect(checking.state.openedRuns).toEqual([])
+    expect(checking.state.openedScenes).toEqual([])
     expect(checking.state.owned).toEqual(calculation())
     expect(checking.liveTimers()).toEqual([])
 
-    const refusing = harness({ pane: 'absent', refusal: 'Old Run is outside this Room' })
-    refusing.relay.fromAgents(open(listing('old', 'run-2')))
+    const refusing = harness({ pane: 'absent', refusal: 'Old scene is outside this Room' })
+    refusing.relay.fromAgents(open(listing('old', 'scene-2')))
     refusing.relay.fromAgents(open(calculation()))
     await settle()
     expect(refusing.state.errors).toEqual([])
     expect(refusing.state.owned).toEqual(calculation())
   })
 
-  test('a later World open closes the owner view and follows the existing Run admission and ready handshake', async () => {
-    const { relay, state } = harness({ pane: 'absent', runs: ['run-2'] })
+  test('a later World open closes the owner view and follows the existing scene admission and ready handshake', async () => {
+    const { relay, state } = harness({ pane: 'absent', scenes: ['scene-2'] })
     relay.fromAgents(open(calculation()))
-    relay.fromAgents(open(listing('world', 'run-2')))
+    relay.fromAgents(open(listing('world', 'scene-2')))
     await settle()
     expect(state.owned).toBeNull()
-    expect(state.openedRuns).toEqual(['run-2'])
+    expect(state.openedScenes).toEqual(['scene-2'])
     expect(state.runChecks).toBe(1)
     relay.fromWorld(ready)
-    expect(state.world.at(-1)).toEqual(open(listing('world', 'run-2')))
+    expect(state.world.at(-1)).toEqual(open(listing('world', 'scene-2')))
   })
 
-  test.each(['shown', 'collapsed'] as const)('a view whose subject is about the Run in the %s World pane opens in that Run\'s window, not in a Host frame', pane => {
-    const { relay, state, liveTimers } = harness({ pane, resources: [listed(runRef('run-1')), listed(planRef(), [about('run-1')])] })
+  test.each(['shown', 'collapsed'] as const)('a view whose subject is about the scene in the %s World pane opens in that scene\'s window, not in a Host frame', pane => {
+    const { relay, state, liveTimers } = harness({ pane, resources: [listed(sceneRef('scene-1')), listed(planRef(), [about('scene-1')])] })
     relay.fromWorld(ready)
     const received = schedule()
     relay.fromAgents(open(received))
@@ -182,13 +182,13 @@ describe('process display relay', () => {
     expect(state.shownWorld).toBe(pane === 'collapsed' ? 1 : 0)
     expect(state.pane).toBe('shown')
     expect(state.runChecks).toBe(0)
-    expect(state.openedRuns).toEqual([])
+    expect(state.openedScenes).toEqual([])
     expect(liveTimers()).toEqual([])
     expect(state.errors).toEqual([])
   })
 
-  test('a view about the shown Run closes an open Host frame, waits for a World page that does not listen yet, and reports one that never answers', () => {
-    const { relay, state, liveTimers } = harness({ resources: [listed(roomRef), listed(planRef(), [about('run-1')])] })
+  test('a view about the shown scene closes an open Host frame, waits for a World page that does not listen yet, and reports one that never answers', () => {
+    const { relay, state, liveTimers } = harness({ resources: [listed(roomRef), listed(planRef(), [about('scene-1')])] })
     relay.fromAgents(open(calculation()))
     expect(state.owned).toEqual(calculation())
     relay.fromAgents(open(schedule()))
@@ -207,23 +207,23 @@ describe('process display relay', () => {
     expect(state.rereads).toEqual([])
   })
 
-  test('a view about a Run opens its owner view in a Host frame when the World pane is absent', () => {
-    const { relay, state, liveTimers } = harness({ pane: 'absent', runs: ['run-1'], resources: [listed(runRef('run-1')), listed(planRef(), [about('run-1')])] })
+  test('a view about a scene opens its owner view in a Host frame when the World pane is absent', () => {
+    const { relay, state, liveTimers } = harness({ pane: 'absent', scenes: ['scene-1'], resources: [listed(sceneRef('scene-1')), listed(planRef(), [about('scene-1')])] })
     relay.fromWorld(ready)
     const received = schedule()
     relay.fromAgents(open(received))
     expect(state.owned).toEqual(received)
     expect(state.world).toEqual([views()])
     expect(state.runChecks).toBe(0)
-    expect(state.openedRuns).toEqual([])
+    expect(state.openedScenes).toEqual([])
     expect(state.pane).toBe('absent')
     expect(liveTimers()).toEqual([])
     expect(state.errors).toEqual([])
     expect(state.rereads).toEqual([])
   })
 
-  test('while the Run\'s plans show, a view about its plan opens in a Host frame over them and the simulation stays behind', () => {
-    const { relay, state, liveTimers } = harness({ pane: 'behind-plans', runs: ['run-1'], resources: [listed(runRef('run-1')), listed(planRef(), [about('run-1')])] })
+  test('while the scene\'s plans show, a view about its plan opens in a Host frame over them and the simulation stays behind', () => {
+    const { relay, state, liveTimers } = harness({ pane: 'behind-plans', scenes: ['scene-1'], resources: [listed(sceneRef('scene-1')), listed(planRef(), [about('scene-1')])] })
     relay.fromWorld(ready)
     const received = schedule()
     relay.fromAgents(open(received))
@@ -232,14 +232,14 @@ describe('process display relay', () => {
     expect(state.pane).toBe('behind-plans')
     expect(state.shownWorld).toBe(0)
     expect(state.runChecks).toBe(0)
-    expect(state.openedRuns).toEqual([])
+    expect(state.openedScenes).toEqual([])
     expect(state.rereads).toEqual([])
     expect(liveTimers()).toEqual([])
     expect(state.errors).toEqual([])
   })
 
-  test('while the Run\'s plans show, a view of the Run brings its simulation back and opens in the window already loaded', () => {
-    const { relay, state, liveTimers } = harness({ pane: 'behind-plans', runs: ['run-1'] })
+  test('while the scene\'s plans show, a view of the scene brings its simulation back and opens in the window already loaded', () => {
+    const { relay, state, liveTimers } = harness({ pane: 'behind-plans', scenes: ['scene-1'] })
     relay.fromWorld(ready)
     relay.fromAgents(open(calculation()))
     expect(state.owned).toEqual(calculation())
@@ -249,24 +249,24 @@ describe('process display relay', () => {
     expect(state.owned).toBeNull()
     expect(state.world).toEqual([views(), open(listing('a'))])
     expect(state.runChecks).toBe(0)
-    expect(state.openedRuns).toEqual([])
+    expect(state.openedScenes).toEqual([])
     expect(liveTimers()).toEqual([])
     expect(state.errors).toEqual([])
   })
 
-  test('while the Run\'s plans show, a subject\'s default display brings the simulation back too', () => {
-    const { relay, state } = harness({ pane: 'behind-plans', runs: ['run-1'] })
+  test('while the scene\'s plans show, a subject\'s default display brings the simulation back too', () => {
+    const { relay, state } = harness({ pane: 'behind-plans', scenes: ['scene-1'] })
     relay.fromWorld(ready)
-    const received = { type: 'leitbild:view-subject-open', resource: runRef('run-1'), subject: 'plant:halden-2#auxFeedwaterValveA', title: 'Review: THROTTLE to 40 % AFW-A-CV' }
+    const received = { type: 'leitbild:view-subject-open', resource: sceneRef('scene-1'), subject: 'plant:halden-2#auxFeedwaterValveA', title: 'Review: THROTTLE to 40 % AFW-A-CV' }
     relay.fromAgents(received)
     expect(state.shownWorld).toBe(1)
     expect(state.world.at(-1)).toEqual(received)
-    expect(state.openedRuns).toEqual([])
+    expect(state.openedScenes).toEqual([])
     expect(state.errors).toEqual([])
   })
 
-  test('a World page loaded behind the plans that does not listen yet gets the Run\'s view once it says so', () => {
-    const { relay, state, liveTimers } = harness({ pane: 'behind-plans', runs: ['run-1'] })
+  test('a World page loaded behind the plans that does not listen yet gets the scene\'s view once it says so', () => {
+    const { relay, state, liveTimers } = harness({ pane: 'behind-plans', scenes: ['scene-1'] })
     relay.fromAgents(open(listing('a')))
     expect(state.shownWorld).toBe(1)
     expect(state.world).toEqual([])
@@ -274,11 +274,11 @@ describe('process display relay', () => {
     relay.fromWorld(ready)
     expect(state.world).toEqual([views(), open(listing('a'))])
     expect(liveTimers()).toEqual([])
-    expect(state.openedRuns).toEqual([])
+    expect(state.openedScenes).toEqual([])
   })
 
-  test('a view whose subject the catalogue does not list never has it read again without a World pane and its Run', () => {
-    for (const options of [{ pane: 'absent' as const, runs: ['run-1'] }, { pane: 'behind-plans' as const }, { shownRun: null }]) {
+  test('a view whose subject the catalogue does not list never has it read again without a World pane and its scene', () => {
+    for (const options of [{ pane: 'absent' as const, scenes: ['scene-1'] }, { pane: 'behind-plans' as const }, { shownScene: null }]) {
       const { relay, state, liveTimers } = harness({ ...options, resources: [] })
       const received = schedule()
       relay.fromAgents(open(received))
@@ -290,8 +290,8 @@ describe('process display relay', () => {
     }
   })
 
-  test.each(['shown', 'collapsed'] as const)('a subject the catalogue does not list is read again once, and opens in the window of the Run in the %s World pane it is then about', async pane => {
-    const { relay, state, liveTimers } = harness({ pane, resources: [listed(runRef('run-1'))] })
+  test.each(['shown', 'collapsed'] as const)('a subject the catalogue does not list is read again once, and opens in the window of the scene in the %s World pane it is then about', async pane => {
+    const { relay, state, liveTimers } = harness({ pane, resources: [listed(sceneRef('scene-1'))] })
     relay.fromWorld(ready)
     relay.fromAgents(open(calculation()))
     expect(state.rereads).toHaveLength(1)
@@ -307,7 +307,7 @@ describe('process display relay', () => {
     expect(state.world).toEqual([views()])
     expect(liveTimers().map(timer => timer.ms)).toEqual([PENDING_VIEW_OPEN_MS])
 
-    state.resources = [listed(runRef('run-1')), listed(planRef(), [about('run-1')])]
+    state.resources = [listed(sceneRef('scene-1')), listed(planRef(), [about('scene-1')])]
     state.rereads[1]?.done()
     await settle()
     expect(state.world).toEqual([views(), open(received)])
@@ -327,8 +327,8 @@ describe('process display relay', () => {
 
   test.each([
     ['still does not list it', []],
-    ['lists it about another Run', [listed(planRef(), [about('run-2')])]],
-    ['lists it with no link to the shown Run', [listed(planRef(), [{ rel: 'copy-of', ref: runRef('run-1') }])]],
+    ['lists it about another scene', [listed(planRef(), [about('scene-2')])]],
+    ['lists it with no link to the shown scene', [listed(planRef(), [{ rel: 'copy-of', ref: sceneRef('scene-1') }])]],
   ] as const)('a subject the catalogue does not list opens its owner view in a Host frame when the catalogue read again %s', async (_case, reread) => {
     const { relay, state, liveTimers } = harness({ resources: [] })
     relay.fromWorld(ready)
@@ -351,7 +351,7 @@ describe('process display relay', () => {
     failing.relay.fromAgents(open(received))
     failing.state.rereads[0]?.fail(new Error('World answered HTTP 502'))
     await settle()
-    expect(failing.state.errors).toEqual(['Display opened in its own frame, not in the Run\'s window: the Workspace\'s resources could not be read again: World answered HTTP 502'])
+    expect(failing.state.errors).toEqual(['Display opened in its own frame, not in the scene\'s window: the Workspace\'s resources could not be read again: World answered HTTP 502'])
     expect(failing.state.owned).toEqual(received)
     expect(failing.state.world).toEqual([])
     expect(failing.liveTimers()).toEqual([])
@@ -359,10 +359,10 @@ describe('process display relay', () => {
     const silent = harness({ resources: [] })
     silent.relay.fromAgents(open(received))
     silent.liveTimers()[0]?.expire()
-    expect(silent.state.errors).toEqual(['Display opened in its own frame, not in the Run\'s window: the Workspace\'s resources were not read again within 30 s'])
+    expect(silent.state.errors).toEqual(['Display opened in its own frame, not in the scene\'s window: the Workspace\'s resources were not read again within 30 s'])
     expect(silent.state.owned).toEqual(received)
     // Its late answer opens nothing a second time.
-    silent.state.resources = [listed(planRef(), [about('run-1')])]
+    silent.state.resources = [listed(planRef(), [about('scene-1')])]
     silent.state.rereads[0]?.done()
     await settle()
     expect(silent.state.world).toEqual([])
@@ -371,21 +371,21 @@ describe('process display relay', () => {
   })
 
   test('opens that arrive while the catalogue is read again wait behind it, are handled in arrival order, each once, and start no second read', async () => {
-    const { relay, state, liveTimers } = harness({ runs: ['run-1'], resources: [listed(roomRef)] })
+    const { relay, state, liveTimers } = harness({ scenes: ['scene-1'], resources: [listed(roomRef)] })
     relay.fromWorld(ready)
     const first = schedule('plan-1'), second = { ...schedule('plan-2'), key: 'schedule-2' }
     relay.fromAgents(open(first))
     relay.fromAgents(open(second))
-    relay.fromAgents(open(listing('own', 'run-1')))
+    relay.fromAgents(open(listing('own', 'scene-1')))
     relay.fromAgents(open(calculation()))
     expect(state.rereads).toHaveLength(1)
     expect(state.world).toEqual([views()])
     expect(state.owned).toBeNull()
 
-    state.resources = [listed(roomRef), listed(planRef('plan-1'), [about('run-1')]), listed(planRef('plan-2'), [about('run-1')])]
+    state.resources = [listed(roomRef), listed(planRef('plan-1'), [about('scene-1')]), listed(planRef('plan-2'), [about('scene-1')])]
     state.rereads[0]?.done()
     await settle()
-    expect(state.world).toEqual([views(), open(first), open(second), open(listing('own', 'run-1'))])
+    expect(state.world).toEqual([views(), open(first), open(second), open(listing('own', 'scene-1'))])
     expect(state.owned).toEqual(calculation())
     expect(state.rereads).toHaveLength(1)
     expect(liveTimers()).toEqual([])
@@ -398,7 +398,7 @@ describe('process display relay', () => {
     const first = schedule('plan-1'), second = { ...schedule('plan-2'), key: 'schedule-2' }
     relay.fromAgents(open(first))
     relay.fromAgents(open(second))
-    state.resources = [listed(planRef('plan-1'), [about('run-1')])]
+    state.resources = [listed(planRef('plan-1'), [about('scene-1')])]
     state.rereads[0]?.done()
     await settle()
     expect(state.world).toEqual([views(), open(first)])
@@ -414,7 +414,7 @@ describe('process display relay', () => {
     expect(liveTimers()).toHaveLength(1)
     relay[lifecycle]()
     expect(liveTimers()).toEqual([])
-    state.resources = [listed(planRef(), [about('run-1')])]
+    state.resources = [listed(planRef(), [about('scene-1')])]
     state.rereads[0]?.done()
     await settle()
     expect(state.world.filter(message => message.type === 'leitbild:view-open')).toEqual([])
@@ -423,12 +423,12 @@ describe('process display relay', () => {
   })
 
   test.each([
-    ['is about another Run', [listed(planRef(), [about('run-2')])], 'run-1'],
-    ['is about a Run while the pane names none', [listed(planRef(), [about('run-1')])], null],
-    ['is linked to the shown Run by another relation', [listed(planRef(), [{ rel: 'copy-of', ref: runRef('run-1') }])], 'run-1'],
-    ['has no links', [listed(planRef())], 'run-1'],
-  ] as const)('a view whose listed subject %s opens its owner view in a Host frame beside the shown World pane, with no read of the catalogue', (_case, resources, shownRun) => {
-    const { relay, state, liveTimers } = harness({ resources: [...resources], shownRun })
+    ['is about another scene', [listed(planRef(), [about('scene-2')])], 'scene-1'],
+    ['is about a scene while the pane names none', [listed(planRef(), [about('scene-1')])], null],
+    ['is linked to the shown scene by another relation', [listed(planRef(), [{ rel: 'copy-of', ref: sceneRef('scene-1') }])], 'scene-1'],
+    ['has no links', [listed(planRef())], 'scene-1'],
+  ] as const)('a view whose listed subject %s opens its owner view in a Host frame beside the shown World pane, with no read of the catalogue', (_case, resources, shownScene) => {
+    const { relay, state, liveTimers } = harness({ resources: [...resources], shownScene })
     relay.fromWorld(ready)
     const received = schedule()
     relay.fromAgents(open(received))
@@ -440,10 +440,10 @@ describe('process display relay', () => {
     expect(state.errors).toEqual([])
   })
 
-  test.each(['collapsed', 'shown'] as const)('an engineering result of a Room still opens in a Host frame with the World pane %s, whatever else is about its Run', pane => {
+  test.each(['collapsed', 'shown'] as const)('an engineering result of a Room still opens in a Host frame with the World pane %s, whatever else is about its scene', pane => {
     const { relay, state } = harness({ pane, resources: [
-      listed(planRef(), [about('run-1')]),
-      listed(roomRef, [{ rel: 'scope-resource', ref: runRef('run-1') }]),
+      listed(planRef(), [about('scene-1')]),
+      listed(roomRef, [{ rel: 'scope-resource', ref: sceneRef('scene-1') }]),
     ] })
     relay.fromWorld(ready)
     relay.fromAgents(open(schedule()))
@@ -455,15 +455,15 @@ describe('process display relay', () => {
     expect(state.errors).toEqual([])
   })
 
-  test.each(['agentsFrameUnloaded', 'agentsFrameLoaded', 'dispose'] as const)('%s closes an owner view and prevents an older Run check from reopening its old context', async lifecycle => {
-    const { relay, state, liveTimers } = harness({ pane: 'absent', runs: ['run-2'] })
+  test.each(['agentsFrameUnloaded', 'agentsFrameLoaded', 'dispose'] as const)('%s closes an owner view and prevents an older scene check from reopening its old context', async lifecycle => {
+    const { relay, state, liveTimers } = harness({ pane: 'absent', scenes: ['scene-2'] })
     relay.fromAgents(open(calculation()))
     relay[lifecycle]()
     expect(state.owned).toBeNull()
-    relay.fromAgents(open(listing('old', 'run-2')))
+    relay.fromAgents(open(listing('old', 'scene-2')))
     relay[lifecycle]()
     await settle()
-    expect(state.openedRuns).toEqual([])
+    expect(state.openedScenes).toEqual([])
     expect(liveTimers()).toEqual([])
 
     const waiting = harness()
@@ -554,65 +554,65 @@ describe('process display relay', () => {
     expect(state.world.at(-1)).toEqual(open(listing('a')))
   })
 
-  test('shows a display of another Run in the shown World pane without switching Runs', () => {
-    const { relay, state } = harness({ runs: ['run-1', 'run-2'] })
+  test('shows a display of another scene in the shown World pane without switching scenes', () => {
+    const { relay, state } = harness({ scenes: ['scene-1', 'scene-2'] })
     relay.fromWorld(ready)
-    relay.fromAgents(open(listing('a', 'run-2')))
-    expect(state.openedRuns).toEqual([])
-    expect(state.world.at(-1)).toEqual(open(listing('a', 'run-2')))
+    relay.fromAgents(open(listing('a', 'scene-2')))
+    expect(state.openedScenes).toEqual([])
+    expect(state.world.at(-1)).toEqual(open(listing('a', 'scene-2')))
   })
 
-  test('without a World pane opens the display\'s Run beside the chat and shows the display once World listens', async () => {
-    const { relay, state, liveTimers } = harness({ pane: 'absent', runs: ['run-2'] })
-    relay.fromAgents(views(listing('a', 'run-2')))
-    relay.fromAgents(open(listing('a', 'run-2')))
+  test('without a World pane opens the display\'s scene beside the chat and shows the display once World listens', async () => {
+    const { relay, state, liveTimers } = harness({ pane: 'absent', scenes: ['scene-2'] })
+    relay.fromAgents(views(listing('a', 'scene-2')))
+    relay.fromAgents(open(listing('a', 'scene-2')))
     await settle()
-    expect(state.openedRuns).toEqual(['run-2'])
+    expect(state.openedScenes).toEqual(['scene-2'])
     expect(liveTimers()).toHaveLength(1)
 
     relay.worldFrameUnloaded()
     relay.fromWorld(ready)
-    expect(state.world).toEqual([views(listing('a', 'run-2')), open(listing('a', 'run-2'))])
+    expect(state.world).toEqual([views(listing('a', 'scene-2')), open(listing('a', 'scene-2'))])
     expect(state.errors).toEqual([])
   })
 
-  test('never opens a Run this Workspace does not list', async () => {
-    const { relay, state, liveTimers } = harness({ pane: 'absent', runs: ['run-1'] })
+  test('never opens a scene this Workspace does not list', async () => {
+    const { relay, state, liveTimers } = harness({ pane: 'absent', scenes: ['scene-1'] })
     relay.fromAgents(open(listing('a', 'missing')))
     await settle()
-    expect(state.openedRuns).toEqual([])
+    expect(state.openedScenes).toEqual([])
     expect(liveTimers()).toEqual([])
-    expect(state.errors).toEqual(['The display\'s Run is not in this Workspace'])
+    expect(state.errors).toEqual(['The display\'s scene is not in this Workspace'])
   })
 
-  test('says why a Run may not be opened beside the chat instead of closing the chat', async () => {
-    const { relay, state } = harness({ pane: 'absent', refusal: 'The display\'s Run is outside this room\'s scope' })
-    relay.fromAgents(open(listing('a', 'run-2')))
+  test('says why a scene may not be opened beside the chat instead of closing the chat', async () => {
+    const { relay, state } = harness({ pane: 'absent', refusal: 'The display\'s scene is outside this room\'s scope' })
+    relay.fromAgents(open(listing('a', 'scene-2')))
     await settle()
-    expect(state.openedRuns).toEqual([])
-    expect(state.errors).toEqual(['The display\'s Run is outside this room\'s scope'])
+    expect(state.openedScenes).toEqual([])
+    expect(state.errors).toEqual(['The display\'s scene is outside this room\'s scope'])
   })
 
-  test('only the latest open acts once its Run check settles, and a pane opened meanwhile takes it', async () => {
-    const { relay, state } = harness({ pane: 'absent', runs: ['run-2', 'run-3'] })
-    relay.fromAgents(open(listing('a', 'run-2')))
-    relay.fromAgents(open(listing('b', 'run-3')))
+  test('only the latest open acts once its scene check settles, and a pane opened meanwhile takes it', async () => {
+    const { relay, state } = harness({ pane: 'absent', scenes: ['scene-2', 'scene-3'] })
+    relay.fromAgents(open(listing('a', 'scene-2')))
+    relay.fromAgents(open(listing('b', 'scene-3')))
     await settle()
-    expect(state.openedRuns).toEqual(['run-3'])
+    expect(state.openedScenes).toEqual(['scene-3'])
     expect(state.runChecks).toBe(2)
 
-    const other = harness({ pane: 'absent', runs: ['run-2'] })
+    const other = harness({ pane: 'absent', scenes: ['scene-2'] })
     other.relay.fromWorld(ready)
-    other.relay.fromAgents(open(listing('a', 'run-2')))
+    other.relay.fromAgents(open(listing('a', 'scene-2')))
     other.state.pane = 'shown'
     await settle()
-    expect(other.state.openedRuns).toEqual([])
-    expect(other.state.world.at(-1)).toEqual(open(listing('a', 'run-2')))
+    expect(other.state.openedScenes).toEqual([])
+    expect(other.state.world.at(-1)).toEqual(open(listing('a', 'scene-2')))
   })
 
   // Q23: a subject's default display (a proposal's element) is relayed exactly as an open.
-  const subjectOpen = (runId = 'run-1', inWorkspace: string = workspaceId, subject = 'plant:halden-2#auxFeedwaterValveA') =>
-    ({ type: 'leitbild:view-subject-open', resource: runRef(runId, inWorkspace), subject, title: 'Review: THROTTLE to 40 % AFW-A-CV' })
+  const subjectOpen = (sceneId = 'scene-1', inWorkspace: string = workspaceId, subject = 'plant:halden-2#auxFeedwaterValveA') =>
+    ({ type: 'leitbild:view-subject-open', resource: sceneRef(sceneId, inWorkspace), subject, title: 'Review: THROTTLE to 40 % AFW-A-CV' })
 
   test('relays a subject open to a listening World as freshly parsed plain data, and keeps it pending otherwise', () => {
     const { relay, state, liveTimers } = harness()
@@ -632,36 +632,36 @@ describe('process display relay', () => {
   test('refuses a subject open about another Workspace, or with no item named, and says why', () => {
     const { relay, state } = harness()
     relay.fromWorld(ready)
-    relay.fromAgents(subjectOpen('run-1', newWorkspaceId()))
-    relay.fromAgents(subjectOpen('run-1', workspaceId, 'plant:halden-2'))
+    relay.fromAgents(subjectOpen('scene-1', newWorkspaceId()))
+    relay.fromAgents(subjectOpen('scene-1', workspaceId, 'plant:halden-2'))
     expect(state.world).toEqual([views()])
     expect(state.errors).toEqual(['Display could not be opened: it belongs to another Workspace', 'Display could not be opened: subject: A subject is <objectId>#<item>'])
   })
 
-  test('without a World pane opens the subject\'s Run beside the chat, and never one this Workspace does not list', async () => {
-    const opened = harness({ pane: 'absent', runs: ['run-2'] })
-    opened.relay.fromAgents(subjectOpen('run-2'))
+  test('without a World pane opens the subject\'s scene beside the chat, and never one this Workspace does not list', async () => {
+    const opened = harness({ pane: 'absent', scenes: ['scene-2'] })
+    opened.relay.fromAgents(subjectOpen('scene-2'))
     await settle()
-    expect(opened.state.openedRuns).toEqual(['run-2'])
+    expect(opened.state.openedScenes).toEqual(['scene-2'])
     opened.relay.fromWorld(ready)
-    expect(opened.state.world.at(-1)).toEqual(subjectOpen('run-2'))
+    expect(opened.state.world.at(-1)).toEqual(subjectOpen('scene-2'))
 
-    const refused = harness({ pane: 'absent', runs: ['run-1'] })
+    const refused = harness({ pane: 'absent', scenes: ['scene-1'] })
     refused.relay.fromAgents(subjectOpen('missing'))
     await settle()
-    expect(refused.state.openedRuns).toEqual([])
-    expect(refused.state.errors).toEqual(['The display\'s Run is not in this Workspace'])
+    expect(refused.state.openedScenes).toEqual([])
+    expect(refused.state.errors).toEqual(['The display\'s scene is not in this Workspace'])
   })
 
   test('refuses invalid or foreign messages visibly and keeps the previous list', () => {
-    const { relay, state } = harness({ runs: ['run-1'] })
+    const { relay, state } = harness({ scenes: ['scene-1'] })
     relay.fromWorld(ready)
     relay.fromAgents(views(listing('a')))
     const posted = state.world.length
 
     relay.fromAgents(views(listing('b'), listing('b')))
     relay.fromAgents({ type: 'leitbild:view-open', view: { ...listing('d'), caption: '' } })
-    relay.fromAgents(open(listing('e', 'run-1', newWorkspaceId())))
+    relay.fromAgents(open(listing('e', 'scene-1', newWorkspaceId())))
     relay.fromAgents({ ...open(listing('f')), extra: true })
     relay.fromAgents(ready)
     relay.fromWorld(views(listing('g')))
@@ -682,9 +682,9 @@ describe('process display relay', () => {
   })
 
   test('leaves a display about another Workspace out on its own and relays the rest of the list', () => {
-    const { relay, state } = harness({ runs: ['run-1'] })
+    const { relay, state } = harness({ scenes: ['scene-1'] })
     relay.fromWorld(ready)
-    relay.fromAgents(views(listing('a'), listing('c', 'run-1', newWorkspaceId()), listing('d')))
+    relay.fromAgents(views(listing('a'), listing('c', 'scene-1', newWorkspaceId()), listing('d')))
     expect(state.errors).toEqual(['Display list: a display belongs to another Workspace and was left out'])
     expect(state.world.at(-1)).toEqual(views(listing('a'), listing('d')))
   })

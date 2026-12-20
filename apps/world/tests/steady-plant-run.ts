@@ -4,9 +4,9 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { ActorId, IsoTimestamp, ObjectId, OperationalObject } from '../src/core/model/index.ts'
-import type { Actor } from '../src/core/simulation-runs/actors.ts'
-import { createSimulationRunRegistry, type IdleRuntimeCloseTimer } from '../src/core/simulation-runs/registry.ts'
-import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
+import type { Actor } from '../src/core/scenes/actors.ts'
+import { createSceneRegistry, type IdleRuntimeCloseTimer } from '../src/core/scenes/registry.ts'
+import type { SceneRuntime } from '../src/core/scenes/runtime.ts'
 import type { StoredScene } from '../src/core/scenes/stored.ts'
 import { testScene } from './fixtures/scene.ts'
 import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
@@ -18,7 +18,7 @@ import { createTestPackRuntimeAdapters, createTestSceneRuntimeResolver, testScen
 
 export const plantOperator: Actor = { id: 'actor:human:plant-operator' as ActorId, label: 'Plant operator', role: 'operator' }
 export const plantAgent: Actor = { id: 'actor:ai:plant-agent' as ActorId, label: 'Plant agent', role: 'ai_agent' }
-/** The Run itself, as its scene writes a boundary condition or a fault. */
+/** The scene itself, as its scene writes a boundary condition or a fault. */
 export const plantScene: Actor = { id: 'actor:plant-scene' as ActorId, label: 'Plant scene', role: 'system' }
 
 /** The scene of it, with any more the plant sets. */
@@ -30,7 +30,7 @@ export const steadyPlantScene = (id = 'test-plant-steady', set: Settings = {}): 
 const steady = steadyPlantScene()
 
 export interface SteadyPlantRun {
-  readonly run: SimulationRunRuntime
+  readonly scene: SceneRuntime
   readonly plantId: ObjectId
   readonly dataDir: string
   /** Maximum pace to this many plant milliseconds after the start. */
@@ -45,7 +45,7 @@ export interface SteadyPlantRun {
 export const createSteadyPlantRun = async (options: { readonly idleRuntimeCloseTimer?: IdleRuntimeCloseTimer } = {}): Promise<SteadyPlantRun> => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-steady-plant-'))
   const authoring = testSceneAuthoring()
-  const registry = createSimulationRunRegistry({
+  const registry = createSceneRegistry({
     dataDir, workspaceId: newWorkspaceId(), ...authoring, preparedScenes: [...authoring.preparedScenes, steady],
     runtimeAdapters: createTestPackRuntimeAdapters(), sceneRuntimeResolver: createTestSceneRuntimeResolver(),
     ...(options.idleRuntimeCloseTimer === undefined ? {} : { idleRuntimeCloseTimer: options.idleRuntimeCloseTimer, idleRuntimeCloseDelayMs: 30_000 }),
@@ -62,19 +62,19 @@ export const createSteadyPlantRun = async (options: { readonly idleRuntimeCloseT
     finally { releaseLease?.() } // Setup can fail before any lease is acquired.
   }
   try {
-    const run = await registry.create({ preparedId: steady.arranged.id })
-    releaseLease = registry.acquireLease(run.id, 'api')
-    await run.setClock({ paused: true })
-    const plantId = run.snapshot().objects.find(object => object.packId === 'process-plant')!.id
+    const scene = await registry.create({ preparedId: steady.arranged.id })
+    releaseLease = registry.acquireLease(scene.id, 'api')
+    await scene.setClock({ paused: true })
+    const plantId = scene.snapshot().objects.find(object => object.packId === 'process-plant')!.id
     // Times count from the scene's start, so a reach is exact however long construction took.
     const start = Date.parse(steady.arranged.conditions.date!)
     return {
-      run,
+      scene,
       plantId,
       dataDir,
-      runTo: offsetMs => run.runMaximumPace(new Date(start + offsetMs).toISOString() as IsoTimestamp, { shouldStop: () => false }),
-      unit: () => run.snapshot().objects.find(object => object.id === plantId)!,
-      invoke: async (actor, capabilityId, input) => (await run.invokeCapability(actor, { capabilityId, input: { plantId, ...input } })).result,
+      runTo: offsetMs => scene.runMaximumPace(new Date(start + offsetMs).toISOString() as IsoTimestamp, { shouldStop: () => false }),
+      unit: () => scene.snapshot().objects.find(object => object.id === plantId)!,
+      invoke: async (actor, capabilityId, input) => (await scene.invokeCapability(actor, { capabilityId, input: { plantId, ...input } })).result,
       shutdown,
       remove: async () => {
         try { await shutdown() }

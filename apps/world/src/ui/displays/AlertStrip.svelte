@@ -8,7 +8,7 @@
   import { runOnMount } from '../svelte-lifecycle.svelte.ts'
 
   // The read-only alarm strip above the operational map (plan v3.1 §2.7; lead
-  // ruling R14), shown while the Run has active or returned-unacknowledged
+  // ruling R14), shown while the scene has active or returned-unacknowledged
   // alerts. One row per group, the cap on rows: a unit's row names its
   // first-out and counts its others, which head the group's opened list; a
   // unit with a process display has "open ›" beside its row, which opens that
@@ -86,7 +86,7 @@
 <svelte:window bind:innerHeight bind:innerWidth />
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-  <section id="run-alert-strip" bind:this={stripElement} class="alert-strip" class:below={belowRoles} style:left={`${span.left}px`} style:width={`${span.width}px`} style:z-index={raised ? 94 : undefined} style:--clear-top={`${clear.top}px`} aria-label="Alarms" tabindex="-1" onkeydown={key}>
+  <section id="scene-alert-strip" bind:this={stripElement} class="alert-strip" class:below={belowRoles} style:left={`${span.left}px`} style:width={`${span.width}px`} style:z-index={raised ? 94 : undefined} style:--clear-top={`${clear.top}px`} aria-label="Alarms" tabindex="-1" onkeydown={key}>
     <header title={rule}>
       <span>Alarms{#if strip.groups.length > 0} · {strip.groups.length} {strip.groups.length === 1 ? 'group' : 'groups'} · {unack} unacknowledged{/if}</span>
       {#if onClose}<button type="button" aria-label="Hide alarm strip" onclick={onClose}>×</button>{/if}

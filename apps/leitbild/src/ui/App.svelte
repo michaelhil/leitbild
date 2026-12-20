@@ -17,10 +17,10 @@
   import JsonTree from './JsonTree.svelte'
   import WikiLink from './WikiLink.svelte'
   import WorkspaceComposer from './WorkspaceComposer.svelte'
-  import { createRunAssistantOpening, type RunAssistantResolution } from './run-assistant-opening.ts'
-  import SimulationRunControls from './SimulationRunControls.svelte'
+  import { createSceneAssistantOpening, type SceneAssistantResolution } from './scene-assistant-opening.ts'
+  import SceneControls from './SceneControls.svelte'
   import AssistantLauncher from './AssistantLauncher.svelte'
-  import RunRoomControls from './RunRoomControls.svelte'
+  import SceneRoomControls from './SceneRoomControls.svelte'
   import Wordmark from './Wordmark.svelte'
   import Icon from './Icon.svelte'
   import MoreMenu from './MoreMenu.svelte'
@@ -33,11 +33,11 @@
   import PeopleChat from './PeopleChat.svelte'
   import { request, jsonRequest } from './api.ts'
   import { cardCapability } from './card-actions.ts'
-  import { roomScopedToRun, roomSelectsRun, roomServesRun, runDeclaresRoles, sameResource } from './run-room-scope.ts'
-  import { addressedRunAndPlanning, keptSelection, planningDemoQuery, planningFrameQuery } from './open-selection.ts'
+  import { roomScopedToScene, roomSelectsScene, roomServesScene, sceneDeclaresRoles, sameResource } from './scene-room-scope.ts'
+  import { addressedSceneAndPlanning, keptSelection, planningDemoQuery, planningFrameQuery } from './open-selection.ts'
   import { openSubjectTitle, withUnreadCount, workspacePageTitle } from './page-title.ts'
-  import { RUN_VIEW_SWITCH_NARROW, runViewAddress, runViewMenuLabel, runViewOf, type RunView } from './run-view.ts'
-  import RunViewSwitch from './RunViewSwitch.svelte'
+  import { SCENE_VIEW_SWITCH_NARROW, sceneViewAddress, sceneViewMenuLabel, sceneViewOf, type SceneView } from './scene-view.ts'
+  import SceneViewSwitch from './SceneViewSwitch.svelte'
   import { ageText, moduleReadiness, moduleTitle, workspaceLabel } from './launch-workspace.ts'
   import { WORKSPACE_SCREEN_PARAMETER, workspacePath, workspaceUrl } from './launch-destination.ts'
   import { createPeopleSession, type PeopleSession, type PeopleState } from './people-session.ts'
@@ -55,7 +55,7 @@
   import ScreensPanel from './screens/ScreensPanel.svelte'
   import { NOT_FOLLOWING_TEXT, screenAddress, screenShows, standbyText, type FollowTrigger, type ScreenShow, type StandbyReason } from './screens/screen-follow.ts'
   import {
-    browserScreenStore, createBoundsReporter, definitionKeyOf, offersShowOnScreens, sceneTitle, screenOfAddress, screenStorageChange, showOnScreens, type ScreensRun,
+    browserScreenStore, createBoundsReporter, definitionKeyOf, offersShowOnScreens, preparedTitle, screenOfAddress, screenStorageChange, showOnScreens, type ScreensScene,
   } from './screens/screen-setup.ts'
 
   type Page = { readonly kind: 'workspace'; readonly id: string }
@@ -75,11 +75,11 @@
   }
 
   const currentPage = page()
-  // Screens (screens/screen-setup.ts): the screens this browser remembers and the Run they show.
-  // A browser that never set one up reads two absent keys and shows nothing of it but "Screens…" in the Run's More menu.
+  // Screens (screens/screen-setup.ts): the screens this browser remembers and the scene they show.
+  // A browser that never set one up reads two absent keys and shows nothing of it but "Screens…" in the scene's More menu.
   const screens = browserScreenStore()
   // A `screen=<id>` window decides what it shows before the address is read below, so the composer mounts on that
-  // decision. Inside this page's Workspace the stored target selects the Run and this screen's content; it never
+  // decision. Inside this page's Workspace the stored target selects the scene and this screen's content; it never
   // takes the page to another Workspace on load (screens/screen-follow.ts).
   const screenWindow = screenOfAddress(new URLSearchParams(location.search).get(WORKSPACE_SCREEN_PARAMETER))
   const screenId = screenWindow.id
@@ -96,15 +96,15 @@
   if (openingAddress !== null) history.replaceState(null, '', openingAddress)
   const initialSelection = new URLSearchParams(location.search)
   const initialAgentsVisible = initialSelection.get('agents') !== null
-  const initialOpen = addressedRunAndPlanning(initialSelection)
-  // Planning beside a selected Run shows the Run's plans in place of its simulation (run-view.ts).
+  const initialOpen = addressedSceneAndPlanning(initialSelection)
+  // Planning beside a selected scene shows the scene's plans in place of its simulation (scene-view.ts).
   let selectedPlanningId = $state(initialOpen.planning)
   let selectedDemoQuery = $state(planningDemoQuery(initialSelection))
-  let selectedWorldRunId = $state(initialOpen.world)
+  let selectedWorldSceneId = $state(initialOpen.world)
   let selectedWorldFocus = $state(initialSelection.get('focus'))
   let selectedWorldElement = $state(initialSelection.get('element'))
   let selectedWorldOption = $state(initialSelection.get('option'))
-  // One surface of the Run's page (a unit's overview, its procedures). The string is World's: it is forwarded, never read.
+  // One surface of the scene's page (a unit's overview, its procedures). The string is World's: it is forwarded, never read.
   let selectedWorldSurface = $state(initialSelection.get(WORKSPACE_SURFACE_PARAMETER))
   let selectedAgentsRoomId = $state(initialSelection.get('agents'))
   let agentsVisible = $state(initialAgentsVisible)
@@ -127,7 +127,7 @@
   let capabilities = $state<ReadonlyArray<ModuleCapabilityDescriptor>>([])
   let summaryClock = $state(Date.now())
   const workspaceTitle = $derived(workspace ? workspaceLabel(workspace, 'header') : 'Workspace')
-  const showingComposer = $derived(selectedWorldRunId !== null || selectedAgentsRoomId !== null || selectedPlanningId !== null)
+  const showingComposer = $derived(selectedWorldSceneId !== null || selectedAgentsRoomId !== null || selectedPlanningId !== null)
   const planningAvailable = $derived(capabilities.some(capability => capability.moduleId === 'planning'))
   const continuing = $derived(continueItems(resources))
   const memory = browserWorkspaceMemory()
@@ -139,7 +139,7 @@
   let startState = $state<StartState>(startRunner.state())
   startRunner.subscribe(state => { startState = state })
   const selectedWorldResource = $derived(resources.find(resource =>
-    resource.ref.type === 'world.simulation-run' && resource.ref.id === selectedWorldRunId,
+    resource.ref.type === 'world.scene' && resource.ref.id === selectedWorldSceneId,
   ))
   const selectedAgentsResource = $derived(resources.find(resource =>
     resource.ref.moduleId === 'agents' && resource.ref.id === selectedAgentsRoomId,
@@ -148,14 +148,14 @@
     resource.ref.type === 'planning.plan' && resource.ref.id === selectedPlanningId,
   ))
   const planningQuery = $derived(planningFrameQuery({
-    planning: selectedPlanningId, demoQuery: selectedDemoQuery, world: selectedWorldRunId,
+    planning: selectedPlanningId, demoQuery: selectedDemoQuery, world: selectedWorldSceneId,
     agents: selectedAgentsRoomId !== null && agentsVisible ? selectedAgentsRoomId : null,
   }))
   const planningPath = $derived(workspace && planningQuery !== null
     ? `/workspaces/${encodeURIComponent(workspace.id)}/planning${planningQuery === '' ? '' : `?${planningQuery}`}` : null)
-  // The Rooms scoped to the shown Run.
-  const applicableRunRooms = $derived(selectedWorldResource === undefined ? [] : resources.filter(resource =>
-    resource.ref.type === 'agents.room' && roomScopedToRun(resource, selectedWorldResource),
+  // The Rooms scoped to the shown scene.
+  const applicableSceneRooms = $derived(selectedWorldResource === undefined ? [] : resources.filter(resource =>
+    resource.ref.type === 'agents.room' && roomScopedToScene(resource, selectedWorldResource),
   ))
   const focusedSubjects = $derived([
     ...(selectedWorldResource === undefined ? [] : [selectedWorldResource.ref]),
@@ -163,8 +163,8 @@
   ].slice(0, 4))
   const pageTitle = $derived(workspacePageTitle({
     workspace: workspace ? workspaceTitle : null,
-    run: openSubjectTitle({
-      runSelected: selectedWorldRunId !== null, run: selectedWorldResource?.title ?? null,
+    scene: openSubjectTitle({
+      sceneSelected: selectedWorldSceneId !== null, scene: selectedWorldResource?.title ?? null,
       planning: planningPath !== null, plan: selectedPlanningResource?.title ?? null,
     }),
     room: selectedAgentsResource?.title ?? null,
@@ -174,24 +174,24 @@
   let screensStored = $state.raw(readScreens())
   let screensPanelOpen = $state(false)
   let placingSurface = $state.raw<WorkspaceSurface | null>(null)
-  const screensRun = $derived<ScreensRun | null>(workspace && selectedWorldResource
-    ? { workspaceId: workspace.id, runId: selectedWorldResource.ref.id, definition: definitionKeyOf(selectedWorldResource) } : null)
-  const showOnScreensOffered = $derived(screensRun !== null && offersShowOnScreens(screensStored.setup, screensStored.target, screensRun))
-  const showRunOnScreens = (): void => {
-    if (!screensRun) return
-    const written = showOnScreens(screens, screensRun)
+  const screensScene = $derived<ScreensScene | null>(workspace && selectedWorldResource
+    ? { workspaceId: workspace.id, sceneId: selectedWorldResource.ref.id, definition: definitionKeyOf(selectedWorldResource) } : null)
+  const showOnScreensOffered = $derived(screensScene !== null && offersShowOnScreens(screensStored.setup, screensStored.target, screensScene))
+  const showSceneOnScreens = (): void => {
+    if (!screensScene) return
+    const written = showOnScreens(screens, screensScene)
     if (!written.ok) error = `The screens were not changed: ${written.reason}`
     screensStored = readScreens()
   }
   const openScreensPanel = (placing: WorkspaceSurface | null): void => {
     if (screenId !== null) { error = 'Screen placement refused: a screen window does not set up screens. Use the main window.'; return }
-    if (!screensRun) { error = 'Screen placement refused: this Workspace does not list the Run shown here'; return }
+    if (!screensScene) { error = 'Screen placement refused: this Workspace does not list the scene shown here'; return }
     placingSurface = placing
     screensPanelOpen = true
   }
-  // The panel belongs to the open Run: when that closes, so does the panel, and it does not come back with the next Run.
+  // The panel belongs to the open scene: when that closes, so does the panel, and it does not come back with the next scene.
   $effect(() => {
-    if (screensRun !== null) return
+    if (screensScene !== null) return
     screensPanelOpen = false
     placingSurface = null
   })
@@ -199,10 +199,10 @@
   // A screen window: Standby instead of the Workspace page, its name, and what it does when another window changes the stored state.
   let screenStandby = $state.raw<StandbyReason | null>(openingShow?.kind === 'standby' ? openingShow.reason : null)
   let screenFollowing = $state(openingShow?.kind !== 'address' || openingShow.following)
-  let screenRunGone = $state(false)
+  let screenSceneGone = $state(false)
   let screenIdentify = $state(0)
   const shownStandby = $derived<StandbyReason | null>(screenId === null || loading || !workspace ? null
-    : screenStandby ?? (showingComposer ? null : { kind: screenRunGone ? 'run-gone' : 'no-run' }))
+    : screenStandby ?? (showingComposer ? null : { kind: screenSceneGone ? 'scene-gone' : 'no-scene' }))
   const screenName = $derived(screensStored.setup.status === 'ok' ? screensStored.setup.value.screens.find(screen => screen.id === screenId)?.name ?? null : null)
   // Another Workspace is reached only from here, the direct result of a press in another window, and only once that
   // Workspace is known to exist. A newer change overtakes one still being checked.
@@ -223,9 +223,9 @@
       }
     }
     if (show.kind === 'select' && workspace) {
-      // The Run may have been started after this window last read the Workspace's Runs.
-      const runId = show.runId
-      if (!resources.some(resource => resource.ref.type === 'world.simulation-run' && resource.ref.id === runId)) {
+      // The scene may have been started after this window last read the Workspace's scenes.
+      const sceneId = show.sceneId
+      if (!resources.some(resource => resource.ref.type === 'world.scene' && resource.ref.id === sceneId)) {
         await refreshResources(workspace.id).catch(cause => { refreshError = String(cause) })
         if (sequence !== screenFollow) return
       }
@@ -255,9 +255,9 @@
   const normalizeOpenSelection = (catalog: ReadonlyArray<ModuleResourceDescriptor>, modules: ReadonlyArray<ModuleQueryOutcome>): void => {
     resourceOutcomes = modules
     const requestedDemo = selectedPlanningId === 'demo'
-    const kept = keptSelection({ world: selectedWorldRunId, planning: selectedPlanningId, agents: selectedAgentsRoomId, agentsVisible }, catalog, modules)
-    if (screenId !== null && selectedWorldRunId !== null) screenRunGone = kept.world === null
-    selectedWorldRunId = kept.world
+    const kept = keptSelection({ world: selectedWorldSceneId, planning: selectedPlanningId, agents: selectedAgentsRoomId, agentsVisible }, catalog, modules)
+    if (screenId !== null && selectedWorldSceneId !== null) screenSceneGone = kept.world === null
+    selectedWorldSceneId = kept.world
     selectedAgentsRoomId = kept.agents
     agentsVisible = kept.agentsVisible
     selectedPlanningId = kept.planning ?? null
@@ -268,7 +268,7 @@
     } else if (requestedDemo && selectedPlanningId === null) {
       error = 'Planning is unavailable in this Workspace. Start the simulation from Demos.'
     }
-    if (selectedWorldRunId) url.searchParams.set('world', selectedWorldRunId)
+    if (selectedWorldSceneId) url.searchParams.set('world', selectedWorldSceneId)
     else {
       url.searchParams.delete('world')
       url.searchParams.delete('focus')
@@ -282,8 +282,8 @@
     else url.searchParams.delete('planning')
     if (selectedPlanningId !== 'demo') {
       url.searchParams.delete('definition')
-      url.searchParams.delete('run')
-      if (selectedWorldRunId === null) url.searchParams.delete('option')
+      url.searchParams.delete('scene')
+      if (selectedWorldSceneId === null) url.searchParams.delete('option')
     }
     if (selectedAgentsRoomId && agentsVisible) url.searchParams.set('agents', selectedAgentsRoomId)
     else url.searchParams.delete('agents')
@@ -291,10 +291,10 @@
   }
 
   // People and direct chat (Agents' people Capabilities). One session per page,
-  // made the first time a Run is open and Agents publishes people; it lives
-  // across Run switches, so an open chat stays open. Its failures stay inside
+  // made the first time a scene is open and Agents publishes people; it lives
+  // across scene switches, so an open chat stays open. Its failures stay inside
   // the control: they never reach this page's error banner. A screen window
-  // has no workspace bar and is nobody in the Run: it never starts a session.
+  // has no workspace bar and is nobody in the scene: it never starts a session.
   const peopleAvailable = $derived(capabilities.some(capability => capability.id === PEOPLE_SYNC_CAPABILITY_ID))
   let people = $state.raw<PeopleSession | null>(null)
   let peopleState = $state.raw<PeopleState | null>(null)
@@ -302,7 +302,7 @@
   let worldPane = $state<HTMLElement | null>(null)
   let chatFocusRequest = $state(0)
   const peopleShown = $derived(people !== null && peopleState !== null && peopleAvailable && selectedWorldResource !== undefined)
-  const peopleRunUrl = $derived(workspace && selectedWorldRunId ? `${location.origin}${workspaceUrl(workspace.id, { world: selectedWorldRunId })}` : '')
+  const peopleSceneUrl = $derived(workspace && selectedWorldSceneId ? `${location.origin}${workspaceUrl(workspace.id, { world: selectedWorldSceneId })}` : '')
   $effect(() => {
     if (screenId !== null || people !== null || !workspace || !peopleAvailable || !selectedWorldResource) return
     const workspaceId = workspace.id
@@ -329,7 +329,7 @@
   }
 
   $effect(() => {
-    // "(3) PWR 4-loop · Leitbild.ai": unread direct messages lead the title while a Run is open.
+    // "(3) PWR 4-loop · Leitbild.ai": unread direct messages lead the title while a scene is open.
     document.title = withUnreadCount(pageTitle, peopleState?.active ? peopleState.unreadTotal : 0)
   })
 
@@ -364,10 +364,10 @@
     if (token !== resourceRequest) return
     resources = response.resources
     refreshError = response.modules.filter(outcome => outcome.status === 'failed').map(outcome => outcome.failure.message).join('; ') || null
-    // An open Run or conversation that no longer exists (deleted here or elsewhere) closes.
-    const openRun = selectedWorldRunId
+    // An open scene or conversation that no longer exists (deleted here or elsewhere) closes.
+    const openScene = selectedWorldSceneId
     normalizeOpenSelection(resources, response.modules)
-    if (openRun !== null && selectedWorldRunId === null) error = 'The simulation you had open was deleted.'
+    if (openScene !== null && selectedWorldSceneId === null) error = 'The simulation you had open was deleted.'
   }
 
   const load = async (): Promise<void> => {
@@ -542,23 +542,23 @@
     }
   }
 
-  const switchWorldRun = (runId: string, replace = false): void => {
+  const switchWorldScene = (sceneId: string, replace = false): void => {
     selectedPlanningId = null
-    selectedWorldRunId = runId
+    selectedWorldSceneId = sceneId
     selectedWorldFocus = null
     selectedWorldElement = null
     selectedWorldOption = null
     selectedWorldSurface = null
-    const nextRun = resources.find(candidate => candidate.ref.type === 'world.simulation-run' && candidate.ref.id === runId)
-    if (selectedAgentsResource && nextRun && !roomServesRun(selectedAgentsResource, nextRun)) {
+    const nextScene = resources.find(candidate => candidate.ref.type === 'world.scene' && candidate.ref.id === sceneId)
+    if (selectedAgentsResource && nextScene && !roomServesScene(selectedAgentsResource, nextScene)) {
       selectedAgentsRoomId = null
       agentsVisible = false
     }
     const url = new URL(location.href)
-    url.searchParams.set('world', runId)
+    url.searchParams.set('world', sceneId)
     url.searchParams.delete('planning')
     url.searchParams.delete('definition')
-    url.searchParams.delete('run')
+    url.searchParams.delete('scene')
     url.searchParams.delete('focus')
     url.searchParams.delete('element')
     url.searchParams.delete('option')
@@ -569,74 +569,74 @@
     else history.pushState(null, '', url)
   }
 
-  // The Run's simulation or its plans (run-view.ts). Each switch is a history entry, as selecting a Run is, so Back
+  // The scene's simulation or its plans (scene-view.ts). Each switch is a history entry, as selecting a scene is, so Back
   // undoes it. Only `planning` changes, so the World frame keeps its document behind the plans.
-  const runView = $derived<RunView>(runViewOf(selectedPlanningId))
-  const showRunView = (view: RunView): void => {
-    if (selectedWorldRunId === null || view === runView || (view === 'plans' && !planningAvailable)) return
+  const sceneView = $derived<SceneView>(sceneViewOf(selectedPlanningId))
+  const showSceneView = (view: SceneView): void => {
+    if (selectedWorldSceneId === null || view === sceneView || (view === 'plans' && !planningAvailable)) return
     selectedPlanningId = view === 'plans' ? 'library' : null
-    history.pushState(null, '', runViewAddress(location.href, view))
+    history.pushState(null, '', sceneViewAddress(location.href, view))
   }
-  // At phone width the Run's More menu offers the other view, in place of the switch.
-  let runBarNarrow = $state(typeof matchMedia === 'function' && matchMedia(RUN_VIEW_SWITCH_NARROW).matches)
+  // At phone width the scene's More menu offers the other view, in place of the switch.
+  let sceneBarNarrow = $state(typeof matchMedia === 'function' && matchMedia(SCENE_VIEW_SWITCH_NARROW).matches)
   $effect(() => {
-    const query = matchMedia(RUN_VIEW_SWITCH_NARROW)
-    const update = (): void => { runBarNarrow = query.matches }
+    const query = matchMedia(SCENE_VIEW_SWITCH_NARROW)
+    const update = (): void => { sceneBarNarrow = query.matches }
     query.addEventListener('change', update)
     return () => query.removeEventListener('change', update)
   })
 
-  // The process display window opens a chat display's Run beside the chat only
+  // The process display window opens a chat display's scene beside the chat only
   // when this Workspace lists it, reading the catalog again on a miss (an agent
-  // may just have started the Run), and when the shown room's scope contains it,
-  // so opening the Run never closes the chat the display was opened from.
-  const runRefusal = async (run: WorkspaceResourceReference): Promise<string | null> => {
+  // may just have started the scene), and when the shown room's scope contains it,
+  // so opening the scene never closes the chat the display was opened from.
+  const sceneRefusal = async (scene: WorkspaceResourceReference): Promise<string | null> => {
     const listed = (): ModuleResourceDescriptor | undefined =>
-      resources.find(resource => resource.ref.type === 'world.simulation-run' && sameResource(resource.ref, run))
+      resources.find(resource => resource.ref.type === 'world.scene' && sameResource(resource.ref, scene))
     if (listed() === undefined && workspace) await refreshResources(workspace.id)
     const found = listed()
-    if (found === undefined) return 'The display\'s Run is not in this Workspace'
-    if (selectedAgentsResource && runDeclaresRoles(found)) {
-      return 'The display\'s Run has roles, so it offers no Assistant beside it; open the Run to see the display'
+    if (found === undefined) return 'The display\'s scene is not in this Workspace'
+    if (selectedAgentsResource && sceneDeclaresRoles(found)) {
+      return 'The display\'s scene has roles, so it offers no Assistant beside it; open the scene to see the display'
     }
-    if (selectedAgentsResource && !roomSelectsRun(selectedAgentsResource, found)) {
-      return 'The display\'s Run is outside this room\'s scope; open the Run to see the display'
+    if (selectedAgentsResource && !roomSelectsScene(selectedAgentsResource, found)) {
+      return 'The display\'s scene is outside this room\'s scope; open the scene to see the display'
     }
     return null
   }
 
   // The process display window reads the catalog again when a chat display's
   // subject is not listed (an agent may just have created it, as a plan beside
-  // a Run), so every reader of the catalog sees it too. A failed read rejects,
+  // a scene), so every reader of the catalog sees it too. A failed read rejects,
   // and the relay reports it.
   const rereadResources = async (): Promise<void> => {
     if (workspace) await refreshResources(workspace.id)
   }
 
-  // The open Run was deleted: its address is replaced, so Back does not return to it.
-  const closeWorldRun = (): void => {
+  // The open scene was deleted: its address is replaced, so Back does not return to it.
+  const closeWorldScene = (): void => {
     location.replace(workspace ? `/workspaces/${encodeURIComponent(workspace.id)}` : '/workspaces')
   }
 
   /** The address's selection, applied as it stands; restoreUrlSelection and openAddressInPlace then judge it against the catalogue. */
   const applyUrlSelection = (): void => {
     const selection = new URLSearchParams(location.search)
-    const opened = addressedRunAndPlanning(selection)
+    const opened = addressedSceneAndPlanning(selection)
     selectedPlanningId = opened.planning
     selectedDemoQuery = planningDemoQuery(selection)
-    selectedWorldRunId = opened.world
+    selectedWorldSceneId = opened.world
     selectedWorldFocus = selection.get('focus')
     selectedWorldElement = selection.get('element')
     selectedWorldOption = selection.get('option')
     selectedWorldSurface = selection.get(WORKSPACE_SURFACE_PARAMETER)
     selectedAgentsRoomId = selection.get('agents')
     agentsVisible = selectedAgentsRoomId !== null
-    screenRunGone = false
+    screenSceneGone = false
   }
 
   const restoreUrlSelection = (): void => {
     applyUrlSelection()
-    // Back to a Run or conversation deleted since is the Workspace page, not a dead view.
+    // Back to a scene or conversation deleted since is the Workspace page, not a dead view.
     if (!loading) normalizeOpenSelection(resources, resourceOutcomes)
   }
 
@@ -668,7 +668,7 @@
     // Asking the Assistant here makes this Workspace the default (rule 6).
     memory.remember(workspace.id, 'asked')
     selectedAgentsRoomId = response.result.resource.id
-    selectedWorldRunId = null
+    selectedWorldSceneId = null
     agentsVisible = true
     const url = new URL(location.href)
     url.searchParams.set('agents', response.result.resource.id)
@@ -676,25 +676,25 @@
     history.pushState(null, '', url)
     void refreshResources(workspace.id).catch(cause => { refreshError = String(cause) })
   }
-  // A Run offers its Assistant where Agents publishes the Assistant and the
-  // Run declares no roles; its World page then offers it too.
-  const runAssistantAvailable = $derived(workspace !== null && selectedWorldResource !== undefined
-    && assistantCapability !== undefined && !runDeclaresRoles(selectedWorldResource))
-  // Shows the shown Run's Assistant room: the room shown when it serves the
-  // Run, else one scoped to the Run, else a new one. It never hides the room,
+  // A scene offers its Assistant where Agents publishes the Assistant and the
+  // scene declares no roles; its World page then offers it too.
+  const sceneAssistantAvailable = $derived(workspace !== null && selectedWorldResource !== undefined
+    && assistantCapability !== undefined && !sceneDeclaresRoles(selectedWorldResource))
+  // Shows the shown scene's Assistant room: the room shown when it serves the
+  // scene, else one scoped to the scene, else a new one. It never hides the room,
   // so the World page may ask for it as often as it likes.
   // One open at a time, whoever asks (the toolbar launcher or a World page): a second click
   // while the first is still finding or creating the room waits for it, so no second room is made.
-  const resolveRunAssistant = createRunAssistantOpening({
+  const resolveSceneAssistant = createSceneAssistantOpening({
     current: () => workspace && selectedWorldResource?.ref.workspaceId === workspace.id ? selectedWorldResource.ref : null,
-    resolve: (run, assertCurrent) => openRunAssistantRoom(run, assertCurrent),
+    resolve: (scene, assertCurrent) => openSceneAssistantRoom(scene, assertCurrent),
   })
-  const openRunAssistant = async (signal?: AbortSignal, assertDelivery?: () => void): Promise<RunAssistantResolution> => {
+  const openSceneAssistant = async (signal?: AbortSignal, assertDelivery?: () => void): Promise<SceneAssistantResolution> => {
     signal?.throwIfAborted(); assertDelivery?.()
     const priorRoom = selectedAgentsRoomId
-    const resolved = await resolveRunAssistant()
+    const resolved = await resolveSceneAssistant()
     signal?.throwIfAborted(); assertDelivery?.()
-    if (workspace?.id !== resolved.run.workspaceId || selectedWorldRunId !== resolved.run.id) throw new Error('The Run changed while its Assistant was opening')
+    if (workspace?.id !== resolved.scene.workspaceId || selectedWorldSceneId !== resolved.scene.id) throw new Error('The scene changed while its Assistant was opening')
     if (selectedAgentsRoomId !== priorRoom && selectedAgentsRoomId !== resolved.room.id) throw new Error('A different Room was selected while this Assistant was opening')
     selectedAgentsRoomId = resolved.room.id
     agentsVisible = true
@@ -703,19 +703,19 @@
     history.replaceState(null, '', url)
     return resolved
   }
-  const openRunAssistantRoom = async (run: WorkspaceResourceReference, assertCurrent: () => void): Promise<RunAssistantResolution> => {
+  const openSceneAssistantRoom = async (scene: WorkspaceResourceReference, assertCurrent: () => void): Promise<SceneAssistantResolution> => {
     assertCurrent()
-    if (!runAssistantAvailable || !workspace || !selectedWorldResource || !assistantCapability) throw new Error('Run Assistant is unavailable for this Run')
+    if (!sceneAssistantAvailable || !workspace || !selectedWorldResource || !assistantCapability) throw new Error('Scene Assistant is unavailable for this scene')
     // Capture the operation's accepted scope before suspension. Later UI selection is never its return value.
     const openedWorkspace = workspace, resource = selectedWorldResource, capability = assistantCapability
-    const existing = selectedAgentsResource && roomSelectsRun(selectedAgentsResource, resource) ? selectedAgentsResource : applicableRunRooms[0]
+    const existing = selectedAgentsResource && roomSelectsScene(selectedAgentsResource, resource) ? selectedAgentsResource : applicableSceneRooms[0]
     let room: WorkspaceResourceReference
     let changed = false
     if (existing) room = existing.ref
     else {
       const response = await request<InvocationResponse & { result: { resource: ModuleResourceDescriptor['ref']; uiPath: string; reused: boolean } }>(
         `/api/workspaces/${openedWorkspace.id}/capabilities/${encodeURIComponent(capability.id)}/invoke`, jsonRequest('POST', {
-          input: { scope: { kind: 'resource', resource: run }, title: resource.title, focusedSubjects: [run] }, actor: { kind: 'human' },
+          input: { scope: { kind: 'resource', resource: scene }, title: resource.title, focusedSubjects: [scene] }, actor: { kind: 'human' },
         }),
       )
       assertCurrent()
@@ -723,36 +723,36 @@
       changed = true
     }
     assertCurrent()
-    if (room.workspaceId !== run.workspaceId || room.moduleId !== 'agents' || room.type !== 'agents.room') throw new Error('The Run Assistant did not return an Agents Room in this Workspace')
-    if (changed) void refreshResources(openedWorkspace.id).catch(cause => { if (workspace?.id === openedWorkspace.id && selectedWorldRunId === run.id) refreshError = String(cause) })
-    return { run, room }
+    if (room.workspaceId !== scene.workspaceId || room.moduleId !== 'agents' || room.type !== 'agents.room') throw new Error('The scene Assistant did not return an Agents Room in this Workspace')
+    if (changed) void refreshResources(openedWorkspace.id).catch(cause => { if (workspace?.id === openedWorkspace.id && selectedWorldSceneId === scene.id) refreshError = String(cause) })
+    return { scene, room }
   }
-  const toggleRunAssistant = async (): Promise<void> => {
-    if (!agentsVisible) { await openRunAssistant(); return }
+  const toggleSceneAssistant = async (): Promise<void> => {
+    if (!agentsVisible) { await openSceneAssistant(); return }
     agentsVisible = false
     const url = new URL(location.href)
     url.searchParams.delete('agents')
     history.replaceState(null, '', url)
   }
-  const showRunAssistant = (): void => {
+  const showSceneAssistant = (): void => {
     if (!selectedAgentsRoomId) return
     agentsVisible = true
     const url = new URL(location.href)
     url.searchParams.set('agents', selectedAgentsRoomId)
     history.replaceState(null, '', url)
   }
-  const selectRunRoom = (roomId: string): void => {
+  const selectSceneRoom = (roomId: string): void => {
     selectedAgentsRoomId = roomId
     agentsVisible = true
     const url = new URL(location.href)
     url.searchParams.set('agents', roomId)
     history.replaceState(null, '', url)
   }
-  const refreshAndSelectRunRoom = async (roomId: string): Promise<void> => {
+  const refreshAndSelectSceneRoom = async (roomId: string): Promise<void> => {
     if (!workspace) return
     await refreshResources(workspace.id)
     const updatedRoom = resources.find(resource => resource.ref.type === 'agents.room' && resource.ref.id === roomId)
-    if (selectedWorldResource && updatedRoom && !roomSelectsRun(updatedRoom, selectedWorldResource)) {
+    if (selectedWorldResource && updatedRoom && !roomSelectsScene(updatedRoom, selectedWorldResource)) {
       selectedAgentsRoomId = null
       agentsVisible = false
       const url = new URL(location.href)
@@ -760,7 +760,7 @@
       history.replaceState(null, '', url)
       return
     }
-    selectRunRoom(roomId)
+    selectSceneRoom(roomId)
   }
   const renameResource = async (resource: ModuleResourceDescriptor, name: string, expectedTitle: string): Promise<void> => {
     if (!workspace) throw new Error('Workspace is unavailable')
@@ -796,54 +796,54 @@
 
 {#if screenId !== null}
   <ScreenBadge id={screenId} name={screenName} identify={screenIdentify} notice={screenFollowing ? null : NOT_FOLLOWING_TEXT}
-    standby={shownStandby === null ? null : standbyText(shownStandby, definition => sceneTitle(definition, definitions))} />
+    standby={shownStandby === null ? null : standbyText(shownStandby, definition => preparedTitle(definition, definitions))} />
 {:else if showingComposer && !workspace}
   <header class="workspace-bar"><div class="workspace-identity"><Wordmark href="/workspaces" tone="dark" label="Leitbild.ai home" /></div></header>
 {:else if showingComposer && workspace}
   <header class="workspace-bar">
     <div class="workspace-identity"><Wordmark href="/workspaces" tone="dark" compact label="Leitbild.ai home" /><a class="workspace-name" href={workspacePath(workspace.id)} title={workspaceTitle}><span>{workspaceTitle}</span></a>
       {#if peopleShown && people && peopleState && selectedWorldResource}<PeopleControl bind:this={peopleControl} session={people} people={peopleState}
-        runUrl={peopleRunUrl} runId={selectedWorldResource.ref.id} onOpenChat={openPeopleChat} />{/if}
+        sceneUrl={peopleSceneUrl} sceneId={selectedWorldResource.ref.id} onOpenChat={openPeopleChat} />{/if}
       {#if fromGuide}<a class="guide-back" href={guideHref('ask')}>← Getting started</a>{/if}</div>
     <div class="workspace-actions">
-      <!-- A Run reaches its plans from its own bar; the Workspace's Planning link stays in the other views (decision D4). -->
-      {#if planningAvailable && selectedWorldRunId === null}<a href={workspaceUrl(workspace.id, { planning: 'library' })}>Planning</a>{/if}
-      {#if planningAvailable && selectedWorldRunId !== null}<RunViewSwitch shown={runView} onswitch={showRunView} />{/if}
-      <!-- Beside a Run the plan screen names its plan itself; the bar keeps room for the Run's controls. -->
+      <!-- A scene reaches its plans from its own bar; the Workspace's Planning link stays in the other views (decision D4). -->
+      {#if planningAvailable && selectedWorldSceneId === null}<a href={workspaceUrl(workspace.id, { planning: 'library' })}>Planning</a>{/if}
+      {#if planningAvailable && selectedWorldSceneId !== null}<SceneViewSwitch shown={sceneView} onswitch={showSceneView} />{/if}
+      <!-- Beside a scene the plan screen names its plan itself; the bar keeps room for the scene's controls. -->
       {#if selectedPlanningResource && !selectedWorldResource}<span class="planning-title">{selectedPlanningResource.title}</span>{/if}
       {#if selectedWorldResource}
-        <SimulationRunControls
+        <SceneControls
           workspaceId={workspace.id}
           resource={selectedWorldResource}
           {capabilities}
-          onSwitch={switchWorldRun}
-          onClose={closeWorldRun}
+          onSwitch={switchWorldScene}
+          onClose={closeWorldScene}
           refreshResources={() => refreshResources(workspace!.id)}
           reportError={message => { error = message }}
           retractError={message => { error = bannerAfterRetract(error, message) }}
           moreItems={[
-            ...(planningAvailable && runBarNarrow
-              ? [{ label: runViewMenuLabel(runView), onselect: () => showRunView(runView === 'plans' ? 'simulation' : 'plans') }] : []),
+            ...(planningAvailable && sceneBarNarrow
+              ? [{ label: sceneViewMenuLabel(sceneView), onselect: () => showSceneView(sceneView === 'plans' ? 'simulation' : 'plans') }] : []),
             { label: 'Screens…', onselect: () => openScreensPanel(null) },
           ]}
         />
-        {#if showOnScreensOffered}<button class="screens-chip" type="button" title="Show this Run on every screen of this browser's screen setup" onclick={showRunOnScreens}><Icon name="screen" size={15} />Show on screens</button>{/if}
-        {#if agentsVisible && !runDeclaresRoles(selectedWorldResource)}
-          <RunRoomControls
+        {#if showOnScreensOffered}<button class="screens-chip" type="button" title="Show this scene on every screen of this browser's screen setup" onclick={showSceneOnScreens}><Icon name="screen" size={15} />Show on screens</button>{/if}
+        {#if agentsVisible && !sceneDeclaresRoles(selectedWorldResource)}
+          <SceneRoomControls
             workspaceId={workspace.id}
-            currentRun={selectedWorldResource}
-            rooms={applicableRunRooms}
+            currentScene={selectedWorldResource}
+            rooms={applicableSceneRooms}
             activeRoomId={selectedAgentsRoomId}
             activeRoom={selectedAgentsResource}
             {capabilities}
-            onRoomSelected={selectRunRoom}
-            onChanged={refreshAndSelectRunRoom}
+            onRoomSelected={selectSceneRoom}
+            onChanged={refreshAndSelectSceneRoom}
           />
         {/if}
       {/if}
       {#if selectedWorldResource}
-        {#if !runDeclaresRoles(selectedWorldResource)}
-          <AssistantLauncher label={agentsVisible ? 'Assistant' : 'Ask'} disabled={assistantCapability === undefined} toggle={toggleRunAssistant} active={agentsVisible} onError={message => { error = message }} />
+        {#if !sceneDeclaresRoles(selectedWorldResource)}
+          <AssistantLauncher label={agentsVisible ? 'Assistant' : 'Ask'} disabled={assistantCapability === undefined} toggle={toggleSceneAssistant} active={agentsVisible} onError={message => { error = message }} />
         {/if}
       {:else}
         <AssistantLauncher label="Ask" disabled={assistantCapability === undefined} submit={openAssistant} />
@@ -894,15 +894,15 @@
     {#each catalogFailures as outcome (outcome.moduleId)}{#if outcome.status === 'failed'}<p class="notice error" role="alert">{moduleTitle(outcome.moduleId)}: {outcome.failure.message}</p>{/if}{/each}
     {#if refreshError}<p class="notice error" role="alert">Catalog refresh failed: {refreshError}</p>{/if}
     {#if shownStandby !== null}
-      <!-- A screen with nothing to show: the badge's Standby fills the window, and no Run is joined. -->
+      <!-- A screen with nothing to show: the badge's Standby fills the window, and no scene is joined. -->
     {:else if showingComposer}
-    <WorkspaceComposer workspaceId={workspace.id} worldRunId={selectedWorldRunId} worldFocus={selectedWorldFocus} worldElement={selectedWorldElement} worldOption={selectedWorldOption} worldSurface={selectedWorldSurface} {planningPath} planningResource={selectedPlanningResource?.ref ?? null} {resources} {rereadResources}
+    <WorkspaceComposer workspaceId={workspace.id} worldSceneId={selectedWorldSceneId} worldFocus={selectedWorldFocus} worldElement={selectedWorldElement} worldOption={selectedWorldOption} worldSurface={selectedWorldSurface} {planningPath} planningResource={selectedPlanningResource?.ref ?? null} {resources} {rereadResources}
       onResourceCatalogChange={() => { void refreshResources(workspace!.id).catch(cause => { refreshError = String(cause) }) }}
-      {focusedSubjects} agentsRoomId={selectedAgentsRoomId} {agentsVisible} onShowAgents={showRunAssistant}
-      {runRefusal} onOpenRun={runId => switchWorldRun(runId)} onShowSimulation={() => showRunView('simulation')} onOpenAddress={openAddressInPlace} {runAssistantAvailable} onOpenRunAssistant={openRunAssistant}
+      {focusedSubjects} agentsRoomId={selectedAgentsRoomId} {agentsVisible} onShowAgents={showSceneAssistant}
+      {sceneRefusal} onOpenScene={sceneId => switchWorldScene(sceneId)} onShowSimulation={() => showSceneView('simulation')} onOpenAddress={openAddressInPlace} {sceneAssistantAvailable} onOpenSceneAssistant={openSceneAssistant}
       onPlaceSurface={openScreensPanel} onError={message => { error = message }} bind:worldPane />
-    {#if screenId === null && screensRun && selectedWorldResource}<ScreensPanel bind:open={screensPanelOpen} bind:placing={placingSurface} store={screens} run={screensRun}
-      runTitle={selectedWorldResource.title} scene={sceneTitle(screensRun.definition, definitions)} onchange={() => { screensStored = readScreens() }} />{/if}
+    {#if screenId === null && screensScene && selectedWorldResource}<ScreensPanel bind:open={screensPanelOpen} bind:placing={placingSurface} store={screens} scene={screensScene}
+      sceneTitle={selectedWorldResource.title} preparedTitle={preparedTitle(screensScene.definition, definitions)} onchange={() => { screensStored = readScreens() }} />{/if}
     {#if peopleShown && people && peopleState?.chat}<PeopleChat session={people} chat={peopleState.chat} notice={peopleState.notice} outboxSaved={peopleState.outboxSaved} anchor={worldPane}
       focusRequest={chatFocusRequest} onClose={closePeopleChat} />{/if}
     {:else}
@@ -923,7 +923,7 @@
         <section class="own-scene" aria-labelledby="own-scene-heading">
           <div><h2 id="own-scene-heading">Make a scene of your own</h2><p>Describe the scene you want to the Assistant.</p></div>
           <AssistantLauncher label="Ask" disabled={assistantCapability === undefined} submit={openAssistant} />
-          <p class="copying">Starting a scene gives you a scene of your own. To make another from it, open it and choose “Copy this Run” in its More menu.</p>
+          <p class="copying">Starting a scene gives you a scene of your own. To make another from it, open it and choose “Copy this scene” in its More menu.</p>
         </section>
       </div>
     {/if}
@@ -955,7 +955,7 @@
 </main>
 
 <style>
-  /* Workspace page top bar (plan v2 §2; VISUAL-SPEC §3.2). The Run view keeps its 42 px .workspace-bar. */
+  /* Workspace page top bar (plan v2 §2; VISUAL-SPEC §3.2). The scene view keeps its 42 px .workspace-bar. */
   .ws-topbar { position: sticky; top: 0; z-index: 20; min-height: var(--lb-topbar-h); padding: 0 var(--lb-gutter); display: flex; align-items: center; gap: 12px;
     color: var(--lb-on-dark); background: var(--lb-brand-900); border-bottom: 1px solid #0d150f; }
   .topbar-sep { flex: none; width: 1px; height: 24px; background: var(--lb-on-dark-line); }
@@ -979,14 +979,14 @@
   }
   @media (pointer: coarse) { .ws-topbar :global(.nav-link) { min-height: 44px; } }
 
-  /* A crowded Run bar gives way in order, so nothing overlaps: first the Workspace name
+  /* A crowded scene bar gives way in order, so nothing overlaps: first the Workspace name
      ellipsises down to four letters, never further, as it is the way back to the Workspace
-     page; then the Run and Room titles; fixed controls wrap when they exhaust the
-     available width. At 760 px and below, the Run's core controls wrap
-     in their own strip (SimulationRunControls.svelte). The identity never gets
+     page; then the scene and Room titles; fixed controls wrap when they exhaust the
+     available width. At 760 px and below, the scene's core controls wrap
+     in their own strip (SceneControls.svelte). The identity never gets
      narrower than its mark, those letters and the people control (the name's grid column
      has no minimum, so the name adds only its four letters to that), its shrink weight
-     makes it give way before the Run's controls; the Room selector can also shrink
+     makes it give way before the scene's controls; the Room selector can also shrink
      while its scope and action buttons retain their size. */
   .workspace-identity { min-width: auto; flex-shrink: 100; }
   .workspace-name { display: grid; grid-template-columns: minmax(0, auto); min-width: 4ch; }
@@ -994,10 +994,10 @@
   .workspace-bar { height: auto; min-height: 42px; }
   .planning-title { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--lb-on-dark-2); }
   .workspace-actions { flex-wrap: wrap; }
-  .workspace-actions > :global(:not(.run-controls):not(.run-room-controls)) { flex-shrink: 0; }
-  .workspace-actions > :global(.run-room-controls) { flex: 0 1 auto; }
-  .workspace-actions :global(.run-room-controls select) { min-width: 4ch; flex: 1 1 auto; }
-  .workspace-actions :global(.run-room-controls > :not(select)) { flex-shrink: 0; }
+  .workspace-actions > :global(:not(.scene-controls):not(.scene-room-controls)) { flex-shrink: 0; }
+  .workspace-actions > :global(.scene-room-controls) { flex: 0 1 auto; }
+  .workspace-actions :global(.scene-room-controls select) { min-width: 4ch; flex: 1 1 auto; }
+  .workspace-actions :global(.scene-room-controls > :not(select)) { flex-shrink: 0; }
   .guide-back { flex: none; color: #aebbb0; font-size: .78rem; text-decoration: none; white-space: nowrap; }
   .guide-back:hover { color: white; }
   .guide-back:focus-visible { outline: 2px solid var(--lb-focus-on-dark); outline-offset: 2px; border-radius: 4px; }
@@ -1006,7 +1006,7 @@
     .workspace-identity { flex: 1 0 100%; min-width: 0; }
     .workspace-actions { width: 100%; flex-wrap: wrap; gap: 4px; }
     .planning-title { display: none; }
-    .workspace-actions > :global(.run-controls) { flex: 1 1 auto; }
+    .workspace-actions > :global(.scene-controls) { flex: 1 1 auto; }
     .workspace-bar :global(button), .workspace-bar :global(.workspace-actions > a) { min-height: 44px; }
     .workspace-name { max-width: 42vw; }
     .guide-back { overflow: hidden; text-overflow: ellipsis; }

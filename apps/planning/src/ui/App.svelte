@@ -9,14 +9,14 @@
   import ScheduleView from './ScheduleView.svelte'
 
   // Planning inside the Workspace page: /workspaces/<id>/planning shows the plans; ?plan=<id> one plan.
-  // ?run=<id> without ?demo shows them beside that Run. Moving between them goes through the Workspace URL,
+  // ?scene=<id> without ?demo shows them beside that scene. Moving between them goes through the Workspace URL,
   // so the Host keeps the selection in its own path.
   const match = location.pathname.match(/^\/workspaces\/([^/]+)\/planning(?:\/embed\/planning\.schedule)?$/)
   if (!match?.[1]) throw new Error('Planning opens inside a Workspace')
   const workspaceId = decodeURIComponent(match[1])
   const embeddedSchedule = location.pathname.endsWith('/embed/planning.schedule')
   const query = readPlanningQuery(location.search)
-  const { plan: planId, demo, demoRun, besideRun } = query
+  const { plan: planId, demo, demoScene, besideScene } = query
   const client = createPlanningClient(workspaceId)
   const host = window.parent === window ? window : window.parent
   const workspacePath = `/workspaces/${encodeURIComponent(workspaceId)}`
@@ -31,7 +31,7 @@
       resource: client.planRef(id),
     }), location.origin)
   }
-  const go = createGo(besideRun, {
+  const go = createGo(besideScene, {
     framed: window.parent !== window,
     post: message => { window.parent.postMessage(message, location.origin) },
     assign: href => { host.location.assign(href) },
@@ -40,20 +40,20 @@
 
 {#if embeddedSchedule}
   <ScheduleView {client} {workspaceId} />
-{:else if demo === maintenanceDefinitionId && demoRun !== null}
-  {@const run = demoRun}
-  <MaintenanceDemo {client} {run} initialOption={query.option}
-    worldHref={(objectId, elementId, option) => worldHref(run, objectId, elementId, option)} planHref={workspaceHref}
-    onAgent={(room, option) => go(`${workspacePath}?${new URLSearchParams({ planning: 'demo', definition: maintenanceDefinitionId, run, agents: room.id, option })}`)} />
+{:else if demo === maintenanceDefinitionId && demoScene !== null}
+  {@const scene = demoScene}
+  <MaintenanceDemo {client} {scene} initialOption={query.option}
+    worldHref={(objectId, elementId, option) => worldHref(scene, objectId, elementId, option)} planHref={workspaceHref}
+    onAgent={(room, option) => go(`${workspacePath}?${new URLSearchParams({ planning: 'demo', definition: maintenanceDefinitionId, scene, agents: room.id, option })}`)} />
 {:else if demo !== null}
   <p class="loading" role="alert">Open this planning demonstration from its World map. <a href={workspaceHref()} target="_top">Open Workspace</a></p>
-{:else if query.unreadableRun}
-  <p class="loading" role="alert">This address names a Run Planning cannot open. Open the Run again from the Workspace page. <a href={workspaceHref()} target="_top">Open Workspace</a></p>
+{:else if query.unreadableScene}
+  <p class="loading" role="alert">This address names a scene Planning cannot open. Open the scene again from the Workspace page. <a href={workspaceHref()} target="_top">Open Workspace</a></p>
 {:else if planId === null}
-  <Library {client} run={besideRun} onOpen={(plan) => go(workspaceHref(plan))} />
+  <Library {client} scene={besideScene} onOpen={(plan) => go(workspaceHref(plan))} />
 {:else}
-  <PlanScreen {client} {planId} {besideRun} onChanged={changed} onOpenWorkspace={() => go(workspaceHref())} onOpenLibrary={() => go(workspaceHref('library'))}
-    onOpenBeside={(run) => go(addresses.planBeside(planId, run))} />
+  <PlanScreen {client} {planId} {besideScene} onChanged={changed} onOpenWorkspace={() => go(workspaceHref())} onOpenLibrary={() => go(workspaceHref('library'))}
+    onOpenBeside={(scene) => go(addresses.planBeside(planId, scene))} />
 {/if}
 
 <style>

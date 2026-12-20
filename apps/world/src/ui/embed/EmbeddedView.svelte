@@ -7,12 +7,12 @@
 
   let { envelope }: { envelope: EmbeddedViewEnvelope } = $props()
 
-  const ofRun = $derived(envelope.subject.type === 'world.simulation-run')
-  const vignette = $derived(envelope.viewType === VIGNETTE_VIEW_TYPE && ofRun)
-  const dashboard = $derived(envelope.viewType === DASHBOARD_VIEW_TYPE && ofRun)
-  const layoutInspection = $derived(envelope.viewType === LAYOUT_INSPECTION_VIEW_TYPE && ofRun)
-  const procedureDecision = $derived(envelope.viewType === PROCEDURE_DECISION_VIEW_TYPE && ofRun)
-  const engineering = $derived(envelope.viewType === 'engineering.continuation' && ofRun)
+  const ofScene = $derived(envelope.subject.type === 'world.scene')
+  const vignette = $derived(envelope.viewType === VIGNETTE_VIEW_TYPE && ofScene)
+  const dashboard = $derived(envelope.viewType === DASHBOARD_VIEW_TYPE && ofScene)
+  const layoutInspection = $derived(envelope.viewType === LAYOUT_INSPECTION_VIEW_TYPE && ofScene)
+  const procedureDecision = $derived(envelope.viewType === PROCEDURE_DECISION_VIEW_TYPE && ofScene)
+  const engineering = $derived(envelope.viewType === 'engineering.continuation' && ofScene)
 </script>
 
 {#if vignette}

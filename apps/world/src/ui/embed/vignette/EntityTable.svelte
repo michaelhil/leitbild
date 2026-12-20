@@ -4,7 +4,7 @@
   import { vignetteOpening } from './opening.svelte.ts'
 
   // Objects as a table (architecture B2): a column per core slot present,
-  // rows as the composer sorted them (urgency, worst alert, Run order), the
+  // rows as the composer sorted them (urgency, worst alert, scene order), the
   // last row counting those not shown. Urgency and status are words in a box;
   // only a row's worst alert takes its priority's colour. A press on a row
   // opens its object's World default after this display (W9.2, L3: its
@@ -34,7 +34,7 @@
         {/each}
       </tr>
     {/each}
-    {#if rows.length === 0}<tr><td class="none" colspan={section.columns.length + 1}>None in this Run now</td></tr>{/if}
+    {#if rows.length === 0}<tr><td class="none" colspan={section.columns.length + 1}>None in this scene now</td></tr>{/if}
     {#if more > 0}<tr><td class="none" colspan={section.columns.length + 1}>+{more} more</td></tr>{/if}
   </tbody>
 </table></div>

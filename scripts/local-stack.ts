@@ -117,7 +117,7 @@ export const startLocalProxy = (route: (path: string) => ModuleName, ports: Reco
   },
 })
 
-/** `ld01Artifact`: a local LD-01 native artifact directory for World (LD01_UNIT_ARTIFACT); absent, World runs no LD-01 Plant, as on production. */
+/** `ld01Artifact`: a local LD-01 native artifact directory for World (LD01_UNIT_ARTIFACT); absent, scenes no LD-01 Plant, as on production. */
 export interface LocalStackOptions { readonly port?: number; readonly models?: boolean; readonly osrm?: string; readonly ld01Artifact?: string; readonly knowledgeRevision?: string }
 
 export const startLocalStack = async ({ port = 43100, models = false, osrm, ld01Artifact, knowledgeRevision: expectedKnowledgeRevision }: LocalStackOptions = {}) => {
