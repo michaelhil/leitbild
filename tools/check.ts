@@ -13,8 +13,8 @@
 // nothing worked out from the changed files. The first asset's own model checks and its browser check, the editions, every unit suite, the
 // type check, the cheap rows, the Norway page (built alone, as with --worlds), the regenerated files, and in each of the three browser checks
 // that walk every component only the first component that check would take (its own --first). Left out: the 32 further assets, the setup
-// script, dist/ and what reads it, and the scene page's browser checks. With --asset <id> the row of that asset (its whole part of the gate,
-// as in a whole run) is added. A partial run like --worlds: its receipt never counts for a release or a push to main.
+// script, dist/ and what reads it, and the scene page's browser checks. Each --asset <id> adds the row of that asset (its whole part of the gate,
+// as in a whole run); --asset may be given more than once. A partial run like --worlds: its receipt never counts for a release or a push to main.
 // --no-wait: say who runs a check on this Mac and exit (75) instead of waiting for it.
 // --run-on: run every row even after a failure, and report every failure in one run (a release train's check: if two changes
 // broke something, one run shows both). Without it the run stops at its first failure and its receipt names the rows not run.
@@ -47,22 +47,24 @@ import { cheapestFirst, distDigest, endTools, holdLock, lastSeconds, partialRun,
 import { findChrome } from "./render.ts";
 
 const args = process.argv.slice(2), opt = (n: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
-// --short keeps the first asset as the run's own: its --asset names the further asset whose row is added (`added`)
-const fast = args.includes("--fast"), short = args.includes("--short"), buildFolder = opt("--build") ?? process.env.SYNERGON_BUILD_DIR, asset = (short ? undefined : opt("--asset")) ?? "rig-b", own = asset !== "rig-b", added = short ? opt("--asset") : undefined;
+// --short keeps the first asset as the run's own: each of its --asset options names a further asset whose row is added (`added`)
+const fast = args.includes("--fast"), short = args.includes("--short"), buildFolder = opt("--build") ?? process.env.SYNERGON_BUILD_DIR, asset = (short ? undefined : opt("--asset")) ?? "rig-b", own = asset !== "rig-b", added = short ? [...new Set(args.flatMap((a, i) => a === "--asset" ? [args[i + 1] ?? ""] : []))] : [];
 // --nested: this run is one asset's part of the default gate (the caller has done the type check, kit tests and word scan)
 const nested = args.includes("--nested"), runOn = args.includes("--run-on"), worlds = args.includes("--worlds");
 if (worlds && (own || buildFolder || nested)) { console.error("--worlds is a run of its own: not with --asset, --build or --nested"); process.exit(2); }
 if (short && (fast || buildFolder || nested || worlds)) { console.error("--short is a run of its own: not with --fast, --build, --nested or --worlds"); process.exit(2); }
-if (added !== undefined && (added === asset || !existsSync(join(ROOT, "assets", added, "spec", "rig.toml")))) { console.error(`--short --asset <id> adds the row of a further asset (assets/<id>/spec/rig.toml); ${added || "nothing"} is not one${added === asset ? " (the first asset is in every run)" : ""}`); process.exit(2); }
+for (const a of added) if (!a || a.startsWith("--") || a === asset || !existsSync(join(ROOT, "assets", a, "spec", "rig.toml"))) { console.error(`--short --asset <id> adds the row of a further asset (assets/<id>/spec/rig.toml); ${a && !a.startsWith("--") ? a : "a missing value"} is not one${a === asset ? " (the first asset is in every run)" : ""}`); process.exit(2); }
 /** The rows of --worlds, by name. */
 const WORLDS = ["types", "shared", "components", "banned words", "ground", "norway", "norway page (built alone)"];
 /** The browser checks that walk every component of the library: in --short each takes only the first component it would check (`--first`),
- *  under a name of its own, so that its receipt says what ran and its time is never taken for the whole row's (the same for the Norway page built alone). */
-const FIRST = ["component links", "component move", "component drive"], SAMPLED = " (first component)";
+ *  under a name of its own, so that its receipt says what ran and its time is never taken for the whole row's (the same for the Norway page built alone),
+ *  and with an estimate of its own, in seconds (the passing --short receipt of 20 December 2026): a partial run's receipt is never read for
+ *  times, so without these the sample would be ordered by the whole row's time and run near the end. */
+const FIRST: Record<string, number> = { "component links": 28, "component move": 10, "component drive": 71 }, SAMPLED = " (first component)";
 /** The rows of --short, by name (and `asset <id>` for --asset <id>). Every unit suite and every row under about 25 s that needs neither dist/
  *  nor the scene page; of the browser checks the first asset's own and the three above, on one component each. */
 const SHORT = ["editions", "types", "kit tests", "server options", "shared", "tools", "jobs", "simulations", "server", "ground", "norway", "viewer", "norway page (built alone)", "components", "banned words",
-  "releases", "wiki lint", "run-time parameters", "manikin packages", "generated files", "projection self-test", ...FIRST.map((n) => n + SAMPLED)];
+  "releases", "wiki lint", "run-time parameters", "manikin packages", "generated files", "projection self-test", ...Object.keys(FIRST).map((n) => n + SAMPLED)];
 // read by server/room-library.ts when it is first imported: set before anything can import it (only that asset's editions)
 // (an asset's part of the default gate, --nested, keeps what its caller set)
 if (!nested) { if (own) process.env.SYNERGON_ASSET = asset; else delete process.env.SYNERGON_ASSET; }
@@ -89,7 +91,7 @@ const why = (r: Ran, rest: string[]) => [...(r.hung ? [r.hung] : []), ...rest];
  *  the rows whose results this one reads (the editions: SYNERGON_EDITIONS; dist: the dist/ of these files); `estimate`: seconds,
  *  used only while no receipt has the row's time; `reports`: the result names its time is found under (default its name). */
 const rows: (Row & { run: () => Promise<void> })[] = [], notRun: string[] = [];
-const row = (name: string, o: { needs?: string[]; estimate: number; reports?: string[] }, run: () => Promise<void> | void) => { if ((worlds && !WORLDS.includes(name)) || (short && !SHORT.includes(name) && name !== `asset ${added}`)) return; rows.push({ name, ...o, run: async () => { await run(); } }); };
+const row = (name: string, o: { needs?: string[]; estimate: number; reports?: string[] }, run: () => Promise<void> | void) => { if ((worlds && !WORLDS.includes(name)) || (short && !SHORT.includes(name) && !added.some((a) => name === `asset ${a}`))) return; rows.push({ name, ...o, run: async () => { await run(); } }); };
 
 /** The end of every run: the rows, cheapest first within what each needs; at the first failure the rest do not run, unless --run-on. Then the last line. */
 async function runAll(): Promise<never> {
@@ -128,7 +130,7 @@ function finish(result?: "aborted"): never {
   }
   if (notRun.length) console.log(`stopped at the first failure: ${notRun.length} row(s) did not run (${notRun.join(", ")}). Fix it and run again, or run every row with --run-on`);
   console.log(`${result ? "CHECK STOPPED" : failures ? "CHECK FAILED" : "all checks passed"}: ${failures} failure(s), ${warnings} warning(s), ${seconds.toFixed(1)} s`);
-  timeline(failures || result ? "check failed" : "check", seconds, `${failures} failures, ${warnings} warnings${fast ? ", fast" : ""}${worlds ? ", worlds" : ""}${short ? `, short${added ? ` with asset ${added}` : ""}` : ""}${buildFolder ? `, build folder ${buildFolder}` : ""}${own ? `, asset ${asset}` : ""}${result ? ", stopped" : ""}`);
+  timeline(failures || result ? "check failed" : "check", seconds, `${failures} failures, ${warnings} warnings${fast ? ", fast" : ""}${worlds ? ", worlds" : ""}${short ? `, short${added.length ? ` with asset ${added.join(", ")}` : ""}` : ""}${buildFolder ? `, build folder ${buildFolder}` : ""}${own ? `, asset ${asset}` : ""}${result ? ", stopped" : ""}`);
   process.exit(failures || result ? 1 : 0);
 }
 for (const [s, n] of [["SIGHUP", 1], ["SIGINT", 2], ["SIGTERM", 15]] as const) process.on(s, () => { endTools(); console.log(`stopped by ${s}`); process.exitCode = 128 + n; finish("aborted"); });
@@ -641,7 +643,7 @@ if (!fast && !own) for (const [name, script, estimate, also] of [
   ["component move", "component-move-check.ts", 102],
   ["component drive", "component-drive-check.ts", 147],
   ["headset", "headset-check.ts", 19],
-] as [string, string, number, string?][]) { const one = short && FIRST.includes(name), shown = one ? name + SAMPLED : name; row(shown, { needs: ["editions", ...(also ? [also] : [])], estimate }, browser(shown, script, one ? ["--first"] : [])); }
+] as [string, string, number, string?][]) { const one = short && name in FIRST, shown = one ? name + SAMPLED : name; row(shown, { needs: ["editions", ...(also ? [also] : [])], estimate: one ? FIRST[name]! : estimate }, browser(shown, script, one ? ["--first"] : [])); }
 
 // ---- 16. every further asset (assets/<id>/spec/rig.toml): its own checks, as part of the default gate ---------------------
 // (its estimate, for an asset no receipt has yet, is about the mean of the 32 rows on 19 December 2026; it reads the run's editions)

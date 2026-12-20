@@ -45,7 +45,7 @@ platform's checks (C-75 to C-83) are as of 2026-11-24.
   the copied libraries, the banned-names scan and the Norway page built afresh (the row "norway page (built alone)"), seven rows in about a minute. It is a fixed
   list, not chosen from the changed files, and a partial run: its receipt never counts for a push to main or a release.
 - `--short` is the check of every other commit on a branch (owner, 19 December 2026): a fixed list of 24 rows, 708 to 805 s (12 to 13½ minutes) as measured on 19 and 20 December 2026
-  ([below](#the-short-check-of-a-commit-on-a-branch-2026-12-19)); `--short --asset <id>` adds the row of that asset. A
+  ([below](#the-short-check-of-a-commit-on-a-branch-2026-12-19)); `--short --asset <id>` adds the row of that asset (given more than once, one row each). A
   partial run, like `--worlds`.
 - **The Norway page's row** (`worlds/norway/check-page.ts`, 19 December 2026) opens the page as a release holds it, without the internet. Without a
   map it must say so. With a small map kept in the repository (nine squares and their heights, 0.5 MB, `worlds/norway/fixtures`) it must build
@@ -131,8 +131,12 @@ another session's job): 805 s, the server suite 217 s, the kit tests 119 s, the 
   simulations (`simulations/index.ts`). On 19 December 2026 the move check took the caged inspection drone and the drive
   check the wheel loader. Such a row has a name of its own, the whole row's name with "(first component)" after it, and the
   Norway page built alone in `--short` and `--worlds` is "norway page (built alone)": the receipt says what ran, and the time
-  of a sample is never taken for the whole row's.
-- **`--short --asset <id>`** adds the row `asset <id>`: that asset's whole part of the gate, exactly as in a whole run.
+  of a sample is never taken for the whole row's. Each sample has its own estimate in `tools/check.ts` (links 28 s, move 10 s,
+  drive 71 s, from the passing run of 20 December 2026), since a partial run's receipt is never read for times: so `--short`
+  runs cheapest first too.
+- **`--short --asset <id>`** adds the row `asset <id>`: that asset's whole part of the gate, exactly as in a whole run. `--asset` may
+  be given once for each further asset a commit changes; a missing value, the first asset or an id without
+  `assets/<id>/spec/rig.toml` is refused (exit code 2).
   Without it no further asset runs: the first asset is checked in every run, and the cheapest of the others would be an
   arbitrary one. An asset's parameters and spec are still built and read by the editions, the kit tests (every edition's
   lifted view against its build), the components and `releases` rows.

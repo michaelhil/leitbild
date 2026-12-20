@@ -18,10 +18,12 @@ import { serveRoom } from "./room-serve.ts";
 const t0 = Date.now(), temp = mkdtempSync(join(tmpdir(), "synergon-move-")), service = await serveRoom({ port: 0, dataDir: temp }), site = service.url.origin + "/components/", browser = await Browser.launch();
 const wrong: string[] = [], count = { components: 0, names: 0, ends: 0, typed: 0, held: 0, beside: 0, followers: 0 }, still: string[] = [], N = 5;
 const get = async <T>(path: string) => (await fetch(service.url.origin + path)).json() as Promise<T>;
-interface Seen { address: string; title?: string; by?: string; built: boolean; names: string[]; rows: { joint: string; ends: string[] }[]; eye: number[]; at: Record<string, string>; stand: Record<string, Trs>; rest: Record<string, Trs> }
+interface Seen { lost?: string; address: string; title?: string; by?: string; built: boolean; names: string[]; rows: { joint: string; ends: string[] }[]; eye: number[]; at: Record<string, string>; stand: Record<string, Trs>; rest: Record<string, Trs> }
 /** The page as it stands; null while it is on its way, and while a frame it has asked for is not yet drawn (`frame`): until then its hit test may miss what
- *  the picture will show (19 December 2026: nothing to touch in 2 to 8 of 30 cold pages). A press anywhere makes it write its address at once. */
+ *  the picture will show (19 December 2026: nothing to touch in 2 to 8 of 30 cold pages); a view without that field is a failure (`lost`), never
+ *  a wait that has switched itself off. A press anywhere makes it write its address at once. */
 const SEEN = `(() => { dispatchEvent(new Event('click')); const c = window.__components, v = c?.view, card = document.querySelector('.cp-move'), open = !card?.hidden, texts = (s, e = card) => open ? [...e.querySelectorAll(s)].map((x) => x.textContent) : [];
+  if (v && typeof v.frame !== 'number') return { lost: 'the view has no number frame (its frame asked for and not yet drawn): this check cannot tell when the picture is drawn' };
   if (document.querySelector('.cp-stage')?.dataset.state !== 'ready' || !v?.placed || v.run || v.move || v.turning || v.frame) return null; const trs = (o) => ({ t: o.position.toArray(), q: o.quaternion.toArray() });
   return { address: location.hash, at: c.at(), title: texts('header strong')[0], by: texts(':scope > p')[0], built: texts('header button').includes('As built'), names: open ? [...card.querySelectorAll('.cp-names a')].map((a) => a.getAttribute('href')) : [],
     rows: open ? [...card.querySelectorAll('.cp-row')].map((r) => ({ joint: r.dataset.joint, ends: texts('.cp-end', r) })) : [], eye: [...v.camera.position.toArray(), ...v.controls.target.toArray()], stand: Object.fromEntries([...v.placed.rest.keys()].map((id) => [id, trs(v.placed.objects.get(id))])), rest: Object.fromEntries(v.placed.rest) }; })()`;
@@ -34,7 +36,7 @@ const near = (a: readonly number[], b: readonly number[], by = 1e-4) => a.every(
 /** The camera stands still: an address keeps a tenth of a degree. */
 const same = (a: Seen, b: Seen) => near(a.eye, b.eye, .002 * Math.hypot(...[0, 1, 2].map((i) => a.eye[i]! - a.eye[i + 3]!)));
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms)), frame = "new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))";
-const look = async (p: Page, what: string): Promise<Seen> => { await p.evaluate(frame); return await p.waitFor(SEEN, what, 15_000) as Seen; };
+const look = async (p: Page, what: string): Promise<Seen> => { await p.evaluate(frame); const s = await p.waitFor(SEEN, what, 15_000) as Seen; if (s.lost) throw new Error(s.lost); return s; };
 const press = (p: Page, selector: string, n = 0) => p.evaluate(`document.querySelectorAll(${JSON.stringify(selector)})[${n}]?.click()`), key = async (p: Page, k: string) => { for (const type of ["keyDown", "keyUp"]) await p.call("Input.dispatchKeyEvent", { type, key: k, code: k, windowsVirtualKeyCode: { Enter: 13, Escape: 27 }[k] }); };
 const go = async (p: Page, address: string) => { await p.evaluate(`void (dispatchEvent(new Event('click')), location.hash = ${JSON.stringify(address)})`); return look(p, address); };
 const mouse = (p: Page, type: string, x: number, y: number) => p.call("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mouseReleased" ? 0 : 1, clickCount: 1 });
