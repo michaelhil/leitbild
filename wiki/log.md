@@ -3938,7 +3938,7 @@ Synergon ba2bd201 released 20 December 2026, 01:08, with Leitbild's main at 1876
 - **Saved scenes:** every one opens (the deploy's own check). 117 stored styles of people, all "dressed", none "clay", counted on the server before the release.
 - **Left for later:** W, then S held past the stop, leaves the van standing in its lane.
 
-## 2026-12-19 · Faster cycles, step 2: `bun run check --short` for every commit on a branch (branch, not released)
+## 2026-12-19 · Faster cycles, step 2: `bun run check --short` for every commit on a branch (released with de7f4822)
 
 The owner's decision of 19 December 2026 ("Approve all three"): "The full check is required before a push to main or a release, not before every commit; every change gets the short fixed check." This is that check. Until now a commit on a branch needed "the type check and the tests of what it touched", which left the choice to whoever committed.
 
@@ -3952,7 +3952,7 @@ The owner's decision of 19 December 2026 ("Approve all three"): "The full check 
 - **After a fresh review (2026-12-20):** the steps for updating production ([deployment](50-implementation/deployment.md#updating-production-after-a-change)) are in the true order: build, documentation images, wiki index and lint; `--short` for the commit on the branch; the whole check on the clean commit before the push to main; then the deploy against that receipt (before, the page pushed to main after `--short` alone, and ran it before the images and the index were made). `--short` now takes every `--asset` (one row each) and refuses a missing value; the three sampled rows have their own measured estimates, so `--short` runs cheapest first; the move check fails at once if the view has no `frame` field, instead of its wait switching off.
 - **Rules:** CLAUDE.md, [checks](40-method/checks.md), [deployment](50-implementation/deployment.md) and the [tool reference](80-reference/tools.md) say it.
 
-## 2026-12-20 · The drive lab, step 3: settings and commands for the Norway page (branch, not released)
+## 2026-12-20 · The drive lab, step 3: settings and commands for the Norway page (released with de7f4822)
 
 The owner, 20 December: "get the driving lab ready with good progress so we can test and use it." Detail: [From download to scene, section 10](79-geo-data/process.md#10-trying-a-change-in-the-page-the-drive-lab) and `worlds/norway/lab/README.md`.
 
@@ -3961,3 +3961,10 @@ The owner, 20 December: "get the driving lab ready with good progress so we can 
 - **`worlds/norway/lab/run.ts`** runs a list or a script of those commands against one headless, muted browser and prints JSON.
 - **Measured** (national map, public heights, 20 December 01:00 to 01:01): Lillehammer on foot in 15.8 s, Voss by car in 16.7 s; W held 5 s drove 18.3 m to 25 km/h; the haze set at once; one builder after a rebuild, back at the same spot in 17.9 s; 60 frames a second; no errors. Pictures and JSON: `work/drive-lab/evidence/build-3/`.
 - **Not there yet:** traffic, an HTTP or MCP door, recorded paths and the sweeps, settings for the street engine's own driving values (Leitbild's), the plants' distances and the sky's colours.
+
+## 2026-12-20 · Released: the short check and the drive lab's settings
+
+Synergon de7f4822 released 20 December 2026, 02:45. One full check with the Mac alone: 103 results, 0 failures, the one known warning, 2,132 s. The public Norway page behaves as before.
+
+- **Seen on the public site:** W held 8 s from a standstill drove 46.8 m in Halden and 43.6 m in Aurland; walking and flying in Halden; the saved people as before; nothing of the lab in the page.
+- **From now on** every commit on a branch runs `bun run check --short`, or `--worlds` for the world's folders; the whole check once before a push to main or a release.
