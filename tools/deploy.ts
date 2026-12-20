@@ -3,6 +3,7 @@
 // bun run deploy --prepared          upload, switch and check without the preflight of (a) and (b), after a `--dry-run` of the
 //                                    same commit (two steps, so that the deploy key is needed only for the network part;
 //                                    security review S9). It asks for the same receipt.
+// bun run deploy --page [--dry-run]  the Norway page (worlds/norway/) of this commit by itself, after `bun run check --worlds`: see below
 //   --config <file>  another settings file (default deploy.config.json), for a test server
 //   --allow-lint     release although the wiki lint or the wiki site's links fail. A wiki lint error stops `bun run check` at its
 //                    first row, so this needs a receipt of `bun run check --run-on` (every row run), with the wiki lint as its failure
@@ -47,6 +48,15 @@
 //
 //   --dry-run    do every local step for real, then print the exact remote commands and HTTPS checks without running them
 //
+// The Norway page by itself (--page). What ships is the live release's own dist/, with only worlds/norway/ exchanged for the page built from
+// this commit, and version.json naming that commit too (`page`). After every whole release its dist/ is kept on this Mac for that (keptDist).
+//   - refused unless: the working tree is clean; the last `bun run check --worlds` of exactly this commit's files passed; the kept dist/ is
+//     byte for byte the one whose whole check passed (its digest, from the receipt of that check); and the page check passes in the very folder
+//     that ships, with that folder's own server, vehicle and files (worlds/norway/check-page.ts --dist).
+//   - refused, before the upload, unless the kept dist/ is the live release: the live version.json, but for `page`, is the kept one.
+//   - then (c) to (f) as for any release, the way back too.
+// No release, whole or page, replaces a live page whose commit it lacks (replaceRefusal): the page would silently go back.
+//
 // What this script expects of the server; it never reads or changes web-server configuration:
 //   - `host` is an SSH alias (~/.ssh/config) that logs in without a password prompt and may write under remoteRoot;
 //     the server has rsync and GNU coreutils (mv -T).
@@ -62,27 +72,28 @@
 //   <remoteRoot>/current -> <remoteRoot>/releases/<…>      what the web server shows
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
 import { ROOT, timeline } from "./timeline.ts";
-import { sourceRevision } from "./version.ts";
+import { sourceRevision, type Version } from "./version.ts";
 import { checkSite, lintWiki, formatFinding } from "./wiki.ts";
-import { distDigest, failedChecks, receiptRefusal, receiptsFor, versions, workingTree } from "./gate.ts";
+import { distDigest, failedChecks, receiptRefusal, RECEIPTS, receiptsFor, versions, workingTree, type CheckReceipt } from "./gate.ts";
 import { findChrome } from "./render.ts";
 import { SCENE } from "../shared/components/src/scene.ts";
 import { frameSrcMeta } from "../server/live-apps.ts";
+import { buildNorway } from "../worlds/norway/release.ts";
 
 interface Config { host: string; remoteRoot: string; publicUrl: string }
 interface Check { what: string; url: string; ok: boolean; detail: string; required: boolean }
 interface Step { step: string; seconds: number; ok: boolean; note?: string }
 
 const args = process.argv.slice(2), flag = (n: string) => args.includes(n);
-const dryRun = flag("--dry-run"), allowLint = flag("--allow-lint"), noImages = flag("--no-images"), prepared = flag("--prepared");
-const known = ["--dry-run", "--allow-lint", "--no-images", "--config", "--prepared", "--force-check"];
+const dryRun = flag("--dry-run"), allowLint = flag("--allow-lint"), noImages = flag("--no-images"), prepared = flag("--prepared"), page = flag("--page");
+const known = page ? ["--page", "--dry-run", "--config"] : ["--dry-run", "--allow-lint", "--no-images", "--config", "--prepared", "--force-check", "--page"];
 const configArg = args.includes("--config") ? args[args.indexOf("--config") + 1] : undefined;
 const forcedArg = args.includes("--force-check") ? args[args.indexOf("--force-check") + 1] ?? "" : undefined, forced = (forcedArg ?? "").split(",").map((s) => s.trim()).filter(Boolean);
-/** The distribution to publish (another one only in tools/deploy-tests/switch-back.test.sh). */
-const DIST = process.env.SYNERGON_DIST_TEST_DIR || join(ROOT, "dist");
+/** The distribution to publish (another one only in tools/deploy-tests/); a page release is put together in a folder of its own. */
+const DIST = process.env.SYNERGON_DIST_TEST_DIR || join(ROOT, ...(page ? ["work", "page-dist"] : ["dist"]));
 const RELEASE_NAME = /^\d{8}T\d{6}Z-[A-Za-z0-9._+-]+$/;
 /** All commands and the upload share one login, kept open until it has been idle for a minute: about ten logins within seconds
  *  look like an attack, and on 2026-12-13 the server's SSH port stopped answering in the middle of a deploy. */
@@ -95,7 +106,7 @@ const heading = (s: string) => say(`\n── ${s}`);
 function stop(message: string, code = 1): never { console.error(`\ndeploy: ${message}`); timeline("deploy failed", secs(t0), message.split("\n")[0]); process.exit(code); }
 
 if (import.meta.main && forcedArg !== undefined && (!forced.length || forcedArg.startsWith("--"))) stop('--force-check needs the names of the failed checks, for example --force-check "live screen content"', 2);
-if (import.meta.main) for (const a of args.filter((x) => x !== configArg && x !== forcedArg)) if (!known.includes(a)) stop(`unknown option ${a} (known: ${known.join(", ")})`, 2);
+if (import.meta.main) for (const a of args.filter((x) => x !== configArg && x !== forcedArg)) if (!known.includes(a)) stop(`unknown option ${a}${page ? " with --page" : ""} (known: ${known.join(", ")})`, 2);
 
 // ------------------------------------------------------------------------------------------------ configuration
 export function loadConfig(): Config {
@@ -109,6 +120,13 @@ export function loadConfig(): Config {
   if (bad.length) stop("deploy.config.json: " + bad.join("; "));
   return { host: c.host, remoteRoot: c.remoteRoot, publicUrl: c.publicUrl };
 }
+
+/** Where the dist/ of the live whole release is kept on this Mac, with its deploy receipt: one place for all worktrees, in the main checkout's
+ *  work/. Of another server (--config) beside its settings file, so that no test touches the real one. */
+export const keptDist = () => configArg ? join(dirname(resolve(ROOT, configArg)), "live-dist")
+  : join(dirname(spawnSync("git", ["-C", ROOT, "rev-parse", "--path-format=absolute", "--git-common-dir"], { encoding: "utf8" }).stdout.trim()), "work", "live-dist");
+/** A copy of a distribution that shares its blocks on the disk (APFS), so that it takes no space. */
+function cloneDist(from: string, to: string) { rmSync(to, { recursive: true, force: true }); mkdirSync(dirname(to), { recursive: true }); return spawnSync("cp", ["-cR", from, to], { stdio: "inherit" }).status === 0; }
 
 // ------------------------------------------------------------------------------------------------ running things
 /** A local command, its output shown as it runs. */
@@ -157,9 +175,11 @@ async function get(url: string, opts: { redirect?: RequestRedirect } = {}) {
 export const HEALTH_MS = 20_000;
 /** Checks of the live site. `expect` says what version.json must be and how big the model is; `healthMs` is shorter only in the
  *  tests of these checks, which wait it out twice. */
-/** `expect.back`: the release switched back to after a failed deploy; its health may lack counts that came after it (storedData). */
-export async function verifySite(cfg: Config, expect: { version: any; glb: { path: string; bytes: number; sha256: string }; wikiPages: string[]; back?: boolean }, healthMs = HEALTH_MS): Promise<Check[]> {
+/** `expect.back`: the release switched back to after a failed deploy; its health may lack counts that came after it (storedData).
+ *  `expect.sameRevision`: the release before this switch has the same revision (one of the two is a page release). */
+export async function verifySite(cfg: Config, expect: { version: any; glb: { path: string; bytes: number; sha256: string }; wikiPages: string[]; back?: boolean; sameRevision?: boolean }, healthMs = HEALTH_MS): Promise<Check[]> {
   const u = cfg.publicUrl, bust = `?check=${Date.now()}`, out: Check[] = [];
+  if (expect.version.server && expect.sameRevision) out.push(await serverAway(u, healthMs));
   const attempt = async (what: string, url: string, required: boolean, fn: () => Promise<string | true>) => {
     let detail = "";
     for (let i = 0; i < 3; i++) {
@@ -245,6 +265,18 @@ export async function routeProbe(cfg: Pick<Config, "publicUrl">): Promise<{ ok: 
     if (r.status === 404) return { ok: false, status: 404, detail: `GET ${url} answered 404: ${FIRST_ROLLOUT}` };
     return { ok: true, status: r.status, detail: `GET ${url} answered ${r.status}: the route is there` };
   } catch (e: any) { return { ok: false, status: null, detail: `GET ${url} did not answer (${e?.message ?? e}); without it the 404 rule for server/ cannot be confirmed, so nothing was switched` }; }
+}
+/** After a switch between two releases of one revision the health says the same before and after, so the old server would pass every check of the new
+ *  one, until it ends in the middle of them. What tells them apart is that the old one goes: it looks at the link every 2 s (server/limits.ts
+ *  releaseWatchMs) and the next starts 2 s later (deploy/synergon-server.service RestartSec); the web server answers 502 in between. Asked
+ *  four times a second, from the switch on. */
+async function serverAway(u: string, withinMs: number): Promise<Check> {
+  const url = u + "api/health", what = `server: the one before the switch has ended, within ${withinMs / 1000} s`, t = Date.now();
+  for (; Date.now() - t < withinMs; await sleep(250)) {
+    const status = await get(url).then(async (r) => { await r.arrayBuffer(); return r.status; }, () => 0);
+    if (status >= 500) return { what, url, ok: true, detail: `HTTP ${status} after ${((Date.now() - t) / 1000).toFixed(1)} s`, required: true };
+  }
+  return { what, url, ok: false, detail: "it never stopped answering, so nothing shows that the new one runs", required: true };
 }
 /** The Synergon server of a release: <publicUrl>api/health must report `revision` within 20 s (polled every second; the server of the release that was
  *  live before keeps answering until it notices the switch and systemd starts the new one). A 404 fails at once (the route has gone); anything else
@@ -403,10 +435,21 @@ export function switchBackRefusal(failed: { writes?: unknown }, target: { reads?
   return lacks.length ? `refusing to switch back: the new release ${failedName} writes ${lacks.join(", ")} into stored data and ${targetName} cannot read ${lacks.length > 1 ? "them" : "it"} (writes and reads in their version.json), so scenes saved since might not open there. Deploy a fixed release instead.` : null;
 }
 
+/** Why `next` must not replace `live` (both version.json contents), or null. A page release stands on the kept dist/, so that must be what is live.
+ *  And no release may lack the commit of the live page: the last page release's or, for a page release, also the whole release's own.
+ *  (A whole release over a whole one may be older: that is how one goes back.) `holds`: is the first commit in the second one's history? */
+export function replaceRefusal(next: Version, live: Version | null, holds: (commit: string, by: string) => boolean): string | null {
+  const rest = (v: Version | null) => JSON.stringify({ ...v, page: undefined }), by = next.page?.revision ?? next.revision, of = live?.page?.revision ?? (next.page && live?.revision);
+  if (next.page && rest(live) !== rest(next)) return `the live release (${live?.short ?? "none"}) is not the one whose dist/ is kept on this Mac (${next.short}): a page release needs a whole release made from this Mac before it`;
+  return of && !holds(of, by) ? `the live Norway page is of commit ${of}, which is not in ${by}: this release would take that page back. Merge ${of} first` : null;
+}
+const holds = (commit: string, by: string) => spawnSync("git", ["-C", ROOT, "merge-base", "--is-ancestor", commit, by]).status === 0;
+
 // ------------------------------------------------------------------------------------------------ deploy
-async function doDeploy(cfg: Config) {
-  let checked: ReturnType<typeof requireReceipt>;
-  if (prepared) {
+export async function doDeploy(cfg: Config) {
+  let checked: Awaited<ReturnType<typeof prepare>> | null = null;
+  if (page) await preparePage();
+  else if (prepared) {
     // (a) and (b) ran in the --dry-run before this; the receipt and dist/ are asked for as there
     if (dryRun) stop("--prepared and --dry-run do not go together", 2);
     heading("prepared: the receipt of the check of this commit");
@@ -425,8 +468,7 @@ function requireReceipt() {
   let built: { revision: string; dirty: boolean } | null = null, chrome: string | null = null;
   try { const v = JSON.parse(readFileSync(join(DIST, "version.json"), "utf8")); built = { revision: String(v.revision), dirty: Boolean(v.dirty) }; } catch { /* no dist/: refused below */ }
   try { chrome = findChrome(); } catch { /* "none", as the check writes it then */ }
-  const commitTree = rev.repository ? spawnSync("git", ["-C", ROOT, "rev-parse", "HEAD^{tree}"], { encoding: "utf8" }).stdout?.trim() || null : null;
-  const refused = receiptRefusal(receipts, { clean: rev.repository && !rev.dirty, commitTree, revision: rev.revision, distBuiltFrom: built, dist: distDigest(DIST), versions: versions(chrome), forced });
+  const refused = receiptRefusal(receipts, { clean: rev.repository && !rev.dirty, commitTree: commitTree(), revision: rev.revision, distBuiltFrom: built, dist: distDigest(DIST), versions: versions(chrome), forced });
   if (refused) stop(`refusing to deploy: ${refused}`);
   const r = receipts.at(-1)!, earlier = receipts.slice(0, -1).filter((x) => x.result === "failed");
   say(`  receipt: check of ${r.started} on ${r.commit}, ${r.seconds} s, ${r.checks.length} results, ${failedChecks(r).length} failed; ${r.power.start}${r.timingsVoid ? "; the Mac slept during it" : ""}; Bun ${r.versions.bun}, ${r.versions.chrome}`);
@@ -441,8 +483,26 @@ function requireReceipt() {
   const site = join(DIST, "wiki"), broken = existsSync(site) ? checkSite(site) : ["dist/wiki/ is missing"];
   if (broken.length) (allowLint ? say : (m: string) => stop(m))(`the wiki site in dist/ has ${broken.length} broken link(s) or image(s)${allowLint ? " (allowed by --allow-lint)" : "; fix them (or pass --allow-lint)"}:\n    ${broken.slice(0, 10).join("\n    ")}`);
   else say(`  dist/wiki/: every link and image resolves`);
-  return { started: r.started, seconds: r.seconds, commit: r.commit, tree: r.tree, result: r.result, versions: r.versions, power: r.power, sleeps: r.sleeps, forced,
+  return { started: r.started, seconds: r.seconds, commit: r.commit, tree: r.tree, dist: r.dist, result: r.result, versions: r.versions, power: r.power, sleeps: r.sleeps, forced,
     failed: r.checks.filter((c) => c.result === "FAIL"), earlierFailures: earlier.map((x) => ({ started: x.started, failed: failedChecks(x) })) };
+}
+const commitTree = () => spawnSync("git", ["-C", ROOT, "rev-parse", "HEAD^{tree}"], { encoding: "utf8" }).stdout?.trim() || null;
+/** --page, on this machine: the kept dist/ with the Norway page of this commit in it, and the page checked there. */
+async function preparePage() {
+  heading("page release: this commit, its receipt, the kept dist/");
+  const rev = sourceRevision(), tree = commitTree(), kept = keptDist(), no = (why: string) => stop(`refusing to release the page: ${why}`);
+  if (!rev.repository || rev.dirty) no("the working tree has uncommitted changes; a release ships a commit. Commit them and run `bun run check --worlds`");
+  const receipts: CheckReceipt[] = existsSync(RECEIPTS) ? readdirSync(RECEIPTS).filter((f) => f.endsWith(".json")).sort().map((f) => JSON.parse(readFileSync(join(RECEIPTS, f), "utf8"))) : [];
+  const r = receipts.filter((x) => x.tree === tree && x.command.split(" ").includes("--worlds")).at(-1);
+  if (r?.result !== "passed" || r.treeAtEnd !== tree) no(`${r ? `the \`check --worlds\` of ${r.started} ${r.result === "passed" ? "ran while files changed" : r.result}` : "there is no receipt of a `check --worlds` of exactly these files (work/check-receipts/)"}: run \`bun run check --worlds\` on this clean commit`);
+  say(`  receipt: check --worlds of ${r!.started} on ${rev.revision}, ${r!.seconds} s`);
+  let digest: string | undefined; try { digest = JSON.parse(readFileSync(join(kept, "deploy-receipt.json"), "utf8")).check.dist.digest; } catch { /* refused below */ }
+  if (!digest || distDigest(kept) !== digest) no(`${kept} is ${digest ? "not byte for byte the dist/ whose whole check passed" : "missing, or has no receipt of its whole check"}; the next whole release puts it there`);
+  if (!cloneDist(kept, DIST)) no(`${kept} could not be copied to ${DIST}`);
+  say(`  norway: ${await buildNorway(DIST)}`);
+  const version: Version = { ...JSON.parse(readFileSync(join(kept, "version.json"), "utf8")), page: { revision: rev.revision, built: new Date().toISOString().replace(/\.\d+Z$/, "Z") } };
+  writeFileSync(join(DIST, "version.json"), JSON.stringify(version, null, 1) + "\n");
+  if (!local("the page in the folder that ships", ["bun", "worlds/norway/check-page.ts", "--dist", DIST])) no("the page check failed in the folder that would ship");
 }
 /** (a) and (b): everything that runs on this machine, before anything is sent anywhere. */
 async function prepare() {
@@ -476,7 +536,7 @@ async function prepare() {
   return requireReceipt();
 }
 /** (b2) to (f): the route probe, upload, switch, checks, switch back on failure, prune, receipt. */
-export async function publish(cfg: Config, checked: ReturnType<typeof requireReceipt> | null) {
+export async function publish(cfg: Config, checked: Pick<ReturnType<typeof requireReceipt>, "dist" | "forced"> | null) {
 
   // what was built
   const dist = DIST, version = JSON.parse(readFileSync(join(dist, "version.json"), "utf8"));
@@ -485,7 +545,7 @@ export async function publish(cfg: Config, checked: ReturnType<typeof requireRec
   const glb = { path: glbPath, bytes: glbBuf.length, sha256: createHash("sha256").update(glbBuf).digest("hex") };
   if (glb.sha256 !== version.model.sha256) stop(`dist/${glbPath} does not match the hash in dist/version.json`);
   const wikiPages = ["README.html", "50-implementation/deployment.html", "00-overview/summary.html", "40-method/pipeline.html"].filter((p) => existsSync(join(dist, "wiki", p))).slice(0, 2);
-  const stamp = version.built.replace(/[-:]/g, "").replace(/\.\d+/, ""), name = `${stamp}-${version.revision}${version.dirty ? "-dirty" : ""}`;
+  const stamp = (version.page ?? version).built.replace(/[-:]/g, "").replace(/\.\d+/, ""), name = `${stamp}-${version.revision}${version.dirty ? "-dirty" : ""}${version.page ? `-page-${version.page.revision}` : ""}`;
   if (!RELEASE_NAME.test(name)) stop(`cannot form a release name from dist/version.json (got '${name}')`);
   const release = `${releasesDir(cfg)}/${name}`;
   heading(`upload to ${cfg.host}:${release}${dryRun ? " (dry run: printed, not run)" : ""}`);
@@ -508,6 +568,20 @@ export async function publish(cfg: Config, checked: ReturnType<typeof requireRec
   const previous = currentRelease(cfg, `${releasesDir(cfg)}/<previous release, if any>`);
   const exists = remote(cfg, `test -e ${q(release)} && echo exists || true`, { dry: "" }).out === "exists";
   if (exists) stop(`${release} already exists on the server; releases are never overwritten`);
+
+  // (c2) the live release's own words, while nothing has changed yet: may this one replace it, and if the site fails its checks, may it go back?
+  let previousVersion: any = null, noWayBack: string | null = null;
+  if (dryRun) remote(cfg, `cat ${releasesDir(cfg)}/<previous release>/version.json`);
+  else if (previous) {
+    const read = remote(cfg, `cat ${q(previous + "/version.json")}`).out;
+    try { previousVersion = JSON.parse(read); } catch { stop(`${previous}/version.json is not JSON, so nothing says what the live release can read; nothing was uploaded`); }
+    noWayBack = switchBackRefusal(version, previousVersion, name, previous.slice(releasesDir(cfg).length + 1));
+    if (noWayBack) say(`\n  NO WAY BACK after this switch: ${noWayBack}`);
+  }
+  const lost = dryRun ? null : replaceRefusal(version, previousVersion, holds);
+  if (lost) stop(`refusing to deploy: ${lost}. Nothing was uploaded`);
+  const sameRevision = previousVersion?.revision === version.revision;
+
   // the receipt of the dry run (the host's alias, the remote commands) is not part of the site: releases made with --prepared
   // carried it, and /deploy-receipt.json answered 200 on 2026-12-02
   rmSync(join(dist, "deploy-receipt.json"), { force: true });
@@ -521,16 +595,6 @@ export async function publish(cfg: Config, checked: ReturnType<typeof requireRec
   }
   remote(cfg, `chmod -R u+rwX,go+rX,go-w ${q(release)} && test -f ${q(release + "/version.json")} && test -f ${q(release + "/index.html")}`);
   if (!dryRun) { steps.push({ step: "upload", seconds: secs(s2), ok: true }); timeline("deploy: upload", secs(s2), `${cfg.host}:${release}`); }
-
-  // (c2) the way back, asked while the old release is still live: if the site fails its checks, may it go back?
-  let previousVersion: any = null, noWayBack: string | null = null;
-  if (dryRun) remote(cfg, `cat ${releasesDir(cfg)}/<previous release>/version.json`);
-  else if (previous) {
-    const read = remote(cfg, `cat ${q(previous + "/version.json")}`).out;
-    try { previousVersion = JSON.parse(read); } catch { stop(`${previous}/version.json is not JSON, so nothing says what the live release can read; nothing was switched`); }
-    noWayBack = switchBackRefusal(version, previousVersion, name, previous.slice(releasesDir(cfg).length + 1));
-    if (noWayBack) say(`\n  NO WAY BACK after this switch: ${noWayBack}`);
-  }
 
   // (d) switch
   heading(`switch ${cfg.remoteRoot}/current → ${name}${previous ? ` (was ${previous.slice(releasesDir(cfg).length + 1)})` : dryRun ? "" : " (first release)"}`);
@@ -552,7 +616,7 @@ export async function publish(cfg: Config, checked: ReturnType<typeof requireRec
     return;
   }
   s2 = performance.now();
-  const checks = await verifySite(cfg, { version, glb, wikiPages });
+  const checks = await verifySite(cfg, { version, glb, wikiPages, sameRevision });
   printChecks(checks); receipt.checks = checks; receipt.server = serverStatus(checks, version);
   steps.push({ step: "verify", seconds: secs(s2), ok: !failedRequired(checks).length });
   if (failedRequired(checks).length) {
@@ -561,7 +625,7 @@ export async function publish(cfg: Config, checked: ReturnType<typeof requireRec
     heading(`switching back to ${previous.slice(releasesDir(cfg).length + 1)}`);
     remote(cfg, switchCommand(cfg, previous));
     const prevVersion = previousVersion;
-    const again = await verifySite(cfg, { version: prevVersion, glb: { path: `asset/${prevVersion.model.asset}.glb`, bytes: prevVersion.model.bytes, sha256: prevVersion.model.sha256 }, wikiPages: ["README.html"], back: true });
+    const again = await verifySite(cfg, { version: prevVersion, glb: { path: `asset/${prevVersion.model.asset}.glb`, bytes: prevVersion.model.bytes, sha256: prevVersion.model.sha256 }, wikiPages: ["README.html"], back: true, sameRevision });
     printChecks(again);
     receipt.result = `FAILED checks; switched back to ${previous} (${failedRequired(again).length ? "which ALSO fails its checks" : "which passes its checks"})`; receipt.switchBackChecks = again; receipt.switchBackServer = serverStatus(again, prevVersion); writeReceipt();
     stop(`the new release failed its checks; ${receipt.result}. The failed release ${name} is left on the server for inspection.`);
@@ -574,13 +638,15 @@ export async function publish(cfg: Config, checked: ReturnType<typeof requireRec
 
   // (f) summary
   receipt.result = "live"; writeReceipt();
+  // a whole release's dist/ is kept for the page releases after it
+  if (checked && !version.page) say(cloneDist(dist, keptDist()) ? `  dist/ kept for page releases: ${keptDist()}` : `  dist/ could NOT be kept in ${keptDist()}: no page release until the next whole one`);
   const warn = checks.filter((c) => !c.ok && !c.required);
-  say(`\ndeployed ${name} in ${secs(t0).toFixed(1)} s: ${cfg.publicUrl} serves version ${version.short}`);
+  say(`\ndeployed ${name} in ${secs(t0).toFixed(1)} s: ${cfg.publicUrl} serves version ${version.short}${version.page ? `, with the Norway page of ${version.page.revision}` : ""}`);
   say(`  previous release: ${previous ? previous.slice(releasesDir(cfg).length + 1) : "none"}; releases on the server: ${all.length - drop.length}${drop.length ? `, ${drop.length} other(s) deleted` : ""}`);
   say(`  server: ${receipt.server}`);
   if (checked?.forced.length) say(`  released in spite of failed check(s), named with --force-check: ${checked.forced.join(", ")}`);
   if (warn.length) say(`  ${warn.length} warning(s) about the server configuration: ${warn.map((c) => c.what).join("; ")}`);
-  say("  receipt: dist/deploy-receipt.json");
+  say(`  receipt: ${relative(ROOT, join(dist, "deploy-receipt.json"))}`);
   timeline("deploy", secs(t0), `${name} live at ${cfg.publicUrl}; ${checks.filter((c) => c.ok).length}/${checks.length} checks ok${checked?.forced.length ? `; FORCED past failed: ${checked.forced.join(", ")}` : ""}`);
 }
 
