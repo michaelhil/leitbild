@@ -2,7 +2,7 @@
 // (../builder.ts: make, prepare, the pieces at the middle detail), and measured for faults a visitor would see or drive into. Nothing here
 // changes how the world is built; the bars are in ./README.md ("The sweep") and in BARS below, written before the first run.
 import * as THREE from "three"; import { CarGenerator } from "three/addons/generators/city/CarGenerator.js";
-import { halfOf } from "../beds.ts"; import { CAR } from "../cars.ts"; import { heightOn as bedHeight, setFrame, setGround, type Bed, type P } from "../data.ts"; import { DRIVEN, nothing, type Facts } from "../facts.ts";
+import { halfOf } from "../beds.ts"; import { CAR } from "../cars.ts"; import { heightOn as bedHeight, setFrame, setGround, SHORE, type Bed, type P } from "../data.ts"; import { DRIVEN, nothing, type Facts } from "../facts.ts";
 import { make } from "../make.ts"; import { Packs } from "../packs.ts"; import { REGION } from "../rules.ts"; import { settings } from "../settings.ts"; import { mine, prepare, square } from "../squares.ts"; import { deckAt, DECK_END } from "../street.ts"; import { zone } from "../tunnel.ts";
 import { heightOn as wayHeight, kerbsOf, pointAlong, wayKey, wayOf, type Under, type Way } from "../ways.ts";
 import { Heights, tilesAt } from "../../../packages/ground/heights.ts";
@@ -138,10 +138,11 @@ export async function measure(src: Src, i: number, j: number): Promise<Result> {
     for (let k = 0; k < npl.trees; k++) { const [x, , z, K, tall, wide] = npl.plants.subarray(k * 7, k * 7 + 6) as unknown as number[]; if (K === 4 || !near(x! + dx, z! + dz)) continue; edgeTrees.push({ p: [x! + dx, z! + dz], ...trunkOf(K!, tall!, wide!) }); } }
   setGround(A.bed); setFrame(plan.frame); const g = (p: P) => bedHeight(A.bed, p[0], p[1]);
   // water as the page draws it (../water.ts), each square's net over its own kilometre, read in the square a place lies in: what is seen at a place
-  // is the ground, or the water drawn over it or within WATER_NEAR of it (a wall's foot in the sea or a lake)
+  // is the water drawn over it, or the ground; ground below the sea's edge (SHORE: the bed falls away under the sea) is under the sea where sea is
+  // drawn within WATER_NEAR (a wall's foot in the sea, where the sea's net does not reach the very point)
   const squares = new Map<string, Built>([A, east, north].map((s) => [s.i + "/" + s.j, s])), nets = new Map<string, WaterNet>([...squares].map(([k, s]) => [k, waterNet(s.made.place.water)]));
   const needWater = async (e0: number, e1: number, n0: number, n1: number) => { for (let b = Math.floor((n0 - WATER_NEAR) / 1000); b <= Math.floor((n1 + WATER_NEAR) / 1000); b++) for (let a = Math.floor((e0 - WATER_NEAR) / 1000); a <= Math.floor((e1 + WATER_NEAR) / 1000); a++) { const k = a + "/" + b; if (nets.has(k)) continue; const s = await built(src, a, b); squares.set(k, s); nets.set(k, waterNet(s.made.place.water)); } };
-  const surface = (x: number, z: number) => waterAt(nets, ...nat([x, z])), seen = (p: P) => { const gp = g(p), s = waterAt(nets, ...nat(p), WATER_NEAR); return s !== undefined && s > gp ? s : gp; };
+  const surface = (x: number, z: number) => waterAt(nets, ...nat([x, z])), seen = (p: P) => { const gp = g(p), over = waterAt(nets, ...nat(p)); if (over !== undefined) return Math.max(gp, over); const sea = gp < SHORE ? waterAt(nets, ...nat(p), WATER_NEAR) : undefined; return sea !== undefined && sea < SHORE ? Math.max(gp, sea) : gp; };
   // buildings as drawn (../town.ts building: the shape's boxes and its wings'; none for an earthwork)
   type Home = { h: any; boxes: Box[]; mine: boolean }; const homes: Home[] = [];
   for (const q of plan.houses) { const h = q.h as any; if (h.earth || !h.shape?.boxes?.length || h.shape.area < 5) continue; const boxes: Box[] = []; for (const part of [h.shape, ...h.shape.wings ?? []]) { const C = Math.cos(part.turn), T = Math.sin(part.turn); for (const b of part.boxes) { const mu = (b.x0 + b.x1) / 2, mv = (b.z0 + b.z1) / 2; boxes.push({ c: [part.at[0] + mu * C - mv * T, part.at[1] + mu * T + mv * C], u: [C, T], hu: (b.x1 - b.x0) / 2, hv: (b.z1 - b.z0) / 2 }); } } homes.push({ h, boxes, mine: !h.halo }); }
