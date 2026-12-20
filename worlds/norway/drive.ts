@@ -4,7 +4,7 @@
 // floor). The keys, the words and the table are the engine's (hands.ts). A lone visitor's car is no shared scene, so it runs in the page;
 // traffic and shared drives come from the server (coordinator, 18 December).
 import { addRoads, CAR, Hands as Hand, network, street, type HandsOut, type Input, type Parcel, type Row, type Stepper, type Stretch } from "../../shared/street/src/index.ts";
-import { ALONE, DRIVEN, ENDS_A, ENDS_B, SIDE, YIELD_A, YIELD_B } from "./facts.ts"; import type { Hands, Look, Spot, Way as Going } from "./visit.ts"; import { overNet, Packs } from "./packs.ts"; import { pointAlong, wayKey, wayOf, type Way } from "./ways.ts"; import { vehicle, type Vehicle } from "./vehicle.ts"; import type { World } from "./world.ts"; import { settings } from "./settings.ts";
+import { now, span } from "./trace.ts"; import { ALONE, DRIVEN, ENDS_A, ENDS_B, SIDE, YIELD_A, YIELD_B } from "./facts.ts"; import type { Hands, Look, Spot, Way as Going } from "./visit.ts"; import { overNet, Packs } from "./packs.ts"; import { pointAlong, wayKey, wayOf, type Way } from "./ways.ts"; import { vehicle, type Vehicle } from "./vehicle.ts"; import type { World } from "./world.ts"; import { settings } from "./settings.ts";
 
 const ME = "me", TICK = street.step, CM = SIDE * 100, REACH = 30;
 /** Where each of a played vehicle's readings stands in its row, by the reading's id, and the lamp groups of the one that lights lamps: a bit each. */
@@ -74,14 +74,15 @@ export class Drive implements Going {
   /** Of squares with a road, the nearest first: the first with one the engine drives (a forest track is none). */
   async first(squares: readonly [number, number][]) { for (let k = 0; k < squares.length; k += 8) { const some = squares.slice(k, k + 8); await Promise.all(some.map(([i, j]) => this.roads(i, j))); const q = some.find(([i, j]) => this.parcels.get(i + "/" + j)!.roads.length); if (q) return q; } return undefined; }
   async begin(world: World, at: Spot) {
-    const mine = ++this.begun, car = await this.coming, none = "There is no road open to cars near this spot."; if (!car) throw new Error("The library offers no vehicle for the road.");
+    const B0 = now(), mine = ++this.begun, car = await this.coming, none = "There is no road open to cars near this spot."; if (!car) throw new Error("The library offers no vehicle for the road.");
     await Promise.allSettled(this.asked.values()); if (mine !== this.begun) return;   // meanwhile somebody went elsewhere
-    const R = network(); for (const p of this.parcels.values()) addRoads(R, p); this.parts = []; this.hand = new Hand(CAR); this.clock = 0; this.said = []; this.levers = undefined; this.look = [0, -.06]; this.failed = ""; this.now = undefined; this.prev = undefined; this.wheel = 0;
+    span("drive.wait", B0); const B1 = now(), R = network(); for (const p of this.parcels.values()) addRoads(R, p); this.parts = []; this.hand = new Hand(CAR); this.clock = 0; this.said = []; this.levers = undefined; this.look = [0, -.06]; this.failed = ""; this.now = undefined; this.prev = undefined; this.wheel = 0;
     const s = startOf([...this.drawn].map((k) => this.parcels.get(k)!), at.east, at.north, new Set([...this.parcels.values()].flatMap((p) => p.nodes))); if (!s) throw new Error(none);
     // what it plays, from its facts: its width keeps its body inside the road
     const me = { id: ME, at: { east: s.east, north: s.north, yaw: Math.PI / 2 - at.turn }, length: car.length, ...(car.width === undefined ? {} : { width: car.width }), ...(car.top === undefined ? {} : { top: car.top }) };
     try { this.S = street.begin({ roads: R, seed: "visit", cars: 0, things: [me] }); }
     catch (e) { console.warn(e); throw new Error(none); }
+    span("drive.street", B1);
     this.now = this.was = this.pose(world, this.S.step([], []).rows); this.at = { east: this.now.east, north: this.now.north, turn: Math.PI / 2 - this.now.yaw }; car.root.visible = true;
   }
   /** Where the car is after a step, and how it stands there: each wheel on the road it is on, at its axle's metres along it and its own side of the

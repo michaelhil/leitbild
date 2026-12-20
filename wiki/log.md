@@ -4064,3 +4064,31 @@ Found while making Synergon ready for one home with Leitbild: a worktree has no 
 - **The private check** (`bun run dist`: no file of the site may be a copy of a private one) compared nothing in a worktree and passed. It now compares with the main checkout's `private/`; where there is none at all (a fresh clone, such as GitHub's check) its line says so. `bun run deploy` makes the same comparison of what it ships, and refuses without a `private/`. A whole check run in a worktree, as the release trains' are, compared nothing; nothing says that a private file was in a released site.
 - **The name scan** reads the private word list from the main checkout too, and its row says how many words it used. There is no such list on this Mac today, so nothing it finds changes. In a repository shared with Leitbild it scans what Synergon is made of, the shared library included, as the receipt does.
 - **`tools/source.test.ts`** was in no row of the check; it is now in the row of the tools.
+## 2026-12-20 · The drive lab, build 7: the eye and before-and-after pictures (branch `lab-eye`, not released)
+
+Owner: "Yes, do that". Two look fixes had reached the owner without anyone seeing them from outside; the pictures that showed the fault came only by tricks (fly mode, the `flyHeight` setting, key presses). Manual: `worlds/norway/lab/README.md`; process: [From download to scene](79-geo-data/process.md), section 10.
+- **`lab.eye({ east, north, above | aboveSea, heading?, pitch? | lookAt? })`:** the eye in the air at a place, looking along a heading and pitch or at a point, held until a key moves it; waits for the page's own `settled` and `framed`; returns the eye as the camera has it, and `lab.state()` now gives the same `pitch`. One small hook in the page's own file (`worlds/norway/visit.ts`: `Fly.hold` and `visiting.hold`), because the flier's tilt and height were private; it does nothing unless called.
+- **`pair.ts`:** one batch against a ref and the working copy, pictures by name, `pairs.json`; the ref's worktree is temporary and always removed. Refuses a ref older than `lab.eye`.
+- **Test:** the arithmetic (heading and pitch to direction and back, lookAt, wrong asks) in `worlds/norway/lab/rules.test.ts`; no browser in the check.
+
+## 2026-12-20 · The drive lab, build 8: start-up timing and frame rate as lab commands, heights kept on this Mac (branch `lab-timing`, not released)
+
+Owner: "Yes, do that", then "continue". Start-up had been measured once with timing marks never committed; frame rate by nothing. Manual: `worlds/norway/lab/README.md`; process: [From download to scene](79-geo-data/process.md).
+- **Timing marks** (`worlds/norway/trace.ts`, own commit): the steps of a go, the world's start and textures, each square's facts, heights, making in laps, plan and send, each piece in laps, height tile fetches, the street engine, each word taken and each draw, on one clock for page and builders. On only in the lab's page. Off, a mark is a call that checks one flag: in Bun a piece's whole set of marks costs the same as an empty loop (1.3 ns); on, 0.5 µs. Left out of the old patch: the marks on asks, on fetching, inflating and unpacking facts (the square's facts wait covers them), on decoding height tiles (`packages/ground` reads nothing but itself) and on the world's smaller parts.
+- **`lab.timing()`, `lab.frames({ seconds, move })`, `time.ts`:** seconds to the first picture and to settled and where they went; frame times, draw calls, triangles, the graphics card. `time.ts --place Lillehammer` prints a table and writes the figures to `work/drive-lab/timings/`; it goes through the Mac's gate by itself (3 minutes, or `--alone`).
+- **`--heights kept`** for `serve.ts` and `run.ts`: the public service's tiles from `work/drive-lab/measure/heights/`, a missing one fetched once and kept; `--heights local` (the coarse tiles) is gone. With the public service unreachable `time.ts` ran twice in a row: 274 and 275 tiles served, none fetched.
+- **Lillehammer by car** (three runs, load 3.9, public service unreachable): first picture 9.03 s (9.01 to 9.09), settled 12.65 s, against 8.78 and 12.46 in the first measure (+3 %, +2 %); street engine 1.71 s, world 1.54 s, pieces 3.24 thread-s, all as then. On a busy Mac (load 8 to 42) the same command gave 11.8 to 25 s.
+- **Headless frame times** stand at 16.7 ms (pictures at most 60 a second): they show only frames that take longer; `drawMs` shows the page's own work per picture (Lillehammer by car, quiet: 2.1 ms middle, 3.6 ms 95th; 639 draw calls, 3.5 million triangles).
+## 2026-12-20 · The drive lab, build 9: the national map made again by one command (branch `map-trial`, not released)
+
+**21:55** — Owner: "Yes, build it" (a trial map in `work/drive-lab/map-trial`, about 10 GB kept, and the rebuild script).
+- **`worlds/norway/bake/rebuild.ts <folder> --extract <osm.pbf>`:** every step of the national map in the order of 19 December (map,
+  land cover, register, forest, tunnel heights, names, squares) into a folder of its own; only through the gate with the Mac alone; the
+  sources read where they lie, never written; refuses a folder in the Norway work folder and a run that would leave under 30 GB free; a
+  step that is done is skipped, `--from <step>` and `--finish` (the last step alone, about 10 minutes) make again; each step's time, memory
+  and free disk in `<folder>/steps/`. The sources' days come from the downloads' own records.
+- **Lab:** the map `trial` (`lab/paths.ts`, `SYNERGON_MAP_TRIAL`), the sweep's kinds file by map, `--map national|nine|trial` on the sweep.
+- **Measured:** 26.5 minutes (map 488 s, land 151 s, register 26 s, forest 261 s, tunnels 41 s, names 13 s, squares 613 s), at most
+  6.7 GB resident; 36 minutes in the gate's line before it. The edition equals the served one file by file (518 of 518 SHA-256; only
+  `made` and the licence line differ in `edition.json`). Sweep, seed 1, 12 squares: the same 73 findings on both maps.
+  [From download to scene](79-geo-data/process.md#2-bake-plan-step-n4).

@@ -9,7 +9,7 @@ tags: [geo-data, process, pipeline]
 
 # From download to scene
 
-**Status:** a plan. The steps were designed and partly proven on 16–17 December 2026; the national download, the bake and the serving are not built yet. Where this page says what a step does, it means what it is designed to do.
+**Status:** the download, the bake and the serving of `facts` are built: the national edition was made on 19 December 2026 and is served since then, and one command makes it again (20 December, [below](#2-bake-plan-step-n4)). Parts of this page are still a plan (the server's own copy for a simulation, monthly updates); where it says what such a step does, it means what it is designed to do.
 
 ## TL;DR
 
@@ -53,7 +53,27 @@ On the project's Mac, or one of the owner's bigger machines for a national run:
 7. Cut Mapterhorn's z0–z12 for Norway and a margin past the border (about 0.1 GB, *estimate*), so horizons at the border are real.
 8. Write the metadata (ODbL notice, each source's date and checksum; `trial: true` until the checks have passed). Scan for banned names.
 
-**Time:** hours (*estimate*; the time of a national bake is not measured yet).
+**One command** makes the whole national map again, into a folder of its own: `bun worlds/norway/bake/rebuild.ts <folder> --extract <osm.pbf>`,
+only through the Mac's gate with the Mac alone. It runs the steps as the edition of 19 December was made, reads the sources where they lie
+and never writes there, keeps the in-between files in the folder (about 8 GB beside the 2.1 GB edition), skips a step that is done
+(`--from <step>` makes it and all after it again) and refuses to leave under 30 GB free. `--finish` makes only the last step again, for
+trying a rule of it: about 10 minutes. The lab serves the result as the map `trial` (`work/drive-lab/map-trial`), and the sweep reads it
+with `--map trial`.
+
+**Time** (*measured*, 20 December, the Mac alone, after 36 minutes in the gate's line): **26.5 minutes** in all.
+
+| Step | Script | Time | Most memory (resident, footprint) |
+|---|---|---|---|
+| map (OSM extract) | `map.ts` | 488 s | 6.7 GB, 7.2 GB |
+| land cover (N50) | `land.ts` | 151 s | 6.5 GB, 4.7 GB |
+| building register | `register.ts` | 26 s | 0.2 GB |
+| forest (SR16) | `survey.ts` | 261 s | 5.2 GB, 2.3 GB |
+| tunnel heights | `tunnels.ts` | 41 s | 0.5 GB |
+| names | `names.ts` | 13 s | 4.4 GB |
+| squares, the edition | `finish.ts` | 613 s | 4.8 GB, 2.6 GB |
+
+The edition it made is the served one to the byte: all 518 files have the SHA-256 that the edition of 19 December lists; its
+`edition.json` differs only in the time it was made and the licence line, which the bake writes since 19 December (2805d010).
 
 ## 3. Check before serving
 
@@ -128,9 +148,18 @@ Work on the page itself goes through the drive lab (`worlds/norway/lab/`, on the
   fields of view) is one object, `worlds/norway/settings.ts`. Each says its default, range and whether a change shows at once or after the
   world is built again. The released page uses the defaults; a test holds each default to the constant it replaced.
 - **Commands:** the lab's page has `window.lab`: go to a place by name, walk, drive or fly, change a setting, read the state and the errors,
-  take a picture, press the page's own keys; every command is logged and can be played again. `lab.help()` lists them.
+  take a picture, press the page's own keys, put the eye at a place with a heading and pitch or a point to look at (`lab.eye`); every command is logged and can be played again. `lab.help()` lists them.
 - **A batch from a script:** `bun worlds/norway/lab/run.ts` runs a list of those commands against one headless, muted browser and prints the
   results as JSON, pictures to a folder. An agent and the owner use the same commands.
+- **Before and after from one eye:** `bun worlds/norway/lab/pair.ts <batch> --before <git ref> --out <folder>` runs one batch against a ref (a detached
+  temporary worktree, removed again) and the working copy and writes `<n>-<name>-before.jpg` and `-after.jpg` and one `pairs.json`; with `lab.eye` in the
+  batch both pictures come from the same eye. It exists because a look fix once reached the owner unseen from outside.
+- **Start-up and frame rate:** `bun worlds/norway/lab/time.ts [--place Lillehammer] [--mode drive] [--runs 3]` opens a place a few times, each in a new
+  headless browser, and prints seconds to the first picture and to settled, the three biggest parts of the first picture and the frame times;
+  the full figures go to `work/drive-lab/timings/`. It reads the page's timing marks (`worlds/norway/trace.ts`: on only in the lab's page; in the
+  released page a mark checks one flag and returns) through `lab.timing()`, and the frame times through `lab.frames()`. Height tiles are kept on
+  this Mac (`--heights kept`; fetched once from the public service when missing), so a timing depends on no network. A start-up experiment is a
+  changed line and one command; it goes through the Mac's gate by itself.
 - **A sweep without a browser:** `bun worlds/norway/lab/sweep.ts` builds squares of the national map in Bun with the page's own builder code
   (`make`, `prepare`, `square`) and measures what a visitor would see or drive into: things standing in each other (trunks, lamp posts and
   poles in cars, buildings or roads; cars in cars and buildings; roads through buildings), floating and buried buildings, steps in the

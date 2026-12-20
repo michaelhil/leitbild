@@ -1,13 +1,14 @@
 // The sweep without a browser: builds squares of the national map with the page's own builder code and measures them for faults a visitor
 // would see or drive into (./measure.ts; the checks and their bars: ./README.md, "The sweep").
-//   bun worlds/norway/lab/sweep.ts [--sample 30] [--seed 1] [--jobs 2] [--compare <earlier .jsonl>] [--lab <address>] [place | east,north | i/j ...]
+//   bun worlds/norway/lab/sweep.ts [--map national|nine|trial] [--sample 30] [--seed 1] [--jobs 2] [--compare <earlier .jsonl>] [--lab <address>] [place | east,north | i/j ...]
 // Heavy: through the Mac's gate. Writes <SWEEPS>/<time>.jsonl (a line per square and check, per finding, per square's time) and <time>.md (the
 // summary), and prints the summary. Accepted findings (./accepted.toml) are reported apart, unless they got worse.
 import { mkdirSync, writeFileSync } from "node:fs"; import { basename, join } from "node:path";
-import { BARS, measure, sources, type Finding, type Result } from "./measure.ts"; import { KINDS as PLACE_FILE, LAB, MAPS, PUBLIC_HEIGHTS, ROOT, SWEEPS } from "./paths.ts"; import { coarseHeights, draw, kindOf, namesOf, named, placesOf, type Kind } from "./sample.ts";
+import { BARS, measure, sources, type Finding, type Result } from "./measure.ts"; import { KINDS, LAB, MAPS, PUBLIC_HEIGHTS, ROOT, SWEEPS } from "./paths.ts"; import { coarseHeights, draw, kindOf, namesOf, named, placesOf, type Kind } from "./sample.ts";
 import { settings } from "../settings.ts";
 
-const args = process.argv.slice(2), opt = (n: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; }, MAP = MAPS.national!, CHECKS = ["inside", "houses", "steps", "seams", "holes"];
+const args = process.argv.slice(2), opt = (n: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; }, NAME = opt("--map") ?? "national", MAP = MAPS[NAME]!, PLACE_FILE = KINDS[NAME]!, CHECKS = ["inside", "houses", "steps", "seams", "holes"];
+if (!Object.hasOwn(MAPS, NAME)) throw new Error(`--map: no map "${NAME}" (the maps are ${Object.keys(MAPS).join(", ")})`);
 const source = () => sources({ map: MAP, heights: PUBLIC_HEIGHTS, level: settings.heightLevel });
 
 // a worker: measures the squares it is given, one JSON line each
@@ -31,7 +32,7 @@ export function compare(now: Line[], was: Line[], measured: { now: string[]; was
   return { squares: both.size, new: a.filter((l) => !b.some((w) => same(l, w))), gone: b.filter((w) => !a.some((l) => same(l, w))), worse: a.flatMap((l) => { const w = b.find((x) => same(l, x)); return w && worse(l.value, w.value) ? [{ ...l, was: w.value }] : []; }) };
 }
 /** The lab's page at a finding's look spot (./measure.ts lookFrom: on foot on open ground south of it, or in the air where all is water), facing north at it. */
-const link = (lab: string, f: Finding) => { const [e, n] = f.look ?? [f.e, f.n - 8]; return `${lab}/?facts=maps/national&heights=${encodeURIComponent(PUBLIC_HEIGHTS)}&go=${e.toFixed(1)},${n.toFixed(1)}&mode=${f.lookMode ?? "walk"}`; };
+const link = (lab: string, f: Finding) => { const [e, n] = f.look ?? [f.e, f.n - 8]; return `${lab}/?facts=maps/${NAME}&heights=${encodeURIComponent(PUBLIC_HEIGHTS)}&go=${e.toFixed(1)},${n.toFixed(1)}&mode=${f.lookMode ?? "walk"}`; };
 /** A square with no buildings and at most this many driven ways measures next to nothing; the summary names it so. */
 const EMPTY_WAYS = 2;
 
@@ -44,7 +45,7 @@ if (import.meta.main) {
   console.error(`sweep: ${list.length} squares (${list.map((l) => `${l.square} ${l.kind}`).join(", ")}), ${jobs} processes`);
   // the squares round the processes, each a worker of this file
   const results = new Map<string, Result | { square: string; error: string }>(), parts = Array.from({ length: jobs }, (_, k) => list.filter((_, m) => m % jobs === k).map((l) => l.square));
-  await Promise.all(parts.filter((p) => p.length).map(async (p) => { const child = Bun.spawn(["bun", import.meta.path, "--worker", p.join(",")], { stdout: "pipe", stderr: "inherit", cwd: ROOT }); let rest = "";
+  await Promise.all(parts.filter((p) => p.length).map(async (p) => { const child = Bun.spawn(["bun", import.meta.path, "--map", NAME, "--worker", p.join(",")], { stdout: "pipe", stderr: "inherit", cwd: ROOT }); let rest = "";
     const reader = child.stdout.getReader(), text = new TextDecoder(); for (;;) { const { value, done } = await reader.read(); if (done) break; rest += text.decode(value, { stream: true }); let k; while ((k = rest.indexOf("\n")) >= 0) { const line = rest.slice(0, k); rest = rest.slice(k + 1); if (!line.startsWith("{")) continue; const r = JSON.parse(line); results.set(r.square, r); console.error(`sweep: ${r.square} ${"error" in r ? "FAILED" : `${r.seconds.toFixed(1)} s, ${r.rssMB} MB`} (${results.size} of ${list.length})`); } }
     if (await child.exited) throw new Error("a worker of the sweep failed"); }));
   // findings, the accepted ones apart
@@ -62,7 +63,7 @@ if (import.meta.main) {
   out.push({ type: "end", seconds: +seconds.toFixed(1), squares: times.length, failed: results.size - times.length, perSquare: { mean: +(times.reduce((s, r) => s + r.seconds, 0) / (times.length || 1)).toFixed(1), most: +Math.max(0, ...times.map((r) => r.seconds)).toFixed(1) }, peakMBperProcess: peak, ...(cmp ? { compared: basename(against!), new: cmp.new.length, gone: cmp.gone.length, worse: cmp.worse.length } : {}) });
   // the summary
   const cm = (l: Line) => l.check === "steps" || l.check === "seams" || l.what === "road under water" ? `${(l.value * 100).toFixed(1)} cm` : `${l.value.toFixed(2)} m`, row = (l: Line) => `| ${cm(l)} | ${l.what}${l.note ? ": " + l.note : ""} | ${l.square} (${l.kind}) | ${l.east.toFixed(0)}, ${l.north.toFixed(0)} | [open](${l.link}) |`;
-  const md: string[] = [`# Sweep of ${started.toISOString().slice(0, 16).replace("T", " ")} UTC`, "", `Code ${commit}${dirty ? " with changes" : ""}; national map; heights ${PUBLIC_HEIGHTS} at level ${settings.heightLevel}; seed ${seed}, ${n} drawn${asked.length ? " + " + asked.join("; ") : ""}. ${times.length} squares in ${seconds.toFixed(0)} s with ${jobs} processes: ${(times.reduce((s, r) => s + r.seconds, 0) / (times.length || 1)).toFixed(1)} s a square on average (most ${Math.max(0, ...times.map((r) => r.seconds)).toFixed(1)} s, each with its two neighbours), at most ${peak} MB a process.${results.size > times.length ? ` FAILED: ${[...results.values()].filter((r) => "error" in r).map((r) => r.square).join(", ")}.` : ""}`, "",
+  const md: string[] = [`# Sweep of ${started.toISOString().slice(0, 16).replace("T", " ")} UTC`, "", `Code ${commit}${dirty ? " with changes" : ""}; ${NAME} map; heights ${PUBLIC_HEIGHTS} at level ${settings.heightLevel}; seed ${seed}, ${n} drawn${asked.length ? " + " + asked.join("; ") : ""}. ${times.length} squares in ${seconds.toFixed(0)} s with ${jobs} processes: ${(times.reduce((s, r) => s + r.seconds, 0) / (times.length || 1)).toFixed(1)} s a square on average (most ${Math.max(0, ...times.map((r) => r.seconds)).toFixed(1)} s, each with its two neighbours), at most ${peak} MB a process.${results.size > times.length ? ` FAILED: ${[...results.values()].filter((r) => "error" in r).map((r) => r.square).join(", ")}.` : ""}`, "",
     "| Check | Squares | Measured | Findings | Accepted | Squares with findings |", "|---|---|---|---|---|---|"];
   for (const c of CHECKS) { const sq = out.filter((o: any) => o.type === "square" && o.check === c) as any[], f = lines.filter((l) => l.check === c); md.push(`| ${c} | ${sq.length} | ${sq.reduce((s, o) => s + o.measured, 0).toLocaleString("en")} ${sq[0]?.of ?? ""} | ${f.filter((l) => !l.accepted).length} | ${f.filter((l) => l.accepted).length} | ${new Set(f.filter((l) => !l.accepted).map((l) => l.square)).size} |`); }
   const empty = list.filter((l) => { const t = out.find((o: any) => o.type === "time" && o.square === l.square) as any; return t && t.counts.houses === 0 && t.counts.ways <= EMPTY_WAYS; }), seamMax = Math.max(0, ...out.filter((o: any) => o.type === "square" && o.check === "seams").map((o: any) => o["largest difference, m"] ?? 0));

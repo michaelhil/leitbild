@@ -8,19 +8,27 @@ export const ROOT = join(import.meta.dir, "../../..");
 export const WORLD = join(ROOT, "worlds/norway");
 /** The Norway work folder: the maps and the height tiles lie in it, and are read where they lie (never copied). */
 export const NORWAY_WORK = process.env.SYNERGON_NORWAY_WORK ?? join(mainCheckout(ROOT), "work", "anywhere-norway");
-/** The maps the lab serves by name: the national map and the nine-place map (the same form, 146 MB), each a folder of `<region>.facts`, `.forest`, `edition.json`, `names.json`, `roads.bin`. */
-export const MAPS: Record<string, string> = { national: join(NORWAY_WORK, "bake/norway"), nine: join(NORWAY_WORK, "bake/facts") };
-/** The coarse height tiles (z0 to z12 of Norway, `z/x/y.webp`), for the page that wants no network. Near ground is then 9 m cells. */
+/** The trial map's folder: all of the national map made again by ../bake/rebuild.ts, its in-between files kept beside the edition (`norway/`), for trying a bake rule. SYNERGON_MAP_TRIAL says another place. */
+export const TRIAL = process.env.SYNERGON_MAP_TRIAL ?? join(dirname(NORWAY_WORK), "drive-lab/map-trial");
+/** The maps the lab serves by name: the national map, the nine-place map (the same form, 146 MB) and the trial map, each a folder of `<region>.facts`, `.forest`, `edition.json`, `names.json`, `roads.bin`. */
+export const MAPS: Record<string, string> = { national: join(NORWAY_WORK, "bake/norway"), nine: join(NORWAY_WORK, "bake/facts"), trial: join(TRIAL, "norway") };
+/** The coarse height tiles (z0 to z12 of Norway, `z/x/y.webp`), for the sweep's sample (./sample.ts) and the page that wants no network: 9 m cells near the ground. */
 export const COARSE_HEIGHTS = join(NORWAY_WORK, "downloads/22-coarse-norway"), COARSE_LEVEL = 12;
 /** The public height service the released page uses (worlds/norway/public.json): the only address outside this Mac the page may reach. */
 export const PUBLIC_HEIGHTS = "https://tiles.mapterhorn.com";
+/** Where the lab keeps the public service's height tiles it has fetched, for `--heights kept` (./serve.ts keptHeights): the drive lab's work folder, never committed. */
+export const KEPT_HEIGHTS = join(dirname(NORWAY_WORK), "drive-lab/measure/heights");
+/** Where ./time.ts writes its figures: the drive lab's work folder, never committed. */
+export const TIMINGS = join(dirname(NORWAY_WORK), "drive-lab/timings");
 /** What the lab serves first: a map by name, and the heights from the public service. */
 export const DEFAULT_MAP = "national", DEFAULT_PORT = 4180;
 /** The library of this worktree, where the vehicle's asset is found by its role. */
 export const ASSETS = join(ROOT, "assets");
-/** Of every square of the national map, its cells of each kind of place, written by the same bake (../bake/finish.ts), for the sweep's sample. */
-export const KINDS = join(NORWAY_WORK, "bake/kinds.bin");
+/** Of every square of a map, its cells of each kind of place, written by the bake that made the map (../bake/finish.ts), for the sweep's sample. */
+export const KINDS: Record<string, string> = { national: join(NORWAY_WORK, "bake/kinds.bin"), nine: join(NORWAY_WORK, "bake/kinds-places.bin"), trial: join(TRIAL, "kinds.bin") };
 /** Where the sweep (./sweep.ts) writes its runs: the drive lab's work folder, never committed. */
 export const SWEEPS = join(dirname(NORWAY_WORK), "drive-lab/sweeps");
 /** The address of the lab's page the owner keeps open, for the sweep's links. */
 export const LAB = "http://localhost:4181";
+/** The Mac's one gate for heavy jobs (work/wheel-loader/slot.ts of the main checkout), which ./time.ts goes through by itself. */
+export const GATE = join(dirname(NORWAY_WORK), "wheel-loader/slot.ts");
