@@ -144,8 +144,3 @@ export interface DatasetConfig<P = Record<string, unknown>> {
 export type RefinedFeature<S extends ZodTypeAny> = NormalizedFeature & {
   readonly properties: z.infer<S>
 }
-
-export interface QueryOpts {
-  readonly altitudeM?: number
-  readonly categories?: ReadonlyArray<string>
-}

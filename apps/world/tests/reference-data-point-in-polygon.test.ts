@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { geometryBbox, pointInBbox, pointInPolygon } from '../src/reference-data/point-in-polygon.ts'
+import { pointInPolygon } from '../src/reference-data/point-in-polygon.ts'
 import type { GeoJsonGeometry } from '../src/reference-data/types.ts'
 
 const square: GeoJsonGeometry = {
@@ -64,29 +64,5 @@ describe('pointInPolygon', () => {
   test('non-polygon geometry returns false', () => {
     expect(pointInPolygon([0, 0], { type: 'Point', coordinates: [0, 0] })).toBe(false)
     expect(pointInPolygon([0, 0], { type: 'LineString', coordinates: [[0, 0], [1, 1]] })).toBe(false)
-  })
-})
-
-describe('geometryBbox', () => {
-  test('polygon bbox', () => {
-    expect(geometryBbox(square)).toEqual([0, 0, 10, 10])
-  })
-  test('MultiPolygon bbox covers all parts', () => {
-    expect(geometryBbox(multiTwoSquares)).toEqual([0, 0, 25, 25])
-  })
-  test('Point bbox is degenerate', () => {
-    expect(geometryBbox({ type: 'Point', coordinates: [5, 7] })).toEqual([5, 7, 5, 7])
-  })
-})
-
-describe('pointInBbox', () => {
-  test('inside', () => {
-    expect(pointInBbox([5, 5], [0, 0, 10, 10])).toBe(true)
-  })
-  test('on edge', () => {
-    expect(pointInBbox([0, 5], [0, 0, 10, 10])).toBe(true)
-  })
-  test('outside', () => {
-    expect(pointInBbox([11, 5], [0, 0, 10, 10])).toBe(false)
   })
 })

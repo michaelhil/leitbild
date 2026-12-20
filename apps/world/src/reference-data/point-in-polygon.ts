@@ -96,32 +96,3 @@ export const pointInPolygon = (point: GeoJsonPosition, geometry: GeoJsonGeometry
   }
   return false
 }
-
-export const geometryBbox = (geometry: GeoJsonGeometry): [number, number, number, number] | null => {
-  let minLon = Infinity
-  let minLat = Infinity
-  let maxLon = -Infinity
-  let maxLat = -Infinity
-  const visit = (pos: GeoJsonPosition): void => {
-    if (pos[0] < minLon) minLon = pos[0]
-    if (pos[0] > maxLon) maxLon = pos[0]
-    if (pos[1] < minLat) minLat = pos[1]
-    if (pos[1] > maxLat) maxLat = pos[1]
-  }
-  if (geometry.type === 'Point') {
-    visit(geometry.coordinates)
-  } else if (geometry.type === 'LineString') {
-    for (const c of geometry.coordinates) visit(c)
-  } else if (geometry.type === 'Polygon') {
-    for (const ring of geometry.coordinates) for (const c of ring) visit(c)
-  } else if (geometry.type === 'MultiPolygon') {
-    for (const polygon of geometry.coordinates) {
-      for (const ring of polygon) for (const c of ring) visit(c)
-    }
-  }
-  if (!Number.isFinite(minLon)) return null
-  return [minLon, minLat, maxLon, maxLat]
-}
-
-export const pointInBbox = (point: GeoJsonPosition, bbox: readonly [number, number, number, number]): boolean =>
-  point[0] >= bbox[0] && point[0] <= bbox[2] && point[1] >= bbox[1] && point[1] <= bbox[3]
