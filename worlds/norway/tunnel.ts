@@ -37,11 +37,6 @@ export function zone(list: Tube[], x: number, z: number, y: number): 0 | 1 | 2 {
       const s = t.run[k - 1]! + u * (t.run[k]! - t.run[k - 1]!), f = floorAt(t, s); if (y > f + .05 && y < f + crown(t.half) + .3) { if (fromMouth(t, s) <= MOUTH) return 1; found = 2; } } }
   return found;
 }
-/** Whether the ground cell of `step` metres whose far corner is x, z (the cell from x - step, z - step to x, z) is opened at a mouth:
- * where its middle or any of its corners lies inside a tube within 30 m of one, at the ground's height there. By its middle alone, a cell
- * left standing beside the hole on a hillside hung down into the opening by the hill's rise over one cell (TUNNELS-1, 2a and 2b). */
-export const opened = (list: Tube[], x: number, z: number, step: number, ground: (x: number, z: number) => number) =>
-  [[step / 2, step / 2], [0, 0], [step, 0], [0, step], [step, step]].some(([a, b]) => zone(list, x - a!, z - b!, ground(x - a!, z - b!)) === 1);
 /** The profile: walls and vault from the left foot over the top to the right foot, across and up from the road's middle. */
 const profile = (half: number, wall = WALL): [number, number][] => { const o: [number, number][] = [[-half, 0], [-half, wall]]; for (let k = 1; k < ARCS; k++) { const a = Math.PI - Math.PI * k / ARCS; o.push([half * Math.cos(a), wall + ARCH * half * Math.sin(a)]); } o.push([half, wall], [half, 0]); return o; };
 const LINING = rgb("#8e8b85"), ROAD = rgb("#3b3a38"), WHITE = rgb("#d8d6cf"), LAMP = rgb("#fff1c8"), CONCRETE = rgb("#a19e97"), DIM = { high: [0, 0, 0, 0] };
