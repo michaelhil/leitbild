@@ -111,9 +111,11 @@ function call(name: string, a: unknown[]) { const c = commands[name]; if (!c) th
 
 /** After lab.rebuild: the log of before, and back to the same spot and mode. */
 const resume = (() => { const r = sessionStorage.getItem(RESUME); if (!r) return undefined; sessionStorage.removeItem(RESUME); try { return JSON.parse(r) as { log: [string, ...unknown[]][]; heard?: { all: Heard[]; fresh: Heard[] }; east?: number; north?: number; mode?: string }; } catch { return undefined; } })();
+/** A spot named in the address, as the sweep's findings give it (./sweep.ts): ?go=<east>,<north>&mode=walk|drive|fly. Gone after a lab.rebuild, which goes back to where the visitor was. */
+const spot = (() => { const q = new URLSearchParams(location.search), g = q.get("go")?.split(",").map(Number); return g?.length === 2 && g.every(Number.isFinite) ? { east: g[0]!, north: g[1]!, mode: q.has("mode") ? wayOf(q.get("mode")!) : undefined } : undefined; })();
 if (resume) { log = resume.log ?? []; all.unshift(...resume.heard?.all ?? []); fresh.unshift(...resume.heard?.fresh ?? []); }
 const lab = { ...Object.fromEntries(Object.keys(commands).map((name) => [name, (...a: unknown[]) => call(name, a)])),
   /** Settles when the page is ready for commands; after lab.rebuild, with what the go back to the same spot said. */
-  ready: (async () => { const v = await ready(120_000); return resume?.east !== undefined ? travel(v, resume.east, resume.north!, resume.mode ?? v.way) : { ready: true }; })() };
+  ready: (async () => { const v = await ready(120_000); return resume?.east !== undefined ? travel(v, resume.east, resume.north!, resume.mode ?? v.way) : spot ? travel(v, spot.east, spot.north, spot.mode ?? v.way) : { ready: true }; })() };
 lab.ready.catch((e: Error) => console.warn("drive lab: " + e.message));
 Object.assign(window, { lab }); console.info("drive lab: window.lab is here; lab.help() lists the commands");
