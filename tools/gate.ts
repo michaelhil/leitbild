@@ -3,7 +3,7 @@
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { Database } from "bun:sqlite";
 import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative, sep } from "node:path";
 import { KILL_TREE, whenGone } from "./lifeline.ts";
@@ -87,7 +87,7 @@ export async function runTool(cmd: string[], o: { limitMs: number; graceMs?: num
 }
 
 // ------------------------------------------------------------------------------------------------ the machine
-const say1 = (cmd: string, args: string[], env?: Record<string, string>) => { const r = spawnSync(cmd, args, { encoding: "utf8", timeout: 60_000, maxBuffer: 1 << 28, env: env ? { ...process.env, ...env } : process.env }); return r.status === 0 ? r.stdout.trim() : ""; };
+const say1 = (cmd: string, args: string[]) => { const r = spawnSync(cmd, args, { encoding: "utf8", timeout: 60_000, maxBuffer: 1 << 28 }); return r.status === 0 ? r.stdout.trim() : ""; };
 /** "AC Power", "Battery Power" (macOS), or "unknown". */
 export const powerSource = () => /'([^']+)'/.exec(process.platform === "darwin" ? say1("pmset", ["-g", "batt"]) : "")?.[1] ?? "unknown";
 /** Keeps the Mac from idling to sleep while this process runs (a closed lid still sleeps). */
@@ -118,21 +118,6 @@ export function sleepsSince(start: number): Sleep[] {
 export const versions = (chrome: string | null) => ({ bun: `${Bun.version}+${Bun.revision.slice(0, 9)}`, chrome: chrome ? say1(chrome, ["--version"]) : "none", system: `${process.platform} ${process.arch} ${say1("uname", ["-r"])}` });
 
 // ------------------------------------------------------------------------------------------------ what was checked
-const git = (args: string[], env?: Record<string, string>) => say1("git", ["-C", ROOT, ...args], env) || null;
-/** The git tree of the working folder as it is now, with changed and new files and without ignored ones; for a clean checkout it
- *  is the commit's own tree. Written to a temporary index and object store: the repository is not touched. */
-export function workingTree(): string | null {
-  const index = git(["rev-parse", "--path-format=absolute", "--git-path", "index"]), objects = git(["rev-parse", "--path-format=absolute", "--git-path", "objects"]);
-  if (!index || !objects) return null;
-  const dir = mkdtempSync(join(tmpdir(), "synergon-tree-"));
-  try {
-    if (existsSync(index)) copyFileSync(index, join(dir, "index"));
-    mkdirSync(join(dir, "objects"));
-    const env = { GIT_INDEX_FILE: join(dir, "index"), GIT_OBJECT_DIRECTORY: join(dir, "objects"), GIT_ALTERNATE_OBJECT_DIRECTORIES: objects };
-    if (spawnSync("git", ["-C", ROOT, "add", "-A"], { env: { ...process.env, ...env } }).status !== 0) return null;
-    return git(["write-tree"], env);
-  } finally { rmSync(dir, { recursive: true, force: true }); }
-}
 /** One hash over every file of a distribution, its path and its bytes; the deploy's own receipt is not part of it. */
 export function distDigest(dist: string): string | null {
   if (!existsSync(join(dist, "version.json"))) return null;
@@ -180,9 +165,9 @@ export function receiptsFor(tree: string | null, dir = RECEIPTS): CheckReceipt[]
 export const failedChecks = (r: CheckReceipt) => [...new Set(r.checks.filter((c) => c.result === "FAIL").map((c) => c.name))];
 /** What a release is about to ship, as the deploy finds it, to hold against the receipt. */
 export interface ReleaseState {
-  /** `git status --porcelain` is empty */
+  /** none of the program's own files is uncommitted (tools/source.ts) */
   clean: boolean;
-  /** the commit's own tree (`git rev-parse HEAD^{tree}`) and short revision */
+  /** the commit's tree of the program's own files, and its short revision */
   commitTree: string | null; revision: string;
   /** what dist/version.json says it was built from, and the hash of dist/ as it is now */
   distBuiltFrom: { revision: string; dirty: boolean } | null; dist: string | null;

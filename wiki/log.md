@@ -4055,3 +4055,5 @@ The first steps of the move into one repository with Leitbild (the owner: one ho
 - **A fresh reviewer** was asked which stored scene would still be refused or changed in more than the word. None that it converts; but a copied data folder could have been made again over a day's work, and an undo step from the days of the clay figure, a damaged file or a
   scene named `set.style` would have kept the server from starting. All four repaired, each with a test.
 - **Synergon's copy of the component library is Leitbild's 273282933.** Besides the person, a part's name no longer takes a colon; no name Synergon makes has one.
+- **The release programs ask git where the program lies** (`tools/source.ts`, new): its revision, "nothing is uncommitted", the files a check's receipt names, the kept copy of the live site and the Norway maps. Here the answers are the same as before; in a
+  repository shared with Leitbild they are about Synergon's own folder, the packages it uses and the files that decide the install, so a change to Leitbild says nothing about Synergon. Tried on made-up repositories of both kinds (`tools/source.test.ts`).

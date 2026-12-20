@@ -2,8 +2,9 @@
 // this as dist/version.json; the viewer shows `short` in its More menu, the wiki shows it in its footer,
 // and `bun run deploy` compares the live file with the one it just built.
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { placeOf, uncommitted } from "./source.ts";
 import { ROOT } from "./timeline.ts";
 
 export interface Version {
@@ -57,14 +58,12 @@ export const READS: string[] = [];
 /** The names of READS that this release may write. */
 export const WRITES: string[] = [];
 
-const git = (...args: string[]) => { const r = spawnSync("git", ["-C", ROOT, ...args], { encoding: "utf8" }); return r.status === 0 ? r.stdout.trim() : null; };
-
-/** Source revision of the working folder. Without a repository: "uncommitted". */
+/** The commit the program's own files are at, and whether one of them is changed since (tools/source.ts). Without a repository: "uncommitted". */
 export function sourceRevision(): { revision: string; dirty: boolean; repository: boolean } {
-  if (!existsSync(join(ROOT, ".git"))) return { revision: "uncommitted", dirty: false, repository: false };
-  const rev = git("rev-parse", "--short", "HEAD");
-  if (!rev) return { revision: "uncommitted", dirty: true, repository: true };   // a repository without a first commit
-  return { revision: rev, dirty: (git("status", "--porcelain") ?? "") !== "", repository: true };
+  if (!placeOf()) return { revision: "uncommitted", dirty: false, repository: false };
+  const r = spawnSync("git", ["-C", ROOT, "rev-parse", "--short", "HEAD"], { encoding: "utf8" });
+  if (r.status !== 0) return { revision: "uncommitted", dirty: true, repository: true };   // a repository without a first commit
+  return { revision: r.stdout.trim(), dirty: uncommitted().length > 0, repository: true };
 }
 
 export function currentVersion(opts: { buildDir?: string; asset?: string; built?: Date; label?: string } = {}): Version {

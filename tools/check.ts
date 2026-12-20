@@ -46,7 +46,8 @@ import { nodesFromGlb, worldFrames } from "../shared/kinematics.ts";
 import { leaders, poseFromRest, withFollowers, type JointValue, type Trs } from "../shared/pose.ts";
 import { matFromQuat } from "../shared/math.ts";
 import type { Manifest } from "../shared/manifest.ts";
-import { distDigest, endTools, holdLock, inOrder, lastSeconds, partialRun, powerSource, runRows, runTool, sleepsSince, stayAwake, versions, workingTree, writeReceipt, type CheckReceipt, type Ran, type Row } from "./gate.ts";
+import { distDigest, endTools, holdLock, inOrder, lastSeconds, partialRun, powerSource, runRows, runTool, sleepsSince, stayAwake, versions, writeReceipt, type CheckReceipt, type Ran, type Row } from "./gate.ts";
+import { sourceTree, uncommitted } from "./source.ts";
 import { findChrome } from "./render.ts";
 
 const args = process.argv.slice(2), opt = (n: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
@@ -134,7 +135,7 @@ if (!nested) {
   stayAwake();
   const power = powerSource(), started = Date.now();
   let chrome: string | null = null; try { chrome = findChrome(); } catch { /* the browser checks will say so */ }
-  receipt = { format: 1, result: "aborted", complete, commit: spawnSync("git", ["-C", ROOT, "rev-parse", "--short", "HEAD"], { encoding: "utf8" }).stdout?.trim() || null, tree: workingTree(), treeAtEnd: null,
+  receipt = { format: 1, result: "aborted", complete, commit: spawnSync("git", ["-C", ROOT, "rev-parse", "--short", "HEAD"], { encoding: "utf8" }).stdout?.trim() || null, tree: sourceTree("now"), treeAtEnd: null,
     command: ["check", ...args].join(" "), started: new Date(started).toISOString(), finished: "", seconds: 0, versions: versions(chrome), power: { start: power, end: "" }, sleeps: [], timingsVoid: false, checks: results, notRun, runOn, dist: null };
   console.log(`check of ${receipt.commit ?? "no commit"}, tree ${receipt.tree?.slice(0, 12) ?? "none"}; ${power}; ${receipt.versions.chrome}`);
   run.at = performance.now();
@@ -148,7 +149,7 @@ function finish(result?: "aborted"): never {
     r.sleeps = sleepsSince(Date.parse(r.started)); r.timingsVoid = r.sleeps.length > 0; r.power.end = powerSource();
     if (r.sleeps.length) report("warn", "sleep", `the Mac slept ${r.sleeps.length} time(s) during this run: every time in it is void, and a time limit may have failed for that alone`, r.sleeps.map((s) => `${s.from} to ${s.until}: ${s.why}`));
     if (r.power.start !== r.power.end) console.log(`power: ${r.power.start} at the start, ${r.power.end} at the end`);
-    r.treeAtEnd = workingTree(); r.result = result ?? (failures ? "failed" : "passed"); r.finished = new Date(end).toISOString(); r.seconds = Math.round((end - Date.parse(r.started)) / 100) / 10;
+    r.treeAtEnd = sourceTree("now"); r.result = result ?? (failures ? "failed" : "passed"); r.finished = new Date(end).toISOString(); r.seconds = Math.round((end - Date.parse(r.started)) / 100) / 10;
     if (r.treeAtEnd !== r.tree) console.log("files changed while the check ran: its receipt is not good for a release");
     console.log(`receipt: ${relative(ROOT, writeReceipt(r))}`);
   }
@@ -552,12 +553,12 @@ if (!own) row("wiki lint", { estimate: 0.1 }, async () => {
 // three commands after the check and stops a release if a committed file changes (tools/deploy.ts (b), which keeps that comparison); here it
 // is found within the first minute, not after the whole run. In a whole run and --short only. A file it changed stays changed: commit it.
 if (complete || short) row("generated files", { estimate: 8, lane: "first" }, async () => {
-  const status = () => (spawnSync("git", ["-C", ROOT, "status", "--porcelain"], { encoding: "utf8" }).stdout ?? "").split("\n").filter(Boolean), before = status(), tree = workingTree();
+  const before = uncommitted(), tree = sourceTree("now");
   for (const cmd of [["bun", "run", "build"], ["bun", "run", "render", "--set", "wiki"], ["bun", "run", "wiki", "index"]]) {
     const r = await runTool(cmd, { limitMs: TOOL_MS });
     if (!r.ok) return report(false, "generated files", `'${cmd.join(" ")}' failed`, why(r, lines(r).slice(-10)));
   }
-  const same = workingTree() === tree, changed = status().filter((l) => !before.includes(l));
+  const same = sourceTree("now") === tree, changed = uncommitted().filter((l) => !before.includes(l));
   report(same, "generated files", same ? "the model built, the documentation images and the wiki index made again: no file changed" : `making them again changed ${changed.length || "a"} file(s): commit what changed`, same ? [] : changed.length ? changed : ["a file that had uncommitted changes already"]);
 });
 

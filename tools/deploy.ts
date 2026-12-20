@@ -75,9 +75,10 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { ROOT, timeline } from "./timeline.ts";
+import { mainWork, sourceTree, uncommitted } from "./source.ts";
 import { sourceRevision, type Version } from "./version.ts";
 import { checkSite, lintWiki, formatFinding } from "./wiki.ts";
-import { distDigest, failedChecks, receiptRefusal, RECEIPTS, receiptsFor, versions, workingTree, type CheckReceipt } from "./gate.ts";
+import { distDigest, failedChecks, receiptRefusal, RECEIPTS, receiptsFor, versions, type CheckReceipt } from "./gate.ts";
 import { findChrome } from "./render.ts";
 import { SCENE } from "../shared/components/src/scene.ts";
 import { frameSrcMeta } from "../server/live-apps.ts";
@@ -124,7 +125,7 @@ export function loadConfig(): Config {
 /** Where the dist/ of the live whole release is kept on this Mac, with its deploy receipt: one place for all worktrees, in the main checkout's
  *  work/. Of another server (--config) beside its settings file, so that no test touches the real one. */
 export const keptDist = () => configArg ? join(dirname(resolve(ROOT, configArg)), "live-dist")
-  : join(dirname(spawnSync("git", ["-C", ROOT, "rev-parse", "--path-format=absolute", "--git-common-dir"], { encoding: "utf8" }).stdout.trim()), "work", "live-dist");
+  : join(mainWork(), "live-dist");
 /** A copy of a distribution that shares its blocks on the disk (APFS), so that it takes no space. */
 function cloneDist(from: string, to: string) { rmSync(to, { recursive: true, force: true }); mkdirSync(dirname(to), { recursive: true }); return spawnSync("cp", ["-cR", from, to], { stdio: "inherit" }).status === 0; }
 
@@ -469,13 +470,13 @@ export async function doDeploy(cfg: Config) {
  *  with. Returns what the deploy receipt says about it. Before 2026-12-02 `--prepared` compared only the commit in
  *  dist/version.json, so nothing proved that a check had passed. */
 function requireReceipt() {
-  const rev = sourceRevision(), receipts = receiptsFor(workingTree()), last = receipts.at(-1);
+  const rev = sourceRevision(), receipts = receiptsFor(sourceTree("now")), last = receipts.at(-1);
   // --allow-lint accepts the wiki's errors in the check's results as well
   if (allowLint && last && failedChecks(last).includes("wiki lint") && !forced.includes("wiki lint")) forced.push("wiki lint");
   let built: { revision: string; dirty: boolean } | null = null, chrome: string | null = null;
   try { const v = JSON.parse(readFileSync(join(DIST, "version.json"), "utf8")); built = { revision: String(v.revision), dirty: Boolean(v.dirty) }; } catch { /* no dist/: refused below */ }
   try { chrome = findChrome(); } catch { /* "none", as the check writes it then */ }
-  const refused = receiptRefusal(receipts, { clean: rev.repository && !rev.dirty, commitTree: commitTree(), revision: rev.revision, distBuiltFrom: built, dist: distDigest(DIST), versions: versions(chrome), forced });
+  const refused = receiptRefusal(receipts, { clean: rev.repository && !rev.dirty, commitTree: sourceTree("commit"), revision: rev.revision, distBuiltFrom: built, dist: distDigest(DIST), versions: versions(chrome), forced });
   if (refused) stop(`refusing to deploy: ${refused}`);
   const r = receipts.at(-1)!, earlier = receipts.slice(0, -1).filter((x) => x.result === "failed");
   say(`  receipt: check of ${r.started} on ${r.commit}, ${r.seconds} s, ${r.checks.length} results, ${failedChecks(r).length} failed; ${r.power.start}${r.timingsVoid ? "; the Mac slept during it" : ""}; Bun ${r.versions.bun}, ${r.versions.chrome}`);
@@ -493,11 +494,10 @@ function requireReceipt() {
   return { started: r.started, seconds: r.seconds, commit: r.commit, tree: r.tree, dist: r.dist, result: r.result, versions: r.versions, power: r.power, sleeps: r.sleeps, forced,
     failed: r.checks.filter((c) => c.result === "FAIL"), earlierFailures: earlier.map((x) => ({ started: x.started, failed: failedChecks(x) })) };
 }
-const commitTree = () => spawnSync("git", ["-C", ROOT, "rev-parse", "HEAD^{tree}"], { encoding: "utf8" }).stdout?.trim() || null;
 /** --page, on this machine: the kept dist/ with the Norway page of this commit in it, and the page checked there. */
 async function preparePage() {
   heading("page release: this commit, its receipt, the kept dist/");
-  const rev = sourceRevision(), tree = commitTree(), kept = keptDist(), no = (why: string) => stop(`refusing to release the page: ${why}`);
+  const rev = sourceRevision(), tree = sourceTree("commit"), kept = keptDist(), no = (why: string) => stop(`refusing to release the page: ${why}`);
   if (!rev.repository || rev.dirty) no("the working tree has uncommitted changes; a release ships a commit. Commit them and run `bun run check --worlds`");
   const receipts: CheckReceipt[] = existsSync(RECEIPTS) ? readdirSync(RECEIPTS).filter((f) => f.endsWith(".json")).sort().map((f) => JSON.parse(readFileSync(join(RECEIPTS, f), "utf8"))) : [];
   const r = receipts.filter((x) => x.tree === tree && x.command.split(" ").includes("--worlds")).at(-1);
@@ -516,7 +516,7 @@ async function prepare() {
   // (a) refuse early, and say every reason at once
   heading("preflight: working tree, wiki lint");
   const reasons: string[] = [];
-  const rev = sourceRevision(), porcelain = () => (rev.repository ? spawnSync("git", ["-C", ROOT, "status", "--porcelain"], { encoding: "utf8" }).stdout.trim() : "");
+  const rev = sourceRevision(), porcelain = () => uncommitted().join("\n");
   const before = porcelain();
   if (!rev.repository) reasons.push("the folder is not a git repository yet, so what would be published is not a commit; commit it first");
   else if (rev.dirty) reasons.push(`the working tree has uncommitted changes; a release ships a commit, so commit them and run \`bun run check\` on it:\n    ${before.split("\n").slice(0, 12).join("\n    ")}${before.split("\n").length > 12 ? "\n    …" : ""}`);

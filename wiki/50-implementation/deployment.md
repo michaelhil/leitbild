@@ -138,7 +138,7 @@ stored in the repository.
    into `dist/`. Then the deploy **runs no check** (until 19 December 2026 it ran a whole `bun run check` here, about 37
    minutes, even when the same files had just passed one). It ships against the **receipt** of the check of this commit
    ([the gate](../40-method/checks.md#the-gate-around-the-checks-2026-12-02)) and refuses, saying what to run, unless:
-   - the working tree is clean, and the receipt's files are exactly the commit's tree (`git rev-parse HEAD^{tree}`), unchanged
+   - the program's own files are committed, and the receipt's files are exactly the commit's tree of them (`tools/source.ts`), unchanged
      to the end of the run;
    - the run reached its end with every row run (a run that stopped at its first failure names the rows it did not run) and
      every row passed, or the failed ones are named with `--force-check` after a `--run-on` run;

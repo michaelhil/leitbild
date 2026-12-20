@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { serveFolder } from "./dist.ts";
-import { distDigest, failedChecks, holdLock, inOrder, lastSeconds, lockHolder, partialRun, receiptRefusal, receiptsFor, runRows, runTool, sleepsIn, workingTree, writeReceipt, type CheckReceipt, type ReleaseState, type Row } from "./gate.ts";
+import { distDigest, failedChecks, holdLock, inOrder, lastSeconds, lockHolder, partialRun, receiptRefusal, receiptsFor, runRows, runTool, sleepsIn, writeReceipt, type CheckReceipt, type ReleaseState, type Row } from "./gate.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "gate-test-"));
 const base0 = (): CheckReceipt => ({ format: 1, result: "passed", complete: true, commit: "abc1234", tree: "t1", treeAtEnd: "t1", command: "check", started: "2026-12-02T18:00:00.000Z", finished: "2026-12-02T18:09:00.000Z", seconds: 540, versions: { bun: "1", chrome: "1", system: "1" },
@@ -216,14 +216,6 @@ test("the hash of a distribution: every file and name counts, the deploy's own r
   writeFileSync(join(d, "version.json"), "{}"); writeFileSync(join(d, "wiki", "a.html"), "a"); const one = distDigest(d);
   writeFileSync(join(d, "deploy-receipt.json"), "{}"); expect(distDigest(d)).toBe(one);
   writeFileSync(join(d, "wiki", "a.html"), "b"); expect(distDigest(d)).not.toBe(one);
-});
-
-test("the hash of the working folder is the commit's tree when nothing changed, and leaves the repository alone", () => {
-  const git = (...a: string[]) => Bun.spawnSync(["git", "-C", join(import.meta.dir, ".."), ...a]).stdout.toString().trim();
-  if (!git("rev-parse", "HEAD")) return;   // an export without a repository
-  const staged = git("diff", "--cached", "--name-only"), tree = workingTree();
-  expect(tree).toMatch(/^[0-9a-f]{40}$/); expect(git("diff", "--cached", "--name-only")).toBe(staged);
-  expect(tree === git("rev-parse", "HEAD^{tree}")).toBe(git("status", "--porcelain") === "");
 });
 
 test("the stand-in site: a request the browser left is not a failure of the server's, a server that does not answer is", async () => {

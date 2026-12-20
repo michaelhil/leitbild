@@ -1,15 +1,13 @@
 // The drive lab's one file of paths: where things lie on this Mac. Every script of worlds/norway/lab reads them from here.
 // The worktree is found from this file's own place and the main checkout from git (the maps lie in its work/, which no worktree has),
 // so no path of a worktree is written anywhere. SYNERGON_NORWAY_WORK says where the Norway work folder lies when it is elsewhere.
-import { spawnSync } from "node:child_process"; import { dirname, isAbsolute, join, resolve } from "node:path";
+import { dirname, join } from "node:path"; import { mainWork } from "../../../tools/source.ts";
 /** This worktree. */
 export const ROOT = join(import.meta.dir, "../../..");
 /** The folder of the page's own files (worlds/norway). */
 export const WORLD = join(ROOT, "worlds/norway");
-/** The main checkout: the folder that holds the common `.git` of this worktree. */
-const main = () => { const r = spawnSync("git", ["-C", ROOT, "rev-parse", "--git-common-dir"], { encoding: "utf8" }); if (r.status !== 0) throw new Error("paths.ts: git does not say where the main checkout is: " + r.stderr.trim()); const g = r.stdout.trim(); return dirname(isAbsolute(g) ? g : resolve(ROOT, g)); };
 /** The Norway work folder: the maps and the height tiles lie in it, and are read where they lie (never copied). */
-export const NORWAY_WORK = process.env.SYNERGON_NORWAY_WORK ?? join(main(), "work/anywhere-norway");
+export const NORWAY_WORK = process.env.SYNERGON_NORWAY_WORK ?? join(mainWork(ROOT), "anywhere-norway");
 /** The maps the lab serves by name: the national map and the nine-place map (the same form, 146 MB), each a folder of `<region>.facts`, `.forest`, `edition.json`, `names.json`, `roads.bin`. */
 export const MAPS: Record<string, string> = { national: join(NORWAY_WORK, "bake/norway"), nine: join(NORWAY_WORK, "bake/facts") };
 /** The coarse height tiles (z0 to z12 of Norway, `z/x/y.webp`), for the page that wants no network. Near ground is then 9 m cells. */
