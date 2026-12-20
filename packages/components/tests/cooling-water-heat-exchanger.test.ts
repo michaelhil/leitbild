@@ -18,8 +18,8 @@ test('the weights add up: the frame as published, and the frame with plates and 
   expect(frame).toBeCloseTo(value('mass-frame'), 0)
   expect(Math.abs(frame + parts.plates! + parts['splash-guards']! - value('mass'))).toBeLessThan(1)
 })
-test('the plugin is 5.1 mm a plate, as published', () => {
-  expect(Math.abs(value('plugin-length') - value('plate-count') * 5.1)).toBeLessThan(1)
+test('the pack is 5.1 mm a plate, as published', () => {
+  expect(Math.abs(value('pack-length') - value('plate-count') * 5.1)).toBeLessThan(1)
 })
 test('in the example both waters carry the same heat, and the heat a degree it asks lies in the stated range', () => {
   const cp = 4180, rho = 1000                                    // J/(kg K), kg/m3 of water

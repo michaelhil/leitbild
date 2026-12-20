@@ -6,7 +6,7 @@
 # [1] has two pages without numbers: p. 1 is the drawing, p. 2 the table. Page numbers of [2] are those printed on the pages.
 #
 # Does the value set fit together? (own arithmetic)
-#   plates      the longest plugin that the published frame of 2,430 mm takes: 185 plates x 5.1 mm = 944 mm.
+#   plates      the longest pack that the published frame of 2,430 mm takes: 185 plates x 5.1 mm = 944 mm.
 #   duty        183 plates carry heat, about 3.4 m2 each: 622 m2. The reference plant's 1.8 MW/K then needs 2,900 W/m2K, usual for a slightly dirty plate exchanger.
 #   flow        92 channels for each water, 4.5 mm wide and 1.15 m across: 0.95 m/s at 1,620 m3/h and 0.73 at 1,260. In the connections 2.7 and 2.1 m/s.
 #   example     13.2 MW: 350 kg/s from 35 to 26 °C, or 450 kg/s from 20 to 27 °C, at 4.18 kJ/kg K. The log-mean difference is 6.95 °C: it asks 1.9 MW/K,
@@ -34,7 +34,7 @@ mass-frame = { value = "11963 kg", unit = "kg", label = "Mass of the frame witho
 water-content = { value = "3500 kg", range = 300, unit = "kg", label = "Water in it, both sides together", class = "computed", evidence = "184 gaps of 4.5 mm between plates of 3.87 x 1.215 m inside their gaskets, and the tunnels through their holes." }
 plate-count = { value = "185 count", label = "Number of plates", class = "decided", evidence = "The most that this frame takes with long bolts of 1,650 mm ([1] p. 2); with longer ones it takes more." }
 plate-thickness = { value = "0.6 mm", unit = "mm", label = "Thickness of a plate", class = "document", evidence = "[1] p. 2, titanium." }
-plugin-length = { value = "944 mm", range = 9, unit = "mm", label = "Length of the pressed plugin; the measure to which it is closed", class = "document", evidence = "[1] p. 2: 5.1 mm for each plate. Within 1 % of the length on the name plate ([2] p. 16)." }
+pack-length = { value = "944 mm", range = 9, unit = "mm", label = "Length of the pressed pack; the measure to which it is closed", class = "document", evidence = "[1] p. 2: 5.1 mm for each plate. Within 1 % of the length on the name plate ([2] p. 16)." }
 cover-thickness = { value = "130 mm", unit = "mm", label = "Thickness of each cover", class = "document", evidence = "[1] p. 2." }
 connection-size = { value = "450 mm", unit = "mm", label = "Nominal size of the four connections", class = "document", evidence = "[1] p. 2." }
 connection-heights = { value = [450, 3760], unit = "mm", label = "Height of the lower and the upper pair of connections", class = "document", evidence = "[1] p. 1: 450 and 3,310 above it." }
@@ -53,14 +53,14 @@ side-difference = { unit = "bar", label = "Highest pressure on one side while th
 opening-temperature = { value = "311 K", label = "Warmest it may be when it is opened", class = "document", evidence = "[2] p. 18: about 100 °F, 38 °C." }
 out-of-parallel-sideways = { value = "9.5 mm", unit = "mm", label = "How far the cover may stand askew while it is opened or closed, from side to side", class = "document", evidence = "[2] p. 19: 3/8 in." }
 out-of-parallel-upright = { value = "25 mm", unit = "mm", label = "The same from top to bottom", class = "document", evidence = "[2] p. 19: 1 in." }
-plugin-evenness = { value = "1 %", unit = "%", label = "How much the plugin's length may differ over all bolts", class = "document", evidence = "[2] p. 22." }
-neighbour-evenness = { value = "2 mm", unit = "mm", label = "How much it may differ between two bolts next to each other", class = "document", evidence = "[2] p. 22: 0.08 in, where the plugin is shorter than 39.5 in." }
+pack-evenness = { value = "1 %", unit = "%", label = "How much the pack's length may differ over all bolts", class = "document", evidence = "[2] p. 22." }
+neighbour-evenness = { value = "2 mm", unit = "mm", label = "How much it may differ between two bolts next to each other", class = "document", evidence = "[2] p. 22: 0.08 in, where the pack is shorter than 39.5 in." }
 # for the people who work at it
 service-space = { value = "1500 mm", unit = "mm", label = "Free space needed on both sides", class = "document", evidence = "[1] p. 1." }
 bolt-heights = { value = [225, 605, 930, 1265, 1600, 1930, 2265, 2600, 2935, 3270, 3595, 3975], unit = "mm", range = 20, label = "Heights of the twelve bolts on each side", class = "computed", evidence = "Measured on the drawing in [1] p. 1 and fitted to its heights." }
-gap-when-open = { value = "0.70 m", range = 0.1, label = "Free space between the plates and the cover when it is rolled back", class = "computed", evidence = "2,200 mm of bar less the cover, 80 mm for its hanger and a loosely hanging plugin of 1,295 mm: the maker reckons 7 mm a plate ([1] p. 2)." }
-bolt-torque = { value = "2150 N.m", range = 250, unit = "N.m", label = "Torque at a bolt of the closed plugin at the highest working pressure", class = "computed", evidence = "16 bar on 4.6 m² of plate, shared by 24 bolts of 39 mm, friction assumed. Closed by length, never by torque ([2] p. 22)." }
-before-running = { value = ["Plugin closed to its measured length", "Tight between the two waters: one side under test pressure, the drain of the other dry", "Both sides filled and vented", "No drops at any plate"], label = "Before it is in service again, in this order" }
+gap-when-open = { value = "0.70 m", range = 0.1, label = "Free space between the plates and the cover when it is rolled back", class = "computed", evidence = "2,200 mm of bar less the cover, 80 mm for its hanger and a loosely hanging pack of 1,295 mm: the maker reckons 7 mm a plate ([1] p. 2)." }
+bolt-torque = { value = "2150 N.m", range = 250, unit = "N.m", label = "Torque at a bolt of the closed pack at the highest working pressure", class = "computed", evidence = "16 bar on 4.6 m² of plate, shared by 24 bolts of 39 mm, friction assumed. Closed by length, never by torque ([2] p. 22)." }
+before-running = { value = ["Pack closed to its measured length", "Tight between the two waters: one side under test pressure, the drain of the other dry", "Both sides filled and vented", "No drops at any plate"], label = "Before it is in service again, in this order" }
 over-before-running = { value = ["Both sides shut off and drained, the drains open and dry"], label = "Must be over before it is in service again" }
 # asked for, and not public
 gasket-life = { unit = "y", label = "How long the rubber gaskets last" }
@@ -127,19 +127,19 @@ before-refitting = { value = ["Plate clean, gasket whole and in its groove", "Pl
 is = "machine-part"
 label = "Short tightening bolts"
 [types.short-bolts.properties]
-function = { value = "Twenty of the 24 that hold the plugin pressed. They lie in slots open to the side and come out sideways. The corner ones come off first and go back last, so that no plate corner is crushed." }
+function = { value = "Twenty of the 24 that hold the pack pressed. They lie in slots open to the side and come out sideways. The corner ones come off first and go back last, so that no plate corner is crushed." }
 material = "Steel, high strength"
 count = { value = "20 count", class = "document", evidence = "[1] p. 2." }
 mass = { value = "14 kg", range = 1.5, class = "computed", evidence = "39 mm thick, 8.1 kg a metre ([1] p. 2), about 1.4 m long, with nuts and washers." }
 removable = true
 off-first = ["splash-guards"]
-before-lifting = { value = ["Both sides shut off and drained, the drains open and dry", "Plugin length measured and written down"] }
+before-lifting = { value = ["Both sides shut off and drained, the drains open and dry", "Pack length measured and written down"] }
 
 [types.long-bolts]
 is = "machine-part"
 label = "Long tightening bolts"
 [types.long-bolts.properties]
-function = { value = "Two on each side, second from the top and from the bottom. They let the spring of the plugin out slowly, and draw it together again." }
+function = { value = "Two on each side, second from the top and from the bottom. They let the spring of the pack out slowly, and draw it together again." }
 material = "Steel, high strength"
 count = { value = "4 count", class = "document", evidence = "[1] p. 2." }
 mass = { value = "16 kg", range = 1, class = "computed", evidence = "1,650 mm at 8.1 kg a metre ([1] p. 2), with nuts and washers." }

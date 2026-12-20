@@ -52,7 +52,7 @@ export const planChannels = (input: {
   readonly layering: Layering
   readonly structure: Structure
   readonly pin: ReadonlyArray<ReadonlyArray<number>>
-  /** Plugin a channel's tracks at half a grid, except a grid between two whose nets cross there. */
+  /** Lay a channel's tracks at half a grid, except a grid between two whose nets cross there. */
   readonly tighten: boolean
 }): ChannelPlan => {
   const { model, profile, layering, structure, pin, tighten } = input
