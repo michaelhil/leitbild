@@ -29,7 +29,7 @@ if (import.meta.main) {
     rmSync(street, { recursive: true, force: true }); mkdirSync(street, { recursive: true }); cpSync(join(from, "packages/street/src"), join(street, "src"), { recursive: true, filter: (f) => !/\.DS_Store/.test(f) }); cpSync(join(from, "packages/street/README.md"), join(street, "README.md")); record(street);
   }
   if (which === "street") process.exit(0);
-  const LIBRARY = "apps/world/src/packs/process-plant/library"; if (git("status", "--porcelain", "--", "packages/components", LIBRARY)) throw new Error("commit the library in " + from + " first");
+  const LIBRARY = "apps/world/src/plugins/process-plant/library"; if (git("status", "--porcelain", "--", "packages/components", LIBRARY)) throw new Error("commit the library in " + from + " first");
   for (const d of [parts, plant]) { rmSync(d, { recursive: true, force: true }); mkdirSync(d, { recursive: true }); }
   cpSync(join(from, "packages/components"), parts, { recursive: true, filter: (f) => !/node_modules|\.DS_Store|packages\/components\/(package|tsconfig)\.json$/.test(f) });
   // a type the solver knows by its kind; a whole plant is none
