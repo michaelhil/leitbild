@@ -1,4 +1,4 @@
-// bun tools/component-drive-check.ts [component] — one machine of each simulation that is steered (or the one that is named) can be driven by keys alone, by a
+// bun tools/component-drive-check.ts [component | --first] — one machine of each simulation that is steered (or the one that is named) can be driven by keys alone, by a
 // game controller alone and, where its table has them, by the arrow keys (W A S D as the arrows) and digits alone, in headless Chrome; the keys are read from its table. There
 // no key of the real levers or switches does anything but those of a lever its table gives the simple way too, which move that lever and light its indicator, and none changes the
 // overlay: only opening it shows the real levers; one that is held (a brake) stops it with W held. With fingers the round sticks go two at once and together with a key, and a
@@ -15,8 +15,9 @@ import { SIMULATIONS } from "../simulations/index.ts";
 import { ARROW, simply } from "../viewer/src/drive-input.ts";
 import { Browser } from "./render.ts";
 
-const only = process.argv[2], steered: string[] = [], names = new Set<string>(), wrong: string[] = [], sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-for (const [id, s] of Object.entries(SIMULATIONS)) if ((only ? id === only : !names.has(s.name)) && (await s.load()).simulation.controls) { names.add(s.name); steered.push(id); }
+// --first: only the first machine that is steered, in the table of simulations (simulations/index.ts), for `bun run check --short`
+const first = process.argv[2] === "--first", only = first ? undefined : process.argv[2], steered: string[] = [], names = new Set<string>(), wrong: string[] = [], sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+for (const [id, s] of Object.entries(SIMULATIONS)) if (!(first && steered.length) && (only ? id === only : !names.has(s.name)) && (await s.load()).simulation.controls) { names.add(s.name); steered.push(id); }
 if (only && !steered.length) { console.log(`${only} is not steered: nothing to check`); process.exit(0); }
 // only what is steered has to be built, where that is one and nothing is built yet
 if (steered.length === 1 && !process.env.SYNERGON_EDITIONS) process.env.SYNERGON_ASSET ??= steered[0];

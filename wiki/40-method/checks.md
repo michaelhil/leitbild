@@ -1,6 +1,6 @@
 ---
 title: Checks
-tldr: Every automatic check of the asset and the platform, C-01 to C-134, with what each verifies, the real failure it exists to catch and its result. 
+tldr: Every automatic check of the asset and the platform, C-01 to C-135, with what each verifies, the real failure it exists to catch and its result. 
 status: living
 updated: 2026-12-19
 tags: [checks, quality, method, viewer]
@@ -17,6 +17,7 @@ tags: [checks, quality, method, viewer]
 - The ids between 21 and 75, and 82, 84 and 86, checked the single-station viewer; they were deleted with it on 2026-12-02 and are not given again.
 - **2026-12-02: the gate.** One check at a time on a Mac, limits that are safety nets, a receipt that a release asks for ([the gate](#the-gate-around-the-checks-2026-12-02)).
 - **2026-12-19: cheapest first, stop at the first failure, check once.** A run stops at its first failure (`--run-on` runs every row: a release train's check), runs the cheapest rows first within what each needs, and a release ships against its receipt without checking again ([the order and the stop](#cheapest-first-and-the-stop-at-the-first-failure-2026-12-19)).
+- **2026-12-19: the short check of a commit on a branch.** `bun run check --short` runs one fixed list of 24 rows (708 to 805 s, 12 to 13½ minutes, as measured on 19 and 20 December 2026; [the short check](#the-short-check-of-a-commit-on-a-branch-2026-12-19)); the whole check runs once, before a push to main or a release. A whole run also makes the generated files again in its first minute (C-135).
 - **Not checked by any script:** parts cutting into each other, parts that tear when moved, agreement with the photos, and whether sizes are true. An independent reviewer and a tape cover those.
 
 Ids `C-01 …` are stable; refer to them from other pages. Commands and options are in the
@@ -41,8 +42,11 @@ platform's checks (C-75 to C-83) are as of 2026-11-24.
   browser checks. The fast set still runs the setup script's harness (C-79, about 9 s).
 - `--worlds` is the short check of a commit on a branch that touches only `worlds/norway`, `packages/ground`, `shared/street`
   or `shared/pose.ts` (owner, 19 December 2026): the type check, the shared, ground and Norway tests, the digest of
-  the copied libraries, the banned-names scan and the Norway page built afresh, seven rows in about a minute. It is a fixed
+  the copied libraries, the banned-names scan and the Norway page built afresh (the row "norway page (built alone)"), seven rows in about a minute. It is a fixed
   list, not chosen from the changed files, and a partial run: its receipt never counts for a push to main or a release.
+- `--short` is the check of every other commit on a branch (owner, 19 December 2026): a fixed list of 24 rows, 708 to 805 s (12 to 13½ minutes) as measured on 19 and 20 December 2026
+  ([below](#the-short-check-of-a-commit-on-a-branch-2026-12-19)); `--short --asset <id>` adds the row of that asset (given more than once, one row each). A
+  partial run, like `--worlds`.
 - **The Norway page's row** (`worlds/norway/check-page.ts`, 19 December 2026) opens the page as a release holds it, without the internet. Without a
   map it must say so. With a small map kept in the repository (nine squares and their heights, 0.5 MB, `worlds/norway/fixtures`) it must build
   the place, drive the van when W is held, and give the same picture after a lost graphics context, pixel for pixel.
@@ -75,8 +79,10 @@ and a fault that takes 0.3 s to find (the wiki lint) once sat inside a 45-minute
   plus the time of the rows it still needs, is least; those run first. What a row needs is written beside it in
   `tools/check.ts`: the run's editions (C-129: the kit tests, the suites that reach the room library, the browser checks, every
   further asset, `dist/`) and `dist/` (its name scan, the deploy tests, the Norway page). A row's time is the one in the
-  newest receipt that has it (`lastSeconds`; runs with a sleep left out), else its estimate in `tools/check.ts` (the receipt
-  of 19 December 2026).
+  newest receipt of a whole run that has it (`lastSeconds`; runs with a sleep left out), else its estimate in `tools/check.ts` (the receipt
+  of 19 December 2026). A partial run is never read (since 2026-12-20): a row of the same name may run on less there (one asset's
+  editions and kit tests with `--asset`, the tools without the browser with `--fast`), and a whole row ordered by such a time
+  would run too early.
 - **Expected times to a failure** (derived from the receipt of 19 December 2026, 2,212 s in all): the wiki lint, the server
   options, the component library and the run-time numbers within the first 3 s; the Norway, ground and viewer tests by about
   13 s; the name scan of the repository by about 24 s; the type check by about 37 s; the setup script by
@@ -97,6 +103,52 @@ and a fault that takes 0.3 s to find (the wiki lint) once sat inside a 45-minute
 | C-113 | tools | `tools/gate.test.ts` (the table above), `tools/serve-port.test.ts` (a second server on a port fails, a restart with clients works), `tools/live-apps.test.ts` (the [contract probe](../50-implementation/screen-protocol.md#the-contract-probe) against stand-in answers: a changed list, a framing header that does not name the site, a site that is down) and, not with `--fast`, `tools/browser-lifeline.test.ts` (a stand-in tool ended by SIGTERM, SIGINT, SIGKILL, with another child alive, by `process.exit`, by an error and by `close()`: no Chrome process is left within 5 s; a hanging page and a dying browser end the wait) | leaked browsers; two servers sharing a port, answering in turn; a gate that does not hold | ok; every Chrome gone 13 to 54 ms after the signal |
 | C-114 | wiki lint | `bun run wiki lint` in the run: an error fails it | `check.yml` said that the check runs it; it did not | ok |
 | C-115 | dist | `bun run dist` (its own checks C-21 and C-83 and what came since), before C-15, C-80 and C-81 | deploy tests on an old `dist/`; a release built after its checks | ok, about 16 s |
+| C-135 | generated files | In a whole run (also with `--run-on`) and in `--short` only; never with `--fast` (GitHub's runner, which has no graphics card for the pictures), `--worlds`, `--asset` or `--build`: `bun run build`, `bun run render --set wiki` and `bun run wiki index`, the three commands the deploy runs after the check (`tools/deploy.ts` step (b), which keeps its own comparison); fails when the files of the working tree are not the same afterwards (a hash of every file, as the receipt takes it) and names the files that changed. What it changed stays changed, for the person to commit: the run fails, and its receipt says so twice, by the failed row and by a tree at the end that is not the tree at the start, so no release can use it either way | a documentation picture or the wiki index left stale was found by the deploy only after the whole check, and the coordinating session made the three by hand before every check | ok, 7 s (19 December 2026) |
+
+### The short check of a commit on a branch (2026-12-19)
+
+The owner's decision of 19 December 2026: "The full check is required before a push to main or a release, not before every
+commit; every change gets the short fixed check." `bun run check --short` is that check, in `tools/check.ts` (`SHORT`), an
+ordinary job beside other work. It is a fixed list of rows that exist anyway: nothing in it is chosen from the files that
+changed, so the rule above, that no check is skipped because its inputs look unchanged, holds; its rows run cheapest first
+and it stops at the first failure like any run (`--run-on` runs every row). It is a partial run: its receipt has
+`complete: false` (`partialRun` in `tools/gate.ts`, tested in `tools/gate.test.ts`) and never counts for a push to main or a
+release. Measured on 19 December 2026, beside other work on the Mac: 708 s for all 24 rows (a run with `--run-on` and three
+planted faults, each found: a broken wiki link 2 s from the start, a failing unit test of `shared` at 10 s, a type error at
+39 s). The server suite (217 s), the kit tests (94 s), the editions (89 s), the simulations (73 s) and the drive check on
+its one machine (71 s) are most of it. The first run in which all 24 passed (20 December 2026, commit d9f4211f, beside
+another session's job): 805 s, the server suite 217 s, the kit tests 119 s, the editions 114 s, the simulations 99 s.
+
+- **What it runs (24 rows):** the first asset's own model checks and its browser check (C-03 to C-20); the editions (C-129);
+  the type check; every unit suite (kit tests, shared, tools, jobs, simulations, server, ground, Norway, viewer); the cheap
+  rows (server options, the library copies and components, `releases`, wiki lint, run-time parameters, the manikin packages,
+  the name scan of the repository); the generated files (C-135); the Norway page built alone, as `--worlds` builds it, so
+  that `--short` holds every row of `--worlds`; and **one component in each of the three browser checks that walk every
+  component** (C-127, C-131, C-132).
+- **Which component** is decided by a rule, never by name: each script, given `--first`, takes only the first component it
+  would check in its own order. The links take the first component with a model in the library's list (`index.json`, by
+  name); the move check the first in that list that moves; the drive check the first steered machine in the table of
+  simulations (`simulations/index.ts`). On 19 December 2026 the move check took the caged inspection drone and the drive
+  check the wheel loader. Such a row has a name of its own, the whole row's name with "(first component)" after it, and the
+  Norway page built alone in `--short` and `--worlds` is "norway page (built alone)": the receipt says what ran, and the time
+  of a sample is never taken for the whole row's. Each sample has its own estimate in `tools/check.ts` (links 28 s, move 10 s,
+  drive 71 s, from the passing run of 20 December 2026), since a partial run's receipt is never read for times: so `--short`
+  runs cheapest first too.
+- **`--short --asset <id>`** adds the row `asset <id>`: that asset's whole part of the gate, exactly as in a whole run. `--asset` may
+  be given once for each further asset a commit changes; a missing value, the first asset or an id without
+  `assets/<id>/spec/rig.toml` is refused (exit code 2).
+  Without it no further asset runs: the first asset is checked in every run, and the cheapest of the others would be an
+  arbitrary one. An asset's parameters and spec are still built and read by the editions, the kit tests (every edition's
+  lifted view against its build), the components and `releases` rows.
+- **Left out, and what guards the files a branch commit touches most often:**
+
+| Left out | Seconds in the whole run of 19 December (receipt) | What still guards those files in `--short` |
+|---|---|---|
+| The 32 further assets (C-03 to C-20, C-122 to C-128 of each) | 524 | their editions are built (C-129), their lifted views are held against their builds (kit tests), their component files and releases are read; `--asset <id>` adds the asset that changed |
+| The scene page's 16 browser checks and the headset | 524 | the server suite over real HTTP (C-76), the viewer's unit tests (C-77), the type check, the first asset's own browser check, and the component page in the three checks on one component |
+| The other components of C-127, C-131 and C-132 | 421 for the three whole checks | the same checks on their first component; the component cards' addresses (kit tests) |
+| `dist/` (C-115), its name scan, the deploy checks and the switch back (C-80, C-81) | about 75 | nothing: they test the release, and only a release needs them |
+| The setup script's harness (C-79) | 24 | nothing: only a change of `deploy/setup-server.sh` reaches it |
 
 ## Checks of the asset (`bun run check`)
 
@@ -308,7 +360,7 @@ Until then no browser check opened [the component page](../50-implementation/com
 | ID | Where | Verifies, and how | The failure it exists to catch |
 |---|---|---|---|
 | C-127 | `component links` (`tools/component-links-check.ts`, headless Chromium) | Every component of the library is walked by pressing what its page offers; no component, part or job is named in the check. One address is one picture: the same state, links, camera and, for one of each sort, pixels after the press, after Back, opened cold, reached from another address, in a window of another size and asked for while the model loads. The tabs always keep what the address says now. What the page writes reads back to itself; a link makes a Back step, a tool none. Nothing moves once the page is ready. An address of something that is not there ends at the nearest thing that is, corrected, with a line that says what is gone; a number out of range is corrected without one. The copy icon hands over the address in every mode. The panel is resized, folded and opened again, also while the picture moves, and the picture is never empty. The gallery shows every component that has a model and no other, each with its picture, and Back ends where it stood | a link clicked while the model loaded left the page loading for ever; the camera moved by itself 6 to 10 s after the model was there; a cut, a tab or a person stayed on at an address that said nothing of them; a resized picture was empty at every step |
-| C-131 | `component move` (`tools/component-move-check.ts`, headless Chromium) | Every component that moves, with the panel closed: by words, by values, and by drags on the part and beside it | A thing that can move, and nobody finds how |
+| C-131 | `component move` (`tools/component-move-check.ts`, headless Chromium) | Every component that moves, with the panel closed: by words, by values, and by drags on the part and beside it. Each step waits until the page is ready and has drawn the frame it asked for (since 2026-12-20): in the instant between, its hit test can miss the whole model, and a fresh page at the caged inspection drone's camera drum had "nothing to touch" in 2 to 8 of 30 tries | A thing that can move, and nobody finds how |
 | C-132 | `component drive` (`tools/component-drive-check.ts`, headless Chromium) | Every machine that is steered, driven in the real page by each hand alone: the keys, a made-up controller (from the press that wakes it to the moment it goes), and the arrows and digits where its table has them; where it has a guest's lesson, that too with a controller alone, nothing pressed first; the line shows the signs of the hand in use; nothing overlaps, no button is under 24 px and the closed line stays under its share of the picture at three window sizes | A machine that does not answer a hand, signs of another hand, a run that goes on when the controller has gone, or controls that lie over one another |
 | – | `kit tests` (C-02): `generator/component-cards.test.ts`, 2 tests | For every part, fact, job, step, work, joint, start and setting of every card: the address reads back as what was put in, and every id in it uses only letters, digits and `- _ . /`. Broken text never throws; a plain `#<component>`, as Leitbild links to it, still works | an id that a mail or chat program cuts or rewrites |
 
@@ -383,6 +435,7 @@ To `bun run check` (`tools/check.ts`):
    (a time limit and a message) and Chrome with `Browser.launch` or `launchChrome`, never by yourself.
 5. **Prove it can fail.** Break the model on purpose once and see the check go red with a useful
    message (the infrastructure agent did this with a zero-height cylinder and a misspelt key).
-6. Add a row here with the next free id (`C-135`), and say what it exists to catch.
+6. Add a row here with the next free id (`C-136`), and say what it exists to catch. A new row is in `--short` only when it is
+   added to its list (`SHORT` in `tools/check.ts`) and to [the short check](#the-short-check-of-a-commit-on-a-branch-2026-12-19).
 
 To the scene page: a script `tools/room-*-check.ts` like the others, added to the list in the last block of `tools/check.ts`.

@@ -146,7 +146,7 @@ export function distDigest(dist: string): string | null {
 // ------------------------------------------------------------------------------------------------ the receipt
 export interface CheckReceipt {
   format: 1; result: "passed" | "failed" | "aborted";
-  /** true for a whole `bun run check`: without --fast, --asset and --build */
+  /** true for a whole `bun run check`: without --asset, --build and the options of a partial run (PARTIAL_RUNS) */
   complete: boolean;
   commit: string | null; tree: string | null; treeAtEnd: string | null;
   command: string; started: string; finished: string; seconds: number;
@@ -160,6 +160,10 @@ export interface CheckReceipt {
   /** the distribution the run built and checked */
   dist: { revision: string; built: string; digest: string } | null;
 }
+/** The options of `bun run check` that make it a partial run, whose receipt never counts for a push to main or a release: the run without
+ *  the browser, the world's short check, the short check of a commit on a branch, and an asset's part of a whole run. */
+export const PARTIAL_RUNS = ["--fast", "--worlds", "--short", "--nested"] as const;
+export const partialRun = (args: readonly string[]) => PARTIAL_RUNS.some((o) => args.includes(o));
 export const RECEIPTS = join(ROOT, "work", "check-receipts");
 export function writeReceipt(r: CheckReceipt, dir = RECEIPTS): string {
   mkdirSync(dir, { recursive: true });
@@ -214,14 +218,15 @@ export function receiptRefusal(receipts: CheckReceipt[], want: ReleaseState): st
 /** A row of a check run: its name, the rows it needs to have run before it (what they leave behind), an estimate of its seconds
  *  for when no receipt knows it, and the names its results are reported under (default: its name). */
 export interface Row { name: string; needs?: string[]; estimate: number; reports?: string[] }
-/** The seconds each reported result took in the newest receipt that has it (several results of one name in a run are added up);
- *  runs in which the Mac slept are left out, and so is a result without a finite time (a damaged receipt must not stop a run). */
+/** The seconds each reported result took in the newest receipt of a whole run that has it (several results of one name in a run are added up);
+ *  a partial run is left out, because a row of one name may run less there (one asset's editions and kit tests, the tools without the browser),
+ *  and so are runs in which the Mac slept and a result without a finite time (a damaged receipt must not stop a run). */
 export function lastSeconds(dir = RECEIPTS): Map<string, number> {
   const out = new Map<string, number>();
   if (!existsSync(dir)) return out;
   for (const f of readdirSync(dir).filter((x) => x.endsWith(".json")).sort()) {
     let r: CheckReceipt; try { r = JSON.parse(readFileSync(join(dir, f), "utf8")); } catch { continue; }
-    if (r.format !== 1 || r.timingsVoid || !Array.isArray(r.checks)) continue;
+    if (r.format !== 1 || !r.complete || r.timingsVoid || !Array.isArray(r.checks)) continue;
     const run = new Map<string, number>();
     for (const c of r.checks) if (typeof c?.name === "string" && Number.isFinite(c.seconds) && c.seconds >= 0) run.set(c.name, (run.get(c.name) ?? 0) + c.seconds);
     for (const [n, s] of run) out.set(n, s);

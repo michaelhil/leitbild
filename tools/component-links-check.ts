@@ -1,4 +1,4 @@
-// bun tools/component-links-check.ts [component] — the component page's address always says what is shown, for every component of the
+// bun tools/component-links-check.ts [component | --first] — the component page's address always says what is shown, for every component of the
 // library, in headless Chrome. No component, part or job is named here. Every component is walked by pressing what its page offers; after each
 // press the address and all that is seen are noted. Then: one address never stands for two pictures; the same address opened cold, by Back and
 // while the model still loads shows what the press showed, and stays as it is; nothing moves once the page says it is ready; an address of
@@ -179,10 +179,11 @@ async function gallery(list: CardList): Promise<void> {
   if (p.errors.length) wrong.push(`gallery, console: ${p.errors[0]!.slice(0, 150)}`); await p.close();
 }
 
-const only = process.argv[2], t0 = performance.now(), read = async <T>(file: string) => await (await fetch(site + file)).json() as T;
+// --first: only the first component that has a model in the library's list (index.json, by name), for `bun run check --short`
+const asked = process.argv[2], t0 = performance.now(), read = async <T>(file: string) => await (await fetch(site + file)).json() as T;
 try {
   const html = await (await fetch(site)).text(); if (!html.includes("<title>Components · Synergon</title>")) wrong.push("the page is served without its own title");
-  const list = (await read<CardList>("index.json")).filter((c) => !only || c.id === only).sort((a, b) => b.parts - a.parts);
+  const index = await read<CardList>("index.json"), only = asked === "--first" ? index.find((c) => c.model)?.id : asked, list = index.filter((c) => !only || c.id === only).sort((a, b) => b.parts - a.parts);
   if (!only) await gallery(list); await each(list, walk); if (!only) for (const press of WALK) if (!offered.has(press)) wrong.push(`no component offers ${press[0]} ${press[1]}`);
   // the fewest components that have every sort of picture between them
   const cards = await Promise.all(list.map((c) => read<ComponentCard>(c.id + ".json"))), has = (c: ComponentCard) => [c.release && "model", !c.release && "none", c.parts.some((p) => p.parent) && "parts", c.jobs && "jobs", c.work && "work", c.simulation && "run", c.ways && "ways"].filter((x) => x), left = new Set(cards.flatMap(has)), few: ComponentCard[] = [];

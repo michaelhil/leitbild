@@ -1,4 +1,4 @@
-// bun tools/component-move-check.ts [component] — every component that moves can be moved with the panel closed, in headless Chrome; no
+// bun tools/component-move-check.ts [component | --first] — every component that moves can be moved with the panel closed, in headless Chrome; no
 // component, part or joint is named here. For each part that the card "What moves" names: it is pressed, every end word goes to the joint's
 // own limit (in the address and in the model), a typed value is taken as it was typed, "As built" undoes it; then five drags on the part, which
 // move it and never the camera, and five beside it, which turn the camera and never move anything. All that moves has a row under one of the
@@ -18,10 +18,13 @@ import { serveRoom } from "./room-serve.ts";
 const t0 = Date.now(), temp = mkdtempSync(join(tmpdir(), "synergon-move-")), service = await serveRoom({ port: 0, dataDir: temp }), site = service.url.origin + "/components/", browser = await Browser.launch();
 const wrong: string[] = [], count = { components: 0, names: 0, ends: 0, typed: 0, held: 0, beside: 0, followers: 0 }, still: string[] = [], N = 5;
 const get = async <T>(path: string) => (await fetch(service.url.origin + path)).json() as Promise<T>;
-interface Seen { address: string; title?: string; by?: string; built: boolean; names: string[]; rows: { joint: string; ends: string[] }[]; eye: number[]; at: Record<string, string>; stand: Record<string, Trs>; rest: Record<string, Trs> }
-/** The page as it stands; null while it is on its way. A press anywhere makes it write its address at once. */
+interface Seen { lost?: string; address: string; title?: string; by?: string; built: boolean; names: string[]; rows: { joint: string; ends: string[] }[]; eye: number[]; at: Record<string, string>; stand: Record<string, Trs>; rest: Record<string, Trs> }
+/** The page as it stands; null while it is on its way, and while a frame it has asked for is not yet drawn (`frame`): until then its hit test may miss what
+ *  the picture will show (19 December 2026: nothing to touch in 2 to 8 of 30 cold pages); a view without that field is a failure (`lost`), never
+ *  a wait that has switched itself off. A press anywhere makes it write its address at once. */
 const SEEN = `(() => { dispatchEvent(new Event('click')); const c = window.__components, v = c?.view, card = document.querySelector('.cp-move'), open = !card?.hidden, texts = (s, e = card) => open ? [...e.querySelectorAll(s)].map((x) => x.textContent) : [];
-  if (document.querySelector('.cp-stage')?.dataset.state !== 'ready' || !v?.placed || v.run || v.move || v.turning) return null; const trs = (o) => ({ t: o.position.toArray(), q: o.quaternion.toArray() });
+  if (v && typeof v.frame !== 'number') return { lost: 'the view has no number frame (its frame asked for and not yet drawn): this check cannot tell when the picture is drawn' };
+  if (document.querySelector('.cp-stage')?.dataset.state !== 'ready' || !v?.placed || v.run || v.move || v.turning || v.frame) return null; const trs = (o) => ({ t: o.position.toArray(), q: o.quaternion.toArray() });
   return { address: location.hash, at: c.at(), title: texts('header strong')[0], by: texts(':scope > p')[0], built: texts('header button').includes('As built'), names: open ? [...card.querySelectorAll('.cp-names a')].map((a) => a.getAttribute('href')) : [],
     rows: open ? [...card.querySelectorAll('.cp-row')].map((r) => ({ joint: r.dataset.joint, ends: texts('.cp-end', r) })) : [], eye: [...v.camera.position.toArray(), ...v.controls.target.toArray()], stand: Object.fromEntries([...v.placed.rest.keys()].map((id) => [id, trs(v.placed.objects.get(id))])), rest: Object.fromEntries(v.placed.rest) }; })()`;
 /** Points of the picture that are on the chosen part and can be held there (`on`), and some that are not on it, clear of the card and the bar. */
@@ -33,7 +36,7 @@ const near = (a: readonly number[], b: readonly number[], by = 1e-4) => a.every(
 /** The camera stands still: an address keeps a tenth of a degree. */
 const same = (a: Seen, b: Seen) => near(a.eye, b.eye, .002 * Math.hypot(...[0, 1, 2].map((i) => a.eye[i]! - a.eye[i + 3]!)));
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms)), frame = "new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))";
-const look = async (p: Page, what: string): Promise<Seen> => { await p.evaluate(frame); return await p.waitFor(SEEN, what, 15_000) as Seen; };
+const look = async (p: Page, what: string): Promise<Seen> => { await p.evaluate(frame); const s = await p.waitFor(SEEN, what, 15_000) as Seen; if (s.lost) throw new Error(s.lost); return s; };
 const press = (p: Page, selector: string, n = 0) => p.evaluate(`document.querySelectorAll(${JSON.stringify(selector)})[${n}]?.click()`), key = async (p: Page, k: string) => { for (const type of ["keyDown", "keyUp"]) await p.call("Input.dispatchKeyEvent", { type, key: k, code: k, windowsVirtualKeyCode: { Enter: 13, Escape: 27 }[k] }); };
 const go = async (p: Page, address: string) => { await p.evaluate(`void (dispatchEvent(new Event('click')), location.hash = ${JSON.stringify(address)})`); return look(p, address); };
 const mouse = (p: Page, type: string, x: number, y: number) => p.call("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mouseReleased" ? 0 : 1, clickCount: 1 });
@@ -104,9 +107,10 @@ async function fingers(address: string) {
 }
 
 try {
-  const only = process.argv[2], list = await get<CardList>("/components/index.json"), { releases } = await get<{ releases: RoomRelease[] }>("/api/catalog"), jobs: (() => Promise<void>)[] = []; let some = "";
+  // --first: only the first component that moves, in the library's list (index.json, by name), for `bun run check --short`
+  const first = process.argv[2] === "--first", only = first ? undefined : process.argv[2], list = await get<CardList>("/components/index.json"), { releases } = await get<{ releases: RoomRelease[] }>("/api/catalog"), jobs: (() => Promise<void>)[] = []; let some = "";
   for (const { id, model } of list) {
-    if (!model || (only && id !== only)) continue; const card = await get<ComponentCard>(`/components/${id}.json`), release = releases.find((r) => r.id === card.release); if (!release || card.root || !release.joints.some((j) => !j.locked && typeof j.neutral === "number" && !(j.control && card.simulation))) continue;
+    if (first && jobs.length) break; if (!model || (only && id !== only)) continue; const card = await get<ComponentCard>(`/components/${id}.json`), release = releases.find((r) => r.id === card.release); if (!release || card.root || !release.joints.some((j) => !j.locked && typeof j.neutral === "number" && !(j.control && card.simulation))) continue;
     const { joints } = await get<Manifest>(new URL(release.manifestUrl, service.url.origin).pathname); jobs.push(() => check(id, card, release, joints)); const big = card.parts.find((x) => x.node === joints.find((j) => !j.locked)!.child); some ||= big ? hrefOf({ id, part: big.id, move: "yes" }) : "";
   }
   if (!jobs.length) wrong.push("no component moves"); await Promise.all([0, 1, 2].map(async () => { for (let run; (run = jobs.shift());) await run(); })); if (some) await fingers(some);
