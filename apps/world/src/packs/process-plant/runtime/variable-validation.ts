@@ -17,14 +17,6 @@ export const assertProcessPlantValueMatchesDeclaredType = (
   if (typeof value !== expectedType) throw new Error(`process plant variable ${variable.path} expects ${expectedType} value`)
 }
 
-export const assertProcessPlantValueMatchesCurrentType = (
-  path: VariablePath,
-  current: ProcessPlantValue,
-  next: ProcessPlantValue,
-): void => {
-  if (typeof current !== typeof next) throw new Error(`process plant variable ${path} expects ${typeof current} value`)
-}
-
 export const assertProcessPlantValueWithinPhysicalBounds = (
   variable: ProcessPlantValueDeclaration,
   value: ProcessPlantValue,

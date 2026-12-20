@@ -12,7 +12,6 @@ export const clientContextSchema = z.object({
   id: z.string().min(1).max(256),
   kind: z.enum(['browser', 'api', 'mcp', 'service', 'system']),
 }).strict()
-export type ClientContext = z.infer<typeof clientContextSchema>
 
 export const accessContextSchema = z.object({
   workspaceId: workspaceIdSchema,

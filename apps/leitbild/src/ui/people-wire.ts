@@ -67,24 +67,19 @@ export const syncResultSchema = z.object({
 export type SyncResultWire = z.infer<typeof syncResultSchema>
 
 export const joinResultSchema = z.object({ token: z.string().min(1), me: personSchema, preferredNameAccepted: z.boolean() }).strict()
-export type JoinResultWire = z.infer<typeof joinResultSchema>
 
 export const renameResultSchema = z.object({ me: personSchema }).strict()
-export type RenameResultWire = z.infer<typeof renameResultSchema>
 
 export const conversationReadResultSchema = z.object({
   with: personSchema,
   messages: z.array(messageSchema),
   readThrough: z.object({ me: z.number().int().nonnegative(), them: z.number().int().nonnegative() }).strict(),
 }).strict()
-export type ConversationReadWire = z.infer<typeof conversationReadResultSchema>
 
 export const markReadResultSchema = z.object({ unread: z.number().int().nonnegative() }).strict()
-export type MarkReadResultWire = z.infer<typeof markReadResultSchema>
 
 /** The sender's own message, so it always carries the key it was sent with. */
 export const sendResultSchema = z.object({ message: messageSchema.required({ key: true }), replayed: z.boolean() }).strict()
-export type SendResultWire = z.infer<typeof sendResultSchema>
 
 export const leaveResultSchema = z.object({ left: z.literal(true) }).strict()
 

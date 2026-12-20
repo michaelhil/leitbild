@@ -1,4 +1,3 @@
-import { readFile } from 'node:fs/promises'
 import { z } from 'zod'
 import { asSourceId, type DatasetSource, type NormalizedFeature } from '../types.ts'
 
@@ -37,9 +36,6 @@ export const manualSource = (config: ManualSourceConfig): DatasetSource => ({
   id: asSourceId(config.id),
   path: config.path,
 })
-
-export const loadManualSource = async (path: string): Promise<ReadonlyArray<NormalizedFeature>> =>
-  parseManualSource(await readFile(path, 'utf8'))
 
 export const parseManualSource = (raw: string): ReadonlyArray<NormalizedFeature> => {
   const parsed = featureCollectionSchema.parse(JSON.parse(raw))

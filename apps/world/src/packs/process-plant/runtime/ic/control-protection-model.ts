@@ -10,7 +10,6 @@ export const processPlantIcRuleClassSchema = z.enum([
   'permissive',
   'interlock',
 ])
-export type ProcessPlantIcRuleClass = z.infer<typeof processPlantIcRuleClassSchema>
 
 export const processPlantIcComparisonOperatorSchema = z.enum(['<', '<=', '>', '>=', '==', '!='])
 export type ProcessPlantIcComparisonOperator = z.infer<typeof processPlantIcComparisonOperatorSchema>
@@ -22,7 +21,6 @@ export const processPlantIcAnnunciatorPrioritySchema = z.enum(['low', 'medium', 
 export type ProcessPlantIcAnnunciatorPriority = z.infer<typeof processPlantIcAnnunciatorPrioritySchema>
 
 export const processPlantIcAnnunciatorRoleSchema = z.enum(['symptom', 'cause', 'automaticAction', 'status'])
-export type ProcessPlantIcAnnunciatorRole = z.infer<typeof processPlantIcAnnunciatorRoleSchema>
 
 export const processPlantIcAnnunciatorSchema = z.object({
   /** The id of an annunciator system the I&C config declares (processPlantIcAnnunciatorSystemSchema). */
@@ -143,11 +141,6 @@ export type ProcessPlantIcEffect =
       readonly value: number | boolean
     }
 
-export interface ProcessPlantIcCommandGate {
-  readonly signal: ProcessPlantSignalReference
-  readonly message?: string
-}
-
 export const processPlantIcEffectSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('alarm.enter'),
@@ -189,7 +182,6 @@ export const processPlantIcThrottleFloorSchema = z.object({
   value: z.number().finite(),
   basis: z.string().min(1),
 }).strict()
-export type ProcessPlantIcThrottleFloor = z.infer<typeof processPlantIcThrottleFloorSchema>
 
 export const processPlantIcRuleSchema = z.object({
   id: idSchema,
@@ -578,11 +570,6 @@ export const processPlantIcSnapshotSchema = z.object({
 })
 export type ProcessPlantIcSnapshot = z.infer<typeof processPlantIcSnapshotSchema>
 
-export const processPlantProtectionRuleSchema = processPlantIcRuleSchema
-export type ProcessPlantProtectionRule = ProcessPlantIcRule
-export const processPlantProtectionConfigSchema = processPlantIcConfigSchema
 export type ProcessPlantProtectionConfig = ProcessPlantIcConfig
-export const processPlantProtectionRuleSnapshotSchema = processPlantIcRuleSnapshotSchema
-export type ProcessPlantProtectionRuleSnapshot = ProcessPlantIcRuleSnapshot
 export const processPlantProtectionSnapshotSchema = processPlantIcSnapshotSchema
 export type ProcessPlantProtectionSnapshot = ProcessPlantIcSnapshot

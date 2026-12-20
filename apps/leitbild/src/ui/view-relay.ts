@@ -329,4 +329,3 @@ export const createViewRelay = (config: {
   }
 }
 
-export type ViewRelay = ReturnType<typeof createViewRelay>

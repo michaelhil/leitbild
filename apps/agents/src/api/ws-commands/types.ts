@@ -1,6 +1,6 @@
 import type { AgentsWorkspaceRuntime } from '../../workspace-runtime.ts'
 import type { ClientSession, WSManager, WSConnection } from '../ws-types.ts'
-import type { WSInbound, WSOutbound } from '../../core/types/ws-protocol.ts'
+import type { WSOutbound } from '../../core/types/ws-protocol.ts'
 
 export interface CommandContext {
   // Widened from `{ send }` to the full WSConnection so command-handler
@@ -32,5 +32,3 @@ export const requireAgent = (wsManager: WSManager, ws: WSConnection, system: Age
   return agent
 }
 
-// A command handler returns true if it handled the message, false otherwise.
-export type CommandHandler = (msg: WSInbound, ctx: CommandContext) => Promise<boolean> | boolean

@@ -1,6 +1,6 @@
 import type { Map as MapLibreMap } from 'maplibre-gl'
 import { layerIdsMatching } from '../../core/packs/layer-id-glob.ts'
-import type { WorldPack, PackMapLayerGroup } from '../../core/packs/protocol.ts'
+import type { PackMapLayerGroup } from '../../core/packs/protocol.ts'
 
 // Pack-rail-driven map layer visibility.
 //
@@ -21,19 +21,6 @@ export interface PackLayerGroupController {
   readonly defaults: Readonly<Record<string, boolean>>
 }
 
-const collectGroups = (packs: ReadonlyArray<WorldPack>): ReadonlyArray<PackMapLayerGroup> => {
-  const out: PackMapLayerGroup[] = []
-  const seen = new Set<string>()
-  for (const pack of packs) {
-    for (const group of pack.presentation.mapLayerGroups ?? []) {
-      if (seen.has(group.id)) continue
-      seen.add(group.id)
-      out.push(group)
-    }
-  }
-  return out
-}
-
 const allLayerIds = (map: MapLibreMap): string[] => {
   const style = map.getStyle()
   const layers = style?.layers ?? []
@@ -48,15 +35,6 @@ const safeSetVisibility = (map: MapLibreMap, layerId: string, visible: boolean):
     console.warn(`pack-layer-group: setLayoutProperty failed for ${layerId} —`, err)
   }
 }
-
-export const createPackLayerGroupController = (config: {
-  readonly map: MapLibreMap
-  readonly packs: ReadonlyArray<WorldPack>
-}): PackLayerGroupController =>
-  createPackLayerGroupControllerFromGroups({
-    map: config.map,
-    groups: collectGroups(config.packs),
-  })
 
 export const createPackLayerGroupControllerFromGroups = (config: {
   readonly map: MapLibreMap
@@ -80,14 +58,3 @@ export const createPackLayerGroupControllerFromGroups = (config: {
   }
 }
 
-export const packLayerGroupsFromActive = (
-  packs: ReadonlyArray<WorldPack>,
-): ReadonlyArray<PackMapLayerGroup> => collectGroups(packs)
-
-export const defaultVisibilityFor = (
-  groups: ReadonlyArray<PackMapLayerGroup>,
-): Readonly<Record<string, boolean>> => {
-  const out: Record<string, boolean> = {}
-  for (const g of groups) out[g.id] = g.defaultVisible
-  return out
-}

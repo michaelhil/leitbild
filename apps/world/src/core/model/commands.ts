@@ -8,8 +8,6 @@ export const deleteObjectPayloadSchema = z.object({
   objectId: objectIdSchema,
 })
 
-export type DeleteObjectPayload = z.infer<typeof deleteObjectPayloadSchema>
-
 export interface CommandEnvelope {
   readonly id: CommandId
   readonly simulationRunId: SimulationRunId

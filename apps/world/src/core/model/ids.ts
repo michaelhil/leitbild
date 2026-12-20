@@ -29,5 +29,3 @@ export const eventIdSchema = idSchema.transform(value => value as EventId)
 export const signalIdSchema = idSchema.transform(value => value as SignalId)
 export const notificationIdSchema = idSchema.transform(value => value as NotificationId)
 
-export const makeId = <T extends string>(prefix: string, value: string): Brand<string, T> =>
-  `${prefix}:${value}` as Brand<string, T>

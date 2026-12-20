@@ -1,4 +1,4 @@
-import type { ZodTypeAny, z } from 'zod'
+import type { ZodTypeAny } from 'zod'
 
 // Reference-data pipeline core types.
 // See ADR 0019 for the design rationale.
@@ -141,6 +141,3 @@ export interface DatasetConfig<P = Record<string, unknown>> {
   readonly featureToCategory: (feature: NormalizedFeature) => string
 }
 
-export type RefinedFeature<S extends ZodTypeAny> = NormalizedFeature & {
-  readonly properties: z.infer<S>
-}

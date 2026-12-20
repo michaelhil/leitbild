@@ -68,4 +68,3 @@ export type IsoTimestamp = z.infer<typeof isoTimestampSchema>
 
 export const newWorkspaceId = (): WorkspaceId => workspaceIdSchema.parse(crypto.randomUUID())
 export const newRequestId = (): RequestId => requestIdSchema.parse(crypto.randomUUID())
-export const newPlatformEventId = (): PlatformEventId => eventIdSchema.parse(crypto.randomUUID())

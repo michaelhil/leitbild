@@ -27,8 +27,6 @@ import { processPlantComponentBehaviorSourcePathByKind } from './runtime/behavio
  * names them in a second root, in a file of the kind's folder there, only where a study needs them.
  */
 
-export const processPlantReadRecordDirectory = join(import.meta.dir, 'read-records')
-
 /** The library files written by hand, not generated (step 8): each kind's defaults, which the solver reads. */
 export const handWrittenLibraryFile = (path: string): boolean => path.endsWith(`/${kindDefaultsFile}`)
 

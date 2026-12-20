@@ -660,8 +660,6 @@ export const makeDecoder = (prep: Prepared) => {
   return { decode, justify, evaluate, refusal, load, fits, inSpan, isCloser, spanLength, itemOut }
 }
 
-export type Decoder = ReturnType<typeof makeDecoder>
-
 /**
  * Preview re-timing by repair (a right shift): the option's schedule on (edited) inputs, in its modes and
  * start order. Each job keeps its start where that is still feasible with the jobs that start before it,
@@ -785,8 +783,3 @@ export const precedenceOrder = (prep: Prepared, preferred: readonly number[]): n
   return out
 }
 
-/** A comparison of key vectors: penalty first, then each goal key. */
-export const compareVectors = (a: readonly number[], b: readonly number[]): number => {
-  for (let i = 0; i < a.length; i++) { const d = a[i]! - b[i]!; if (Math.abs(d) > 1e-9) return d < 0 ? -1 : 1 }
-  return 0
-}

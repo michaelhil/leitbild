@@ -23,6 +23,3 @@ export const shutdownCoolingWithdrawalLinks = (system: CompiledProcessPlant): re
 export const shutdownCoolingWithdrawalFlowKgPerS = (system: CompiledProcessPlant, context: ComponentNumericReadContext): number =>
   shutdownCoolingWithdrawalLinks(system).reduce((sum, link) => sum + context.readNumber(processLinkVariablePath(link, 'flowKgPerS')), 0)
 
-export const shutdownCoolingWithdrawalThermalRateKgCPerS = (system: CompiledProcessPlant, context: ComponentNumericReadContext): number =>
-  shutdownCoolingWithdrawalLinks(system).reduce((sum, link) => sum
-    + context.readNumber(processLinkVariablePath(link, 'flowKgPerS')) * context.readNumber(processLinkVariablePath(link, 'temperatureC')), 0)

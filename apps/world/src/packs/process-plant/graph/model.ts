@@ -27,7 +27,6 @@ export const plantGraphIdSchema = idSchema.transform(value => value as PlantGrap
 export const componentIdSchema = idSchema.transform(value => value as ComponentId)
 export const componentKindSchema = idSchema.transform(value => value as ComponentKind)
 export const connectionIdSchema = idSchema.transform(value => value as ConnectionId)
-export const portNameSchema = idSchema.transform(value => value as PortName)
 export const portRefSchema = z.string()
   .min(3)
   .max(256)
@@ -94,7 +93,6 @@ export const variableDisciplineSchema = z.enum(['hydraulic', 'thermal', 'nuclear
 export type VariableDiscipline = z.infer<typeof variableDisciplineSchema>
 
 export const variablePublishPolicySchema = z.enum(['internal', 'telemetry', 'alarm', 'leitbild'])
-export type VariablePublishPolicy = z.infer<typeof variablePublishPolicySchema>
 
 export const processVariableCapabilitySchema = z.object({
   readable: z.boolean().optional(),
@@ -119,7 +117,6 @@ export const numericRangeSchema = z.object({
     })
   }
 })
-export type NumericRange = z.infer<typeof numericRangeSchema>
 
 export const processVariableAlarmLimitSchema = z.object({
   low: z.number().finite().optional(),
@@ -148,7 +145,6 @@ export const processVariableAlarmLimitSchema = z.object({
     }
   }
 })
-export type ProcessVariableAlarmLimit = z.infer<typeof processVariableAlarmLimitSchema>
 
 export const processVariableLimitsSchema = z.object({
   normalRange: numericRangeSchema.optional(),

@@ -1,4 +1,3 @@
-import { z } from 'zod'
 import { osmOdbl } from '../../../reference-data/licences.ts'
 import {
   asDatasetId,
@@ -16,7 +15,6 @@ export const gridNorwayDatasetId = asDatasetId('grid-norway')
 export const gridNorwayOsmSourceId = 'osm:pbf-power:NO'
 
 export const gridNorwayFeatureSchema = gridReferenceFeatureSchema
-export type GridNorwayFeatureProperties = z.infer<typeof gridNorwayFeatureSchema>
 
 export interface GridNorwayThresholds {
   readonly nodes: number

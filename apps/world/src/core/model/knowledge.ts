@@ -36,20 +36,6 @@ export const knowledgeFactSchema = <T extends z.ZodTypeAny>(valueSchema: T): z.Z
     }),
   ]) as unknown as z.ZodType<KnowledgeFact<z.infer<T>>>
 
-export const unknownFact = (updatedAt: IsoTimestamp, source: FactSource): UnknownFact => ({
-  state: 'unknown',
-  updatedAt,
-  source,
-})
-
-export const estimatedFact = <T>(value: T, updatedAt: IsoTimestamp, source: FactSource, confidence?: number): KnownFact<T> => ({
-  state: 'estimated',
-  value,
-  updatedAt,
-  source,
-  ...(confidence === undefined ? {} : { confidence }),
-})
-
 export const confirmedFact = <T>(value: T, updatedAt: IsoTimestamp, source: FactSource, confidence?: number): KnownFact<T> => ({
   state: 'confirmed',
   value,

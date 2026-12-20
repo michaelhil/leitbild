@@ -142,7 +142,6 @@ export const scenePaths = (root: string, id: SimulationRunId) => {
     guides: join(now, 'guides'),
   }
 }
-export type ScenePaths = ReturnType<typeof scenePaths>
 
 const readJson = async <T>(path: string, schema: z.ZodType<T>): Promise<T | null> => {
   let text: string

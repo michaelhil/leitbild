@@ -9,11 +9,6 @@ export const heatMwFromWaterFlowAndDeltaT = (
   deltaTemperatureC: number,
 ): number => Math.max(0, flowKgPerS * specificHeatWaterKjPerKgK * deltaTemperatureC / 1_000)
 
-export const waterDeltaTFromHeatMw = (
-  heatMw: number,
-  flowKgPerS: number,
-): number => heatMw * 1_000 / (Math.max(1, flowKgPerS) * specificHeatWaterKjPerKgK)
-
 export const saturationTemperatureCFromPressureMPa = (pressureMPa: number): number => {
   // IAPWS-IF97, region 4, equation 31 / table 34 (R7-97, 2012).
   // https://iapws.org/public/documents/UWTF-/IF97-Rev.pdf
@@ -28,16 +23,3 @@ export const saturationTemperatureCFromPressureMPa = (pressureMPa: number): numb
   return (n10 + d - Math.sqrt((n10 + d) ** 2 - 4 * (-0.23855557567849 + n10 * d))) / 2 - 273.15
 }
 
-export const energyBalanceTemperatureStep = (config: {
-  readonly currentTemperatureC: number
-  readonly heatInMw: number
-  readonly heatOutMw: number
-  readonly dtSeconds: number
-  readonly thermalCapacityMjPerK: number
-  readonly minTemperatureC: number
-  readonly maxTemperatureC: number
-}): number => {
-  const thermalCapacity = Math.max(1, config.thermalCapacityMjPerK)
-  const deltaTemperature = (config.heatInMw - config.heatOutMw) * config.dtSeconds / thermalCapacity
-  return clampValue(config.currentTemperatureC + deltaTemperature, config.minTemperatureC, config.maxTemperatureC)
-}

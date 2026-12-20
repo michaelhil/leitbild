@@ -670,5 +670,3 @@ export const gridAssetSnapshotFor = (grid: GridRuntimeInstance, assetId: string)
   }
 }
 
-export const gridAssetSnapshots = (grid: GridRuntimeInstance): ReadonlyArray<GridAssetSnapshot> =>
-  grid.definition.index.assets.map(entry => gridAssetSnapshotFor(grid, entry.id)!)

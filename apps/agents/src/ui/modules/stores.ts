@@ -7,7 +7,7 @@
 // ============================================================================
 
 import { atom, map, computed, batched } from '../lib/nanostores.ts'
-import type { ReadableAtom, MapStore } from '../lib/nanostores.ts'
+import type { ReadableAtom } from '../lib/nanostores.ts'
 import type { UIMessage, AgentInfo, RoomProfile } from './render/render-types.ts'
 
 // === Types ===
@@ -38,13 +38,6 @@ export const persistSessionToken = (token: string): void => {
   $sessionToken.set(token)
   if (typeof sessionStorage !== 'undefined') {
     try { sessionStorage.setItem(SESSION_TOKEN_KEY, token) } catch { /* privacy mode */ }
-  }
-}
-
-export const rotateSessionTokenForWorkspaceSwitch = (): void => {
-  $sessionToken.set('')
-  if (typeof sessionStorage !== 'undefined') {
-    try { sessionStorage.removeItem(SESSION_TOKEN_KEY) } catch { /* privacy mode */ }
   }
 }
 

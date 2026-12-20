@@ -1,5 +1,4 @@
 import type { GridAutomation, ReserveRequirement } from '../../schemas/grid-automation.ts'
-import type { ResponseElement } from './swing.ts'
 import type { FrequencyReserveAllocation, FrequencyUnit } from './types.ts'
 
 const clamp01 = (value: number): number => value <= 0 ? 0 : value >= 1 ? 1 : value
@@ -48,40 +47,6 @@ export const unitFcrCaps = (unit: FrequencyUnit, highestBaseMw: number, lowestBa
 
 /** The governor limiter keeps a response within what the unit can currently deliver. */
 const limited = (outputMw: number, upMw: number, downMw: number): number => Math.min(upMw, Math.max(-downMw, outputMw))
-
-export const fcrNElement = (config: {
-  readonly outputMw: number
-  readonly caps: UnitFcrCaps
-  readonly nominalHz: number
-  readonly fcrN: GridAutomation['fcrN']
-}): ResponseElement => ({
-  outputMw: limited(config.outputMw, config.caps.fcrNUpMw, config.caps.fcrNDownMw),
-  timeConstantSeconds: config.fcrN.timeConstantSeconds,
-  target: frequencyHz => {
-    const activation = fcrNActivation(frequencyHz, config.nominalHz, config.fcrN)
-    return activation * (activation >= 0 ? config.caps.fcrNUpMw : config.caps.fcrNDownMw)
-  },
-})
-
-export const fcrDUpElement = (config: {
-  readonly outputMw: number
-  readonly caps: UnitFcrCaps
-  readonly up: GridAutomation['fcrD']['up']
-}): ResponseElement => ({
-  outputMw: limited(config.outputMw, config.caps.fcrDUpMw, 0),
-  timeConstantSeconds: config.up.timeConstantSeconds,
-  target: frequencyHz => fcrDUpActivation(frequencyHz, config.up) * config.caps.fcrDUpMw,
-})
-
-export const fcrDDownElement = (config: {
-  readonly outputMw: number
-  readonly caps: UnitFcrCaps
-  readonly down: GridAutomation['fcrD']['down']
-}): ResponseElement => ({
-  outputMw: limited(config.outputMw, 0, config.caps.fcrDDownMw),
-  timeConstantSeconds: config.down.timeConstantSeconds,
-  target: frequencyHz => -fcrDDownActivation(frequencyHz, config.down) * config.caps.fcrDDownMw,
-})
 
 export type ReserveProduct = 'fcrN' | 'fcrDUp' | 'fcrDDown' | 'afrrUp' | 'afrrDown' | 'mfrrUp' | 'mfrrDown'
 

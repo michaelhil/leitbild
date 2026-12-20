@@ -76,5 +76,3 @@ export const loadPlan = async (client: PlanningClient, plan: string): Promise<Pl
 export const loadRows = async (client: PlanningClient, plan: string, option: string): Promise<readonly DatedRow[]> =>
   (await readAll(client, plan, 'schedule', option)).flatMap(page => page.items)
 
-export const loadHistory = async (client: PlanningClient, plan: string) =>
-  (await readAll(client, plan, 'history')).flatMap(page => page.items)

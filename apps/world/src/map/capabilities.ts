@@ -17,7 +17,6 @@ export const mapManifestSchemaVersion = 2 as const
 export const mapManifestSchemaVersionLiteral = z.literal(2)
 
 export const mapCapabilityFieldAvailabilitySchema = z.enum(['required', 'optional'])
-export type MapCapabilityFieldAvailability = z.infer<typeof mapCapabilityFieldAvailabilitySchema>
 
 export const mapCapabilityFieldSchema = z.object({
   name: z.string().min(1),
@@ -26,7 +25,6 @@ export const mapCapabilityFieldSchema = z.object({
   values: z.array(z.string().min(1)).optional(),
   description: z.string().min(1),
 })
-export type MapCapabilityField = z.infer<typeof mapCapabilityFieldSchema>
 
 export const mapCapabilityLayerSchema = z.object({
   id: z.string().min(1),
@@ -169,7 +167,6 @@ export const tilesetEntrySchema = z.discriminatedUnion('kind', [
   terrainTilesetSchema,
   referenceTilesetSchema,
 ])
-export type TilesetEntry = z.infer<typeof tilesetEntrySchema>
 
 export const mapCapabilityManifestSchema = z.object({
   schemaVersion: mapManifestSchemaVersionLiteral,

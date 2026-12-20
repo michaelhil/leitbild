@@ -283,4 +283,3 @@ export const createPhysicalPreparationPool = (workerFactory: () => WorkerPort = 
 }
 const sharedPool = createPhysicalPreparationPool()
 export const createPhysicalGeometryPreparer = (): PhysicalGeometryPreparer => sharedPool.createPreparer()
-export const physicalPreparationDiagnostics = sharedPool.diagnostics

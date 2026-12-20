@@ -16,13 +16,6 @@ import { geoPointFromLonLat } from '../model/index.ts'
 export type HexCellId = string & { readonly __brand: 'HexCellId' }
 export type HexResolution = number & { readonly __brand: 'HexResolution' }
 
-export interface HexCell {
-  readonly id: HexCellId
-  readonly resolution: HexResolution
-  readonly center: GeoJsonPoint
-  readonly boundary: GeoJsonPolygon
-}
-
 // H3 geometry is immutable. Bound shared caches independently of runtime state.
 const centers = new Map<HexCellId, GeoJsonPoint>()
 const boundaries = new Map<HexCellId, GeoJsonPolygon>()
@@ -95,13 +88,6 @@ export const hexCellBoundary = (cellId: HexCellId): GeoJsonPolygon => {
   const closed = last && last[0] === first[0] && last[1] === first[1] ? coordinates : [...coordinates, first]
   return remember(boundaries, cellId, { type: 'Polygon', coordinates: [closed] })
 }
-
-export const hexCell = (cellId: HexCellId): HexCell => ({
-  id: cellId,
-  resolution: hexCellResolution(cellId),
-  center: hexCellCenter(cellId),
-  boundary: hexCellBoundary(cellId),
-})
 
 export const hexCellsForPolygon = (
   polygon: GeoJsonPolygon,

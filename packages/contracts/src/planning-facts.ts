@@ -4,7 +4,6 @@ import { workspaceResourceReferenceSchema } from './resources.ts'
 /** A World item, as `<owning Pack id>/<Pack-local path>`. Planning stores it and never parses the rest. */
 export const planningLocatorSchema = z.string().min(3).max(512)
   .regex(/^[a-z][a-z0-9-]*\//, 'A locator starts with its owning Pack id and a slash')
-export type PlanningLocator = z.infer<typeof planningLocatorSchema>
 
 /**
  * How a value is known. design: a declared model or type value. configured: set by the Scenario or an

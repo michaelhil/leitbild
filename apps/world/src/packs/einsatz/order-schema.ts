@@ -20,7 +20,6 @@ export type Stop = z.output<typeof stopSchema>
 
 /** For a busy unit: `after` appends the stops to its plan; `now` replaces its current job and needs `drops`. */
 export const orderWhen = ['now', 'after'] as const
-export type OrderWhen = typeof orderWhen[number]
 
 const distinct = (ids: ReadonlyArray<string>): boolean => new Set(ids).size === ids.length
 

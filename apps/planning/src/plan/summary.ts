@@ -4,7 +4,7 @@ import { goalResolution, type Certificate, type CertifiedSize, type Plan, type P
 import { resultLimitBytes, type ItemStatus, type OptionWarning, type SectionName } from '../api/contract.ts'
 import type { BuysItem } from './buys.ts'
 import type { ChangeRecord, Weakening } from './edits.ts'
-import type { OutTogether, Precondition, ReadinessItem } from './readiness.ts'
+import type { OutTogether, ReadinessItem } from './readiness.ts'
 import { planningError } from '../errors.ts'
 
 type Inputs = PlanInputs
@@ -278,10 +278,6 @@ export const readinessText = (item: ReadinessItem, inputs: Inputs): string => {
 
 export const attentionKind = (item: ReadinessItem): 'refusal' | 'not-ready' | 'rule' | 'limit' | 'world' | 'decision' | 'stale' | 'warning' =>
   item.kind === 'not-ready' ? 'not-ready' : item.kind
-
-export const preconditionText = (check: Precondition, zone: string | null): string =>
-  check.state === 'unread' ? `${check.words} (not read yet)`
-    : `${check.words}${check.state === 'met' ? '' : ': not so'} (at read time, ${timeWords(check.at!, zone)})`
 
 /** The redundancy warning beside an option's status, in words with its keys (api/contract.ts optionWarningSchema). */
 export const optionWarning = (warning: OutTogether, inputs: Inputs): OptionWarning => ({ kind: warning.kind, text: optionWarningText(warning, inputs), about: [...warning.about.slice(0, 4)] })

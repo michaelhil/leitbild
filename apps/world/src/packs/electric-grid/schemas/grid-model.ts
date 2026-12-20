@@ -312,7 +312,6 @@ export const gridConnectionPointSchema = z.object({
   /** Maximum power entering the Grid through this point. */
   maximumImportMw: nonNegative,
 }).strict()
-export type GridConnectionPointV2 = z.infer<typeof gridConnectionPointSchema>
 
 export const gridSourceInputSchema = z.object({
   sourceId: gridSourceIdSchema,

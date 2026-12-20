@@ -22,7 +22,6 @@ export const workspaceDefinitionReferenceSchema = z.object({
   type: definitionTypeSchema,
   id: definitionIdSchema,
 }).strict().superRefine(requireModuleNamespacedType)
-export type WorkspaceDefinitionReference = z.infer<typeof workspaceDefinitionReferenceSchema>
 
 export const workspaceDefinitionRevisionReferenceSchema = workspaceDefinitionReferenceSchema.extend({
   revisionId: definitionRevisionIdSchema,
@@ -41,7 +40,6 @@ export const moduleDefinitionLinkSchema = z.object({
   rel: z.string().trim().min(1).max(128),
   ref: workspaceDefinitionReferenceSchema,
 }).strict()
-export type ModuleDefinitionLink = z.infer<typeof moduleDefinitionLinkSchema>
 
 export const moduleDefinitionDescriptorSchema = z.object({
   ref: workspaceDefinitionReferenceSchema,
@@ -142,7 +140,6 @@ export const definitionPreviewSchema = z.object({
     widths.add(source.width)
   })
 })
-export type DefinitionPreview = z.infer<typeof definitionPreviewSchema>
 
 // A preview is served from its Module's own asset namespace, one plain path
 // with no dot segments, query or fragment.

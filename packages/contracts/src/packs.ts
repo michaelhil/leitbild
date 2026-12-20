@@ -10,7 +10,6 @@ export const packContributionDescriptorSchema = z.object({
   kind: packTokenSchema,
   id: packTokenSchema.optional(),
 }).strict()
-export type PackContributionDescriptor = z.infer<typeof packContributionDescriptorSchema>
 
 export const packDependencySchema = z.object({
   id: packTokenSchema,

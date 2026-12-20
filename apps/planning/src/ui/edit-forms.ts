@@ -264,8 +264,6 @@ export interface LinkForm {
   readonly lagUnit: TimeUnit
 }
 
-export const linkTypeWords = { FS: 'finishes before … starts', SS: 'starts before … starts', FF: 'finishes before … finishes' } as const
-
 export const linkEdit = (form: LinkForm): Built => {
   if (form.from === '' || form.to === '') return refuse('Choose both jobs.')
   if (form.from === form.to) return refuse('A job cannot follow itself.')
@@ -375,5 +373,4 @@ export const alignWindowEdit = (inputs: PlanInputs, simulationAt: string): Built
   })
 }
 
-export const runLinkEdit = (runId: string | null): Built => done({ edit: 'plan', run: runId })
 export const purchaseAllowedEdit = (key: string, allowed: boolean): Built => done({ edit: 'purchase', key, allowed })

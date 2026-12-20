@@ -76,8 +76,6 @@ const rodBanksSchema = z.object({
   lastBankStepsAtCriticalInsertion: z.number().finite().nonnegative().max(rodTravelSteps),
 }).strict()
 
-export type ReactorRodBanks = z.infer<typeof rodBanksSchema>
-
 /** Delayed-neutron precursor groups the core's kinetics carries. */
 export const delayedNeutronGroupCount = 6
 /** Fission-product decay-heat groups the core's thermal power carries. */

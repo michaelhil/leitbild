@@ -1,4 +1,4 @@
-import type { TopologyLevelInput, TopologyLifecycle, TopologySystem } from './input.ts'
+import type { TopologyLevelInput, TopologySystem } from './input.ts'
 import type { TopologyLedgerReason } from './ledger.ts'
 
 // Circuit levels of an OSM power way from its tags. OSM lists one `voltage`/`frequency` value per
@@ -73,26 +73,6 @@ export const levelsFromOsmTags = (tags: OsmTags): LevelReading => {
   }
 }
 
-// Lifecycle prefixes and values (https://wiki.openstreetmap.org/wiki/Lifecycle_prefix); `planned` is the
-// older spelling of `proposed`.
-const lifecycleKeys: ReadonlyArray<readonly [string, Exclude<TopologyLifecycle, 'operational'>]> = [
-  ['construction', 'construction'],
-  ['proposed', 'proposed'],
-  ['planned', 'proposed'],
-  ['disused', 'disused'],
-  ['abandoned', 'abandoned'],
-]
-
-export const lifecycleFromOsmTags = (tags: OsmTags): TopologyLifecycle => {
-  for (const [key, state] of lifecycleKeys) {
-    if (tags.power === key) return state
-    const value = tags[key]
-    if (value !== undefined && value !== 'no') return state
-    if (tags[`${key}:power`] !== undefined) return state
-  }
-  return 'operational'
-}
-
 const ratingPattern = /^(\d+(?:[.,]\d+)?)\s*(MVA|kVA)$/i
 
 // Transformer nameplate `rating` in MVA; null when absent or not in MVA/kVA.
@@ -105,13 +85,6 @@ export const ratingMvaFromOsmTags = (tags: OsmTags): number | null => {
 
 export const voltagesKvFromOsmTags = (value: string | undefined): ReadonlyArray<number> =>
   parts(value?.replaceAll(',', ';')).flatMap(part => plainNumber.test(part) && Number(part) > 0 ? [Number(part) / voltsPerKv] : [])
-
-export const systemsFromOsmTags = (tags: OsmTags): ReadonlyArray<TopologySystem> =>
-  [...new Set(parts(tags.frequency).flatMap(part => {
-    const normalised = part.replace(',', '.')
-    const system = plainNumber.test(normalised) ? systemOfHz(Number(normalised)) : null
-    return system ? [system] : []
-  }))]
 
 // power=transformer windings: voltage:primary/secondary/tertiary where mapped, else the voltage list.
 export const transformerVoltagesKv = (tags: OsmTags): ReadonlyArray<number> => {

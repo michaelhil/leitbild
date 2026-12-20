@@ -15,7 +15,6 @@ export const inspectionTargetSchema = z.discriminatedUnion('kind', [
     resource: workspaceResourceReferenceSchema,
   }).strict(),
 ])
-export type InspectionTarget = z.infer<typeof inspectionTargetSchema>
 
 export const inspectionSectionSchema = z.object({
   id: inspectionSectionIdSchema,
@@ -23,7 +22,6 @@ export const inspectionSectionSchema = z.object({
   description: z.string().trim().min(1).max(2048).optional(),
   data: z.json(),
 }).strict()
-export type InspectionSection = z.infer<typeof inspectionSectionSchema>
 
 export const inspectionViewSchema = z.object({
   target: inspectionTargetSchema,

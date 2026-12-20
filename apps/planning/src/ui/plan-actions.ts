@@ -261,4 +261,3 @@ export const createPlanActions = (client: PlanningClient, planId: string, progre
     },
   }
 }
-export type PlanActions = ReturnType<typeof createPlanActions>

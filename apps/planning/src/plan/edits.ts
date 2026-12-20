@@ -1,7 +1,6 @@
 // applyEdits: field-level apply of the edit vocabulary, then reference integrity, protection, authority
 // (A2 and adversary item 8) and test minimums over the whole result. Pure: no I/O. A list applies all or
 // nothing; a refusal throws a PlanningError naming the edit, the keys and the expected fields.
-import { z } from 'zod'
 import { planningError } from '../errors.ts'
 import { durationMs } from '../time/units.ts'
 import { editSchema, type Edit } from './edit-schema.ts'
@@ -761,5 +760,3 @@ export const requireAuthority = (weakens: readonly Weakening[], authority: { rea
   })
 }
 
-/** The exact edit-list schema, for boundary validation of create and edit. */
-export const editListSchema = z.array(editSchema)

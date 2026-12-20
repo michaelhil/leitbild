@@ -72,7 +72,3 @@ export const geoPointFromLonLat = (longitude: number, latitude: number): GeoJson
   coordinates: [lon(longitude), lat(latitude)],
 })
 
-export const coordinatesToLatLng = (position: GeoJsonPosition2D): readonly [number, number] => [
-  position[1],
-  position[0],
-]

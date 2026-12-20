@@ -20,9 +20,6 @@ export const compileLayerIdPattern = (pattern: string): RegExp => {
   return new RegExp(`^${reSegments.join(':')}$`)
 }
 
-export const layerIdMatchesPattern = (layerId: string, pattern: string): boolean =>
-  compileLayerIdPattern(pattern).test(layerId)
-
 export const layerIdsMatching = (
   layerIds: ReadonlyArray<string>,
   pattern: string,

@@ -1,10 +1,5 @@
-import type { StartingRailSection, StartingRailView } from '../core/model/index.ts'
+import type { StartingRailView } from '../core/model/index.ts'
 import type { CategoryRow } from './types.ts'
-
-export const railSectionByCategory = (
-  railConfig: StartingRailView | null,
-): ReadonlyMap<string, StartingRailSection> =>
-  new Map((railConfig?.sections ?? []).map(section => [section.categoryId, section]))
 
 export const categoryRowsForStartingView = (
   categoryRows: ReadonlyArray<CategoryRow>,

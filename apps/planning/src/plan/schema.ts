@@ -386,7 +386,6 @@ const groupLeadLineSchema = z.discriminatedUnion('word', [
 ])
 /** A status's lead: a plan goal, whose word stays in goals[goal], or a group's own goal line. */
 export const leadStatusSchema = z.union([z.object({ goal: z.number().int().nonnegative() }).strict(), groupLeadLineSchema])
-export type LeadStatus = z.infer<typeof leadStatusSchema>
 const problemSchema = z.object({ about: z.array(keySchema).max(4), code: z.string().max(64) }).strict()   // prose is generated from code + keys
 
 type GoalLine = z.infer<typeof goalStatusSchema> | z.infer<typeof groupLeadLineSchema>

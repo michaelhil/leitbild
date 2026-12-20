@@ -2,7 +2,6 @@
 // Plain objects (with Error prototype) so stack traces survive, while staying
 // in functional style (no ES6 classes).
 
-export type OllamaErrorCode = 'ollama_error'
 export type GatewayErrorCode = 'circuit_open' | 'queue_full' | 'queue_timeout' | 'not_supported'
 // in_flight_limit and credits are provider-account credit refusals (HTTP 402
 // or explicit upstream billing errors; openai-compatible-errors.ts).

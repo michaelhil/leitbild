@@ -240,8 +240,6 @@ export type SettableDeliveryMode = typeof SETTABLE_DELIVERY_MODES[number]
 
 // === Delivery-side utility types ===
 
-export type AgentDeliveryStatus = 'active' | 'waiting' | 'muted'
-
 export type ResolveAgentName = (name: string) => string | undefined  // agent name → UUID
 export type ResolveTagFn = (tag: string) => ReadonlyArray<string>    // tag → agent UUIDs
 

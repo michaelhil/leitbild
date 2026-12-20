@@ -281,4 +281,3 @@ export const gridCurationCollectionSchema = z.object({
 
 export type GridCurationCollection = z.infer<typeof gridCurationCollectionSchema>
 export type GridCuration = GridCurationCollection['features'][number]
-export type GridCurationExpiry = GridCuration['properties']['expiresWhen'][number]

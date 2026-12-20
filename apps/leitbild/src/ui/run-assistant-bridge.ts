@@ -102,4 +102,3 @@ export const createRunAssistantBridge = (config: {
   }
 }
 
-export type RunAssistantBridge = ReturnType<typeof createRunAssistantBridge>

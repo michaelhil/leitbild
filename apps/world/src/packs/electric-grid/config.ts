@@ -4,7 +4,6 @@ import { gridOperatingPointStateShape, refineGridOperatingPointState } from './s
 export const gridModelSelectionSchema = z.object({
   ref: z.string().min(1),
 }).strict()
-export type GridModelSelection = z.infer<typeof gridModelSelectionSchema>
 
 /** Operating Point v2 fields, validated against the compiled model, plus two the current runtime applies globally. */
 export const gridOperatingPointOverridesSchema = z.object({
@@ -21,7 +20,6 @@ export const gridOperatingPointSelectionSchema = z.object({
   ref: z.string().min(1),
   overrides: gridOperatingPointOverridesSchema.optional(),
 }).strict()
-export type GridOperatingPointSelection = z.infer<typeof gridOperatingPointSelectionSchema>
 
 /** What a grid of a scene sets otherwise of the operating point it starts at (its setting `start-overrides`): the
  *  selection's words but the operating point it is, which is its setting `start` (scenario.ts). */
@@ -30,7 +28,6 @@ export const gridStartOverridesSchema = gridOperatingPointSelectionSchema.omit({
 export const gridAutomationSelectionSchema = z.object({
   ref: z.string().min(1),
 }).strict()
-export type GridAutomationSelection = z.infer<typeof gridAutomationSelectionSchema>
 
 export const gridDefinitionSchema = z.object({
   id: z.string().min(1),
@@ -42,4 +39,3 @@ export type GridDefinition = z.infer<typeof gridDefinitionSchema>
 
 /** Grids are authored as Scenario Items. Pack config is intentionally empty. */
 export const electricGridPackConfigSchema = z.object({}).strict()
-export type ElectricGridPackConfig = z.infer<typeof electricGridPackConfigSchema>

@@ -85,7 +85,6 @@ export const capabilityResourceInputSchema = z.object({
     ctx.addIssue({ code: 'custom', path: ['type'], message: 'Resource type must be namespaced by its owning Module' })
   }
 })
-export type CapabilityResourceInput = z.infer<typeof capabilityResourceInputSchema>
 
 export const moduleCapabilityDescriptorSchema = z.object({
   id: capabilityIdSchema,
@@ -161,7 +160,6 @@ export const moduleResourceLinkSchema = z.object({
   ref: workspaceResourceReferenceSchema,
   title: z.string().trim().min(1).max(256).optional(),
 }).strict()
-export type ModuleResourceLink = z.infer<typeof moduleResourceLinkSchema>
 
 const resourceSummaryKeySchema = z.string().regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/)
 const resourceSummaryItemBase = {

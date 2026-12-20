@@ -56,4 +56,3 @@ export const createPlanningHostClient = (config: { readonly hostUrl: string; rea
   }
 }
 
-export type PlanningHost = ReturnType<typeof createPlanningHostClient>

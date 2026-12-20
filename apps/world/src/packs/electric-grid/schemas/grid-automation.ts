@@ -265,4 +265,3 @@ export const gridAutomationSchema = z.object({
   if (value.storage.mode === 'ffr' && value.storage.triggerHz >= nominal) issue('FFR trigger must lie below nominal frequency', ['storage', 'triggerHz'])
 })
 export type GridAutomation = z.infer<typeof gridAutomationSchema>
-export type GridAutomationSection = z.infer<typeof automationSectionSchema>

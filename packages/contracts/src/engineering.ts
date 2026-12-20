@@ -100,9 +100,6 @@ export const engineeringContinuationCancellationSchema = z.object({
   evidenceAvailable: z.literal(false),
 }).strict()
 export type EngineeringProfile = z.infer<typeof engineeringProfileSchema>
-export type EngineeringQuantity = z.infer<typeof engineeringQuantitySchema>
 export type EngineeringInputBasis = z.infer<typeof engineeringInputBasisSchema>
-export type EngineeringQualifyInput = z.infer<typeof engineeringQualifyInputSchema>
-export type EngineeringContinuationSubmit = z.infer<typeof engineeringContinuationSubmitSchema>
 export type EngineeringContinuationReceipt = z.infer<typeof engineeringContinuationReceiptSchema>
 export type EngineeringContinuationCase = z.infer<typeof engineeringContinuationCaseSchema>

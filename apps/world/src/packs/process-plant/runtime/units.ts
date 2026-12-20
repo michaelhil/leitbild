@@ -9,10 +9,3 @@ export const toCanonicalProcessValue = (value: ProcessPlantValue, unit: ProcessU
   return value
 }
 
-export const fromCanonicalProcessValue = (value: ProcessPlantValue, unit: ProcessUnit): ProcessPlantValue => {
-  if (unit === 'percent') {
-    if (typeof value !== 'number') throw new Error('percent variables require numeric values')
-    return value * 100
-  }
-  return value
-}

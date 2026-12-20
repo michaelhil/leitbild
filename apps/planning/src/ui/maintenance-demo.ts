@@ -11,14 +11,6 @@ const maintenanceEquipmentElements: ReadonlyMap<string, string> = new Map([
 ])
 export const maintenanceEquipmentElement = (key: string): string | null => maintenanceEquipmentElements.get(key) ?? null
 
-export const maintenanceVariants: GenerateInput = {
-  seconds: 5,
-  variants: [
-    { label: 'One crew', methods: [], buy: [] },
-    { label: 'Extra crew', methods: [], buy: [extraMaintenanceCrew] },
-  ],
-}
-
 /** Existing demonstrations retain their actual labels; contractor work windows name the intervention. */
 export const maintenanceVariantsFor = (model: PlanModel): GenerateInput => {
   const existing = planOptions(model)

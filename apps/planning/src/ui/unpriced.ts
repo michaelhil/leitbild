@@ -53,12 +53,3 @@ export const unpricedOf = (option: Pick<OptionView, 'variant'>, inputs: PlanInpu
 /** One short line: "Weeks without a ready SW spare: 10 weeks", or its words when it has no value. */
 export const unpricedLine = (item: Unpriced): string => item.value === null ? `${item.label}: ${item.words}` : `${item.label}: ${item.value}`
 
-/**
- * Every method option of the plan with its caveats, so two methods can be weighed on what neither price says
- * (T10): one entry per method option that has any.
- */
-export const unpricedByMethod = (inputs: PlanInputs): ReadonlyArray<{ readonly method: string; readonly items: readonly Unpriced[] }> =>
-  inputs.methods.flatMap(method => method.options.flatMap(entry => {
-    const items = caveatsOf(inputs, { choice: method.key, option: entry.key })
-    return items.length === 0 ? [] : [{ method: `${method.label}: ${entry.label}`, items }]
-  }))

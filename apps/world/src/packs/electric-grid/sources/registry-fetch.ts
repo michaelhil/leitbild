@@ -7,17 +7,6 @@ import type { z } from 'zod'
 
 export type RegistryLicenceId = 'nlod-2.0' | 'cc-by-4.0'
 
-export interface RegistryLicence {
-  readonly id: RegistryLicenceId
-  readonly name: string
-  readonly url: string
-}
-
-export const registryLicences: Readonly<Record<RegistryLicenceId, RegistryLicence>> = {
-  'nlod-2.0': { id: 'nlod-2.0', name: 'Norwegian Licence for Open Government Data 2.0', url: 'https://data.norge.no/nlod/en/2.0' },
-  'cc-by-4.0': { id: 'cc-by-4.0', name: 'Creative Commons Attribution 4.0 International', url: 'https://creativecommons.org/licenses/by/4.0/' },
-}
-
 export interface SourceSnapshot {
   readonly sourceId: string
   readonly url: string

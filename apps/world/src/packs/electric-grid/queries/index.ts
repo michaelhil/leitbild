@@ -38,8 +38,6 @@ const electricGridQueries: ReadonlyArray<ElectricGridQuery> = [
 
 const queryById = new Map(electricGridQueries.map(query => [query.capability.id, query]))
 
-export const electricGridQueryKinds: ReadonlyArray<string> = electricGridQueries.map(query => query.capability.id)
-
 export const electricGridQueryCapabilities: ReadonlyArray<SimulationCapability> = electricGridQueries.map(query => query.capability)
 
 const clonedWhenSettled = async (answer: Promise<unknown>): Promise<unknown> => structuredClone(await answer)

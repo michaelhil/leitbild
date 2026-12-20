@@ -35,9 +35,6 @@ export const buildEnv = () => {
   }
 }
 
-export const formatHuman = (key: string, value: string | number | null | undefined): string =>
-  `${key.padEnd(18)} ${value ?? '—'}`
-
 export const exitFailure = (message: string): never => {
   console.error(message)
   process.exit(1)

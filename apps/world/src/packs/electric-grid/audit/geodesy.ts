@@ -12,12 +12,6 @@ export const haversineKm = (a: LonLat, b: LonLat): number => {
   return 2 * earthRadiusKm * Math.asin(Math.min(1, Math.sqrt(h)))
 }
 
-export const polylineLengthKm = (line: ReadonlyArray<LonLat>): number => {
-  let total = 0
-  for (let index = 1; index < line.length; index += 1) total += haversineKm(line[index - 1]!, line[index]!)
-  return total
-}
-
 /** Distance from a point to segment ab in km, in a local equirectangular frame centred on the point. */
 export const pointToSegmentKm = (point: LonLat, a: LonLat, b: LonLat): number => {
   const kx = (Math.PI / 180) * earthRadiusKm * Math.cos(radians(point[1]))
@@ -43,9 +37,3 @@ export const distanceToFootprintKm = (point: LonLat, footprint: AuditFootprint):
     ? { type: 'Point', coordinates: footprint.location }
     : { type: 'MultiPolygon', coordinates: footprint.polygons })
 
-/** Whether a point lies within a footprint's capture zone (polygon + buffer, or point radius). */
-export const withinFootprint = (
-  point: LonLat,
-  footprint: AuditFootprint,
-  limits: { readonly polygonBufferKm: number; readonly pointRadiusKm: number },
-): boolean => distanceToFootprintKm(point, footprint) <= (footprint.kind === 'point' ? limits.pointRadiusKm : limits.polygonBufferKm)

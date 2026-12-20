@@ -120,7 +120,6 @@ const synchronousCaseSchema = z.strictObject({
 
 /** The bidding zones of the Nordic remainder (the Nordic synchronous area without Norway). */
 export const remainderAreaSchema = z.enum(['SE1', 'SE2', 'SE3', 'SE4', 'FI', 'DK2'])
-export type RemainderArea = z.infer<typeof remainderAreaSchema>
 
 /** Share of the Nordic kinetic energy in each remainder area at one published map hour, %. */
 const kineticEnergyHourSchema = z.strictObject({
@@ -209,6 +208,4 @@ export const interconnectorTableSchema = z.strictObject({
   }
 })
 
-export type GridInterconnector = z.infer<typeof interconnectorSchema>
 export type GridInterconnectorTable = z.infer<typeof interconnectorTableSchema>
-export type GridExternalSystem = z.infer<typeof externalSystemSchema>

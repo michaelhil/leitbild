@@ -172,7 +172,6 @@ export type EinsatzConfig = z.output<typeof einsatzConfigShapeSchema>
 export const configurationOutputSchema = z.object({ revision: z.number().int().nonnegative(), config: einsatzConfigShapeSchema }).strict()
 export type UnitType = z.output<typeof unitTypeSchema>
 export type UnitProperty = z.output<typeof propertySchema>
-export type OnStepLost = z.output<typeof onStepLostSchema>
 export type TaskTemplate = z.output<typeof taskTemplateSchema>
 export type Requirement = z.output<typeof requirementSchema>
 export type Condition = z.output<typeof conditionSchema>

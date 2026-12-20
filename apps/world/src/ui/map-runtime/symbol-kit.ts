@@ -7,7 +7,6 @@ const symbolIds = Object.keys(common) as LeitbildSymbolId[]
 export const operationalIconPx = 23
 /** The radius of the coloured status disk drawn beneath an icon this large, in px: it covers the whole glyph. */
 export const statusDiskRadiusPx = (iconPx: number): number => iconPx * 0.74
-export const leitbildSymbolDefinitions = symbolIds.map(id => ({ id, label: id.replaceAll('-', ' '), defaultSizePx: operationalIconPx }))
 export const leitbildSymbolIds = new Set<string>(symbolIds)
 /**
  * Which atlas draws an icon: the compiled atlas for its ids, the on-demand

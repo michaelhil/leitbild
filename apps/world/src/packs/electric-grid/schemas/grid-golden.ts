@@ -244,6 +244,4 @@ export const gridGoldenSchema = z.object({
 })
 
 export type GridGolden = z.infer<typeof gridGoldenSchema>
-export type GridGoldenThresholds = GridGolden['thresholds']
 export type GridGoldenStation = GridGolden['stations'][number]
-export type GridRadialReason = z.infer<typeof gridRadialReasonSchema>

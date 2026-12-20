@@ -57,7 +57,6 @@ export const createHostAddresses = (workspaceId: string, query: Pick<PlanningQue
       at({ world: run, ...(objectId === undefined ? {} : { focus: objectId }), ...(elementId === undefined ? {} : { element: elementId }), ...(option === undefined ? {} : { option }) }),
   }
 }
-export type HostAddresses = ReturnType<typeof createHostAddresses>
 
 /**
  * How Planning moves the Host's page to an address. Beside a Run, inside the Host's frame, it asks the Host to

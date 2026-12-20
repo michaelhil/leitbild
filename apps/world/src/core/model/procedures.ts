@@ -247,7 +247,6 @@ export const procedureInputRequestSchema = z.object({
   requestedAt: isoTimestampSchema,
   requestedBy: actorIdSchema,
 })
-export type ProcedureInputRequest = z.infer<typeof procedureInputRequestSchema>
 
 export const procedureRunStateSchema = z.object({
   runId: procedureRunIdSchema,
@@ -286,7 +285,6 @@ export const procedureRunStartPayloadSchema = z.object({
   procedureId: procedureIdSchema,
   scope: procedureRunScopeSchema,
 })
-export type ProcedureRunStartPayload = z.infer<typeof procedureRunStartPayloadSchema>
 
 export const procedureStepUpdatePayloadSchema = z.object({
   runId: procedureRunIdSchema,
@@ -308,13 +306,11 @@ export const procedureStepUpdatePayloadSchema = z.object({
     })
   }
 })
-export type ProcedureStepUpdatePayload = z.infer<typeof procedureStepUpdatePayloadSchema>
 
 export const procedureRunClosePayloadSchema = z.object({
   runId: procedureRunIdSchema,
   status: z.enum(['completed', 'abandoned']),
 })
-export type ProcedureRunClosePayload = z.infer<typeof procedureRunClosePayloadSchema>
 
 export const procedureRunTransitionPayloadSchema = z.object({
   runId: procedureRunIdSchema,
@@ -327,7 +323,6 @@ export const procedureRunDrivePayloadSchema = z.object({
   runId: procedureRunIdSchema,
   action: z.enum(['claim', 'release']),
 })
-export type ProcedureRunDrivePayload = z.infer<typeof procedureRunDrivePayloadSchema>
 
 export const procedureRunRequestInputPayloadSchema = z.object({
   runId: procedureRunIdSchema,
@@ -346,7 +341,6 @@ export const procedureRunResetPayloadSchema = z.object({
   procedureId: procedureIdSchema,
   scope: procedureRunScopeSchema,
 })
-export type ProcedureRunResetPayload = z.infer<typeof procedureRunResetPayloadSchema>
 
 export const procedureRunStartedEventSchema = z.object({
   type: z.literal('procedure.run.started'),
@@ -445,10 +439,7 @@ export const procedureCommandKindSchema = z.enum([
   procedureRunDriveCommandKind,
   procedureRunRequestInputCommandKind,
 ])
-export type ProcedureCommandKind = z.infer<typeof procedureCommandKindSchema>
 
 export const createProcedureRunId = (): ProcedureRunId =>
   procedureRunIdSchema.parse(`procedure-run:${crypto.randomUUID()}`)
 
-export const procedureCommandIdempotencyKey = (commandId: z.infer<typeof commandIdSchema>): string =>
-  `procedure-command:${commandId}`

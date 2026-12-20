@@ -14,7 +14,6 @@ export const generatorLifecycleCodes = ['online', 'offline', 'starting', 'stoppi
 export const loadServiceStateCodes = ['normal', 'constrained', 'shed', 'outage'] as const
 
 export const branchClosed = 0
-export const branchOpen = 1
 export const branchTripped = 2
 export const flowModelNone = 0
 export const flowModelAc = 1

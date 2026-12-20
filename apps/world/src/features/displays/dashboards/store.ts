@@ -35,7 +35,6 @@ const dashboardSchema = z.object({
   revision: z.number().int().positive(),
   pins: z.array(pinSchema).max(DASHBOARD_MAX_PINS),
 }).strict().refine(dashboard => new Set(dashboard.pins.map(pin => pin.id)).size === dashboard.pins.length, { message: 'a dashboard holds each pin once', path: ['pins'] })
-export type StoredDashboard = z.output<typeof dashboardSchema>
 
 export const dashboardsFileSchema = z.object({ dashboards: z.array(dashboardSchema).max(DASHBOARD_MAX_SCOPES) }).strict()
   .refine(file => new Set(file.dashboards.map(entry => scopeKey(entry.scope))).size === file.dashboards.length, { message: 'a scope is stored once', path: ['dashboards'] })

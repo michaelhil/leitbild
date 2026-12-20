@@ -26,7 +26,6 @@ export const processPlantActionInvokePayloadSchema = z.object({
   actionId: z.string().min(1).describe('Exact action id returned by world.process-plant.actions.search.'),
   parameters: z.record(z.string(), z.unknown()).default({}).describe('Action parameters matching the returned action inputSchema.'),
 }).strict()
-export type ProcessPlantActionInvokePayload = z.infer<typeof processPlantActionInvokePayloadSchema>
 
 export const processPlantControlWritePayloadSchema = z.object({
   plantId: z.string().min(1),
@@ -61,8 +60,6 @@ export const processPlantControlRampPayloadSchema = z.object({
   }
 })
 
-export type ProcessPlantControlRampPayload = z.infer<typeof processPlantControlRampPayloadSchema>
-
 const processPlantIcCommandLifecycleActionSchema = z.enum([
   'acknowledge',
   'reset',
@@ -79,8 +76,6 @@ export const processPlantIcLifecyclePayloadSchema = z.object({
   reason: z.string().min(1).optional(),
   shelveDurationMs: z.number().finite().positive().optional(),
 }).strict()
-
-export type ProcessPlantIcLifecyclePayload = z.infer<typeof processPlantIcLifecyclePayloadSchema>
 
 export const processPlantControlProposePayloadSchema = z.object({
   plantId: z.string().min(1),
@@ -107,8 +102,6 @@ export const processPlantControlProposePayloadSchema = z.object({
   }
 })
 
-export type ProcessPlantControlProposePayload = z.infer<typeof processPlantControlProposePayloadSchema>
-
 export const processPlantControlDecidePayloadSchema = z.object({
   plantId: z.string().min(1),
   proposalId: z.string().min(1),
@@ -116,12 +109,9 @@ export const processPlantControlDecidePayloadSchema = z.object({
   reason: z.string().trim().min(1).max(PROPOSAL_REASON_MAX_LENGTH).optional(),
 }).strict()
 
-export type ProcessPlantControlDecidePayload = z.infer<typeof processPlantControlDecidePayloadSchema>
-
 export const processPlantActuationResetPayloadSchema = z.object({
   plantId: z.string().min(1),
   ruleId: z.string().min(1).describe('The latched actuation to reset, by its ruleId as controls.list lists it under resets.'),
   reason: z.string().trim().min(1).max(PROPOSAL_REASON_MAX_LENGTH).optional(),
 }).strict()
 
-export type ProcessPlantActuationResetPayload = z.infer<typeof processPlantActuationResetPayloadSchema>
