@@ -2,7 +2,7 @@
 title: From download to scene
 tldr: The planned steps from national open data to scenery around a visitor: download once with the owner's yes, bake `facts` and the coarse ground on our own machine, check and serve by digest, then fetch and build near the visitor. Also a checklist for adding a new source, and the rules for proofs.
 status: living
-updated: 2026-12-17
+updated: 2026-12-20
 order: 5
 tags: [geo-data, process, pipeline]
 ---
@@ -116,3 +116,18 @@ On the project's Mac, or one of the owner's bigger machines for a national run:
 - **Hold-outs:** places the rules were never tuned on, sealed out of the builders' sight.
 - **Every team has a member asking "could this be simpler?"**
 - **Heavy jobs** go through the Mac's gate (`work/wheel-loader/slot.ts`), at most two at once.
+
+## 10. Trying a change in the page: the drive lab
+
+Work on the page itself goes through the drive lab (`worlds/norway/lab/`, on the branch `drive-lab`; how to use it:
+`worlds/norway/lab/README.md`). Nothing of that folder is part of the released page.
+
+- **The lab's server** (`bun worlds/norway/lab/serve.ts`) serves the page from the worktree's own files against the maps where they lie on this
+  Mac, and builds it again on the first request after a change.
+- **Settings:** every switch the page had as a constant (builders, the ring of squares, detail and drawing distances, haze and light, speeds,
+  fields of view) is one object, `worlds/norway/settings.ts`. Each says its default, range and whether a change shows at once or after the
+  world is built again. The released page uses the defaults; a test holds each default to the constant it replaced.
+- **Commands:** the lab's page has `window.lab`: go to a place by name, walk, drive or fly, change a setting, read the state and the errors,
+  take a picture, press the page's own keys; every command is logged and can be played again. `lab.help()` lists them.
+- **A batch from a script:** `bun worlds/norway/lab/run.ts` runs a list of those commands against one headless, muted browser and prints the
+  results as JSON, pictures to a folder. An agent and the owner use the same commands.

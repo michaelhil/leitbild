@@ -3929,3 +3929,13 @@ The fault found in the drive lab's step 1: on the Norway page, holding W did not
   figure in one plain material. The fact is Leitbild's (one line of `person/component.toml`, on its local branch `person-one-look`, baf62fa30; it goes onto Leitbild's main with the scene format). A saved scene still says `"style": "dressed"`; a data folder written by the version before opens
   unchanged, and housekeeping puts the rig's new build in place of the old. A scene that said `clay` would not open; the live server had none. The deploy opens every stored
   scene and named version and would go back if one had come since; it does not look at undo histories and saved assessments, so those are counted by hand before the release.
+
+## 2026-12-20 · The drive lab, step 3: settings and commands for the Norway page (branch, not released)
+
+The owner, 20 December: "get the driving lab ready with good progress so we can test and use it." Detail: [From download to scene, section 10](79-geo-data/process.md#10-trying-a-change-in-the-page-the-drive-lab) and `worlds/norway/lab/README.md`.
+
+- **Settings:** 28 switches the page had as constants are one object, `worlds/norway/settings.ts`, each with its default, range, one line and whether a change shows at once (22) or after the world is built again (6: builders, height level and tiles kept, fade, shadow map, antialiasing). The builders get the page's values with their start. The released page uses the defaults; `settings.test.ts` holds each default to the constant it replaced at ba2bd201.
+- **`window.lab`** exists only in the lab's page (the lab's server builds `lab/page.ts` in place of the page's entry): `help`, `go` (by name as the page's search finds it, or east and north; settles when the first picture stands), `mode`, `set`, `settings`, `rebuild`, `state`, `errors`, `picture`, `keys`, `wait`, `log`, `play`. A test builds the release and finds nothing of the lab in it.
+- **`worlds/norway/lab/run.ts`** runs a list or a script of those commands against one headless, muted browser and prints JSON.
+- **Measured** (national map, public heights, 20 December 01:00 to 01:01): Lillehammer on foot in 15.8 s, Voss by car in 16.7 s; W held 5 s drove 18.3 m to 25 km/h; the haze set at once; one builder after a rebuild, back at the same spot in 17.9 s; 60 frames a second; no errors. Pictures and JSON: `work/drive-lab/evidence/build-3/`.
+- **Not there yet:** traffic, an HTTP or MCP door, recorded paths and the sweeps, settings for the street engine's own driving values (Leitbild's), the plants' distances and the sky's colours.
