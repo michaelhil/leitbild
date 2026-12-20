@@ -22,7 +22,7 @@
 // Side by side: the asset's own model checks run first (parameters to light version and numbers in source, about 2 s: the build they make is
 // read by the suites and the browser checks). Then the rows, each as soon as what it needs has run (the editions, dist/), in lanes (tools/gate.ts
 // runRows): first, alone, the two that write in this folder or read all of it; then the browser checks in two lanes and the rest in one, each unit
-// suite spread over several processes by Bun; at the end, with nothing beside them, the rows that judge by the clock. Within a lane: what others
+// suite of a partial run spread over three processes by Bun; at the end, with nothing beside them, the rows that judge by the clock. Within a lane: what others
 // need, the quick ones, then the longest first (inOrder), by the times of the newest whole run. At the first failure no row
 // starts, those under way are ended and count as not run, unless --run-on. --short and --worlds use one lane of each, beside other work.
 //
@@ -98,8 +98,10 @@ const report = (ok: boolean | "warn", name: string, summary: string, details: st
 const TEST_MS = 60_000, TOOL_MS = 600_000, BROWSER_MS = process.env.CI ? 1_080_000 : 600_000;
 /** A machine with fewer than eight cores (a CI runner) runs one row at a time, as every machine did until 20 December 2026. */
 const wide = availableParallelism() >= 8;
-// Three processes a suite, each keeping what it has loaded from file to file, as the one process of a whole suite did before.
-const bunTest = (...paths: string[]) => runTool(["bun", "test", `--timeout=${TEST_MS}`, ...(wide ? ["--parallel=3", "--no-isolate"] : []), ...paths], { limitMs: TOOL_MS });
+// In a partial run three processes a suite, each keeping what it has loaded from file to file, as one process does. Every one of them loads the
+// whole library: the server suite holds 5.6 GB then, the kit tests 6.7 GB. Beside the two browsers of a whole run that is more than this Mac has,
+// and it would gain nothing: with one process a suite all suites end before the browser rows do (20 December 2026).
+const bunTest = (...paths: string[]) => runTool(["bun", "test", `--timeout=${TEST_MS}`, ...(wide && !complete ? ["--parallel=3", "--no-isolate"] : []), ...paths], { limitMs: TOOL_MS });
 const lines = (r: Ran) => r.out.split("\n").filter((l) => l.trim());
 /** What to print for a tool that failed: what hung first, if anything did. */
 const why = (r: Ran, rest: string[]) => [...(r.hung ? [r.hung] : []), ...rest];
@@ -113,8 +115,8 @@ const row = (name: string, o: Omit<Row, "name">, work: () => Promise<void> | voi
 async function runAll(): Promise<never> {
   const known = lastSeconds();
   const seconds = (r: Row) => { const s = (r.reports ?? [r.name]).map((n) => known.get(n)).filter((x): x is number => Number.isFinite(x)); return s.length ? s.reduce((a, b) => a + b, 0) : r.estimate; };
-  // Two pages drawing in 3-D is what this Mac's memory and graphics carry. One lane of tests: a suite is three processes by itself, and all of
-  // them end long before the browser rows of a whole run do. With two the Mac wrote memory to its disk (20 December 2026).
+  // Two pages drawing in 3-D is what this Mac's memory and graphics carry. One lane of tests, whose suites end before
+  // the browser rows of a whole run do: with two the Mac wrote memory to its disk and rows ran into their limits (20 December 2026).
   const lanes = { tests: 1, browser: complete ? 2 : 1 };
   if (!wide) for (const r of rows) if (r.lane === "browser") r.lane = "tests";
   notRun.push(...await runRows(inOrder(rows, seconds), { runOn, failed: () => failures > 0, lanes: wide ? lanes : { tests: 1, browser: 0 }, stop: (names) => { for (const n of names) cut.add(n); endTools(); } }));
