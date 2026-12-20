@@ -189,6 +189,8 @@ const ways = async (): Promise<Way[]> => {
       if (!allowed) return refused(capabilityId, answer, 'role_required')
       expect([capabilityId, answer.status, keysOf(answer.body.result)]).toEqual([capabilityId, allowed.status, [...allowed.answers]])
       expect(answer.text).not.toContain(nonce)
+      // Nor how many things the sides have together.
+      expect([capabilityId, answer.body.result.objectCount ?? null]).toEqual([capabilityId, null])
       if (capabilityId === 'world.simulation-run.copy') refused('the copy', await route('GET', `/simulation-runs/${answer.body.result.id}`), 'role_required')
     } })),
     ...ofRun.map((capabilityId): Way => ({ name: `AI: ${capabilityId}`, play: async id => { refused(capabilityId, await invoke('ai', capabilityId, id), 'ai_role_run_unsupported') } })),

@@ -71,6 +71,7 @@ export interface SimulationRunSummary {
   readonly loaded: boolean
   // Of a loaded Run, live; of another, where it stood when last closed, or as its stored snapshot was first read.
   readonly snapshotSeq: number | null
+  /** Null also for a scene with sides: the count would tell every reader how much each side has. */
   readonly objectCount: number | null
   readonly clock: SimulationClockState | null
   readonly activeCapabilityIds: ReadonlyArray<string>
@@ -1528,6 +1529,7 @@ export const createSimulationRunRegistry = (config: {
         loadError = unreadable(id, err).message
       }
     }
+    const roles = began?.roles ?? null
     return {
       id,
       title: stored.arranged.label,
@@ -1536,9 +1538,10 @@ export const createSimulationRunRegistry = (config: {
       createdAt: began?.at ?? null,
       loaded: loaded !== undefined,
       ...standing,
+      ...(roles?.sides === undefined ? {} : { objectCount: null }),
       activeCapabilityIds: capabilityIdsForRuntimeIds(began?.engines.map(engine => engine.id) ?? []),
       from: stored.arranged.from ?? null,
-      roles: began?.roles ?? null,
+      roles,
       ...(loadError === undefined ? {} : { loadError }),
     }
   }
